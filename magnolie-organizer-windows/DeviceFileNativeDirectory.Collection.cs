@@ -9,7 +9,8 @@ internal sealed partial class DeviceFileNativeDirectory
 {
     internal sealed record CollectionDirectory(string Name, Identity Identity, ulong CreationFileTime);
     internal sealed record CollectionMember(IReadOnlyList<CollectionDirectory> Parents, string Name, Identity Identity, long Size, ulong CreationFileTime);
-    internal sealed record CollectionInventory(IReadOnlyList<CollectionMember> Members, bool NeedsReview);
+    internal sealed record CollectionInventory(IReadOnlyList<CollectionMember> Members, bool NeedsReview,
+        IReadOnlyDictionary<string, CollectionDirectory> Directories);
     private sealed record CollectionChild(string Name, Identity Identity, long Size, uint Attributes, ulong CreationFileTime);
 
     // Read-only native content position, not a publication or transfer grant.
@@ -88,6 +89,17 @@ internal sealed partial class DeviceFileNativeDirectory
     }
 
     internal CollectionSource OpenCollectionMember(CollectionMember member, Action current)
+        => OpenCollectionMemberCore(member, current, exactSize: true);
+
+    // Completion metadata only. The caller must independently own the exact
+    // original member; a later size/signature is not a new source or SEND grant.
+    internal CollectionSignature ObserveCollectionMember(CollectionMember member, Action current)
+    {
+        using var source = OpenCollectionMemberCore(member, current, exactSize: false);
+        return source.Observe();
+    }
+
+    private CollectionSource OpenCollectionMemberCore(CollectionMember member, Action current, bool exactSize)
     {
         if (member.Parents.Count > 16) throw DeviceFileControl.Error("media_collection_inventory_bound");
         _ = CurrentCollectionSourceIdentity(); NativeMediaBackupExclusions.RequireMediaDirectory(this);
@@ -113,7 +125,7 @@ internal sealed partial class DeviceFileNativeDirectory
                 member.Parents.Any(item => item.Name.StartsWith(".magnolie-", StringComparison.OrdinalIgnoreCase)))
                 throw DeviceFileControl.Error("media_collection_private_storage_excluded");
             source = parent.OpenManagedSource(member.Name, member.Identity, Require, member.CreationFileTime);
-            if (source.Size != member.Size) throw DeviceFileControl.Error("media_collection_member_changed");
+            if (exactSize && source.Size != member.Size) throw DeviceFileControl.Error("media_collection_member_changed");
             Require(); return new(source, held.AsReadOnly(), member.CreationFileTime);
         }
         catch
@@ -134,6 +146,7 @@ internal sealed partial class DeviceFileNativeDirectory
             throw DeviceFileControl.Error("media_collection_inventory_bound");
         _ = CurrentCollectionSourceIdentity(); NativeMediaBackupExclusions.RequireMediaDirectory(this);
         var members = new List<CollectionMember>(); var count = 0; var review = false;
+        var directories = new Dictionary<string, CollectionDirectory>(StringComparer.OrdinalIgnoreCase);
         var identities = new HashSet<Identity>();
         var rootCreation = CurrentCollectionCreationFileTime();
         void Require()
@@ -162,9 +175,11 @@ internal sealed partial class DeviceFileNativeDirectory
                 if ((child.Attributes & 0x10) != 0)
                 {
                     if (parents.Length >= maximumDepth) throw DeviceFileControl.Error("media_collection_inventory_bound");
+                    var entry = new CollectionDirectory(child.Name, child.Identity, child.CreationFileTime);
+                    directories.Add(string.Join('\\', parents.Select(parent => parent.Name).Append(child.Name)), entry);
                     using var nested = directory.OpenCollectionDirectory(child.Name, child.Identity, child.CreationFileTime, DirectoryCurrent);
                     NativeMediaBackupExclusions.RequireMediaDirectory(nested);
-                    Walk(nested, parents.Append(new CollectionDirectory(child.Name, child.Identity, child.CreationFileTime)).ToArray(), child.CreationFileTime);
+                    Walk(nested, parents.Append(entry).ToArray(), child.CreationFileTime);
                 }
                 else
                 {
@@ -179,7 +194,66 @@ internal sealed partial class DeviceFileNativeDirectory
             DirectoryCurrent();
         }
         Require(); identities.Add(CurrentIdentity()); Walk(this, [], rootCreation); Require();
-        return new(members.AsReadOnly(), review);
+        return new(members.AsReadOnly(), review,
+            new System.Collections.ObjectModel.ReadOnlyDictionary<string, CollectionDirectory>(directories));
+    }
+
+    // Refs #937: inspect membership after the admitted originals reached END.
+    // New entries are a rescan hint only: never open a new file, follow a new
+    // directory/reparse entry, or turn a partly written file into an original.
+    // The following regular inventory still performs every source/read check.
+    internal bool CollectionMembershipChanged(CollectionInventory original, Action current, CancellationToken cancellation)
+    {
+        if (original.NeedsReview) throw DeviceFileControl.Error("media_collection_incomplete_native_inventory");
+        _ = CurrentCollectionSourceIdentity(); NativeMediaBackupExclusions.RequireMediaDirectory(this);
+        var originals = original.Members.ToDictionary(member =>
+            string.Join('\\', member.Parents.Select(parent => parent.Name).Append(member.Name)), StringComparer.OrdinalIgnoreCase);
+        var seenFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenDirectories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var rootCreation = CurrentCollectionCreationFileTime();
+        var changed = false;
+        var count = 0;
+        void Require()
+        {
+            cancellation.ThrowIfCancellationRequested(); current(); _ = CurrentIdentity();
+            if (CurrentCollectionCreationFileTime() != rootCreation) throw DeviceFileControl.Error("media_collection_root_generation_changed");
+        }
+        void Walk(DeviceFileNativeDirectory directory, string prefix, ulong creation)
+        {
+            void DirectoryCurrent()
+            {
+                Require();
+                if (directory.CurrentCollectionCreationFileTime() != creation) throw DeviceFileControl.Error("media_collection_directory_generation_changed");
+            }
+            foreach (var child in directory.CollectionChildren(DirectoryCurrent))
+            {
+                DirectoryCurrent();
+                if (++count > 4096) throw DeviceFileControl.Error("media_collection_inventory_bound");
+                if (child.Name.Equals("Backup", StringComparison.OrdinalIgnoreCase) ||
+                    child.Name.StartsWith(".magnolie-", StringComparison.OrdinalIgnoreCase)) continue;
+                var path = prefix.Length == 0 ? child.Name : prefix + "\\" + child.Name;
+                if (originals.TryGetValue(path, out var member))
+                {
+                    if ((child.Attributes & (0x10 | 0x400)) != 0 || child.Identity != member.Identity ||
+                        child.CreationFileTime != member.CreationFileTime)
+                        throw DeviceFileControl.Error("media_collection_original_inventory_changed");
+                    seenFiles.Add(path);
+                }
+                else if (original.Directories.TryGetValue(path, out var known) && (child.Attributes & (0x10 | 0x400)) == 0x10 &&
+                    child.Identity == known.Identity && child.CreationFileTime == known.CreationFileTime)
+                {
+                    seenDirectories.Add(path);
+                    using var nested = directory.OpenCollectionDirectory(child.Name, known.Identity, known.CreationFileTime, DirectoryCurrent);
+                    NativeMediaBackupExclusions.RequireMediaDirectory(nested);
+                    Walk(nested, path, known.CreationFileTime);
+                }
+                else changed = true;
+            }
+            DirectoryCurrent();
+        }
+        Require(); Walk(this, "", rootCreation); Require();
+        if (seenFiles.Count != originals.Count) throw DeviceFileControl.Error("media_collection_original_inventory_changed");
+        return changed || seenDirectories.Count != original.Directories.Count;
     }
 
     private DeviceFileNativeDirectory OpenCollectionDirectory(string name, Identity expected, ulong creation, Action current)

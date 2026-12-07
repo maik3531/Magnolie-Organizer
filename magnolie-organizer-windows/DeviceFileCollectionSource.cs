@@ -195,13 +195,16 @@ internal sealed partial class TelefonConnection
         private readonly HashSet<TelefonStore.NativeMappedMediaSource> admittedMappings = [];
         private readonly Action localCurrent;
         private readonly object connectionOwner;
+        private readonly Action? collectionChanged;
+        private readonly HashSet<DeviceFileNativeDirectory.Identity> completedOriginals = [];
+        private bool changeReported;
         private bool closed;
 
         internal NativeCollectionMediaPass(TelefonStore store, string peerId, string mediaType, Action current, CancellationToken token, object connectionOwner,
-            NativeMediaSendConsent? expectedSend = null, IReadOnlyList<NativeMediaCollectionRoot>? expectedRoots = null)
+            NativeMediaSendConsent? expectedSend = null, IReadOnlyList<NativeMediaCollectionRoot>? expectedRoots = null, Action? collectionChanged = null)
         {
             this.store = store; this.peerId = peerId; this.current = current; this.token = token;
-            this.connectionOwner = connectionOwner;
+            this.connectionOwner = connectionOwner; this.collectionChanged = collectionChanged;
             var preferences = expectedSend is null ? store.ReadNativeMediaPreferences(peerId) : null;
             var consent = expectedSend ?? store.ReadNativeMediaSendConsent(peerId);
             localCurrent = () =>
@@ -333,9 +336,63 @@ internal sealed partial class TelefonConnection
             if (!frame.Inventory.Members.Any(value => ReferenceEquals(value, member)) || frame.Signatures[Key(member)] != signature)
                 throw DeviceFileControl.Error("media_collection_original_inventory_changed");
         }
+        // Only the original sender's successful native END calls this. A
+        // skipped/unchanged/other-type member or a peer ACK cannot mark it.
+        internal void NoteOriginalCompleted(NativeMediaCollectionRoot selection,
+            IReadOnlyList<DeviceFileNativeDirectory.CollectionMember> members)
+        {
+            CatalogCurrent();
+            var frame = frames.Single(value => ReferenceEquals(value.Selection, selection));
+            foreach (var member in members)
+            {
+                if (!frame.Inventory.Members.Any(value => ReferenceEquals(value, member)))
+                    throw DeviceFileControl.Error("media_collection_original_inventory_changed");
+                completedOriginals.Add(member.Identity);
+            }
+        }
+
+        private bool CheckAutomaticCompletion(Frame frame)
+        {
+            if (frame.Root.CurrentCollectionSourceIdentity() != frame.Selection.Identity ||
+                frame.Root.CurrentCollectionCreationFileTime() != frame.Selection.CreationFileTime)
+                throw DeviceFileControl.Error("media_collection_root_generation_changed");
+            var changed = false;
+            foreach (var member in frame.Inventory.Members)
+            {
+                CatalogCurrent();
+                // Exact original identity, creation witness and ancestors are
+                // mandatory even when a completed file was edited afterwards.
+                var signature = frame.Root.ObserveCollectionMember(member, Require);
+                if (signature == frame.Signatures[Key(member)]) continue;
+                if (!completedOriginals.Contains(member.Identity))
+                    throw DeviceFileControl.Error("media_collection_original_inventory_changed");
+                changed = true;
+            }
+            return changed;
+        }
+
         internal void Finish()
         {
             CatalogCurrent();
+            if (collectionChanged is not null)
+            {
+                var changed = false;
+                foreach (var frame in frames)
+                {
+                    changed |= CheckAutomaticCompletion(frame);
+                    changed |= frame.Root.CollectionMembershipChanged(frame.Inventory, Require, token);
+                }
+                // Recheck the admitted originals after the metadata walk. A
+                // changed or lost old member cannot hide behind an added file.
+                foreach (var frame in frames) changed |= CheckAutomaticCompletion(frame);
+                CatalogCurrent();
+                if (changed && !changeReported)
+                {
+                    changeReported = true;
+                    collectionChanged();
+                }
+                return;
+            }
             foreach (var frame in frames)
             {
                 var inventory = frame.Root.InventoryCollection(Require, token);
@@ -364,7 +421,7 @@ internal sealed partial class TelefonConnection
 
     internal async Task SynchronizeOriginalPcImageCollectionAsync(JsonObject intent, NativeMediaBookPermit book,
         Action requireIntent, Func<bool> agreement, NativeMediaSendConsent expectedSend,
-        IReadOnlyList<NativeMediaCollectionRoot> expectedRoots, CancellationToken token, bool allowSavedRecovery)
+        IReadOnlyList<NativeMediaCollectionRoot> expectedRoots, CancellationToken token, bool allowSavedRecovery, Action? collectionChanged = null)
     {
         var controls = RequireNativeFileControls();
         var epoch = controls.Binding(new string('0', 64), senderIsLocal: true)
@@ -382,7 +439,7 @@ internal sealed partial class TelefonConnection
                 !controls.NativeMetadataPositionUnchanged(position))
                 throw DeviceFileControl.Error("media_collection_original_send_binding_required");
         }
-        using var collection = new NativeCollectionMediaPass(store, peer.Id, "images", Current, token, this, expectedSend, expectedRoots);
+        using var collection = new NativeCollectionMediaPass(store, peer.Id, "images", Current, token, this, expectedSend, expectedRoots, collectionChanged);
         var photosOnly = MediaSyncSettings.Effective(intent)["photos_only"]!.GetValue<bool>();
         foreach (var (selection, members) in collection.ImageBatches(photosOnly))
         {
@@ -392,18 +449,25 @@ internal sealed partial class TelefonConnection
             using var original = store.OpenNativeCollectionMediaBatch(peer.Id, "images", selection.Id, selection.Version,
                 members, binding, book, intent, Current, this, expectedSend: expectedSend);
             TelefonStore.NativePreparedMediaBatch cache;
-            try { cache = (allowSavedRecovery ? original.RecoverSavedCache() : null) ?? original.FreezeCache(); }
+            try { cache = (allowSavedRecovery ? original.RecoverSavedCache() : null)
+                ?? original.FreezeCache(omitCompletedMembers: collectionChanged is not null); }
             catch (InvalidDataException error) when (error.Message == "media_source_batch_latest_payload_already_sent")
             { Current(); continue; }
             using (cache)
             using (var output = DeviceFileNativeDirectory.OpenExistingForReceive(selection.NativePath))
             {
+                var sentPaths = cache.Manifest.Files.Select(file => file.Path).ToHashSet(StringComparer.Ordinal);
+                var sentMembers = members.Where(member => sentPaths.Contains(
+                    string.Join('/', member.Parents.Select(parent => parent.Name).Append(member.Name)))).ToArray();
+                if (sentMembers.Length != cache.Manifest.Files.Count)
+                    throw DeviceFileControl.Error("media_source_batch_original_members_required");
                 bool TargetCurrent() => output.CurrentReceiveIdentity() == selection.Identity &&
                     output.CurrentReceiveCreationFileTime() == selection.CreationFileTime &&
                     string.Equals(output.VolumePath, selection.VolumePath, StringComparison.OrdinalIgnoreCase);
                 bool PermitAfterDrain() { Current(); return TargetCurrent(); }
                 var backups = store.SaveNativePreparedPcBatchBackups(cache, output, TargetCurrent, createBackup: true);
                 await SendConnectedMediaBatchToSourceEndAsync(cache, output, backups, PermitAfterDrain, agreement, token);
+                collection.NoteOriginalCompleted(selection, sentMembers);
             }
         }
         collection.Finish();
@@ -411,7 +475,7 @@ internal sealed partial class TelefonConnection
 
     internal async Task SynchronizeOriginalPcVideoCollectionAsync(JsonObject intent, NativeMediaBookPermit book,
         Action requireIntent, Func<bool> agreement, NativeMediaSendConsent expectedSend,
-        IReadOnlyList<NativeMediaCollectionRoot> expectedRoots, CancellationToken token, bool allowSavedRecovery)
+        IReadOnlyList<NativeMediaCollectionRoot> expectedRoots, CancellationToken token, bool allowSavedRecovery, Action? collectionChanged = null)
     {
         var controls = RequireNativeFileControls();
         var binding = controls.Binding(new string('0', 64), senderIsLocal: true)
@@ -430,7 +494,7 @@ internal sealed partial class TelefonConnection
         var plan = store.NativeMappedMediaCandidates(peer.Id, "video");
         if (plan.NeedsReview || plan.Candidates.Count != 0)
             throw DeviceFileControl.Error("media_source_private_mapped_return_unavailable");
-        using var collection = new NativeCollectionMediaPass(store, peer.Id, "video", Current, token, this, expectedSend, expectedRoots);
+        using var collection = new NativeCollectionMediaPass(store, peer.Id, "video", Current, token, this, expectedSend, expectedRoots, collectionChanged);
         foreach (var (selection, member) in collection.Members())
         {
             var tokenForRoot = DeviceFileControl.Digest("magnolie-media-collection-member-v1\0",
@@ -468,6 +532,7 @@ internal sealed partial class TelefonConnection
                     }
                 }
             }
+            collection.NoteOriginalCompleted(selection, new[] { member });
             Current();
         }
         collection.Finish();

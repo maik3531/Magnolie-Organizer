@@ -19,6 +19,13 @@ internal sealed partial class TelefonCoordinator
         internal bool AwaitingPhoneReceive;
         internal MixedWifiChoice? PendingMixedWifi;
         internal DeviceTransferBinding? LastMixedPreflight;
+        internal ArmedExport? WatchedExport;
+        internal NativeMediaCollectionWatch? Watch;
+        internal object? WatchGeneration;
+        internal bool ExportStarted, ExportChanged, ExportHeld;
+        internal long NextExportScan;
+        internal long ReadinessRevision;
+        internal long? WakeDue;
     }
     private readonly ConcurrentDictionary<string, NativeAutomaticMediaState> nativeAutomaticMedia = new(StringComparer.Ordinal);
     private sealed record OriginalExport(string Kind, NativeBookSaveState Book, NativeMediaSendConsent Consent,
@@ -32,27 +39,37 @@ internal sealed partial class TelefonCoordinator
 
     private async Task NativeMediaAutomaticLoopAsync(CancellationToken token)
     {
-        while (!token.IsCancellationRequested)
+        var nextInterval = Environment.TickCount64;
+        try
         {
-            KeyValuePair<string, TelefonConnection>[] current;
-            lock (gate) current = online.ToArray();
-            foreach (var old in nativeAutomaticMedia.ToArray())
-                if (!current.Any(item => item.Key == old.Key && ReferenceEquals(item.Value, old.Value.Connection)))
-                    nativeAutomaticMedia.TryRemove(old.Key, out _);
-            foreach (var item in current)
+            while (!token.IsCancellationRequested)
             {
-                try
+                var interval = Environment.TickCount64 >= nextInterval;
+                KeyValuePair<string, TelefonConnection>[] current;
+                lock (gate) current = online.ToArray();
+                foreach (var old in nativeAutomaticMedia.ToArray())
+                    if (!current.Any(item => item.Key == old.Key && ReferenceEquals(item.Value, old.Value.Connection)) &&
+                        ((ICollection<KeyValuePair<string, NativeAutomaticMediaState>>)nativeAutomaticMedia).Remove(old))
+                        RetireNativeMediaWatch(old.Value);
+                foreach (var item in current)
                 {
-                    if (!item.Value.OriginalMediaReceiveSelected && item.Value.NativeMediaUiMetadataAvailable())
-                        SweepNativeMediaTrashFromSavedBook(item.Key, token);
-                    await RunNativeMediaAutomaticOnceAsync(item.Key, token);
+                    try
+                    {
+                        var requested = TakeNativeMediaAutomaticWake(item.Key, item.Value);
+                        if (!interval && !requested) continue;
+                        if (interval && !item.Value.OriginalMediaReceiveSelected && item.Value.NativeMediaUiMetadataAvailable())
+                            SweepNativeMediaTrashFromSavedBook(item.Key, token);
+                        await RunNativeMediaAutomaticOnceAsync(item.Key, token);
+                    }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+                    catch (Exception) { /* Retained jobs remain owned and repairable. */ }
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-                catch (Exception) { /* Retained jobs are repairable, never replay deletion or erase history. */ }
+                if (interval) nextInterval = Environment.TickCount64 + NativeMediaAutomaticIntervalMs;
+                await nativeMediaAutomaticWake.WaitAsync(NativeMediaAutomaticWait(nextInterval), token);
             }
-            try { await Task.Delay(TimeSpan.FromSeconds(30), token); }
-            catch (OperationCanceledException) { return; }
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        finally { foreach (var state in nativeAutomaticMedia.Values) RetireNativeMediaWatch(state); }
     }
 
     internal bool StopNativeMediaAutomatic(string peerId)
@@ -71,6 +88,7 @@ internal sealed partial class TelefonCoordinator
             active = state.Active;
             state.Phase = active is null ? "paused" : "stopping";
         }
+        RetireNativeMediaWatch(state);
         if (awaitingReceive) state.Connection.RevokeNativeMediaUiConsent();
         if (active is null) return awaitingReceive || hadSetup;
         try { active.Cancel(); } catch (ObjectDisposedException) { return false; }
@@ -98,11 +116,30 @@ internal sealed partial class TelefonCoordinator
             if (export is not null)
             {
                 var choice = export.Choice;
-                if (choice.Agreement() && choice.Book == book &&
+                bool fallbackDue;
+                lock (state) fallbackDue = state.ExportStarted && state.Watch?.Healthy != true &&
+                    Environment.TickCount64 >= state.NextExportScan;
+                RefreshNativeMediaWatch(peerId, state, retryFailed: fallbackDue);
+                NativeMediaCollectionWatch? watch;
+                lock (state)
+                {
+                    if (state.Paused || !ReferenceEquals(state.AutomaticExport, export)) return;
+                    watch = state.Watch;
+                }
+                if (choice.Agreement() && choice.Book.BookSource == book.BookSource && book.Sequence >= choice.Book.Sequence &&
                     store.ReadNativeMediaSendConsent(peerId) == choice.Consent &&
-                    OriginalExportRoots(peerId, choice.Kind).SequenceEqual(choice.Roots))
+                    OriginalExportRoots(peerId, choice.Kind).SequenceEqual(choice.Roots) &&
+                    (watch is null || watch.IsCurrent()))
+                {
+                    lock (state)
+                        if (state.ExportHeld || state.ExportStarted && !state.ExportChanged &&
+                            (watch?.Healthy == true && state.Phase == "content_pass" && !fallbackDue || Environment.TickCount64 < state.NextExportScan)) return;
                     await RunNativeMediaInventoryOnceAsync(peerId, export.Intent, token, connection, originalBackground: true,
-                        originalExport: choice, automaticExport: export);
+                        // A completed save of the same native book is normal
+                        // between rounds. This round captures its fresh exact
+                        // saved/producer permit; it never reuses the old bytes.
+                        originalExport: choice with { Book = book }, automaticExport: export);
+                }
                 else
                 {
                     bool revoke;
@@ -114,6 +151,7 @@ internal sealed partial class TelefonCoordinator
                         state.AwaitingPhoneReceive = false;
                         if (revoke) state.Phase = "held";
                     }
+                    RetireNativeMediaWatch(state);
                     if (revoke) connection.RevokeNativeMediaUiConsent();
                 }
                 bool changed;
@@ -145,8 +183,7 @@ internal sealed partial class TelefonCoordinator
         {
             if (!online.TryGetValue(peerId, out var current) || !ReferenceEquals(current, connection))
                 throw DeviceFileControl.Error("file_media_manual_connection_changed");
-            state = nativeAutomaticMedia.AddOrUpdate(peerId, _ => new(connection),
-                (_, currentState) => ReferenceEquals(currentState.Connection, connection) ? currentState : new(connection));
+            state = NativeMediaAutomaticState(peerId, connection);
         }
         lock (state)
         {
@@ -179,8 +216,7 @@ internal sealed partial class TelefonCoordinator
         lock (gate)
         {
             if (!online.TryGetValue(peerId, out var currentConnection) || !ReferenceEquals(currentConnection, connection)) return;
-            state = nativeAutomaticMedia.AddOrUpdate(peerId, _ => new(connection),
-                (_, current) => ReferenceEquals(current.Connection, connection) ? current : new(connection));
+            state = NativeMediaAutomaticState(peerId, connection);
         }
         lock (state)
         {
@@ -214,15 +250,17 @@ internal sealed partial class TelefonCoordinator
     private void RetireChangedAutomaticExport(string peerId, TelefonConnection connection)
     {
         if (!nativeAutomaticMedia.TryGetValue(peerId, out var state) || !ReferenceEquals(state.Connection, connection)) return;
+        bool revoke;
         lock (state)
         {
             if (state.AutomaticExport is not { } export || export.Choice.Agreement()) return;
             state.AutomaticExport = null;
-            if (!state.AwaitingPhoneReceive) return;
+            revoke = state.AwaitingPhoneReceive;
             state.AwaitingPhoneReceive = false;
-            state.Phase = "idle";
-            connection.RevokeNativeMediaUiConsent();
+            if (revoke) state.Phase = "idle";
         }
+        RetireNativeMediaWatch(state);
+        if (revoke) connection.RevokeNativeMediaUiConsent();
     }
 
     private string? OriginalAutomaticReceiveKey(string peerId, JsonObject intent, NativeMediaReceiveConsent receive, NativeBookSaveState book)
@@ -315,6 +353,7 @@ internal sealed partial class TelefonCoordinator
                 if (manual) throw DeviceFileControl.Error("file_media_manual_connection_changed");
                 return "held";
             }
+            RetireNativeMediaWatch(state);
             state = replacement;
         }
         // Same lane as manual discovery/receive; skip, never enqueue stale work.
@@ -326,6 +365,7 @@ internal sealed partial class TelefonCoordinator
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
         lifetime.CancelAfter(TimeSpan.FromHours(2));
         IDisposable? activity = null;
+        var mixedVideoStarted = false;
         try
         {
             lock (state)
@@ -351,6 +391,22 @@ internal sealed partial class TelefonCoordinator
                         throw DeviceFileControl.Error("media_source_current_sending_owner_required");
                     requireMixedAdmission?.Invoke();
                 }
+                void BeginContent()
+                {
+                    if (automaticExport is null) return;
+                    lock (state)
+                    {
+                        if (state.Paused || !ReferenceEquals(state.AutomaticExport, automaticExport))
+                            throw new OperationCanceledException(lifetime.Token);
+                        // Only this admitted round consumes the current hints.
+                        // Notifications during content work remain pending.
+                        state.ExportStarted = true;
+                        state.ExportChanged = false;
+                        state.WakeDue = null;
+                    }
+                }
+                Action? collectionChanged = automaticExport is null ? null : () =>
+                    QueueNativeMediaCollectionChange(peerId, state, automaticExport);
                 try
                 {
                     if (NativeSavedBook() != originalExport.Book)
@@ -365,6 +421,8 @@ internal sealed partial class TelefonCoordinator
                         }
                     }
                     if (mixed && automaticExport is null) RequireMixedRoots();
+                    long readinessRevision;
+                    lock (state) readinessRevision = state.ReadinessRevision;
                     var binding = await connection.PrepareNativeMediaSendUiAsync(NativeSavedBook, originalExport.Kind, lifetime.Token,
                         originalExport.Agreement, originalExport.Consent, waitForReceiveEcho: automaticExport is null);
                     if (automaticExport is not null)
@@ -378,9 +436,14 @@ internal sealed partial class TelefonCoordinator
                             if (state.Paused || !ReferenceEquals(state.AutomaticExport, automaticExport)) return "held";
                             state.AwaitingPhoneReceive = waitingForPhoneReceive = binding is null ||
                                 mixed && binding == state.LastMixedPreflight;
-                            if (waitingForPhoneReceive) return state.Phase = "waiting_for_phone";
+                            if (waitingForPhoneReceive)
+                            {
+                                // An echo can arrive after Prepare observed no
+                                // binding and before this lock. Do not clear it.
+                                state.WakeDue = state.ReadinessRevision != readinessRevision ? Environment.TickCount64 : null;
+                                return state.Phase = "waiting_for_phone";
+                            }
                             if (mixed) state.LastMixedPreflight = binding;
-                            else state.AutomaticExport = null;
                         }
                     }
                     // The original file worker checks SEND and the selected roots
@@ -406,6 +469,7 @@ internal sealed partial class TelefonCoordinator
                             {
                                 if (state.Paused || !ReferenceEquals(state.AutomaticExport, automaticExport)) return "held";
                                 state.AwaitingPhoneReceive = waitingForPhoneReceive = true;
+                                state.WakeDue = state.ReadinessRevision != readinessRevision ? Environment.TickCount64 : null;
                                 return state.Phase = "waiting_for_phone";
                             }
                         }
@@ -414,26 +478,33 @@ internal sealed partial class TelefonCoordinator
                             lock (state)
                             {
                                 if (state.Paused || !ReferenceEquals(state.AutomaticExport, automaticExport)) return "held";
-                                state.AutomaticExport = null;
                             }
                             RequireMixedRoots();
                         }
                         RequireIntent();
+                        BeginContent();
                         await connection.SynchronizeOriginalPcImageCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
                             originalExport.Consent, originalExport.Roots.Where(root => root.MediaType == "images").ToArray(),
-                            lifetime.Token, allowSavedRecovery: false);
+                            lifetime.Token, allowSavedRecovery: false, collectionChanged: collectionChanged);
                         RequireIntent();
+                        mixedVideoStarted = automaticExport is not null;
                         await connection.SynchronizeOriginalPcVideoCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
                             originalExport.Consent, originalExport.Roots.Where(root => root.MediaType == "video").ToArray(),
-                            lifetime.Token, allowSavedRecovery: false);
+                            lifetime.Token, allowSavedRecovery: false, collectionChanged: collectionChanged);
                     }
-                    else if (originalExport.Kind == "images")
-                        await connection.SynchronizeOriginalPcImageCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
-                            originalExport.Consent, originalExport.Roots, lifetime.Token, allowSavedRecovery: automaticExport is null);
                     else
-                        await connection.SynchronizeOriginalPcVideoCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
-                            originalExport.Consent, originalExport.Roots, lifetime.Token, allowSavedRecovery: automaticExport is null);
-                    lock (state) state.Phase = "content_pass";
+                    {
+                        BeginContent();
+                        if (originalExport.Kind == "images")
+                            await connection.SynchronizeOriginalPcImageCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
+                                originalExport.Consent, originalExport.Roots, lifetime.Token, allowSavedRecovery: automaticExport is null,
+                                collectionChanged: collectionChanged);
+                        else
+                            await connection.SynchronizeOriginalPcVideoCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
+                                originalExport.Consent, originalExport.Roots, lifetime.Token, allowSavedRecovery: automaticExport is null,
+                                collectionChanged: collectionChanged);
+                    }
+                    lock (state) { state.Phase = "content_pass"; state.LastMixedPreflight = null; }
                     return "content_pass";
                 }
                 finally
@@ -646,13 +717,39 @@ internal sealed partial class TelefonCoordinator
             return Finish(review);
         }
         catch (OperationCanceledException)
-        { lock (state) state.Phase = state.Paused ? "paused" : "partial"; throw; }
-        catch { lock (state) state.Phase = "held"; throw; }
+        {
+            lock (state)
+            {
+                state.Phase = state.Paused ? "paused" : "partial";
+                if (mixedVideoStarted && ReferenceEquals(state.AutomaticExport, automaticExport))
+                { state.ExportHeld = true; state.WakeDue = null; }
+            }
+            throw;
+        }
+        catch
+        {
+            lock (state)
+            {
+                state.Phase = "held";
+                // A queued photo is subordinate to the admitted video's HOLD.
+                // Keep its hint, but require a new explicit choice to release
+                // this failed mixed round instead of masking its result.
+                if (mixedVideoStarted && ReferenceEquals(state.AutomaticExport, automaticExport))
+                { state.ExportHeld = true; state.WakeDue = null; }
+            }
+            throw;
+        }
         finally
         {
-            lock (state) if (ReferenceEquals(state.Active, lifetime)) state.Active = null;
+            lock (state)
+                if (ReferenceEquals(state.Active, lifetime))
+                {
+                    state.Active = null;
+                    state.NextExportScan = Environment.TickCount64 + NativeMediaAutomaticIntervalMs;
+                }
             Interlocked.Exchange(ref nativeMediaWorker, 0);
             activity?.Dispose();
+            nativeMediaAutomaticWake.Signal();
         }
     }
 }

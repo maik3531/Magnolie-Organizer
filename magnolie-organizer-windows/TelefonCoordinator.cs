@@ -1367,6 +1367,7 @@ internal sealed partial class TelefonCoordinator : IDisposable
     }
 
     partial void StartNativeMediaAutomatic(CancellationToken token);
+    partial void StopNativeMediaAutomaticMonitoring();
     partial void ConfigureNativeMediaConnection(TelefonPeer peer, TelefonConnection connection);
 
     private async Task BluetoothReconnectLoopAsync(CancellationToken cancellation)
@@ -1456,7 +1457,8 @@ internal sealed partial class TelefonCoordinator : IDisposable
             foreach (var confirmation in confirmations.Values) confirmation.Completion.TrySetResult(false); confirmations.Clear();
             foreach (var pending in personalCommits.Values) pending.Completion.TrySetResult("temporary"); personalCommits.Clear();
         }
-        cancellation?.Cancel(); foreach (var connection in connections) connection.Dispose();
+        cancellation?.Cancel(); StopNativeMediaAutomaticMonitoring();
+        foreach (var connection in connections) connection.Dispose();
         await StopBluetoothAsync().ConfigureAwait(false);
         while (!workers.IsEmpty)
         {

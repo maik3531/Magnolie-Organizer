@@ -5,7 +5,7 @@ using MagnolieOrganizer.Windows;
 
 namespace MagnolieOrganizer.Windows.Tests;
 
-internal static class SharedSyncTransportTests
+internal static partial class SharedSyncTransportTests
 {
     internal static async Task<IReadOnlyList<JsonObject>> DrainAsync(MemoryStream wire)
     {
@@ -147,7 +147,7 @@ internal static class SharedSyncTransportTests
             : Task.CompletedTask;
 
     private static async Task NativeMediaSupportAsync(string? firstReceive, bool transfer = false, bool composed = false,
-        bool useDefaults = false, string? automatic = null)
+        bool useDefaults = false, string? automatic = null, string? eventScenario = null)
     {
         Func<Task>? beforeMetadataAck = null;
         async Task<TelefonAck?> PublishMetadata(TelefonStore store, TelefonPeer peer, JsonObject message)
@@ -164,7 +164,7 @@ internal static class SharedSyncTransportTests
             return null;
         }
         using var fixture = new PhoneCameraParentTests.Fixture(filePairingEpoch: new string('a', 64), receive: PublishMetadata,
-             lifetime: transfer ? TimeSpan.FromSeconds(firstReceive is "pc_mixed_manual" or "pc_mixed_automatic" or "pc_mixed_automatic_stop" or "pc_image_manual" or "pc_image_automatic" or "pc_image_recovery" or
+             lifetime: eventScenario is not null ? TimeSpan.FromSeconds(360) : transfer ? TimeSpan.FromSeconds(firstReceive is "pc_mixed_manual" or "pc_mixed_automatic" or "pc_mixed_automatic_stop" or "pc_image_manual" or "pc_image_automatic" or "pc_image_recovery" or
                   "pc_video_manual_entry" or "pc_video_recovery" or "pc_video_automatic_entry" ? 240 : 50) : null,
             peerName: useDefaults ? "Magnolie Test " + Guid.NewGuid().ToString("N") : "Controlled original parent");
         var connection = fixture.Connection;
@@ -406,7 +406,8 @@ internal static class SharedSyncTransportTests
                         automatic: firstReceive == "pc_image_automatic" ? composition : null, Control, Ping,
                         firstReceive == "pc_image_recovery" ? Reconnect : null,
                          mixedPreflight: firstReceive == "pc_mixed_preflight", mixedManual: firstReceive == "pc_mixed_manual",
-                         mixedAutomatic: pcMixedAutomatic ? composition : null, stopMixedAutomatic: firstReceive == "pc_mixed_automatic_stop");
+                         mixedAutomatic: pcMixedAutomatic ? composition : null, stopMixedAutomatic: firstReceive == "pc_mixed_automatic_stop",
+                         eventScenario: eventScenario);
                     return;
                 }
                 if (pcVideo)
@@ -647,7 +648,8 @@ internal static class SharedSyncTransportTests
         Func<string, JsonObject, Task> control, Func<Task> heartbeat,
         Func<TelefonCoordinator, Dictionary<string, TelefonConnection>,
             Func<Func<Task<JsonObject>>, Func<JsonObject, Task>, TelefonConnection, Task>, Task>? reconnect,
-        bool mixedPreflight = false, bool mixedManual = false, TelefonCoordinator? mixedAutomatic = null, bool stopMixedAutomatic = false)
+        bool mixedPreflight = false, bool mixedManual = false, TelefonCoordinator? mixedAutomatic = null, bool stopMixedAutomatic = false,
+        string? eventScenario = null)
     {
         var remote = fixture.Peer.Id;
         using var ownedCoordinator = automatic is null && mixedAutomatic is null
@@ -724,10 +726,10 @@ internal static class SharedSyncTransportTests
                 !fixture.Store.ReceivedMatches(remote, probe), "An image support handshake entered durable storage.");
             if (mixedPreflight) await VerifyMixedPreflight(fixture, settings, read, send, heartbeat);
             if (mixedManual || mixedAutomatic is not null)
-                await VerifyMixedPass(fixture, coordinator, settings, read, send, heartbeat, mixedAutomatic is null ? null : control, stopMixedAutomatic);
+                await VerifyMixedPass(fixture, coordinator, settings, read, send, heartbeat, mixedAutomatic is null ? null : control, stopMixedAutomatic, eventScenario);
             if (manual) await DeviceFileOriginalImagesTests.VerifyManualAsync(fixture, coordinator, read, send,
                 reconnect: reconnect is null ? null : transfer => reconnect(coordinator, online, transfer));
-            if (automatic is not null) await VerifyPcImageAutomaticExport(fixture, automatic, read, send, control, heartbeat);
+            if (automatic is not null) await VerifyPcImageAutomaticExport(fixture, automatic, read, send, control, heartbeat, eventScenario, book);
             fixture.Connection.Dispose();
             TestAssert.That(witness?.Invoke() != true, "A disconnected reader retained image discovery.");
         }
@@ -736,7 +738,7 @@ internal static class SharedSyncTransportTests
 
     private static async Task VerifyMixedPass(PhoneCameraParentTests.Fixture fixture, TelefonCoordinator coordinator,
         JsonObject settings, Func<Task<JsonObject>> read, Func<JsonObject, Task> send, Func<Task> heartbeat,
-        Func<string, JsonObject, Task>? control, bool stopAutomatic)
+        Func<string, JsonObject, Task>? control, bool stopAutomatic, string? eventScenario = null)
     {
         var peer = fixture.Peer.Id;
         var offered = coordinator.NativeMediaUiStatus(peer);
@@ -838,7 +840,7 @@ internal static class SharedSyncTransportTests
                         "A later RECEIVE revision or repeat of the WLAN settings revived the stopped mixed pass.");
                     return;
                 }
-                pass = Tick();
+                pass = eventScenario is null ? Tick() : StartAutomaticEventLoop(coordinator, deadline.Token);
             }
             var preflight = await read().WaitAsync(deadline.Token);
             var ready = DeviceFileMixedPreflightTests.Ready(preflight, Now());
@@ -847,6 +849,12 @@ internal static class SharedSyncTransportTests
             TestAssert.That(!pass.IsCompleted && fixture.Store.NativeMediaSourceHistory(peer).Count == 0,
                 "The mixed action opened a media source before both phone choices were confirmed.");
             await send(ready);
+            if (eventScenario is not null)
+            {
+                await VerifyMixedAutomaticEventsAsync(fixture, coordinator, settings, read, send,
+                    photos, videos, png, mp4, pass, deadline, controls, desktop, eventScenario);
+                return;
+            }
             await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, read, send, false, new() { ["original.png"] = png },
                 photos, pass, deadline, controls, anotherMedium: true);
             await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, read, send, true, new() { ["original.mp4"] = mp4 },
@@ -856,7 +864,7 @@ internal static class SharedSyncTransportTests
                 var history = fixture.Store.NativeMediaSourceHistory(peer);
                 await Tick();
                 TestAssert.That(history.SequenceEqual(fixture.Store.NativeMediaSourceHistory(peer)) && !fixture.HasUnexpectedFrame,
-                    "A consumed mixed WLAN choice started a second pass.");
+                    "An unchanged mixed WLAN choice started a second pass without a collection event.");
             }
         }
         finally
@@ -929,7 +937,8 @@ internal static class SharedSyncTransportTests
     }
 
     private static async Task VerifyPcImageAutomaticExport(PhoneCameraParentTests.Fixture fixture, TelefonCoordinator coordinator,
-        Func<Task<JsonObject>> read, Func<JsonObject, Task> send, Func<string, JsonObject, Task> control, Func<Task> heartbeat)
+        Func<Task<JsonObject>> read, Func<JsonObject, Task> send, Func<string, JsonObject, Task> control, Func<Task> heartbeat,
+        string? eventScenario = null, PersonalActorNativeSaveHost? nativeBook = null)
     {
         var peer = fixture.Peer.Id;
         var pcReceive = fixture.Store.ChangeNativeMediaReceiveConsent(peer,
@@ -987,6 +996,12 @@ internal static class SharedSyncTransportTests
         controls.ObserveRemote(DeviceFileControlEnvelope.Validate(await read().WaitAsync(deadline.Token),
             DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), desktop);
         await heartbeat();
+        if (eventScenario is not null)
+        {
+            await VerifyImageAutomaticEventsAsync(fixture, coordinator, read, send, control,
+                root, originals, deadline, controls, desktop, eventScenario, nativeBook!);
+            return;
+        }
         // Native preparation also does synchronous file I/O. Keep the
         // encrypted phone reader servicing heartbeats while it runs.
         var pass = Task.Run(() => coordinator.RunNativeMediaAutomaticOnceAsync(peer, deadline.Token), deadline.Token);
@@ -995,7 +1010,7 @@ internal static class SharedSyncTransportTests
         await coordinator.RunNativeMediaAutomaticOnceAsync(peer, CancellationToken.None);
         TestAssert.That(fixture.Store.NativeMediaSourceHistory(peer).Single() == retained && !fixture.HasUnexpectedFrame &&
             fixture.Store.ReadNativeMediaReceiveConsent(peer) == pcReceive,
-            "The same WLAN photo setting exported twice or changed PC RECEIVE.");
+            "An unchanged WLAN photo setting exported again without a collection event or changed PC RECEIVE.");
     }
 
     private static async Task VerifyFirstReceiveEntry(PhoneCameraParentTests.Fixture fixture, TelefonConnection connection,

@@ -390,6 +390,7 @@ internal sealed partial class TelefonCoordinator
         {
             ApplyMatchedNativeMediaPreferences(peerId, connection);
             ObserveOriginalAutomaticExport(peerId, connection);
+            RequestNativeMediaAutomaticRecheck(peerId, connection);
         }
         catch (Exception error) when (error is InvalidDataException or IOException or InvalidOperationException or CryptographicException)
         { /* Shared choices stay durable; a missing local authority HOLDs IO, not metadata. */ }
