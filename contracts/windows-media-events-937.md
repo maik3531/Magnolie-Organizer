@@ -6,6 +6,7 @@ Issue: <https://github.com/maik3531/Magnolie-Organizer/issues/937>
 
 Ausgangsbasis: `e002438e3594f0102c76f7ca9370ab6602b55584`.
 Arbeitszweig: `codex/issue-937-windows-media-events`.
+Review: <https://github.com/maik3531/Magnolie-Organizer/pull/953>.
 
 Der Patch verbindet native Änderungen in bereits ausdrücklich gewählten
 Windows-Quellordnern mit dem produktiven Dienst der Medienautomatik. Er betrifft
@@ -49,7 +50,10 @@ Nutzdatenbestand aufgenommen.
   zusammengefasst. Die vorhandene Worker-Lane bleibt alleiniger Besitzer der
   Übertragung. Die Sammelfrist ist kein Nachweis einer fertig geschriebenen Datei.
 - Die weiterhin gültige bewusste Auswahl bleibt für neue Arbeit erhalten.
-  Settings-ACKs prüfen nur die Bereitschaft und erzeugen keinen Inhaltsbefund.
+  Settings-ACKs und sichere Control-Echos prüfen nur die Bereitschaft einer
+  aktuellen PC-Exportauswahl und erzeugen keinen Inhaltsbefund. Eine eigene
+  Bereitschaftsrevision erhält ein Echo, das zwischen Freigabeprüfung und
+  Wartezustand eintrifft. Der Telefonimport behält seinen Intervallweg.
   Ein unveränderter Aufruf startet bei funktionierendem Beobachter keine weitere
   Runde. Bei Beobachterausfall bleibt die bestehende 30-Sekunden-Prüfung aktiv;
   sie versucht auch die native Beobachtung wiederherzustellen.
@@ -111,12 +115,55 @@ modellierten Überlaufmeldung auf. Die isolierte Schlussinventur-Editprobe
 modelliert die zuvor erreichte END-Grenze. Diese Teilproben sind zusätzlich zu
 den vollständigen Reader-/Übertragungsprüfungen einzuordnen.
 
+Ein eigenständiger Video-Folgeoffer nach einem neuen Video-Dateiereignis und
+der vollständige Offline-/Reconnect-Ereignisablauf sind durch die acht neuen
+Reader-Szenarien nicht unmittelbar abgedeckt. Die bestehende Fresh-Reader-
+Regression prüft ihren bisherigen Umfang. Für Android-MediaStore und das
+gemeinsame installierte Paketpaar ist weiterhin ein eigener Nachweis nötig.
+
 ## Prüfergebnisse
 
-Der gemeinsame lokale private Quelltesthost kompiliert ohne Warnungen und
-Fehler. Die zwei portablen Ereignisgruppen und der vorhandene
-Photo-Sync-Schedulertest bestanden. Native CI-Ergebnisse werden nach dem
-abgeschlossenen exakten Lauf ergänzt.
+Geprüfter Quellteststand: `b480f0ad7ab4e9136188b865243f9c768fa32959`.
+Der [gezielte Lauf 47827373307](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47827373307)
+vom 7. Dezember 2026 ist vollständig erfolgreich. Beide privaten Testhosts
+bauten ohne Warnungen oder Fehler. Der anschließende Dokumentationscommit
+ändert weder Produktquellen noch Tests.
+
+| Prüfblock | Windows 2022 | Ubuntu 24.04 |
+|---|---:|---:|
+| Neue Ereignisgruppen #937 | 19/19 | 2/2 portable |
+| Photo-Sync-Zeitplan | 1/1 | 1/1 |
+| Native Kanalmetadaten | 5/5 | 5/5 |
+| Nativer Dateitransport | 5/5 | 5/5 |
+| Bewusste gemischte WLAN-Automatik | 2/2 | – |
+| Original-PC-WLAN-Automatik | 4/4 | – |
+| Collection Producer | 7/7 | – |
+| Native Medienautomatik | 5/5 | – |
+| Original-WLAN-Automatik mit frischem Reader | 1/1 | – |
+| **Gesamt** | **49/49** | **13/13** |
+
+Die [Windows-Originalausgabe](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47827373307/job/146657066412)
+belegt diese Zeiten bis zum tatsächlichen Folgeangebot:
+
+| Szenario | Messbeginn | Folgeangebot |
+|---|---|---:|
+| Neue Datei nach ruhender, abgeschlossener Runde | Schreiben der neuen Datei | 12.268 ms |
+| Neue Datei während der Fotorunde | END der ursprünglichen Runde | 11.458 ms |
+| Neuer Fotohinweis während der gemischten Runde | END des ursprünglichen Videos | 13.847 ms |
+| Neue Datei nach regulärem Save desselben Buchs | Schreiben der neuen Datei | 12.409 ms |
+
+Alle vier Proben bestanden mit der unveränderten 20-Sekunden-Grenze; der
+30-Sekunden-Intervalllauf war noch nicht fällig. In den aktiven Fällen wurde
+der Hinweis bereits während des tatsächlichen Originaltransfers erzeugt und
+erst nach dessen Abschluss verwendet. Die Zeiten sind Beobachtungen dieses
+Quelltestlaufs und keine zugesicherte Latenz auf einem installierten Gerät.
+
+STOP, OFF, Buchwechsel, unveränderte Folgescans und Video-HOLD bestanden im
+echten Reader-/Loopablauf. Native Dateiedits mit gleicher Größe und mtime,
+Ordneridentität, Überlauf, unfertige Ergänzungen, ursprüngliche Rechte und
+offene Batch-Vorgänger sind in den ergänzenden Quellgruppen geprüft.
+Die [Ubuntu-Originalausgabe](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47827373307/job/146657065967)
+enthält ausschließlich die dafür vorgesehenen portablen Gruppen.
 
 ## Quellen für die Beobachtergrenze
 

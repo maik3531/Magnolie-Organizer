@@ -2,8 +2,10 @@
 
 ## Windows – Ereignisanbindung der Medienautomatik (#937)
 
-Arbeitszweig `codex/issue-937-windows-media-events`, Ausgangsbasis
-`e002438e3594f0102c76f7ca9370ab6602b55584`. Der produktive Automatikdienst
+Arbeitszweig `codex/issue-937-windows-media-events`, [PR #953](https://github.com/maik3531/Magnolie-Organizer/pull/953),
+Ausgangsbasis `e002438e3594f0102c76f7ca9370ab6602b55584`.
+Geprüfter Quellteststand `b480f0ad7ab4e9136188b865243f9c768fa32959`.
+Der produktive Automatikdienst
 erhält native Änderungsmeldungen aus den ausdrücklich gewählten Quellordnern.
 Die vorhandene 30-Sekunden-Ersatzprüfung bleibt bestehen. Hinweise werden
 zusammengefasst und erst nach dem tatsächlichen Ende der zugelassenen Runde
@@ -11,11 +13,17 @@ als Folgearbeit verwendet. Die native Schlussprüfung unterscheidet neue,
 noch unfertige Mitglieder von den unverändert geschützten Originalen.
 
 Der private C#-Quelltesthost kompiliert mit .NET 8.0.408 ohne Warnungen oder
-Fehler; die zwei portablen neuen Ereignisgruppen bestanden. Native
-Windows-Ereignis-, Originaltransfer- und Widerrufsprüfungen sind im gezielten
-Workflow vorbereitet und noch nicht als bestanden ausgewiesen. Die
-Notes-Watch-/Wire-Anbindung und die Abnahme installierter Direct-/Store-
-Pakete bleiben getrennte offene Teile von
+Fehler. Im [exakten CI-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47827373307)
+bestanden unter Windows alle 49 Gruppen (19 neue Ereignisgruppen und 30
+Regressionen), unter Ubuntu alle 13 portablen Gruppen. Tatsächliche
+Folgeangebote kamen nach 11.458–13.847 ms innerhalb der unveränderten
+20-Sekunden-Testgrenze vor dem 30-Sekunden-Intervall. Die aktiven Foto-/Video-
+Fälle messen ab dem vollständigen ursprünglichen END. STOP, OFF, Buchwechsel,
+unveränderter Bestand und Video-HOLD sind nativ geprüft.
+[Umfang und vollständiger Prüfnachweis](contracts/windows-media-events-937.md).
+Die Notes-Watch-/Wire-Anbindung, der vollständige Offline-/Reconnect-
+Ereignislauf und die Abnahme installierter Direct-/Store-Paketpaare bleiben
+die nächsten getrennten Schritte in
 [#937](https://github.com/maik3531/Magnolie-Organizer/issues/937).
 
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
