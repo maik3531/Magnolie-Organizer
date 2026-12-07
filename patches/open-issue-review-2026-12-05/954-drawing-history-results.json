@@ -1,0 +1,1927 @@
+{
+  "oldPass": 8,
+  "newPass": 88,
+  "total": 88,
+  "main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "sourceSha256": "34f34085925a2b55d451e8ae35e7d70c585c3ea6e9276166e9ed5f44623ec19b",
+  "candidateSha256": "8a4792d1ac654a6f1c80a3f5722eacd778c67d36dbfe8c53049d81c1aaba8891",
+  "oldNormalized": "429d120ab297228e9d423fe3b9c8fea95f51eff5b0ff992e2f04ff4be6709c78",
+  "newNormalized": "1f0adda3136d6b96c2465f4d3ca1d0cc1d4cd5b8897465f0b071fc037f5ecbf1",
+  "patchSha256": "99a6648ebeaed2917889a73420a60c1f0aee71c160d985c04fe1e07f9f9cddbe",
+  "roundtrip": "three existing files and new regression forward/reverse exact text",
+  "pins": [
+    {
+      "path": "magnolie-organizer/web/zeichenblatt.js",
+      "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "sha": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "projected": false,
+      "before": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "identical",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 2
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "phase": "redo",
+              "i": 2,
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "name": "mixedRotations",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 2,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "replace",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "clear",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "loaded",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "m": 2,
+              "actual": 4,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": false,
+          "failures": [
+            {
+              "n": 1,
+              "actual": 2,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "redo": false
+            }
+          ]
+        },
+        {
+          "name": "historyCap",
+          "pass": false,
+          "failures": [
+            {
+              "n": 105,
+              "actual": 105
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "identical",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "mixedRotations",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "replace",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "clear",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "loaded",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "historyCap",
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer/web/zeichenblatt.js",
+      "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "sha": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "projected": true,
+      "before": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "identical",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 2
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "phase": "redo",
+              "i": 2,
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "name": "mixedRotations",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 2,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "replace",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "clear",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "loaded",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "m": 2,
+              "actual": 4,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": false,
+          "failures": [
+            {
+              "n": 1,
+              "actual": 2,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "redo": false
+            }
+          ]
+        },
+        {
+          "name": "historyCap",
+          "pass": false,
+          "failures": [
+            {
+              "n": 105,
+              "actual": 105
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "identical",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "mixedRotations",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "replace",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "clear",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "loaded",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "historyCap",
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/zeichenblatt.js",
+      "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "sha": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "projected": false,
+      "before": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "identical",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 2
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "phase": "redo",
+              "i": 2,
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "name": "mixedRotations",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 2,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "replace",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "clear",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "loaded",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "m": 2,
+              "actual": 4,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": false,
+          "failures": [
+            {
+              "n": 1,
+              "actual": 2,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "redo": false
+            }
+          ]
+        },
+        {
+          "name": "historyCap",
+          "pass": false,
+          "failures": [
+            {
+              "n": 105,
+              "actual": 105
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "identical",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "mixedRotations",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "replace",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "clear",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "loaded",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "historyCap",
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/zeichenblatt.js",
+      "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "sha": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "projected": true,
+      "before": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "identical",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 2
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "phase": "redo",
+              "i": 2,
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "name": "mixedRotations",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 2,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "replace",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "clear",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "loaded",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "m": 2,
+              "actual": 4,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": false,
+          "failures": [
+            {
+              "n": 1,
+              "actual": 2,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "redo": false
+            }
+          ]
+        },
+        {
+          "name": "historyCap",
+          "pass": false,
+          "failures": [
+            {
+              "n": 105,
+              "actual": 105
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "identical",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "mixedRotations",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "replace",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "clear",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "loaded",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "historyCap",
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer/web/zeichenblatt.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "projected": false,
+      "before": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "identical",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 2
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "phase": "redo",
+              "i": 2,
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "name": "mixedRotations",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 2,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "replace",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "clear",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "loaded",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "m": 2,
+              "actual": 4,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": false,
+          "failures": [
+            {
+              "n": 1,
+              "actual": 2,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "redo": false
+            }
+          ]
+        },
+        {
+          "name": "historyCap",
+          "pass": false,
+          "failures": [
+            {
+              "n": 105,
+              "actual": 105
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "identical",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "mixedRotations",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "replace",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "clear",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "loaded",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "historyCap",
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer/web/zeichenblatt.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "projected": true,
+      "before": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "identical",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 2
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "phase": "redo",
+              "i": 2,
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "name": "mixedRotations",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 2,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "replace",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "clear",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "loaded",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "m": 2,
+              "actual": 4,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": false,
+          "failures": [
+            {
+              "n": 1,
+              "actual": 2,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "redo": false
+            }
+          ]
+        },
+        {
+          "name": "historyCap",
+          "pass": false,
+          "failures": [
+            {
+              "n": 105,
+              "actual": 105
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "identical",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "mixedRotations",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "replace",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "clear",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "loaded",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "historyCap",
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/zeichenblatt.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "projected": false,
+      "before": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "identical",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 2
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "phase": "redo",
+              "i": 2,
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "name": "mixedRotations",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 2,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "replace",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "clear",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "loaded",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "m": 2,
+              "actual": 4,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": false,
+          "failures": [
+            {
+              "n": 1,
+              "actual": 2,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "redo": false
+            }
+          ]
+        },
+        {
+          "name": "historyCap",
+          "pass": false,
+          "failures": [
+            {
+              "n": 105,
+              "actual": 105
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "identical",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "mixedRotations",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "replace",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "clear",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "loaded",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "historyCap",
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/zeichenblatt.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "projected": true,
+      "before": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "identical",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 2
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 3
+            },
+            {
+              "phase": "redo",
+              "i": 2,
+              "expected": 2,
+              "actual": 4
+            }
+          ]
+        },
+        {
+          "name": "mixedRotations",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 2,
+              "expected": 1,
+              "actual": 2
+            },
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "replace",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "clear",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": false,
+          "failures": [
+            {
+              "phase": "undo",
+              "i": 0,
+              "expected": 0,
+              "actual": 1
+            },
+            {
+              "phase": "redo",
+              "i": 1,
+              "expected": 1,
+              "actual": 2
+            }
+          ]
+        },
+        {
+          "name": "loaded",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "m": 2,
+              "actual": 4,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": false,
+          "failures": [
+            {
+              "n": 1,
+              "actual": 2,
+              "exact": false
+            }
+          ]
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": false,
+          "failures": [
+            {
+              "n": 2,
+              "redo": false
+            }
+          ]
+        },
+        {
+          "name": "historyCap",
+          "pass": false,
+          "failures": [
+            {
+              "n": 105,
+              "actual": 105
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "ordinary",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "rotate",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "identical",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "mixedRotations",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "replace",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "clear",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "selectionCutPaste",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "loaded",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "resizedAfterRestore",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "branchAfterUndo",
+          "pass": true,
+          "failures": []
+        },
+        {
+          "name": "historyCap",
+          "pass": true,
+          "failures": []
+        }
+      ]
+    }
+  ]
+}
