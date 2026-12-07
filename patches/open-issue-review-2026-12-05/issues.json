@@ -1507,15 +1507,22 @@
       "number": 891,
       "title": "Windows-ZIP-CI: Allgemeiner Selbsttest meldet fehlendes deutsches Windows-Wörterbuch",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/891",
-      "updated": "2026-12-03T15:51:06Z",
-      "comments": 6,
+      "updated": "2026-12-07T15:53:57Z",
+      "comments": 8,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
-      "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
-      "evidence": "",
-      "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "status": "Weiterhin relevant: alter Patch nicht integriert, aktualisierte vollständige Übertragung auf main textuell geprüft; native Wörterbuch-/Selbsttest-Paketabnahme offen",
+      "next": "Integrierten Kandidaten mit ursprünglichen C#-/PowerShell-/Build-/Release- und Lokalisierungsregressionen prüfen; geeigneter autorisierter Windows-Kontext, Exit 0 des echten --self-test am exakten ZIP; #884/#948 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/891#issuecomment-7487701808",
+      "history": {
+        "category": "patch_rebased_acceptance_open",
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/b79786a49b04c0aa423095bb8cd64e5eab8f6889/patches/open-issue-review-2026-12-05/891-dictionary-main.patch",
+        "remaining": "Main-Integration und erneute Regression; kein alter Release-/Privatpin-Patch, native Positivabnahme offen."
+      },
+      "review_level": "11/11 bestehende Dateien Git-blob-verifiziert und textuell vorwärts/rückwärts exakt; 5/5 neue Dateien Originalblobs; 15/15 Nicht-ARBEITSSTAND-Kandidatenblobs identisch; 10/10 statische Bedingungen; ursprünglicher CI-Log erneut gelesen, keine neue native/C#/PS-Ausführung",
+      "ownership": "Eigener Übertragungsumfang beendet (7487701808); vor Weiterarbeit Issue neu lesen; #884/#948 getrennt",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 892,
