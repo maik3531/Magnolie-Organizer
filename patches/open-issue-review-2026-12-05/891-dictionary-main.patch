@@ -1,0 +1,499 @@
+diff --git a/.github/workflows/windows.yml b/.github/workflows/windows.yml
+--- a/.github/workflows/windows.yml
++++ b/.github/workflows/windows.yml
+@@ -82,6 +82,11 @@
+       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+         with:
+           dotnet-version: "8.0.408"
++      - name: Deutsches Windows-Wörterbuch auf dem Baurechner prüfen
++        shell: pwsh
++        env:
++          HOSTED_TRANSPORT: ${{ github.event_name != 'workflow_dispatch' || !inputs.official_release }}
++        run: ./tests/dictionary-preflight/Invoke-Preflight.ps1 -HostedTransport:($env:HOSTED_TRANSPORT -eq 'true')
+       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+         with:
+           bun-version: "1.4.4"
+diff --git a/ARBEITSSTAND.md b/ARBEITSSTAND.md
+--- a/ARBEITSSTAND.md
++++ b/ARBEITSSTAND.md
+@@ -1,3 +1,15 @@
+ # Aktueller Arbeitsstand
+ 
++## Windows-Wörterbuch in der ZIP-CI – #891
++
++Der noch nicht in main integrierte Patch `d51a45ce` unterscheidet ein
++fehlendes deutsches Windows-Wörterbuch (Exit 2) von einem Prüferfehler
++(Exit 1). Der Vorschlag bindet den regulären Selbsttest an das entpackte
++ZIP und protokolliert dessen Hash sowie den Prozess-Exitcode. Der
++historische Windows-2022-Transportlauf war BLOCKED, keine native
++Paketabnahme. Die Übertragung auf die aktuelle Basis ist in
++[#891](https://github.com/maik3531/Magnolie-Organizer/issues/891)
++dokumentiert; integrierte Regressionen und die native Positivabnahme
++der endgültigen Paketbytes bleiben offen.
++
+ ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
+diff --git a/magnolie-organizer-windows/.github/workflows/windows.yml b/magnolie-organizer-windows/.github/workflows/windows.yml
+--- a/magnolie-organizer-windows/.github/workflows/windows.yml
++++ b/magnolie-organizer-windows/.github/workflows/windows.yml
+@@ -23,6 +23,11 @@
+       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+         with:
+           dotnet-version: "8.0.408"
++      - name: Deutsches Windows-Wörterbuch auf dem Baurechner prüfen
++        shell: pwsh
++        env:
++          HOSTED_TRANSPORT: ${{ github.event_name != 'workflow_dispatch' || !inputs.official_release }}
++        run: ./tests/dictionary-preflight/Invoke-Preflight.ps1 -HostedTransport:($env:HOSTED_TRANSPORT -eq 'true')
+       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+         with:
+           bun-version: "1.2.20"
+diff --git a/magnolie-organizer-windows/SelfTest.cs b/magnolie-organizer-windows/SelfTest.cs
+--- a/magnolie-organizer-windows/SelfTest.cs
++++ b/magnolie-organizer-windows/SelfTest.cs
+@@ -59,8 +59,8 @@
+                     Directory.GetFiles(Path.Combine(web, "i18n"), "*.js").Length == 19,
+                 "19 Übersetzungskataloge");
+ 
+-            var spelling = WindowsSpellChecker.Check("Haus", "de");
+-            Require(spelling.Correct, "deutsche Windows-Rechtschreibprüfung");
++            var dictionaryExit = WindowsSpellChecker.ProbeGermanDictionary(WindowsSpellChecker.Check, Console.Out, Console.Error);
++            if (dictionaryExit != 0) return dictionaryExit;
+ 
+ #if WINDOWS
+             var audioOutputs = Task.Run(() => new WindowsAudioOutputs().VerifyUnchangedMuteWrite()).GetAwaiter().GetResult();
+diff --git a/magnolie-organizer-windows/WindowsSpellChecker.cs b/magnolie-organizer-windows/WindowsSpellChecker.cs
+--- a/magnolie-organizer-windows/WindowsSpellChecker.cs
++++ b/magnolie-organizer-windows/WindowsSpellChecker.cs
+@@ -4,54 +4,91 @@
+ 
+ namespace MagnolieOrganizer.Windows;
+ 
++internal sealed class WindowsDictionaryMissingException(string message) : InvalidOperationException(message) { }
++
+ internal static class WindowsSpellChecker
+ {
+-    internal static (bool Correct, string[] Suggestions) Check(string word, string language)
++    internal static (bool Correct, string[] Suggestions, string LanguageTag) Check(string word, string language)
+     {
+-        var checker = Create(language);
++        var checker = Create(language, out var languageTag);
+         object? errors = null;
+         object? suggestions = null;
++        object? error = null;
+         try
+         {
+-            Throw(checker.Check(word, out var errorEnumerator));
++            RequireSuccess(checker.Check(word, out var errorEnumerator));
+             errors = errorEnumerator;
+-            var result = errorEnumerator.Next(out var error);
+-            if (error is null || result != 0) return (true, Array.Empty<string>());
+-            Marshal.FinalReleaseComObject(error);
++            var result = errorEnumerator.Next(out error);
++            if (!HasSpellingError(result, error)) return (true, Array.Empty<string>(), languageTag);
+             Throw(checker.Suggest(word, out var suggestionEnumerator));
+             suggestions = suggestionEnumerator;
+             var values = new List<string>();
+             var buffer = new string[1];
+             while (values.Count < 8 && suggestionEnumerator.Next(1, buffer, nint.Zero) == 0)
+                 if (!string.IsNullOrWhiteSpace(buffer[0]) && !buffer[0].Equals(word, StringComparison.Ordinal) && !values.Contains(buffer[0], StringComparer.Ordinal))
+                     values.Add(buffer[0]);
+-            return (false, values.ToArray());
++            return (false, values.ToArray(), languageTag);
+         }
+         finally
+         {
+-            Release(suggestions); Release(errors); Release(checker);
++            Release(suggestions); Release(error); Release(errors); Release(checker);
++        }
++    }
++
++    internal static bool HasSpellingError(int result, object? error)
++    {
++        if (result == 1 && error is null) return false; // S_FALSE: enumeration exhausted.
++        RequireSuccess(result);
++        if (error is null) throw new InvalidOperationException("IEnumSpellingError.Next returned S_OK without an error object.");
++        return true;
++    }
++
++    internal static int ProbeGermanDictionary(
++        Func<string, string, (bool Correct, string[] Suggestions, string LanguageTag)> check,
++        TextWriter output, TextWriter diagnostics)
++    {
++        try
++        {
++            var result = check("Haus", "de");
++            if (!result.Correct)
++            {
++                diagnostics.WriteLine($"ERROR language={result.LanguageTag} word=Haus rejected");
++                return 1;
++            }
++            output.WriteLine($"READY language={result.LanguageTag} word=Haus");
++            return 0;
++        }
++        catch (WindowsDictionaryMissingException error)
++        {
++            diagnostics.WriteLine($"BLOCKED candidates={string.Join(",", LanguageCandidates("de").Distinct())} {error.Message}");
++            return 2;
++        }
++        catch (Exception error)
++        {
++            diagnostics.WriteLine($"ERROR language=de word=Haus {error.GetType().Name} (0x{error.HResult:X8}): {error.Message}");
++            return 1;
+         }
+     }
+ 
+     internal static void Add(string word, string language)
+     {
+-        var checker = Create(language);
++        var checker = Create(language, out _);
+         try { Throw(checker.Add(word)); }
+         finally { Release(checker); }
+     }
+ 
+-    private static ISpellChecker Create(string language)
++    private static ISpellChecker Create(string language, out string languageTag)
+     {
+         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException(T("Windows spell checking is available only on Windows."));
+         var factory = (ISpellCheckerFactory)(object)new SpellCheckerFactoryCom();
+         try
+         {
+-            var candidate = SupportedLanguage(language, candidate =>
++            languageTag = SupportedLanguage(language, candidate =>
+             {
+-                Throw(factory.IsSupported(candidate, out var supported));
++                RequireSuccess(factory.IsSupported(candidate, out var supported));
+                 return supported;
+             });
+-            Throw(factory.CreateSpellChecker(candidate, out var checker));
++            RequireSuccess(factory.CreateSpellChecker(languageTag, out var checker));
+             return checker;
+         }
+         finally { Release(factory); }
+@@ -69,15 +106,21 @@
+     // The same language selection boundary is testable without creating COM objects.
+     internal static string SupportedLanguage(string language, Func<string, bool> isSupported)
+     {
+-        foreach (var candidate in LanguageCandidates(language))
++        foreach (var candidate in LanguageCandidates(language).Distinct(StringComparer.OrdinalIgnoreCase))
+             if (isSupported(candidate)) return candidate;
+-        throw new InvalidOperationException(T("No Windows dictionary is installed for this language."));
++        throw new WindowsDictionaryMissingException(T("No Windows dictionary is installed for this language."));
+     }
+ 
+     private static string T(string message) => NativeLocalization.Gettext(message);
+ 
++    private static void RequireSuccess(int result)
++    {
++        Throw(result);
++        if (result != 0) throw new InvalidOperationException($"Unexpected Windows spell checker HRESULT 0x{result:X8}.");
++    }
++
+     private static void Throw(int result) { if (result < 0) Marshal.ThrowExceptionForHR(result); }
+-    private static void Release(object? value) { if (value is not null && Marshal.IsComObject(value)) Marshal.FinalReleaseComObject(value); }
++    private static void Release(object? value) { if (OperatingSystem.IsWindows() && value is not null && Marshal.IsComObject(value)) Marshal.FinalReleaseComObject(value); }
+ 
+     [ComImport, Guid("7AB36653-1796-484B-BDFA-E74F1DB7C1DC")]
+     private sealed class SpellCheckerFactoryCom { }
+diff --git a/magnolie-organizer-windows/build/Build.ps1 b/magnolie-organizer-windows/build/Build.ps1
+--- a/magnolie-organizer-windows/build/Build.ps1
++++ b/magnolie-organizer-windows/build/Build.ps1
+@@ -251,7 +251,6 @@
+     [IO.File]::WriteAllText((Join-Path $publish "build-config.json"), ($config | ConvertTo-Json -Compress), [Text.Encoding]::ASCII)
+     Invoke-NativeCommand "bun" @((Join-Path $buildRoot "installer/VerifyBuildConfig.js"), (Join-Path $publish "build-config.json"))
+ 
+-    $app = Join-Path $publish "Magnolie Organizer.exe"
+     if ($official) {
+         # Only explicitly owned outputs are signed. Never replace vendor signatures.
+         # Native phone sidecars have already been signed BEFORE embedding.
+@@ -277,7 +276,16 @@
+             "artifactTrust=UNSIGNED"
+         ) -join "`n"
+         [IO.File]::WriteAllText((Join-Path $publish "WINDOWS-RUNTIME-UNVERIFIED.txt"), "$marker`n", [Text.Encoding]::ASCII)
+-    } else {
++    }
++    Assert-BinaryPayloadFiles $publish
++    New-DeterministicZip $publish $zipStage
++    Assert-BinaryArchiveBuildConfig $zipStage $hash
++    $zipAudit = Join-Path $stage "zip-audit"
++    [IO.Compression.ZipFile]::ExtractToDirectory($zipStage, $zipAudit)
++    Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--artifact", $publish, $zipAudit)
++    if (-not ($CrossCompile -or $HostedTransport)) {
++        $app = Join-Path $zipAudit "Magnolie Organizer.exe"
++        Write-Host "Windows-Selbsttests aus ZIP SHA256=$((Get-FileHash -LiteralPath $zipStage -Algorithm SHA256).Hash)"
+         if ($official) {
+             Invoke-WindowsApplicationSelfTest $app '--packaging-self-test'
+         }
+@@ -286,12 +294,6 @@
+             "--configuration", "Release", "--", "--report", (Join-Path $stage "gui-preflight.json"),
+             "--run", $app, "--ui-self-test")
+     }
+-    Assert-BinaryPayloadFiles $publish
+-    New-DeterministicZip $publish $zipStage
+-    Assert-BinaryArchiveBuildConfig $zipStage $hash
+-    $zipAudit = Join-Path $stage "zip-audit"
+-    [IO.Compression.ZipFile]::ExtractToDirectory($zipStage, $zipAudit)
+-    Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--artifact", $publish, $zipAudit)
+ 
+     if ($BuildInstaller -or $official -or $CrossCompile) {
+         $makensisCommand = if ($CrossCompile) { Get-Command makensis -ErrorAction SilentlyContinue } else { Get-Command makensis.exe -ErrorAction SilentlyContinue }
+diff --git a/magnolie-organizer-windows/build/Release.Common.ps1 b/magnolie-organizer-windows/build/Release.Common.ps1
+--- a/magnolie-organizer-windows/build/Release.Common.ps1
++++ b/magnolie-organizer-windows/build/Release.Common.ps1
+@@ -272,10 +272,13 @@
+     # PowerShell can return from invoking a WinExe before its process exits.
+     $startInfo = [Diagnostics.ProcessStartInfo]::new($FilePath, $TestSwitch)
+     $startInfo.UseShellExecute = $false
++    $startInfo.WorkingDirectory = Split-Path -Parent $FilePath
++    Write-Host "Start: `"$FilePath`" $TestSwitch"
+     $process = [Diagnostics.Process]::Start($startInfo)
+     try {
+         $process.WaitForExit()
+         $exitCode = $process.ExitCode
++        Write-Host "$TestSwitch Prozess-Exitcode=$exitCode"
+         if ($exitCode -ne 0) {
+             $error = [InvalidOperationException]::new("Windows-Selbsttest fehlgeschlagen: $TestSwitch (Exitcode $exitCode)")
+             $error.Data["Command"] = $FilePath
+diff --git a/magnolie-organizer-windows/tests/CoreTests.csproj b/magnolie-organizer-windows/tests/CoreTests.csproj
+--- a/magnolie-organizer-windows/tests/CoreTests.csproj
++++ b/magnolie-organizer-windows/tests/CoreTests.csproj
+@@ -191,6 +191,7 @@
+     <Compile Include="..\PhotoDestinationPaths.cs" Link="PhotoDestinationPaths.cs" />
+     <Compile Remove="callstate\**\*.cs" />
+     <Compile Remove="cycle-forecast\**\*.cs" />
++    <Compile Remove="dictionary-preflight\**\*.cs" />
+     <Compile Remove="gui-preflight\**\*.cs" />
+     <Compile Remove="notification-uninstall\**\*.cs" />
+     <Compile Remove="kde-media-native\**\*.cs" />
+diff --git a/magnolie-organizer-windows/tests/README.md b/magnolie-organizer-windows/tests/README.md
+--- a/magnolie-organizer-windows/tests/README.md
++++ b/magnolie-organizer-windows/tests/README.md
+@@ -130,7 +130,7 @@
+ stehen im nativen Bericht; die anschließende Anwendung prüft weiterhin ihre
+ eigenen tatsächlichen Fenstergrößen.
+ 
+-`build/Build.ps1` führt im regulären Windows-Bau nach dem Publish
++`build/Build.ps1` führt im regulären Windows-Bau aus dem entpackten ZIP
+ `--self-test` und `--ui-self-test` aus, im offiziellen Bau zusätzlich
+ `--packaging-self-test`. Der Bau wartet auf den tatsächlichen Prozess-Exitcode.
+ Den UI-Test startet die paketexterne Vorprüfung; ein blockierter oder
+@@ -139,6 +139,18 @@
+ hält das MainForm-HWND über wiederholtes Hide/Restore stabil, rauchtestet DWM
+ und bereitet eine native NotifyIcon-Benachrichtigung ohne eigene Popup-Form vor.
+ 
++Die Windows-CI führt auf dem Baurechner zuerst
++`tests/dictionary-preflight/Invoke-Preflight.ps1` aus. Die Probe verwendet
++dieselbe Windows-Rechtschreibprüfung wie der Organizer und prüft das Wort
++„Haus“. `READY` (0) protokolliert das gewählte deutsche Wörterbuch.
++`BLOCKED` (2) bedeutet, dass Windows für keine der geprüften deutschen
++Sprachkennungen ein Wörterbuch anbietet. Nur der unsignierte Transportbau
++darf dann mit einer Warnung fortfahren. `ERROR` (1), etwa bei einem
++Providerfehler oder abgelehntem Testwort, stoppt auch den Transportbau.
++Beim allgemeinen Selbsttest stehen der ZIP-Hash, der Aufruf und der
++tatsächliche Prozess-Exitcode im Bauprotokoll. Die VM schreibt den
++Exitcode in `vm-result.json` und meldet bei einem Fehlschlag einen Fehler.
++
+ Der gehostete CI-Aufruf `-HostedTransport` prüft das Quellarchiv, die Kern-
+ und Webtests und den Paketinhalt, führt aber keine Anwendungsselbsttests aus.
+ Er erzeugt nur ein unsigniertes, nicht hochgeladenes ZIP. Das ZIP enthält wie
+diff --git a/magnolie-organizer-windows/tests/dictionary-preflight/DictionaryPreflight.csproj b/magnolie-organizer-windows/tests/dictionary-preflight/DictionaryPreflight.csproj
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/dictionary-preflight/DictionaryPreflight.csproj
+@@ -0,0 +1,14 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
++  </PropertyGroup>
++  <ItemGroup>
++    <Compile Include="Program.cs" />
++    <Compile Include="../../WindowsSpellChecker.cs" Link="WindowsSpellChecker.cs" />
++    <InternalsVisibleTo Include="DictionaryPreflightTests" />
++  </ItemGroup>
++</Project>
+diff --git a/magnolie-organizer-windows/tests/dictionary-preflight/Invoke-Preflight.ps1 b/magnolie-organizer-windows/tests/dictionary-preflight/Invoke-Preflight.ps1
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/dictionary-preflight/Invoke-Preflight.ps1
+@@ -0,0 +1,19 @@
++param([switch] $HostedTransport)
++$ErrorActionPreference = 'Stop'
++# The probe has a documented nonzero result for a missing prerequisite.
++$PSNativeCommandUseErrorActionPreference = $false
++
++dotnet run --project (Join-Path $PSScriptRoot 'policy-tests/DictionaryPreflightTests.csproj') -c Release
++if ($LASTEXITCODE -ne 0) { throw "Wörterbuch-Regeltests fehlgeschlagen (Exitcode $LASTEXITCODE)." }
++dotnet build (Join-Path $PSScriptRoot 'DictionaryPreflight.csproj') -c Release
++if ($LASTEXITCODE -ne 0) { throw "Wörterbuch-Vorprüfer konnte nicht gebaut werden (Exitcode $LASTEXITCODE)." }
++
++$probe = Join-Path $PSScriptRoot 'bin/Release/net8.0/DictionaryPreflight.dll'
++dotnet $probe
++$probeExit = $LASTEXITCODE
++Write-Host "DictionaryPreflight.dll (Windows $([Environment]::OSVersion.Version), Prozess-Exitcode $probeExit)"
++if ($probeExit -eq 2 -and $HostedTransport) {
++    Write-Warning 'BLOCKED: Deutsches Windows-Wörterbuch fehlt. Nur der unsignierte Transportbau darf fortfahren. Die Paketlaufzeit ist ungeprüft.'
++    exit 0
++}
++exit $probeExit
+diff --git a/magnolie-organizer-windows/tests/dictionary-preflight/Program.cs b/magnolie-organizer-windows/tests/dictionary-preflight/Program.cs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/dictionary-preflight/Program.cs
+@@ -0,0 +1,21 @@
++namespace MagnolieOrganizer.Windows;
++
++internal static class Program
++{
++    [STAThread]
++    private static int Main(string[] args)
++    {
++        if (args.Length != 0)
++        {
++            Console.WriteLine("ERROR DictionaryPreflight takes no arguments.");
++            return 1;
++        }
++        return WindowsSpellChecker.ProbeGermanDictionary(WindowsSpellChecker.Check, Console.Out, Console.Out);
++    }
++}
++
++// The standalone probe needs no application profile or translation catalog.
++internal static class NativeLocalization
++{
++    internal static string Gettext(string message) => message;
++}
+diff --git a/magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/DictionaryPreflightTests.csproj b/magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/DictionaryPreflightTests.csproj
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/DictionaryPreflightTests.csproj
+@@ -0,0 +1,11 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../DictionaryPreflight.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/Program.cs b/magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/Program.cs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/Program.cs
+@@ -0,0 +1,59 @@
++using System.Globalization;
++using System.Runtime.InteropServices;
++using MagnolieOrganizer.Windows;
++
++CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-AT");
++var visited = new List<string>();
++Check("regional fallback", WindowsSpellChecker.SupportedLanguage("de", tag =>
++{
++    visited.Add(tag);
++    return tag == "de";
++}) == "de" && visited.SequenceEqual(new[] { "de-AT", "de-DE", "de" }));
++
++ExpectProbe("accepted", 0, "READY language=de-AT word=Haus", (word, language) =>
++{
++    if (word != "Haus" || language != "de") throw new Exception("Unexpected probe input");
++    return (true, [], "de-AT");
++});
++ExpectProbe("word rejected", 1, "ERROR language=de-DE word=Haus rejected", (_, _) => (false, [], "de-DE"));
++ExpectProbe("unavailable", 2, "BLOCKED candidates=de-AT,de-DE,de", (_, language) =>
++{
++    WindowsSpellChecker.SupportedLanguage(language, tag => tag == "en-US");
++    throw new Exception("English must not satisfy the German probe");
++});
++ExpectProbe("factory fault", 1, "ERROR", (_, language) =>
++{
++    WindowsSpellChecker.SupportedLanguage(language, _ => throw new COMException("factory fault"));
++    throw new Exception("Expected factory fault");
++});
++ExpectProbe("matching message alone", 1, "ERROR", (_, _) =>
++    throw new InvalidOperationException("No Windows dictionary is installed for this language."));
++
++Check("S_FALSE/end", !WindowsSpellChecker.HasSpellingError(1, null));
++Check("S_OK/error", WindowsSpellChecker.HasSpellingError(0, new object()));
++foreach (var (name, hresult, value) in new (string, int, object?)[]
++{
++    ("E_FAIL", unchecked((int)0x80004005), null), ("S_OK/null", 0, null),
++    ("S_FALSE/object", 1, new object()), ("unexpected success", 9, null)
++})
++{
++    ExpectProbe(name, 1, "ERROR", (_, _) =>
++        (!WindowsSpellChecker.HasSpellingError(hresult, value), [], "de-DE"));
++}
++
++static void ExpectProbe(string name, int expectedExit, string prefix,
++    Func<string, string, (bool Correct, string[] Suggestions, string LanguageTag)> check)
++{
++    using var output = new StringWriter();
++    using var diagnostics = new StringWriter();
++    var code = WindowsSpellChecker.ProbeGermanDictionary(check, output, diagnostics);
++    var (reported, silent) = expectedExit == 0 ? (output, diagnostics) : (diagnostics, output);
++    Check(name, code == expectedExit && reported.ToString().StartsWith(prefix, StringComparison.Ordinal) &&
++        silent.ToString() == string.Empty);
++}
++
++static void Check(string name, bool success)
++{
++    if (!success) throw new Exception($"Failed: {name}");
++    Console.WriteLine($"PASS fixture: {name}");
++}
+diff --git a/magnolie-organizer-windows/tests/release-audit.js b/magnolie-organizer-windows/tests/release-audit.js
+--- a/magnolie-organizer-windows/tests/release-audit.js
++++ b/magnolie-organizer-windows/tests/release-audit.js
+@@ -221,7 +221,6 @@
+ for (const token of [".release-staging-", "New-DeterministicZip", "Enter-ReleaseLock", "Sign-Official", "MAGNOLIE_SIGNTOOL", "--packaging-self-test", "Write-ReleaseChecksums", "Assert-SourceArchive", "Assert-BinaryArchiveBuildConfig", "AuditWebPayload.js", '"--publish", $buildRoot, $publish', '"--artifact", $publish, $zipAudit', "BuildSource.ps1", "sourceForRelease", "installerName", "Signing.Common.ps1", 'Move-Item -LiteralPath $unsignedSetupStage', "CreateInstallerBuildRecord.js", "installerRecordName", "CrossCompile", "WINDOWS-RUNTIME-UNVERIFIED.txt", "windowsRuntimeVerified=false", "windowsVmValidationRequired=true", "artifactTrust=UNSIGNED", "AuditInstaller.js", "NSISDIR", "/tmp/opencode/nsis-root/usr/bin/makensis", "Binärausgabe benötigt MAGNOLIE_CONTRIBUTOR_HASH"]) if (!build.includes(token)) fail(`Build-Invariante fehlt: ${token}`);
+ for (const token of ['ExtractToDirectory($sourceForRelease, $sourceProjection)', 'Push-Location $buildRoot', 'MAGNOLIE_LINUX_SOURCE']) if (!build.includes(token)) fail(`Verified source projection missing: ${token}`);
+ if (build.includes(".SignerCertificate.Subject.Contains(")) fail("Build akzeptiert Herausgeber-Teiltreffer");
+-if (!/if \(\$CrossCompile -or \$HostedTransport\)[\s\S]*?else \{[\s\S]*?--packaging-self-test[\s\S]*?--self-test[\s\S]*?--ui-self-test[\s\S]*?\}/.test(build)) fail("Cross-/Transport-Bau grenzt Windows-Laufzeittests nicht eindeutig ab");
+ if (!build.includes('if ($HostedTransport -and ($official -or $BuildInstaller -or $CrossCompile))') ||
+     !build.includes('if ($HostedTransport -and $signingRequested.Count)'))
+   fail("Transportmodus ist nicht eindeutig von Installer und Signierung getrennt");
+@@ -230,10 +229,15 @@
+     !build.includes('"-DINSTALLER_FILENAME=$canonicalInstallerName"')) fail("Offizieller und Cross-Bau verwenden nicht denselben kanonischen Installernamen");
+ if (/canonicalInstallerName\.Replace\([^\r\n]*UNSIGNED/.test(build)) fail("PowerShell-Bau erzeugt weiterhin einen -UNSIGNED-Ausgabenamen");
+ if (!/\$unsignedSetupStage = if \(\$official\)[^\r\n]*\.unsigned-[^\r\n]*else \{ \$setupStage \}/.test(build)) fail("Offizielles unsigniertes Staging ist nicht vom kanonischen Ausgabenamen getrennt");
+-const runtimeCrossBranch = build.indexOf("if ($CrossCompile -or $HostedTransport) {", build.indexOf("$app ="));
+-const runtimeNormalBranch = build.indexOf("    } else {", runtimeCrossBranch);
+-const markerWrite = build.indexOf("WINDOWS-RUNTIME-UNVERIFIED.txt");
+-if (runtimeCrossBranch < 0 || markerWrite < runtimeCrossBranch || markerWrite > runtimeNormalBranch) fail("Laufzeitmarker ist nicht auf Cross-/Transport-Bau begrenzt");
++const transportBlock = build.match(/if \(\$CrossCompile -or \$HostedTransport\) \{([\s\S]*?)^    \}/m)?.[1] || "";
++if (!transportBlock.includes("WINDOWS-RUNTIME-UNVERIFIED.txt")) fail("Laufzeitmarker fehlt im Cross-/Transport-Bau");
++const nativeBlock = build.match(/if \(-not \(\$CrossCompile -or \$HostedTransport\)\) \{([\s\S]*?)^    \}/m)?.[1] || "";
++if (!nativeBlock.includes('$app = Join-Path $zipAudit "Magnolie Organizer.exe"') ||
++    !nativeBlock.includes("Invoke-WindowsApplicationSelfTest $app '--self-test'") ||
++    !nativeBlock.includes("--packaging-self-test") || !nativeBlock.includes("--ui-self-test") ||
++    build.indexOf('ExtractToDirectory($zipStage, $zipAudit)') < 0 ||
++    build.indexOf(nativeBlock) < build.indexOf('ExtractToDirectory($zipStage, $zipAudit)'))
++  fail("Reguläre Windows-Selbsttests müssen das entpackte ZIP nach der Extraktion prüfen");
+ const common = read("build/Release.Common.ps1");
+ for (const token of ["Sort-Object", "LastWriteTime", "ExternalAttributes", ".rollback", "Invoke-NativeCommand", '$LASTEXITCODE', '$backedUp', '$installed', "Assert-SourceArchive", "Remove-StaleUnsignedInstallers", "Setup-x64-UNSIGNED"] ) if (!common.includes(token)) fail(`Archiv/Ersetzungs-Invariante fehlt: ${token}`);
+ for (const token of ["Get-ReleaseSourceFiles", "-Force", "excludedDirectories", ".release-staging-*", "Compare-Object", "SHA256"] ) if (!common.includes(token)) fail(`Quellenenumerations-/Hash-Invariante fehlt: ${token}`);
+diff --git a/magnolie-organizer-windows/vm/StartTest.ps1 b/magnolie-organizer-windows/vm/StartTest.ps1
+--- a/magnolie-organizer-windows/vm/StartTest.ps1
++++ b/magnolie-organizer-windows/vm/StartTest.ps1
+@@ -50,6 +50,8 @@
+     Timestamp = (Get-Date).ToString("o")
+     Windows = [Environment]::OSVersion.VersionString
+     Is64BitOperatingSystem = [Environment]::Is64BitOperatingSystem
++    SelfTestArgument = "--self-test"
++    SelfTestStatus = switch ($selfTest.ExitCode) { 0 { "Passed" } 2 { "BlockedMissingGermanDictionary" } default { "Failed" } }
+     SelfTestExitCode = $selfTest.ExitCode
+     SelfTestError = if ($selfTestError) { $selfTestError.Trim() } else { "" }
+     Branding = $branding
+@@ -82,6 +84,9 @@
+ powercfg.exe /change monitor-timeout-ac 0 | Out-Null
+ powercfg.exe /change standby-timeout-ac 0 | Out-Null
+ 
++if ($selfTest.ExitCode -ne 0) {
++    throw "Allgemeiner Windows-Selbsttest --self-test fehlgeschlagen (Exitcode $($selfTest.ExitCode)). Siehe $result."
++}
+ if ($branding -ceq "official" -and $packagingSelfTest.ExitCode -ne 0) {
+     throw "Offizieller Packaging-Selbsttest fehlgeschlagen (Exitcode $($packagingSelfTest.ExitCode))."
+ }

@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-07",
+  "base": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "originalCandidate": "d51a45ce92a2aefa605efbfa304982ed26e45862",
+  "patchGitBlob": "a421a3c5168ed6612be2d3bbac4b00edfca2f718",
+  "patchBytes": 27965,
+  "files": [
+    {
+      "path": ".github/workflows/windows.yml",
+      "base": "6b595834a72afe952d4f3351c32d765a6f02aa72",
+      "originalCandidate": "8d7f8c022df1e65d84e0527643632b72f6a5e003",
+      "result": "8d7f8c022df1e65d84e0527643632b72f6a5e003",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "ARBEITSSTAND.md",
+      "base": "37b59184771d87f1014f5e7ff1b16470a5481b66",
+      "originalCandidate": "6911818cf03b1610855f6773666b1484015f3765",
+      "result": "bf09247bbe897b13ba281c5c4fe084434e7565ef",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": false,
+      "docAdapted": true
+    },
+    {
+      "path": "magnolie-organizer-windows/.github/workflows/windows.yml",
+      "base": "21b35cebf6c8beb96339bcd632626e45ae0cb623",
+      "originalCandidate": "57d757a951e986e35f6f5124b4ead9c2d7fa0b2e",
+      "result": "57d757a951e986e35f6f5124b4ead9c2d7fa0b2e",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "magnolie-organizer-windows/SelfTest.cs",
+      "base": "fd9ab03eb215b86f38dbf92f4926c2c87da1bff5",
+      "originalCandidate": "c8ccb4f517a2318582805856f58d22cba7cd3587",
+      "result": "c8ccb4f517a2318582805856f58d22cba7cd3587",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "magnolie-organizer-windows/WindowsSpellChecker.cs",
+      "base": "05d14e9b545cf0300ffb0ad866f691fbcd193a6b",
+      "originalCandidate": "7b51bfea385ed5621218108c3a249bfaada71fe4",
+      "result": "7b51bfea385ed5621218108c3a249bfaada71fe4",
+      "hunks": 2,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "magnolie-organizer-windows/build/Build.ps1",
+      "base": "488d5323fc36128ac0c511b39152aa8d8c0c7cd8",
+      "originalCandidate": "b3ce737cf28805831bd0520c1067733429573d83",
+      "result": "b3ce737cf28805831bd0520c1067733429573d83",
+      "hunks": 3,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "magnolie-organizer-windows/build/Release.Common.ps1",
+      "base": "78c95e9b3641e264b571bb36233907f909de79f6",
+      "originalCandidate": "3ccc378eea39e94529b4e97237dd95d90b538d3c",
+      "result": "3ccc378eea39e94529b4e97237dd95d90b538d3c",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/CoreTests.csproj",
+      "base": "37a5d79c659653a5fc5190d721895547378b8c5a",
+      "originalCandidate": "c0442120e7321473070883d4660d84c6c85f59a1",
+      "result": "c0442120e7321473070883d4660d84c6c85f59a1",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/README.md",
+      "base": "3243c7cefa1eef8b170a19d85a0890250b901993",
+      "originalCandidate": "3b8e3cd960bf083d3dbde911baf2e218309b43ed",
+      "result": "3b8e3cd960bf083d3dbde911baf2e218309b43ed",
+      "hunks": 2,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/dictionary-preflight/DictionaryPreflight.csproj",
+      "base": null,
+      "originalCandidate": "7653e90c96af4e5e7ba6ba9908d618e0c9b62d23",
+      "result": "7653e90c96af4e5e7ba6ba9908d618e0c9b62d23",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/dictionary-preflight/Invoke-Preflight.ps1",
+      "base": null,
+      "originalCandidate": "ccb8868495c3489ae267b1545f12ab576dd1b0c1",
+      "result": "ccb8868495c3489ae267b1545f12ab576dd1b0c1",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/dictionary-preflight/Program.cs",
+      "base": null,
+      "originalCandidate": "5c9bdfd0d0a49ff97b85d22503661817a2bf4c34",
+      "result": "5c9bdfd0d0a49ff97b85d22503661817a2bf4c34",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/DictionaryPreflightTests.csproj",
+      "base": null,
+      "originalCandidate": "edea0487b2c349d0ce8f4eb40d4de4b4809a0028",
+      "result": "edea0487b2c349d0ce8f4eb40d4de4b4809a0028",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/Program.cs",
+      "base": null,
+      "originalCandidate": "7f533dccd9568e7a5936f328fe7e5a8dbb5e3f85",
+      "result": "7f533dccd9568e7a5936f328fe7e5a8dbb5e3f85",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/release-audit.js",
+      "base": "369a7b00e5bf47d5b75c38906df1722370a0adbb",
+      "originalCandidate": "e48fc9053d531a0011a5b3ea4e3a079ff28cdfcc",
+      "result": "e48fc9053d531a0011a5b3ea4e3a079ff28cdfcc",
+      "hunks": 2,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    },
+    {
+      "path": "magnolie-organizer-windows/vm/StartTest.ps1",
+      "base": "db243fefa649b7046aa4c1431ca957f0e88ff7ba",
+      "originalCandidate": "363f19e85a2c0ae174aa6cbf0c6e293945f5cf8f",
+      "result": "363f19e85a2c0ae174aa6cbf0c6e293945f5cf8f",
+      "hunks": 2,
+      "forward": true,
+      "reverse": true,
+      "identicalCandidate": true,
+      "docAdapted": false
+    }
+  ],
+  "staticChecks": [
+    {
+      "name": "original 16 files",
+      "passed": true
+    },
+    {
+      "name": "five new files verified against Git blobs",
+      "passed": true
+    },
+    {
+      "name": "selftest calls probe and returns nonzero",
+      "passed": true
+    },
+    {
+      "name": "COM error is not accepted as correct",
+      "passed": true
+    },
+    {
+      "name": "explicit transport-only override",
+      "passed": true
+    },
+    {
+      "name": "ZIP extraction precedes selftests",
+      "passed": true
+    },
+    {
+      "name": "nonzero general selftest throws",
+      "passed": true
+    },
+    {
+      "name": "process wait precedes exit read",
+      "passed": true
+    },
+    {
+      "name": "root workflow preflight before source build",
+      "passed": true
+    },
+    {
+      "name": "standalone workflow preflight before source build",
+      "passed": true
+    }
+  ],
+  "limits": "Exact unique line-context application and reverse restoration on full UTF-8 main file contents, Git blob SHA-1 verified. No git apply, C#, PowerShell, CI or native test run in this review. New files' Git blobs match original candidate; absence on main separately checked earlier in run. Prior CI separately verified by log."
+}
