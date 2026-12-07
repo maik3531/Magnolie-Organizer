@@ -1,0 +1,18 @@
+diff --git a/magnolie-organizer-windows/tests/mcp-sync-run.js b/magnolie-organizer-windows/tests/mcp-sync-run.js
+--- a/magnolie-organizer-windows/tests/mcp-sync-run.js
++++ b/magnolie-organizer-windows/tests/mcp-sync-run.js
+@@ -97,7 +97,13 @@
+         if (mode === "save_failed") {
+           await ack(false); const failed = await status(id); assert.equal(failed.job.phase, "failed"); assert.equal(failed.job.error_code, "save_failed"); assert.equal(commitMessage, undefined); continue;
+         }
+-        for (let i = 0; i < 10 && (await status(id)).job.phase === "saving"; i++) { if (saves.length) await ack(); else await tick(); }
++        // SaveACK is followed by asynchronous WebCrypto SHA-256; ten event-loop turns
++        // are not a time bound for that work, especially on a loaded package runner.
++        const saveDeadline = performance.now() + 5000;
++        while ((await status(id)).job.phase === "saving") {
++          assert.ok(performance.now() < saveDeadline, `MCP sync ${mode}: save/hash phase did not finish (pending saves: ${saves.length}, commit observed: ${!!commitMessage})`);
++          if (saves.length) await ack(); else await new Promise(resolve => setTimeout(resolve, 5));
++        }
+         if (mode === "provider_error") {
+           const failed = await status(id); assert.equal(failed.job.phase, "failed"); assert.equal(failed.job.data_saved, true); assert.equal(failed.job.provider_success, false);
+           assert.equal(commitMessage, undefined); assert.ok(!JSON.stringify(failed).includes("owned-private")); continue;
