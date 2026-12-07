@@ -128,6 +128,10 @@ internal static partial class SharedSyncTransportTests
         };
     }
 
+    private static string AutomaticEventSourceId(PhoneCameraParentTests.Fixture fixture, JsonObject frame) =>
+        MediaOfferEnvelope.Validate(frame, fixture.Store.ReadFileIdentity().DeviceId, fixture.Peer.Id,
+            DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), allowPcBatch: true).Manifest.SourceId;
+
     private static async Task VerifyImageAutomaticEventsAsync(PhoneCameraParentTests.Fixture fixture, TelefonCoordinator coordinator,
         Func<Task<JsonObject>> read, Func<JsonObject, Task> send, Func<string, JsonObject, Task> control,
         string root, Dictionary<string, byte[]> originals, CancellationTokenSource deadline,
@@ -145,7 +149,7 @@ internal static partial class SharedSyncTransportTests
         {
             var frame = await read();
             if (frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind)
-                firstSourceId = frame["body"]!["manifest"]!["source_id"]!.GetValue<string>();
+                firstSourceId = AutomaticEventSourceId(fixture, frame);
             if (scenario == "active" && !insertedDuringWork && frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind)
             {
                 TestAssert.That(coordinator.NativeMediaUiStatus(peer)["automatic_busy"]?.GetValue<bool>() == true,
@@ -287,7 +291,7 @@ internal static partial class SharedSyncTransportTests
             var frame = await read();
             if (!inserted && frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind)
             {
-                imageSourceId = frame["body"]!["manifest"]!["source_id"]!.GetValue<string>();
+                imageSourceId = AutomaticEventSourceId(fixture, frame);
                 inserted = true;
                 File.WriteAllBytes(Path.Combine(photos, added.Keys.Single()), added.Values.Single());
                 if (scenario == "mixed_hold")
@@ -302,7 +306,7 @@ internal static partial class SharedSyncTransportTests
         {
             var frame = await read();
             if (frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind)
-                videoSourceId = frame["body"]!["manifest"]!["source_id"]!.GetValue<string>();
+                videoSourceId = AutomaticEventSourceId(fixture, frame);
             return frame;
         }
         try
