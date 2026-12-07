@@ -1,0 +1,17 @@
+source-extract 6403 97cc44fe762d0e6c43a3122d358301e6fe40d8213824c534a2de07f840d341ee
+JPEG 4032x3024 (12192768 px; decoded, EXIF): image/jpeg; 191222 bytes; SHA256 7741105d282fc8071a04b0b2a52eda8b86cf25b1916c06050c3943616d2d87fe
+JPEG as video: media_source_mime_unknown; 191222 bytes; SHA256 7741105d282fc8071a04b0b2a52eda8b86cf25b1916c06050c3943616d2d87fe
+JPEG 6000x4000 (24000000 px; decoded, EXIF): image/jpeg; 375710 bytes; SHA256 30e30feb514948a9ddf004f53d2a847218e9cc0f9cb3434fee54ab497cfe98e2
+JPEG 6000x4001 (24006000 px; decoded, EXIF): media_source_mime_dimensions; 377210 bytes; SHA256 6bcebea15597f610328eb670f439095eb6517f56240fa817d584928d28f97429
+JPEG 5712x4284 (24470208 px; decoded, EXIF): media_source_mime_dimensions; 383414 bytes; SHA256 2ca5fcaf231e07c4e97b08f51e52fd6af0aad02ccd456b1c7c15102faee21023
+JPEG 8064x6048 (48771072 px; decoded, EXIF): media_source_mime_dimensions; 762758 bytes; SHA256 73336d15bf4e2b2e0ee28e2dcccc30f3a2c94abc82c85a0b68b737382d50b95d
+PNG decoded: image/png; 82 bytes; SHA256 ad00c7a876b8542a08d3533e09848861297f19e88ac03be046e4daa6c6094418
+WEBP decoded: image/webp; 62 bytes; SHA256 df872a5929dff657ad82117007b4819163f90c34012762d9cd24248b1665c3a7
+BMP decoded: image/bmp; 822 bytes; SHA256 35f09a47c1ba118a92fc18a3fc9b829263d8004b204fcf3809adc503d295541a
+TIFF decoded: media_source_mime_unknown; 908 bytes; SHA256 65705ebeeb2903f5fd842c1cf6e8ca83bbcd58ad5eabd2b7866b038463b9cd32
+HEIC decoded original fixture: media_source_mime_unknown; 969 bytes; SHA256 f78110debcc5a5cf62415891934b50e5c32440b8775ab86599e7bc207cac3b03
+HEIC as video: media_source_mime_unknown; 969 bytes; SHA256 f78110debcc5a5cf62415891934b50e5c32440b8775ab86599e7bc207cac3b03
+HEIF decoded original fixture: media_source_mime_unknown; 832 bytes; SHA256 b576b164168a923dc1bb6f756501f02ead06ff7606d34ffe76a16844dc77cc54
+HEIF as video: media_source_mime_unknown; 832 bytes; SHA256 b576b164168a923dc1bb6f756501f02ead06ff7606d34ffe76a16844dc77cc54
+arbitrary bytes: media_source_mime_unknown; 12 bytes; SHA256 5464533c9647b67eb320c40ccc5959537c09102ae75388f6a7675b433e745c9d
+15/15 expected current-source observations confirmed (not a product acceptance).
