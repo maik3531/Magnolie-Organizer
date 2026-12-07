@@ -9,9 +9,11 @@ internal sealed partial class TelefonCoordinator
     internal async Task<TelefonConnection.NativeMediaAlbumOutcome> SynchronizeNativeMediaAlbumFromSavedBookAsync(string peerId,
         string sourceVersion, string catalogId, string albumId, bool desktopChoice, string mediaType = "images", CancellationToken token = default)
     {
+        NativeMediaWorkGate.RequestForeground();
         if (Interlocked.CompareExchange(ref nativeMediaWorker, 1, 0) != 0) throw DeviceFileControl.Error("file_media_native_worker_busy");
         try
         {
+            using var mediaWork = NativeMediaWorkGate.EnterMedia();
             var snapshot = NativeProducerBook() ?? throw DeviceFileControl.Error("file_media_current_saved_book_required");
             var permit = NativeMediaBookPermit.Capture(snapshot, NativeSavedBook);
             TelefonConnection connection;

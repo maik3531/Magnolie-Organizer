@@ -158,7 +158,14 @@ internal sealed partial class TelefonCoordinator : IDisposable
     internal JsonArray RecentNotifications(string id) => store.LoadRecent(id, "selected_notifications_readonly.event");
     internal JsonObject? PersonalRunRequest(string id, string runId) => personalSync.LoadRun(id, runId, Now())?.Request.DeepClone().AsObject();
 
-    internal Task ResumeAsync() => Enabled ? StartAsync() : Task.CompletedTask;
+    internal Task ResumeAsync()
+    {
+        ResumeNativeMediaBackupMaintenance();
+        return Enabled ? StartAsync() : Task.CompletedTask;
+    }
+
+    partial void ResumeNativeMediaBackupMaintenance();
+    partial void StopNativeMediaBackupMaintenance(ref Task? completion);
 
     internal async Task ResumeWifiAsync()
     {
@@ -2102,7 +2109,10 @@ internal sealed partial class TelefonCoordinator : IDisposable
     {
         if (disposed) return;
         disposed = true; cleanupTimer.Dispose(); dialCleanupTimer.Dispose();
+        Task? backupMaintenance = null;
+        StopNativeMediaBackupMaintenance(ref backupMaintenance);
         await StopAsync().ConfigureAwait(false);
+        if (backupMaintenance is not null) await backupMaintenance.ConfigureAwait(false);
         CryptographicOperations.ZeroMemory(identity.PrivateKey);
     }
     public void Dispose() => ShutdownAsync().GetAwaiter().GetResult();

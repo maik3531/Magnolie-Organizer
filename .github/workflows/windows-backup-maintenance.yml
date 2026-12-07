@@ -1,0 +1,85 @@
+name: Windows backup maintenance
+
+on:
+  push:
+    branches:
+      - work/windows-392-backup-maintenance-20261207
+  pull_request:
+    paths:
+      - "magnolie-organizer-windows/**"
+      - "contracts/**"
+      - "port-adapters/timezones/**"
+      - ".github/workflows/windows-backup-maintenance.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: magnolie-organizer-windows
+    shell: pwsh
+
+env:
+  BACKUP_MAINTENANCE_EVIDENCE: ${{ runner.temp }}/magnolie-backup-maintenance-392
+
+jobs:
+  native-backup-tests:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Quellstand und SDK-Auswahl festhalten
+        run: |
+          New-Item -ItemType Directory -Path $env:BACKUP_MAINTENANCE_EVIDENCE -Force | Out-Null
+          git rev-parse HEAD | Set-Content -LiteralPath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'source.log') -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw 'Source commit could not be recorded.' }
+          'Native source tests only; no GUI or package acceptance.' |
+            Add-Content -LiteralPath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'source.log') -Encoding utf8
+          # A hosted runner may also contain newer SDKs. Pin selection for this
+          # disposable checkout, not just installation through setup-dotnet.
+          $sdkFile = Join-Path $env:GITHUB_WORKSPACE 'global.json'
+          if (Test-Path -LiteralPath $sdkFile) {
+            $sdk = (Get-Content -Raw -LiteralPath $sdkFile | ConvertFrom-Json).sdk
+            if ($sdk.version -ne '8.0.408' -or $sdk.rollForward -ne 'disable') {
+              throw 'Existing SDK selection differs from the native test pin.'
+            }
+          } else {
+            '{"sdk":{"version":"8.0.408","rollForward":"disable"}}' |
+              Set-Content -LiteralPath $sdkFile -Encoding utf8
+          }
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "8.0.408"
+      - name: SDK und gesperrte Testabhängigkeiten prüfen
+        run: |
+          dotnet --info 2>&1 | Tee-Object -FilePath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'sdk.log')
+          if ($LASTEXITCODE -ne 0) { throw 'SDK inspection failed.' }
+          dotnet restore tests/CoreTests.csproj --locked-mode 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'restore-core.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Locked CoreTests restore failed.' }
+      - name: Vollständiges CoreTests-Projekt kompilieren
+        run: |
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:UseSharedCompilation=false 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'build-core.log')
+          if ($LASTEXITCODE -ne 0) { throw 'CoreTests compilation failed.' }
+      - name: Backupwartung mit echten Windows-Dateihaltern und Prozessgrenzen prüfen
+        run: |
+          dotnet tests/bin/Release/net8.0/CoreTests.dll 'Media backup' 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'native-backup-tests.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Native media backup tests failed.' }
+      - name: Tatsächliche Windows-Medienkomposition kompilieren
+        run: |
+          dotnet restore MagnolieOrganizer.Windows.csproj --locked-mode -p:MagnoliePhotoSync=true -p:MagnoliePrivateMediaSettings=true 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'restore-media-app.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Locked media application restore failed.' }
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release --no-restore -p:MagnoliePhotoSync=true -p:MagnoliePrivateMediaSettings=true -p:UseSharedCompilation=false 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'build-media-app.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Media application compilation failed.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: Windows-backup-maintenance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.BACKUP_MAINTENANCE_EVIDENCE }}/*.log
+          if-no-files-found: error

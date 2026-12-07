@@ -1,5 +1,32 @@
 # Aktueller Arbeitsstand
 
+## Windows – Leerlaufwartung der Mediensicherungen (#392)
+
+Arbeitszweig `work/windows-392-backup-maintenance-20261207`, Basis
+`e002438e3594f0102c76f7ca9370ab6602b55584`. Die vorhandene native
+Leerlauf-/CPU-/RAM-Prüfung ist mit dem gespeicherten Buch, historischen
+Backup-Orten und einem eigenen niedrig priorisierten Wartungsthread verbunden.
+Der Lauf bearbeitet höchstens ein Objekt; Benutzeraktivität, Buchwechsel,
+Medienarbeit oder Beenden widerrufen ihn. Ein gemeinsamer nativer Prozesshalter
+schließt parallelen Medienabgleich, Sicherung und Wiederherstellung aus.
+
+Der Windows-Katalog unterstützt eine begrenzte verlustfreie Brotli-Darstellung
+mit vollständiger Größen-/SHA-Rückleseprüfung, dauerhaft vorregistrierter
+Dateiidentität und mindestens zehn Prozent tatsächlicher Gesamtersparnis.
+Unrentable Versuche werden gespeichert; Unterbrechungen bleiben wiederaufnehmbar.
+Vorhandene Rohkataloge, Versionsreferenzen und die lokale Wiederherstellung
+bleiben lesbar. PC-Quellreferenzen und ausstehende Saved-Zuordnungen halten ihre
+gemeinsam genutzten Originale fest.
+
+Der gemeinsame CoreTests-Build und 16 portable Backup-Prüfgruppen bestanden.
+Zusätzliche native Windows-Fälle und ein gesonderter Quelltest-Workflow sind
+vorbereitet; deren Ausführung sowie Desktop-/Paketabnahme sind noch offen.
+Details, Dateiformat und Prüfgrenzen stehen in
+[`BACKUP-MAINTENANCE-392.md`](magnolie-organizer-windows/tests/BACKUP-MAINTENANCE-392.md).
+Dieser Arbeitszweig ist ein Patch zu [#392](https://github.com/maik3531/Magnolie-Organizer/issues/392),
+keine Paketfreigabe. Automatische Versionsbereinigung/GC und die übrigen
+offenen Arbeitspunkte von #392 werden dadurch nicht als erledigt markiert.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

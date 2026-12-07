@@ -49,6 +49,7 @@ internal sealed partial class TelefonConnection
     // It never selects a run from incoming IDs or routes data to the book inbox.
     internal async Task<string> ReceiveNativeMediaRunAsync(NativeMediaSourceRun run, CancellationToken callerCancellation = default)
     {
+        using var mediaWork = NativeMediaWorkGate.EnterMedia();
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellation, callerCancellation);
         lifetime.Token.ThrowIfCancellationRequested(); RequireOwnedMediaRun(run);
         var choice = CaptureNativeSourceChoice(run.Lease.MediaType, true, true); var read = NativeSourceReadGuard(choice, run.Lease.Version);
