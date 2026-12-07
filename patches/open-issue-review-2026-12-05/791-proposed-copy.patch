@@ -1,0 +1,14 @@
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js b/Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js
+--- a/Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js
++++ b/Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js
+@@ -103,7 +103,9 @@
+     });
+     const oldAnniversaryIds=new Set(book.jahrestage.map(row=>row.id));
+     const anniversaries=collection==='kontakte' ? normalizedBook.jahrestage.filter(row=>!oldAnniversaryIds.has(row.id) && newIds.has(row.kontaktId)) : [];
+-    const proposed={...copy(book),[collection]:copy(book[collection]).concat(normalized),jahrestage:copy(book.jahrestage).concat(anniversaries)};
++    const proposed=copy(book);
++    proposed[collection]=proposed[collection].concat(normalized);
++    proposed.jahrestage=proposed.jahrestage.concat(anniversaries);
+     const baseline=api.normalize(copy(book)),reopened=api.normalize(copy(proposed)),again=api.normalize(copy(reopened));
+     for(const field of [collection,'jahrestage']) {
+       // The shared core can otherwise auto-link an existing, unbound birthday by
