@@ -1287,19 +1287,19 @@
       "number": 749,
       "title": "Medienabgleich: Originalformate über JPEG/PNG und MP4/MOV hinaus, einschließlich iPhone",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/749",
-      "updated": "2026-11-29T08:38:44Z",
-      "comments": 11,
+      "updated": "2026-12-07T14:52:38Z",
+      "comments": 13,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): WebP/BMP als umgesetzt kennzeichnen, Tests weiterverwenden. Private Linux-Empfangsnachweise nicht in allgemeine Formatunterstützung oder iPhone-Hintergrundsync umdeuten.",
-      "evidence": "",
+      "status": "Weiterhin relevant, teilweise umgesetzt: statisches WebP/BMP integriert; 24-MP-Grenze schließt auch gültige hochauflösende JPEGs aus; TIFF/HEIC/HEIF nicht in regulärer Senderidentifikation; kein vollständiger Korrekturpatch",
+      "next": "Originalbyte-/Metadatenprüfung für konkrete zusätzliche Formate und hohe Auflösungen mit tatsächlicher Gegenstelle separat belegen; Vorschau-/Decoderbudgets erhalten, nicht pauschal Pixelgrenze erhöhen; #936/#937/#914 nicht überlappen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/749#issuecomment-7485860139",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein noch anzuwendender direkter Patch. Vorhandene WebP/BMP-Korrekturen nicht erneut schreiben oder als weiterhin fehlend melden; Formatmatrix präzise auf Sender/Empfänger/Variante/Gegenstelle begrenzen.",
         "remaining": "Weitere konkrete Varianten in regulären Sende-/Empfangspfaden, native Windows/Mac/iPhone-Fähigkeiten und bytegleiche Übertragung/Restore; animiertes WebP bleibt im normalen Sender bewusst abgewiesen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "2/2 vollständige Desktop-Quellpaare Release/main blobidentisch; 15/15 erwartete Ist-Quellbeobachtungen an hashgebundenen Python-Produktmethoden, unabhängige Pillow/libheif-Dekodierung; C# statisch; keine native Abnahme",
+      "ownership": "eigener abgegrenzter Prüfteil beendet (7485860139); vor Folgearbeit neu lesen; aktive #936/#937-Umfänge getrennt"
     },
     {
       "number": 785,
