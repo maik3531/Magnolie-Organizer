@@ -1,0 +1,73 @@
+{
+  "source_sha256": {
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt": "2342ec19c174fce21e6643c1a4581b894585b1f2ac3cb092e40957652cf09eab",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarExport.kt": "2f04cc2859a96f35181e8c2e481da55a1f3cda63a0bb156411b4f9e7781286c8",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ProviderZone.kt": "df732f386818efb7c0d09368d087704971956fdb753536334f60c27430c6ad23",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/CalendarIdentity.kt": "0a9e8fefb733069b68d0dc259fee2997da6786ac67fc9a539ed173fe8e6f7932",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/CalendarExportRequest.kt": "c81de4dc5cc8c81bbf632cea8c61114b75e209cedc58df6633e1a06cf798f428",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/TimeZoneExport.kt": "7475d43f54caded4f8e4a721127d43882423e05c591a814e2ad2a82b766da75e",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt": "b2013ca47c75e5da8e2c1ac2086341ff6574c60265d12f7d041fe940ea7d8fcc",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarExportTest.kt": "05e0f45a501280cba3223cd50e17f39d0617d33f2a5923be4a8c9c216c482493",
+    "${REPO}/port-adapters/timezones/tzdb-2026egtz.json": "2e6b1c9da8c9b2a98d8b9c9c6addb4b93b6de37a19e76120361eff245cc87e9c",
+    "${REPO}/magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics": "bd433aa2f57ce13883d83b789f54d86fc510a65c7a882b2ea774727478e93e5a"
+  },
+  "jar_sha256": {
+    "annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+    "hamcrest-core-1.3.jar": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+    "json-20240303.jar": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed",
+    "junit-4.13.2.jar": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+    "kotlin-build-tools-api-2.4.21.jar": "c5cd6a49bd072b529ae10809111c16a7aa0f92147e95d288354017fd65799461",
+    "kotlin-compiler-embeddable-2.4.21.jar": "ef19419c765e7ac8404465fa026ca8fc4dbb8a822de0fc79aa53c8dce29f1d02",
+    "kotlin-daemon-embeddable-2.4.21.jar": "7b3ef24674e5bcffcadfc4e43202ea314194939ecbcdd90a4770b2f1b04e0d07",
+    "kotlin-reflect-1.6.10.jar": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+    "kotlin-script-runtime-2.4.21.jar": "a658cf5902a1525a06c264a5e42b437e97a6679ddeef8ca641246f270cf6a013",
+    "kotlin-stdlib-2.4.21.jar": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
+    "kotlinx-coroutines-core-jvm-1.8.0.jar": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+    "threetenbp-1.7.5.jar": "58c5593452f871ebf736dfda3bf8f3bc0de4e92cec61bc19c8ad81f9dfb70d72"
+  },
+  "compile_command": [
+    "java",
+    "-Xmx768m",
+    "-XX:ActiveProcessorCount=2",
+    "-cp",
+    "${JVM_PROOF}/annotations-13.0.jar:${JVM_PROOF}/hamcrest-core-1.3.jar:${JVM_PROOF}/json-20240303.jar:${JVM_PROOF}/junit-4.13.2.jar:${JVM_PROOF}/kotlin-build-tools-api-2.4.21.jar:${JVM_PROOF}/kotlin-compiler-embeddable-2.4.21.jar:${JVM_PROOF}/kotlin-daemon-embeddable-2.4.21.jar:${JVM_PROOF}/kotlin-reflect-1.6.10.jar:${JVM_PROOF}/kotlin-script-runtime-2.4.21.jar:${JVM_PROOF}/kotlin-stdlib-2.4.21.jar:${JVM_PROOF}/kotlinx-coroutines-core-jvm-1.8.0.jar:${JVM_PROOF}/threetenbp-1.7.5.jar",
+    "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+    "-no-stdlib",
+    "-no-reflect",
+    "-jvm-target",
+    "17",
+    "-classpath",
+    "${JVM_PROOF}/annotations-13.0.jar:${JVM_PROOF}/hamcrest-core-1.3.jar:${JVM_PROOF}/json-20240303.jar:${JVM_PROOF}/junit-4.13.2.jar:${JVM_PROOF}/kotlin-build-tools-api-2.4.21.jar:${JVM_PROOF}/kotlin-compiler-embeddable-2.4.21.jar:${JVM_PROOF}/kotlin-daemon-embeddable-2.4.21.jar:${JVM_PROOF}/kotlin-reflect-1.6.10.jar:${JVM_PROOF}/kotlin-script-runtime-2.4.21.jar:${JVM_PROOF}/kotlin-stdlib-2.4.21.jar:${JVM_PROOF}/kotlinx-coroutines-core-jvm-1.8.0.jar:${JVM_PROOF}/threetenbp-1.7.5.jar",
+    "-d",
+    "${JVM_PROOF}/patched/classes",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarExport.kt",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ProviderZone.kt",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/CalendarIdentity.kt",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/CalendarExportRequest.kt",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/TimeZoneExport.kt",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt",
+    "${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarExportTest.kt"
+  ],
+  "test_command": [
+    "java",
+    "-Xmx768m",
+    "-XX:ActiveProcessorCount=2",
+    "-Dtablet.root=${REPO}/Magnolie-Organizer-Android-Tablet-Beta",
+    "-cp",
+    "${JVM_PROOF}/patched/classes:${JVM_PROOF}/resources:${REPO}/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources:${JVM_PROOF}/annotations-13.0.jar:${JVM_PROOF}/hamcrest-core-1.3.jar:${JVM_PROOF}/json-20240303.jar:${JVM_PROOF}/junit-4.13.2.jar:${JVM_PROOF}/kotlin-build-tools-api-2.4.21.jar:${JVM_PROOF}/kotlin-compiler-embeddable-2.4.21.jar:${JVM_PROOF}/kotlin-daemon-embeddable-2.4.21.jar:${JVM_PROOF}/kotlin-reflect-1.6.10.jar:${JVM_PROOF}/kotlin-script-runtime-2.4.21.jar:${JVM_PROOF}/kotlin-stdlib-2.4.21.jar:${JVM_PROOF}/kotlinx-coroutines-core-jvm-1.8.0.jar:${JVM_PROOF}/threetenbp-1.7.5.jar",
+    "org.junit.runner.JUnitCore",
+    "io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest",
+    "io.gitlab.maik3531.magnolietabletbeta.ICalendarExportTest"
+  ],
+  "path_placeholders": {
+    "${REPO}": "Repository checkout",
+    "${JVM_PROOF}": "Temporary Kotlin/JUnit dependency and output directory"
+  },
+  "result": {
+    "tests": 32,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 2.865
+  }
+}

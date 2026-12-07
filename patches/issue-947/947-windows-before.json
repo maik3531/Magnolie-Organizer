@@ -1,0 +1,98 @@
+{
+  "base_commit": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "exchange_codec_sha256": "ccb9d4b60a8995ac434b77371a8802c609c0c31e537e8d4b6bf6c33810b24da8",
+  "fixture_sha256": "bd433aa2f57ce13883d83b789f54d86fc510a65c7a882b2ea774727478e93e5a",
+  "sdk": "8.0.428",
+  "runtime": "8.0.34",
+  "expected": {
+    "appointments": 3,
+    "anniversaries": 0,
+    "skipped": 0
+  },
+  "cases": [
+    {
+      "marker": "X-MAGNOLIE-JAHRESTAG-TYP:birthday",
+      "order": "master-first",
+      "appointments": 2,
+      "anniversaries": 1,
+      "skipped": 0,
+      "appointment_titles": [
+        "Issue 947 moved",
+        "Issue 947 cancelled"
+      ],
+      "anniversary_titles": [
+        "Issue 947 master"
+      ]
+    },
+    {
+      "marker": "X-MAGNOLIE-JAHRESTAG-TYP:birthday",
+      "order": "reversed",
+      "appointments": 2,
+      "anniversaries": 1,
+      "skipped": 0,
+      "appointment_titles": [
+        "Issue 947 cancelled",
+        "Issue 947 moved"
+      ],
+      "anniversary_titles": [
+        "Issue 947 master"
+      ]
+    },
+    {
+      "marker": "X-MAGNOLIE-TYPE-ID:birthday",
+      "order": "master-first",
+      "appointments": 2,
+      "anniversaries": 1,
+      "skipped": 0,
+      "appointment_titles": [
+        "Issue 947 moved",
+        "Issue 947 cancelled"
+      ],
+      "anniversary_titles": [
+        "Issue 947 master"
+      ]
+    },
+    {
+      "marker": "X-MAGNOLIE-TYPE-ID:birthday",
+      "order": "reversed",
+      "appointments": 2,
+      "anniversaries": 1,
+      "skipped": 0,
+      "appointment_titles": [
+        "Issue 947 cancelled",
+        "Issue 947 moved"
+      ],
+      "anniversary_titles": [
+        "Issue 947 master"
+      ]
+    },
+    {
+      "marker": "X-MAGNOLIE-TYP:Geburtstag",
+      "order": "master-first",
+      "appointments": 2,
+      "anniversaries": 1,
+      "skipped": 0,
+      "appointment_titles": [
+        "Issue 947 moved",
+        "Issue 947 cancelled"
+      ],
+      "anniversary_titles": [
+        "Issue 947 master"
+      ]
+    },
+    {
+      "marker": "X-MAGNOLIE-TYP:Geburtstag",
+      "order": "reversed",
+      "appointments": 2,
+      "anniversaries": 1,
+      "skipped": 0,
+      "appointment_titles": [
+        "Issue 947 cancelled",
+        "Issue 947 moved"
+      ],
+      "anniversary_titles": [
+        "Issue 947 master"
+      ]
+    }
+  ]
+}

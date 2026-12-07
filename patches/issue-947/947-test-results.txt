@@ -1,0 +1,78 @@
+Linux final: 126 tests
+----------------------
+........................................................................ [ 57%]
+......................................................                   [100%]
+126 passed in 1.69s
+
+Linux import/export contract
+----------------------------
+  ok   - ICS-Termine behalten alle zugesagten Felder und lange Notizen
+  ok   - ordinaler Monatswochentag bleibt beim ganztägigen ICS-Rundlauf exakt
+  ok   - zeitgebundene zweitägige BYSETPOS-Monatsserie bleibt exakt
+  ok   - ICS-Aufgaben ueberstehen den Rundlauf
+  ok   - ICS-Jahrestage behalten Typ und Schaltjahrdatum
+  ok   - ICS-Jahrestagsziel: ''
+  ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+  ok   - ICS-Jahrestagsziel: ''
+  ok   - ICS-Jahrestagsziel: 'RRULE:FREQ=YEARLY\n'
+  ok   - ICS-Jahrestagsziel: 'RDATE;VALUE=DATE:20270103\n'
+  ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+  ok   - ICS-Jahrestagsziel: 'RRULE:FREQ=YEARLY\nRDATE;VALUE=DATE:20270103\n'
+  ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+  ok   - ICS-Jahrestagsziel: 'EXDATE;VALUE=DATE:20271205\n'
+  ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+  ok   - ICS-Jahrestagsziel: 'EXRULE:FREQ=YEARLY\n'
+  ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+  ok   - ICS-Jahrestagsziel: 'RECURRENCE-ID;VALUE=DATE:20261205\n'
+  ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+  ok   - vCard-Kontakte behalten Anschrift, Kommunikation und lange Notiz
+  ok   - VCF bewahrt Foto bytegleich, jahrlose BDAY, Typen und Land
+  ok   - jahrlose VCF nutzt RFC 6350 mit legalem Datum, URI-Foto und Text-Telefon; volle BDAY bleibt v3-kompatibel
+  ok   - ICS bewahrt jahrlose Jahrestage mit gültigem Projektdatum und Erweiterung
+  ok   - LDIF-Kontakte behalten Unicode, Mehrfachwerte, Dollar, JPEG und Geburtstag
+  ok   - LDIF-Ausgabe erfindet für jahrlose Geburtstage kein Jahr
+  ok   - LDIF bewahrt alle Attribute des Alt-Goldens, Original-UID und volle vCard-Erweiterung bei korrekter Faltung
+  ok   - unveraendertes altes LDIF-Golden bleibt vollstaendig lesbar
+  ok   - LDIF-DN maskiert führende und abschließende Leerzeichen und Sonderzeichen
+  ok   - LDIF verhindert Injektionen, vergibt eindeutige LDAP-UIDs und bewahrt PNG sowie Original-UIDs verlustlos
+  ok   - LDIF-Teilname 0 behaelt Originalfelder und waehlt die Klasse ohne erfundenen Nachnamen
+  ok   - LDIF-Teilname 1 behaelt Originalfelder und waehlt die Klasse ohne erfundenen Nachnamen
+  ok   - LDIF-Teilname 2 behaelt Originalfelder und waehlt die Klasse ohne erfundenen Nachnamen
+  ok   - LDIF wird atomar, ohne BOM und mit privaten Dateirechten geschrieben
+  ok   - komplexe ICS-Serie, Quell-TZID, Alarm und Anhang bleiben opak erhalten
+  ok   - plattformübergreifende Goldens bewahren Serie, Alarm, Foto und BDAY
+  ok   - unbekannte ICS-Eigenschaften, Parameter und Alarme bleiben im Roundtrip erhalten
+  ok   - Serienstamm und Ausnahme behalten beim Export dieselbe UID
+  ok   - Lotus-CSV-Termine ueberstehen Export und erneuten Import
+  ok   - ODS-Export bleibt gueltig und bewahrt lange Zellinhalte
+  ok   - alle zugesagten Dateiimportpfade bleiben im Programmkern vorhanden
+IMPORT-/EXPORT-VERTRAG BESTANDEN
+
+Tablet Kotlin/JVM final
+-----------------------
+JUnit version 4.13.2
+................................
+Time: 2.865
+
+OK (32 tests)
+
+
+Windows portable C# new file test
+---------------------------------
+Magnolie CoreTests: 1 Gruppen
+  OK     ICS anniversary detached / file roundtrip / recurrence identity (#947) (0.39 s)
+CoreTests: 1/1 Gruppen bestanden.
+
+Windows portable C# existing provider controls
+----------------------------------------------
+Magnolie CoreTests: 3 Gruppen
+  OK     Nextcloud ICS birthdays (0.30 s)
+  OK     Nextcloud ICS birthdays / edited last-February recurrence (0.02 s)
+  OK     Nextcloud ICS birthdays / reimport with detached override (0.00 s)
+CoreTests: 3/3 Gruppen bestanden.
+
+Linux baseline negative control
+13 failed, 73 deselected in 0.63s
+
+Tablet baseline negative control
+run=1 failures=1 ignored=0
