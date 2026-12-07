@@ -7,7 +7,7 @@
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 104,
+  "open_count": 105,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -41,7 +41,8 @@
       938,
       941,
       946,
-      947
+      947,
+      954
     ],
     "removed": [
       245,
@@ -728,8 +729,8 @@
       "number": 392,
       "title": "PC-Mediensicherungen: inhaltsbasierte Versionierung und geprüfte Leerlauf-Komprimierung",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/392",
-      "updated": "2026-12-07T12:27:32Z",
-      "comments": 14,
+      "updated": "2026-12-07T13:08:41Z",
+      "comments": 15,
       "priority": "P2",
       "status": "Teilweise behoben; Linux-Dedup/Leerlaufanschluss und Windows-Rohwiederherstellung enthalten; neues Ein-Versuch-Limit nach Kandidatenfehler reproduziert, Teilpatch geliefert; separater Windows-Draft-PR #952 mit Wartungsanbindung in Arbeit, nicht integriert",
       "next": "Linux-Teilpatch integrieren, echte Mehrkatalog-/SQLite-/XZ-Regressionsprüfung; Windows-Arbeit #952 nicht doppeln; Versionsablauf/GC, Rückweg PC→Telefon und native Abnahmen offen.",
@@ -827,19 +828,22 @@
       "number": 458,
       "title": "Zeichenblatt: geringe Rasterabweichung nach Undo/Redo bei identischem Vektormodell untersuchen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/458",
-      "updated": "2026-11-26T13:13:00Z",
-      "comments": 4,
+      "updated": "2026-12-07T16:30:02Z",
+      "comments": 5,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandenen Renderer behalten. Kein erneuter pauschaler Patch oder gelockerter Pixelvergleich; gezielte native Restdiagnose.",
-      "evidence": "",
+      "status": "Weiterhin relevant: Port-Finish-Fix und Pointerup-Anker auf Release/main vorhanden; native Rasterabweichung bei identischem Modell und Latenz weiter offen. Eigenständiger neuer Modellfehler #954 separat gepatcht.",
+      "next": "Strikte native Mac ARM/Intel und Android RGBA-/PNG-/Save-/Reopen-Matrix sowie echte Latenz großer Zeichnungen prüfen. Desktop-Finish-Pfad getrennt bewerten; keine pauschale Rasterassertion-Lockerung. #954 nicht mit Pixelbefund verwechseln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/458#issuecomment-7488742761",
       "history": {
         "category": "native_acceptance_only",
-        "patch": "61ad9ac6 ist bereits über drawing-finish-patch.json in beiden Projektoren wirksam. Der verbleibende Tablet-RGBA-Unterschied ist dadurch nicht abschließend erklärt.",
+        "patch": "Vorhandener Port-Finish-Fix 61ad9ac6; normierter Quellenhash und beide Anker auf Release/main bestätigt. Neuer eigenständiger Modellpatch #954 erhält beide Anker.",
         "remaining": "Unverändertes Modell und native RGBA-/PNG-Gleichheit auf aktuellem Mac ARM/Intel und Android sowie Latenz großer Zeichnungen nachweisen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktuelle Quell-/Manifest-/Ankerprüfung; kein neuer nativer Pixelnachweis",
+      "ownership": "Eigene lesende Prüfung abgeschlossen; kein aktueller konkurrierender Fix begonnen",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 465,
@@ -1323,8 +1327,8 @@
       "number": 786,
       "title": "macOS-Systemkonten: echten Apple-Kalender-, Kontakt- und Erinnerungsabgleich anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/786",
-      "updated": "2026-12-07T12:26:58Z",
-      "comments": 4,
+      "updated": "2026-12-07T13:03:12Z",
+      "comments": 5,
       "priority": "P2",
       "status": "Teilweise behoben: manueller gebundener Apple-Feldabgleich integriert; 99 % weniger Kandidatensuchbesuche im synthetischen 10k/100-Fall mit neuem Teilpatch; Automatik/Recovery/Vollparität und native Abnahme offen",
       "next": "Teilpatch gegen aktuellen Pin integrieren und echte Normalisierung/Projektions- und Swift-/native Provider-Rundläufe prüfen; native Scheduler-/Recovery-/Freigabenverwaltung, Create/Delete, Serien/Alarme und Notes-Rückschreiben bleiben getrennte offene Restumfänge. Alte Teilpatchserie nicht wiederholen.",
@@ -1828,7 +1832,7 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/930#issuecomment-7454410061",
       "history": null,
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Codex aktiv laut Issue"
+      "ownership": "Aktiv durch Codex laut aktuellem Issue-Text/letzten Kommentaren; kein konkurrierender Patch. Fachliche Quellprüfung dieses Monitorings noch offen."
     },
     {
       "number": 931,
@@ -1910,7 +1914,7 @@
         "remaining": "Authentifizierte Übergabe und reale getrennte Netzwerkabnahme."
       },
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
+      "ownership": "Aktiv durch Codex laut aktuellem Issue-Text/letzten Kommentaren; kein konkurrierender Patch. Fachliche Quellprüfung dieses Monitorings noch offen."
     },
     {
       "number": 941,
@@ -1984,6 +1988,28 @@
       },
       "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
       "ownership": "Codex-Nachfolgeumfang #914/#934; vor Arbeit Zuständigkeit abgleichen"
+    },
+    {
+      "number": 954,
+      "title": "Zeichenblatt: Undo nach Blattdrehung entfernt Strich nicht, Redo dupliziert ihn",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/954",
+      "updated": "2026-12-07T16:29:59Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Reproduzierter Modellfehler auf v2.0.34/main und abgeleiteten Portvarianten; geprüfter isolierter Patch geliefert, Produktübernahme offen.",
+      "next": "Patch einmal anwenden, node port-adapters/tests/drawing-history.cjs und volle Projektor-/Zeichenregression ausführen; native Save/Reopen und Pixel-/Geräteabnahme getrennt. #458 bleibt offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7488741501",
+      "history": {
+        "category": "patch_delivered",
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/c97fce592a081a51016c481a7004384a9fd152f8/patches/open-issue-review-2026-12-05/954-drawing-history.patch",
+        "remaining": "Integrierte Regression, tatsächliche native Canvas-/Save-/Reopen-/Paketabnahme."
+      },
+      "review_level": "11 fachliche Gruppen × 8 Quell-/Portkonfigurationen, 8/88→88/88 V8 mit Canvas-Doubles; 4 Text-Roundtrips, kein nativer Nachweis",
+      "ownership": "Eigene Patchlieferung abgeschlossen und im Issue rückgelesen; vor Weiterarbeit neu lesen",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "artifact_blob": "00d11bb3c2b858bfc8dc6c76544130ad1641029f"
     }
   ],
   "closed_followups": [
