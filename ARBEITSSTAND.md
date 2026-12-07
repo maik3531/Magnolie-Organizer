@@ -1,5 +1,31 @@
 # Aktueller Arbeitsstand
 
+## ICS – Datei-Roundtrip für abgetrennte Jahrestagsinstanzen (#947)
+
+Patchkandidat im Zweig `work/issue-947-detached-file-roundtrip`, auf Basis
+von `main` `e002438e3594f0102c76f7ca9370ab6602b55584`, 7. Dezember 2026.
+Der bisherige Linux-/Mac-/Tablet-Schutz ist um tatsächliche Datei-Roundtrips
+mit Serienmaster, verschobener und abgesagter Instanz erweitert. Drei
+Markerschreibweisen, beide Komponentenreihenfolgen und zwei Export-/
+Wiederimportzyklen prüfen Identitäten, Ausschlussdaten und Rohdatenerhalt.
+Linux prüft zusätzlich RDATE/EXDATE und unabhängige Jahres-/Legacyeinträge.
+
+Die echte Windows-Gegenprüfung bestätigte außerdem einen falsch zum
+Jahrestag umgedeuteten Master. Der kleine zusätzliche Quellfix bindet den
+bestehenden Schutz auch ohne Nextcloud-Marker an die betroffene Serien-UID.
+Ein unabhängiger Jahrestag in derselben Datei bleibt erhalten.
+
+Bestanden: 126 gezielte Linux-Tests, 40 Import-/Export-Vertragsprüfungen,
+32 Kotlin/JVM-Import-/Exporttests sowie die neue Windows-C#-Testgruppe und
+drei bestehende Nextcloud-Geburtstagsgruppen unter .NET auf Linux. Die
+unveränderten Linux-, Tablet- und Windows-Importer reproduzierten den
+jeweiligen Fehler. Mac-XCTest und der bestehende Kalenderprüfer enthalten
+denselben Dateivektor; die Swift-Ausführung ist hier nicht erfolgt.
+
+Der Kandidat ist zur Übernahme in #947 bereitgestellt. Native Mac-, Android-
+und Windows-Paketabnahmen folgen nicht aus diesen Quelltests.
+[Patch, Quellbindung und Prüfbefehle](patches/issue-947/ROUNDTRIP-947.md).
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

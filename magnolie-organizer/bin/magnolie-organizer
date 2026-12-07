@@ -3398,9 +3398,12 @@ def _ics_komponente(art, props, ergebnis, komplexe_serie=False,
                             _ics_letzter_februartag(rrule, datum)) and
                             not komplexe_serie and
                             wiederholungsteile == ["RRULE"])
-    jahrestag_regel = (not rrule or einfache_jahresregel or
-                       (wiederholung and wiederholung["art"] == "yearly" and
-                        not wiederholung["bis"]))
+    jahrestag_regel = (not komplexe_serie and
+                       (not wiederholungsteile or
+                        wiederholungsteile == ["RRULE"] and
+                        (einfache_jahresregel or
+                         (wiederholung and wiederholung["art"] == "yearly" and
+                          not wiederholung["bis"]))))
     ganztag_jahrestag = (not zeit or (zeit == "00:00" and end_zeit == "23:59"))
     provider_datum = (_nextcloud_geburtstagsdatum(props) if not komplexe_serie and
                       (not typ_feld or typ_kategorie == "birthday") else "")

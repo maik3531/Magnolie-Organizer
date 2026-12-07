@@ -645,7 +645,7 @@ public enum ICalendarImport {
         let explicitType = anniversaryType(component.value("X-MAGNOLIE-TYPE-ID"))
         let legacy = component.value("X-MAGNOLIE-TYP").isEmpty ? component.value("X-MAGNOLIE-JAHRESTAG-TYP") : component.value("X-MAGNOLIE-TYP")
         let type = explicitType.isEmpty ? (anniversaryType(legacy).isEmpty ? legacy : anniversaryType(legacy)) : explicitType
-        let yearly = rules["RRULE"] == nil || !complex && recurrenceNames == ["RRULE"] && (component.value("RRULE").uppercased() == "FREQ=YEARLY" || component.value("RRULE").uppercased() == "FREQ=YEARLY;INTERVAL=1") || repetition?["art"] as? String == "yearly" && repetition?["bis"] as? String == ""
+        let yearly = !complex && (recurrenceNames.isEmpty || recurrenceNames == ["RRULE"] && (component.value("RRULE").uppercased() == "FREQ=YEARLY" || component.value("RRULE").uppercased() == "FREQ=YEARLY;INTERVAL=1" || repetition?["art"] as? String == "yearly" && repetition?["bis"] as? String == ""))
         if !type.isEmpty && yearly && endDate.isEmpty && (time.isEmpty || time == "00:00" && endTime == "23:59") {
             var sourceDate = date
             let yearless = component.value("X-MAGNOLIE-DATE")

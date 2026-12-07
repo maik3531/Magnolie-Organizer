@@ -77,7 +77,7 @@ def cases(module):
               dict(name='custom-exdate', kind='ics-termine', records=[custom]),
               dict(name='tasks', kind='ics-aufgaben', records=[task, child]),
               dict(name='anniversaries', kind='ics-jahrestage', records=anniversaries)]
-    for name in ['golden-komplex', 'caldav-series-resource']:
+    for name in ['golden-komplex', 'caldav-series-resource', 'ics-anniversary-detached']:
         source = (LINUX / 'pruefungen/fixtures' / (name + '.ics')).read_text()
         records = module.ics_lesen(source)['termine']
         result.append(dict(name=name, kind='ics-termine', records=records, source=source))

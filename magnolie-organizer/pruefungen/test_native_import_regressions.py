@@ -2,6 +2,7 @@
 
 import importlib.machinery
 import importlib.util
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -342,6 +343,130 @@ def test_cancelled_override_suppresses_only_its_original_occurrence():
     cancelled = event(start="20260908T090000", extra="RECURRENCE-ID:20260908T090000\r\nSTATUS:CANCELLED\r\n")
     values = m.termine_mit_wiederholungen({"termine": [master, cancelled]}, datetime(2026, 9, 7), 0, 3)
     assert [value["datum"] for value in values] == ["2026-09-07", "2026-09-09"]
+
+
+@pytest.mark.parametrize("marker", [
+    "X-MAGNOLIE-JAHRESTAG-TYP:birthday", "X-MAGNOLIE-TYP:birthday",
+    "X-MAGNOLIE-TYPE-ID:birthday",
+])
+@pytest.mark.parametrize("exceptions_first", [False, True])
+@pytest.mark.parametrize("additional_dates", [False, True])
+def test_marked_detached_anniversary_file_roundtrip(
+        tmp_path, marker, exceptions_first, additional_dates):
+    """Issue #947: the complete file must keep master and detached instances together."""
+    fixture = Path(__file__).parent / "fixtures/ics-anniversary-detached.ics"
+    text = fixture.read_text(encoding="utf-8").replace(
+        "X-MAGNOLIE-JAHRESTAG-TYP:birthday", marker)
+    # The unmodified master deliberately has no EXDATE: its siblings alone
+    # must prevent conversion to an annual anniversary.
+    assert "EXDATE" not in text
+    if additional_dates:
+        text = text.replace("RRULE:FREQ=YEARLY\n", "RRULE:FREQ=YEARLY\n"
+            "RDATE;VALUE=DATE:20270103\nEXDATE;VALUE=DATE:20291205\n")
+    if exceptions_first:
+        events = re.findall(r"(?ms)^BEGIN:VEVENT\n.*?^END:VEVENT\n", text)
+        assert len(events) == 3
+        reordered = text.replace("".join(events), "".join(reversed(events)))
+        assert reordered != text, "Fixture event order must actually change"
+        text = reordered
+    path = tmp_path / fixture.name
+    path.write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
+    series_uid = "issue947-anniversary-series@example.test"
+    expected_dates = [("2026-12-05", "Issue 947 master"),
+                      ("2027-12-07", "Issue 947 moved")]
+    expected_dates.append(("2027-01-03" if additional_dates else "2029-12-05",
+                           "Issue 947 master"))
+    identities = None
+    raw_before = None
+    # Two real write/read cycles also detect accumulating exclusions or new UIDs.
+    for generation in range(3):
+        result = m.import_rohdaten_lesen("ics", path.read_bytes(), path.name)
+        assert result["jahrestage"] == [], (generation, result["jahrestage"])
+        assert result["aufgaben"] == []
+        assert result["uebersprungen"] == result["wiederholend"] == 0
+        assert len(result["termine"]) == 3
+        records = {record["titel"]: record for record in result["termine"]}
+        assert set(records) == {"Issue 947 master", "Issue 947 moved", "Issue 947 cancelled"}
+        current_ids = {name: record["uid"] for name, record in records.items()}
+        assert len(set(current_ids.values())) == 3
+        assert identities is None or identities == current_ids
+        identities = current_ids
+        for record in records.values():
+            assert record["icsKomplex"]
+            assert record["icsSerienUid"] == series_uid
+            assert record["zeit"] == record["endZeit"] == ""
+            assert marker in record["icsRoundtrip"]
+        raw = {name: sorted(record["icsRoundtrip"]) for name, record in records.items()}
+        assert raw_before is None or raw == raw_before
+        raw_before = raw
+        master = raw["Issue 947 master"]
+        assert master.count("RRULE:FREQ=YEARLY") == 1
+        assert master.count("EXDATE;VALUE=DATE:20271205") == 1
+        assert master.count("EXDATE;VALUE=DATE:20281205") == 1
+        if additional_dates:
+            assert master.count("RDATE;VALUE=DATE:20270103") == 1
+            assert master.count("EXDATE;VALUE=DATE:20291205") == 1
+        moved = raw["Issue 947 moved"]
+        assert "RECURRENCE-ID;VALUE=DATE:20271205" in moved
+        assert "DTSTART;VALUE=DATE:20271207" in moved
+        assert "DTEND;VALUE=DATE:20271208" in moved
+        assert records["Issue 947 moved"]["notiz"] == "Ausnahme für Änne – synthetischer Test"
+        assert moved.count("BEGIN:VALARM") == moved.count("END:VALARM") == 1
+        assert "TRIGGER:-P1D" in moved
+        assert "RECURRENCE-ID;VALUE=DATE:20281205" in raw["Issue 947 cancelled"]
+        assert "STATUS:CANCELLED" in raw["Issue 947 cancelled"]
+        for role in ("moved", "cancelled"):
+            assert not any(line.startswith("RRULE:") for line in raw["Issue 947 " + role])
+        for role in ("master", "moved", "cancelled"):
+            assert ("X-ISSUE947-OPAQUE;X-ROLE=" + role + ":preserve-" + role
+                    in raw["Issue 947 " + role])
+        occurrences = m.termine_mit_wiederholungen(
+            result, datetime(2026, 12, 1), tage_zurueck=0, tage_vor=1140)
+        assert sorted((item["datum"], item["titel"]) for item in occurrences) == sorted(expected_dates)
+        if generation < 2:
+            exported = m.ics_schreiben_termine(result["termine"])
+            lines = exported.replace("\r\n ", "").splitlines()
+            assert lines.count("BEGIN:VEVENT") == lines.count("END:VEVENT") == 3
+            assert lines.count("UID:" + series_uid) == 3
+            assert lines.count("RECURRENCE-ID;VALUE=DATE:20271205") == 1
+            assert lines.count("RECURRENCE-ID;VALUE=DATE:20281205") == 1
+            assert lines.count("STATUS:CANCELLED") == 1
+            assert "magnolie-instanz-" not in exported
+            m.atomar_text_schreiben(str(path), exported, modus=0o600)
+
+
+def test_detached_file_keeps_unrelated_anniversary_and_category_controls(tmp_path):
+    fixture = Path(__file__).parent / "fixtures/ics-anniversary-detached.ics"
+    source = fixture.read_text(encoding="utf-8")
+    controls = []
+    for uid, fields in (
+            ("ordinary-yearly", "RRULE:FREQ=YEARLY\nX-MAGNOLIE-TYPE-ID:birthday\n"),
+            ("marker-only-legacy", "X-MAGNOLIE-TYPE-ID:birthday\n"),
+            ("category-only", "CATEGORIES:ANNIVERSARY\n")):
+        controls.append("BEGIN:VEVENT\nUID:" + uid + "\nSUMMARY:" + uid +
+            "\nDTSTART;VALUE=DATE:20261209\n" + fields + "END:VEVENT\n")
+    path = tmp_path / "mixed.ics"
+    path.write_bytes(source.replace("END:VCALENDAR", "".join(controls) +
+                                   "END:VCALENDAR").encode("utf-8"))
+    imported = m.import_rohdaten_lesen("ics", path.read_bytes(), path.name)
+    expected_anniversaries = {"ordinary-yearly", "marker-only-legacy"}
+    assert {item["uid"] for item in imported["jahrestage"]} == expected_anniversaries
+    assert len(imported["termine"]) == 4
+    assert {item["uid"] for item in imported["termine"] if item["titel"] ==
+            "category-only"} == {"category-only"}
+    # Export both actual sections independently, as the file UI does. A complex
+    # series elsewhere in the input must not disable genuine anniversaries.
+    for group in ("termine", "jahrestage"):
+        original_ids = {item["uid"] for item in imported[group]}
+        current = imported[group]
+        for generation in range(2):
+            path = tmp_path / (group + "-" + str(generation) + ".ics")
+            m.atomar_text_schreiben(str(path), getattr(m, "ics_schreiben_" + group)(current))
+            result = m.import_rohdaten_lesen("ics", path.read_bytes(), path.name)
+            assert {item["uid"] for item in result[group]} == original_ids
+            assert len(result[group]) == len(original_ids)
+            assert result["jahrestage" if group == "termine" else "termine"] == []
+            current = result[group]
 
 
 def test_thunderbird_task_start_due_flags_and_midnight(tmp_path):
