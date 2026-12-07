@@ -550,19 +550,23 @@
       "number": 306,
       "title": "Notes-Zeitübersicht: native GUI- und physische Sync-Abnahme nach #304",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/306",
-      "updated": "2026-11-01T22:54:57Z",
-      "comments": 2,
+      "updated": "2026-12-07T13:46:04Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): In konkrete Paketabnahmematrix einordnen; keine Ersatzpatches für bereits implementierte Anzeige schreiben.",
-      "evidence": "",
+      "status": "Quellumfang #304/#307/#308/#314 integriert; 13/13 neue JVM-Bedingungen bestanden. Native GUI-/physische Sync-Abnahme offen; kein neuer Produktpatch",
+      "next": "Native exakte Notes-APK: ortsfeste Schieber, laufende Karte direkt darunter (#314), kleine Anzeige/große Schrift, Gesten, Pause/Neustart; physischer verschlüsselter Rundlauf mit fehlender/explizit falscher Zeitfreigabe, Richtung und Own-device-/Berechtigungsgrenzen. Kein Rückbau der Schieberposition.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/306#issuecomment-7483987949",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Keine noch anzuwendende Patchdatei im Thread. Die angegebenen #304/#307/#308-Quelländerungen nicht als offene Implementierung erneut bauen.",
         "remaining": "Echte kleine Anzeige/große Schrift, 12h/24h/Zeitzone, Pause/Neustart und physischer verschlüsselter Rundlauf bei fehlender/explizit falscher Zeitfreigabe."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "11 vollständige Notes-Dateien auf drei Pins und zwei Desktop-Settings-Dateipaare blobidentisch; 13/13 JVM-Fälle an vollständiger hashgebundener Zeiterfassung.kt mit Annotation-Doubles; keine native Abnahme",
+      "ownership": "Quell-/Hostprüfung abgeschlossen; keine aktive #306-Implementierungsreservierung festgestellt",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+      "review_report": "https://github.com/maik3531/Magnolie-Organizer/blob/3bb5fa0109c4ead99ebbf9686d37cbddef266eed/patches/open-issue-review-2026-12-05/NOTES-TIME-306.md"
     },
     {
       "number": 322,
@@ -1874,14 +1878,14 @@
       "number": 937,
       "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
-      "updated": "2026-12-07T12:27:44Z",
-      "comments": 19,
+      "updated": "2026-12-07T13:24:31Z",
+      "comments": 20,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv: automatischer Medienanstoß bei neuen/bearbeiteten Originalen fehlt laut Issue",
-      "next": "Linux gleichgroßer Edit nach Originalabschluss laut Codex in 6 nativen Quellprüfungen; Notes Android-Gegenstelle und Windows-Watch-Anbindung offen. Gemeinsame native Freigabe prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/937#issuecomment-7466019806",
+      "status": "NEUPRÜFUNG OFFEN – fremder Windows-Ereignispatch zu #937 in PR #953 geliefert, nicht als main-Übernahme oder eigene Prüfung werten",
+      "next": "PR #953 und Ergebnisstand bei freier Zuständigkeit nachprüfen; Codex meldet Windows 49/49 und Ubuntu 13/13 Gruppen. Native installierte plattformübergreifende Medienmatrix und übrige Android-/Notes-Gegenstelle getrennt prüfen; keine Parallelkorrektur.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/937#issuecomment-7483423795",
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Codex aktiv laut #937-Kommentar 7466019806; keine konkurrierende Arbeit"
+      "ownership": "Fremde Windows-Lieferung PR #953; übrige aktive Medienumfänge vor Folgearbeit koordinieren"
     },
     {
       "number": 938,
