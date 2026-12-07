@@ -712,18 +712,21 @@
       "title": "PC-Mediensicherungen: inhaltsbasierte Versionierung und geprüfte Leerlauf-Komprimierung",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/392",
       "updated": "2026-11-06T14:54:02Z",
-      "comments": 12,
+      "comments": 13,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Dedup/Kompression nicht neu erfinden. Nur fehlende Maintenance-/GC-/Rückweganschlüsse ergänzen; 0/Nie, unveränderliche Bytes und unterbrochene Versionen erhalten.",
-      "evidence": "",
+      "status": "Teilweise behoben; Linux-Dedup/Leerlaufanschluss und Windows-Rohwiederherstellung enthalten; neues Ein-Versuch-Limit nach Kandidatenfehler reproduziert, Teilpatch geliefert",
+      "next": "Teilpatch integrieren, echte Mehrkatalog-/SQLite-/XZ-Regressionsprüfung; Versionsablauf/GC, Windows-Wartungsanbindung, Rückweg PC→Telefon und native Abnahmen offen. #936/#937 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7469655746",
       "history": {
         "category": "implementation_remaining",
         "patch": "Keine offene direkte Patchdatei. Vorhandene Katalog-/Codec-/Idle-Bausteine sind die Basis; ein neuer Vollbackup-Patch würde erhebliche Arbeit doppeln.",
         "remaining": "Versionsablauf/GC, Windows-Wartungsanschluss, Originalmapping/Senderechte für Rückübertragung und vollständige native Dialog-/Paketabnahme."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "7/7 vollständige Release/main-Dateipaare identisch; 4/6→6/6 Python-Hostfälle am exakten Controller mit Doubles, kein nativer Katalog-/Paketnachweis",
+      "ownership": "Eigene Teilprüfung beendet; #936 Android-Blockaufnahme Codex aktiv, vor Folgearbeit neu lesen",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 395,

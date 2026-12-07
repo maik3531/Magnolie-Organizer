@@ -1,0 +1,12 @@
+diff --git a/magnolie-organizer/bin/magnolie_media_backups.py b/magnolie-organizer/bin/magnolie_media_backups.py
+--- a/magnolie-organizer/bin/magnolie_media_backups.py
++++ b/magnolie-organizer/bin/magnolie_media_backups.py
+@@ -1534,6 +1534,8 @@ class NativeMediaBackupMaintenance:
+                                         if backups.compress_one(key,idle,retention):result['compressed']+=1
+                                         return result # At most one actual trial per pass.
+                         except Exception:
+                             active();result['held']+=1 # Preserve offline/corrupt originals, no repair or fallback.
++                            # A failed compression trial still spends this pass's budget.
++                            if result['attempted']:return result
+             return result
+         finally:self._gate.release()
