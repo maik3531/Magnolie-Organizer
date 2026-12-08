@@ -377,21 +377,21 @@
       "number": 272,
       "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
-      "updated": "2026-12-06T16:58:01Z",
-      "comments": 1,
-      "priority": "P2",
-      "status": "Weiterhin relevant; Teilmechanismen vorhanden; regelmäßige gemeinsame Aktualisierung fehlt, sequenzielles XPI-Staging birgt Teilgenerationsrisiko (statisch)",
-      "next": "Synthetischer C#-Rotnachweis: zweite neue XPI ungültig, sämtliche alte XPI-Hashes erhalten. Danach authentifizierten gemeinsamen Komponentenvertrag, atomare Generation, Offline-/Retry-/Rollback-/Providerreadback umsetzen; #210/#256 nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7461188975",
+      "updated": "2026-12-08T11:45:14Z",
+      "comments": 3,
+      "priority": "P1",
+      "status": "Teilpatch gegen reproduzierte Teilgeneration bei ungültigem XPI-Manifest auf Windows-CI geprüft; regelmäßige gemeinsame Aktualisierung und atomare Generation weiter offen.",
+      "next": "Gesperrtes zweites XPI-Ziel nach erster Ersetzung auf tatsächlichem C#-Pfad reproduzieren, Recovery-/Rollback-/Restart-Grenzen prüfen; authentifizierten gemeinsamen Runtime-/Provider-Komponentenvertrag und Provider-Readback vervollständigen. #210/#256 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7515857479",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Kein vollständiger automatischer Laufzeit-/Provider-Updatepatch im Issue.",
-        "remaining": "Regelmäßiger zusammenpassender Laufzeit-/integrierter Provider-Updatepfad mit Offline-/Rollback-/Readinessnachweis."
+        "patch": "Geprüfter Dreidateien-Teilpatch 08.12.2026: https://github.com/maik3531/Magnolie-Organizer/blob/276e4890c4a8281f630f84797840f45e12c97119/patches/codereview-272-component-preflight-2026-12-08/272-component-set-preflight.patch (Blob 0abe70195eaa6d817a00ae6270900ecb29d23485); keine vollständige Transaktions-/Runtime-Updateimplementierung.",
+        "remaining": "Atomare Generation bei I/O-/Absturz-/Quellenänderungsfehlern, authentifizierter gemeinsamer Runtime-/Provider-Updatevertrag, Offline-/Rollback-/Restart-/Readiness-/native Paketabnahme."
       },
-      "review_level": "6/6 vollständige Release/main-Blobs identisch; 19/19 statische Text-/Reihenfolgebedingungen je Pin; kein C#-Lauf",
-      "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Implementierungsreservierung erkennbar",
-      "review_date": "2026-12-06",
-      "review_main": "1621618ce8307cc862e476506546d058cfd73833",
+      "review_level": "Sechs Release/main-C#-Blobs erneut identisch. Windows Server 2022/.NET 8.0.408: tatsächliches CoreTests-Projekt; fachliches Soll 1/3→3/3 (2 Rotfälle); neue 3 permanente Regressionen und bestehende ManagedInternetAccountsTests-Gruppe grün. git apply vorwärts/rückwärts, 3/3 Kandidatenblobs; Repositoryguard 2/2. Kein Live-/installierter Pakettest.",
+      "ownership": "Eigene Teilreservierung nach Lieferung 08.12. beendet, Fachkommentar rückgelesen; #64 EAS und andere getrennte aktive Umfänge nicht berührt.",
+      "review_date": "2026-12-08",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
