@@ -1,0 +1,254 @@
+{
+  "issue": 956,
+  "date": "2026-12-08",
+  "base_commit": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "prior_patch_commit": "0fe9cd51be9d2b5d87c97045a5a380c99eed201d",
+  "prior_patch_path": "patches/open-issue-review-2026-12-05/956-printer-retry.patch",
+  "prior_patch_postimage_git_blob": "67b4fdf9442528f5ce54580bcf22487fc4e52c20",
+  "original_source_git_blob": "dc0d73295e15cdc796adb7fab13c3d03dfff9b7a",
+  "counterexample_adjustment": "Original source plus the same optional dispatcher parameter; no retry or state-machine changes.",
+  "toolchain": {
+    "jdk": "21.0.13.1",
+    "gradle": "9.6.0",
+    "agp": "9.5.1",
+    "kotlin": "2.4.21",
+    "compile_sdk": "37.2",
+    "build_tools": "36.0.0",
+    "robolectric": "4.14.1",
+    "robolectric_sdk": 35
+  },
+  "command": "./gradlew --offline --no-daemon --dependency-verification strict -PmagnolieFdroid=true :app:testReleaseUnitTest --rerun --tests '*.DruckerSucheTest' --tests '*.DruckerEinstellungenTest'",
+  "dependency_verification": "strict",
+  "source_restored_byte_for_byte": true,
+  "unchanged_base_inputs_sha256": {
+    "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0",
+    "magnolie-notes/gradle/libs.versions.toml": "e29e8d7efc89bfd09188c5e82ba69f850abb140096bbcd2cd09907ba5459b0a3",
+    "magnolie-notes/gradle/verification-metadata.xml": "49c3787f8264fd3e57f733a5d8d5fb2a5439fd722f08eaeb8e5c103b6a898a0c",
+    "magnolie-notes/settings-gradle.lockfile": "5e2d075903b5cd264613e7538c7c51b1484fe2ed489d4ead3e6b4ba0cf3911c4",
+    "magnolie-notes/app/gradle.lockfile": "49ca7d5935fed719031bcdd2d6b10e563ff124564cbeeaaa69b2573ede5fa444",
+    "magnolie-notes/app/build.gradle.kts": "7ce679c7862425061cef99e2fab67d2351161cd048be8faaa33c7f7f0814698e",
+    "magnolie-notes/werkzeuge/release-gate.sh": "b6ee139d988b436726807b77709182ea6c277b74fe0a1f5e5bd6a47075a463cd",
+    "magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/DruckerEinstellungenTest.kt": "6cd4ff429192804a171a73dddda41dd4ef252489eeb444c7b276118c1e2a399f"
+  },
+  "first_regular_run": {
+    "phase": "first_regular_gradle_run",
+    "offline": false,
+    "exit_code": 0,
+    "build_duration": "4m 27s",
+    "suites": [
+      {
+        "name": "io.gitlab.maik3531.magnolienotes.ui.DruckerEinstellungenTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "11.626",
+        "timestamp": "2026-12-08T12:05:32.686Z"
+      },
+      {
+        "name": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+        "tests": "20",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.91",
+        "timestamp": "2026-12-08T12:05:44.356Z"
+      }
+    ],
+    "source_sha256": "400f626364728a679ebf0ea5e3c21d1aba2517aa425d79e85b701e0af34149b3",
+    "test_sha256": "f4e77c7b2eea952ca948a45a530b6a3ace53d6aaeb580405b469e7165d942da4"
+  },
+  "original_counterexample": {
+    "offline": true,
+    "exit_code": 1,
+    "duration_seconds": 41.834,
+    "source_sha256": "f8833961601c6b0940412399ee5a5181df9819b14934a191c074c8efee608d99",
+    "test_sha256": "f4e77c7b2eea952ca948a45a530b6a3ace53d6aaeb580405b469e7165d942da4",
+    "suites": [
+      {
+        "name": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+        "tests": "2",
+        "failures": "2",
+        "errors": "0",
+        "skipped": "0",
+        "time": "5.012",
+        "timestamp": "2026-12-08T12:06:46.517Z",
+        "cases": [
+          {
+            "name": "transientResolutionFailureRetriesAtFifteenSecondsWithoutAnotherAnnouncement",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "4.936",
+            "failure": {
+              "type": "java.lang.AssertionError",
+              "message": "java.lang.AssertionError: Still announced services must be retried expected:<2> but was:<1>"
+            }
+          },
+          {
+            "name": "oldSuccessfulCallbackAfterLostAndFoundCannotSatisfyTheNewAnnouncement",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.072",
+            "failure": {
+              "type": "java.lang.AssertionError",
+              "message": "java.lang.AssertionError: ABA: old success must not attach to the same service name's new lifetime"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "final_patched_run": {
+    "offline": true,
+    "build_duration": "31s",
+    "exit_code": 0,
+    "duration_seconds": 31.843,
+    "source_sha256": "400f626364728a679ebf0ea5e3c21d1aba2517aa425d79e85b701e0af34149b3",
+    "test_sha256": "f4e77c7b2eea952ca948a45a530b6a3ace53d6aaeb580405b469e7165d942da4",
+    "suites": [
+      {
+        "name": "io.gitlab.maik3531.magnolienotes.ui.DruckerEinstellungenTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "4.803",
+        "timestamp": "2026-12-08T12:07:18.741Z",
+        "cases": [
+          {
+            "name": "anExplicitAlwaysVisibleChoiceRemainsAvailableForPdfAndOtherServices",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerEinstellungenTest",
+            "time": "4.708"
+          },
+          {
+            "name": "optionalWifiVisibilitySurvivesRecreationAndCanBeDisabledAgain",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerEinstellungenTest",
+            "time": "0.045"
+          },
+          {
+            "name": "freshPreferencesAutomaticallyHideTheIconWithoutAReachableWifiPrinter",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerEinstellungenTest",
+            "time": "0.047"
+          }
+        ]
+      },
+      {
+        "name": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+        "tests": "20",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "4.916",
+        "timestamp": "2026-12-08T12:07:06.208Z",
+        "cases": [
+          {
+            "name": "losingOneServiceKeepsAnotherReachableServiceWithTheSameName",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "4.131"
+          },
+          {
+            "name": "lostInFlightAnnouncementCannotPublishOrRetry",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.041"
+          },
+          {
+            "name": "transientResolutionFailureRetriesAtFifteenSecondsWithoutAnotherAnnouncement",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.039"
+          },
+          {
+            "name": "synchronousResolverExceptionDoesNotPreventTheNextPeriodicAttempt",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.044"
+          },
+          {
+            "name": "differentAnnouncementsAreResolvedOneAtATime",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.039"
+          },
+          {
+            "name": "sixtyFourAnnouncementLimitIncludesFailuresAndLostFreesOneSlot",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.057"
+          },
+          {
+            "name": "closeStopsBothDiscoveriesAndRejectsPendingLateAndNewWork",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.047"
+          },
+          {
+            "name": "repeatedResolutionFailuresStayBoundedByThePeriodicRetry",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.052"
+          },
+          {
+            "name": "lostQueuedAnnouncementIsSkippedAndItsReplacementIsResolved",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.036"
+          },
+          {
+            "name": "aResolvedButUnreachableEndpointStaysFalseAndTcpRecoveryNeedsNoResolve",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.035"
+          },
+          {
+            "name": "discoversBothIppTypesWithoutTreatingAnAnnouncementAsReachability",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.035"
+          },
+          {
+            "name": "resolverTimeoutReleasesTheSerialQueueAndRejectsItsLateResult",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.031"
+          },
+          {
+            "name": "invalidPortsDoNotBecomeCandidatesAndRemainEligibleForRetry",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.034"
+          },
+          {
+            "name": "aQueueFullOfLostAnnouncementsDoesNotStrandNewAnnouncements",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.101"
+          },
+          {
+            "name": "oldSuccessfulCallbackAfterLostAndFoundCannotSatisfyTheNewAnnouncement",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.056"
+          },
+          {
+            "name": "lostResolvedPrinterDisappearsAndIsNotRetried",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.034"
+          },
+          {
+            "name": "timedOutCallbackCannotCompleteTheNewRetryOrClearItsSuccess",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.029"
+          },
+          {
+            "name": "duplicatesWhileQueuedInFlightAndResolvedDoNotAddResolverWork",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.024"
+          },
+          {
+            "name": "closeClearsAnAlreadyReachablePrinter",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.023"
+          },
+          {
+            "name": "resolvedServiceWithoutAHostIsRetried",
+            "classname": "io.gitlab.maik3531.magnolienotes.ui.DruckerSucheTest",
+            "time": "0.022"
+          }
+        ]
+      }
+    ]
+  },
+  "scope": {
+    "new_tests": 20,
+    "existing_preference_tests": 3,
+    "full_public_notes_test_suite_run": false,
+    "native_mdns_or_device_acceptance": false,
+    "physical_ipp_pdf_acceptance_issue": 322,
+    "timing": "Virtual Android Handler clock for unchanged 5s/15s product timers; real TCP loopback probes."
+  }
+}

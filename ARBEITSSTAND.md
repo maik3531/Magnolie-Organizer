@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Notes – Druckersuche nach vorübergehendem Fehler erneut versuchen (#956)
+
+Notes versucht die mDNS-Auflösung nach einem vorübergehenden Fehler erneut.
+Eine verspätete Antwort auf eine alte Ankündigung gilt nach Verlust und
+Wiederauftauchen des Dienstes nicht für die neue Ankündigung.
+
+Im strikten Offline-Lauf von `:app:testReleaseUnitTest` bestanden alle 20
+Druckersuche- und drei Druckereinstellungstests. Die beiden Kernregressionen
+scheiterten am Originalcode gezielt.
+[Prüfbeschreibung](magnolie-notes/werkzeuge/DRUCKER-RETRY-TESTS.md) ·
+[JUnit-Ergebnisnachweis](magnolie-notes/werkzeuge/DRUCKER-RETRY-ERGEBNIS.json).
+Native mDNS- und IPP-/PDF-Abnahme bleiben unter
+[#322](https://github.com/maik3531/Magnolie-Organizer/issues/322) getrennt.
+
 ## Notes – Prüfpatch für die F-Droid-Updateautomatik (#955)
 
 `release-gate.sh --fdroid-updates` bindet die Eingaben an den öffentlichen
