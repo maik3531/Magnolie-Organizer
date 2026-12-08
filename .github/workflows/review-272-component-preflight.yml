@@ -4,12 +4,12 @@ on:
     branches:
       - 'review/272-component-preflight-probe-20261208'
     paths:
-      - 'patches/codereview-272-component-preflight-2026-12-08/ProfileSetProbe.cs'
+      - 'patches/codereview-272-component-preflight-2026-12-08/272-component-set-preflight.patch'
       - '.github/workflows/review-272-component-preflight.yml'
 permissions:
   contents: read
 jobs:
-  reproduce:
+  candidate:
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
@@ -19,19 +19,32 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: "8.0.408"
-      - name: Bind original product source and run isolated regression
+      - name: Apply exact product patch and run targeted original C# tests
         shell: pwsh
         run: |
           $expected = "ff95f4af7c1cb2ad1074fb3fb6689d3a518d5078"
           $actual = git hash-object magnolie-organizer-windows/ManagedInternetAccounts.cs
           if ($actual -ne $expected) { throw "Unexpected original source blob: $actual" }
-          Write-Host "Original source blob: $actual"
+          git apply --check "patches/codereview-272-component-preflight-2026-12-08/272-component-set-preflight.patch"
+          if ($LASTEXITCODE -ne 0) { throw "Patch apply check failed" }
+          git apply "patches/codereview-272-component-preflight-2026-12-08/272-component-set-preflight.patch"
+          if ($LASTEXITCODE -ne 0) { throw "Patch apply failed" }
+          git apply --reverse --check "patches/codereview-272-component-preflight-2026-12-08/272-component-set-preflight.patch"
+          if ($LASTEXITCODE -ne 0) { throw "Patch reverse check failed" }
+          Write-Host "272 patch forward/reverse check PASS"
+          $paths = @("magnolie-organizer-windows/ManagedInternetAccounts.cs", "magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs", "magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs")
+          $hashes = @("abf9b0166c2a67bdcadee7be9918eb1628c04644", "58c18d6765855e3132b31188dce7c443a2ee4a97", "e170973d7aea9305dc8f764a4a77b2ec429e1828")
+          for ($i=0; $i -lt $paths.Length; $i++) {
+            $actual = git hash-object $paths[$i]
+            if ($actual -ne $hashes[$i]) { throw "Unexpected candidate blob for $($paths[$i]): $actual" }
+            Write-Host "272 candidate blob $actual $($paths[$i])"
+          }
           Copy-Item "patches/codereview-272-component-preflight-2026-12-08/ProfileSetProbe.cs" "magnolie-organizer-windows/tests/ComponentSetProbe272.cs"
           $program = "magnolie-organizer-windows/tests/Program.cs"
           $source = [IO.File]::ReadAllText((Resolve-Path $program))
           $anchor = "using MagnolieOrganizer.Windows.Tests;"
           if (-not $source.StartsWith($anchor)) { throw "Test entry point changed" }
-          $source = $source.Insert($anchor.Length, "`nif (args.Length == 1 && args[0] == `"--review-272-baseline`") return ComponentSetProbe272.Run(true);`n")
+          $source = $source.Insert($anchor.Length, "`nif (args.Length == 1 && args[0] == `"--review-272-candidate`") { if (ComponentSetProbe272.Run(false) != 0) return 1; await ManagedInternetAccountsTests.RunAsync(); Console.WriteLine(`"272 EXISTING MANAGED ACCOUNTS PASS`"); return 0; }`n")
           [IO.File]::WriteAllText((Resolve-Path $program), $source)
-          dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release -- --review-272-baseline
-          if ($LASTEXITCODE -ne 0) { throw "Expected baseline failure pattern not reproduced" }
+          dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release -- --review-272-candidate
+          if ($LASTEXITCODE -ne 0) { throw "Candidate regression failed" }

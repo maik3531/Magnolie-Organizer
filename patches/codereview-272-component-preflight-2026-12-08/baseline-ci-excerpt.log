@@ -1,0 +1,5 @@
+2026-12-08T11:38:01.6373779Z Original source blob: ff95f4af7c1cb2ad1074fb3fb6689d3a518d5078
+2026-12-08T11:38:50.9489843Z 272 CASE provider: rejected=True, changed=True,False,False, stampChanged=True,False,False, accountPreserved=True, expected=True
+2026-12-08T11:38:51.0125189Z 272 CASE bridge: rejected=True, changed=True,True,False, stampChanged=True,True,False, accountPreserved=True, expected=True
+2026-12-08T11:38:51.1163759Z 272 CASE none: rejected=False, changed=True,True,True, stampChanged=True,True,True, accountPreserved=True, expected=True
+2026-12-08T11:38:51.1181799Z 272 BASELINE: 3/3
