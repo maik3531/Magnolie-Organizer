@@ -17,7 +17,7 @@ Neu ausgeführte statische Extraktion: parse die beiden JSON-kompatiblen Objektl
 | ZIP-Nennung in Installation | 0/20 | 20/20 |
 | Microsoft Store im Updatekapitel | 0/20 | 20/20 |
 
-Sprachen: en,de,ar,be,cs,da,es,fr,hi,hsb,it,ja,nb,nl,pl,pt,ru,tr,uk,zh-cn. platform.js Tag fe152b021aa5d06d0f1e5f0d87ba2189580ffc47; main f8ab56406475d9842ed73bcffbbbb9fd3c6f96eb. PortHandbook.js Tag 1106643327e69721153f35f246317136480cdc54; main f7832d64b9b8fec3f… (vollständige ID im verlinkten Übernahmecommit).
+Sprachen: en,de,ar,be,cs,da,es,fr,hi,hsb,it,ja,nb,nl,pl,pt,ru,tr,uk,zh-cn. platform.js Tag fe152b021aa5d06d0f1e5f0d87ba2189580ffc47; main f8ab56406475d9842ed73bcffbbbb9fd3c6f96eb. PortHandbook.js Tag 1106643327e69721153f35f246317136480cdc54; main f783f2d64b9b8fec3fe86e0be15413cc3cfbc66f.
 Die Projektion enthält in main platform.js, im Tag nicht. Zur Laufzeit werden die englischen Varianten über gettext übersetzt; die statische Extraktion ist kein Test der tatsächlich projizierten Sprache, Laufzeitversion oder gerenderten Seite. Historische 80 DOM-/15 Varianten-/170 Seiten-Prüfungen nicht wiederholt. Native Binär-/Store-Abnahme offen. #892, #923, #913 getrennt.
 
 ## #955
