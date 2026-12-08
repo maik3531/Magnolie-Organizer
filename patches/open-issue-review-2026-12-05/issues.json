@@ -1885,12 +1885,13 @@
       "updated": "2026-12-06T08:29:03Z",
       "comments": 2,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv; SQLite-Schreibkonkurrenz im ursprünglichen nativen Lauf gemeldet; Diagnosewiederholung ohne Lock",
-      "next": "Keine konkurrierende Arbeit; bei Wiederkehr konkrete SQLite-DB, Resultatcode, Stack und Transaktion belegen; #914/#925 getrennt; Diagnoseoverlay ist keine Abnahme.",
+      "status": "Weiterhin relevant, aktiv Codex; aktueller Quellteilabgleich: #932-Stufenschutz in main integriert, ursprünglicher nativer SQLITE-Lock von #930 nicht erklärt.",
+      "next": "Bei Wiederkehr konkrete DB, SQLite-Code/Stack und Worker-/Transaktionsinhaber auf exakter Paketbasis belegen. #932 nicht erneut patchen; kein Overlay als Abnahme, kein pauschaler Retry.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/930#issuecomment-7454410061",
       "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Aktiv durch Codex laut aktuellem Issue-Text/letzten Kommentaren; kein konkurrierender Patch. Fachliche Quellprüfung dieses Monitorings noch offen."
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "In Bearbeitung durch Codex; öffentliche Quellprüfung nur lesend, keine konkurrierende Implementierung/Testausführung",
+      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md"
     },
     {
       "number": 931,
@@ -1899,9 +1900,9 @@
       "updated": "2026-12-06T13:07:14Z",
       "comments": 15,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv; regulärer Lauf ohne Mixed-Antwort; −9 ms Uhrgrenzfall im erfolgreichen Diagnoseablauf",
-      "next": "Ablehnungsphase im fehlgeschlagenen Lauf nachweisen; keine Zeit-/Rechtelockerung ohne Reproduktion. #933 separater späterer HOLD.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/931#issuecomment-7455800500",
+      "status": "Weiterhin relevant, aktiv Codex; Linux-/Notes-V1-Mixed-Codec Release/main blobidentisch, Wanduhrgrenzen weiterhin vorhanden; private V2-/Cross-Teilergebnisse nur laut Fachthread.",
+      "next": "Originalen sporadischen Vorab-Hold am aktuellen regulären Paar lokalisieren; private V2-Übergabe/Integration nachweisen, Owner/Frist/Widerruf erhalten. #933/#934 getrennt, kein paralleler Fix.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/931#issuecomment-7457902292",
       "history": {
         "related": [
           914,
@@ -1909,8 +1910,9 @@
           924
         ]
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Codex aktiv laut Issue"
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "In Bearbeitung durch Codex; öffentliche Quellprüfung nur lesend, keine konkurrierende Implementierung/Testausführung",
+      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md"
     },
     {
       "number": 934,
@@ -1919,16 +1921,17 @@
       "updated": "2026-12-06T23:55:50Z",
       "comments": 43,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv; neue übergreifende Geräteuhr-Anforderung, #931 zuerst; weitere Quellpfade noch nicht laufzeitbestätigt",
-      "next": "Codex-Abnahme der gemeinsamen Mehrseitenprobe; V2-Paket-/Native-Matrix weiterhin offen. 16 Inventar-/Staging- und 31 Linux-Quellprüfungen laut Codex, kein eigener Test.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7465731845",
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Codex aktiv laut #934-Kommentar 7465731845; private V2-Komposition und Katalogseiten, keine konkurrierende Arbeit",
+      "status": "Weiterhin relevant, aktiv Codex; V1-Wanduhrgrenzen in öffentlichen Linux-/Notes-Mixed- und Windows-Envelope-Quellen bestätigt; private ±1-h-Cross-Teilnachweise noch nicht als main-Übernahme belegt.",
+      "next": "Private V2-Lieferung nach Quell-/Commitbindung übernehmen, weitere echte Pfade inkl. Windows/Mac/Tablet/Datensync und Uhrsprung-/Replay-/Widerrufs-/native Matrix prüfen; keine TTL-Lockerung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7467433910",
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "In Bearbeitung durch Codex; öffentliche Quellprüfung nur lesend, keine konkurrierende Implementierung/Testausführung",
       "history": {
         "category": "new_active_codex",
         "patch": "Kein eigener Patch; #931 zuerst.",
         "remaining": "Geräteuhr-/Zeitzonen-/Zeitwechselmatrix über tatsächliche Schnittstellen und Plattformen."
-      }
+      },
+      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md"
     },
     {
       "number": 936,
@@ -1937,11 +1940,12 @@
       "updated": "2026-12-07T05:32:04Z",
       "comments": 161,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv: privater Linux-V2-Empfangspfad mit dauerhaftem Blocknachweis und Segmentquittung laut Fremdprobe; gemeinsame Notes-Gegenprobe offen",
-      "next": "Keine Parallelkorrektur. Codex: gemeinsamer Sender-/Empfänger-Slot, SAVED/END, begrenzter langsamer Datenschreiber und native Mehr-GiB-/Paketabnahme; private Pins nicht als öffentliche Übernahme behandeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7465000805",
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
+      "status": "Weiterhin relevant, aktiv Codex; drei öffentliche Manifest-Codecs Release/main blobidentisch, Format-1-Grenzen 50 MiB/400 MiB unverändert. Private V2-Wiederaufnahme-/Quelländerungsbelege laut Thread, kein öffentlicher vollständiger Patch.",
+      "next": "Codex-Übergabe abwarten; beschädigten bestätigten Block, Neustart, >2/>4 GiB, langsam, Originalhash, genau eine Veröffentlichung und echte WLAN/Fern-/Paketmatrix separat prüfen. Legacygrenzen erhalten.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7472836274",
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "In Bearbeitung durch Codex; öffentliche Quellprüfung nur lesend, keine konkurrierende Implementierung/Testausführung",
+      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md"
     },
     {
       "number": 937,
@@ -1966,16 +1970,17 @@
       "updated": "2026-12-06T23:40:51Z",
       "comments": 10,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv: einmalige Internetfreigabe auf bereits authentifizierter WLAN-Paarung, auch Laptop/PC; #42 getrennt",
-      "next": "Vorhandene Peer-ID und Endpunkt authentifiziert übernehmen, interner ACK, lokaler Weg bevorzugt, automatischer Wechsel und expliziter Widerruf; ohne Magnolienbaum nur lokales WLAN (Organizer↔Notes); keine parallele Implementierung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/938#issuecomment-7459139364",
+      "status": "Weiterhin relevant, aktiv Codex; aktuelle Linux-/Windows-Transportaufnahme und Notes-Wiederverbindung quellengebunden geprüft; die privaten Reader-Guards nicht als öffentliche Übernahme belegt.",
+      "next": "Private Guards nach Übergabe gegen aktuelle Basis prüfen; autoritativen erreichbaren Endpunkt an bestehendes Paar binden, interne Quittung, WLAN-Präferenz, Widerruf, gleicher Peer und getrennte Netzabschnitte. #42/#128 getrennt; kein paralleler Fix.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/938#issuecomment-7467216890",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein eigener Patch; Codex aktiv.",
         "remaining": "Authentifizierte Übergabe und reale getrennte Netzwerkabnahme."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Aktiv durch Codex laut aktuellem Issue-Text/letzten Kommentaren; kein konkurrierender Patch. Fachliche Quellprüfung dieses Monitorings noch offen."
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "In Bearbeitung durch Codex; öffentliche Quellprüfung nur lesend, keine konkurrierende Implementierung/Testausführung",
+      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md"
     },
     {
       "number": 941,
