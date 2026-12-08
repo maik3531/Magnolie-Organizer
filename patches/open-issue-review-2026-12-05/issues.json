@@ -96,19 +96,22 @@
       "number": 75,
       "title": "Wunsch: Doppelte Erinnerungen anderer Programme optional zugunsten von Magnolie unterdrücken",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/75",
-      "updated": "2026-10-08T19:26:46Z",
-      "comments": 0,
+      "updated": "2026-12-08T02:34:56Z",
+      "comments": 1,
       "priority": "P3",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: external_or_historical",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keine kosmetische Option als Erledigung anbieten. Einen belegten konkreten Provideranschluss auswählen, danach kleinen Patch samt Wiederherstellungstest liefern.",
-      "evidence": "",
+      "status": "Weiterhin relevant: externe Alarmübernahme technisch nicht belegt; vorhandene Quellanschlüsse bieten keinen selektiven Handoff. Keine Produktänderung.",
+      "next": "Thunderbird-Pilot im isolierten Profil: reale Alarmservice-Schnittstelle, Ereignis-/Instanz-/Alarmidentität, flüchtiger Handoff vor Anzeige mit Ausfallrückfall prüfen. Keine globalen Sperren oder Provider-VALARM-Änderungen; #928 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/75#issuecomment-7503637271",
       "history": {
         "category": "external_or_historical",
         "patch": "Kein Quellpatch enthalten; die technische Machbarkeit ist noch Teil des Auftrags.",
         "remaining": "Unterstützte fremde Quell-/Benachrichtigungsschnittstelle und eindeutige Ereignisidentität zuerst nachweisen; Rücknahme bei Magnolie-Ausfall."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Statischer Vergleich von zehn Originaldateien (8/10 Tag/main identisch) und Primärdokumentation; keine native Ausführung, kein Patch",
+      "ownership": "Lesender eigener Prüfumfang abgeschlossen; #928 durch Codex reserviert, #75 keine Implementierungsreservierung",
+      "review_date": "2026-12-08",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 113,
