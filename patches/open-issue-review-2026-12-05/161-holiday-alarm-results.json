@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-08",
+  "path": "Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js",
+  "host": "V8 tool isolate; extracted original method; synthetic book, time/absolute/alias/custom API doubles; no Android runtime",
+  "runs": [
+    {
+      "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "blob": "b18723ace50ea6d2798863680bbbf66e8ef793e6",
+      "results": [
+        {
+          "name": "native school rows",
+          "count": 0,
+          "expected": 0,
+          "unchanged": true,
+          "deliveryKeys": []
+        },
+        {
+          "name": "native public holiday rows",
+          "count": 0,
+          "expected": 0,
+          "unchanged": true,
+          "deliveryKeys": []
+        },
+        {
+          "name": "three daily imported school-source rows",
+          "count": 3,
+          "expected": 3,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"synthetic-school-source\",\"f0\",1801468800000]",
+            "[\"kalender\",\"synthetic-school-source\",\"f1\",1801555200000]",
+            "[\"kalender\",\"synthetic-school-source\",\"f2\",1801641600000]"
+          ]
+        },
+        {
+          "name": "standard reminder disabled but no individual lead",
+          "count": 1,
+          "expected": 1,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"synthetic-school-source\",\"f0\",1801468800000]"
+          ]
+        },
+        {
+          "name": "ordinary appointment with identical title",
+          "count": 1,
+          "expected": 1,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"personal-source\",\"personal\",1801468800000]"
+          ]
+        },
+        {
+          "name": "native plus imported rows",
+          "count": 3,
+          "expected": 3,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"synthetic-school-source\",\"f0\",1801468800000]",
+            "[\"kalender\",\"synthetic-school-source\",\"f1\",1801555200000]",
+            "[\"kalender\",\"synthetic-school-source\",\"f2\",1801641600000]"
+          ]
+        },
+        {
+          "name": "global alarms disabled",
+          "count": 0,
+          "expected": 0,
+          "unchanged": true,
+          "deliveryKeys": []
+        },
+        {
+          "name": "individually configured ordinary reminder",
+          "count": 1,
+          "expected": 1,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"personal-source\",\"personal\",1801382400000]"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "d7d072dff75fd1336e3b2b3c16230281453e877b",
+      "results": [
+        {
+          "name": "native school rows",
+          "count": 0,
+          "expected": 0,
+          "unchanged": true,
+          "deliveryKeys": []
+        },
+        {
+          "name": "native public holiday rows",
+          "count": 0,
+          "expected": 0,
+          "unchanged": true,
+          "deliveryKeys": []
+        },
+        {
+          "name": "three daily imported school-source rows",
+          "count": 3,
+          "expected": 3,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"synthetic-school-source\",\"f0\",1801468800000]",
+            "[\"kalender\",\"synthetic-school-source\",\"f1\",1801555200000]",
+            "[\"kalender\",\"synthetic-school-source\",\"f2\",1801641600000]"
+          ]
+        },
+        {
+          "name": "standard reminder disabled but no individual lead",
+          "count": 1,
+          "expected": 1,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"synthetic-school-source\",\"f0\",1801468800000]"
+          ]
+        },
+        {
+          "name": "ordinary appointment with identical title",
+          "count": 1,
+          "expected": 1,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"personal-source\",\"personal\",1801468800000]"
+          ]
+        },
+        {
+          "name": "native plus imported rows",
+          "count": 3,
+          "expected": 3,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"synthetic-school-source\",\"f0\",1801468800000]",
+            "[\"kalender\",\"synthetic-school-source\",\"f1\",1801555200000]",
+            "[\"kalender\",\"synthetic-school-source\",\"f2\",1801641600000]"
+          ]
+        },
+        {
+          "name": "global alarms disabled",
+          "count": 0,
+          "expected": 0,
+          "unchanged": true,
+          "deliveryKeys": []
+        },
+        {
+          "name": "individually configured ordinary reminder",
+          "count": 1,
+          "expected": 1,
+          "unchanged": true,
+          "deliveryKeys": [
+            "[\"kalender\",\"personal-source\",\"personal\",1801382400000]"
+          ]
+        }
+      ]
+    }
+  ]
+}
