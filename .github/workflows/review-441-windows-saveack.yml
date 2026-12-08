@@ -1,0 +1,31 @@
+name: Review 441 Windows SaveACK
+on:
+  push:
+    branches: [review/441-windows-saveack-20261208]
+    paths: ['.github/workflows/review-441-windows-saveack.yml','magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs','magnolie-organizer-windows/ContactSyncModels.cs']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Run real CoreTests saved-result projection
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git rev-parse HEAD
+          git hash-object magnolie-organizer-windows/ContactSyncModels.cs
+          git diff --check HEAD^ HEAD
+          $project = 'magnolie-organizer-windows/tests/CoreTests.csproj'
+          dotnet build $project -c Release
+          dotnet run --no-build --project $project -c Release -- 'Sync commit projection'
+          dotnet run --no-build --project $project -c Release -- 'Native sync safety'
