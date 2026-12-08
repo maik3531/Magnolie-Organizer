@@ -1,0 +1,20 @@
+2026-12-08T12:31:03.1231135Z ##[group]Run git apply --check 'patches/codereview-272-locked-target-2026-12-08/272-extension-recovery.patch'
+2026-12-08T12:31:03.1232115Z [36;1mgit apply --check 'patches/codereview-272-locked-target-2026-12-08/272-extension-recovery.patch'[0m
+2026-12-08T12:31:03.1233279Z [36;1mgit apply 'patches/codereview-272-locked-target-2026-12-08/272-extension-recovery.patch'[0m
+2026-12-08T12:31:03.1234492Z [36;1mgit apply --reverse --check 'patches/codereview-272-locked-target-2026-12-08/272-extension-recovery.patch'[0m
+2026-12-08T12:31:03.1236719Z [36;1mif ((git hash-object 'magnolie-organizer-windows/ManagedInternetAccounts.cs') -ne '394ac8b722b005f86a090213a8ed68cb09b12a15') { throw 'Postimage mismatch: magnolie-organizer-windows/ManagedInternetAccounts.cs' }[0m
+2026-12-08T12:31:03.1238478Z [36;1mif ((git hash-object 'magnolie-organizer-windows/tests/ManagedAccountComponentRecoveryTests.cs') -ne '58112f57e2266cc20e6a1cd3b87ddfe05a3c7437') { throw 'Postimage mismatch: magnolie-organizer-windows/tests/ManagedAccountComponentRecoveryTests.cs' }[0m
+2026-12-08T12:31:03.1240333Z [36;1mif ((git hash-object 'magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs') -ne 'e170973d7aea9305dc8f764a4a77b2ec429e1828') { throw 'Postimage mismatch: magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs' }[0m
+2026-12-08T12:31:03.1242091Z [36;1mif ((git hash-object 'magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs') -ne 'fa8cd39115c17302a698e27272acf2911df03480') { throw 'Postimage mismatch: magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs' }[0m
+2026-12-08T12:31:03.1245479Z [36;1m$source = $source.Insert($anchor.Length, "`nif (args.Length == 1 && args[0] == `"--review-272-recovery`") { await ManagedInternetAccountsTests.RunAsync(); Console.WriteLine(`"272 EXISTING MANAGED ACCOUNTS PASS`"); return 0; }`n")[0m
+2026-12-08T12:31:03.4996692Z warning: squelched 222 whitespace errors
+2026-12-08T12:31:03.4998656Z warning: 227 lines add whitespace errors.
+2026-12-08T12:32:12.7391020Z 272 CASE provider: rejected=True, changed=False,False,False, stampChanged=False,False,False, accountPreserved=True, expected=True
+2026-12-08T12:32:12.8205900Z 272 CASE bridge: rejected=True, changed=False,False,False, stampChanged=False,False,False, accountPreserved=True, expected=True
+2026-12-08T12:32:13.0338996Z 272 CASE none: rejected=False, changed=True,True,True, stampChanged=True,True,True, accountPreserved=True, expected=True
+2026-12-08T12:32:13.2243145Z 272 RECOVERY interrupted first setup: PASS
+2026-12-08T12:32:13.4523024Z 272 RECOVERY target=0, pending=False: PASS
+2026-12-08T12:32:13.6588451Z 272 RECOVERY target=1, pending=False: PASS
+2026-12-08T12:32:13.9037889Z 272 RECOVERY target=2, pending=False: PASS
+2026-12-08T12:32:14.1200727Z 272 RECOVERY target=0, pending=True: PASS
+2026-12-08T12:32:14.4721589Z 272 EXISTING MANAGED ACCOUNTS PASS

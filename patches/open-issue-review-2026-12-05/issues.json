@@ -380,16 +380,16 @@
       "updated": "2026-12-08T12:24:04Z",
       "comments": 4,
       "priority": "P1",
-      "status": "P1 I/O-Teilbefund nativ bestätigt, korrigierter kumulativer Recovery-Kandidat in Prüfung; keine neue Übernahmefreigabe.",
-      "next": "Zuerst Lauf 48060311006 @ 18288780549dcfc1ea9e6061ff41f9f72f345e7d und #272 rücklesen; bei Grün exakte Produktblobs und Regressionen auswerten, bei Rot korrigieren. Runtime-/Offline-/Provider-Readiness und Stromausfallgrenze getrennt offen.",
+      "status": "P1 weiterhin relevant: kumulativer XPI-Manifest-/I/O-Recovery-Teilpatch Windows-CI geprüft und geliefert; vollständiger Runtime-/Provider-Komponentenvertrag offen.",
+      "next": "Nach frischem Release/main/Ownership-Abgleich Runtime-/Provider-Komponentenvertrag, realen Startup-/Offline-/Mehrprozesspfad prüfen; Stromausfallgrenze getrennt offen. Kumulativen Patch nicht zusätzlich zum Manifestpatch anwenden.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7516534881",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Vorheriger geprüfter Manifest-Teilpatch weiterhin verfügbar. Neuer kumulativer, noch nicht geprüfter Kandidat https://github.com/maik3531/Magnolie-Organizer/blob/18288780549dcfc1ea9e6061ff41f9f72f345e7d/patches/codereview-272-locked-target-2026-12-08/272-extension-recovery.patch (Blob f660eca222721a33e32b249d8d9ffd89de392622; Produktcommit 4881a3677019e9e7df7c1f6660846d2987293eca), ersetzt frühere Kandidaten, nicht doppelt anwenden.",
-        "remaining": "Recovery-Kandidat abnehmen, Stromausfall-/Startup-/Runtime-Offlinegrenzen und authentifizierten gemeinsamen Runtime-/Provider-Updatevertrag weiterführen."
+        "patch": "Geprüfter kumulativer Teilpatch https://github.com/maik3531/Magnolie-Organizer/blob/18288780549dcfc1ea9e6061ff41f9f72f345e7d/patches/codereview-272-locked-target-2026-12-08/272-extension-recovery.patch (Blob f660eca222721a33e32b249d8d9ffd89de392622; Produktcommit 4881a3677019e9e7df7c1f6660846d2987293eca), ersetzt früheren Manifestpatch und Kandidaten.",
+        "remaining": "Authentifizierten Runtime-/Provider-Komponentenvertrag, Startup-/Offline-/Mehrprozess- und native Provider-/installierte Abnahme weiterführen; kein Stromausfallnachweis."
       },
-      "review_level": "Windows Server 2022/.NET 8.0.408 tatsächliches CoreTests-Projekt CI 48057507220: 3/3 Beobachtungen je Pin, fachliches Soll 1/3 je Pin; Ziel2/3 führt zu 1/3 bzw. 2/3 geänderten XPI-Bytes/Stempeln. Konto-/Marker-/Prefs-/Cachebytes und nach Freigabe Retry erhalten. Neue CI initial vor Produktlauf wegen shallow checkout rot; korrigierter Lauf läuft. Lauf 48059066029 kompiliert und 3 Manifestfälle grün, Sperrfall wegen nur IOException erwartendem Test bei UnauthorizedAccessException rot. Korrigierter Kandidat samt Recovery vor Runtime-Vorbereitung und neuen Negativfällen in 48060311006.",
-      "ownership": "Eigene abgegrenzte I/O-/Recovery-Prüfung in #272 Kommentar 7516534881 reserviert; keine konkurrierende Arbeit. Bei Fortsetzung erst CI und Thread lesen.",
+      "review_level": "Windows Server 2022/.NET 8.0.408 tatsächliches CoreTests-Projekt: Baseline 48057507220, fachliches Sperr-Erhaltungssoll 1/3 je Pin; Kandidat 48060311006: git apply/check/reverse und vier Postimage-Blobs, 3/3 Manifestfälle, 5/5 Recoveryfälle einschließlich 3/3 Sperrpositionen, bestehende ManagedInternetAccountsTests-Gruppe grün. Guard 48060310852 2/2; 227 Whitespace-Warnzeilen beim Anwenden, exakte Postimage-Blobs bestätigt. Testcheckpoint statt Prozesskill/Stromausfall, keine reale Konto-/Providerabnahme.",
+      "ownership": "Eigene XPI-Staging-/Recovery-Teilreservierung mit geprüfter Übergabe in Fachkommentar 7516534881 beendet. Vor Folgearbeit frisch prüfen; andere Umfänge nicht doppeln.",
       "review_date": "2026-12-08",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"

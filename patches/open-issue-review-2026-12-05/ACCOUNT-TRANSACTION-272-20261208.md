@@ -29,3 +29,12 @@ Nächster konkreter Schritt: Zuerst Lauf 48060311006 @ 18288780549dcfc1ea9e6061f
 
 ---
 
+
+## Abschließende Kandidatenprüfung
+
+[Fachkommentar mit Abschluss der Teilreservierung](https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7516534881). Main `e002438e3594f0102c76f7ca9370ab6602b55584`, Release v2.0.34 `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` unverändert. [Kumulativer Einzelpatch](https://github.com/maik3531/Magnolie-Organizer/blob/18288780549dcfc1ea9e6061ff41f9f72f345e7d/patches/codereview-272-locked-target-2026-12-08/272-extension-recovery.patch) (Git-Blob `f660eca222721a33e32b249d8d9ffd89de392622`, Produktcommit `4881a3677019e9e7df7c1f6660846d2987293eca`) ersetzt vorherigen Manifestpatch und alle ungeprüften Kandidaten. [Windows-CI 48060311006](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48060311006) @ `18288780549dcfc1ea9e6061ff41f9f72f345e7d`, Job 147456395907: tatsächliches CoreTests-Projekt, Anwendung und Reverse-Check, alle vier Postimage-Gitblobs bestätigt. **3/3 Manifestfälle, 5/5 Recoveryfälle, bestehende ManagedInternetAccountsTests-Gruppe bestanden.** Sperrpositionen 1/3→3/3 Datenerhalt; vollständiger Retry. Erstsetup-Abbruch, blockierter Rollback und spätere Wiederaufnahme mit beschädigter Sicherung/fremden Zielbytes getestet. Guard 48060310852 2/2 grün. Git meldete 227 hinzugefügte Zeilen mit Whitespace-Warnungen; Hashvergleich und Lauf trotzdem grün. Frühere CI-Fehler (flacher Checkout, zu enge Testexception) korrigiert, nicht als grüne Nachweise gezählt. Testworkflow nicht übernehmen. Kein Prozesskill/Stromausfall, kein echter Startup-/Offline-/Mehrprozess-End-to-End-, Provider-/Konten- oder installierter Paketnachweis. Ein früherer Push löste reguläre Windows-CI aus; kein official_release-Dispatch oder Release. Reviewumfang bleibt Teilpatch.
+
+Nächster freier Prüfschritt: Nach frischem Release/main/Ownership-Abgleich Runtime-/Provider-Komponentenvertrag, realen Startup-/Offline-/Mehrprozesspfad prüfen; Stromausfallgrenze getrennt offen. Kumulativen Patch nicht zusätzlich zum Manifestpatch anwenden. #441 typisierter Scope und #683 native Kombination weiter offen. #64 EAS/#930/#931/#934/#936/#938/#923/#958 reservierte Umfänge nicht doppeln. #595 und #956 neue geprüfte PR-Übergaben siehe unten. Bestand 108 offene Issues, 94 mindestens teilweise fachlich bewertet, 7 Nachfolgezuordnungen, 7 eigene Einzelprüfungen offen; sechs offene PRs. Keine Gesamtpause, kein Produkt-main-Merge, kein Release.
+
+---
+
