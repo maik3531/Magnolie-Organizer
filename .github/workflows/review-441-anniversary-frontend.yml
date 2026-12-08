@@ -13,16 +13,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - name: Exact source and regression dependencies
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD^)" = '84093703fb322cb3f20d44e43dd6839ec953f7ac'
-          test "$(git rev-parse HEAD^^)" = '70a604472e15420cc06be216391fb8e9c52ca368'
+          test "$(git rev-parse HEAD^)" = 'bde71428e743d9fe6c83c4db9680ea23d331da93'
+          test "$(git rev-parse HEAD^^^)" = '70a604472e15420cc06be216391fb8e9c52ca368'
           p='patches/review-441-anniversary-frontend-20261208/441-frontend-candidate.patch'
           test "$(git rev-parse "HEAD:$p")" = 'd0b7be63141708b865b85ffa3f44002931ae9f2f'
           sha256sum "$p"
           git apply --check "$p"
+          python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer/web
+          python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+          cmp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/normative-timezones.js
           cd magnolie-organizer-windows
           npm install --ignore-scripts --no-audit --no-fund --package-lock=false --save=false jsdom@26.1.0
       - name: Reproduce on unmodified product source
@@ -38,6 +41,8 @@ jobs:
           set -e
           cat "$RUNNER_TEMP/441-before.log"
           test "$rc" -eq 1
+          ! grep -E 'ENOENT|Cannot find module|ReferenceError|SyntaxError' "$RUNNER_TEMP/441-before.log"
+          grep -F 'AssertionError' "$RUNNER_TEMP/441-before.log"
           grep -F 'late anniversary edit stays in its own calendar' "$RUNNER_TEMP/441-before.log" | grep '^FAIL '
           grep -F 'anniversaries with same UID and equal content in different calendars survive normalization' "$RUNNER_TEMP/441-before.log" | grep '^FAIL '
           git apply --reverse --include=magnolie-organizer-windows/tests/sync-calendar-identity.js "$p"
