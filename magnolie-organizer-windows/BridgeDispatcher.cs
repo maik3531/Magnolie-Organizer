@@ -2556,6 +2556,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
     {
         var art = Text(message, "art");
         var requestId = Text(message, "requestId");
+        var schulferienToken = art == "ics" ? Text(message, "schulferienToken") : "";
         void AddSource(JsonObject payload, ImportFileSource source)
         {
             if (requestId.Length == 0) return;
@@ -2584,6 +2585,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             if (dialog.ShowDialog(form) != DialogResult.OK)
             {
                 if (art == "muell") await form.SendAsync("App.importErgebnis", new { art, abgebrochen = true, muellToken = Text(message, "muellToken") });
+                else if (art == "ics") await form.SendAsync("App.importErgebnis", new { art, abgebrochen = true, schulferienToken });
                 else await form.SendAsync("App.importErgebnis", new { art, abgebrochen = true });
                 return;
             }
@@ -2611,6 +2613,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 contact["vcardParameter"] ??= new JsonObject();
             }
             var payload = result.ToPayload(art, Path.GetFileName(source.Path));
+            if (art == "ics") payload["schulferienToken"] = schulferienToken;
             payload["kontaktQuelle"] = "datei:" + Convert.ToHexString(SHA256.HashData(
                 Encoding.UTF8.GetBytes(source.Path))).ToLowerInvariant();
             AddSource(payload, source);
@@ -2620,6 +2623,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
         {
             if (art == "muell") await form.SendAsync("App.importErgebnis", new { art, requestId, ok = false, abgebrochen = false,
                 code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed", fehler = error.Message, muellToken = Text(message, "muellToken") });
+            else if (art == "ics") await form.SendAsync("App.importErgebnis", new { art, requestId, ok = false, abgebrochen = false,
+                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed", fehler = error.Message, schulferienToken });
             else await form.SendAsync("App.importErgebnis", new { art, requestId, ok = false, abgebrochen = false,
                 code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed", fehler = error.Message });
         }

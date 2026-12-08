@@ -64,6 +64,17 @@
       throw alterAndroidTerminKonflikt();
     return proof.entries;
   }
+  function macOSBetaCalendarImportDraft(draft, payload, action) {
+    if (!Object.hasOwn(payload, "legacyAndroidAliases")) return mitBaumKontaktEntwurf(draft, action);
+    // Admission remains against the real current book and exact native proof.
+    // Only this synchronous merge may use it with the detached school draft;
+    // restore the original binding before yielding or publishing any records.
+    macOSBetaNativeCalendarAliases(payload);
+    const key = payload.legacyAndroidAliases, proof = macOSBetaNativeCalendarEvidence.get(key);
+    macOSBetaNativeCalendarEvidence.set(key, { ...proof, book: draft, before: JSON.stringify(draft) });
+    try { return mitBaumKontaktEntwurf(draft, action); }
+    finally { macOSBetaNativeCalendarEvidence.set(key, proof); }
+  }
   function macOSBetaNativeCalendarResult(payload) {
     if (!payload || payload.fehler || payload.abgebrochen || !Object.hasOwn(payload, "legacyAndroidAliases"))
       return App.importErgebnis(payload);

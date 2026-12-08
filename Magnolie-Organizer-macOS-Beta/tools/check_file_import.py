@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real OR6, VCF and LDIF files through the isolated helper and the projected Mac UI."""
+"""Real OR6, VCF, LDIF and school ICS files through the isolated helper and projected Mac UI."""
 import argparse
 import base64
 import gzip
@@ -63,9 +63,12 @@ def main():
         for file_format in ("vcf", "ldif"):
             selected = golden / ("golden-kontakt." + file_format)
             contacts[file_format] = parse_file(selected.name, file_format, selected.read_bytes())
+        school_source = golden / "openholidays-schulferien-bw-2026.ics"
+        school_response = parse_file(school_source.name, "ics", school_source.read_bytes())
         fixture = root / "fixture.json"
         fixture.write_text(json.dumps({"response": response, "expected": contract["expected"],
-                                       "validContactResponse": contact_response, "contacts": contacts}, ensure_ascii=False))
+                                       "validContactResponse": contact_response, "contacts": contacts,
+                                       "schoolCalendarResponse": school_response}, ensure_ascii=False))
         command = [args.js_runtime]
         if Path(args.js_runtime).name == "deno":
             command += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createHash, webcrypto } from "node:crypto";
 import { boot, tick } from "./ui_harness.mjs";
+import verifySchoolHolidaySources from "../../port-adapters/tests/school-holiday-sources.cjs";
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const digest = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -47,11 +48,11 @@ function setDates(value, start = "", startTime = "", due = "", dueTime = "", zon
   value.nativeRecord.fields.startComponents = components(start, startTime);
   value.nativeRecord.fields.dueComponents = components(due, dueTime);
 }
-async function context(book = initial) {
+async function context(book = initial, displayTimeZone = fixture.displayTimeZone) {
   const b = await boot(process.argv[2], Date.parse("2026-05-01T12:00:00Z")), seen = new Set();
   const { w, t, messages } = b;
   Object.defineProperty(w.crypto, "subtle", { value: webcrypto.subtle });
-  w.MacBeta.receive("init", { daten: clone(book), neu: false, regional: { language: "en", timeZone: fixture.displayTimeZone } });
+  w.MacBeta.receive("init", { daten: clone(book), neu: false, regional: { language: "en", timeZone: displayTimeZone } });
   const pump = async ({ snapshot = true, save = true, ackSnapshots = true, ackSaves = true } = {}) => {
     for (let n = 0; n < 8; n++) {
       for (const message of [...messages]) {
@@ -94,6 +95,7 @@ let reopened;
 {
   const b = await context(), { w, t, messages } = b;
   try {
+    checks += verifySchoolHolidaySources(t, 'macos');
     t.speichereJetzt(); await b.pump();
     const before = JSON.stringify(t.daten()), tasks = JSON.stringify(t.daten().aufgaben);
     const unrelated = JSON.stringify(Object.fromEntries(Object.entries(t.daten()).filter(([key]) => key !== "aufgaben")));
@@ -590,6 +592,63 @@ for (const lead of [0, 1]) {
     b.at(`${day}T10:30:17Z`); t.pruefeErinnerungen();
     equal(count(), 2, `A different trigger second still notifies for lead ${lead}`);
   } finally { b.close(); }
+}
+
+{
+  // Refs #161: exercise the canonical source selector in the actual Mac
+  // projection, including the absolute-alarm hook inserted by project_ui.py.
+  const b = await context(), { t, messages } = b;
+  let saved;
+  const rules = [{ feld: "icsQuelleId", id: "school-feed" },
+    { feld: "syncKalenderUid", id: "school-system" },
+    { feld: "kalenderQuelle.id", id: "school-calendar" }];
+  try {
+    const book = t.daten(), day = { datum: "2030-05-10", titel: "Summer holidays", standardErinnerung: true };
+    book.einstellungen.regional.timeZone = "UTC";
+    Object.assign(book.einstellungen.erinnerung, { an: true, vorlauf: 0, schulferienQuellen: rules });
+    book.aufgaben = [];
+    book.termine = t.normalisiere({ termine: [
+      { ...day, id: "holiday-default", icsQuelleId: "school-feed" },
+      { ...day, id: "holiday-individual", datum: "2030-05-11", syncKalenderUid: "school-system",
+        individuelleErinnerungTage: 1, standardErinnerung: false },
+      { ...day, id: "holiday-explicit", kalenderQuelle: { id: "school-calendar" },
+        icsRoundtrip: ["BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER;VALUE=DATE-TIME:20300510T103000Z", "END:VALARM"] },
+      { ...day, id: "holiday-end", icsQuelleId: "school-feed", endDatum: "2030-05-17",
+        alarme: [{ offsetMinuten: 60, related: "END", aktiviert: true, bearbeitbar: true, aktion: "display" }] },
+      { ...day, id: "private-same-title", icsQuelleId: "personal", kategorien: "School" },
+      { ...day, id: "secondary-alias", icsQuelleId: "personal", syncKalenderUid: "school-system" },
+      { ...day, id: "unknown-source" },
+    ] }).termine;
+    const originals = JSON.stringify(book.termine);
+    const notices = () => messages.filter(message => message.cmd === "erinnerung_zeigen");
+    b.at("2030-05-10T08:00:00Z"); t.pruefeErinnerungen();
+    equal(notices().length, 3, "Only unselected, same-title private entries notify; no secondary-alias fallback");
+    b.at("2030-05-10T10:30:00Z"); t.pruefeErinnerungen();
+    equal(notices().length, 3, "Explicitly selected holiday source is filtered before the absolute-alarm hook");
+    b.at("2030-05-17T07:00:00Z"); t.pruefeErinnerungen();
+    equal(notices().length, 3, "Explicitly selected holiday source also suppresses its relative END alarm");
+    equal(JSON.stringify(book.termine), originals, "Alarm filtering retains every original calendar record unchanged");
+    t.speichereJetzt(); await b.pump();
+    saved = JSON.parse(messages.filter(message => message.cmd === "speichern").at(-1).text);
+    equal(saved.einstellungen.erinnerung.schulferienQuellen, rules, "Actual save transport retains exact selected source identities");
+    book.einstellungen.erinnerung.schulferienQuellen = [];
+    b.at("2030-05-10T08:00:00Z"); t.pruefeErinnerungen();
+    equal(notices().length, 7, "Removing source choices restores standard and individual alarms without reimport");
+    b.at("2030-05-10T10:30:00Z"); t.pruefeErinnerungen();
+    equal(notices().length, 8, "Removing source choice restores the exact absolute trigger");
+    b.at("2030-05-17T07:00:00Z"); t.pruefeErinnerungen();
+    equal(notices().length, 9, "Removing source choice restores the original period-end alarm");
+    equal(JSON.stringify(book.termine), originals, "Source opt-out reversal does not modify the source records");
+  } finally { b.close(); }
+  const reopened = await context(saved, "UTC");
+  try {
+    equal(reopened.t.daten().einstellungen.erinnerung.schulferienQuellen, rules,
+      "Selected source identities survive full canonical save/reopen");
+    reopened.at("2030-05-10T08:00:00Z"); reopened.t.pruefeErinnerungen();
+    reopened.at("2030-05-10T10:30:00Z"); reopened.t.pruefeErinnerungen();
+    equal(reopened.messages.filter(message => message.cmd === "erinnerung_zeigen").length, 3,
+      "Reopened source choices suppress standard, individual and absolute alarms again");
+  } finally { reopened.close(); }
 }
 
 console.log(`Mac reminder projection: ${checks} UI checks; shared synthetic reader/Core fixture and transport, not EventKit or macOS evidence.`);

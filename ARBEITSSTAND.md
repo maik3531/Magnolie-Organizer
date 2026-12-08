@@ -1,5 +1,31 @@
 # Aktueller Arbeitsstand
 
+## Schulferien – importierte Quellen ohne tägliche Alarme (#161)
+
+Der Quellenpatch bindet die stumme Ferienregel an die ausdrücklich gewählte
+Kalenderquelle. Der neue Schulferien-Dateiimport übernimmt Termine und
+Quellenentscheidung gemeinsam vor dem ersten Speichern. Bereits importierte
+reine Ferienkalender können unter Erinnerungen ausgewählt werden. Titel,
+Kategorien und gleich aussehende Kennungen anderer Quellen erteilen keine
+Stummschaltung. Die ursprünglichen Termine und Alarme bleiben gespeichert;
+auch private gleichnamige Termine erinnern weiter.
+
+Der Linux-Gegenlauf am unveränderten Stand `e002438e` lieferte Ferien- und
+Privatalarm; der korrigierte Stand nur den Privatalarm. Bestanden sind 159
+Linux-Prüfungen, sechs Windows-Reminder-Testgruppen und der Windows-Quellbau
+ohne Warnungen oder Fehler. Die neue Desktop-UI-Prüfung besteht mit 22
+Szenarien und 468 Assertions, auch im isolierten Windows-Quellenlayout.
+Die abschließenden macOS-/Tablet-Projektions-, Import-, Alias- und
+Alarmprüfungen sowie die 19 kompilierten Übersetzungen sind im
+[Quell- und Prüfnachweis](contracts/school-holiday-reminder-sources-161.md)
+dokumentiert. Der unabhängige Abschlussreview hat keine offenen Blocker.
+
+Dies ist ein geprüfter Quellenstand ohne Paketveröffentlichung. Native
+Installation und Betriebssystemzustellung bleiben abzunehmen. Der optionale
+Einmalalarm pro Ferienzeitraum bleibt in
+[#161](https://github.com/maik3531/Magnolie-Organizer/issues/161) offen; dafür
+sind eine belegte Periodenidentität und dauerhafte Zustellregeln erforderlich.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

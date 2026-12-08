@@ -11197,3 +11197,32 @@ msgstr "Ámbito del calendario"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Selecciona una región o un ámbito del calendario para aplicar los festivos regionales."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Calendarios de vacaciones escolares importados"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "Seleccione solo calendarios que contengan exclusivamente vacaciones escolares. Todos los recordatorios de estos calendarios están desactivados; sus entradas siguen visibles. No seleccione calendarios con contenido mixto."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Aún no hay fuentes de calendarios importados disponibles."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Demasiadas fuentes de calendarios de vacaciones escolares."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Archivo de calendario de vacaciones escolares (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "No se puede identificar de forma inequívoca la fuente del calendario de vacaciones escolares."

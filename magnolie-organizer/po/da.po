@@ -11003,3 +11003,32 @@ msgstr "Kalenderens anvendelsesområde"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Vælg en region eller et anvendelsesområde for kalenderen for at anvende regionale helligdage."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Importerede skoleferiekalendere"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "Vælg kun kalendere, der udelukkende indeholder skoleferier. Alle påmindelser fra disse kalendere er deaktiveret; deres poster forbliver synlige. Vælg ikke kalendere med blandet indhold."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Der er endnu ingen importerede kalenderkilder tilgængelige."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "For mange kilder til skoleferiekalendere."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Skoleferiekalenderfil (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Kilden til skoleferiekalenderen kan ikke identificeres entydigt."

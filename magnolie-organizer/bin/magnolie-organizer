@@ -8278,6 +8278,73 @@ def gruppen_ausschluss_pruefer(daten, bereich="notifications", art="anniversary"
     return excluded_item
 
 
+def schulferien_quelle(termin):
+    """Use the stored source identity, never an event title/category/flag."""
+    if not isinstance(termin, dict):
+        return None
+    kalender = termin.get("kalenderQuelle")
+    kalender = kalender if isinstance(kalender, dict) else {}
+    for feld, kennung in (("icsQuelleId", termin.get("icsQuelleId")),
+                         ("syncKalenderUid", termin.get("syncKalenderUid")),
+                         ("kalenderQuelle.id", kalender.get("id"))):
+        if kennung is None or kennung == "":
+            continue
+        # A malformed stronger identity does not authorize an alias fallback.
+        if not schulferien_quellen_id_gueltig(kennung):
+            return None
+        return {"feld": feld, "id": kennung}
+    return None
+
+
+def schulferien_quellen_id_gueltig(kennung):
+    return (isinstance(kennung, str) and bool(kennung)
+            and len(kennung.encode("utf-16-le", errors="surrogatepass")) <= 4096
+            and not re.search(r"[\x00-\x1f\x7f]", kennung))
+
+
+def saubere_schulferien_quellen(roh):
+    aus, gesehen = [], set()
+    for quelle in (roh[:256] if isinstance(roh, list) else []):
+        if (not isinstance(quelle, dict)
+                or quelle.get("feld") not in ("icsQuelleId", "syncKalenderUid", "kalenderQuelle.id")
+                or not schulferien_quellen_id_gueltig(quelle.get("id"))):
+            continue
+        key = (quelle["feld"], quelle["id"])
+        if key not in gesehen:
+            gesehen.add(key)
+            aus.append({"feld": key[0], "id": key[1]})
+    return aus
+
+
+def schulferien_quellen_pruefer(daten):
+    einstellungen = daten.get("einstellungen") if isinstance(daten, dict) else None
+    erinnerung = einstellungen.get("erinnerung") if isinstance(einstellungen, dict) else None
+    roh = erinnerung.get("schulferienQuellen") if isinstance(erinnerung, dict) else None
+    quellen = {(q["feld"], q["id"]) for q in saubere_schulferien_quellen(roh)}
+    if not quellen:
+        return lambda _termin: False
+
+    def ausgeschlossen(termin):
+        quelle = schulferien_quelle(termin)
+        return quelle is not None and (quelle["feld"], quelle["id"]) in quellen
+    return ausgeschlossen
+
+
+def _ohne_schulferien_erinnerungen(daten):
+    if not isinstance(daten, dict):
+        return daten
+    einstellungen = daten.get("einstellungen")
+    erinnerung = einstellungen.get("erinnerung") if isinstance(einstellungen, dict) else None
+    if not isinstance(erinnerung, dict) or not erinnerung.get("schulferienQuellen"):
+        return daten
+    ausgeschlossen = schulferien_quellen_pruefer(daten)
+    # Filter before expanding recurrences or reading absolute alarm triggers.
+    # Do not change the original calendar or carry the source registry into
+    # the reduced, potentially unencrypted reminder projection.
+    return dict(daten, termine=[t for t in (daten.get("termine") or [])
+                               if not ausgeschlossen(t)])
+
+
 def erinnerungsdaten_auswaehlen(daten):
     """Wählt ausschließlich Inhalte aus, die der Wecker benötigt.
 
@@ -8285,6 +8352,7 @@ def erinnerungsdaten_auswaehlen(daten):
     Zustimmung hinein. Personen, Adressen und Notizen landen nie darin."""
     if not isinstance(daten, dict):
         return None
+    daten = _ohne_schulferien_erinnerungen(daten)
     einstellungen = daten.get("einstellungen")
     if not isinstance(einstellungen, dict):
         einstellungen = {}
@@ -9024,6 +9092,7 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
     """Sucht Termine, an die zu erinnern ist. Liefert fällige und verpasste
     Termine sowie den fortgeschriebenen Zustand."""
     from datetime import timedelta
+    daten = _ohne_schulferien_erinnerungen(daten)
     if jetzt.tzinfo is not None:
         jetzt = jetzt.astimezone(_organizer_zeitzone()).replace(tzinfo=None)
     gemeldet = dict((zustand or {}).get("gemeldet") or {})
@@ -9163,7 +9232,7 @@ def naechster_weckzeitpunkt(daten, jetzt, vorlauf=15, fehler=None, als_instant=F
     jetzt_utc = _erinnerungs_instant(jetzt)
     if jetzt.tzinfo is not None:
         jetzt = jetzt.astimezone(_organizer_zeitzone()).replace(tzinfo=None)
-    daten = daten or {}
+    daten = _ohne_schulferien_erinnerungen(daten or {})
     ausgeschlossen = gruppen_ausschluss_pruefer(daten, art="appointment")
     original = [termin for termin in daten.get("termine") or []
                 if isinstance(termin, dict) and not ausgeschlossen(termin) and _termin_zeitpunkt(termin)]
@@ -24750,6 +24819,8 @@ class Fenster(_FENSTER_BASIS):
         def melden(nutzlast):
             if art == "muell":
                 nutzlast["muellToken"] = str(nachricht.get("muellToken") or "")[:128]
+            if art == "ics" and nachricht.get("schulferienToken"):
+                nutzlast["schulferienToken"] = str(nachricht["schulferienToken"])[:128]
             if request_id:
                 nutzlast.update(dateinachweis, requestId=request_id)
                 nutzlast.setdefault("ok", not nutzlast.get("fehler") and not nutzlast.get("abgebrochen"))

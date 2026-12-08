@@ -10993,3 +10993,32 @@ msgstr "Takvim kapsamı"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Bölgesel tatilleri uygulamak için bir bölge veya takvim kapsamı seçin."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "İçe aktarılan okul tatili takvimleri"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Bu takvimlerdeki tüm anımsatıcılar devre dışıdır; kayıtları görünür kalır. Karma içerikli takvimleri seçmeyin."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Henüz içe aktarılmış takvim kaynağı yok."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Çok fazla okul tatili takvimi kaynağı var."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Okul tatili takvim dosyası (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Okul tatili takviminin kaynağı kesin olarak belirlenemiyor."

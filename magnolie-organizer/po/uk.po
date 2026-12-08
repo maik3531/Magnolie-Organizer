@@ -11070,3 +11070,32 @@ msgstr "Сфера дії календаря"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Виберіть регіон або сферу дії календаря, щоб враховувати регіональні свята."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Імпортовані календарі шкільних канікул"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "Вибирайте лише календарі, що містять виключно шкільні канікули. Усі нагадування з цих календарів вимкнено; їхні записи залишаються видимими. Не вибирайте календарі зі змішаним вмістом."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Джерела імпортованих календарів поки недоступні."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Забагато джерел календарів шкільних канікул."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Файл календаря шкільних канікул (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Не вдалося однозначно визначити джерело календаря шкільних канікул."

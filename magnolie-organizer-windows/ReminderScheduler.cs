@@ -117,7 +117,9 @@ internal sealed class ReminderScheduler : IDisposable
     {
         var groupExcluded = ContactGroupExclusions.Create(root);
         var appointmentExcluded = ContactGroupExclusions.Create(root, kind: "appointment");
-        var appointments = SelectAppointments(root, item => (confidential || !True(item, "vertraulich")) && !appointmentExcluded(item)).ToList();
+        var schoolHolidayExcluded = SchoolHolidayReminderSources.Create(root);
+        var appointments = SelectAppointments(root, item => (confidential || !True(item, "vertraulich")) &&
+            !appointmentExcluded(item) && !schoolHolidayExcluded(item)).ToList();
         appointments.AddRange(SelectCustomEntries(root, "appointments"));
         var tasks = new List<JsonObject>();
         if (root.TryGetProperty("aufgaben", out var rawTasks) && rawTasks.ValueKind == JsonValueKind.Array)
@@ -233,11 +235,12 @@ internal sealed class ReminderScheduler : IDisposable
             return Array.Empty<(string, DateTime, DateTime)>();
         var result = new List<(string, DateTime, DateTime)>();
         var appointmentExcluded = ContactGroupExclusions.Create(root, kind: "appointment");
+        var schoolHolidayExcluded = SchoolHolidayReminderSources.Create(root);
         var projection = True(root, "nurErinnerungen") && Number(root, "version", 0) == 1;
         var country = ConfirmedCalendarCountry(root);
         foreach (var item in appointments.EnumerateArray())
         {
-            if (appointmentExcluded(item)) continue;
+            if (appointmentExcluded(item) || schoolHolidayExcluded(item)) continue;
             if (!TryStart(item, out var first)) continue;
             var duration = TryEnd(item, first, out var firstEnd) && firstEnd >= first ? firstEnd - first : TimeSpan.Zero;
             var (alarms, absolute) = AppointmentAlarms(item);

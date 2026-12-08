@@ -543,6 +543,36 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     }) && new Set(book.aufgaben.filter(item=>['source-A','source-B'].includes(item.icsQuelleId)).map(item=>item.uid)).size===4;
   }
   ok(taskGraphPreserved(disk),'common ICS merge preserves two source-qualified task graphs sharing external parent and child UIDs');
+  async function schoolCalendarPicker() {
+    const count=messages.filter(m=>m.cmd==='tablet_import').length;
+    T.starteSchulferienImport(); await wait(); await wait();
+    const requests=messages.filter(m=>m.cmd==='tablet_import');
+    assert.equal(requests.length,count+1,'explicit school-calendar action reaches the existing SAF path');
+    assert.equal(requests.at(-1).format,'ics');
+    return requests.at(-1);
+  }
+  const schoolPayload={termine:[{uid:'school-picked-161',datum:'2030-05-10',endDatum:'2030-05-15',
+    titel:'Reformationsfest',icsQuelleId:'ics:school-picked-161',icsQuelleName:'Selected holiday source',
+    standardErinnerung:true,icsRoundtrip:['BEGIN:VALARM','ACTION:DISPLAY','TRIGGER;VALUE=DATE-TIME:20300510T080000Z','END:VALARM']}],
+    aufgaben:[],jahrestage:[],schulferienToken:'untrusted-payload-token',
+    icsImportMetadata:{version:1,sourceSHA256:'d'.repeat(64),calendarProperties:['VERSION:2.0']}};
+  picker=await schoolCalendarPicker();
+  w.Tablet.receive(calendarReply(picker,schoolPayload)); await wait(); await wait();
+  const schoolSave=messages.findLast(message=>message.cmd==='speichern' && JSON.parse(message.text).termine.some(item=>item.uid==='school-picked-161'));
+  const savedSchool=JSON.parse(schoolSave.text), schoolRecord=savedSchool.termine.find(item=>item.uid==='school-picked-161');
+  ok(!!schoolRecord && savedSchool.einstellungen.erinnerung.schulferienQuellen.some(rule=>rule.feld==='icsQuelleId' && rule.id==='ics:school-picked-161') &&
+    !schoolSave.alarms.some(alarm=>alarm.id.includes(':'+schoolRecord.id+':')),
+    'explicit first school-calendar import binds its local intention and source rule before the first saved Android alarm projection');
+  const afterSchool=JSON.stringify(disk);
+  w.Tablet.receive(calendarReply(picker,{...schoolPayload,termine:[{...schoolPayload.termine[0],uid:'replayed-school'}]})); await wait();
+  ok(JSON.stringify(disk)===afterSchool,'consumed native picker cannot replay the school-calendar selection');
+  const cancelledSchool=await schoolCalendarPicker();
+  w.Tablet.receive({callback:'cancelled',payload:{requestId:cancelledSchool.requestId}}); await wait();
+  const failedSchool=await schoolCalendarPicker();
+  w.Tablet.receive(calendarReply(failedSchool,null,{fehler:'Synthetic selected-file failure'})); await wait();
+  const finalSchool=await schoolCalendarPicker();
+  w.Tablet.receive({callback:'cancelled',payload:{requestId:finalSchool.requestId}}); await wait();
+  ok(JSON.stringify(disk)===afterSchool,'cancellation and decoder failure release only the pending school import and allow retry without extra classification');
   const cancelledPicker=await calendarPicker();
   w.Tablet.receive({callback:'cancelled',payload:{requestId:cancelledPicker.requestId}});
   picker=await calendarPicker(); const unchanged=JSON.stringify(disk);

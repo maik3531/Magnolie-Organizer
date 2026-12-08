@@ -260,6 +260,7 @@
     <Compile Include="..\WindowsContactStore.cs" Link="WindowsContactStore.cs" />
     <Compile Include="..\GraphContactService.cs" Link="GraphContactService.cs" />
     <Compile Include="..\ReminderScheduler.cs" Link="ReminderScheduler.cs" />
+    <Compile Include="..\SchoolHolidayReminderSources.cs" Link="SchoolHolidayReminderSources.cs" />
     <Compile Include="..\CycleCalendar.cs" Link="CycleCalendar.cs" />
     <Compile Include="..\CalendarRecurrence.cs" Link="CalendarRecurrence.cs" />
     <Compile Include="..\NormativeTimezones.cs" Link="NormativeTimezones.cs" />

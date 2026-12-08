@@ -90,8 +90,8 @@ public struct Request {
             schema.merge(["html": "string", "requestId": "string"]) { _, b in b }
             optional = ["requestId"]
         case .import:
-            schema.merge(["art": "string", "muellToken": "string"]) { _, b in b }
-            optional = ["muellToken"]
+            schema.merge(["art": "string", "muellToken": "string", "schulferienToken": "string"]) { _, b in b }
+            optional = ["muellToken", "schulferienToken"]
         case .export: schema.merge(["art": "string", "daten": "array"]) { _, b in b }
         case .erinnerung_zeigen:
             for key in ["kopf", "rumpf", "art", "stil"] { schema[key] = "string" }
@@ -137,7 +137,10 @@ public struct Request {
         }
         if command == .import {
             guard FileImportProtocol.formats.contains(self.text("art")),
-                  (self.text("art") == "muell" ? (!self.text("muellToken").isEmpty && self.text("muellToken").utf8.count <= 1024) : fields["muellToken"] == nil) else {
+                  (self.text("art") == "muell" ? (!self.text("muellToken").isEmpty && self.text("muellToken").utf8.count <= 1024) : fields["muellToken"] == nil),
+                  fields["schulferienToken"] == nil || self.text("art") == "ics" &&
+                    !self.text("schulferienToken").isEmpty && self.text("schulferienToken").utf8.count <= 1024 &&
+                    !self.text("schulferienToken").unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) else {
                 throw BetaError("Invalid file import format or operation token.")
             }
         }
