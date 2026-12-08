@@ -24,6 +24,8 @@ internal static class ManagedInternetAccountsTests
     {
         ProfileScopeDoesNotAcquireSharedAccounts();
         ManagedAccountRuntimePolicyTests.Run();
+        ManagedAccountComponentSetTests.Run();
+        ManagedAccountComponentRecoveryTests.Run();
         var root = Path.Combine(Path.GetTempPath(), "magnolie-account-profile-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
