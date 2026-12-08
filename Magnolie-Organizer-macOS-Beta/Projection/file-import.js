@@ -20,18 +20,28 @@
       catch (error) { finish(error); }
     });
   }
-  async function macOSBetaPrepareFileImport(format) {
+  function macOSBetaReleaseSchoolImport(operation) {
+    if (operation?.schoolHolidayToken) App.importErgebnis({ art: "ics", abgebrochen: true,
+      schulferienToken: operation.schoolHolidayToken });
+  }
+  async function macOSBetaPrepareFileImport(format, schoolHolidayToken = "") {
+    if (typeof schoolHolidayToken !== "string" || schoolHolidayToken.length > 1024 ||
+        /[\x00-\x1f\x7f]/.test(schoolHolidayToken) || schoolHolidayToken && format !== "ics")
+      throw new Error(window.MacBeta.text("Invalid file import request."));
     if (macOSBetaFileImport && macOSBetaFileImport.book !== DATEN) macOSBetaFileImport = null;
     if (macOSBetaFileImport || !["ics", "lotus", "vcf", "claws", "ldif", "muell"].includes(format) ||
-        gesperrt || !initialisiert || !antwortErhalten || window.MacBeta.calendarImportBlocked())
+        gesperrt || !initialisiert || !antwortErhalten || window.MacBeta.calendarImportBlocked()) {
+      macOSBetaReleaseSchoolImport({ schoolHolidayToken });
       throw new Error(window.MacBeta.text("File import is not available right now."));
-    const pending = { book: DATEN, format, token: uid(), notice: "" };
+    }
+    const pending = { book: DATEN, format, token: uid(), notice: "", schoolHolidayToken };
     macOSBetaFileImport = pending;
     try {
       if (macOSBetaCalendarImportHasSettingsDraft()) throw new Error(window.MacBeta.text("Save or discard the account changes before importing."));
       let admitted = false;
       await navigiereMitGuard(() => { admitted = true; });
-      if (!admitted) { macOSBetaFileImport = null; if (format === "muell") muellImportLauf = null; return { cancelled: true }; }
+      if (!admitted) { macOSBetaFileImport = null; if (format === "muell") muellImportLauf = null;
+        macOSBetaReleaseSchoolImport(pending); return { cancelled: true }; }
       await macOSBetaFileImportSave();
       if (DATEN !== pending.book || gesperrt || window.MacBeta.calendarImportBlocked()) throw new Error(_("Conflict"));
       const settings = $("#einstellungen-schleier");
@@ -47,6 +57,7 @@
     } catch (error) {
       if (macOSBetaFileImport === pending) macOSBetaFileImport = null;
       if (format === "muell") muellImportLauf = null;
+      macOSBetaReleaseSchoolImport(pending);
       throw error;
     }
   }
@@ -71,7 +82,10 @@
         App.importErgebnis(payload);
         return { ok: true, handedToPreview: true, saveConfirmed: false };
       }
-      await App.macOSBetaNativeCalendarResult(payload);
+      const incoming = { ...payload };
+      delete incoming.schulferienToken;
+      if (operation.schoolHolidayToken) incoming.schulferienToken = operation.schoolHolidayToken;
+      await App.macOSBetaNativeCalendarResult(incoming);
       if (DATEN !== operation.book || gesperrt || window.MacBeta.calendarImportBlocked()) throw new Error(_("Conflict"));
       const changed = macOSBetaFileImportRevision(operation.format) !== operation.before;
       if (changed && !operation.applyStarted) throw new Error(_("Conflict"));
@@ -86,10 +100,15 @@
       throw error;
     } finally {
       if (macOSBetaFileImport === operation) macOSBetaFileImport = null;
+      macOSBetaReleaseSchoolImport(operation);
     }
   }
   function macOSBetaCancelFileImport(token) {
-    if (macOSBetaFileImport?.token === token && !macOSBetaFileImport.committing) macOSBetaFileImport = null;
+    if (macOSBetaFileImport?.token === token && !macOSBetaFileImport.committing) {
+      const operation = macOSBetaFileImport;
+      macOSBetaFileImport = null;
+      macOSBetaReleaseSchoolImport(operation);
+    }
     // The canonical waste operation must be released on picker cancellation.
     if (muellImportLauf && !macOSBetaFileImport) muellImportLauf = null;
     return { ok: true };

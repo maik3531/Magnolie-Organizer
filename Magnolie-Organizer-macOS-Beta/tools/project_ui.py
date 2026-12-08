@@ -138,11 +138,12 @@ def apply_occurrence_identity(source, snapshot):
     marker = "/*PORT_OCCURRENCE_HELPER*/"
     if (patch.get("schema") != 1 or digest(patch["before"].encode()) != patch["sha256"] or
             digest(patch["mainBefore"].encode()) != patch["mainSHA256"] or
-            patch["after"].count(marker) != 1):
+            patch["after"].count(marker) != 1 or patch["mainAfter"].count(marker) != 1):
         raise ValueError("Occurrence identity patch manifest changed")
     after = patch["after"].replace(marker, snapshot["port-adapters/occurrence-identity.js"].decode())
     if patch["mainBefore"] in source:
-        return replace_once(source, patch["mainBefore"], after + "/*PORT_OCCURRENCE_MAIN_SOURCE*/\n")
+        main_after = patch["mainAfter"].replace(marker, snapshot["port-adapters/occurrence-identity.js"].decode())
+        return replace_once(source, patch["mainBefore"], main_after + "/*PORT_OCCURRENCE_MAIN_SOURCE*/\n")
     return replace_once(source, patch["before"], after)
 
 
@@ -387,6 +388,7 @@ def project(snapshot, target):
     impReihe.append(
       archivImport,
       knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
+      knopf(_("School holiday calendar file (.ics/.vcs/.lcs) …"), "", starteSchulferienImport),
       knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
     if (registerAktiv("adressen")) impReihe.append(
       knopf("Evolution", "", () => starteImport("lokal", false, "evolution")),
@@ -411,6 +413,7 @@ def project(snapshot, target):
     impReihe.append(
       archivImport,
       knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
+      knopf(_("School holiday calendar file (.ics/.vcs/.lcs) …"), "", starteSchulferienImport),
       knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
     if (registerAktiv("adressen")) impReihe.append(
       knopf(_("Claws Mail XML (.xml) …"), "", () => starteImport("claws")),
@@ -696,13 +699,20 @@ def project(snapshot, target):
     text = replace_once(text, "            App.importErgebnis(eingang, termineNormalisiert, pruefung); resolve();",
                         "            try { Promise.resolve(App.importErgebnis(eingang, termineNormalisiert, pruefung)).then(resolve, reject); }\n"
                         "            catch (error) { reject(error); }")
-    text = replace_once(text, "          }, () => { setupImportBeenden(); resolve(); }));",
+    text = replace_once(text, "          }, () => { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); resolve(); }));",
                         "          }, error => {\n"
+                        "            schulferienImportAnfragen.delete(nutzlast.schulferienToken);\n"
                         "            setupImportBeenden();\n"
                         "            if (macOSBetaFileImport?.committing) reject(error); else resolve();\n"
                         "          }));")
-    apply_file = "      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);"
+    apply_file = "      let ergebnis;\n      if (ferienRegeln) {"
+    if apply_file not in text:
+        apply_file = "      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);"
     text = replace_once(text, apply_file, "      macOSBetaFileImportWillApply();\n" + apply_file)
+    school_draft = '''        ergebnis = mitBaumKontaktEntwurf(entwurf,
+          () => wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung));'''
+    text = replace_once(text, school_draft, '''        ergebnis = macOSBetaCalendarImportDraft(entwurf, nutzlast,
+          () => wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung));''')
     text = replace_once(text, "      zettel(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {",
                         "      macOSBetaFileImportNotice(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {")
     calendar_import = snapshot[str((BETA / "Projection/system-calendar-import.js").relative_to(REPO))].decode()
@@ -799,7 +809,8 @@ def project(snapshot, target):
         meldeErinnerung(aufgabe ? _("Task reminder") : _("Appointment reminder"), titel);
       }
     };''')
-    reminder = replace_once(reminder, "      const zeitpunkt = terminZeitpunkt(t);",
+    reminder = replace_once(reminder, "      if (schulferienAusgeschlossen(t)) continue;\n      const zeitpunkt = terminZeitpunkt(t);",
+                            "      if (schulferienAusgeschlossen(t)) continue;\n"
                             "      absoluteMeldungen(t, false);\n      const zeitpunkt = terminZeitpunkt(t);")
     reminder = replace_once(reminder, "      if (!tage || t.standardErinnerung !== false) {",
                             "      if (t.nativeCalendarImport?.version === 1 ? t.standardErinnerung !== false : !tage || t.standardErinnerung !== false) {")
@@ -838,17 +849,27 @@ def project(snapshot, target):
     # No automatic deletion of tombstones/trash in a port without a recovery journal.
     text = replace_once(text, "      raeumeTombstonesAuf();\n      const papierkorbBereinigt = raeumePapierkorbAuf();",
                         "      const papierkorbBereinigt = false;")
-    merge_calls = [
-        '      const { teile, doppelt, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);',
-        '      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);']
-    merge_call = next((call for call in merge_calls if call + '\n      if (changed) {' in text), None)
-    if merge_call is None:
-        raise ValueError("Canonical calendar merge anchor changed")
-    text = replace_once(text, merge_call + '\n      if (changed) {',
-                        '      const calendarMetadata = window.MacBeta.calendarMetadata(DATEN, nutzlast, false);\n' +
-                        merge_call + '\n' +
-                        '      if (calendarMetadata) window.MacBeta.calendarMetadata(DATEN, nutzlast, true);\n'
-                        '      if (changed || calendarMetadata) {')
+    school_merge = '      const { teile, doppelt, counts, changed } = ergebnis;\n      if (changed || ferienRegeln) {'
+    if school_merge in text:
+        before_rules = '      let ergebnis;\n      if (ferienRegeln) {'
+        text = replace_once(text, before_rules,
+                            '      const calendarMetadata = window.MacBeta.calendarMetadata(DATEN, nutzlast, false);\n' + before_rules)
+        text = replace_once(text, school_merge,
+                            '      const { teile, doppelt, counts, changed } = ergebnis;\n'
+                            '      if (calendarMetadata) window.MacBeta.calendarMetadata(DATEN, nutzlast, true);\n'
+                            '      if (changed || ferienRegeln || calendarMetadata) {')
+    else:
+        merge_calls = [
+            '      const { teile, doppelt, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);',
+            '      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);']
+        merge_call = next((call for call in merge_calls if call + '\n      if (changed) {' in text), None)
+        if merge_call is None:
+            raise ValueError("Canonical calendar merge anchor changed")
+        text = replace_once(text, merge_call + '\n      if (changed) {',
+                            '      const calendarMetadata = window.MacBeta.calendarMetadata(DATEN, nutzlast, false);\n' +
+                            merge_call + '\n' +
+                            '      if (calendarMetadata) window.MacBeta.calendarMetadata(DATEN, nutzlast, true);\n'
+                            '      if (changed || calendarMetadata) {')
     # Reuse canonical offline phone metadata; never guess native country prefixes.
     text = replace_once(text, '  function oeffneSozial(eintrag) {\n    if (!Bruecke.vorhanden) return nurImProgramm();',
                         '  function oeffneSozial(eintrag) {\n    if (!Bruecke.vorhanden) return nurImProgramm();\n'

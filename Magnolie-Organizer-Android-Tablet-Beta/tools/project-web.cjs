@@ -178,7 +178,8 @@ amendDav('Bruecke.sende({ cmd: "baum_briefkasten_pruefen" })',
   'Bruecke.sende({ cmd: "baum_briefkasten_pruefen"'+davPatch('TEST_REVISION',', expectedRevision: briefkastenStand.revision')+' })');
 const davSourceAnchor = '  function fuelleEdsAuswahl(nutzlast) {';
 const sourceStart = regionalSource.indexOf(davSourceAnchor);
-const sourceEnd = regionalSource.indexOf('  function starteImport(',sourceStart);
+const schoolImportStart = regionalSource.indexOf('  const schulferienImportAnfragen = new Map();',sourceStart);
+const sourceEnd = schoolImportStart >= 0 ? schoolImportStart : regionalSource.indexOf('  function starteImport(',sourceStart);
 if (sourceStart<0 || sourceEnd<0 || regionalSource.split(davSourceAnchor).length!==2) throw Error('Canonical DAV source renderer changed');
 let sourceRenderer = regionalSource.slice(sourceStart,sourceEnd);
 const sourceClose = sourceRenderer.lastIndexOf('}');
@@ -188,6 +189,18 @@ sourceRenderer = sourceRenderer.replace(davSourceAnchor,davSourceAnchor+davPatch
   'nutzlast = window.TabletDav.sourceView(nutzlast, DATEN.einstellungen.sync); try {'));
 regionalSource = regionalSource.slice(0,sourceStart)+sourceRenderer+regionalSource.slice(sourceEnd);
 // Preserve calendar-level source properties in the very same canonical book save as its records.
+const schoolMergeAnchor = '      const { teile, doppelt, counts, changed } = ergebnis;\n      if (changed || ferienRegeln) {';
+if (regionalSource.includes(schoolMergeAnchor)) {
+  const beforeRules = '      let ergebnis;\n      if (ferienRegeln) {';
+  if (regionalSource.split(schoolMergeAnchor).length !== 2 || regionalSource.split(beforeRules).length !== 2)
+    throw Error('Canonical school-calendar merge anchor changed');
+  regionalSource = regionalSource.replace(beforeRules,
+    '/*TABLET_ICS_MERGE_BEGIN*/      const calendarMetadata = window.Tablet.calendarMetadata(DATEN, nutzlast, false);\n/*TABLET_ICS_MERGE_END*/' + beforeRules)
+    .replace(schoolMergeAnchor,
+      '      const { teile, doppelt, counts, changed } = ergebnis;\n' +
+      '      if (changed || ferienRegeln/*TABLET_ICS_SAVE_BEGIN*/ || calendarMetadata/*TABLET_ICS_SAVE_END*/) {/*TABLET_ICS_COMMIT_BEGIN*/\n' +
+      '        if (calendarMetadata) window.Tablet.calendarMetadata(DATEN, nutzlast, true);/*TABLET_ICS_COMMIT_END*/');
+} else {
 const calendarMergeCall = [
   '      const { teile, doppelt, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);',
   '      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);'
@@ -200,6 +213,7 @@ regionalSource = regionalSource.replace(calendarMergeAnchor,
   calendarMergeCall+'\n' +
   '      if (changed/*TABLET_ICS_SAVE_BEGIN*/ || calendarMetadata/*TABLET_ICS_SAVE_END*/) {/*TABLET_ICS_COMMIT_BEGIN*/\n' +
   '        if (calendarMetadata) window.Tablet.calendarMetadata(DATEN, nutzlast, true);/*TABLET_ICS_COMMIT_END*/');
+}
 const calendarExportAnchor = '  function starteExport(art) {';
 if (regionalSource.split(calendarExportAnchor).length !== 2) throw Error('Canonical ICS export action anchor changed');
 regionalSource=regionalSource.replace(calendarExportAnchor,calendarExportAnchor+

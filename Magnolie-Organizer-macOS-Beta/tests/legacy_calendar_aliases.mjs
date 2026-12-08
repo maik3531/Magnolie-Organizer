@@ -62,6 +62,27 @@ try {
   }
   if (probe) process.exit(0);
 
+  init();
+  t.starteSchulferienImport();
+  const schoolToken = messages.filter(message => message.cmd === "import").at(-1).schulferienToken;
+  await receive({ ...clone(incoming), art: "ics", schulferienToken: schoolToken });
+  equal(t.daten().termine.length, 2, "Atomic school-calendar draft retains exact legacy alias identity");
+  equal(t.daten().termine.find(row => row.id === legacy.id).uid, alias.legacyUID,
+    "School source choice does not rewrite a retained Android UID");
+  equal(t.daten().einstellungen.erinnerung.schulferienQuellen, [{ feld: "icsQuelleId", id: alias.sourceID }],
+    "Native alias evidence and explicit school source policy commit together");
+  equal(saveAndReopen().einstellungen.erinnerung.schulferienQuellen, [{ feld: "icsQuelleId", id: alias.sourceID }],
+    "School policy and alias-preserving import survive durable-save envelope and reopen");
+
+  init();
+  t.starteSchulferienImport();
+  const rejectedToken = messages.filter(message => message.cmd === "import").at(-1).schulferienToken;
+  const badSchool = { ...clone(incoming), art: "ics", schulferienToken: rejectedToken };
+  badSchool.legacyAndroidAliases.sourceSHA256 = "0".repeat(64);
+  const beforeBadSchool = JSON.stringify(t.daten());
+  await receive(badSchool);
+  equal(JSON.stringify(t.daten()), beforeBadSchool, "School selection does not authorize an invalid alias proof or publish its rules");
+
   for (const [name, variant] of Object.entries(fixture.variants)) {
     init(); await receive(clone(variant));
     const count = ["source", "wire"].includes(name) ? 4 : 3;

@@ -190,6 +190,7 @@ function Get-ReleaseArchiveSources([string] $Root) {
     $sharedTests = Join-Path (Split-Path -Parent $Root) 'magnolie-organizer/pruefungen'
     if (-not (Test-Path -LiteralPath $sharedTests -PathType Container)) { $sharedTests = Join-Path $Root 'shared/magnolie-organizer/pruefungen' }
     foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs',
+        'school-holiday-sources-ui.cjs', 'fixtures/openholidays-schulferien-bw-2026.ics', 'fixtures/openholidays-schulferien-bw-2026.import.json',
         'test_holiday_official_catalog.py', 'test_holiday_fetch_coverage.py') {
         $file = Get-Item -LiteralPath (Join-Path $sharedTests $name)
         Assert-SourceFileSafe $file

@@ -48,9 +48,9 @@ async function environment() {
       dialog: b.w.document.querySelector('[data-import-anwenden]')?.closest('section')?.textContent.slice(0, 1600),
       messages: b.messages.slice(-4).map(m => ({ cmd: m.cmd, id: m.id, token: m.token })) }));
   };
-  b.prepare = async (format = 'lotus') => {
+  b.prepare = async (format = 'lotus', schoolHolidayToken = '') => {
     let result, error;
-    b.w.App.macOSBetaPrepareFileImport(format).then(value => { result = value; }, value => { error = value; });
+    b.w.App.macOSBetaPrepareFileImport(format, schoolHolidayToken).then(value => { result = value; }, value => { error = value; });
     await b.until(() => result || error);
     if (error) throw error;
     assert.equal(typeof result.token, 'string'); checks++;
@@ -197,4 +197,84 @@ for (const phase of ['picker', 'preview']) {
     b.w.App.macOSBetaCancelFileImport(token);
   } finally { b.close(); }
 }
-console.log(`Actual OR6 helper and projected Mac file import: ${checks} checks; explicit WebCrypto, real contact preview and shared Save-ACK path; synthetic transport, no native persistence claim.`);
+for (const selected of [false, true]) {
+  const b = await environment();
+  try {
+    const source = fixture.schoolCalendarResponse;
+    equal(source.result.termine.length, 7, 'Original OpenHolidays ICS traversed the actual isolated file parser');
+    let schoolHolidayToken = '';
+    if (selected) {
+      b.t.starteSchulferienImport();
+      const request = b.messages.filter(message => message.cmd === 'import').at(-1);
+      equal(request.art, 'ics', 'Explicit holiday action uses normal native ICS file selection');
+      assert.equal(typeof request.schulferienToken, 'string'); checks++;
+      schoolHolidayToken = request.schulferienToken;
+    }
+    const token = await b.prepare('ics', schoolHolidayToken);
+    // A provider-controlled token never supplies local intent. The adapter
+    // replaces it with the one bound to prepare(), or removes it entirely.
+    const incoming = { ...structuredClone(source.result), art: 'ics', datei: source.name,
+      schulferienToken: 'untrusted-calendar-token' };
+    let receipt, error;
+    b.w.App.macOSBetaCommitFileImport(incoming, token).then(value => { receipt = value; }, value => { error = value; });
+    await b.until(() => receipt || error);
+    assert.ifError(error); checks++;
+    equal(receipt, { ok: true, changed: true, saveConfirmed: true }, 'ICS import waits for the normal durable-save receipt');
+    assert.notEqual(b.w.document.querySelector('#zettel')?.textContent, 'Conflict', 'Post-commit token cleanup is idempotent'); checks++;
+    const saved = JSON.parse(b.messages.filter(message => message.cmd === 'speichern').at(-1).text);
+    equal(saved.termine.map(item => [item.uid, item.datum, item.endDatum, item.titel]),
+      source.result.termine.map(item => [item.uid, item.datum, item.endDatum, item.titel]),
+      'Original school periods and names remain present after the real parser and canonical merge');
+    const sourceID = source.result.termine[0].icsQuelleId;
+    equal(saved.einstellungen.erinnerung.schulferienQuellen,
+      selected ? [{ feld: 'icsQuelleId', id: sourceID }] : [],
+      selected ? 'Explicit school file selection saves its exact source policy with the imported periods'
+        : 'Ordinary ICS selection does not infer a holiday source from PRODID, titles, categories or payload token');
+    const book = b.t.daten();
+    Object.assign(book.einstellungen.erinnerung, { an: true, vorlauf: 0 });
+    b.at(new Date(+b.t.terminZeitpunkt(book.termine[0])).toISOString());
+    b.t.pruefeErinnerungen();
+    equal(b.messages.filter(message => message.cmd === 'erinnerung_zeigen').length, selected ? 0 : 1,
+      'Actual Mac scheduler observes the explicit source selection immediately after import');
+    if (selected) {
+      const prior = b.messages.filter(message => message.cmd === 'import').length;
+      b.t.starteSchulferienImport();
+      const next = b.messages.filter(message => message.cmd === 'import').at(-1);
+      equal(b.messages.filter(message => message.cmd === 'import').length, prior + 1, 'Successful import releases its one-use school intention');
+      const cancelled = await b.prepare('ics', next.schulferienToken);
+      b.w.App.macOSBetaCancelFileImport(cancelled);
+      b.t.starteSchulferienImport();
+      equal(b.messages.filter(message => message.cmd === 'import').length, prior + 2, 'Native picker cancellation releases the school intention for retry');
+      equal(book.einstellungen.erinnerung.schulferienQuellen, saved.einstellungen.erinnerung.schulferienQuellen,
+        'Cancelled retry retains the already saved source choice');
+    }
+  } finally { b.close(); }
+}
+for (const mode of ['native-busy', 'native-failure', 'projected-busy']) {
+  const b = await environment();
+  try {
+    const active = mode === 'native-failure' ? '' : await b.prepare('lotus');
+    const before = JSON.stringify(b.t.daten());
+    b.t.starteSchulferienImport();
+    const request = b.messages.filter(message => message.cmd === 'import').at(-1);
+    assert.ok(request.schulferienToken); checks++;
+    if (mode === 'projected-busy') {
+      await assert.rejects(b.w.App.macOSBetaPrepareFileImport('ics', request.schulferienToken), /not available/); checks++;
+    } else if (mode === 'native-failure') {
+      b.w.MacBeta.receive('failure', { cmd: 'import', art: 'ics', schulferienToken: request.schulferienToken,
+        ok: false, fehler: 'File import is unavailable before prepare.' });
+    } else {
+      // The native host's generation-bound defer sends this callback even if
+      // FileImportHost.begin declines because a normal file picker is busy.
+      b.w.MacBeta.receive('importErgebnis', { art: 'ics', schulferienToken: request.schulferienToken, abgebrochen: true });
+    }
+    equal(JSON.stringify(b.t.daten()), before, mode + ' releases intent without changing any document domain');
+    if (active) b.w.App.macOSBetaCancelFileImport(active);
+    b.t.starteSchulferienImport();
+    equal(b.messages.filter(message => message.cmd === 'import').length, 2, mode + ' allows a new explicit selection');
+    const retry = b.messages.filter(message => message.cmd === 'import').at(-1);
+    assert.notEqual(retry.schulferienToken, request.schulferienToken, mode + ' retry has an independent token'); checks++;
+    b.w.MacBeta.receive('importErgebnis', { art: 'ics', schulferienToken: retry.schulferienToken, abgebrochen: true });
+  } finally { b.close(); }
+}
+console.log(`Actual file helper and projected Mac file import: ${checks} checks; OR6 and school ICS, explicit WebCrypto, real contact preview and shared Save-ACK path; synthetic transport, no native persistence claim.`);
