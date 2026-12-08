@@ -17,20 +17,20 @@ jobs:
       - name: Prepare distribution Python and real GLib typelib
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-gi gir1.2-glib-2.0 python3-venv
+          sudo apt-get install -y python3-gi gir1.2-glib-2.0 python3-venv python3-openssl python3-cryptography
           /usr/bin/python3 -m venv --system-site-packages "$RUNNER_TEMP/venv"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Install host test dependencies and verify GLib
         run: |
-          python -m pip install --disable-pip-version-check pytest==8.3.5 cryptography==50.0.0
-          python -c 'from gi.repository import GLib; print(GLib.MAJOR_VERSION, GLib.MINOR_VERSION)'
+          python -m pip install --disable-pip-version-check pytest==8.3.5
+          python -c 'from gi.repository import GLib; import OpenSSL, cryptography; print(GLib.MAJOR_VERSION, GLib.MINOR_VERSION, OpenSSL.__version__, cryptography.__version__)'
       - name: Apply exact cumulative candidate and verify base
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 7a9bd23b36e67d89cbe718e5b9947595db5d9765
-          test "$(git rev-parse HEAD^^)" = 70a604472e15420cc06be216391fb8e9c52ca368
+          test "$(git rev-parse HEAD^)" = 9aad0ec273b0e7d142d109d4fcf731cc72c12302
+          git merge-base --is-ancestor 70a604472e15420cc06be216391fb8e9c52ca368 HEAD
           test "$(git hash-object magnolie-organizer/bin/magnolie-organizer)" = 5ec08fdab9522e57f990224458a2b97adf27fd9a
-          sha256sum patches/review-441-identity-20261208/441-identity-guard-candidate.patch
+          echo 'cdcdfb97bd6b277f6d2098c7d520b4e9ecb4fe19078e53e8f0125b91b271bd8f  patches/review-441-identity-20261208/441-identity-guard-candidate.patch' | sha256sum -c
           git apply --check patches/review-441-identity-20261208/441-identity-guard-candidate.patch
           git apply patches/review-441-identity-20261208/441-identity-guard-candidate.patch
           git apply --reverse --check patches/review-441-identity-20261208/441-identity-guard-candidate.patch
