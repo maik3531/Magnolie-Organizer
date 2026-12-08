@@ -795,23 +795,23 @@
       "number": 441,
       "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
-      "updated": "2026-12-08T17:51:51Z",
-      "comments": 9,
+      "updated": "2026-12-08T19:38:54Z",
+      "comments": 11,
       "priority": "P1",
-      "status": "Teilweise behoben: kumulativer Linux-Identitäts-Vorabguard für Legacy-Kontaktgeburtstage geliefert, 32 Identitätsfälle und 177 angrenzende Tests grün. Vollständiger typisierter Abgleich weiterhin offen.",
+      "status": "Teilweise behoben: Python-Identitäts-Vorabguard (209/209) und separater Desktop-Frontend-Teilpatch (62/80→80/80, 321 Kontaktprüfaussagen und beide Birthday-Display-Läufe grün) geliefert. Vollständiger typisierter Abgleich weiterhin offen.",
       "next": "Nach frischem Ownership-/Quellabgleich vollständigen typisierten bidirektionalen Jahrestagsabgleich mit Baselines/Tombstones/ETag/SaveACK entwickeln; #958 nicht doppeln. Native Live-/Paket-Abnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7525891189",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7528905304",
       "history": {
         "category": "implementation_remaining",
-        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/528fcba4f86a24dbaf997d9937981a89c9814571/patches/review-441-identity-20261208/441-identity-guard-candidate.patch (kumulativ, ersetzt 52376279 und a014e4f9)",
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/528fcba4f86a24dbaf997d9937981a89c9814571/patches/review-441-identity-20261208/441-identity-guard-candidate.patch (kumulativ, ersetzt 52376279 und a014e4f9); https://github.com/maik3531/Magnolie-Organizer/blob/84093703fb322cb3f20d44e43dd6839ec953f7ac/patches/review-441-anniversary-frontend-20261208/441-frontend-candidate.patch (separater Frontend-Teilpatch, ergänzt Python-Guard)",
         "remaining": "Nach frischem Ownership-/Quellabgleich vollständigen typisierten bidirektionalen Jahrestagsabgleich mit Baselines/Tombstones/ETag/SaveACK entwickeln; #958 nicht doppeln. Native Live-/Paket-Abnahme offen."
       },
-      "review_level": "209/209 tatsächliche Python-Produktregressionen, CI 48123107235 @ 528fcba4f86a24dbaf997d9937981a89c9814571; 32 Identitätsfälle. Apply/reverse/diff/Hashprüfung grün. Keine native Live-/Paket-/SaveACK-Abnahme.",
-      "ownership": "Eigene Teilreservierung 7525621578 beendet; vor nächster Arbeit neu prüfen.",
+      "review_level": "Original 62/80→80/80 JSDOM-Regressionsfälle, 321 Kontaktprüfaussagen, beide Birthday-Display-Läufe, Guard 2/2; CI 48144100265 @ da0d75664df60dcaa8911b6db8b2d2f987409b03; Python-Guard 209/209 aus vorheriger Lieferung. Kein nativer/live Test.",
+      "ownership": "Eigene Teilreservierung 7526595550 beendet; vor Folgearbeit neu prüfen.",
       "review_date": "2026-12-08",
       "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7525891189"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7528905304"
     },
     {
       "number": 449,
@@ -1751,14 +1751,14 @@
       "status": "#912-Patch weiterhin anwendbar, öffentliche Quellbasis noch ohne Fix; private Lieferung und Linux-Nachweis vorhanden, Windows-Paketabnahme offen",
       "next": "Vorhandenen Patch übernehmen lassen, nicht doppeln; exaktes korrigiertes Windows-Paket, echte Lotus-CSV-Dateiauswahl, beide Reihenfolgen/Alt-ID, SaveACK und frischer Prozess. #449 separat.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7466067880",
-      "review_level": "4/4 vollständige Tag/main-Quellkombinationen textuell vorwärts/rückwärts geprüft; kein neuer Native-/Laufzeittest",
+      "review_level": "08.12.: 4/4 vollständige Release/main-Quellkombinationen exakt vorwärts/rückwärts textgeprüft, Fix noch nicht auf öffentlichem main/Release; kein neuer Native-/Laufzeittest.",
       "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Reservierung im gelesenen Thread",
       "history": {
         "predecessor": 912,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7443390886"
       },
-      "review_date": "2026-12-06",
-      "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "review_date": "2026-12-08",
+      "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {

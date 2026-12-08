@@ -1,0 +1,182 @@
+2026-12-08T19:37:02.2871967Z 21a5372cda0660ab93f999e3f7ed27c4c8d533eba8c19658e396f4e755aa71b8  patches/review-441-anniversary-frontend-20261208/441-frontend-candidate.patch
+2026-12-08T19:37:56.6515410Z FAIL magnolie-organizer/web: anniversaries with same UID and equal content in different calendars survive normalization
+2026-12-08T19:37:56.6518484Z FAIL magnolie-organizer/web: late anniversary edit stays in its own calendar
+2026-12-08T19:37:56.6523960Z PASS magnolie-organizer/web: late anniversary deletion does not resurrect it or remove a different source
+2026-12-08T19:37:56.6524462Z FAIL magnolie-organizer/web: same UID in separate ICS-import sources survives late edit
+2026-12-08T19:37:56.6529619Z FAIL magnolie-organizer/web: anniversary UID and local ID are different namespaces
+2026-12-08T19:37:56.6534628Z PASS magnolie-organizer/web: anniversary first calendar binding preserves late edit
+2026-12-08T19:37:56.6535114Z FAIL magnolie-organizer/web: ambiguous same-calendar anniversary UID rejects before local mutation
+2026-12-08T19:37:56.6553203Z FAIL magnolie-organizer/web: address-book-only response preserves late anniversary edit
+2026-12-08T19:37:56.6560112Z PASS magnolie-organizer/web: address-book-only response may omit anniversary list
+2026-12-08T19:37:56.6560706Z FAIL magnolie-organizer/web: address-book-only response cannot rewrite existing anniversary
+2026-12-08T19:37:56.6568731Z FAIL magnolie-organizer/web: address-book-only response allows actual Linux unbound birthday append
+2026-12-08T19:37:56.6572038Z FAIL magnolie-organizer/web: address-book-only response rejects a new bound calendar record
+2026-12-08T19:37:56.6580561Z PASS magnolie-organizer/web: contact-only sync retains unchanged unrelated ambiguous calendar entries
+2026-12-08T19:37:56.6581129Z PASS magnolie-organizer/web: contact-only sync retains late calendar edits, additions and deletion metadata
+2026-12-08T19:37:56.6581673Z PASS magnolie-organizer/web: contact-only request selection is frozen before its save acknowledgement
+2026-12-08T19:37:56.6582229Z PASS magnolie-organizer/web: contact-only response may omit unrelated calendar collections
+2026-12-08T19:37:56.6582727Z PASS magnolie-organizer/web: pending Windows transaction keeps its original source selection on retry
+2026-12-08T19:37:56.6583234Z PASS magnolie-organizer/web: contact-only response cannot modify unselected termine
+2026-12-08T19:37:56.6583678Z PASS magnolie-organizer/web: contact-only response cannot modify unselected aufgaben
+2026-12-08T19:37:56.6584153Z PASS magnolie-organizer/web: contact-only response cannot modify unselected deleted-termine
+2026-12-08T19:37:56.6584707Z PASS magnolie-organizer/web: contact-only response cannot modify unselected deleted-aufgaben
+2026-12-08T19:37:56.6585233Z PASS magnolie-organizer/web: a legacy baseline without a bound selection cannot bypass ambiguity checks
+2026-12-08T19:37:56.6585696Z PASS magnolie-organizer/web: unchanged events in different calendars
+2026-12-08T19:37:56.6586320Z PASS magnolie-organizer/web: termine late edit stays in its calendar
+2026-12-08T19:37:56.6586718Z PASS magnolie-organizer/web: aufgaben late edit stays in its calendar
+2026-12-08T19:37:56.6587119Z PASS magnolie-organizer/web: termine late deletion preserves the other calendar
+2026-12-08T19:37:56.6587560Z PASS magnolie-organizer/web: aufgaben late deletion preserves the other calendar
+2026-12-08T19:37:56.6588031Z PASS magnolie-organizer/web: icsQuelleId fallback keeps imported calendars
+2026-12-08T19:37:56.6588444Z PASS magnolie-organizer/web: kalenderQuelle fallback keeps imported calendars
+2026-12-08T19:37:56.6588896Z PASS magnolie-organizer/web: unqualified legacy UID is separate from another local record
+2026-12-08T19:37:56.6589320Z PASS magnolie-organizer/web: UID and local ID are separate namespaces
+2026-12-08T19:37:56.6589736Z PASS magnolie-organizer/web: same qualified UID still merges a changed remote local ID
+2026-12-08T19:37:56.6590205Z PASS magnolie-organizer/web: new entry binds to its first provider after a late edit
+2026-12-08T19:37:56.6590649Z PASS magnolie-organizer/web: new entry binds to its first provider after a late deletion
+2026-12-08T19:37:56.6591149Z PASS magnolie-organizer/web: imported entry binds to its first provider after a late edit
+2026-12-08T19:37:56.6591622Z PASS magnolie-organizer/web: imported entry binds to its first provider after a late deletion
+2026-12-08T19:37:56.6592073Z PASS magnolie-organizer/web: ambiguous provider identity holds before modifying data
+2026-12-08T19:37:56.6592638Z PASS magnolie-organizer/web: contact UID merge retains its existing semantics
+2026-12-08T19:37:56.6593026Z PASS magnolie-organizer/web: stale request remains rejected
+2026-12-08T19:37:56.6593358Z PASS magnolie-organizer/web: stale epoch remains rejected
+2026-12-08T19:37:56.6593861Z FAIL magnolie-organizer-windows/app/web: anniversaries with same UID and equal content in different calendars survive normalization
+2026-12-08T19:37:56.6596615Z FAIL magnolie-organizer-windows/app/web: late anniversary edit stays in its own calendar
+2026-12-08T19:37:56.6601560Z PASS magnolie-organizer-windows/app/web: late anniversary deletion does not resurrect it or remove a different source
+2026-12-08T19:37:56.6602171Z FAIL magnolie-organizer-windows/app/web: same UID in separate ICS-import sources survives late edit
+2026-12-08T19:37:56.6607101Z FAIL magnolie-organizer-windows/app/web: anniversary UID and local ID are different namespaces
+2026-12-08T19:37:56.6611876Z PASS magnolie-organizer-windows/app/web: anniversary first calendar binding preserves late edit
+2026-12-08T19:37:56.6612533Z FAIL magnolie-organizer-windows/app/web: ambiguous same-calendar anniversary UID rejects before local mutation
+2026-12-08T19:37:56.6628447Z FAIL magnolie-organizer-windows/app/web: address-book-only response preserves late anniversary edit
+2026-12-08T19:37:56.6633347Z PASS magnolie-organizer-windows/app/web: address-book-only response may omit anniversary list
+2026-12-08T19:37:56.6633897Z FAIL magnolie-organizer-windows/app/web: address-book-only response cannot rewrite existing anniversary
+2026-12-08T19:37:56.6641732Z FAIL magnolie-organizer-windows/app/web: address-book-only response allows actual Linux unbound birthday append
+2026-12-08T19:37:56.6645071Z FAIL magnolie-organizer-windows/app/web: address-book-only response rejects a new bound calendar record
+2026-12-08T19:37:56.6652918Z PASS magnolie-organizer-windows/app/web: contact-only sync retains unchanged unrelated ambiguous calendar entries
+2026-12-08T19:37:56.6653630Z PASS magnolie-organizer-windows/app/web: contact-only sync retains late calendar edits, additions and deletion metadata
+2026-12-08T19:37:56.6654236Z PASS magnolie-organizer-windows/app/web: contact-only request selection is frozen before its save acknowledgement
+2026-12-08T19:37:56.6654898Z PASS magnolie-organizer-windows/app/web: contact-only response may omit unrelated calendar collections
+2026-12-08T19:37:56.6655484Z PASS magnolie-organizer-windows/app/web: pending Windows transaction keeps its original source selection on retry
+2026-12-08T19:37:56.6656179Z PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected termine
+2026-12-08T19:37:56.6656746Z PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected aufgaben
+2026-12-08T19:37:56.6657339Z PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected deleted-termine
+2026-12-08T19:37:56.6657904Z PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected deleted-aufgaben
+2026-12-08T19:37:56.6658515Z PASS magnolie-organizer-windows/app/web: a legacy baseline without a bound selection cannot bypass ambiguity checks
+2026-12-08T19:37:56.6659040Z PASS magnolie-organizer-windows/app/web: unchanged events in different calendars
+2026-12-08T19:37:56.6659487Z PASS magnolie-organizer-windows/app/web: termine late edit stays in its calendar
+2026-12-08T19:37:56.6659955Z PASS magnolie-organizer-windows/app/web: aufgaben late edit stays in its calendar
+2026-12-08T19:37:56.6660420Z PASS magnolie-organizer-windows/app/web: termine late deletion preserves the other calendar
+2026-12-08T19:37:56.6660910Z PASS magnolie-organizer-windows/app/web: aufgaben late deletion preserves the other calendar
+2026-12-08T19:37:56.6661391Z PASS magnolie-organizer-windows/app/web: icsQuelleId fallback keeps imported calendars
+2026-12-08T19:37:56.6661895Z PASS magnolie-organizer-windows/app/web: kalenderQuelle fallback keeps imported calendars
+2026-12-08T19:37:56.6662435Z PASS magnolie-organizer-windows/app/web: unqualified legacy UID is separate from another local record
+2026-12-08T19:37:56.6662931Z PASS magnolie-organizer-windows/app/web: UID and local ID are separate namespaces
+2026-12-08T19:37:56.6663429Z PASS magnolie-organizer-windows/app/web: same qualified UID still merges a changed remote local ID
+2026-12-08T19:37:56.6663936Z PASS magnolie-organizer-windows/app/web: new entry binds to its first provider after a late edit
+2026-12-08T19:37:56.6664438Z PASS magnolie-organizer-windows/app/web: new entry binds to its first provider after a late deletion
+2026-12-08T19:37:56.6664999Z PASS magnolie-organizer-windows/app/web: imported entry binds to its first provider after a late edit
+2026-12-08T19:37:56.6665568Z PASS magnolie-organizer-windows/app/web: imported entry binds to its first provider after a late deletion
+2026-12-08T19:37:56.6666263Z PASS magnolie-organizer-windows/app/web: ambiguous provider identity holds before modifying data
+2026-12-08T19:37:56.6666763Z PASS magnolie-organizer-windows/app/web: contact UID merge retains its existing semantics
+2026-12-08T19:37:56.6667200Z PASS magnolie-organizer-windows/app/web: stale request remains rejected
+2026-12-08T19:37:56.6667649Z PASS magnolie-organizer-windows/app/web: stale epoch remains rejected
+2026-12-08T19:37:56.6668011Z Calendar synchronization identity: 62/80 cases passed
+2026-12-08T19:37:56.6679637Z FAIL magnolie-organizer/web: late anniversary edit stays in its own calendar
+2026-12-08T19:37:56.6680094Z FAIL magnolie-organizer-windows/app/web: late anniversary edit stays in its own calendar
+2026-12-08T19:37:56.6680634Z FAIL magnolie-organizer/web: anniversaries with same UID and equal content in different calendars survive normalization
+2026-12-08T19:37:56.6681297Z FAIL magnolie-organizer-windows/app/web: anniversaries with same UID and equal content in different calendars survive normalization
+2026-12-08T19:37:56.6710228Z [36;1mgit apply --check --whitespace=error "$p"[0m
+2026-12-08T19:37:56.6710753Z [36;1mgit apply --reverse --check "$p"[0m
+2026-12-08T19:37:56.6711024Z [36;1mgit diff --check[0m
+2026-12-08T19:37:56.6711308Z [36;1mnode --check magnolie-organizer/web/anwendung.js[0m
+2026-12-08T19:37:56.6711701Z [36;1mnode --check magnolie-organizer-windows/app/web/anwendung.js[0m
+2026-12-08T19:37:56.6781863Z + git apply --check --whitespace=error patches/review-441-anniversary-frontend-20261208/441-frontend-candidate.patch
+2026-12-08T19:37:56.7260927Z + git apply --reverse --check patches/review-441-anniversary-frontend-20261208/441-frontend-candidate.patch
+2026-12-08T19:37:56.7480138Z + git diff --check
+2026-12-08T19:37:57.0077839Z + node --check magnolie-organizer/web/anwendung.js
+2026-12-08T19:37:57.0716676Z + node --check magnolie-organizer-windows/app/web/anwendung.js
+2026-12-08T19:37:57.5576749Z PASS magnolie-organizer/web: anniversaries with same UID and equal content in different calendars survive normalization
+2026-12-08T19:37:57.7014201Z PASS magnolie-organizer/web: late anniversary edit stays in its own calendar
+2026-12-08T19:37:57.8440610Z PASS magnolie-organizer/web: late anniversary deletion does not resurrect it or remove a different source
+2026-12-08T19:37:57.9833097Z PASS magnolie-organizer/web: same UID in separate ICS-import sources survives late edit
+2026-12-08T19:37:58.1241486Z PASS magnolie-organizer/web: anniversary UID and local ID are different namespaces
+2026-12-08T19:37:58.2596291Z PASS magnolie-organizer/web: anniversary first calendar binding preserves late edit
+2026-12-08T19:37:58.3843869Z PASS magnolie-organizer/web: ambiguous same-calendar anniversary UID rejects before local mutation
+2026-12-08T19:37:58.5218737Z PASS magnolie-organizer/web: address-book-only response preserves late anniversary edit
+2026-12-08T19:37:58.6562203Z PASS magnolie-organizer/web: address-book-only response may omit anniversary list
+2026-12-08T19:37:58.7819272Z PASS magnolie-organizer/web: address-book-only response cannot rewrite existing anniversary
+2026-12-08T19:37:58.9188032Z PASS magnolie-organizer/web: address-book-only response allows actual Linux unbound birthday append
+2026-12-08T19:37:59.0423339Z PASS magnolie-organizer/web: address-book-only response rejects a new bound calendar record
+2026-12-08T19:37:59.1766526Z PASS magnolie-organizer/web: contact-only sync retains unchanged unrelated ambiguous calendar entries
+2026-12-08T19:37:59.3112985Z PASS magnolie-organizer/web: contact-only sync retains late calendar edits, additions and deletion metadata
+2026-12-08T19:37:59.4460541Z PASS magnolie-organizer/web: contact-only request selection is frozen before its save acknowledgement
+2026-12-08T19:37:59.5779418Z PASS magnolie-organizer/web: contact-only response may omit unrelated calendar collections
+2026-12-08T19:37:59.7165115Z PASS magnolie-organizer/web: pending Windows transaction keeps its original source selection on retry
+2026-12-08T19:37:59.8404254Z PASS magnolie-organizer/web: contact-only response cannot modify unselected termine
+2026-12-08T19:37:59.9668695Z PASS magnolie-organizer/web: contact-only response cannot modify unselected aufgaben
+2026-12-08T19:38:00.0887298Z PASS magnolie-organizer/web: contact-only response cannot modify unselected deleted-termine
+2026-12-08T19:38:00.2152282Z PASS magnolie-organizer/web: contact-only response cannot modify unselected deleted-aufgaben
+2026-12-08T19:38:00.3369036Z PASS magnolie-organizer/web: a legacy baseline without a bound selection cannot bypass ambiguity checks
+2026-12-08T19:38:00.4633025Z PASS magnolie-organizer/web: unchanged events in different calendars
+2026-12-08T19:38:00.5993484Z PASS magnolie-organizer/web: termine late edit stays in its calendar
+2026-12-08T19:38:00.7283001Z PASS magnolie-organizer/web: aufgaben late edit stays in its calendar
+2026-12-08T19:38:00.8557648Z PASS magnolie-organizer/web: termine late deletion preserves the other calendar
+2026-12-08T19:38:00.9844339Z PASS magnolie-organizer/web: aufgaben late deletion preserves the other calendar
+2026-12-08T19:38:01.1159819Z PASS magnolie-organizer/web: icsQuelleId fallback keeps imported calendars
+2026-12-08T19:38:01.2420913Z PASS magnolie-organizer/web: kalenderQuelle fallback keeps imported calendars
+2026-12-08T19:38:01.3688095Z PASS magnolie-organizer/web: unqualified legacy UID is separate from another local record
+2026-12-08T19:38:01.5185295Z PASS magnolie-organizer/web: UID and local ID are separate namespaces
+2026-12-08T19:38:01.6518310Z PASS magnolie-organizer/web: same qualified UID still merges a changed remote local ID
+2026-12-08T19:38:01.7832200Z PASS magnolie-organizer/web: new entry binds to its first provider after a late edit
+2026-12-08T19:38:01.9107669Z PASS magnolie-organizer/web: new entry binds to its first provider after a late deletion
+2026-12-08T19:38:02.0421370Z PASS magnolie-organizer/web: imported entry binds to its first provider after a late edit
+2026-12-08T19:38:02.1791730Z PASS magnolie-organizer/web: imported entry binds to its first provider after a late deletion
+2026-12-08T19:38:02.3023553Z PASS magnolie-organizer/web: ambiguous provider identity holds before modifying data
+2026-12-08T19:38:02.4325677Z PASS magnolie-organizer/web: contact UID merge retains its existing semantics
+2026-12-08T19:38:02.5573422Z PASS magnolie-organizer/web: stale request remains rejected
+2026-12-08T19:38:02.6826159Z PASS magnolie-organizer/web: stale epoch remains rejected
+2026-12-08T19:38:02.8097447Z PASS magnolie-organizer-windows/app/web: anniversaries with same UID and equal content in different calendars survive normalization
+2026-12-08T19:38:02.9408311Z PASS magnolie-organizer-windows/app/web: late anniversary edit stays in its own calendar
+2026-12-08T19:38:03.0648417Z PASS magnolie-organizer-windows/app/web: late anniversary deletion does not resurrect it or remove a different source
+2026-12-08T19:38:03.1893333Z PASS magnolie-organizer-windows/app/web: same UID in separate ICS-import sources survives late edit
+2026-12-08T19:38:03.3128319Z PASS magnolie-organizer-windows/app/web: anniversary UID and local ID are different namespaces
+2026-12-08T19:38:03.4383241Z PASS magnolie-organizer-windows/app/web: anniversary first calendar binding preserves late edit
+2026-12-08T19:38:03.5579246Z PASS magnolie-organizer-windows/app/web: ambiguous same-calendar anniversary UID rejects before local mutation
+2026-12-08T19:38:03.6954620Z PASS magnolie-organizer-windows/app/web: address-book-only response preserves late anniversary edit
+2026-12-08T19:38:03.8235531Z PASS magnolie-organizer-windows/app/web: address-book-only response may omit anniversary list
+2026-12-08T19:38:03.9427314Z PASS magnolie-organizer-windows/app/web: address-book-only response cannot rewrite existing anniversary
+2026-12-08T19:38:04.0699913Z PASS magnolie-organizer-windows/app/web: address-book-only response allows actual Linux unbound birthday append
+2026-12-08T19:38:04.1941832Z PASS magnolie-organizer-windows/app/web: address-book-only response rejects a new bound calendar record
+2026-12-08T19:38:04.3266278Z PASS magnolie-organizer-windows/app/web: contact-only sync retains unchanged unrelated ambiguous calendar entries
+2026-12-08T19:38:04.4581713Z PASS magnolie-organizer-windows/app/web: contact-only sync retains late calendar edits, additions and deletion metadata
+2026-12-08T19:38:04.5896142Z PASS magnolie-organizer-windows/app/web: contact-only request selection is frozen before its save acknowledgement
+2026-12-08T19:38:04.7167790Z PASS magnolie-organizer-windows/app/web: contact-only response may omit unrelated calendar collections
+2026-12-08T19:38:04.8717045Z PASS magnolie-organizer-windows/app/web: pending Windows transaction keeps its original source selection on retry
+2026-12-08T19:38:04.9896087Z PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected termine
+2026-12-08T19:38:05.1100326Z PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected aufgaben
+2026-12-08T19:38:05.2290200Z PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected deleted-termine
+2026-12-08T19:38:05.3567041Z PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected deleted-aufgaben
+2026-12-08T19:38:05.4836715Z PASS magnolie-organizer-windows/app/web: a legacy baseline without a bound selection cannot bypass ambiguity checks
+2026-12-08T19:38:05.6108371Z PASS magnolie-organizer-windows/app/web: unchanged events in different calendars
+2026-12-08T19:38:05.7412368Z PASS magnolie-organizer-windows/app/web: termine late edit stays in its calendar
+2026-12-08T19:38:05.8658590Z PASS magnolie-organizer-windows/app/web: aufgaben late edit stays in its calendar
+2026-12-08T19:38:05.9930560Z PASS magnolie-organizer-windows/app/web: termine late deletion preserves the other calendar
+2026-12-08T19:38:06.1182310Z PASS magnolie-organizer-windows/app/web: aufgaben late deletion preserves the other calendar
+2026-12-08T19:38:06.2458935Z PASS magnolie-organizer-windows/app/web: icsQuelleId fallback keeps imported calendars
+2026-12-08T19:38:06.3771054Z PASS magnolie-organizer-windows/app/web: kalenderQuelle fallback keeps imported calendars
+2026-12-08T19:38:06.5061998Z PASS magnolie-organizer-windows/app/web: unqualified legacy UID is separate from another local record
+2026-12-08T19:38:06.6307883Z PASS magnolie-organizer-windows/app/web: UID and local ID are separate namespaces
+2026-12-08T19:38:06.7554447Z PASS magnolie-organizer-windows/app/web: same qualified UID still merges a changed remote local ID
+2026-12-08T19:38:06.8850321Z PASS magnolie-organizer-windows/app/web: new entry binds to its first provider after a late edit
+2026-12-08T19:38:07.0102696Z PASS magnolie-organizer-windows/app/web: new entry binds to its first provider after a late deletion
+2026-12-08T19:38:07.1400164Z PASS magnolie-organizer-windows/app/web: imported entry binds to its first provider after a late edit
+2026-12-08T19:38:07.2643060Z PASS magnolie-organizer-windows/app/web: imported entry binds to its first provider after a late deletion
+2026-12-08T19:38:07.3833738Z PASS magnolie-organizer-windows/app/web: ambiguous provider identity holds before modifying data
+2026-12-08T19:38:07.5233962Z PASS magnolie-organizer-windows/app/web: contact UID merge retains its existing semantics
+2026-12-08T19:38:07.6468528Z PASS magnolie-organizer-windows/app/web: stale request remains rejected
+2026-12-08T19:38:07.7659257Z PASS magnolie-organizer-windows/app/web: stale epoch remains rejected
+2026-12-08T19:38:07.7659771Z Calendar synchronization identity: 80/80 cases passed
+2026-12-08T19:38:08.4640795Z BIRTHDAY DISPLAY PASSED: /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-08T19:38:08.8428108Z BIRTHDAY DISPLAY PASSED: /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-08T19:38:10.5871205Z magnolie-organizer-windows/app/web: 160 contact-only birthday checks passed
+2026-12-08T19:38:11.9281071Z magnolie-organizer/web: 160 contact-only birthday checks passed
+2026-12-08T19:38:11.9281759Z {"contactOnlyBirthdayChecks":321,"canonicalGUIs":2,"nativeHostAcceptance":false}
