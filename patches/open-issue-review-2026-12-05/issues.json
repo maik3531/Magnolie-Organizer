@@ -78,8 +78,8 @@
       "updated": "2026-12-07T12:27:28Z",
       "comments": 2,
       "priority": "P2",
-      "status": "Weiterhin relevant: Google Tasks und EAS-Aufgabenadapter fehlen; EAS-Setup vorhanden, Aufgaben bewusst ausgeschlossen",
-      "next": "Zulässigen provider-eigenen Task-Datenpfad mit vorhandener Authentifizierung belegen; separate persistente Quellenbindung/Readback/Outbox/Löschautorität; #39/#29 nicht doppeln. Kein Freischalten allein per Capability/Allowlist.",
+      "status": "Weiterhin relevant: EAS-Aufgabenadapter ausdrücklich in separater Bearbeitung; Google Tasks weiterhin ohne provider-eigenen Adapter.",
+      "next": "EAS-Reservierung respektieren; vorhandenen separaten EAS-Adapter nach Übergabe prüfen. Google Tasks nur unabhängig bei belegter zulässiger Authentifizierung; #39/#29 nicht doppeln.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/64#issuecomment-7462089167",
       "history": {
         "category": "implementation_remaining",
@@ -87,10 +87,11 @@
         "remaining": "Provider-eigene, erlaubte Aufgaben-Datenwege, Persistenz, bidirektionale Änderungen und Löschungen; echte Anbieterprüfung."
       },
       "review_level": "8/8 Release/main-Dateipaare identisch; 12/12 V8-Bedingungen an Original-JS mit synthetischen Moduldoubles; keine native Abnahme",
-      "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Implementierungsreservierung erkennbar",
+      "ownership": "Aktiver separater EAS-Implementierungsvermerk vom 07.12.2026 (7482001842), keine parallele Arbeit; Google-Tasks-Umfang getrennt.",
       "review_date": "2026-12-06",
       "review_main": "a85dd5c394a9097d9b8e688bddb8e187139c700b",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/64#issuecomment-7482001842"
     },
     {
       "number": 75,
@@ -627,18 +628,21 @@
       "title": "Animationen im Fotobereich belassen und optionalen Unterordner Animationen unterstützen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/336",
       "updated": "2026-12-06T13:58:10Z",
-      "comments": 29,
+      "comments": 30,
       "priority": "P1",
-      "status": "Teilweise behoben/Fresh-Routing integriert; separat gelieferter Buchkontinuitätspatch 3476ad13, main divergiert; aktuelle Anwendbarkeit und Übernahme offen",
-      "next": "Gelieferten Patch 5d69a9ee und aktuelle Hunk-Nachbilder auf main prüfen, nicht doppeln; vollständige Regression sowie Windows-/Paketabnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7458594998",
+      "status": "Teilweise behoben/Fresh-Routing integriert; Buchkontinuitätspatch 3476ad13 auf aktuellem main textuell exakt anwendbar (23/23 Hunks, 8/8 Postimages), nicht übernommen.",
+      "next": "Integrierte Regression nach tatsächlicher Übernahme in getrenntem Kandidaten gegen acht zwischenzeitliche main-Commits; zwei IPC-Umgebungsfälle und übriger Bestandsumzug/native Abnahme offen. Alten Patch nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7509071030",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Keine neue Patchdatei offen. Die frühere Erfolgszahl des Blockertests bedeutet bestätigten HOLD, nicht behobene Funktion; die Umzugsfreigabe darf deswegen nicht aktiviert werden.",
-        "remaining": "Authentifizierte Kontinuität des nativen Buchs für lesende Vergleiche nach abgeschlossenem Umzug, getrennt von verbrauchten aktiven Bestätigungen; Windows-/Paketabnahme."
+        "patch": "Vollständiger Teilpatch 3476ad13 geliefert, erneute exakte Anwendung in Textprüfung 23/23 Hunks, 8/8 Postimages; historisch 156 bestanden, zwei IPC-Blocker; kein tatsächlicher Git-/neuer Python-Lauf.",
+        "remaining": "Integrierter Nachlauf des Teilpatches und native Linux-Paketabnahme; übriger Bestandsumzug, Windows-Parität getrennt. Keine Aktivierung aus bloßer Quellprüfung."
       },
-      "review_level": "Aktueller Quell-/Treevergleich auf drei Pins; historischer Blockertest, kein neuer Lauf",
-      "ownership": "Separater ChatGPT-Patch laut Fachkommentar abgeschlossen; keine parallele Neuentwicklung. Anwendbarkeit noch nicht erneut geprüft."
+      "review_level": "Drei vollständige Trees, sechs bestehende Preimages identisch und zwei neue Pfade frei; 23/23 Hunks exakt angewendet, 8/8 Kandidattexte identisch; historische 158 Einzelresultate rückgelesen.",
+      "ownership": "Eigene lesende Prüfung abgeschlossen; separater Teilpatch bereits geliefert; fremde Medienreservierungen unangetastet.",
+      "review_date": "2026-12-08",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 337,
