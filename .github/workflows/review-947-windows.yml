@@ -1,0 +1,40 @@
+name: Review 947 Windows current roundtrip
+on:
+  push:
+    branches: [review/947-roundtrip-current-20261208]
+    paths: ['.github/workflows/review-947-windows.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Apply exact product patch and run regular CoreTests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD^) -ne 'b010f985b451670f32ce3464b1bbdc63ba52c67e') { throw 'Unexpected review parent' }
+          if ((git rev-parse HEAD^^) -ne '70a604472e15420cc06be216391fb8e9c52ca368') { throw 'Unexpected product base' }
+          $p = 'patches/review-947-current-20261208/947-roundtrip-current.patch'
+          if ((git rev-parse "HEAD:$p") -ne 'e77a793231992cc899b42fcc8b4d44f5540b6f45') { throw 'Unexpected patch blob' }
+          git apply --check $p
+          git apply $p
+          git apply --reverse --check $p
+          git diff --check
+          git status --short
+          if ((git hash-object magnolie-organizer-windows/tests/fixtures/ics-anniversary-detached.ics) -ne (git hash-object magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics)) { throw 'Fixture mismatch' }
+          $project = 'magnolie-organizer-windows/tests/CoreTests.csproj'
+          dotnet build $project -c Release
+          foreach ($filter in @('ICS anniversary detached','Nextcloud ICS birthdays','ICS unfolding / actual codec','Reminder / School holiday sources')) {
+            dotnet run --no-build --project $project -c Release -- $filter
+            if ($LASTEXITCODE -ne 0) { throw "Failed: $filter" }
+          }
