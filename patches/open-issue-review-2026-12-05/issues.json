@@ -795,23 +795,23 @@
       "number": 441,
       "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
-      "updated": "2026-12-08T16:18:03Z",
-      "comments": 7,
+      "updated": "2026-12-08T17:51:51Z",
+      "comments": 9,
       "priority": "P1",
-      "status": "Weiterhin relevant: separater Identitätstest geliefert, 20/24 neue Fälle rot auf main und bisherigem Teilguard; vier positive Kontrollen grün. Bestehende Schutzlücke für fremde/mehrdeutige Legacy-Geburtstage nachgewiesen, noch kein neuer Produktfix.",
-      "next": "Nächster freier Produktumfang nach frischer Reservierungsprüfung: vor Mutation aller ausgewählten Kalender eindeutige eigene Quellen-/UID-/Ressourcen-/Datums-/Kontaktbindung prüfen; 24 Identitätsfälle und angrenzende Suite grün machen. Typisierter Sync, ETags/Baselines/Tombstones/SaveACK und native Live-Abnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7523210351",
+      "status": "Teilweise behoben: kumulativer Linux-Identitäts-Vorabguard für Legacy-Kontaktgeburtstage geliefert, 32 Identitätsfälle und 177 angrenzende Tests grün. Vollständiger typisierter Abgleich weiterhin offen.",
+      "next": "Nach frischem Ownership-/Quellabgleich vollständigen typisierten bidirektionalen Jahrestagsabgleich mit Baselines/Tombstones/ETag/SaveACK entwickeln; #958 nicht doppeln. Native Live-/Paket-Abnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7525891189",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Bisheriger Teilguard 52376279 bleibt nur Teilpatch. Neuer reiner Testpatch https://github.com/maik3531/Magnolie-Organizer/commit/a014e4f9fd7b6094edfbdcde5ab4e9efe239fa60.patch (24 Fälle), kein Produktfix.",
-        "remaining": "Nächster freier Produktumfang nach frischer Reservierungsprüfung: vor Mutation aller ausgewählten Kalender eindeutige eigene Quellen-/UID-/Ressourcen-/Datums-/Kontaktbindung prüfen; 24 Identitätsfälle und angrenzende Suite grün machen. Typisierter Sync, ETags/Baselines/Tombstones/SaveACK und native Live-Abnahme offen."
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/528fcba4f86a24dbaf997d9937981a89c9814571/patches/review-441-identity-20261208/441-identity-guard-candidate.patch (kumulativ, ersetzt 52376279 und a014e4f9)",
+        "remaining": "Nach frischem Ownership-/Quellabgleich vollständigen typisierten bidirektionalen Jahrestagsabgleich mit Baselines/Tombstones/ETag/SaveACK entwickeln; #958 nicht doppeln. Native Live-/Paket-Abnahme offen."
       },
-      "review_level": "Vorherige 66/66 Teilguard-Regressionsbelege bleiben historisch; neue fremde Originalprotokolle gelesen: main 20 failed/56 passed; main+Teilguard 20 failed/70 passed, dieselben 20 Identitätsfälle, 4 positive Fälle und 52/66 angrenzende Kontrollen. Testcommit a014e4f9 exakt 1/0 auf main, einzige neue 275-Zeilen-Datei, Blob 91f96ad8ce192c6fb1f40c57a7fbcd1fe24fc191 und veröffentlichter Baum 0e4009aae3c40f609f39a2fd1e64f6f51392d7b4 bestätigt; privater Original-Testcommit 4b60481f nicht remote abrufbar (404), Gleichheit nur laut Ergebnisbindung, kein eigener erneuter Lauf.",
-      "ownership": "Separater Identitätstest laut Abschlusskommentar 7523210351 beendet; kein neuer eigener Implementierungsumfang reserviert.",
+      "review_level": "209/209 tatsächliche Python-Produktregressionen, CI 48123107235 @ 528fcba4f86a24dbaf997d9937981a89c9814571; 32 Identitätsfälle. Apply/reverse/diff/Hashprüfung grün. Keine native Live-/Paket-/SaveACK-Abnahme.",
+      "ownership": "Eigene Teilreservierung 7525621578 beendet; vor nächster Arbeit neu prüfen.",
       "review_date": "2026-12-08",
       "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7523210351"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7525891189"
     },
     {
       "number": 449,
