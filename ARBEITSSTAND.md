@@ -2,22 +2,27 @@
 
 ## Windows – Wiederherstellung unterbrochener Komponentenupdates (#272)
 
-Der kumulative Quellpatch auf `work/272-component-recovery-20261208` baut auf
-`70a604472e15420cc06be216391fb8e9c52ca368` auf. Er verbindet die vorhandene
+Der kumulative Quellpatch baut auf `70a604472e15420cc06be216391fb8e9c52ca368`
+auf und ist im freigegebenen Zweig `review/272-component-recovery-20261208`
+veröffentlicht. Der nativ geprüfte Quellencommit ist
+`8113d531d2a804047c99547df81809d467b4588d`. Der Patch verbindet die vorhandene
 Manifest-/Journal-Recovery mit exklusiver nativer Profilsperre, durchgehendem
 Startgate und atomarer Veröffentlichung eines neuen Profils samt Besitzmarker.
-Ein vorheriger Kandidat veränderte im tatsächlich ausgeführten C#-Gegenlauf
-trotz erkanntem `parent.lock` alle drei Erweiterungen; der neue bewahrt alle
-Hashes und Zeitstempel. Acht echte Prozessabbruch-/Konkurrenzfälle, drei
-Setfälle, Erstsetup-Rollback und die bisherigen Kontentests bestehen im
-Dateiteilumfang. Testprojekt und Windows-Hauptprojekt kompilieren ohne
-Warnungen oder Fehler. Dies ist ein Linux-Hostnachweis und Windows-Crossbuild.
 
-Native Windowsprüfung und externe Quellübergabe stehen aus. Der vollständige
-Startup-Test benötigt den auf dem lokalen Prüfhost gesperrten Named-Pipe-
-Transport. Der vorbereitete separate Windows-Prüfzweig wurde wegen ausstehender
-Freigabe nicht veröffentlicht und sein Workflow nicht gestartet. Details,
-Reproduktion und konkrete Grenzen stehen im
+Der [native Windowslauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48105635623)
+ist erfolgreich: drei Setfälle, fünf Recoveryfälle, zehn echte Prozessabbruch-/
+Konkurrenzfälle und die vollständige bestehende Kontentestgruppe bestehen.
+Die zwei Startupfälle laufen unter Windows erfolgreich; der vorherige lokale
+Named-Pipe-Transportfehler begrenzt nur den ergänzenden Linux-Nachweis.
+Der identische native Gegenlauf reproduziert am alten Patch Änderungen aller
+drei XPIs trotz erkanntem `parent.lock`; der neue Patch weist den Zugriff ab
+und bewahrt alle Hashes, Zeitstempel und Kontodaten. Testprojekt und tatsächliches
+Windows-Hauptprojekt bauen nativ ohne Warnungen oder Fehler. Die ausgeführte
+Runtime ist .NET 8.0.34, der installierte SDK 8.0.408.
+
+Der Repositoryguard ist ebenfalls grün. Der zusätzlich ausgelöste allgemeine
+Windows-x64-Lauf war bei Dokumentationsabschluss noch nicht beendet; sein
+Gesamtergebnis wird nicht vorweggenommen. Details, Reproduktion und Grenzen stehen im
 [Recovery-Prüfbericht](contracts/windows-component-recovery-272.md).
 Der gemeinsame authentifizierte Runtime-/Provider-Updatevertrag und die native
 Provider-/Paketabnahme bleiben in #272 offen.
