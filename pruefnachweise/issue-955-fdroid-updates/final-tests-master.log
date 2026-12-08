@@ -1,0 +1,32 @@
+Real F-Droid CLI: 2.4.2
+test_copy_excludes_private_config_and_rejects_symlink_inputs (__main__.PolicyTests.test_copy_excludes_private_config_and_rejects_symlink_inputs) ... ok
+test_current_policy_and_literal_source_are_accepted (__main__.PolicyTests.test_current_policy_and_literal_source_are_accepted) ... ok
+test_duplicate_regressive_disabled_and_newer_builds_fail (__main__.PolicyTests.test_duplicate_regressive_disabled_and_newer_builds_fail) ... ok
+test_f_droid_yes_is_yaml_12_string_and_duplicate_keys_fail (__main__.PolicyTests.test_f_droid_yes_is_yaml_12_string_and_duplicate_keys_fail) ... ok
+test_invalid_source_id_version_and_ambiguous_declarations_fail (__main__.PolicyTests.test_invalid_source_id_version_and_ambiguous_declarations_fail) ... ok
+test_public_tag_parser_never_falls_back_to_main_or_desktop (__main__.PolicyTests.test_public_tag_parser_never_falls_back_to_main_or_desktop) ... ok
+test_raw_commit_filename_template_cannot_supply_future_apks (__main__.PolicyTests.test_raw_commit_filename_template_cannot_supply_future_apks) ... ok
+test_reference_requires_explicit_public_https_version_binding (__main__.PolicyTests.test_reference_requires_explicit_public_https_version_binding) ... ok
+test_wrong_or_too_broad_tag_filters_are_rejected (__main__.PolicyTests.test_wrong_or_too_broad_tag_filters_are_rejected) ... ok
+test_wrong_repository_and_signing_pin_are_rejected (__main__.PolicyTests.test_wrong_repository_and_signing_pin_are_rejected) ... ok
+test_config_icons_and_translations_survive_copy_and_real_lint (__main__.RealFDroidTests.test_config_icons_and_translations_survive_copy_and_real_lint) ... ok
+test_current_next_repeat_desktop_codes_and_missing_tag (__main__.RealFDroidTests.test_current_next_repeat_desktop_codes_and_missing_tag) ... ok
+test_fixed_binary_is_inherited_and_masks_global_template (__main__.RealFDroidTests.test_fixed_binary_is_inherited_and_masks_global_template) ... ok
+test_generated_build_is_bound_to_expected_source_commit (__main__.RealFDroidTests.test_generated_build_is_bound_to_expected_source_commit) ... ok
+test_lightweight_and_annotated_public_tag_records (__main__.RealFDroidTests.test_lightweight_and_annotated_public_tag_records) ... ok
+test_missing_signed_reference_is_rejected_after_real_detection (__main__.RealFDroidTests.test_missing_signed_reference_is_rejected_after_real_detection) ... ok
+test_none_returns_success_but_gate_requires_generated_build (__main__.RealFDroidTests.test_none_returns_success_but_gate_requires_generated_build) ... ok
+test_public_clone_validates_all_predecessor_codes_in_local_transport (__main__.RealFDroidTests.test_public_clone_validates_all_predecessor_codes_in_local_transport) ... ok
+test_published_code22_rejects_candidate_name23_with_code22 (__main__.RealFDroidTests.test_published_code22_rejects_candidate_name23_with_code22) ... ok
+test_wrong_expected_source_commit_rejected_before_clone (__main__.RealFDroidTests.test_wrong_expected_source_commit_rejected_before_clone) ... ok
+test_actual_reference_signature_identity_and_bytes (__main__.ReferenceAPKTests.test_actual_reference_signature_identity_and_bytes) ... ok
+test_old_reference_cannot_satisfy_next_version (__main__.ReferenceAPKTests.test_old_reference_cannot_satisfy_next_version) ... ok
+test_recorded_old_and_build_tools_37_certificate_text_formats (__main__.ReferenceAPKTests.test_recorded_old_and_build_tools_37_certificate_text_formats) ... ok
+test_wrong_certificate_expectation_rejects_actual_signed_reference (__main__.ReferenceAPKTests.test_wrong_certificate_expectation_rejects_actual_signed_reference) ... ok
+test_launcher_preserves_relative_paths_cwd_and_exit_status (__main__.ReleaseGateDispatchTests.test_launcher_preserves_relative_paths_cwd_and_exit_status) ... ok
+test_real_fdroid_mode_reports_required_arguments_before_signing (__main__.ReleaseGateDispatchTests.test_real_fdroid_mode_reports_required_arguments_before_signing) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 76.918s
+
+OK

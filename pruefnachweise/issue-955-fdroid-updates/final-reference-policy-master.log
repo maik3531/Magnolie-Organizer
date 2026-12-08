@@ -1,0 +1,7 @@
+Real F-Droid CLI: 2.4.2
+test_raw_commit_filename_template_cannot_supply_future_apks (__main__.PolicyTests.test_raw_commit_filename_template_cannot_supply_future_apks) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.182s
+
+OK

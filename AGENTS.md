@@ -168,6 +168,24 @@ nicht umgehen; bestehende Geräte-/VM-/Installationspausen bleiben wirksam.
 
 ## Native Startprüfung vor jeder Veröffentlichung
 
+Vor jeder F-Droid-Einreichung von Notes den aktuellen Metadatenstand, den
+bestehenden Merge-Request samt Review und die öffentliche Notes-Tagbindung
+prüfen. Anschließend den verbindlichen Modus
+`magnolie-notes/werkzeuge/release-gate.sh --fdroid-updates` mit den konkreten
+Eingaben aus `magnolie-notes/F-DROID.md` ausführen und die tatsächlichen
+Werkzeuglogs sichern. Fehlende Eingaben, fehlende Referenzen oder ein fehlender
+Prüfer sind keine bestandene Prüfung. Das normale Produktions-/Geräte-Gate
+allein bestätigt keine F-Droid-Updateautomatik.
+
+Die Updateprobe muss die aktuelle und eine ausschließlich lokale synthetische
+Folgeversion mit genau einem neuen Build, richtiger Quelle und neuer
+Signaturreferenz sowie einen unveränderten Wiederholungslauf nachweisen.
+Automatik nicht deaktivieren, Rezeptfelder nicht im Prüfer reparieren und keine
+öffentlichen Testtags erzeugen. Danach bleiben der schlüsselfreie
+Reproduzierbarkeitsbau, der installierte Upgradepfad und die externe
+Katalogaufnahme getrennt abzunehmen; siehe #955. Ein grüner Updatebericht
+allein ist keine F-Droid-Veröffentlichungsfreigabe.
+
 Jedes installierbare Release-Paket in einer passenden vorhandenen VM bzw. nativ
 unter Windows installieren, starten und bedienen. Ansichtswechsel, längere
 Hänger sowie Start-, Dienst- und Absturzmeldungen prüfen. Jedes neue AppImage

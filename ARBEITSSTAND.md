@@ -1,5 +1,27 @@
 # Aktueller Arbeitsstand
 
+## Notes – Prüfpatch für die F-Droid-Updateautomatik (#955)
+
+Auf Basis `e002438e3594f0102c76f7ca9370ab6602b55584` ergänzt der Zweig
+`work/issue-955-fdroid-update-gate` den kanonischen Prüfer um
+`release-gate.sh --fdroid-updates`. Er bindet die Eingaben an den öffentlichen
+Notes-Tag und seinen Commit, prüft Versionscodes gegenüber veröffentlichten
+Vorgängern und führt echte aktuelle/synthetische Folge-/Wiederholungsläufe mit
+F-Droid aus. Falsche Tags, fehlende Builds, alte Referenzen und nicht steigende
+Codes werden abgewiesen; die tatsächliche Referenz-APK wird auf Signatur und
+Manifestidentität geprüft. Die ursprünglichen Metadaten bleiben unverändert.
+
+Je 26 Testgruppen bestanden mit fdroidserver 2.4.6 und dem aktuellen Quellstand
+`e9dcaa11bccec6c0376563055756f7d96eb45ce5`, einschließlich echter APK-Signaturprüfung.
+Die abschließende Korrektur eines Protokolllabels wurde mit dem vollständigen
+Vorwärts-/Wiederholungs-/Negativlauf auf beiden Ständen erneut geprüft.
+[Quellen, Prüfausgaben und Grenzen](pruefnachweise/issue-955-fdroid-updates/README.md).
+Die unveränderten öffentlichen MR-/master-Metadaten werden erwartungsgemäß
+abgewiesen; die Ausgabe ist kein Nachweis einer bereits reparierten
+F-Droid-Einreichung. Reproduzierbarer Bau, installierter Upgradepfad, Korrektur des
+bestehenden MR !60603 und Katalogaufnahme bleiben in #955 offen. Der Patch gibt
+keine Pakete frei und enthält keine eigene Updateinstallation in Notes.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

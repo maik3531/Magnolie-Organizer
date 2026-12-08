@@ -1,0 +1,3494 @@
+Issue #955: Original tool transcripts grouped by relative file name.
+Local absolute paths and trailing whitespace are normalized as documented in README.md.
+
+
+===== final-label-tests-master.log =====
+Real F-Droid CLI: 2.4.2
+test_current_next_repeat_desktop_codes_and_missing_tag (__main__.RealFDroidTests.test_current_next_repeat_desktop_codes_and_missing_tag) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 45.792s
+
+OK
+
+===== final-label-tests-stable.log =====
+Real F-Droid CLI: 2.4.6
+test_current_next_repeat_desktop_codes_and_missing_tag (__main__.RealFDroidTests.test_current_next_repeat_desktop_codes_and_missing_tag) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 41.007s
+
+OK
+
+===== final-reference-policy-master.log =====
+Real F-Droid CLI: 2.4.2
+test_raw_commit_filename_template_cannot_supply_future_apks (__main__.PolicyTests.test_raw_commit_filename_template_cannot_supply_future_apks) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.182s
+
+OK
+
+===== final-reference-policy-stable.log =====
+Real F-Droid CLI: 2.4.6
+test_raw_commit_filename_template_cannot_supply_future_apks (__main__.PolicyTests.test_raw_commit_filename_template_cannot_supply_future_apks) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.203s
+
+OK
+
+===== final-tests-master.log =====
+Real F-Droid CLI: 2.4.2
+test_copy_excludes_private_config_and_rejects_symlink_inputs (__main__.PolicyTests.test_copy_excludes_private_config_and_rejects_symlink_inputs) ... ok
+test_current_policy_and_literal_source_are_accepted (__main__.PolicyTests.test_current_policy_and_literal_source_are_accepted) ... ok
+test_duplicate_regressive_disabled_and_newer_builds_fail (__main__.PolicyTests.test_duplicate_regressive_disabled_and_newer_builds_fail) ... ok
+test_f_droid_yes_is_yaml_12_string_and_duplicate_keys_fail (__main__.PolicyTests.test_f_droid_yes_is_yaml_12_string_and_duplicate_keys_fail) ... ok
+test_invalid_source_id_version_and_ambiguous_declarations_fail (__main__.PolicyTests.test_invalid_source_id_version_and_ambiguous_declarations_fail) ... ok
+test_public_tag_parser_never_falls_back_to_main_or_desktop (__main__.PolicyTests.test_public_tag_parser_never_falls_back_to_main_or_desktop) ... ok
+test_raw_commit_filename_template_cannot_supply_future_apks (__main__.PolicyTests.test_raw_commit_filename_template_cannot_supply_future_apks) ... ok
+test_reference_requires_explicit_public_https_version_binding (__main__.PolicyTests.test_reference_requires_explicit_public_https_version_binding) ... ok
+test_wrong_or_too_broad_tag_filters_are_rejected (__main__.PolicyTests.test_wrong_or_too_broad_tag_filters_are_rejected) ... ok
+test_wrong_repository_and_signing_pin_are_rejected (__main__.PolicyTests.test_wrong_repository_and_signing_pin_are_rejected) ... ok
+test_config_icons_and_translations_survive_copy_and_real_lint (__main__.RealFDroidTests.test_config_icons_and_translations_survive_copy_and_real_lint) ... ok
+test_current_next_repeat_desktop_codes_and_missing_tag (__main__.RealFDroidTests.test_current_next_repeat_desktop_codes_and_missing_tag) ... ok
+test_fixed_binary_is_inherited_and_masks_global_template (__main__.RealFDroidTests.test_fixed_binary_is_inherited_and_masks_global_template) ... ok
+test_generated_build_is_bound_to_expected_source_commit (__main__.RealFDroidTests.test_generated_build_is_bound_to_expected_source_commit) ... ok
+test_lightweight_and_annotated_public_tag_records (__main__.RealFDroidTests.test_lightweight_and_annotated_public_tag_records) ... ok
+test_missing_signed_reference_is_rejected_after_real_detection (__main__.RealFDroidTests.test_missing_signed_reference_is_rejected_after_real_detection) ... ok
+test_none_returns_success_but_gate_requires_generated_build (__main__.RealFDroidTests.test_none_returns_success_but_gate_requires_generated_build) ... ok
+test_public_clone_validates_all_predecessor_codes_in_local_transport (__main__.RealFDroidTests.test_public_clone_validates_all_predecessor_codes_in_local_transport) ... ok
+test_published_code22_rejects_candidate_name23_with_code22 (__main__.RealFDroidTests.test_published_code22_rejects_candidate_name23_with_code22) ... ok
+test_wrong_expected_source_commit_rejected_before_clone (__main__.RealFDroidTests.test_wrong_expected_source_commit_rejected_before_clone) ... ok
+test_actual_reference_signature_identity_and_bytes (__main__.ReferenceAPKTests.test_actual_reference_signature_identity_and_bytes) ... ok
+test_old_reference_cannot_satisfy_next_version (__main__.ReferenceAPKTests.test_old_reference_cannot_satisfy_next_version) ... ok
+test_recorded_old_and_build_tools_37_certificate_text_formats (__main__.ReferenceAPKTests.test_recorded_old_and_build_tools_37_certificate_text_formats) ... ok
+test_wrong_certificate_expectation_rejects_actual_signed_reference (__main__.ReferenceAPKTests.test_wrong_certificate_expectation_rejects_actual_signed_reference) ... ok
+test_launcher_preserves_relative_paths_cwd_and_exit_status (__main__.ReleaseGateDispatchTests.test_launcher_preserves_relative_paths_cwd_and_exit_status) ... ok
+test_real_fdroid_mode_reports_required_arguments_before_signing (__main__.ReleaseGateDispatchTests.test_real_fdroid_mode_reports_required_arguments_before_signing) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 76.918s
+
+OK
+
+===== final-tests-stable.log =====
+Real F-Droid CLI: 2.4.6
+test_copy_excludes_private_config_and_rejects_symlink_inputs (__main__.PolicyTests.test_copy_excludes_private_config_and_rejects_symlink_inputs) ... ok
+test_current_policy_and_literal_source_are_accepted (__main__.PolicyTests.test_current_policy_and_literal_source_are_accepted) ... ok
+test_duplicate_regressive_disabled_and_newer_builds_fail (__main__.PolicyTests.test_duplicate_regressive_disabled_and_newer_builds_fail) ... ok
+test_f_droid_yes_is_yaml_12_string_and_duplicate_keys_fail (__main__.PolicyTests.test_f_droid_yes_is_yaml_12_string_and_duplicate_keys_fail) ... ok
+test_invalid_source_id_version_and_ambiguous_declarations_fail (__main__.PolicyTests.test_invalid_source_id_version_and_ambiguous_declarations_fail) ... ok
+test_public_tag_parser_never_falls_back_to_main_or_desktop (__main__.PolicyTests.test_public_tag_parser_never_falls_back_to_main_or_desktop) ... ok
+test_raw_commit_filename_template_cannot_supply_future_apks (__main__.PolicyTests.test_raw_commit_filename_template_cannot_supply_future_apks) ... ok
+test_reference_requires_explicit_public_https_version_binding (__main__.PolicyTests.test_reference_requires_explicit_public_https_version_binding) ... ok
+test_wrong_or_too_broad_tag_filters_are_rejected (__main__.PolicyTests.test_wrong_or_too_broad_tag_filters_are_rejected) ... ok
+test_wrong_repository_and_signing_pin_are_rejected (__main__.PolicyTests.test_wrong_repository_and_signing_pin_are_rejected) ... ok
+test_config_icons_and_translations_survive_copy_and_real_lint (__main__.RealFDroidTests.test_config_icons_and_translations_survive_copy_and_real_lint) ... ok
+test_current_next_repeat_desktop_codes_and_missing_tag (__main__.RealFDroidTests.test_current_next_repeat_desktop_codes_and_missing_tag) ... ok
+test_fixed_binary_is_inherited_and_masks_global_template (__main__.RealFDroidTests.test_fixed_binary_is_inherited_and_masks_global_template) ... ok
+test_generated_build_is_bound_to_expected_source_commit (__main__.RealFDroidTests.test_generated_build_is_bound_to_expected_source_commit) ... ok
+test_lightweight_and_annotated_public_tag_records (__main__.RealFDroidTests.test_lightweight_and_annotated_public_tag_records) ... ok
+test_missing_signed_reference_is_rejected_after_real_detection (__main__.RealFDroidTests.test_missing_signed_reference_is_rejected_after_real_detection) ... ok
+test_none_returns_success_but_gate_requires_generated_build (__main__.RealFDroidTests.test_none_returns_success_but_gate_requires_generated_build) ... ok
+test_public_clone_validates_all_predecessor_codes_in_local_transport (__main__.RealFDroidTests.test_public_clone_validates_all_predecessor_codes_in_local_transport) ... ok
+test_published_code22_rejects_candidate_name23_with_code22 (__main__.RealFDroidTests.test_published_code22_rejects_candidate_name23_with_code22) ... ok
+test_wrong_expected_source_commit_rejected_before_clone (__main__.RealFDroidTests.test_wrong_expected_source_commit_rejected_before_clone) ... ok
+test_actual_reference_signature_identity_and_bytes (__main__.ReferenceAPKTests.test_actual_reference_signature_identity_and_bytes) ... ok
+test_old_reference_cannot_satisfy_next_version (__main__.ReferenceAPKTests.test_old_reference_cannot_satisfy_next_version) ... ok
+test_recorded_old_and_build_tools_37_certificate_text_formats (__main__.ReferenceAPKTests.test_recorded_old_and_build_tools_37_certificate_text_formats) ... ok
+test_wrong_certificate_expectation_rejects_actual_signed_reference (__main__.ReferenceAPKTests.test_wrong_certificate_expectation_rejects_actual_signed_reference) ... ok
+test_launcher_preserves_relative_paths_cwd_and_exit_status (__main__.ReleaseGateDispatchTests.test_launcher_preserves_relative_paths_cwd_and_exit_status) ... ok
+test_real_fdroid_mode_reports_required_arguments_before_signing (__main__.ReleaseGateDispatchTests.test_real_fdroid_mode_reports_required_arguments_before_signing) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 70.632s
+
+OK
+
+===== full-suite-inputs.sha256 =====
+ef1af10988cf5a8144e6020684278870b6a31f29284cc774b44cc982a9aefd18  magnolie-notes/werkzeuge/fdroid_update_gate.py
+c926c16600b47b7f49c16246f3f50fcc8292df590d702ad968558594592c6fa7  magnolie-notes/werkzeuge/test_fdroid_update_gate.py
+f4ea49d9a3dd168f17e3469c4151a56630875c630cfb705d76636ed3f43fd257  magnolie-notes/werkzeuge/release-gate.sh
+
+===== public-master-rejection/clone-public-source.log =====
+Cloning into '<temporary-magnolie-fdroid-gate->/source'...
+Note: switching to '0a3a981a7b9461c09794a171e6f2c204a41f0a6c'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Updating files:  90% (4376/4860)
+Updating files:  91% (4423/4860)
+Updating files:  92% (4472/4860)
+Updating files:  93% (4520/4860)
+Updating files:  94% (4569/4860)
+Updating files:  95% (4617/4860)
+Updating files:  96% (4666/4860)
+Updating files:  97% (4715/4860)
+Updating files:  98% (4763/4860)
+Updating files:  99% (4812/4860)
+Updating files: 100% (4860/4860)
+Updating files: 100% (4860/4860), done.
+
+===== public-master-rejection/fdroid-version.log =====
+2.4.6
+
+===== public-master-rejection/isolate-source.log =====
+
+
+===== public-master-rejection/private-source-branch.log =====
+Switched to a new branch 'notes-fdroid-probe'
+
+===== public-master-rejection/public-tags-after.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c	refs/tags/notes-v1.0.22
+
+===== public-master-rejection/public-tags-before.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c	refs/tags/notes-v1.0.22
+
+===== public-master-rejection/result.json =====
+{
+  "passed": false,
+  "scope": "F-Droid update metadata and current signed reference",
+  "tag": "notes-v1.0.22",
+  "expected_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+  "commands": [
+    {
+      "step": "fdroid-version",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "--version"
+      ],
+      "log": "fdroid-version.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-before",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-before.log",
+      "returncode": 0
+    },
+    {
+      "step": "clone-public-source",
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--single-branch",
+        "--branch",
+        "notes-v1.0.22",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "<temporary-magnolie-fdroid-gate->/source"
+      ],
+      "log": "clone-public-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "refs/tags/notes-v1.0.22^{commit}"
+      ],
+      "log": "source-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "source-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-after",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-after.log",
+      "returncode": 0
+    },
+    {
+      "step": "isolate-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "remote",
+        "remove",
+        "origin"
+      ],
+      "log": "isolate-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "private-source-branch",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-b",
+        "notes-fdroid-probe"
+      ],
+      "log": "private-source-branch.log",
+      "returncode": 0
+    }
+  ],
+  "not_verified": [
+    "prebuild/scandelete execution",
+    "reproducible APK build",
+    "installed upgrade",
+    "upstream merge and catalogue publication"
+  ],
+  "tool": {
+    "executable": "<workspace>/fdroid-tools/venv/bin/fdroid",
+    "executable_sha256": "188a62e187ea1fbd0be7c82288e26292b6d4846d794d73315fe5116e66deae99",
+    "distribution_version": "2.4.6",
+    "source_sha256": {
+      "checkupdates.py": "1329beba5f2f2efd7967787fda4c6e8e8f42777f096dff74f631f850777ecb11",
+      "common.py": "6fbb9e2de16e4bde8d463babad4412603b6ca6f5bd7a749723e3cc089b3d0021",
+      "metadata.py": "fad92373c5ecb2e4c2d5c692c603fbf83609337b301cbba2fb4b0ab9d0047e0e",
+      "lint.py": "358f17a36df4678b9bf5d0ddfe392135655c652a7b7b83db55b4d90bfad9cd4a"
+    },
+    "cli_version": "2.4.6"
+  },
+  "input_sha256": {
+    "metadata/io.gitlab.maik3531.magnolienotes.yml": "ac27a8dc75bcafbe46814a8285dffc627f7e9418f3535e032f156a3d89710f75",
+    "config/antiFeatures.yml": "4ecbabf0e00c3a3ba442d0af001edbb7456bd57171a3e32ed3684080785dd1a8",
+    "config/categories.yml": "0c65415f443fdda52b9740f255095114a0b6cf75bf8576f33f5a8723d1aef675",
+    "config/config.yml": "28f09e2fb2ff4d7b62b77dfb307d40649d60190f63b25dcb3f33a1354c2383e8",
+    "config/mirrors.yml": "f0a6d41fc2d0b55438d7a94d05991a798ecb37b38771c34714681020eeba46cc",
+    "config/releaseChannels.yml": "5490be5d3d508b345ee2a2e1f16b791fa9e949c718e52e36ce08fb4034ca478a"
+  },
+  "public_predecessors": [],
+  "error": "UpdateCheckMode requires an explicit Notes tag filter",
+  "inputs_unchanged": true
+}
+
+===== public-master-rejection/source-head.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+
+===== public-master-rejection/source-tag.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+
+===== public-mr-rejection/clone-public-source.log =====
+Cloning into '<temporary-magnolie-fdroid-gate->/source'...
+Note: switching to '0a3a981a7b9461c09794a171e6f2c204a41f0a6c'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Updating files:  90% (4376/4860)
+Updating files:  91% (4423/4860)
+Updating files:  92% (4472/4860)
+Updating files:  93% (4520/4860)
+Updating files:  94% (4569/4860)
+Updating files:  95% (4617/4860)
+Updating files:  96% (4666/4860)
+Updating files:  97% (4715/4860)
+Updating files:  98% (4763/4860)
+Updating files:  99% (4812/4860)
+Updating files: 100% (4860/4860)
+Updating files: 100% (4860/4860), done.
+
+===== public-mr-rejection/fdroid-version.log =====
+2.4.6
+
+===== public-mr-rejection/isolate-source.log =====
+
+
+===== public-mr-rejection/private-source-branch.log =====
+Switched to a new branch 'notes-fdroid-probe'
+
+===== public-mr-rejection/public-tags-after.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c	refs/tags/notes-v1.0.22
+
+===== public-mr-rejection/public-tags-before.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c	refs/tags/notes-v1.0.22
+
+===== public-mr-rejection/result.json =====
+{
+  "passed": false,
+  "scope": "F-Droid update metadata and current signed reference",
+  "tag": "notes-v1.0.22",
+  "expected_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+  "commands": [
+    {
+      "step": "fdroid-version",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "--version"
+      ],
+      "log": "fdroid-version.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-before",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-before.log",
+      "returncode": 0
+    },
+    {
+      "step": "clone-public-source",
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--single-branch",
+        "--branch",
+        "notes-v1.0.22",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "<temporary-magnolie-fdroid-gate->/source"
+      ],
+      "log": "clone-public-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "refs/tags/notes-v1.0.22^{commit}"
+      ],
+      "log": "source-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "source-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-after",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-after.log",
+      "returncode": 0
+    },
+    {
+      "step": "isolate-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "remote",
+        "remove",
+        "origin"
+      ],
+      "log": "isolate-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "private-source-branch",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-b",
+        "notes-fdroid-probe"
+      ],
+      "log": "private-source-branch.log",
+      "returncode": 0
+    }
+  ],
+  "not_verified": [
+    "prebuild/scandelete execution",
+    "reproducible APK build",
+    "installed upgrade",
+    "upstream merge and catalogue publication"
+  ],
+  "tool": {
+    "executable": "<workspace>/fdroid-tools/venv/bin/fdroid",
+    "executable_sha256": "188a62e187ea1fbd0be7c82288e26292b6d4846d794d73315fe5116e66deae99",
+    "distribution_version": "2.4.6",
+    "source_sha256": {
+      "checkupdates.py": "1329beba5f2f2efd7967787fda4c6e8e8f42777f096dff74f631f850777ecb11",
+      "common.py": "6fbb9e2de16e4bde8d463babad4412603b6ca6f5bd7a749723e3cc089b3d0021",
+      "metadata.py": "fad92373c5ecb2e4c2d5c692c603fbf83609337b301cbba2fb4b0ab9d0047e0e",
+      "lint.py": "358f17a36df4678b9bf5d0ddfe392135655c652a7b7b83db55b4d90bfad9cd4a"
+    },
+    "cli_version": "2.4.6"
+  },
+  "input_sha256": {
+    "metadata/io.gitlab.maik3531.magnolienotes.yml": "b0ad61653fae5cab505e79d1b0d5fba3475155ffa85bfac1ead6283887c12e4c",
+    "config/antiFeatures.yml": "4ecbabf0e00c3a3ba442d0af001edbb7456bd57171a3e32ed3684080785dd1a8",
+    "config/categories.yml": "0c65415f443fdda52b9740f255095114a0b6cf75bf8576f33f5a8723d1aef675",
+    "config/config.yml": "28f09e2fb2ff4d7b62b77dfb307d40649d60190f63b25dcb3f33a1354c2383e8",
+    "config/mirrors.yml": "f0a6d41fc2d0b55438d7a94d05991a798ecb37b38771c34714681020eeba46cc",
+    "config/releaseChannels.yml": "5490be5d3d508b345ee2a2e1f16b791fa9e949c718e52e36ce08fb4034ca478a"
+  },
+  "public_predecessors": [],
+  "error": "AutoUpdateMode must preserve automatic Version builds",
+  "inputs_unchanged": true
+}
+
+===== public-mr-rejection/source-head.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+
+===== public-mr-rejection/source-tag.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+
+===== public-source-stale-binary/clone-public-source.log =====
+Cloning into '<temporary-magnolie-fdroid-gate->/source'...
+Note: switching to '0a3a981a7b9461c09794a171e6f2c204a41f0a6c'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Updating files:  90% (4391/4860)
+Updating files:  91% (4423/4860)
+Updating files:  92% (4472/4860)
+Updating files:  93% (4520/4860)
+Updating files:  94% (4569/4860)
+Updating files:  95% (4617/4860)
+Updating files:  96% (4666/4860)
+Updating files:  97% (4715/4860)
+Updating files:  98% (4763/4860)
+Updating files:  99% (4812/4860)
+Updating files: 100% (4860/4860)
+Updating files: 100% (4860/4860), done.
+
+===== public-source-stale-binary/current-commit.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+
+===== public-source-stale-binary/current.log =====
+2026-12-08 04:24:39,521 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:24:39,526 INFO: Processing io.gitlab.maik3531.magnolienotes
+
+===== public-source-stale-binary/current.yml =====
+Categories:
+  - Note
+  - Task
+License: GPL-3.0-or-later
+AuthorName: Maik Walter
+AuthorEmail: maik3531@gmail.com
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+Changelog: https://github.com/maik3531/Magnolie-Organizer/blob/HEAD/CHANGELOG.md
+
+AutoName: Magnolie Notes
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries:
+  https://gitlab.com/api/v4/projects/78301901/packages/generic/magnolie-notes-fdroid-reference/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: 9cfaee9aa108c442eb739fc96894dd86a9bcc730
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    gradleprops:
+      - magnolieFdroid=true
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: 0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    binary:
+      https://gitlab.com/maik3531/mint-forgs/-/raw/869a0c830b581d64e644e26e23fdf8715cfe73ea/Magnolie-Organitzer/Magnolie-Notes-1.0.22.apk
+    prebuild: "python3 - build.gradle.kts <<'PY'\nfrom pathlib import Path\nimport
+      sys\n\npath = Path(sys.argv[1])\noriginal = path.read_bytes()\nbefore = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", fdroidBau.toString())'\nafter = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", \"false\")'\nif original.count(before) !=
+      1 or after in original:\n    raise SystemExit(\"Unexpected Notes Gradle input;
+      recipe prebuild was not applied\")\n\n# fdroidserver strips the start of this
+      check because its signing-removal\n# pattern also matches the first \"=\" of
+      \"release.signingConfig == null\".\nanchor = (\n    b'        if (target37Validierung)
+      {\\n'\n    b'                \"#691: Der Target-37-Kandidat muss eine unsignierte
+      Release-Variante bleiben.\"'\n)\nif original.count(anchor) != 1:\n    raise
+      SystemExit(\"Unexpected Notes target-37 signing check; review signing cleanup\"\
+      )\nrestored = anchor.replace(\n    b' {\\n',\n    b' {\\n'\n    b'         \
+      \   check(fdroidBau && !release.isDebuggable &&\\n'\n    b'                extension.buildTypes.getByName(\"\
+      release\").signingConfig == null) {\\n',\n    1,\n)\npath.write_bytes(original.replace(before,
+      after, 1).replace(anchor, restored, 1))\nPY"
+    scandelete:
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/import-python-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/job-139934825830.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/swift-release-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/import-python-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/job-139934826621.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/swift-release-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/run104-evidence.original.json.gz
+      - contracts/macos-issue-publication-2026-11-26/patches/c9c3ebebd621e3562c601a2fa6d49909ca42fadd.patch.gz
+      - media/Magnolie-Werbepaket.zip
+    gradleprops:
+      - magnolieFdroid=true
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.22
+CurrentVersionCode: 22
+
+===== public-source-stale-binary/desktop-add.log =====
+
+
+===== public-source-stale-binary/desktop-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== public-source-stale-binary/desktop-commit-source.log =====
+[notes-fdroid-probe 0982a3f] Private F-Droid update probe: desktop
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+===== public-source-stale-binary/desktop-head.log =====
+0982a3f89acce47e512ccf054b783a21523413c1
+
+===== public-source-stale-binary/desktop-tag.log =====
+2026-12-08 04:24:47,052 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:24:47,057 INFO: Processing io.gitlab.maik3531.magnolienotes
+
+===== public-source-stale-binary/desktop-tag.yml =====
+Categories:
+  - Note
+  - Task
+License: GPL-3.0-or-later
+AuthorName: Maik Walter
+AuthorEmail: maik3531@gmail.com
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+Changelog: https://github.com/maik3531/Magnolie-Organizer/blob/HEAD/CHANGELOG.md
+
+AutoName: Magnolie Notes
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries:
+  https://gitlab.com/api/v4/projects/78301901/packages/generic/magnolie-notes-fdroid-reference/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: 9cfaee9aa108c442eb739fc96894dd86a9bcc730
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    gradleprops:
+      - magnolieFdroid=true
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: 0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    binary:
+      https://gitlab.com/maik3531/mint-forgs/-/raw/869a0c830b581d64e644e26e23fdf8715cfe73ea/Magnolie-Organitzer/Magnolie-Notes-1.0.22.apk
+    prebuild: "python3 - build.gradle.kts <<'PY'\nfrom pathlib import Path\nimport
+      sys\n\npath = Path(sys.argv[1])\noriginal = path.read_bytes()\nbefore = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", fdroidBau.toString())'\nafter = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", \"false\")'\nif original.count(before) !=
+      1 or after in original:\n    raise SystemExit(\"Unexpected Notes Gradle input;
+      recipe prebuild was not applied\")\n\n# fdroidserver strips the start of this
+      check because its signing-removal\n# pattern also matches the first \"=\" of
+      \"release.signingConfig == null\".\nanchor = (\n    b'        if (target37Validierung)
+      {\\n'\n    b'                \"#691: Der Target-37-Kandidat muss eine unsignierte
+      Release-Variante bleiben.\"'\n)\nif original.count(anchor) != 1:\n    raise
+      SystemExit(\"Unexpected Notes target-37 signing check; review signing cleanup\"\
+      )\nrestored = anchor.replace(\n    b' {\\n',\n    b' {\\n'\n    b'         \
+      \   check(fdroidBau && !release.isDebuggable &&\\n'\n    b'                extension.buildTypes.getByName(\"\
+      release\").signingConfig == null) {\\n',\n    1,\n)\npath.write_bytes(original.replace(before,
+      after, 1).replace(anchor, restored, 1))\nPY"
+    scandelete:
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/import-python-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/job-139934825830.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/swift-release-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/import-python-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/job-139934826621.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/swift-release-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/run104-evidence.original.json.gz
+      - contracts/macos-issue-publication-2026-11-26/patches/c9c3ebebd621e3562c601a2fa6d49909ca42fadd.patch.gz
+      - media/Magnolie-Werbepaket.zip
+    gradleprops:
+      - magnolieFdroid=true
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.22
+CurrentVersionCode: 22
+
+===== public-source-stale-binary/fdroid-version.log =====
+2.4.6
+
+===== public-source-stale-binary/isolate-source.log =====
+
+
+===== public-source-stale-binary/lint-current.log =====
+2026-12-08 04:24:46,514 WARNING: apksigner not found! Cannot sign or verify modern APKs
+metadata/io.gitlab.maik3531.magnolienotes.yml:15: trailing spaces (trailing-spaces)
+metadata/io.gitlab.maik3531.magnolienotes.yml:34: trailing spaces (trailing-spaces)
+
+===== public-source-stale-binary/next-commit.log =====
+ce47ab2664f705a945014f443d73d010add18f04
+
+===== public-source-stale-binary/next-source-add.log =====
+
+
+===== public-source-stale-binary/next-source-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== public-source-stale-binary/next-source-commit-source.log =====
+[notes-fdroid-probe ce47ab2] Private F-Droid update probe: next-source
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+===== public-source-stale-binary/next-source-head.log =====
+ce47ab2664f705a945014f443d73d010add18f04
+
+===== public-source-stale-binary/next-source-tag.log =====
+
+
+===== public-source-stale-binary/next.log =====
+2026-12-08 04:24:51,660 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:24:51,666 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:24:57,082 INFO: ...updating to version 1.0.23 (23)
+2026-12-08 04:24:57,083 INFO: ...auto-generating build for 1.0.23
+
+===== public-source-stale-binary/next.yml =====
+Categories:
+  - Note
+  - Task
+License: GPL-3.0-or-later
+AuthorName: Maik Walter
+AuthorEmail: maik3531@gmail.com
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+Changelog: https://github.com/maik3531/Magnolie-Organizer/blob/HEAD/CHANGELOG.md
+
+AutoName: Magnolie Notes
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://gitlab.com/api/v4/projects/78301901/packages/generic/magnolie-notes-fdroid-reference/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: 9cfaee9aa108c442eb739fc96894dd86a9bcc730
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    gradleprops:
+      - magnolieFdroid=true
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: 0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    binary: https://gitlab.com/maik3531/mint-forgs/-/raw/869a0c830b581d64e644e26e23fdf8715cfe73ea/Magnolie-Organitzer/Magnolie-Notes-1.0.22.apk
+    prebuild: "python3 - build.gradle.kts <<'PY'\nfrom pathlib import Path\nimport\
+      \ sys\n\npath = Path(sys.argv[1])\noriginal = path.read_bytes()\nbefore = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", fdroidBau.toString())'\nafter = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", \"false\")'\nif original.count(before) !=\
+      \ 1 or after in original:\n    raise SystemExit(\"Unexpected Notes Gradle input;\
+      \ recipe prebuild was not applied\")\n\n# fdroidserver strips the start of this\
+      \ check because its signing-removal\n# pattern also matches the first \"=\"\
+      \ of \"release.signingConfig == null\".\nanchor = (\n    b'        if (target37Validierung)\
+      \ {\\n'\n    b'                \"#691: Der Target-37-Kandidat muss eine unsignierte\
+      \ Release-Variante bleiben.\"'\n)\nif original.count(anchor) != 1:\n    raise\
+      \ SystemExit(\"Unexpected Notes target-37 signing check; review signing cleanup\"\
+      )\nrestored = anchor.replace(\n    b' {\\n',\n    b' {\\n'\n    b'         \
+      \   check(fdroidBau && !release.isDebuggable &&\\n'\n    b'                extension.buildTypes.getByName(\"\
+      release\").signingConfig == null) {\\n',\n    1,\n)\npath.write_bytes(original.replace(before,\
+      \ after, 1).replace(anchor, restored, 1))\nPY"
+    scandelete:
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/import-python-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/job-139934825830.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/swift-release-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/import-python-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/job-139934826621.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/swift-release-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/run104-evidence.original.json.gz
+      - contracts/macos-issue-publication-2026-11-26/patches/c9c3ebebd621e3562c601a2fa6d49909ca42fadd.patch.gz
+      - media/Magnolie-Werbepaket.zip
+    gradleprops:
+      - magnolieFdroid=true
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: ce47ab2664f705a945014f443d73d010add18f04
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    binary: https://gitlab.com/maik3531/mint-forgs/-/raw/869a0c830b581d64e644e26e23fdf8715cfe73ea/Magnolie-Organitzer/Magnolie-Notes-1.0.22.apk
+    prebuild: "python3 - build.gradle.kts <<'PY'\nfrom pathlib import Path\nimport\
+      \ sys\n\npath = Path(sys.argv[1])\noriginal = path.read_bytes()\nbefore = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", fdroidBau.toString())'\nafter = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", \"false\")'\nif original.count(before) !=\
+      \ 1 or after in original:\n    raise SystemExit(\"Unexpected Notes Gradle input;\
+      \ recipe prebuild was not applied\")\n\n# fdroidserver strips the start of this\
+      \ check because its signing-removal\n# pattern also matches the first \"=\"\
+      \ of \"release.signingConfig == null\".\nanchor = (\n    b'        if (target37Validierung)\
+      \ {\\n'\n    b'                \"#691: Der Target-37-Kandidat muss eine unsignierte\
+      \ Release-Variante bleiben.\"'\n)\nif original.count(anchor) != 1:\n    raise\
+      \ SystemExit(\"Unexpected Notes target-37 signing check; review signing cleanup\"\
+      )\nrestored = anchor.replace(\n    b' {\\n',\n    b' {\\n'\n    b'         \
+      \   check(fdroidBau && !release.isDebuggable &&\\n'\n    b'                extension.buildTypes.getByName(\"\
+      release\").signingConfig == null) {\\n',\n    1,\n)\npath.write_bytes(original.replace(before,\
+      \ after, 1).replace(anchor, restored, 1))\nPY"
+    scandelete:
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/import-python-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/job-139934825830.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/swift-release-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/import-python-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/job-139934826621.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/swift-release-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/run104-evidence.original.json.gz
+      - contracts/macos-issue-publication-2026-11-26/patches/c9c3ebebd621e3562c601a2fa6d49909ca42fadd.patch.gz
+      - media/Magnolie-Werbepaket.zip
+    gradleprops:
+      - magnolieFdroid=true
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== public-source-stale-binary/private-source-branch.log =====
+Switched to a new branch 'notes-fdroid-probe'
+
+===== public-source-stale-binary/public-tags-after.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c	refs/tags/notes-v1.0.22
+
+===== public-source-stale-binary/public-tags-before.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c	refs/tags/notes-v1.0.22
+
+===== public-source-stale-binary/result.json =====
+{
+  "passed": false,
+  "scope": "F-Droid update metadata and current signed reference",
+  "tag": "notes-v1.0.22",
+  "expected_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+  "commands": [
+    {
+      "step": "fdroid-version",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "--version"
+      ],
+      "log": "fdroid-version.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-before",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-before.log",
+      "returncode": 0
+    },
+    {
+      "step": "clone-public-source",
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--single-branch",
+        "--branch",
+        "notes-v1.0.22",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "<temporary-magnolie-fdroid-gate->/source"
+      ],
+      "log": "clone-public-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "refs/tags/notes-v1.0.22^{commit}"
+      ],
+      "log": "source-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "source-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-after",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-after.log",
+      "returncode": 0
+    },
+    {
+      "step": "isolate-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "remote",
+        "remove",
+        "origin"
+      ],
+      "log": "isolate-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "private-source-branch",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-b",
+        "notes-fdroid-probe"
+      ],
+      "log": "private-source-branch.log",
+      "returncode": 0
+    },
+    {
+      "step": "current",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "checkupdates",
+        "--auto",
+        "--allow-dirty",
+        "io.gitlab.maik3531.magnolienotes"
+      ],
+      "log": "current.log",
+      "returncode": 0
+    },
+    {
+      "step": "current-commit",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "0a3a981a7b9461c09794a171e6f2c204a41f0a6c^{commit}"
+      ],
+      "log": "current-commit.log",
+      "returncode": 0
+    },
+    {
+      "step": "lint-current",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "lint",
+        "io.gitlab.maik3531.magnolienotes"
+      ],
+      "log": "lint-current.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-times",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "log",
+        "--tags",
+        "--format=%ct"
+      ],
+      "log": "source-times.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-checkout",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-B",
+        "notes-fdroid-probe",
+        "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
+      ],
+      "log": "desktop-checkout.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-add",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "add",
+        "--",
+        "magnolie-notes/app/build.gradle.kts"
+      ],
+      "log": "desktop-add.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-commit-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "Private F-Droid update probe: desktop"
+      ],
+      "log": "desktop-commit-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "tag",
+        "v999.0.0"
+      ],
+      "log": "desktop-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "desktop-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-tag",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "checkupdates",
+        "--auto",
+        "--allow-dirty",
+        "io.gitlab.maik3531.magnolienotes"
+      ],
+      "log": "desktop-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-checkout",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-B",
+        "notes-fdroid-probe",
+        "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
+      ],
+      "log": "next-source-checkout.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-add",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "add",
+        "--",
+        "magnolie-notes/app/build.gradle.kts"
+      ],
+      "log": "next-source-add.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-commit-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "Private F-Droid update probe: next-source"
+      ],
+      "log": "next-source-commit-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "tag",
+        "notes-v1.0.23"
+      ],
+      "log": "next-source-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "next-source-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "next",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "checkupdates",
+        "--auto",
+        "--allow-dirty",
+        "io.gitlab.maik3531.magnolienotes"
+      ],
+      "log": "next.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-commit",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "ce47ab2664f705a945014f443d73d010add18f04^{commit}"
+      ],
+      "log": "next-commit.log",
+      "returncode": 0
+    }
+  ],
+  "not_verified": [
+    "prebuild/scandelete execution",
+    "reproducible APK build",
+    "installed upgrade",
+    "upstream merge and catalogue publication"
+  ],
+  "tool": {
+    "executable": "<workspace>/fdroid-tools/venv/bin/fdroid",
+    "executable_sha256": "188a62e187ea1fbd0be7c82288e26292b6d4846d794d73315fe5116e66deae99",
+    "distribution_version": "2.4.6",
+    "source_sha256": {
+      "checkupdates.py": "1329beba5f2f2efd7967787fda4c6e8e8f42777f096dff74f631f850777ecb11",
+      "common.py": "6fbb9e2de16e4bde8d463babad4412603b6ca6f5bd7a749723e3cc089b3d0021",
+      "metadata.py": "fad92373c5ecb2e4c2d5c692c603fbf83609337b301cbba2fb4b0ab9d0047e0e",
+      "lint.py": "358f17a36df4678b9bf5d0ddfe392135655c652a7b7b83db55b4d90bfad9cd4a"
+    },
+    "cli_version": "2.4.6"
+  },
+  "input_sha256": {
+    "metadata/io.gitlab.maik3531.magnolienotes.yml": "590856ceccaec4a77b68c9c2bb62f623a19262ebb9f08dbe3d433cfc00d4ed3f",
+    "config/antiFeatures.yml": "4ecbabf0e00c3a3ba442d0af001edbb7456bd57171a3e32ed3684080785dd1a8",
+    "config/categories.yml": "0c65415f443fdda52b9740f255095114a0b6cf75bf8576f33f5a8723d1aef675",
+    "config/category_connectivity.png": "cc7007b9f3df00b4c29b24c2f0e14a8524ffdada7ba7e829d5f0e0b03362f746",
+    "config/category_development.png": "2b6616bbb2c161c10e4128f3f6ccebc4a77387589ff24607ccd3c5d4ab3d185c",
+    "config/category_games.png": "287927ca5a3177143393f850d1940c625a1bfc0e3142035ec16a403cd88588ae",
+    "config/category_graphics.png": "4a53db204bfc5d0bc0b25692e1f8219ce284db68ff75a476f86cf90c9114abf3",
+    "config/category_internet.png": "cc7007b9f3df00b4c29b24c2f0e14a8524ffdada7ba7e829d5f0e0b03362f746",
+    "config/category_money.png": "eb889b864b729861b2f49c0ef0f5f67f07ccef1b7a6bdc2c7f63355e141fac89",
+    "config/category_navigation.png": "a9619672b1af86015a7951cddbe127781b2097ed142461fd090d10a2bbb4f62c",
+    "config/category_reading.png": "3e63a8fbb13c6d762248e55a44bb60e9a58587bffd73acab2a18a5c4c3354320",
+    "config/category_science_education.png": "5ce82acfa30118f73ec414ad8a71e22f65d126076a949b482eeba5e1203950f9",
+    "config/category_security.png": "538a2db9bf87278ebe794ba3fa7ac0c0cecdd903eba415f2c653e1754500bfb6",
+    "config/category_system.png": "4262e341991d80bc735be6b853742e9bb38a0b36325206abf9567beec88355bf",
+    "config/category_theming.png": "39df08e558bf70227333b9de30bcab84794978064d7866205046d486ab40c800",
+    "config/category_writing.png": "a2fbb024c25825d74fb2d7c3f87ae084fe99cfe2fa2453b8eed34ba6dba42ab7",
+    "config/config.yml": "28f09e2fb2ff4d7b62b77dfb307d40649d60190f63b25dcb3f33a1354c2383e8",
+    "config/ic_antifeature_ads.png": "ee41890bc6d8f02f775f487988c342d237476b888e3f22e1783c4143c8d82ab2",
+    "config/ic_antifeature_disabledalgorithm.png": "06983021dd9183b657f83ac7e6755ec35f77391ba1245255e2dc99f739b0559e",
+    "config/ic_antifeature_knownvuln.png": "fde90e9d0286df72c979677d4ced4718d7d178d15329813a3bc3fbe905e69efb",
+    "config/ic_antifeature_nonfreeadd.png": "38e4ee0fc4ccbcbd45ca5e5ebd84454a52888d037eb83ceabfa24d1e542b492d",
+    "config/ic_antifeature_nonfreeassets.png": "017f2c3f562123e4b9a8cca291b3aaf144ff2e1aee2832a3ea6d80deae29aee7",
+    "config/ic_antifeature_nonfreedep.png": "9b997eb9728f2751225386bb23a59bf001f6a65bd2abcdb9a1420106f4b6d7d7",
+    "config/ic_antifeature_nonfreenet.png": "281a838770489fcfeac5d647293d4b64a503fae83ef9dbc6c5835f365fe5d3e4",
+    "config/ic_antifeature_nosourcesince.png": "575f8fe5b6d3d0b6612aa2970a90215880738f1032b8c02887d84f33abf559b1",
+    "config/ic_antifeature_nsfw.png": "aeedc618ec45dde33c857ac3a23dc705568e02afee98d3ad5449c6c0582f3138",
+    "config/ic_antifeature_tetherednet.png": "d9a20d9fa1401131278c4c57e50369a6deba59afb6bb7c73b85cfa77f231cf14",
+    "config/ic_antifeature_tracking.png": "3edc961d66e9f437bff20462bf8bef363deb8e16e8f24676fca082a076bf5761",
+    "config/ic_antifeature_upstreamnonfree.png": "8f433bd727f72a3de15bcff229ce870aa06b66613c1efff122c37efa1e73ed20",
+    "config/mirrors.yml": "f0a6d41fc2d0b55438d7a94d05991a798ecb37b38771c34714681020eeba46cc",
+    "config/releaseChannels.yml": "5490be5d3d508b345ee2a2e1f16b791fa9e949c718e52e36ce08fb4034ca478a"
+  },
+  "public_predecessors": [],
+  "error": "Effective binary must be a reusable version template; a fixed per-build URL masks Binaries",
+  "inputs_unchanged": true
+}
+
+===== public-source-stale-binary/source-head.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+
+===== public-source-stale-binary/source-tag.log =====
+0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+
+===== public-source-stale-binary/source-times.log =====
+1796331059
+
+===== reference22-aapt.log =====
+package: name='io.gitlab.maik3531.magnolienotes' versionCode='22' versionName='1.0.22' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'26'
+targetSdkVersion:'35'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_STATE'
+uses-permission: name='android.permission.ACCESS_COARSE_LOCATION'
+uses-permission: name='android.permission.ACCESS_FINE_LOCATION'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.READ_CONTACTS'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='32'
+uses-permission: name='android.permission.READ_MEDIA_IMAGES'
+uses-permission: name='android.permission.READ_MEDIA_VIDEO'
+uses-permission: name='android.permission.READ_MEDIA_VISUAL_USER_SELECTED'
+uses-permission: name='android.permission.ACCESS_MEDIA_LOCATION'
+uses-permission: name='android.permission.WRITE_CONTACTS'
+uses-permission: name='android.permission.CAMERA'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_CAMERA'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MICROPHONE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_SPECIAL_USE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_LOCATION'
+uses-permission: name='android.permission.CHANGE_NETWORK_STATE'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.CALL_PHONE'
+uses-permission: name='android.permission.READ_PHONE_STATE'
+uses-permission: name='android.permission.READ_PHONE_NUMBERS'
+uses-permission: name='android.permission.ANSWER_PHONE_CALLS'
+uses-permission: name='android.permission.READ_CALL_LOG'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.SCHEDULE_EXACT_ALARM'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+uses-permission: name='android.permission.BLUETOOTH_ADVERTISE'
+uses-permission: name='android.permission.BLUETOOTH' maxSdkVersion='30'
+uses-permission: name='android.permission.BLUETOOTH_ADMIN' maxSdkVersion='30'
+uses-permission: name='io.gitlab.maik3531.magnolienotes.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Magnolie Notes'
+application-label-ar:'Magnolie Notes'
+application-label-be:'Magnolie Notes'
+application-label-cs:'Magnolie Notes'
+application-label-da:'Magnolie Notes'
+application-label-de:'Magnolie Notes'
+application-label-es:'Magnolie Notes'
+application-label-fr:'Magnolie Notes'
+application-label-hi:'Magnolie Notes'
+application-label-hsb:'Magnolie Notes'
+application-label-it:'Magnolie Notes'
+application-label-ja:'Magnolie Notes'
+application-label-nb:'Magnolie Notes'
+application-label-nl:'Magnolie Notes'
+application-label-pl:'Magnolie Notes'
+application-label-pt:'Magnolie Notes'
+application-label-ru:'Magnolie Notes'
+application-label-tr:'Magnolie Notes'
+application-label-uk:'Magnolie Notes'
+application-label-zh-CN:'Magnolie Notes'
+application-icon-160:'res/BW.xml'
+application-icon-65534:'res/BW.xml'
+application: label='Magnolie Notes' icon='res/BW.xml'
+launchable-activity: name='io.gitlab.maik3531.magnolienotes.MainActivity'  label='' icon=''
+feature-group: label=''
+  uses-feature-not-required: name='android.hardware.bluetooth'
+  uses-feature-not-required: name='android.hardware.camera'
+  uses-feature-not-required: name='android.hardware.camera.any'
+  uses-feature-not-required: name='android.hardware.camera.autofocus'
+  uses-feature-not-required: name='android.hardware.location'
+  uses-feature-not-required: name='android.hardware.location.gps'
+  uses-feature-not-required: name='android.hardware.location.network'
+  uses-feature-not-required: name='android.hardware.microphone'
+  uses-feature-not-required: name='android.hardware.telephony'
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+  uses-feature: name='android.hardware.wifi'
+  uses-implied-feature: name='android.hardware.wifi' reason='requested android.permission.ACCESS_WIFI_STATE permission, requested android.permission.CHANGE_WIFI_MULTICAST_STATE permission, and requested android.permission.CHANGE_WIFI_STATE permission'
+provides-component:'notification-listener'
+main
+other-activities
+other-receivers
+other-services
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--' 'ar' 'be' 'cs' 'da' 'de' 'es' 'fr' 'hi' 'hsb' 'it' 'ja' 'nb' 'nl' 'pl' 'pt' 'ru' 'tr' 'uk' 'zh-CN'
+densities: '160' '65534'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+
+===== reference22-apksigner.log =====
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=Unknown, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown
+V2 Signer: certificate SHA-256 digest: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+V2 Signer: certificate SHA-1 digest: 21c7ec0b32f3193d7feb916a47eec4759e4afae4
+V2 Signer: certificate MD5 digest: dac8e044b411cb0dd6137251153734d9
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 4096
+V2 Signer: public key SHA-256 digest: 6af412bd81e140b604791a44ee80bdcc5b3fe8ddd260205f1c61d1e5b74ea86a
+V2 Signer: public key SHA-1 digest: 25c81d0c536ae47c60f526b4e7a49eea6ba5e1e4
+V2 Signer: public key MD5 digest: 854dda4cb5f15600c9a20d233f2d8628
+
+===== reference22-verification.json =====
+{
+  "apk_sha256": "5fd70a0b13a3bbed077c6596cde40824741b69ad660a4994912e051e81637375",
+  "size": 5964038,
+  "apk_application_id": "io.gitlab.maik3531.magnolienotes",
+  "apk_version_name": "1.0.22",
+  "apk_version_code": 22,
+  "certificate_sha256": "ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a",
+  "certificate_matches_mr_allowed_key": true,
+  "apksigner_exit_code": 0,
+  "aapt_exit_code": 0,
+  "signature_schemes": {
+    "v1": false,
+    "v2": true,
+    "v3": false,
+    "v3.1": false,
+    "v3.2": false,
+    "v4": false
+  },
+  "signers": 1,
+  "android_build_tools": "37.0.0",
+  "apksigner_version": "0.9",
+  "aapt_version": "Android Asset Packaging Tool, v0.2-15087165",
+  "limitations": "No rebuild, reproduction, installation or upgrade test. Read-only inspection of downloaded public reference APK."
+}
+
+===== runtime-report.json =====
+{
+  "purpose": "Runtime provisioning and source-only synthetic smoke for Issue #955; not a release or APK verification",
+  "python": "Python 3.12.16",
+  "stable_version": "2.4.6",
+  "master_reported_version": "2.4.2",
+  "master_commit": "e9dcaa11bccec6c0376563055756f7d96eb45ce5",
+  "master_installed_source_match": {
+    "common.py": {
+      "source_sha256": "be1dc43a5607aad2008ddf86d8f129ff053c79a88303efe0367a14db023418a6",
+      "installed_sha256": "be1dc43a5607aad2008ddf86d8f129ff053c79a88303efe0367a14db023418a6",
+      "match": true
+    },
+    "checkupdates.py": {
+      "source_sha256": "a37b4f4d3bbf3a85c9677d419067fd3fdb84a97c30c00354b0707c3b0150f81f",
+      "installed_sha256": "a37b4f4d3bbf3a85c9677d419067fd3fdb84a97c30c00354b0707c3b0150f81f",
+      "match": true
+    },
+    "lint.py": {
+      "source_sha256": "5e97329bf03d64e2e53ce963e21322366cf304c202c14268cb4bed7d9608c204",
+      "installed_sha256": "5e97329bf03d64e2e53ce963e21322366cf304c202c14268cb4bed7d9608c204",
+      "match": true
+    }
+  },
+  "smoke": {
+    "stable_checkupdates": 0,
+    "master_checkupdates": 0,
+    "stable_lint": 0,
+    "master_lint": 0,
+    "limitations": "Synthetic minimal Gradle and manifest; no APK, SDK build, signing, reproducibility or installed upgrade. lint fixture supplies explicit Writing category; original public Repo restored after checkupdates."
+  }
+}
+
+===== source-manifest.json =====
+{
+  "base_commit": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "notes_tag": "notes-v1.0.22",
+  "notes_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+  "fdroiddata_master": "d4091e539918501d38487b31dc43dda1aa8aed78",
+  "fdroiddata_mr_head": "656de7fcf8b6a0b6368aedb37a28074340cf1df9",
+  "fdroidserver_master": "e9dcaa11bccec6c0376563055756f7d96eb45ce5",
+  "files": {
+    "AGENTS.md": "c8a87f3cec95d0ec53f5fe4c4a7ebabad488ccd3561a1ac68210121881be6485",
+    ".github/workflows/notes-fdroid-gate.yml": "95f322298dee95a296ff8afb3673c130765abdc0efc0ab099191cdd113b1bfb0",
+    "magnolie-notes/F-DROID.md": "4b1b21893c84c69f16827a5f01ab353ba4975b720cdccc45ccec81226da99224",
+    "magnolie-notes/werkzeuge/release-gate.sh": "f4ea49d9a3dd168f17e3469c4151a56630875c630cfb705d76636ed3f43fd257",
+    "magnolie-notes/werkzeuge/fdroid_update_gate.py": "3784c5b5e209acf98a2247c6ebd2d1241758105bdab71ed42b395938ee13ca5e",
+    "magnolie-notes/werkzeuge/test_fdroid_update_gate.py": "da4046b5e63b624bca15e5be8ef768f6fd660bf8eb737331b4c9f112fc6d51c1"
+  },
+  "log_normalization": "Local absolute workspace/temporary paths replaced by placeholders; tool outcomes and identifiers retained. No APK bytes included."
+}
+
+===== update-probes-master/bad-code-22-add.log =====
+
+
+===== update-probes-master/bad-code-22-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== update-probes-master/bad-code-22-commit-source.log =====
+[notes-fdroid-probe b38f0d9] Private F-Droid update probe: bad-code-22
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+===== update-probes-master/bad-code-22-head.log =====
+b38f0d9eb1734e07af0cd69b48363cdb32edac31
+
+===== update-probes-master/bad-code-22-tag.log =====
+
+
+===== update-probes-master/bad-code-23-add.log =====
+
+
+===== update-probes-master/bad-code-23-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== update-probes-master/bad-code-23-commit-source.log =====
+[notes-fdroid-probe 19082e0] Private F-Droid update probe: bad-code-23
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+===== update-probes-master/bad-code-23-head.log =====
+19082e0200ff15604f2d54d3e37c24b69bb918e7
+
+===== update-probes-master/bad-code-23-tag.log =====
+
+
+===== update-probes-master/commands.json =====
+[
+  {
+    "step": "current",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "current.log",
+    "returncode": 0
+  },
+  {
+    "step": "current-commit",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a^{commit}"
+    ],
+    "log": "current-commit.log",
+    "returncode": 0
+  },
+  {
+    "step": "lint-current",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "lint",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "lint-current.log",
+    "returncode": 0
+  },
+  {
+    "step": "source-times",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "log",
+      "--tags",
+      "--format=%ct"
+    ],
+    "log": "source-times.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-checkout",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "checkout",
+      "-B",
+      "notes-fdroid-probe",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a"
+    ],
+    "log": "desktop-source-checkout.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-add",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "add",
+      "--",
+      "magnolie-notes/app/build.gradle.kts"
+    ],
+    "log": "desktop-source-add.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-commit-source",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "Private F-Droid update probe: desktop-source"
+    ],
+    "log": "desktop-source-commit-source.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-tag",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "v999.0.0"
+    ],
+    "log": "desktop-source-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-head",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "log": "desktop-source-head.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-tag",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "desktop-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-checkout",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "checkout",
+      "-B",
+      "notes-fdroid-probe",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a"
+    ],
+    "log": "next-source-checkout.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-add",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "add",
+      "--",
+      "magnolie-notes/app/build.gradle.kts"
+    ],
+    "log": "next-source-add.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-commit-source",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "Private F-Droid update probe: next-source"
+    ],
+    "log": "next-source-commit-source.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-tag",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "notes-v1.0.23"
+    ],
+    "log": "next-source-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-head",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "log": "next-source-head.log",
+    "returncode": 0
+  },
+  {
+    "step": "next",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "next.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-commit",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "86601ac934d5d899a5e802919909506ed24af61d^{commit}"
+    ],
+    "log": "next-commit.log",
+    "returncode": 0
+  },
+  {
+    "step": "lint-next",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "lint",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "lint-next.log",
+    "returncode": 0
+  },
+  {
+    "step": "repeat",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "repeat.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-checkout",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "checkout",
+      "-B",
+      "notes-fdroid-probe",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a"
+    ],
+    "log": "bad-code-23-checkout.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-add",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "add",
+      "--",
+      "magnolie-notes/app/build.gradle.kts"
+    ],
+    "log": "bad-code-23-add.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-commit-source",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "Private F-Droid update probe: bad-code-23"
+    ],
+    "log": "bad-code-23-commit-source.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-tag",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "notes-v1.0.24"
+    ],
+    "log": "bad-code-23-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-head",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "log": "bad-code-23-head.log",
+    "returncode": 0
+  },
+  {
+    "step": "non-increasing-23",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "non-increasing-23.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-bad-code-23",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.24"
+    ],
+    "log": "remove-private-bad-code-23.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-checkout",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "checkout",
+      "-B",
+      "notes-fdroid-probe",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a"
+    ],
+    "log": "bad-code-22-checkout.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-add",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "add",
+      "--",
+      "magnolie-notes/app/build.gradle.kts"
+    ],
+    "log": "bad-code-22-add.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-commit-source",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "Private F-Droid update probe: bad-code-22"
+    ],
+    "log": "bad-code-22-commit-source.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-tag",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "notes-v1.0.24"
+    ],
+    "log": "bad-code-22-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-head",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "log": "bad-code-22-head.log",
+    "returncode": 0
+  },
+  {
+    "step": "non-increasing-22",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "non-increasing-22.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-bad-code-22",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.24"
+    ],
+    "log": "remove-private-bad-code-22.log",
+    "returncode": 0
+  },
+  {
+    "step": "private-notes-tags",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--list",
+      "notes-v*"
+    ],
+    "log": "private-notes-tags.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-notes-v1.0.21",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.21"
+    ],
+    "log": "remove-private-notes-v1.0.21.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-notes-v1.0.22",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.22"
+    ],
+    "log": "remove-private-notes-v1.0.22.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-notes-v1.0.23",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.23"
+    ],
+    "log": "remove-private-notes-v1.0.23.log",
+    "returncode": 0
+  },
+  {
+    "step": "missing-notes-tag",
+    "command": [
+      "<workspace>/fdroid-tools/master-venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "missing-notes-tag.log",
+    "returncode": 1
+  }
+]
+
+===== update-probes-master/current-commit.log =====
+ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+
+===== update-probes-master/current.log =====
+2026-12-08 04:26:57,611 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:26:58,317 INFO: commit: origin/HEAD (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+2026-12-08 04:27:00,141 INFO: commit: notes-v1.0.22 (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+2026-12-08 04:27:01,452 INFO: commit: notes-v1.0.21 (SHA1: b06e43a3538533fd306f95aa2ae716656814ef67)
+2026-12-08 04:27:02,868 INFO: commit: notes-v1.0.22 (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+2026-12-08 04:27:02,870 INFO: ...updating to version 22
+2026-12-08 04:27:02,870 INFO: ...auto-generating build for 22
+2026-12-08 04:27:03,074 INFO: ...found ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a for notes-v1.0.22
+
+===== update-probes-master/current.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys:
+  ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.22
+CurrentVersionCode: 22
+
+===== update-probes-master/desktop-source-add.log =====
+
+
+===== update-probes-master/desktop-source-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== update-probes-master/desktop-source-commit-source.log =====
+[notes-fdroid-probe 12b8ed4] Private F-Droid update probe: desktop-source
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+===== update-probes-master/desktop-source-head.log =====
+12b8ed4ec24d84012e17a38693071e9351c626c3
+
+===== update-probes-master/desktop-source-tag.log =====
+
+
+===== update-probes-master/desktop-tag.log =====
+2026-12-08 04:27:03,688 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:05,215 INFO: commit: origin/HEAD (SHA1: 12b8ed4ec24d84012e17a38693071e9351c626c3)
+2026-12-08 04:27:06,733 INFO: commit: notes-v1.0.22 (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+2026-12-08 04:27:08,057 INFO: commit: notes-v1.0.21 (SHA1: b06e43a3538533fd306f95aa2ae716656814ef67)
+2026-12-08 04:27:09,475 INFO: commit: notes-v1.0.22 (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+
+===== update-probes-master/desktop-tag.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys:
+  ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.22
+CurrentVersionCode: 22
+
+===== update-probes-master/lint-current.log =====
+2026-12-08 04:27:03,339 WARNING: apksigner not found! Cannot sign or verify modern APKs
+
+===== update-probes-master/lint-next.log =====
+2026-12-08 04:27:17,284 WARNING: apksigner not found! Cannot sign or verify modern APKs
+
+===== update-probes-master/missing-notes-tag.log =====
+2026-12-08 04:27:41,790 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:42,498 INFO: commit: origin/HEAD (SHA1: b38f0d9eb1734e07af0cd69b48363cdb32edac31)
+2026-12-08 04:27:42,705 ERROR: ...checkupdate failed for io.gitlab.maik3531.magnolienotes : No matching tags found
+
+===== update-probes-master/missing-notes-tag.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys:
+  ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-master/next-commit.log =====
+86601ac934d5d899a5e802919909506ed24af61d
+
+===== update-probes-master/next-source-add.log =====
+
+
+===== update-probes-master/next-source-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== update-probes-master/next-source-commit-source.log =====
+[notes-fdroid-probe 86601ac] Private F-Droid update probe: next-source
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+===== update-probes-master/next-source-head.log =====
+86601ac934d5d899a5e802919909506ed24af61d
+
+===== update-probes-master/next-source-tag.log =====
+
+
+===== update-probes-master/next.log =====
+2026-12-08 04:27:09,706 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:11,221 INFO: commit: origin/HEAD (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+2026-12-08 04:27:12,743 INFO: commit: notes-v1.0.23 (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+2026-12-08 04:27:14,059 INFO: commit: notes-v1.0.22 (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+2026-12-08 04:27:15,378 INFO: commit: notes-v1.0.21 (SHA1: b06e43a3538533fd306f95aa2ae716656814ef67)
+2026-12-08 04:27:16,792 INFO: commit: notes-v1.0.23 (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+2026-12-08 04:27:16,793 INFO: ...updating to version 23
+2026-12-08 04:27:16,793 INFO: ...auto-generating build for 23
+2026-12-08 04:27:16,999 INFO: ...found 86601ac934d5d899a5e802919909506ed24af61d for notes-v1.0.23
+
+===== update-probes-master/next.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys:
+  ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-master/non-increasing-22.log =====
+2026-12-08 04:27:33,440 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:34,151 INFO: commit: origin/HEAD (SHA1: b38f0d9eb1734e07af0cd69b48363cdb32edac31)
+2026-12-08 04:27:36,089 INFO: commit: notes-v1.0.24 (SHA1: b38f0d9eb1734e07af0cd69b48363cdb32edac31)
+2026-12-08 04:27:37,409 INFO: commit: notes-v1.0.23 (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+2026-12-08 04:27:38,723 INFO: commit: notes-v1.0.22 (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+2026-12-08 04:27:40,049 INFO: commit: notes-v1.0.21 (SHA1: b06e43a3538533fd306f95aa2ae716656814ef67)
+2026-12-08 04:27:40,052 WARNING: io.gitlab.maik3531.magnolienotes: latest tag notes-v1.0.24 does not contain highest version 1.0.23
+2026-12-08 04:27:41,471 INFO: commit: notes-v1.0.23 (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+
+===== update-probes-master/non-increasing-22.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys:
+  ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-master/non-increasing-23.log =====
+2026-12-08 04:27:24,830 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:26,355 INFO: commit: origin/HEAD (SHA1: 19082e0200ff15604f2d54d3e37c24b69bb918e7)
+2026-12-08 04:27:27,885 INFO: commit: notes-v1.0.24 (SHA1: 19082e0200ff15604f2d54d3e37c24b69bb918e7)
+2026-12-08 04:27:29,199 INFO: commit: notes-v1.0.23 (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+2026-12-08 04:27:30,528 INFO: commit: notes-v1.0.22 (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+2026-12-08 04:27:31,842 INFO: commit: notes-v1.0.21 (SHA1: b06e43a3538533fd306f95aa2ae716656814ef67)
+2026-12-08 04:27:33,158 INFO: commit: notes-v1.0.24 (SHA1: 19082e0200ff15604f2d54d3e37c24b69bb918e7)
+
+===== update-probes-master/non-increasing-23.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys:
+  ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-master/private-notes-tags.log =====
+notes-v1.0.21
+notes-v1.0.22
+notes-v1.0.23
+
+===== update-probes-master/remove-private-bad-code-22.log =====
+Deleted tag 'notes-v1.0.24' (was b38f0d9)
+
+===== update-probes-master/remove-private-bad-code-23.log =====
+Deleted tag 'notes-v1.0.24' (was 19082e0)
+
+===== update-probes-master/remove-private-notes-v1.0.21.log =====
+Deleted tag 'notes-v1.0.21' (was b06e43a)
+
+===== update-probes-master/remove-private-notes-v1.0.22.log =====
+Deleted tag 'notes-v1.0.22' (was ccadd53)
+
+===== update-probes-master/remove-private-notes-v1.0.23.log =====
+Deleted tag 'notes-v1.0.23' (was 86601ac)
+
+===== update-probes-master/repeat.log =====
+2026-12-08 04:27:17,597 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:19,010 INFO: commit: origin/HEAD (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+2026-12-08 04:27:20,529 INFO: commit: notes-v1.0.23 (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+2026-12-08 04:27:21,841 INFO: commit: notes-v1.0.22 (SHA1: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a)
+2026-12-08 04:27:23,154 INFO: commit: notes-v1.0.21 (SHA1: b06e43a3538533fd306f95aa2ae716656814ef67)
+2026-12-08 04:27:24,575 INFO: commit: notes-v1.0.23 (SHA1: 86601ac934d5d899a5e802919909506ed24af61d)
+
+===== update-probes-master/repeat.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys:
+  ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-master/source-times.log =====
+1700000010
+1700000000
+
+===== update-probes-stable/bad-code-22-add.log =====
+
+
+===== update-probes-stable/bad-code-22-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== update-probes-stable/bad-code-22-commit-source.log =====
+[notes-fdroid-probe b38f0d9] Private F-Droid update probe: bad-code-22
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+===== update-probes-stable/bad-code-22-head.log =====
+b38f0d9eb1734e07af0cd69b48363cdb32edac31
+
+===== update-probes-stable/bad-code-22-tag.log =====
+
+
+===== update-probes-stable/bad-code-23-add.log =====
+
+
+===== update-probes-stable/bad-code-23-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== update-probes-stable/bad-code-23-commit-source.log =====
+[notes-fdroid-probe 19082e0] Private F-Droid update probe: bad-code-23
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+===== update-probes-stable/bad-code-23-head.log =====
+19082e0200ff15604f2d54d3e37c24b69bb918e7
+
+===== update-probes-stable/bad-code-23-tag.log =====
+
+
+===== update-probes-stable/commands.json =====
+[
+  {
+    "step": "current",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "current.log",
+    "returncode": 0
+  },
+  {
+    "step": "current-commit",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a^{commit}"
+    ],
+    "log": "current-commit.log",
+    "returncode": 0
+  },
+  {
+    "step": "lint-current",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "lint",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "lint-current.log",
+    "returncode": 0
+  },
+  {
+    "step": "source-times",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "log",
+      "--tags",
+      "--format=%ct"
+    ],
+    "log": "source-times.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-checkout",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "checkout",
+      "-B",
+      "notes-fdroid-probe",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a"
+    ],
+    "log": "desktop-source-checkout.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-add",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "add",
+      "--",
+      "magnolie-notes/app/build.gradle.kts"
+    ],
+    "log": "desktop-source-add.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-commit-source",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "Private F-Droid update probe: desktop-source"
+    ],
+    "log": "desktop-source-commit-source.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-tag",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "v999.0.0"
+    ],
+    "log": "desktop-source-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-source-head",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "log": "desktop-source-head.log",
+    "returncode": 0
+  },
+  {
+    "step": "desktop-tag",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "desktop-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-checkout",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "checkout",
+      "-B",
+      "notes-fdroid-probe",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a"
+    ],
+    "log": "next-source-checkout.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-add",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "add",
+      "--",
+      "magnolie-notes/app/build.gradle.kts"
+    ],
+    "log": "next-source-add.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-commit-source",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "Private F-Droid update probe: next-source"
+    ],
+    "log": "next-source-commit-source.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-tag",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "notes-v1.0.23"
+    ],
+    "log": "next-source-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-source-head",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "log": "next-source-head.log",
+    "returncode": 0
+  },
+  {
+    "step": "next",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "next.log",
+    "returncode": 0
+  },
+  {
+    "step": "next-commit",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "86601ac934d5d899a5e802919909506ed24af61d^{commit}"
+    ],
+    "log": "next-commit.log",
+    "returncode": 0
+  },
+  {
+    "step": "lint-next",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "lint",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "lint-next.log",
+    "returncode": 0
+  },
+  {
+    "step": "repeat",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "repeat.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-checkout",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "checkout",
+      "-B",
+      "notes-fdroid-probe",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a"
+    ],
+    "log": "bad-code-23-checkout.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-add",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "add",
+      "--",
+      "magnolie-notes/app/build.gradle.kts"
+    ],
+    "log": "bad-code-23-add.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-commit-source",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "Private F-Droid update probe: bad-code-23"
+    ],
+    "log": "bad-code-23-commit-source.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-tag",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "notes-v1.0.24"
+    ],
+    "log": "bad-code-23-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-23-head",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "log": "bad-code-23-head.log",
+    "returncode": 0
+  },
+  {
+    "step": "non-increasing-23",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "non-increasing-23.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-bad-code-23",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.24"
+    ],
+    "log": "remove-private-bad-code-23.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-checkout",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "checkout",
+      "-B",
+      "notes-fdroid-probe",
+      "ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a"
+    ],
+    "log": "bad-code-22-checkout.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-add",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "add",
+      "--",
+      "magnolie-notes/app/build.gradle.kts"
+    ],
+    "log": "bad-code-22-add.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-commit-source",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "Private F-Droid update probe: bad-code-22"
+    ],
+    "log": "bad-code-22-commit-source.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-tag",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "notes-v1.0.24"
+    ],
+    "log": "bad-code-22-tag.log",
+    "returncode": 0
+  },
+  {
+    "step": "bad-code-22-head",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "rev-parse",
+      "--verify",
+      "HEAD^{commit}"
+    ],
+    "log": "bad-code-22-head.log",
+    "returncode": 0
+  },
+  {
+    "step": "non-increasing-22",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "non-increasing-22.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-bad-code-22",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.24"
+    ],
+    "log": "remove-private-bad-code-22.log",
+    "returncode": 0
+  },
+  {
+    "step": "private-notes-tags",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--list",
+      "notes-v*"
+    ],
+    "log": "private-notes-tags.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-notes-v1.0.21",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.21"
+    ],
+    "log": "remove-private-notes-v1.0.21.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-notes-v1.0.22",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.22"
+    ],
+    "log": "remove-private-notes-v1.0.22.log",
+    "returncode": 0
+  },
+  {
+    "step": "remove-private-notes-v1.0.23",
+    "command": [
+      "git",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-C",
+      "<temporary-notes-fdroid-test->/disposable-source",
+      "tag",
+      "--delete",
+      "notes-v1.0.23"
+    ],
+    "log": "remove-private-notes-v1.0.23.log",
+    "returncode": 0
+  },
+  {
+    "step": "missing-notes-tag",
+    "command": [
+      "<workspace>/fdroid-tools/venv/bin/fdroid",
+      "checkupdates",
+      "--auto",
+      "--allow-dirty",
+      "io.gitlab.maik3531.magnolienotes"
+    ],
+    "log": "missing-notes-tag.log",
+    "returncode": 1
+  }
+]
+
+===== update-probes-stable/current-commit.log =====
+ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+
+===== update-probes-stable/current.log =====
+2026-12-08 04:26:57,589 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:26:57,593 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:02,559 INFO: ...updating to version 1.0.22 (22)
+2026-12-08 04:27:02,559 INFO: ...auto-generating build for 1.0.22
+
+===== update-probes-stable/current.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.22
+CurrentVersionCode: 22
+
+===== update-probes-stable/desktop-source-add.log =====
+
+
+===== update-probes-stable/desktop-source-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== update-probes-stable/desktop-source-commit-source.log =====
+[notes-fdroid-probe 12b8ed4] Private F-Droid update probe: desktop-source
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+===== update-probes-stable/desktop-source-head.log =====
+12b8ed4ec24d84012e17a38693071e9351c626c3
+
+===== update-probes-stable/desktop-source-tag.log =====
+
+
+===== update-probes-stable/desktop-tag.log =====
+2026-12-08 04:27:03,085 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:27:03,089 INFO: Processing io.gitlab.maik3531.magnolienotes
+
+===== update-probes-stable/desktop-tag.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.22
+CurrentVersionCode: 22
+
+===== update-probes-stable/lint-current.log =====
+2026-12-08 04:27:02,765 WARNING: apksigner not found! Cannot sign or verify modern APKs
+
+===== update-probes-stable/lint-next.log =====
+2026-12-08 04:27:15,331 WARNING: apksigner not found! Cannot sign or verify modern APKs
+
+===== update-probes-stable/missing-notes-tag.log =====
+2026-12-08 04:27:36,982 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:27:36,990 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:37,914 ERROR: ...checkupdate failed for io.gitlab.maik3531.magnolienotes : No matching tags found
+
+===== update-probes-stable/missing-notes-tag.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-stable/next-commit.log =====
+86601ac934d5d899a5e802919909506ed24af61d
+
+===== update-probes-stable/next-source-add.log =====
+
+
+===== update-probes-stable/next-source-checkout.log =====
+Reset branch 'notes-fdroid-probe'
+
+===== update-probes-stable/next-source-commit-source.log =====
+[notes-fdroid-probe 86601ac] Private F-Droid update probe: next-source
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+===== update-probes-stable/next-source-head.log =====
+86601ac934d5d899a5e802919909506ed24af61d
+
+===== update-probes-stable/next-source-tag.log =====
+
+
+===== update-probes-stable/next.log =====
+2026-12-08 04:27:08,684 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:27:08,688 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:15,033 INFO: ...updating to version 1.0.23 (23)
+2026-12-08 04:27:15,033 INFO: ...auto-generating build for 1.0.23
+
+===== update-probes-stable/next.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-stable/non-increasing-22.log =====
+2026-12-08 04:27:29,793 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:27:29,798 INFO: Processing io.gitlab.maik3531.magnolienotes
+2026-12-08 04:27:35,180 WARNING: io.gitlab.maik3531.magnolienotes: latest tag notes-v1.0.24 does not contain highest version 1.0.23
+
+===== update-probes-stable/non-increasing-22.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-stable/non-increasing-23.log =====
+2026-12-08 04:27:22,146 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:27:22,149 INFO: Processing io.gitlab.maik3531.magnolienotes
+
+===== update-probes-stable/non-increasing-23.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-stable/private-notes-tags.log =====
+notes-v1.0.21
+notes-v1.0.22
+notes-v1.0.23
+
+===== update-probes-stable/remove-private-bad-code-22.log =====
+Deleted tag 'notes-v1.0.24' (was b38f0d9)
+
+===== update-probes-stable/remove-private-bad-code-23.log =====
+Deleted tag 'notes-v1.0.24' (was 19082e0)
+
+===== update-probes-stable/remove-private-notes-v1.0.21.log =====
+Deleted tag 'notes-v1.0.21' (was b06e43a)
+
+===== update-probes-stable/remove-private-notes-v1.0.22.log =====
+Deleted tag 'notes-v1.0.22' (was ccadd53)
+
+===== update-probes-stable/remove-private-notes-v1.0.23.log =====
+Deleted tag 'notes-v1.0.23' (was 86601ac)
+
+===== update-probes-stable/repeat.log =====
+2026-12-08 04:27:15,618 WARNING: apksigner not found! Cannot sign or verify modern APKs
+2026-12-08 04:27:15,622 INFO: Processing io.gitlab.maik3531.magnolienotes
+
+===== update-probes-stable/repeat.yml =====
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.23
+    versionCode: 23
+    commit: 86601ac934d5d899a5e802919909506ed24af61d
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.23
+CurrentVersionCode: 23
+
+===== update-probes-stable/source-times.log =====
+1700000010
+1700000000
