@@ -7,6 +7,7 @@ from test_nextcloud import nc
 TEXT='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n'
 HREF='https://calendar.example.test/cal/item.ics'
 WILDCARDS=['*',' * ','* ',' *','\t*\t','   *   ',' \t * \t ','\u00a0*\u00a0']
+MULTIPLE_ETAGS=['"v1", "v2"','"v1","v2"','W/"v1", "v2"','"v1",',' ,"v1"','v1,v2','"a,b", "v2"']
 
 
 def client(calls):
@@ -17,8 +18,8 @@ def client(calls):
 
 
 @pytest.mark.parametrize('method',['PUT','DELETE'])
-@pytest.mark.parametrize('etag',WILDCARDS)
-def test_wildcard_observed_etag_is_rejected_before_transport(method,etag):
+@pytest.mark.parametrize('etag',WILDCARDS+MULTIPLE_ETAGS)
+def test_non_single_observed_etag_is_rejected_before_transport(method,etag):
     calls=[];dav=client(calls)
     with pytest.raises(nc.NextcloudError) as failed:
         if method=='PUT':dav.put(HREF,TEXT,etag=etag)
@@ -27,7 +28,7 @@ def test_wildcard_observed_etag_is_rejected_before_transport(method,etag):
 
 
 @pytest.mark.parametrize('method',['PUT','DELETE'])
-@pytest.mark.parametrize('etag',['"fixture-v1"','"*"',' "*" ','W/"fixture-v1"','legacy-unquoted',' \t"fixture-v1"\t '])
+@pytest.mark.parametrize('etag',['"fixture-v1"','"*"',' "*" ','W/"fixture-v1"','legacy-unquoted',' \t"fixture-v1"\t ','"a,b"','W/"a,b"',' "a,b" '])
 def test_non_wildcard_etag_keeps_exact_existing_header_semantics(method,etag):
     calls=[];dav=client(calls)
     if method=='PUT':dav.put(HREF,TEXT,etag=etag)

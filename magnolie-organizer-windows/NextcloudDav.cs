@@ -183,10 +183,19 @@ internal sealed class NextcloudDavClient : IDisposable
     internal Task<NextcloudDavObject> UpdateAsync(Uri href, string etag, string mediaType, string text,
         CancellationToken cancellationToken) => PutAsync(href, etag, text, mediaType, cancellationToken);
 
+    private static bool SingleObservedETag(string? etag)
+    {
+        if (string.IsNullOrWhiteSpace(etag) || etag.Trim() == "*") return false;
+        var tag = etag.Trim();
+        if (!tag.Contains(',')) return true;
+        if (tag.StartsWith("W/", StringComparison.Ordinal)) tag = tag[2..];
+        return tag.Length >= 2 && tag[0] == '"' && tag[^1] == '"' && tag.IndexOf('"', 1) == tag.Length - 1;
+    }
+
     internal async Task DeleteAsync(Uri href, string etag, CancellationToken cancellationToken)
     {
         if (ReadOnly) throw new InvalidOperationException("The selected calendar is read-only.");
-        if (string.IsNullOrWhiteSpace(etag) || etag.Trim() == "*") throw new InvalidOperationException("Der DAV-ETag fehlt; das Objekt wird nicht ungeschützt gelöscht.");
+        if (!SingleObservedETag(etag)) throw new InvalidOperationException("Der DAV-ETag fehlt; das Objekt wird nicht ungeschützt gelöscht.");
         var context = Context();
         EnsureAllowed(context, href);
         using var request = Request(HttpMethod.Delete, href, context);
@@ -320,7 +329,7 @@ internal sealed class NextcloudDavClient : IDisposable
         CancellationToken cancellationToken)
     {
         if (ReadOnly) throw new InvalidOperationException("The selected calendar is read-only.");
-        if (etag is not null && (string.IsNullOrWhiteSpace(etag) || etag.Trim() == "*"))
+        if (etag is not null && (!SingleObservedETag(etag)))
             throw new InvalidOperationException("Der DAV-ETag fehlt; das Objekt wird nicht ungeschützt überschrieben.");
         if (Encoding.UTF8.GetByteCount(text) > MaximumObjectBytes) throw new InvalidDataException("Ein DAV-Objekt ist zu groß.");
         if (mediaType.Equals("text/calendar", StringComparison.OrdinalIgnoreCase))

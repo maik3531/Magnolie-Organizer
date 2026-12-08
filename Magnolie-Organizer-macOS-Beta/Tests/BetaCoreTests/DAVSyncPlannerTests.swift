@@ -46,6 +46,15 @@ final class DAVSyncPlannerTests: XCTestCase {
         catch let error as DAVSyncPlannerError { XCTAssertEqual(error, expected, file: file, line: line) }
         catch { XCTFail("Unexpected error type: \(type(of: error))", file: file, line: line) }
     }
+    func testSnapshotRequiresOneObservedVersionButPreservesQuotedComma() throws {
+        for etag in ["\"v1\", \"v2\"", "\"v1\",\"v2\"", "W/\"v1\", \"v2\"", "\"v1\",", " ,\"v1\"", "v1,v2", "\"a,b\", \"v2\""] {
+            XCTAssertThrowsError(try snapshot(event(), etag: etag)) { error in
+                XCTAssertEqual(error as? DAVCalendarSnapshotError, .missingETag)
+            }
+        }
+        let one = try snapshot(event(), etag: "\"a,b\"")
+        XCTAssertEqual(one.resources.first?.etag, "\"a,b\"")
+    }
     func testCanonicalNativeAndReleasedLinuxFingerprintVectors() throws {
         let file = Bundle.module.url(forResource: "dav-sync-baseline-vectors", withExtension: "json", subdirectory: "Fixtures")!
         let root = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [String: Any]
@@ -232,7 +241,7 @@ final class DAVSyncPlannerTests: XCTestCase {
         let original = try snapshot(event()), seeded = try seed(original)
         var local = seeded.state.appointments; local[0]["titel"] = "Changed"
         let result = try plan(original, state(seeded.state, appointments: local), seeded.baseline), operation = result.operations[0]
-        for etag in ["", "*", " * ", "\"v2\"\r\nInjected: header"] {
+        for etag in ["", "*", " * ", "\"v2\"\r\nInjected: header", "\"v1\", \"v2\"", "\"v1\",\"v2\"", "W/\"v1\", \"v2\"", "\"v1\",", " ,\"v1\"", "v1,v2", "\"a,b\", \"v2\""] {
             expect(.invalidAcknowledgement) { _ = try result.finalize(acknowledgements: [.init(operationID: operation.id, href: operation.href, status: 204, etag: etag)]) }
         }
         expect(.invalidAcknowledgement) { _ = try result.finalize(acknowledgements: [.init(operationID: "wrong", href: operation.href, status: 204, etag: "\"v2\"")]) }

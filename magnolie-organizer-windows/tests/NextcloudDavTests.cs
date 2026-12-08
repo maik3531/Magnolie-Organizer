@@ -30,7 +30,7 @@ internal static class NextcloudDavTests
             var href = new Uri("https://cloud.example/nc/cal/item.ics");
             const string text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n";
             var rejected = 0;
-            var stars = new[] { "*", " * ", "* ", " *", "\t*\t", "   *   ", " \t * \t ", "\u00a0*\u00a0" };
+            var stars = new[] { "*", " * ", "* ", " *", "\t*\t", "   *   ", " \t * \t ", "\u00a0*\u00a0", "\"v1\", \"v2\"", "\"v1\",\"v2\"", "W/\"v1\", \"v2\"", "\"v1\",", " ,\"v1\"", "v1,v2", "\"a,b\", \"v2\"" };
             foreach (var etag in stars)
                 foreach (var method in new[] { "PUT", "DELETE" })
                 {
@@ -42,8 +42,8 @@ internal static class NextcloudDavTests
                     catch (InvalidOperationException) { rejected++; }
                 }
             TestAssert.That(rejected == stars.Length * 2 && calls.Count == 0 && mutationCallbacks == 0,
-                "#443 reproduced: an observed wildcard ETag reached the actual mutation handler instead of binding a version (no HTTP).");
-            foreach (var etag in new[] { "\"fixture-v1\"", "\"*\"", " \"*\" ", "W/\"fixture-v1\"", "legacy-unquoted", " \t\"fixture-v1\"\t " })
+                "An observed non-single ETag reached the actual mutation handler instead of binding a version (no HTTP).");
+            foreach (var etag in new[] { "\"fixture-v1\"", "\"*\"", " \"*\" ", "W/\"fixture-v1\"", "legacy-unquoted", " \t\"fixture-v1\"\t ", "\"a,b\"", "W/\"a,b\"", " \"a,b\" " })
             {
                 await client.UpdateAsync(href, etag, "text/calendar", text, default);
                 TestAssert.That(calls[^1] == ("PUT", etag, null), "Update changed an existing non-wildcard ETag header.");
@@ -53,7 +53,7 @@ internal static class NextcloudDavTests
             var source = new NextcloudDavSource("nextcloud-calendar:" + new string('d', 64), "Fixture", "calendar", new Uri("https://cloud.example/nc/cal/"));
             await client.CreateAsync(source, "synthetic-create", ".ics", "text/calendar", text, default);
             TestAssert.That(calls[^1] == ("PUT", null, "*"), "Explicit CREATE lost If-None-Match: *.");
-            TestAssert.That(calls.Count == 13 && mutationCallbacks == 13, "Valid version-bound mutations or explicit CREATE were suppressed or repeated.");
+            TestAssert.That(calls.Count == 19 && mutationCallbacks == 19, "Valid version-bound mutations or explicit CREATE were suppressed or repeated.");
         }
         finally { Directory.Delete(root, true); }
     }

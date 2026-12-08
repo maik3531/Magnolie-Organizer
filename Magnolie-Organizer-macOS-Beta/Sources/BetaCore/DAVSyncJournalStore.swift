@@ -157,7 +157,7 @@ public actor DAVSyncJournalStore {
     private static func validDigest(_ value: String) -> Bool { value.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil }
     private static func validETag(_ value: String) -> Bool {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !trimmed.isEmpty && trimmed != "*" && value.utf8.count <= 8192 && !value.unicodeScalars.contains { $0.value < 32 || $0.value == 127 }
+        return !trimmed.isEmpty && trimmed != "*" && DAVClient.singleObservedETagValue(value) && value.utf8.count <= 8192 && !value.unicodeScalars.contains { $0.value < 32 || $0.value == 127 }
     }
     private static func url(_ value: URL) throws -> URLComponents {
         guard let parts = URLComponents(url: value, resolvingAgainstBaseURL: false), parts.scheme?.lowercased() == "https",

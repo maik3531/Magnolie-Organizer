@@ -191,7 +191,7 @@ class DAVTest {
     @Test fun wildcardEtagWhitespaceCannotWeakenPutOrDeletePreconditions() {
         val transport = DavScriptTransport()
         val client = client(transport)
-        for (etag in listOf("*", " * ", "* ", " *", "  *  ", "\t*\t", " \t* \t")) {
+        for (etag in listOf("*", " * ", "* ", " *", "  *  ", "\t*\t", " \t* \t", "\"v1\", \"v2\"", "\"v1\",\"v2\"", "W/\"v1\", \"v2\"", "\"v1\",", " ,\"v1\"", "v1,v2", "\"a,b\", \"v2\"")) {
             expect("missing_etag") { client.put(item, "BEGIN:VCALENDAR", etag = etag) }
             expect("missing_etag") { client.delete(item, etag) }
         }
@@ -199,7 +199,7 @@ class DAVTest {
     }
 
     @Test fun nonWildcardEtagsKeepOriginalBytesForPutAndDelete() {
-        val etags = listOf("\"fixture-v1\"", " \"fixture-v1\" ", "W/\"fixture-v1\"")
+        val etags = listOf("\"fixture-v1\"", " \"fixture-v1\" ", "W/\"fixture-v1\"", "\"a,b\"", "W/\"a,b\"", " \"a,b\" ")
         val transport = DavScriptTransport(*Array(etags.size * 2) { BoundedHttpResponse(204) })
         val client = client(transport)
         for (etag in etags) {

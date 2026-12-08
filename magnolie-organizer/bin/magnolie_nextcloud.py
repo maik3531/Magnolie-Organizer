@@ -767,6 +767,15 @@ def source_id(kind, href, account_type="nextcloud"):
     return prefix + hashlib.sha256(href.encode("utf-8")).hexdigest()
 
 
+def _single_observed_etag(etag):
+    if not isinstance(etag, str) or not etag.strip() or etag.strip() == "*":
+        return False
+    # A comma outside a single entity-tag introduces If-Match alternatives.
+    # Preserve the original value and the existing non-list legacy contract.
+    tag = etag.strip()
+    return "," not in tag or re.fullmatch(r'(?:W/)?"[^"]*"', tag) is not None
+
+
 class NextcloudDav:
     def __init__(self, client):
         self.client = client
@@ -898,7 +907,7 @@ class NextcloudDav:
         return result
 
     def put(self, href, data, etag=None, create=False):
-        if not create and (not isinstance(etag, str) or not etag.strip() or etag.strip() == "*"):
+        if not create and (not _single_observed_etag(etag)):
             raise NextcloudError(
                 "Der DAV-Eintrag hat keinen ETag und wird nicht ungeschuetzt ueberschrieben.",
                 "missing_etag")
@@ -918,7 +927,7 @@ class NextcloudDav:
         return response_headers.get("etag", "")
 
     def delete(self, href, etag):
-        if not isinstance(etag, str) or not etag.strip() or etag.strip() == "*":
+        if not _single_observed_etag(etag):
             raise NextcloudError(
                 "Der DAV-Eintrag hat keinen ETag und wird nicht ungeschuetzt geloescht.",
                 "missing_etag")

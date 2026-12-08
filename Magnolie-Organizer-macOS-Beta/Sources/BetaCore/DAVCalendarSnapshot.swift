@@ -105,7 +105,7 @@ public enum DAVCalendarSnapshot {
             // Percent-encoded aliases and dot-normalized paths cannot masquerade as two resources.
             guard seenHrefs.insert(OpaqueUTF8Identity(path)).inserted else { throw DAVCalendarSnapshotError.duplicateResource }
             let trimmedETag = resource.etag.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmedETag.isEmpty, trimmedETag != "*",
+            guard !trimmedETag.isEmpty, trimmedETag != "*", DAVClient.singleObservedETagValue(resource.etag),
                   !resource.etag.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) else {
                 throw DAVCalendarSnapshotError.missingETag
             }

@@ -554,10 +554,19 @@ public final class DAVClient {
         return response.status != 404
     }
 
+    // Only the comma/list ambiguity is tightened here; other legacy values
+    // retain their existing contract, and the original header is never rewritten.
+    static func singleObservedETagValue(_ value: String) -> Bool {
+        let tag = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard tag.utf8.contains(44) else { return true }
+        let bytes = tag.hasPrefix("W/") ? tag.utf8.dropFirst(2) : tag.utf8.dropFirst(0)
+        return bytes.first == 34 && bytes.last == 34 && bytes.filter { $0 == 34 }.count == 2
+    }
+
     private static func validETag(_ etag: String?) -> Bool {
         guard let etag else { return false }
         let trimmed = etag.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !trimmed.isEmpty && trimmed != "*" &&
+        return !trimmed.isEmpty && trimmed != "*" && singleObservedETagValue(etag) &&
             !etag.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 })
     }
 
