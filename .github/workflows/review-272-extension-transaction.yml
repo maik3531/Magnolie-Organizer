@@ -1,0 +1,40 @@
+name: Review 272 extension transaction evidence
+on:
+  push:
+    branches:
+      - 'review/272-component-transaction-20261208'
+    paths:
+      - '.github/workflows/review-272-extension-transaction.yml'
+      - 'magnolie-organizer-windows/**'
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Run existing managed account group with new recovery regressions
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD^) -ne "7b4bfb130ed458dd7d63935e0b994ef86c06873e") { throw "Unexpected candidate parent" }
+          git diff --check HEAD~2 HEAD^
+          if ($LASTEXITCODE -ne 0) { throw "Diff check failed" }
+          if ((git hash-object "magnolie-organizer-windows/ManagedInternetAccounts.cs") -ne "af4145b76913693a2e43ece6599da0193adfb0fb") { throw "Unexpected candidate blob magnolie-organizer-windows/ManagedInternetAccounts.cs" }
+          if ((git hash-object "magnolie-organizer-windows/tests/ManagedAccountComponentRecoveryTests.cs") -ne "4c1e7d0caf8f9b5ca34f6f2d210f7d42732816e9") { throw "Unexpected candidate blob magnolie-organizer-windows/tests/ManagedAccountComponentRecoveryTests.cs" }
+          if ((git hash-object "magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs") -ne "e170973d7aea9305dc8f764a4a77b2ec429e1828") { throw "Unexpected candidate blob magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs" }
+          if ((git hash-object "magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs") -ne "fa8cd39115c17302a698e27272acf2911df03480") { throw "Unexpected candidate blob magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs" }
+          $program = "magnolie-organizer-windows/tests/Program.cs"
+          $source = [IO.File]::ReadAllText((Resolve-Path $program))
+          $anchor = "using MagnolieOrganizer.Windows.Tests;"
+          if (-not $source.StartsWith($anchor)) { throw "Test entry point changed" }
+          $source = $source.Insert($anchor.Length, "`nif (args.Length == 1 && args[0] == `"--review-272-transaction`") { await ManagedInternetAccountsTests.RunAsync(); Console.WriteLine(`"272 EXISTING MANAGED ACCOUNTS PASS`"); return 0; }`n")
+          [IO.File]::WriteAllText((Resolve-Path $program), $source)
+          dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release -- --review-272-transaction
+          if ($LASTEXITCODE -ne 0) { throw "Recovery regression failed" }
