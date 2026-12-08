@@ -1,0 +1,28 @@
+2026-12-08T20:34:57.8112474Z b1b9399fdf40a43625001ce716c499238c3eb720
+2026-12-08T20:34:58.5912920Z b1b9399fdf40a43625001ce716c499238c3eb720
+2026-12-08T20:35:20.9766164Z test "$(git hash-object magnolie-organizer/bin/magnolie-organizer)" = 5ec08fdab9522e57f990224458a2b97adf27fd9a
+2026-12-08T20:35:20.9767235Z git apply --check --whitespace=error patches/review-441-saveack-20261208/441-saveack-candidate.patch
+2026-12-08T20:35:20.9768274Z git apply --include='magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py' patches/review-441-saveack-20261208/441-saveack-candidate.patch
+2026-12-08T20:35:20.9772482Z failed = [c.attrib['name'] for c in cases if c.find('failure') is not None]
+2026-12-08T20:35:20.9772816Z assert len(failed) == 12, failed
+2026-12-08T20:35:20.9773607Z print("Original expected red cases:", failed)
+2026-12-08T20:35:20.9923918Z ffb2fe3662fa3e78c6a4c661b52a31bc3e8317f24f28cd08c0d711e5a3959827  patches/review-441-saveack-20261208/441-saveack-candidate.patch
+2026-12-08T20:35:22.3991574Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[separate-calendars-unchanged] - assert False is True
+2026-12-08T20:35:22.3992475Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[separate-calendars-late-edit] - assert False is True
+2026-12-08T20:35:22.3993307Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[corrupted-earlier-frontend-output] - assert True is False
+2026-12-08T20:35:22.3994157Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[delete-A-during-run] - assert False is True
+2026-12-08T20:35:22.3994925Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[wrong-record-kept-after-delete-A] - assert True is False
+2026-12-08T20:35:22.3995827Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[separate-file-origins] - assert False is True
+2026-12-08T20:35:22.3996653Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[UID-and-ID-namespaces] - assert False is True
+2026-12-08T20:35:22.3997422Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[ambiguous-same-source-rejected] - assert True is False
+2026-12-08T20:35:22.3998479Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[contact-only-unrelated-ambiguous-rows] - assert False is True
+2026-12-08T20:35:22.3999314Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[contact-only-append-and-local-edit] - assert False is True
+2026-12-08T20:35:22.4000254Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[contact-only-wrong-collapsed-result] - assert True is False
+2026-12-08T20:35:22.4001230Z FAILED magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[contact-only-local-delete-and-append] - assert False is True
+2026-12-08T20:35:22.4001783Z 12 failed, 6 passed in 1.14s
+2026-12-08T20:35:22.4581723Z git apply --exclude='magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py' --whitespace=error patches/review-441-saveack-20261208/441-saveack-candidate.patch
+2026-12-08T20:35:22.4582470Z git apply --reverse --check patches/review-441-saveack-20261208/441-saveack-candidate.patch
+2026-12-08T20:35:22.4582882Z git diff --check
+2026-12-08T20:35:22.8402997Z d89702c1c58a78db95b268a2681b6503d4dbbd4c
+2026-12-08T20:35:22.8403602Z 1e31f72f5e40747b620f26469e4fbc33a69d3d30
+2026-12-08T20:35:24.3863995Z 25 passed, 11 deselected in 1.45s
