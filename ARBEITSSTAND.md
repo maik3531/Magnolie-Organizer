@@ -1,5 +1,30 @@
 # Aktueller Arbeitsstand
 
+## Windows-PAD – Release-Aktualität (#595, 8. Dezember 2026)
+
+Der Prüfzweig `review/pad-595-release-freshness-20261208` baut auf dem
+Metadatenpatch `ad225d2a16a73f098790855e81a3784137947bb1` und der Standardbasis
+`e002438e3594f0102c76f7ca9370ab6602b55584` auf. Er ergänzt die aktuelle
+GitHub-Release-Liste als unabhängige Referenz für den Windows-PAD. Der
+numerisch neueste stabile Organizer-Release wird vor der Installerprüfung
+ausgewählt; fehlende Assets, API-Fehler und veraltete Felder ergeben einen Fehler.
+Der eigene Workflow prüft PAD-Änderungen und nach Veröffentlichung sowie täglich.
+Die Vorgehensweise steht in [docs/PAD.md](docs/PAD.md).
+
+Geprüft: 35 Regressionstests und vollständiger Offlinevalidator bestanden.
+Der Livevergleich bestätigte 2.0.34, veröffentlicht am 05.12.2026 UTC, mit
+177094691 Installerbytes. Der unveränderte Validator und die Originaldateien
+aus der genannten Standardbasis meldeten für 2.0.30 noch Erfolg; der neue
+Liveprüfer lehnte dieselben Originaldateien mit konkreten Feldabweichungen ab.
+Der Prüfpfad verändert keine Quelldateien. Ein unabhängiges Code-Review fand
+keinen blockierenden Befund; die Gesamtfrist wird auch nach der letzten
+API-Antwort geprüft.
+
+Nächster Schritt: den gesicherten Quellpatch übernehmen. Erst danach gelten
+der neue Feedinhalt und die automatischen Prüfungen auf dem Standardzweig.
+Öffentliche Raw-Auslieferung und Portalübernahme sind durch diesen
+Metadatenabgleich nicht abgenommen; diese Aufgaben bleiben in #595.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

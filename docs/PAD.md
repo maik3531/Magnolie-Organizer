@@ -1,14 +1,20 @@
-# Windows-PAD für Magnolie Organizer – Refs #562
+# Windows-PAD für Magnolie Organizer – Refs #562, #595
 
-Stand: 13. November 2026. **Öffentliche Bereitstellung vom Nutzer am 13. November 2026 freigegeben; noch bei keinem Portal eingereicht.**
+Stand: 8. Dezember 2026. Die kanonische Feedadresse besteht seit November;
+Einreichungen und offene Portalaufgaben werden in [#595](https://github.com/maik3531/Magnolie-Organizer/issues/595)
+geführt. Die historischen Aufnahmewege weiter unten beschreiben den ursprünglichen
+Stand vom 13. November, nicht den aktuellen Kampagnenstatus.
 
 ## Konkrete Änderungen
 
 - `pad/magnolie-organizer-windows.xml`: selbst gehosteter Windows-Datensatz mit PAD-4.0-Feldstruktur, fünf vollständigen Beschreibungsblöcken und offiziellen Downloadinformationen.
 - `pad/release.json`: unveränderte öffentliche GitHub-Release-Metadaten als reproduzierbare Eingabe.
 - `tools/pad/maintain.py`: Offline-Prüfung und lokale Aktualisierung aus einem neuen offiziellen Release-Datensatz; veröffentlicht nichts.
+- `tools/pad/check_release.py`: lesende Aktualitätsprüfung gegen die vollständige aktuelle GitHub-Release-Liste.
+- `tools/pad/test_check_release.py`: Regressionstests einschließlich gemeinsam veraltetem Feed und Release-Snapshot sowie API-Fehlern.
+- `.github/workflows/pad.yml`: eigene PAD-Prüfung bei Änderungen, Release-Ereignissen, täglich und manuell.
 - `tools/pad/pad-4.0-spec.xml`: archivierte Felddefinitionen zur nachvollziehbaren lokalen Musterprüfung.
-- Diese Dokumentation. Keine Anwendung, Installer, Versionsdatei oder bestehende CI wird geändert.
+- Diese Dokumentation. Anwendungen, Installer und Programmversionsdateien werden dadurch nicht geändert.
 
 ## Dauerhafte Adresse
 
@@ -25,10 +31,10 @@ Alternative bei später gewünschter eigener Webpräsenz: GitHub Pages unter `ht
 | Feld | Wert / Herkunft |
 |---|---|
 | Produkt | Magnolie Organizer for Windows; Android Notes ausgeschlossen |
-| Version | 2.0.30, GitHub-Release `v2.0.30` |
-| Veröffentlichungsdatum | 31.10.2026, `published_at=2026-10-31T22:04:17Z` |
-| Installer | Magnolie-Organizer-Windows-2.0.30-Setup-x64.exe |
-| Größe | 174431464 Bytes; PAD K=170343.23 und MB=166.35, jeweils Basis 1024 |
+| Version | 2.0.34, GitHub-Release `v2.0.34` |
+| Veröffentlichungsdatum | 05.12.2026, `published_at=2026-12-05T10:18:36Z` |
+| Installer | Magnolie-Organizer-Windows-2.0.34-Setup-x64.exe |
+| Größe | 177094691 Bytes; PAD K=172944.03 und MB=168.89, jeweils Basis 1024 |
 | Plattform | Windows 10/11 x64 laut offizieller README; keine Win7-/Win8-Kompatibilität behauptet |
 | PAD-Betriebssystem | `WinOther`: die archivierte 4.0-Werteliste enthält keine Windows-10/11-Tokens; genaue Voraussetzung im Freitext |
 | Autor / Kontakt | Maik Walter, maik3531@gmail.com, öffentlich in `magnolie-organizer/debian/control`; keine private Adresse ergänzt |
@@ -39,8 +45,8 @@ Alternative bei später gewünschter eigener Webpräsenz: GitHub Pages unter `ht
 
 Maßgebliche Quellen:
 
-- https://api.github.com/repos/maik3531/Magnolie-Organizer/releases/latest
-- https://github.com/maik3531/Magnolie-Organizer/releases/tag/v2.0.30
+- https://api.github.com/repos/maik3531/Magnolie-Organizer/releases/tags/v2.0.34
+- https://github.com/maik3531/Magnolie-Organizer/releases/tag/v2.0.34
 - https://github.com/maik3531/Magnolie-Organizer/blob/main/README.md
 - https://github.com/maik3531/Magnolie-Organizer/blob/main/LICENSING.md
 - https://github.com/maik3531/Magnolie-Organizer/blob/main/magnolie-organizer/debian/control
@@ -82,9 +88,91 @@ Vollständiger `main`-Baum bei Commit `ae3e13b565d7505d4363b7654b460a1a6f148406`
 4. Das Skript übernimmt Version, UTC-Veröffentlichungsdatum, endgültigen Installerdateinamen, direkte Asset-URL und Bytegröße; K/MB werden neu berechnet. Es verweigert Entwürfe, Vorabversionen, fremde Repositorys und fehlende/nicht hochgeladene Installer. Die feste Feedadresse bleibt unverändert.
 5. Sprachumfang, Systemvoraussetzungen, Produktbeschreibungen, Lizenz und Bildlinks bei inhaltlichen Änderungen separat prüfen. Die kurze Release-Zusammenfassung ist bewusst redaktionell, nicht automatisch aus Markdown abgeschnitten.
 6. `python3 tools/pad/maintain.py` ausführen und Diff prüfen. Downloadadresse samt Weiterleitung mit HEAD/GET auf HTTP 200 prüfen; Content-Length mit `File_Size_Bytes` vergleichen. Bildadressen müssen echte Bilder liefern. Öffentlichen Feed nach Bereitstellung abrufen, XML parsen und mit dem freigegebenen lokalen Inhalt vergleichen.
-7. Nach ausdrücklicher Freigabe geprüften Quellstand übernehmen. Keine automatische Push-/Deploy-Aktion ist enthalten. Keine erneute Download3K-Einreichung für reine Versionsupdates.
+7. `python3 tools/pad/check_release.py` ausführen. Erst dieser gesonderte Abgleich mit den aktuellen GitHub-Daten prüft die Release-Aktualität; der Offlinevergleich kann bei gemeinsam veraltetem XML und JSON erfolgreich sein.
+8. Nach ausdrücklicher Freigabe geprüften Quellstand übernehmen. Keine automatische Push-/Deploy-Aktion ist enthalten. Keine erneute Download3K-Einreichung für reine Versionsupdates.
 
-## Aufnahmewege
+## Release-Aktualität (#595)
+
+Der bisherige Offlinevalidator prüfte den Feed gegen `pad/release.json`. Beide
+Dateien standen noch auf 2.0.30, obwohl 2.0.34 veröffentlicht war. Damit blieb
+der lokale Vergleich erfolgreich. Die zusätzliche Prüfung liest die GitHub-API
+unabhängig von diesem Snapshot und verwendet dieselben Feldregeln wie der
+vorhandene Validator:
+
+```sh
+python3 tools/pad/check_release.py
+python3 -m unittest discover -s tools/pad -p 'test_*.py' -v
+```
+
+Die Prüfung verwendet nur die Python-Standardbibliothek und schreibt keine
+Dateien. Für die öffentliche API ist kein Token nötig. In CI wird ein
+`GITHUB_TOKEN` mit ausschließlich `contents: read` verwendet, um das reguläre
+API-Limit zu nutzen. Der Token wird nicht ausgegeben und nicht über
+HTTP-Weiterleitungen weitergereicht.
+
+### Auswahl und Vergleich
+
+- Alle Seiten von `/repos/maik3531/Magnolie-Organizer/releases` werden gelesen;
+  `/releases/latest`, Listenreihenfolge und Erstellungsdatum bestimmen die
+  Auswahl nicht.
+- Maßgeblich ist die numerisch höchste veröffentlichte stabile Version mit
+  kanonischem Tag `vN.N.N`. Notes-, Beta- und Plattformtags wie `v2.0.33-linux`
+  sind ausgeschlossen. Entwürfe und Vorabversionen sind ausgeschlossen.
+- Erst nach der Versionsauswahl muss genau ein vollständig hochgeladenes
+  `Magnolie-Organizer-Windows-N.N.N-Setup-x64.exe` aus diesem Repository
+  vorhanden sein. Ein fehlender oder fehlerhafter Installer im neuesten
+  kanonischen Release erzeugt einen Fehler; ein älteres Windows-Paket wird
+  nicht stillschweigend als aktuell ausgegeben. Reine Linux-Veröffentlichungen
+  verwenden die bereits bestehende Plattformkennzeichnung im Tag.
+- PAD-Version, UTC-Tag der Veröffentlichung (`published_at`), genaue
+  Installeradresse, Bytegröße sowie die daraus berechneten K-/MB-Angaben
+  müssen passen. Die feste PAD-Adresse, XML-Struktur, Pflichtfelder und fünf
+  Beschreibungssprachen werden weiterhin geprüft. Der gespeicherte
+  Release-Snapshot muss ebenfalls zum Feed passen.
+- Abweichungen nennen Feld, vorhandenen und erwarteten Wert. Netzwerkfehler,
+  HTTP-Fehler, ungültiges JSON, doppelte stabile Versionen und unvollständige
+  Pagination liefern Exitcode 1. Es gibt keinen Rückfall auf alte lokale Daten.
+  Abrufe haben ein Zeitlimit und eine Größenbegrenzung; spätestens nach
+  20 Seiten wird eine unvollständige Liste abgewiesen.
+
+Für eine reproduzierbare Offlineprüfung lässt sich eine vollständig gespeicherte,
+zusammengeführte Release-Liste als JSON-Array verwenden:
+
+```sh
+python3 tools/pad/check_release.py --releases-json releases.json
+```
+
+Dieser Modus kennzeichnet sein Ergebnis ausdrücklich als Offlinevergleich. Eine
+alte oder unvollständige Eingabedatei ist kein Nachweis der aktuellen öffentlichen
+Release-Lage. `--feed` und `--snapshot` erlauben die Prüfung isolierter Kandidaten.
+
+### CI-Ausführung
+
+Der Workflow `Windows PAD freshness` prüft PAD-Pull-Requests offline. Bei
+PAD-Änderungen in `main`, bei Release-Veröffentlichung/-Änderung/-Entfernung,
+täglich um 07:23 UTC und bei manuellem Start folgt zusätzlich der Livevergleich.
+Der Tageslauf erfasst auch nachträgliche Asset-Uploads oder -Ersetzungen und
+Release-Ereignisse, die keinen weiteren Workflow ausgelöst haben.
+
+Bei einem Release-Ereignis wird ausdrücklich der aktuelle Standardzweig geprüft.
+GitHub setzt den Ereignis-Commit sonst auf den Release-Tag; dessen PAD kann noch
+vor der Veröffentlichung des endgültigen Installers entstanden sein. PRs prüfen
+ihren Mergestand, manuelle Läufe den ausgewählten Quellstand. Siehe die offiziellen
+[Ereignisregeln](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+und [Regeln für Folge-Workflows](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+
+Ein veralteter Feed macht den Job rot. Nach dem dokumentierten Feed-Update kann
+er erneut geprüft werden. Dies ist eine Prüfung **nach Veröffentlichung** und
+bei Quelländerungen; sie blockiert keinen bereits erfolgten Paketupload. Die
+Prüfung aktualisiert, committet oder veröffentlicht selbst nichts.
+
+Die API-Metadatenprüfung lädt keinen Installer herunter und beweist weder die
+Auslieferung des öffentlichen Raw-Feeds noch die Übernahme durch ein Portal.
+Der öffentliche Feedabruf und die Nachprüfung bestehender Katalogeinträge bleiben
+eigene Schritte in #595. Eine neue Feedadresse oder erneute Portaleinreichung
+ist für ein Versionsupdate nicht nötig.
+
+## Historische Aufnahmewege (13. November 2026)
 
 | Portal | Offizieller Weg | Konsequenz |
 |---|---|---|
@@ -96,6 +184,9 @@ Vollständiger `main`-Baum bei Commit `ae3e13b565d7505d4363b7654b460a1a6f148406`
 
 Diese Seiten nennen keinen vollständigen öffentlich prüfbaren Satz portalinterner Pflichtfelder. Daher keine garantierte Annahme. Download3K verlangt schadsoftwarefreie Downloads; die hier erfolgte Metadatenprüfung ersetzt keinen solchen Nachweis.
 
-## Freigabe und verbleibende Prüfung
+## Historischer Bereitstellungsstand (13. November 2026)
 
 Die öffentliche Bereitstellung dieses Patches wurde am 13. November 2026 ausdrücklich freigegeben. Nach der Übernahme wird die öffentliche XML-Adresse auf HTTP 200, gültiges XML und Übereinstimmung mit dem lokalen Inhalt geprüft. Es wurde kein Portal angeschrieben; Issue #562 bleibt für den noch offenen Einreichungsumfang bestehen. Eine Einreichung erfolgt nur im ausdrücklich freigegebenen Umfang. Empfangsbestätigung und öffentlich sichtbarer Katalogeintrag bleiben getrennte Ergebnisse.
+
+Dieser Absatz dokumentiert die damalige Erstbereitstellung. #562 ist inzwischen
+geschlossen; aktueller Feed- und Portalstatus stehen in #595.
