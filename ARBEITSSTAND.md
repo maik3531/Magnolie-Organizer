@@ -1,5 +1,30 @@
 # Aktueller Arbeitsstand
 
+## Notes – Drucker-Retry im regulären Gradle-Testlauf (#956)
+
+Auf `work/notes-956-gradle-tests`, Basis
+`e002438e3594f0102c76f7ca9370ab6602b55584`, ist der bereits übergebene
+Retry-/Lifecycle-Patch zusammen mit 20 regulären JUnit-/Robolectric-Tests
+vorbereitet. Der optionale Test-Dispatcher erhält im Produkt `Dispatchers.IO`;
+die unveränderten 5-/15-Sekunden-Grenzen werden mit der pausierten Android-Uhr
+geprüft, die TCP-Proben verwenden eigene Loopback-Endpunkte.
+
+Am 8. Dezember 2026 bestanden im regulären `:app:testReleaseUnitTest` die
+20 neuen Fälle und drei bestehende Druckereinstellungstests. Dieselben beiden
+Kernregressionen scheitern am Originalcode gezielt: der erneute Resolve fehlt,
+und ein alter Erfolg nach Lost/Found erfüllt fälschlich die neue Ankündigung.
+Nach bytegleicher Wiederherstellung bestanden erneut 23/23 Fälle im strikt
+verifizierten Offline-Lauf, ohne Fehler oder Skips. Lockfiles und Releasegate
+blieben unverändert.
+[Prüfbeschreibung](magnolie-notes/werkzeuge/DRUCKER-RETRY-TESTS.md) ·
+[JUnit-Ergebnisnachweis](magnolie-notes/werkzeuge/DRUCKER-RETRY-ERGEBNIS.json).
+
+Nächster Schritt ist die Quellübernahme über
+[#956](https://github.com/maik3531/Magnolie-Organizer/issues/956).
+Native mDNS-/Geräte-/Lastprüfungen sind damit nicht abgenommen; die tatsächliche
+IPP-/PDF-Abnahme wird in [#322](https://github.com/maik3531/Magnolie-Organizer/issues/322)
+weitergeführt.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
