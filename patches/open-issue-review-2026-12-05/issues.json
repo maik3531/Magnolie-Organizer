@@ -795,23 +795,23 @@
       "number": 441,
       "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
-      "updated": "2026-12-08T20:36:28Z",
-      "comments": 13,
+      "updated": "2026-12-08T21:53:14Z",
+      "comments": 14,
       "priority": "P1",
-      "status": "Teilweise behoben: Python-Identitäts-Vorabguard (209/209), Desktop-Frontend-Teilpatch (80/80), neuer Linux-SaveACK-Teilpatch (25/25 selektiert) geliefert; vollständiger typisierter Abgleich und Windows-SaveACK offen.",
-      "next": "Nach frischem Ownership-/Quellabgleich Windows-SaveACK (SyncBaseline.ContainsSavedResult/Reconcile) mit echter C#-Regression prüfen, danach integrierte drei #441-Teilpatches und vollständiger typisierter bidirektionaler Abgleich mit Baselines/Tombstones/ETag/SaveACK; #958 nicht doppeln. Native Live-/Paket-Abnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7530475929",
+      "status": "Teilweise behoben: Python-Identitäts-Vorabguard (209/209), Desktop-Frontend-Teilpatch (80/80), neuer Linux-SaveACK-Teilpatch (25/25 selektiert) geliefert; vollständiger typisierter Abgleich und Windows-SaveACK offen. Windows-Quellregression inzwischen reproduziert: 9/14 Fälle werfen ArgumentException wegen globalem UID-/ID-Schlüssel; 5/14 Gegenkontrollen grün. Aktive Teilreservierung eines anderen Laufs; kein neuer Fix.",
+      "next": "Aktiven Windows-SaveACK-Lauf 7532425462 abschließen lassen; korrigierten Stand und tatsächliche Tests danach unabhängig rücklesen. Dann integrierte drei Linux-/Desktop-Teilpatches, vollständiger typisierter bidirektionaler Abgleich mit Baselines/Tombstones/ETag/SaveACK; #958 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7530475929 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48170360829/job/147846366470",
       "history": {
         "category": "implementation_remaining",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/528fcba4f86a24dbaf997d9937981a89c9814571/patches/review-441-identity-20261208/441-identity-guard-candidate.patch (kumulativ, ersetzt 52376279 und a014e4f9); https://github.com/maik3531/Magnolie-Organizer/blob/84093703fb322cb3f20d44e43dd6839ec953f7ac/patches/review-441-anniversary-frontend-20261208/441-frontend-candidate.patch (separater Frontend-Teilpatch, ergänzt Python-Guard); https://github.com/maik3531/Magnolie-Organizer/blob/b1b9399fdf40a43625001ce716c499238c3eb720/patches/review-441-saveack-20261208/441-saveack-candidate.patch (separater Linux-SaveACK-Teilpatch, ergänzt beide anderen)",
-        "remaining": "Nach frischem Ownership-/Quellabgleich Windows-SaveACK (SyncBaseline.ContainsSavedResult/Reconcile) mit echter C#-Regression prüfen, danach integrierte drei #441-Teilpatches und vollständiger typisierter bidirektionaler Abgleich mit Baselines/Tombstones/ETag/SaveACK; #958 nicht doppeln. Native Live-/Paket-Abnahme offen."
+        "remaining": "Aktiven Windows-SaveACK-Lauf 7532425462 abschließen lassen; korrigierten Stand und tatsächliche Tests danach unabhängig rücklesen. Dann integrierte drei Linux-/Desktop-Teilpatches, vollständiger typisierter bidirektionaler Abgleich mit Baselines/Tombstones/ETag/SaveACK; #958 nicht doppeln."
       },
-      "review_level": "Linux SaveACK: 6/18→18/18 neue reale Produktfälle, 7 bestehende Journaltests, 25 passed/11 deselected; Guard 2/2; CI 48155328429 @ b1b9399fdf40a43625001ce716c499238c3eb720. Vorherige Nachweise separat, kein integrierter Gesamttest, kein natives Paket.",
-      "ownership": "Eigene Teilreservierung 7530249573 beendet; vor Folgearbeit neu prüfen.",
+      "review_level": "Linux SaveACK: 6/18→18/18 neue reale Produktfälle, 7 bestehende Journaltests, 25 passed/11 deselected; Guard 2/2; CI 48155328429 @ b1b9399fdf40a43625001ce716c499238c3eb720. Vorherige Nachweise separat, kein integrierter Gesamttest, kein natives Paket. | Unabhängig rückgelesen: Windows-Originaltest 48170360829 @ 61e4fb9d79c0fc1f1696d562b256973af1c07ad6, 9 rot / 5 grün, Build 0 Fehler; Produktblob a88a1c5965319274126142c44983f5633c5ae3f6 identisch mit main. Kein eigener Testneulauf.",
+      "ownership": "Aktive Windows-SaveACK-Teilreservierung 7532425462; keine konkurrierende Arbeit.",
       "review_date": "2026-12-08",
       "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7530475929"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7532425462"
     },
     {
       "number": 449,
@@ -1200,18 +1200,18 @@
       "updated": "2026-12-05T00:31:40Z",
       "comments": 65,
       "priority": "P1",
-      "status": "Native Mac-Erlaubnis/Banner/Ton nicht belegt; Tablet-Standardkanal laut dokumentiertem Lauf mit Ton, Heads-up nicht standardmäßig erwartet",
-      "next": "Keine unveränderte Mac-Dialogprobe wiederholen. Geeignete native Umgebung, tatsächliche Einwilligung und restliche aktuelle Zeitmatrix prüfen.",
+      "status": "Teilweise fachlich neu bewertet – aktuelle native Mac-Einwilligung/Banner/Ton nicht belegt; Mac-Einwilligungs-/Zustell-/Delegatepfad textgleich auf beiden Quellpins. Tablet-Empfänger blobidentisch, Standardkanal IMPORTANCE_DEFAULT. #161 ändert Alarmquittungsalias und Projektion, keine nachgewiesene neue Zeitzonenregression.",
+      "next": "Keine unveränderte Mac-Dialogprobe wiederholen. Geeignete native Umgebung mit tatsächlicher Einwilligung und Zustellung, aktuelle Paketbindung, 37-Uhren-Restmatrix und Save/Restore prüfen; #161-Alarmquellen und #928-Zustellidentität nicht doppeln.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/680#issuecomment-7428346023",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Historische Gaza-/Sentinelkorrekturen sind im aktuellen Code; kein weiterer isolierter Quellpatch aus dem Issue erforderlich. Die aktuelle vollständige installierte Plattformmatrix bleibt offen.",
-        "remaining": "37 unabhängige Uhren mit aktueller Paketbindung, Save/Restore/getrennter Neustart, echte Mac-Notification-Zustellung und Windows-Datei-Speichern/Reimportdialog. Bereits vorhandene Tablet-#839-Zustellung nicht erneut als fehlend bezeichnen."
+        "remaining": "Keine unveränderte Mac-Dialogprobe wiederholen. Geeignete native Umgebung mit tatsächlicher Einwilligung und Zustellung, aktuelle Paketbindung, 37-Uhren-Restmatrix und Save/Restore prüfen; #161-Alarmquellen und #928-Zustellidentität nicht doppeln."
       },
-      "review_level": "Aktueller Thread gelesen; keine neuen Tests/Quellprüfung",
+      "review_level": "14 gezielt ausgewählte Release/main-Dateipaare für Mac/Tablet-Zeit- und Alarmwege, 11 blobidentisch; Mac-Einwilligung/Zustellung/Delegate unverändert; Tablet-EligibleAlarms und reminders.test.cjs durch #161 geändert. Native Oracle enthält 30 Uhren; nicht mit gesamter 37-Uhren-Abnahme gleichsetzen. Keine neue Laufzeitausführung.",
       "ownership": "Vor nativer Arbeit Codex-/Umgebungsabgleich",
-      "review_date": "2026-12-05",
-      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "review_date": "2026-12-08",
+      "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
