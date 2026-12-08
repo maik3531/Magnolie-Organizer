@@ -1,0 +1,118 @@
+name: Review 272 actual XPI integration only
+on:
+  push:
+    branches: [review/272-xpi-integration-20261208]
+    paths: ['.github/workflows/review-272-xpi-integration.yml']
+permissions:
+  contents: read
+jobs:
+  xpi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            magnolie-organizer-windows/werkzeuge
+            magnolie-organizer-windows/app/account-bridge
+          sparse-checkout-cone-mode: false
+      - name: Download exact assets and exercise original and isolated candidate builder
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import copy, hashlib, json, pathlib, subprocess, tempfile, zipfile
+          p = pathlib.Path("magnolie-organizer-windows/werkzeuge/account_runtime.py").resolve()
+          src = p.read_text(encoding="utf-8")
+          blob = subprocess.check_output(["git", "hash-object", str(p)], text=True).strip()
+          assert blob == "ad5a1e3f2ae5b11085c4898a591b073fbc914a1e", blob
+          def load(code):
+              ns = {"__file__": str(p), "__name__": "review_272"}
+              exec(compile(code, str(p), "exec"), ns)
+              return ns
+          original = load(src)
+          old = copy.deepcopy(original["COMPONENTS"])
+          new = copy.deepcopy(old)
+          new["tbsync"].update(version="5.3.9", url="https://github.com/jobisoft/TbSync/releases/download/v5.3.9/tbsync_5_3_9_beta.xpi", sha256="576f53a3131ff5cad8fbf7391d55790b8cefdd5a71e9d165c47d6c6c311bc0f0")
+          new["eas"].update(version="5.3.13", url="https://github.com/jobisoft/EAS-4-TbSync/releases/download/v5.3.13/eas-4-tbsync_5_3_13_beta.xpi", sha256="44225e7fe914dadf3e56e528d2d016c753d379d238a1c2470ec55670b3fdd3ad")
+          def entries(path):
+              with zipfile.ZipFile(path) as a:
+                  names = [e.filename for e in a.infolist() if not e.is_dir()]
+                  assert len(names) == len(set(names)), "duplicate ZIP members"
+                  return {n:a.read(n) for n in names}
+          def manifest(files):
+              return json.loads(files["manifest.json"])
+          def gecko(files):
+              return manifest(files)["browser_specific_settings"]["gecko"]
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          with tempfile.TemporaryDirectory(prefix="review-272-") as tmp:
+              root = pathlib.Path(tmp)
+              cache = root/"cache"
+              cache.mkdir()
+              upstream = {}
+              for label, specs, maximum in (("old",old,"157.*"),("new",new,"160.*")):
+                  for name in ("tbsync","eas"):
+                      spec = specs[name]
+                      path = original["cached_download"](spec,cache)
+                      assert sha(path)==spec["sha256"]
+                      f=entries(path)
+                      assert manifest(f)["version"]==spec["version"]
+                      assert gecko(f)["id"]==spec["id"]
+                      assert gecko(f)["strict_min_version"]=="153.0"
+                      assert gecko(f)["strict_max_version"]==maximum
+                      upstream[label,name]=f
+                      print("272 ASSET PASS",label,name,sha(path),maximum,flush=True)
+              def build(ns,specs,name):
+                  ns["COMPONENTS"]=copy.deepcopy(specs)
+                  out=root/name
+                  out.mkdir()
+                  ns["prepare_extensions"](out,cache)
+                  return out/"magnolie-extensions"
+              old_out=build(original,old,"old-control")
+              print("272 OLD BUILD PASS",flush=True)
+              for name in ("tbsync","eas"):
+                  mixed=copy.deepcopy(old)
+                  mixed[name]=new[name]
+                  try:
+                      build(original,mixed,"old-guard-"+name)
+                  except ValueError as exc:
+                      assert str(exc)=="Unexpected upstream account-provider compatibility range",str(exc)
+                      print("272 EXPECTED BASELINE REJECTION",name,flush=True)
+                  else:
+                      raise AssertionError("old guard accepted new range: "+name)
+              # Only the temporary Python namespace changes. No product file,
+              # runtime pin, profile, package or publish action is changed.
+              assert src.count('!= "157.*"')==1
+              assert src.count('gecko["strict_max_version"] = "158.*"')==1
+              candidate=load(src.replace('!= "157.*"','!= "160.*"').replace("158.*","160.*").replace("5.3.8","5.3.9").replace("5.3.11","5.3.13"))
+              out=build(candidate,new,"candidate")
+              again=build(candidate,new,"candidate-repeat")
+              for name,suffix in (("tbsync",".4"),("eas",".2")):
+                  spec=new[name]
+                  xpi=out/(spec["id"]+".xpi")
+                  f=entries(xpi)
+                  before=upstream["new",name]
+                  assert manifest(f)["version"]==spec["version"]+suffix
+                  assert gecko(f)["id"]==spec["id"]
+                  assert gecko(f)["strict_min_version"]=="153.0"
+                  assert gecko(f)["strict_max_version"]=="160.*"
+                  assert "update_url" not in gecko(f)
+                  expected={"manifest.json","background.mjs","modules/"+name+"-managed.mjs","MAGNOLIE-CHANGES.txt"}
+                  if name=="eas":
+                      expected|={"modules/eas-provider.mjs","magnolie-login.html","magnolie-login.mjs"}
+                  changed={k for k in set(f)|set(before) if f.get(k)!=before.get(k)}
+                  assert changed==expected,(name,changed^expected)
+                  assert f["modules/"+name+"-managed.mjs"]==(p.parents[1]/"app/account-bridge"/(name+"-managed.mjs")).read_bytes()
+                  for member in sorted(expected):
+                      if member.endswith(".mjs"):
+                          js=root/(name+"-"+pathlib.Path(member).name)
+                          js.write_bytes(f[member])
+                          subprocess.run(["node","--check",str(js)],check=True)
+                  assert sha(xpi)==sha(again/xpi.name),"non-repeatable integration"
+                  print("272 CANDIDATE PASS",name,manifest(f)["version"],sha(xpi),"modified",sorted(changed),flush=True)
+              assert p.read_text(encoding="utf-8")==src
+              print("272 SOURCE UNCHANGED; BUILD ONLY; NO RUNTIME OR ACCOUNT ACCEPTANCE",flush=True)
+          PY
