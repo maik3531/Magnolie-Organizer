@@ -1621,15 +1621,19 @@
       "number": 901,
       "title": "Windows-Handbuch: Microsoft-Store-Installationsweg im aktuellen Paket prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/901",
-      "updated": "2026-12-06T00:24:06Z",
-      "comments": 5,
+      "updated": "2026-12-08T04:13:45Z",
+      "comments": 6,
       "priority": "P3",
-      "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
-      "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
-      "evidence": "",
-      "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "status": "Quellpatch bereits übernommen: 24/24 Dateien seit ae9d8123 in main identisch. v2.0.34-Quelltag divergiert; Windows-Store-/ZIP-/Updatehinweise dort 0/20, main 20/20. Native Paketabnahme offen.",
+      "next": "Exaktes installiertes Direct-Setup/ZIP- und Store-Handbuch (Hash, Version, tatsächliche Locale-Projektion) auf vier Kapitel prüfen; alten Patch nicht erneut anwenden; #892/#923/#913 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/901#issuecomment-7505652994",
+      "history": {
+        "category": "native_acceptance_remaining",
+        "patch": "dd423e61387926aa24aad6ae8767c167a6f226d6 fachlich in ae9d8123967ad2643b274294e0db1874d884b53d übernommen; 24/24 Dateien dieses Commits in main erhalten.",
+        "remaining": "Binärquellbindung/Installationsprüfung der tatsächlichen Windows-Ausgaben; Store-Seite im aktuellen Abruf nicht zugänglich."
+      },
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "Codex-Quellübernahme dokumentiert; lesender Teilumfang beendet, native Restabnahme nicht übernommen."
     },
     {
       "number": 908,
@@ -2050,18 +2054,18 @@
       "number": 955,
       "title": "F-Droid: automatische Updates bei allen künftigen Notes-Releases verbindlich absichern",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/955",
-      "updated": "2026-12-07T20:14:58Z",
-      "comments": 3,
+      "updated": "2026-12-08T03:38:04Z",
+      "comments": 5,
       "priority": "P2",
-      "status": "Teilweise neu bewertet – Notes-Tag 1.0.22/22, main 1.0.21/21; F-Droid-Upstream-Automatik offen, aktuelle MR-Metadaten nicht zugänglich.",
-      "next": "Bei zugänglichem MR und fdroidserver checkupdates --auto mit aktueller/nächster Version und Referenz-/Wiederholungstest; Releasecode höher als 22, keine eigene APK-Installation; privaten Publisher abgleichen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/955#issuecomment-7494790235",
+      "status": "Prüfpatch PR #957 aktuell und konfliktfrei, 1/0 gegen main; 2×26 protokollierte lokale Prüfungen, vier CI-Jobs grün. Externe F-Droid-Rezept-/Build-/Upgrade-Lücke bleibt.",
+      "next": "PR #957 zur Übernahme bereit, nicht erneut entwickeln. fdroiddata !60603 korrektes AutoUpdateMode/Tagfilter und wiederverwendbare versionsgebundene Referenz; reproduzierbarer schlüsselfreier APK-Bau, installiertes Upgrade, Katalogaufnahme; Code >22; privater Publisher.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/955#issuecomment-7504905039",
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "Lesender Umfang beendet; kein neuer Implementierungsvermerk, Upstream-Zugriff blockiert.",
+      "ownership": "Implementierungsreservierung des separaten Prüfpatchs laut Übergabe beendet; kein konkurrierender Patch.",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Kein fertiger Patch; ausdrücklicher Nutzerauftrag.",
-        "remaining": "Releasegate und tatsächliche automatische externe Versionserkennung ohne Bruch der Signatur-/Upgradebindung."
+        "patch": "PR #957, fea9f1b1b411b8b1f32b5906428e1a17740b3bca exakt auf main; lokale Logs und GitHub-CI 47979923641/47979923668 rückgelesen.",
+        "remaining": "Upstream-Metadatenkorrektur, echter reproduzierbarer APK-Bau, installiertes Upgrade, Katalog, privater Publisher; kein eigener APK-Updater."
       }
     },
     {
