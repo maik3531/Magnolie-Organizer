@@ -13,12 +13,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 5
       - name: Exact source and regression dependencies
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD^)" = 'bde71428e743d9fe6c83c4db9680ea23d331da93'
-          test "$(git rev-parse HEAD^^^)" = '70a604472e15420cc06be216391fb8e9c52ca368'
+          test "$(git rev-parse HEAD^)" = 'afdb04006e75d61145999e4c35f382cbb1484607'
+          test "$(git rev-parse HEAD^^^^)" = '70a604472e15420cc06be216391fb8e9c52ca368'
           p='patches/review-441-anniversary-frontend-20261208/441-frontend-candidate.patch'
           test "$(git rev-parse "HEAD:$p")" = 'd0b7be63141708b865b85ffa3f44002931ae9f2f'
           sha256sum "$p"
@@ -26,6 +26,8 @@ jobs:
           python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer/web
           python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
           cmp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/normative-timezones.js
+          command -v msgfmt || (sudo apt-get update && sudo apt-get install -y gettext)
+          python3 magnolie-organizer/werkzeuge/po_zu_js.py de magnolie-organizer/po/de.po magnolie-organizer/web/i18n/de.js
           cd magnolie-organizer-windows
           npm install --ignore-scripts --no-audit --no-fund --package-lock=false --save=false jsdom@26.1.0
       - name: Reproduce on unmodified product source
