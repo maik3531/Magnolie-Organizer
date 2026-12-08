@@ -1,0 +1,16 @@
+2026-12-08T12:14:38.7198740Z 272 ORIGINAL LOCKED TARGET
+2026-12-08T12:15:36.8312002Z 272 IO rejection IOException 0x80070020
+2026-12-08T12:15:36.9212506Z 272 LOCKED target=0: rejected=True, changed=False,False,False, stampChanged=False,False,False, intact=True, accountPreserved=True, retry=True, expectedObservation=True
+2026-12-08T12:15:37.0371505Z 272 IO rejection IOException 0x80070020
+2026-12-08T12:15:37.0888547Z 272 LOCKED target=1: rejected=True, changed=True,False,False, stampChanged=True,False,False, intact=False, accountPreserved=True, retry=True, expectedObservation=True
+2026-12-08T12:15:37.1922724Z 272 IO rejection IOException 0x80070020
+2026-12-08T12:15:37.2519850Z 272 LOCKED target=2: rejected=True, changed=True,True,False, stampChanged=True,True,False, intact=False, accountPreserved=True, retry=True, expectedObservation=True
+2026-12-08T12:15:37.2541520Z 272 LOCKED observation 3/3; observations of defect, not passing preservation regression
+2026-12-08T12:15:37.6311627Z 272 PREFLIGHTED LOCKED TARGET
+2026-12-08T12:16:10.0982719Z 272 IO rejection IOException 0x80070020
+2026-12-08T12:16:10.1523407Z 272 LOCKED target=0: rejected=True, changed=False,False,False, stampChanged=False,False,False, intact=True, accountPreserved=True, retry=True, expectedObservation=True
+2026-12-08T12:16:10.2583154Z 272 IO rejection IOException 0x80070020
+2026-12-08T12:16:10.3061631Z 272 LOCKED target=1: rejected=True, changed=True,False,False, stampChanged=True,False,False, intact=False, accountPreserved=True, retry=True, expectedObservation=True
+2026-12-08T12:16:10.4079957Z 272 IO rejection IOException 0x80070020
+2026-12-08T12:16:10.4894810Z 272 LOCKED target=2: rejected=True, changed=True,True,False, stampChanged=True,True,False, intact=False, accountPreserved=True, retry=True, expectedObservation=True
+2026-12-08T12:16:10.4922988Z 272 LOCKED observation 3/3; observations of defect, not passing preservation regression

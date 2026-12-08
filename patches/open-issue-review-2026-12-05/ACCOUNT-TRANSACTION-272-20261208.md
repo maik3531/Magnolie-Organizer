@@ -1,0 +1,22 @@
+# #272 – gesperrte Erweiterungsziele und Recovery-Kandidat (08.12.2026)
+
+Basis `e002438e3594f0102c76f7ca9370ab6602b55584`, Release `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`. Vorheriger Manifestpatch Blob 0abe70195eaa6d817a00ae6270900ecb29d23485. #210/#256 geschlossen und getrennt, #273 bleibt eigenständig; kein neues Issue.
+
+## Tatsächlicher Windows-Rotnachweis
+
+[CI 48057507220](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48057507220) @ dbb37dc95f5620c307a140d173c477959df803fc, Job 147446723015. Windows Server 2022/.NET 8.0.408. [Probe](https://github.com/maik3531/Magnolie-Organizer/blob/dbb37dc95f5620c307a140d173c477959df803fc/patches/codereview-272-locked-target-2026-12-08/LockedTargetProbe272.cs). Tatsächliche PrepareProfile-Methode, temporäre synthetische XPI-/Account-/Cache-Fixtures. FileShare.Read erlaubt Digestleser, blockiert Schreib-/Ersetzungsoperation. Unverändertes main und exakt früherer Manifestpatch (Produktblob abf9b0166c2a67bdcadee7be9918eb1628c04644) jeweils: gesperrtes Ziel 1/2/3 führt zu IOException 0x80070020; 0/1/2 von drei Alt-XPIs verändern Bytes und Stempel. 3/3 erwartete Beobachtungen, jedoch nur **1/3 fachliches Datenerhaltungssoll** je Variante. Nach Freigabe gelingt vollständiger Retry; synthetische Konto-/Marker-/Prefs-/Cachebytes unverändert. Kein realer Nutzerdatenverlust oder native Providerfunktion belegt.
+
+## Kandidat – noch keine neue geprüfte Lieferung
+
+[Kumulativer Produktcommit 7b4bfb1](https://github.com/maik3531/Magnolie-Organizer/commit/7b4bfb130ed458dd7d63935e0b994ef86c06873e) umfasst vier Dateien, alte Manifest-Regressionen, neue vollständige Staging-/Recoverylogik und vier neue Windows-Regressionsfälle (drei Sperrpositionen und gesperrter Rollback mit Wiederaufnahme vor erneuter Quellenvalidierung). Noch kein nachgewiesener Kandidatenerfolg. Der erste CI-Lauf 48058848181 scheiterte vor Produktlauf an `HEAD~2` bei zu flachem Checkout; [korrigierter Lauf 48059066029](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48059066029) auf unveränderten Produktbytes gestartet. Reviewworkflow nicht übernehmen. Automatisch ausgelöster regulärer Windows-Workflow 48058847959 ist ein push-Lauf, die Signier-/offiziellen Paketsteps sind ausschließlich für explizites official_release workflow_dispatch freigegeben. Keine Veröffentlichung.
+
+Grenzen: keine absolute Multi-Datei-Atomarität bei Stromausfall; tatsächliche Provider-Readiness/Runtime-Offline-/Startup-/Concurrent-Process-Abnahme offen. Lokaler Git-DNS/.NET blockiert. Eigene Teilreservierung in [#272](https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7516534881) bis zum Rücklesen des neuen CI-Ergebnisses.
+
+## Neue separate PR-Übergaben rückgelesen
+
+- [#595 / PR #959](https://github.com/maik3531/Magnolie-Organizer/pull/959), Head 81564906d4189fd761693b9c349b4e14df02ed2a, main-Basis unverändert, mergeable. CI 48055323096 Job 147439221494: Log tatsächlich 35 Tests OK, Offlinevalidator PASS. XML/Snapshot enthalten bereits ad225d2 und stimmen mit heute frisch gelesener Release-API überein (2.0.34, 2026-12-05T10:18:36Z, 177094691 Bytes, upload state uploaded, exakt gleicher Setup-Link). Kein eigener Download/Livevalidatorlauf. Bestehende Übergabe in Fachissue 7516260363; keine zweite Implementierung.
+- [#956 / PR #960](https://github.com/maik3531/Magnolie-Organizer/pull/960), Head 46f0bcf5993a35bf4dcdfbadde2e2dad6e61b742, main-Basis unverändert, mergeable. Gesicherte JUnit-JSON-Datei (Blob 55ed536ace0f262288105c66b5299de21921a999) weist 23/23 final, 2/2 erwartete Original-Rotfälle aus. Selbst neu berechnete SHA256 aus PR-Quelltext 400f626364728a679ebf0ea5e3c21d1aba2517aa425d79e85b701e0af34149b3 und Testtext f4e77c7b2eea952ca948a45a530b6a3ace53d6aaeb580405b469e7165d942da4 identisch mit Nachweis. Alle 20 @Test-Namen identisch mit finalem JSON. Repositoryguard 48056971525 2/2 grün, keine erneute eigene Gradle-Ausführung oder native mDNS-/Geräteprüfung. Übergabe 7516486258; #322 physische Abnahme separat.
+
+## Bestand
+
+108 offene Issues, 6 offene PRs (#960/#959/#957/#953/#952/#951), exakte REST-Nummerngleichheit zur Inventardatei. Release v2.0.34 Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 Beta. Notes v2.0.31 Direktrelease 1.0.22 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, Quelltag notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c. F-Droid 1.0.21/21 live, Store/Play nicht abrufbar. Kein Gesamtabschluss, keine Pause, kein Produkt-main-Merge.
