@@ -1,7 +1,7 @@
 diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
 --- a/magnolie-organizer/bin/magnolie-organizer
 +++ b/magnolie-organizer/bin/magnolie-organizer
-@@ -30957,43 +30957,135 @@
+@@ -30957,43 +30957,143 @@
                          props.append(prop)
                  return bool(_nextcloud_geburtstagsdatum(props))
  
@@ -65,6 +65,11 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +                if not any(gelesen.get("jahrestage") for _, gelesen in gelesen_resources):
 +                    return gelesen_resources
 +
++                hrefs = [resource.get("href") for resource, _ in gelesen_resources]
++                if (any(not isinstance(href, str) or not href for href in hrefs)
++                        or len(set(hrefs)) != len(hrefs)):
++                    unsupported()
++
 +                # Logical claims are indexed once per selected calendar. The
 +                # resource href is not interpreted as a VEVENT UID.
 +                lokale = {}
@@ -113,7 +118,7 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +                            legacy_href = (isinstance(eintrag, dict)
 +                                           and item.get("davHref") == resource.get("href")
 +                                           and eintrag.get("id") in (resource.get("href"), remote_uid))
-+                            fremde_quelle = any(isinstance(q, str) and q.startswith("nextcloud-calendar:")
++                            fremde_quelle = any(isinstance(q, str) and q.startswith(("nextcloud-calendar:", "generic-dav-calendar:"))
 +                                                and q != uid for q in quelle_ids)
 +                            kontakt_id = item.get("kontaktId")
 +                            kontakt = kontakt_ansprueche.get(kontakt_id, []) if isinstance(kontakt_id, str) else []
@@ -121,7 +126,8 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +                            if (not (explizit or legacy_href) or fremde_quelle
 +                                    or logische_ids != {remote_uid}
 +                                    or jahrestag_typ_id(item.get("typ")) != "birthday"
-+                                    or not isinstance(kontakt_id, str) or not kontakt_id.strip()
++                                    or not isinstance(kontakt_id, str) or not kontakt_id
++                                    or kontakt_id != kontakt_id.strip()
 +                                    or len(kontakt) != 1
 +                                    or kontakt[0].get("geburtstag") != lokales_datum
 +                                    or not isinstance(lokales_datum, str) or not lokales_datum):
@@ -150,15 +156,15 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +            for uid in kal_uids:
 +                quelle = _nextcloud_quelle(dav, "calendar", uid)
 +                resources = dav.report(quelle["href"], "calendar")
-+                gelesen_resources = pruefe_jahrestagskalender(uid, resources)
-+                kalender_vorab[uid] = (quelle, resources, gelesen_resources)
++                pruefe_jahrestagskalender(uid, resources)
++                kalender_vorab[uid] = (quelle, resources)
 +            rest = [item for item in termine if item.get("syncKalenderUid") and
 +                    item.get("syncKalenderUid") not in ausgewaehlt]
 +            rest_tote = [item for item in tote_termine if item.get("syncKalenderUid") and
 +                         item.get("syncKalenderUid") not in ausgewaehlt]
 +            standard = kal_uids[0]
 +            for uid in kal_uids:
-+                quelle, resources, gelesen_resources = kalender_vorab[uid]
++                quelle, resources = kalender_vorab[uid]
 +                basis = kalender_meta.get(uid) if isinstance(kalender_meta.get(uid), dict) else {}
 +                if basis.get("initialisiert") and not restore_additiv and not quelle.get("readOnly"):
 +                    cleanup = dav_geburtstagsdubletten_bereinigen(
@@ -166,7 +172,9 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +                        daten.get("syncEpoch") or sync_meta.get("syncEpoch"))
 +                    if cleanup["removed"] or cleanup["recovered"]:
 +                        resources = dav.report(quelle["href"], "calendar")
-+                        gelesen_resources = pruefe_jahrestagskalender(uid, resources)
++                # Revalidate the actual current snapshot, including any
++                # recovery rebinding, without retaining all parsed calendars.
++                gelesen_resources = pruefe_jahrestagskalender(uid, resources)
 +                fern, remote_meta, remote_data = {}, {}, {}
 +                komplexe_serien = set()
 +                for resource, gelesen in gelesen_resources:
@@ -303,7 +311,7 @@ diff --git a/magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py b
 new file mode 100644
 --- /dev/null
 +++ b/magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py
-@@ -0,0 +1,304 @@
+@@ -0,0 +1,328 @@
 +"""#441: a contact elsewhere is not proof of a remote birthday's identity.
 +
 +These are strict acceptance tests for the real ICS parser, DAV orchestration and
@@ -608,3 +616,27 @@ new file mode 100644
 +    assert result["ok"] and all(item["datum"] == "--05-10" for item in result["jahrestage"])
 +    assert [item["uid"] for item in result["jahrestage"]] == ["correct", "correct"]
 +    assert len(harness.dav.deletes) == 1
++
++def test_duplicate_report_href_with_different_birthday_uids_is_blocked(monkeypatch, tmp_path):
++    source = _source()
++    resources = [_resource(source, uid) for uid in ("birthday", "other")]
++    resources[1]["href"] = resources[0]["href"]
++    harness = _Harness(monkeypatch, tmp_path, [source], {source["href"]: resources},
++                       [_bound(source, uid) for uid in ("birthday", "other")])
++    _assert_blocked(harness)
++
++
++def test_other_generic_dav_source_cannot_authorize_contact_birthday(monkeypatch, tmp_path):
++    source = _source()
++    item = _bound(source)
++    item["icsQuelleId"] = nc.source_id("calendar", "https://other.example.test/calendar/",
++                                     account_type="generic-dav")
++    harness = _Harness(monkeypatch, tmp_path, [source], {source["href"]: [_resource(source)]}, [item])
++    _assert_blocked(harness)
++
++
++def test_yearless_placeholder_without_exact_keeper_is_blocked(monkeypatch, tmp_path):
++    source = _source()
++    item = _bound(source, date="--05-10")
++    harness = _Harness(monkeypatch, tmp_path, [source], {source["href"]: [_resource(source)]}, [item])
++    _assert_blocked(harness)
