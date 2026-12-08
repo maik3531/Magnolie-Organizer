@@ -794,19 +794,19 @@
       "number": 441,
       "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
-      "updated": "2026-12-05T16:54:28Z",
-      "comments": 1,
+      "updated": "2026-12-08T09:46:40Z",
+      "comments": 3,
       "priority": "P1",
-      "status": "Weiterhin relevant: Linux-Schutz vor stiller Auslassung im Release/main enthalten, vollständiger typisierter Jahrestags-Sync fehlt",
-      "next": "Integrierte Sperre behalten. Typisierten Scope mit Ressourcen-/UID-/ETag-/Baseline-/Tombstone- und SaveACK-Bindung entwickeln; bestehende Tests erweitern. Windows separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7441694310",
+      "status": "Teilpatch geliefert: Legacy-Nicht-Geburtstags-Jahrestage im bisherigen Guard übergangen; neuer enger Vorab-Schutz hostgeprüft, vollständiger typisierter Sync fehlt",
+      "next": "Vollprodukt-Pytest ausführen; sichere Abgrenzung ungebundener Legacy-Geburtstage und typisierten Scope mit Quellen-/UID-/Ressourcen-/ETag-/Baseline-/Tombstone-/SaveACK-Bindung entwickeln; bestehende Sperre erhalten. Windows separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7512993970",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Kein vollständiger Jahrestags-Orchestrierungspatch im Issue. Die Sperre ist ein bereits integrierter Datenerhaltsfix, kein erfolgreicher Jahrestagsabgleich.",
-        "remaining": "Separater Scope mit UID/ETag/Baseline, Änderungen/Konflikten/Tombstones, Geschwistern derselben Ressource und durable SaveACK."
+        "patch": "Teilpatch 08.12.2026: https://github.com/maik3531/Magnolie-Organizer/blob/e49c3b05d9f4d2e287a7231ef5f4e0b16d68b470/patches/open-issue-review-2026-12-05/441-legacy-anniversary-guard.patch (Blob b0db5d534bba38383fa8ca5b5ab5bcd09567f94b). Kein vollständiger Jahrestags-Orchestrierungspatch.",
+        "remaining": "Vollproduktregressionen, ungebundene Legacy-Geburtstage, typisierter Scope mit UID/ETag/Baseline, Änderungen/Konflikten/Tombstones, Ressourcengeschwistern und durable SaveACK; native/Live-Abnahme."
       },
-      "review_level": "Quellvergleich vollständiger Linux-Methode und Regressionstestdatei; kein neuer Lauf oder Live-DAV-Nachweis",
-      "ownership": "Thread am 05.12. gelesen, keine aktive #441-Reservierung gefunden; keine Implementierung begonnen"
+      "review_level": "Vollständige Orchestrierungs-/Parserklassifikation auf Release und main textgleich; kontrollierte Guard-Methodenprobe 8/14→14/14, 2 Hunks je Pin vorwärts/rückwärts textgeprüft; 10 neue Produkt-Pytest-Fälle noch nicht ausgeführt.",
+      "ownership": "Eigene Teilreservierung nach Lieferung 08.12. beendet; #958 separat reserviert; keine konkurrierende Arbeit."
     },
     {
       "number": 449,
