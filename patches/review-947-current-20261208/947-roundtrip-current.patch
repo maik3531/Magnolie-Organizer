@@ -1,0 +1,772 @@
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt
+index d2f613b8..e9d7a78c 100644
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt
+@@ -565,7 +565,7 @@ object ICalendarImport {
+         val explicit = anniversaryType(component.value("X-MAGNOLIE-TYPE-ID"))
+         val legacy = component.value("X-MAGNOLIE-TYP").ifEmpty { component.value("X-MAGNOLIE-JAHRESTAG-TYP") }
+         val type = explicit.ifEmpty { anniversaryType(legacy).ifEmpty { legacy } }
+-        val yearly = !rules.containsKey("RRULE") || !complex && recurrenceNames == listOf("RRULE") && upper(component.value("RRULE")) in setOf("FREQ=YEARLY", "FREQ=YEARLY;INTERVAL=1") || repetition?.get("art") == "yearly" && repetition["bis"] == ""
++        val yearly = !complex && (recurrenceNames.isEmpty() || recurrenceNames == listOf("RRULE") && (upper(component.value("RRULE")) in setOf("FREQ=YEARLY", "FREQ=YEARLY;INTERVAL=1") || repetition?.get("art") == "yearly" && repetition["bis"] == ""))
+         if (type.isNotEmpty() && yearly && endDate.isEmpty() && (time.isEmpty() || time == "00:00" && endTime == "23:59")) {
+             var sourceDate = date; val yearless = component.value("X-MAGNOLIE-DATE")
+             if (yearless.isNotEmpty()) {
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt
+index 49877068..0b2d8e06 100644
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt
+@@ -57,6 +57,127 @@ class ICalendarImportTest {
+         }
+     }
+ 
++    @Test fun markedAnniversaryDoesNotOverrideRecurrenceDates() {
++        for ((fields, marked, expected) in listOf(
++            Triple("", false, false), Triple("", true, true), Triple("RRULE:FREQ=YEARLY\r\n", true, true),
++            Triple("RDATE;VALUE=DATE:20270103\r\n", true, false),
++            Triple("RRULE:FREQ=YEARLY\r\nRDATE;VALUE=DATE:20270103\r\n", true, false),
++            Triple("EXDATE;VALUE=DATE:20271205\r\n", true, false),
++            Triple("EXRULE:FREQ=YEARLY\r\n", true, false),
++            Triple("RECURRENCE-ID;VALUE=DATE:20261205\r\n", true, false)
++        )) {
++            val body = "BEGIN:VEVENT\r\nUID:issue947\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Fixture\r\nCATEGORIES:ANNIVERSARY\r\n" +
++                (if (marked) "X-MAGNOLIE-JAHRESTAG-TYP:birthday\r\n" else "") + fields + "END:VEVENT\r\n"
++            val result = decode(body)
++            assertEquals(fields, if (expected) 1 else 0, result.document.getJSONArray("jahrestage").length())
++            assertEquals(fields, if (expected) 0 else 1, result.appointments.size)
++            if (!expected) {
++                val raw = strings(result.appointments.single().getJSONArray("icsRoundtrip"))
++                for (line in fields.split("\r\n").filter { line ->
++                    listOf("RDATE", "EXDATE", "EXRULE", "RECURRENCE-ID").any { line.startsWith(it) }
++                }) assertTrue(line, line in raw)
++            }
++        }
++    }
++
++    @Test fun markedDetachedAnniversariesSurviveFileExportAndReimport() {
++        val fixture = generateSequence(File(System.getProperty("tablet.root") ?: System.getProperty("user.dir")).absoluteFile) { it.parentFile }
++            .map { File(it, "magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics") }.firstOrNull { it.isFile }
++            ?: throw AssertionError("Missing shared issue 947 detached anniversary fixture")
++        val source = fixture.readText(Charsets.UTF_8).replace("\r\n", "\n")
++        val components = Regex("(?ms)^BEGIN:VEVENT\n.*?^END:VEVENT\n").findAll(source).map { it.value }.toList()
++        assertEquals(3, components.size)
++        // The master deliberately has no EXDATE: its siblings alone must keep
++        // it in appointments before the importer adds their exclusions.
++        assertFalse(components.first().contains("EXDATE"))
++        val wireUID = "issue947-anniversary-series@example.test"
++        val temporary = java.nio.file.Files.createTempDirectory("magnolie-ics-947-").toFile()
++        try {
++            for (marker in listOf("X-MAGNOLIE-JAHRESTAG-TYP", "X-MAGNOLIE-TYP", "X-MAGNOLIE-TYPE-ID")) {
++                for (reverse in listOf(false, true)) {
++                    val label = "$marker/reverse=$reverse"
++                    val ordered = if (reverse) components.reversed() else components
++                    val text = (source.substringBefore("BEGIN:VEVENT\n") + ordered.joinToString("") + "END:VCALENDAR\n")
++                        .replace("X-MAGNOLIE-JAHRESTAG-TYP", marker).replace("\n", "\r\n")
++                    val input = File(temporary, "input.ics").also { it.writeText(text, Charsets.UTF_8) }
++                    fun read(file: File) = ICalendarImport.decode(file.readBytes(), "UTC")
++                    fun assertSeries(result: ICalendarImport.Result) {
++                        assertEquals(label, 0, result.anniversaries.size)
++                        assertEquals(label, 0, result.tasks.size)
++                        assertEquals(label, 3, result.appointments.size)
++                        assertEquals(label, 3, result.appointments.map { it.getString("uid") }.toSet().size)
++                        val byTitle = result.appointments.associateBy { it.getString("titel") }
++                        assertEquals(label, setOf("Issue 947 master", "Issue 947 moved", "Issue 947 cancelled"), byTitle.keys)
++                        for (record in result.appointments) {
++                            assertTrue(label, record.getBoolean("icsKomplex"))
++                            assertEquals(label, wireUID, record.getString("icsSerienUid"))
++                            assertEquals(label, "", record.getString("zeit"))
++                            assertTrue(label, "$marker:birthday" in strings(record.getJSONArray("icsRoundtrip")))
++                        }
++                        val master = byTitle.getValue("Issue 947 master")
++                        val masterRaw = strings(master.getJSONArray("icsRoundtrip"))
++                        assertEquals(label, wireUID, master.getString("uid"))
++                        assertEquals(label, "2026-12-05", master.getString("datum"))
++                        for (line in listOf("RRULE:FREQ=YEARLY", "EXDATE;VALUE=DATE:20271205", "EXDATE;VALUE=DATE:20281205",
++                                "X-ISSUE947-OPAQUE;X-ROLE=master:preserve-master")) {
++                            assertEquals("$label: $line", 1, masterRaw.count { it == line })
++                        }
++                        assertFalse(label, masterRaw.any { it.startsWith("RECURRENCE-ID") })
++                        assertEquals(label, listOf("EXDATE;VALUE=DATE:20271205", "EXDATE;VALUE=DATE:20281205"),
++                            masterRaw.filter { it.startsWith("EXDATE") }.sorted())
++                        val moved = byTitle.getValue("Issue 947 moved")
++                        val movedRaw = strings(moved.getJSONArray("icsRoundtrip"))
++                        assertFalse(label, movedRaw.any { it.startsWith("RRULE") })
++                        assertTrue(label, moved.getString("uid").startsWith("$wireUID-magnolie-instanz-"))
++                        assertEquals(label, "2027-12-07", moved.getString("datum"))
++                        assertEquals(label, "Ausnahme für Änne – synthetischer Test", moved.getString("notiz"))
++                        for (line in listOf("RECURRENCE-ID;VALUE=DATE:20271205", "DTSTART;VALUE=DATE:20271207", "DTEND;VALUE=DATE:20271208",
++                                "X-ISSUE947-OPAQUE;X-ROLE=moved:preserve-moved", "BEGIN:VALARM", "TRIGGER:-P1D", "END:VALARM")) {
++                            assertEquals("$label: $line", 1, movedRaw.count { it == line })
++                        }
++                        val cancelled = byTitle.getValue("Issue 947 cancelled")
++                        val cancelledRaw = strings(cancelled.getJSONArray("icsRoundtrip"))
++                        assertFalse(label, cancelledRaw.any { it.startsWith("RRULE") })
++                        assertTrue(label, cancelled.getString("uid").startsWith("$wireUID-magnolie-instanz-"))
++                        assertEquals(label, "2028-12-05", cancelled.getString("datum"))
++                        for (line in listOf("RECURRENCE-ID;VALUE=DATE:20281205", "STATUS:CANCELLED",
++                                "X-ISSUE947-OPAQUE;X-ROLE=cancelled:preserve-cancelled")) {
++                            assertEquals("$label: $line", 1, cancelledRaw.count { it == line })
++                        }
++                    }
++                    var imported = read(input)
++                    assertSeries(imported)
++                    val expected = imported.appointments.sortedBy { it.getString("uid") }.map(::stable)
++                    val rawByUID = imported.appointments.associate { it.getString("uid") to strings(it.getJSONArray("icsRoundtrip")) }
++                    // A second roundtrip also detects accumulation of synthesized
++                    // EXDATEs and fresh internal identities for the same exception.
++                    repeat(2) { cycle ->
++                        val before = imported.appointments.map { it.toString() }
++                        val output = ICalendarExport.encode(imported.appointments, "ics-termine", "UTC")
++                        assertEquals(label, before, imported.appointments.map { it.toString() })
++                        val file = File(temporary, "roundtrip-$cycle.ics")
++                        CalendarExportRequest.write(file.outputStream(), output)
++                        val lines = file.readText(Charsets.UTF_8).replace("\r\n ", "").replace("\r\n\t", "").split("\r\n")
++                        assertEquals(label, 3, lines.count { it == "BEGIN:VEVENT" })
++                        assertEquals(label, 3, lines.count { it == "UID:$wireUID" })
++                        assertEquals(label, 2, lines.count { it.startsWith("RECURRENCE-ID;") })
++                        assertEquals(label, listOf("RRULE:FREQ=YEARLY"), lines.filter { it.startsWith("RRULE") })
++                        assertFalse(label, lines.any { it.startsWith("UID:") && it.contains("-magnolie-instanz-") })
++                        imported = read(file)
++                        assertSeries(imported)
++                        assertEquals(label, expected, imported.appointments.sortedBy { it.getString("uid") }.map(::stable))
++                        for (record in imported.appointments) {
++                            val raw = strings(record.getJSONArray("icsRoundtrip"))
++                            for (line in rawByUID.getValue(record.getString("uid"))) assertTrue("$label: lost $line", line in raw)
++                        }
++                    }
++                }
++            }
++        } finally {
++            temporary.deleteRecursively()
++        }
++    }
++
+     @Test fun unfoldingAndCalendarMetadataPreserveUnknownParametersAndNestedAlarms() {
+         val body = "X-PROVIDER-CALENDAR;X-PARAM=opaque:keep\r\nBEGIN:VEVENT\r\nUID:folded\r\nDTSTART;VALUE=DATE:20260328\r\nSUMMARY:Long \\nlabel\r\nDESCRIPTION:First\\nSecond\\, item\r\nX-OPAQUE;X-TOKEN=alpha:part-\r\n two\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n"
+         val result = decode(body); val record = result.appointments.single()
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift
+index d30b01d0..4628e659 100644
+--- a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift
+@@ -645,7 +645,7 @@ public enum ICalendarImport {
+         let explicitType = anniversaryType(component.value("X-MAGNOLIE-TYPE-ID"))
+         let legacy = component.value("X-MAGNOLIE-TYP").isEmpty ? component.value("X-MAGNOLIE-JAHRESTAG-TYP") : component.value("X-MAGNOLIE-TYP")
+         let type = explicitType.isEmpty ? (anniversaryType(legacy).isEmpty ? legacy : anniversaryType(legacy)) : explicitType
+-        let yearly = rules["RRULE"] == nil || !complex && recurrenceNames == ["RRULE"] && (component.value("RRULE").uppercased() == "FREQ=YEARLY" || component.value("RRULE").uppercased() == "FREQ=YEARLY;INTERVAL=1") || repetition?["art"] as? String == "yearly" && repetition?["bis"] as? String == ""
++        let yearly = !complex && (recurrenceNames.isEmpty || recurrenceNames == ["RRULE"] && (component.value("RRULE").uppercased() == "FREQ=YEARLY" || component.value("RRULE").uppercased() == "FREQ=YEARLY;INTERVAL=1" || repetition?["art"] as? String == "yearly" && repetition?["bis"] as? String == ""))
+         if !type.isEmpty && yearly && endDate.isEmpty && (time.isEmpty || time == "00:00" && endTime == "23:59") {
+             var sourceDate = date
+             let yearless = component.value("X-MAGNOLIE-DATE")
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift
+index 68e04048..879403b7 100644
+--- a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift
+@@ -12,6 +12,126 @@ final class ICalendarImportTests: XCTestCase {
+     }
+     private func data(_ body: String) -> Data { Data(("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + body + "END:VCALENDAR\r\n").utf8) }
+     private let event = "BEGIN:VEVENT\r\nUID:public\r\nDTSTART:20260328T100000Z\r\nDTEND:20260328T110000Z\r\nSUMMARY:Public item\r\nEND:VEVENT\r\n"
++    func testMarkedAnniversaryDoesNotOverrideRecurrenceDates() throws {
++        let context = try CalendarTestContext.make()
++        for (fields, marked, expected) in [
++            ("", false, false), ("", true, true),
++            ("RRULE:FREQ=YEARLY\r\n", true, true),
++            ("RDATE;VALUE=DATE:20270103\r\n", true, false),
++            ("RRULE:FREQ=YEARLY\r\nRDATE;VALUE=DATE:20270103\r\n", true, false),
++            ("EXDATE;VALUE=DATE:20271205\r\n", true, false),
++            ("EXRULE:FREQ=YEARLY\r\n", true, false),
++            ("RECURRENCE-ID;VALUE=DATE:20261205\r\n", true, false)
++        ] {
++            let body = "BEGIN:VEVENT\r\nUID:issue947\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Fixture\r\nCATEGORIES:ANNIVERSARY\r\n" +
++                (marked ? "X-MAGNOLIE-JAHRESTAG-TYP:birthday\r\n" : "") + fields + "END:VEVENT\r\n"
++            let result = try ICalendarImport.decode(data(body), context: context, displayTimeZone: "UTC")
++            XCTAssertEqual(result.anniversaries.count, expected ? 1 : 0, fields)
++            XCTAssertEqual(result.appointments.count, expected ? 0 : 1, fields)
++            if !expected {
++                let raw = try XCTUnwrap(result.appointments.first?["icsRoundtrip"] as? [String])
++                for line in fields.components(separatedBy: "\r\n") where line.hasPrefix("RDATE") || line.hasPrefix("EXDATE") || line.hasPrefix("EXRULE") || line.hasPrefix("RECURRENCE-ID") {
++                    XCTAssertTrue(raw.contains(line), line)
++                }
++            }
++        }
++    }
++
++    func testMarkedDetachedAnniversariesSurviveFileRoundtrips() throws {
++        let fixture = URL(fileURLWithPath: #filePath)
++            .deletingLastPathComponent().deletingLastPathComponent()
++            .deletingLastPathComponent().deletingLastPathComponent()
++            .appendingPathComponent("magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics")
++        let source = try String(contentsOf: fixture, encoding: .utf8)
++            .replacingOccurrences(of: "\r\n", with: "\n")
++        let components = source.components(separatedBy: "BEGIN:VEVENT\n")
++        XCTAssertEqual(components.count, 4, "Fixture must contain the master and both detached instances")
++        let events = try components.dropFirst().map { part -> String in
++            let ending = try XCTUnwrap(part.range(of: "END:VEVENT\n"))
++            return "BEGIN:VEVENT\n" + String(part[..<ending.upperBound])
++        }
++        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("issue947-" + UUID().uuidString)
++        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let context = try CalendarTestContext.make()
++        let wireUID = "issue947-anniversary-series@example.test"
++        let expected = [
++            "": (date: "2026-12-05", end: "20261206", role: "master"),
++            "RECURRENCE-ID;VALUE=DATE:20271205": (date: "2027-12-07", end: "20271208", role: "moved"),
++            "RECURRENCE-ID;VALUE=DATE:20281205": (date: "2028-12-05", end: "20281206", role: "cancelled")
++        ]
++        // A master without EXDATE must still remain an appointment when its
++        // detached siblings appear before it in the file.
++        for marker in ["X-MAGNOLIE-JAHRESTAG-TYP", "X-MAGNOLIE-TYP", "X-MAGNOLIE-TYPE-ID"] {
++            for (order, orderedEvents) in [("master-first", events), ("exceptions-first", Array(events.reversed()))] {
++                let input = (components[0] + orderedEvents.joined() + "END:VCALENDAR\n")
++                    .replacingOccurrences(of: "X-MAGNOLIE-JAHRESTAG-TYP", with: marker)
++                let sourceFile = directory.appendingPathComponent(marker + "-" + order + ".ics")
++                try Data(input.utf8).write(to: sourceFile, options: [.atomic])
++                var imported = try ICalendarImport.decode(Data(contentsOf: sourceFile), context: context, displayTimeZone: "UTC")
++                var identities: [String: String] = [:]
++                for pass in 0...2 {
++                    let label = marker + "/" + order + "/pass-" + String(pass)
++                    XCTAssertEqual(imported.appointments.count, 3, label)
++                    XCTAssertTrue(imported.anniversaries.isEmpty, label + ": no detached anniversary may become an annual entry")
++                    XCTAssertTrue(imported.tasks.isEmpty, label)
++                    XCTAssertEqual(Set(imported.appointments.compactMap { $0["uid"] as? String }).count, 3, label)
++                    var seen: Set<String> = []
++                    for record in imported.appointments {
++                        let raw = try XCTUnwrap(record["icsRoundtrip"] as? [String])
++                        let recurrenceLines = raw.filter { $0.hasPrefix("RECURRENCE-ID;") }
++                        XCTAssertLessThanOrEqual(recurrenceLines.count, 1, label)
++                        let recurrence = recurrenceLines.first ?? ""
++                        XCTAssertTrue(seen.insert(recurrence).inserted, label + ": duplicate component")
++                        let item = try XCTUnwrap(expected[recurrence])
++                        let uid = try XCTUnwrap(record["uid"] as? String)
++                        if pass == 0 { identities[recurrence] = uid }
++                        else { XCTAssertEqual(uid, identities[recurrence], label + ": stable detached identity") }
++                        XCTAssertEqual(record["icsSerienUid"] as? String, wireUID, label)
++                        XCTAssertEqual(record["icsKomplex"] as? Bool, true, label)
++                        XCTAssertEqual(record["datum"] as? String, item.date, label)
++                        XCTAssertEqual(record["zeit"] as? String, "", label)
++                        XCTAssertEqual(record["endDatum"] as? String, "", label)
++                        XCTAssertEqual(record["endZeit"] as? String, "", label)
++                        XCTAssertTrue(raw.contains("DTSTART;VALUE=DATE:" + item.date.replacingOccurrences(of: "-", with: "")), label)
++                        XCTAssertTrue(raw.contains("DTEND;VALUE=DATE:" + item.end), label)
++                        XCTAssertTrue(raw.contains(marker + ":birthday"), label)
++                        XCTAssertTrue(raw.contains("X-ISSUE947-OPAQUE;X-ROLE=" + item.role + ":preserve-" + item.role), label)
++                        if recurrence.isEmpty {
++                            XCTAssertEqual(uid, wireUID, label)
++                            XCTAssertEqual(raw.filter { $0.hasPrefix("RRULE:") }, ["RRULE:FREQ=YEARLY"], label)
++                            XCTAssertEqual(raw.filter { $0.hasPrefix("EXDATE;") }.sorted(), [
++                                "EXDATE;VALUE=DATE:20271205", "EXDATE;VALUE=DATE:20281205"
++                            ], label + ": exclude the original slots, not the moved date")
++                        } else {
++                            XCTAssertTrue(uid.hasPrefix(wireUID + "-magnolie-instanz-"), label)
++                            XCTAssertFalse(raw.contains { $0.hasPrefix("RRULE:") }, label + ": detached instance must not acquire a recurrence rule")
++                        }
++                        XCTAssertEqual(raw.contains("STATUS:CANCELLED"), item.role == "cancelled", label)
++                        if item.role == "moved" {
++                            XCTAssertEqual(record["notiz"] as? String, "Ausnahme für Änne – synthetischer Test", label)
++                            XCTAssertEqual(raw.filter { $0 == "BEGIN:VALARM" }.count, 1, label)
++                            XCTAssertTrue(raw.contains("TRIGGER:-P1D"), label)
++                            XCTAssertTrue(raw.contains("DESCRIPTION:Issue 947 moved reminder"), label)
++                        }
++                    }
++                    XCTAssertEqual(seen, Set(expected.keys), label)
++                    guard pass < 2 else { continue }
++                    let output = try ICalendarExport.encode(imported.appointments, context: context, kind: .appointments, defaultTimeZone: "UTC")
++                    let lines = output.components(separatedBy: "\r\n")
++                    XCTAssertEqual(lines.filter { $0 == "BEGIN:VEVENT" }.count, 3, label)
++                    XCTAssertEqual(lines.filter { $0 == "UID:" + wireUID }.count, 3, label)
++                    XCTAssertEqual(lines.filter { $0.hasPrefix("RECURRENCE-ID;") }.count, 2, label)
++                    XCTAssertEqual(lines.filter { $0 == "RRULE:FREQ=YEARLY" }.count, 1, label)
++                    XCTAssertFalse(output.contains("-magnolie-instanz-"), label + ": local IDs must not replace the series wire UID")
++                    let exportedFile = directory.appendingPathComponent(marker + "-" + order + "-export-" + String(pass) + ".ics")
++                    try Data(output.utf8).write(to: exportedFile, options: [.atomic])
++                    imported = try ICalendarImport.decode(Data(contentsOf: exportedFile), context: context, displayTimeZone: "UTC")
++                }
++            }
++        }
++    }
++
+     func testCalendarColorPrefersStandardHeaderAndIgnoresAlarmColor() throws {
+         let context = try CalendarTestContext.make()
+         let alarm = "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT10M\r\nCOLOR:Coral\r\nEND:VALARM\r\n"
+diff --git a/Magnolie-Organizer-macOS-Beta/tools/check_calendar.py b/Magnolie-Organizer-macOS-Beta/tools/check_calendar.py
+index 32c5d1cf..5853828e 100644
+--- a/Magnolie-Organizer-macOS-Beta/tools/check_calendar.py
++++ b/Magnolie-Organizer-macOS-Beta/tools/check_calendar.py
+@@ -77,7 +77,7 @@ def cases(module):
+               dict(name='custom-exdate', kind='ics-termine', records=[custom]),
+               dict(name='tasks', kind='ics-aufgaben', records=[task, child]),
+               dict(name='anniversaries', kind='ics-jahrestage', records=anniversaries)]
+-    for name in ['golden-komplex', 'caldav-series-resource']:
++    for name in ['golden-komplex', 'caldav-series-resource', 'ics-anniversary-detached']:
+         source = (LINUX / 'pruefungen/fixtures' / (name + '.ics')).read_text()
+         records = module.ics_lesen(source)['termine']
+         result.append(dict(name=name, kind='ics-termine', records=records, source=source))
+diff --git a/magnolie-organizer-windows/ExchangeCodec.cs b/magnolie-organizer-windows/ExchangeCodec.cs
+index 94cd39ab..67823601 100644
+--- a/magnolie-organizer-windows/ExchangeCodec.cs
++++ b/magnolie-organizer-windows/ExchangeCodec.cs
+@@ -220,12 +220,10 @@ internal static partial class ExchangeCodec
+         var timezoneBlocks = Regex.Matches(unfoldedText, @"(?ims)^BEGIN:VTIMEZONE\s*\n.*?^END:VTIMEZONE\s*$")
+             .Select(match => match.Value.TrimEnd().Split('\n')).ToArray();
+         var zones = CalendarRecurrence.CalendarZones(timezoneBlocks);
+-        // A detached instance needs its VEVENT master, even when the master
+-        // carries a provider birthday marker.
++        // A detached instance needs its VEVENT master, including ordinary
++        // Magnolie type markers without any provider-specific properties.
+         var detachedUids = new HashSet<string>(StringComparer.Ordinal);
+-        if ((unfoldedText.Contains(NextcloudBirthdayType, StringComparison.OrdinalIgnoreCase) ||
+-             unfoldedText.Contains("BYMONTHDAY=-1", StringComparison.OrdinalIgnoreCase)) &&
+-            unfoldedText.Contains("RECURRENCE-ID", StringComparison.OrdinalIgnoreCase))
++        if (unfoldedText.Contains("RECURRENCE-ID", StringComparison.OrdinalIgnoreCase))
+         {
+             foreach (Match block in EventBlock().Matches(unfoldedText))
+             {
+diff --git a/magnolie-organizer-windows/tests/CalendarAnniversaryDetachedTests.cs b/magnolie-organizer-windows/tests/CalendarAnniversaryDetachedTests.cs
+new file mode 100644
+index 00000000..a974b9f2
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/CalendarAnniversaryDetachedTests.cs
+@@ -0,0 +1,136 @@
++using System.Globalization;
++using System.Text;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using System.Text.RegularExpressions;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class CalendarAnniversaryDetachedTests
++{
++    private const string SeriesUid = "issue947-anniversary-series@example.test";
++    private const string ControlUid = "issue947-independent-anniversary@example.test";
++
++    internal static Task RunAsync()
++    {
++        // Keep this byte-identical to the Linux fixture; Windows source archives
++        // carry their own tests/fixtures directory without the Linux sources.
++        const string fixture = "tests/fixtures/ics-anniversary-detached.ics";
++        var source = File.ReadAllText(Path.Combine(TestSource.Root(fixture), fixture), Encoding.UTF8)
++            .Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal);
++        var directory = Path.Combine(Path.GetTempPath(), "magnolie-ics947-" + Guid.NewGuid().ToString("N"));
++        Directory.CreateDirectory(directory);
++        try
++        {
++            var file = Path.Combine(directory, "series.ics");
++            var saved = Path.Combine(directory, "series.json");
++            var store = new AtomicStore();
++            foreach (var marker in new[] { "X-MAGNOLIE-JAHRESTAG-TYP:birthday", "X-MAGNOLIE-TYPE-ID:birthday", "X-MAGNOLIE-TYP:Geburtstag" })
++            foreach (var reverse in new[] { false, true })
++            {
++                var variant = source.Replace("X-MAGNOLIE-JAHRESTAG-TYP:birthday", marker, StringComparison.Ordinal);
++                var blocks = Regex.Matches(variant, @"(?ms)^BEGIN:VEVENT\r\n.*?^END:VEVENT\r\n")
++                    .Select(match => match.Value).ToArray();
++                TestAssert.That(blocks.Length == 3, "Issue 947 fixture must contain its master and both detached instances.");
++                var control = blocks[0].Replace(SeriesUid, ControlUid, StringComparison.Ordinal)
++                    .Replace("SUMMARY:Issue 947 master", "SUMMARY:Independent anniversary", StringComparison.Ordinal);
++                var ordered = reverse ? blocks.Reverse() : blocks.AsEnumerable();
++                var input = variant[..variant.IndexOf("BEGIN:VEVENT", StringComparison.Ordinal)] + string.Concat(ordered) + control + "END:VCALENDAR\r\n";
++                var label = marker + (reverse ? " / exceptions first" : " / master first");
++                File.WriteAllText(file, input, new UTF8Encoding(false));
++                var imported = ExchangeCodec.ParseImport(File.ReadAllBytes(file), "ics", Path.GetFileName(file));
++                AssertSeries(imported, label, anniversaries: 1);
++                TestAssert.That(imported.Jahrestage[0]!["uid"]!.GetValue<string>() == ControlUid,
++                    label + ": A detached instance changed an unrelated annual series.");
++                using (var independent = JsonDocument.Parse(imported.Jahrestage.ToJsonString()))
++                {
++                    var annual = ExchangeCodec.WriteIcs("ics-jahrestage", independent.RootElement);
++                    File.WriteAllText(Path.Combine(directory, "annual.ics"), annual.Text, new UTF8Encoding(false));
++                    var ordinary = ExchangeCodec.ParseImport(File.ReadAllBytes(Path.Combine(directory, "annual.ics")), "ics", "annual.ics");
++                    TestAssert.That(annual.Skipped == 0 && ordinary.Termine.Count == 0 && ordinary.Jahrestage.Count == 1 &&
++                        ordinary.Jahrestage[0]!["uid"]!.GetValue<string>() == ControlUid,
++                        label + ": An independent anniversary did not survive its file roundtrip.");
++                }
++                var identities = Identities(imported.Termine);
++                for (var cycle = 0; cycle < 2; cycle++)
++                {
++                    var before = imported.Termine.ToJsonString();
++                    store.Write(saved, before);
++                    using var restarted = JsonDocument.Parse(store.Read(saved)!);
++                    TestAssert.That(JsonNode.DeepEquals(imported.Termine, JsonNode.Parse(restarted.RootElement.GetRawText())),
++                        label + ": JSON persistence changed the imported series.");
++                    var output = ExchangeCodec.WriteIcs("ics-termine", restarted.RootElement);
++                    TestAssert.That(output.Count == 3 && output.Skipped == 0 && imported.Termine.ToJsonString() == before,
++                        label + ": Export skipped or mutated part of the series.");
++                    AssertWire(output.Text, label);
++                    File.WriteAllText(file, output.Text, new UTF8Encoding(false));
++                    imported = ExchangeCodec.ParseImport(File.ReadAllBytes(file), "ics", Path.GetFileName(file));
++                    AssertSeries(imported, label + " / roundtrip " + (cycle + 1));
++                    TestAssert.That(Identities(imported.Termine).SequenceEqual(identities),
++                        label + ": File roundtrip changed local instance or external series identities.");
++                }
++            }
++        }
++        finally { Directory.Delete(directory, recursive: true); }
++        return Task.CompletedTask;
++    }
++
++    private static string[] Identities(JsonArray items) => items.OfType<JsonObject>()
++        .Select(item => item["uid"]!.GetValue<string>() + "|" + item["icsSerienUid"]!.GetValue<string>())
++        .OrderBy(value => value, StringComparer.Ordinal).ToArray();
++
++    private static string[] Raw(JsonObject item) => item["icsRoundtrip"]!.AsArray()
++        .Select(value => value!.GetValue<string>()).ToArray();
++
++    private static void AssertSeries(ExchangeImportResult result, string label, int anniversaries = 0)
++    {
++        TestAssert.That(result.Termine.Count == 3 && result.Jahrestage.Count == anniversaries &&
++            result.Uebersprungen == 0 && result.FehlerhafteTermine == 0,
++            label + $": Expected three appointments and {anniversaries} independent anniversaries, got {result.Termine.Count}/{result.Jahrestage.Count}.");
++        var items = result.Termine.OfType<JsonObject>().ToArray();
++        TestAssert.That(items.Select(item => item["uid"]!.GetValue<string>()).Distinct(StringComparer.Ordinal).Count() == 3 &&
++            items.All(item => item["icsSerienUid"]!.GetValue<string>() == SeriesUid && item["zeit"]!.GetValue<string>() == ""),
++            label + ": Original series identity, distinct instances or DATE semantics changed.");
++        var master = items.Single(item => item["titel"]!.GetValue<string>() == "Issue 947 master");
++        var moved = items.Single(item => item["titel"]!.GetValue<string>() == "Issue 947 moved");
++        var cancelled = items.Single(item => item["titel"]!.GetValue<string>() == "Issue 947 cancelled");
++        TestAssert.That(master["datum"]!.GetValue<string>() == "2026-12-05" &&
++            moved["datum"]!.GetValue<string>() == "2027-12-07" && cancelled["datum"]!.GetValue<string>() == "2028-12-05" &&
++            moved["notiz"]!.GetValue<string>() == "Ausnahme für Änne – synthetischer Test" &&
++            cancelled["icsStatus"]!.GetValue<string>() == "CANCELLED",
++            label + ": Date, moved description or cancellation changed.");
++        TestAssert.That(Raw(master).Where(line => line.StartsWith("RRULE", StringComparison.Ordinal))
++                .SequenceEqual(new[] { "RRULE:FREQ=YEARLY" }) &&
++            Raw(master).Where(line => line.StartsWith("EXDATE", StringComparison.Ordinal)).OrderBy(line => line, StringComparer.Ordinal)
++                .SequenceEqual(new[] { "EXDATE;VALUE=DATE:20271205", "EXDATE;VALUE=DATE:20281205" }) &&
++            !Raw(moved).Any(line => line.StartsWith("RRULE", StringComparison.Ordinal)) &&
++            !Raw(cancelled).Any(line => line.StartsWith("RRULE", StringComparison.Ordinal)) &&
++            Raw(moved).Contains("RECURRENCE-ID;VALUE=DATE:20271205") &&
++            Raw(cancelled).Contains("RECURRENCE-ID;VALUE=DATE:20281205") &&
++            Raw(cancelled).Contains("STATUS:CANCELLED"), label + ": Recurrence rule, identity or exclusion was lost or duplicated.");
++        foreach (var (item, role) in new[] { (master, "master"), (moved, "moved"), (cancelled, "cancelled") })
++            TestAssert.That(Raw(item).Contains($"X-ISSUE947-OPAQUE;X-ROLE={role}:preserve-{role}"), label + ": Opaque source property was lost.");
++        TestAssert.That(Raw(moved).Count(line => line == "BEGIN:VALARM") == 1 && Raw(moved).Contains("TRIGGER:-P1D"),
++            label + ": The moved instance lost its alarm.");
++        using var data = JsonDocument.Parse(result.Termine.ToJsonString());
++        var occurrences = data.RootElement.EnumerateArray().SelectMany(item => CalendarRecurrence.Expand(item,
++            new DateTime(2026, 1, 1), new DateTime(2029, 12, 31, 23, 59, 59), CalendarRecurrence.Zone("UTC")))
++            .OrderBy(item => item.Start).Select(item => item.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).ToArray();
++        TestAssert.That(occurrences.SequenceEqual(new[] { "2026-12-05", "2027-12-07", "2029-12-05" }),
++            label + ": The old or cancelled occurrence reappeared, or a later ordinary occurrence was lost.");
++    }
++
++    private static void AssertWire(string text, string label)
++    {
++        var lines = text.Replace("\r\n ", "", StringComparison.Ordinal).Split("\r\n");
++        TestAssert.That(lines.Count(line => line == "BEGIN:VEVENT") == 3 &&
++            lines.Count(line => line == "UID:" + SeriesUid) == 3 &&
++            lines.Where(line => line.StartsWith("RRULE", StringComparison.Ordinal)).SequenceEqual(new[] { "RRULE:FREQ=YEARLY" }) &&
++            lines.Count(line => line == "RECURRENCE-ID;VALUE=DATE:20271205") == 1 &&
++            lines.Count(line => line == "RECURRENCE-ID;VALUE=DATE:20281205") == 1 &&
++            lines.Count(line => line == "STATUS:CANCELLED") == 1 &&
++            lines.Where(line => line.StartsWith("EXDATE", StringComparison.Ordinal)).OrderBy(line => line, StringComparer.Ordinal)
++                .SequenceEqual(new[] { "EXDATE;VALUE=DATE:20271205", "EXDATE;VALUE=DATE:20281205" }),
++            label + ": Serialized components changed identity, recurrence or cancellation semantics.");
++    }
++}
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -379,6 +379,7 @@ runner.Add("DAV credential identity / checked account changes cannot reuse a ret
+ runner.Add("Embedded timezone boundary anchors / historical UTC range", RecurrenceIntegrationTests.BoundaryAnchorsAsync);
+ runner.Add("ICS unfolding / actual codec / semantic compatibility", CalendarUnfoldingTests.SemanticsAsync);
+ runner.Add("ICS unfolding / bounded allocations / valid folded descriptions", CalendarUnfoldingTests.AllocationsAsync);
++runner.Add("ICS anniversary detached / file roundtrip / recurrence identity (#947)", CalendarAnniversaryDetachedTests.RunAsync);
+ runner.Add("DAV wildcard ETag / exact version preconditions / no transport", NextcloudDavTests.WildcardVersionBindingAsync);
+ runner.Add("Nextcloud CalDAV / CardDAV / Discovery / ETag / Sicherheit", NextcloudDavTests.RunAsync);
+ runner.Add("Calendar birthday cleanup", CalendarBirthdayCleanupTests.RunAsync);
+diff --git a/magnolie-organizer-windows/tests/fixtures/ics-anniversary-detached.ics b/magnolie-organizer-windows/tests/fixtures/ics-anniversary-detached.ics
+new file mode 100644
+index 00000000..33214ea3
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/fixtures/ics-anniversary-detached.ics
+@@ -0,0 +1,45 @@
++BEGIN:VCALENDAR
++VERSION:2.0
++PRODID:-//Magnolie Organizer//Issue 947 synthetic fixture//EN
++CALSCALE:GREGORIAN
++BEGIN:VEVENT
++UID:issue947-anniversary-series@example.test
++DTSTAMP:20261201T120000Z
++DTSTART;VALUE=DATE:20261205
++DTEND;VALUE=DATE:20261206
++RRULE:FREQ=YEARLY
++SUMMARY:Issue 947 master
++CATEGORIES:ANNIVERSARY
++X-MAGNOLIE-JAHRESTAG-TYP:birthday
++X-ISSUE947-OPAQUE;X-ROLE=master:preserve-master
++END:VEVENT
++BEGIN:VEVENT
++UID:issue947-anniversary-series@example.test
++DTSTAMP:20261201T120000Z
++RECURRENCE-ID;VALUE=DATE:20271205
++DTSTART;VALUE=DATE:20271207
++DTEND;VALUE=DATE:20271208
++SUMMARY:Issue 947 moved
++DESCRIPTION:Ausnahme für Änne – synthetischer Test
++CATEGORIES:ANNIVERSARY
++X-MAGNOLIE-JAHRESTAG-TYP:birthday
++X-ISSUE947-OPAQUE;X-ROLE=moved:preserve-moved
++BEGIN:VALARM
++ACTION:DISPLAY
++TRIGGER:-P1D
++DESCRIPTION:Issue 947 moved reminder
++END:VALARM
++END:VEVENT
++BEGIN:VEVENT
++UID:issue947-anniversary-series@example.test
++DTSTAMP:20261201T120000Z
++RECURRENCE-ID;VALUE=DATE:20281205
++DTSTART;VALUE=DATE:20281205
++DTEND;VALUE=DATE:20281206
++SUMMARY:Issue 947 cancelled
++STATUS:CANCELLED
++CATEGORIES:ANNIVERSARY
++X-MAGNOLIE-JAHRESTAG-TYP:birthday
++X-ISSUE947-OPAQUE;X-ROLE=cancelled:preserve-cancelled
++END:VEVENT
++END:VCALENDAR
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -3398,9 +3398,12 @@ def _ics_komponente(art, props, ergebnis, komplexe_serie=False,
+                             _ics_letzter_februartag(rrule, datum)) and
+                             not komplexe_serie and
+                             wiederholungsteile == ["RRULE"])
+-    jahrestag_regel = (not rrule or einfache_jahresregel or
+-                       (wiederholung and wiederholung["art"] == "yearly" and
+-                        not wiederholung["bis"]))
++    jahrestag_regel = (not komplexe_serie and
++                       (not wiederholungsteile or
++                        wiederholungsteile == ["RRULE"] and
++                        (einfache_jahresregel or
++                         (wiederholung and wiederholung["art"] == "yearly" and
++                          not wiederholung["bis"]))))
+     ganztag_jahrestag = (not zeit or (zeit == "00:00" and end_zeit == "23:59"))
+     provider_datum = (_nextcloud_geburtstagsdatum(props) if not komplexe_serie and
+                       (not typ_feld or typ_kategorie == "birthday") else "")
+diff --git a/magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics b/magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics
+new file mode 100644
+index 00000000..33214ea3
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics
+@@ -0,0 +1,45 @@
++BEGIN:VCALENDAR
++VERSION:2.0
++PRODID:-//Magnolie Organizer//Issue 947 synthetic fixture//EN
++CALSCALE:GREGORIAN
++BEGIN:VEVENT
++UID:issue947-anniversary-series@example.test
++DTSTAMP:20261201T120000Z
++DTSTART;VALUE=DATE:20261205
++DTEND;VALUE=DATE:20261206
++RRULE:FREQ=YEARLY
++SUMMARY:Issue 947 master
++CATEGORIES:ANNIVERSARY
++X-MAGNOLIE-JAHRESTAG-TYP:birthday
++X-ISSUE947-OPAQUE;X-ROLE=master:preserve-master
++END:VEVENT
++BEGIN:VEVENT
++UID:issue947-anniversary-series@example.test
++DTSTAMP:20261201T120000Z
++RECURRENCE-ID;VALUE=DATE:20271205
++DTSTART;VALUE=DATE:20271207
++DTEND;VALUE=DATE:20271208
++SUMMARY:Issue 947 moved
++DESCRIPTION:Ausnahme für Änne – synthetischer Test
++CATEGORIES:ANNIVERSARY
++X-MAGNOLIE-JAHRESTAG-TYP:birthday
++X-ISSUE947-OPAQUE;X-ROLE=moved:preserve-moved
++BEGIN:VALARM
++ACTION:DISPLAY
++TRIGGER:-P1D
++DESCRIPTION:Issue 947 moved reminder
++END:VALARM
++END:VEVENT
++BEGIN:VEVENT
++UID:issue947-anniversary-series@example.test
++DTSTAMP:20261201T120000Z
++RECURRENCE-ID;VALUE=DATE:20281205
++DTSTART;VALUE=DATE:20281205
++DTEND;VALUE=DATE:20281206
++SUMMARY:Issue 947 cancelled
++STATUS:CANCELLED
++CATEGORIES:ANNIVERSARY
++X-MAGNOLIE-JAHRESTAG-TYP:birthday
++X-ISSUE947-OPAQUE;X-ROLE=cancelled:preserve-cancelled
++END:VEVENT
++END:VCALENDAR
+diff --git a/magnolie-organizer/pruefungen/test_import_export_vertrag.py b/magnolie-organizer/pruefungen/test_import_export_vertrag.py
+index 50e640f5..c75a9a4e 100755
+--- a/magnolie-organizer/pruefungen/test_import_export_vertrag.py
++++ b/magnolie-organizer/pruefungen/test_import_export_vertrag.py
+@@ -106,6 +106,28 @@ pruefe(all(jahrestag_zurueck.get(feld) == jahrestag.get(feld) for feld in (
+     "uid", "name", "datum", "typ")),
+        "ICS-Jahrestage behalten Typ und Schaltjahrdatum")
+ 
++for fields, marked, expected in (
++        ("", False, False), ("", True, True),
++        ("RRULE:FREQ=YEARLY\n", True, True),
++        ("RDATE;VALUE=DATE:20270103\n", True, False),
++        ("RRULE:FREQ=YEARLY\nRDATE;VALUE=DATE:20270103\n", True, False),
++        ("EXDATE;VALUE=DATE:20271205\n", True, False),
++        ("EXRULE:FREQ=YEARLY\n", True, False),
++        ("RECURRENCE-ID;VALUE=DATE:20261205\n", True, False)):
++    text = ("BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:issue947\n"
++            "DTSTART;VALUE=DATE:20261205\nSUMMARY:Fixture\nCATEGORIES:ANNIVERSARY\n"
++            + ("X-MAGNOLIE-JAHRESTAG-TYP:birthday\n" if marked else "")
++            + fields + "END:VEVENT\nEND:VCALENDAR\n")
++    result = m.ics_lesen(text)
++    pruefe(len(result["jahrestage"]) == int(expected) and
++           len(result["termine"]) == int(not expected),
++           "ICS-Jahrestagsziel: " + repr(fields))
++    if not expected and result["termine"]:
++        pruefe(all(line in result["termine"][0]["icsRoundtrip"]
++                   for line in fields.splitlines()
++                   if line.startswith(("RDATE", "EXDATE", "EXRULE", "RECURRENCE-ID"))),
++               "ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten")
++
+ kontakt = {
+     "uid": "vertrag-kontakt", "nachname": "Beispiel", "vorname": "Erika",
+     "firma": "Muster & Co.", "strasse": "Testweg 7", "plz": "47051",
+diff --git a/magnolie-organizer/pruefungen/test_native_import_regressions.py b/magnolie-organizer/pruefungen/test_native_import_regressions.py
+index bf55f43b..8fe89508 100644
+--- a/magnolie-organizer/pruefungen/test_native_import_regressions.py
++++ b/magnolie-organizer/pruefungen/test_native_import_regressions.py
+@@ -2,6 +2,7 @@
+ 
+ import importlib.machinery
+ import importlib.util
++import re
+ import sqlite3
+ from datetime import datetime, timezone
+ from pathlib import Path
+@@ -344,6 +345,130 @@ def test_cancelled_override_suppresses_only_its_original_occurrence():
+     assert [value["datum"] for value in values] == ["2026-09-07", "2026-09-09"]
+ 
+ 
++@pytest.mark.parametrize("marker", [
++    "X-MAGNOLIE-JAHRESTAG-TYP:birthday", "X-MAGNOLIE-TYP:birthday",
++    "X-MAGNOLIE-TYPE-ID:birthday",
++])
++@pytest.mark.parametrize("exceptions_first", [False, True])
++@pytest.mark.parametrize("additional_dates", [False, True])
++def test_marked_detached_anniversary_file_roundtrip(
++        tmp_path, marker, exceptions_first, additional_dates):
++    """Issue #947: the complete file must keep master and detached instances together."""
++    fixture = Path(__file__).parent / "fixtures/ics-anniversary-detached.ics"
++    text = fixture.read_text(encoding="utf-8").replace(
++        "X-MAGNOLIE-JAHRESTAG-TYP:birthday", marker)
++    # The unmodified master deliberately has no EXDATE: its siblings alone
++    # must prevent conversion to an annual anniversary.
++    assert "EXDATE" not in text
++    if additional_dates:
++        text = text.replace("RRULE:FREQ=YEARLY\n", "RRULE:FREQ=YEARLY\n"
++            "RDATE;VALUE=DATE:20270103\nEXDATE;VALUE=DATE:20291205\n")
++    if exceptions_first:
++        events = re.findall(r"(?ms)^BEGIN:VEVENT\n.*?^END:VEVENT\n", text)
++        assert len(events) == 3
++        reordered = text.replace("".join(events), "".join(reversed(events)))
++        assert reordered != text, "Fixture event order must actually change"
++        text = reordered
++    path = tmp_path / fixture.name
++    path.write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
++    series_uid = "issue947-anniversary-series@example.test"
++    expected_dates = [("2026-12-05", "Issue 947 master"),
++                      ("2027-12-07", "Issue 947 moved")]
++    expected_dates.append(("2027-01-03" if additional_dates else "2029-12-05",
++                           "Issue 947 master"))
++    identities = None
++    raw_before = None
++    # Two real write/read cycles also detect accumulating exclusions or new UIDs.
++    for generation in range(3):
++        result = m.import_rohdaten_lesen("ics", path.read_bytes(), path.name)
++        assert result["jahrestage"] == [], (generation, result["jahrestage"])
++        assert result["aufgaben"] == []
++        assert result["uebersprungen"] == result["wiederholend"] == 0
++        assert len(result["termine"]) == 3
++        records = {record["titel"]: record for record in result["termine"]}
++        assert set(records) == {"Issue 947 master", "Issue 947 moved", "Issue 947 cancelled"}
++        current_ids = {name: record["uid"] for name, record in records.items()}
++        assert len(set(current_ids.values())) == 3
++        assert identities is None or identities == current_ids
++        identities = current_ids
++        for record in records.values():
++            assert record["icsKomplex"]
++            assert record["icsSerienUid"] == series_uid
++            assert record["zeit"] == record["endZeit"] == ""
++            assert marker in record["icsRoundtrip"]
++        raw = {name: sorted(record["icsRoundtrip"]) for name, record in records.items()}
++        assert raw_before is None or raw == raw_before
++        raw_before = raw
++        master = raw["Issue 947 master"]
++        assert master.count("RRULE:FREQ=YEARLY") == 1
++        assert master.count("EXDATE;VALUE=DATE:20271205") == 1
++        assert master.count("EXDATE;VALUE=DATE:20281205") == 1
++        if additional_dates:
++            assert master.count("RDATE;VALUE=DATE:20270103") == 1
++            assert master.count("EXDATE;VALUE=DATE:20291205") == 1
++        moved = raw["Issue 947 moved"]
++        assert "RECURRENCE-ID;VALUE=DATE:20271205" in moved
++        assert "DTSTART;VALUE=DATE:20271207" in moved
++        assert "DTEND;VALUE=DATE:20271208" in moved
++        assert records["Issue 947 moved"]["notiz"] == "Ausnahme für Änne – synthetischer Test"
++        assert moved.count("BEGIN:VALARM") == moved.count("END:VALARM") == 1
++        assert "TRIGGER:-P1D" in moved
++        assert "RECURRENCE-ID;VALUE=DATE:20281205" in raw["Issue 947 cancelled"]
++        assert "STATUS:CANCELLED" in raw["Issue 947 cancelled"]
++        for role in ("moved", "cancelled"):
++            assert not any(line.startswith("RRULE:") for line in raw["Issue 947 " + role])
++        for role in ("master", "moved", "cancelled"):
++            assert ("X-ISSUE947-OPAQUE;X-ROLE=" + role + ":preserve-" + role
++                    in raw["Issue 947 " + role])
++        occurrences = m.termine_mit_wiederholungen(
++            result, datetime(2026, 12, 1), tage_zurueck=0, tage_vor=1140)
++        assert sorted((item["datum"], item["titel"]) for item in occurrences) == sorted(expected_dates)
++        if generation < 2:
++            exported = m.ics_schreiben_termine(result["termine"])
++            lines = exported.replace("\r\n ", "").splitlines()
++            assert lines.count("BEGIN:VEVENT") == lines.count("END:VEVENT") == 3
++            assert lines.count("UID:" + series_uid) == 3
++            assert lines.count("RECURRENCE-ID;VALUE=DATE:20271205") == 1
++            assert lines.count("RECURRENCE-ID;VALUE=DATE:20281205") == 1
++            assert lines.count("STATUS:CANCELLED") == 1
++            assert "magnolie-instanz-" not in exported
++            m.atomar_text_schreiben(str(path), exported, modus=0o600)
++
++
++def test_detached_file_keeps_unrelated_anniversary_and_category_controls(tmp_path):
++    fixture = Path(__file__).parent / "fixtures/ics-anniversary-detached.ics"
++    source = fixture.read_text(encoding="utf-8")
++    controls = []
++    for uid, fields in (
++            ("ordinary-yearly", "RRULE:FREQ=YEARLY\nX-MAGNOLIE-TYPE-ID:birthday\n"),
++            ("marker-only-legacy", "X-MAGNOLIE-TYPE-ID:birthday\n"),
++            ("category-only", "CATEGORIES:ANNIVERSARY\n")):
++        controls.append("BEGIN:VEVENT\nUID:" + uid + "\nSUMMARY:" + uid +
++            "\nDTSTART;VALUE=DATE:20261209\n" + fields + "END:VEVENT\n")
++    path = tmp_path / "mixed.ics"
++    path.write_bytes(source.replace("END:VCALENDAR", "".join(controls) +
++                                   "END:VCALENDAR").encode("utf-8"))
++    imported = m.import_rohdaten_lesen("ics", path.read_bytes(), path.name)
++    expected_anniversaries = {"ordinary-yearly", "marker-only-legacy"}
++    assert {item["uid"] for item in imported["jahrestage"]} == expected_anniversaries
++    assert len(imported["termine"]) == 4
++    assert {item["uid"] for item in imported["termine"] if item["titel"] ==
++            "category-only"} == {"category-only"}
++    # Export both actual sections independently, as the file UI does. A complex
++    # series elsewhere in the input must not disable genuine anniversaries.
++    for group in ("termine", "jahrestage"):
++        original_ids = {item["uid"] for item in imported[group]}
++        current = imported[group]
++        for generation in range(2):
++            path = tmp_path / (group + "-" + str(generation) + ".ics")
++            m.atomar_text_schreiben(str(path), getattr(m, "ics_schreiben_" + group)(current))
++            result = m.import_rohdaten_lesen("ics", path.read_bytes(), path.name)
++            assert {item["uid"] for item in result[group]} == original_ids
++            assert len(result[group]) == len(original_ids)
++            assert result["jahrestage" if group == "termine" else "termine"] == []
++            current = result[group]
++
++
+ def test_thunderbird_task_start_due_flags_and_midnight(tmp_path):
+     book = tmp_path / "local.sqlite"
+     with sqlite3.connect(book) as db:

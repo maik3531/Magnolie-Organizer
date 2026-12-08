@@ -1,0 +1,70 @@
+{
+  "base": "70a604472e15420cc06be216391fb8e9c52ca368",
+  "prior": "6f3cf31e5df56df5ca99a9ff6954ed796ebb78ab",
+  "findings": [
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt",
+      "kind": "unchanged preimage blob",
+      "current": "d2f613b8f82e269608c7b295ee2460f7208d6e0b"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt",
+      "kind": "unchanged preimage blob",
+      "current": "4987706805541482983d4c04cd4e1dcef927b312"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift",
+      "kind": "unchanged preimage blob",
+      "current": "d30b01d0efc1180bc227a0f1dfb8ba93f684f751"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift",
+      "kind": "unchanged preimage blob",
+      "current": "68e040489101b3cc946220d64e80e19442dd64ad"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/tools/check_calendar.py",
+      "kind": "unchanged preimage blob",
+      "current": "32c5d1cf3f44cdb79cf19b44a7fae58ee085da99"
+    },
+    {
+      "path": "magnolie-organizer-windows/ExchangeCodec.cs",
+      "kind": "unchanged preimage blob",
+      "current": "94cd39abe53ca3afa663af3c1dd36d2af9ec946b"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/CalendarAnniversaryDetachedTests.cs",
+      "kind": "new file; CI apply must verify absence"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/Program.cs",
+      "kind": "changed file: unique exact preimage and reverse text check",
+      "current": "c5c17b6e0cdc2fd4cf9dfe1a0392478d87d36b9d",
+      "start": 379
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/fixtures/ics-anniversary-detached.ics",
+      "kind": "new file; CI apply must verify absence"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "kind": "changed file: unique exact preimage and reverse text check",
+      "current": "5ec08fdab9522e57f990224458a2b97adf27fd9a",
+      "start": 3398
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics",
+      "kind": "new file; CI apply must verify absence"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_import_export_vertrag.py",
+      "kind": "unchanged preimage blob",
+      "current": "50e640f53aade35d6c586d1bf9e1b668e3cc40a3"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_native_import_regressions.py",
+      "kind": "unchanged preimage blob",
+      "current": "bf55f43bd0c84fb3c1aa45313bf8c2597d26721f"
+    }
+  ]
+}
