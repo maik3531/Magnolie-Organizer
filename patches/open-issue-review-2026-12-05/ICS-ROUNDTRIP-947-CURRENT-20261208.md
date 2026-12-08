@@ -11,3 +11,7 @@ Nächster Schritt: Mac-Ergebnis auf exaktem Kandidaten rücklesen, bei Fehler be
 ## Folgeprüfung 08.12.2026
 
 Mac-Job 147601801868: completed/cancelled, keine Schritte; Logabruf 404 BlobNotFound. Kein Compiler-/Testfehler nachgewiesen. Isolierter Windows-Workflow auf unverändertem Patch: [CI 48113304299](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48113304299/job/147643885189) @ 15505d4da1683306289b1bbb6ba0bce74070f67b; beim Rücklesen in_progress. Guard 48113304043 beide Jobs success. Windows-Quellprüfung noch ohne Ergebnis, keine Produktpatchänderung. [Fachstatus](https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7524504750).
+
+## Abschließende Windows-Quellprüfung
+
+CI 48113304299 Job 147643885189 completed/success; tatsächlicher Log gelesen. 0 Buildwarnungen/0 Fehler, sechs reguläre Testgruppen bestanden (1+3+1+1). Git-Patchprüfung und Fixture-Identität erfolgreich. [Logauszug](947-windows-48113304299.log), [Fachkommentar](https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7524556243). Mac/Tablet und native installierte Abnahmen offen; kein neuer Produktpatch. Eigene Teilreservierung beendet.

@@ -1,0 +1,23 @@
+2026-12-08T17:02:48.2814657Z if ((git rev-parse "HEAD:$p") -ne 'e77a793231992cc899b42fcc8b4d44f5540b6f45') { throw 'Unexpected patch blob' }
+2026-12-08T17:02:48.2815234Z git apply --check $p
+2026-12-08T17:02:48.2815473Z git apply $p
+2026-12-08T17:02:48.2815702Z git apply --reverse --check $p
+2026-12-08T17:02:48.2816070Z git diff --check
+2026-12-08T17:02:48.2817228Z if ((git hash-object magnolie-organizer-windows/tests/fixtures/ics-anniversary-detached.ics) -ne (git hash-object magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics)) { throw 'Fixture mismatch' }
+2026-12-08T17:03:46.8636920Z Build succeeded.
+2026-12-08T17:03:46.8637175Z     0 Warning(s)
+2026-12-08T17:03:49.7776186Z     0 Error(s)
+2026-12-08T17:03:49.7777605Z Magnolie CoreTests: 1 Gruppen
+2026-12-08T17:03:50.7198605Z   OK     ICS anniversary detached / file roundtrip / recurrence identity (#947) (0.94 s)
+2026-12-08T17:03:50.7199483Z CoreTests: 1/1 Gruppen bestanden.
+2026-12-08T17:03:52.2035292Z Magnolie CoreTests: 3 Gruppen
+2026-12-08T17:03:52.3908126Z   OK     Nextcloud ICS birthdays (0.18 s)
+2026-12-08T17:03:52.3977607Z   OK     Nextcloud ICS birthdays / edited last-February recurrence (0.01 s)
+2026-12-08T17:03:52.3986877Z   OK     Nextcloud ICS birthdays / reimport with detached override (0.00 s)
+2026-12-08T17:03:52.3988055Z CoreTests: 3/3 Gruppen bestanden.
+2026-12-08T17:03:53.7939356Z Magnolie CoreTests: 1 Gruppen
+2026-12-08T17:03:53.9880598Z   OK     ICS unfolding / actual codec / semantic compatibility (0.19 s)
+2026-12-08T17:03:53.9883479Z CoreTests: 1/1 Gruppen bestanden.
+2026-12-08T17:03:55.5115879Z Magnolie CoreTests: 1 Gruppen
+2026-12-08T17:03:56.0652037Z   OK     Reminder / School holiday sources / native ICS / restart (0.55 s)
+2026-12-08T17:03:56.0652882Z CoreTests: 1/1 Gruppen bestanden.
