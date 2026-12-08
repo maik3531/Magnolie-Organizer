@@ -20,3 +20,12 @@ Grenzen: keine absolute Multi-Datei-Atomarität bei Stromausfall; tatsächliche 
 ## Bestand
 
 108 offene Issues, 6 offene PRs (#960/#959/#957/#953/#952/#951), exakte REST-Nummerngleichheit zur Inventardatei. Release v2.0.34 Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 Beta. Notes v2.0.31 Direktrelease 1.0.22 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, Quelltag notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c. F-Droid 1.0.21/21 live, Store/Play nicht abrufbar. Kein Gesamtabschluss, keine Pause, kein Produkt-main-Merge.
+
+## Aktualisierung: korrigierter Kandidat und exakter Patch
+
+Windows-CI 48059066029 auf Erstkandidat 7b4bfb1: kompiliert, drei Manifestfälle bestanden, Sperrtest wegen UnauthorizedAccessException (statt erwarteter IOException) abgebrochen. Kein Rollbackerfolg daraus. [Kumulativer korrigierter Produktcommit](https://github.com/maik3531/Magnolie-Organizer/commit/4881a3677019e9e7df7c1f6660846d2987293eca), [Einzelpatch](https://github.com/maik3531/Magnolie-Organizer/blob/18288780549dcfc1ea9e6061ff41f9f72f345e7d/patches/codereview-272-locked-target-2026-12-08/272-extension-recovery.patch) (Git-Blob f660eca222721a33e32b249d8d9ffd89de392622); [isolierter CI-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48060311006) @ 18288780549dcfc1ea9e6061ff41f9f72f345e7d, beim Rücklesen in_progress. Enthält frühere Manifestkorrektur, Recovery vor Runtime-Vorbereitung, Besitzprüfung, Erstsetup-Abbruch und Negativfälle beschädigte Sicherung/fremde Zielbytes. Kein geprüfter neuer Patch vor grünem Nachweis, kein main-Merge, kein Release. Eigene begrenzte Reservierung in #272 bleibt für genau diese Prüfung aktiv. Der frühere Push löste zusätzlich reguläre Windows-CI aus; neue Probe enthält nur Patch/Reviewworkflow und vermeidet diesen Produktpfad-Trigger.
+
+Nächster konkreter Schritt: Zuerst Lauf 48060311006 @ 18288780549dcfc1ea9e6061ff41f9f72f345e7d und #272 rücklesen; bei Grün exakte Produktblobs und Regressionen auswerten, bei Rot korrigieren. Runtime-/Offline-/Provider-Readiness und Stromausfallgrenze getrennt offen. Vor jeder Fortsetzung aktuellen main, Release-Tags und Codex-Vermerke lesen. #595/#956 neue PRs wie nachfolgend dokumentiert; Inventar 108 offene Issues, 94 mindestens teilweise geprüft, sieben Nachfolger, sieben eigene Einzelprüfungen offen. Keine Gesamtpause.
+
+---
+
