@@ -1,0 +1,149 @@
+diff --git a/magnolie-organizer-windows/ManagedInternetAccounts.cs b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+--- a/magnolie-organizer-windows/ManagedInternetAccounts.cs
++++ b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+@@ -172,6 +172,16 @@
+             if (!File.Exists(Path.Combine(runtime, file))) throw new FileNotFoundException("The packaged account helper is incomplete.");
+         if (Directory.Exists(profile) && (File.GetAttributes(profile) & FileAttributes.ReparsePoint) != 0)
+             throw new InvalidDataException("Account profiles cannot be filesystem links.");
++        // Reject an invalid member of the packaged component set before touching
++        // any existing profile bytes or timestamps. StageExtension still checks
++        // its own source again at the actual write boundary.
++        var addonSources = new[]
++        {
++            (Source: Path.Combine(runtime, "magnolie-extensions", "tbsync@jobisoft.de.xpi"), Id: "tbsync@jobisoft.de"),
++            (Source: Path.Combine(runtime, "magnolie-extensions", "eas4tbsync@jobisoft.de.xpi"), Id: "eas4tbsync@jobisoft.de"),
++            (Source: bridgeXpi, Id: ThunderbirdBridge.ExtensionId)
++        };
++        foreach (var addon in addonSources) ReadExtensionVersion(addon.Source, addon.Id);
+         Directory.CreateDirectory(profile);
+         // Mark the newly owned directory before staging dependencies so an
+         // interrupted first setup can safely resume without touching other profiles.
+@@ -180,9 +190,8 @@
+         Directory.CreateDirectory(extensions);
+         if ((File.GetAttributes(extensions) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
+         var cachedVersions = CachedAddonVersions(profile);
+-        foreach (var id in new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de" })
+-            StageExtension(Path.Combine(runtime, "magnolie-extensions", id + ".xpi"), Path.Combine(extensions, id + ".xpi"), id, cachedVersions);
+-        StageExtension(bridgeXpi, Path.Combine(extensions, ThunderbirdBridge.ExtensionId + ".xpi"), ThunderbirdBridge.ExtensionId, cachedVersions);
++        foreach (var addon in addonSources)
++            StageExtension(addon.Source, Path.Combine(extensions, addon.Id + ".xpi"), addon.Id, cachedVersions);
+         var preferences = new Dictionary<string, object>
+         {
+             ["extensions.magnolie.managed"] = true,
+@@ -226,7 +235,7 @@
+         return result;
+     }
+ 
+-    private static void StageExtension(string source, string destination, string expectedId, IReadOnlyDictionary<string, string> cachedVersions)
++    private static string ReadExtensionVersion(string source, string expectedId)
+     {
+         using var archive = ZipFile.OpenRead(source);
+         var entry = archive.GetEntry("manifest.json") ?? throw new InvalidDataException("Account extension manifest is missing.");
+@@ -236,6 +245,12 @@
+         if (manifest["browser_specific_settings"]?["gecko"]?["id"]?.GetValue<string>() != expectedId ||
+             manifest["version"]?.GetValue<string>() is not { Length: > 0 and <= 128 } version)
+             throw new InvalidDataException("Unexpected account extension identity.");
++        return version;
++    }
++
++    private static void StageExtension(string source, string destination, string expectedId, IReadOnlyDictionary<string, string> cachedVersions)
++    {
++        var version = ReadExtensionVersion(source, expectedId);
+         static byte[] Digest(string path) { using var input = File.OpenRead(path); return SHA256.HashData(input); }
+         var exists = File.Exists(destination);
+         if (exists && (File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0)
+diff --git a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+--- a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
++++ b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+@@ -24,6 +24,7 @@
+     {
+         ProfileScopeDoesNotAcquireSharedAccounts();
+         ManagedAccountRuntimePolicyTests.Run();
++        ManagedAccountComponentSetTests.Run();
+         var root = Path.Combine(Path.GetTempPath(), "magnolie-account-profile-" + Guid.NewGuid().ToString("N"));
+         Directory.CreateDirectory(root);
+         try
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs b/magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs
+@@ -0,0 +1,79 @@
++using System.IO.Compression;
++using System.Text.Json.Nodes;
++using System.Security.Cryptography;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class ManagedAccountComponentSetTests
++{
++    private static void Addon(string path, string id, string version)
++    {
++        using var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
++        using var archive = new ZipArchive(file, ZipArchiveMode.Create);
++        using var writer = new StreamWriter(archive.CreateEntry("manifest.json").Open());
++        writer.Write(new JsonObject { ["version"] = version,
++            ["browser_specific_settings"] = new JsonObject { ["gecko"] = new JsonObject { ["id"] = id } } }.ToJsonString());
++    }
++
++    private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
++
++    private static bool Case(string invalid)
++    {
++        var root = Path.Combine(Path.GetTempPath(), "magnolie-272-" + Guid.NewGuid().ToString("N"));
++        var runtime = Path.Combine(root, "runtime");
++        var bundled = Path.Combine(runtime, "magnolie-extensions");
++        var profile = Path.Combine(root, "profile");
++        var bridge = Path.Combine(root, "bridge.xpi");
++        string[] ids = ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", ThunderbirdBridge.ExtensionId];
++        string[] sources = [Path.Combine(bundled, ids[0] + ".xpi"), Path.Combine(bundled, ids[1] + ".xpi"), bridge];
++        string[] destinations = ids.Select(id => Path.Combine(profile, "extensions", id + ".xpi")).ToArray();
++        try
++        {
++            Directory.CreateDirectory(bundled);
++            File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "fixture");
++            File.WriteAllText(Path.Combine(runtime, "runtime.json"), "fixture");
++            for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "1.0");
++            ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
++            var account = Path.Combine(profile, "keep-account-data");
++            File.WriteAllText(account, "SYNTHETIC ACCOUNT DATA");
++            var marker = Path.Combine(profile, "magnolie-managed.json");
++            var prefs = Path.Combine(profile, "user.js");
++            var oldHashes = destinations.Select(Hash).ToArray();
++            var oldStamps = destinations.Select(File.GetLastWriteTimeUtc).ToArray();
++            var oldMarker = Hash(marker);
++            var oldPrefs = Hash(prefs);
++
++            for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "2.0");
++            if (invalid == "provider") Addon(sources[1], "wrong@example.invalid", "2.0");
++            if (invalid == "bridge") Addon(sources[2], "wrong@example.invalid", "2.0");
++            bool rejected = false;
++            try { ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de"); }
++            catch (InvalidDataException ex) when (ex.Message == "Unexpected account extension identity.") { rejected = true; }
++            var changed = destinations.Select((d, i) => Hash(d) != oldHashes[i]).ToArray();
++            var stampChanged = destinations.Select((d, i) => File.GetLastWriteTimeUtc(d) != oldStamps[i]).ToArray();
++            var accountPreserved = File.ReadAllText(account) == "SYNTHETIC ACCOUNT DATA" && Hash(marker) == oldMarker && Hash(prefs) == oldPrefs;
++            bool valid;
++            if (invalid == "none")
++            {
++                valid = !rejected && accountPreserved && destinations.Select(Hash).SequenceEqual(sources.Select(Hash)) && changed.All(x => x);
++                var stamps = destinations.Select(File.GetLastWriteTimeUtc).ToArray();
++                ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
++                valid &= destinations.Select(File.GetLastWriteTimeUtc).SequenceEqual(stamps) && destinations.Select(Hash).SequenceEqual(sources.Select(Hash));
++            }
++            else
++            {
++                valid = rejected && accountPreserved && changed.All(x => !x) && stampChanged.All(x => !x);
++            }
++            Console.WriteLine($"272 CASE {invalid}: rejected={rejected}, changed={string.Join(",", changed)}, stampChanged={string.Join(",", stampChanged)}, accountPreserved={accountPreserved}, expected={valid}");
++            return valid;
++        }
++        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
++    }
++
++    internal static void Run()
++    {
++        var results = new[] { Case("provider"), Case("bridge"), Case("none") };
++        TestAssert.That(results.All(x => x), "Invalid component set modified an existing profile, or valid set/retry failed.");
++    }
++}

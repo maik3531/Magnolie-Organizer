@@ -1,0 +1,45 @@
+name: Review 272 locked target evidence
+on:
+  push:
+    branches:
+      - 'review/272-locked-target-probe-20261208'
+    paths:
+      - 'patches/codereview-272-locked-target-2026-12-08/**'
+      - '.github/workflows/review-272-locked-target.yml'
+permissions:
+  contents: read
+jobs:
+  locked-target:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Compare original and previously preflighted product on locked destinations
+        shell: pwsh
+        run: |
+          $actual = git hash-object magnolie-organizer-windows/ManagedInternetAccounts.cs
+          if ($actual -ne "ff95f4af7c1cb2ad1074fb3fb6689d3a518d5078") { throw "Unexpected source blob $actual" }
+          Copy-Item "patches/codereview-272-locked-target-2026-12-08/LockedTargetProbe272.cs" "magnolie-organizer-windows/tests/LockedTargetProbe272.cs"
+          $program = "magnolie-organizer-windows/tests/Program.cs"
+          $source = [IO.File]::ReadAllText((Resolve-Path $program))
+          $anchor = "using MagnolieOrganizer.Windows.Tests;"
+          if (-not $source.StartsWith($anchor)) { throw "Test entry point changed" }
+          $source = $source.Insert($anchor.Length, "`nif (args.Length == 1 && args[0] == `"--review-272-locked`") { return LockedTargetProbe272.Run(); }`n")
+          [IO.File]::WriteAllText((Resolve-Path $program), $source)
+          Write-Host "272 ORIGINAL LOCKED TARGET"
+          dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release -- --review-272-locked
+          if ($LASTEXITCODE -ne 0) { throw "Original observation differs" }
+          git apply --check "patches/codereview-272-locked-target-2026-12-08/prior-preflight.patch"
+          if ($LASTEXITCODE -ne 0) { throw "Prior patch check failed" }
+          git apply "patches/codereview-272-locked-target-2026-12-08/prior-preflight.patch"
+          if ($LASTEXITCODE -ne 0) { throw "Prior patch apply failed" }
+          $actual = git hash-object magnolie-organizer-windows/ManagedInternetAccounts.cs
+          if ($actual -ne "abf9b0166c2a67bdcadee7be9918eb1628c04644") { throw "Unexpected preflighted blob $actual" }
+          Write-Host "272 PREFLIGHTED LOCKED TARGET"
+          dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release -- --review-272-locked
+          if ($LASTEXITCODE -ne 0) { throw "Preflighted observation differs" }
