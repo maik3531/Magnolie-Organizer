@@ -1,0 +1,300 @@
+{
+  "date": "2026-12-08",
+  "fixturePath": "magnolie-organizer/pruefungen/fixtures/openholidays-schulferien-bw-2026.ics",
+  "fixtureBlob": "5c6cbcef34efd07b094645355923593518fe8762",
+  "environment": "V8 isolate; original bounded pure JS functions; independent narrow fixture field extraction; region and translation doubles; no import, native notification or GUI execution",
+  "results": [
+    {
+      "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "3f2420aaedaf2c09973a8ae5ed0c4ce3ad7f587e",
+      "count": 7,
+      "school": 7,
+      "rows": [
+        {
+          "title": "Weihnachtsferien (BW)",
+          "start": "2025-12-22",
+          "end": "2026-01-05",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Osterferien (BW)",
+          "start": "2026-03-30",
+          "end": "2026-04-11",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Pfingstferien (BW)",
+          "start": "2026-05-26",
+          "end": "2026-06-05",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Sommerferien (BW)",
+          "start": "2026-07-30",
+          "end": "2026-09-12",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Herbstferien (BW)",
+          "start": "2026-10-26",
+          "end": "2026-10-30",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Reformationsfest (BW)",
+          "start": "2026-10-31",
+          "end": "2026-10-31",
+          "syncClassified": false,
+          "fileClassified": false
+        },
+        {
+          "title": "Weihnachtsferien (BW)",
+          "start": "2026-12-23",
+          "end": "2027-01-09",
+          "syncClassified": true,
+          "fileClassified": false
+        }
+      ],
+      "privateSameTitleClassified": true,
+      "privateTimedClassified": false,
+      "privateWithSchoolCategoryClassified": true,
+      "distinctSourceRegionSameDisplayKey": true,
+      "checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "78b24898c9c254d19c5447cb1540ac8a271a9031",
+      "count": 7,
+      "school": 7,
+      "rows": [
+        {
+          "title": "Weihnachtsferien (BW)",
+          "start": "2025-12-22",
+          "end": "2026-01-05",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Osterferien (BW)",
+          "start": "2026-03-30",
+          "end": "2026-04-11",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Pfingstferien (BW)",
+          "start": "2026-05-26",
+          "end": "2026-06-05",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Sommerferien (BW)",
+          "start": "2026-07-30",
+          "end": "2026-09-12",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Herbstferien (BW)",
+          "start": "2026-10-26",
+          "end": "2026-10-30",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Reformationsfest (BW)",
+          "start": "2026-10-31",
+          "end": "2026-10-31",
+          "syncClassified": false,
+          "fileClassified": false
+        },
+        {
+          "title": "Weihnachtsferien (BW)",
+          "start": "2026-12-23",
+          "end": "2027-01-09",
+          "syncClassified": true,
+          "fileClassified": false
+        }
+      ],
+      "privateSameTitleClassified": true,
+      "privateTimedClassified": false,
+      "privateWithSchoolCategoryClassified": true,
+      "distinctSourceRegionSameDisplayKey": true,
+      "checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "count": 7,
+      "school": 7,
+      "rows": [
+        {
+          "title": "Weihnachtsferien (BW)",
+          "start": "2025-12-22",
+          "end": "2026-01-05",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Osterferien (BW)",
+          "start": "2026-03-30",
+          "end": "2026-04-11",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Pfingstferien (BW)",
+          "start": "2026-05-26",
+          "end": "2026-06-05",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Sommerferien (BW)",
+          "start": "2026-07-30",
+          "end": "2026-09-12",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Herbstferien (BW)",
+          "start": "2026-10-26",
+          "end": "2026-10-30",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Reformationsfest (BW)",
+          "start": "2026-10-31",
+          "end": "2026-10-31",
+          "syncClassified": false,
+          "fileClassified": false
+        },
+        {
+          "title": "Weihnachtsferien (BW)",
+          "start": "2026-12-23",
+          "end": "2027-01-09",
+          "syncClassified": true,
+          "fileClassified": false
+        }
+      ],
+      "privateSameTitleClassified": true,
+      "privateTimedClassified": false,
+      "privateWithSchoolCategoryClassified": true,
+      "distinctSourceRegionSameDisplayKey": true,
+      "checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "count": 7,
+      "school": 7,
+      "rows": [
+        {
+          "title": "Weihnachtsferien (BW)",
+          "start": "2025-12-22",
+          "end": "2026-01-05",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Osterferien (BW)",
+          "start": "2026-03-30",
+          "end": "2026-04-11",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Pfingstferien (BW)",
+          "start": "2026-05-26",
+          "end": "2026-06-05",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Sommerferien (BW)",
+          "start": "2026-07-30",
+          "end": "2026-09-12",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Herbstferien (BW)",
+          "start": "2026-10-26",
+          "end": "2026-10-30",
+          "syncClassified": true,
+          "fileClassified": false
+        },
+        {
+          "title": "Reformationsfest (BW)",
+          "start": "2026-10-31",
+          "end": "2026-10-31",
+          "syncClassified": false,
+          "fileClassified": false
+        },
+        {
+          "title": "Weihnachtsferien (BW)",
+          "start": "2026-12-23",
+          "end": "2027-01-09",
+          "syncClassified": true,
+          "fileClassified": false
+        }
+      ],
+      "privateSameTitleClassified": true,
+      "privateTimedClassified": false,
+      "privateWithSchoolCategoryClassified": true,
+      "distinctSourceRegionSameDisplayKey": true,
+      "checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}
