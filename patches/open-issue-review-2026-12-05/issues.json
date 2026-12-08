@@ -416,20 +416,24 @@
       "number": 275,
       "title": "Internetkonten: Offlinebetrieb, erforderliche Anmeldung und Providerfehler einheitlich führen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/275",
-      "updated": "2026-12-05T18:44:19Z",
-      "comments": 4,
+      "updated": "2026-12-08T08:19:20Z",
+      "comments": 6,
       "priority": "P1",
-      "status": "Weiterhin relevant – Pending-/Statusabbruch auf Windows 2.0.34/main reproduziert, enger Korrekturpatch geprüft geliefert; vollständiger Offline-/Auth-/Providervertrag offen",
-      "next": "Teilpatch übernehmen/integriert prüfen (JSDOM und native Störungs-/Readback-Matrix); providergetrennte Statusprojektion, Offline/Auth, Idle-Erholung, Abbruch bei Dauerstörung und generischen Statusfehlertext weiterführen; Warmstartfix nicht wiederholen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7443272773",
+      "status": "Weiterhin relevant: P1 Runtime-/Pending-Statusabbruch auf Windows 2.0.34/main reproduziert, kumulativer Teilpatch geliefert (ersetzt früheren Pending-Retry-Patch), vollständiger Offline-/Auth-/Providervertrag offen",
+      "next": "Kumulativen Patch einmal anwenden, ältere Pending-Lieferung nicht zusätzlich anwenden. Integrierte JSDOM-/native Störungs-/Readback-Matrix; providergetrennte Statusprojektion, Offline/Auth, Idle-Erholung, fehlende Antwort/Abbruch bei Dauerstörung und generischen Statusfehlertext weiterführen; #272 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7510728890",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Historischen Warmstartfix nicht nochmals entwickeln. Kein vollständiger Folgepatch für den noch offenen einheitlichen Kontenablauf.",
-        "remaining": "Offline/DNS/Timeout von erforderlicher Anmeldung unterscheiden; echte Teilproviderbereitstellung/Abbruch/Wiederverbindung/Readback."
+        "patch": "Kumulativer Teilpatch https://github.com/maik3531/Magnolie-Organizer/blob/0913c2617f01c3948e266e98173d19e57c6a2a7a/patches/open-issue-review-2026-12-05/275-runtime-retry.patch ersetzt 05.12. Pending-Retry-Patch, keine doppelte Anwendung; noch nicht in main.",
+        "remaining": "Kumulativen Patch einmal anwenden, ältere Pending-Lieferung nicht zusätzlich anwenden. Integrierte JSDOM-/native Störungs-/Readback-Matrix; providergetrennte Statusprojektion, Offline/Auth, Idle-Erholung, fehlende Antwort/Abbruch bei Dauerstörung und generischen Statusfehlertext weiterführen; #272 getrennt."
       },
-      "review_level": "Aktueller Quell-/Methodenvergleich plus V8 8/15→15/15 je Pin und 5/5 kontrollierte Brückenfälle; DOM/native Abnahme offen",
-      "ownership": "eigener Teilumfang am 05.12. geprüft übergeben; keine aktive Reservierung aus diesem Lauf",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/70debad77b68ad91919f32d9eda3e597397b4649/patches/account-status-retry-275-20261205/account-status-retry.patch"
+      "review_level": "V8-Originalcallback und Statusausdruck je Pin 4/15→15/15 neue Bedingungen, zusätzlich 15/15 alte Pending-Bedingungen pro Pin am kumulativen Kandidaten; 2/2 Hunks je Pin vorwärts/rückwärts textgeprüft; keine native Abnahme",
+      "ownership": "Eigene Teilreservierung 7510644647 beendet; neuer Patch direkt im Fachissue rückgelesen; vor Weiterarbeit neu lesen",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/70debad77b68ad91919f32d9eda3e597397b4649/patches/account-status-retry-275-20261205/account-status-retry.patch",
+      "review_date": "2026-12-08",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7510728890"
     },
     {
       "number": 276,
