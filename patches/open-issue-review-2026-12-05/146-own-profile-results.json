@@ -1,0 +1,426 @@
+[
+  {
+    "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "3f2420aaedaf2c09973a8ae5ed0c4ce3ad7f587e",
+    "before": [
+      {
+        "name": "unavailable expires on next existing request",
+        "pass": false
+      },
+      {
+        "name": "negative cache suppresses requests until deadline",
+        "pass": true
+      },
+      {
+        "name": "successful reread preserves manual data and caches",
+        "pass": false
+      },
+      {
+        "name": "malformed success cannot poison cache",
+        "pass": false
+      },
+      {
+        "name": "explicit force bypasses unavailable cache",
+        "pass": true
+      },
+      {
+        "name": "ordinary failure retries",
+        "pass": true
+      },
+      {
+        "name": "successful read remains cached",
+        "pass": true
+      },
+      {
+        "name": "pending duplicate suppressed",
+        "pass": true
+      },
+      {
+        "name": "wrong request cannot mutate",
+        "pass": true
+      },
+      {
+        "name": "locked book does not read",
+        "pass": true
+      },
+      {
+        "name": "unready peer does not read",
+        "pass": true
+      },
+      {
+        "name": "book switch ignores old response",
+        "pass": true
+      }
+    ],
+    "after": [
+      {
+        "name": "unavailable expires on next existing request",
+        "pass": true
+      },
+      {
+        "name": "negative cache suppresses requests until deadline",
+        "pass": true
+      },
+      {
+        "name": "successful reread preserves manual data and caches",
+        "pass": true
+      },
+      {
+        "name": "malformed success cannot poison cache",
+        "pass": true
+      },
+      {
+        "name": "explicit force bypasses unavailable cache",
+        "pass": true
+      },
+      {
+        "name": "ordinary failure retries",
+        "pass": true
+      },
+      {
+        "name": "successful read remains cached",
+        "pass": true
+      },
+      {
+        "name": "pending duplicate suppressed",
+        "pass": true
+      },
+      {
+        "name": "wrong request cannot mutate",
+        "pass": true
+      },
+      {
+        "name": "locked book does not read",
+        "pass": true
+      },
+      {
+        "name": "unready peer does not read",
+        "pass": true
+      },
+      {
+        "name": "book switch ignores old response",
+        "pass": true
+      }
+    ],
+    "contextRoundtrip": true
+  },
+  {
+    "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "78b24898c9c254d19c5447cb1540ac8a271a9031",
+    "before": [
+      {
+        "name": "unavailable expires on next existing request",
+        "pass": false
+      },
+      {
+        "name": "negative cache suppresses requests until deadline",
+        "pass": true
+      },
+      {
+        "name": "successful reread preserves manual data and caches",
+        "pass": false
+      },
+      {
+        "name": "malformed success cannot poison cache",
+        "pass": false
+      },
+      {
+        "name": "explicit force bypasses unavailable cache",
+        "pass": true
+      },
+      {
+        "name": "ordinary failure retries",
+        "pass": true
+      },
+      {
+        "name": "successful read remains cached",
+        "pass": true
+      },
+      {
+        "name": "pending duplicate suppressed",
+        "pass": true
+      },
+      {
+        "name": "wrong request cannot mutate",
+        "pass": true
+      },
+      {
+        "name": "locked book does not read",
+        "pass": true
+      },
+      {
+        "name": "unready peer does not read",
+        "pass": true
+      },
+      {
+        "name": "book switch ignores old response",
+        "pass": true
+      }
+    ],
+    "after": [
+      {
+        "name": "unavailable expires on next existing request",
+        "pass": true
+      },
+      {
+        "name": "negative cache suppresses requests until deadline",
+        "pass": true
+      },
+      {
+        "name": "successful reread preserves manual data and caches",
+        "pass": true
+      },
+      {
+        "name": "malformed success cannot poison cache",
+        "pass": true
+      },
+      {
+        "name": "explicit force bypasses unavailable cache",
+        "pass": true
+      },
+      {
+        "name": "ordinary failure retries",
+        "pass": true
+      },
+      {
+        "name": "successful read remains cached",
+        "pass": true
+      },
+      {
+        "name": "pending duplicate suppressed",
+        "pass": true
+      },
+      {
+        "name": "wrong request cannot mutate",
+        "pass": true
+      },
+      {
+        "name": "locked book does not read",
+        "pass": true
+      },
+      {
+        "name": "unready peer does not read",
+        "pass": true
+      },
+      {
+        "name": "book switch ignores old response",
+        "pass": true
+      }
+    ],
+    "contextRoundtrip": true
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "before": [
+      {
+        "name": "unavailable expires on next existing request",
+        "pass": false
+      },
+      {
+        "name": "negative cache suppresses requests until deadline",
+        "pass": true
+      },
+      {
+        "name": "successful reread preserves manual data and caches",
+        "pass": false
+      },
+      {
+        "name": "malformed success cannot poison cache",
+        "pass": false
+      },
+      {
+        "name": "explicit force bypasses unavailable cache",
+        "pass": true
+      },
+      {
+        "name": "ordinary failure retries",
+        "pass": true
+      },
+      {
+        "name": "successful read remains cached",
+        "pass": true
+      },
+      {
+        "name": "pending duplicate suppressed",
+        "pass": true
+      },
+      {
+        "name": "wrong request cannot mutate",
+        "pass": true
+      },
+      {
+        "name": "locked book does not read",
+        "pass": true
+      },
+      {
+        "name": "unready peer does not read",
+        "pass": true
+      },
+      {
+        "name": "book switch ignores old response",
+        "pass": true
+      }
+    ],
+    "after": [
+      {
+        "name": "unavailable expires on next existing request",
+        "pass": true
+      },
+      {
+        "name": "negative cache suppresses requests until deadline",
+        "pass": true
+      },
+      {
+        "name": "successful reread preserves manual data and caches",
+        "pass": true
+      },
+      {
+        "name": "malformed success cannot poison cache",
+        "pass": true
+      },
+      {
+        "name": "explicit force bypasses unavailable cache",
+        "pass": true
+      },
+      {
+        "name": "ordinary failure retries",
+        "pass": true
+      },
+      {
+        "name": "successful read remains cached",
+        "pass": true
+      },
+      {
+        "name": "pending duplicate suppressed",
+        "pass": true
+      },
+      {
+        "name": "wrong request cannot mutate",
+        "pass": true
+      },
+      {
+        "name": "locked book does not read",
+        "pass": true
+      },
+      {
+        "name": "unready peer does not read",
+        "pass": true
+      },
+      {
+        "name": "book switch ignores old response",
+        "pass": true
+      }
+    ],
+    "contextRoundtrip": true
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "before": [
+      {
+        "name": "unavailable expires on next existing request",
+        "pass": false
+      },
+      {
+        "name": "negative cache suppresses requests until deadline",
+        "pass": true
+      },
+      {
+        "name": "successful reread preserves manual data and caches",
+        "pass": false
+      },
+      {
+        "name": "malformed success cannot poison cache",
+        "pass": false
+      },
+      {
+        "name": "explicit force bypasses unavailable cache",
+        "pass": true
+      },
+      {
+        "name": "ordinary failure retries",
+        "pass": true
+      },
+      {
+        "name": "successful read remains cached",
+        "pass": true
+      },
+      {
+        "name": "pending duplicate suppressed",
+        "pass": true
+      },
+      {
+        "name": "wrong request cannot mutate",
+        "pass": true
+      },
+      {
+        "name": "locked book does not read",
+        "pass": true
+      },
+      {
+        "name": "unready peer does not read",
+        "pass": true
+      },
+      {
+        "name": "book switch ignores old response",
+        "pass": true
+      }
+    ],
+    "after": [
+      {
+        "name": "unavailable expires on next existing request",
+        "pass": true
+      },
+      {
+        "name": "negative cache suppresses requests until deadline",
+        "pass": true
+      },
+      {
+        "name": "successful reread preserves manual data and caches",
+        "pass": true
+      },
+      {
+        "name": "malformed success cannot poison cache",
+        "pass": true
+      },
+      {
+        "name": "explicit force bypasses unavailable cache",
+        "pass": true
+      },
+      {
+        "name": "ordinary failure retries",
+        "pass": true
+      },
+      {
+        "name": "successful read remains cached",
+        "pass": true
+      },
+      {
+        "name": "pending duplicate suppressed",
+        "pass": true
+      },
+      {
+        "name": "wrong request cannot mutate",
+        "pass": true
+      },
+      {
+        "name": "locked book does not read",
+        "pass": true
+      },
+      {
+        "name": "unready peer does not read",
+        "pass": true
+      },
+      {
+        "name": "book switch ignores old response",
+        "pass": true
+      }
+    ],
+    "contextRoundtrip": true
+  }
+]

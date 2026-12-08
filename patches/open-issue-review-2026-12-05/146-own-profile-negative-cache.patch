@@ -1,0 +1,70 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -21463,11 +21463,11 @@
+       peer.capabilities?.items?.device_status?.versions?.includes(7));
+     if (peers.length !== 1 || gesperrt) { fallback(); return; }
+     const peer = peers[0], key = peer.device_id + ":" + peer.fingerprint;
+-    const gelesen = eigenesProfilTelefonGelesen.get(DATEN) || new Set();
+-    eigenesProfilTelefonGelesen.set(DATEN, gelesen);
+-    if (force) gelesen.delete(key);
+-    if (peer.contacts_read_available === false) { fallback(); return; }
+-    if (gelesen.has(key) || eigenesProfilTelefonAnfrage) { fallback(); return; }
++    const gelesen = eigenesProfilTelefonGelesen.get(DATEN) || new Map();
++    eigenesProfilTelefonGelesen.set(DATEN, gelesen);
++    if (force) gelesen.delete(key);
++    if (peer.contacts_read_available === false) { fallback(); return; }
++    if ((gelesen.get(key) ?? 0) > performance.now() || eigenesProfilTelefonAnfrage) { fallback(); return; }
+     const requestId = crypto.randomUUID();
+     const request = { requestId, peer: peer.device_id, fingerprint: peer.fingerprint, data: DATEN, profile: DATEN.eigenesProfil, fallback, gelesen, key };
+     request.timer = setTimeout(() => {
+@@ -37567,8 +37567,12 @@
+       clearTimeout(request.timer); eigenesProfilTelefonAnfrage = null;
+       const peer = telefonStand?.peers?.find(value => value.device_id === request.peer);
+       if (DATEN !== request.data || DATEN.eigenesProfil !== request.profile || gesperrt || !peer?.own_device || !peer.remote_own_device || peer.fingerprint !== request.fingerprint) return;
+-      if (result.ok || result.state === "unavailable") request.gelesen.add(request.key);
+-      if (result.ok && result.fingerprint === request.fingerprint && result.data) {
++      const validProfile = result.ok && result.fingerprint === request.fingerprint && result.data;
++      if (validProfile) request.gelesen.set(request.key, Infinity);
++      // An unavailable provider can become readable later; reuse existing status events only.
++      else if (!result.ok && result.state === "unavailable")
++        request.gelesen.set(request.key, performance.now() + 5 * 60 * 1000);
++      if (validProfile) {
+         const context = eigenesProfilTelefonKontext;
+         if (context?.form.isConnected && context.data === DATEN && context.profile === DATEN.eigenesProfil) context.merge(result.data);
+         const draft = context?.form.isConnected && context.data === DATEN ? null : DATEN.eigenesProfil?.data;
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -21106,11 +21106,11 @@
+       peer.capabilities?.items?.device_status?.versions?.includes(7));
+     if (peers.length !== 1 || gesperrt) { fallback(); return; }
+     const peer = peers[0], key = peer.device_id + ":" + peer.fingerprint;
+-    const gelesen = eigenesProfilTelefonGelesen.get(DATEN) || new Set();
+-    eigenesProfilTelefonGelesen.set(DATEN, gelesen);
+-    if (force) gelesen.delete(key);
+-    if (peer.contacts_read_available === false) { fallback(); return; }
+-    if (gelesen.has(key) || eigenesProfilTelefonAnfrage) { fallback(); return; }
++    const gelesen = eigenesProfilTelefonGelesen.get(DATEN) || new Map();
++    eigenesProfilTelefonGelesen.set(DATEN, gelesen);
++    if (force) gelesen.delete(key);
++    if (peer.contacts_read_available === false) { fallback(); return; }
++    if ((gelesen.get(key) ?? 0) > performance.now() || eigenesProfilTelefonAnfrage) { fallback(); return; }
+     const requestId = crypto.randomUUID();
+     const request = { requestId, peer: peer.device_id, fingerprint: peer.fingerprint, data: DATEN, profile: DATEN.eigenesProfil, fallback, gelesen, key };
+     request.timer = setTimeout(() => {
+@@ -36341,8 +36341,12 @@
+       clearTimeout(request.timer); eigenesProfilTelefonAnfrage = null;
+       const peer = telefonStand?.peers?.find(value => value.device_id === request.peer);
+       if (DATEN !== request.data || DATEN.eigenesProfil !== request.profile || gesperrt || !peer?.own_device || !peer.remote_own_device || peer.fingerprint !== request.fingerprint) return;
+-      if (result.ok || result.state === "unavailable") request.gelesen.add(request.key);
+-      if (result.ok && result.fingerprint === request.fingerprint && result.data) {
++      const validProfile = result.ok && result.fingerprint === request.fingerprint && result.data;
++      if (validProfile) request.gelesen.set(request.key, Infinity);
++      // An unavailable provider can become readable later; reuse existing status events only.
++      else if (!result.ok && result.state === "unavailable")
++        request.gelesen.set(request.key, performance.now() + 5 * 60 * 1000);
++      if (validProfile) {
+         const context = eigenesProfilTelefonKontext;
+         if (context?.form.isConnected && context.data === DATEN && context.profile === DATEN.eigenesProfil) context.merge(result.data);
+         const draft = context?.form.isConnected && context.data === DATEN ? null : DATEN.eigenesProfil?.data;
