@@ -794,19 +794,22 @@
       "number": 441,
       "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
-      "updated": "2026-12-08T09:46:40Z",
-      "comments": 3,
+      "updated": "2026-12-08T10:21:15Z",
+      "comments": 5,
       "priority": "P1",
-      "status": "Teilpatch geliefert: Legacy-Nicht-Geburtstags-Jahrestage im bisherigen Guard übergangen; neuer enger Vorab-Schutz hostgeprüft, vollständiger typisierter Sync fehlt",
-      "next": "Vollprodukt-Pytest ausführen; sichere Abgrenzung ungebundener Legacy-Geburtstage und typisierten Scope mit Quellen-/UID-/Ressourcen-/ETag-/Baseline-/Tombstone-/SaveACK-Bindung entwickeln; bestehende Sperre erhalten. Windows separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7512993970",
+      "status": "Kumulativer Teilpatch geliefert und im echten Python-Produktpfad geprüft: Legacy-Nicht-Geburtstags-Jahrestage und Legacy-Geburtstage ohne jegliche lokale Kontaktbindung vorab gesperrt; vollständiger typisierter Sync fehlt",
+      "next": "Genaue Quellen-/UID-/Ressourcen-/Datumsbindung bei vorhandenen, aber nicht passenden Kontaktgeburtstagen und vollständigen typisierten Scope mit ETag/Baseline/Tombstone/SaveACK entwickeln; bestehenden Cleanup-/Recoverypfad erhalten. Windows separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7513834961",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Teilpatch 08.12.2026: https://github.com/maik3531/Magnolie-Organizer/blob/e49c3b05d9f4d2e287a7231ef5f4e0b16d68b470/patches/open-issue-review-2026-12-05/441-legacy-anniversary-guard.patch (Blob b0db5d534bba38383fa8ca5b5ab5bcd09567f94b). Kein vollständiger Jahrestags-Orchestrierungspatch.",
-        "remaining": "Vollproduktregressionen, ungebundene Legacy-Geburtstage, typisierter Scope mit UID/ETag/Baseline, Änderungen/Konflikten/Tombstones, Ressourcengeschwistern und durable SaveACK; native/Live-Abnahme."
+        "patch": "Kumulativer Teilpatch 08.12.2026: https://github.com/maik3531/Magnolie-Organizer/commit/52376279bfe714863da8586dcdff91d01e134b5b.patch (Produktblob 13741bdc0722a687c015672f774cd4debc4569e1, Testblob 39e6cd7cd5d3d6094c9cfe5be5af66c9007c9c2f); ersetzt vorherigen e49c3b05-Patch vollständig. Kein vollständiger Jahrestags-Orchestrierungspatch.",
+        "remaining": "Genaue UID/Quelle/Datum bei vorhandener anderer Kontaktbindung, typisierter Scope mit ETag/Baseline/Änderungen/Konflikten/Tombstones/Ressourcengeschwistern/durable SaveACK und native/Live-Abnahme."
       },
-      "review_level": "Vollständige Orchestrierungs-/Parserklassifikation auf Release und main textgleich; kontrollierte Guard-Methodenprobe 8/14→14/14, 2 Hunks je Pin vorwärts/rückwärts textgeprüft; 10 neue Produkt-Pytest-Fälle noch nicht ausgeführt.",
-      "ownership": "Eigene Teilreservierung nach Lieferung 08.12. beendet; #958 separat reserviert; keine konkurrierende Arbeit."
+      "review_level": "Release/main: vollständige Orchestrierung und Parser-/Cleanup-Methoden textidentisch; GitHub Ubuntu/Python 3.12: 14/14 erwartete Rotfälle auf main, 66/66 tatsächliche Produktpfad-/Cleanup-/Recovery-Pytests am Kandidaten; 2/2 Repositoryguard-Jobs; keine native/Live-/Release-Checkout-Abnahme.",
+      "ownership": "Eigene Teilreservierung nach Lieferung 08.12. beendet; #958 separat reserviert; keine konkurrierende Arbeit.",
+      "review_date": "2026-12-08",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 449,
