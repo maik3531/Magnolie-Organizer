@@ -1,0 +1,15 @@
+PASS legacy wedding: blocked=True expected=True
+PASS legacy work type-id: blocked=True expected=True
+PASS legacy death: blocked=True expected=True
+PASS legacy custom: blocked=True expected=True
+PASS legacy other: blocked=True expected=True
+PASS mixed typed and legacy birthday: blocked=True expected=True
+PASS explicit birthday: blocked=True expected=True
+PASS folded explicit marker: blocked=True expected=True
+PASS provider birthday: blocked=True expected=True
+PASS legacy birthday cleanup path unchanged: blocked=False expected=False
+PASS ordinary yearly appointment: blocked=False expected=False
+PASS normal task: blocked=False expected=False
+PASS nested provider marker is not a top-level provider birthday: blocked=False expected=False
+PASS legacy birthday with ordinary event: blocked=False expected=False
+14/14 conditions passed

@@ -1,0 +1,83 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -30889,13 +30889,13 @@
+             def pruefe_jahrestagsbereich(gelesen, text):
+                 # Existing contact-derived legacy birthday resources have a
+                 # separate supported duplicate-cleanup/recovery lifecycle.
+-                # Fence the explicit marker from this confirmed missing scope,
+-                # without disabling that existing lifecycle.
+-                if gelesen.get("jahrestage") and (any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
+-                        "X-MAGNOLIE-JAHRESTAG-TYP" for line in _entfalte_zeilen(text)) or
+-                        any(nextcloud_jahrestag(item) for item in gelesen["jahrestage"])):
+-                    raise NextcloudError("Marked CalDAV anniversaries are not supported.",
+-                                         "calendar_anniversaries_unsupported")
++                # Also fence other typed legacy anniversaries: the existing
++                # cleanup/recovery only handles contact-derived birthdays.
++                if gelesen.get("jahrestage") and (any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
++                        "X-MAGNOLIE-JAHRESTAG-TYP" for line in _entfalte_zeilen(text)) or
++                        any(item.get("typ") != "birthday" or nextcloud_jahrestag(item) for item in gelesen["jahrestage"])):
++                    raise NextcloudError("Marked CalDAV anniversaries are not supported.",
++                                         "calendar_anniversaries_unsupported")
+             kalender_vorab = {}
+             for uid in kal_uids:
+                 quelle = _nextcloud_quelle(dav, "calendar", uid)
+diff --git a/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py b/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py
+--- a/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py
++++ b/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py
+@@ -68,3 +68,55 @@
+ def test_native_error_explains_unsupported_scope_without_claiming_success():
+     message=m.nextcloud_fehlertext(nc.NextcloudError('synthetic','calendar_anniversaries_unsupported'))
+     assert 'marked anniversaries' in message and 'blocked' in message and 'no complete synchronization' in message
++
++@pytest.mark.parametrize("marker,expected_type", [
++    ("X-MAGNOLIE-TYP:Hochzeitstag", "wedding-anniversary"),
++    ("X-MAGNOLIE-TYPE-ID:work-anniversary", "work-anniversary"),
++    ("X-MAGNOLIE-TYP:Todestag", "death-anniversary"),
++    ("X-MAGNOLIE-TYP:legacy-custom", "legacy-custom"),
++    ("X-MAGNOLIE-TYP:Sonstiges", "other"),
++])
++@pytest.mark.parametrize("mixed", [False, True])
++def test_legacy_non_birthday_anniversary_preflights_all_calendars(monkeypatch, marker, expected_type, mixed):
++    raw = event_ics(uid="legacy-anniversary", rrule="RRULE:FREQ=YEARLY\r\n")
++    raw = raw.replace("SUMMARY:", marker + "\r\nSUMMARY:", 1)
++    if mixed:
++        # Keep normal appointment and task siblings in the same DAV resource.
++        def component(ical, kind):
++            start = ical.index("BEGIN:" + kind)
++            end = ical.index("END:" + kind, start) + len("END:" + kind)
++            return ical[start:end] + "\r\n"
++        raw = ("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + component(raw, "VEVENT")
++               + component(event_ics(), "VEVENT") + component(task_ics("task", "Task"), "VTODO")
++               + "END:VCALENDAR\r\n")
++    parsed = m.ics_lesen(raw)
++    assert [item["typ"] for item in parsed["jahrestage"]] == [expected_type]
++    assert len(parsed["termine"]) == int(mixed)
++    assert len(parsed["aufgaben"]) == int(mixed)
++
++    class MultipleDav(SyncDav):
++        def collections(self, kind):
++            if kind != "calendar":
++                return []
++            return [dict(uid=nc.source_id(kind, "https://cloud.example/" + name + "/"),
++                         name=name, href="https://cloud.example/" + name + "/",
++                         art=kind, supportsVtodo=True) for name in ("first", "second")]
++
++        def report(self, href, kind):
++            if "/first/" in href:
++                return []
++            return [dict(href=href + "legacy.ics", etag='"fixture"', data=raw)]
++
++    dav = MultipleDav({"calendar": [], "addressbook": []})
++    calendars = dav.collections("calendar")
++    first = calendars[0]["uid"]
++    data = empty_data()
++    data["termine"] = [dict(uid="pending", titel="Keep pending upload", datum="2026-11-08",
++                           zeit="09:00", geaendert=2, syncKalenderUid=first)]
++    data["jahrestage"] = [dict(uid="local", name="Keep local", datum="1990-01-02", typ="birthday")]
++    data["syncMetadaten"]["nextcloud"]["kalender"][first] = dict(initialisiert=True, letzterSync=1, etags={})
++    before = copy.deepcopy(data)
++    with pytest.raises(nc.NextcloudError) as failed:
++        run_sync(monkeypatch, dav, data, calendar_ids=[item["uid"] for item in calendars])
++    assert failed.value.code == "calendar_anniversaries_unsupported"
++    assert data == before and not dav.puts and not dav.deletes
