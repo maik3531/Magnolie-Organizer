@@ -1,0 +1,71 @@
+name: Review 272 process recovery
+on:
+  push:
+    branches: ['review/272-component-recovery-20261208']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 70a604472e15420cc06be216391fb8e9c52ca368
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Reproduce native profile-lock failure in the previous recovery product
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          git -C baseline fetch --depth=1 origin 4881a3677019e9e7df7c1f6660846d2987293eca
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline source fetch failed' }
+          git -C baseline restore --source=4881a3677019e9e7df7c1f6660846d2987293eca --worktree -- magnolie-organizer-windows/ManagedInternetAccounts.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline source restore failed' }
+          if ((git -C baseline hash-object magnolie-organizer-windows/ManagedInternetAccounts.cs) -ne '394ac8b722b005f86a090213a8ed68cb09b12a15') { throw 'Wrong previous recovery source' }
+          Copy-Item candidate/magnolie-organizer-windows/tests/ParentLockRecoveryProbe272.cs baseline/magnolie-organizer-windows/tests/ParentLockRecoveryProbe272.cs
+          $program = Join-Path (Get-Location) 'baseline/magnolie-organizer-windows/tests/Program.cs'
+          $source = [IO.File]::ReadAllText($program)
+          $anchor = 'using MagnolieOrganizer.Windows.Tests;'
+          if (-not $source.StartsWith($anchor)) { throw 'Baseline test entry point changed' }
+          $source = $source.Insert($anchor.Length, "`nif (args.Length == 1 && args[0] == `"--parent-lock-recovery-272`") return ParentLockRecoveryProbe272.Run();`n")
+          [IO.File]::WriteAllText($program, $source)
+          dotnet build baseline/magnolie-organizer-windows/tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline compilation failed' }
+          $lines = @(dotnet run --no-build --project baseline/magnolie-organizer-windows/tests/CoreTests.csproj -c Release -- --parent-lock-recovery-272)
+          $result = $LASTEXITCODE
+          $lines | ForEach-Object { Write-Output $_ }
+          if ($result -ne 2) { throw 'Previous recovery product did not reproduce the expected protection failure' }
+          $evidence = $lines[-1] | ConvertFrom-Json
+          if (-not $evidence.detectedLocked -or $evidence.rejected -or
+              @($evidence.changed | Where-Object { $_ }).Count -ne 3 -or
+              @($evidence.stampChanged | Where-Object { $_ }).Count -ne 3 -or
+              -not $evidence.dataPreserved -or -not $evidence.lockPreserved) { throw 'Unexpected baseline observation' }
+          Write-Output '272 BASELINE expected native protection failure: CONFIRMED'
+          exit 0
+      - name: Run the same protection probe and all managed account recovery regressions
+        shell: pwsh
+        run: |
+          dotnet build candidate/magnolie-organizer-windows/tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate compilation failed' }
+          dotnet run --no-build --project candidate/magnolie-organizer-windows/tests/CoreTests.csproj -c Release -- --parent-lock-recovery-272
+          if ($LASTEXITCODE -ne 0) { throw 'Native profile protection regression failed' }
+          dotnet run --no-build --project candidate/magnolie-organizer-windows/tests/CoreTests.csproj -c Release -- --managed-components
+          if ($LASTEXITCODE -ne 0) { throw 'Managed account recovery regressions failed' }
+          git -C candidate diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Tests changed tracked candidate inputs' }
+      - name: Compile the actual Windows product without packaging or runtime installation
+        shell: pwsh
+        run: |
+          dotnet build candidate/magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true
+          if ($LASTEXITCODE -ne 0) { throw 'Windows product build failed' }
+          git -C candidate diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Product build changed tracked inputs' }

@@ -1,5 +1,27 @@
 # Aktueller Arbeitsstand
 
+## Windows – Wiederherstellung unterbrochener Komponentenupdates (#272)
+
+Der kumulative Quellpatch auf `work/272-component-recovery-20261208` baut auf
+`70a604472e15420cc06be216391fb8e9c52ca368` auf. Er verbindet die vorhandene
+Manifest-/Journal-Recovery mit exklusiver nativer Profilsperre, durchgehendem
+Startgate und atomarer Veröffentlichung eines neuen Profils samt Besitzmarker.
+Ein vorheriger Kandidat veränderte im tatsächlich ausgeführten C#-Gegenlauf
+trotz erkanntem `parent.lock` alle drei Erweiterungen; der neue bewahrt alle
+Hashes und Zeitstempel. Acht echte Prozessabbruch-/Konkurrenzfälle, drei
+Setfälle, Erstsetup-Rollback und die bisherigen Kontentests bestehen im
+Dateiteilumfang. Testprojekt und Windows-Hauptprojekt kompilieren ohne
+Warnungen oder Fehler. Dies ist ein Linux-Hostnachweis und Windows-Crossbuild.
+
+Native Windowsprüfung und externe Quellübergabe stehen aus. Der vollständige
+Startup-Test benötigt den auf dem lokalen Prüfhost gesperrten Named-Pipe-
+Transport. Der vorbereitete separate Windows-Prüfzweig wurde wegen ausstehender
+Freigabe nicht veröffentlicht und sein Workflow nicht gestartet. Details,
+Reproduktion und konkrete Grenzen stehen im
+[Recovery-Prüfbericht](contracts/windows-component-recovery-272.md).
+Der gemeinsame authentifizierte Runtime-/Provider-Updatevertrag und die native
+Provider-/Paketabnahme bleiben in #272 offen.
+
 ## Schulferien – importierte Quellen ohne tägliche Alarme (#161)
 
 Der Quellenpatch bindet die stumme Ferienregel an die ausdrücklich gewählte
