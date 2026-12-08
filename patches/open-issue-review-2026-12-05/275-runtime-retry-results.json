@@ -1,0 +1,544 @@
+[
+  {
+    "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+    "blob": "78b24898c9c254d19c5447cb1540ac8a271a9031",
+    "old": {
+      "passed": 4,
+      "total": 15,
+      "cases": [
+        {
+          "name": "runtime read failure keeps guard",
+          "pass": false
+        },
+        {
+          "name": "runtime read failure schedules exactly one delayed read",
+          "pass": false
+        },
+        {
+          "name": "no source refresh on unknown runtime result",
+          "pass": false
+        },
+        {
+          "name": "runtime error remains visible while guard held",
+          "pass": false
+        },
+        {
+          "name": "repeated read failure remains single retry",
+          "pass": false
+        },
+        {
+          "name": "recovery while updating clears stale error and restores cadence",
+          "pass": false
+        },
+        {
+          "name": "authoritative ready after failure refreshes sources once",
+          "pass": false
+        },
+        {
+          "name": "explicit disabled status ends runtime wait",
+          "pass": true
+        },
+        {
+          "name": "sign-in runtime response follows same retry contract",
+          "pass": false
+        },
+        {
+          "name": "management runtime response follows same retry contract",
+          "pass": false
+        },
+        {
+          "name": "idle read failure does not activate runtime or retry",
+          "pass": true
+        },
+        {
+          "name": "normal preparation and ready remain unchanged",
+          "pass": true
+        },
+        {
+          "name": "partial runtime status must not clear known pending action",
+          "pass": false
+        },
+        {
+          "name": "pending action returns to authoritative state after runtime transition",
+          "pass": false
+        },
+        {
+          "name": "all recovery requests are reads, never sign-in or mutation",
+          "pass": true
+        }
+      ]
+    },
+    "previous": {
+      "passed": 4,
+      "total": 15,
+      "cases": [
+        {
+          "name": "runtime read failure keeps guard",
+          "pass": false
+        },
+        {
+          "name": "runtime read failure schedules exactly one delayed read",
+          "pass": false
+        },
+        {
+          "name": "no source refresh on unknown runtime result",
+          "pass": false
+        },
+        {
+          "name": "runtime error remains visible while guard held",
+          "pass": false
+        },
+        {
+          "name": "repeated read failure remains single retry",
+          "pass": false
+        },
+        {
+          "name": "recovery while updating clears stale error and restores cadence",
+          "pass": false
+        },
+        {
+          "name": "authoritative ready after failure refreshes sources once",
+          "pass": false
+        },
+        {
+          "name": "explicit disabled status ends runtime wait",
+          "pass": true
+        },
+        {
+          "name": "sign-in runtime response follows same retry contract",
+          "pass": false
+        },
+        {
+          "name": "management runtime response follows same retry contract",
+          "pass": false
+        },
+        {
+          "name": "idle read failure does not activate runtime or retry",
+          "pass": true
+        },
+        {
+          "name": "normal preparation and ready remain unchanged",
+          "pass": true
+        },
+        {
+          "name": "partial runtime status must not clear known pending action",
+          "pass": false
+        },
+        {
+          "name": "pending action returns to authoritative state after runtime transition",
+          "pass": false
+        },
+        {
+          "name": "all recovery requests are reads, never sign-in or mutation",
+          "pass": true
+        }
+      ]
+    },
+    "new": {
+      "passed": 15,
+      "total": 15,
+      "cases": [
+        {
+          "name": "runtime read failure keeps guard",
+          "pass": true
+        },
+        {
+          "name": "runtime read failure schedules exactly one delayed read",
+          "pass": true
+        },
+        {
+          "name": "no source refresh on unknown runtime result",
+          "pass": true
+        },
+        {
+          "name": "runtime error remains visible while guard held",
+          "pass": true
+        },
+        {
+          "name": "repeated read failure remains single retry",
+          "pass": true
+        },
+        {
+          "name": "recovery while updating clears stale error and restores cadence",
+          "pass": true
+        },
+        {
+          "name": "authoritative ready after failure refreshes sources once",
+          "pass": true
+        },
+        {
+          "name": "explicit disabled status ends runtime wait",
+          "pass": true
+        },
+        {
+          "name": "sign-in runtime response follows same retry contract",
+          "pass": true
+        },
+        {
+          "name": "management runtime response follows same retry contract",
+          "pass": true
+        },
+        {
+          "name": "idle read failure does not activate runtime or retry",
+          "pass": true
+        },
+        {
+          "name": "normal preparation and ready remain unchanged",
+          "pass": true
+        },
+        {
+          "name": "partial runtime status must not clear known pending action",
+          "pass": true
+        },
+        {
+          "name": "pending action returns to authoritative state after runtime transition",
+          "pass": true
+        },
+        {
+          "name": "all recovery requests are reads, never sign-in or mutation",
+          "pass": true
+        }
+      ]
+    },
+    "regression": {
+      "methodLength": 2122,
+      "passed": 15,
+      "total": 15,
+      "cases": [
+        {
+          "name": "pending read failure retains operation guard",
+          "pass": true
+        },
+        {
+          "name": "pending failure keeps stale inventory without readiness",
+          "pass": true
+        },
+        {
+          "name": "pending read failure schedules exactly one delayed read",
+          "pass": true
+        },
+        {
+          "name": "pending read failure must not signal end to source refresh",
+          "pass": true
+        },
+        {
+          "name": "first status failure after accepted native action retains guard and read retry",
+          "pass": true
+        },
+        {
+          "name": "repeated status failure leaves one timer and no premature refresh",
+          "pass": true
+        },
+        {
+          "name": "recovery restores normal pending cadence and completion refreshes once",
+          "pass": true
+        },
+        {
+          "name": "recovery directly to completed state refreshes once",
+          "pass": true
+        },
+        {
+          "name": "authoritative completed provider error releases guard",
+          "pass": true
+        },
+        {
+          "name": "idle read failure does not start retries",
+          "pass": true
+        },
+        {
+          "name": "component preparation keeps original cadence and completion",
+          "pass": true
+        },
+        {
+          "name": "late status during initial native call remains ignored",
+          "pass": true
+        },
+        {
+          "name": "explicit native action failure keeps existing failure path",
+          "pass": true
+        },
+        {
+          "name": "status retry never sends sign-in or mutation",
+          "pass": true
+        },
+        {
+          "name": "authoritative unconfigured status retains existing completion semantics",
+          "pass": true
+        }
+      ]
+    },
+    "hunks": 2,
+    "reverseHunks": 2
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "old": {
+      "passed": 4,
+      "total": 15,
+      "cases": [
+        {
+          "name": "runtime read failure keeps guard",
+          "pass": false
+        },
+        {
+          "name": "runtime read failure schedules exactly one delayed read",
+          "pass": false
+        },
+        {
+          "name": "no source refresh on unknown runtime result",
+          "pass": false
+        },
+        {
+          "name": "runtime error remains visible while guard held",
+          "pass": false
+        },
+        {
+          "name": "repeated read failure remains single retry",
+          "pass": false
+        },
+        {
+          "name": "recovery while updating clears stale error and restores cadence",
+          "pass": false
+        },
+        {
+          "name": "authoritative ready after failure refreshes sources once",
+          "pass": false
+        },
+        {
+          "name": "explicit disabled status ends runtime wait",
+          "pass": true
+        },
+        {
+          "name": "sign-in runtime response follows same retry contract",
+          "pass": false
+        },
+        {
+          "name": "management runtime response follows same retry contract",
+          "pass": false
+        },
+        {
+          "name": "idle read failure does not activate runtime or retry",
+          "pass": true
+        },
+        {
+          "name": "normal preparation and ready remain unchanged",
+          "pass": true
+        },
+        {
+          "name": "partial runtime status must not clear known pending action",
+          "pass": false
+        },
+        {
+          "name": "pending action returns to authoritative state after runtime transition",
+          "pass": false
+        },
+        {
+          "name": "all recovery requests are reads, never sign-in or mutation",
+          "pass": true
+        }
+      ]
+    },
+    "previous": {
+      "passed": 4,
+      "total": 15,
+      "cases": [
+        {
+          "name": "runtime read failure keeps guard",
+          "pass": false
+        },
+        {
+          "name": "runtime read failure schedules exactly one delayed read",
+          "pass": false
+        },
+        {
+          "name": "no source refresh on unknown runtime result",
+          "pass": false
+        },
+        {
+          "name": "runtime error remains visible while guard held",
+          "pass": false
+        },
+        {
+          "name": "repeated read failure remains single retry",
+          "pass": false
+        },
+        {
+          "name": "recovery while updating clears stale error and restores cadence",
+          "pass": false
+        },
+        {
+          "name": "authoritative ready after failure refreshes sources once",
+          "pass": false
+        },
+        {
+          "name": "explicit disabled status ends runtime wait",
+          "pass": true
+        },
+        {
+          "name": "sign-in runtime response follows same retry contract",
+          "pass": false
+        },
+        {
+          "name": "management runtime response follows same retry contract",
+          "pass": false
+        },
+        {
+          "name": "idle read failure does not activate runtime or retry",
+          "pass": true
+        },
+        {
+          "name": "normal preparation and ready remain unchanged",
+          "pass": true
+        },
+        {
+          "name": "partial runtime status must not clear known pending action",
+          "pass": false
+        },
+        {
+          "name": "pending action returns to authoritative state after runtime transition",
+          "pass": false
+        },
+        {
+          "name": "all recovery requests are reads, never sign-in or mutation",
+          "pass": true
+        }
+      ]
+    },
+    "new": {
+      "passed": 15,
+      "total": 15,
+      "cases": [
+        {
+          "name": "runtime read failure keeps guard",
+          "pass": true
+        },
+        {
+          "name": "runtime read failure schedules exactly one delayed read",
+          "pass": true
+        },
+        {
+          "name": "no source refresh on unknown runtime result",
+          "pass": true
+        },
+        {
+          "name": "runtime error remains visible while guard held",
+          "pass": true
+        },
+        {
+          "name": "repeated read failure remains single retry",
+          "pass": true
+        },
+        {
+          "name": "recovery while updating clears stale error and restores cadence",
+          "pass": true
+        },
+        {
+          "name": "authoritative ready after failure refreshes sources once",
+          "pass": true
+        },
+        {
+          "name": "explicit disabled status ends runtime wait",
+          "pass": true
+        },
+        {
+          "name": "sign-in runtime response follows same retry contract",
+          "pass": true
+        },
+        {
+          "name": "management runtime response follows same retry contract",
+          "pass": true
+        },
+        {
+          "name": "idle read failure does not activate runtime or retry",
+          "pass": true
+        },
+        {
+          "name": "normal preparation and ready remain unchanged",
+          "pass": true
+        },
+        {
+          "name": "partial runtime status must not clear known pending action",
+          "pass": true
+        },
+        {
+          "name": "pending action returns to authoritative state after runtime transition",
+          "pass": true
+        },
+        {
+          "name": "all recovery requests are reads, never sign-in or mutation",
+          "pass": true
+        }
+      ]
+    },
+    "regression": {
+      "methodLength": 2122,
+      "passed": 15,
+      "total": 15,
+      "cases": [
+        {
+          "name": "pending read failure retains operation guard",
+          "pass": true
+        },
+        {
+          "name": "pending failure keeps stale inventory without readiness",
+          "pass": true
+        },
+        {
+          "name": "pending read failure schedules exactly one delayed read",
+          "pass": true
+        },
+        {
+          "name": "pending read failure must not signal end to source refresh",
+          "pass": true
+        },
+        {
+          "name": "first status failure after accepted native action retains guard and read retry",
+          "pass": true
+        },
+        {
+          "name": "repeated status failure leaves one timer and no premature refresh",
+          "pass": true
+        },
+        {
+          "name": "recovery restores normal pending cadence and completion refreshes once",
+          "pass": true
+        },
+        {
+          "name": "recovery directly to completed state refreshes once",
+          "pass": true
+        },
+        {
+          "name": "authoritative completed provider error releases guard",
+          "pass": true
+        },
+        {
+          "name": "idle read failure does not start retries",
+          "pass": true
+        },
+        {
+          "name": "component preparation keeps original cadence and completion",
+          "pass": true
+        },
+        {
+          "name": "late status during initial native call remains ignored",
+          "pass": true
+        },
+        {
+          "name": "explicit native action failure keeps existing failure path",
+          "pass": true
+        },
+        {
+          "name": "status retry never sends sign-in or mutation",
+          "pass": true
+        },
+        {
+          "name": "authoritative unconfigured status retains existing completion semantics",
+          "pass": true
+        }
+      ]
+    },
+    "hunks": 2,
+    "reverseHunks": 2
+  }
+]
