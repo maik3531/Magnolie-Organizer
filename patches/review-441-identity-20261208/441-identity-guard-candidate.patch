@@ -1,0 +1,610 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -30957,43 +30957,135 @@
+                         props.append(prop)
+                 return bool(_nextcloud_geburtstagsdatum(props))
+ 
+-            def pruefe_jahrestagsbereich(gelesen, text):
+-                # Existing contact-derived legacy birthday resources have a
+-                # separate supported duplicate-cleanup/recovery lifecycle.
+-                # Fence the explicit marker from this confirmed missing scope,
+-                # without disabling that existing lifecycle.
+-                if gelesen.get("jahrestage") and (any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
+-                        "X-MAGNOLIE-JAHRESTAG-TYP" for line in _entfalte_zeilen(text)) or
+-                        any(nextcloud_jahrestag(item) for item in gelesen["jahrestage"])):
+-                    raise NextcloudError("Marked CalDAV anniversaries are not supported.",
+-                                         "calendar_anniversaries_unsupported")
+-            kalender_vorab = {}
+-            for uid in kal_uids:
+-                quelle = _nextcloud_quelle(dav, "calendar", uid)
+-                resources = dav.report(quelle["href"], "calendar")
+-                for resource in resources:
+-                    pruefe_jahrestagsbereich(ics_lesen(resource["data"]), resource["data"])
+-                kalender_vorab[uid] = (quelle, resources)
+-            rest = [item for item in termine if item.get("syncKalenderUid") and
+-                    item.get("syncKalenderUid") not in ausgewaehlt]
+-            rest_tote = [item for item in tote_termine if item.get("syncKalenderUid") and
+-                         item.get("syncKalenderUid") not in ausgewaehlt]
+-            standard = kal_uids[0]
+-            for uid in kal_uids:
+-                quelle, resources = kalender_vorab[uid]
+-                basis = kalender_meta.get(uid) if isinstance(kalender_meta.get(uid), dict) else {}
+-                if basis.get("initialisiert") and not restore_additiv and not quelle.get("readOnly"):
+-                    cleanup = dav_geburtstagsdubletten_bereinigen(
+-                        dav, quelle, jahrestage, resources,
+-                        daten.get("syncEpoch") or sync_meta.get("syncEpoch"))
+-                    if cleanup["removed"] or cleanup["recovered"]:
+-                        resources = dav.report(quelle["href"], "calendar")
+-                fern, remote_meta, remote_data = {}, {}, {}
+-                komplexe_serien = set()
+-                for resource in resources:
+-                    remote_data[resource["href"]] = resource["data"]
+-                    gelesen = ics_lesen(resource["data"])
+-                    pruefe_jahrestagsbereich(gelesen, resource["data"])
++            # Only a uniquely represented, contact-derived legacy birthday
++            # can pass the temporary unsupported-scope guard. A local contact
++            # elsewhere, an href alone or a name/date coincidence is not proof.
++            kontakt_ansprueche = {}
++            for kontakt in kontakte:
++                kontakt_id = kontakt.get("id")
++                if not isinstance(kontakt_id, str) or not kontakt_id:
++                    continue
++                aliase = kontakt.get("kontaktAliase")
++                alias_ids = aliase.get("ids") if isinstance(aliase, dict) else []
++                for kennung in {kontakt_id} | {a for a in (alias_ids if isinstance(alias_ids, list) else [])
++                                               if isinstance(a, str) and a}:
++                    kontakt_ansprueche.setdefault(kennung, []).append(kontakt)
++
++            def pruefe_jahrestagskalender(uid, resources):
++                def unsupported():
++                    raise NextcloudError("Marked CalDAV anniversaries are not supported.",
++                                         "calendar_anniversaries_unsupported")
++
++                gelesen_resources = [(resource, ics_lesen(resource["data"])) for resource in resources]
++                if not any(gelesen.get("jahrestage") for _, gelesen in gelesen_resources):
++                    return gelesen_resources
++
++                # Logical claims are indexed once per selected calendar. The
++                # resource href is not interpreted as a VEVENT UID.
++                lokale = {}
++                for item in jahrestage:
++                    quelle_ids = (item.get("syncKalenderUid"), item.get("icsQuelleId"))
++                    quellen = item.get("syncQuellen")
++                    eintrag = quellen.get(uid) if isinstance(quellen, dict) else None
++                    if uid not in quelle_ids and not isinstance(eintrag, dict):
++                        continue
++                    logische_ids = {item[field] for field in ("uid", "icsSerienUid")
++                                    if isinstance(item.get(field), str) and item[field]}
++                    for logische_id in logische_ids:
++                        lokale.setdefault(logische_id, []).append(
++                            (item, quelle_ids, eintrag, logische_ids))
++
++                # The existing exact duplicate planner is the only permitted
++                # exception for a legacy known-year placeholder of a yearless
++                # birthday. It requires a matching yearless keeper and raw
++                # semantic equivalence, not simply equal month/day.
++                altjahre = None
++                gesehen = set()
++                andere_uids = {item.get("uid") for _, gelesen in gelesen_resources
++                               for feld in ("termine", "aufgaben") for item in gelesen.get(feld, [])}
++                for resource, gelesen in gelesen_resources:
++                    remote = gelesen.get("jahrestage") or []
++                    if not remote:
++                        continue
++                    if any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
++                           "X-MAGNOLIE-JAHRESTAG-TYP" for line in _entfalte_zeilen(resource["data"])):
++                        unsupported()
++                    for fern in remote:
++                        remote_uid, datum = fern.get("uid"), fern.get("datum")
++                        if (fern.get("typ") != "birthday" or nextcloud_jahrestag(fern)
++                                or not isinstance(remote_uid, str) or not remote_uid
++                                or remote_uid in gesehen or remote_uid in andere_uids
++                                or not isinstance(datum, str) or not datum):
++                            unsupported()
++                        gesehen.add(remote_uid)
++                        ansprueche = set()
++                        for item, quelle_ids, eintrag, logische_ids in lokale.get(remote_uid, []):
++                            # Source/UID binding survives a moved resource when
++                            # the explicit logical calendar source is retained.
++                            # Without it require the selected source's entry and
++                            # the exact stored DAV href in the fresh REPORT.
++                            explizit = uid in quelle_ids
++                            legacy_href = (isinstance(eintrag, dict)
++                                           and item.get("davHref") == resource.get("href")
++                                           and eintrag.get("id") in (resource.get("href"), remote_uid))
++                            fremde_quelle = any(isinstance(q, str) and q.startswith("nextcloud-calendar:")
++                                                and q != uid for q in quelle_ids)
++                            kontakt_id = item.get("kontaktId")
++                            kontakt = kontakt_ansprueche.get(kontakt_id, []) if isinstance(kontakt_id, str) else []
++                            lokales_datum = item.get("datum")
++                            if (not (explizit or legacy_href) or fremde_quelle
++                                    or logische_ids != {remote_uid}
++                                    or jahrestag_typ_id(item.get("typ")) != "birthday"
++                                    or not isinstance(kontakt_id, str) or not kontakt_id.strip()
++                                    or len(kontakt) != 1
++                                    or kontakt[0].get("geburtstag") != lokales_datum
++                                    or not isinstance(lokales_datum, str) or not lokales_datum):
++                                unsupported()
++                            if lokales_datum != datum:
++                                if not lokales_datum.startswith("--"):
++                                    unsupported()
++                                if altjahre is None:
++                                    # Use exactly the existing DAV cleanup
++                                    # logical-source contract, not href IDs.
++                                    lokal = [dict(j, syncQuellen={k: v for k, v in
++                                              (j.get("syncQuellen") or {}).items() if k != uid})
++                                             for j in jahrestage]
++                                    plaene = kalender_dubletten.plan_birthdays(
++                                        lokal, [r["data"] for r in resources], uid, uid, jahrestag_typ_id)
++                                    altjahre = {(alias, plan["contactId"], plan["date"])
++                                                for plan in plaene for alias in plan["removeUids"]}
++                                if (remote_uid, kontakt_id, lokales_datum) not in altjahre:
++                                    unsupported()
++                            ansprueche.add((kontakt[0]["id"], lokales_datum))
++                        if len(ansprueche) != 1:
++                            unsupported()
++                return gelesen_resources
++
++            kalender_vorab = {}
++            for uid in kal_uids:
++                quelle = _nextcloud_quelle(dav, "calendar", uid)
++                resources = dav.report(quelle["href"], "calendar")
++                gelesen_resources = pruefe_jahrestagskalender(uid, resources)
++                kalender_vorab[uid] = (quelle, resources, gelesen_resources)
++            rest = [item for item in termine if item.get("syncKalenderUid") and
++                    item.get("syncKalenderUid") not in ausgewaehlt]
++            rest_tote = [item for item in tote_termine if item.get("syncKalenderUid") and
++                         item.get("syncKalenderUid") not in ausgewaehlt]
++            standard = kal_uids[0]
++            for uid in kal_uids:
++                quelle, resources, gelesen_resources = kalender_vorab[uid]
++                basis = kalender_meta.get(uid) if isinstance(kalender_meta.get(uid), dict) else {}
++                if basis.get("initialisiert") and not restore_additiv and not quelle.get("readOnly"):
++                    cleanup = dav_geburtstagsdubletten_bereinigen(
++                        dav, quelle, jahrestage, resources,
++                        daten.get("syncEpoch") or sync_meta.get("syncEpoch"))
++                    if cleanup["removed"] or cleanup["recovered"]:
++                        resources = dav.report(quelle["href"], "calendar")
++                        gelesen_resources = pruefe_jahrestagskalender(uid, resources)
++                fern, remote_meta, remote_data = {}, {}, {}
++                komplexe_serien = set()
++                for resource, gelesen in gelesen_resources:
++                    remote_data[resource["href"]] = resource["data"]
+                     if gelesen.get("uebersprungenTermine"):
+                         raise RuntimeError(_("The Nextcloud calendar was not read completely."))
+                     komplexe_serien.update(gelesen.get("komplexeSerien") or [])
+diff --git a/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py b/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py
+--- a/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py
++++ b/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py
+@@ -68,3 +68,107 @@
+ def test_native_error_explains_unsupported_scope_without_claiming_success():
+     message=m.nextcloud_fehlertext(nc.NextcloudError('synthetic','calendar_anniversaries_unsupported'))
+     assert 'marked anniversaries' in message and 'blocked' in message and 'no complete synchronization' in message
++
++@pytest.mark.parametrize("marker,expected_type", [
++    ("X-MAGNOLIE-TYP:Hochzeitstag", "wedding-anniversary"),
++    ("X-MAGNOLIE-TYPE-ID:work-anniversary", "work-anniversary"),
++    ("X-MAGNOLIE-TYP:Todestag", "death-anniversary"),
++    ("X-MAGNOLIE-TYP:legacy-custom", "legacy-custom"),
++    ("X-MAGNOLIE-TYP:Sonstiges", "other"),
++])
++@pytest.mark.parametrize("mixed", [False, True])
++def test_legacy_non_birthday_anniversary_preflights_all_calendars(monkeypatch, marker, expected_type, mixed):
++    raw = event_ics(uid="legacy-anniversary", rrule="RRULE:FREQ=YEARLY\r\n")
++    raw = raw.replace("SUMMARY:", marker + "\r\nSUMMARY:", 1)
++    if mixed:
++        # Keep normal appointment and task siblings in the same DAV resource.
++        def component(ical, kind):
++            start = ical.index("BEGIN:" + kind)
++            end = ical.index("END:" + kind, start) + len("END:" + kind)
++            return ical[start:end] + "\r\n"
++        raw = ("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + component(raw, "VEVENT")
++               + component(event_ics(), "VEVENT") + component(task_ics("task", "Task"), "VTODO")
++               + "END:VCALENDAR\r\n")
++    parsed = m.ics_lesen(raw)
++    assert [item["typ"] for item in parsed["jahrestage"]] == [expected_type]
++    assert len(parsed["termine"]) == int(mixed)
++    assert len(parsed["aufgaben"]) == int(mixed)
++
++    class MultipleDav(SyncDav):
++        def collections(self, kind):
++            if kind != "calendar":
++                return []
++            return [dict(uid=nc.source_id(kind, "https://cloud.example/" + name + "/"),
++                         name=name, href="https://cloud.example/" + name + "/",
++                         art=kind, supportsVtodo=True) for name in ("first", "second")]
++
++        def report(self, href, kind):
++            if "/first/" in href:
++                return []
++            return [dict(href=href + "legacy.ics", etag='"fixture"', data=raw)]
++
++    dav = MultipleDav({"calendar": [], "addressbook": []})
++    calendars = dav.collections("calendar")
++    first = calendars[0]["uid"]
++    data = empty_data()
++    data["termine"] = [dict(uid="pending", titel="Keep pending upload", datum="2026-11-08",
++                           zeit="09:00", geaendert=2, syncKalenderUid=first)]
++    data["jahrestage"] = [dict(uid="local", name="Keep local", datum="1990-01-02", typ="birthday")]
++    data["syncMetadaten"]["nextcloud"]["kalender"][first] = dict(initialisiert=True, letzterSync=1, etags={})
++    before = copy.deepcopy(data)
++    with pytest.raises(nc.NextcloudError) as failed:
++        run_sync(monkeypatch, dav, data, calendar_ids=[item["uid"] for item in calendars])
++    assert failed.value.code == "calendar_anniversaries_unsupported"
++    assert data == before and not dav.puts and not dav.deletes
++
++@pytest.mark.parametrize("local_kind", ["empty", "standalone", "same_uid_standalone"])
++def test_legacy_birthday_without_local_contact_binding_is_not_silently_skipped(monkeypatch, local_kind):
++    raw = event_ics(uid="legacy-birthday", rrule="RRULE:FREQ=YEARLY\r\n")
++    raw = raw.replace("SUMMARY:", "X-MAGNOLIE-TYP:Geburtstag\r\nX-MAGNOLIE-TYPE-ID:birthday\r\nSUMMARY:", 1)
++    parsed = m.ics_lesen(raw)
++    assert not parsed["termine"] and len(parsed["jahrestage"]) == 1
++    assert parsed["jahrestage"][0]["typ"] == "birthday"
++    assert parsed["jahrestage"][0]["uid"] == "legacy-birthday"
++    dav = SyncDav({"calendar": [dict(href="https://cloud.example/calendar/legacy.ics",
++                                      etag='"fixture"', data=raw)], "addressbook": []})
++    data = empty_data()
++    if local_kind != "empty":
++        data["jahrestage"] = [dict(uid="legacy-birthday" if local_kind == "same_uid_standalone" else "local",
++                                  name="Remote", datum="2026-08-13", typ="birthday")]
++    before = copy.deepcopy(data)
++    with pytest.raises(nc.NextcloudError) as failed:
++        run_sync(monkeypatch, dav, data)
++    assert failed.value.code == "calendar_anniversaries_unsupported"
++    assert data == before and not dav.puts and not dav.deletes
++
++
++def test_unbound_legacy_birthday_in_second_calendar_blocks_before_first_calendar_write(monkeypatch):
++    raw = event_ics(uid="legacy-birthday", rrule="RRULE:FREQ=YEARLY\r\n")
++    raw = raw.replace("SUMMARY:", "X-MAGNOLIE-TYP:Geburtstag\r\nX-MAGNOLIE-TYPE-ID:birthday\r\nSUMMARY:", 1)
++    assert len(m.ics_lesen(raw)["jahrestage"]) == 1
++
++    class MultipleDav(SyncDav):
++        def collections(self, kind):
++            if kind != "calendar":
++                return []
++            return [dict(uid=nc.source_id(kind, "https://cloud.example/" + name + "/"),
++                         name=name, href="https://cloud.example/" + name + "/",
++                         art=kind, supportsVtodo=False) for name in ("first", "second")]
++
++        def report(self, href, kind):
++            if "/first/" in href:
++                return []
++            return [dict(href=href + "legacy.ics", etag='"fixture"', data=raw)]
++
++    dav = MultipleDav({"calendar": [], "addressbook": []})
++    calendars = dav.collections("calendar")
++    first = calendars[0]["uid"]
++    data = empty_data()
++    data["termine"] = [dict(uid="pending", titel="Keep pending upload", datum="2026-11-08",
++                           zeit="09:00", geaendert=2, syncKalenderUid=first)]
++    data["syncMetadaten"]["nextcloud"]["kalender"][first] = dict(initialisiert=True, letzterSync=1, etags={})
++    before = copy.deepcopy(data)
++    with pytest.raises(nc.NextcloudError) as failed:
++        run_sync(monkeypatch, dav, data, calendar_ids=[item["uid"] for item in calendars])
++    assert failed.value.code == "calendar_anniversaries_unsupported"
++    assert data == before and not dav.puts and not dav.deletes
+diff --git a/magnolie-organizer/pruefungen/test_dav_birthday_cleanup.py b/magnolie-organizer/pruefungen/test_dav_birthday_cleanup.py
+--- a/magnolie-organizer/pruefungen/test_dav_birthday_cleanup.py
++++ b/magnolie-organizer/pruefungen/test_dav_birthday_cleanup.py
+@@ -63,7 +63,9 @@
+         item["syncQuellen"] = {SOURCE: {"id": item["davHref"], "etag": item["davEtag"]},
+                                "eds:other": {"id": "other-source-" + uid}}
+         items.append(item)
+-    state = {"jahrestage": items, "syncEpoch": "epoch", "syncMetadaten": {
++    state = {"jahrestage": items,
++             "kontakte": [dict(id="person", uid="contact-person", geburtstag="1980-05-10")],
++             "syncEpoch": "epoch", "syncMetadaten": {
+         "ersteSyncLoeschungsfrei": restore,
+         "nextcloud": {"kalender": {SOURCE: {"initialisiert": not initial, "letzterSync": 1}}}}}
+ 
+diff --git a/magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py b/magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py
+@@ -0,0 +1,304 @@
++"""#441: a contact elsewhere is not proof of a remote birthday's identity.
++
++These are strict acceptance tests for the real ICS parser, DAV orchestration and
++cleanup. Transport, credential access, UI/snapshot callbacks, storage paths and
++the encryption key are synthetic. Durable book SaveACK is outside this scope.
++Known identity gaps must fail here; they are not converted into expected successes.
++"""
++import copy
++import json
++
++import pytest
++
++from test_calendar_birthday_dedup import event
++from test_nextcloud import SyncDav, SyncProbe, empty_data, event_ics, m, nc, task_ics
++
++
++def _source(name="calendar"):
++    href = "https://identity.example.test/" + name + "/"
++    return dict(uid=nc.source_id("calendar", href), href=href, name=name,
++                art="calendar", supportsVtodo=True)
++
++
++def _calendar(*components):
++    return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + "".join(components) + "END:VCALENDAR\r\n"
++
++
++def _component(text, kind):
++    start = text.index("BEGIN:" + kind)
++    end = text.index("END:" + kind, start) + len("END:" + kind)
++    return text[start:end] + "\r\n"
++
++
++def _resource(source, uid="birthday", *, filename=None, text=None):
++    return dict(href=source["href"] + (filename or uid) + ".ics",
++                etag='"' + (filename or uid) + '-1"',
++                data=text if text is not None else _calendar(event(uid)))
++
++
++def _bound(source, uid="birthday", *, contact="contact-a", date="1980-05-10"):
++    resource = _resource(source, uid)
++    return dict(id="local-" + uid + "-" + contact, uid=uid, icsSerienUid=uid,
++                kontaktId=contact, name="Synthetic Person", datum=date, typ="birthday",
++                syncKalenderUid=source["uid"], icsQuelleId=source["uid"],
++                davHref=resource["href"], davEtag=resource["etag"],
++                notiz="Keep the local personal note",
++                syncQuellen={source["uid"]: dict(id=resource["href"], etag=resource["etag"])})
++
++
++class _IdentityDav(SyncDav):
++    def __init__(self, sources, resources):
++        super().__init__({"calendar": [], "addressbook": []})
++        self.sources = sources
++        self.by_collection = copy.deepcopy(resources)
++        self.reports = []
++
++    def collections(self, kind):
++        assert kind == "calendar"
++        return copy.deepcopy(self.sources)
++
++    def report(self, href, kind):
++        assert kind == "calendar" and href in self.by_collection
++        self.reports.append(href)
++        return copy.deepcopy(self.by_collection[href])
++
++    def delete(self, href, etag):
++        for resources in self.by_collection.values():
++            for resource in list(resources):
++                if resource["href"] == href:
++                    assert resource["etag"] == etag
++                    resources.remove(resource)
++                    return super().delete(href, etag)
++        raise AssertionError("DELETE of an unknown synthetic resource")
++
++
++class _Harness:
++    def __init__(self, monkeypatch, tmp_path, sources, resources, items, *, initial=False):
++        self.sources = sources
++        self.dav = _IdentityDav(sources, resources)
++        self.storage = tmp_path
++        self.probe = SyncProbe()
++        self.data = empty_data()
++        self.data.update(jahrestage=copy.deepcopy(items), syncEpoch="identity-test-epoch")
++        # Every contact reference has an actual local owner; an orphaned ID is
++        # not allowed to become a different explanation for these test failures.
++        contacts = {}
++        for item in items:
++            contacts.setdefault(item["kontaktId"], dict(
++                id=item["kontaktId"], uid="card-" + item["kontaktId"],
++                vorname="Synthetic", nachname="Person", geburtstag=item["datum"]))
++        self.data["kontakte"] = list(contacts.values())
++        if not initial:
++            for source in sources:
++                self.data["syncMetadaten"]["nextcloud"]["kalender"][source["uid"]] = dict(
++                    initialisiert=True, letzterSync=1, etags={})
++                self.data["letzteSyncs"]["kalender"][source["uid"]] = 1
++        monkeypatch.setattr(m, "NextcloudDav", lambda _client: self.dav)
++        monkeypatch.setattr(m, "configured_client", lambda _store, **kwargs: object())
++        monkeypatch.setattr(m, "nextcloud_speicher", lambda: object())
++        monkeypatch.setattr(m, "daten_verzeichnis", lambda: str(tmp_path))
++        monkeypatch.setattr(m, "_sync_transaktionsschluessel", lambda: bytes([41]) * 32)
++
++    def run(self):
++        self.probe = SyncProbe()
++        return m.Fenster._nextcloud_sync_ausfuehren(
++            self.probe, {"daten": self.data}, [source["uid"] for source in self.sources], "")
++
++
++def _assert_blocked(harness, *, duplicate_uid=False):
++    before = copy.deepcopy(harness.data)
++    remote_before = copy.deepcopy(harness.dav.by_collection)
++    result, error = None, None
++    try:
++        result = harness.run()
++    except nc.NextcloudError as caught:
++        error = caught.code
++    except (RuntimeError, ValueError) as caught:
++        # A shared UID validator may reject an ambiguous REPORT before the
++        # anniversary guard. Accept only these specific identity errors, not
++        # arbitrary crashes, transport errors or failed fixture assertions.
++        if not duplicate_uid or str(caught) not in {
++                m._("The Nextcloud calendar contains missing or duplicate UIDs."),
++                "ambiguous calendar resource UID"}:
++            raise
++        error = "calendar_uid_ambiguous"
++    observed = dict(error=error, success_callback=harness.probe.payload is not None,
++                    ok=(result or {}).get("ok"),
++                    puts=[item[0] for item in harness.dav.puts],
++                    deletes=[item[0] for item in harness.dav.deletes],
++                    input_changed=harness.data != before,
++                    remote_changed=harness.dav.by_collection != remote_before,
++                    recovery_files=sorted(path.name for path in harness.storage.rglob("*")
++                                          if path.is_file()),
++                    returned_birthdays=[dict(uid=item.get("uid"), kontaktId=item.get("kontaktId"))
++                                        for item in (result or {}).get("jahrestage", [])],
++                    returned_calendar_state=(result or {}).get("syncMetadaten", {}).get(
++                        "nextcloud", {}).get("kalender", {}))
++    accepted_errors = {"calendar_anniversaries_unsupported"}
++    if duplicate_uid:
++        accepted_errors.add("calendar_uid_ambiguous")
++    assert (error in accepted_errors
++            and harness.probe.payload is None and result is None
++            and not harness.dav.puts and not harness.dav.deletes
++            and harness.data == before and harness.dav.by_collection == remote_before), json.dumps(
++                observed, ensure_ascii=False, sort_keys=True, indent=2)
++    # A rejected identity must not create a durable cleanup plan. Harmless
++    # lock files or diagnostic logs are not provider mutations.
++    assert not list(harness.storage.rglob("calendar-cleanup-*.aes"))
++
++
++@pytest.mark.parametrize("initial", [True, False], ids=["first-import", "initialized"])
++@pytest.mark.parametrize("mismatch", [
++    "unrelated-contact", "same-name-and-date", "other-calendar", "href-with-different-uid",
++    "uid-shaped-href-only", "wrong-day", "wrong-known-year", "conflicting-owners",
++])
++def test_legacy_birthday_requires_its_own_unambiguous_contact_identity(
++        monkeypatch, tmp_path, mismatch, initial):
++    source = _source()
++    resource = _resource(source)
++    parsed = m.ics_lesen(resource["data"])
++    assert not parsed["termine"] and len(parsed["jahrestage"]) == 1
++    assert {key: parsed["jahrestage"][0][key] for key in ("uid", "typ", "datum")} == dict(
++        uid="birthday", typ="birthday", datum="1980-05-10")
++    item = _bound(source)
++    items = [item]
++    if mismatch in {"unrelated-contact", "same-name-and-date"}:
++        items = [_bound(source, "different-birthday", contact="different-contact")]
++        if mismatch == "unrelated-contact":
++            items[0].update(name="An unrelated person", datum="1991-06-11")
++    elif mismatch == "other-calendar":
++        items = [_bound(_source("other-calendar"))]
++    elif mismatch in {"href-with-different-uid", "uid-shaped-href-only"}:
++        item.pop("syncKalenderUid")
++        item.pop("icsQuelleId")
++        # A resource reference must not hide a contradictory logical UID.
++        # This does not forbid a future migration using a matching href AND
++        # matching UID with a complete, unambiguous source snapshot.
++        item.update(uid="different-birthday", icsSerienUid="different-birthday")
++        if mismatch == "uid-shaped-href-only":
++            item["syncQuellen"][source["uid"]]["id"] = "birthday"
++            item.pop("davHref")
++            item.pop("davEtag")
++    elif mismatch == "wrong-day":
++        item["datum"] = "1980-05-11"
++    elif mismatch == "wrong-known-year":
++        item["datum"] = "1990-05-10"
++    elif mismatch == "conflicting-owners":
++        items.append(_bound(source, contact="contact-b"))
++    harness = _Harness(monkeypatch, tmp_path, [source], {source["href"]: [resource]},
++                       items, initial=initial)
++    _assert_blocked(harness)
++
++
++def test_same_birthday_uid_in_two_resources_is_not_unambiguous_identity(monkeypatch, tmp_path):
++    source = _source()
++    resources = [_resource(source, filename=name) for name in ("one", "two")]
++    assert [m.ics_lesen(item["data"])["jahrestage"][0]["uid"] for item in resources] == [
++        "birthday", "birthday"]
++    harness = _Harness(monkeypatch, tmp_path, [source], {source["href"]: resources}, [_bound(source)])
++    _assert_blocked(harness, duplicate_uid=True)
++
++
++def test_bound_birthday_does_not_authorize_foreign_sibling_in_mixed_resource(monkeypatch, tmp_path):
++    source = _source()
++    raw = _calendar(event("birthday"), event("foreign"),
++                    _component(event_ics(uid="appointment"), "VEVENT"),
++                    _component(task_ics("task", "Preserve task"), "VTODO"))
++    parsed = m.ics_lesen(raw)
++    assert {item["uid"] for item in parsed["jahrestage"]} == {"birthday", "foreign"}
++    assert len(parsed["termine"]) == len(parsed["aufgaben"]) == 1
++    harness = _Harness(monkeypatch, tmp_path, [source],
++                       {source["href"]: [_resource(source, text=raw)]}, [_bound(source)], initial=True)
++    _assert_blocked(harness)
++
++
++@pytest.mark.parametrize("pending", ["upload", "cleanup"])
++def test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation(
++        monkeypatch, tmp_path, pending):
++    first, second = _source("first"), _source("second")
++    resources = {first["href"]: [], second["href"]: [_resource(second, "foreign")]}
++    items = [_bound(first)]
++    if pending == "cleanup":
++        items = [_bound(first, uid) for uid in ("original", "copy")]
++        resources[first["href"]] = [_resource(first, "original"), _resource(
++            first, "copy", text=_calendar(event("copy", created="20260101T000000Z")))]
++    harness = _Harness(monkeypatch, tmp_path, [first, second], resources, items)
++    if pending == "upload":
++        harness.data["termine"] = [dict(uid="pending-upload", titel="Preserve pending upload",
++            datum="2026-12-08", zeit="09:00", geaendert=2, syncKalenderUid=first["uid"])]
++    _assert_blocked(harness)
++    assert second["href"] in harness.dav.reports
++
++
++@pytest.mark.parametrize("variant", ["exact", "moved-resource", "yearless-leap-day"])
++def test_positive_bound_contact_birthday_survives_first_and_repeat_sync(monkeypatch, tmp_path, variant):
++    source = _source()
++    item = _bound(source)
++    resource = _resource(source)
++    if variant == "moved-resource":
++        resource["href"] = source["href"] + "moved.ics"
++        resource["etag"] = '"moved-2"'
++    elif variant == "yearless-leap-day":
++        item["datum"] = "--02-29"
++        resource["data"] = _calendar(event("birthday", "20000229", "20000301",
++                                           "X-MAGNOLIE-DATE:--02-29\r\n"))
++    assert m.ics_lesen(resource["data"])["jahrestage"][0]["datum"] == item["datum"]
++    harness = _Harness(monkeypatch, tmp_path, [source], {source["href"]: [resource]},
++                       [item], initial=True)
++    fields = ("uid", "icsSerienUid", "kontaktId", "typ", "datum", "name", "notiz",
++              "syncKalenderUid", "icsQuelleId")
++    identity = {key: item[key] for key in fields}
++    for _ in range(2):
++        result = harness.run()
++        assert result["ok"] and harness.probe.payload == result
++        assert len(result["jahrestage"]) == 1 and not result["termine"]
++        assert {key: result["jahrestage"][0][key] for key in fields} == identity
++        assert result["kontakte"] == harness.data["kontakte"]
++        assert result["syncMetadaten"]["nextcloud"]["kalender"][source["uid"]]["initialisiert"]
++        harness.data = copy.deepcopy(result)
++    assert harness.dav.puts == harness.dav.deletes == []
++    assert not list(tmp_path.rglob("calendar-cleanup-*.aes"))
++
++
++def test_positive_ordinary_yearly_event_does_not_require_a_contact_identity(monkeypatch, tmp_path):
++    source = _source()
++    raw = event_ics(uid="ordinary-yearly", rrule="RRULE:FREQ=YEARLY\r\n")
++    assert not m.ics_lesen(raw)["jahrestage"]
++    harness = _Harness(monkeypatch, tmp_path, [source],
++                       {source["href"]: [_resource(source, "ordinary-yearly", text=raw)]}, [], initial=True)
++    for _ in range(2):
++        result = harness.run()
++        assert result["ok"] and harness.probe.payload == result
++        assert [item["uid"] for item in result["termine"]] == ["ordinary-yearly"]
++        assert result["jahrestage"] == result["kontakte"] == []
++        harness.data = copy.deepcopy(result)
++    assert harness.dav.puts == harness.dav.deletes == []
++
++
++@pytest.mark.parametrize("variant", ["missing", "ambiguous", "wrong-contact-date", "contradictory-logical-uid"])
++def test_identity_guard_requires_actual_local_contact_and_consistent_logical_ids(monkeypatch, tmp_path, variant):
++    source = _source()
++    item = _bound(source)
++    harness = _Harness(monkeypatch, tmp_path, [source], {source["href"]: [_resource(source)]}, [item])
++    if variant == "missing":
++        harness.data["kontakte"] = []
++    elif variant == "ambiguous":
++        harness.data["kontakte"].append(copy.deepcopy(harness.data["kontakte"][0]))
++    elif variant == "wrong-contact-date":
++        harness.data["kontakte"][0]["geburtstag"] = "1990-05-10"
++    else:
++        harness.data["jahrestage"][0]["icsSerienUid"] = "foreign"
++    _assert_blocked(harness)
++
++
++def test_yearless_duplicate_uses_existing_exact_cleanup_proof(monkeypatch, tmp_path):
++    source = _source()
++    items = [_bound(source, uid, date="--05-10") for uid in ("correct", "old-copy")]
++    resources = [_resource(source, "correct", text=_calendar(event(
++        "correct", "20000510", "20000511", "X-MAGNOLIE-DATE:--05-10\r\n"))),
++        _resource(source, "old-copy", text=_calendar(event("old-copy", "20260510", "20260511")))]
++    harness = _Harness(monkeypatch, tmp_path, [source], {source["href"]: resources}, items)
++    result = harness.run()
++    assert result["ok"] and all(item["datum"] == "--05-10" for item in result["jahrestage"])
++    assert [item["uid"] for item in result["jahrestage"]] == ["correct", "correct"]
++    assert len(harness.dav.deletes) == 1
