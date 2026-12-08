@@ -30886,14 +30886,21 @@ class Fenster(_FENSTER_BASIS):
                         props.append(prop)
                 return bool(_nextcloud_geburtstagsdatum(props))
 
+            # Without even a possible local contact binding, the legacy
+            # cleanup/recovery cannot represent a parsed remote birthday.
+            # A contact ID here is only a necessary condition, not proof of
+            # matching source/UID/date or a complete anniversary sync.
+            lokale_kontaktbindung = any(item.get("kontaktId") for item in jahrestage)
+
             def pruefe_jahrestagsbereich(gelesen, text):
                 # Existing contact-derived legacy birthday resources have a
                 # separate supported duplicate-cleanup/recovery lifecycle.
-                # Fence the explicit marker from this confirmed missing scope,
-                # without disabling that existing lifecycle.
-                if gelesen.get("jahrestage") and (any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
+                # Also fence other typed legacy anniversaries: that lifecycle
+                # only handles contact-derived birthdays.
+                if gelesen.get("jahrestage") and (not lokale_kontaktbindung or
+                        any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
                         "X-MAGNOLIE-JAHRESTAG-TYP" for line in _entfalte_zeilen(text)) or
-                        any(nextcloud_jahrestag(item) for item in gelesen["jahrestage"])):
+                        any(item.get("typ") != "birthday" or nextcloud_jahrestag(item) for item in gelesen["jahrestage"])):
                     raise NextcloudError("Marked CalDAV anniversaries are not supported.",
                                          "calendar_anniversaries_unsupported")
             kalender_vorab = {}
