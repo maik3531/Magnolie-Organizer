@@ -1487,19 +1487,22 @@
       "number": 872,
       "title": "Desktop-Festtagsmotive brauchen ein ausdrücklich gewähltes Kalenderland",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/872",
-      "updated": "2026-12-05T05:49:58Z",
-      "comments": 12,
+      "updated": "2026-12-08T03:32:59Z",
+      "comments": 14,
       "priority": "P3",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Originalpatch nicht noch einmal anwenden; nur die genaue native Restmatrix fortführen.",
-      "evidence": "",
+      "status": "Herkunftsschutz integriert; Mac-Hosttest verwendet entfernten Zusatzbutton, isolierter Testpatch geliefert; vollständige Suite/native Abnahme offen",
+      "next": "Mac-Hostsuite mit korrigierter normaler Länderwahl ausführen; exakte veröffentlichte Port-Paketbindung und native Mac-/Tablet-Abnahme; Legacy ohne Herkunftsnachweis konservativ. Kein erneuter Produktpatch.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/872#issuecomment-7504856143",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Der Originalpatch ist am Basisindex e7175d1 exakt rückwärts anwendbar und daher bereits enthalten. Codex-Abschlüsse nennen Desktop f1a71439, Mac ca173cc4 und Tablet feb0cd17; kein fehlender Quellpatch.",
         "remaining": "Installiertes macOS/WKWebView und physisches Tablet mit gebundenem Paket; keine fehlende Desktop-/Portquellübernahme."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "10180/10180 kontrollierte Bedingungen aus vier Desktop-Quellpins (16 statische Verknüpfungen enthalten); 20/20 isolierte Mac-Testinteraktionsbedingungen; exakter Vorwärts-/Rückwärts-Hunk; kein vollständiger Host-/Gerätelauf",
+      "ownership": "Eigener abgegrenzter Testpatch übergeben; keine aktive konkurrierende Implementierung dieses Teilumfangs im gelesenen Thread",
+      "review_date": "2026-12-08",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 873,
