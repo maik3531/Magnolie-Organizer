@@ -377,11 +377,11 @@
       "number": 272,
       "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
-      "updated": "2026-12-08T14:26:40Z",
-      "comments": 7,
+      "updated": "2026-12-08T15:56:07Z",
+      "comments": 9,
       "priority": "P1",
       "status": "P1 weiterhin relevant: tatsächlicher XPI-Bau mit neueren Providerassets erfolgreich geprüft, bisheriger Recovery-Teilpatch weiterhin maßgeblich; kein Runtime-/Provider-Readiness- oder gemeinsamer automatischer Updatevertrag umgesetzt.",
-      "next": "Nach frischem Ownership-/Releaseabgleich isolierte native Runtime-160.0-Kandidatenprüfung mit signierter/gehashter Runtime, geladenen Add-on-Versionen/Bridge-Protokoll und Provider-API-Readback; danach authentifizierte gemeinsame Generation, Offline-/Neustart-/Mehrprozessmatrix. Keine Freigabe, kein Downgrade, #64 EAS nicht doppeln.",
+      "next": "Reservierten Recovery-/Prozessabbruch-/Mehrprozessumfang nicht doppeln; Ergebnis nach Übergabe prüfen. Native Runtime-/Providerprüfung und gemeinsamer Updatevertrag bleiben offen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/blob/work/open-issues-audit-20261127/patches/open-issue-review-2026-12-05/ACCOUNT-XPI-BUILD-272-20261208.md",
       "history": {
         "category": "implementation_remaining",
@@ -389,10 +389,11 @@
         "remaining": "Authentifizierten Runtime-/Provider-Komponentenvertrag, Startup-/Offline-/Mehrprozess- und native Provider-/installierte Abnahme weiterführen; kein Stromausfallnachweis. Neue Upstream-Grenzen und Set-Vertrag in patches/open-issue-review-2026-12-05/ACCOUNT-COMPONENT-COMPAT-272-20261208.md dokumentiert."
       },
       "review_level": "Windows Server 2022/.NET 8.0.408 tatsächliches CoreTests-Projekt: Baseline 48057507220, fachliches Sperr-Erhaltungssoll 1/3 je Pin; Kandidat 48060311006: git apply/check/reverse und vier Postimage-Blobs, 3/3 Manifestfälle, 5/5 Recoveryfälle einschließlich 3/3 Sperrpositionen, bestehende ManagedInternetAccountsTests-Gruppe grün. Guard 48060310852 2/2; 227 Whitespace-Warnzeilen beim Anwenden, exakte Postimage-Blobs bestätigt. Testcheckpoint statt Prozesskill/Stromausfall, keine reale Konto-/Providerabnahme. Neuer main 70a60447: CI 48061058023 @ 72d7625f1d4d0f325bf1864ebcb8a599169b9b63, Job 147458929632 tatsächlich rückgelesen, 3/3 Manifestfälle, 5/5 Recoveryfälle und bestehende Gruppe grün, Git apply/check/reverse und vier Postimages. Kein eigener zweiter CI-Lauf. | 08.12. neuer Quell-/Release-Abgleich: 7/7 identische Produktblobs, 2/2 Upstream-Manifeste und 3/3 Quellanker; kein neuer Laufzeit-/Paketnachweis. | 08.12. CI 48081672177: vier tatsächliche XPI-Assetdigests, zwei erwartete Guard-Ablehnungen, zwei erfolgreiche neue integrierte XPI-Bauten, bytegleiche Wiederholung und MJS-Syntax. Keine Runtime-/API-Abnahme.",
-      "ownership": "Eigene begrenzte XPI-Bauprüfung (7520040737) beendet; kein neuer Produktpatch. Vor weiterer Arbeit frisch prüfen.",
+      "ownership": "Aktiver separater Recovery-Folgepatch vom 08.12.2026 (7522592970); keine Konkurrenz.",
       "review_date": "2026-12-08",
       "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7522592970"
     },
     {
       "number": 273,
@@ -794,11 +795,11 @@
       "number": 441,
       "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
-      "updated": "2026-12-08T10:21:15Z",
-      "comments": 5,
+      "updated": "2026-12-08T15:54:15Z",
+      "comments": 6,
       "priority": "P1",
       "status": "Kumulativer Teilpatch geliefert und im echten Python-Produktpfad geprüft: Legacy-Nicht-Geburtstags-Jahrestage und Legacy-Geburtstage ohne jegliche lokale Kontaktbindung vorab gesperrt; vollständiger typisierter Sync fehlt",
-      "next": "Genaue Quellen-/UID-/Ressourcen-/Datumsbindung bei vorhandenen, aber nicht passenden Kontaktgeburtstagen und vollständigen typisierten Scope mit ETag/Baseline/Tombstone/SaveACK entwickeln; bestehenden Cleanup-/Recoverypfad erhalten. Windows separat.",
+      "next": "Identitätstest-Reservierung respektieren und Ergebnis danach rücklesen. Vollständiger typisierter Jahrestagsmerge, Quellen-/UID-/Ressourcen-/Datumsbindung, Konflikte/Tombstones/SaveACK bleiben offen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7513834961",
       "history": {
         "category": "implementation_remaining",
@@ -806,10 +807,11 @@
         "remaining": "Genaue UID/Quelle/Datum bei vorhandener anderer Kontaktbindung, typisierter Scope mit ETag/Baseline/Änderungen/Konflikten/Tombstones/Ressourcengeschwistern/durable SaveACK und native/Live-Abnahme."
       },
       "review_level": "Release/main: vollständige Orchestrierung und Parser-/Cleanup-Methoden textidentisch; GitHub Ubuntu/Python 3.12: 14/14 erwartete Rotfälle auf main, 66/66 tatsächliche Produktpfad-/Cleanup-/Recovery-Pytests am Kandidaten; 2/2 Repositoryguard-Jobs; keine native/Live-/Release-Checkout-Abnahme.",
-      "ownership": "Eigene Teilreservierung nach Lieferung 08.12. beendet; #958 separat reserviert; keine konkurrierende Arbeit.",
+      "ownership": "Aktiver separater Identitätstest vom 08.12.2026 (7522540549); keine Konkurrenz.",
       "review_date": "2026-12-08",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7522540549"
     },
     {
       "number": 449,
@@ -1996,24 +1998,26 @@
       "number": 947,
       "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
-      "updated": "2026-12-07T17:44:54Z",
-      "comments": 3,
+      "updated": "2026-12-08T16:06:43Z",
+      "comments": 5,
       "priority": "P1",
-      "status": "Teilpatch geliefert: explizite Markierung darf Zusatz-/Ausnahmedaten nicht jährlich umdeuten; 35 lokale Prädikatsfälle korrigiert, vollständige Parser-/Roundtripabnahme offen",
-      "next": "Produkt-/Dateiimporttests der drei Plattformen auf Kandidaten ausführen, Raw-/Roundtrip- und detached-Master-Paar prüfen, Windows-Gegenprüfung; kein alter Gesamtpatch; #569 getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7465100850",
+      "status": "Kumulativer 13-Dateien-Patch auf aktuellem main anwendbar; Linux-Produktregressionen inkl. #161 225/225, Import-/Exportvertrag grün. Neuer Mac-Job ausstehend; Windows-/Tablet-Quelltests auf Vorbasis historisch belegt.",
+      "next": "Zuerst laufenden Mac-Job 147601801868 auf exakt b010f985 rücklesen, bei Rot korrigieren; Windows-Testregistrierung auf neuer #161-Basis noch integriert prüfen, Tablet reguläres Gradle/SAF und native Paketabnahmen offen. Nur aktuellen kumulativen Patch anwenden; #569 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7522889606",
       "history": {
-        "category": "implementation_remaining",
-        "patch": "Einzelpatch mit 3 Produkt- und 3 Testhunks; Git-Blob 086d81dc933a62c97250b1a6ab5951da9fb884d1",
-        "remaining": "Vollständige Import-/Exportkette, tatsächliche Serienprojektion und native Abnahmen; Windows mehrere RRULE nicht geprüft."
+        "category": "patch_rebased_acceptance_open",
+        "patch": "Aktualisierter kumulativer 13-Dateien-Patch https://github.com/maik3531/Magnolie-Organizer/blob/b010f985b451670f32ce3464b1bbdc63ba52c67e/patches/review-947-current-20261208/947-roundtrip-current.patch; SHA-256 c2af3f5002fad00d89e806be6f7cfc71ab5ee420ef501e6b4c5b080b1ee31158. Ersetzt vorherige beide #947-Patches; entfernt alte Arbeitsstandsnotiz.",
+        "remaining": "Zuerst laufenden Mac-Job 147601801868 auf exakt b010f985 rücklesen, bei Rot korrigieren; Windows-Testregistrierung auf neuer #161-Basis noch integriert prüfen, Tablet reguläres Gradle/SAF und native Paketabnahmen offen. Nur aktuellen kumulativen Patch anwenden; #569 getrennt.",
+        "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
       },
-      "review_level": "Aktueller Teilabgleich, Python 9/15→15/15, Swift/Kotlin je 4/10→10/10; kontrollierte Zustände, 9 Hunk-/Pin-Kombinationen vorwärts/rückwärts textuell",
-      "ownership": "Eigene begrenzte Patchreservierung beendet; vor Folgearbeit neu lesen",
-      "review_date": "2026-12-06",
-      "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "review_level": "8 unveränderte Präimage-Blobs, 2 exakte geänderte Hunk-Kontexte vorwärts/rückwärts, 3 neue Dateien. CI 48101518856/Linux 147601801047: tatsächliche git apply/check/reverse/diff check, 225 Pytests + Import-/Exportvertrag; Guard 48101518617 success. Mac queued; alte 126 Linux, 32 JVM, 1+3 C# Gruppen aus Log rückgelesen, nicht neu ausgeführt.",
+      "ownership": "Eigene Teilreservierung 7522809981 nur für Mac-Job-Auswertung aktiv; Linux-Prüfung übergeben. Keine parallele Produktarbeit.",
+      "review_date": "2026-12-08",
+      "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/14d847d82802035b0269a7bb1661d83138e16200/patches/open-issue-review-2026-12-05/947-anniversary-recurrence.patch",
-      "patch_git_blob": "086d81dc933a62c97250b1a6ab5951da9fb884d1"
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/b010f985b451670f32ce3464b1bbdc63ba52c67e/patches/review-947-current-20261208/947-roundtrip-current.patch",
+      "patch_git_blob": "e77a793231992cc899b42fcc8b4d44f5540b6f45",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7522889606"
     },
     {
       "number": 948,

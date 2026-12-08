@@ -1,0 +1,22 @@
+2026-12-08T16:05:31.3041373Z [36;1msha256sum "$p"[0m
+2026-12-08T16:05:31.3041575Z [36;1mgit apply --check "$p"[0m
+2026-12-08T16:05:31.3041813Z [36;1mgit apply "$p"[0m
+2026-12-08T16:05:31.3042021Z [36;1mgit apply --reverse --check "$p"[0m
+2026-12-08T16:05:31.3042241Z [36;1mgit diff --check[0m
+2026-12-08T16:05:31.3043252Z [36;1mpython -B -m pytest -q magnolie-organizer/pruefungen/test_native_import_regressions.py magnolie-organizer/pruefungen/test_nextcloud_ics_birthdays.py magnolie-organizer/pruefungen/test_recurrence_integration.py magnolie-organizer/pruefungen/test_school_holiday_sources.py[0m
+2026-12-08T16:05:31.3169950Z c2af3f5002fad00d89e806be6f7cfc71ab5ee420ef501e6b4c5b080b1ee31158  patches/review-947-current-20261208/947-roundtrip-current.patch
+2026-12-08T16:05:31.8436408Z  M Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt
+2026-12-08T16:05:31.8437737Z  M Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt
+2026-12-08T16:05:31.8438663Z  M Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift
+2026-12-08T16:05:31.8439489Z  M Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift
+2026-12-08T16:05:31.8440000Z  M Magnolie-Organizer-macOS-Beta/tools/check_calendar.py
+2026-12-08T16:05:31.8440287Z  M magnolie-organizer-windows/ExchangeCodec.cs
+2026-12-08T16:05:31.8440541Z  M magnolie-organizer-windows/tests/Program.cs
+2026-12-08T16:05:31.8440788Z  M magnolie-organizer/bin/magnolie-organizer
+2026-12-08T16:05:31.8441085Z  M magnolie-organizer/pruefungen/test_import_export_vertrag.py
+2026-12-08T16:05:31.8441446Z  M magnolie-organizer/pruefungen/test_native_import_regressions.py
+2026-12-08T16:05:31.8441835Z ?? magnolie-organizer-windows/tests/CalendarAnniversaryDetachedTests.cs
+2026-12-08T16:05:31.8442256Z ?? magnolie-organizer-windows/tests/fixtures/ics-anniversary-detached.ics
+2026-12-08T16:05:31.8442673Z ?? magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics
+2026-12-08T16:05:41.2682650Z 225 passed in 9.24s
+2026-12-08T16:05:42.1630931Z IMPORT-/EXPORT-VERTRAG BESTANDEN
