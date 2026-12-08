@@ -1082,19 +1082,22 @@
       "number": 595,
       "title": "Distribution: veröffentlichten Windows-PAD bei Softwareportalen einreichen und Aufnahme prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/595",
-      "updated": "2026-12-06T00:04:10Z",
-      "comments": 56,
+      "updated": "2026-12-08T05:30:27Z",
+      "comments": 58,
       "priority": "P3",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: non_code_work",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Aus der Codex-Patchwarteschlange herauslesen; keine neue Einreichung durch diesen Codeaudit.",
-      "evidence": "",
+      "status": "Weiterhin relevant, PAD veraltet; isolierter Metadatenpatch geliefert, öffentliche Übernahme und Portalprüfung offen",
+      "next": "Vollständigen Python-PAD-Validator auf Kandidat ausführen; Asset-HEAD/GET und nach freigegebener Übernahme kanonischen Feed und vorhandene Kataloge prüfen. Keine Neueinreichung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/595#issuecomment-7507098958",
       "history": {
-        "category": "non_code_work",
-        "patch": "Kein Quellpatch im aktuellen Umfang zu übernehmen. Portalantworten sind keine Softwaretests.",
-        "remaining": "Noch ausstehende Portalaufnahmen/Antworten im bestehenden Verbreitungsauftrag."
+        "category": "patch_delivered_partial_validation",
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/ad225d2a16a73f098790855e81a3784137947bb1.patch",
+        "remaining": "Vollvalidator, öffentlicher Feed und Portalnachweise"
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "25/25 kontrollierte JS-Feld-/RegEx-/Roundtrip-Bedingungen; zwei geänderte Blobs rückgelesen; kein kompletter Python-Validator",
+      "ownership": "Eigene Teilreservierung beendet; Portal-/Kampagnenarbeit nicht übernommen",
+      "review_date": "2026-12-08",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 611,
@@ -1560,15 +1563,22 @@
       "number": 892,
       "title": "Handbuch: kleine Programmabbildungen lesbar darstellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/892",
-      "updated": "2026-12-06T08:32:39Z",
-      "comments": 10,
+      "updated": "2026-12-08T05:30:41Z",
+      "comments": 11,
       "priority": "P3",
-      "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
-      "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
-      "evidence": "",
-      "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "status": "Teilweise neu bewertet; alter Zuschnitt in beiden Projektionen weder im Tag noch main, aktuelle Layoutstrategie durch Codex reserviert",
+      "next": "Codex-Abschluss abwarten; aktuelle größere Vorschau/Originaldialog, neue deutsche Notes-Aufnahmen, Buch/PDF und native Pakete prüfen. Alten Zuschnitt nicht blind anwenden.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/892#issuecomment-7507103297",
+      "history": {
+        "category": "partial_review_reserved",
+        "patch": "Historischer Zuschnitt 38f9ad3b1a869e86c6c5f34b5295227a4d69ef8f nicht erneut anwenden",
+        "remaining": "Codex größere Vorschau/Originaldialog, acht deutsche Notes-Bilder und native/PDF-Abnahme"
+      },
+      "review_level": "PNG-IHDR 415×507 aktuell vs. 392×70 alter Zuschnitt; vier Bildprojektionen identisch, JS/CSS identisch; kein Rendering",
+      "ownership": "Codex aktiv laut #892 7454454455, #923 getrennt; lesender Teilabgleich beendet",
+      "review_date": "2026-12-08",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 898,
