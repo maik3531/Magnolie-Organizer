@@ -1,0 +1,17 @@
+{
+  "base_commit": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "notes_tag": "notes-v1.0.22",
+  "notes_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+  "fdroiddata_master": "d4091e539918501d38487b31dc43dda1aa8aed78",
+  "fdroiddata_mr_head": "656de7fcf8b6a0b6368aedb37a28074340cf1df9",
+  "fdroidserver_master": "e9dcaa11bccec6c0376563055756f7d96eb45ce5",
+  "files": {
+    "AGENTS.md": "c8a87f3cec95d0ec53f5fe4c4a7ebabad488ccd3561a1ac68210121881be6485",
+    ".github/workflows/notes-fdroid-gate.yml": "95f322298dee95a296ff8afb3673c130765abdc0efc0ab099191cdd113b1bfb0",
+    "magnolie-notes/F-DROID.md": "4b1b21893c84c69f16827a5f01ab353ba4975b720cdccc45ccec81226da99224",
+    "magnolie-notes/werkzeuge/release-gate.sh": "f4ea49d9a3dd168f17e3469c4151a56630875c630cfb705d76636ed3f43fd257",
+    "magnolie-notes/werkzeuge/fdroid_update_gate.py": "3784c5b5e209acf98a2247c6ebd2d1241758105bdab71ed42b395938ee13ca5e",
+    "magnolie-notes/werkzeuge/test_fdroid_update_gate.py": "da4046b5e63b624bca15e5be8ef768f6fd660bf8eb737331b4c9f112fc6d51c1"
+  },
+  "log_normalization": "Local absolute workspace/temporary paths replaced by placeholders and trailing whitespace removed; tool outcomes and identifiers retained. No APK bytes included."
+}

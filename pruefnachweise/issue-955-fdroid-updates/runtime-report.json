@@ -1,0 +1,31 @@
+{
+  "purpose": "Runtime provisioning and source-only synthetic smoke for Issue #955; not a release or APK verification",
+  "python": "Python 3.12.16",
+  "stable_version": "2.4.6",
+  "master_reported_version": "2.4.2",
+  "master_commit": "e9dcaa11bccec6c0376563055756f7d96eb45ce5",
+  "master_installed_source_match": {
+    "common.py": {
+      "source_sha256": "be1dc43a5607aad2008ddf86d8f129ff053c79a88303efe0367a14db023418a6",
+      "installed_sha256": "be1dc43a5607aad2008ddf86d8f129ff053c79a88303efe0367a14db023418a6",
+      "match": true
+    },
+    "checkupdates.py": {
+      "source_sha256": "a37b4f4d3bbf3a85c9677d419067fd3fdb84a97c30c00354b0707c3b0150f81f",
+      "installed_sha256": "a37b4f4d3bbf3a85c9677d419067fd3fdb84a97c30c00354b0707c3b0150f81f",
+      "match": true
+    },
+    "lint.py": {
+      "source_sha256": "5e97329bf03d64e2e53ce963e21322366cf304c202c14268cb4bed7d9608c204",
+      "installed_sha256": "5e97329bf03d64e2e53ce963e21322366cf304c202c14268cb4bed7d9608c204",
+      "match": true
+    }
+  },
+  "smoke": {
+    "stable_checkupdates": 0,
+    "master_checkupdates": 0,
+    "stable_lint": 0,
+    "master_lint": 0,
+    "limitations": "Synthetic minimal Gradle and manifest; no APK, SDK build, signing, reproducibility or installed upgrade. lint fixture supplies explicit Writing category; original public Repo restored after checkupdates."
+  }
+}

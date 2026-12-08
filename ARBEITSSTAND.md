@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Notes – Prüfpatch für die F-Droid-Updateautomatik (#955)
+
+`release-gate.sh --fdroid-updates` bindet die Eingaben an den öffentlichen
+Notes-Tag und seinen Commit, prüft Versionscodes gegenüber veröffentlichten
+Vorgängern und führt mit F-Droid Proben für die aktuelle und eine synthetische
+Folgeversion sowie für die unveränderte Wiederholung aus. Falsche Tags, fehlende
+Builds, alte Referenzen und nicht steigende Codes werden abgewiesen. Die
+tatsächliche Referenz-APK wird auf Signatur und Manifestidentität geprüft.
+
+Je 26 Testgruppen bestanden mit fdroidserver 2.4.6 und dem geprüften Quellstand
+`e9dcaa11bccec6c0376563055756f7d96eb45ce5`, einschließlich echter APK-Signaturprüfung.
+[Quellen, Prüfausgaben und Grenzen](pruefnachweise/issue-955-fdroid-updates/README.md).
+Der derzeitige Build 22 in !60603 verwendet die feste signierte Referenz und
+`AutoUpdateMode: None`. Das Gate meldet die fehlende automatische Folgeversion.
+Reproduzierbarer F-Droid-Bau, installiertes Upgrade und Katalogaufnahme bleiben
+getrennte Prüfungen.
+
 ## Tablet – geschützter Zielname nach lesendem WebDAV-Treffer (#1122, #973)
 
 Der Quellstand `ebbcacbe87ce60fb8f67da4a0800a79a00c2278d` hält eine

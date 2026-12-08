@@ -2,10 +2,18 @@
 set -euo pipefail
 
 projekt="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# F-Droid needs an already public Notes tag and signed reference. This separate
+# mandatory submission phase therefore runs without signing keys or an APK build.
+# Dispatch before cd so caller-supplied relative paths keep their meaning.
+if [[ ${1:-} == "--fdroid-updates" ]]; then
+    shift
+    exec "${MAGNOLIE_FDROID_PYTHON:-python3}" "$projekt/werkzeuge/fdroid_update_gate.py" "$@"
+fi
 cd "$projekt"
 
 if [[ $# -gt 1 || (${1:-} != "" && ${1:-} != "--signing-only") ]]; then
-    printf 'Aufruf: %s [--signing-only]\n' "$0" >&2
+    printf 'Aufruf: %s [--signing-only | --fdroid-updates --fdroiddata DIR --tag TAG --commit SHA --output DIR]\n' "$0" >&2
     exit 2
 fi
 
@@ -87,3 +95,4 @@ if [[ -n "${MAGNOLIE_PREDECESSOR_APK:-}" ]]; then
     }
 fi
 ./werkzeuge/installed-smoke.sh
+printf '%s\n' 'Notes-Paketpruefung bestanden. Vor einer F-Droid-Einreichung ist zusaetzlich --fdroid-updates mit dem oeffentlichen Notes-Tag und den geprueften Metadaten erforderlich; siehe F-DROID.md.'

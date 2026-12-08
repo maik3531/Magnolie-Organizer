@@ -1,0 +1,3 @@
+ef1af10988cf5a8144e6020684278870b6a31f29284cc774b44cc982a9aefd18  magnolie-notes/werkzeuge/fdroid_update_gate.py
+c926c16600b47b7f49c16246f3f50fcc8292df590d702ad968558594592c6fa7  magnolie-notes/werkzeuge/test_fdroid_update_gate.py
+f4ea49d9a3dd168f17e3469c4151a56630875c630cfb705d76636ed3f43fd257  magnolie-notes/werkzeuge/release-gate.sh
