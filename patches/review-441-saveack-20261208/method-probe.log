@@ -1,0 +1,20 @@
+Original 6/18, Kandidat 18/18 (Python 3.13.5, synthetische Journalumgebung, echte temporäre Dateilöschung)
+Original FAIL separate calendars unchanged ACK=False expected=True
+Original FAIL separate calendars late edit ACK=False expected=True
+Original FAIL corrupted earlier frontend output ACK=True expected=False
+Original FAIL delete A during run ACK=False expected=True
+Original FAIL wrong record kept after delete A ACK=True expected=False
+Original PASS delete B during run ACK=True expected=True
+Original FAIL separate file origins ACK=False expected=True
+Original FAIL UID and ID namespaces ACK=False expected=True
+Original PASS first binding ACK=True expected=True
+Original FAIL ambiguous same source rejected ACK=True expected=False
+Original FAIL contact-only unrelated ambiguous rows ACK=False expected=True
+Original FAIL contact-only append and local edit ACK=False expected=True
+Original PASS contact-only append cannot rewrite existing ACK=False expected=False
+Original PASS contact-only cannot append a bound calendar record ACK=False expected=False
+Original FAIL contact-only wrong collapsed result ACK=True expected=False
+Original FAIL contact-only local delete and append ACK=False expected=True
+Original PASS ID-only records ACK=True expected=True
+Original PASS ordinary unique record ACK=True expected=True
+Kandidat: alle 18 Bedingungen bestanden, einschließlich tatsächlicher Dateiexistenz nach ACK/NACK.
