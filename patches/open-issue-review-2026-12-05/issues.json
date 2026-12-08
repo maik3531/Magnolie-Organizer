@@ -7,7 +7,7 @@
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 107,
+  "open_count": 108,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -36,15 +36,16 @@
       933,
       934,
       935,
-      937,
       936,
+      937,
       938,
       941,
       946,
       947,
       954,
       955,
-      956
+      956,
+      958
     ],
     "removed": [
       245,
@@ -1230,19 +1231,21 @@
       "number": 683,
       "title": "CalDAV: echter Testserver, Legacy-Baselines und Konfliktmatrix nach installierter Farbformularabnahme – Rest #652",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/683",
-      "updated": "2026-12-05T16:54:25Z",
-      "comments": 3,
+      "updated": "2026-12-08T07:28:34Z",
+      "comments": 5,
       "priority": "P1",
-      "status": "Weiterhin relevant: historischer Achtdateienpatch überholt; Farbcodec/Planer weiterentwickelt, Koordinator und echter Live-/Commitpfad fehlen",
-      "next": "0c367735 nicht erneut anwenden; vorhandene Lease-/Planner-/Journal-/Farbbausteine erhalten. Fehlenden Koordinator isoliert an den tatsächlichen Save-/Journalabschluss binden; echte Servermatrix nur nach Freigabe.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/683#issuecomment-7441693746",
+      "status": "P1-Teilbefund im Mac-Planer bestätigt; Legacy-Absence-Kandidat geliefert, 30/48→48/48 Hostbedingungen; native XCTest-/Koordinator-/Live-Abnahme offen",
+      "next": "Teilpatch c5e69ffd nach frischem #958-Abgleich integrieren und tatsächliche DAVSyncPlannerTests auf Mac ausführen; ungelöste Legacy-Absenz im künftigen autorisierten Koordinator sichtbar halten; dauerhaftes Save/Journal, Live-/Legacy-Matrix. Alten 0c367735 nicht erneut anwenden.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/683#issuecomment-7509570384",
       "history": {
         "category": "implementation_remaining",
         "patch": "Öffentlicher Originalpatch 0c367735 ist erreichbar (94.541 Bytes, SHA 1b828c9e…). Syntaktisch gültig, 5/8 Dateidiffs exakt reverse-check; drei Dateien wurden inzwischen weiterentwickelt. Den alten Achtdateienpatch nicht erneut auf main anwenden.",
-        "remaining": "Tatsächliche portbezogene DAV-Koordination/Serverabnahme, If-Match/412, Legacy-Baselines, parallele Remoteänderung, dauerhafter Save/Neustart."
+        "remaining": "Tatsächliche portbezogene DAV-Koordination/Serverabnahme, If-Match/412, Legacy-Baselines, parallele Remoteänderung, dauerhafter Save/Neustart.",
+        "latest_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/c5e69ffdcf5f1e390f7a1812354675565d217e09.patch",
+        "proof": "https://github.com/maik3531/Magnolie-Organizer/blob/1db1fd1a0722e6bc233c64e897b6f48aa6b923a7/patches/codereview-dav-legacy-absence-683-2026-12-08/README.md"
       },
-      "review_level": "Aktueller Quell-/Hunkvergleich und rückgelesener früherer Intel-CI-Quellnachweis; kein neuer native Lauf oder vollständige Live-Abnahme",
-      "ownership": "Thread am 05.12. erneut gelesen, keine aktive #683-Reservierung gefunden; keine Implementierung begonnen"
+      "review_level": "Aktueller Originalzweig und Legacy-Projektion auf zwei Pins identisch, kontrollierter Swift-Host tatsächlich ausgeführt; vollständige XCTest-Methode enthalten, nicht ausgeführt.",
+      "ownership": "Eigene Teilreservierung beendet am 08.12.; #958 ETag-Guard getrennt aktiv. Vor Folgeschritt frisch lesen."
     },
     {
       "number": 689,
@@ -2102,6 +2105,19 @@
         "patch": "956-printer-retry.patch; SHA-256 e9a5e6eead12a23f9d4a9904c5f415dfd2f38ffb598816c5228cdd92a610eceb",
         "remaining": "Android-Bau/NSD-/Hardware-/Lastabnahme; Produktübernahme durch Codex."
       }
+    },
+    {
+      "number": 958,
+      "title": "DAV: Mehrfach-ETags dürfen keine Einzelversionsbindung bei PUT/DELETE ersetzen (Folge #443)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/958",
+      "updated": "2026-12-08T07:11:46Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Neuer bestätigter Teilbefund laut Fachissue; aktiver separater Monitoringlauf; keine eigene aktuelle Einzelquellprüfung",
+      "next": "Reservierte Einzelwertprüfung und dokumentierte Testlieferung abwarten, dann aktuelle Basis/Tests sowie Überschneidungsfreiheit zum #683-Legacy-Absence-Teilpatch prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/958",
+      "review_level": "Issue-Text und Reservierung gelesen, dort 19/33→33/33 Linux-Methodenbedingungen berichtet; hier nicht neu ausgeführt",
+      "ownership": "Aktive Bearbeitungsreservierung ChatGPT-Code-Monitoring vom 08.12. im Issue-Text; nicht doppeln."
     }
   ],
   "closed_followups": [
