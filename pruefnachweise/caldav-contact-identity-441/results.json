@@ -1,0 +1,323 @@
+{
+  "issue": 441,
+  "scope": "Strict regression tests; known failing product expectations, no runtime fix.",
+  "recorded_at": "2026-12-08T17:04:51.192213+01:00",
+  "base_commit": "70a604472e15420cc06be216391fb8e9c52ca368",
+  "previous_guard_commit": "52376279bfe714863da8586dcdff91d01e134b5b",
+  "test_commit": "4b60481f8497bb0d2c871ead2e777f2350a17005",
+  "published_test_commit": "a014e4f9fd7b6094edfbdcde5ab4e9efe239fa60",
+  "published_test_tree": "0e4009aae3c40f609f39a2fd1e64f6f51392d7b4",
+  "publication_tree_matches_tested_tree": true,
+  "test_file": "magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py",
+  "test_sha256": "5c256fee664095ce11393f4243de0788a5d91bcacc40ede1850b26b46ee571dc",
+  "test_git_blob": "91f96ad8ce192c6fb1f40c57a7fbcd1fe24fc191",
+  "environment": {
+    "python": "3.12.16",
+    "pytest": "9.2.0",
+    "cryptography": "50.0.0",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "TZ": "Europe/Berlin",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "limits": [
+    "Synthetic DAV transport and credentials.",
+    "Headless UI and pre-sync snapshot callbacks.",
+    "Synthetic encryption key and isolated cleanup archive.",
+    "No durable book SaveACK, native package or live-server acceptance."
+  ],
+  "runs": [
+    {
+      "variant": "main",
+      "exit_code": 1,
+      "counts": {
+        "failed": 20,
+        "passed": 56
+      },
+      "per_test_file": {
+        "test_nextcloud_birthday_identity": {
+          "failed": 20,
+          "passed": 4
+        },
+        "test_nextcloud_anniversary_scope": {
+          "passed": 7
+        },
+        "test_dav_birthday_cleanup": {
+          "passed": 12
+        },
+        "test_calendar_birthday_dedup": {
+          "passed": 9
+        },
+        "test_calendar_birthday_cleanup": {
+          "passed": 6
+        },
+        "test_nextcloud_ics_birthdays": {
+          "passed": 18
+        }
+      },
+      "source_sha256": {
+        "magnolie-organizer/bin/magnolie-organizer": "f3e68f7885555bd3308db41769dbfa78f5cada2e5717a39c25d3682c631f9059",
+        "magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py": "5c256fee664095ce11393f4243de0788a5d91bcacc40ede1850b26b46ee571dc"
+      },
+      "log": "main.log",
+      "log_sha256": "2fae3fe5fb764dc2352eb154740f3a756dac9825e91d79196b7915a2f8e5705d",
+      "failing_cases": [
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[unrelated-contact-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[unrelated-contact-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[same-name-and-date-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[same-name-and-date-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[other-calendar-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[other-calendar-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[href-with-different-uid-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[href-with-different-uid-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[uid-shaped-href-only-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[uid-shaped-href-only-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-day-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-day-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-known-year-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-known-year-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[conflicting-owners-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[conflicting-owners-initialized]",
+        "test_same_birthday_uid_in_two_resources_is_not_unambiguous_identity",
+        "test_bound_birthday_does_not_authorize_foreign_sibling_in_mixed_resource",
+        "test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[upload]",
+        "test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[cleanup]"
+      ],
+      "first_calendar_side_effects": {
+        "test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[upload]": {
+          "deletes": [],
+          "error": null,
+          "input_changed": true,
+          "ok": true,
+          "puts": [
+            "https://identity.example.test/first/53960faba9bc7f2191f3c0c093de9800b2f487149b0d5c73a219a88b896de02f.ics"
+          ],
+          "recovery_files": [],
+          "remote_changed": false,
+          "returned_birthdays": [
+            {
+              "kontaktId": "contact-a",
+              "uid": "birthday"
+            }
+          ],
+          "returned_calendar_state": {
+            "nextcloud-calendar:99058e642d7577f479ed26b7a35734fc7fd20cfa7ed0c0050c968098c4c0a38d": {
+              "aufgabenEtags": {},
+              "aufgabenInitialisiert": true,
+              "aufgabenLetzterSync": 1796745811529,
+              "etags": {
+                "pending-upload": {
+                  "etag": "\"written\"",
+                  "href": "https://identity.example.test/first/53960faba9bc7f2191f3c0c093de9800b2f487149b0d5c73a219a88b896de02f.ics"
+                }
+              },
+              "initialisiert": true,
+              "letzterSync": 1796745811529
+            },
+            "nextcloud-calendar:b9c66a282682c058bb2c09cce468896b59a8b647f241f1467b63844aada3bae0": {
+              "aufgabenEtags": {},
+              "aufgabenInitialisiert": true,
+              "aufgabenLetzterSync": 1796745811529,
+              "etags": {},
+              "initialisiert": true,
+              "letzterSync": 1796745811529
+            }
+          },
+          "success_callback": true
+        },
+        "test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[cleanup]": {
+          "deletes": [
+            "https://identity.example.test/first/copy.ics"
+          ],
+          "error": null,
+          "input_changed": true,
+          "ok": true,
+          "puts": [],
+          "recovery_files": [
+            "calendar-cleanup-d964eab1f0aa40330aced020a651b7d33fcfbd4f6fa21c3787b3139b7d2f3755.aes",
+            "calendar-cleanup-d964eab1f0aa40330aced020a651b7d33fcfbd4f6fa21c3787b3139b7d2f3755.aes.lock"
+          ],
+          "remote_changed": true,
+          "returned_birthdays": [
+            {
+              "kontaktId": "contact-a",
+              "uid": "original"
+            },
+            {
+              "kontaktId": "contact-a",
+              "uid": "original"
+            }
+          ],
+          "returned_calendar_state": {
+            "nextcloud-calendar:99058e642d7577f479ed26b7a35734fc7fd20cfa7ed0c0050c968098c4c0a38d": {
+              "aufgabenEtags": {},
+              "aufgabenInitialisiert": true,
+              "aufgabenLetzterSync": 1796745811536,
+              "etags": {},
+              "initialisiert": true,
+              "letzterSync": 1796745811536
+            },
+            "nextcloud-calendar:b9c66a282682c058bb2c09cce468896b59a8b647f241f1467b63844aada3bae0": {
+              "aufgabenEtags": {},
+              "aufgabenInitialisiert": true,
+              "aufgabenLetzterSync": 1796745811536,
+              "etags": {},
+              "initialisiert": true,
+              "letzterSync": 1796745811536
+            }
+          },
+          "success_callback": true
+        }
+      }
+    },
+    {
+      "variant": "main plus previous guard applied with git apply",
+      "exit_code": 1,
+      "counts": {
+        "failed": 20,
+        "passed": 70
+      },
+      "per_test_file": {
+        "test_nextcloud_birthday_identity": {
+          "failed": 20,
+          "passed": 4
+        },
+        "test_nextcloud_anniversary_scope": {
+          "passed": 21
+        },
+        "test_dav_birthday_cleanup": {
+          "passed": 12
+        },
+        "test_calendar_birthday_dedup": {
+          "passed": 9
+        },
+        "test_calendar_birthday_cleanup": {
+          "passed": 6
+        },
+        "test_nextcloud_ics_birthdays": {
+          "passed": 18
+        }
+      },
+      "source_sha256": {
+        "magnolie-organizer/bin/magnolie-organizer": "26060ef490644436ebb2ba11ad8376543bd6bcd856155aab639fad500ab4e2bf",
+        "magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py": "5c256fee664095ce11393f4243de0788a5d91bcacc40ede1850b26b46ee571dc"
+      },
+      "log": "previous-guard.log",
+      "log_sha256": "6190669c79af368f42417d10e7a5231cf0e9ac0a714a91c0b7a448dbc7152faf",
+      "failing_cases": [
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[unrelated-contact-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[unrelated-contact-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[same-name-and-date-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[same-name-and-date-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[other-calendar-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[other-calendar-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[href-with-different-uid-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[href-with-different-uid-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[uid-shaped-href-only-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[uid-shaped-href-only-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-day-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-day-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-known-year-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-known-year-initialized]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[conflicting-owners-first-import]",
+        "test_legacy_birthday_requires_its_own_unambiguous_contact_identity[conflicting-owners-initialized]",
+        "test_same_birthday_uid_in_two_resources_is_not_unambiguous_identity",
+        "test_bound_birthday_does_not_authorize_foreign_sibling_in_mixed_resource",
+        "test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[upload]",
+        "test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[cleanup]"
+      ],
+      "first_calendar_side_effects": {
+        "test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[upload]": {
+          "deletes": [],
+          "error": null,
+          "input_changed": true,
+          "ok": true,
+          "puts": [
+            "https://identity.example.test/first/53960faba9bc7f2191f3c0c093de9800b2f487149b0d5c73a219a88b896de02f.ics"
+          ],
+          "recovery_files": [],
+          "remote_changed": false,
+          "returned_birthdays": [
+            {
+              "kontaktId": "contact-a",
+              "uid": "birthday"
+            }
+          ],
+          "returned_calendar_state": {
+            "nextcloud-calendar:99058e642d7577f479ed26b7a35734fc7fd20cfa7ed0c0050c968098c4c0a38d": {
+              "aufgabenEtags": {},
+              "aufgabenInitialisiert": true,
+              "aufgabenLetzterSync": 1796745824482,
+              "etags": {
+                "pending-upload": {
+                  "etag": "\"written\"",
+                  "href": "https://identity.example.test/first/53960faba9bc7f2191f3c0c093de9800b2f487149b0d5c73a219a88b896de02f.ics"
+                }
+              },
+              "initialisiert": true,
+              "letzterSync": 1796745824482
+            },
+            "nextcloud-calendar:b9c66a282682c058bb2c09cce468896b59a8b647f241f1467b63844aada3bae0": {
+              "aufgabenEtags": {},
+              "aufgabenInitialisiert": true,
+              "aufgabenLetzterSync": 1796745824482,
+              "etags": {},
+              "initialisiert": true,
+              "letzterSync": 1796745824482
+            }
+          },
+          "success_callback": true
+        },
+        "test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[cleanup]": {
+          "deletes": [
+            "https://identity.example.test/first/copy.ics"
+          ],
+          "error": null,
+          "input_changed": true,
+          "ok": true,
+          "puts": [],
+          "recovery_files": [
+            "calendar-cleanup-d964eab1f0aa40330aced020a651b7d33fcfbd4f6fa21c3787b3139b7d2f3755.aes",
+            "calendar-cleanup-d964eab1f0aa40330aced020a651b7d33fcfbd4f6fa21c3787b3139b7d2f3755.aes.lock"
+          ],
+          "remote_changed": true,
+          "returned_birthdays": [
+            {
+              "kontaktId": "contact-a",
+              "uid": "original"
+            },
+            {
+              "kontaktId": "contact-a",
+              "uid": "original"
+            }
+          ],
+          "returned_calendar_state": {
+            "nextcloud-calendar:99058e642d7577f479ed26b7a35734fc7fd20cfa7ed0c0050c968098c4c0a38d": {
+              "aufgabenEtags": {},
+              "aufgabenInitialisiert": true,
+              "aufgabenLetzterSync": 1796745824489,
+              "etags": {},
+              "initialisiert": true,
+              "letzterSync": 1796745824489
+            },
+            "nextcloud-calendar:b9c66a282682c058bb2c09cce468896b59a8b647f241f1467b63844aada3bae0": {
+              "aufgabenEtags": {},
+              "aufgabenInitialisiert": true,
+              "aufgabenLetzterSync": 1796745824489,
+              "etags": {},
+              "initialisiert": true,
+              "letzterSync": 1796745824489
+            }
+          },
+          "success_callback": true
+        }
+      }
+    }
+  ],
+  "previous_guard_method_sha256": "ae5d729e156cd5991b59e477c5936660b89a8f6953540d11259314f8e8a2c4b7",
+  "main_method_sha256": "d632f1d8c498c236364b0404646226edb0bfdb50d26bc99444cd6f23dc05bcd4",
+  "unchanged_dependency_blobs": {
+    "magnolie-organizer/bin/magnolie_calendar_dedup.py": "d88de6ba230cdb5e9e79c5d9a705a95643addc71",
+    "magnolie-organizer/bin/magnolie_nextcloud.py": "2313f17cdfc955a636e57d89053b1261c5f653d0",
+    "magnolie-organizer/pruefungen/test_nextcloud.py": "f4b4bd800747f333220243f205201a97408c7d2d"
+  }
+}

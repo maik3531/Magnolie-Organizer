@@ -1,0 +1,715 @@
+FFFFFFFFFFFFFFFFFFFF.................................................... [ 80%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[unrelated-contact-first-import] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "different-contact",
+E           "uid": "different-birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824388,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824388
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[unrelated-contact-initialized] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "different-contact",
+E           "uid": "different-birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824404,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824404
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[same-name-and-date-first-import] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "different-contact",
+E           "uid": "different-birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824409,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824409
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[same-name-and-date-initialized] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "different-contact",
+E           "uid": "different-birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824413,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824413
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[other-calendar-first-import] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824418,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824418
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[other-calendar-initialized] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824422,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824422
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[href-with-different-uid-first-import] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "different-birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824427,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824426
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[href-with-different-uid-initialized] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "different-birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824431,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824431
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[uid-shaped-href-only-first-import] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "different-birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824435,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824435
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[uid-shaped-href-only-initialized] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "different-birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824440,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824440
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-day-first-import] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824444,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824444
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-day-initialized] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824449,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824449
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-known-year-first-import] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824453,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824453
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-known-year-initialized] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824458,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824458
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[conflicting-owners-first-import] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         },
+E         {
+E           "kontaktId": "contact-b",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824462,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824462
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_legacy_birthday_requires_its_own_unambiguous_contact_identity[conflicting-owners-initialized] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:190: in test_legacy_birthday_requires_its_own_unambiguous_contact_identity
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         },
+E         {
+E           "kontaktId": "contact-b",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824467,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824467
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_____ test_same_birthday_uid_in_two_resources_is_not_unambiguous_identity ______
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:199: in test_same_birthday_uid_in_two_resources_is_not_unambiguous_identity
+    _assert_blocked(harness, duplicate_uid=True)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824472,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824472
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported', 'calendar_uid_ambiguous'})
+___ test_bound_birthday_does_not_authorize_foreign_sibling_in_mixed_resource ___
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:212: in test_bound_birthday_does_not_authorize_foreign_sibling_in_mixed_resource
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": false,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:47859f6624cc3f357b4751a12900a1978039427b2e488bcefb3050e1be1696e6": {
+E           "aufgabenEtags": {
+E             "task": {
+E               "etag": "\"birthday-1\"",
+E               "href": "https://identity.example.test/calendar/birthday.ics"
+E             }
+E           },
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824477,
+E           "etags": {
+E             "appointment": {
+E               "etag": "\"birthday-1\"",
+E               "href": "https://identity.example.test/calendar/birthday.ics"
+E             }
+E           },
+E           "initialisiert": true,
+E           "letzterSync": 1796745824477
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[upload] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:229: in test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [
+E         "https://identity.example.test/first/53960faba9bc7f2191f3c0c093de9800b2f487149b0d5c73a219a88b896de02f.ics"
+E       ],
+E       "recovery_files": [],
+E       "remote_changed": false,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "birthday"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:99058e642d7577f479ed26b7a35734fc7fd20cfa7ed0c0050c968098c4c0a38d": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824482,
+E           "etags": {
+E             "pending-upload": {
+E               "etag": "\"written\"",
+E               "href": "https://identity.example.test/first/53960faba9bc7f2191f3c0c093de9800b2f487149b0d5c73a219a88b896de02f.ics"
+E             }
+E           },
+E           "initialisiert": true,
+E           "letzterSync": 1796745824482
+E         },
+E         "nextcloud-calendar:b9c66a282682c058bb2c09cce468896b59a8b647f241f1467b63844aada3bae0": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824482,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824482
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+_ test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[cleanup] _
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:229: in test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation
+    _assert_blocked(harness)
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py:140: in _assert_blocked
+    assert (error in accepted_errors
+E   AssertionError: {
+E       "deletes": [
+E         "https://identity.example.test/first/copy.ics"
+E       ],
+E       "error": null,
+E       "input_changed": true,
+E       "ok": true,
+E       "puts": [],
+E       "recovery_files": [
+E         "calendar-cleanup-d964eab1f0aa40330aced020a651b7d33fcfbd4f6fa21c3787b3139b7d2f3755.aes",
+E         "calendar-cleanup-d964eab1f0aa40330aced020a651b7d33fcfbd4f6fa21c3787b3139b7d2f3755.aes.lock"
+E       ],
+E       "remote_changed": true,
+E       "returned_birthdays": [
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "original"
+E         },
+E         {
+E           "kontaktId": "contact-a",
+E           "uid": "original"
+E         }
+E       ],
+E       "returned_calendar_state": {
+E         "nextcloud-calendar:99058e642d7577f479ed26b7a35734fc7fd20cfa7ed0c0050c968098c4c0a38d": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824489,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824489
+E         },
+E         "nextcloud-calendar:b9c66a282682c058bb2c09cce468896b59a8b647f241f1467b63844aada3bae0": {
+E           "aufgabenEtags": {},
+E           "aufgabenInitialisiert": true,
+E           "aufgabenLetzterSync": 1796745824489,
+E           "etags": {},
+E           "initialisiert": true,
+E           "letzterSync": 1796745824489
+E         }
+E       },
+E       "success_callback": true
+E     }
+E   assert (None in {'calendar_anniversaries_unsupported'})
+=========================== short test summary info ============================
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[unrelated-contact-first-import]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[unrelated-contact-initialized]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[same-name-and-date-first-import]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[same-name-and-date-initialized]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[other-calendar-first-import]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[other-calendar-initialized]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[href-with-different-uid-first-import]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[href-with-different-uid-initialized]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[uid-shaped-href-only-first-import]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[uid-shaped-href-only-initialized]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-day-first-import]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-day-initialized]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-known-year-first-import]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[wrong-known-year-initialized]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[conflicting-owners-first-import]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_legacy_birthday_requires_its_own_unambiguous_contact_identity[conflicting-owners-initialized]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_same_birthday_uid_in_two_resources_is_not_unambiguous_identity
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_bound_birthday_does_not_authorize_foreign_sibling_in_mixed_resource
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[upload]
+FAILED magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py::test_foreign_birthday_in_second_calendar_blocks_before_first_calendar_mutation[cleanup]
+20 failed, 70 passed in 1.22s

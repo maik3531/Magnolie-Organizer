@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## CalDAV – Identitätstest für Kontaktgeburtstage (#441)
+
+Der reine Testcommit `a014e4f9fd7b6094edfbdcde5ab4e9efe239fa60` auf
+dem Zweig `work/441-contact-identity-test-20261208` ergänzt 24 tatsächliche
+Parser-/DAV-Orchestrierungsfälle. Auf `main` `70a60447` und auf derselben
+Basis mit dem bisherigen Teilguard `52376279` bleiben jeweils 20 strikte
+Identitätsanforderungen rot; vier neue positive Kontrollen bestehen.
+Die angrenzenden Kontrollen bestehen mit 52/52 bzw. 66/66 Fällen.
+Zwei Kalender reproduzieren bereits ausgeführte Upload-/Cleanup-Aufrufe
+trotz eines unbehandelten fremden Geburtstags im zweiten Kalender.
+Dies ist ein gesicherter Testpatch mit offenem Produktfehler, kein
+Laufzeitfix und kein grüner Übernahmekandidat. Der nächste Schritt ist die
+quellenbezogene Identitätsprüfung unter Erhalt der Cleanup-/Recovery-Regeln.
+[Quellenbindung, vollständige Ausgaben und Grenzen](magnolie-organizer/pruefungen/CALDAV-BIRTHDAY-IDENTITY-441.md).
+
 ## Schulferien – importierte Quellen ohne tägliche Alarme (#161)
 
 Der Quellenpatch bindet die stumme Ferienregel an die ausdrücklich gewählte
