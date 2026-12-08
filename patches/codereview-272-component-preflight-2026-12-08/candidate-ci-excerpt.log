@@ -1,0 +1,12 @@
+2026-12-08T11:42:14.2433137Z 272 patch forward/reverse check PASS
+2026-12-08T11:42:14.2794356Z 272 candidate blob abf9b0166c2a67bdcadee7be9918eb1628c04644 magnolie-organizer-windows/ManagedInternetAccounts.cs
+2026-12-08T11:42:14.3096352Z 272 candidate blob 58c18d6765855e3132b31188dce7c443a2ee4a97 magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+2026-12-08T11:42:14.3365759Z 272 candidate blob e170973d7aea9305dc8f764a4a77b2ec429e1828 magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs
+2026-12-08T11:43:11.9629196Z 272 CASE provider: rejected=True, changed=False,False,False, stampChanged=False,False,False, accountPreserved=True, expected=True
+2026-12-08T11:43:12.0117961Z 272 CASE bridge: rejected=True, changed=False,False,False, stampChanged=False,False,False, accountPreserved=True, expected=True
+2026-12-08T11:43:12.3812934Z 272 CASE none: rejected=False, changed=True,True,True, stampChanged=True,True,True, accountPreserved=True, expected=True
+2026-12-08T11:43:12.3832180Z 272 CANDIDATE: 3/3
+2026-12-08T11:43:12.5868743Z 272 CASE provider: rejected=True, changed=False,False,False, stampChanged=False,False,False, accountPreserved=True, expected=True
+2026-12-08T11:43:12.6331818Z 272 CASE bridge: rejected=True, changed=False,False,False, stampChanged=False,False,False, accountPreserved=True, expected=True
+2026-12-08T11:43:12.7534885Z 272 CASE none: rejected=False, changed=True,True,True, stampChanged=True,True,True, accountPreserved=True, expected=True
+2026-12-08T11:43:13.0311020Z 272 EXISTING MANAGED ACCOUNTS PASS
