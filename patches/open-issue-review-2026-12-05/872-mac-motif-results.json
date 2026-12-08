@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-08",
+  "main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "tag": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "macBlob": "496605a0cea623aba13042e0dbac593aaa9b4843",
+  "macReleaseBlob": "81f3b837ec46e8e8ddde72ff0c5bf337617854cf",
+  "linuxBlob": "3f2420aaedaf2c09973a8ae5ed0c4ce3ad7f587e",
+  "linuxReleaseBlob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+  "projectBlob": "0a0bee675ae51dde1a0f8429448a35f9aaea2f62",
+  "tabletBlob": "483ff97dccbcfe4c8b29f908eae7dace101bb1bb",
+  "checks": [
+    {
+      "pin": "main",
+      "checks": [
+        "old test fails at missing control",
+        "old test leaves marker absent",
+        "new test interaction succeeds",
+        "explicit FR marker",
+        "no regional marker",
+        "holiday visibility preserved",
+        "school visibility preserved",
+        "cache timestamp preserved",
+        "cache years preserved",
+        "exact source roundtrip"
+      ]
+    },
+    {
+      "pin": "v2.0.34",
+      "checks": [
+        "old test fails at missing control",
+        "old test leaves marker absent",
+        "new test interaction succeeds",
+        "explicit FR marker",
+        "no regional marker",
+        "holiday visibility preserved",
+        "school visibility preserved",
+        "cache timestamp preserved",
+        "cache years preserved",
+        "exact source roundtrip"
+      ]
+    }
+  ],
+  "scope": "actual extracted JS handler, exact test helper/line, simulated DOM and event; no native/full DOM/CI run"
+}
