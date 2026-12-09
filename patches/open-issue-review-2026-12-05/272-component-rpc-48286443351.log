@@ -1,0 +1,27 @@
+2026-12-09T10:57:41.0247904Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +116df45c594251aa899766a71e5512e3d3f35d7a:refs/remotes/origin/review/272-native-owner-observation-20261209
+2026-12-09T10:57:47.2652006Z  * [new ref]         116df45c594251aa899766a71e5512e3d3f35d7a -> origin/review/272-native-owner-observation-20261209
+2026-12-09T10:57:49.4350526Z 116df45c594251aa899766a71e5512e3d3f35d7a
+2026-12-09T10:59:09.5414543Z Build succeeded.
+2026-12-09T10:59:09.5416777Z     0 Warning(s)
+2026-12-09T10:59:09.5417189Z     0 Error(s)
+2026-12-09T10:59:45.8758635Z Build succeeded.
+2026-12-09T10:59:45.8759208Z     0 Warning(s)
+2026-12-09T10:59:45.8759537Z     0 Error(s)
+2026-12-09T10:59:53.1922738Z [36;1mif (@($log | Where-Object { $_ -match '"componentPhase":' }).Count -ne 4) { throw 'Four component readback phases required' }[0m
+2026-12-09T11:00:08.5653851Z {"fileUsersPhase":"control-unlocked-before","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T11:00:08.5655402Z {"fileUsersPhase":"control-locked-by-child","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T11:00:08.5656741Z {"fileUsersPhase":"control-wrong-process","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":false}
+2026-12-09T11:00:08.5658038Z {"fileUsersPhase":"control-unlocked-after","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T11:00:08.5659934Z {"fileUsersPhase":"cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T11:00:08.5663940Z {"phase":"cold","launchPid":7812,"browserPidReported":7812,"pipeHostPidKernel":3188,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":3188,"parent":7812,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":7812,"parent":1536,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T11:00:08.5670205Z {"componentPhase":"cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T11:00:08.5672054Z {"fileUsersPhase":"reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T11:00:08.5676157Z {"phase":"reconnect","launchPid":7812,"browserPidReported":7812,"pipeHostPidKernel":3188,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":3188,"parent":7812,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":7812,"parent":1536,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T11:00:08.5680478Z {"componentPhase":"reconnect","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T11:00:08.5682117Z {"fileUsersPhase":"stopped","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T11:00:08.5684983Z {"fileUsersPhase":"warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T11:00:08.5687189Z {"phase":"warm","launchPid":6952,"browserPidReported":6952,"pipeHostPidKernel":1876,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1876,"parent":6952,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":6952,"parent":1536,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T11:00:08.5689768Z {"componentPhase":"warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T11:00:08.5691041Z {"fileUsersPhase":"warm-reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T11:00:08.5693256Z {"phase":"warm-reconnect","launchPid":6952,"browserPidReported":6952,"pipeHostPidKernel":1876,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1876,"parent":6952,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":6952,"parent":1536,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T11:00:08.5695923Z {"componentPhase":"warm-reconnect","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
