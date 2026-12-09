@@ -7,7 +7,7 @@
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 108,
+  "open_count": 109,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -389,7 +389,7 @@
         "patch": "Neuer kumulativer geprüfter Quellcommit https://github.com/maik3531/Magnolie-Organizer/commit/8113d531d2a804047c99547df81809d467b4588d, Baum 776e77c637aa3442028fd83efdc73e3dd78cca25; Produkt-/Teständerungen ohne Reviewworkflow/Doku übernehmen, alte Einzelpatches nicht zusätzlich.; zusätzlicher unabhängiger Readback-Teilpatch https://github.com/maik3531/Magnolie-Organizer/commit/3ca3e7e24a53f6f292e0905d3f0e60379e693198 (kein Ersatz des Recoverypatches).; C#-Vertragsprüfer-Kandidat https://github.com/maik3531/Magnolie-Organizer/commit/713e4c8886b674a29fe756699b9a86085b471af0 (Windows-CI 30/30, separater Umfang; Reviewworkflow nicht übernehmen). | Gemeinsamer Testkandidat https://github.com/maik3531/Magnolie-Organizer/commit/438192e45a5e40a611ed4c3ff42c8c28073907a4; nicht zusätzlich zu den Einzelpatches anwenden, Reviewworkflow/Bericht nicht übernehmen. | Nativer Pipe-Server-Identitätskandidat https://github.com/maik3531/Magnolie-Organizer/commit/c0de2f5da9909e8d2de8d11d803cfc725e6364f9; 15 Assertions vorbereitet, CI beim Abruf in_progress, keine produktive Anbindung. | 48239802677 / 148083775519 @ c0de2f5d completed/success, 15/15 native Assertions; keine produktive Anbindung. | Diagnosecommit https://github.com/maik3531/Magnolie-Organizer/commit/8fca09c7ff048f5d79f87adb83f971ab9272f0d2 nur Tests, CI 48248091336 / 148111477842 success, vier Beobachtungen, kein Produktpatch.",
         "remaining": "Unabhängiger Profilowner, Handoff und Negativfälle, authentifizierte Prozess-/RPC-/Digestbindung und sicherer produktiver Start-/Updatevertrag; native Provider-/Paketabnahme offen."
       },
-      "review_level": "Je Pin 21/28 → 28/28 ausgeführte V8-Bedingungen an vollständiger API/Background mit Mozilla-/Port-Doubles; gleiche Blobstände, keine native Wiederholungsabnahme. Exakte Textvorwärts-/Rückwärtsprüfung, fünf veröffentlichte Blobs rückgelesen. Native AddonManager, regulärer Node-CLI-/C#-Aufruf nicht ausgeführt. Vorheriger nativer Recovery-Beleg 48105635623 unverändert. Neuer V8-Vertragsabgleich: 28/28 am bisherigen JS-Kandidaten, 3 neue Strukturassertionen am Dispatcher; Windows-CI 48218193161 / 148011311408 completed/success, tatsächlicher CoreTests-Build 0 Warnungen / 0 Fehler und 30/30 neue Fälle, Gruppe 0,25 s. Keine native Thunderbird-/Paketabnahme. | 13/13 Basispfade identisch bzw. neu auf altem/neuem main; einzig gemeinsamer Program.cs-Pfad exakt kombiniert, 15/15 veröffentlichte Blobs rückgelesen. Kombinierte CI 48224697217 / 148033352889 @ 438192e4 completed/success, tatsächliche Logs rückgelesen: 5 Recovery, 10 Prozessfälle, 30 C#-Vergleiche, 28 JS-Fälle, reguläre Managed-Accounts-Gruppe und Umgebungstest PASS; native Windows-Sperrprobe, Builds und Guard laut Abschlusskommentar grün. Kein neuer eigener Testlauf, keine native Thunderbird-Abnahme. | v2.0.34/main: beide relevanten Produktblobs exakt identisch (ThunderbirdBridge aafdc982, ManagedInternetAccounts ff95f4af), echte PID-Übernahme aus RPC in Start/Stop; Kernel-Hostbeobachtung vorbereitet, 5/5 veröffentlichte Blobs rückgelesen, native CI noch nicht abgeschlossen. | Windows-CI 48239802677 / 148083775519 @ c0de2f5d completed/success, Log rückgelesen: 15/15 native Windows-Assertions, Produktbuild 0 Warnungen / 0 Fehler, Guard 48239802547 success. Separater Prozess und echte Named Pipe, kein Thunderbird/Providerlauf. | Native reale extrahierte Runtime auf Windows CI 48248091336 @ 8fca09c7ff048f5d79f87adb83f971ab9272f0d2: 4/4 Phasen ownerCandidate=true, Host direkte beobachtete Browserkindbeziehung, Reconnect stabil, Profilargument/Sperrstatus positiv. Kein Handoff, kein Lock-Owner-/Authentifizierungsbeweis. Zwei Builds 0 Warnungen/0 Fehler; Guard 48248091248 success; Windows-Gesamt-CI noch in_progress beim Abruf.",
+      "review_level": "Je Pin 21/28 → 28/28 ausgeführte V8-Bedingungen an vollständiger API/Background mit Mozilla-/Port-Doubles; gleiche Blobstände, keine native Wiederholungsabnahme. Exakte Textvorwärts-/Rückwärtsprüfung, fünf veröffentlichte Blobs rückgelesen. Native AddonManager, regulärer Node-CLI-/C#-Aufruf nicht ausgeführt. Vorheriger nativer Recovery-Beleg 48105635623 unverändert. Neuer V8-Vertragsabgleich: 28/28 am bisherigen JS-Kandidaten, 3 neue Strukturassertionen am Dispatcher; Windows-CI 48218193161 / 148011311408 completed/success, tatsächlicher CoreTests-Build 0 Warnungen / 0 Fehler und 30/30 neue Fälle, Gruppe 0,25 s. Keine native Thunderbird-/Paketabnahme. | 13/13 Basispfade identisch bzw. neu auf altem/neuem main; einzig gemeinsamer Program.cs-Pfad exakt kombiniert, 15/15 veröffentlichte Blobs rückgelesen. Kombinierte CI 48224697217 / 148033352889 @ 438192e4 completed/success, tatsächliche Logs rückgelesen: 5 Recovery, 10 Prozessfälle, 30 C#-Vergleiche, 28 JS-Fälle, reguläre Managed-Accounts-Gruppe und Umgebungstest PASS; native Windows-Sperrprobe, Builds und Guard laut Abschlusskommentar grün. Kein neuer eigener Testlauf, keine native Thunderbird-Abnahme. | v2.0.34/main: beide relevanten Produktblobs exakt identisch (ThunderbirdBridge aafdc982, ManagedInternetAccounts ff95f4af), echte PID-Übernahme aus RPC in Start/Stop; Kernel-Hostbeobachtung vorbereitet, 5/5 veröffentlichte Blobs rückgelesen, native CI noch nicht abgeschlossen. | Windows-CI 48239802677 / 148083775519 @ c0de2f5d completed/success, Log rückgelesen: 15/15 native Windows-Assertions, Produktbuild 0 Warnungen / 0 Fehler, Guard 48239802547 success. Separater Prozess und echte Named Pipe, kein Thunderbird/Providerlauf. | Native reale extrahierte Runtime auf Windows CI 48248091336 @ 8fca09c7ff048f5d79f87adb83f971ab9272f0d2: 4/4 Phasen ownerCandidate=true, Host direkte beobachtete Browserkindbeziehung, Reconnect stabil, Profilargument/Sperrstatus positiv. Kein Handoff, kein Lock-Owner-/Authentifizierungsbeweis. Zwei Builds 0 Warnungen/0 Fehler; Guard 48248091248 success; Windows-Gesamt-CI noch in_progress beim Abruf. | Windows-Gesamt-CI 48248091217 inzwischen failure, 3 Webtestprogramme rot: zwei #161 Katalog, neuer separater #964 MCP-Warteabbruch. Native 4/4 Diagnose bleibt grün. Keine neue #272-Implementierung in diesem Lauf.",
       "ownership": "Eigene Teilreservierung 7543067265 durch 7543260148 beendet; vor Folgearbeit erneut prüfen.",
       "review_date": "2026-12-09",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
@@ -2135,6 +2135,28 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/958",
       "review_level": "Issue-Text und Reservierung gelesen, dort 19/33→33/33 Linux-Methodenbedingungen berichtet; hier nicht neu ausgeführt",
       "ownership": "Aktive Bearbeitungsreservierung ChatGPT-Code-Monitoring vom 08.12. im Issue-Text; nicht doppeln."
+    },
+    {
+      "number": 964,
+      "title": "Windows-Archivgate: Kontaktgeburtstags-MCP-Test bricht im synthetischen Transport-Wartebudget ab",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/964",
+      "updated": "2026-12-09T07:59:14Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Bestätigter Windows-Archivtestabbruch, Produktfehler unbestätigt; isolierter Test-Harness-Kandidat lokal 5/5, tatsächliche Ziel-CI noch offen.",
+      "next": "CI 48256582154 auf exakt 75497c3e auswerten; bei Fehler Ursache prüfen; bei Erfolg #964 Teilreservierung beenden. Archivgate nach #161 erneut prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7544439513",
+      "history": {
+        "category": "implementation_remaining",
+        "patch": "Testdiff https://github.com/maik3531/Magnolie-Organizer/commit/75497c3e876be843a643d64279ba2a744b33b55c; Produktcode unverändert, Reviewworkflow/Delaydatei nicht übernehmen.",
+        "remaining": "Vollständiger Zieltest mit 321 Assertions je Lauf, Windows-Archivgate und exakte Ursache des ursprünglichen Ausfalls noch offen."
+      },
+      "review_level": "Testblob 10b4dad44 auf main/v2.0.34/Reviewcommit identisch; originaler Windows-Logabbruch im zweiten MCP-Test, 160/160 erste Wurzel; lokaler Node-Methodenhost 5/5, keine Produktabnahme; Ziel-CI in_progress.",
+      "ownership": "Eigene Teilreservierung in Issuebody und 7544439513 bis CI-Auswertung aktiv.",
+      "review_date": "2026-12-09",
+      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7544439513"
     }
   ],
   "closed_followups": [
