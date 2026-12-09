@@ -13,6 +13,12 @@ werden unverändert in `magnolie-organizer-windows/app/web/anwendung.js`
 `git apply` bestanden. Der ältere reine Pending-Patch vom 05.12. wird
 dadurch ersetzt.
 
+Bei der GitHub-Übergabe wurde der inzwischen ergänzte `main`-Stand
+`63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e` mit den Nachweisen zu #75
+übernommen. Der einzige Zusammenführungskonflikt betraf die beiden neuen
+Abschnitte in `ARBEITSSTAND.md`; beide bleiben vollständig erhalten.
+Produktquellen und Testdateien sind gegenüber dem geprüften Stand bytegleich.
+
 Die neuen Fälle stehen im bestehenden
 [`mcp-internet-accounts.js`](../magnolie-organizer-windows/tests/mcp-internet-accounts.js).
 Jeder Fall startet über den vorhandenen `desktop-state-regressions.js`-Harness

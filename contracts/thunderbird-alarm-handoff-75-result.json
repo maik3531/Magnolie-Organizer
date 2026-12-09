@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "issue": 75,
+  "purpose": "Native evidence of missing selective alarm handoff; not an implementation",
+  "thunderbirdVersion": "158.0.1",
+  "thunderbirdBuildId": "20261019221403",
+  "originalModules": [
+    "CalAlarmService.sys.mjs",
+    "CalAlarmMonitor.sys.mjs",
+    "calendar/utils/calDataUtils.sys.mjs"
+  ],
+  "alarmDisplayAndSound": "disabled only in disposable profile",
+  "profiles": "fresh synthetic profile only",
+  "nativeOsDisplayTested": false,
+  "handoffImplemented": false,
+  "tests": [
+    {
+      "name": "return-false",
+      "passed": true,
+      "evidence": {
+        "firstObserverCalls": 1,
+        "exactItemAndAlarmReceived": true,
+        "standardMonitorAlarmsBeforeReturn": 1,
+        "cancellationResult": "none",
+        "standardUiDisabledInDisposableProfile": true
+      }
+    },
+    {
+      "name": "return-true",
+      "passed": true,
+      "evidence": {
+        "firstObserverCalls": 1,
+        "exactItemAndAlarmReceived": true,
+        "standardMonitorAlarmsBeforeReturn": 1,
+        "cancellationResult": "none",
+        "standardUiDisabledInDisposableProfile": true
+      }
+    },
+    {
+      "name": "unresolved-promise",
+      "passed": true,
+      "evidence": {
+        "firstObserverCalls": 1,
+        "exactItemAndAlarmReceived": true,
+        "standardMonitorAlarmsBeforeReturn": 1,
+        "cancellationResult": "none",
+        "standardUiDisabledInDisposableProfile": true
+      }
+    },
+    {
+      "name": "observer-exception",
+      "passed": true,
+      "evidence": {
+        "firstObserverCalls": 1,
+        "exactItemAndAlarmReceived": true,
+        "standardMonitorAlarmsBeforeReturn": 1,
+        "cancellationResult": "none",
+        "standardUiDisabledInDisposableProfile": true
+      }
+    },
+    {
+      "name": "remove-observer-during-current-dispatch",
+      "passed": true,
+      "evidence": {
+        "standardMonitorAlarmsAfterFirstDispatch": 1,
+        "standardMonitorAlarmsAfterSecondDispatch": 1
+      }
+    },
+    {
+      "name": "normal-source-guards",
+      "passed": true,
+      "evidence": {
+        "suppressedDisabledCancelledDispatches": 0,
+        "ordinaryDispatches": 1
+      }
+    },
+    {
+      "name": "native-notification-timer-is-separate",
+      "passed": true,
+      "evidence": {
+        "nativeNotificationCallbacks": 1,
+        "alarmCallbacks": 0,
+        "osNotificationInvoked": false
+      }
+    },
+    {
+      "name": "dismiss-persists-item-acknowledgement",
+      "passed": true,
+      "evidence": {
+        "itemAcknowledgementSaved": true,
+        "calendar": "unregistered-memory-only",
+        "alarmsRetained": 1
+      }
+    },
+    {
+      "name": "snooze-persists-item-acknowledgement-and-time",
+      "passed": true,
+      "evidence": {
+        "itemAcknowledgementSaved": true,
+        "snoozeTimeSaved": true,
+        "calendar": "unregistered-memory-only"
+      }
+    }
+  ],
+  "passed": true,
+  "moduleSha256": {
+    "modules/CalAlarmService.sys.mjs": "82c405f51246e26f7c6b9ccb1ab70d5cbcf52579456e058eb95b4aba1021fc00",
+    "modules/CalAlarmMonitor.sys.mjs": "4eee884ab86692f9c695238b5e0ff7267fdd4eac0bc86198ac85e0ad46ebac4e",
+    "modules/calendar/utils/calDataUtils.sys.mjs": "5d9cb2928855ff68d6ad9f7782e133f9c4fbbea0abfa666e6e979aa56f5c4dd8"
+  },
+  "copiedModulesUnchanged": true,
+  "processExitCode": 0,
+  "expectedVersion": "158.0.1",
+  "versionMatched": true
+}
