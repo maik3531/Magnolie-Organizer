@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "main": "70a604472e15420cc06be216391fb8e9c52ca368",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
@@ -1824,11 +1824,11 @@
       "updated": "2026-12-06T08:16:28Z",
       "comments": 9,
       "priority": "P3",
-      "status": "NEUPRÜFUNG OFFEN – neues Handbuchissue; Codex aktiv (Vorwort/Einstieg), Zwischenstand gemeldet; keine eigene Quellprüfung",
-      "next": "Codex reservierten Text-/Layoutumfang nicht doppeln; nach Übergabe kapitelweisen Rest, Querverweise, PDF/Buchansicht und installierte Plattformfassungen prüfen; #892/#901 getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7448683773",
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Codex in Bearbeitung laut 7448576488/7448683773; vor Folgearbeit neu lesen"
+      "status": "Weiterhin relevant, begrenzt fachlich neu bewertet: 165 statisch geparste Grundthemen je Pin/Plattform in gleicher Reihenfolge; main/Release unterscheiden sich in Texten/Metadaten und Versionsangaben. Private Layout-/Editorial-Kandidaten nicht öffentlich abrufbar; Codex-Umfang nicht doppeln.",
+      "next": "Nach freigegebener Codex-Übergabe kanonische Quelle und Windows-Projektion auf identische Kapitel/Verweise und Übersetzungsumfang prüfen, tatsächliche 20-Sprachen-Buch-/PDF- und Paketabnahme einschließlich Versions-/Dateinamenbindung. #892/#901 getrennt; keine pauschale Versionsersetzung oder Eingriffe in geschützte Inhalte.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7454259480",
+      "review_level": "Statische JSON-Extraktion der 165 Grundobjekte (nicht 170 Laufzeitthemen), vier Quellfassungen: gleiche Titelreihenfolge, Linux/Windows main 156/165 identisch, Tag 162/165; Release/main Linux 157/165, Windows 155/165. Beide main version.json 2.0.30, Tag 2.0.31; veröffentlichte 2.0.34-Artefakte nicht entpackt; Windows PortHandbook.js projiziert Versionswerte. Drei private Codex-Pins HTTP 422. Keine native/JS-Laufzeit-/PDF-Prüfung, kein Patch.",
+      "ownership": "Codex Text/Layout laut Fachthread; abgegrenzte lesende Neubewertung beendet, keine Implementierungsreservierung."
     },
     {
       "number": 924,
