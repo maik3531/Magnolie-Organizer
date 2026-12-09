@@ -1,0 +1,23 @@
+Logauszug GitHub Actions 48318498199 / 148354329176, exact head bb619a7937a5987cca0737bd7146438cd8e7e2c7
+2026-12-09T13:59:43.9040895Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +bb619a7937a5987cca0737bd7146438cd8e7e2c7:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T13:59:49.4743147Z  * [new ref]         bb619a7937a5987cca0737bd7146438cd8e7e2c7 -> origin/review/272-negative-wire-start-20261209
+2026-12-09T13:59:51.3297181Z bb619a7937a5987cca0737bd7146438cd8e7e2c7
+2026-12-09T14:43:56.7314616Z -   'Imported school holiday calendars',
+2026-12-09T14:43:56.7318039Z -   'No imported calendar sources are available yet.',
+2026-12-09T14:43:56.7321180Z -   'School holiday calendar file (.ics/.vcs/.lcs) …',
+2026-12-09T14:43:56.7324083Z -   'Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected.',
+2026-12-09T14:43:56.7326905Z -   'The school holiday calendar has no unambiguous source identity.',
+2026-12-09T14:43:56.7329617Z -   'Too many school holiday calendar sources.',
+-   'Imported school holiday calendars',
+-   'No imported calendar sources are available yet.',
+-   'School holiday calendar file (.ics/.vcs/.lcs) …',
+-   'Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected.',
+-   'The school holiday calendar has no unambiguous source identity.',
+-   'Too many school holiday calendar sources.',
+2026-12-09T14:45:59.4243573Z AssertionError [ERR_ASSERTION]: de: missing/fuzzy Imported school holiday calendars
+2026-12-09T14:46:13.1969789Z TEST START contact-copy-birthday.js
+2026-12-09T14:46:16.5172251Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3320
+2026-12-09T14:51:52.1421072Z FAIL localization-completeness.js
+2026-12-09T14:51:52.1423129Z FAIL web-smoke.js
+2026-12-09T14:51:52.1425798Z PASS contact-copy-birthday.js
+2026-12-09T14:51:52.1453665Z 155/157 test programs passed

@@ -1,0 +1,35 @@
+Logauszug GitHub Actions 48318498154 / 148354328648, exact head bb619a7937a5987cca0737bd7146438cd8e7e2c7
+2026-12-09T13:59:43.3335219Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +bb619a7937a5987cca0737bd7146438cd8e7e2c7:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T13:59:48.9899828Z  * [new ref]         bb619a7937a5987cca0737bd7146438cd8e7e2c7 -> origin/review/272-negative-wire-start-20261209
+2026-12-09T13:59:51.4695984Z bb619a7937a5987cca0737bd7146438cd8e7e2c7
+2026-12-09T14:01:22.0500830Z Build succeeded.
+2026-12-09T14:01:22.0501541Z     0 Warning(s)
+2026-12-09T14:01:22.0502087Z     0 Error(s)
+2026-12-09T14:01:53.6865616Z Build succeeded.
+2026-12-09T14:01:53.6866316Z     0 Warning(s)
+2026-12-09T14:01:53.6867180Z     0 Error(s)
+2026-12-09T14:01:56.7365791Z 272 NEGATIVE WIRE case=unowned accepted=False workerPid=5380; no actual Thunderbird or account
+2026-12-09T14:01:57.0705616Z 272 NEGATIVE WIRE case=owned-unlocked accepted=False workerPid=1384; no actual Thunderbird or account
+2026-12-09T14:01:57.3844555Z 272 NEGATIVE WIRE case=owned-stale-lock accepted=False workerPid=7344; no actual Thunderbird or account
+2026-12-09T14:01:57.7310228Z 272 NEGATIVE WIRE case=owned-foreign-lock accepted=False workerPid=4792; no actual Thunderbird or account
+2026-12-09T14:01:58.3094497Z 272 NEGATIVE WIRE case=wrong-id accepted=False workerPid=6364; no actual Thunderbird or account
+2026-12-09T14:01:58.6545462Z 272 NEGATIVE WIRE case=wrong-version accepted=False workerPid=7104; no actual Thunderbird or account
+2026-12-09T14:01:59.0272886Z 272 NEGATIVE WIRE case=matching-image accepted=True workerPid=5876; no actual Thunderbird or account
+2026-12-09T14:02:22.5713591Z {"fileUsersPhase":"control-unlocked-before","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T14:02:22.5714797Z {"fileUsersPhase":"control-locked-by-child","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T14:02:22.5718233Z {"fileUsersPhase":"control-wrong-process","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":false}
+2026-12-09T14:02:22.5719418Z {"fileUsersPhase":"control-unlocked-after","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T14:02:22.5720683Z {"fileUsersPhase":"cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T14:02:22.5723032Z {"phase":"cold","launchPid":820,"browserPidReported":820,"pipeHostPidKernel":2500,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":2500,"parent":820,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":820,"parent":2816,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T14:02:22.5726394Z {"componentPhase":"cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T14:02:22.5728093Z {"fileUsersPhase":"reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T14:02:22.5738434Z {"phase":"reconnect","launchPid":820,"browserPidReported":820,"pipeHostPidKernel":2500,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":2500,"parent":820,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":820,"parent":2816,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T14:02:22.5746452Z {"componentPhase":"reconnect","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T14:02:22.5748461Z {"fileUsersPhase":"stopped","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T14:02:22.5752389Z {"fileUsersPhase":"warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T14:02:22.5754387Z {"phase":"warm","launchPid":3708,"browserPidReported":3708,"pipeHostPidKernel":4732,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":4732,"parent":3708,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3708,"parent":2816,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T14:02:22.5756700Z {"componentPhase":"warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T14:02:22.5757913Z {"fileUsersPhase":"warm-reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T14:02:22.5759887Z {"phase":"warm-reconnect","launchPid":3708,"browserPidReported":3708,"pipeHostPidKernel":4732,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":4732,"parent":3708,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3708,"parent":2816,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T14:02:22.5762225Z {"componentPhase":"warm-reconnect","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T14:02:22.5763467Z 272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.
