@@ -1,0 +1,13 @@
+Source: https://github.com/maik3531/Magnolie-Organizer/actions/runs/48342577663/job/148440806781
+Head: 2bd804786a3f9ef0ebb4264629f71db988351ea0
+Selected actual log lines; no additional test execution.
+2026-12-09T16:48:10.1648439Z CoreTests: 600/600 Gruppen bestanden.
+2026-12-09T16:48:45.4416187Z AssertionError: de: key set differs from POT
+2026-12-09T16:48:45.4580922Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=81
+2026-12-09T16:51:13.2035807Z AssertionError [ERR_ASSERTION]: de: missing/fuzzy Imported school holiday calendars
+2026-12-09T16:51:13.2525163Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=4464
+2026-12-09T16:51:34.5103126Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=4378
+2026-12-09T16:58:29.3760363Z FAIL localization-completeness.js
+2026-12-09T16:58:29.3763489Z FAIL web-smoke.js
+2026-12-09T16:58:29.3767720Z PASS contact-copy-birthday.js
+2026-12-09T16:58:29.3829970Z 155/157 test programs passed
