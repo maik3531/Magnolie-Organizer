@@ -1,5 +1,30 @@
 # Aktueller Arbeitsstand
 
+## Zeichenblatt – Speichern nach Undo/Redo geprüft (#954)
+
+Prüfzweig: `work/954-drawing-save-tests`, Basis `main`
+`63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`. Dieser Stand ist bislang nur
+lokal gesichert; Push und Pull Request sind noch nicht erfolgt.
+Der vorhandene Undo-Patch ist
+auf diesem Arbeitszweig angewendet und um integrierte Speichertests ergänzt.
+Zwanzig Szenarien bestanden gegen die Windows- und Linux-Anwendungsquellen;
+ohne Undo-Korrektur schlagen dieselben Tests in 18 von 20 Fällen erwartungsgemäß
+fehl. Die Tests verwenden echte JavaScript-Speicheraufträge und neue
+Anwendungsinstanzen mit den zurückgelesenen temporären Dateiinhalten.
+
+Laufende Speicheraufträge, neuere Undo/Redo-Änderungen, fremde/alte ACKs,
+Schreibfehler und verlorene ACKs sind abgedeckt. Die regelmäßigen Windows-
+Webtests führen den neuen Test aus. Die vollständigen Mac-/Tablet-Projektoren
+und ihre ergänzten Historyprüfungen bestanden; der reguläre Tablet-Weblauf
+meldet 222/222 Checks. Die vorhandenen Zeichenblatt-/Pointerprüfungen und
+14/14 ergänzende Speicherprüfungen bestanden ebenfalls.
+
+[Prüfbericht und Wiederholungsbefehle](contracts/drawing-history-save-954.md)
+unterscheiden den geprüften JavaScript-/Dateivertrag von der noch offenen
+nativen Paket-, Buchschreiber- und Rasterabnahme. #954 bleibt offen; #458 ist
+ein gesonderter Rasterbefund. Nächster Schritt ist die Übernahme des geprüften
+Vorschlags nach `main`, anschließend native Abnahme. Keine Paketveröffentlichung.
+
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
 Der geprüfte Quellenstand und die Nachweise sind in

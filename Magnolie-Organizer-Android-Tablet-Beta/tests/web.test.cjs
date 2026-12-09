@@ -845,6 +845,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   passed+=await require('../../port-adapters/tests/display-alarm-roundtrip.cjs')({web,platform:'tablet'});
   passed+=require('../../port-adapters/tests/legacy-display.cjs')({web,platform:'tablet'});
   passed+=require('../../port-adapters/tests/drawing-finish.cjs')({web});
+  const drawingHistory=require('../../port-adapters/tests/drawing-history.cjs')(read('zeichenblatt.js'));
+  for(const result of drawingHistory) ok(result.pass,'projected drawing history #954: '+JSON.stringify(result));
   passed+=await require('../../port-adapters/tests/occurrence-identity.cjs')({web,platform:'tablet'});
   passed+=await require('../../port-adapters/tests/domains-host.cjs')({web});
   const manifest=JSON.parse(fs.readFileSync(path.join(web,'../projection.json')));

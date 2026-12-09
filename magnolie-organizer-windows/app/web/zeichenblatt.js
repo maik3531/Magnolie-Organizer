@@ -520,7 +520,12 @@
         if (action.type === "sheet") { for (const key of Object.keys(sheet)) delete sheet[key]; Object.assign(sheet, JSON.parse(JSON.stringify(action.before))); }
         else if (action.type === "clear") sheet.strokes = action.strokes;
         else if (action.type === "replace") sheet.strokes = action.before.slice();
-        else sheet.strokes = sheet.strokes.filter(stroke => stroke !== action.stroke);
+        else {
+          // Stroke actions append; later sheet snapshots can restore cloned
+          // objects. Undo the last live stroke and retain it for exact Redo.
+          if (!sheet.strokes.length) return;
+          action.stroke = sheet.strokes.pop();
+        }
         redo.push(action); count = sheet.strokes.reduce((total, stroke) => total + stroke.points.length, 0);
         viewWidth = sheet.width; viewHeight = sheet.height; watchImage(); redraw(); if (viewport) resize(); notify();
       },

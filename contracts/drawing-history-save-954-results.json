@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "issue": 954,
+  "date": "2026-12-09",
+  "base_commit": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+  "branch": "work/954-drawing-save-tests",
+  "original_patch_commit": "c97fce592a081a51016c481a7004384a9fd152f8",
+  "original_patch_sha256": "99a6648ebeaed2917889a73420a60c1f0aee71c160d985c04fe1e07f9f9cddbe",
+  "runtime": {
+    "platform": "Linux host",
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "jsdom": "26.1.0"
+  },
+  "scope": "Actual application JavaScript save queue, matching ACK completion, fresh App.init and a temporary UTF-8 file; native writer and Canvas are test doubles.",
+  "app_save_summary": {
+    "patched": {
+      "passed": 20,
+      "total": 20,
+      "exit_code": 0
+    },
+    "original": {
+      "passed": 2,
+      "failed_as_expected": 18,
+      "total": 20,
+      "exit_code_per_source": 1
+    }
+  },
+  "app_save_scenarios": [
+    {
+      "source": "windows",
+      "scenario": "rotation then two Undo actions save an empty sheet automatically",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "Redo still works after saving the Undo state and never duplicates a stroke",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "identical strokes remain distinct through saved Undo and Redo",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "quill metadata, pressure, color and geometry survive saved history",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "sheet replacement and Clear restore the exact saved sheet",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "reopened strokes can be rotated, undone, saved and reopened again",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "a new stroke after Undo discards the old Redo branch on disk",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "an in-flight save queues the latest Undo or Redo state and ignores stale ACKs",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "a rejected older save retries the current Undo state without changing the saved file",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "windows",
+      "scenario": "a lost ACK after a write still allows the reverted sheet to be saved",
+      "patched_pass": true,
+      "original_pass": true
+    },
+    {
+      "source": "linux",
+      "scenario": "rotation then two Undo actions save an empty sheet automatically",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "Redo still works after saving the Undo state and never duplicates a stroke",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "identical strokes remain distinct through saved Undo and Redo",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "quill metadata, pressure, color and geometry survive saved history",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "sheet replacement and Clear restore the exact saved sheet",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "reopened strokes can be rotated, undone, saved and reopened again",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "a new stroke after Undo discards the old Redo branch on disk",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "an in-flight save queues the latest Undo or Redo state and ignores stale ACKs",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "a rejected older save retries the current Undo state without changing the saved file",
+      "patched_pass": true,
+      "original_pass": false
+    },
+    {
+      "source": "linux",
+      "scenario": "a lost ACK after a write still allows the reverted sheet to be saved",
+      "patched_pass": true,
+      "original_pass": true
+    }
+  ],
+  "additional_verification": [
+    {
+      "test": "node port-adapters/tests/drawing-history.cjs",
+      "passed": 44,
+      "total": 44,
+      "scope": "11 model groups across 2 canonical and 2 manifest-derived sources"
+    },
+    {
+      "test": "node magnolie-organizer-windows/tests/drawing-sheet.js",
+      "exit_code": 0,
+      "scope": "Existing Windows/Linux drawing integration and error paths"
+    },
+    {
+      "test": "node magnolie-organizer-windows/tests/drawing-pointerup.js",
+      "exit_code": 0,
+      "scope": "Existing Windows/Linux pointer regressions"
+    },
+    {
+      "test": "node magnolie-organizer-windows/tests/save-custom-regressions.js",
+      "passed": 14,
+      "total": 14,
+      "exit_code": 0
+    },
+    {
+      "test": "Tablet full project-web.cjs and --check",
+      "exit_code": 0
+    },
+    {
+      "test": "History against actual Tablet projected source",
+      "passed": 11,
+      "total": 11,
+      "exit_code": 0
+    },
+    {
+      "test": "Tablet existing drawing-finish renderer/pointer/200000-point checks",
+      "exit_code": 0
+    },
+    {
+      "test": "node Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs",
+      "passed": 222,
+      "sourceHash": "f482752fb362baa54e6865251aa707538ac0cbcc4c30a1e01cedaefa05e490f8",
+      "emulator": false,
+      "scope": "jsdom + shared contract vectors; not Android runtime acceptance",
+      "exit_code": 0
+    },
+    {
+      "test": "ProjectionTests.test_drawing_finish_projection_and_exact_renderer_commands",
+      "passed": true,
+      "history_groups_passed": 11,
+      "runtime_seconds": 6.308,
+      "exit_code": 0,
+      "scope": "Mac full projection, renderer/pointer/point limits and drift/manifest negative checks"
+    },
+    {
+      "test": "Independent review of save assertions, ACK completion and timeouts",
+      "passed": true
+    }
+  ],
+  "source_sha256": {
+    "magnolie-organizer/web/zeichenblatt.js": "8a4792d1ac654a6f1c80a3f5722eacd778c67d36dbfe8c53049d81c1aaba8891",
+    "magnolie-organizer-windows/app/web/zeichenblatt.js": "8a4792d1ac654a6f1c80a3f5722eacd778c67d36dbfe8c53049d81c1aaba8891",
+    "port-adapters/drawing-finish-patch.json": "6a9008f4c84a418fff15b9ca30e09a63144125027657ea624f6c2552fa0e3d57",
+    "port-adapters/tests/drawing-history.cjs": "302815fc65a58e3932c1a3848600b5d749ad28b1050976f34d2b8c069131f816",
+    "magnolie-organizer-windows/tests/drawing-history-save.js": "a6c7da5f2f16ed07dbd9f74538bf099ecf2430b3e59a2d05194297cc38e9ca9c",
+    "magnolie-organizer-windows/tests/run.js": "271593c7f96a86f427e9015254ecedf41d1a766b2893908f8a9a9cd59a232e6a",
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs": "b452b060e81ad9a7b62dc3fd195bf5f4d9f8bbb62f21d9c707721fa2e21a6e05",
+    "Magnolie-Organizer-macOS-Beta/tests/test_host.py": "ff742030bd4a1c22093465c40b123c75a2de4a57dd3d47964214ef07712dc8bf"
+  },
+  "not_executed": [
+    "Native GTK/WebView2/WKWebView/Android package acceptance",
+    "Native encryption and atomic production book writers",
+    "Native raster equality (#458)",
+    "Complete Windows build/CI suite"
+  ],
+  "main_merged": false,
+  "package_released": false,
+  "remote_pushed": false,
+  "pull_request_created": false
+}
