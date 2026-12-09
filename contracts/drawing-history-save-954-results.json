@@ -224,6 +224,15 @@
   ],
   "main_merged": false,
   "package_released": false,
-  "remote_pushed": false,
-  "pull_request_created": false
+  "pull_request_created": true,
+  "remote_published": true,
+  "publication": {
+    "pull_request": "https://github.com/maik3531/Magnolie-Organizer/pull/965",
+    "draft": true,
+    "reviewed_local_commit": "038560edcc3058f1f3397cc857a4b9421f2769d0",
+    "first_published_commit": "007be03fdcce5f7ae5b6e6f5ffbb2fb54ef5e6fe",
+    "identical_reviewed_and_published_tree": "241ee6c8cc0419a11a88d165241b61f2c3880709",
+    "method": "Authorized GitHub connector Git data API",
+    "following_change": "Publication metadata only; tested source hashes unchanged"
+  }
 }

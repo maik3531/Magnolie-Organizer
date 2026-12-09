@@ -3,8 +3,9 @@
 ## Zeichenblatt – Speichern nach Undo/Redo geprüft (#954)
 
 Prüfzweig: `work/954-drawing-save-tests`, Basis `main`
-`63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`. Dieser Stand ist bislang nur
-lokal gesichert; Push und Pull Request sind noch nicht erfolgt.
+`63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`. Der geprüfte Vorschlag ist auf
+diesem entfernten Zweig in [Entwurfs-PR #965](https://github.com/maik3531/Magnolie-Organizer/pull/965)
+gesichert. Die Übernahme nach `main` ist noch offen.
 Der vorhandene Undo-Patch ist
 auf diesem Arbeitszweig angewendet und um integrierte Speichertests ergänzt.
 Zwanzig Szenarien bestanden gegen die Windows- und Linux-Anwendungsquellen;

@@ -2,9 +2,12 @@
 
 Stand: 09.12.2026. Geprüfte Basis: `63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`
 (`main`). Arbeitszweig: `work/954-drawing-save-tests`.
-Der geprüfte Arbeitszweig ist bislang nur lokal gesichert. Ein Push und ein
-Pull Request sind noch nicht erfolgt; der vollständige Stand ist als Patch
-für die Übergabe exportiert.
+Der geprüfte Arbeitszweig ist nach Nutzerfreigabe in
+[Entwurfs-PR #965](https://github.com/maik3531/Magnolie-Organizer/pull/965)
+gesichert. Der erste veröffentlichte Commit `007be03f` enthält exakt den
+Git-Baum des geprüften lokalen Commits `038560ed`:
+`241ee6c8cc0419a11a88d165241b61f2c3880709`. Die anschließende Änderung
+aktualisiert ausschließlich den Veröffentlichungsstand in den Übergabeunterlagen.
 
 ## Anlass und Änderung
 
