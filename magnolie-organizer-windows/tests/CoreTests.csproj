@@ -289,6 +289,7 @@
     <Compile Include="..\ThunderbirdBridge.cs" Link="ThunderbirdBridge.cs" />
     <Compile Include="..\ManagedInternetAccounts.cs" Link="ManagedInternetAccounts.cs" />
     <Compile Include="..\ManagedAccountRuntimePolicy.cs" Link="ManagedAccountRuntimePolicy.cs" />
+    <Compile Include="..\ManagedComponentReadback.cs" Link="ManagedComponentReadback.cs" />
     <Compile Include="..\ManagedAccountRuntimeResolver.cs" Link="ManagedAccountRuntimeResolver.cs" />
     <Compile Include="..\MozillaCodeTrust.cs" Link="MozillaCodeTrust.cs" />
     <Compile Include="..\ManagedAccountRuntimeUpdater.cs" Link="ManagedAccountRuntimeUpdater.cs" />

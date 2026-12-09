@@ -160,29 +160,36 @@ internal static class ManagedInternetAccounts
         return visible;
     }
 
-    internal static void PrepareProfile(string profile, string runtime, string bridgeXpi, string language)
+    internal static void PrepareProfile(string profile, string runtime, string bridgeXpi, string language,
+        Action<int>? afterExtensionReplace = null, Action<int>? afterExtensionRestore = null)
     {
-        var marker = Path.Combine(profile, "magnolie-managed.json");
-        if (Directory.Exists(profile) && !File.Exists(marker))
-            throw new InvalidDataException("Refusing to reconfigure a profile not owned by Magnolie.");
-        if (File.Exists(marker) && JsonNode.Parse(File.ReadAllText(marker))?["schema"]?.GetValue<int>() != 1)
-            throw new InvalidDataException("Unknown account profile format.");
+        profile = Path.TrimEndingDirectorySeparator(Path.GetFullPath(profile));
+        using var preparation = OpenProfilePreparation(profile);
+        PrepareProfileUnderGate(profile, runtime, bridgeXpi, language, afterExtensionReplace, afterExtensionRestore);
+    }
+
+    private static void PrepareProfileUnderGate(string profile, string runtime, string bridgeXpi, string language,
+        Action<int>? afterExtensionReplace = null, Action<int>? afterExtensionRestore = null)
+    {
+        ValidateOwnedProfile(profile);
+        var extensions = Path.Combine(profile, "extensions");
+        // Recover an interrupted previous generation even if the new sources
+        // are now invalid or unavailable. Both profile locks are held here.
+        RecoverExtensionSet(profile, extensions, afterExtensionRestore);
         foreach (var file in new[] { "thunderbird.exe", "runtime.json",
             "magnolie-extensions/tbsync@jobisoft.de.xpi", "magnolie-extensions/eas4tbsync@jobisoft.de.xpi" })
             if (!File.Exists(Path.Combine(runtime, file))) throw new FileNotFoundException("The packaged account helper is incomplete.");
-        if (Directory.Exists(profile) && (File.GetAttributes(profile) & FileAttributes.ReparsePoint) != 0)
-            throw new InvalidDataException("Account profiles cannot be filesystem links.");
-        Directory.CreateDirectory(profile);
-        // Mark the newly owned directory before staging dependencies so an
-        // interrupted first setup can safely resume without touching other profiles.
-        new AtomicStore().Write(marker, "{\"schema\":1}");
-        var extensions = Path.Combine(profile, "extensions");
+        var addonSources = new[]
+        {
+            Path.Combine(runtime, "magnolie-extensions", ExtensionIds[0] + ".xpi"),
+            Path.Combine(runtime, "magnolie-extensions", ExtensionIds[1] + ".xpi"),
+            bridgeXpi
+        };
+        for (int i = 0; i < ExtensionIds.Length; i++) ReadExtensionVersion(addonSources[i], ExtensionIds[i]);
         Directory.CreateDirectory(extensions);
-        if ((File.GetAttributes(extensions) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
+        CheckExtensionDirectory(extensions);
         var cachedVersions = CachedAddonVersions(profile);
-        foreach (var id in new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de" })
-            StageExtension(Path.Combine(runtime, "magnolie-extensions", id + ".xpi"), Path.Combine(extensions, id + ".xpi"), id, cachedVersions);
-        StageExtension(bridgeXpi, Path.Combine(extensions, ThunderbirdBridge.ExtensionId + ".xpi"), ThunderbirdBridge.ExtensionId, cachedVersions);
+        StageExtensionSet(profile, extensions, addonSources, cachedVersions, afterExtensionReplace);
         var preferences = new Dictionary<string, object>
         {
             ["extensions.magnolie.managed"] = true,
@@ -226,7 +233,129 @@ internal static class ManagedInternetAccounts
         return result;
     }
 
-    private static void StageExtension(string source, string destination, string expectedId, IReadOnlyDictionary<string, string> cachedVersions)
+    private static readonly string[] ExtensionIds =
+        ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", ThunderbirdBridge.ExtensionId];
+
+    private sealed record ExtensionChange(int Index, bool HadOriginal, string? OriginalHash,
+        long OriginalStamp, string NewHash, long NewStamp);
+    private sealed record ExtensionPlan(int Schema, string Token, ExtensionChange[] Changes);
+
+    private static string ExtensionJournal(string profile) => Path.Combine(profile, "magnolie-extension-transaction.json");
+    private static string ExtensionWork(string profile, string token) => Path.Combine(profile, ".magnolie-extension-" + token);
+    private static string ExtensionTarget(string extensions, int index) => Path.Combine(extensions, ExtensionIds[index] + ".xpi");
+    private static string ExtensionOld(string work, int index) => Path.Combine(work, "old-" + index);
+    private static string ExtensionNew(string work, int index) => Path.Combine(work, "new-" + index);
+
+    private static bool CheckedExtensionFile(string path)
+    {
+        try
+        {
+            if ((File.GetAttributes(path) & (FileAttributes.ReparsePoint | FileAttributes.Directory)) != 0)
+                throw new InvalidDataException("Account extension transaction cannot use filesystem links or directories as files.");
+            return true;
+        }
+        catch (FileNotFoundException) { return false; }
+        catch (DirectoryNotFoundException) { return false; }
+    }
+
+    private static void CheckExtensionDirectory(string path)
+    {
+        for (var directory = new DirectoryInfo(Path.GetFullPath(path)); directory is not null; directory = directory.Parent)
+        {
+            if (!directory.Exists || (directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("Account extension transaction requires ordinary directories.");
+        }
+    }
+
+    private static FileStream OpenExtensionGate(string profile)
+    {
+        CheckExtensionDirectory(profile);
+        var path = Path.Combine(profile, "magnolie-extension-transaction.lock");
+        CheckedExtensionFile(path);
+        return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    private static void ValidateOwnedProfile(string profile)
+    {
+        CheckExtensionDirectory(profile);
+        var marker = Path.Combine(profile, "magnolie-managed.json");
+        if (!CheckedExtensionFile(marker) ||
+            JsonNode.Parse(new AtomicStore().Read(marker, 1024) ?? "null")?["schema"]?.GetValue<int>() != 1)
+            throw new InvalidDataException("Refusing to reconfigure a profile not owned by Magnolie.");
+    }
+
+    internal static void InitializeProfile(string profile, Action? beforePublish = null)
+    {
+        profile = Path.TrimEndingDirectorySeparator(Path.GetFullPath(profile));
+        if (Directory.Exists(profile)) { ValidateOwnedProfile(profile); return; }
+        var parent = Path.GetDirectoryName(profile) ?? throw new InvalidDataException("Invalid account profile path.");
+        Directory.CreateDirectory(parent);
+        CheckExtensionDirectory(parent);
+        var staged = Path.Combine(parent, ".magnolie-profile-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(staged);
+        try
+        {
+            CheckExtensionDirectory(staged);
+            // Publish the directory with its ownership marker already present.
+            // A kill before this rename cannot leave an unowned target profile.
+            new AtomicStore().Write(Path.Combine(staged, "magnolie-managed.json"), "{\"schema\":1}");
+            beforePublish?.Invoke();
+            try { Directory.Move(staged, profile); }
+            catch (IOException) when (Directory.Exists(profile))
+            {
+                // Another first setup may have won. Its target must satisfy
+                // exactly the same ownership/link rules as an existing profile.
+                ValidateOwnedProfile(profile);
+            }
+            ValidateOwnedProfile(profile);
+        }
+        finally
+        {
+            if (Directory.Exists(staged))
+            {
+                try
+                {
+                    CheckExtensionDirectory(staged);
+                    var marker = Path.Combine(staged, "magnolie-managed.json");
+                    if (CheckedExtensionFile(marker)) File.Delete(marker);
+                    Directory.Delete(staged); // never remove an arbitrary tree
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { }
+            }
+        }
+    }
+
+    private sealed class ProfilePreparation(FileStream extensionGate, FileStream runtimeGate) : IDisposable
+    {
+        // Thunderbird uses an exclusive native handle to parent.lock on Windows.
+        // Holding that same file closes the check-then-write race, including a
+        // late helper from a previous failed startup. Do not truncate its data.
+        internal void ReleaseRuntimeLock() => runtimeGate.Dispose();
+        public void Dispose() { runtimeGate.Dispose(); extensionGate.Dispose(); }
+    }
+
+    private static ProfilePreparation OpenProfilePreparation(string profile)
+    {
+        InitializeProfile(profile);
+        var extensionGate = OpenExtensionGate(profile);
+        try
+        {
+            ValidateOwnedProfile(profile);
+            var nativeLock = Path.Combine(profile, "parent.lock");
+            CheckedExtensionFile(nativeLock);
+            var runtimeGate = new FileStream(nativeLock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            return new ProfilePreparation(extensionGate, runtimeGate);
+        }
+        catch { extensionGate.Dispose(); throw; }
+    }
+
+    private static string ExtensionHash(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexString(SHA256.HashData(stream));
+    }
+
+    private static string ReadExtensionVersion(string source, string expectedId)
     {
         using var archive = ZipFile.OpenRead(source);
         var entry = archive.GetEntry("manifest.json") ?? throw new InvalidDataException("Account extension manifest is missing.");
@@ -236,37 +365,190 @@ internal static class ManagedInternetAccounts
         if (manifest["browser_specific_settings"]?["gecko"]?["id"]?.GetValue<string>() != expectedId ||
             manifest["version"]?.GetValue<string>() is not { Length: > 0 and <= 128 } version)
             throw new InvalidDataException("Unexpected account extension identity.");
-        static byte[] Digest(string path) { using var input = File.OpenRead(path); return SHA256.HashData(input); }
-        var exists = File.Exists(destination);
-        if (exists && (File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0)
-            throw new InvalidDataException("Account extensions cannot be filesystem links.");
-        var changed = !exists || !Digest(source).SequenceEqual(Digest(destination));
-        var staleManifest = cachedVersions.TryGetValue(expectedId, out var cached) && cached != version;
-        if (!changed && !staleManifest) return;
-        var previous = exists ? File.GetLastWriteTimeUtc(destination) : DateTime.MinValue;
-        if (changed) File.Copy(source, destination, true);
-        // Startup cache invalidation keys on the XPI stamp. Reproducible package
-        // timestamps can match an older integrated variant despite changed bytes.
-        var stamp = DateTime.UtcNow;
-        if (stamp <= previous) stamp = previous.AddSeconds(2);
-        File.SetLastWriteTimeUtc(destination, stamp);
+        return version;
+    }
+
+    private static bool IsExtensionHash(string? value) => value is { Length: 64 } && value.All(Uri.IsHexDigit);
+
+    private static bool MatchesExtension(string target, string hash, long stamp) =>
+        CheckedExtensionFile(target) && ExtensionHash(target) == hash && File.GetLastWriteTimeUtc(target).Ticks == stamp;
+
+    // Delete only the generated files, never an arbitrary recursive tree.
+    // Once the journal is gone, cleanup failure cannot invalidate a committed set.
+    private static void CleanExtensionWork(string work)
+    {
+        try
+        {
+            CheckExtensionDirectory(work);
+            foreach (var name in Enumerable.Range(0, ExtensionIds.Length)
+                .SelectMany(index => new[] { "old-" + index, "new-" + index, "restore-" + index }))
+            {
+                var file = Path.Combine(work, name);
+                if (CheckedExtensionFile(file)) File.Delete(file);
+            }
+            Directory.Delete(work);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { }
+    }
+
+    private static void RecoverExtensionSet(string profile, string extensions, Action<int>? afterRestore = null)
+    {
+        var journal = ExtensionJournal(profile);
+        if (!CheckedExtensionFile(journal)) return;
+        CheckExtensionDirectory(profile);
+        CheckExtensionDirectory(extensions);
+        var plan = JsonSerializer.Deserialize<ExtensionPlan>(new AtomicStore().Read(journal, 64 * 1024)
+            ?? throw new InvalidDataException("Missing account extension transaction."));
+        if (plan is null || plan.Schema != 1 || !Guid.TryParseExact(plan.Token, "N", out _) ||
+            plan.Changes is null || plan.Changes.Length is < 1 or > 3 ||
+            plan.Changes.Any(change => change is null) ||
+            plan.Changes.Select(change => change.Index).Distinct().Count() != plan.Changes.Length)
+            throw new InvalidDataException("Invalid account extension transaction.");
+        var work = ExtensionWork(profile, plan.Token);
+        CheckExtensionDirectory(work);
+        // Validate ALL backup and destination identities before any recovery
+        // write. An unexpected third-party edit is never overwritten.
+        foreach (var change in plan.Changes)
+        {
+            if (change.Index < 0 || change.Index >= ExtensionIds.Length || !IsExtensionHash(change.NewHash) ||
+                change.NewStamp <= 0 || change.NewStamp > DateTime.MaxValue.Ticks ||
+                (change.HadOriginal && (!IsExtensionHash(change.OriginalHash) ||
+                    change.OriginalStamp < 0 || change.OriginalStamp > DateTime.MaxValue.Ticks)) ||
+                (!change.HadOriginal && (change.OriginalHash is not null || change.OriginalStamp != 0)))
+                throw new InvalidDataException("Invalid account extension transaction member.");
+            var target = ExtensionTarget(extensions, change.Index);
+            if (change.HadOriginal && (!CheckedExtensionFile(ExtensionOld(work, change.Index)) ||
+                ExtensionHash(ExtensionOld(work, change.Index)) != change.OriginalHash))
+                throw new InvalidDataException("Account extension recovery backup does not match.");
+            if (CheckedExtensionFile(target))
+            {
+                var actual = ExtensionHash(target);
+                if (actual != change.OriginalHash && actual != change.NewHash)
+                    throw new InvalidDataException("Account extension changed outside the pending transaction.");
+            }
+        }
+        foreach (var change in plan.Changes.Reverse())
+        {
+            var target = ExtensionTarget(extensions, change.Index);
+            if (change.HadOriginal)
+            {
+                if (MatchesExtension(target, change.OriginalHash!, change.OriginalStamp)) continue;
+                var restore = Path.Combine(work, "restore-" + change.Index);
+                if (CheckedExtensionFile(restore)) File.Delete(restore);
+                File.Copy(ExtensionOld(work, change.Index), restore);
+                File.SetLastWriteTimeUtc(restore, new DateTime(change.OriginalStamp, DateTimeKind.Utc));
+                File.Move(restore, target, true);
+                if (!MatchesExtension(target, change.OriginalHash!, change.OriginalStamp))
+                    throw new IOException("Account extension rollback readback failed.");
+            }
+            else if (CheckedExtensionFile(target))
+            {
+                File.Delete(target);
+                if (CheckedExtensionFile(target)) throw new IOException("Account extension rollback removal failed.");
+            }
+            afterRestore?.Invoke(change.Index); // internal process-abort checkpoint
+        }
+        File.Delete(journal);
+        CleanExtensionWork(work);
+    }
+
+    private static void StageExtensionSet(string profile, string extensions, string[] sources,
+        IReadOnlyDictionary<string, string> cachedVersions, Action<int>? afterReplace)
+    {
+        var token = Guid.NewGuid().ToString("N");
+        var work = ExtensionWork(profile, token);
+        var journal = ExtensionJournal(profile);
+        var changes = new List<ExtensionChange>();
+        try
+        {
+            for (int index = 0; index < ExtensionIds.Length; index++)
+            {
+                var source = sources[index];
+                var target = ExtensionTarget(extensions, index);
+                var version = ReadExtensionVersion(source, ExtensionIds[index]);
+                var sourceHash = ExtensionHash(source);
+                var exists = CheckedExtensionFile(target);
+                var oldHash = exists ? ExtensionHash(target) : null;
+                var previous = exists ? File.GetLastWriteTimeUtc(target) : DateTime.MinValue;
+                var stale = cachedVersions.TryGetValue(ExtensionIds[index], out var cached) && cached != version;
+                if (sourceHash == oldHash && !stale) continue;
+                Directory.CreateDirectory(work);
+                CheckExtensionDirectory(work);
+                var staged = ExtensionNew(work, index);
+                File.Copy(source, staged);
+                if (ReadExtensionVersion(staged, ExtensionIds[index]) != version || ExtensionHash(staged) != sourceHash)
+                    throw new IOException("Account extension source changed during staging.");
+                if (exists)
+                {
+                    var backup = ExtensionOld(work, index);
+                    File.Copy(target, backup);
+                    if (ExtensionHash(backup) != oldHash || !MatchesExtension(target, oldHash!, previous.Ticks))
+                        throw new IOException("Account extension target changed during staging.");
+                }
+                // Cache invalidation still requires a newer stamp even when
+                // reproducible package bytes or timestamps are unchanged.
+                var stamp = DateTime.UtcNow;
+                if (stamp <= previous) stamp = previous.AddSeconds(2);
+                File.SetLastWriteTimeUtc(staged, stamp);
+                changes.Add(new(index, exists, oldHash, previous.Ticks, sourceHash, File.GetLastWriteTimeUtc(staged).Ticks));
+            }
+            if (changes.Count == 0) return;
+            // Bind the entire set to on-disk recovery before the first move.
+            // File.Move is a single same-volume replacement, not a multi-file
+            // atomic commit; the journal keeps the previous set recoverable.
+            new AtomicStore().Write(journal, JsonSerializer.Serialize(new ExtensionPlan(1, token, changes.ToArray())), 64 * 1024);
+            foreach (var change in changes)
+            {
+                var target = ExtensionTarget(extensions, change.Index);
+                if (change.HadOriginal ? !MatchesExtension(target, change.OriginalHash!, change.OriginalStamp) : CheckedExtensionFile(target))
+                    throw new IOException("Account extension target changed before replacement.");
+                File.Move(ExtensionNew(work, change.Index), target, true);
+                if (!MatchesExtension(target, change.NewHash, change.NewStamp))
+                    throw new IOException("Account extension replacement readback failed.");
+                afterReplace?.Invoke(change.Index); // internal test checkpoint
+            }
+            File.Delete(journal);
+        }
+        catch (Exception original)
+        {
+            if (CheckedExtensionFile(journal))
+            {
+                try { RecoverExtensionSet(profile, extensions); }
+                catch (Exception recovery)
+                {
+                    // Preserve journal/backups. A later PrepareProfile must
+                    // recover them before starting the account helper.
+                    throw new IOException("Account extension update failed; rollback remains pending.",
+                        new AggregateException(original, recovery));
+                }
+            }
+            throw;
+        }
+        finally
+        {
+            if (!CheckedExtensionFile(journal) && Directory.Exists(work)) CleanExtensionWork(work);
+        }
     }
 
     internal static async Task EnsureStartedAsync(CancellationToken token, string? profile = null,
-        string? runtime = null, string? nativeExecutable = null, Action<string>? diagnostics = null)
+        string? runtime = null, string? nativeExecutable = null, Action<string>? diagnostics = null,
+        string? testPipeName = null)
     {
         await StartGate.WaitAsync(token).ConfigureAwait(false);
         string? attemptedProfile = null;
         try
         {
             var explicitRuntime = runtime is not null;
-            profile = Path.GetFullPath(profile ?? Profile); runtime = Path.GetFullPath(runtime ?? Runtime);
+            profile = Path.TrimEndingDirectorySeparator(Path.GetFullPath(profile ?? Profile));
+            runtime = Path.GetFullPath(runtime ?? Runtime);
             try
             {
-                var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500, managed: true);
+                var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500, managed: true, testPipeName: testPipeName);
                 if (running["managed"]?.GetValue<bool>() == true && running["ready"]?.GetValue<bool>() == true &&
                     string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(profile), StringComparison.OrdinalIgnoreCase))
                 {
+                    if (CheckedExtensionFile(ExtensionJournal(profile)))
+                        throw new InvalidDataException("A running account helper has a pending component recovery.");
                     var currentPid = running["pid"]!.GetValue<int>();
                     if (ownedProcess is null || ownedProcess.Id != currentPid)
                     { ownedProcess?.Dispose(); ownedProcess = Process.GetProcessById(currentPid); }
@@ -282,16 +564,22 @@ internal static class ManagedInternetAccounts
                 throw new IOException("The owned account helper is still starting or unavailable; a duplicate helper will not be launched.");
             if (string.Equals(failedProfile, profile, StringComparison.OrdinalIgnoreCase) && DateTimeOffset.UtcNow < nextStartAttempt)
                 throw new IOException("The account helper could not start; a retry is temporarily deferred.");
-            if (ProfileIsLocked(profile))
-                throw new IOException("The account helper profile is in use; another helper will not be launched.");
+            using var preparation = OpenProfilePreparation(profile);
+            // A failed component generation must not be left mixed merely
+            // because the next runtime download is unavailable.
+            RecoverExtensionSet(profile, Path.Combine(profile, "extensions"));
+            diagnostics?.Invoke("profile-preparation-locked");
             var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             var xpi = ThunderbirdBridge.InstallHost(managed: true, nativeExecutable);
-            PrepareProfile(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name);
+            PrepareProfileUnderGate(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name);
             var start = CreateStartInfo(selected.Executable, profile);
             if (diagnostics is not null) start.Environment["MAGNOLIE_ACCOUNT_PROBE_TRACE"] = profile;
             attemptedProfile = profile;
             ownedProcess?.Dispose();
+            // Let Thunderbird acquire its native lock; retain our cross-process
+            // preparation gate until readiness (or a failed startup) is known.
+            preparation.ReleaseRuntimeLock();
             ownedProcess = Process.Start(start) ?? throw new IOException("Could not start account helper.");
             diagnostics?.Invoke("started-pid=" + ownedProcess.Id.ToString(CultureInfo.InvariantCulture));
             ownedProfile = profile;
@@ -316,7 +604,7 @@ internal static class ManagedInternetAccounts
                     throw new IOException($"The account helper exited before it was ready (0x{ownedProcess.ExitCode:X8}).");
                 try
                 {
-                    var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500, managed: true);
+                    var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500, managed: true, testPipeName: testPipeName);
                     var readiness = $"managed={ready["managed"]}, provider={ready["providerReady"]}";
                     if (readiness != previousReadiness) { diagnostics?.Invoke(readiness); previousReadiness = readiness; }
                     if (ready["managed"]?.GetValue<bool>() != true ||

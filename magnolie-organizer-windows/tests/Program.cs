@@ -1,4 +1,25 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args.Length == 1 && args[0] == "--parent-lock-recovery-272")
+    return ParentLockRecoveryProbe272.Run();
+if (args.Length == 1 && args[0] == "--managed-components-files")
+{
+    await ManagedInternetAccountsTests.RunFileRecoveryAsync();
+    Console.WriteLine("272 MANAGED ACCOUNTS AND FILE RECOVERY PASS (startup transport excluded)");
+    return 0;
+}
+if (args.FirstOrDefault() == "--managed-component-worker")
+    return await ManagedAccountComponentProcessTests.RunWorkerAsync(args);
+if (args.Length == 1 && args[0] == "--managed-components")
+{
+    await ManagedInternetAccountsTests.RunAsync();
+    Console.WriteLine("272 MANAGED ACCOUNTS PASS");
+    return 0;
+}
+if (args.Length == 1 && args[0] == "--managed-component-parent-lock-only")
+{
+    await ManagedAccountComponentProcessTests.ParentLockOnlyAsync();
+    return 0;
+}
 if (args.Length == 1 && args[0] == "--phone-camera-combined-journal-binding")
 {
     await PhoneCameraCombinedSetupWireTests.JournalTransactionAndPlanGuardAsync();
@@ -388,6 +409,7 @@ runner.Add("Nextcloud ICS birthdays / reimport with detached override", Nextclou
 runner.Add("Shared preference controller", SharedSyncControllerTests.RunAsync);
 runner.Add("Own profile / LibreOffice field comparison", OfficeProfileTests.RunAsync);
 runner.Add("Thunderbird bridge / framing / provider identity", ThunderbirdBridgeTests.RunAsync);
+runner.Add("Managed component generation readback 272", ManagedComponentReadbackTests.RunAsync);
 runner.Add("Managed internet accounts / isolated profiles", ManagedInternetAccountsTests.RunAsync);
 runner.Add("Managed EAS source folder contracts", ManagedEasSourceFolderTests.RunAsync);
 runner.Add("Calendar diagnostics / read-only transport / no provider mutations", CalendarSyncReadOnlyProbe.SafetyAsync);

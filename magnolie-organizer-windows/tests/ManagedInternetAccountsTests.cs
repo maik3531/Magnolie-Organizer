@@ -20,10 +20,17 @@ internal static class ManagedInternetAccountsTests
             "A child profile was mistaken for the installed user's global account scope.");
     }
 
-    internal static async Task RunAsync()
+    internal static Task RunAsync() => RunAsync(includeStartupTransport: true);
+    internal static Task RunFileRecoveryAsync() => RunAsync(includeStartupTransport: false);
+
+    private static async Task RunAsync(bool includeStartupTransport)
     {
         ProfileScopeDoesNotAcquireSharedAccounts();
         ManagedAccountRuntimePolicyTests.Run();
+        ManagedAccountComponentSetTests.Run();
+        ManagedAccountComponentRecoveryTests.Run();
+        if (includeStartupTransport) await ManagedAccountComponentProcessTests.RunAsync();
+        else await ManagedAccountComponentProcessTests.RunFileRecoveryAsync();
         var root = Path.Combine(Path.GetTempPath(), "magnolie-account-profile-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
