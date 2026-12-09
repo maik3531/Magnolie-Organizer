@@ -1,0 +1,43 @@
+# Originaler ausgewählter Logauszug, GitHub Actions 48391571565 / 148616549623
+# https://github.com/maik3531/Magnolie-Organizer/actions/runs/48391571565/job/148616549623
+# Native Job und Guard completed/success. Vollständiger Log über CI.
+2026-12-09T19:55:29.1262047Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +242f30c6c3395ddd0a98ce5c10175d05d672f80c:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T19:55:35.9889739Z  * [new ref]         242f30c6c3395ddd0a98ce5c10175d05d672f80c -> origin/review/272-negative-wire-start-20261209
+2026-12-09T19:55:38.7211332Z 242f30c6c3395ddd0a98ce5c10175d05d672f80c
+2026-12-09T19:56:55.7523621Z Build succeeded.
+2026-12-09T19:56:55.7524154Z     0 Warning(s)
+2026-12-09T19:56:55.7524598Z     0 Error(s)
+2026-12-09T19:57:31.3032248Z Build succeeded.
+2026-12-09T19:57:31.3032819Z     0 Warning(s)
+2026-12-09T19:57:31.3033182Z     0 Error(s)
+2026-12-09T19:57:53.7166412Z {"fileUsersPhase":"control-unlocked-before","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T19:57:53.7168100Z {"fileUsersPhase":"control-locked-by-child","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T19:57:53.7169742Z {"fileUsersPhase":"control-wrong-process","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":false}
+2026-12-09T19:57:53.7171213Z {"fileUsersPhase":"control-unlocked-after","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T19:57:53.7172530Z {"fileUsersPhase":"cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T19:57:53.7175988Z {"phase":"cold","launchPid":4652,"browserPidReported":4652,"pipeHostPidKernel":1740,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1740,"parent":4652,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":4652,"parent":2476,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T19:57:53.7180276Z {"componentPhase":"cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T19:57:53.7182597Z {"latencyPhase":"cold-ready","pair":0,"guardedFirst":false,"imageOnlyMs":7.5519,"browserProfileMs":62.7018,"differenceMs":55.1499}
+2026-12-09T19:57:53.7186437Z {"latencyPhase":"cold-ready","pair":1,"guardedFirst":true,"imageOnlyMs":7.5064,"browserProfileMs":67.5804,"differenceMs":60.074}
+2026-12-09T19:57:53.7188298Z {"latencyPhase":"cold-ready","pair":2,"guardedFirst":false,"imageOnlyMs":7.0686,"browserProfileMs":65.4703,"differenceMs":58.40169999999999}
+2026-12-09T19:57:53.7190077Z {"latencyPhase":"cold-ready","pair":3,"guardedFirst":true,"imageOnlyMs":8.5076,"browserProfileMs":79.8304,"differenceMs":71.3228}
+2026-12-09T19:57:53.7191927Z {"latencyPhase":"cold-ready","pair":4,"guardedFirst":false,"imageOnlyMs":7.1332,"browserProfileMs":77.5861,"differenceMs":70.4529}
+2026-12-09T19:57:53.7193558Z {"latencyPhase":"cold-ready","pair":5,"guardedFirst":true,"imageOnlyMs":7.1142,"browserProfileMs":60.2663,"differenceMs":53.152100000000004}
+2026-12-09T19:57:53.7194528Z {"warmAttachPhase":"cold-ready","elapsedMs":62.486}
+2026-12-09T19:57:53.7195533Z {"fileUsersPhase":"reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T19:57:53.7198704Z {"phase":"reconnect","launchPid":4652,"browserPidReported":4652,"pipeHostPidKernel":1740,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1740,"parent":4652,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":4652,"parent":2476,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T19:57:53.7203813Z {"componentPhase":"reconnect","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T19:57:53.7205452Z {"fileUsersPhase":"stopped","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T19:57:53.7206264Z {"fileUsersPhase":"warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T19:57:53.7209454Z {"phase":"warm","launchPid":4308,"browserPidReported":4308,"pipeHostPidKernel":3140,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":3140,"parent":4308,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":4308,"parent":2476,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T19:57:53.7212671Z {"componentPhase":"warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-09T19:57:53.7214396Z {"latencyPhase":"restart-ready","pair":0,"guardedFirst":false,"imageOnlyMs":7.3142,"browserProfileMs":59.925,"differenceMs":52.6108}
+2026-12-09T19:57:53.7215519Z {"latencyPhase":"restart-ready","pair":1,"guardedFirst":true,"imageOnlyMs":6.777,"browserProfileMs":60.9858,"differenceMs":54.2088}
+2026-12-09T19:57:53.7216536Z {"latencyPhase":"restart-ready","pair":2,"guardedFirst":false,"imageOnlyMs":7.0127,"browserProfileMs":78.5379,"differenceMs":71.5252}
+2026-12-09T19:57:53.7217740Z {"latencyPhase":"restart-ready","pair":3,"guardedFirst":true,"imageOnlyMs":7.4778,"browserProfileMs":68.7146,"differenceMs":61.2368}
+2026-12-09T19:57:53.7218705Z {"latencyPhase":"restart-ready","pair":4,"guardedFirst":false,"imageOnlyMs":6.9449,"browserProfileMs":64.4286,"differenceMs":57.483700000000006}
+2026-12-09T19:57:53.7219668Z {"latencyPhase":"restart-ready","pair":5,"guardedFirst":true,"imageOnlyMs":8.6749,"browserProfileMs":75.9955,"differenceMs":67.32060000000001}
+2026-12-09T19:57:53.7220337Z {"warmAttachPhase":"restart-ready","elapsedMs":78.0819}
+2026-12-09T19:57:53.7220897Z {"fileUsersPhase":"warm-reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T19:57:53.7223862Z {"phase":"warm-reconnect","launchPid":4308,"browserPidReported":4308,"pipeHostPidKernel":3140,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":3140,"parent":4308,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":4308,"parent":2476,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T19:57:53.7226690Z {"componentPhase":"warm-reconnect","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
