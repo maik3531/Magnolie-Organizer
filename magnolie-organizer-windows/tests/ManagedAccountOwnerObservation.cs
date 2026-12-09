@@ -444,6 +444,51 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             ["elapsedMs"] = watch.Elapsed.TotalMilliseconds }.ToJsonString());
     }
 
+    // Real signed runtime in a synthetic completed-cache layout. The fixture
+    // deliberately lacks packaged application.ini so selection must use the
+    // cache. This is not a MAR/update provenance or installed-package test.
+    private static (string Packaged, string Cached) PrepareCacheFixture(string runtime, string profile,
+        CancellationToken token)
+    {
+        var root = Path.GetDirectoryName(profile)!;
+        var cache = Path.Combine(root, "runtime-cache");
+        if (Directory.Exists(cache) || File.Exists(cache))
+            throw new InvalidOperationException("Existing runtime cache refused.");
+        var packaged = Path.Combine(root, "packaged-272-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(packaged);
+        Directory.CreateDirectory(Path.Combine(packaged, "magnolie-extensions"));
+        foreach (var name in new[] { "thunderbird.exe", "runtime.json",
+            "magnolie-extensions/tbsync@jobisoft.de.xpi", "magnolie-extensions/eas4tbsync@jobisoft.de.xpi" })
+            File.Copy(Path.Combine(runtime, name), Path.Combine(packaged, name), false);
+        var source = ManagedAccountRuntimeResolver.ReadCandidate(Path.Combine(runtime, "thunderbird.exe"),
+            AccountRuntimeSource.Managed) ?? throw new InvalidDataException("Signed fixture runtime not available.");
+        var version = ManagedAccountRuntimeResolver.ReadIni(Path.Combine(runtime, "application.ini"), "App")["Version"];
+        var cached = Path.Combine(cache, "tb-" + version + "-" +
+            source.Build.BuildId.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(cache);
+        File.WriteAllText(Path.Combine(cache, "magnolie-runtime-cache.json"), "{\"schema\":1}");
+        ManagedAccountRuntimeUpdater.CopyRuntime(runtime, cached, token);
+        var executable = Path.Combine(cached, "thunderbird.exe");
+        TestAssert.That(FileDigest(source.Executable) == FileDigest(executable),
+            "Cached executable differs from extracted source.");
+        TestAssert.That(ManagedAccountRuntimeResolver.ReadCandidate(Path.Combine(packaged, "thunderbird.exe"),
+            AccountRuntimeSource.Managed) is null, "Packaged fixture must not be selectable.");
+        TestAssert.That(!ManagedAccountRuntimeUpdater.IsAdmittedRunningRuntime(profile, packaged, executable, false),
+            "Unfinished cached runtime was admitted.");
+        File.WriteAllText(Path.Combine(cached, "magnolie-runtime.json"), new JsonObject
+        {
+            ["schema"] = 1, ["version"] = version, ["build_id"] = source.Build.BuildId
+        }.ToJsonString());
+        var selected = ManagedAccountRuntimeResolver.SelectExisting(profile, packaged, [cached], [])
+            ?? throw new InvalidDataException("Completed cache not selectable.");
+        TestAssert.That(SamePath(selected.Executable, executable) &&
+            ManagedAccountRuntimeUpdater.IsAdmittedRunningRuntime(profile, packaged, executable, false),
+            "Completed signed cache was not selected/admitted.");
+        Console.WriteLine(new JsonObject { ["cacheFixture"] = "selected",
+            ["unmarkedRejected"] = true, ["packagedUnavailable"] = true, ["signedCopyMatches"] = true }.ToJsonString());
+        return (packaged, cached);
+    }
+
     internal static async Task<int> RunAsync(string runtime, string profile, string nativeHost)
     {
         // Dedicated fresh hosted runner only; InstallHost writes a per-user registry entry.
@@ -465,6 +510,12 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         foreach (var existing in Process.GetProcessesByName("thunderbird"))
         { existing.Dispose(); throw new InvalidOperationException("Existing Thunderbird process refused."); }
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(8));
+        var cacheMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FIXTURE") == "1";
+        var packagedRuntime = runtime;
+        if (cacheMode)
+        {
+            (packagedRuntime, runtime) = PrepareCacheFixture(runtime, profile, deadline.Token);
+        }
         int launcher = 0;
         void ObserveStart(string line)
         {
@@ -473,14 +524,23 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         }
         try
         {
-            await CheckFileUsersControlAsync(profile, deadline.Token);
-            await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, runtime, nativeHost, ObserveStart);
+            if (!cacheMode) await CheckFileUsersControlAsync(profile, deadline.Token);
+            await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, packagedRuntime, nativeHost, ObserveStart);
             TestAssert.That(launcher > 0, "Cold launch not observed.");
             var cold = await ObserveAsync("cold", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("cold", runtime, profile, nativeHost, cold, deadline.Token);
             int originalLauncher = launcher;
-            await MeasureStartGuardAsync("cold-ready", runtime, profile, nativeHost, cold.Browser, deadline.Token);
-            await MeasureWarmAttachAsync("cold-ready", runtime, profile, nativeHost, ObserveStart, deadline.Token);
+            if (cacheMode)
+            {
+                await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, packagedRuntime, nativeHost, ObserveStart);
+                TestAssert.That(launcher == originalLauncher, "Cache warm attach launched another process.");
+                Console.WriteLine(new JsonObject { ["cacheAttachPhase"] = "cold-ready", ["noNewLauncher"] = true }.ToJsonString());
+            }
+            else
+            {
+                await MeasureStartGuardAsync("cold-ready", runtime, profile, nativeHost, cold.Browser, deadline.Token);
+                await MeasureWarmAttachAsync("cold-ready", runtime, profile, nativeHost, ObserveStart, deadline.Token);
+            }
             TestAssert.That(launcher == originalLauncher, "Warm attach launched another process.");
             var again = await ObserveAsync("reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("reconnect", runtime, profile, nativeHost, again, deadline.Token);
@@ -491,13 +551,22 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             TestAssert.That(!ManagedInternetAccounts.ProfileIsLocked(profile), "Old profile remains locked after stop.");
             LogFileUsers("stopped", QueryFileUsers(Path.Combine(profile, "parent.lock")), null);
             launcher = 0;
-            await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, runtime, nativeHost, ObserveStart);
+            await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, packagedRuntime, nativeHost, ObserveStart);
             TestAssert.That(launcher > 0, "Warm launch not observed.");
             var warm = await ObserveAsync("warm", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("warm", runtime, profile, nativeHost, warm, deadline.Token);
             originalLauncher = launcher;
-            await MeasureStartGuardAsync("restart-ready", runtime, profile, nativeHost, warm.Browser, deadline.Token);
-            await MeasureWarmAttachAsync("restart-ready", runtime, profile, nativeHost, ObserveStart, deadline.Token);
+            if (cacheMode)
+            {
+                await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, packagedRuntime, nativeHost, ObserveStart);
+                TestAssert.That(launcher == originalLauncher, "Cache warm attach launched another process.");
+                Console.WriteLine(new JsonObject { ["cacheAttachPhase"] = "restart-ready", ["noNewLauncher"] = true }.ToJsonString());
+            }
+            else
+            {
+                await MeasureStartGuardAsync("restart-ready", runtime, profile, nativeHost, warm.Browser, deadline.Token);
+                await MeasureWarmAttachAsync("restart-ready", runtime, profile, nativeHost, ObserveStart, deadline.Token);
+            }
             TestAssert.That(launcher == originalLauncher, "Repeated warm attach launched another process.");
             var warmAgain = await ObserveAsync("warm-reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("warm-reconnect", runtime, profile, nativeHost, warmAgain, deadline.Token);

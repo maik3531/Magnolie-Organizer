@@ -1,4 +1,4 @@
-name: Review 272 native start guard latency
+name: Review 272 native completed cache runtime
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -8,6 +8,8 @@ jobs:
   native:
     runs-on: windows-2022
     timeout-minutes: 25
+    env:
+      MAGNOLIE_272_CACHE_FIXTURE: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -41,11 +43,9 @@ jobs:
           $log | Write-Output
           if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.')) { throw 'Native observation incomplete' }
           if (@($log | Where-Object { $_ -match '"componentPhase":' }).Count -ne 4) { throw 'Four component readback phases required' }
-          if (@($log | Where-Object { $_ -match '"latencyPhase":' }).Count -ne 12) { throw 'Twelve paired RPC samples required' }
-          if (@($log | Where-Object { $_ -match '"warmAttachPhase":' }).Count -ne 2) { throw 'Two product warm-attach samples required' }
-          foreach ($phase in @('cold-ready','restart-ready')) {
-            $pairs = @($log | Where-Object { $_ -match '"latencyPhase":' } | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.latencyPhase -eq $phase })
-            if ($pairs.Count -ne 6 -or @($pairs | Select-Object -ExpandProperty pair -Unique).Count -ne 6 -or @($pairs | Where-Object { $_.guardedFirst }).Count -ne 3) { throw "Unbalanced latency pairs: $phase" }
-          }
+          $fixture = @($log | Where-Object { $_ -match '"cacheFixture":' } | ForEach-Object { $_ | ConvertFrom-Json })
+          if ($fixture.Count -ne 1 -or $fixture[0].cacheFixture -ne 'selected' -or -not $fixture[0].unmarkedRejected -or -not $fixture[0].packagedUnavailable -or -not $fixture[0].signedCopyMatches) { throw 'Cache admission controls missing' }
+          $attaches = @($log | Where-Object { $_ -match '"cacheAttachPhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
+          if ($attaches.Count -ne 2 -or @($attaches | Where-Object { $_.noNewLauncher }).Count -ne 2 -or @($attaches | Select-Object -ExpandProperty cacheAttachPhase -Unique).Count -ne 2) { throw 'Two distinct cache warm attaches required' }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }

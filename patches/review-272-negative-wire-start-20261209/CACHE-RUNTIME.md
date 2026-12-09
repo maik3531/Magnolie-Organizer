@@ -1,0 +1,7 @@
+# #272 – native Prüfung alternative Cache-Laufzeit (Testkandidat, CI offen)
+
+Basis main 63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e; Release v2.0.34 a70e3f2ee2cdaf3480757d9c871b3ac7f060820b. Reviewparent 242f30c6c3395ddd0a98ce5c10175d05d672f80c. Teilreservierung 7567071392.
+
+Auf einem frischen gehosteten Windows-Runner wird der tatsächlich extrahierte signierte Thunderbird in eine ausschließlich synthetische Cache-Fixture kopiert. Ein separater degradierter Paketkandidat enthält die vier für PrepareProfile erforderlichen Dateien, aber bewusst kein application.ini. Die Originalextraktion bleibt unverändert. Kontrolliert werden die Ablehnung des unmarkierten Cache-Verzeichnisses, der bytegleiche ausführbare Cachebestand, die Auswahl und Zulassung nach synthetischem Abschlussmarker sowie anschließend zwei echte Starts und zwei Warmattachs mit unverändertem Launcher, vier reale Komponenten-/Profilbeobachtungen mit unabhängig erwartetem Cachepfad. Die Fixture nutzt weder persönliche Konten noch eine Installation.
+
+Keine Produktänderung. Keine erneute Latenzserie; vorherige Messung bleibt getrennt. Der synthetische Marker belegt keine MAR-Herkunft oder sichere Aktivierung und der degradierte Paketkandidat ist keine installierte beschädigte Paketabnahme. Keine installierte Runtime-/Launcher-Handoff-Variante erzwungen; beobachtete Handoffs sind getrennt auszuweisen. Kein tatsächlicher Test-/Compilererfolg vor Auswertung des neuen CI. Kein main-Merge/Release.
