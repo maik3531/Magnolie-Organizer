@@ -99,20 +99,20 @@
       "title": "Wunsch: Doppelte Erinnerungen anderer Programme optional zugunsten von Magnolie unterdrücken",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/75",
       "updated": "2026-12-08T02:34:56Z",
-      "comments": 1,
+      "comments": 2,
       "priority": "P3",
-      "status": "Weiterhin relevant: externe Alarmübernahme technisch nicht belegt; vorhandene Quellanschlüsse bieten keinen selektiven Handoff. Keine Produktänderung.",
-      "next": "Thunderbird-Pilot im isolierten Profil: reale Alarmservice-Schnittstelle, Ereignis-/Instanz-/Alarmidentität, flüchtiger Handoff vor Anzeige mit Ausfallrückfall prüfen. Keine globalen Sperren oder Provider-VALARM-Änderungen; #928 nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/75#issuecomment-7503637271",
+      "status": "Weiterhin relevant: Diagnose-PR #962 belegt fehlenden selektiven Thunderbird-Observer-Handoff; kein Produktpatch.",
+      "next": "Nur mit belegter unterstützter Vorab-Schnittstelle oder ausdrücklich neuem Adapter selektiven Handoff mit Identitäts-/Frist-/Rückfallvertrag entwickeln; #928 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/75#issuecomment-7537689470",
       "history": {
         "category": "external_or_historical",
         "patch": "Kein Quellpatch enthalten; die technische Machbarkeit ist noch Teil des Auftrags.",
         "remaining": "Unterstützte fremde Quell-/Benachrichtigungsschnittstelle und eindeutige Ereignisidentität zuerst nachweisen; Rücknahme bei Magnolie-Ausfall."
       },
-      "review_level": "Statischer Vergleich von zehn Originaldateien (8/10 Tag/main identisch) und Primärdokumentation; keine native Ausführung, kein Patch",
-      "ownership": "Lesender eigener Prüfumfang abgeschlossen; #928 durch Codex reserviert, #75 keine Implementierungsreservierung",
-      "review_date": "2026-12-08",
-      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_level": "9/9 native Ergebnisse rückgelesen (nicht neu ausgeführt); drei Upstream-Blobs bestätigt; eigene V8-Methodenprobe 10/10, drei Mutanten je 9/10; keine native Anzeige oder Produktkorrektur",
+      "ownership": "Diagnoseentwurf #962 geliefert; kein paralleler Diagnosepatch; vor Implementierung neu lesen",
+      "review_date": "2026-12-09",
+      "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -420,8 +420,8 @@
       "updated": "2026-12-08T08:19:20Z",
       "comments": 6,
       "priority": "P1",
-      "status": "Weiterhin relevant: P1 Runtime-/Pending-Statusabbruch auf Windows 2.0.34/main reproduziert, kumulativer Teilpatch geliefert (ersetzt früheren Pending-Retry-Patch), vollständiger Offline-/Auth-/Providervertrag offen",
-      "next": "Kumulativen Patch einmal anwenden, ältere Pending-Lieferung nicht zusätzlich anwenden. Integrierte JSDOM-/native Störungs-/Readback-Matrix; providergetrennte Statusprojektion, Offline/Auth, Idle-Erholung, fehlende Antwort/Abbruch bei Dauerstörung und generischen Statusfehlertext weiterführen; #272 getrennt.",
+      "status": "Kumulativer Retry-Teilpatch geliefert; integrierte Regressionen laut neuem Vermerk lokal geprüft, aber noch unveröffentlicht.",
+      "next": "Öffentlichen freigegebenen Quell-/Teststand nach Übergabe rücklesen; keine Freigabe umgehen, keine doppelte lokale Regression; native Provider/OAuth/Paketprüfung offen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7510728890",
       "history": {
         "category": "implementation_remaining",
@@ -429,12 +429,12 @@
         "remaining": "Kumulativen Patch einmal anwenden, ältere Pending-Lieferung nicht zusätzlich anwenden. Integrierte JSDOM-/native Störungs-/Readback-Matrix; providergetrennte Statusprojektion, Offline/Auth, Idle-Erholung, fehlende Antwort/Abbruch bei Dauerstörung und generischen Statusfehlertext weiterführen; #272 getrennt."
       },
       "review_level": "V8-Originalcallback und Statusausdruck je Pin 4/15→15/15 neue Bedingungen, zusätzlich 15/15 alte Pending-Bedingungen pro Pin am kumulativen Kandidaten; 2/2 Hunks je Pin vorwärts/rückwärts textgeprüft; keine native Abnahme",
-      "ownership": "Eigene Teilreservierung 7510644647 beendet; neuer Patch direkt im Fachissue rückgelesen; vor Weiterarbeit neu lesen",
+      "ownership": "Lokaler Testumfang laut 7537712208 abgeschlossen, Veröffentlichungsfreigabe offen; nicht doppeln.",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/70debad77b68ad91919f32d9eda3e597397b4649/patches/account-status-retry-275-20261205/account-status-retry.patch",
       "review_date": "2026-12-08",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7510728890"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7537712208"
     },
     {
       "number": 276,
@@ -2557,5 +2557,14 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/933#issuecomment-7472102977",
       "assessment": "Codex-Fremdabschluss: privater Quellstand 61dc57d7, fünf fokussierte Linux-Fälle und voller Kotlin/Linux-Mixed-Quelllauf; keine öffentliche Übernahme oder installierte Abnahme behauptet. #950 bleibt offen."
     }
+  ],
+  "open_prs": [
+    962,
+    960,
+    959,
+    957,
+    953,
+    952,
+    951
   ]
 }
