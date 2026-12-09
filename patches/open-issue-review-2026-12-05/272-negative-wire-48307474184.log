@@ -1,0 +1,14 @@
+CI 48307474184 Job 148315581525
+2026-12-09T13:00:11.0516557Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +97ad9c6a1c557b00f1c75e88bf976bace29fb7eb:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T13:00:15.7379334Z  * [new ref]         97ad9c6a1c557b00f1c75e88bf976bace29fb7eb -> origin/review/272-negative-wire-start-20261209
+2026-12-09T13:00:18.1175006Z 97ad9c6a1c557b00f1c75e88bf976bace29fb7eb
+2026-12-09T13:01:44.3849576Z Build succeeded.
+2026-12-09T13:01:44.3850165Z     0 Warning(s)
+2026-12-09T13:01:44.3850574Z     0 Error(s)
+2026-12-09T13:01:44.7328091Z [36;1m  if (@($log | Where-Object { $_ -match "^272 NEGATIVE WIRE case=$case accepted=$expected workerPid=[0-9]+;" }).Count -ne 1) { throw "Expected baseline observation missing: $case" }[0m
+2026-12-09T13:01:47.6287061Z 272 NEGATIVE WIRE case=unowned accepted=True workerPid=1744; no actual Thunderbird or account
+2026-12-09T13:01:48.0038517Z 272 NEGATIVE WIRE case=owned-unlocked accepted=True workerPid=3268; no actual Thunderbird or account
+2026-12-09T13:01:48.3318037Z 272 NEGATIVE WIRE case=owned-stale-lock accepted=True workerPid=7936; no actual Thunderbird or account
+2026-12-09T13:01:48.7382429Z 272 NEGATIVE WIRE case=owned-foreign-lock accepted=True workerPid=7056; no actual Thunderbird or account
+2026-12-09T13:01:49.1278512Z 272 NEGATIVE WIRE case=wrong-id accepted=False workerPid=7900; no actual Thunderbird or account
+2026-12-09T13:01:49.4872868Z 272 NEGATIVE WIRE case=wrong-version accepted=False workerPid=7340; no actual Thunderbird or account
