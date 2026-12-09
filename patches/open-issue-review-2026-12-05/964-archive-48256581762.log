@@ -1,0 +1,13 @@
+Run 48256581762 / build job 148139726234, exact head 75497c3e876be843a643d64279ba2a744b33b55c. Log excerpt, not a new local run.
+2026-12-09T08:42:44.3415082Z CoreTests: 599/599 Gruppen bestanden.
+2026-12-09T08:43:14.2617038Z TEST START localization-completeness.js
+2026-12-09T08:43:14.3291882Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=60
+2026-12-09T08:45:02.2860933Z TEST START web-smoke.js
+2026-12-09T08:45:05.6622580Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=3376
+2026-12-09T08:45:18.4819121Z TEST START contact-copy-birthday.js
+2026-12-09T08:45:21.6894170Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3208
+2026-12-09T08:50:43.2070794Z FAIL localization-completeness.js
+2026-12-09T08:50:43.2073154Z FAIL web-smoke.js
+2026-12-09T08:50:43.2077455Z PASS contact-copy-birthday.js
+2026-12-09T08:50:43.2104594Z 155/157 test programs passed
+2026-12-09T08:50:44.5734580Z ##[error]Process completed with exit code 1.
