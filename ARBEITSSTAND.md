@@ -2,9 +2,9 @@
 
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
-Der geprüfte Stand liegt im Arbeitszweig
-`diagnostics/issue-75-thunderbird-alarm-contract`; die Übernahme nach `main`
-ist noch offen.
+Der geprüfte Quellenstand und die Nachweise sind in
+[PR #962](https://github.com/maik3531/Magnolie-Organizer/pull/962)
+zusammengefasst.
 
 Die im Windows-Kontenbau vorgesehene Thunderbird-Version 158.0.1 bietet über
 ihre vorhandenen Alarmbeobachter keine selektive, flüchtige Übergabe vor der
