@@ -1,0 +1,56 @@
+name: Review 964 contact-copy wait budget
+on:
+  push:
+    branches: ['review/964-contact-copy-wait-20261209']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.4.4'
+      - name: Prepare existing timezone and German catalog assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne '63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e') { throw 'Unexpected base' }
+          if ((git hash-object magnolie-organizer/web/anwendung.js) -ne 'a00934c27315e2629cbde28ea9ecad9fcdcf03dd') { throw 'Linux product differs' }
+          if ((git hash-object magnolie-organizer-windows/app/web/anwendung.js) -ne 'cf164c65c01d030362318268bafff98186797510') { throw 'Windows product differs' }
+          choco install gettext --version=0.26.0 -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'gettext install failed' }
+          $env:PATH = (Join-Path $env:ProgramFiles 'gettext-iconv\bin') + ';' + $env:PATH
+          python magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer/web
+          if ($LASTEXITCODE -ne 0) { throw 'Linux timezone generation failed' }
+          python magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+          if ($LASTEXITCODE -ne 0) { throw 'Windows timezone generation failed' }
+          python magnolie-organizer/werkzeuge/po_zu_js.py de magnolie-organizer/po/de.po magnolie-organizer/web/i18n/de.js
+          if ($LASTEXITCODE -ne 0) { throw 'German catalog generation failed' }
+          git diff --check HEAD^ HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Diff check failed' }
+      - name: Run existing test with both real source roots
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          bun install --frozen-lockfile --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency install failed' }
+          node --check tests/contact-copy-birthday.js
+          if ($LASTEXITCODE -ne 0) { throw 'Syntax check failed' }
+          bun tests/contact-copy-birthday.js
+          if ($LASTEXITCODE -ne 0) { throw 'Bun regression failed' }
+          node tests/contact-copy-birthday.js
+          if ($LASTEXITCODE -ne 0) { throw 'Node regression failed' }
+      - name: Deliberately delay real digest completion without replacing its result
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node --require ../patches/review-964-contact-copy-wait-20261209/delay-digest.cjs tests/contact-copy-birthday.js
+          if ($LASTEXITCODE -ne 0) { throw 'Delayed WebCrypto regression failed' }

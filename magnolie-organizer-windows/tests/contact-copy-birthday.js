@@ -29,6 +29,38 @@ function book(date = "1604-02-29") {
     einstellungen: { allgemein: { handbuchHinweisGezeigt: true }, erinnerung: { an: true, jahrestage: { an: true, stunde: 10 } } },
     futureRoot: { keep: [1, 2] } };
 }
+// The synthetic transport uses setImmediate, but WebCrypto completes on the
+// host scheduler. Bound actual elapsed time rather than arbitrary pump turns.
+async function settleWithPump(promise, pump, label, timeoutMs = 5000) {
+  let finished = false, rejected = false, result, failure;
+  promise.then(value => { finished = true; result = value; }, error => { finished = true; rejected = true; failure = error; });
+  const deadline = performance.now() + timeoutMs;
+  while (!finished && performance.now() < deadline) {
+    await pump();
+    if (!finished) await new Promise(resolve => setTimeout(resolve, 1));
+  }
+  assert.ok(finished, `Actual UI operation did not settle within ${timeoutMs} ms: ${label}`);
+  if (rejected) throw failure;
+  return result;
+}
+async function verifySettleBudget() {
+  let count = 0, release;
+  const delayed = new Promise(resolve => { release = resolve; });
+  const pump = async () => {
+    if (++count === 101) release("ack");
+    for (let i = 0; i < 8; i++) await tick();
+  };
+  assert.equal(await settleWithPump(delayed, pump, "delayed ACK"), "ack");
+  assert.equal(await settleWithPump(Promise.resolve(42), tick, "immediate"), 42);
+  const error = new Error("original rejection");
+  await assert.rejects(settleWithPump(Promise.reject(error), tick, "rejection"), value => value === error);
+  let caught = false;
+  try { await settleWithPump(Promise.reject(null), tick, "falsy rejection"); }
+  catch (value) { caught = true; assert.equal(value, null); }
+  assert.ok(caught);
+  await assert.rejects(settleWithPump(new Promise(() => {}), tick, "missing ACK", 30), /30 ms: missing ACK/);
+  console.log("964 synthetic settle budget: 5/5 checks passed");
+}
 async function context(web, data = book()) {
   const b = await harness.exports.boot(web, clone(data)), seen = new Set();
   b.pump = async () => {
@@ -42,14 +74,7 @@ async function context(web, data = book()) {
       await tick();
     }
   };
-  b.settle = async promise => {
-    let finished = false, result, failure;
-    promise.then(value => { finished = true; result = value; }, error => { finished = true; failure = error; });
-    for (let attempt = 0; attempt < 100 && !finished; attempt++) await b.pump();
-    assert.ok(finished, "Actual UI operation settles within the bounded synthetic transport loop");
-    if (failure) throw failure;
-    return result;
-  };
+  b.settle = (promise, label = "file import") => settleWithPump(promise, b.pump, label);
   b.save = async () => { b.t.speichereJetzt(); await b.pump(); return JSON.parse(b.saves().at(-1).text); };
   await b.save(); return b;
 }
@@ -70,7 +95,7 @@ async function mcp(b) {
   let sequence = 0;
   const call = async message => {
     const invocation = (++sequence).toString(16).padStart(48, "0");
-    await b.settle(b.w.App.mcpRequest({ session: "a".repeat(48), invocation, message }));
+    await b.settle(b.w.App.mcpRequest({ session: "a".repeat(48), invocation, message }), message.params?.name || message.method);
     const reply = b.messages.find(value => value.cmd === "mcp_antwort" && value.invocation === invocation);
     ok(reply, "Actual MCP bridge returns its bounded response"); return reply.response;
   };
@@ -83,6 +108,7 @@ async function mcp(b) {
   };
 }
 (async () => {
+  await verifySettleBudget();
   eq(harness.exports.roots.length, 2, "Both canonical product sources are required");
   for (const web of harness.exports.roots) {
     const start = checks;
