@@ -1,0 +1,25 @@
+Auszug aus GitHub Actions 48368268820 / Job 148533101142 (completed/failure), Checkout fa07a8a8e1858821d6d402b2931c35edf2d5db95. GUI-Preflight 148533100516 completed/success. Keine neue Ausführung.
+2026-12-09T17:59:11.9573695Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fa07a8a8e1858821d6d402b2931c35edf2d5db95:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T17:59:18.6234343Z  * [new ref]         fa07a8a8e1858821d6d402b2931c35edf2d5db95 -> origin/review/272-negative-wire-start-20261209
+2026-12-09T17:59:20.9572485Z fa07a8a8e1858821d6d402b2931c35edf2d5db95
+2026-12-09T18:43:46.1934654Z CoreTests: 600/600 Gruppen bestanden.
+2026-12-09T18:44:23.2063937Z TEST START localization-completeness.js
+2026-12-09T18:44:23.2731607Z AssertionError: de: key set differs from POT
+2026-12-09T18:44:23.2737105Z -   'Imported school holiday calendars',
+2026-12-09T18:44:23.2740386Z -   'No imported calendar sources are available yet.',
+2026-12-09T18:44:23.2743666Z -   'School holiday calendar file (.ics/.vcs/.lcs) …',
+2026-12-09T18:44:23.2747196Z -   'Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected.',
+2026-12-09T18:44:23.2750579Z -   'The school holiday calendar has no unambiguous source identity.',
+2026-12-09T18:44:23.2753892Z -   'Too many school holiday calendar sources.',
+2026-12-09T18:44:23.2881707Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=73
+2026-12-09T18:46:33.4550197Z TEST START web-smoke.js
+2026-12-09T18:46:36.0682800Z 10,000-record core search: 23.2 ms (limit 150 ms)
+2026-12-09T18:46:36.0818972Z 10,000-record system-locale search: 13.6 ms (limit 150 ms)
+2026-12-09T18:46:37.3379619Z AssertionError [ERR_ASSERTION]: de: missing/fuzzy Imported school holiday calendars
+2026-12-09T18:46:37.3899044Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=3935
+2026-12-09T18:46:52.5913446Z TEST START contact-copy-birthday.js
+2026-12-09T18:46:56.4408644Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3849
+2026-12-09T18:53:11.6225862Z FAIL localization-completeness.js
+2026-12-09T18:53:11.6228667Z FAIL web-smoke.js
+2026-12-09T18:53:11.6233257Z PASS contact-copy-birthday.js
+2026-12-09T18:53:11.6276299Z 155/157 test programs passed
