@@ -1,0 +1,16 @@
+CI 48342577534 / job 148440806169 / checkout 2bd804786a3f9ef0ebb4264629f71db988351ea0
+Auszug aus tatsächlichem CI-Log, keine vollständige Logkopie.
+2026-12-09T15:56:14.2058469Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2bd804786a3f9ef0ebb4264629f71db988351ea0:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T15:56:20.6167052Z  * [new ref]         2bd804786a3f9ef0ebb4264629f71db988351ea0 -> origin/review/272-negative-wire-start-20261209
+2026-12-09T15:56:22.8205084Z 2bd804786a3f9ef0ebb4264629f71db988351ea0
+2026-12-09T15:57:48.8867823Z     0 Warning(s)
+2026-12-09T15:57:48.8868298Z     0 Error(s)
+2026-12-09T15:58:21.5546627Z     0 Warning(s)
+2026-12-09T15:58:21.5549574Z     0 Error(s)
+2026-12-09T15:58:21.7810832Z [36;1m  if ($LASTEXITCODE -ne 0) { throw "Fixture failed: $case" }[0m
+2026-12-09T15:58:21.7812136Z [36;1m  if (@($log | Where-Object { $_ -match "^272 NEGATIVE WIRE case=$case accepted=True workerPid=[0-9]+;" }).Count -ne 1) { throw "Expected baseline observation missing: $case" }[0m
+2026-12-09T15:58:21.7814020Z [36;1m  if ($log -notcontains 'DIAGNOSTIC: matching image accepted without a verified Thunderbird browser; not a fix.') { throw "Missing diagnostic observation: $case" }[0m
+2026-12-09T15:58:25.2209766Z DIAGNOSTIC: matching image accepted without a verified Thunderbird browser; not a fix.
+2026-12-09T15:58:25.2211710Z 272 NEGATIVE WIRE case=same-image-unowned accepted=True workerPid=7220; no actual Thunderbird or account
+2026-12-09T15:58:25.6082352Z DIAGNOSTIC: matching image accepted without a verified Thunderbird browser; not a fix.
+2026-12-09T15:58:25.6083627Z 272 NEGATIVE WIRE case=same-image-self-lock accepted=True workerPid=732; no actual Thunderbird or account
