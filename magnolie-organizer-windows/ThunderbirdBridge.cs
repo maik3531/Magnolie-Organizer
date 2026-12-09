@@ -15,6 +15,9 @@ internal sealed class ThunderbirdBridgeException : IOException
     internal ThunderbirdBridgeException(Exception? inner = null) : base("Thunderbird bridge request failed.", inner) { }
 }
 
+internal sealed class ManagedPipePeerRejectedException(Exception? inner = null)
+    : IOException("The managed account native host could not be verified.", inner);
+
 // Thunderbird owns authentication. Only selected DAV resources, never tokens or
 // account passwords, cross this current-user-only native-messaging channel.
 internal static class ThunderbirdBridge
@@ -95,14 +98,43 @@ internal static class ThunderbirdBridge
         { return 1; } // Never send diagnostics to stdout: it is a framed channel.
     }
 
-    internal static async Task<JsonObject> CallAsync(JsonObject request, CancellationToken token, int connectTimeout = 1500, bool managed = false, string? testPipeName = null)
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static ManagedPipePeer CaptureExpectedManagedHost(NamedPipeClientStream pipe, string expectedImage)
+    {
+        ManagedPipePeer? peer = null;
+        try
+        {
+            peer = ManagedPipePeer.Capture(pipe);
+            // PID and creation time here are observations, not independent
+            // authorization. Only the expected image path is independently known.
+            if (!peer.MatchesImage(pipe, expectedImage))
+                throw new ManagedPipePeerRejectedException();
+            return peer;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            peer?.Dispose();
+            if (error is ManagedPipePeerRejectedException) throw;
+            throw new ManagedPipePeerRejectedException(error);
+        }
+    }
+
+    internal static async Task<JsonObject> CallAsync(JsonObject request, CancellationToken token, int connectTimeout = 1500,
+        bool managed = false, string? testPipeName = null, string? expectedManagedHost = null)
     {
         var id = Guid.NewGuid().ToString("N"); request["id"] = id; request["version"] = 1;
         using var pipe = new NamedPipeClientStream(".", testPipeName ?? PipeName + (managed ? "-accounts" : ""), PipeDirection.InOut,
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
         await pipe.ConnectAsync(connectTimeout, token).ConfigureAwait(false);
+        if (expectedManagedHost is not null && !OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException();
+        using var peer = expectedManagedHost is not null && OperatingSystem.IsWindows()
+            ? CaptureExpectedManagedHost(pipe, expectedManagedHost) : null;
         await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(request), MaximumRequestBytes, token).ConfigureAwait(false);
         var bytes = await ReadFrameAsync(pipe, MaximumResponseBytes, token).ConfigureAwait(false);
+        if (peer is not null && OperatingSystem.IsWindows() &&
+            !peer.MatchesImage(pipe, expectedManagedHost!))
+            throw new ManagedPipePeerRejectedException();
         var response = JsonNode.Parse(bytes, documentOptions: new JsonDocumentOptions { MaxDepth = 16 }) as JsonObject;
         if (response is null || response["id"]?.GetValue<string>() != id || response["version"]?.GetValue<int>() != 1)
             throw new InvalidDataException("Invalid Thunderbird response.");

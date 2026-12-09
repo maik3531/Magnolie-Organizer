@@ -100,12 +100,17 @@ internal sealed class ManagedPipePeer : IDisposable
     }
 
     internal bool MatchesExpected(NamedPipeClientStream current, int expectedPid,
-        long expectedCreationFileTime, string expectedImagePath)
+        long expectedCreationFileTime, string expectedImagePath) =>
+        expectedPid == Pid && expectedCreationFileTime == CreationFileTime &&
+        MatchesImage(current, expectedImagePath);
+
+    // Independent image path, not an independently established expected PID.
+    // The same captured process and pipe handles must remain live.
+    internal bool MatchesImage(NamedPipeClientStream current, string expectedImagePath)
     {
         try
         {
-            return expectedPid == Pid && expectedCreationFileTime == CreationFileTime &&
-                Path.IsPathFullyQualified(expectedImagePath) &&
+            return Path.IsPathFullyQualified(expectedImagePath) &&
                 string.Equals(Path.GetFullPath(expectedImagePath), Path.GetFullPath(ImagePath),
                     StringComparison.OrdinalIgnoreCase) && IsLiveOn(current);
         }

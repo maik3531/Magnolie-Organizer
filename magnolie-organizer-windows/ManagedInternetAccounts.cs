@@ -541,9 +541,13 @@ internal static class ManagedInternetAccounts
             var explicitRuntime = runtime is not null;
             profile = Path.TrimEndingDirectorySeparator(Path.GetFullPath(profile ?? Profile));
             runtime = Path.GetFullPath(runtime ?? Runtime);
+            var expectedHost = nativeExecutable ?? Environment.ProcessPath ?? throw new InvalidOperationException();
+            if (!Path.IsPathFullyQualified(expectedHost)) throw new InvalidDataException("Invalid native host path.");
+            expectedHost = Path.GetFullPath(expectedHost);
             try
             {
-                var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500, managed: true, testPipeName: testPipeName);
+                var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500,
+                    managed: true, testPipeName: testPipeName, expectedManagedHost: expectedHost);
                 if (running["managed"]?.GetValue<bool>() == true && running["ready"]?.GetValue<bool>() == true &&
                     string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(profile), StringComparison.OrdinalIgnoreCase))
                 {
@@ -559,7 +563,7 @@ internal static class ManagedInternetAccounts
                 }
                 throw new InvalidDataException("Unexpected account helper identity.");
             }
-            catch (Exception error) when (error is IOException or TimeoutException) { }
+            catch (Exception error) when (error is not ManagedPipePeerRejectedException && (error is IOException or TimeoutException)) { }
             if (ownedProcess is not null && !ownedProcess.HasExited && string.Equals(ownedProfile, profile, StringComparison.OrdinalIgnoreCase))
                 throw new IOException("The owned account helper is still starting or unavailable; a duplicate helper will not be launched.");
             if (string.Equals(failedProfile, profile, StringComparison.OrdinalIgnoreCase) && DateTimeOffset.UtcNow < nextStartAttempt)
@@ -571,7 +575,7 @@ internal static class ManagedInternetAccounts
             diagnostics?.Invoke("profile-preparation-locked");
             var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            var xpi = ThunderbirdBridge.InstallHost(managed: true, nativeExecutable);
+            var xpi = ThunderbirdBridge.InstallHost(managed: true, expectedHost);
             PrepareProfileUnderGate(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name);
             var start = CreateStartInfo(selected.Executable, profile);
             if (diagnostics is not null) start.Environment["MAGNOLIE_ACCOUNT_PROBE_TRACE"] = profile;
@@ -604,7 +608,8 @@ internal static class ManagedInternetAccounts
                     throw new IOException($"The account helper exited before it was ready (0x{ownedProcess.ExitCode:X8}).");
                 try
                 {
-                    var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500, managed: true, testPipeName: testPipeName);
+                    var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500,
+                        managed: true, testPipeName: testPipeName, expectedManagedHost: expectedHost);
                     var readiness = $"managed={ready["managed"]}, provider={ready["providerReady"]}";
                     if (readiness != previousReadiness) { diagnostics?.Invoke(readiness); previousReadiness = readiness; }
                     if (ready["managed"]?.GetValue<bool>() != true ||
@@ -616,7 +621,7 @@ internal static class ManagedInternetAccounts
                     failedProfile = null;
                     return;
                 }
-                catch (Exception error) when (error is IOException or TimeoutException)
+                catch (Exception error) when (error is not ManagedPipePeerRejectedException && (error is IOException or TimeoutException))
                 { await Task.Delay(300, startup.Token).ConfigureAwait(false); }
             }
         }

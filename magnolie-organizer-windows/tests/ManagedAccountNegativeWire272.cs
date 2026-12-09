@@ -6,17 +6,24 @@ using MagnolieOrganizer.Windows;
 
 namespace MagnolieOrganizer.Windows.Tests;
 
-// Diagnostic only: a separate synthetic Windows process owns a random test pipe.
+// A separate synthetic Windows process owns a random test pipe.
 // No Thunderbird executable, registry installation, user profile or provider.
 internal static class ManagedAccountNegativeWire272
 {
     private const string Marker = "ISOLATED NEGATIVE WIRE FIXTURE 272";
     private static readonly string[] Cases =
-        ["unowned", "owned-unlocked", "owned-stale-lock", "owned-foreign-lock", "wrong-id", "wrong-version"];
+        ["unowned", "owned-unlocked", "owned-stale-lock", "owned-foreign-lock", "wrong-id", "wrong-version", "matching-image"];
 
-    internal static async Task<int> RunAsync(string kind)
+    private static bool IsWireControl(string kind) => kind is "wrong-id" or "wrong-version" or "matching-image";
+
+    internal static async Task<int> RunAsync(string kind, string expectedHost)
     {
         if (!OperatingSystem.IsWindows() || !Cases.Contains(kind, StringComparer.Ordinal)) return 77;
+        var workerImage = Environment.ProcessPath ?? throw new InvalidOperationException();
+        expectedHost = Path.GetFullPath(expectedHost);
+        TestAssert.That(File.Exists(expectedHost) &&
+            !string.Equals(expectedHost, Path.GetFullPath(workerImage), StringComparison.OrdinalIgnoreCase),
+            "Fixture must use an independently different expected host executable.");
         var root = Path.Combine(Path.GetTempPath(), "magnolie-272-negative-" + Guid.NewGuid().ToString("N"));
         var profile = Path.Combine(root, "profile");
         Directory.CreateDirectory(profile);
@@ -50,30 +57,37 @@ internal static class ManagedAccountNegativeWire272
             TestAssert.That(ManagedInternetAccounts.ProfileIsLocked(profile) == (kind == "owned-foreign-lock"),
                 "Independent fixture lock precondition failed.");
             bool accepted = false;
-            if (kind is "wrong-id" or "wrong-version")
+            if (IsWireControl(kind))
             {
                 try
                 {
                     await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, timeout.Token,
-                        managed: true, testPipeName: name);
+                        managed: true, testPipeName: name, expectedManagedHost: workerImage);
                     accepted = true;
                 }
                 catch (InvalidDataException) { }
-                TestAssert.That(!accepted, "Incorrect on-wire correlation accepted.");
+                TestAssert.That(accepted == (kind == "matching-image"),
+                    "Correct image must not weaken wire correlation.");
             }
             else
             {
-                // Missing explicit runtime makes fallback incapable of starting a
-                // real helper. Only the actual warm-start acceptance is observed.
-                await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile,
-                    Path.Combine(root, "missing-runtime"), testPipeName: name);
-                accepted = true;
+                try
+                {
+                    await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile,
+                        Path.Combine(root, "missing-runtime"), expectedHost, testPipeName: name);
+                    accepted = true;
+                }
+                catch (ManagedPipePeerRejectedException) { }
+                TestAssert.That(!accepted, "Unexpected native host image accepted.");
             }
             File.WriteAllText(Path.Combine(root, "done"), "DONE");
             await worker.WaitForExitAsync(timeout.Token);
             TestAssert.That(worker.ExitCode == 0, "Fixture worker failed: " + await errors);
-            TestAssert.That((await output).Contains("WIRE REQUEST AND RESPONSE COMPLETE", StringComparison.Ordinal),
-                "No completed independent framed exchange.");
+            var observed = await output;
+            TestAssert.That(observed.Contains(IsWireControl(kind) ? "WIRE REQUEST AND RESPONSE COMPLETE" :
+                "REJECTED BEFORE FIRST REQUEST BYTE", StringComparison.Ordinal),
+                "Independent peer did not observe the expected transport behavior.");
+            if (!IsWireControl(kind)) Console.WriteLine("REJECTED BEFORE FIRST REQUEST BYTE");
             TestAssert.That(File.ReadAllText(sentinel) == "SYNTHETIC ACCOUNT DATA" &&
                 !Directory.Exists(Path.Combine(root, "missing-runtime")) &&
                 !Directory.Exists(Path.Combine(root, "runtime-cache")) &&
@@ -119,6 +133,16 @@ internal static class ManagedAccountNegativeWire272
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
         File.WriteAllText(Path.Combine(root, "ready"), "READY");
         await pipe.WaitForConnectionAsync(timeout.Token);
+        if (!IsWireControl(kind))
+        {
+            var firstByte = new byte[1];
+            TestAssert.That(await pipe.ReadAsync(firstByte, timeout.Token) == 0,
+                "Request bytes reached the wrong native executable.");
+            Console.WriteLine("REJECTED BEFORE FIRST REQUEST BYTE");
+            // Keep the worker alive until the client has observed the refusal.
+            while (!File.Exists(Path.Combine(root, "done"))) await Task.Delay(20, timeout.Token);
+            return 0;
+        }
         var request = JsonNode.Parse(await ThunderbirdBridge.ReadFrameAsync(pipe,
             ThunderbirdBridge.MaximumRequestBytes, timeout.Token))!.AsObject();
         TestAssert.That(request["op"]?.GetValue<string>() == "environment" &&
