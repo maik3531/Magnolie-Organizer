@@ -1,0 +1,18 @@
+Quellauszug aus Windows-CI 48391571688 / Job 148616550274, exakter Checkout 242f30c6c3395ddd0a98ce5c10175d05d672f80c; GUI-Preflight Job 148616549807 completed/success. Vollständiges Log im verlinkten CI. Keine neue Ursachenanalyse der nichtfatalen tzdb-Diagnose; Webtests sind abschließender Buildblocker.
+
+2026-12-09T19:55:31.3582819Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +242f30c6c3395ddd0a98ce5c10175d05d672f80c:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T19:55:35.1966322Z  * [new ref]         242f30c6c3395ddd0a98ce5c10175d05d672f80c -> origin/review/272-negative-wire-start-20261209
+2026-12-09T19:55:37.4727686Z 242f30c6c3395ddd0a98ce5c10175d05d672f80c
+2026-12-09T19:57:33.6777301Z ValueError: Reviewed timezone input differs: tzdb-2026egtz.json
+2026-12-09T20:46:45.8816657Z CoreTests: 600/600 Gruppen bestanden.
+2026-12-09T20:47:17.9980579Z TEST START localization-completeness.js
+2026-12-09T20:47:18.0646544Z AssertionError: de: key set differs from POT
+2026-12-09T20:47:18.0791616Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=74
+2026-12-09T20:49:33.2690185Z TEST START web-smoke.js
+2026-12-09T20:49:37.4075094Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=4139
+2026-12-09T20:49:52.9212031Z TEST START contact-copy-birthday.js
+2026-12-09T20:49:56.8063634Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3885
+2026-12-09T20:56:34.4848470Z FAIL localization-completeness.js
+2026-12-09T20:56:34.4852188Z FAIL web-smoke.js
+2026-12-09T20:56:34.4921560Z 155/157 test programs passed
+2026-12-09T20:56:35.6951205Z ##[error]Process completed with exit code 1.
