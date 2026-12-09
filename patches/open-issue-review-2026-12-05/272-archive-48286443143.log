@@ -1,0 +1,17 @@
+Source: https://github.com/maik3531/Magnolie-Organizer/actions/runs/48286443143/job/148242309831
+Head: 116df45c594251aa899766a71e5512e3d3f35d7a; completed/failure; GUI preflight completed/success (job 148242309413).
+Selected original log lines; no new run.
+2026-12-09T10:57:46.7215667Z  * [new ref]         116df45c594251aa899766a71e5512e3d3f35d7a -> origin/review/272-native-owner-observation-20261209
+2026-12-09T10:57:48.9488043Z 116df45c594251aa899766a71e5512e3d3f35d7a
+2026-12-09T11:52:21.3229429Z TEST START localization-completeness.js
+2026-12-09T11:52:21.4070114Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=72
+2026-12-09T11:54:35.3923162Z TEST START web-smoke.js
+2026-12-09T11:54:39.4790072Z AssertionError [ERR_ASSERTION]: de: missing/fuzzy Imported school holiday calendars
+2026-12-09T11:54:39.5195260Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=4127
+2026-12-09T11:54:54.9396296Z TEST START contact-copy-birthday.js
+2026-12-09T11:54:58.7537176Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3814
+2026-12-09T12:01:32.8722463Z FAIL localization-completeness.js
+2026-12-09T12:01:32.8726003Z FAIL web-smoke.js
+2026-12-09T12:01:32.8729297Z PASS contact-copy-birthday.js
+2026-12-09T12:01:32.8782629Z 155/157 test programs passed
+2026-12-09T12:01:34.3138466Z ##[error]Process completed with exit code 1.
