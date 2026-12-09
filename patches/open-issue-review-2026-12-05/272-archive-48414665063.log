@@ -1,0 +1,12 @@
+Auszug aus GitHub Actions Job 148699324749, Run 48414665063; unveränderte ausgewählte Zeilen:
+2026-12-09T21:56:23.1105210Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +84dec4587d6858a59c30e23ab2404e046fd4b63e:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T21:56:30.2623676Z  * [new ref]         84dec4587d6858a59c30e23ab2404e046fd4b63e -> origin/review/272-negative-wire-start-20261209
+2026-12-09T21:56:32.5167118Z 84dec4587d6858a59c30e23ab2404e046fd4b63e
+2026-12-09T22:48:53.1473372Z CoreTests: 600/600 Gruppen bestanden.
+2026-12-09T22:49:25.9070937Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=68
+2026-12-09T22:51:42.1012950Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=4105
+2026-12-09T22:52:01.4448014Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3783
+2026-12-09T22:58:32.6670950Z FAIL localization-completeness.js
+2026-12-09T22:58:32.6674490Z FAIL web-smoke.js
+2026-12-09T22:58:32.6716426Z 155/157 test programs passed
+2026-12-09T22:58:33.9864000Z ##[error]Process completed with exit code 1.
