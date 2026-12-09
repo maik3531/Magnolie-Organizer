@@ -1,0 +1,37 @@
+name: Review 272 negative wire start observation
+on:
+  push:
+    branches: ['review/272-negative-wire-start-20261209']
+permissions:
+  contents: read
+jobs:
+  negative-wire:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Build exact review sources
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\negative-272"
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture compilation failed' }
+      - name: Reproduce with separate process on random pipe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($case in @('unowned','owned-unlocked','owned-stale-lock','owned-foreign-lock','wrong-id','wrong-version')) {
+            $log = @(dotnet "$env:RUNNER_TEMP\negative-272\CoreTests.dll" --managed-account-negative-wire-272 $case)
+            $log | Write-Output
+            if ($LASTEXITCODE -ne 0) { throw "Fixture failed: $case" }
+            $expected = if ($case -in @('wrong-id','wrong-version')) { 'False' } else { 'True' }
+            if (@($log | Where-Object { $_ -match "^272 NEGATIVE WIRE case=$case accepted=$expected workerPid=[0-9]+;" }).Count -ne 1) { throw "Expected baseline observation missing: $case" }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }

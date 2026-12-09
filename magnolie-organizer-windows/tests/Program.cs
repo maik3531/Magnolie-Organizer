@@ -1,4 +1,8 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args is ["--managed-account-negative-wire-272", var negativeWireCase])
+    return await ManagedAccountNegativeWire272.RunAsync(negativeWireCase);
+if (args.FirstOrDefault() == "--managed-account-negative-wire-worker-272")
+    return await ManagedAccountNegativeWire272.WorkerAsync(args);
 if (args.Length == 1 && args[0] == "--parent-lock-recovery-272")
     return ParentLockRecoveryProbe272.Run();
 if (args.Length == 1 && args[0] == "--managed-components-files")

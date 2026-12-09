@@ -1,0 +1,140 @@
+using System.Diagnostics;
+using System.IO.Pipes;
+using System.Text;
+using System.Text.Json.Nodes;
+using MagnolieOrganizer.Windows;
+
+namespace MagnolieOrganizer.Windows.Tests;
+
+// Diagnostic only: a separate synthetic Windows process owns a random test pipe.
+// No Thunderbird executable, registry installation, user profile or provider.
+internal static class ManagedAccountNegativeWire272
+{
+    private const string Marker = "ISOLATED NEGATIVE WIRE FIXTURE 272";
+    private static readonly string[] Cases =
+        ["unowned", "owned-unlocked", "owned-stale-lock", "owned-foreign-lock", "wrong-id", "wrong-version"];
+
+    internal static async Task<int> RunAsync(string kind)
+    {
+        if (!OperatingSystem.IsWindows() || !Cases.Contains(kind, StringComparer.Ordinal)) return 77;
+        var root = Path.Combine(Path.GetTempPath(), "magnolie-272-negative-" + Guid.NewGuid().ToString("N"));
+        var profile = Path.Combine(root, "profile");
+        Directory.CreateDirectory(profile);
+        File.WriteAllText(Path.Combine(root, "fixture.txt"), Marker);
+        var sentinel = Path.Combine(profile, "keep-data.txt");
+        File.WriteAllText(sentinel, "SYNTHETIC ACCOUNT DATA");
+        if (kind != "unowned")
+            File.WriteAllText(Path.Combine(profile, "magnolie-managed.json"), "{\"schema\":1}");
+        var lockPath = Path.Combine(profile, "parent.lock");
+        if (kind is "owned-stale-lock" or "owned-foreign-lock")
+            File.WriteAllText(lockPath, "SYNTHETIC LOCK");
+        var name = "magnolie-272-negative-" + Guid.NewGuid().ToString("N");
+        var start = new ProcessStartInfo(Environment.ProcessPath ?? throw new InvalidOperationException())
+            { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        if (string.Equals(Path.GetFileNameWithoutExtension(start.FileName), "dotnet", StringComparison.OrdinalIgnoreCase))
+            start.ArgumentList.Add(typeof(ManagedAccountNegativeWire272).Assembly.Location);
+        foreach (var arg in new[] { "--managed-account-negative-wire-worker-272", root, name, kind })
+            start.ArgumentList.Add(arg);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        Process? worker = null;
+        try
+        {
+            worker = Process.Start(start) ?? throw new InvalidOperationException("Fixture worker did not start.");
+            var output = worker.StandardOutput.ReadToEndAsync();
+            var errors = worker.StandardError.ReadToEndAsync();
+            while (!File.Exists(Path.Combine(root, "ready")))
+            {
+                if (worker.HasExited) throw new InvalidOperationException("Fixture worker exited: " + await errors);
+                await Task.Delay(20, timeout.Token);
+            }
+            TestAssert.That(ManagedInternetAccounts.ProfileIsLocked(profile) == (kind == "owned-foreign-lock"),
+                "Independent fixture lock precondition failed.");
+            bool accepted = false;
+            if (kind is "wrong-id" or "wrong-version")
+            {
+                try
+                {
+                    await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, timeout.Token,
+                        managed: true, testPipeName: name);
+                    accepted = true;
+                }
+                catch (InvalidDataException) { }
+                TestAssert.That(!accepted, "Incorrect on-wire correlation accepted.");
+            }
+            else
+            {
+                // Missing explicit runtime makes fallback incapable of starting a
+                // real helper. Only the actual warm-start acceptance is observed.
+                await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile,
+                    Path.Combine(root, "missing-runtime"), testPipeName: name);
+                accepted = true;
+            }
+            File.WriteAllText(Path.Combine(root, "done"), "DONE");
+            await worker.WaitForExitAsync(timeout.Token);
+            TestAssert.That(worker.ExitCode == 0, "Fixture worker failed: " + await errors);
+            TestAssert.That((await output).Contains("WIRE REQUEST AND RESPONSE COMPLETE", StringComparison.Ordinal),
+                "No completed independent framed exchange.");
+            TestAssert.That(File.ReadAllText(sentinel) == "SYNTHETIC ACCOUNT DATA" &&
+                !Directory.Exists(Path.Combine(root, "missing-runtime")) &&
+                !Directory.Exists(Path.Combine(root, "runtime-cache")) &&
+                !Directory.Exists(Path.Combine(profile, "extensions")) &&
+                !File.Exists(Path.Combine(profile, "magnolie-extension-transaction.json")),
+                "Observation changed the isolated profile or attempted runtime staging.");
+            TestAssert.That(File.Exists(Path.Combine(profile, "magnolie-managed.json")) == (kind != "unowned"),
+                "Ownership marker changed.");
+            if (kind is "owned-stale-lock" or "owned-foreign-lock")
+                TestAssert.That(File.ReadAllText(lockPath) == "SYNTHETIC LOCK", "Lock metadata changed.");
+            Console.WriteLine($"272 NEGATIVE WIRE case={kind} accepted={accepted} workerPid={worker.Id}; no actual Thunderbird or account");
+            return 0;
+        }
+        finally
+        {
+            if (worker is not null)
+            {
+                if (!worker.HasExited)
+                {
+                    worker.Kill(entireProcessTree: true);
+                    await worker.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5));
+                }
+                worker.Dispose();
+            }
+            Directory.Delete(root, true);
+        }
+    }
+
+    internal static async Task<int> WorkerAsync(string[] args)
+    {
+        if (args.Length != 4 || !Cases.Contains(args[3], StringComparer.Ordinal)) return 90;
+        var root = Path.GetFullPath(args[1]);
+        var name = args[2];
+        var kind = args[3];
+        if (!Path.GetFileName(root).StartsWith("magnolie-272-negative-", StringComparison.Ordinal) ||
+            !name.StartsWith("magnolie-272-negative-", StringComparison.Ordinal) ||
+            File.ReadAllText(Path.Combine(root, "fixture.txt")) != Marker) return 91;
+        var profile = Path.Combine(root, "profile");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        using var held = kind == "owned-foreign-lock" ?
+            new FileStream(Path.Combine(profile, "parent.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None) : null;
+        using var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
+            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        File.WriteAllText(Path.Combine(root, "ready"), "READY");
+        await pipe.WaitForConnectionAsync(timeout.Token);
+        var request = JsonNode.Parse(await ThunderbirdBridge.ReadFrameAsync(pipe,
+            ThunderbirdBridge.MaximumRequestBytes, timeout.Token))!.AsObject();
+        TestAssert.That(request["op"]?.GetValue<string>() == "environment" &&
+            request["version"]?.GetValue<int>() == 1, "Unexpected request in readiness-only fixture.");
+        var response = new JsonObject
+        {
+            ["id"] = kind == "wrong-id" ? "fixture-wrong-id" : request["id"]!.GetValue<string>(),
+            ["version"] = kind == "wrong-version" ? 2 : 1,
+            ["ok"] = true, ["managed"] = true, ["ready"] = true, ["profile"] = profile,
+            ["pid"] = Environment.ProcessId, ["mailWindows"] = new JsonArray()
+        };
+        await ThunderbirdBridge.WriteFrameAsync(pipe, Encoding.UTF8.GetBytes(response.ToJsonString()),
+            ThunderbirdBridge.MaximumResponseBytes, timeout.Token);
+        Console.WriteLine("WIRE REQUEST AND RESPONSE COMPLETE");
+        // Remain alive until the parent has observed the response and process.
+        while (!File.Exists(Path.Combine(root, "done"))) await Task.Delay(20, timeout.Token);
+        return 0;
+    }
+}
