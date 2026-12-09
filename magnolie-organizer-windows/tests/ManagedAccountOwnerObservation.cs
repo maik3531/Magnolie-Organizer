@@ -18,6 +18,133 @@ internal static class ManagedAccountOwnerObservation
     [DllImport("kernel32.dll")]
     private static extern nint LocalFree(nint memory);
 
+
+    // Restart Manager identifies current resource users, not the particular
+    // exclusive handle or an authenticated caller. Diagnostic only.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RmProcess
+    {
+        public uint Pid, StartLow, StartHigh;
+        public long Creation => unchecked((long)(((ulong)StartHigh << 32) | StartLow));
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct RmProcessInfo
+    {
+        public RmProcess Process;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string AppName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string ServiceName;
+        public uint AppType, AppStatus, SessionId;
+        [MarshalAs(UnmanagedType.Bool)] public bool Restartable;
+    }
+
+    [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)]
+    private static extern uint RmStartSession(out uint session, uint flags, System.Text.StringBuilder key);
+    [DllImport("rstrtmgr.dll")]
+    private static extern uint RmEndSession(uint session);
+    [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)]
+    private static extern uint RmRegisterResources(uint session, uint files,
+        [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPWStr)] string[] paths,
+        uint processes, nint processList, uint services, nint serviceList);
+    [DllImport("rstrtmgr.dll")]
+    private static extern uint RmGetList(uint session, out uint needed, ref uint count, nint list, ref uint reasons);
+
+    private sealed record FileUsers(string Status, uint Error, (uint Pid, long Creation)[] Users)
+    {
+        internal bool Matches(Process process) => Status == "ok" && !process.HasExited &&
+            Users.Any(u => u.Pid == (uint)process.Id &&
+                u.Creation == process.StartTime.ToUniversalTime().ToFileTimeUtc());
+    }
+
+    private static FileUsers QueryFileUsers(string file)
+    {
+        if (!File.Exists(file)) return new("absent-or-inaccessible", 0, []);
+        var error = RmStartSession(out var session, 0, new System.Text.StringBuilder(33));
+        if (error != 0) return new("start-error", error, []);
+        try
+        {
+            error = RmRegisterResources(session, 1, [Path.GetFullPath(file)], 0, 0, 0, 0);
+            if (error != 0) return new("register-error", error, []);
+            uint count = 0, reasons = 0;
+            error = RmGetList(session, out var needed, ref count, 0, ref reasons);
+            if (error == 0 && count == 0) return new("ok", 0, []);
+            int size = Marshal.SizeOf<RmProcessInfo>();
+            for (int attempt = 0; attempt < 4 && error == 234; attempt++)
+            {
+                if (needed == 0 || needed > 256) return new("capacity", error, []);
+                count = needed;
+                uint capacity = count;
+                nint buffer = Marshal.AllocHGlobal(checked(size * (int)capacity));
+                try
+                {
+                    error = RmGetList(session, out needed, ref count, buffer, ref reasons);
+                    if (error == 234) continue;
+                    if (error != 0) return new("query-error", error, []);
+                    if (count > capacity) return new("invalid-count", 0, []);
+                    var users = new (uint Pid, long Creation)[(int)count];
+                    for (int i = 0; i < users.Length; i++)
+                    {
+                        var item = Marshal.PtrToStructure<RmProcessInfo>(buffer + checked(i * size));
+                        users[i] = (item.Process.Pid, item.Process.Creation);
+                    }
+                    return new("ok", 0, users);
+                }
+                finally { Marshal.FreeHGlobal(buffer); }
+            }
+            return new("query-error-or-changing-list", error, []);
+        }
+        finally { _ = RmEndSession(session); }
+    }
+
+    private static void LogFileUsers(string phase, FileUsers users, bool? expectedMatch)
+    {
+        // Do not publish process names, command lines or paths of other users.
+        Console.WriteLine(new JsonObject { ["fileUsersPhase"] = phase, ["status"] = users.Status,
+            ["error"] = users.Error, ["count"] = users.Users.Length,
+            ["expectedPidAndCreationMatch"] = expectedMatch }.ToJsonString());
+    }
+
+    private static async Task CheckFileUsersControlAsync(string profile, CancellationToken token)
+    {
+        var control = profile + "-control";
+        if (Directory.Exists(control) || File.Exists(control))
+            throw new InvalidOperationException("Existing control path refused.");
+        Directory.CreateDirectory(control);
+        var file = Path.Combine(control, "parent.lock");
+        File.WriteAllBytes(file, []);
+        LogFileUsers("control-unlocked-before", QueryFileUsers(file), null);
+        var start = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
+            "WindowsPowerShell", "v1.0", "powershell.exe"))
+        { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
+            RedirectStandardError = true, RedirectStandardInput = true };
+        start.Environment["MAGNOLIE_272_CONTROL_FILE"] = file;
+        foreach (var arg in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
+            "$ErrorActionPreference='Stop'; $f=[IO.File]::Open($env:MAGNOLIE_272_CONTROL_FILE,'Open','ReadWrite','None'); try {[Console]::WriteLine('READY'); [Console]::ReadLine() | Out-Null} finally {$f.Dispose()}" })
+            start.ArgumentList.Add(arg);
+        using var holder = Process.Start(start) ?? throw new IOException("Cannot start lock control.");
+        var stderr = holder.StandardError.ReadToEndAsync(token);
+        try
+        {
+            TestAssert.That(await holder.StandardOutput.ReadLineAsync(token) == "READY",
+                "Control lock was not acquired.");
+            TestAssert.That(ManagedInternetAccounts.ProfileIsLocked(control), "Control must be locked.");
+            var users = QueryFileUsers(file);
+            using var self = Process.GetCurrentProcess();
+            LogFileUsers("control-locked-by-child", users, users.Matches(holder));
+            LogFileUsers("control-wrong-process", users, users.Matches(self));
+            await holder.StandardInput.WriteLineAsync();
+            await holder.WaitForExitAsync(token);
+            _ = await stderr;
+            TestAssert.That(holder.ExitCode == 0 && !ManagedInternetAccounts.ProfileIsLocked(control),
+                "Control did not release its lock.");
+            LogFileUsers("control-unlocked-after", QueryFileUsers(file), null);
+        }
+        finally
+        {
+            if (!holder.HasExited) { holder.Kill(); await holder.WaitForExitAsync(); }
+        }
+    }
+
     private static bool SamePath(string? a, string b) =>
         a is not null && Path.IsPathFullyQualified(a) &&
         string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
@@ -99,6 +226,8 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             "Reported browser was not distinct and in the fixture runtime.");
         var locked = ManagedInternetAccounts.ProfileIsLocked(profile);
         TestAssert.That(locked, "Expected native profile lock absent.");
+        var fileUsers = QueryFileUsers(Path.Combine(profile, "parent.lock"));
+        LogFileUsers(phase, fileUsers, fileUsers.Matches(browserProcess));
         // Parent PIDs are historical observations, not live authenticated owner handles.
         // Reject chronology inversions and require a matching creation time for the pipe host.
         bool chain = rows.Count != 0;
@@ -164,6 +293,7 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         }
         try
         {
+            await CheckFileUsersControlAsync(profile, deadline.Token);
             await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, runtime, nativeHost, ObserveStart);
             TestAssert.That(launcher > 0, "Cold launch not observed.");
             var cold = await ObserveAsync("cold", runtime, profile, nativeHost, launcher, deadline.Token);
@@ -173,6 +303,7 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             await ManagedInternetAccounts.StopAsync();
             await previousBrowser.WaitForExitAsync(deadline.Token);
             TestAssert.That(!ManagedInternetAccounts.ProfileIsLocked(profile), "Old profile remains locked after stop.");
+            LogFileUsers("stopped", QueryFileUsers(Path.Combine(profile, "parent.lock")), null);
             launcher = 0;
             await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, runtime, nativeHost, ObserveStart);
             TestAssert.That(launcher > 0, "Warm launch not observed.");
