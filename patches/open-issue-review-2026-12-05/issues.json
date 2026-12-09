@@ -233,20 +233,21 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/161",
       "updated": "2026-12-08T12:33:42Z",
       "comments": 6,
-      "priority": "P3",
-      "status": "Teilweise behoben und in main übernommen: quellengebundener stummer Standard für ausdrücklich ausgewählte importierte Ferien; optionale Einmalmeldung pro Zeitraum und native Zustellung offen. Release v2.0.34 noch ohne diesen Quellpatch.",
-      "next": "Belegte gemeinsame Periodenidentität und dauerhafte Zustellregeln für optionalen Einmalalarm entwickeln; keine Titel-/Kategorie-/Datumsheuristik. Native Paketabnahme gesondert.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7517058484",
+      "priority": "P1",
+      "status": "Quellenpatch #961 auf main, optionaler Zeitraumalarm offen. Windows-Katalogregression mit sechs fehlenden Schulferien-Quellwahltexten in drei Archivläufen belegt; Korrektur reserviert.",
+      "next": "Reservierte Katalogkorrektur 7536027673 nicht doppeln; nach Übergabe vollständiges Windows-Archivgate auf aktueller Basis prüfen. Danach optionale Periodenidentität/Zustellregeln und native Abnahme.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7517058484 | https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7540809229",
       "history": {
         "category": "implementation_remaining",
         "patch": "PR #961 gemergt: 0ce0edada216b2c780882b58b12b6005061d2f80; main 70a604472e15420cc06be216391fb8e9c52ca368; identischer Git-Baum f755d70dab6bcedd1b5dc05aa8df3e8785b9f906; https://github.com/maik3531/Magnolie-Organizer/blob/0ce0edada216b2c780882b58b12b6005061d2f80/contracts/school-holiday-reminder-sources-161.md",
         "remaining": "Optionaler einmaliger Zeitraumalarm, Periodenidentität, Wiederimport/Datumsänderungen/Neustart; native Betriebssystemzustellung."
       },
-      "review_level": "Unabhängiger PR-/Git-Baumabgleich und CI-Rücklesen: 108 Tablet-Vertragstests + 5 synthetische SDK-Fälle; Storage/Windows-Update 2/2; GUI-Vorprüfung success, Windows-Archiv-/Baujob beim Abruf in_progress. Weitere Hosttests aus Fachübergabe, nicht selbst erneut ausgeführt.",
-      "ownership": "Quellenpatch durch anderen Bearbeiter übernommen, nicht doppeln; optionaler Rest vor eigener Arbeit erneut auf Reservierung prüfen.",
-      "review_date": "2026-12-08",
-      "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_level": "Unabhängiger PR-/Git-Baumabgleich und CI-Rücklesen: 108 Tablet-Vertragstests + 5 synthetische SDK-Fälle; Storage/Windows-Update 2/2; GUI-Vorprüfung success, Windows-Archiv-/Baujob beim Abruf in_progress. Weitere Hosttests aus Fachübergabe, nicht selbst erneut ausgeführt. | Neuer Windows-Archivjob 148031368020 auf PR #963: 155/157, localization-completeness und web-smoke wegen sechs fehlender deutscher POT-Einträge; dritter beobachteter Lauf, keine neue Ursachenreproduktion. Transport/Installer übersprungen.",
+      "ownership": "Aktive Katalog-Teilreservierung 7536027673, keine konkurrierende Arbeit; neue lesende Evidenz 7540809229.",
+      "review_date": "2026-12-09",
+      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7536027673"
     },
     {
       "number": 168,
@@ -380,20 +381,20 @@
       "updated": "2026-12-09T03:57:06Z",
       "comments": 16,
       "priority": "P1",
-      "status": "Weiterhin relevant: drei geprüfte Teilpatches gemeinsam auf neuem main als 13-Produkt-/Testpfad-Kandidat kombiniert; kombinierte CI in_progress/ausstehend. Kein neuer Funktionsumfang und noch keine Startup-/Owner-/Digestbindung.",
-      "next": "Zuerst kombinierte CI 48224697217 auf 438192e4 rücklesen; bei Fehlern nur Integrationskandidat korrigieren, bei Erfolg Teilreservierung 7539769939 abschließen. Danach native unabhängige Owner-/Profil-/Digestbindung und produktiver RPC-/Startup-Vertrag; #64/#275 nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7539795405",
+      "status": "Weiterhin relevant: drei kombinierte Teilpatches auf aktueller Basis im Windows-CI gemeinsam erfolgreich geprüft; kein produktiver Startup-/Owner-/Digest-Vertrag.",
+      "next": "Bei freier Zuständigkeit unabhängige native Owner-/Profil-/Digestbindung und produktiven RPC-/Startup-Vertrag auf dem kumulativen Kandidaten prüfen; #64/#275 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7539843949",
       "history": {
         "category": "implementation_remaining",
         "patch": "Neuer kumulativer geprüfter Quellcommit https://github.com/maik3531/Magnolie-Organizer/commit/8113d531d2a804047c99547df81809d467b4588d, Baum 776e77c637aa3442028fd83efdc73e3dd78cca25; Produkt-/Teständerungen ohne Reviewworkflow/Doku übernehmen, alte Einzelpatches nicht zusätzlich.; zusätzlicher unabhängiger Readback-Teilpatch https://github.com/maik3531/Magnolie-Organizer/commit/3ca3e7e24a53f6f292e0905d3f0e60379e693198 (kein Ersatz des Recoverypatches).; C#-Vertragsprüfer-Kandidat https://github.com/maik3531/Magnolie-Organizer/commit/713e4c8886b674a29fe756699b9a86085b471af0 (Windows-CI 30/30, separater Umfang; Reviewworkflow nicht übernehmen). | Gemeinsamer Testkandidat https://github.com/maik3531/Magnolie-Organizer/commit/438192e45a5e40a611ed4c3ff42c8c28073907a4; nicht zusätzlich zu den Einzelpatches anwenden, Reviewworkflow/Bericht nicht übernehmen.",
         "remaining": "Unabhängig belegte native Prozess-/Profilownerbindung (nicht aus RPC-PID ableiten), authentifizierte Sollwerte/Digests und sicherer produktiver RPC-Aufrufer/Startgate auf Basis der drei vorhandenen Teilpatches. Native Thunderbird-/Provider-/Paketabnahme weiterhin offen. #64/#275 nicht doppeln."
       },
-      "review_level": "Je Pin 21/28 → 28/28 ausgeführte V8-Bedingungen an vollständiger API/Background mit Mozilla-/Port-Doubles; gleiche Blobstände, keine native Wiederholungsabnahme. Exakte Textvorwärts-/Rückwärtsprüfung, fünf veröffentlichte Blobs rückgelesen. Native AddonManager, regulärer Node-CLI-/C#-Aufruf nicht ausgeführt. Vorheriger nativer Recovery-Beleg 48105635623 unverändert. Neuer V8-Vertragsabgleich: 28/28 am bisherigen JS-Kandidaten, 3 neue Strukturassertionen am Dispatcher; Windows-CI 48218193161 / 148011311408 completed/success, tatsächlicher CoreTests-Build 0 Warnungen / 0 Fehler und 30/30 neue Fälle, Gruppe 0,25 s. Keine native Thunderbird-/Paketabnahme. | 13/13 Basispfade identisch bzw. neu auf altem/neuem main; einzig gemeinsamer Program.cs-Pfad exakt kombiniert, 15/15 veröffentlichte Blobs rückgelesen. Integrierte CI noch nicht als bestanden gewertet.",
-      "ownership": "Aktive eigene Integrationsprüfungsreservierung 7539769939 bis CI-Auswertung; keine parallele Implementierung.",
+      "review_level": "Je Pin 21/28 → 28/28 ausgeführte V8-Bedingungen an vollständiger API/Background mit Mozilla-/Port-Doubles; gleiche Blobstände, keine native Wiederholungsabnahme. Exakte Textvorwärts-/Rückwärtsprüfung, fünf veröffentlichte Blobs rückgelesen. Native AddonManager, regulärer Node-CLI-/C#-Aufruf nicht ausgeführt. Vorheriger nativer Recovery-Beleg 48105635623 unverändert. Neuer V8-Vertragsabgleich: 28/28 am bisherigen JS-Kandidaten, 3 neue Strukturassertionen am Dispatcher; Windows-CI 48218193161 / 148011311408 completed/success, tatsächlicher CoreTests-Build 0 Warnungen / 0 Fehler und 30/30 neue Fälle, Gruppe 0,25 s. Keine native Thunderbird-/Paketabnahme. | 13/13 Basispfade identisch bzw. neu auf altem/neuem main; einzig gemeinsamer Program.cs-Pfad exakt kombiniert, 15/15 veröffentlichte Blobs rückgelesen. Kombinierte CI 48224697217 / 148033352889 @ 438192e4 completed/success, tatsächliche Logs rückgelesen: 5 Recovery, 10 Prozessfälle, 30 C#-Vergleiche, 28 JS-Fälle, reguläre Managed-Accounts-Gruppe und Umgebungstest PASS; native Windows-Sperrprobe, Builds und Guard laut Abschlusskommentar grün. Kein neuer eigener Testlauf, keine native Thunderbird-Abnahme.",
+      "ownership": "Eigene Teilreservierung 7539769939 durch 7539843949 beendet; vor Folgearbeit erneut prüfen.",
       "review_date": "2026-12-09",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7539769939"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7539843949"
     },
     {
       "number": 273,
@@ -420,15 +421,15 @@
       "updated": "2026-12-09T03:57:29Z",
       "comments": 8,
       "priority": "P1",
-      "status": "Kumulativer Retry-Teilpatch in offenem konfliktfreiem PR #963 unverändert mit 17 integrierten JSDOM-Fällen; Standard-Windows-CI in_progress/ausstehend. Keine main-Übernahme.",
-      "next": "PR #963/CI rücklesen; keine alten Pending- oder Retry-Patches zusätzlich anwenden. Nach Übergabe verbleibende Offline/Auth/Provider- und fehlende-Antwort-/Dauerstörung-Logik abgrenzen, native Abnahme separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7539801898",
+      "status": "Kumulativer Retry-Teilpatch in offenem PR #963; integrierte 17/17 auf Windows-Archiv app/web nachgewiesen. Gesamt-CI failure 155/157 wegen bekannter #161-Katalogregression; kein Merge.",
+      "next": "Nach reservierter #161-Katalogkorrektur vollständiges Archivgate auf neuer Basis prüfen. Keine alten Retry-Patches zusätzlich anwenden. Rest Offline/Auth/Provider/fehlende Antwort separat abgrenzen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7540804354",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kumulativer Patch aus 0913c2617 ist exakt im offenen PR #963 @ 0318c28 enthalten, ersetzt früheren Pending-Patch. Nicht doppelt anwenden.",
         "remaining": "Kumulativen Patch einmal anwenden, ältere Pending-Lieferung nicht zusätzlich anwenden. Integrierte JSDOM-/native Störungs-/Readback-Matrix; providergetrennte Statusprojektion, Offline/Auth, Idle-Erholung, fehlende Antwort/Abbruch bei Dauerstörung und generischen Statusfehlertext weiterführen; #272 getrennt."
       },
-      "review_level": "V8-Originalcallback und Statusausdruck je Pin 4/15→15/15 neue Bedingungen, zusätzlich 15/15 alte Pending-Bedingungen pro Pin am kumulativen Kandidaten; 2/2 Hunks je Pin vorwärts/rückwärts textgeprüft; keine native Abnahme | 2/2 eindeutige Hunks auf aktuellem Originalblob cf164c65, vollständiges Resultat identisch mit PR-Blob 7ac40274; integrierte 4/17→11/17→17/17 laut rückgelesenem Bericht, kein eigener erneuter DOM-Test.",
+      "review_level": "V8-Originalcallback und Statusausdruck je Pin 4/15→15/15 neue Bedingungen, zusätzlich 15/15 alte Pending-Bedingungen pro Pin am kumulativen Kandidaten; 2/2 Hunks je Pin vorwärts/rückwärts textgeprüft; keine native Abnahme | 2/2 eindeutige Hunks auf aktuellem Originalblob cf164c65, vollständiges Resultat identisch mit PR-Blob 7ac40274; integrierte 4/17→11/17→17/17 laut rückgelesenem Bericht, kein eigener erneuter DOM-Test. | Windows-CI 48224103870 / 148031368020 @ 0318c28: tatsächliches Log 17/17 app/web, bestehende Projektionstests auf beiden Wurzeln, Exit 0; GUI-Preflight success. Zwei andere Testprogramme rot (fehlende Schulferien-Katalogschlüssel), 155/157, Paketbau übersprungen. Kein eigener Wiederholungslauf.",
       "ownership": "Integrierte Regressionen veröffentlicht in #963; eigene lesende Prüfung beendet, keine konkurrierende Arbeit.",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/pull/963",
       "review_date": "2026-12-09",
