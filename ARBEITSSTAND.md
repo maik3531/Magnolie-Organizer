@@ -1,5 +1,29 @@
 # Aktueller Arbeitsstand
 
+## Thunderbird – Alarmübernahme geprüft (#75)
+
+Der geprüfte Quellenstand und die Nachweise sind in
+[PR #962](https://github.com/maik3531/Magnolie-Organizer/pull/962)
+zusammengefasst.
+
+Die im Windows-Kontenbau vorgesehene Thunderbird-Version 158.0.1 bietet über
+ihre vorhandenen Alarmbeobachter keine selektive, flüchtige Übergabe vor der
+Standardanzeige. Der native Lauf in einer getrennten Linux-Prüflaufzeit
+bestand neun Vertragsszenarien: Rückgabewerte, offene Promises und Exceptions
+verhindern die synchrone Annahme durch den Originalmonitor nicht. Erledigen
+und Schlummern ändern dagegen den gespeicherten Erinnerungszustand. Die
+Originalmodule stimmen bytegenau mit dem offiziellen Release-Quellstand
+überein; die getesteten Laufzeitkopien blieben unverändert.
+
+Die [wiederholbare native Probe](tools/thunderbird-alarm-probe/README.md) und
+der [Befund mit Prüfnachweis](contracts/thunderbird-alarm-handoff-75.md)
+sind gesichert. Geprüft wurde die Monitorannahme, nicht die sichtbare
+Betriebssystemzustellung oder ein installiertes Windows-Paket. Die aktuelle
+Magnolie-Brücke bietet außerdem nur Anfrage/Antwort; die Zuordnung zwischen
+lokaler Importquelle und lebendem Thunderbird-Profil ist für eine
+Alarmübernahme noch nicht belegt. #75 bleibt offen. Eine Unterdrückungsoption
+oder ein Eingriff in persönliche Kalender wurde nicht umgesetzt.
+
 ## Schulferien – importierte Quellen ohne tägliche Alarme (#161)
 
 Der Quellenpatch bindet die stumme Ferienregel an die ausdrücklich gewählte
