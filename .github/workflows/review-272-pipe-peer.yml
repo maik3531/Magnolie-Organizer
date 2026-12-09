@@ -1,0 +1,31 @@
+name: Review 272 native pipe peer
+on:
+  push:
+    branches: ['review/272-pipe-peer-20261209']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Native separate-process pipe identity probe
+        shell: pwsh
+        run: |
+          $log = @(dotnet run --project patches/review-272-pipe-peer-20261209/Probe/Probe.csproj -c Release)
+          $log | Write-Output
+          if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 PIPE PEER NATIVE PASS: 15')) { throw 'Native pipe identity probe failed' }
+      - name: Product compilation (no package)
+        working-directory: magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true
+          if ($LASTEXITCODE -ne 0) { throw 'Product compilation failed' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }
