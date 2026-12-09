@@ -58,6 +58,29 @@ internal static class ManagedAccountRuntimeUpdater
         catch (Exception) { } // A previously reported update failure must not break application shutdown.
     }
 
+    // Admit the already running image rather than selecting/staging a newer one.
+    internal static bool IsAdmittedRunningRuntime(string profile, string packagedRuntime, string executable, bool preferInstalled)
+    {
+        var path = Path.GetFullPath(executable);
+        bool Same(string other) => string.Equals(path, Path.GetFullPath(other), StringComparison.OrdinalIgnoreCase);
+        var source = AccountRuntimeSource.Managed;
+        if (!Same(Path.Combine(packagedRuntime, "thunderbird.exe")))
+        {
+            if (preferInstalled && ManagedAccountRuntimeResolver.InstalledExecutables().Take(32).Any(Same))
+                source = AccountRuntimeSource.Installed;
+            else
+            {
+                var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
+                if (!CompletedDirectories(cache).Take(31).Any(directory => Same(Path.Combine(directory, "thunderbird.exe"))))
+                    return false;
+            }
+        }
+        var candidate = ManagedAccountRuntimeResolver.ReadCandidate(path, source);
+        return candidate is not null && ManagedAccountRuntimePolicy.Select([candidate],
+            ManagedAccountRuntimePolicy.ProfileRequirement(profile),
+            ManagedAccountRuntimeResolver.ProviderCompatibility(packagedRuntime)) is not null;
+    }
+
     private static IEnumerable<string> CompletedDirectories(string cache)
     {
         if (!Directory.Exists(cache)) return [];

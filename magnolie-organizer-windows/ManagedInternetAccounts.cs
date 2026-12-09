@@ -275,7 +275,7 @@ internal static class ManagedInternetAccounts
         return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
     }
 
-    private static void ValidateOwnedProfile(string profile)
+    internal static void ValidateOwnedProfile(string profile)
     {
         CheckExtensionDirectory(profile);
         var marker = Path.Combine(profile, "magnolie-managed.json");
@@ -547,7 +547,8 @@ internal static class ManagedInternetAccounts
             try
             {
                 var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500,
-                    managed: true, testPipeName: testPipeName, expectedManagedHost: expectedHost);
+                    managed: true, testPipeName: testPipeName, expectedManagedHost: expectedHost,
+                    expectedManagedProfile: profile, packagedManagedRuntime: runtime, preferInstalledManagedRuntime: !explicitRuntime);
                 if (running["managed"]?.GetValue<bool>() == true && running["ready"]?.GetValue<bool>() == true &&
                     string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(profile), StringComparison.OrdinalIgnoreCase))
                 {
@@ -609,7 +610,9 @@ internal static class ManagedInternetAccounts
                 try
                 {
                     var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500,
-                        managed: true, testPipeName: testPipeName, expectedManagedHost: expectedHost);
+                        managed: true, testPipeName: testPipeName, expectedManagedHost: expectedHost,
+                        expectedManagedProfile: profile, packagedManagedRuntime: runtime, preferInstalledManagedRuntime: !explicitRuntime,
+                        expectedBrowserExecutable: selected.Executable);
                     var readiness = $"managed={ready["managed"]}, provider={ready["providerReady"]}";
                     if (readiness != previousReadiness) { diagnostics?.Invoke(readiness); previousReadiness = readiness; }
                     if (ready["managed"]?.GetValue<bool>() != true ||

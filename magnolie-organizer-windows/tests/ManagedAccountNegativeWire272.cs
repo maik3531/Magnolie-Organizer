@@ -68,9 +68,14 @@ internal static class ManagedAccountNegativeWire272
                 TestAssert.That(worker.Id != Environment.ProcessId &&
                     string.Equals(worker.MainModule?.FileName, workerImage, StringComparison.OrdinalIgnoreCase),
                     "Same-image fixture precondition failed.");
-                await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile,
-                    Path.Combine(root, "missing-runtime"), workerImage, testPipeName: name);
-                accepted = true; // diagnostic expectation on unchanged product
+                try
+                {
+                    await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile,
+                        Path.Combine(root, "missing-runtime"), workerImage, testPipeName: name);
+                    accepted = true;
+                }
+                catch (ManagedPipePeerRejectedException) { }
+                TestAssert.That(!accepted, "Matching image without verified browser/profile accepted.");
                 TestAssert.That(!worker.HasExited, "Fixture exited before warm-attach observation.");
             }
             else if (IsWireControl(kind))
@@ -100,12 +105,10 @@ internal static class ManagedAccountNegativeWire272
             await worker.WaitForExitAsync(timeout.Token);
             TestAssert.That(worker.ExitCode == 0, "Fixture worker failed: " + await errors);
             var observed = await output;
-            TestAssert.That(observed.Contains(IsWireControl(kind) || IsSameImageProbe(kind) ? "WIRE REQUEST AND RESPONSE COMPLETE" :
+            TestAssert.That(observed.Contains(IsWireControl(kind) ? "WIRE REQUEST AND RESPONSE COMPLETE" :
                 "REJECTED BEFORE FIRST REQUEST BYTE", StringComparison.Ordinal),
                 "Independent peer did not observe the expected transport behavior.");
-            if (!IsWireControl(kind) && !IsSameImageProbe(kind)) Console.WriteLine("REJECTED BEFORE FIRST REQUEST BYTE");
-            if (IsSameImageProbe(kind))
-                Console.WriteLine("DIAGNOSTIC: matching image accepted without a verified Thunderbird browser; not a fix.");
+            if (!IsWireControl(kind)) Console.WriteLine("REJECTED BEFORE FIRST REQUEST BYTE");
             TestAssert.That(File.ReadAllText(sentinel) == "SYNTHETIC ACCOUNT DATA" &&
                 !Directory.Exists(Path.Combine(root, "missing-runtime")) &&
                 !Directory.Exists(Path.Combine(root, "runtime-cache")) &&
@@ -151,7 +154,7 @@ internal static class ManagedAccountNegativeWire272
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
         File.WriteAllText(Path.Combine(root, "ready"), "READY");
         await pipe.WaitForConnectionAsync(timeout.Token);
-        if (!IsWireControl(kind) && !IsSameImageProbe(kind))
+        if (!IsWireControl(kind))
         {
             var firstByte = new byte[1];
             TestAssert.That(await pipe.ReadAsync(firstByte, timeout.Token) == 0,

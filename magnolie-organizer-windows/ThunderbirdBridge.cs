@@ -120,7 +120,9 @@ internal static class ThunderbirdBridge
     }
 
     internal static async Task<JsonObject> CallAsync(JsonObject request, CancellationToken token, int connectTimeout = 1500,
-        bool managed = false, string? testPipeName = null, string? expectedManagedHost = null)
+        bool managed = false, string? testPipeName = null, string? expectedManagedHost = null,
+        string? expectedManagedProfile = null, string? packagedManagedRuntime = null,
+        bool preferInstalledManagedRuntime = true, string? expectedBrowserExecutable = null)
     {
         var id = Guid.NewGuid().ToString("N"); request["id"] = id; request["version"] = 1;
         using var pipe = new NamedPipeClientStream(".", testPipeName ?? PipeName + (managed ? "-accounts" : ""), PipeDirection.InOut,
@@ -130,6 +132,12 @@ internal static class ThunderbirdBridge
             throw new PlatformNotSupportedException();
         using var peer = expectedManagedHost is not null && OperatingSystem.IsWindows()
             ? CaptureExpectedManagedHost(pipe, expectedManagedHost) : null;
+        using var startPeer = expectedManagedProfile is not null && OperatingSystem.IsWindows()
+            ? ManagedAccountStartPeer.Capture(peer ?? throw new ManagedPipePeerRejectedException(), pipe,
+                expectedManagedProfile, packagedManagedRuntime ?? throw new ManagedPipePeerRejectedException(),
+                preferInstalledManagedRuntime, expectedBrowserExecutable, token) : null;
+        if (expectedManagedProfile is not null && startPeer is null)
+            throw new ManagedPipePeerRejectedException();
         await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(request), MaximumRequestBytes, token).ConfigureAwait(false);
         var bytes = await ReadFrameAsync(pipe, MaximumResponseBytes, token).ConfigureAwait(false);
         if (peer is not null && OperatingSystem.IsWindows() &&
@@ -140,6 +148,8 @@ internal static class ThunderbirdBridge
             throw new InvalidDataException("Invalid Thunderbird response.");
         if (response["ok"]?.GetValue<bool>() != true)
             throw new ThunderbirdBridgeException();
+        if (startPeer is not null && OperatingSystem.IsWindows())
+            startPeer.VerifyResponse(pipe, response, token);
         return response;
     }
 

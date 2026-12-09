@@ -118,5 +118,71 @@ internal sealed class ManagedPipePeer : IDisposable
         { return false; }
     }
 
+    // Read the direct creator PID while the exact live pipe host is held.
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct ProcessEntry
+    {
+        internal uint Size, Usage, Pid;
+        internal nuint DefaultHeap;
+        internal uint ModuleId, Threads, ParentPid;
+        internal int BasePriority;
+        internal uint Flags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] internal string ExeFile;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern SafeFileHandle CreateToolhelp32Snapshot(uint flags, uint pid);
+    [DllImport("kernel32.dll", EntryPoint = "Process32FirstW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool Process32First(SafeFileHandle snapshot, ref ProcessEntry entry);
+    [DllImport("kernel32.dll", EntryPoint = "Process32NextW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool Process32Next(SafeFileHandle snapshot, ref ProcessEntry entry);
+
+    internal uint DirectParentPid(NamedPipeClientStream current)
+    {
+        if (!IsLiveOn(current)) throw new ManagedPipePeerRejectedException();
+        using var snapshot = CreateToolhelp32Snapshot(2, 0); // TH32CS_SNAPPROCESS
+        if (snapshot.IsInvalid) throw NativeFailure("Cannot observe native host parent.");
+        var entry = new ProcessEntry { Size = (uint)Marshal.SizeOf<ProcessEntry>(), ExeFile = "" };
+        if (!Process32First(snapshot, ref entry)) throw NativeFailure("Cannot read process snapshot.");
+        do
+        {
+            if (entry.Pid == (uint)Pid && entry.ParentPid != 0 && entry.ParentPid != entry.Pid && IsLiveOn(current))
+                return entry.ParentPid;
+        } while (Process32Next(snapshot, ref entry));
+        throw new ManagedPipePeerRejectedException();
+    }
+
+    // Only query and synchronization rights; keep the exact live object.
+    internal sealed class BrowserProcess : IDisposable
+    {
+        private readonly SafeProcessHandle handle;
+        internal uint Pid { get; }
+        internal long Creation { get; }
+        internal string ImagePath { get; }
+        private BrowserProcess(SafeProcessHandle handle, uint pid, long created, string path)
+        { this.handle = handle; Pid = pid; Creation = created; ImagePath = path; }
+
+        internal static BrowserProcess Open(uint pid, long hostCreation)
+        {
+            var handle = OpenProcess(0x00101000, false, pid);
+            try
+            {
+                if (handle.IsInvalid || !GetProcessTimes(handle, out var created, out _, out _, out _) ||
+                    created <= 0 || created >= hostCreation) throw new ManagedPipePeerRejectedException();
+                var image = new StringBuilder(32768);
+                var length = (uint)image.Capacity;
+                if (!QueryFullProcessImageName(handle, 0, image, ref length) ||
+                    !Path.IsPathFullyQualified(image.ToString())) throw new ManagedPipePeerRejectedException();
+                var result = new BrowserProcess(handle, pid, created, image.ToString());
+                if (!result.IsLive) throw new ManagedPipePeerRejectedException();
+                return result;
+            }
+            catch { handle.Dispose(); throw; }
+        }
+
+        internal bool IsLive => !handle.IsClosed && !handle.IsInvalid && WaitForSingleObject(handle, 0) == 258;
+        public void Dispose() => handle.Dispose();
+    }
+
     public void Dispose() => process.Dispose();
 }
