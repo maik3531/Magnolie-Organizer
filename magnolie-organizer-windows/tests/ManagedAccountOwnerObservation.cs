@@ -489,6 +489,66 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         return (packaged, cached);
     }
 
+    // Isolated read-only fallback diagnosis. Never trust or repair an invalid cache.
+    private static async Task<int> ProbeCacheFailureAsync(string runtime, string root, CancellationToken token)
+    {
+        var executable = Path.Combine(runtime, "thunderbird.exe");
+        var package = ManagedAccountRuntimeResolver.ReadCandidate(executable, AccountRuntimeSource.Managed)
+            ?? throw new InvalidDataException("Expected a signed package fixture.");
+        var version = ManagedAccountRuntimeResolver.ReadIni(Path.Combine(runtime, "application.ini"), "App")["Version"];
+        var originalDigest = FileDigest(executable);
+        var originalProviders = new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de" }
+            .Select(id => FileDigest(Path.Combine(runtime, "magnolie-extensions", id + ".xpi"))).ToArray();
+        Directory.CreateDirectory(root);
+        static string[] Snapshot(string directory) => Directory.EnumerateFileSystemEntries(directory, "*", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(directory, path) + (File.Exists(path) ? "|" + FileDigest(path) : "|directory"))
+            .OrderBy(value => value, StringComparer.Ordinal).ToArray();
+        try
+        {
+            foreach (var name in new[] { "no-cache", "owned-incomplete", "unowned", "invalid-json", "wrong-schema" })
+            {
+                var fixture = Path.Combine(root, name);
+                var profile = Path.Combine(fixture, "profile");
+                var cache = Path.Combine(fixture, "runtime-cache");
+                Directory.CreateDirectory(profile);
+                File.WriteAllText(Path.Combine(profile, "compatibility.ini"),
+                    "[Compatibility]\nLastVersion=" + version + "_" + package.Build.BuildId.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n");
+                if (name != "no-cache")
+                {
+                    Directory.CreateDirectory(cache);
+                    Directory.CreateDirectory(Path.Combine(cache, ".staging-fixture"));
+                    File.WriteAllText(Path.Combine(cache, ".staging-fixture", "unfinished"), "fixture");
+                    if (name != "unowned")
+                        File.WriteAllText(Path.Combine(cache, "magnolie-runtime-cache.json"),
+                            name == "invalid-json" ? "{" : name == "wrong-schema" ? "{\"schema\":2}" : "{\"schema\":1}");
+                }
+                var before = Snapshot(fixture);
+                string outcome;
+                try
+                {
+                    var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, false, token);
+                    TestAssert.That(SamePath(selected.Executable, executable) && selected.Build == package.Build,
+                        "Wrong runtime returned from fallback.");
+                    outcome = "package-selected";
+                }
+                catch (InvalidDataException) { outcome = "invalid-cache-blocked"; }
+                catch (System.Text.Json.JsonException) { outcome = "invalid-json-blocked"; }
+                TestAssert.That(before.SequenceEqual(Snapshot(fixture)), "Cache/profile fixture changed during selection.");
+                if (name is "no-cache" or "owned-incomplete")
+                    TestAssert.That(outcome == "package-selected", "Positive fallback control failed.");
+                TestAssert.That(FileDigest(executable) == originalDigest &&
+                    originalProviders.SequenceEqual(new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de" }
+                        .Select(id => FileDigest(Path.Combine(runtime, "magnolie-extensions", id + ".xpi")))),
+                    "Packaged executable or providers changed.");
+                Console.WriteLine(new JsonObject { ["cacheFailureCase"] = name, ["outcome"] = outcome,
+                    ["fixtureUnchanged"] = true, ["packageUnchanged"] = true }.ToJsonString());
+            }
+            Console.WriteLine("272 CACHE FAILURE PROBE COMPLETE: 5 cases; inspect outcomes, not a product fix.");
+            return 0;
+        }
+        finally { await ManagedAccountRuntimeUpdater.StopAsync(); Directory.Delete(root, true); }
+    }
+
     internal static async Task<int> RunAsync(string runtime, string profile, string nativeHost)
     {
         // Dedicated fresh hosted runner only; InstallHost writes a per-user registry entry.
@@ -510,6 +570,8 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         foreach (var existing in Process.GetProcessesByName("thunderbird"))
         { existing.Dispose(); throw new InvalidOperationException("Existing Thunderbird process refused."); }
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(8));
+        if (Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FAILURE_PROBE") == "1")
+            return await ProbeCacheFailureAsync(runtime, profile, deadline.Token);
         var cacheMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FIXTURE") == "1";
         var packagedRuntime = runtime;
         if (cacheMode)
