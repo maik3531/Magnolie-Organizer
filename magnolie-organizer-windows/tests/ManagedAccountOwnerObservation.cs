@@ -264,6 +264,129 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         return (browser, peer.Pid);
     }
 
+
+    // Expected values are taken from the fixture's source artifacts, not
+    // from the RPC response or the profile's Thunderbird extension cache.
+    private static MozillaRuntimeBuild ExpectedRuntime(string runtime)
+    {
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+        bool inApp = false;
+        foreach (var raw in File.ReadLines(Path.Combine(runtime, "application.ini")))
+        {
+            var line = raw.Trim();
+            if (line.StartsWith("[", StringComparison.Ordinal))
+            { inApp = line == "[App]"; continue; }
+            if (!inApp) continue;
+            var index = line.IndexOf('=');
+            if (index <= 0) continue;
+            var key = line[..index].Trim();
+            if (key is "Version" or "BuildID") fields.Add(key, line[(index + 1)..].Trim());
+        }
+        var result = MozillaRuntimeBuild.Parse(fields["Version"] + "_" + fields["BuildID"]);
+        TestAssert.That(result.BuildId > 0, "Missing expected runtime build.");
+        return result;
+    }
+
+    private static string ManifestVersion(JsonNode manifest, string expectedId)
+    {
+        var id = manifest["browser_specific_settings"]?["gecko"]?["id"]?.GetValue<string>() ??
+            manifest["applications"]?["gecko"]?["id"]?.GetValue<string>();
+        TestAssert.That(id == expectedId, "Fixture manifest identity mismatch.");
+        return manifest["version"]?.GetValue<string>() ?? throw new InvalidDataException("Missing manifest version.");
+    }
+
+    private static string XpiVersion(string path, string id)
+    {
+        using var zip = System.IO.Compression.ZipFile.OpenRead(path);
+        var entry = zip.GetEntry("manifest.json") ?? throw new InvalidDataException("Missing XPI manifest.");
+        using var stream = entry.Open();
+        return ManifestVersion(JsonNode.Parse(stream) ?? throw new InvalidDataException(), id);
+    }
+
+    private static string FileDigest(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));
+    }
+
+    private static bool CorrelatedReadback(JsonObject response, string id, string profile, int pid,
+        MozillaRuntimeBuild expectedRuntime, IReadOnlyDictionary<string, string> expectedAddons) =>
+        response["id"]?.GetValue<string>() == id &&
+        ManagedComponentReadback.Matches(response, profile, pid, expectedRuntime, expectedAddons);
+
+    private static async Task ObserveComponentsAsync(string phase, string runtime, string profile, string nativeHost,
+        (int Browser, int Host) previous, CancellationToken token)
+    {
+        var expectedRuntime = ExpectedRuntime(runtime);
+        var ids = new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", ThunderbirdBridge.ExtensionId };
+        var expected = new Dictionary<string, string>(StringComparer.Ordinal);
+        var originals = new[]
+        {
+            Path.Combine(runtime, "magnolie-extensions", ids[0] + ".xpi"),
+            Path.Combine(runtime, "magnolie-extensions", ids[1] + ".xpi"),
+            Path.Combine(Path.GetDirectoryName(ThunderbirdBridge.ManagedManifestPath)!, "Magnolie-Thunderbird.xpi")
+        };
+        for (var i = 0; i < ids.Length; i++)
+            expected.Add(ids[i], XpiVersion(originals[i], ids[i]));
+        TestAssert.That(expected[ids[2]] == ManifestVersion(JsonNode.Parse(File.ReadAllText(
+            Path.Combine(AppContext.BaseDirectory, "thunderbird", "manifest.json"))) ??
+            throw new InvalidDataException(), ids[2]), "Generated bridge version differs from source.");
+
+        // Disk equality is a separate observation; it does not attest loaded code.
+        for (var i = 0; i < ids.Length; i++)
+            TestAssert.That(FileDigest(originals[i]) == FileDigest(Path.Combine(profile, "extensions", ids[i] + ".xpi")),
+                "Staged XPI differs from expected fixture source.");
+
+        using var browser = Process.GetProcessById(previous.Browser);
+        using var host = Process.GetProcessById(previous.Host);
+        var browserCreated = browser.StartTime.ToUniversalTime().ToFileTimeUtc();
+        var hostCreated = host.StartTime.ToUniversalTime().ToFileTimeUtc();
+        TestAssert.That(SamePath(browser.MainModule?.FileName, Path.Combine(runtime, "thunderbird.exe")) &&
+            SamePath(host.MainModule?.FileName, nativeHost), "Unexpected fixture process path.");
+        var lockFile = Path.Combine(profile, "parent.lock");
+        var before = QueryFileUsers(lockFile);
+        TestAssert.That(before.Users.Length == 1 && before.Matches(browser) &&
+            ManagedInternetAccounts.ProfileIsLocked(profile), "Independent pre-RPC fixture owner observation failed.");
+
+        using var pipe = new NamedPipeClientStream(".", ThunderbirdBridge.PipeName + "-accounts",
+            PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        await pipe.ConnectAsync(10000, token);
+        using var peer = ManagedPipePeer.Capture(pipe);
+        TestAssert.That(peer.MatchesExpected(pipe, previous.Host, hostCreated, nativeHost),
+            "RPC pipe peer differs from previously observed fixture host.");
+        var id = Guid.NewGuid().ToString("N");
+        var request = new JsonObject { ["version"] = 1, ["id"] = id, ["op"] = "managed-components" };
+        await ThunderbirdBridge.WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(request),
+            ThunderbirdBridge.MaximumRequestBytes, token);
+        var response = JsonNode.Parse(await ThunderbirdBridge.ReadFrameAsync(pipe,
+            ThunderbirdBridge.MaximumResponseBytes, token)) as JsonObject ?? throw new InvalidDataException();
+        TestAssert.That(CorrelatedReadback(response, id, profile, previous.Browser, expectedRuntime, expected),
+            "Native component RPC did not match the independent fixture expectations.");
+
+        // Negative controls use the real response and intentionally wrong local
+        // expectations, not injected traffic or modifications to the profile.
+        var wrongId = id[0] == '0' ? "1" + id[1..] : "0" + id[1..];
+        TestAssert.That(!CorrelatedReadback(response, wrongId, profile, previous.Browser, expectedRuntime, expected),
+            "Wrong correlation accepted.");
+        var wrong = new Dictionary<string, string>(expected, StringComparer.Ordinal);
+        wrong[ids[0]] = expected[ids[0]] == "0.0" ? "0.1" : "0.0";
+        TestAssert.That(!CorrelatedReadback(response, id, profile, previous.Browser, expectedRuntime, wrong),
+            "Wrong expected component version accepted.");
+        var after = QueryFileUsers(lockFile);
+        TestAssert.That(!browser.HasExited && !host.HasExited &&
+            browser.StartTime.ToUniversalTime().ToFileTimeUtc() == browserCreated &&
+            host.StartTime.ToUniversalTime().ToFileTimeUtc() == hostCreated &&
+            after.Users.Length == 1 && after.Matches(browser) &&
+            ManagedInternetAccounts.ProfileIsLocked(profile), "Fixture identity changed during readback.");
+
+        Console.WriteLine(new JsonObject { ["componentPhase"] = phase, ["correlated"] = true,
+            ["runtimeVersion"] = response["runtime"]!["version"]!.GetValue<string>(),
+            ["runtimeBuildId"] = response["runtime"]!["build_id"]!.GetValue<string>(),
+            ["addonVersions"] = new JsonArray(ids.Select(id => (JsonNode?)JsonValue.Create(expected[id])).ToArray()),
+            ["allActive"] = true, ["diskXpisMatch"] = true, ["wrongIdRejected"] = true,
+            ["wrongVersionRejected"] = true, ["fixtureOwnerBeforeAfter"] = true }.ToJsonString());
+    }
+
     internal static async Task<int> RunAsync(string runtime, string profile, string nativeHost)
     {
         // Dedicated fresh hosted runner only; InstallHost writes a per-user registry entry.
@@ -297,7 +420,9 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, runtime, nativeHost, ObserveStart);
             TestAssert.That(launcher > 0, "Cold launch not observed.");
             var cold = await ObserveAsync("cold", runtime, profile, nativeHost, launcher, deadline.Token);
+            await ObserveComponentsAsync("cold", runtime, profile, nativeHost, cold, deadline.Token);
             var again = await ObserveAsync("reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
+            await ObserveComponentsAsync("reconnect", runtime, profile, nativeHost, again, deadline.Token);
             TestAssert.That(cold == again, "Repeated pipe connection changed browser/host identity.");
             using var previousBrowser = Process.GetProcessById(cold.Browser);
             await ManagedInternetAccounts.StopAsync();
@@ -308,7 +433,9 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, runtime, nativeHost, ObserveStart);
             TestAssert.That(launcher > 0, "Warm launch not observed.");
             var warm = await ObserveAsync("warm", runtime, profile, nativeHost, launcher, deadline.Token);
+            await ObserveComponentsAsync("warm", runtime, profile, nativeHost, warm, deadline.Token);
             var warmAgain = await ObserveAsync("warm-reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
+            await ObserveComponentsAsync("warm-reconnect", runtime, profile, nativeHost, warmAgain, deadline.Token);
             TestAssert.That(warm == warmAgain, "Warm repeated pipe connection changed browser/host identity.");
             Console.WriteLine("272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.");
             return 0;

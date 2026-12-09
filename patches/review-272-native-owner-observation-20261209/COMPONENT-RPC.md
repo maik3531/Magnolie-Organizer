@@ -1,0 +1,7 @@
+# #272 – Native Komponentenabfrage, 09.12.2026
+
+Reviewparent e8800f54469b8e86db06f12572f527fff40c1fc8, Produkt-main 63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e. Release v2.0.34 a70e3f2ee2cdaf3480757d9c871b3ac7f060820b. Teilreservierung #272 Kommentar 7548700952.
+
+Nur bestehende native Diagnose und deren Reviewworkflow erweitert. Erwartete Version/Build aus App-Sektion der extrahierten application.ini; XPI-Versionen/IDs aus Manifesten der vorbereiteten Quellen, Bridge zusätzlich gegen Quellmanifest; SHA-256-Dateigleichheit der drei staged XPIs getrennt geprüft. Je Phase neuer RPC mit frischer ID über echte Named Pipe, erwarteter Host anhand vorher beobachteter PID/Startzeit/Pfad, unabhängige Restart-Manager-Dateinutzerbeobachtung vor/nach Antwort. Bestehender C#-Vergleicher prüft tatsächliche AddonManager-Rückgabe. Je Phase negative lokale Korrelations-/Sollversionkontrollen mit derselben tatsächlichen Antwort; keine manipulierte Wire-Gegenstelle. Vier Betriebsphasen erforderlich.
+
+Keine produktive Änderung, keine Konten/Provider, keine aktivierte Updatefunktion. Dateigleichheit ist kein Nachweis der geladenen Bytes, der zuvor beobachtete PID/Dateinutzer keine Authentifizierung; kein erzwungener Handoff, kein Sperrhandlebeweis, keine installierte Abnahme. CI bei Erstellung noch nicht ausgeführt. Nur Hosted-Windows-Prüfprofil, vorhandene Schutzbedingungen beibehalten. Reviewworkflow/Diagnose nicht als Produktpatch übernehmen.

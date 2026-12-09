@@ -40,5 +40,6 @@ jobs:
           $log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-owner-observation "$env:RUNNER_TEMP\owner-runtime" $profile "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")
           $log | Write-Output
           if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.')) { throw 'Native observation incomplete' }
+          if (@($log | Where-Object { $_ -match '"componentPhase":' }).Count -ne 4) { throw 'Four component readback phases required' }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }
