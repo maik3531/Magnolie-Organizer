@@ -274,6 +274,38 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
     return { magnolie: { request: async message => {
       if (message.version !== 1 || !/^[a-f0-9]{32}$/.test(message.id || "")) throw new Error("protocol");
       if (message.op === "managed-source-scope" && managed()) return { profile_id: sourceProfile() };
+      // Readback only: a provider ping or staged file version is not proof of
+      // the active complete component generation. Never read or change accounts.
+      if (message.op === "managed-components") {
+        if (!managed() || typeof message.id !== "string" || message.id.length !== 32 ||
+            Object.keys(message).length !== 3 ||
+            Object.keys(message).some(key => !["version", "id", "op"].includes(key))) throw new Error("scope");
+        const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+        if (AddonManager.isReady !== true) throw new Error("components-not-ready");
+        const runtimeVersion = Services.appinfo.version, buildId = Services.appinfo.appBuildID;
+        const pid = Services.appinfo.processID, profile = PathUtils.profileDir;
+        const numericVersion = value => typeof value === "string" && value === value.trim() &&
+          /^\d{1,5}(?:\.\d{1,5}){1,3}$/.test(value);
+        if (!numericVersion(runtimeVersion) && !(typeof runtimeVersion === "string" &&
+            runtimeVersion.endsWith("esr") && numericVersion(runtimeVersion.slice(0, -3)))) throw new Error("runtime-version");
+        if (typeof buildId !== "string" || buildId.length !== 14 || !/^\d{14}$/.test(buildId) ||
+            !Number.isSafeInteger(pid) || pid <= 0 || typeof profile !== "string" || !profile) throw new Error("runtime-identity");
+        const ids = ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", "magnolie-bridge@magnolie-organizer.org"];
+        const addons = await Promise.all(ids.map(async id => {
+          const addon = await AddonManager.getAddonByID(id);
+          if (!addon) return { id, version: null, active: false };
+          if (addon.id !== id || !numericVersion(addon.version) || typeof addon.isActive !== "boolean")
+            throw new Error("component-identity");
+          return { id, version: addon.version, active: addon.isActive };
+        }));
+        if (!managed() || AddonManager.isReady !== true || pid !== Services.appinfo.processID ||
+            profile !== PathUtils.profileDir || runtimeVersion !== Services.appinfo.version ||
+            buildId !== Services.appinfo.appBuildID) throw new Error("components-changed");
+        // all_active is only AddonManager state, not provider readiness,
+        // digest verification, or proof that an update was installed.
+        return { component_schema: 1, profile, pid, runtime: { version: runtimeVersion, build_id: buildId },
+          addons, all_active: addons.every(addon => addon.active) };
+      }
       if (message.op === "environment") { this.startManagedProviderBackgrounds(); return { managed: managed(), profile: PathUtils.profileDir, pid: Services.appinfo.processID,
         mailWindows: managed() ? Array.from(Services.wm.getEnumerator("mail:3pane"))
           .map(window => window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle)

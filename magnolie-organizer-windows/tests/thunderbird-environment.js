@@ -79,5 +79,10 @@ const request = extension.getAPI().magnolie.request;
   assert.equal(replies[2].ok, true);
   assert.deepEqual(JSON.parse(JSON.stringify(replies[2].google.accounts)), ["cached@example.test"]);
   assert.ok(nativeOperations.every(op => ["environment", "status"].includes(op)), "A stored account read opened sign-in");
+  const componentCases = await require("./thunderbird-components.js").run(
+    fs.readFileSync(path.join(__dirname, "../app/thunderbird/api.js"), "utf8"),
+    fs.readFileSync(path.join(__dirname, "../app/thunderbird/background.js"), "utf8"));
+  for (const row of componentCases) assert.ok(row.pass, row.name + ": " + (row.detail || ""));
+  console.log("THUNDERBIRD COMPONENT READBACK PASS: " + componentCases.length + " cases");
   console.log("THUNDERBIRD ENVIRONMENT PASS: absent headless widgets, retained native validation inputs, managed-profile scope");
 })().catch(error => { console.error(error); process.exitCode = 1; });

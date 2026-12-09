@@ -1,0 +1,481 @@
+{
+  "main": "70a604472e15420cc06be216391fb8e9c52ca368",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "preimages": {
+    "magnolie-organizer-windows/app/thunderbird/api.js": "3eebb043adcf7a2a1b939525d645d8d34daa5100",
+    "magnolie-organizer-windows/app/thunderbird/background.js": "486c77a581758d7cc8fca80e2e339601b8df829e",
+    "magnolie-organizer-windows/tests/thunderbird-environment.js": "bd8b4ddfa4c666767fd9ea4303164d38f887780d"
+  },
+  "results": {
+    "mainOriginal": [
+      {
+        "name": "all three active, exact identities and no other add-ons or private fields",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "missing tbsync@jobisoft.de is not all active",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "missing eas4tbsync@jobisoft.de is not all active",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "missing magnolie-bridge@magnolie-organizer.org is not all active",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "inactive EAS version retained without activation",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "wrong add-on identity",
+        "pass": true
+      },
+      {
+        "name": "malformed add-on version",
+        "pass": true
+      },
+      {
+        "name": "trailing newline in add-on version",
+        "pass": true
+      },
+      {
+        "name": "nonboolean add-on activity",
+        "pass": true
+      },
+      {
+        "name": "malformed runtime build",
+        "pass": true
+      },
+      {
+        "name": "trailing newline in runtime build",
+        "pass": true
+      },
+      {
+        "name": "malformed runtime version",
+        "pass": true
+      },
+      {
+        "name": "invalid runtime pid",
+        "pass": true
+      },
+      {
+        "name": "missing profile identity",
+        "pass": true
+      },
+      {
+        "name": "manager not ready",
+        "pass": true
+      },
+      {
+        "name": "manager becomes unready",
+        "pass": true
+      },
+      {
+        "name": "profile changes during read",
+        "pass": true
+      },
+      {
+        "name": "managed permission lost during read",
+        "pass": true
+      },
+      {
+        "name": "runtime build changes during read",
+        "pass": true
+      },
+      {
+        "name": "ordinary personal profile does not query AddonManager",
+        "pass": true
+      },
+      {
+        "name": "invalid correlation",
+        "pass": true
+      },
+      {
+        "name": "correlation with trailing newline",
+        "pass": true
+      },
+      {
+        "name": "invalid protocol",
+        "pass": true
+      },
+      {
+        "name": "arbitrary add-on selector",
+        "pass": true
+      },
+      {
+        "name": "ESR runtime version is accurately returned, not normalized",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "actual managed native-message dispatcher returns correlated readback only",
+        "pass": false,
+        "detail": "missing readback"
+      },
+      {
+        "name": "dispatcher rejects malformed component data with redacted reply",
+        "pass": true
+      },
+      {
+        "name": "existing environment still pings provider without component scan",
+        "pass": true
+      }
+    ],
+    "mainCandidate": [
+      {
+        "name": "all three active, exact identities and no other add-ons or private fields",
+        "pass": true
+      },
+      {
+        "name": "missing tbsync@jobisoft.de is not all active",
+        "pass": true
+      },
+      {
+        "name": "missing eas4tbsync@jobisoft.de is not all active",
+        "pass": true
+      },
+      {
+        "name": "missing magnolie-bridge@magnolie-organizer.org is not all active",
+        "pass": true
+      },
+      {
+        "name": "inactive EAS version retained without activation",
+        "pass": true
+      },
+      {
+        "name": "wrong add-on identity",
+        "pass": true
+      },
+      {
+        "name": "malformed add-on version",
+        "pass": true
+      },
+      {
+        "name": "trailing newline in add-on version",
+        "pass": true
+      },
+      {
+        "name": "nonboolean add-on activity",
+        "pass": true
+      },
+      {
+        "name": "malformed runtime build",
+        "pass": true
+      },
+      {
+        "name": "trailing newline in runtime build",
+        "pass": true
+      },
+      {
+        "name": "malformed runtime version",
+        "pass": true
+      },
+      {
+        "name": "invalid runtime pid",
+        "pass": true
+      },
+      {
+        "name": "missing profile identity",
+        "pass": true
+      },
+      {
+        "name": "manager not ready",
+        "pass": true
+      },
+      {
+        "name": "manager becomes unready",
+        "pass": true
+      },
+      {
+        "name": "profile changes during read",
+        "pass": true
+      },
+      {
+        "name": "managed permission lost during read",
+        "pass": true
+      },
+      {
+        "name": "runtime build changes during read",
+        "pass": true
+      },
+      {
+        "name": "ordinary personal profile does not query AddonManager",
+        "pass": true
+      },
+      {
+        "name": "invalid correlation",
+        "pass": true
+      },
+      {
+        "name": "correlation with trailing newline",
+        "pass": true
+      },
+      {
+        "name": "invalid protocol",
+        "pass": true
+      },
+      {
+        "name": "arbitrary add-on selector",
+        "pass": true
+      },
+      {
+        "name": "ESR runtime version is accurately returned, not normalized",
+        "pass": true
+      },
+      {
+        "name": "actual managed native-message dispatcher returns correlated readback only",
+        "pass": true
+      },
+      {
+        "name": "dispatcher rejects malformed component data with redacted reply",
+        "pass": true
+      },
+      {
+        "name": "existing environment still pings provider without component scan",
+        "pass": true
+      }
+    ],
+    "releaseOriginal": [
+      {
+        "name": "all three active, exact identities and no other add-ons or private fields",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "missing tbsync@jobisoft.de is not all active",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "missing eas4tbsync@jobisoft.de is not all active",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "missing magnolie-bridge@magnolie-organizer.org is not all active",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "inactive EAS version retained without activation",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "wrong add-on identity",
+        "pass": true
+      },
+      {
+        "name": "malformed add-on version",
+        "pass": true
+      },
+      {
+        "name": "trailing newline in add-on version",
+        "pass": true
+      },
+      {
+        "name": "nonboolean add-on activity",
+        "pass": true
+      },
+      {
+        "name": "malformed runtime build",
+        "pass": true
+      },
+      {
+        "name": "trailing newline in runtime build",
+        "pass": true
+      },
+      {
+        "name": "malformed runtime version",
+        "pass": true
+      },
+      {
+        "name": "invalid runtime pid",
+        "pass": true
+      },
+      {
+        "name": "missing profile identity",
+        "pass": true
+      },
+      {
+        "name": "manager not ready",
+        "pass": true
+      },
+      {
+        "name": "manager becomes unready",
+        "pass": true
+      },
+      {
+        "name": "profile changes during read",
+        "pass": true
+      },
+      {
+        "name": "managed permission lost during read",
+        "pass": true
+      },
+      {
+        "name": "runtime build changes during read",
+        "pass": true
+      },
+      {
+        "name": "ordinary personal profile does not query AddonManager",
+        "pass": true
+      },
+      {
+        "name": "invalid correlation",
+        "pass": true
+      },
+      {
+        "name": "correlation with trailing newline",
+        "pass": true
+      },
+      {
+        "name": "invalid protocol",
+        "pass": true
+      },
+      {
+        "name": "arbitrary add-on selector",
+        "pass": true
+      },
+      {
+        "name": "ESR runtime version is accurately returned, not normalized",
+        "pass": false,
+        "detail": "operation"
+      },
+      {
+        "name": "actual managed native-message dispatcher returns correlated readback only",
+        "pass": false,
+        "detail": "missing readback"
+      },
+      {
+        "name": "dispatcher rejects malformed component data with redacted reply",
+        "pass": true
+      },
+      {
+        "name": "existing environment still pings provider without component scan",
+        "pass": true
+      }
+    ],
+    "releaseCandidate": [
+      {
+        "name": "all three active, exact identities and no other add-ons or private fields",
+        "pass": true
+      },
+      {
+        "name": "missing tbsync@jobisoft.de is not all active",
+        "pass": true
+      },
+      {
+        "name": "missing eas4tbsync@jobisoft.de is not all active",
+        "pass": true
+      },
+      {
+        "name": "missing magnolie-bridge@magnolie-organizer.org is not all active",
+        "pass": true
+      },
+      {
+        "name": "inactive EAS version retained without activation",
+        "pass": true
+      },
+      {
+        "name": "wrong add-on identity",
+        "pass": true
+      },
+      {
+        "name": "malformed add-on version",
+        "pass": true
+      },
+      {
+        "name": "trailing newline in add-on version",
+        "pass": true
+      },
+      {
+        "name": "nonboolean add-on activity",
+        "pass": true
+      },
+      {
+        "name": "malformed runtime build",
+        "pass": true
+      },
+      {
+        "name": "trailing newline in runtime build",
+        "pass": true
+      },
+      {
+        "name": "malformed runtime version",
+        "pass": true
+      },
+      {
+        "name": "invalid runtime pid",
+        "pass": true
+      },
+      {
+        "name": "missing profile identity",
+        "pass": true
+      },
+      {
+        "name": "manager not ready",
+        "pass": true
+      },
+      {
+        "name": "manager becomes unready",
+        "pass": true
+      },
+      {
+        "name": "profile changes during read",
+        "pass": true
+      },
+      {
+        "name": "managed permission lost during read",
+        "pass": true
+      },
+      {
+        "name": "runtime build changes during read",
+        "pass": true
+      },
+      {
+        "name": "ordinary personal profile does not query AddonManager",
+        "pass": true
+      },
+      {
+        "name": "invalid correlation",
+        "pass": true
+      },
+      {
+        "name": "correlation with trailing newline",
+        "pass": true
+      },
+      {
+        "name": "invalid protocol",
+        "pass": true
+      },
+      {
+        "name": "arbitrary add-on selector",
+        "pass": true
+      },
+      {
+        "name": "ESR runtime version is accurately returned, not normalized",
+        "pass": true
+      },
+      {
+        "name": "actual managed native-message dispatcher returns correlated readback only",
+        "pass": true
+      },
+      {
+        "name": "dispatcher rejects malformed component data with redacted reply",
+        "pass": true
+      },
+      {
+        "name": "existing environment still pings provider without component scan",
+        "pass": true
+      }
+    ]
+  }
+}
