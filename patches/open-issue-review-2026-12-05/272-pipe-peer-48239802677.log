@@ -1,0 +1,25 @@
+Source: https://github.com/maik3531/Magnolie-Organizer/actions/runs/48239802677/job/148083775519
+Head: c0de2f5da9909e8d2de8d11d803cfc725e6364f9
+Selected original lines from decoded job log; timestamps retained.
+2026-12-09T05:56:22.2967182Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c0de2f5da9909e8d2de8d11d803cfc725e6364f9:refs/remotes/origin/review/272-pipe-peer-20261209
+2026-12-09T05:56:27.9805941Z  * [new ref]         c0de2f5da9909e8d2de8d11d803cfc725e6364f9 -> origin/review/272-pipe-peer-20261209
+2026-12-09T05:56:30.4117777Z c0de2f5da9909e8d2de8d11d803cfc725e6364f9
+2026-12-09T05:57:28.0233591Z PASS disconnected pipe refused
+2026-12-09T05:57:28.0235539Z PASS separate same-user server reports a different PID
+2026-12-09T05:57:28.0236744Z PASS kernel PID identifies actual server
+2026-12-09T05:57:28.0237906Z PASS native creation time matches independently started child
+2026-12-09T05:57:28.0238846Z PASS native image matches child
+2026-12-09T05:57:28.0239869Z PASS independent expected identity accepted
+2026-12-09T05:57:28.0240595Z PASS self-reported foreign PID refused
+2026-12-09T05:57:28.0242453Z PASS wrong creation time refused
+2026-12-09T05:57:28.0243036Z PASS wrong executable refused
+2026-12-09T05:57:28.0244321Z PASS relative image refused
+2026-12-09T05:57:28.0244862Z PASS different pipe object refused
+2026-12-09T05:57:28.0245566Z PASS test child completed normally
+2026-12-09T05:57:28.0247568Z PASS exited server rejected despite retained process handle
+2026-12-09T05:57:28.0248303Z PASS stale identity refused
+2026-12-09T05:57:28.0248857Z PASS disposed pipe refused
+2026-12-09T05:57:28.0249590Z 272 PIPE PEER NATIVE PASS: 15
+2026-12-09T05:58:00.3013043Z Build succeeded.
+2026-12-09T05:58:00.3013378Z     0 Warning(s)
+2026-12-09T05:58:00.3013802Z     0 Error(s)
