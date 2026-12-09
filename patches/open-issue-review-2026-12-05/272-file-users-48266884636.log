@@ -1,0 +1,24 @@
+2026-12-09T09:03:58.0215343Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e8800f54469b8e86db06f12572f527fff40c1fc8:refs/remotes/origin/review/272-native-owner-observation-20261209
+2026-12-09T09:04:03.4613931Z  * [new ref]         e8800f54469b8e86db06f12572f527fff40c1fc8 -> origin/review/272-native-owner-observation-20261209
+2026-12-09T09:04:05.3817510Z e8800f54469b8e86db06f12572f527fff40c1fc8
+2026-12-09T09:05:18.9777198Z Build succeeded.
+2026-12-09T09:05:18.9777425Z     0 Warning(s)
+2026-12-09T09:05:18.9777583Z     0 Error(s)
+2026-12-09T09:05:45.1092214Z Build succeeded.
+2026-12-09T09:05:45.1092453Z     0 Warning(s)
+2026-12-09T09:05:45.1092664Z     0 Error(s)
+2026-12-09T09:05:52.2512844Z Prepared application-local account runtime: D:\a\_temp\owner-runtime
+2026-12-09T09:06:06.3655202Z {"fileUsersPhase":"control-unlocked-before","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T09:06:06.3656181Z {"fileUsersPhase":"control-locked-by-child","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T09:06:06.3657246Z {"fileUsersPhase":"control-wrong-process","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":false}
+2026-12-09T09:06:06.3658243Z {"fileUsersPhase":"control-unlocked-after","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T09:06:06.3660075Z {"fileUsersPhase":"cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T09:06:06.3663409Z {"phase":"cold","launchPid":8068,"browserPidReported":8068,"pipeHostPidKernel":3088,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":3088,"parent":8068,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":8068,"parent":2068,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T09:06:06.3665658Z {"fileUsersPhase":"reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T09:06:06.3669629Z {"phase":"reconnect","launchPid":8068,"browserPidReported":8068,"pipeHostPidKernel":3088,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":3088,"parent":8068,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":8068,"parent":2068,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T09:06:06.3672200Z {"fileUsersPhase":"stopped","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-09T09:06:06.3673044Z {"fileUsersPhase":"warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T09:06:06.3674687Z {"phase":"warm","launchPid":3168,"browserPidReported":3168,"pipeHostPidKernel":1984,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1984,"parent":3168,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3168,"parent":2068,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T09:06:06.3676156Z {"fileUsersPhase":"warm-reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-09T09:06:06.3679838Z {"phase":"warm-reconnect","launchPid":3168,"browserPidReported":3168,"pipeHostPidKernel":1984,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1984,"parent":3168,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3168,"parent":2068,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-09T09:06:06.3681498Z 272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.
