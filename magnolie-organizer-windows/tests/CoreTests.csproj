@@ -287,6 +287,7 @@
     <Compile Include="..\NextcloudDav.cs" Link="NextcloudDav.cs" />
     <Compile Include="..\CalendarBirthdayCleanup.cs" Link="CalendarBirthdayCleanup.cs" />
     <Compile Include="..\ThunderbirdBridge.cs" Link="ThunderbirdBridge.cs" />
+    <Compile Include="..\ManagedPipePeer.cs" Link="ManagedPipePeer.cs" />
     <Compile Include="..\ManagedInternetAccounts.cs" Link="ManagedInternetAccounts.cs" />
     <Compile Include="..\ManagedAccountRuntimePolicy.cs" Link="ManagedAccountRuntimePolicy.cs" />
     <Compile Include="..\ManagedComponentReadback.cs" Link="ManagedComponentReadback.cs" />

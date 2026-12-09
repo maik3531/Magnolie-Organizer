@@ -125,6 +125,11 @@ if (args.FirstOrDefault() == "--contact-cleanup-fixture")
     Console.WriteLine(MagnolieOrganizer.Windows.ContactCleanupPlan.Create(fixture.RootElement).ToJsonString());
     return 0;
 }
+if (args is ["--managed-account-owner-observation", var ownerRuntime, var ownerProfile, var ownerHost])
+{
+    if (!OperatingSystem.IsWindows()) return 77;
+    return await ManagedAccountOwnerObservation.RunAsync(ownerRuntime, ownerProfile, ownerHost);
+}
 if (args.FirstOrDefault() == "--managed-account-host" && args.Length == 4)
     return await ManagedInternetAccountsTests.ProbeAsync(args[1], args[2], args[3]);
 if (args.FirstOrDefault() == "--managed-account-restart" && args.Length == 4)

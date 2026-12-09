@@ -1,0 +1,44 @@
+name: Review 272 actual native owner observation
+on:
+  push:
+    branches: ['review/272-native-owner-observation-20261209']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Build exact source and tests without release
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-product"
+          if ($LASTEXITCODE -ne 0) { throw 'Product compilation failed' }
+          dotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-tests"
+          if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
+          Copy-Item -Recurse -LiteralPath 'app\thunderbird' -Destination "$env:RUNNER_TEMP\owner-tests\thunderbird"
+      - name: Extract pinned runtime, no installation
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          py -3.12 werkzeuge/account_runtime.py --output "$env:RUNNER_TEMP\owner-runtime" --cache "$env:RUNNER_TEMP\owner-downloads" --seven-zip 'C:\Program Files\7-Zip\7z.exe'
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned runtime preparation failed' }
+      - name: Observe actual native messaging chain on a fresh fixture profile
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $profile = Join-Path $env:RUNNER_TEMP ('fresh-272-' + [guid]::NewGuid().ToString('N'))
+          $log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-owner-observation "$env:RUNNER_TEMP\owner-runtime" $profile "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")
+          $log | Write-Output
+          if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.')) { throw 'Native observation incomplete' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }
