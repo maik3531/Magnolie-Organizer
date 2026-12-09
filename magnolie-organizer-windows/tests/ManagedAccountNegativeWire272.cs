@@ -12,9 +12,13 @@ internal static class ManagedAccountNegativeWire272
 {
     private const string Marker = "ISOLATED NEGATIVE WIRE FIXTURE 272";
     private static readonly string[] Cases =
-        ["unowned", "owned-unlocked", "owned-stale-lock", "owned-foreign-lock", "wrong-id", "wrong-version", "matching-image"];
+        ["unowned", "owned-unlocked", "owned-stale-lock", "owned-foreign-lock", "wrong-id", "wrong-version", "matching-image", "same-image-unowned", "same-image-self-lock"];
 
     private static bool IsWireControl(string kind) => kind is "wrong-id" or "wrong-version" or "matching-image";
+
+    private static bool IsSameImageProbe(string kind) => kind is "same-image-unowned" or "same-image-self-lock";
+    private static bool HasMarker(string kind) => kind is not ("unowned" or "same-image-unowned");
+    private static bool HasHeldLock(string kind) => kind is "owned-foreign-lock" or "same-image-self-lock";
 
     internal static async Task<int> RunAsync(string kind, string expectedHost)
     {
@@ -30,10 +34,10 @@ internal static class ManagedAccountNegativeWire272
         File.WriteAllText(Path.Combine(root, "fixture.txt"), Marker);
         var sentinel = Path.Combine(profile, "keep-data.txt");
         File.WriteAllText(sentinel, "SYNTHETIC ACCOUNT DATA");
-        if (kind != "unowned")
+        if (HasMarker(kind))
             File.WriteAllText(Path.Combine(profile, "magnolie-managed.json"), "{\"schema\":1}");
         var lockPath = Path.Combine(profile, "parent.lock");
-        if (kind is "owned-stale-lock" or "owned-foreign-lock")
+        if (kind == "owned-stale-lock" || HasHeldLock(kind))
             File.WriteAllText(lockPath, "SYNTHETIC LOCK");
         var name = "magnolie-272-negative-" + Guid.NewGuid().ToString("N");
         var start = new ProcessStartInfo(Environment.ProcessPath ?? throw new InvalidOperationException())
@@ -54,10 +58,22 @@ internal static class ManagedAccountNegativeWire272
                 if (worker.HasExited) throw new InvalidOperationException("Fixture worker exited: " + await errors);
                 await Task.Delay(20, timeout.Token);
             }
-            TestAssert.That(ManagedInternetAccounts.ProfileIsLocked(profile) == (kind == "owned-foreign-lock"),
+            TestAssert.That(ManagedInternetAccounts.ProfileIsLocked(profile) == HasHeldLock(kind),
                 "Independent fixture lock precondition failed.");
             bool accepted = false;
-            if (IsWireControl(kind))
+            if (IsSameImageProbe(kind))
+            {
+                // Product warm-attach, not the raw transport control. The worker
+                // uses this same executable but is not a Thunderbird process.
+                TestAssert.That(worker.Id != Environment.ProcessId &&
+                    string.Equals(worker.MainModule?.FileName, workerImage, StringComparison.OrdinalIgnoreCase),
+                    "Same-image fixture precondition failed.");
+                await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile,
+                    Path.Combine(root, "missing-runtime"), workerImage, testPipeName: name);
+                accepted = true; // diagnostic expectation on unchanged product
+                TestAssert.That(!worker.HasExited, "Fixture exited before warm-attach observation.");
+            }
+            else if (IsWireControl(kind))
             {
                 try
                 {
@@ -84,19 +100,21 @@ internal static class ManagedAccountNegativeWire272
             await worker.WaitForExitAsync(timeout.Token);
             TestAssert.That(worker.ExitCode == 0, "Fixture worker failed: " + await errors);
             var observed = await output;
-            TestAssert.That(observed.Contains(IsWireControl(kind) ? "WIRE REQUEST AND RESPONSE COMPLETE" :
+            TestAssert.That(observed.Contains(IsWireControl(kind) || IsSameImageProbe(kind) ? "WIRE REQUEST AND RESPONSE COMPLETE" :
                 "REJECTED BEFORE FIRST REQUEST BYTE", StringComparison.Ordinal),
                 "Independent peer did not observe the expected transport behavior.");
-            if (!IsWireControl(kind)) Console.WriteLine("REJECTED BEFORE FIRST REQUEST BYTE");
+            if (!IsWireControl(kind) && !IsSameImageProbe(kind)) Console.WriteLine("REJECTED BEFORE FIRST REQUEST BYTE");
+            if (IsSameImageProbe(kind))
+                Console.WriteLine("DIAGNOSTIC: matching image accepted without a verified Thunderbird browser; not a fix.");
             TestAssert.That(File.ReadAllText(sentinel) == "SYNTHETIC ACCOUNT DATA" &&
                 !Directory.Exists(Path.Combine(root, "missing-runtime")) &&
                 !Directory.Exists(Path.Combine(root, "runtime-cache")) &&
                 !Directory.Exists(Path.Combine(profile, "extensions")) &&
                 !File.Exists(Path.Combine(profile, "magnolie-extension-transaction.json")),
                 "Observation changed the isolated profile or attempted runtime staging.");
-            TestAssert.That(File.Exists(Path.Combine(profile, "magnolie-managed.json")) == (kind != "unowned"),
+            TestAssert.That(File.Exists(Path.Combine(profile, "magnolie-managed.json")) == HasMarker(kind),
                 "Ownership marker changed.");
-            if (kind is "owned-stale-lock" or "owned-foreign-lock")
+            if (kind == "owned-stale-lock" || HasHeldLock(kind))
                 TestAssert.That(File.ReadAllText(lockPath) == "SYNTHETIC LOCK", "Lock metadata changed.");
             Console.WriteLine($"272 NEGATIVE WIRE case={kind} accepted={accepted} workerPid={worker.Id}; no actual Thunderbird or account");
             return 0;
@@ -127,13 +145,13 @@ internal static class ManagedAccountNegativeWire272
             File.ReadAllText(Path.Combine(root, "fixture.txt")) != Marker) return 91;
         var profile = Path.Combine(root, "profile");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-        using var held = kind == "owned-foreign-lock" ?
+        using var held = HasHeldLock(kind) ?
             new FileStream(Path.Combine(profile, "parent.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None) : null;
         using var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
         File.WriteAllText(Path.Combine(root, "ready"), "READY");
         await pipe.WaitForConnectionAsync(timeout.Token);
-        if (!IsWireControl(kind))
+        if (!IsWireControl(kind) && !IsSameImageProbe(kind))
         {
             var firstByte = new byte[1];
             TestAssert.That(await pipe.ReadAsync(firstByte, timeout.Token) == 0,
