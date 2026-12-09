@@ -5,7 +5,220 @@ const harness = new Module(file, module); harness.filename = file; harness.paths
 harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[0] + "\nmodule.exports={boot,roots};", file);
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const watchdog = setTimeout(() => { console.error("MCP Internet accounts timed out"); process.exit(1); }, 15000);
+
+// Refs #275: exercise the complete Windows frontend, its real controls and its
+// native callbacks. Only native replies and elapsed timer delivery are synthetic.
+async function statusRetryRegressions(web) {
+  let cases = 0;
+  const failures = [];
+  const healthy = (pending = "") => ({ bereit: true,
+    google: { accounts: ["owned-google@example.test"], details: [{ id: "owned-google@example.test", name: "Owned Google", enabled: true }],
+      pending: pending === "google" },
+    microsoft: { accounts: [{ id: "owned-microsoft", name: "Owned Microsoft", enabled: true }], login: { pending: pending === "microsoft" } } });
+  const runtime = { bereit: false, runtime_updating: true };
+  const statusError = { bereit: false, fehler: "Owned temporary status failure" };
+
+  async function test(name, run) {
+    const b = await harness.exports.boot(web, {
+      kontakte: [{ id: "owned-local-contact", vorname: "Local", nachname: "Preserved" }],
+      notizen: [{ id: "owned-local-note", titel: "Local note", text: "Preserve me", html: "Preserve me" }]
+    });
+    cases++;
+    try {
+      if (b.saves().length) b.ack(); await tick();
+      const post = b.w.webkit.messageHandlers.regression.postMessage;
+      b.w.webkit.messageHandlers.regression.postMessage = text => {
+        post(text); const message = JSON.parse(text);
+        if (message.cmd === "speichern") queueMicrotask(() => b.w.App.gespeichert({ id: message.id, ok: true }));
+        if (message.cmd === "baum_briefkasten_status") queueMicrotask(() => b.w.App.baumBriefkastenStatus({ requestId: message.requestId || "",
+          kontoArt: "nextcloud", davAktiv: false, briefkastenAktiv: false, url: "https://owned.example.test", benutzer: "owned-reader",
+          kennwortVorhanden: false, zustand: "inaktiv", fehler: "", fehlerCode: "none" }));
+      };
+      b.t.oeffneEinstellungen(); b.w.document.querySelector("#einst-tab-sync").click(); await tick();
+      const section = b.w.document.querySelector("#internet-konten");
+      assert.ok(section, "Windows internet-account controls must not be skipped");
+      const status = b.w.document.querySelector("#internet-konten-status");
+      const draft = b.w.document.querySelector("#briefkasten-url"), secret = b.w.document.querySelector("#briefkasten-kennwort");
+      draft.value = "https://owned-unsaved.example.test"; secret.value = "owned-unsaved-secret";
+      b.w.App.internetKontenStatus(healthy());
+      const data = JSON.stringify(b.t.daten()), saves = b.saves().length;
+      const toast = b.w.document.querySelector("#zettel").textContent;
+      const rows = () => Array.from(section.querySelectorAll(".internet-konto-zeile button"), button => button.getAttribute("aria-label"));
+      const accounts = rows(); assert.equal(accounts.length, 2);
+      // Startup/Settings timers (including an unrelated 3-s timezone timer) are
+      // outside this case. Mark manually fired one-shot timers explicitly.
+      const timerStart = b.timers.length, messageStart = b.messages.length, expectedMessages = [];
+      const live = () => b.timers.slice(timerStart).filter(timer => !timer.cancelled && !timer.fired);
+      const preserved = () => {
+        assert.equal(JSON.stringify(b.t.daten()), data, "Status handling changed local records or settings");
+        assert.equal(b.saves().length, saves, "Status handling saved the book");
+        assert.equal(b.w.document.querySelector("#briefkasten-url").value, "https://owned-unsaved.example.test");
+        assert.equal(b.w.document.querySelector("#briefkasten-kennwort").value, "owned-unsaved-secret");
+      };
+      const commands = (action, expected = []) => {
+        const before = b.messages.length; action();
+        assert.deepEqual(b.messages.slice(before), expected, "Unexpected native command");
+        expectedMessages.push(...expected);
+      };
+      const reply = (payload, expected = []) => {
+        const original = JSON.stringify(payload);
+        commands(() => b.w.App.internetKontenStatus(payload), expected);
+        assert.equal(JSON.stringify(payload), original, "Status callback mutated its native reply");
+      };
+      const locked = (value, keepAccounts = true) => {
+        const buttons = Array.from(section.querySelectorAll("button"));
+        assert.ok(buttons.length >= 3, "Account action buttons disappeared");
+        assert.ok(buttons.every(button => button.disabled === value), "Account controls have the wrong busy state");
+        if (keepAccounts) assert.deepEqual(rows(), accounts, "A status read lost or changed an existing account");
+        preserved();
+      };
+      const timer = delay => {
+        assert.equal(live().length, 1, "Expected exactly one live status timer");
+        assert.equal(live()[0].delay, delay, "Status retry has the wrong delay");
+        return live()[0];
+      };
+      const poll = delay => {
+        const pending = timer(delay); pending.fired = true;
+        commands(() => pending.fn(), [{ cmd: "internet_konten_status" }]);
+        assert.equal(live().length, 0, "A timer replay scheduled work before its status reply");
+      };
+      const error = () => {
+        reply(statusError); locked(true);
+        assert.equal(status.textContent, statusError.fehler, "Retry hid the actual status error");
+        assert.equal(b.w.document.querySelector("#zettel").textContent, toast, "Status reading opened a failure toast");
+        timer(10000);
+      };
+      const repeatedErrors = () => {
+        for (let attempt = 0; attempt < 3; attempt++) { error(); poll(10000); }
+        error(); // Leave a retry scheduled, so recovery must cancel it.
+      };
+      const done = (payload = healthy(), text = "", keepAccounts = true) => {
+        reply(payload, [{ cmd: "eds_status" }]); locked(false, keepAccounts);
+        assert.equal(status.textContent, text);
+        assert.equal(live().length, 0, "Terminal status left a retry scheduled");
+        reply(payload); // A repeated terminal read must not refresh sources twice.
+        assert.equal(live().length, 0);
+      };
+      const start = (label = "Google", provider = "google") => {
+        const email = b.w.document.querySelector("#internet-konto-email"); email.value = "owned-new@example.test";
+        const button = Array.from(section.querySelectorAll("button")).find(item => item.textContent === label);
+        assert.ok(button, label); assert.equal(button.disabled, false);
+        commands(() => button.click(), [{ cmd: "internet_konto_anmelden", anbieter: provider, email: email.value }]);
+        locked(true);
+      };
+      const remove = async () => {
+        const before = b.messages.length;
+        section.querySelector(".internet-konto-zeile button").click(); await tick();
+        assert.equal(b.w.document.querySelector("#dialog-schleier").classList.contains("verborgen"), false);
+        for (const focus of live().filter(item => item.delay === 0)) { focus.fired = true; focus.fn(); }
+        b.w.document.querySelector("#dialog-ja").click(); await tick();
+        const expected = [{ cmd: "internet_konto_verwalten", anbieter: "google", konto: "owned-google@example.test", aktion: "remove" }];
+        assert.deepEqual(b.messages.slice(before), expected); expectedMessages.push(...expected);
+        locked(true);
+      };
+      const ctx = { b, status, rows, accounts, live, reply, locked, timer, poll, error, repeatedErrors, done, start, remove, commands,
+        text: value => b.w.MagnolieI18n.gettext(value) };
+      await run(ctx); await tick(); preserved();
+      assert.deepEqual(b.messages.slice(messageStart), expectedMessages, "Unexpected delayed native work");
+      console.log("ACCOUNT STATUS RETRY PASS: " + name);
+    } catch (error) {
+      failures.push(name); console.error("ACCOUNT STATUS RETRY FAIL: " + name + ": " + error.message);
+    } finally { b.close(); }
+  }
+
+  await test("idle status errors preserve accounts without starting work", c => {
+    c.reply(statusError); c.locked(false);
+    assert.equal(c.status.textContent, statusError.fehler);
+    assert.equal(c.live().length, 0);
+    c.reply(healthy()); c.locked(false); assert.equal(c.status.textContent, "");
+  });
+
+  for (const provider of ["google", "microsoft"]) {
+    await test(provider + " pending survives repeated read errors and recovers", c => {
+      c.reply(healthy(provider)); c.locked(true); c.timer(3000);
+      c.repeatedErrors();
+      c.reply(healthy(provider)); c.locked(true); c.timer(3000);
+      assert.equal(c.status.textContent, c.text("Preparing account sign-in …"));
+      c.poll(3000); c.done();
+    });
+  }
+
+  for (const [label, provider] of [["Google", "google"], ["Outlook.com / Hotmail", "personal-ms"], ["Microsoft 365", "office365"]]) {
+    await test(provider + " accepted sign-in retains its guard before first provider status", c => {
+      c.start(label, provider);
+      c.reply(healthy()); c.locked(true); // A stale status before the ACK cannot finish the start.
+      assert.equal(c.live().length, 0);
+      c.commands(() => c.b.w.App.internetKontoAnmeldung({ ok: true }), [{ cmd: "internet_konten_status" }]);
+      c.repeatedErrors(); c.done();
+    });
+  }
+
+  for (const entry of ["status", "sign_in", "remove"]) {
+    await test(entry + " runtime preparation survives errors and resumes normal polling", async c => {
+      if (entry === "sign_in") {
+        c.start(); c.commands(() => c.b.w.App.internetKontoAnmeldung({ ok: false, runtime_updating: true }));
+      } else if (entry === "remove") {
+        await c.remove(); c.commands(() => c.b.w.App.internetKontoVerwaltet({ ok: false, runtime_updating: true }));
+      } else c.reply(runtime);
+      c.locked(true); c.timer(3000);
+      assert.equal(c.status.textContent, c.text("Please wait …"));
+      c.repeatedErrors();
+      c.reply(runtime); c.locked(true); c.timer(3000);
+      assert.equal(c.status.textContent, c.text("Please wait …"), "Runtime recovery retained a stale error");
+      c.poll(3000); c.done();
+    });
+  }
+
+  for (const provider of ["google", "microsoft"]) {
+    await test(provider + " action stays locked through runtime progress and read errors", c => {
+      c.reply(healthy(provider)); c.reply(runtime); c.locked(true); c.timer(3000);
+      c.error(); c.poll(10000);
+      c.reply(healthy(provider)); c.locked(true); c.timer(3000); c.done();
+    });
+    await test(provider + " terminal provider failure ends retry without hiding the failure", c => {
+      c.reply(healthy(provider)); c.error();
+      const terminal = healthy();
+      if (provider === "google") terminal.google.error = true;
+      else terminal.microsoft.login.error = true;
+      c.done(terminal, c.text("Account sign-in could not be started. Please try again."));
+    });
+  }
+
+  await test("unavailable terminal status releases the runtime guard", c => {
+    c.reply(runtime); c.error(); c.done({ bereit: false }, "", false);
+  });
+
+  await test("read errors after confirmed completion do not revive the finished action", c => {
+    c.reply(healthy("google")); c.done();
+    c.reply(statusError); c.locked(false); assert.equal(c.live().length, 0);
+    assert.equal(c.status.textContent, statusError.fehler);
+    c.reply(healthy()); c.locked(false); assert.equal(c.live().length, 0);
+  });
+
+  for (const entry of ["sign_in", "remove"]) {
+    await test(entry + " explicit rejection does not become an automatic retry", async c => {
+      if (entry === "sign_in") c.start(); else await c.remove();
+      const callback = entry === "sign_in" ? "internetKontoAnmeldung" : "internetKontoVerwaltet";
+      c.commands(() => c.b.w.App[callback]({ ok: false, fehler: "Owned explicit rejection" }));
+      c.locked(false);
+      assert.equal(c.b.w.document.querySelector("#zettel").textContent, "Owned explicit rejection");
+      // The one remaining timeout hides the toast; delivering it must send no
+      // status, sign-in or account mutation command.
+      const toastTimer = c.timer(3000); toastTimer.fired = true; c.commands(() => toastTimer.fn());
+      assert.equal(c.live().length, 0);
+      c.reply(healthy()); c.locked(false);
+    });
+  }
+
+  console.log("ACCOUNT STATUS RETRY: " + (cases - failures.length) + "/" + cases + " integrated cases passed " + web);
+  assert.equal(failures.length, 0, "Status retry regressions: " + failures.join("; "));
+}
+
 (async () => {
+  const windows = path.resolve(__dirname, "../app/web");
+  assert.ok(harness.exports.roots.length, "No frontend sources selected for the account tests");
+  if (!process.env.MAGNOLIE_WEB)
+    assert.ok(harness.exports.roots.includes(windows), "The default account test must include the Windows frontend");
   for (const web of harness.exports.roots) {
     const b = await harness.exports.boot(web, {});
     try {
@@ -73,6 +286,8 @@ const watchdog = setTimeout(() => { console.error("MCP Internet accounts timed o
       assert.equal(draft.value, "https://owned-draft.example.test"); assert.equal(secret.value, "owned-unsaved-secret");
       assert.equal(b.w.document.querySelector("#zettel").textContent, toast); assert.equal(b.messages.filter(message => message.cmd === "eds_status").length, sourceReads);
       const section = b.w.document.querySelector("#internet-konten");
+      if (path.resolve(web) === windows || typeof b.w.App.internetKontenStatus === "function")
+        assert.ok(section, "Windows internet-account controls must not be skipped");
       if (section) {
         const reads = b.messages.filter(message => message.cmd === "internet_konten_status").length;
         const starts = b.messages.filter(message => message.cmd === "internet_konto_anmelden").length;
@@ -92,6 +307,7 @@ const watchdog = setTimeout(() => { console.error("MCP Internet accounts timed o
       }
       assert.equal(JSON.stringify(b.t.daten()), before); assert.equal(b.saves().length, saves);
       console.log("MCP INTERNET ACCOUNTS PASS: real receipt projection, pagination, action mapping, native ACK/errors, draft gates and silent cancellation " + web);
+      if (section) await statusRetryRegressions(web);
     } finally { b.close(); }
   }
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

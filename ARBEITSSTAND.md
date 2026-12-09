@@ -1,5 +1,24 @@
 # Aktueller Arbeitsstand
 
+## Windows – integrierte Status-Retry-Regressionen (#275)
+
+Der kumulative Status-/Runtime-Retry-Patch vom 08.12. ist zusammen mit
+17 integrierten Fällen in den regulären Windows-Kontotest übernommen.
+Die vollständige Weboberfläche prüft Google-/Microsoft-Anmeldungen,
+Kontoverwaltung, wiederholte Statusfehler, sichtbare Sperren und Fehler,
+genau einen Wiederholungstimer sowie den einmaligen Quellenabruf nach
+bestätigtem Abschluss. Konten, lokale Daten und ungespeicherte Entwürfe
+bleiben erhalten. Die Testauswahl verlangt im Standardlauf Windows-Quellen.
+
+Auf Ausgangsbasis `70a6044` bestanden 4/17 neue Fälle, mit dem älteren
+Pending-Patch 11/17, mit der kumulativen Korrektur 17/17. Auch das eigenständige
+Quellarchivlayout, die bestehenden MCP-Kontotests beider Weboberflächen und
+drei benachbarte Testprogramme bestanden unter Node/jsdom. Der vorhandene
+Bun-/Windows-Testablauf erfasst die Ergänzung automatisch.
+[Quellbasis, Fälle, Ergebnisse und Grenzen](contracts/windows-account-status-retry-275.md).
+Native Kontodienst-/OAuth-/Paketabnahme sowie der weitere Konto-Zustandsvertrag
+bleiben in [#275](https://github.com/maik3531/Magnolie-Organizer/issues/275) offen.
+
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
 Der geprüfte Quellenstand und die Nachweise sind in
