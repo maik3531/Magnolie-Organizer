@@ -1,0 +1,11 @@
+Run 48266884591 / Job 148174472620 @ e8800f54469b8e86db06f12572f527fff40c1fc8, completed/failure. Test source unchanged vs main, blob 10b4dad44f84e74cacf50cc97999eaeeedb0f2e0. Selected actual log lines:
+2026-12-09T09:50:46.4908885Z TEST START localization-completeness.js
+2026-12-09T09:50:46.5556631Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=59
+2026-12-09T09:52:31.9001955Z TEST START web-smoke.js
+2026-12-09T09:52:35.0985924Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=3198
+2026-12-09T09:52:47.8822377Z TEST START contact-copy-birthday.js
+2026-12-09T09:52:50.8707928Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=2988
+2026-12-09T09:57:57.4434510Z FAIL localization-completeness.js
+2026-12-09T09:57:57.4436645Z FAIL web-smoke.js
+2026-12-09T09:57:57.4440413Z PASS contact-copy-birthday.js
+2026-12-09T09:57:57.4470503Z 155/157 test programs passed
