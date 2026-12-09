@@ -387,6 +387,63 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             ["wrongVersionRejected"] = true, ["fixtureOwnerBeforeAfter"] = true }.ToJsonString());
     }
 
+    // Diagnostic comparison on a dedicated, already ready runtime only.
+    // The host-image-only variant is the prior RPC check, not an authorized product start.
+    private static async Task MeasureStartGuardAsync(string phase, string runtime, string profile,
+        string nativeHost, int expectedPid, CancellationToken token)
+    {
+        async Task<double> SampleAsync(bool guarded)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            var request = new JsonObject { ["op"] = "environment" };
+            var watch = Stopwatch.StartNew();
+            var response = await ThunderbirdBridge.CallAsync(request, timeout.Token, 500,
+                managed: true, expectedManagedHost: nativeHost,
+                expectedManagedProfile: guarded ? profile : null,
+                packagedManagedRuntime: guarded ? runtime : null, preferInstalledManagedRuntime: false);
+            watch.Stop();
+            TestAssert.That(response["managed"]?.GetValue<bool>() == true &&
+                response["ready"]?.GetValue<bool>() == true &&
+                response["pid"]?.GetValue<int>() == expectedPid &&
+                SamePath(response["profile"]?.GetValue<string>(), profile),
+                "Timed RPC did not return the same ready fixture identity.");
+            return watch.Elapsed.TotalMilliseconds;
+        }
+
+        // Exclude warm-up from the samples; alternate the order to reduce drift.
+        _ = await SampleAsync(false);
+        _ = await SampleAsync(true);
+        for (int pair = 0; pair < 6; pair++)
+        {
+            bool guardedFirst = pair % 2 != 0;
+            double image, guarded;
+            if (guardedFirst)
+            {
+                guarded = await SampleAsync(true);
+                image = await SampleAsync(false);
+            }
+            else
+            {
+                image = await SampleAsync(false);
+                guarded = await SampleAsync(true);
+            }
+            Console.WriteLine(new JsonObject { ["latencyPhase"] = phase, ["pair"] = pair,
+                ["guardedFirst"] = guardedFirst, ["imageOnlyMs"] = image,
+                ["browserProfileMs"] = guarded, ["differenceMs"] = guarded - image }.ToJsonString());
+        }
+    }
+
+    private static async Task MeasureWarmAttachAsync(string phase, string runtime, string profile,
+        string nativeHost, Action<string> diagnostics, CancellationToken token)
+    {
+        var watch = Stopwatch.StartNew();
+        await ManagedInternetAccounts.EnsureStartedAsync(token, profile, runtime, nativeHost, diagnostics);
+        watch.Stop();
+        Console.WriteLine(new JsonObject { ["warmAttachPhase"] = phase,
+            ["elapsedMs"] = watch.Elapsed.TotalMilliseconds }.ToJsonString());
+    }
+
     internal static async Task<int> RunAsync(string runtime, string profile, string nativeHost)
     {
         // Dedicated fresh hosted runner only; InstallHost writes a per-user registry entry.
@@ -407,7 +464,7 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         }
         foreach (var existing in Process.GetProcessesByName("thunderbird"))
         { existing.Dispose(); throw new InvalidOperationException("Existing Thunderbird process refused."); }
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(4));
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(8));
         int launcher = 0;
         void ObserveStart(string line)
         {
@@ -422,7 +479,8 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             var cold = await ObserveAsync("cold", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("cold", runtime, profile, nativeHost, cold, deadline.Token);
             int originalLauncher = launcher;
-            await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, runtime, nativeHost, ObserveStart);
+            await MeasureStartGuardAsync("cold-ready", runtime, profile, nativeHost, cold.Browser, deadline.Token);
+            await MeasureWarmAttachAsync("cold-ready", runtime, profile, nativeHost, ObserveStart, deadline.Token);
             TestAssert.That(launcher == originalLauncher, "Warm attach launched another process.");
             var again = await ObserveAsync("reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("reconnect", runtime, profile, nativeHost, again, deadline.Token);
@@ -438,7 +496,8 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             var warm = await ObserveAsync("warm", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("warm", runtime, profile, nativeHost, warm, deadline.Token);
             originalLauncher = launcher;
-            await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, runtime, nativeHost, ObserveStart);
+            await MeasureStartGuardAsync("restart-ready", runtime, profile, nativeHost, warm.Browser, deadline.Token);
+            await MeasureWarmAttachAsync("restart-ready", runtime, profile, nativeHost, ObserveStart, deadline.Token);
             TestAssert.That(launcher == originalLauncher, "Repeated warm attach launched another process.");
             var warmAgain = await ObserveAsync("warm-reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("warm-reconnect", runtime, profile, nativeHost, warmAgain, deadline.Token);

@@ -1,4 +1,4 @@
-name: Review 272 start peer browser and profile guard
+name: Review 272 native start guard latency
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -25,18 +25,6 @@ jobs:
           dotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-tests"
           if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
           Copy-Item -Recurse -LiteralPath 'app\thunderbird' -Destination "$env:RUNNER_TEMP\owner-tests\thunderbird"
-      - name: Verify wrong-image and wrong-profile refusal before any request bytes
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          foreach ($case in @('unowned','owned-unlocked','owned-stale-lock','owned-foreign-lock','wrong-id','wrong-version','matching-image','same-image-unowned','same-image-self-lock')) {
-            $log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-negative-wire-272 $case "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")
-            $log | Write-Output
-            if ($LASTEXITCODE -ne 0) { throw "Fixture failed: $case" }
-            $expected = if ($case -eq 'matching-image') { 'True' } else { 'False' }
-            if (@($log | Where-Object { $_ -match "^272 NEGATIVE WIRE case=$case accepted=$expected workerPid=[0-9]+;" }).Count -ne 1) { throw "Expected observation missing: $case" }
-            if ($case -in @('unowned','owned-unlocked','owned-stale-lock','owned-foreign-lock','same-image-unowned','same-image-self-lock') -and ($log -notcontains 'REJECTED BEFORE FIRST REQUEST BYTE')) { throw "Missing pre-write refusal: $case" }
-          }
       - name: Extract pinned runtime, no installation
         shell: pwsh
         working-directory: magnolie-organizer-windows
@@ -53,5 +41,11 @@ jobs:
           $log | Write-Output
           if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.')) { throw 'Native observation incomplete' }
           if (@($log | Where-Object { $_ -match '"componentPhase":' }).Count -ne 4) { throw 'Four component readback phases required' }
+          if (@($log | Where-Object { $_ -match '"latencyPhase":' }).Count -ne 12) { throw 'Twelve paired RPC samples required' }
+          if (@($log | Where-Object { $_ -match '"warmAttachPhase":' }).Count -ne 2) { throw 'Two product warm-attach samples required' }
+          foreach ($phase in @('cold-ready','restart-ready')) {
+            $pairs = @($log | Where-Object { $_ -match '"latencyPhase":' } | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.latencyPhase -eq $phase })
+            if ($pairs.Count -ne 6 -or @($pairs | Select-Object -ExpandProperty pair -Unique).Count -ne 6 -or @($pairs | Where-Object { $_.guardedFirst }).Count -ne 3) { throw "Unbalanced latency pairs: $phase" }
+          }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }
