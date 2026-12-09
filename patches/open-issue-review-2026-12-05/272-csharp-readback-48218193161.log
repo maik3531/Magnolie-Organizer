@@ -1,0 +1,41 @@
+Quelle: https://github.com/maik3531/Magnolie-Organizer/actions/runs/48218193161/job/148011311408
+Commit: 713e4c8886b674a29fe756699b9a86085b471af0
+Auszug aus tatsächlich rückgelesenem Log (ANSI-Farbcodes entfernt):
+2026-12-09T03:06:10.6131542Z ##[group]Run dotnet build tests/CoreTests.csproj -c Release
+2026-12-09T03:06:10.6133201Z $log = dotnet run --project tests/CoreTests.csproj -c Release --no-build -- 'Managed component generation readback 272'
+2026-12-09T03:06:10.6134893Z if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 COMPONENT GENERATION READBACK PASS: 30')) { throw 'Readback group failed or did not run' }
+2026-12-09T03:06:53.8288682Z Build succeeded.
+2026-12-09T03:06:53.8289032Z     0 Warning(s)
+2026-12-09T03:06:53.8289324Z     0 Error(s)
+2026-12-09T03:06:57.0252440Z PASS 272 exact generation
+2026-12-09T03:06:57.0253090Z PASS 272 add-on order independent
+2026-12-09T03:06:57.0253570Z PASS 272 old wire version
+2026-12-09T03:06:57.0254927Z PASS 272 unsuccessful RPC
+2026-12-09T03:06:57.0255745Z PASS 272 unknown component schema
+2026-12-09T03:06:57.0257002Z PASS 272 wrong PID
+2026-12-09T03:06:57.0257745Z PASS 272 wrong profile
+2026-12-09T03:06:57.0259569Z PASS 272 relative profile
+2026-12-09T03:06:57.0259978Z PASS 272 wrong runtime version
+2026-12-09T03:06:57.0261027Z PASS 272 wrong runtime build
+2026-12-09T03:06:57.0262245Z PASS 272 runtime trailing newline
+2026-12-09T03:06:57.0263162Z PASS 272 build trailing newline
+2026-12-09T03:06:57.0263734Z PASS 272 inactive summary
+2026-12-09T03:06:57.0265856Z PASS 272 inactive member despite summary
+2026-12-09T03:06:57.0266380Z PASS 272 missing member
+2026-12-09T03:06:57.0266761Z PASS 272 duplicate ID
+2026-12-09T03:06:57.0267153Z PASS 272 foreign ID
+2026-12-09T03:06:57.0267654Z PASS 272 old member version
+2026-12-09T03:06:57.0269543Z PASS 272 member version newline
+2026-12-09T03:06:57.0270000Z PASS 272 missing version
+2026-12-09T03:06:57.0270398Z PASS 272 nonboolean activity
+2026-12-09T03:06:57.0272224Z PASS 272 unexpected member field
+2026-12-09T03:06:57.0272744Z PASS 272 unexpected response field
+2026-12-09T03:06:57.0274500Z PASS 272 wrong PID type
+2026-12-09T03:06:57.0274933Z PASS 272 runtime array
+2026-12-09T03:06:57.0276585Z PASS 272 missing profile
+2026-12-09T03:06:57.0277695Z PASS 272 unverified PID rejected
+2026-12-09T03:06:57.0278186Z PASS 272 missing expected set rejected
+2026-12-09T03:06:57.0279048Z PASS 272 unknown expected build rejected
+2026-12-09T03:06:57.0280633Z PASS 272 ESR numeric build comparison
+2026-12-09T03:06:57.0281505Z 272 COMPONENT GENERATION READBACK PASS: 30
+2026-12-09T03:06:57.0282381Z   OK     Managed component generation readback 272 (0.25 s)
