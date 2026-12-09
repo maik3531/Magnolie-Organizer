@@ -377,23 +377,23 @@
       "number": 272,
       "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
-      "updated": "2026-12-09T02:01:45Z",
-      "comments": 11,
+      "updated": "2026-12-09T03:07:10Z",
+      "comments": 13,
       "priority": "P1",
-      "status": "Weiterhin relevant, teilweise behoben: kumulativer Recovery-Teilpatch nativ Windows-geprüft; neuer separater lesender Komponenten-Iststand (Runtime/Build, feste Add-on-IDs/Version/Aktivität) V8-geprüft. Vollständiger authentifizierter Updatevertrag und C#-Integration offen.",
-      "next": "Recoverypatch nicht doppeln. Native AddonManager-/Provider-Readiness und C#-Aufrufer mit Prozess-/Profilbindung, gemeinsame authentifizierte Generation und Soll-/Ist-/Digestbindung vor sicherer Aktivierung entwickeln. Bridge-Version erst bei Integration mit #64 abstimmen. Installierte Paketabnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7537701035",
+      "status": "Weiterhin relevant, teilweise behoben: Recovery- und JS-Readback-Teilpatches vorhanden; isolierter C#-Soll-/Ist-Vergleichskandidat veröffentlicht, CI-Ergebnis offen. Nicht in Startup integriert.",
+      "next": "Gezielten Windows-CI 48218193161 / 148011311408 rücklesen, Build-/Testfehler ggf. isoliert korrigieren. Erst nach tatsächlichem Testnachweis Teilreservierung beenden; native Owner-/Profilbindung, authentifizierte Sollwerte/Digests und sichere Aktivierung weiterhin offen. #64/#275 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7538907240",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Neuer kumulativer geprüfter Quellcommit https://github.com/maik3531/Magnolie-Organizer/commit/8113d531d2a804047c99547df81809d467b4588d, Baum 776e77c637aa3442028fd83efdc73e3dd78cca25; Produkt-/Teständerungen ohne Reviewworkflow/Doku übernehmen, alte Einzelpatches nicht zusätzlich.; zusätzlicher unabhängiger Readback-Teilpatch https://github.com/maik3531/Magnolie-Organizer/commit/3ca3e7e24a53f6f292e0905d3f0e60379e693198 (kein Ersatz des Recoverypatches).",
-        "remaining": "Recoverypatch nicht doppeln. Native AddonManager-/Provider-Readiness und C#-Aufrufer mit Prozess-/Profilbindung, gemeinsame authentifizierte Generation und Soll-/Ist-/Digestbindung vor sicherer Aktivierung entwickeln. Bridge-Version erst bei Integration mit #64 abstimmen. Installierte Paketabnahme offen."
+        "patch": "Neuer kumulativer geprüfter Quellcommit https://github.com/maik3531/Magnolie-Organizer/commit/8113d531d2a804047c99547df81809d467b4588d, Baum 776e77c637aa3442028fd83efdc73e3dd78cca25; Produkt-/Teständerungen ohne Reviewworkflow/Doku übernehmen, alte Einzelpatches nicht zusätzlich.; zusätzlicher unabhängiger Readback-Teilpatch https://github.com/maik3531/Magnolie-Organizer/commit/3ca3e7e24a53f6f292e0905d3f0e60379e693198 (kein Ersatz des Recoverypatches).; C#-Vertragsprüfer-Kandidat https://github.com/maik3531/Magnolie-Organizer/commit/713e4c8886b674a29fe756699b9a86085b471af0 (noch ungeprüft, separater Umfang; Reviewworkflow nicht übernehmen).",
+        "remaining": "Gezielten Windows-CI 48218193161 / 148011311408 rücklesen, Build-/Testfehler ggf. isoliert korrigieren. Erst nach tatsächlichem Testnachweis Teilreservierung beenden; native Owner-/Profilbindung, authentifizierte Sollwerte/Digests und sichere Aktivierung weiterhin offen. #64/#275 nicht doppeln."
       },
-      "review_level": "Je Pin 21/28 → 28/28 ausgeführte V8-Bedingungen an vollständiger API/Background mit Mozilla-/Port-Doubles; gleiche Blobstände, keine native Wiederholungsabnahme. Exakte Textvorwärts-/Rückwärtsprüfung, fünf veröffentlichte Blobs rückgelesen. Native AddonManager, regulärer Node-CLI-/C#-Aufruf nicht ausgeführt. Vorheriger nativer Recovery-Beleg 48105635623 unverändert.",
-      "ownership": "Eigene Readback-Teilreservierung 7537611123 durch 7537701035 beendet. #64 und #275 getrennt; vor Folgearbeit neu lesen.",
+      "review_level": "Je Pin 21/28 → 28/28 ausgeführte V8-Bedingungen an vollständiger API/Background mit Mozilla-/Port-Doubles; gleiche Blobstände, keine native Wiederholungsabnahme. Exakte Textvorwärts-/Rückwärtsprüfung, fünf veröffentlichte Blobs rückgelesen. Native AddonManager, regulärer Node-CLI-/C#-Aufruf nicht ausgeführt. Vorheriger nativer Recovery-Beleg 48105635623 unverändert. Neuer V8-Vertragsabgleich: 28/28 am bisherigen JS-Kandidaten, 3 neue Strukturassertionen am Dispatcher; C#-Prüfung in CI gestartet, Ergebnis offen.",
+      "ownership": "Eigene Teilreservierung 7538852123 bis CI-Auswertung aktiv; Übergabe 7538907240.",
       "review_date": "2026-12-09",
       "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7537701035"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7538907240"
     },
     {
       "number": 273,
