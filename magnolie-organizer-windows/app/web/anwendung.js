@@ -28049,7 +28049,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const liste = $("#internet-konten-liste");
     if (!status || !liste) return;
     const s = internetKontenStand || {};
-    status.textContent = s.runtime_updating ? _("Please wait …") : s.fehler || (s.google?.error || s.microsoft?.login?.error
+    status.textContent = s.runtime_updating && !s.fehler ? _("Please wait …") : s.fehler || (s.google?.error || s.microsoft?.login?.error
       ? _("Account sign-in could not be started. Please try again.")
       : internetKontoAnmeldung ? _("Preparing account sign-in …") : "");
     liste.textContent = "";
@@ -36317,12 +36317,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (internetKontoStartet) return;
       clearTimeout(internetKontoTimer);
       const vorher = internetKontoAnmeldung || internetKontenStand?.runtime_updating === true;
+      // A failed read does not prove that the accepted action or runtime preparation ended.
       internetKontenStand = nutzlast?.fehler
-        ? {...internetKontenStand, fehler:nutzlast.fehler, runtime_updating: nutzlast.runtime_updating === true, bereit: false}
-        : nutzlast?.runtime_updating ? {...internetKontenStand, bereit: false, runtime_updating: true} : nutzlast || {};
-      internetKontoAnmeldung = !!(nutzlast?.google?.pending || nutzlast?.microsoft?.login?.pending);
+        ? {...internetKontenStand, fehler:nutzlast.fehler, runtime_updating: internetKontenStand?.runtime_updating === true || nutzlast.runtime_updating === true, bereit: false}
+        : nutzlast?.runtime_updating ? {...internetKontenStand, fehler: undefined, bereit: false, runtime_updating: true} : nutzlast || {};
+      if (!nutzlast?.fehler && !nutzlast?.runtime_updating) internetKontoAnmeldung = !!(nutzlast?.google?.pending || nutzlast?.microsoft?.login?.pending);
       internetKontenZeigen();
-      if (internetKontoAnmeldung || internetKontenStand.runtime_updating) internetKontoTimer = setTimeout(() => Bruecke.sende({ cmd: "internet_konten_status" }), 3000);
+      if (internetKontoAnmeldung || internetKontenStand.runtime_updating) internetKontoTimer = setTimeout(() => Bruecke.sende({ cmd: "internet_konten_status" }), nutzlast?.fehler ? 10000 : 3000);
       else if (vorher) Bruecke.sende({ cmd: "eds_status" });
     },
     thunderbirdEinrichtung(nutzlast) {
