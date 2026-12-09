@@ -2140,23 +2140,23 @@
       "number": 964,
       "title": "Windows-Archivgate: Kontaktgeburtstags-MCP-Test bricht im synthetischen Transport-Wartebudget ab",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/964",
-      "updated": "2026-12-09T07:59:14Z",
-      "comments": 1,
+      "updated": "2026-12-09T08:01:10Z",
+      "comments": 2,
       "priority": "P1",
-      "status": "Bestätigter Windows-Archivtestabbruch, Produktfehler unbestätigt; isolierter Test-Harness-Kandidat lokal 5/5, tatsächliche Ziel-CI noch offen.",
-      "next": "CI 48256582154 auf exakt 75497c3e auswerten; bei Fehler Ursache prüfen; bei Erfolg #964 Teilreservierung beenden. Archivgate nach #161 erneut prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7544439513",
+      "status": "Bestätigter Windows-Archivtestabbruch, Produktfehler unbestätigt; isolierter Test-Harness-Patch lokal 5/5, Windows-Ziel-CI 3 x 321/321 + je 5/5 bestanden; vollständiges Archivgate offen.",
+      "next": "Windows-Gesamt-CI 48256581762 rücklesen; nach #161-Katalogübergabe integriertes Archivgate prüfen; kein erneuter identischer Zieltest.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7544482261",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Testdiff https://github.com/maik3531/Magnolie-Organizer/commit/75497c3e876be843a643d64279ba2a744b33b55c; Produktcode unverändert, Reviewworkflow/Delaydatei nicht übernehmen.",
-        "remaining": "Vollständiger Zieltest mit 321 Assertions je Lauf, Windows-Archivgate und exakte Ursache des ursprünglichen Ausfalls noch offen."
+        "patch": "Testdiff https://github.com/maik3531/Magnolie-Organizer/commit/75497c3e876be843a643d64279ba2a744b33b55c; Produktcode unverändert, Reviewworkflow/Delaydatei nicht übernehmen. | Ziel-CI 48256582154 / 148139727453 success auf exakt 75497c3e.",
+        "remaining": "Vollständiges Windows-Archivgate und exakte Ursache des ursprünglichen Ausfalls noch offen."
       },
-      "review_level": "Testblob 10b4dad44 auf main/v2.0.34/Reviewcommit identisch; originaler Windows-Logabbruch im zweiten MCP-Test, 160/160 erste Wurzel; lokaler Node-Methodenhost 5/5, keine Produktabnahme; Ziel-CI in_progress.",
-      "ownership": "Eigene Teilreservierung in Issuebody und 7544439513 bis CI-Auswertung aktiv.",
+      "review_level": "Testblob 10b4dad44 auf main/v2.0.34/Reviewcommit identisch; originaler Windows-Logabbruch im zweiten MCP-Test, 160/160 erste Wurzel; lokaler Node-Methodenhost 5/5, keine Produktabnahme; Ziel-CI in_progress. | Windows-Ziel-CI completed/success, tatsächliche Logs 3 x 321/321 + 5/5 unter Bun 1.4.4, Node und Node mit 25-ms-Digest-Preload; zwei echte Quellwurzeln, keine native GUI. Guard 48256581751 success.",
+      "ownership": "Eigene Teilreservierung 7544439513 beendet durch 7544482261; vor Folgearbeit erneut prüfen.",
       "review_date": "2026-12-09",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7544439513"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7544482261"
     }
   ],
   "closed_followups": [

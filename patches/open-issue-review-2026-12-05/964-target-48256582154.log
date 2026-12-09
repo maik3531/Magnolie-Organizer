@@ -1,0 +1,17 @@
+CI 48256582154 / Job 148139727453 / Head 75497c3e876be843a643d64279ba2a744b33b55c / completed success
+2026-12-09T07:58:56.4858969Z Using a cached version of Bun: 1.4.4+38afee6c8
+2026-12-09T07:59:23.9096553Z [36;1mbun tests/contact-copy-birthday.js[0m
+2026-12-09T07:59:23.9097434Z [36;1mnode tests/contact-copy-birthday.js[0m
+2026-12-09T07:59:31.3400385Z 964 synthetic settle budget: 5/5 checks passed
+2026-12-09T07:59:33.3110745Z magnolie-organizer-windows\app\web: 160 contact-only birthday checks passed
+2026-12-09T07:59:35.0601923Z magnolie-organizer\web: 160 contact-only birthday checks passed
+2026-12-09T07:59:35.0603194Z {"contactOnlyBirthdayChecks":321,"canonicalGUIs":2,"nativeHostAcceptance":false}
+2026-12-09T07:59:38.2511022Z 964 synthetic settle budget: 5/5 checks passed
+2026-12-09T07:59:41.6609222Z magnolie-organizer-windows\app\web: 160 contact-only birthday checks passed
+2026-12-09T07:59:43.9494838Z magnolie-organizer\web: 160 contact-only birthday checks passed
+2026-12-09T07:59:43.9495861Z {"contactOnlyBirthdayChecks":321,"canonicalGUIs":2,"nativeHostAcceptance":false}
+2026-12-09T07:59:44.0803131Z [36;1mnode --require ../patches/review-964-contact-copy-wait-20261209/delay-digest.cjs tests/contact-copy-birthday.js[0m
+2026-12-09T07:59:46.6146670Z 964 synthetic settle budget: 5/5 checks passed
+2026-12-09T07:59:49.8328061Z magnolie-organizer-windows\app\web: 160 contact-only birthday checks passed
+2026-12-09T07:59:52.6752973Z magnolie-organizer\web: 160 contact-only birthday checks passed
+2026-12-09T07:59:52.6753972Z {"contactOnlyBirthdayChecks":321,"canonicalGUIs":2,"nativeHostAcceptance":false}
