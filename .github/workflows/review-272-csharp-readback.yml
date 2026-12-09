@@ -1,0 +1,26 @@
+name: Review 272 CSharp readback
+on:
+  push:
+    branches: [review/272-csharp-readback-20261209]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Regular CoreTests build and targeted group
+        working-directory: magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          dotnet build tests/CoreTests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          $log = dotnet run --project tests/CoreTests.csproj -c Release --no-build -- 'Managed component generation readback 272'
+          $log | Write-Output
+          if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 COMPONENT GENERATION READBACK PASS: 30')) { throw 'Readback group failed or did not run' }
