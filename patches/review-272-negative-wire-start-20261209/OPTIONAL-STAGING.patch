@@ -1,0 +1,305 @@
+diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+--- a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
++++ b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+@@ -16,7 +16,9 @@
+     private static CancellationTokenSource lifetime = new();
+     private static Task? worker;
+     private static string workerKey = "";
+-    private static DateTimeOffset retryAt;
++    private static DateTimeOffset retryAt;
++    private static string backgroundKey = "";
++    private static long backgroundDueAt;
+     private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
+ 
+     internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
+@@ -62,7 +64,59 @@
+         return Existing() ?? throw new IOException("The prepared account helper is not compatible with the profile and providers.");
+     }
+ 
+-    internal static async Task StopAsync()
++    // The existing worker is shared with required recovery. Healthy account starts
++    // never await this optional check and never start a second worker.
++    internal static Task? QueueBackgroundCheck(string key, Func<CancellationToken, Task> check, Func<long>? clock = null)
++    {
++        var now = clock ?? (() => Environment.TickCount64);
++        lock (Gate)
++        {
++            if (lifetime.IsCancellationRequested || worker is { IsCompleted: false } ||
++                string.Equals(backgroundKey, key, StringComparison.OrdinalIgnoreCase) && now() < backgroundDueAt)
++                return null;
++            backgroundKey = key;
++            workerKey = ""; // a later required recovery must not inherit the optional check's retry gate
++            var stopping = lifetime.Token;
++            worker = Task.Run(async () =>
++            {
++                var delay = 10L * 60 * 1000;
++                try
++                {
++                    await check(stopping).ConfigureAwait(false);
++                    delay = 24L * 60 * 60 * 1000;
++                }
++                catch (Exception error)
++                {
++                    // Optional discovery/staging must not turn a healthy account into an error.
++                    // Do not log paths, account identifiers or credentials.
++                    Debug.WriteLine("Account component background check: " + error.GetType().Name);
++                }
++                finally
++                {
++                    lock (Gate) backgroundDueAt = now() + delay;
++                }
++            });
++            return worker;
++        }
++    }
++
++    internal static void RequestBackgroundUpdate(string profile, string packagedRuntime, bool preferInstalled)
++    {
++        _ = QueueBackgroundCheck(profile + "\n" + packagedRuntime + "\n" + preferInstalled, async stopping =>
++        {
++            stopping.ThrowIfCancellationRequested();
++            var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
++            var completed = CompletedDirectories(cache).ToArray();
++            var ready = ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, preferInstalled ? null : []);
++            if (ready is null) return; // the existing required-recovery path owns this case
++            var managed = ready.Source == AccountRuntimeSource.Managed ? ready :
++                ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, []);
++            var floor = managed is not null && managed.Build.Version > ready.Build.Version ? managed.Build.Version : ready.Build.Version;
++            await StageAsync(profile, packagedRuntime, cache, stopping, floor).ConfigureAwait(false);
++        });
++    }
++
++    internal static async Task StopAsync()
+     {
+         Task? pending;
+         lock (Gate) { lifetime.Cancel(); pending = worker; }
+@@ -141,7 +195,25 @@
+         new AtomicStore().Write(Path.Combine(cache, "magnolie-runtime-cache.json"), "{\"schema\":1}");
+     }
+ 
+-    internal static async Task StageAsync(string profile, string packagedRuntime, string cache, CancellationToken stopping)
++    // A pending generation is deliberately outside the admitted tb-* namespace.
++    // Hold a filesystem lease across deduplication and staging, including across Organizer processes.
++    internal static FileStream OpenPendingCache(string cache)
++    {
++        if (Directory.Exists(cache) && (File.GetAttributes(cache) & FileAttributes.ReparsePoint) != 0)
++            throw new InvalidDataException("Account runtime caches cannot be filesystem links.");
++        PrepareCache(cache);
++        var pending = Path.Combine(cache, "pending");
++        if (Directory.Exists(pending) && (File.GetAttributes(pending) & FileAttributes.ReparsePoint) != 0)
++            throw new InvalidDataException("Pending account runtime caches cannot be filesystem links.");
++        PrepareCache(pending);
++        var path = Path.Combine(pending, ".staging.lock");
++        if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
++            throw new InvalidDataException("Account staging leases cannot be filesystem links.");
++        return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
++    }
++
++    internal static async Task StageAsync(string profile, string packagedRuntime, string cache, CancellationToken stopping,
++        Version? newerThan = null)
+     {
+         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+         deadline.CancelAfter(TimeSpan.FromMinutes(3));
+@@ -156,8 +228,30 @@
+             new Uri("https://product-details.mozilla.org/1.0/thunderbird_versions.json"), 64 * 1024, token).ConfigureAwait(false));
+         var version = metadata?["LATEST_THUNDERBIRD_VERSION"]?.GetValue<string>() ?? throw new InvalidDataException("Mozilla release metadata is incomplete.");
+         var packagedBuild = MozillaRuntimeBuild.Parse(ManagedAccountRuntimeResolver.ReadIni(Path.Combine(packagedRuntime, "application.ini"), "App")["Version"]);
+-        version = ManagedAccountRuntimePolicy.UpdateVersion(version, requirement, packagedBuild, providers);
+-        var release = MozillaRuntimeBuild.Parse(version);
++        if (newerThan is null)
++            version = ManagedAccountRuntimePolicy.UpdateVersion(version, requirement, packagedBuild, providers);
++        else
++        {
++            var newer = ManagedAccountRuntimePolicy.NewerUpdateVersion(version, requirement, packagedBuild, providers, newerThan);
++            if (newer is null) return; // no compatible newer release; never download a repair fallback here
++            version = newer;
++        }
++        var release = MozillaRuntimeBuild.Parse(version);
++        using var pendingLease = newerThan is null ? null : OpenPendingCache(cache);
++        if (newerThan is not null)
++        {
++            cache = Path.Combine(cache, "pending");
++            var staged = CompletedDirectories(cache).Select(directory =>
++                ManagedAccountRuntimeResolver.ReadCandidate(Path.Combine(directory, "thunderbird.exe"), AccountRuntimeSource.Managed))
++                .OfType<AccountRuntimeCandidate>();
++            if (staged.Any(candidate => candidate.Build.Version >= release.Version &&
++                ManagedAccountRuntimePolicy.Select([candidate], requirement, providers) is not null))
++                return;
++            // Do not remove any generation or incomplete staging evidence until an
++            // authenticated activation/recovery contract owns that operation.
++            if (Directory.EnumerateDirectories(cache).Take(3).Count() >= 3)
++                throw new IOException("Pending account runtime cache needs safe retirement before further staging.");
++        }
+         var relative = $"update/win64/de/thunderbird-{version}.complete.mar";
+         var releaseRoot = new Uri($"https://archive.mozilla.org/pub/thunderbird/releases/{version}/");
+         var sums = await ReadTextAsync(http, new Uri(releaseRoot, "SHA512SUMS"), 8 * 1024 * 1024, token).ConfigureAwait(false);
+@@ -194,11 +288,14 @@
+             CheckCache(cache);
+             var completed = Path.Combine(cache, "tb-" + version + "-" + candidate.Build.BuildId + "-" + Guid.NewGuid().ToString("N"));
+             Directory.Move(updated, completed);
+-            foreach (var old in CompletedDirectories(cache).Where(path => path != completed).Skip(2))
+-            {
+-                try { Directory.Delete(old, true); }
+-                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+-            }
++            if (newerThan is null)
++            {
++                foreach (var old in CompletedDirectories(cache).Where(path => path != completed).Skip(2))
++                {
++                    try { Directory.Delete(old, true); }
++                    catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
++                }
++            }
+         }
+         finally
+         {
+diff --git a/magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs b/magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs
+--- a/magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs
++++ b/magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs
+@@ -66,7 +66,17 @@
+         return selected.ToString(selected.Revision > 0 ? 4 : selected.Build > 0 ? 3 : 2);
+     }
+ 
+-    internal static MozillaRuntimeBuild? ProfileRequirement(string profile)
++    // Unlike required recovery, optional discovery may only stage the actual
++    // newer compatible release, not the known-version repair fallback.
++    internal static string? NewerUpdateVersion(string latest, MozillaRuntimeBuild? profile, MozillaRuntimeBuild packaged,
++        IReadOnlyList<AccountAddonCompatibility> extensions, Version floor)
++    {
++        var selected = UpdateVersion(latest, profile, packaged, extensions);
++        var release = MozillaRuntimeBuild.Parse(selected).Version;
++        return release == MozillaRuntimeBuild.Parse(latest).Version && release > floor ? selected : null;
++    }
++
++    internal static MozillaRuntimeBuild? ProfileRequirement(string profile)
+     {
+         var path = Path.Combine(profile, "compatibility.ini");
+         if (!File.Exists(path)) return null;
+diff --git a/magnolie-organizer-windows/ManagedInternetAccounts.cs b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+--- a/magnolie-organizer-windows/ManagedInternetAccounts.cs
++++ b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+@@ -558,9 +558,10 @@
+                     if (ownedProcess is null || ownedProcess.Id != currentPid)
+                     { ownedProcess?.Dispose(); ownedProcess = Process.GetProcessById(currentPid); }
+                     ownedProfile = profile;
+-                    MailWindows(running, hide: true);
+-                    failedProfile = null;
+-                    return;
++                    MailWindows(running, hide: true);
++                    failedProfile = null;
++                    ManagedAccountRuntimeUpdater.RequestBackgroundUpdate(profile, runtime, !explicitRuntime);
++                    return;
+                 }
+                 throw new InvalidDataException("Unexpected account helper identity.");
+             }
+@@ -620,9 +621,10 @@
+                     var runtimePid = ready["pid"]!.GetValue<int>();
+                     if (runtimePid != ownedProcess.Id) { ownedProcess.Dispose(); ownedProcess = Process.GetProcessById(runtimePid); }
+                     MailWindows(ready, hide: true);
+-                    if (ready["ready"]?.GetValue<bool>() != true) { await Task.Delay(300, startup.Token).ConfigureAwait(false); continue; }
+-                    failedProfile = null;
+-                    return;
++                    if (ready["ready"]?.GetValue<bool>() != true) { await Task.Delay(300, startup.Token).ConfigureAwait(false); continue; }
++                    failedProfile = null;
++                    ManagedAccountRuntimeUpdater.RequestBackgroundUpdate(profile, runtime, !explicitRuntime);
++                    return;
+                 }
+                 catch (Exception error) when (error is not ManagedPipePeerRejectedException && (error is IOException or TimeoutException))
+                 { await Task.Delay(300, startup.Token).ConfigureAwait(false); }
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -1,4 +1,9 @@
+-using MagnolieOrganizer.Windows.Tests;
++using MagnolieOrganizer.Windows.Tests;
++if (args is ["--managed-update-schedule-272"])
++{
++    await ManagedAccountUpdateScheduleTests.RunAsync();
++    return 0;
++}
+ if (args is ["--managed-account-negative-wire-272", var negativeWireCase, var expectedNativeHost])
+     return await ManagedAccountNegativeWire272.RunAsync(negativeWireCase, expectedNativeHost);
+ if (args.FirstOrDefault() == "--managed-account-negative-wire-worker-272")
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs b/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs
+@@ -0,0 +1,78 @@
++using MagnolieOrganizer.Windows;
++using System.Reflection;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class ManagedAccountUpdateScheduleTests
++{
++    internal static async Task RunAsync()
++    {
++        var packaged = MozillaRuntimeBuild.Parse("158.0.1");
++        var providers = new[] { AccountAddonCompatibility.Parse("153.0", "160.*"), AccountAddonCompatibility.Parse("153.0", "160.*") };
++        string? Newer(string latest, string floor) => ManagedAccountRuntimePolicy.NewerUpdateVersion(latest, null, packaged, providers, MozillaRuntimeBuild.Parse(floor).Version);
++        TestAssert.That(Newer("160.0", "158.0.1") == "160.0", "A compatible newer release was not discovered.");
++        TestAssert.That(Newer("162.0", "158.0.1") is null, "A repair fallback was treated as a newer release.");
++        TestAssert.That(Newer("158.0.1", "158.0.1") is null, "Same-version background download.");
++        TestAssert.That(Newer("158.0", "158.0.1") is null, "Older background download.");
++        TestAssert.That(Newer("160.0", "160.0") is null, "Already available release was downloaded again.");
++        TestAssert.Throws<InvalidDataException>(() => Newer("invalid", "158.0.1"), "Invalid metadata was admitted.");
++
++        var root = Path.Combine(Path.GetTempPath(), "magnolie-272-pending-" + Guid.NewGuid().ToString("N"));
++        try
++        {
++            var cache = Path.Combine(root, "runtime-cache");
++            using (var lease = ManagedAccountRuntimeUpdater.OpenPendingCache(cache))
++            {
++                TestAssert.Throws<IOException>(() => { using var other = ManagedAccountRuntimeUpdater.OpenPendingCache(cache); },
++                    "A second pending writer obtained the same filesystem lease.");
++                var directory = Path.Combine(cache, "pending", "tb-160.0-20261106235107-" + Guid.NewGuid().ToString("N"));
++                Directory.CreateDirectory(directory);
++                File.WriteAllText(Path.Combine(directory, "magnolie-runtime.json"), "{\"schema\":1,\"version\":\"160.0\",\"build_id\":20261106235107}");
++                var completed = typeof(ManagedAccountRuntimeUpdater).GetMethod("CompletedDirectories", BindingFlags.NonPublic | BindingFlags.Static)!;
++                var admitted = (IEnumerable<string>)completed.Invoke(null, [cache])!;
++                var pending = (IEnumerable<string>)completed.Invoke(null, [Path.Combine(cache, "pending")])!;
++                TestAssert.That(!admitted.Any() && pending.Single() == directory, "Pending generation leaked into the admitted cache.");
++            }
++            using var next = ManagedAccountRuntimeUpdater.OpenPendingCache(cache);
++        }
++        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
++
++        long now = 100;
++        long Clock() => now;
++        var entered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var first = ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", async token =>
++        {
++            entered.SetResult(true);
++            await release.Task.WaitAsync(token);
++        }, Clock) ?? throw new InvalidOperationException("Initial background check not queued.");
++        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
++        TestAssert.That(!first.IsCompleted, "Fixture was not held in flight.");
++        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("FIXTURE", _ => Task.CompletedTask, Clock) is null,
++            "Repeated same-profile readiness queued a duplicate.");
++        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("other", _ => Task.CompletedTask, Clock) is null,
++            "Another profile bypassed the global worker gate.");
++        release.SetResult(true);
++        await first.WaitAsync(TimeSpan.FromSeconds(5));
++        now += 24L * 60 * 60 * 1000 - 1;
++        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null, "Successful check repeated before due.");
++        now++;
++        var failure = ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.FromException(new IOException("offline")), Clock)
++            ?? throw new InvalidOperationException("Due background check not queued.");
++        await failure.WaitAsync(TimeSpan.FromSeconds(5));
++        now += 10L * 60 * 1000 - 1;
++        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null, "Offline retry hot-loop.");
++        now++;
++        var stopping = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var last = ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", async token =>
++        {
++            stopping.SetResult(true);
++            await Task.Delay(Timeout.InfiniteTimeSpan, token);
++        }, Clock) ?? throw new InvalidOperationException("Offline retry was not queued.");
++        await stopping.Task.WaitAsync(TimeSpan.FromSeconds(5));
++        await ManagedAccountRuntimeUpdater.StopAsync();
++        TestAssert.That(last.IsCompleted && ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null,
++            "Shutdown left the optional worker alive or accepted a new check.");
++        Console.WriteLine("272 OPTIONAL UPDATE SCHEDULE / PENDING CACHE PASS");
++    }
++}

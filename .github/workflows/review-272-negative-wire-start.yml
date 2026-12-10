@@ -1,89 +1,54 @@
-name: Review 272 regular update trigger
+name: Review 272 optional update staging
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
 permissions:
   contents: read
 jobs:
-  native:
+  focused:
     runs-on: windows-2022
-    timeout-minutes: 25
-    env:
-      MAGNOLIE_272_REGULAR_TRIGGER_PROBE: '1'
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 2
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '8.0.408'
-      - name: Verify and apply the exact delivered test patch
+      - name: Apply exact patch
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $src = 'magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs'
-          $patch = 'patches/review-272-negative-wire-start-20261209/REGULAR-TRIGGER.patch'
-          $expected = '6afddec2fe0b1e8b7e753e7024ee549d2d1e0504'
-          if ((git rev-parse HEAD^).Trim() -ne '33da62d1d966691038d8a3d25906b0af5dd66c35' -or (git rev-parse HEAD~3).Trim() -ne '736f049d1506b3e7f2dd54d01ba195f9ed312407') { throw 'Unexpected probe ancestry' }
-          if ((git rev-parse "HEAD:$src").Trim() -ne $expected) { throw 'Harness blob mismatch' }
-          if ((git rev-parse "HEAD:$patch").Trim() -ne '0a1881bad05aa9b2a3b0727a936df7f55b2da9f5') { throw 'Patch blob mismatch' }
-          # Use exact Git blob bytes, independent of Windows CRLF checkout conversion.
-          py -3.12 -c "import pathlib,subprocess; p='$src'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
-          if ($LASTEXITCODE -ne 0) { throw 'Exact source materialization failed' }
-          py -3.12 -c "import pathlib,subprocess; p='$patch'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
-          if ($LASTEXITCODE -ne 0) { throw 'Exact patch materialization failed' }
-          if ((git hash-object --no-filters $src).Trim() -ne $expected) { throw 'Harness bytes mismatch' }
-          if ((git hash-object --no-filters $patch).Trim() -ne '0a1881bad05aa9b2a3b0727a936df7f55b2da9f5') { throw 'Patch bytes mismatch' }
-          git -c core.autocrlf=false -c core.eol=lf apply --check $patch
-          if ($LASTEXITCODE -ne 0) { throw 'Forward git -c core.autocrlf=false -c core.eol=lf apply check failed' }
-          git -c core.autocrlf=false -c core.eol=lf apply $patch
-          if ($LASTEXITCODE -ne 0) { throw 'Forward git -c core.autocrlf=false -c core.eol=lf apply failed' }
-          $changed = @(git diff --name-only)
-          if ($changed.Count -ne 1 -or $changed[0] -ne $src) { throw 'Unexpected patched paths' }
-          $candidate = (git hash-object --no-filters $src).Trim()
-          git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $patch
-          if ($LASTEXITCODE -ne 0) { throw 'Reverse git -c core.autocrlf=false -c core.eol=lf apply check failed' }
-          git -c core.autocrlf=false -c core.eol=lf apply --reverse $patch
-          if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $src).Trim() -ne $expected) { throw 'Original source not restored' }
-          git -c core.autocrlf=false -c core.eol=lf apply $patch
-          if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $src).Trim() -ne $candidate) { throw 'Candidate source not reproducible' }
-          Write-Output "REGULAR-TRIGGER git apply/reverse PASS original=$expected candidate=$candidate"
-      - name: Build exact source and tests without release
+          if ((git rev-parse HEAD^).Trim() -ne '3e2738f41260cc4531ebc3efc888eeb22fb64650') { throw 'Unexpected base' }
+          $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs', 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')
+          foreach ($p in $paths) {
+            py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
+            if ($LASTEXITCODE -ne 0) { throw 'Exact blob materialization failed' }
+          }
+          git -c core.autocrlf=false -c core.eol=lf apply --check 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+          if ($LASTEXITCODE -ne 0) { throw 'Patch check failed' }
+          git -c core.autocrlf=false -c core.eol=lf apply 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+          if ($LASTEXITCODE -ne 0) { throw 'Patch apply failed' }
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse --check 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+          if ($LASTEXITCODE -ne 0) { throw 'Reverse check failed' }
+      - name: Build exact product source and targeted test host
         shell: pwsh
         working-directory: magnolie-organizer-windows
         run: |
-          $ErrorActionPreference = 'Stop'
-          dotnet build MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-product"
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true
           if ($LASTEXITCODE -ne 0) { throw 'Product compilation failed' }
-          dotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-tests"
-          if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
-          Copy-Item -Recurse -LiteralPath 'app\thunderbird' -Destination "$env:RUNNER_TEMP\owner-tests\thunderbird"
-      - name: Extract pinned runtime, no installation
-        shell: pwsh
-        working-directory: magnolie-organizer-windows
-        run: |
-          $ErrorActionPreference = 'Stop'
-          py -3.12 werkzeuge/account_runtime.py --output "$env:RUNNER_TEMP\owner-runtime" --cache "$env:RUNNER_TEMP\owner-downloads" --seven-zip 'C:\Program Files\7-Zip\7z.exe'
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned runtime preparation failed' }
-      - name: Regular cold start and warm attach with positive metadata observer
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $profile = Join-Path $env:RUNNER_TEMP ('fresh-272-' + [guid]::NewGuid().ToString('N'))
-          $log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-owner-observation "$env:RUNNER_TEMP\owner-runtime" $profile "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")
-          $probeExit = $LASTEXITCODE
+          dotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true
+          if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed' }
+          $log = @(dotnet run --no-build --project tests/CoreTests.csproj -c Release -- --managed-update-schedule-272)
+          $code = $LASTEXITCODE
           $log | Write-Output
-          if ($probeExit -ne 0) { throw 'Regular start or observer probe failed' }
-          $phases = @($log | Where-Object { $_ -match '"regularUpdatePhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          $result = @($log | Where-Object { $_ -match '"regularUpdateResult":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          $components = @($log | Where-Object { $_ -match '"componentPhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          if ($phases.Count -ne 2 -or $phases[0].regularUpdatePhase -ne 'cold-start' -or $phases[1].regularUpdatePhase -ne 'warm-attach') { throw 'Missing phase evidence' }
-          if ($result.Count -ne 1 -or $result[0].regularUpdateResult -ne 'observed' -or $result[0].controlMetadataRequestStarts -le 0 -or -not $result[0].sameNativeIdentity -or -not $result[0].packageUnchanged -or -not $result[0].profileStopped) { throw 'Missing positive control or identity evidence' }
-          $valid = @($components | Where-Object { $_.runtimeVersion -eq '158.0.1' -and $_.addonVersions[0] -eq '5.3.8.4' -and $_.addonVersions[1] -eq '5.3.11.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter })
-          if ($components.Count -ne 2 -or $valid.Count -ne 2) { throw 'Two correlated original-component readbacks required' }
-          $src = 'magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs'
-          git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/REGULAR-TRIGGER.patch'
-          if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $src).Trim() -ne '6afddec2fe0b1e8b7e753e7024ee549d2d1e0504') { throw 'Post-probe original source restoration failed' }
+          if ($code -ne 0 -or ($log -notcontains '272 OPTIONAL UPDATE SCHEDULE / PENDING CACHE PASS')) { throw 'Targeted test failed or did not run' }
+      - name: Reverse exact patch
+        if: always()
+        shell: pwsh
+        run: |
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+          if ($LASTEXITCODE -ne 0) { throw 'Reverse patch failed' }
           git diff --exit-code
-          if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }
+          if ($LASTEXITCODE -ne 0 -or (Test-Path 'magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs')) { throw 'Original sources not restored' }
