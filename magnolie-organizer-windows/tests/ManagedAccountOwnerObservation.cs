@@ -315,15 +315,16 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         ManagedComponentReadback.Matches(response, profile, pid, expectedRuntime, expectedAddons);
 
     private static async Task ObserveComponentsAsync(string phase, string runtime, string profile, string nativeHost,
-        (int Browser, int Host) previous, CancellationToken token)
+        (int Browser, int Host) previous, CancellationToken token, string? providerSource = null)
     {
         var expectedRuntime = ExpectedRuntime(runtime);
+        providerSource ??= runtime;
         var ids = new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", ThunderbirdBridge.ExtensionId };
         var expected = new Dictionary<string, string>(StringComparer.Ordinal);
         var originals = new[]
         {
-            Path.Combine(runtime, "magnolie-extensions", ids[0] + ".xpi"),
-            Path.Combine(runtime, "magnolie-extensions", ids[1] + ".xpi"),
+            Path.Combine(providerSource, "magnolie-extensions", ids[0] + ".xpi"),
+            Path.Combine(providerSource, "magnolie-extensions", ids[1] + ".xpi"),
             Path.Combine(Path.GetDirectoryName(ThunderbirdBridge.ManagedManifestPath)!, "Magnolie-Thunderbird.xpi")
         };
         for (var i = 0; i < ids.Length; i++)
@@ -580,6 +581,78 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         finally { await ManagedAccountRuntimeUpdater.StopAsync(); Directory.Delete(root, true); }
     }
 
+    // Exercise the real network/MAR staging path with a synthetic compatibility
+    // floor. The subsequently opened profile is separate and initially empty.
+    private static async Task<(string Runtime, string Profile)> ProbeMarStageAsync(
+        string package, string root, CancellationToken token)
+    {
+        Directory.CreateDirectory(root);
+        var floor = Path.Combine(root, "synthetic-floor");
+        var live = Path.Combine(root, "live-profile");
+        var cache = Path.Combine(root, "runtime-cache");
+        Directory.CreateDirectory(floor);
+        var compatibility = Path.Combine(floor, "compatibility.ini");
+        File.WriteAllText(compatibility, "[Compatibility]\nLastVersion=160.0\n");
+        var sentinel = Path.Combine(floor, "unchanged-fixture.txt");
+        File.WriteAllText(sentinel, "synthetic profile only");
+        var before = new[] { compatibility, sentinel }.Select(FileDigest).ToArray();
+        var files = new[] { "thunderbird.exe", "updater.exe", "application.ini", "runtime.json",
+            "magnolie-extensions/tbsync@jobisoft.de.xpi", "magnolie-extensions/eas4tbsync@jobisoft.de.xpi" };
+        var original = files.Select(name => FileDigest(Path.Combine(package, name))).ToArray();
+        var packaged = ManagedAccountRuntimeResolver.ReadCandidate(Path.Combine(package, "thunderbird.exe"), AccountRuntimeSource.Managed)
+            ?? throw new InvalidDataException("Expected signed base runtime.");
+        TestAssert.That(packaged.Build.Version == MozillaRuntimeBuild.Parse("158.0.1").Version,
+            "Unexpected base runtime.");
+        var ids = new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de" };
+        var expectedVersions = new[] { "5.3.9.4", "5.3.13.2" };
+        for (int i = 0; i < ids.Length; i++)
+            TestAssert.That(XpiVersion(Path.Combine(package, "magnolie-extensions", ids[i] + ".xpi"), ids[i])
+                == expectedVersions[i], "Unexpected candidate provider.");
+        var bounds = ManagedAccountRuntimeResolver.ProviderCompatibility(package);
+        TestAssert.That(bounds.All(x => x.Supports(MozillaRuntimeBuild.Parse("160.0").Version)) &&
+            bounds.All(x => !x.Supports(MozillaRuntimeBuild.Parse("162.0").Version)),
+            "Candidate compatibility must not be widened.");
+        var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(floor);
+        TestAssert.That(ManagedAccountRuntimePolicy.UpdateVersion("162.0", requirement, packaged.Build, bounds) == "160.0" &&
+            ManagedAccountRuntimeResolver.SelectExisting(floor, package, [], []) is null,
+            "Synthetic floor must require a different runtime.");
+        Console.WriteLine("272 REAL MAR BEGIN: 158.0.1 base, 160.0 synthetic floor, candidate provider bounds unchanged.");
+        try
+        {
+            await ManagedAccountRuntimeUpdater.StageAsync(floor, package, cache, token);
+        }
+        finally
+        {
+            TestAssert.That(before.SequenceEqual(new[] { compatibility, sentinel }.Select(FileDigest)) &&
+                Directory.GetFileSystemEntries(floor).Length == 2,
+                "Staging modified synthetic profile.");
+            TestAssert.That(original.SequenceEqual(files.Select(name => FileDigest(Path.Combine(package, name)))),
+                "Staging modified base runtime or provider sources.");
+            Console.WriteLine("272 REAL MAR INPUTS UNCHANGED");
+        }
+        var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(floor, package, false, token);
+        var selectedDirectory = Path.GetDirectoryName(selected.Executable)!;
+        TestAssert.That(SamePath(Path.GetDirectoryName(selectedDirectory), cache) &&
+            selected.Build.Version == MozillaRuntimeBuild.Parse("160.0").Version &&
+            selected.Build.BuildId > 0 && selected.Trusted &&
+            ManagedAccountRuntimeUpdater.IsAdmittedRunningRuntime(floor, package, selected.Executable, false),
+            "Actual staged cache not selected and admitted.");
+        var state = JsonNode.Parse(File.ReadAllText(Path.Combine(selectedDirectory, "magnolie-runtime.json")))!;
+        TestAssert.That(state["schema"]?.GetValue<int>() == 1 &&
+            state["build_id"]?.GetValue<long>() == selected.Build.BuildId &&
+            state["mar_sha512"]?.GetValue<string>() is { Length: 128 } &&
+            !Directory.EnumerateDirectories(cache, ".staging-*").Any(),
+            "Stage did not publish its own complete marker or left unfinished work.");
+        var next = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(live, package, false, token);
+        TestAssert.That(SamePath(next.Executable, selected.Executable) && !Directory.Exists(live),
+            "Fresh profile should select the completed cache without writing it.");
+        Console.WriteLine(new JsonObject { ["marStage"] = "selected", ["version"] = selected.Build.Version.ToString(),
+            ["buildId"] = selected.Build.BuildId, ["sha512"] = state["mar_sha512"]!.GetValue<string>(),
+            ["packageUnchanged"] = true, ["syntheticProfileUnchanged"] = true,
+            ["freshProfileStillAbsent"] = true }.ToJsonString());
+        return (selectedDirectory, live);
+    }
+
     internal static async Task<int> RunAsync(string runtime, string profile, string nativeHost)
     {
         // Dedicated fresh hosted runner only; InstallHost writes a per-user registry entry.
@@ -603,9 +676,14 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(8));
         if (Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FAILURE_PROBE") == "1")
             return await ProbeCacheFailureAsync(runtime, profile, deadline.Token);
-        var cacheMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FIXTURE") == "1";
+        var marMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_MAR_PROBE") == "1";
+        var cacheMode = marMode || Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FIXTURE") == "1";
         var packagedRuntime = runtime;
-        if (cacheMode)
+        if (marMode)
+        {
+            (runtime, profile) = await ProbeMarStageAsync(packagedRuntime, profile, deadline.Token);
+        }
+        else if (cacheMode)
         {
             (packagedRuntime, runtime) = PrepareCacheFixture(runtime, profile, deadline.Token);
         }
@@ -621,7 +699,7 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, packagedRuntime, nativeHost, ObserveStart);
             TestAssert.That(launcher > 0, "Cold launch not observed.");
             var cold = await ObserveAsync("cold", runtime, profile, nativeHost, launcher, deadline.Token);
-            await ObserveComponentsAsync("cold", runtime, profile, nativeHost, cold, deadline.Token);
+            await ObserveComponentsAsync("cold", runtime, profile, nativeHost, cold, deadline.Token, marMode ? packagedRuntime : null);
             int originalLauncher = launcher;
             if (cacheMode)
             {
@@ -636,7 +714,7 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             }
             TestAssert.That(launcher == originalLauncher, "Warm attach launched another process.");
             var again = await ObserveAsync("reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
-            await ObserveComponentsAsync("reconnect", runtime, profile, nativeHost, again, deadline.Token);
+            await ObserveComponentsAsync("reconnect", runtime, profile, nativeHost, again, deadline.Token, marMode ? packagedRuntime : null);
             TestAssert.That(cold == again, "Repeated pipe connection changed browser/host identity.");
             using var previousBrowser = Process.GetProcessById(cold.Browser);
             await ManagedInternetAccounts.StopAsync();
@@ -647,7 +725,7 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             await ManagedInternetAccounts.EnsureStartedAsync(deadline.Token, profile, packagedRuntime, nativeHost, ObserveStart);
             TestAssert.That(launcher > 0, "Warm launch not observed.");
             var warm = await ObserveAsync("warm", runtime, profile, nativeHost, launcher, deadline.Token);
-            await ObserveComponentsAsync("warm", runtime, profile, nativeHost, warm, deadline.Token);
+            await ObserveComponentsAsync("warm", runtime, profile, nativeHost, warm, deadline.Token, marMode ? packagedRuntime : null);
             originalLauncher = launcher;
             if (cacheMode)
             {
@@ -662,7 +740,7 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             }
             TestAssert.That(launcher == originalLauncher, "Repeated warm attach launched another process.");
             var warmAgain = await ObserveAsync("warm-reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
-            await ObserveComponentsAsync("warm-reconnect", runtime, profile, nativeHost, warmAgain, deadline.Token);
+            await ObserveComponentsAsync("warm-reconnect", runtime, profile, nativeHost, warmAgain, deadline.Token, marMode ? packagedRuntime : null);
             TestAssert.That(warm == warmAgain, "Warm repeated pipe connection changed browser/host identity.");
             Console.WriteLine("272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.");
             return 0;

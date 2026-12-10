@@ -1,4 +1,4 @@
-name: Review 272 native invalid cache fallback regression
+name: Review 272 actual MAR staging and provider start
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -9,7 +9,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 25
     env:
-      MAGNOLIE_272_CACHE_FAILURE_PROBE: '1'
+      MAGNOLIE_272_MAR_PROBE: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -34,16 +34,23 @@ jobs:
           $ErrorActionPreference = 'Stop'
           py -3.12 werkzeuge/account_runtime.py --output "$env:RUNNER_TEMP\owner-runtime" --cache "$env:RUNNER_TEMP\owner-downloads" --seven-zip 'C:\Program Files\7-Zip\7z.exe'
           if ($LASTEXITCODE -ne 0) { throw 'Pinned runtime preparation failed' }
-      - name: Observe packaged-runtime fallback with invalid cache roots
+      - name: Prepare temporary compatible provider generation from pinned sources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          py -3.12 patches/review-272-negative-wire-start-20261209/prepare-mar-providers.py "$env:RUNNER_TEMP\owner-runtime" "$env:RUNNER_TEMP\owner-downloads"
+          if ($LASTEXITCODE -ne 0) { throw 'Temporary provider build failed' }
+      - name: Real Mozilla MAR stage and fresh profile native provider readback
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $profile = Join-Path $env:RUNNER_TEMP ('fresh-272-' + [guid]::NewGuid().ToString('N'))
           $log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-owner-observation "$env:RUNNER_TEMP\owner-runtime" $profile "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")
           $log | Write-Output
-          if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 CACHE FALLBACK REGRESSION COMPLETE: 7 cases.')) { throw 'Cache fallback diagnosis incomplete' }
-          $cases = @($log | Where-Object { $_ -match '"cacheFailureCase":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          if ($cases.Count -ne 7 -or @($cases | Select-Object -ExpandProperty cacheFailureCase -Unique).Count -ne 7 -or @($cases | Where-Object { $_.fixtureUnchanged -and $_.packageUnchanged }).Count -ne 7) { throw 'Seven distinct unchanged-fixture cases required' }
-          if (@($cases | Where-Object { $_.outcome -eq 'package-selected' }).Count -ne 6 -or @($cases | Where-Object { $_.cacheFailureCase -eq 'owned-signed' -and $_.outcome -eq 'cache-selected' }).Count -ne 1 -or @($cases | Where-Object { $_.cacheFailureCase -eq 'unowned-signed' -and $_.cacheOnlyBlocked }).Count -ne 1) { throw 'Fallback and cache admission controls failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'Actual MAR or native start probe failed' }
+          $stage = @($log | Where-Object { $_ -match '"marStage":' } | ForEach-Object { $_ | ConvertFrom-Json })
+          $components = @($log | Where-Object { $_ -match '"componentPhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
+          if ($stage.Count -ne 1 -or $stage[0].marStage -ne 'selected' -or -not $stage[0].packageUnchanged -or -not $stage[0].syntheticProfileUnchanged) { throw 'Actual MAR stage evidence missing' }
+          if ($components.Count -ne 4 -or @($components | Where-Object { $_.runtimeVersion -eq '160.0' -and $_.addonVersions[0] -eq '5.3.9.4' -and $_.addonVersions[1] -eq '5.3.13.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter }).Count -ne 4) { throw 'Four native component observations required' }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }
