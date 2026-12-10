@@ -1,0 +1,55 @@
+name: Review 964 contact-copy measurement
+
+on:
+  push:
+    branches: ['codex/964-windows-test-measurement-20261210']
+
+permissions:
+  contents: read
+
+jobs:
+  measurement:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.4.4'
+      - name: Prepare existing timezone and German catalog assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD:magnolie-organizer/web/anwendung.js) -ne 'a00934c27315e2629cbde28ea9ecad9fcdcf03dd') { throw 'Linux product source differs' }
+          if ((git rev-parse HEAD:magnolie-organizer-windows/app/web/anwendung.js) -ne 'cf164c65c01d030362318268bafff98186797510') { throw 'Windows product source differs' }
+          choco install gettext --version=0.26.0 -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'gettext install failed' }
+          $env:PATH = (Join-Path $env:ProgramFiles 'gettext-iconv\bin') + ';' + $env:PATH
+          python magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer/web
+          if ($LASTEXITCODE -ne 0) { throw 'Linux timezone generation failed' }
+          python magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+          if ($LASTEXITCODE -ne 0) { throw 'Windows timezone generation failed' }
+          python magnolie-organizer/werkzeuge/po_zu_js.py de magnolie-organizer/po/de.po magnolie-organizer/web/i18n/de.js
+          if ($LASTEXITCODE -ne 0) { throw 'German catalog generation failed' }
+      - name: Install existing locked test dependencies
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency install failed' }
+      - name: Measure both real source roots under Node and Bun
+        shell: pwsh
+        env:
+          MAGNOLIE_964_EVIDENCE: ${{ runner.temp }}/contact-copy-964
+        run: |
+          node patches/review-964-contact-copy-measurement-20261210/run.cjs node bun
+          if ($LASTEXITCODE -ne 0) { throw 'Contact-copy measurement contract failed; inspect the retained report and logs' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: contact-copy-964-measurement
+          path: ${{ runner.temp }}/contact-copy-964/
+          if-no-files-found: warn
+          retention-days: 14
