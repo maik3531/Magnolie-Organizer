@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 3
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '8.0.408'
@@ -24,7 +25,7 @@ jobs:
           $src = 'magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs'
           $patch = 'patches/review-272-negative-wire-start-20261209/REGULAR-TRIGGER.patch'
           $expected = '6afddec2fe0b1e8b7e753e7024ee549d2d1e0504'
-          if ((git rev-parse HEAD^).Trim() -ne '736f049d1506b3e7f2dd54d01ba195f9ed312407') { throw 'Unexpected probe parent' }
+          if ((git rev-parse HEAD^).Trim() -ne '72786c8729ce03f7154490ff9edef31dc88f36ef' -or (git rev-parse HEAD~2).Trim() -ne '736f049d1506b3e7f2dd54d01ba195f9ed312407') { throw 'Unexpected probe ancestry' }
           if ((git rev-parse "HEAD:$src").Trim() -ne $expected) { throw 'Harness blob mismatch' }
           if ((git rev-parse "HEAD:$patch").Trim() -ne '0a1881bad05aa9b2a3b0727a936df7f55b2da9f5') { throw 'Patch blob mismatch' }
           # Use exact Git blob bytes, independent of Windows CRLF checkout conversion.
