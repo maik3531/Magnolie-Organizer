@@ -1,0 +1,19 @@
+2026-12-10T14:56:45.4461463Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +4f39e76bd193eab47a012b0f509cdb7cbb521039:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T14:56:51.2466267Z  * [new ref]         4f39e76bd193eab47a012b0f509cdb7cbb521039 -> origin/review/272-negative-wire-start-20261209
+2026-12-10T14:56:53.1997485Z 4f39e76bd193eab47a012b0f509cdb7cbb521039
+2026-12-10T14:58:26.4650430Z Build succeeded.
+2026-12-10T14:58:26.4650822Z     0 Warning(s)
+2026-12-10T14:58:26.4651086Z     0 Error(s)
+2026-12-10T14:58:53.7022109Z Build succeeded.
+2026-12-10T14:58:53.7022343Z     0 Warning(s)
+2026-12-10T14:58:53.7022526Z     0 Error(s)
+2026-12-10T14:59:28.4676913Z {"regularUpdatePhase":"cold-start","retryNotSuppressedBefore":true,"workerBefore":false,"workerAfter":true,"workerChanged":true,"metadataRequestStarts":1,"startMs":4059.0369,"observationMs":2000,"noObservedTrigger":false}
+2026-12-10T14:59:28.4679298Z {"pendingStage":"verified","version":"160.0","buildId":20261106235107,"sha512":"244c23200ed3a1afe6f341bf1a9d95732da23571d24d74eec191e365685b910ce1c79edad92f9e2d5f4ccb0adf4c7667314beb521b6638717f4c5fdb730f67e6","notAdmitted":true}
+2026-12-10T14:59:28.4680568Z {"fileUsersPhase":"trigger-cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T14:59:28.4682577Z {"phase":"trigger-cold","launchPid":3788,"browserPidReported":3788,"pipeHostPidKernel":7384,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":7384,"parent":3788,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3788,"parent":7736,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T14:59:28.4684559Z {"componentPhase":"trigger-cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T14:59:28.4685824Z {"regularUpdatePhase":"warm-attach","retryNotSuppressedBefore":true,"workerBefore":true,"workerAfter":true,"workerChanged":false,"metadataRequestStarts":0,"startMs":79.1932,"observationMs":2000,"noObservedTrigger":false}
+2026-12-10T14:59:28.4686717Z {"fileUsersPhase":"trigger-warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T14:59:28.4688312Z {"phase":"trigger-warm","launchPid":3788,"browserPidReported":3788,"pipeHostPidKernel":7384,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":7384,"parent":3788,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3788,"parent":7736,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T14:59:28.4690217Z {"componentPhase":"trigger-warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T14:59:28.4691595Z {"regularUpdateResult":"observed","controlMetadataRequestStarts":1,"noObservedTriggerBoth":false,"coldCheckCompleted":true,"warmDueRespected":true,"compatiblePendingNotAdmitted":true,"sameNativeIdentity":true,"packageUnchanged":true,"profileStopped":true}
