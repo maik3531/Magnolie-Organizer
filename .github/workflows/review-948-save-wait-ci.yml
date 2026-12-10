@@ -52,6 +52,15 @@ jobs:
             (Resolve-Path 'magnolie-organizer-windows/app/web').Path,
             (Resolve-Path 'magnolie-organizer/web').Path
           )
+          # The regular source archive generates these ignored assets before boot().
+          foreach ($root in $roots) {
+            py -3.12 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output "$root"
+            if ($LASTEXITCODE -ne 0) { throw 'Canonical timezone asset preparation failed' }
+            if (-not (Test-Path -LiteralPath (Join-Path $root 'normative-timezones.js'))) { throw 'Missing generated timezone bootstrap' }
+          }
+          $hashes = @($roots | ForEach-Object { (Get-FileHash -Algorithm SHA256 (Join-Path $_ 'normative-timezones.js')).Hash })
+          if ($hashes[0] -ne $hashes[1]) { throw 'Generated timezone assets differ' }
+          Write-Output "948 timezone bootstrap SHA256=$($hashes[0])"
           $candidateFailures = 0
           foreach ($variant in @('original','candidate')) {
             if ($variant -eq 'candidate') {
