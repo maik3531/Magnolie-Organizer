@@ -1,0 +1,19 @@
+CI 48444001593 / job 148802743775, checkout 5aba837f4822ec920493532cbaeeeaa6cd54295b; selected original log lines
+2026-12-10T00:55:45.0093369Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5aba837f4822ec920493532cbaeeeaa6cd54295b:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T00:55:50.4229973Z  * [new ref]         5aba837f4822ec920493532cbaeeeaa6cd54295b -> origin/review/272-negative-wire-start-20261209
+2026-12-10T00:55:52.5925078Z 5aba837f4822ec920493532cbaeeeaa6cd54295b
+2026-12-10T00:57:20.9789271Z   File "C:\Users\runneradmin\AppData\Local\Temp\magnolie-timezone-recipe-93e3498d834e4cf7a4a72dd2257f1edc\extracted\Synthetic-Timezone-Source\shared\magnolie-organizer\werkzeuge\zeitzonen_erzeugen.py", line 124, in <module>
+2026-12-10T00:57:20.9792561Z   File "C:\Users\runneradmin\AppData\Local\Temp\magnolie-timezone-recipe-93e3498d834e4cf7a4a72dd2257f1edc\extracted\Synthetic-Timezone-Source\shared\magnolie-organizer\werkzeuge\zeitzonen_erzeugen.py", line 120, in main
+2026-12-10T00:57:20.9795486Z   File "C:\Users\runneradmin\AppData\Local\Temp\magnolie-timezone-recipe-93e3498d834e4cf7a4a72dd2257f1edc\extracted\Synthetic-Timezone-Source\shared\magnolie-organizer\werkzeuge\zeitzonen_erzeugen.py", line 90, in generate
+2026-12-10T00:57:20.9799333Z   File "C:\Users\runneradmin\AppData\Local\Temp\magnolie-timezone-recipe-93e3498d834e4cf7a4a72dd2257f1edc\extracted\Synthetic-Timezone-Source\shared\magnolie-organizer\werkzeuge\zeitzonen_erzeugen.py", line 63, in build_assets
+2026-12-10T00:57:20.9800765Z     raise ValueError("Reviewed timezone input differs: " + name)
+2026-12-10T00:57:20.9801296Z ValueError: Reviewed timezone input differs: tzdb-2026egtz.json
+2026-12-10T00:57:21.0015089Z Cold timezone recipe passed: seven source inputs, both GUI bootstraps byte-exact, payload/license binding, tamper rejection and unchanged caller.
+2026-12-10T01:47:03.6276277Z CoreTests: 600/600 Gruppen bestanden.
+2026-12-10T01:47:38.0937318Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=76
+2026-12-10T01:49:59.7251826Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=4209
+2026-12-10T01:50:19.7256314Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=4091
+2026-12-10T01:51:10.8468532Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-c733965fe1a44540a542af579f01f5a4\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-10T01:51:11.9899740Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-c733965fe1a44540a542af579f01f5a4\standalone\Magnolie-Organizer-Windows-2.0.30\shared\magnolie-organizer\web
+2026-12-10T01:51:12.0186440Z TEST END mcp-sync-run.js: status=0, signal=none, error=none, elapsedMs=2934
+2026-12-10T01:56:59.7913250Z 155/157 test programs passed
