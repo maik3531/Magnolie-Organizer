@@ -339,7 +339,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
           rechtschreibung: true, linien: true, radRichtung: "up-earlier" },
         ansicht: "week",
         erinnerung: { an: true, vorlauf: 15, art: "both", verpasste: true,
-          wecken: false, stil: "magnolie", schulferienQuellen: [],
+          wecken: false, stil: "magnolie", schulferienQuellen: [], schulferienEinmal: false,
           jahrestage: { an: true, tage: 1, amTag: true, stunde: 8, autoAusblenden: false },
           protokoll: false, protokollVoreinstellung: 1 },
         adressen: { absender: "", karten: "auto", land: "Deutschland", landCode: "DE",
@@ -8834,6 +8834,13 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
         geaendert: N(t.geaendert), sync: !!t.sync, syncQuellen: Q(t.syncQuellen) };
       if (typeof normalisierterTermin.icsCalendarColor !== "string") delete normalisierterTermin.icsCalendarColor;
       normalisierterTermin.providerMetadaten = providerMetadaten;
+      if (t.schulferienUidUngueltig === true || [t.uid, t.icsSerienUid].some(value => value !== undefined && value !== null && value !== "" && !schulferienKennungGueltig(value)))
+        normalisierterTermin.schulferienUidUngueltig = true;
+      if (Object.prototype.hasOwnProperty.call(t, "schulferienPeriode")) {
+        const period = saubereSchulferienPeriode(t.schulferienPeriode);
+        normalisierterTermin.schulferienPeriode = period || (schulferienKennungGueltig(t.schulferienPeriode?.id)
+          ? { id: t.schulferienPeriode.id, von: null, bis: null } : null);
+      }
       if (!zusammenfassen) { d.termine.push(normalisierterTermin); continue; }
       const identitaet = terminIdentitaet(normalisierterTermin);
       const gruppe = termineNachIdentitaet.get(identitaet) || [];
@@ -9181,7 +9188,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
           { ferien: "school-holiday", "school-holiday": "school-holiday",
             feiertag: "public-holiday", "public-holiday": "public-holiday" },
           "public-holiday"),
-        ...feiertagMetadaten(f), ...feiertagHerkunft(f), region: S(f.region), regionName: S(f.regionName),
+        ...feiertagMetadaten(f), ...feiertagHerkunft(f), ...schulferienPeriodenMetadaten(f), region: S(f.region), regionName: S(f.regionName),
         country: /^[A-Z]{2}$/.test(S(f.country)) ? f.country : "", nationwide: f.nationwide === true,
         regions: Array.isArray(f.regions) ? [...new Set(f.regions.map(S).filter(wert => /^[A-Z0-9-]{1,64}$/.test(wert)))] : [] });
     }
@@ -9419,6 +9426,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     zw.wecken = !!er.wecken;
     zw.stil = er.stil === "system" ? "system" : "magnolie";
     zw.schulferienQuellen = saubereSchulferienQuellen(er.schulferienQuellen);
+    zw.schulferienEinmal = er.schulferienEinmal === true;
     const jt = (er.jahrestage && typeof er.jahrestage === "object")
       ? er.jahrestage : {};
     zw.jahrestage.an = jt.an === undefined ? true : !!jt.an;
@@ -15170,30 +15178,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ...["notifications", "anniversaries", "overview", "print"].flatMap(area => policy[area].groups)])
       .sort((a, b) => vergleicheStandardText(kontaktGruppenName(a), kontaktGruppenName(b)) || vergleicheStandardText(a, b));
   }
-  function gruppenAusschlussPruefer(bereich, art = "anniversary") {
-    const policy = saubererGruppenAusschluss(DATEN.einstellungen.adressen.gruppenAusschluss);
+  function gruppenAusschlussPruefer(bereich, art = "anniversary", daten = DATEN) {
+    const policy = saubererGruppenAusschluss(daten?.einstellungen?.adressen?.gruppenAusschluss);
     const rule = policy[bereich === "calendar" ? "overview" : bereich];
     if (!policy.enabled || !rule || !rule.groups.length && !rule.calendars.length || bereich === "calendar" && !rule.calendar) return () => false;
     if (art === "appointment" && !["appointments", "all"].includes(rule.scope) || art === "anniversary" && rule.scope === "appointments") return () => false;
     const groups = new Set(rule.groups.map(kontaktGruppenSchluessel));
-    const direkt = new Map(DATEN.kontakte.map(kontakt => [kontakt.id, kontakt])), aliase = new Map();
-    for (const kontakt of DATEN.kontakte) for (const id of kontakt.kontaktAliase?.ids || []) {
+    const direkt = new Map((Array.isArray(daten.kontakte) ? daten.kontakte : []).map(kontakt => [kontakt.id, kontakt])), aliase = new Map();
+    for (const kontakt of (Array.isArray(daten.kontakte) ? daten.kontakte : [])) for (const id of kontakt.kontaktAliase?.ids || []) {
       if (direkt.has(id)) continue;
       if (!aliase.has(id)) aliase.set(id, kontakt);
       else if (aliase.get(id) !== kontakt) aliase.set(id, null);
     }
-    const eltern = new Map(DATEN.kontakte.map(kontakt => [kontakt, kontakt])), kennungen = new Map();
+    const eltern = new Map((Array.isArray(daten.kontakte) ? daten.kontakte : []).map(kontakt => [kontakt, kontakt])), kennungen = new Map();
     const wurzel = kontakt => { let root = kontakt; while (eltern.get(root) !== root) root = eltern.get(root);
       while (eltern.get(kontakt) !== root) { const next = eltern.get(kontakt); eltern.set(kontakt, root); kontakt = next; } return root; };
-    for (const kontakt of DATEN.kontakte) for (const key of dublettenSchluessel(kontakt).filter(key => !key.startsWith("n:"))) {
+    for (const kontakt of (Array.isArray(daten.kontakte) ? daten.kontakte : [])) for (const key of dublettenSchluessel(kontakt).filter(key => !key.startsWith("n:"))) {
       if (kennungen.has(key)) eltern.set(wurzel(kontakt), wurzel(kennungen.get(key)));
       else kennungen.set(key, kontakt);
     }
-    const ausgeschlossen = new Set(DATEN.kontakte.filter(kontakt => kontaktGruppen(kontakt)
+    const ausgeschlossen = new Set((Array.isArray(daten.kontakte) ? daten.kontakte : []).filter(kontakt => kontaktGruppen(kontakt)
       .some(group => groups.has(kontaktGruppenSchluessel(group)))).map(wurzel));
     const kontaktAusgeschlossen = kontakt => ausgeschlossen.has(wurzel(kontakt));
     const resolve = id => direkt.get(id) || aliase.get(id);
-    const verknuepfte = DATEN.jahrestage.filter(item => item.kontaktId && resolve(item.kontaktId) && kontaktAusgeschlossen(resolve(item.kontaktId)));
+    const verknuepfte = (Array.isArray(daten.jahrestage) ? daten.jahrestage : []).filter(item => item.kontaktId && resolve(item.kontaktId) && kontaktAusgeschlossen(resolve(item.kontaktId)));
     return item => {
       if (art === "contact") return kontaktAusgeschlossen(item);
       if (art === "appointment") {
@@ -34158,11 +34166,342 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
   }
 
+  // Refs #161: exact source/period identity, independent of title, revision and
+  // corrected dates. SHA-256 is only a deterministic local identity here.
+  function schulferienKennungGueltig(value) {
+    if (!schulferienQuellenIdGueltig(value)) return false;
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff) {
+        const next = value.charCodeAt(++i);
+        if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      } else if (code >= 0xdc00 && code <= 0xdfff) return false;
+    }
+    return true;
+  }
+
+  function schulferienEinmalSchluessel(parts) {
+    if (!Array.isArray(parts) || !parts.every(part => part === "" || schulferienKennungGueltig(part))) return "";
+    const encoder = new TextEncoder(), text = parts.map(part => encoder.encode(part).length + ":" + part).join("");
+    const bytes = encoder.encode(text), length = (bytes.length + 9 + 63) & ~63;
+    const block = new Uint8Array(length); block.set(bytes); block[bytes.length] = 128;
+    const view = new DataView(block.buffer); view.setUint32(length - 4, bytes.length * 8);
+    const constants = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const hash = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const rotate = (value, bits) => (value >>> bits) | (value << (32 - bits)), words = new Uint32Array(64);
+    for (let offset = 0; offset < length; offset += 64) {
+      for (let i = 0; i < 16; i++) words[i] = view.getUint32(offset + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const a = words[i - 15], b = words[i - 2];
+        words[i] = words[i - 16] + (rotate(a, 7) ^ rotate(a, 18) ^ (a >>> 3)) + words[i - 7] +
+          (rotate(b, 17) ^ rotate(b, 19) ^ (b >>> 10));
+      }
+      let [a,b,c,d,e,f,g,h] = hash;
+      for (let i = 0; i < 64; i++) {
+        const first = (h + (rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25)) + ((e & f) ^ (~e & g)) + constants[i] + words[i]) | 0;
+        const second = ((rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h=g; g=f; f=e; e=(d+first)|0; d=c; c=b; b=a; a=(first+second)|0;
+      }
+      for (const [i,value] of [a,b,c,d,e,f,g,h].entries()) hash[i] = (hash[i] + value) >>> 0;
+    }
+    return "school-holiday-once:" + hash.map(value => value.toString(16).padStart(8, "0")).join("");
+  }
+
+  function schulferienNativeAuswahl(item, daten) {
+    const ort = daten?.einstellungen?.ort;
+    if (!ort || ort.ferien === false || !/^[A-Z]{2}$/.test(item.country || "") ||
+      item.country !== ort.land || !feiertagRegionsformGueltig(item, item.country)) return false;
+    if (item.nationwide === true || ort.alleRegionen === true) return true;
+    return typeof ort.region === "string" && !!ort.region && feiertagRegionen(item)
+      .some(code => kalenderGebietGiltIn(item.country, code, ort.region, "school-holiday"));
+  }
+
+  function schulferienRohEigenschaften(item) {
+    const result = []; let depth = 0;
+    for (const line of Array.isArray(item.icsRoundtrip) ? item.icsRoundtrip : []) {
+      if (typeof line !== "string") continue;
+      const property = icsEigenschaft(line); if (!property) continue;
+      if (["BEGIN", "END"].includes(property.name)) {
+        if (!["VEVENT", "VTODO"].includes(property.wert)) depth = Math.max(0, depth + (property.name === "BEGIN" ? 1 : -1));
+      } else if (!depth) result.push(property);
+    }
+    return result;
+  }
+
+  function schulferienTerminUid(item) {
+    if (item.icsSerienUid !== undefined && item.icsSerienUid !== null && item.icsSerienUid !== "")
+      return schulferienKennungGueltig(item.icsSerienUid) ? item.icsSerienUid : null;
+    const raw = schulferienRohEigenschaften(item).filter(property => property.name === "UID");
+    if (raw.length) {
+      const values = [...new Set(raw.map(property => icsWert(property.wert)))];
+      return values.length === 1 && schulferienKennungGueltig(values[0]) ? values[0] : null;
+    }
+    return schulferienKennungGueltig(item.uid) ? item.uid : null;
+  }
+
+  function schulferienGanztag(item) {
+    if (!item || [item.zeit, item.endZeit].some(value => value !== undefined && value !== null && value !== "") ||
+      !gueltigesISO(item.datum) || item.icsStatus && String(item.icsStatus).toUpperCase() === "CANCELLED") return false;
+    const properties = schulferienRohEigenschaften(item);
+    if (properties.some(property => property.name === "STATUS" && property.wert.toUpperCase() === "CANCELLED")) return false;
+    // DATE-TIME or malformed DATE source values cannot become all-day alarms
+    // merely because an old projection supplied empty time fields.
+    return !properties.some(property => ["DTSTART", "DTEND", "RECURRENCE-ID"].includes(property.name) &&
+      (property.params.VALUE?.toUpperCase() !== "DATE" || !/^\d{8}$/.test(property.wert)));
+  }
+
+  function schulferienHerkunftVorhanden(value) {
+    return ["sourceId", "sourceRecordId", "sourceRevision", "sourceScope"].some(field =>
+      value[field] !== undefined && value[field] !== null && value[field] !== "");
+  }
+
+  function schulferienHerkunft(value) {
+    if (!schulferienKennungGueltig(value.sourceId) || !schulferienKennungGueltig(value.sourceRecordId) ||
+      typeof value.sourceScope !== "string" || value.sourceScope !== "" && !schulferienKennungGueltig(value.sourceScope) ||
+      typeof value.sourceRevision !== "string" || !/^[a-f0-9]{64}$/.test(value.sourceRevision)) return null;
+    return { sourceId: value.sourceId, sourceRecordId: value.sourceRecordId,
+      sourceScope: value.sourceScope, sourceRevision: value.sourceRevision };
+  }
+
+  function schulferienPerioden(daten = DATEN, ab, bis) {
+    if (daten?.einstellungen?.erinnerung?.schulferienEinmal !== true) return [];
+    const lower = Number.isFinite(ab) ? ab : Date.now() - 4 * 86400000;
+    const upper = Number.isFinite(bis) ? bis : Date.now() + 370 * 86400000;
+    if (upper < lower) return [];
+    const periods = new Map(), conflicts = new Set(), occurrenceBases = new Map();
+    const add = (key, von, ende, name, vertraulich = false) => {
+      if (!key) return;
+      if (!gueltigesISO(von) || !gueltigesISO(ende) || ende < von) { conflicts.add(key); return; }
+      const previous = periods.get(key);
+      if (previous && (previous.von !== von || previous.bis !== ende)) { conflicts.add(key); return; }
+      if (previous) { previous.vertraulich = previous.vertraulich || vertraulich; return; }
+      periods.set(key, { key, von, bis: ende, name: typeof name === "string" ? name : "", vertraulich: !!vertraulich });
+    };
+    for (const item of Array.isArray(daten.feiertage) ? daten.feiertage : []) {
+      if (!item || item.art !== "school-holiday" || item.providerType !== "School" ||
+        item.temporalScope !== "FullDay" || item.schulferienHerkunftUngueltig === true || !schulferienNativeAuswahl(item, daten)) continue;
+      const origin = schulferienHerkunft(item);
+      if (schulferienHerkunftVorhanden(item) && !origin) continue;
+      const provider = origin?.sourceId || "openholidays";
+      const id = origin?.sourceRecordId || item.ferienPeriodenId;
+      if (!schulferienKennungGueltig(id)) continue;
+      const key = schulferienEinmalSchluessel(["v1", "native", provider, item.country, origin?.sourceScope || "", id]);
+      if (item.schulferienZeitraumUngueltig === true) { conflicts.add(key); continue; }
+      add(key, item.von, item.bis, item.name, item.vertraulich);
+    }
+    const selected = schulferienQuellenPruefer(daten), excluded = gruppenAusschlussPruefer("notifications", "appointment", daten);
+    const items = (Array.isArray(daten.termine) ? daten.termine : []).filter(item => item && selected(item) && !excluded(item));
+    const sourceGroups = new Map();
+    for (const item of items) {
+      const source = schulferienQuelle(item), identity = JSON.stringify(source && [source.feld, source.id]);
+      if (!sourceGroups.has(identity)) sourceGroups.set(identity, []);
+      // Reconciliation carries only raw properties into THISANDFUTURE. Add a
+      // local privacy property so a private override cannot expose its title.
+      sourceGroups.get(identity).push(item.vertraulich === true ? { ...item,
+        icsRoundtrip: [...(Array.isArray(item.icsRoundtrip) ? item.icsRoundtrip : []).filter(line =>
+          typeof line !== "string" || !/^CLASS[;:]/i.test(line)), "CLASS:PRIVATE"] } : item);
+    }
+    for (const item of [...sourceGroups.values()].flatMap(group => icsSerienAbstimmen(group))) {
+      if (!schulferienGanztag(item) || item.schulferienUidUngueltig === true) continue;
+      const source = schulferienQuelle(item);
+      if (!source || !schulferienKennungGueltig(source.id)) continue;
+      const prefix = ["v1", "import", source.feld, source.id];
+      const isPrivate = value => value.vertraulich === true || schulferienRohEigenschaften(value).some(property =>
+        property.name === "CLASS" && ["PRIVATE", "CONFIDENTIAL"].includes(property.wert.toUpperCase()));
+      const privateSource = isPrivate(item);
+      if (Object.prototype.hasOwnProperty.call(item, "schulferienPeriode")) {
+        const rawPeriod = item.schulferienPeriode;
+        if (!schulferienKennungGueltig(rawPeriod?.id)) continue;
+        const key = schulferienEinmalSchluessel([...prefix, "period", rawPeriod.id, ""]);
+        const period = saubereSchulferienPeriode(rawPeriod);
+        if (!period || istWiederkehrend(item) || (item.icsRoundtrip || []).some(line => typeof line === "string" && /^RECURRENCE-ID[;:]/i.test(line)) ||
+          period.von > item.datum || item.datum > period.bis || item.endDatum &&
+          (!gueltigesISO(item.endDatum) || item.endDatum < item.datum || item.endDatum > period.bis)) {
+          conflicts.add(key); continue;
+        }
+        try {
+          const first = Date.parse(item.datum + "T00:00:00Z"), actual = icsQuelle(item)
+            ? icsExpansion(item, first - 86400000, first + 86400000) : [item];
+          if (actual.length !== 1 || !schulferienGanztag(actual[0]) || actual[0].datum < period.von ||
+            (actual[0].endDatum || actual[0].datum) > period.bis) { conflicts.add(key); continue; }
+        } catch (_error) { conflicts.add(key); continue; }
+        add(key, period.von, period.bis, item.titel, privateSource);
+        continue;
+      }
+      const uid = schulferienTerminUid(item); if (!uid) continue;
+      const base = schulferienEinmalSchluessel([...prefix, "uid", uid, ""]);
+      const raw = Array.isArray(item.icsRoundtrip) ? item.icsRoundtrip : [];
+      const recurrence = raw.find(line => typeof line === "string" && /^RECURRENCE-ID[;:]/i.test(line));
+      const repeating = istWiederkehrend(item) || !!recurrence;
+      if (!gueltigesISO(item.endDatum) || item.endDatum <= item.datum) { conflicts.add(base); continue; }
+      let occurrences;
+      try {
+        if (icsQuelle(item)) occurrences = icsExpansion(item, lower - 86400000, upper + 86400000) || [];
+        else if (repeating) {
+          occurrences = [];
+          const duration = gueltigesISO(item.endDatum) ? Date.parse(item.endDatum + "T00:00:00Z") - Date.parse(item.datum + "T00:00:00Z") : 0;
+          const from = new Date(lower - 86400000).toISOString().slice(0, 10), through = new Date(upper + 86400000).toISOString().slice(0, 10);
+          for (let day = Date.parse(from + "T00:00:00Z"); day <= Date.parse(through + "T00:00:00Z"); day += 86400000) {
+            const date = new Date(day).toISOString().slice(0, 10);
+            if (!(item.icsAusnahmen || []).includes(date) && wiederholungTrifft(item, date))
+              occurrences.push({ ...item, datum: date, endDatum: new Date(day + duration).toISOString().slice(0, 10), icsOccurrence: day });
+          }
+        } else occurrences = [item];
+      } catch (_error) { conflicts.add(base); continue; }
+      for (const occurrence of occurrences) {
+        if (!schulferienGanztag(occurrence) || !gueltigesISO(occurrence.endDatum) || occurrence.endDatum <= occurrence.datum) { conflicts.add(base); continue; }
+        let original = "";
+        if (repeating) {
+          const originalRaw = recurrence && /:(\d{4})(\d{2})(\d{2})$/.exec(recurrence);
+          original = originalRaw ? originalRaw.slice(1).join("-") : !recurrence && Number.isFinite(occurrence.icsOccurrence)
+            ? new Date(occurrence.icsOccurrence).toISOString().slice(0, 10) : "";
+          if (!gueltigesISO(original)) continue;
+        }
+        const key = repeating ? schulferienEinmalSchluessel(["v1", "occurrence", base, original]) : base;
+        if (repeating) occurrenceBases.set(key, base);
+        add(key, occurrence.datum, occurrence.endDatum, occurrence.titel, privateSource || isPrivate(occurrence));
+      }
+    }
+    return [...periods.values()].filter(period => !conflicts.has(period.key) && !conflicts.has(occurrenceBases.get(period.key)) &&
+      Date.parse(period.von + "T12:00:00Z") >= lower - 86400000 && Date.parse(period.von + "T12:00:00Z") <= upper + 86400000);
+  }
+
+  function saubereSchulferienPeriode(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value) ||
+      !schulferienKennungGueltig(value.id) || !gueltigesISO(value.von) ||
+      !gueltigesISO(value.bis) || value.bis < value.von) return null;
+    return { id: value.id, von: value.von, bis: value.bis };
+  }
+
+  function schulferienPeriodenMetadaten(value, neuerImport = false) {
+    if (!value || typeof value !== "object") return {};
+    const result = {}, origin = schulferienHerkunft(value);
+    if (Object.prototype.hasOwnProperty.call(value, "ferienPeriodenId"))
+      result.ferienPeriodenId = schulferienKennungGueltig(value.ferienPeriodenId) ? value.ferienPeriodenId : null;
+    if (origin) Object.assign(result, origin);
+    if (!neuerImport && value.schulferienHerkunftUngueltig === true || schulferienHerkunftVorhanden(value) && !origin)
+      result.schulferienHerkunftUngueltig = true;
+    // Display compatibility may repair a missing/invalid end to the first day.
+    // Preserve that loss of evidence so saving cannot authorize a once alarm.
+    if (!neuerImport && value.schulferienZeitraumUngueltig === true ||
+      (origin || Object.prototype.hasOwnProperty.call(value, "ferienPeriodenId")) &&
+      (!gueltigesISO(value.von) || !gueltigesISO(value.bis) || value.bis < value.von))
+      result.schulferienZeitraumUngueltig = true;
+    return result;
+  }
+
+  function baueSchulferienEinmalAuswahl(wurzel) {
+    const auswahl = el("fieldset", "gruppen-ausschluss-auswahl"), book = DATEN;
+    const hak = eingabe("checkbox", ""); hak.id = "erinnerung-schulferien-einmal";
+    hak.checked = DATEN.einstellungen.erinnerung.schulferienEinmal === true;
+    const label = el("label", "hak");
+    label.append(hak, document.createTextNode(" " + _("Once per school holiday period")));
+    auswahl.append(el("legend", null, _("School holidays")), label,
+      el("p", "einst-hinweis", _("Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period.")));
+    hak.addEventListener("change", () => {
+      if (DATEN !== book || gesperrt) return;
+      DATEN.einstellungen.erinnerung.schulferienEinmal = hak.checked;
+      planeSpeichern(); speichereJetzt(); pruefeErinnerungen(true);
+    });
+    wurzel.append(auswahl);
+  }
+
+  function schulferienTageszeilen(quelle, daten = DATEN) {
+    if (!quelle || !schulferienKennungGueltig(quelle.id)) return [];
+    const selected = schulferienQuellenPruefer(daten);
+    return (Array.isArray(daten.termine) ? daten.termine : []).filter(item => {
+      const source = schulferienQuelle(item);
+      return source && source.feld === quelle.feld && source.id === quelle.id && selected(item) &&
+        schulferienGanztag(item) && !istWiederkehrend(item) &&
+        !(item.icsRoundtrip || []).some(line => typeof line === "string" && /^RECURRENCE-ID[;:]/i.test(line)) &&
+        (!item.endDatum || item.endDatum === item.datum);
+    });
+  }
+
+  function setzeSchulferienTagesperiode(quelle, von, bis, periodenId = "", entfernen = false) {
+    const all = schulferienTageszeilen(quelle), existing = all.filter(item => saubereSchulferienPeriode(item.schulferienPeriode)?.id === periodenId);
+    if (periodenId && (!schulferienKennungGueltig(periodenId) || !existing.length)) return false;
+    if (entfernen) {
+      if (!periodenId) return false;
+      for (const item of existing) delete item.schulferienPeriode;
+      return true;
+    }
+    if (!gueltigesISO(von) || !gueltigesISO(bis) || bis < von) return false;
+    const chosen = all.filter(item => von <= item.datum && item.datum <= bis);
+    if (!chosen.length || chosen.some(item => {
+      const current = saubereSchulferienPeriode(item.schulferienPeriode);
+      return current && current.id !== periodenId;
+    })) return false;
+    const period = { id: periodenId || uid(), von, bis };
+    // The explicit date choice can adjust one existing period. Keep its stable
+    // identity and detach only excluded daily rows, never delete calendar data.
+    for (const item of existing) delete item.schulferienPeriode;
+    for (const item of chosen) item.schulferienPeriode = { ...period };
+    return true;
+  }
+
+  function oeffneSchulferienTagesperiode(quelle) {
+    const book = DATEN, all = schulferienTageszeilen(quelle);
+    if (gesperrt || !all.length) return;
+    schliesseVorhandenesModal("schulferien-periode-dialog");
+    const overlay = el("div", "eingabe-schleier"), dialog = el("section", "eingabe-dialog");
+    overlay.id = "schulferien-periode-dialog";
+    const close = () => { beendeModal(overlay); overlay.remove(); };
+    const groups = new Map();
+    for (const item of all) {
+      const period = saubereSchulferienPeriode(item.schulferienPeriode);
+      if (period && !groups.has(period.id)) groups.set(period.id, period);
+    }
+    const selector = auswahlFeld([["", _("New")], ...[...groups.values()].map(period =>
+      [period.id, fmtPunkt(period.von) + " – " + fmtPunkt(period.bis)])], "");
+    selector.id = "schulferien-periode-auswahl";
+    const from = eingabe("date", ""), through = eingabe("date", "");
+    from.id = "schulferien-periode-von"; through.id = "schulferien-periode-bis";
+    const message = el("p", "einst-hinweis"), preview = el("p", "einst-hinweis");
+    dialog.append(el("h2", null, _("Group daily entries into a holiday period")),
+      el("p", "einst-hinweis", _("Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity.")),
+      formZeile(_("Period"), selector), formZeile(_("From"), from), formZeile(_("To"), through), preview, message);
+    const dates = () => {
+      const von = datumswert(from), bis = datumswert(through);
+      const selected = all.filter(item => von && bis && von <= item.datum && item.datum <= bis);
+      preview.textContent = selected.map(item => fmtPunkt(item.datum) + ": " + item.titel).slice(0, 12).join(" · ");
+      if (selected.length > 12) preview.textContent += " … (" + selected.length + ")";
+      return [von, bis];
+    };
+    const buttons = el("div", "knopfreihe");
+    const apply = entfernen => {
+      if (DATEN !== book || gesperrt) return close();
+      const [von, bis] = dates();
+      if (!setzeSchulferienTagesperiode(quelle, von, bis, selector.value, entfernen)) {
+        message.textContent = _("No daily entries match this period, or it overlaps another period."); return;
+      }
+      planeSpeichern(); speichereJetzt(); pruefeErinnerungen(true); close();
+    };
+    const remove = knopf(_("Remove"), "", () => apply(true)); remove.disabled = true;
+    const save = knopf(_("Save"), "", () => apply(false)); save.id = "schulferien-periode-speichern";
+    buttons.append(knopf(_("Cancel"), "", close), remove, save); dialog.append(buttons);
+    selector.addEventListener("change", () => {
+      const period = groups.get(selector.value);
+      setzeDatumswert(from, period?.von || ""); setzeDatumswert(through, period?.bis || "");
+      remove.disabled = !period; message.textContent = ""; dates();
+    });
+    from.addEventListener("input", dates); through.addEventListener("input", dates);
+    overlay.append(dialog); document.body.append(overlay);
+    registriereModal(overlay, dialog, { schliessen: close, anfang: selector });
+  }
+
   function baueSchulferienQuellenAuswahl(wurzel) {
     const auswahl = el("fieldset", "gruppen-ausschluss-auswahl");
     auswahl.id = "erinnerung-schulferien-quellen";
     auswahl.append(el("legend", null, _("Imported school holiday calendars")), el("p", "einst-hinweis",
-      _("Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected.")));
+      _("Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected.")));
     const quellen = new Map(), ausgeschlossen = schulferienQuellenPruefer();
     for (const termin of DATEN.termine) {
       const quelle = schulferienQuelle(termin); if (!quelle) continue;
@@ -34194,6 +34533,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         planeSpeichern(); speichereJetzt(); pruefeErinnerungen(true);
       });
       auswahl.append(label);
+      const group = knopf(_("Group daily entries into a holiday period"), "klein", () => oeffneSchulferienTagesperiode(quelle));
+      group.dataset.schulferienPeriodenQuelle = key;
+      const refresh = () => { group.disabled = !hak.checked || !schulferienTageszeilen(quelle).length; };
+      hak.addEventListener("change", refresh); refresh(); auswahl.append(group);
     }
     wurzel.append(auswahl);
   }
@@ -34394,6 +34737,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           "version.")));
     }
     wurzel.append(ab);
+    baueSchulferienEinmalAuswahl(wurzel);
     baueSchulferienQuellenAuswahl(wurzel);
   }
 
@@ -44595,9 +44939,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     const sourceIdentity = item => {
       const source = feiertagHerkunft(item), geo = geography(item);
-      return source.sourceId && geo.known && item.country === geo.nation ? JSON.stringify([
+      if (!geo.known || item.country !== geo.nation) return "";
+      if (source.sourceId) return JSON.stringify([
         source.sourceId, source.sourceRecordId, geo.nation, zeilenArt(item), source.sourceScope, item.nationwide === true
-      ]) : "";
+      ]);
+      // A native provider period can change its dates or translated name. Match
+      // its actual identity and requested geography before replacing that row.
+      return zeilenArt(item) === "school-holiday" && schulferienKennungGueltig(item.ferienPeriodenId)
+        ? JSON.stringify(["openholidays-period", geo.nation, item.ferienPeriodenId, item.nationwide === true]) : "";
     };
     const sourceUpdates = new Map(), sourceIds = new Map();
     for (const item of rows) {
@@ -44628,7 +44977,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     const family = item => JSON.stringify([item.von, item.bis, baseName(item), item.art,
       feiertagLand(item), item.nationwide === true, feiertagQuelltyp(item), item.temporalScope || "FullDay", item.comment || "",
-      feiertagHerkunft(item)]);
+      feiertagHerkunft(item), schulferienPeriodenMetadaten(item)]);
     const identity = item => {
       const geo = geography(item);
       // Unknown/free-text geography is not equivalent to a missing region.
@@ -44648,7 +44997,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (!item || !gueltigesISO(item.von) || !item.name) continue;
       let clean = { id: uid(), von: item.von, bis: gueltigesISO(item.bis) && item.bis >= item.von ? item.bis : item.von, name: String(item.name),
         art: enumWert(item.art, { ferien: "school-holiday", "school-holiday": "school-holiday", feiertag: "public-holiday", "public-holiday": "public-holiday" }, "public-holiday"),
-        ...feiertagMetadaten(item), ...feiertagHerkunft(item), region: String(item.region || ""), regionName: String(item.regionName || ""), country: /^[A-Z]{2}$/.test(item.country || "") ? item.country : country,
+        ...feiertagMetadaten(item), ...feiertagHerkunft(item), ...schulferienPeriodenMetadaten(item, true), region: String(item.region || ""), regionName: String(item.regionName || ""), country: /^[A-Z]{2}$/.test(item.country || "") ? item.country : country,
         nationwide: item.nationwide === true, regions: Array.isArray(item.regions) ? [...new Set(item.regions.map(S).filter(code => /^[A-Z0-9-]{1,64}$/.test(code)))] : [] };
       if (schulgruppe && clean.art === "school-holiday" && !clean.nationwide) clean = withRegions(clean, [region]);
       const priorSourceId = sourceIds.get(JSON.stringify([sourceIdentity(clean), geography(clean).codes.slice().sort()]));
@@ -45790,6 +46139,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     saubereSchulferienQuellen,
     schulferienQuellenPruefer,
     baueSchulferienQuellenAuswahl,
+    saubereSchulferienPeriode,
+    schulferienPerioden,
+    schulferienEinmalSchluessel,
+    schulferienKennungGueltig,
+    schulferienNativeAuswahl,
+    schulferienTageszeilen,
+    setzeSchulferienTagesperiode,
+    oeffneSchulferienTagesperiode,
+    wendeFeiertageDatenAn,
+    schulferienPeriodenMetadaten,
+    baueSchulferienEinmalAuswahl,
     erinnerungsdienstOptionen,
     starteSchulferienImport,
     meldeErinnerung: meldeErinnerung,

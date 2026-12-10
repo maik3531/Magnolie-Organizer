@@ -9561,3 +9561,35 @@ msgstr "Geltungsbereich des Kalenders"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Wähle eine Region oder einen Kalender-Geltungsbereich, um regionale Feiertage anzuwenden."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Schulferien"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Einmal pro Ferienzeitraum erinnern"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Am ersten Tag einmal vor 08:00 Uhr mit dem eingestellten Erinnerungsvorlauf erinnern. Importierte Kalender müssen unten ausgewählt werden. Einzelne Tageszeilen benötigen eine ausdrücklich zugeordnete Ferienperiode."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Tageszeilen zu einem Ferienzeitraum zusammenfassen"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Wählen Sie die Daten der Tageszeilen aus diesem Kalender. Bearbeiten Sie einen vorhandenen Zeitraum, damit dessen Einmalalarm erhalten bleibt."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Für diesen Zeitraum gibt es keine passenden Tageszeilen, oder er überschneidet sich mit einem anderen Zeitraum."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Wählen Sie nur Kalender aus, die ausschließlich Schulferien enthalten. Ihre täglichen Terminerinnerungen sind abgeschaltet; es gilt der optionale Zeitraumalarm oben. Gemischte Kalender bleiben unmarkiert."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Der Erinnerungsstatus konnte nicht gespeichert oder gelesen werden. Erinnerungen an Schulferien bleiben ausgesetzt."

@@ -9403,3 +9403,35 @@ msgstr "Kalenderens anvendelsesområde"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Vælg en region eller et anvendelsesområde for kalenderen for at anvende regionale helligdage."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Skoleferier"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Én påmindelse pr. skoleferieperiode"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Påmind én gang før kl. 08:00 på den første dag med den valgte varslingstid. Vælg importerede kalendere nedenfor. Daglige poster skal udtrykkeligt tildeles en periode."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Saml daglige poster til en ferieperiode"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Vælg datoerne for de daglige poster i denne kalender. Rediger en eksisterende periode for at bevare dens engangspåmindelse."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Ingen daglige poster passer til denne periode, eller den overlapper en anden periode."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Vælg kun kalendere, der udelukkende indeholder skoleferier. Deres daglige aftalealarmer er deaktiveret; den valgfrie periodepåmindelse ovenfor gælder. Lad blandede kalendere være fravalgt."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Påmindelsernes status kunne ikke gemmes eller læses. Påmindelser om skoleferier forbliver sat på pause."

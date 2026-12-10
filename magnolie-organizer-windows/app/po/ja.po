@@ -9310,3 +9310,35 @@ msgstr "カレンダーの適用範囲"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "地域の祝日を適用するには、地域またはカレンダーの適用範囲を選択してください。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "学校の休暇"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "休暇期間ごとに1回通知する"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "初日の08:00より設定した予告時間だけ前に1回通知します。取り込んだカレンダーは下で選択してください。日ごとの項目には期間を明示的に割り当てる必要があります。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "日ごとの項目を1つの休暇期間にまとめる"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "このカレンダーの日ごとの項目が含まれる日付を選択してください。既存の期間を編集すると、1回限りの通知の識別情報が維持されます。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "この期間に該当する日ごとの項目がないか、別の期間と重なっています。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "学校の休暇だけを含むカレンダーを選択してください。日々の予定アラームは無効となり、上の任意の期間通知が適用されます。混在するカレンダーは選択しないでください。"
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "通知の状態を保存または読み込めませんでした。学校の休暇の通知は停止したままです。"

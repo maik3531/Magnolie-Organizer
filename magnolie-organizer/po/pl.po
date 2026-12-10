@@ -11149,3 +11149,35 @@ msgstr "Plik kalendarza ferii szkolnych (.ics/.vcs/.lcs) …"
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "The school holiday calendar has no unambiguous source identity."
 msgstr "Nie można jednoznacznie ustalić źródła kalendarza ferii szkolnych."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Ferie szkolne"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Jedno przypomnienie na okres ferii"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Przypomnij raz przed 08:00 pierwszego dnia, z ustawionym wyprzedzeniem. Wybierz importowane kalendarze poniżej. Dzienne wpisy wymagają jawnego przypisania do okresu."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Połącz dzienne wpisy w okres ferii"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Wybierz daty dziennych wpisów z tego kalendarza. Zmień istniejący okres, aby zachować jego jednorazowe przypomnienie."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Brak dziennych wpisów dla tego okresu lub nakłada się on na inny okres."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Wybierz tylko kalendarze zawierające wyłącznie ferie szkolne. Ich codzienne alarmy są wyłączone; obowiązuje opcjonalne przypomnienie na okres powyżej. Pozostaw kalendarze mieszane niezaznaczone."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Nie udało się zapisać lub odczytać stanu przypomnień. Przypomnienia o feriach szkolnych pozostają wstrzymane."

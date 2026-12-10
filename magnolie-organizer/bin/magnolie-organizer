@@ -7980,7 +7980,7 @@ ERINNERUNG_AUFGABE_FELDER = (
 ERINNERUNG_JAHRESTAG_FELDER = ("id", "uid", "name", "datum", "typ")
 ERINNERUNG_EINSTELLUNG_FELDER = (
     "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "protokoll",
-    "protokollVoreinstellung")
+    "protokollVoreinstellung", "schulferienEinmal")
 ERINNERUNG_JAHRESTAG_EINSTELLUNG_FELDER = ("an", "tage", "amTag", "stunde", "autoAusblenden")
 
 
@@ -8330,6 +8330,327 @@ def schulferien_quellen_pruefer(daten):
     return ausgeschlossen
 
 
+SCHULFERIEN_EINMAL_PREFIX = "school-holiday-once:"
+
+
+def _schulferien_id_gueltig(wert):
+    # Identity strings are exact Unicode scalar values. Never normalize a
+    # source, repair a malformed stronger ID, or use a title as an identity.
+    return schulferien_quellen_id_gueltig(wert) and not re.search(r"[\ud800-\udfff]", wert)
+
+
+def schulferien_einmal_id(teile):
+    roh = b"".join(str(len(wert.encode("utf-8"))).encode("ascii") + b":" +
+                   wert.encode("utf-8") for wert in teile)
+    return SCHULFERIEN_EINMAL_PREFIX + hashlib.sha256(roh).hexdigest()
+
+
+def _schulferien_zeitraum(von, bis):
+    return (_ist_iso(von) and _ist_iso(bis) and von.isascii() and bis.isascii()
+            and von <= bis)
+
+
+def _schulferien_gebiet(eintrag, ort):
+    land = eintrag.get("country")
+    if (not isinstance(land, str) or not re.fullmatch(r"[A-Z]{2}", land)
+            or ort.get("land") != land or ort.get("ferien") is False):
+        return False
+    roh = eintrag.get("regions")
+    if roh is not None and (not isinstance(roh, list) or
+            any(not isinstance(code, str) or not re.fullmatch(r"[A-Z0-9-]{1,64}", code) for code in roh)):
+        return False
+    if not roh:
+        region = eintrag.get("region", "")
+        if not isinstance(region, str):
+            return False
+        roh = region.split(",") if region else []
+        if any(not re.fullmatch(r"[A-Z0-9-]{1,64}", code) for code in roh):
+            return False
+    def norm(code):
+        return code if "-" in code else land + "-" + code
+    codes = [norm(code) for code in roh]
+    if any(not code.startswith(land + "-") for code in codes):
+        return False
+    if eintrag.get("nationwide") is True or ort.get("alleRegionen") is True:
+        return True
+    ziel = ort.get("region")
+    if not isinstance(ziel, str) or not re.fullmatch(r"[A-Z0-9-]{1,64}", ziel):
+        return False
+    ziel = norm(ziel)
+    if not ziel.startswith(land + "-"):
+        return False
+    from magnolie_holiday_catalog_data import PROVIDER_REGION_PARENTS
+    eltern = PROVIDER_REGION_PARENTS.get(land, {}).get(ziel, [])
+    return any(code == ziel or code in eltern for code in codes)
+
+
+def _schulferien_uid(termin):
+    uid = termin.get("icsSerienUid")
+    if uid not in (None, ""):
+        return uid if _schulferien_id_gueltig(uid) else None
+    werte = [wert for name, _params, wert in ics_properties(termin.get("icsRoundtrip")) if name == "UID"]
+    if werte:
+        werte = {_ical_unescape(wert) for wert in werte}
+        if len(werte) != 1:
+            return None
+        uid = next(iter(werte))
+    else:
+        uid = termin.get("uid")
+    return uid if _schulferien_id_gueltig(uid) else None
+
+
+def _schulferien_serie(termin):
+    wiederholung = termin.get("wiederholung")
+    return (wiederholung_art((wiederholung if isinstance(wiederholung, dict) else {}).get("art")) != "none"
+            or bool(termin.get("icsZusatzDaten")) or bool(termin.get("icsZusatzTermine"))
+            or any(name in {"RRULE", "RDATE", "EXRULE", "RECURRENCE-ID"}
+                   for name, _params, _wert in ics_properties(termin.get("icsRoundtrip"))))
+
+
+def _schulferien_storniert(termin):
+    return (str(termin.get("icsStatus") or "").upper() == "CANCELLED" or
+            any(name == "STATUS" and wert.upper() == "CANCELLED"
+                for name, _params, wert in ics_properties(termin.get("icsRoundtrip"))))
+
+
+def _schulferien_vertraulich(termin):
+    return bool(termin.get("vertraulich")) or any(name == "CLASS" and wert.upper() in {"PRIVATE", "CONFIDENTIAL"}
+        for name, _params, wert in ics_properties(termin.get("icsRoundtrip")))
+
+
+def _schulferien_ganztag(termin):
+    return (all(termin.get(feld) in (None, "") for feld in ("zeit", "endZeit"))
+            and all(params.get("VALUE", "").upper() == "DATE"
+                    for name, params, _wert in ics_properties(termin.get("icsRoundtrip"))
+                    if name in {"DTSTART", "DTEND", "RECURRENCE-ID"}))
+
+
+def _schulferien_einzelspanne(termin):
+    if not _ist_iso(termin.get("datum")) or not _schulferien_ganztag(termin):
+        return None
+    try:
+        tag = datetime.fromisoformat(termin["datum"])
+        vorkommen = _ics_vorkommen(termin, tag - timedelta(days=1), tag + timedelta(days=1))
+        if vorkommen is None:
+            von, bis = termin["datum"], termin.get("endDatum") or termin["datum"]
+        elif len(vorkommen) == 1 and vorkommen[0].get("icsAllDay") is True:
+            von, bis = vorkommen[0]["datum"], vorkommen[0]["endDatum"]
+        else:
+            return None
+        return (von, bis) if _schulferien_zeitraum(von, bis) else None
+    except (ValueError, KeyError, TypeError, OverflowError, RuntimeError, StopIteration):
+        return None
+
+
+def _schulferien_serienprojektion(termin, key):
+    aus = _erinnerungsfelder_auswaehlen(termin, (
+        "datum", "zeit", "endDatum", "endZeit", "titel", "icsAusnahmen",
+        "icsZusatzDaten", "icsZusatzTermine", "icsAusnahmeTermine", "icsTimezones",
+        "icsStatus", "icsOriginalDatum"))
+    aus["basisKey"] = key
+    if "wiederholung" in termin:
+        aus["wiederholung"] = _erinnerungsfelder_auswaehlen(
+            termin["wiederholung"], ERINNERUNG_WIEDERHOLUNG_FELDER)
+    felder = {"DTSTART", "DTEND", "DURATION", "RRULE", "RDATE", "EXDATE", "EXRULE", "RECURRENCE-ID", "STATUS"}
+    for feld in ("icsRoundtrip", "icsRangeOverrides"):
+        if feld not in termin:
+            continue
+        bloecke = [termin[feld]] if feld == "icsRoundtrip" else termin[feld]
+        aus[feld] = [[_ics_prop_roh(name, params, wert) for name, params, wert in ics_properties(block)
+                      if name in felder or feld == "icsRangeOverrides" and name == "SUMMARY"] for block in bloecke]
+        if feld == "icsRoundtrip":
+            aus[feld] = aus[feld][0]
+    return aus
+
+
+def schulferien_einmal_plan(daten, vertraulich=True):
+    """Project only explicitly enabled, proven periods, independent of alarms.
+
+    Series remain small scheduling descriptors so an encrypted background
+    projection can expand future years without containing source identities.
+    """
+    if not isinstance(daten, dict):
+        return {}
+    einstellungen = daten.get("einstellungen") or {}
+    if (einstellungen.get("erinnerung") or {}).get("schulferienEinmal") is not True:
+        return {}
+    if daten.get("nurErinnerungen") is True:
+        return {key: daten.get(key) or [] for key in ("schulferienPerioden", "schulferienSerien")}
+    perioden, serien, konflikte = {}, [], set()
+    def hinzufuegen(key, von, bis, name):
+        if not _schulferien_zeitraum(von, bis):
+            konflikte.add(key)
+            return
+        wert = {"key": key, "von": von, "bis": bis, "name": name if isinstance(name, str) else ""}
+        vorher = perioden.get(key)
+        if vorher and (vorher["von"], vorher["bis"]) != (von, bis):
+            konflikte.add(key)
+        perioden.setdefault(key, wert)
+
+    ort = einstellungen.get("ort") or {}
+    for eintrag in daten.get("feiertage") or []:
+        if (not isinstance(eintrag, dict) or eintrag.get("art") != "school-holiday"
+                or eintrag.get("schulferienHerkunftUngueltig") is True
+                or eintrag.get("providerType") != "School" or eintrag.get("temporalScope") != "FullDay"
+                or not vertraulich and eintrag.get("vertraulich") or not _schulferien_gebiet(eintrag, ort)):
+            continue
+        if any(eintrag.get(feld) not in (None, "") for feld in ("sourceId", "sourceRecordId", "sourceRevision", "sourceScope")):
+            quelle, identitaet, scope = (eintrag.get(feld) for feld in ("sourceId", "sourceRecordId", "sourceScope"))
+            revision = eintrag.get("sourceRevision")
+            if (not _schulferien_id_gueltig(quelle) or not _schulferien_id_gueltig(identitaet)
+                    or not isinstance(scope, str) or scope != "" and not _schulferien_id_gueltig(scope)
+                    or not isinstance(revision, str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", revision)):
+                continue
+        else:
+            quelle, identitaet, scope = "openholidays", eintrag.get("ferienPeriodenId"), ""
+            if not _schulferien_id_gueltig(identitaet):
+                continue
+        key = schulferien_einmal_id(["v1", "native", quelle, eintrag["country"], scope, identitaet])
+        if eintrag.get("schulferienZeitraumUngueltig") is True:
+            konflikte.add(key)
+            continue
+        hinzufuegen(key, eintrag.get("von"), eintrag.get("bis"), eintrag.get("name"))
+
+    gewaehlt = schulferien_quellen_pruefer(daten)
+    ausgeschlossen = gruppen_ausschluss_pruefer(daten, art="appointment")
+    gruppen = {}
+    for termin in daten.get("termine") or []:
+        if not isinstance(termin, dict) or not gewaehlt(termin):
+            continue
+        quelle = schulferien_quelle(termin)
+        if not _schulferien_id_gueltig(quelle["id"]):
+            continue
+        uid = _schulferien_uid(termin)
+        if uid is None and "schulferienPeriode" not in termin:
+            continue
+        # The existing recurrence linker expects hashable IDs. Feed only the
+        # checked identity, never malformed imported JSON containers.
+        gruppen.setdefault((quelle["feld"], quelle["id"]), []).append(
+            dict(termin, uid=uid or "", icsSerienUid=uid or ""))
+    for (feld, quelle), termine in gruppen.items():
+        # A hidden detached instance must still withdraw its public master's
+        # original occurrence. Retain only cancellation metadata for hidden
+        # THISANDFUTURE ranges, including already linked range blocks.
+        gesperrte_ranges = set()
+        for termin in termine:
+            if ausgeschlossen(termin) or not vertraulich and _schulferien_vertraulich(termin):
+                for name, params, wert in ics_properties(termin.get("icsRoundtrip")):
+                    if name == "RECURRENCE-ID" and params.get("RANGE") == "THISANDFUTURE":
+                        gesperrte_ranges.add((_schulferien_uid(termin), wert))
+        for termin in _ics_serien_abstimmen(termine):
+            if (ausgeschlossen(termin) or not vertraulich and _schulferien_vertraulich(termin)
+                    or not _schulferien_ganztag(termin) or _schulferien_storniert(termin)
+                    or termin.get("schulferienUidUngueltig") is True):
+                continue
+            if termin.get("icsRangeOverrides"):
+                bereinigt = []
+                for block in termin["icsRangeOverrides"]:
+                    props = ics_properties(block)
+                    private_range = not vertraulich and any(name == "CLASS" and wert.upper() in {"PRIVATE", "CONFIDENTIAL"}
+                                                             for name, _params, wert in props)
+                    hidden_range = any(name == "RECURRENCE-ID" and (_schulferien_uid(termin), wert) in gesperrte_ranges
+                                       for name, _params, wert in props)
+                    if private_range or hidden_range:
+                        block = [_ics_prop_roh(name, params, wert) for name, params, wert in props
+                                 if name == "RECURRENCE-ID"] + ["STATUS:CANCELLED"]
+                    if block not in bereinigt:
+                        bereinigt.append(block)
+                termin = dict(termin, icsRangeOverrides=bereinigt)
+            # Explicit groups never infer membership from names or adjacency.
+            if "schulferienPeriode" in termin:
+                periode = termin["schulferienPeriode"]
+                if (not isinstance(periode, dict) or not _schulferien_id_gueltig(periode.get("id"))
+                        or _schulferien_serie(termin)):
+                    continue
+                key = schulferien_einmal_id(["v1", "import", feld, quelle, "period", periode["id"], ""])
+                von, bis = periode.get("von"), periode.get("bis")
+                span = _schulferien_einzelspanne(termin)
+                if (not _schulferien_zeitraum(von, bis) or not _ist_iso(termin.get("datum"))
+                        or not von <= termin["datum"] <= bis
+                        or not _ist_iso(termin.get("endDatum") or termin["datum"])
+                        or not termin["datum"] <= (termin.get("endDatum") or termin["datum"]) <= bis
+                        or span is None or not von <= span[0] <= span[1] <= bis):
+                    konflikte.add(key)
+                    continue
+                hinzufuegen(key, von, bis, termin.get("titel"))
+                continue
+            uid = _schulferien_uid(termin)
+            if uid is None:
+                continue
+            key = schulferien_einmal_id(["v1", "import", feld, quelle, "uid", uid, ""])
+            if not _schulferien_zeitraum(termin.get("datum"), termin.get("endDatum")) or termin["endDatum"] <= termin["datum"]:
+                konflikte.add(key)
+            elif _schulferien_serie(termin):
+                serien.append(_schulferien_serienprojektion(termin, key))
+            else:
+                span = _schulferien_einzelspanne(termin)
+                if span is None or span[0] == span[1]:
+                    konflikte.add(key)
+                    continue
+                hinzufuegen(key, span[0], span[1], termin.get("titel"))
+    return {"schulferienPerioden": [wert for key, wert in perioden.items() if key not in konflikte],
+            "schulferienSerien": serien}
+
+
+def schulferien_perioden(daten, ab, bis, fehler=None):
+    """Resolve one planning window. Keys survive date/title corrections."""
+    plan = schulferien_einmal_plan(daten)
+    kandidaten = list(plan.get("schulferienPerioden") or [])
+    for serie in plan.get("schulferienSerien") or []:
+        if (not isinstance(serie, dict) or not re.fullmatch(r"school-holiday-once:[a-f0-9]{64}", str(serie.get("basisKey") or ""))
+                or _schulferien_storniert(serie)):
+            continue
+        try:
+            original = dict(serie, id=serie["basisKey"])
+            vorkommen = _ics_vorkommen(original, ab, bis)
+            if vorkommen is None:
+                vorkommen = []
+                cursor = ab.replace(hour=0, minute=0, second=0, microsecond=0)
+                while cursor <= bis:
+                    tag = _naechster_serientag(original, cursor, bis)
+                    if tag is None:
+                        break
+                    vorkommen.append(_serieninstanz(original, tag))
+                    if len(vorkommen) > 100000:
+                        raise ValueError("School holiday recurrence window is too large.")
+                    cursor = tag + timedelta(days=1)
+            for mal in vorkommen:
+                if mal.get("zeit") or mal.get("endZeit") or not _schulferien_zeitraum(mal.get("datum"), mal.get("endDatum")) or mal["endDatum"] <= mal["datum"]:
+                    continue
+                identitaet = (datetime.fromtimestamp(mal["icsOccurrence"] / 1000, timezone.utc).strftime("%Y-%m-%d")
+                              if "icsOccurrence" in mal else mal["datum"])
+                # The ordinary reminder expander identifies a detached row by
+                # its moved DTSTART. A holiday period is instead the original
+                # all-day recurrence member, even after re-import (Refs #161).
+                rid_params, rid = _hole(ics_properties(serie.get("icsRoundtrip")), "RECURRENCE-ID")
+                if rid:
+                    if not re.fullmatch(r"[0-9]{8}", rid) or (rid_params or {}).get("VALUE", "DATE") != "DATE":
+                        continue
+                    identitaet = datetime.strptime(rid, "%Y%m%d").strftime("%Y-%m-%d")
+                key = schulferien_einmal_id(["v1", "occurrence", serie["basisKey"], identitaet])
+                kandidaten.append({"key": key, "von": mal["datum"], "bis": mal["endDatum"], "name": mal.get("titel") or ""})
+        except (ValueError, KeyError, TypeError, OverflowError, RuntimeError, StopIteration) as error:
+            if fehler is not None:
+                fehler.append({"id": serie["basisKey"], "error": str(error) or type(error).__name__, "retryable": False})
+    perioden, konflikte = {}, set()
+    for periode in kandidaten:
+        if not isinstance(periode, dict):
+            continue
+        key = periode.get("key")
+        if not isinstance(key, str) or not re.fullmatch(r"school-holiday-once:[a-f0-9]{64}", key):
+            continue
+        von, ende = periode.get("von"), periode.get("bis")
+        if not _schulferien_zeitraum(von, ende):
+            konflikte.add(key)
+            continue
+        if key in perioden and (perioden[key]["von"], perioden[key]["bis"]) != (von, ende):
+            konflikte.add(key)
+        perioden.setdefault(key, periode)
+    return [periode for key, periode in perioden.items() if key not in konflikte
+            and ab.date().isoformat() <= periode["von"] <= bis.date().isoformat()]
+
+
 def _ohne_schulferien_erinnerungen(daten):
     if not isinstance(daten, dict):
         return daten
@@ -8352,7 +8673,6 @@ def erinnerungsdaten_auswaehlen(daten):
     Zustimmung hinein. Personen, Adressen und Notizen landen nie darin."""
     if not isinstance(daten, dict):
         return None
-    daten = _ohne_schulferien_erinnerungen(daten)
     einstellungen = daten.get("einstellungen")
     if not isinstance(einstellungen, dict):
         einstellungen = {}
@@ -8362,6 +8682,8 @@ def erinnerungsdaten_auswaehlen(daten):
     if sicherheit.get("erinnernTrotzKennwort") is not True:
         return None
     vertraulich = sicherheit.get("vertraulicheErinnerungen") is True
+    ferienplan = schulferien_einmal_plan(daten, vertraulich=vertraulich)
+    daten = _ohne_schulferien_erinnerungen(daten)
 
     gruppen_ausschluss = gruppen_ausschluss_pruefer(daten)
     termin_ausschluss = gruppen_ausschluss_pruefer(daten, art="appointment")
@@ -8428,6 +8750,7 @@ def erinnerungsdaten_auswaehlen(daten):
     return {
         "version": 1,
         "nurErinnerungen": True,
+        **ferienplan,
         "termine": termine,
         "aufgaben": aufgaben + custom_aufgaben,
         "jahrestage": eintraege("jahrestage", ERINNERUNG_JAHRESTAG_FELDER),
@@ -8559,19 +8882,27 @@ def erinnerungsdatenschutz_pruefen(pfad=None, *, profil_pfad=None, kennwort="", 
 
 
 def erinnerung_zustand_lesen(pfad=None):
+    fehler = False
     try:
         with open(pfad or erinnerung_zustand_datei(), "r", encoding="utf-8") as datei:
             roh = json.load(datei)
-    except (OSError, ValueError):
-        roh = {}
-    if not isinstance(roh, dict):
-        roh = {}
+    except FileNotFoundError:
+        roh = {"gemeldet": {}}
+    except (OSError, ValueError, UnicodeError):
+        roh, fehler = {}, True
+    if not isinstance(roh, dict) or not isinstance(roh.get("gemeldet"), dict):
+        roh, fehler = {}, True
     gemeldet = roh.get("gemeldet")
     return {"gemeldet": gemeldet if isinstance(gemeldet, dict) else {},
-            "letzter_lauf": roh.get("letzter_lauf") or ""}
+            "letzter_lauf": roh.get("letzter_lauf") or "",
+            **({"schulferienZustandFehler": True} if fehler else {})}
 
 
 def erinnerung_zustand_schreiben(zustand, pfad=None):
+    # Never turn an unreadable receipt store into a successful empty store:
+    # doing so would re-enable previously delivered school-holiday alarms.
+    if zustand.get("schulferienZustandFehler") is True:
+        return False
     try:
         atomar_text_schreiben(
             pfad or erinnerung_zustand_datei(),
@@ -9092,12 +9423,14 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
     """Sucht Termine, an die zu erinnern ist. Liefert fällige und verpasste
     Termine sowie den fortgeschriebenen Zustand."""
     from datetime import timedelta
-    daten = _ohne_schulferien_erinnerungen(daten)
     if jetzt.tzinfo is not None:
         jetzt = jetzt.astimezone(_organizer_zeitzone()).replace(tzinfo=None)
     gemeldet = dict((zustand or {}).get("gemeldet") or {})
     faellig, verpasst = [], []
     fehler = []
+    ferien = schulferien_perioden(daten, jetzt - timedelta(hours=max(1, rueckblick_stunden) + 24),
+                                 jetzt + timedelta(days=1), fehler=fehler)
+    daten = _ohne_schulferien_erinnerungen(daten)
     jetzt_utc = _erinnerungs_instant(jetzt)
     grenze_zurueck = jetzt - timedelta(hours=max(1, rueckblick_stunden))
     spielraum = timedelta(minutes=max(0, spielraum_minuten))
@@ -9207,9 +9540,30 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
                 faellig.append(eintrag)
             gemeldet[marke] = jetzt.strftime("%Y-%m-%d %H:%M")
 
+    for periode in ferien:
+        marke = periode["key"]
+        if marke in gemeldet or (zustand or {}).get("schulferienZustandFehler") is True:
+            continue
+        beginn = datetime.fromisoformat(periode["von"]).replace(hour=8)
+        basis = _erinnerungs_instant(beginn)
+        erinnerungszeit = basis - timedelta(minutes=min(120, max(0, vorlauf)))
+        if jetzt_utc < erinnerungszeit or basis < jetzt_utc - timedelta(hours=max(1, rueckblick_stunden)):
+            continue
+        verspaetet = jetzt_utc > basis + spielraum
+        if not verspaetet or verpasste:
+            eintrag = {"id": marke, "titel": periode.get("name") or _("School holidays"),
+                       "datum": periode["von"], "zeit": "", "ort": "", "individuelleTage": 0,
+                       "beginn": beginn.strftime("%Y-%m-%d %H:%M"), "verpasst": verspaetet,
+                       "schulferienEinmal": True}
+            (verpasst if verspaetet else faellig).append(eintrag)
+        gemeldet[marke] = jetzt.strftime("%Y-%m-%d %H:%M")
+
     # Vermerke zu längst vergangenen Terminen wieder wegräumen
     behalten = {}
     for kennung, wann in gemeldet.items():
+        if str(kennung).startswith(SCHULFERIEN_EINMAL_PREFIX):
+            behalten[kennung] = wann
+            continue
         try:
             gemerkt = datetime.strptime(str(wann)[:16], "%Y-%m-%d %H:%M")
         except (TypeError, ValueError):
@@ -9222,7 +9576,8 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
 
     return {"faellig": faellig, "verpasst": verpasst, "recurrenceErrors": fehler,
             "zustand": {"gemeldet": behalten,
-                        "letzter_lauf": jetzt.strftime("%Y-%m-%d %H:%M")}}
+                        "letzter_lauf": jetzt.strftime("%Y-%m-%d %H:%M"),
+                        **({"schulferienZustandFehler": True} if (zustand or {}).get("schulferienZustandFehler") is True else {})}}
 
 
 @_mit_lauf_zeitzone
@@ -9232,6 +9587,49 @@ def naechster_weckzeitpunkt(daten, jetzt, vorlauf=15, fehler=None, als_instant=F
     jetzt_utc = _erinnerungs_instant(jetzt)
     if jetzt.tzinfo is not None:
         jetzt = jetzt.astimezone(_organizer_zeitzone()).replace(tzinfo=None)
+    # Native periods are already bounded records. Series use the existing
+    # next-occurrence search rather than a fixed-year projection snapshot.
+    ferienplan = schulferien_einmal_plan(daten)
+    ferienzeilen = list(ferienplan.get("schulferienPerioden") or [])
+    for serie in ferienplan.get("schulferienSerien") or []:
+        try:
+            cursor = jetzt.replace(hour=0, minute=0, second=0, microsecond=0)
+            ende, tage, abfragen = datetime(9998, 12, 31), 1, 0
+            while cursor <= ende:
+                abfragen += 1
+                if abfragen > 146097:
+                    from magnolie_recurrence import RecurrenceLimitError
+                    raise RecurrenceLimitError('Calendar next occurrence work limit exceeded.')
+                durch = min(ende, cursor + timedelta(days=tage, microseconds=-1))
+                suche = {}
+                vorkommen = _ics_vorkommen(serie, cursor, durch, suche=suche)
+                if vorkommen is None:
+                    # Built-in recurrence has a direct calendar arithmetic
+                    # seek. RFC series use the bounded window and next hint.
+                    tag = _naechster_serientag(serie, cursor, ende)
+                    if tag is None:
+                        break
+                    cursor, durch = tag, min(ende, tag + timedelta(days=1, microseconds=-1))
+                zeilen = schulferien_perioden({"nurErinnerungen": True,
+                    "einstellungen": {"erinnerung": {"schulferienEinmal": True}},
+                    "schulferienSerien": [serie]}, cursor, durch, fehler=fehler)
+                zukunft = [p for p in zeilen if _erinnerungs_instant(datetime.fromisoformat(p["von"]).replace(hour=8)) -
+                           timedelta(minutes=min(120, max(0, vorlauf))) > jetzt_utc]
+                ferienzeilen.extend(zukunft)
+                if zukunft:
+                    break
+                if vorkommen is None:
+                    cursor = tag + timedelta(days=1)
+                elif suche.get("next") is None:
+                    break
+                else:
+                    cursor = max(durch + timedelta(microseconds=1), suche["next"])
+                    tage = 1 if vorkommen else min(32, tage * 2)
+        except (ValueError, KeyError, TypeError, OverflowError, RuntimeError, StopIteration) as error:
+            fehler.append({"id": serie.get("basisKey", "school-holiday-once"), "error": str(error), "retryable": False})
+    ferienzeiten = [_erinnerungs_instant(datetime.fromisoformat(p["von"]).replace(hour=8)) -
+                   timedelta(minutes=min(120, max(0, vorlauf))) for p in ferienzeilen
+                   if isinstance(p, dict) and _schulferien_zeitraum(p.get("von"), p.get("bis"))]
     daten = _ohne_schulferien_erinnerungen(daten or {})
     ausgeschlossen = gruppen_ausschluss_pruefer(daten, art="appointment")
     original = [termin for termin in daten.get("termine") or []
@@ -9241,8 +9639,8 @@ def naechster_weckzeitpunkt(daten, jetzt, vorlauf=15, fehler=None, als_instant=F
     if aufgaben_erlaubt.get("aufgaben") is not False:
         original.extend(aufgabe for aufgabe in daten.get("aufgaben") or []
                         if isinstance(aufgabe, dict) and not aufgabe.get("erledigt"))
-    bester = min((zeitpunkt for termin in original for zeitpunkt in _feste_alarmzeiten(termin)
-                  if zeitpunkt > jetzt_utc), default=None)
+    bester = min([zeitpunkt for termin in original for zeitpunkt in _feste_alarmzeiten(termin)
+                  if zeitpunkt > jetzt_utc] + [zeitpunkt for zeitpunkt in ferienzeiten if zeitpunkt > jetzt_utc], default=None)
     alarm_minuten = [minuten for termin in (daten or {}).get("termine") or []
                      if isinstance(termin, dict)
                      for minuten, _related, _absolut in _strukturierte_alarme(termin)
@@ -11062,6 +11460,23 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
     )
     if not wecker.get("an"):
         return {"gemeldet": 0, "fehler": ""}
+    # Serialize read/claim/delivery/write across the background process and
+    # an overlapping foreground scan. Atomic rename alone cannot prevent two
+    # readers from independently claiming the same once-per-period key.
+    import fcntl
+    try:
+        with open(erinnerung_zustand_datei() + ".lock", "a", encoding="utf-8") as sperre:
+            os.fchmod(sperre.fileno(), 0o600)
+            try:
+                fcntl.flock(sperre.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return {"gemeldet": 0, "fehler": ""}
+            return _erinnerungslauf_aus_daten(daten, jetzt, wecker)
+    except OSError as error:
+        return {"gemeldet": 0, "fehler": fehler_deutsch(error, _("Reminders"))}
+
+
+def _erinnerungslauf_aus_daten(daten, jetzt, wecker):
     anzahl_termine = len((daten.get("termine") or []))
 
     zustand = erinnerung_zustand_lesen()
@@ -11101,7 +11516,19 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
 
     gemeldet = 0
     offen = []
+    zustandsfehler = (zustand or {}).get("schulferienZustandFehler") is True
+    neue_ferienmarken = {key: value for key, value in ergebnis["zustand"]["gemeldet"].items()
+                        if key.startswith(SCHULFERIEN_EINMAL_PREFIX) and key not in (zustand.get("gemeldet") or {})}
+    if neue_ferienmarken:
+        reserviert = dict(zustand, gemeldet={**(zustand.get("gemeldet") or {}), **neue_ferienmarken})
+        if not erinnerung_zustand_schreiben(reserviert):
+            # A failed fsync may follow a successful rename. Preserve that file
+            # and never release an uncertain durable claim for another try.
+            zustandsfehler = True
+            ergebnis["zustand"]["schulferienZustandFehler"] = True
     for eintrag in ergebnis["faellig"] + ergebnis["verpasst"]:
+        if eintrag.get("schulferienEinmal") and zustandsfehler:
+            continue
         kopf, rumpf = erinnerungstext(eintrag)
         # Erst der Ton: das eigene Meldeblatt wartet auf den Benutzer und
         # würde den Klang sonst bis zum Schließen aufhalten.
@@ -11120,7 +11547,8 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
             if not weg:
                 # Nichts war zu sehen – dann bleibt der Eintrag offen und
                 # wird beim nächsten Durchgang erneut versucht.
-                offen.append(eintrag.get("id"))
+                if not eintrag.get("schulferienEinmal"):
+                    offen.append(eintrag.get("id"))
                 continue
         else:
             wecker_notiz(_("Sound only: %(title)s – %(body)s") % {
@@ -11146,6 +11574,8 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
             ergebnis.setdefault("recurrenceErrors", []).append({"id": "wake", "error": str(error), "retryable": bool(getattr(error, "retryable", False))})
     errors = ergebnis.get("recurrenceErrors", [])
     message = _("Some recurrence rules cannot be expanded. Their original calendar data was preserved.") if errors else ""
+    if zustandsfehler:
+        message = _("The reminder state could not be saved or read. School holiday reminders remain paused.")
     if errors:
         wecker_notiz(message + " " + json.dumps(errors, ensure_ascii=False))
     return {"gemeldet": gemeldet, "fehler": message, "recurrenceErrors": errors}
@@ -18900,7 +19330,15 @@ def _openholidays_auswerten(rohtext, art, mit_vollstaendigkeit=False,
                     vollstaendig = False
                     continue
                 regionen = sorted(set(codes))
-        eintraege.append({"von": von, "bis": bis, "name": name, "art": art,
+        # A provider record ID is distinct from display/deduplication keys.
+        # Keep it only with unmodified valid dates; a repaired malformed range
+        # must not authorize a new once-per-period reminder (Refs #161).
+        periode = ({"ferienPeriodenId": satz["id"]}
+                   if art == "school-holiday" and _schulferien_id_gueltig(satz.get("id"))
+                   and satz.get("type") == "School" and satz.get("temporalScope") == "FullDay"
+                   and satz.get("startDate") == von and satz.get("endDate") == bis
+                   and _schulferien_zeitraum(von, bis) else {})
+        eintraege.append({"von": von, "bis": bis, "name": name, "art": art, **periode,
                           "nationwide": satz.get("nationwide") is True, "regions": regionen,
                           "providerType": provider_typ, "temporalScope": zeitumfang, "comment": kommentar})
     return (eintraege, vollstaendig) if mit_vollstaendigkeit else eintraege
@@ -19067,6 +19505,7 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
     for e in gesammelt:
         schluessel = (e["von"], e["bis"], kanonischer_text(e["name"]), e["art"],
                       e["providerType"], e["temporalScope"], e["comment"],
+                      e.get("ferienPeriodenId", ""),
                       e.get("sourceId", ""), e.get("sourceRevision", ""), e.get("sourceRecordId", ""), e.get("sourceScope", ""),
                       e.get("region", "") if e.get("sourceId") else "")
         gruppe = gruppen.setdefault(schluessel, {
@@ -19074,7 +19513,7 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
             "art": e["art"], "regionen": set(), "codes": set(), "country": land,
             "nationwide": False, "scopes": set(), "providerType": e["providerType"],
             "temporalScope": e["temporalScope"], "comment": e["comment"],
-            **{key: e[key] for key in ("sourceId", "sourceRevision", "sourceRecordId", "sourceScope") if key in e}})
+            **{key: e[key] for key in ("sourceId", "sourceRevision", "sourceRecordId", "sourceScope", "ferienPeriodenId") if key in e}})
         gruppe["nationwide"] = gruppe["nationwide"] or e["nationwide"]
         gruppe["scopes"].update(e["regions"])
         if e.get("regionName"):

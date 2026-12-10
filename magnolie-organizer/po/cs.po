@@ -11046,3 +11046,35 @@ msgstr "Soubor kalendáře školních prázdnin (.ics/.vcs/.lcs) …"
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "The school holiday calendar has no unambiguous source identity."
 msgstr "Zdroj kalendáře školních prázdnin nelze jednoznačně určit."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Školní prázdniny"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Jedno připomenutí za období prázdnin"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Připomenout jednou před 08:00 prvního dne s nastaveným předstihem. Importované kalendáře vyberte níže. Denní záznamy musí být výslovně přiřazeny k období."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Seskupit denní záznamy do období prázdnin"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Vyberte data denních záznamů z tohoto kalendáře. Upravte existující období, aby si zachovalo své jednorázové připomenutí."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Tomuto období neodpovídají žádné denní záznamy nebo se překrývá s jiným obdobím."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Vyberte pouze kalendáře obsahující výhradně školní prázdniny. Jejich denní upozornění jsou vypnuta; platí výše uvedené volitelné připomenutí za období. Smíšené kalendáře nechte nevybrané."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Stav připomenutí se nepodařilo uložit nebo přečíst. Připomenutí školních prázdnin zůstávají pozastavena."

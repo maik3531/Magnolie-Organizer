@@ -1,5 +1,29 @@
 # Aktueller Arbeitsstand
 
+## Schulferien – Einmalalarm umgesetzt, native Quellprüfung folgt (#161, 10.12.2026)
+
+Der optionale Einmalalarm ist auf Basis `63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`
+im Arbeitszweig `work/issue-161-holiday-once` umgesetzt. Der stumme Standard
+aus #961 bleibt bestehen. Neue Identitäten binden native Anbieterperioden,
+mehrtägige importierte UID-Termine und bewusst zugeordnete Tagesgruppen an
+dauerhafte Zustellbelege. Die tatsächlichen Quellen- und Serienbeziehungen
+werden erhalten; Titel- oder Nachbarschaftsheuristiken werden nicht verwendet.
+
+Geprüft: Linux **245 Tests und acht Untertests**, darin 55 neue Einmalalarmfälle.
+Windows **7/7 Remindergruppen**, darin **235 Einmalalarm-Assertions**; Produktbau
+mit SDK 8.0.408 ohne Warnungen/Fehler. Beide tatsächlichen Desktopskripte:
+**22 Szenarien/266 Assertions** für Einmalalarme; bestehende Quellen-UI
+**22 Szenarien/468 Assertions plus 89 Vertragsvektoren**. Mac-Projektion:
+**104 Checks**; Tablet-Projektion: **89 Quellenfälle und 30 Editor-Matrixfälle**.
+Die Kataloggenerierung ist reproduzierbar; beide Übersetzungssätze sind geprüft.
+Der unabhängige Review korrigierte private Serienausnahmen sowie den nächsten
+Wecktermin unbegrenzter RFC-Serien; die genannten Linux-Ergebnisse enthalten
+diese Korrekturen. Native Swift-/Android-Quellprüfungen folgen auf einem
+getrennten, quellgebundenen Reviewzweig.
+
+[Vertrag, Bedienung und Grenzen](contracts/school-holiday-once-161.md).
+Dieser Stand ist ein Entwicklungscheckpoint und keine Paketfreigabe.
+
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
 Der geprüfte Quellenstand und die Nachweise sind in

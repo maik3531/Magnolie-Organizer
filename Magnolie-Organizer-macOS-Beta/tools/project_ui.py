@@ -791,6 +791,24 @@ def project(snapshot, target):
                             "if (!initialisiert || gesperrt) return;")
     reminder = replace_once(reminder, "    const jetztWert = new Date();",
                             '''    const jetztWert = new Date();
+    for (const periode of schulferienPerioden(DATEN, +jetztWert - 3 * 86400000, +jetztWert + 2 * 86400000)) {
+      if (periode.vertraulich && DATEN.einstellungen.sicherheit?.vertraulicheErinnerungen !== true) continue;
+      const beginn = terminZeitpunkt({ datum: periode.von, zeit: "" });
+      const at = +beginn - Math.max(0, Math.min(120, Number(e.vorlauf) || 0)) * 60000;
+      if (!beginn || !Number.isFinite(at) || +jetztWert < at ||
+          +jetztWert > +beginn + (e.verpasste === false ? 5 * 60000 : 72 * 3600000)) continue;
+      const book = DATEN;
+      nachDauerhaftemSpeichern(() => {
+        // A late save acknowledgement must not resurrect a revoked period or a prior book.
+        if (DATEN !== book || gesperrt || DATEN.einstellungen.erinnerung.an !== true ||
+            !schulferienPerioden(DATEN, +jetztWert - 3 * 86400000, +jetztWert + 2 * 86400000)
+              .some(current => current.key === periode.key && current.von === periode.von && current.bis === periode.bis &&
+                (!current.vertraulich || DATEN.einstellungen.sicherheit?.vertraulicheErinnerungen === true))) return;
+        Bruecke.sende({ cmd: "erinnerung_zeigen", kopf: _("Appointment reminder"), rumpf: periode.name,
+          art: e.art, stil: "system", einmalSchluessel: periode.key,
+          einmalBuch: typeof DATEN.syncEpoch === "string" ? DATEN.syncEpoch : "" });
+      });
+    }
     const meldeZeitpunkt = (eintrag, aufgabe, at) => {
       const quelle = eintrag.icsQuelleId || eintrag.syncKalenderUid || eintrag.kalenderQuelle?.id || "";
       const kopie = aufgabe ? null : kalenderKopieErinnerungsschluessel(eintrag, at);

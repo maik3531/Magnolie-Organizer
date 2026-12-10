@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace MagnolieOrganizer.Windows;
 
-internal readonly record struct CalendarOccurrence(DateTime Start, DateTime End, DateTime StartUtc, DateTime EndUtc, bool AllDay, string? Summary = null, string? Location = null);
+internal readonly record struct CalendarOccurrence(DateTime Start, DateTime End, DateTime StartUtc, DateTime EndUtc, bool AllDay, string? Summary = null, string? Location = null, DateTime? OriginalStart = null);
 
 // The raw RFC recurrence set is authoritative for imported entries. The small
 // native recurrence model retains its deliberately different month-end policy.
@@ -372,6 +372,9 @@ internal static class CalendarRecurrence
             sourceUpper += FoldSpan(sourceUpper, sourceZone);
         }
         var occurrences = new SortedDictionary<DateTime, CalendarOccurrence>();
+        // Refs #161: a shifted occurrence retains its original calendar identity.
+        var recurrenceId = properties.FirstOrDefault(property => property.Name == "RECURRENCE-ID");
+        DateTime? detachedOriginal = recurrenceId.Name is null ? null : Parse(recurrenceId).Wall;
         void Add(Stamp stamp, TimeSpan span, string? durationText = null)
         {
             var instant = ToUtc(stamp.Wall, stamp.Zone ?? target);
@@ -379,7 +382,8 @@ internal static class CalendarRecurrence
             var endUtc = stamp.AllDay ? ToUtc(endWall, target) : durationText is not null ? DurationEndUtc(stamp, durationText, target) : instant.Add(span);
             if (stamp.AllDay ? stamp.Wall > sourceUpper || stamp.Wall < sourceLower && !(overlap && endWall >= sourceLower.Add(padding).Add(lookback)) : instant > through.Add(padding) || instant < from.Subtract(padding).Subtract(lookback) && !(overlap && endUtc >= from)) return;
             occurrences[stamp.AllDay ? stamp.Wall : instant] = new CalendarOccurrence(stamp.AllDay ? stamp.Wall : FromUtc(instant, target),
-                stamp.AllDay ? endWall : FromUtc(endUtc, target), instant, endUtc, stamp.AllDay);
+                stamp.AllDay ? endWall : FromUtc(endUtc, target), instant, endUtc, stamp.AllDay,
+                OriginalStart: detachedOriginal ?? stamp.Wall);
             if (occurrences.Count > MaximumOccurrences) throw new InvalidDataException("Calendar recurrence window is too large.");
         }
         Add(first, duration, durationProperty.Value);
@@ -458,7 +462,8 @@ internal static class CalendarRecurrence
             var instant = ToUtc(wall, sourceZone);
             var endInstant = range.Specification is not null ? DurationEndUtc(new Stamp(wall, first.AllDay, sourceZone), range.Specification, target) :
                 first.AllDay ? ToUtc(wall.Add(range.Duration), target) : instant.Add(range.Duration);
-            occurrences[key] = new CalendarOccurrence(first.AllDay ? wall : FromUtc(instant, target), first.AllDay ? wall.Add(range.Duration) : FromUtc(endInstant, target), instant, endInstant, first.AllDay, range.Summary, range.Location);
+            occurrences[key] = new CalendarOccurrence(first.AllDay ? wall : FromUtc(instant, target), first.AllDay ? wall.Add(range.Duration) : FromUtc(endInstant, target), instant, endInstant, first.AllDay, range.Summary, range.Location,
+                OriginalStart: first.AllDay ? key : FromUtc(key, sourceZone));
         }
         return occurrences.Values.Where(value => value.AllDay ? (overlap ? value.End : value.Start) >= sourceLower.Add(padding).Add(lookback) && value.Start <= sourceUpper.Subtract(padding) : (overlap ? value.EndUtc : value.StartUtc) >= from && value.StartUtc <= through).OrderBy(value => value.Start).ToArray();
     }

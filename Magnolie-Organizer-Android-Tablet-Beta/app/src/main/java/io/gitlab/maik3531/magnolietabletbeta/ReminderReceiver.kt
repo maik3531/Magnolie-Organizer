@@ -57,7 +57,13 @@ class ReminderReceiver : BroadcastReceiver() {
                             .setPublicVersion(NotificationCompat.Builder(context, "tablet-beta-reminders")
                                 .setSmallIcon(R.drawable.beta_icon).setContentTitle("Magnolie Organizer Android Tablet Beta").build())
                             .build()
-                        // Stable notification IDs make a crash between delivery and receipt idempotent.
+                        // Refs #161: reserve a one-time period durably before any OS
+                        // delivery. An uncertain write must not send/replay the notice.
+                        if (isSchoolHolidayAlarmKey(key)) {
+                            delivered.put(key, now)
+                            value.put("delivered", delivered)
+                            vault.write(value)
+                        }
                         manager.notify(id, notification)
                         delivered.put(key, now)
                     }

@@ -9507,3 +9507,35 @@ msgstr "Bereik van de kalender"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Selecteer een regio of kalenderbereik om regionale feestdagen toe te passen."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Schoolvakanties"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Eén herinnering per schoolvakantieperiode"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Eenmalig herinneren vóór 08:00 op de eerste dag, met de ingestelde herinneringstijd. Selecteer geïmporteerde agenda's hieronder. Dagelijkse vermeldingen moeten uitdrukkelijk aan een periode worden toegewezen."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Dagelijkse vermeldingen tot een vakantieperiode groeperen"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Kies de datums van de dagelijkse vermeldingen uit deze agenda. Bewerk een bestaande periode om de eenmalige herinnering te behouden."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Er zijn geen dagelijkse vermeldingen voor deze periode, of de periode overlapt een andere periode."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Selecteer alleen agenda's die uitsluitend schoolvakanties bevatten. Hun dagelijkse afspraakmeldingen zijn uitgeschakeld; de optionele periodeherinnering hierboven geldt. Laat gemengde agenda's ongeselecteerd."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "De herinneringsstatus kon niet worden opgeslagen of gelezen. Herinneringen voor schoolvakanties blijven onderbroken."

@@ -264,6 +264,17 @@
         if (previousKey.length <= 4096) aliases.add(previousKey);
       }
     };
+    // Refs #161: schedule the verified period separately; its source remains
+    // excluded from ordinary/individual/ICS alarms. The key has no trigger date.
+    const today = Date.now(), periodWindow = 370 * 86400000;
+    for (const period of T.schulferienPerioden(data, today - 3 * 86400000, today + periodWindow)) {
+      if (period.vertraulich && data.einstellungen.sicherheit?.vertraulicheErinnerungen !== true) continue;
+      const at = +T.terminZeitpunkt({ datum: period.von, zeit: "" }) -
+        Math.max(0, Math.min(120, Number(settings.vorlauf) || 0)) * 60000;
+      if (!Number.isFinite(at) || at <= 0) continue;
+      result.set(period.key, { id: period.key, deliveryKey: period.key, at,
+        title: String(period.name || tr('Untitled')).slice(0, 300), section: 'kalender', custom: false });
+    }
     const recurring = x => !Array.isArray(x.icsRoundtrip || []) ||
       (x.icsRoundtrip || []).some(line => /^\s*(RRULE|RDATE|EXDATE|EXRULE|RECURRENCE-ID)\b/i.test(line)) ||
       ['icsZusatzDaten','icsZusatzTermine','icsAusnahmen','icsAusnahmeTermine','icsOverrides','icsRangeOverrides']

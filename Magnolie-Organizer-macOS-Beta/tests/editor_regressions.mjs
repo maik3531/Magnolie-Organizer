@@ -200,6 +200,51 @@ try {
     module.items[0].id = "done"; module.items[0].done = true;
     checkAt("2026-05-10T10:00:00Z", 0, "completed Custom task");
     module.items[0].done = false;
+    // Refs #161: the actual projected timer saves the chosen period before
+    // passing a date-independent key to the native durable receipt store.
+    t.daten().customOrganizer.modules=[]; t.daten().aufgaben=[];
+    const acknowledged = new Set();
+    const acknowledgeSaves = () => {
+      for (let turn=0; turn<30; turn++) {
+        const save=messages.find(message=>message.cmd==='speichern' && !acknowledged.has(message.id));
+        if (!save) return;
+        acknowledged.add(save.id); w.MacBeta.receive('gespeichert',{id:save.id,ok:true});
+      }
+      throw Error('Save acknowledgements did not settle');
+    };
+    acknowledgeSaves();
+    const period={id:'period-local',uid:'period-source',icsQuelleId:'school-feed',datum:'2026-05-10',
+      endDatum:'2026-05-17',zeit:'',endZeit:'',titel:'School period'};
+    t.daten().termine=[period];
+    Object.assign(t.daten().einstellungen.erinnerung,{an:true,schulferienEinmal:true,vorlauf:15,
+      schulferienQuellen:[{feld:'icsQuelleId',id:'school-feed'}]});
+    t.daten().einstellungen.regional.timeZone='UTC';
+    const onceMessages=()=>messages.filter(message=>message.cmd==='erinnerung_zeigen' && message.einmalSchluessel);
+    b.at('2026-05-10T07:44:59Z'); t.pruefeErinnerungen(); acknowledgeSaves();
+    equal(onceMessages().length,0,'one-time period respects configured lead time');
+    period.vertraulich=true; t.daten().einstellungen.sicherheit.vertraulicheErinnerungen=false;
+    b.at('2026-05-10T07:45:00Z'); t.pruefeErinnerungen(); acknowledgeSaves();
+    equal(onceMessages().length,0,'confidential period is withheld without explicit disclosure consent');
+    t.daten().einstellungen.sicherheit.vertraulicheErinnerungen=true;
+    b.at('2026-05-10T07:45:00Z'); t.pruefeErinnerungen();
+    equal(onceMessages().length,0,'no one-time bridge delivery before durable book acknowledgement');
+    acknowledgeSaves();
+    equal(onceMessages().length,1,'saved one-time period reaches native bridge');
+    const firstOnce=onceMessages()[0];
+    assert.match(firstOnce.einmalSchluessel,/^school-holiday-once:[a-f0-9]{64}$/); checks++;
+    equal(firstOnce.einmalBuch,t.daten().syncEpoch || '', 'native request carries current book identity');
+    period.vertraulich=false; t.daten().einstellungen.sicherheit.vertraulicheErinnerungen=false;
+    period.id='reimport-local'; period.titel='Translated school period';
+    period.datum='2026-05-11'; period.endDatum='2026-05-18';
+    b.at('2026-05-11T07:45:00Z'); t.pruefeErinnerungen(); acknowledgeSaves();
+    equal(onceMessages().at(-1).einmalSchluessel,firstOnce.einmalSchluessel,'native ledger key survives corrected dates and reimport');
+    period.datum='2026-05-12'; period.endDatum='2026-05-19';
+    b.at('2026-05-12T07:45:00Z'); t.pruefeErinnerungen();
+    const beforeRevocation=onceMessages().length;
+    t.daten().einstellungen.erinnerung.schulferienEinmal=false;
+    acknowledgeSaves();
+    equal(onceMessages().length,beforeRevocation,'late acknowledgement cannot revive withdrawn period');
+    t.daten().termine=[];
     w.MacBeta.receive("init", { gesperrt: true });
     t.daten().einstellungen.erinnerung.an = true;
     t.daten().aufgaben = [{ ...base, id: "locked-candidate" }];

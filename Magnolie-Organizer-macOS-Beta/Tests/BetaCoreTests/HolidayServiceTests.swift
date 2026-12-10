@@ -16,6 +16,47 @@ final class HolidayServiceTests: XCTestCase {
         try .init(country: "CZ", regions: region.isEmpty ? [] : [.init(code: region, name: region)],
                   years: [year], includeSchool: school)
     }
+    func testNativeSchoolPeriodIdentityIsAdditiveAndIndependentOfDisplayGrouping() async throws {
+        let rows: [[String: Any]] = ["stable-a", "stable-b"].map { id in
+            ["id": id, "startDate": "2027-07-12", "endDate": "2027-07-25", "name": "School fixture",
+             "type": "School", "temporalScope": "FullDay", "nationwide": true, "subdivisions": []]
+        }
+        let transport = Transport { request in
+            BoundedHTTPResponse(status: 200, body: try self.body(request.url.path == "/SchoolHolidays" ? rows : []))
+        }
+        let result = try await HolidayService(transport: transport).fetchResult(.init(country: "DE", regions: [], years: [2027], includeSchool: true))
+        XCTAssertEqual(Set(result.entries.map { $0.holidayPeriodId }), ["stable-a", "stable-b"])
+        XCTAssertEqual(Set(result.entries.compactMap { $0.organizerValue["ferienPeriodenId"] as? String }), ["stable-a", "stable-b"])
+        XCTAssertTrue(result.entries.allSatisfy { $0.sourceId.isEmpty })
+    }
+    func testMalformedNativePeriodIdentityDoesNotBecomeAUsableAlarmIdentity() async throws {
+        for invalid in [NSNull(), 7, "", "control\n"] as [Any] {
+            let row: [String: Any] = ["id": invalid, "startDate": "2027-07-12", "endDate": "2027-07-25", "name": "School fixture",
+                                     "type": "School", "temporalScope": "FullDay", "nationwide": true, "subdivisions": []]
+            let transport = Transport { request in
+                BoundedHTTPResponse(status: 200, body: try self.body(request.url.path == "/SchoolHolidays" ? [row] : []))
+            }
+            let result = try await HolidayService(transport: transport).fetchResult(.init(country: "DE", regions: [], years: [2027], includeSchool: true))
+            XCTAssertEqual(result.entries.count, 1)
+            XCTAssertNil(result.entries.first?.organizerValue["ferienPeriodenId"])
+        }
+    }
+    func testToleratedSchoolRowsWithoutExplicitFullDayPeriodEvidenceStayUnidentified() async throws {
+        let base: [String: Any] = ["id": "provider-period", "startDate": "2027-07-12", "endDate": "2027-07-25",
+                                  "name": "School fixture", "type": "School", "temporalScope": "FullDay",
+                                  "nationwide": true, "subdivisions": []]
+        for field in ["type", "temporalScope", "endDate", "startDate"] {
+            var row = base
+            if field == "startDate" { row[field] = "2027-07-12T00:00:00" }
+            else { row.removeValue(forKey: field) }
+            let transport = Transport { request in
+                BoundedHTTPResponse(status: 200, body: try self.body(request.url.path == "/SchoolHolidays" ? [row] : []))
+            }
+            let result = try await HolidayService(transport: transport).fetchResult(.init(country: "DE", regions: [], years: [2027], includeSchool: true))
+            XCTAssertEqual(result.entries.count, 1)
+            XCTAssertNil(result.entries.first?.organizerValue["ferienPeriodenId"])
+        }
+    }
     func testCzechPragueGroupsAndDistrictKeepOfficialSpringDatesAndPublicQueryScopes() async throws {
         let expected = [("CZ-PR-1-5", 2027, "2027-02-22", "2027-02-28"), ("CZ-PR-1-5", 2028, "2028-03-06", "2028-03-12"),
                         ("CZ-PR-6-10", 2027, "2027-03-01", "2027-03-07"), ("CZ-PR-6-10", 2028, "2028-03-13", "2028-03-19"),

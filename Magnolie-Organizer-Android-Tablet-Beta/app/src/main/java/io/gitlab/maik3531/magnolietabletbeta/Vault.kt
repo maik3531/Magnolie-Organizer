@@ -122,6 +122,7 @@ internal class Vault(directory: File, key: () -> SecretKey,
             val value=parseObject(decodeUtf8(plaintext))
             require(value.getInt("format")==1)
             validateData(value.getJSONObject("data"))
+            validateAlarmReceipts(value)
             return Snapshot(value,plaintext)
         } catch(error:Exception) {plaintext.fill(0);throw error}
     }
@@ -136,6 +137,7 @@ internal class Vault(directory: File, key: () -> SecretKey,
     private fun commit(value: JSONObject) {
         require(value.getInt("format") == 1)
         validateData(value.getJSONObject("data"))
+        validateAlarmReceipts(value)
         val text = VaultJson.encode(value,MAX_BYTES).toByteArray(Charsets.UTF_8)
         require(text.size <= MAX_BYTES)
         val encrypted = crypto.verschluesseln(text, file.name)
@@ -182,7 +184,15 @@ internal class Vault(directory: File, key: () -> SecretKey,
                     parts.get(1) is String && parts.getString(2).isNotEmpty() && parts.getLong(3) == a.getLong("at"))
                 return parts
             }
-            val deliverySource = if (a.has("deliveryKey")) keyParts(a.getString("deliveryKey")).getString(1) else null
+            val deliveryKey = if (a.has("deliveryKey")) a.getString("deliveryKey") else ""
+            val once = isSchoolHolidayAlarmKey(deliveryKey)
+            if (once) {
+                val reminders = data.getJSONObject("einstellungen").getJSONObject("erinnerung")
+                require(a.getString("section") == "kalender" && !a.getBoolean("custom") &&
+                    a.getString("id") == deliveryKey && !a.has("deliveryAliases") &&
+                    reminders.opt("an") == true && reminders.opt("schulferienEinmal") == true)
+            }
+            val deliverySource = if (a.has("deliveryKey") && !once) keyParts(deliveryKey).getString(1) else null
             if (a.has("deliveryAliases")) {
                 require(deliverySource == CALENDAR_COPY_ALARM_SOURCE && a.getString("section") == "kalender" &&
                     !a.getBoolean("custom"))

@@ -3,6 +3,7 @@ import AppKit
 import WebKit
 import EventKit
 import UserNotifications
+import CoreFoundation
 import BetaCore
 
 final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler,
@@ -37,6 +38,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var failureCount = 0
     private var unlockAfter = Date.distantPast
     private var notificationConsent = false
+    private var schoolHolidayReceipts: SchoolHolidayReceiptStore?
     private var selection: BackupSelection?
     private enum RestoreState { case idle, activeIO, blockedRestartRequired }
     private var restoreState = RestoreState.idle
@@ -1002,12 +1004,28 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         case .erinnerung_zeigen:
             guard plain != nil, notificationConsent else { throw BetaError("Native notifications require explicit permission in the Beta application menu.") }
             guard ["notification", "sound", "both"].contains(request.text("art")) else { throw BetaError("Unsupported notification mode.") }
+            var notificationID = UUID().uuidString
+            if request.fields["einmalSchluessel"] != nil {
+                let root = try Document.plain(plain!)
+                let settings = (root["einstellungen"] as? [String: Any])?["erinnerung"] as? [String: Any] ?? [:]
+                guard let enabled = settings["an"] as? NSNumber, CFGetTypeID(enabled) == CFBooleanGetTypeID(), enabled.boolValue,
+                      let once = settings["schulferienEinmal"] as? NSNumber, CFGetTypeID(once) == CFBooleanGetTypeID(), once.boolValue,
+                      request.text("einmalBuch") == (root["syncEpoch"] as? String ?? "") else {
+                    throw BetaError("The school holiday reminder was withdrawn or its book changed.")
+                }
+                if schoolHolidayReceipts == nil {
+                    schoolHolidayReceipts = SchoolHolidayReceiptStore(directory: store.file.deletingLastPathComponent())
+                }
+                guard let reserved = try schoolHolidayReceipts!.reserve(key: request.text("einmalSchluessel"),
+                        book: root["syncEpoch"] as? String ?? "legacy-profile") else { return }
+                notificationID = "school-holiday-once:" + reserved
+            }
             let content = UNMutableNotificationContent()
             if request.text("art") != "sound" {
                 content.title = request.text("kopf"); content.body = request.text("rumpf")
             }
             if request.text("art") != "notification" { content.sound = .default }
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)) { error in
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: notificationID, content: content, trigger: nil)) { error in
                 if error != nil { DispatchQueue.main.async { self.send("failure", ["cmd": "erinnerung_zeigen", "ok": false, "fehler": "Notification delivery failed."]) } }
             }
         case .notiz_anhang_datei:

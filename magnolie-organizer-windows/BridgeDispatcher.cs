@@ -2471,7 +2471,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             var allRegionNames = regions.Select(item => item.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
             var clean = entries.GroupBy(item => new { item.von, item.bis, item.name, item.art,
                     item.providerType, item.temporalScope, item.comment,
-                    item.sourceId, item.sourceRevision, item.sourceRecordId, item.sourceScope,
+                    item.sourceId, item.sourceRevision, item.sourceRecordId, item.sourceScope, item.ferienPeriodenId,
                     sourceRegion = item.sourceId is null ? "" : item.region })
                 .Select(group =>
                 {

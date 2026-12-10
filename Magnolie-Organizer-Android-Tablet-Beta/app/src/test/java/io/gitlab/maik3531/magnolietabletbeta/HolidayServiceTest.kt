@@ -17,6 +17,44 @@ class HolidayServiceTest {
         HolidayService.Query("CZ", if (region.isEmpty()) emptyList() else listOf(HolidayService.Region(region, region)),
             listOf(year), school)
 
+    @Test fun nativeSchoolPeriodIdsArePreservedWithoutDisplayIdentityHeuristics() {
+        for (invalid in listOf<Any?>(null, 7, "", "control\n", "\uD800")) {
+            val transport = Transport { request, _ ->
+                if (request.uri.path == "/SchoolHolidays") {
+                    val entry = row("2027-07-12").put("type", "School").put("temporalScope", "FullDay").put("endDate", "2027-07-25")
+                    if (invalid != null) entry.put("id", invalid)
+                    response(entry)
+                } else response()
+            }
+            val result = HolidayService(transport).fetch(HolidayService.Query("DE", emptyList(), listOf(2027), true))
+            assertEquals(1, result.entries.size)
+            assertFalse(result.entries.single().organizerValue().has("ferienPeriodenId"))
+        }
+        val transport = Transport { request, _ ->
+            if (request.uri.path == "/SchoolHolidays") response(
+                row("2027-07-12").put("id", "stable-a").put("type", "School").put("temporalScope", "FullDay").put("endDate", "2027-07-25"),
+                row("2027-07-12").put("id", "stable-b").put("type", "School").put("temporalScope", "FullDay").put("endDate", "2027-07-25"))
+            else response()
+        }
+        val result = HolidayService(transport).fetch(HolidayService.Query("DE", emptyList(), listOf(2027), true))
+        assertEquals(setOf("stable-a", "stable-b"), result.entries.map { it.organizerValue().getString("ferienPeriodenId") }.toSet())
+        assertTrue(result.entries.all { it.sourceId.isEmpty() })
+    }
+
+    @Test fun toleratedSchoolRowsNeedExplicitFullDayAndUnrepairedDatesForPeriodIdentity() {
+        for (field in listOf("type", "temporalScope", "endDate", "startDate")) {
+            val entry = row("2027-07-12", "2027-07-25").put("id", "provider-period")
+                .put("type", "School").put("temporalScope", "FullDay")
+            if (field == "startDate") entry.put(field, "2027-07-12T00:00:00") else entry.remove(field)
+            val transport = Transport { request, _ ->
+                if (request.uri.path == "/SchoolHolidays") response(entry) else response()
+            }
+            val result = HolidayService(transport).fetch(HolidayService.Query("DE", emptyList(), listOf(2027), true))
+            assertEquals(1, result.entries.size)
+            assertFalse(result.entries.single().organizerValue().has("ferienPeriodenId"))
+        }
+    }
+
     @Test fun czechPragueGroupsAndDistrictKeepOfficialSpringDatesAndPublicQueryScopes() {
         val expected = listOf(
             Triple("CZ-PR-1-5", 2027, "2027-02-22|2027-02-28"), Triple("CZ-PR-1-5", 2028, "2028-03-06|2028-03-12"),

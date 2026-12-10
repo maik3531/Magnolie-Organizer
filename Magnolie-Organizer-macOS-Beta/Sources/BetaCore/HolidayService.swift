@@ -84,6 +84,7 @@ public struct HolidayService {
         public var sourceRevision = ""
         public var sourceRecordId = ""
         public var sourceScope = ""
+        public var holidayPeriodId = ""
         public var organizerValue: [String: Any] {
             var value: [String: Any] = ["von": start, "bis": end, "name": name, "art": kind, "country": country,
              "nationwide": nationwide, "regions": regions,
@@ -93,6 +94,7 @@ public struct HolidayService {
                 value["sourceId"] = sourceId; value["sourceRevision"] = sourceRevision
                 value["sourceRecordId"] = sourceRecordId; value["sourceScope"] = sourceScope
             }
+            if !holidayPeriodId.isEmpty { value["ferienPeriodenId"] = holidayPeriodId }
             return value
         }
     }
@@ -131,6 +133,7 @@ public struct HolidayService {
         let nationwide: Bool?
         var sourceId = ""; var sourceRevision = ""; var sourceRecordId = ""; var sourceScope = ""
         var sourceRegion = ""
+        var holidayPeriodId = Data()
     }
     private struct Group {
         var start: String; var end: String; var name: String; var kind: String
@@ -138,6 +141,7 @@ public struct HolidayService {
         var nationwide = false; var regions = Set<String>()
         var selected = Set<String>(); var names = Set<String>()
         var sourceId = ""; var sourceRevision = ""; var sourceRecordId = ""; var sourceScope = ""
+        var holidayPeriodId = ""
     }
     private let transport: BoundedHTTPTransport
     private let routingJSON: String
@@ -235,8 +239,10 @@ public struct HolidayService {
         let first = (left.start, left.name, left.kind, left.providerType, left.temporalScope, left.comment)
         let second = (right.start, right.name, right.kind, right.providerType, right.temporalScope, right.comment)
         if first != second { return first < second }
-        return (left.sourceId, left.sourceRecordId, left.selectedRegions.joined(separator: ",")) <
-            (right.sourceId, right.sourceRecordId, right.selectedRegions.joined(separator: ","))
+        let leftSource = (left.sourceId, left.sourceRecordId, left.selectedRegions.joined(separator: ","))
+        let rightSource = (right.sourceId, right.sourceRecordId, right.selectedRegions.joined(separator: ","))
+        if leftSource != rightSource { return leftSource < rightSource }
+        return left.holidayPeriodId.utf8.lexicographicallyPrecedes(right.holidayPeriodId.utf8)
     }
     private enum RetrievalLimit: LocalizedError {
         case deadline, bytes, entries
@@ -440,11 +446,22 @@ public struct HolidayService {
                             if let names = row["name"] as? [[String: Any]], names.contains(where: {
                                 !($0["text"] is String) || ($0["language"] != nil && !($0["language"] is String))
                             }) { complete = false }
+                            // Refs #161: retain a provider's stable record identity separately
+                            // from display grouping and source-revision coverage metadata.
+                            let periodId = (row["id"] as? String).flatMap { id in
+                                kind == "school-holiday" && row["type"] as? String == "School" &&
+                                row["temporalScope"] as? String == "FullDay" &&
+                                row["startDate"] as? String == start && row["endDate"] as? String == rawEnd &&
+                                !id.isEmpty && id.utf16.count <= 2048 &&
+                                !id.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) ? id : nil
+                            } ?? ""
                             let key = GroupKey(start: start, end: rawEnd,
                                 name: title.precomposedStringWithCompatibilityMapping.lowercased(), kind: kind,
-                                providerType: providerType, temporalScope: temporalScope, comment: comment, nationwide: nil)
+                                providerType: providerType, temporalScope: temporalScope, comment: comment, nationwide: nil,
+                                holidayPeriodId: Data(periodId.utf8))
                             var group = groups[key] ?? Group(start: start, end: rawEnd, name: title, kind: kind,
-                                providerType: providerType, temporalScope: temporalScope, comment: comment)
+                                providerType: providerType, temporalScope: temporalScope, comment: comment,
+                                holidayPeriodId: periodId)
                             var rowNationwide = false
                             if let nationwide = row["nationwide"] as? NSNumber,
                                CFGetTypeID(nationwide) == CFBooleanGetTypeID(), nationwide.boolValue { rowNationwide = true; group.nationwide = true }
@@ -554,7 +571,7 @@ public struct HolidayService {
                   selectedRegions: value.selected.sorted(), regionNames: value.names.sorted(), regionLabel: regionLabel,
                   providerType: value.providerType, temporalScope: value.temporalScope, comment: value.comment,
                   sourceId: value.sourceId, sourceRevision: value.sourceRevision,
-                  sourceRecordId: value.sourceRecordId, sourceScope: value.sourceScope)
+                  sourceRecordId: value.sourceRecordId, sourceScope: value.sourceScope, holidayPeriodId: value.holidayPeriodId)
         }.sorted(by: Self.entryPrecedes)
         try Task.checkCancellation()
         guard ProcessInfo.processInfo.systemUptime < deadline else { throw RetrievalLimit.deadline }
@@ -684,7 +701,7 @@ public struct HolidayService {
                 regionLabel: value.names.sorted().joined(separator: ", "),
                 providerType: value.providerType, temporalScope: value.temporalScope, comment: value.comment,
                 sourceId: value.sourceId, sourceRevision: value.sourceRevision,
-                sourceRecordId: value.sourceRecordId, sourceScope: value.sourceScope)
+                sourceRecordId: value.sourceRecordId, sourceScope: value.sourceScope, holidayPeriodId: value.holidayPeriodId)
         }.sorted(by: entryPrecedes)
         var coverage: [Coverage] = []
         let targets = query.regions.isEmpty ? [""] : query.regions.map { $0.code }

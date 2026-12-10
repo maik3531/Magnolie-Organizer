@@ -283,6 +283,10 @@ def generated_files(catalog):
         provider_regions[code] = codes
         provider_names[code] = [(scope, profile["regionNames"][scope]["en"]) for scope in codes]
     routing_data = json.dumps(routing, ensure_ascii=False, separators=(",", ":"))
+    # Refs #161: reminder scope uses the same reviewed parent relations as the
+    # calendar display. A string prefix cannot establish a school district.
+    provider_parents = {code: profile["regionParents"] for code, profile in provider_countries.items()}
+    parents_data = json.dumps(provider_parents, ensure_ascii=False, separators=(",", ":"))
     notice += "; source routing: contracts/holiday-source-routing.json; SHA-256 " + hashlib.sha256(ROUTING_SOURCE.read_bytes()).hexdigest()
     cs_provider_regions = "\n".join('        [' + json.dumps(code) + '] = [' + quoted(scopes) + '],'
                                    for code, scopes in provider_regions.items())
@@ -309,6 +313,7 @@ def generated_files(catalog):
             "# " + notice + "\nCOUNTRY_REGIONS = " + repr(regions) + "\nEXCLUSIVE_COUNTRIES = frozenset("
             + repr(exclusive) + ")\nPROVIDER_REGIONS = " + repr(provider_regions)
             + "\nPROVIDER_REGION_NAMES = " + repr(provider_names)
+            + "\nPROVIDER_REGION_PARENTS = " + repr(provider_parents)
             + "\nCATALOG_JSON = " + repr(data) + "\nROUTING_JSON = " + repr(routing_data) + "\n",
         "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs":
             "// " + notice + "\nnamespace MagnolieOrganizer.Windows;\ninternal static class OfficialHolidayCatalogData\n{\n"
@@ -319,6 +324,7 @@ def generated_files(catalog):
             + cs_provider_regions + "\n    };\n"
             + "    internal static readonly System.Collections.Generic.Dictionary<string, (string Code, string Name)[]> ProviderRegionNames = new()\n    {\n"
             + cs_provider_names + "\n    };\n"
+            + '    internal const string RegionParentsJson = """\n' + parents_data + '\n""";\n'
             + '    internal const string Json = """\n' + data + '\n""";\n'
             + '    internal const string RoutingJson = """\n' + routing_data + '\n""";\n}\n',
         "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift":

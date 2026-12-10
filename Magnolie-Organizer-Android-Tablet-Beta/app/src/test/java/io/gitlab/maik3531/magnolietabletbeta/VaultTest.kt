@@ -1,5 +1,6 @@
 package io.gitlab.maik3531.magnolietabletbeta
 
+import io.gitlab.maik3531.magnolienotes.daten.DatenDateiKrypto
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -36,6 +37,68 @@ class VaultTest {
     // Unrelated primitive tests explicitly start a new loaded/acknowledged page per operation.
     private fun Vault.save(text: String, alarms: JSONArray): JSONObject = save(session(),text,alarms)
     private fun Vault.replace(text: String) { val page=session(); replace(page,prepareImport(page,text)) }
+
+    @Test fun schoolHolidayReceiptsSurviveOptOutDateChangeAndRestart() {
+        val directory = Files.createTempDirectory("tablet-holiday-once").toFile()
+        try {
+            val identity = key(); val vault = Vault(directory, { identity })
+            val book = data().also { it.getJSONObject("einstellungen").put("erinnerung",
+                JSONObject().put("an", true).put("schulferienEinmal", true)) }
+            val key = "school-holiday-once:" + "a".repeat(64)
+            fun row(at: Long = 100000L) = alarm().put("id", key).put("deliveryKey", key)
+                .put("section", "kalender").put("at", at)
+            val current = vault.save(book.toString(), JSONArray().put(row()))
+            current.put("enabled", true).getJSONObject("delivered").put(key, 100000L)
+            vault.write(current)
+            book.getJSONObject("einstellungen").getJSONObject("erinnerung").put("schulferienEinmal", false)
+            val disabled = vault.save(book.toString(), JSONArray())
+            assertTrue(disabled.getJSONObject("delivered").has(key))
+            book.getJSONObject("einstellungen").getJSONObject("erinnerung").put("schulferienEinmal", true)
+            val later = 100000L + 100L * 86400000L
+            val enabled = Vault(directory, { identity }).save(book.toString(), JSONArray().put(row(later)))
+            assertTrue(enabled.getJSONObject("delivered").has(key))
+            assertTrue(eligibleAlarms(enabled, later).isEmpty())
+            assertTrue(Vault(directory, { identity }).read()!!.getJSONObject("delivered").has(key))
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test fun schoolHolidayProjectionRequiresOptInAndCalendarKey() {
+        val directory = Files.createTempDirectory("tablet-holiday-once-invalid").toFile()
+        try {
+            val identity = key(); val vault = Vault(directory, { identity })
+            val book = data()
+            val key = "school-holiday-once:" + "a".repeat(64)
+            val row = alarm().put("id", key).put("deliveryKey", key).put("section", "kalender")
+            reject { vault.save(book.toString(), JSONArray().put(row)) }
+            book.getJSONObject("einstellungen").put("erinnerung", JSONObject().put("an", true).put("schulferienEinmal", true))
+            vault.save(book.toString(), JSONArray().put(row))
+            reject { vault.save(book.toString(), JSONArray().put(JSONObject(row.toString()).put("custom", true))) }
+            reject { vault.save(book.toString(), JSONArray().put(JSONObject(row.toString()).put("id", "changed"))) }
+            reject { vault.save(book.toString(), JSONArray().put(JSONObject(row.toString()).put("deliveryAliases", JSONArray()))) }
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test fun damagedHolidayLedgerIsNotNormalizedIntoEmptyReceipts() {
+        val directory = Files.createTempDirectory("tablet-holiday-once-ledger").toFile()
+        try {
+            val identity = key(); val vault = Vault(directory, { identity })
+            val saved = vault.save(data().toString(), JSONArray())
+            val file = java.io.File(directory, "tablet-vault.enc")
+            val original = file.readBytes()
+            for (bad in listOf(JSONObject.NULL, JSONArray(), JSONObject().put("school-holiday-once:broken", 1L),
+                    JSONObject().put("school-holiday-once:" + "a".repeat(64), "1"))) {
+                val changed = JSONObject(saved.toString()).put("delivered", bad)
+                reject { vault.write(changed) }
+                assertEquals(0, Vault(directory, { identity }).read()!!.getJSONObject("delivered").length())
+                val damaged = DatenDateiKrypto { identity }.verschluesseln(changed.toString().toByteArray(Charsets.UTF_8), file.name)
+                file.writeBytes(damaged)
+                reject { Vault(directory, { identity }).read() }
+                reject { Vault(directory, { identity }).save(data().toString(), JSONArray()) }
+                assertArrayEquals(damaged, file.readBytes())
+                file.writeBytes(original)
+            }
+        } finally { directory.deleteRecursively() }
+    }
 
     @Test fun encryptedRoundtripAndFreshNonce() {
         val dir=Files.createTempDirectory("tablet-test").toFile()

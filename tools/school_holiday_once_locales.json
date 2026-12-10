@@ -1,0 +1,204 @@
+{
+  "messages": [
+    "School holidays",
+    "Once per school holiday period",
+    "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period.",
+    "Group daily entries into a holiday period",
+    "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity.",
+    "No daily entries match this period, or it overlaps another period.",
+    "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected.",
+    "The reminder state could not be saved or read. School holiday reminders remain paused."
+  ],
+  "translations": {
+    "de": [
+      "Schulferien",
+      "Einmal pro Ferienzeitraum erinnern",
+      "Am ersten Tag einmal vor 08:00 Uhr mit dem eingestellten Erinnerungsvorlauf erinnern. Importierte Kalender müssen unten ausgewählt werden. Einzelne Tageszeilen benötigen eine ausdrücklich zugeordnete Ferienperiode.",
+      "Tageszeilen zu einem Ferienzeitraum zusammenfassen",
+      "Wählen Sie die Daten der Tageszeilen aus diesem Kalender. Bearbeiten Sie einen vorhandenen Zeitraum, damit dessen Einmalalarm erhalten bleibt.",
+      "Für diesen Zeitraum gibt es keine passenden Tageszeilen, oder er überschneidet sich mit einem anderen Zeitraum.",
+      "Wählen Sie nur Kalender aus, die ausschließlich Schulferien enthalten. Ihre täglichen Terminerinnerungen sind abgeschaltet; es gilt der optionale Zeitraumalarm oben. Gemischte Kalender bleiben unmarkiert.",
+      "Der Erinnerungsstatus konnte nicht gespeichert oder gelesen werden. Erinnerungen an Schulferien bleiben ausgesetzt."
+    ],
+    "fr": [
+      "Vacances scolaires",
+      "Un rappel par période de vacances scolaires",
+      "Un rappel avant 08:00 le premier jour, selon le délai choisi. Sélectionnez les calendriers importés ci-dessous. Les entrées quotidiennes doivent être regroupées explicitement dans une période.",
+      "Regrouper les entrées quotidiennes en période de vacances",
+      "Choisissez les dates des entrées quotidiennes de ce calendrier. Modifiez une période existante pour conserver son rappel unique.",
+      "Aucune entrée quotidienne ne correspond à cette période, ou elle chevauche une autre période.",
+      "Sélectionnez uniquement les calendriers contenant exclusivement des vacances scolaires. Leurs alarmes quotidiennes sont désactivées ; le rappel facultatif par période ci-dessus s'applique. Ne sélectionnez pas les calendriers mixtes.",
+      "L’état des rappels n’a pas pu être enregistré ou lu. Les rappels de vacances scolaires restent suspendus."
+    ],
+    "es": [
+      "Vacaciones escolares",
+      "Un aviso por período de vacaciones escolares",
+      "Avisar una vez antes de las 08:00 del primer día, con la antelación configurada. Seleccione los calendarios importados abajo. Las entradas diarias necesitan un período asignado expresamente.",
+      "Agrupar entradas diarias en un período de vacaciones",
+      "Elija las fechas de las entradas diarias de este calendario. Modifique un período existente para conservar su aviso único.",
+      "No hay entradas diarias para este período o se solapa con otro período.",
+      "Seleccione solo calendarios que contengan exclusivamente vacaciones escolares. Sus alarmas diarias se desactivan; se aplica el aviso opcional por período indicado arriba. No seleccione calendarios mixtos.",
+      "No se pudo guardar o leer el estado de los recordatorios. Los avisos de vacaciones escolares siguen en pausa."
+    ],
+    "it": [
+      "Vacanze scolastiche",
+      "Un promemoria per periodo di vacanze scolastiche",
+      "Un avviso prima delle 08:00 del primo giorno, con l'anticipo impostato. Seleziona sotto i calendari importati. Le voci giornaliere richiedono un periodo assegnato esplicitamente.",
+      "Raggruppa le voci giornaliere in un periodo di vacanze",
+      "Scegli le date delle voci giornaliere di questo calendario. Modifica un periodo esistente per conservarne il promemoria unico.",
+      "Nessuna voce giornaliera corrisponde a questo periodo, oppure il periodo si sovrappone a un altro.",
+      "Seleziona solo calendari contenenti esclusivamente vacanze scolastiche. I loro avvisi giornalieri sono disattivati; si applica il promemoria facoltativo per periodo indicato sopra. Lascia deselezionati i calendari misti.",
+      "Impossibile salvare o leggere lo stato dei promemoria. I promemoria delle vacanze scolastiche restano sospesi."
+    ],
+    "nl": [
+      "Schoolvakanties",
+      "Eén herinnering per schoolvakantieperiode",
+      "Eenmalig herinneren vóór 08:00 op de eerste dag, met de ingestelde herinneringstijd. Selecteer geïmporteerde agenda's hieronder. Dagelijkse vermeldingen moeten uitdrukkelijk aan een periode worden toegewezen.",
+      "Dagelijkse vermeldingen tot een vakantieperiode groeperen",
+      "Kies de datums van de dagelijkse vermeldingen uit deze agenda. Bewerk een bestaande periode om de eenmalige herinnering te behouden.",
+      "Er zijn geen dagelijkse vermeldingen voor deze periode, of de periode overlapt een andere periode.",
+      "Selecteer alleen agenda's die uitsluitend schoolvakanties bevatten. Hun dagelijkse afspraakmeldingen zijn uitgeschakeld; de optionele periodeherinnering hierboven geldt. Laat gemengde agenda's ongeselecteerd.",
+      "De herinneringsstatus kon niet worden opgeslagen of gelezen. Herinneringen voor schoolvakanties blijven onderbroken."
+    ],
+    "pt": [
+      "Férias escolares",
+      "Um lembrete por período de férias escolares",
+      "Avisar uma vez antes das 08:00 do primeiro dia, com a antecedência configurada. Selecione os calendários importados abaixo. As entradas diárias precisam de um período atribuído explicitamente.",
+      "Agrupar entradas diárias num período de férias",
+      "Escolha as datas das entradas diárias deste calendário. Edite um período existente para manter o seu lembrete único.",
+      "Não há entradas diárias para este período, ou ele sobrepõe-se a outro período.",
+      "Selecione apenas calendários que contenham exclusivamente férias escolares. Os seus alarmes diários ficam desativados; aplica-se o lembrete opcional por período acima. Não selecione calendários mistos.",
+      "Não foi possível guardar ou ler o estado dos lembretes. Os lembretes de férias escolares continuam suspensos."
+    ],
+    "ru": [
+      "Школьные каникулы",
+      "Одно напоминание на период каникул",
+      "Напомнить один раз до 08:00 первого дня с заданным опережением. Выберите импортированные календари ниже. Для ежедневных записей необходимо явно назначить общий период.",
+      "Объединить ежедневные записи в период каникул",
+      "Выберите даты ежедневных записей из этого календаря. Измените существующий период, чтобы сохранить его однократное напоминание.",
+      "Для этого периода нет подходящих ежедневных записей, либо он пересекается с другим периодом.",
+      "Выбирайте только календари, содержащие исключительно школьные каникулы. Их ежедневные сигналы отключены; действует необязательное напоминание на период, указанное выше. Не выбирайте смешанные календари.",
+      "Не удалось сохранить или прочитать состояние напоминаний. Напоминания о школьных каникулах остаются приостановленными."
+    ],
+    "cs": [
+      "Školní prázdniny",
+      "Jedno připomenutí za období prázdnin",
+      "Připomenout jednou před 08:00 prvního dne s nastaveným předstihem. Importované kalendáře vyberte níže. Denní záznamy musí být výslovně přiřazeny k období.",
+      "Seskupit denní záznamy do období prázdnin",
+      "Vyberte data denních záznamů z tohoto kalendáře. Upravte existující období, aby si zachovalo své jednorázové připomenutí.",
+      "Tomuto období neodpovídají žádné denní záznamy nebo se překrývá s jiným obdobím.",
+      "Vyberte pouze kalendáře obsahující výhradně školní prázdniny. Jejich denní upozornění jsou vypnuta; platí výše uvedené volitelné připomenutí za období. Smíšené kalendáře nechte nevybrané.",
+      "Stav připomenutí se nepodařilo uložit nebo přečíst. Připomenutí školních prázdnin zůstávají pozastavena."
+    ],
+    "pl": [
+      "Ferie szkolne",
+      "Jedno przypomnienie na okres ferii",
+      "Przypomnij raz przed 08:00 pierwszego dnia, z ustawionym wyprzedzeniem. Wybierz importowane kalendarze poniżej. Dzienne wpisy wymagają jawnego przypisania do okresu.",
+      "Połącz dzienne wpisy w okres ferii",
+      "Wybierz daty dziennych wpisów z tego kalendarza. Zmień istniejący okres, aby zachować jego jednorazowe przypomnienie.",
+      "Brak dziennych wpisów dla tego okresu lub nakłada się on na inny okres.",
+      "Wybierz tylko kalendarze zawierające wyłącznie ferie szkolne. Ich codzienne alarmy są wyłączone; obowiązuje opcjonalne przypomnienie na okres powyżej. Pozostaw kalendarze mieszane niezaznaczone.",
+      "Nie udało się zapisać lub odczytać stanu przypomnień. Przypomnienia o feriach szkolnych pozostają wstrzymane."
+    ],
+    "hsb": [
+      "Šulske prózdniny",
+      "Jónu za kóžde prózdninske dobo spominać",
+      "Na prěnim dnju jónu před 08:00 hodź. z nastajenym předchadźenjom spominać. Wubjerće importowane protyki deleka. Jednotliwe dnjowe zapiski dyrbja so dobi wuraznje přirjadować.",
+      "Dnjowe zapiski do prózdninskeho doba zjednoćić",
+      "Wubjerće daty dnjowych zapiskow z tuteje protyki. Změńće eksistowace dobo, zo by so jeho jónkrótne spominanje zachowało.",
+      "Za tute dobo žane přihódne dnjowe zapiski njejsu, abo so z druhim dobom překrywa.",
+      "Wubjerće jenož protyki, kotrež wobsahuja jenož šulske prózdniny. Jich dnjowe alarmy su wupinane; opcionalne spominanje za dobo horjeka płaći. Měšane protyki wostanu njewubrane.",
+      "Staw spominanjow njeda so składować abo čitać. Spominanja na šulske prózdniny wostanu zastajene."
+    ],
+    "da": [
+      "Skoleferier",
+      "Én påmindelse pr. skoleferieperiode",
+      "Påmind én gang før kl. 08:00 på den første dag med den valgte varslingstid. Vælg importerede kalendere nedenfor. Daglige poster skal udtrykkeligt tildeles en periode.",
+      "Saml daglige poster til en ferieperiode",
+      "Vælg datoerne for de daglige poster i denne kalender. Rediger en eksisterende periode for at bevare dens engangspåmindelse.",
+      "Ingen daglige poster passer til denne periode, eller den overlapper en anden periode.",
+      "Vælg kun kalendere, der udelukkende indeholder skoleferier. Deres daglige aftalealarmer er deaktiveret; den valgfrie periodepåmindelse ovenfor gælder. Lad blandede kalendere være fravalgt.",
+      "Påmindelsernes status kunne ikke gemmes eller læses. Påmindelser om skoleferier forbliver sat på pause."
+    ],
+    "nb": [
+      "Skoleferier",
+      "Én påminnelse per skoleferieperiode",
+      "Varsle én gang før kl. 08:00 den første dagen, med valgt varslingstid. Velg importerte kalendere nedenfor. Daglige oppføringer må uttrykkelig tilordnes en periode.",
+      "Samle daglige oppføringer i en ferieperiode",
+      "Velg datoene for de daglige oppføringene i denne kalenderen. Rediger en eksisterende periode for å beholde engangspåminnelsen.",
+      "Ingen daglige oppføringer passer til denne perioden, eller den overlapper en annen periode.",
+      "Velg bare kalendere som utelukkende inneholder skoleferier. De daglige avtalealarmene er deaktivert; den valgfrie periodepåminnelsen ovenfor gjelder. La blandede kalendere være uvalgte.",
+      "Påminnelsesstatusen kunne ikke lagres eller leses. Påminnelser om skoleferier forblir satt på pause."
+    ],
+    "hi": [
+      "स्कूल की छुट्टियाँ",
+      "हर छुट्टी की अवधि में एक बार याद दिलाएँ",
+      "पहले दिन 08:00 बजे से पहले, चुने गए अग्रिम समय के अनुसार एक बार याद दिलाएँ। आयात किए गए कैलेंडर नीचे चुनें। दैनिक प्रविष्टियों को स्पष्ट रूप से एक अवधि से जोड़ना होगा।",
+      "दैनिक प्रविष्टियों को छुट्टी की एक अवधि में जोड़ें",
+      "इस कैलेंडर की दैनिक प्रविष्टियों की तिथियाँ चुनें। एक बार वाले अनुस्मारक की पहचान बनाए रखने के लिए मौजूदा अवधि संपादित करें।",
+      "इस अवधि में कोई दैनिक प्रविष्टि नहीं है, या यह दूसरी अवधि से मेल खाती है।",
+      "केवल वे कैलेंडर चुनें जिनमें सिर्फ स्कूल की छुट्टियाँ हों। उनके दैनिक अलार्म बंद रहते हैं; ऊपर दिया गया वैकल्पिक अवधि अनुस्मारक लागू होता है। मिश्रित कैलेंडर न चुनें।",
+      "अनुस्मारकों की स्थिति सहेजी या पढ़ी नहीं जा सकी। स्कूल की छुट्टियों के अनुस्मारक रुके रहेंगे।"
+    ],
+    "zh_CN": [
+      "学校假期",
+      "每个假期时段提醒一次",
+      "在第一天上午 08:00 之前按设定的提前时间提醒一次。请在下方选择导入的日历。逐日条目需要明确分配到同一个假期时段。",
+      "将逐日条目合并为一个假期时段",
+      "选择此日历中逐日条目的日期。调整已有时段可保留其一次性提醒标识。",
+      "此时段没有符合条件的逐日条目，或与另一个时段重叠。",
+      "只选择仅包含学校假期的日历。这些日历的每日事项闹钟会关闭，适用上方可选的时段提醒。请勿选择混合日历。",
+      "无法保存或读取提醒状态。学校假期提醒将继续暂停。"
+    ],
+    "ja": [
+      "学校の休暇",
+      "休暇期間ごとに1回通知する",
+      "初日の08:00より設定した予告時間だけ前に1回通知します。取り込んだカレンダーは下で選択してください。日ごとの項目には期間を明示的に割り当てる必要があります。",
+      "日ごとの項目を1つの休暇期間にまとめる",
+      "このカレンダーの日ごとの項目が含まれる日付を選択してください。既存の期間を編集すると、1回限りの通知の識別情報が維持されます。",
+      "この期間に該当する日ごとの項目がないか、別の期間と重なっています。",
+      "学校の休暇だけを含むカレンダーを選択してください。日々の予定アラームは無効となり、上の任意の期間通知が適用されます。混在するカレンダーは選択しないでください。",
+      "通知の状態を保存または読み込めませんでした。学校の休暇の通知は停止したままです。"
+    ],
+    "ar": [
+      "العطلات المدرسية",
+      "تذكير واحد لكل فترة عطلة مدرسية",
+      "التذكير مرة واحدة قبل الساعة 08:00 في اليوم الأول وفق مدة التنبيه المسبق المحددة. اختر التقويمات المستوردة أدناه. يجب إسناد الإدخالات اليومية صراحةً إلى فترة محددة.",
+      "جمع الإدخالات اليومية في فترة عطلة واحدة",
+      "اختر تواريخ الإدخالات اليومية من هذا التقويم. عدّل فترة موجودة للاحتفاظ بهوية تذكيرها الذي يصدر مرة واحدة.",
+      "لا توجد إدخالات يومية تطابق هذه الفترة، أو أنها تتداخل مع فترة أخرى.",
+      "اختر فقط التقويمات التي تحتوي على عطلات مدرسية حصراً. تُعطّل تنبيهاتها اليومية، ويُطبّق تذكير الفترة الاختياري أعلاه. اترك التقويمات المختلطة دون تحديد.",
+      "تعذّر حفظ حالة التذكيرات أو قراءتها. تبقى تذكيرات العطلات المدرسية متوقفة مؤقتاً."
+    ],
+    "uk": [
+      "Шкільні канікули",
+      "Одне нагадування на період канікул",
+      "Нагадати один раз до 08:00 першого дня з указаним випередженням. Виберіть імпортовані календарі нижче. Для щоденних записів потрібно явно призначити спільний період.",
+      "Об'єднати щоденні записи в період канікул",
+      "Виберіть дати щоденних записів із цього календаря. Змініть наявний період, щоб зберегти його одноразове нагадування.",
+      "Для цього періоду немає відповідних щоденних записів або він перетинається з іншим періодом.",
+      "Вибирайте лише календарі, що містять виключно шкільні канікули. Їхні щоденні сигнали вимкнені; діє необов'язкове нагадування на період, указане вище. Не вибирайте змішані календарі.",
+      "Не вдалося зберегти або прочитати стан нагадувань. Нагадування про шкільні канікули залишаються призупиненими."
+    ],
+    "be": [
+      "Школьныя канікулы",
+      "Адзін напамін на перыяд канікул",
+      "Нагадаць адзін раз да 08:00 першага дня з зададзеным апярэджаннем. Выберыце імпартаваныя календары ніжэй. Для штодзённых запісаў трэба яўна прызначыць агульны перыяд.",
+      "Аб'яднаць штодзённыя запісы ў перыяд канікул",
+      "Выберыце даты штодзённых запісаў з гэтага календара. Змяніце наяўны перыяд, каб захаваць яго аднаразовы напамін.",
+      "Для гэтага перыяду няма адпаведных штодзённых запісаў або ён перасякаецца з іншым перыядам.",
+      "Выбірайце толькі календары, якія змяшчаюць выключна школьныя канікулы. Іх штодзённыя сігналы выключаны; дзейнічае неабавязковы напамін на перыяд, указаны вышэй. Не выбірайце змешаныя календары.",
+      "Не ўдалося захаваць або прачытаць стан напамінаў. Напаміны пра школьныя канікулы застаюцца прыпыненымі."
+    ],
+    "tr": [
+      "Okul tatilleri",
+      "Her okul tatili dönemi için bir hatırlatma",
+      "İlk gün saat 08:00'den önce, seçilen ön bildirim süresiyle bir kez hatırlatır. İçe aktarılan takvimleri aşağıdan seçin. Günlük kayıtlar açıkça bir döneme atanmalıdır.",
+      "Günlük kayıtları bir tatil döneminde birleştir",
+      "Bu takvimdeki günlük kayıtların tarihlerini seçin. Tek seferlik hatırlatma kimliğini korumak için mevcut bir dönemi düzenleyin.",
+      "Bu döneme uygun günlük kayıt yok veya dönem başka bir dönemle çakışıyor.",
+      "Yalnızca okul tatillerini içeren takvimleri seçin. Günlük randevu alarmları kapatılır; yukarıdaki isteğe bağlı dönem hatırlatması uygulanır. Karma takvimleri seçmeyin.",
+      "Hatırlatma durumu kaydedilemedi veya okunamadı. Okul tatili hatırlatmaları duraklatılmış olarak kalır."
+    ]
+  }
+}

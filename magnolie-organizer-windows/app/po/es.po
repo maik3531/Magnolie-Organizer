@@ -9525,3 +9525,35 @@ msgstr "Ámbito del calendario"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Selecciona una región o un ámbito del calendario para aplicar los festivos regionales."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Vacaciones escolares"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Un aviso por período de vacaciones escolares"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Avisar una vez antes de las 08:00 del primer día, con la antelación configurada. Seleccione los calendarios importados abajo. Las entradas diarias necesitan un período asignado expresamente."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Agrupar entradas diarias en un período de vacaciones"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Elija las fechas de las entradas diarias de este calendario. Modifique un período existente para conservar su aviso único."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "No hay entradas diarias para este período o se solapa con otro período."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Seleccione solo calendarios que contengan exclusivamente vacaciones escolares. Sus alarmas diarias se desactivan; se aplica el aviso opcional por período indicado arriba. No seleccione calendarios mixtos."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "No se pudo guardar o leer el estado de los recordatorios. Los avisos de vacaciones escolares siguen en pausa."

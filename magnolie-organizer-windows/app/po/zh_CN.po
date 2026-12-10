@@ -8999,3 +8999,35 @@ msgstr "日历适用范围"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "请选择地区或日历适用范围，以应用地区节假日。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "学校假期"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "每个假期时段提醒一次"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "在第一天上午 08:00 之前按设定的提前时间提醒一次。请在下方选择导入的日历。逐日条目需要明确分配到同一个假期时段。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "将逐日条目合并为一个假期时段"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "选择此日历中逐日条目的日期。调整已有时段可保留其一次性提醒标识。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "此时段没有符合条件的逐日条目，或与另一个时段重叠。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "只选择仅包含学校假期的日历。这些日历的每日事项闹钟会关闭，适用上方可选的时段提醒。请勿选择混合日历。"
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "无法保存或读取提醒状态。学校假期提醒将继续暂停。"

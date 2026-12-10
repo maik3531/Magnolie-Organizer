@@ -11,7 +11,8 @@ internal sealed record HolidayEntry(string von, string bis, string name, string 
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceId = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceRevision = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceRecordId = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceScope = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceScope = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ferienPeriodenId = null);
 
 internal sealed record HolidayFetchScope(string country, string region, string art, string von, string bis);
 
@@ -20,6 +21,24 @@ internal sealed record HolidaySourceState(string country, string region, string 
 
 internal static class OpenHolidayData
 {
+    // Keep this parser usable by the existing isolated provider/first-run
+    // probes; it does not depend on the reminder scheduler's other services.
+    private static bool ValidPeriodId(string value)
+    {
+        if (value.Length is 0 or > 2048) return false;
+        for (var index = 0; index < value.Length; index++)
+        {
+            var character = value[index];
+            if (character < 32 || character == 127 || char.IsLowSurrogate(character)) return false;
+            if (char.IsHighSurrogate(character))
+            {
+                if (index + 1 >= value.Length || !char.IsLowSurrogate(value[index + 1])) return false;
+                index++;
+            }
+        }
+        return true;
+    }
+
     // Refs #860: UI language and calendar country are independent. The other
     // supported UI languages have no provider translation and fall back to EN.
     internal static string LanguageCode(string? language)
@@ -104,6 +123,8 @@ internal static class OpenHolidayData
             var name = Name(item, language);
             if (!DateOnly.TryParseExact(from, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) || name.Length == 0)
             { complete = false; continue; }
+            var validPeriodDates = fromText.Length == 10 && toText.Length == 10 &&
+                DateOnly.TryParseExact(to, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var periodEnd) && periodEnd >= start;
             if (!DateOnly.TryParseExact(to, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) || end < start)
             { complete = false; to = from; }
             var providerType = item.TryGetProperty("type", out _) ? Text(item, "type") : kind == "public-holiday" ? "Public" : "School";
@@ -174,7 +195,9 @@ internal static class OpenHolidayData
             // Only legacy subdivision paths may infer the requested scope.
             if (!groupScope && !nationwide && regions.Length == 0 && region.Length > 0) regions = [region];
             result.Add(new HolidayEntry(from, to, name, kind, region, regionName, country, nationwide, regions,
-                providerType, temporalScope, comment));
+                providerType, temporalScope, comment,
+                ferienPeriodenId: kind == "school-holiday" && validPeriodDates && Text(item, "type") == "School" &&
+                    Text(item, "temporalScope") == "FullDay" && ValidPeriodId(Text(item, "id")) ? Text(item, "id") : null));
         }
         return result;
     }

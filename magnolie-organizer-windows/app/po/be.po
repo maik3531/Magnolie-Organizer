@@ -9456,3 +9456,35 @@ msgstr "Вобласць дзеяння календара"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Выберыце рэгіён або вобласць дзеяння календара, каб улічваць рэгіянальныя святы."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Школьныя канікулы"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Адзін напамін на перыяд канікул"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Нагадаць адзін раз да 08:00 першага дня з зададзеным апярэджаннем. Выберыце імпартаваныя календары ніжэй. Для штодзённых запісаў трэба яўна прызначыць агульны перыяд."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Аб'яднаць штодзённыя запісы ў перыяд канікул"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Выберыце даты штодзённых запісаў з гэтага календара. Змяніце наяўны перыяд, каб захаваць яго аднаразовы напамін."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Для гэтага перыяду няма адпаведных штодзённых запісаў або ён перасякаецца з іншым перыядам."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Выбірайце толькі календары, якія змяшчаюць выключна школьныя канікулы. Іх штодзённыя сігналы выключаны; дзейнічае неабавязковы напамін на перыяд, указаны вышэй. Не выбірайце змешаныя календары."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Не ўдалося захаваць або прачытаць стан напамінаў. Напаміны пра школьныя канікулы застаюцца прыпыненымі."

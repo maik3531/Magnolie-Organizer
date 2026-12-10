@@ -9465,3 +9465,35 @@ msgstr "نطاق التقويم"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "اختر منطقة أو نطاق تقويم لتطبيق العطلات الإقليمية."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "العطلات المدرسية"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "تذكير واحد لكل فترة عطلة مدرسية"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "التذكير مرة واحدة قبل الساعة 08:00 في اليوم الأول وفق مدة التنبيه المسبق المحددة. اختر التقويمات المستوردة أدناه. يجب إسناد الإدخالات اليومية صراحةً إلى فترة محددة."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "جمع الإدخالات اليومية في فترة عطلة واحدة"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "اختر تواريخ الإدخالات اليومية من هذا التقويم. عدّل فترة موجودة للاحتفاظ بهوية تذكيرها الذي يصدر مرة واحدة."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "لا توجد إدخالات يومية تطابق هذه الفترة، أو أنها تتداخل مع فترة أخرى."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "اختر فقط التقويمات التي تحتوي على عطلات مدرسية حصراً. تُعطّل تنبيهاتها اليومية، ويُطبّق تذكير الفترة الاختياري أعلاه. اترك التقويمات المختلطة دون تحديد."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "تعذّر حفظ حالة التذكيرات أو قراءتها. تبقى تذكيرات العطلات المدرسية متوقفة مؤقتاً."
