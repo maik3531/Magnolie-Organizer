@@ -1,0 +1,51 @@
+=== job 148859710783 ===
+2026-12-10T02:57:29.3751916Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e451d37ca89db76441ad8b4e76e765aaafa42ebd:refs/remotes/origin/review/948-save-wait-ci-20261210
+2026-12-10T02:57:34.7875254Z  * [new ref]         e451d37ca89db76441ad8b4e76e765aaafa42ebd -> origin/review/948-save-wait-ci-20261210
+2026-12-10T02:57:36.6853190Z e451d37ca89db76441ad8b4e76e765aaafa42ebd
+2026-12-10T02:57:54.4399902Z 948 timezone bootstrap SHA256=82A07365A6A4076609DFA3ED7B4EBA4125B38B3DAF16A5CF8E95278C0CB45C8B
+2026-12-10T02:57:54.4414886Z 948 BEGIN pin=63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:57:57.0831873Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:57:57.1010404Z 948 END pin=63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web exit=0
+2026-12-10T02:57:57.1015465Z 948 BEGIN pin=63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:57:58.5474680Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:57:58.5650939Z 948 END pin=63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web exit=0
+2026-12-10T02:57:58.6505821Z 948 BEGIN pin=63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:00.1836918Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:00.1995411Z 948 END pin=63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web exit=0
+2026-12-10T02:58:00.2000672Z 948 BEGIN pin=63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:01.6631253Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:01.6816599Z 948 END pin=63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web exit=0
+=== job 148859711247 ===
+2026-12-10T02:57:30.6700867Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e451d37ca89db76441ad8b4e76e765aaafa42ebd:refs/remotes/origin/review/948-save-wait-ci-20261210
+2026-12-10T02:57:36.0059131Z  * [new ref]         e451d37ca89db76441ad8b4e76e765aaafa42ebd -> origin/review/948-save-wait-ci-20261210
+2026-12-10T02:57:38.4693670Z e451d37ca89db76441ad8b4e76e765aaafa42ebd
+2026-12-10T02:57:58.9738503Z 948 timezone bootstrap SHA256=82A07365A6A4076609DFA3ED7B4EBA4125B38B3DAF16A5CF8E95278C0CB45C8B
+2026-12-10T02:57:58.9759334Z 948 BEGIN pin=a85dd5c394a9097d9b8e688bddb8e187139c700b variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:01.8074658Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:01.8334474Z 948 END pin=a85dd5c394a9097d9b8e688bddb8e187139c700b variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web exit=0
+2026-12-10T02:58:01.8343417Z 948 BEGIN pin=a85dd5c394a9097d9b8e688bddb8e187139c700b variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:03.8066602Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:03.8387453Z 948 END pin=a85dd5c394a9097d9b8e688bddb8e187139c700b variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web exit=0
+2026-12-10T02:58:03.9421880Z 948 BEGIN pin=a85dd5c394a9097d9b8e688bddb8e187139c700b variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:06.1138694Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:06.1445573Z 948 END pin=a85dd5c394a9097d9b8e688bddb8e187139c700b variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web exit=0
+2026-12-10T02:58:06.1451186Z 948 BEGIN pin=a85dd5c394a9097d9b8e688bddb8e187139c700b variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:08.0300584Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:08.0558187Z 948 END pin=a85dd5c394a9097d9b8e688bddb8e187139c700b variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web exit=0
+=== job 148859711269 ===
+2026-12-10T02:57:30.4872055Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e451d37ca89db76441ad8b4e76e765aaafa42ebd:refs/remotes/origin/review/948-save-wait-ci-20261210
+2026-12-10T02:57:38.0047831Z  * [new ref]         e451d37ca89db76441ad8b4e76e765aaafa42ebd -> origin/review/948-save-wait-ci-20261210
+2026-12-10T02:57:40.1689691Z e451d37ca89db76441ad8b4e76e765aaafa42ebd
+2026-12-10T02:57:59.6852438Z 948 timezone bootstrap SHA256=82A07365A6A4076609DFA3ED7B4EBA4125B38B3DAF16A5CF8E95278C0CB45C8B
+2026-12-10T02:57:59.6870097Z 948 BEGIN pin=ae92d2158c916545d78d962e445a639551cc856f variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:02.4945835Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:02.5128734Z 948 END pin=ae92d2158c916545d78d962e445a639551cc856f variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web exit=0
+2026-12-10T02:58:02.5135608Z 948 BEGIN pin=ae92d2158c916545d78d962e445a639551cc856f variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:04.2520619Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:04.2709133Z 948 END pin=ae92d2158c916545d78d962e445a639551cc856f variant=original web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web exit=0
+2026-12-10T02:58:04.3672828Z 948 BEGIN pin=ae92d2158c916545d78d962e445a639551cc856f variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:06.3777470Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web
+2026-12-10T02:58:06.3931795Z 948 END pin=ae92d2158c916545d78d962e445a639551cc856f variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer-windows\app\web exit=0
+2026-12-10T02:58:06.3936595Z 948 BEGIN pin=ae92d2158c916545d78d962e445a639551cc856f variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:08.3734511Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web
+2026-12-10T02:58:08.3915453Z 948 END pin=ae92d2158c916545d78d962e445a639551cc856f variant=candidate web=D:\a\Magnolie-Organizer\Magnolie-Organizer\baseline\magnolie-organizer\web exit=0

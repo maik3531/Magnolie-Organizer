@@ -1,3 +1,13 @@
+## 10.12.2026 – #948 fokussierter Gegenlauf abgeschlossen
+
+CI 48460604169 @ e451d37ca89db76441ad8b4e76e765aaafa42ebd completed/success, 3/3 Matrixjobs, 12/12 Programmläufe (Original 6/6, Kandidat 6/6, drei Quellpins und zwei Webkopien); echte Checkout-/PASS-/END-Zeilen rückgelesen. Git-Apply, Kandidatenbytevergleich, Rückwärtsprüfung und git diff grün. Guard 48460604065 2/2. Kein sporadischer Originalfehler reproduziert, keine alleinige Ursache belegt. Windows-Pfade aktivieren no_journal-Zweig nicht, echte native Bridge/Provider und Linux-nativer Lauf nicht nachgewiesen. Archiv 48460418535 GUI-Preflight success, Build in_progress. Erster Gegenlauf mit eigenem Fixture-Aufbaufehler separat dokumentiert; kein Produktpatch.
+
+[CI](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48460604169), [Testpatch-Commit](https://github.com/maik3531/Magnolie-Organizer/commit/6ed7d5e6bd95f68f320791b39cb361ef3f18a227) (nur Testdatei, Reviewworkflow/Doku nicht übernehmen), [Logauszug](open-issue-review-2026-12-05/948-comparison-48460604169.log), [Fachabschluss](https://github.com/maik3531/Magnolie-Organizer/issues/948#issuecomment-7573406260) rückgelesen. Eigene Teilreservierung beendet. #272-Archivnachtrag um erwartete Tamper-Ablehnung präzisiert. Release-/main-/Inventarabgleich dieses Laufs im unmittelbar folgenden Abschnitt. Keine vollständige Patchversorgung, keine Pause, kein Produkt-main-Merge/Release.
+
+**Nächster freier Prüfschritt:** Archivgate 48460418535 bei Abschluss auswerten, #272 tatsächliche automatische Komponentenaktualisierung und Aktivierung getrennt fortsetzen; vor Änderungen frischen Zuständigkeitsabgleich.
+
+---
+
 ## 10.12.2026 – #948 isolierten CI-Gegenlauf gestartet, eigenen Aufbau korrigiert; #272 Archiv ausgewertet
 
 Vorhandener Prüfpatch 948-save-wait.patch auf main und beiden historischen Testpins blobidentisch anwendbar; Reviewcommit 6ed7d5e6bd95f68f320791b39cb361ef3f18a227, 4/4 Blobs rückgelesen. Erstes CI 48460418710 3/3 Jobs rot, 12/12 Programmläufe vor MCP wegen fehlender generierter normative-timezones.js abgebrochen; Git-Apply-/Kandidatenvergleich-/Reverseprüfung erreicht, kein MCP-Testurteil. Eigener Workflowfehler korrigiert in e451d37ca89db76441ad8b4e76e765aaafa42ebd (2/2 Blobs exakt rückgelesen), kanonische Zeitzonen-Rezeptur je Pin und beide Webwurzeln, Hashvergleich; Testpatch unverändert. CI 48460604169, Stand 48460604065:in_progress/offen, 48460604169:completed/success. Archiv 48460418535 auf Erstcommit in_progress beim früheren Abruf; kein neuer Produktfix.
