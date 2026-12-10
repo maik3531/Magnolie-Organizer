@@ -1,0 +1,29 @@
+Auszug aus https://github.com/maik3531/Magnolie-Organizer/actions/runs/48667324786/job/149583821305; Checkout 993d866c94ca5c4b228147193b8dfc3fde4b2528; kein neuer lokaler Testlauf.
+2026-12-10T22:55:48.0279839Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +993d866c94ca5c4b228147193b8dfc3fde4b2528:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T22:55:53.5867022Z  * [new ref]         993d866c94ca5c4b228147193b8dfc3fde4b2528 -> origin/review/272-negative-wire-start-20261209
+2026-12-10T22:55:55.9603837Z 993d866c94ca5c4b228147193b8dfc3fde4b2528
+2026-12-10T22:56:39.9123018Z [36;1m  git -c core.autocrlf=false -c core.eol=lf apply --check $p[0m
+2026-12-10T22:56:39.9123932Z [36;1m  git -c core.autocrlf=false -c core.eol=lf apply $p[0m
+2026-12-10T22:56:39.9124370Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Patch apply failed' }[0m
+2026-12-10T22:56:39.9124903Z [36;1m  git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $p[0m
+2026-12-10T22:57:46.9358086Z Build succeeded.
+2026-12-10T22:57:46.9358447Z     0 Warning(s)
+2026-12-10T22:57:46.9358752Z     0 Error(s)
+2026-12-10T22:58:13.8170819Z Build succeeded.
+2026-12-10T22:58:13.8171173Z     0 Warning(s)
+2026-12-10T22:58:13.8171571Z     0 Error(s)
+2026-12-10T22:58:14.0146942Z [36;1m  git -c core.autocrlf=false -c core.eol=lf apply --reverse $p[0m
+2026-12-10T22:58:14.0147581Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }[0m
+2026-12-10T22:58:14.0148260Z [36;1mgit diff --exit-code[0m
+2026-12-10T22:58:22.0556706Z 272 OPTIONAL UPDATE SCHEDULE / PENDING CACHE PASS
+2026-12-10T22:58:22.5798170Z 272 PROCESS 5188 success calls=1 delay=86400000
+2026-12-10T22:58:22.7342192Z 272 PROCESS 7760 before calls=0 delay=82800000
+2026-12-10T22:58:22.9071256Z 272 PROCESS 1960 offline calls=1 delay=600000
+2026-12-10T22:58:23.0519336Z 272 PROCESS 5564 before calls=0 delay=60000
+2026-12-10T22:58:23.3458847Z 272 PROCESS 5636 timer calls=1 delay=86400000
+2026-12-10T22:58:23.5021638Z 272 PROCESS 4028 before calls=0 delay=86400000
+2026-12-10T22:58:23.6856368Z 272 PROCESS 7964 generation calls=1 delay=86400000
+2026-12-10T22:58:23.9815789Z 272 PROCESS 3688 contend calls=0 lease=blocked
+2026-12-10T22:58:24.0296236Z 272 PROCESS 6292 hold calls=1 delay=86400000
+2026-12-10T22:58:24.1990223Z 272 PROCESS 4896 before calls=0 delay=86400000
+2026-12-10T22:58:24.1997249Z 272 SEPARATE PROCESS SCHEDULE / TIMER / LEASE PASS
