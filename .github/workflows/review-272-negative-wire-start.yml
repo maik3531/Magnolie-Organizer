@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD^).Trim() -ne '63d986f124a8c60671836070062ae51df6e71af5') { throw 'Unexpected base' }
+          if ((git rev-parse HEAD^).Trim() -ne '29d1016d0c1113ab2449d351c529da058632b843') { throw 'Unexpected base' }
           $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/COMPATIBLE-PENDING.patch')
           foreach ($p in $paths) {
             py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
@@ -77,22 +77,8 @@ jobs:
           $valid = @($components | Where-Object { $_.runtimeVersion -eq '158.0.1' -and $_.addonVersions[0] -eq '5.3.9.4' -and $_.addonVersions[1] -eq '5.3.13.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter })
           if ($components.Count -ne 2 -or $valid.Count -ne 2) { throw 'Two correlated running-component readbacks required' }
           $stage = @($log | Where-Object { $_ -match '"pendingStage":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          $overrides = @($log | Where-Object { $_ -match '^272 TEST METADATA OVERRIDE: .* -> 160\.0
-          foreach ($p in @('patches/review-272-negative-wire-start-20261209/COMPATIBLE-PENDING.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
-            git -c core.autocrlf=false -c core.eol=lf apply --reverse $p
-            if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }
-          }
-          git diff --exit-code
-          if ($LASTEXITCODE -ne 0 -or (Test-Path 'magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs')) { throw 'Tracked inputs changed during tests' }
- })
-          if ($overrides.Count -ne 1 -or $stage.Count -ne 1 -or $stage[0].pendingStage -ne 'verified' -or $stage[0].version -ne '160.0' -or -not $stage[0].notAdmitted -or $stage[0].sha512 -notmatch '^[0-9a-f]{128}
-          foreach ($p in @('patches/review-272-negative-wire-start-20261209/COMPATIBLE-PENDING.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
-            git -c core.autocrlf=false -c core.eol=lf apply --reverse $p
-            if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }
-          }
-          git diff --exit-code
-          if ($LASTEXITCODE -ne 0 -or (Test-Path 'magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs')) { throw 'Tracked inputs changed during tests' }
-) { throw 'Missing real pending MAR evidence' }
+          $overrides = @($log | Where-Object { $_ -match '^272 TEST METADATA OVERRIDE: .* -> 160\.0$' })
+          if ($overrides.Count -ne 1 -or $stage.Count -ne 1 -or $stage[0].pendingStage -ne 'verified' -or $stage[0].version -ne '160.0' -or -not $stage[0].notAdmitted -or $stage[0].sha512 -notmatch '^[0-9a-f]{128}$') { throw 'Missing real pending MAR evidence' }
           foreach ($p in @('patches/review-272-negative-wire-start-20261209/COMPATIBLE-PENDING.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
             git -c core.autocrlf=false -c core.eol=lf apply --reverse $p
             if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }
