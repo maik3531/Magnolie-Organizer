@@ -1,0 +1,42 @@
+Auszüge aus tatsächlichen GitHub Actions Logs; keine neue Testausführung.
+2026-12-10T04:58:09.1491854Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0678d7595e4c7c8fb01eb49a2c4e32706c548aff:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T04:58:14.4701411Z  * [new ref]         0678d7595e4c7c8fb01eb49a2c4e32706c548aff -> origin/review/272-negative-wire-start-20261209
+2026-12-10T04:58:16.6500635Z 0678d7595e4c7c8fb01eb49a2c4e32706c548aff
+2026-12-10T04:59:44.1891626Z Build succeeded.
+2026-12-10T04:59:44.1892398Z     0 Warning(s)
+2026-12-10T04:59:44.1892962Z     0 Error(s)
+2026-12-10T05:00:21.4062487Z Build succeeded.
+2026-12-10T05:00:21.4062869Z     0 Warning(s)
+2026-12-10T05:00:21.4063203Z     0 Error(s)
+2026-12-10T05:00:30.3292065Z 272 TEMPORARY PROVIDER tbsync 5.3.9.4 c8e00ad1b138ece2f4efb06fc8089538fbb5344c9ee462fec6c31d64fa7a9fed
+2026-12-10T05:00:30.3309564Z 272 TEMPORARY PROVIDER eas 5.3.13.2 a412832587dba7d33c958075fc4ef5af2a2c8f9c16c9629f5882efcc0252e939
+2026-12-10T05:00:58.3792858Z 272 REAL MAR BEGIN: 158.0.1 base, 160.0 synthetic floor, candidate provider bounds unchanged.
+2026-12-10T05:00:58.3795596Z 272 REAL MAR INPUTS UNCHANGED
+2026-12-10T05:00:58.3800752Z {"marStage":"selected","version":"160.0.0.0","buildId":20261106235107,"sha512":"244c23200ed3a1afe6f341bf1a9d95732da23571d24d74eec191e365685b910ce1c79edad92f9e2d5f4ccb0adf4c7667314beb521b6638717f4c5fdb730f67e6","packageUnchanged":true,"syntheticProfileUnchanged":true,"freshProfileStillAbsent":true}
+2026-12-10T05:00:58.3803785Z {"fileUsersPhase":"cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T05:00:58.3808250Z {"phase":"cold","launchPid":2608,"browserPidReported":2608,"pipeHostPidKernel":1348,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1348,"parent":2608,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":2608,"parent":7284,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T05:00:58.3811683Z {"componentPhase":"cold","correlated":true,"runtimeVersion":"160.0","runtimeBuildId":"20261106235107","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T05:00:58.3812978Z {"cacheAttachPhase":"cold-ready","noNewLauncher":true}
+2026-12-10T05:00:58.3813599Z {"fileUsersPhase":"reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T05:00:58.3819049Z {"phase":"reconnect","launchPid":2608,"browserPidReported":2608,"pipeHostPidKernel":1348,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1348,"parent":2608,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":2608,"parent":7284,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T05:00:58.3822621Z {"componentPhase":"reconnect","correlated":true,"runtimeVersion":"160.0","runtimeBuildId":"20261106235107","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T05:00:58.3823928Z {"fileUsersPhase":"stopped","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-10T05:00:58.3824596Z {"fileUsersPhase":"warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T05:00:58.3826810Z {"phase":"warm","launchPid":3924,"browserPidReported":3924,"pipeHostPidKernel":2320,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":2320,"parent":3924,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3924,"parent":7284,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T05:00:58.3829705Z {"componentPhase":"warm","correlated":true,"runtimeVersion":"160.0","runtimeBuildId":"20261106235107","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T05:00:58.3830843Z {"cacheAttachPhase":"restart-ready","noNewLauncher":true}
+2026-12-10T05:00:58.3831438Z {"fileUsersPhase":"warm-reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T05:00:58.3833728Z {"phase":"warm-reconnect","launchPid":3924,"browserPidReported":3924,"pipeHostPidKernel":2320,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":2320,"parent":3924,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3924,"parent":7284,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T05:00:58.3839235Z {"componentPhase":"warm-reconnect","correlated":true,"runtimeVersion":"160.0","runtimeBuildId":"20261106235107","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T05:00:58.3841853Z 272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.
+
+Archivgate 48475914604 / 148911318983
+2026-12-10T04:58:07.5545214Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0678d7595e4c7c8fb01eb49a2c4e32706c548aff:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T04:58:13.6058322Z  * [new ref]         0678d7595e4c7c8fb01eb49a2c4e32706c548aff -> origin/review/272-negative-wire-start-20261209
+2026-12-10T04:58:15.0913422Z 0678d7595e4c7c8fb01eb49a2c4e32706c548aff
+2026-12-10T05:29:34.4455254Z CoreTests: 600/600 Gruppen bestanden.
+2026-12-10T05:31:49.6630454Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=2540
+2026-12-10T05:32:23.7623727Z TEST END mcp-sync-run.js: status=0, signal=none, error=none, elapsedMs=2008
+2026-12-10T05:36:10.8730012Z FAIL localization-completeness.js
+2026-12-10T05:36:10.8731608Z FAIL web-smoke.js
+2026-12-10T05:36:10.8776002Z 155/157 test programs passed
