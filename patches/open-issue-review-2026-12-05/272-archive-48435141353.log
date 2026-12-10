@@ -1,0 +1,16 @@
+CI 48435141353 / 148771823919; ausgewählte Originalzeilen
+2026-12-09T23:56:29.3613030Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +be66fc7c7320622026a7e666dbe90753f8abcb8f:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T23:56:34.3648216Z  * [new ref]         be66fc7c7320622026a7e666dbe90753f8abcb8f -> origin/review/272-negative-wire-start-20261209
+2026-12-09T23:56:36.2343944Z be66fc7c7320622026a7e666dbe90753f8abcb8f
+2026-12-10T00:38:01.1525910Z CoreTests: 600/600 Gruppen bestanden.
+2026-12-10T00:38:31.4563989Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=59
+2026-12-10T00:40:26.8871447Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=3451
+2026-12-10T00:40:43.3023107Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3244
+2026-12-10T00:41:25.0740464Z MCP SYNC RUN PASS: shared workflow, real save barriers, native commit ACK, partial failures, correlation and duplicate/quiet results C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-6c70511262ec4a728db917dcc192d301\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-10T00:41:26.0830654Z AssertionError [ERR_ASSERTION]: undefined == true
+2026-12-10T00:41:26.0831431Z     at <anonymous> (C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-6c70511262ec4a728db917dcc192d301\standalone\Magnolie-Organizer-Windows-2.0.30\tests\mcp-sync-run.js:108:16) {
+2026-12-10T00:41:26.1085452Z TEST END mcp-sync-run.js: status=1, signal=none, error=none, elapsedMs=2521
+2026-12-10T00:45:59.3845497Z FAIL localization-completeness.js
+2026-12-10T00:45:59.3848193Z FAIL web-smoke.js
+2026-12-10T00:45:59.3855372Z FAIL mcp-sync-run.js
+2026-12-10T00:45:59.3879610Z 154/157 test programs passed

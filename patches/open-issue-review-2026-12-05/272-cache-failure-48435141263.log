@@ -1,0 +1,14 @@
+CI 48435141263 / 148771824109; ausgewählte Originalzeilen
+2026-12-09T23:56:29.6445680Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +be66fc7c7320622026a7e666dbe90753f8abcb8f:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-09T23:56:34.4478495Z  * [new ref]         be66fc7c7320622026a7e666dbe90753f8abcb8f -> origin/review/272-negative-wire-start-20261209
+2026-12-09T23:56:36.3285158Z be66fc7c7320622026a7e666dbe90753f8abcb8f
+2026-12-09T23:58:08.6767543Z     0 Warning(s)
+2026-12-09T23:58:08.6767813Z     0 Error(s)
+2026-12-09T23:58:33.7437825Z     0 Warning(s)
+2026-12-09T23:58:33.7438051Z     0 Error(s)
+2026-12-09T23:58:45.7508931Z {"cacheFailureCase":"no-cache","outcome":"package-selected","fixtureUnchanged":true,"packageUnchanged":true}
+2026-12-09T23:58:45.7510591Z {"cacheFailureCase":"owned-incomplete","outcome":"package-selected","fixtureUnchanged":true,"packageUnchanged":true}
+2026-12-09T23:58:45.7511919Z {"cacheFailureCase":"unowned","outcome":"invalid-cache-blocked","fixtureUnchanged":true,"packageUnchanged":true}
+2026-12-09T23:58:45.7514017Z {"cacheFailureCase":"invalid-json","outcome":"invalid-json-blocked","fixtureUnchanged":true,"packageUnchanged":true}
+2026-12-09T23:58:45.7514860Z {"cacheFailureCase":"wrong-schema","outcome":"invalid-cache-blocked","fixtureUnchanged":true,"packageUnchanged":true}
+2026-12-09T23:58:45.7515686Z 272 CACHE FAILURE PROBE COMPLETE: 5 cases; inspect outcomes, not a product fix.
