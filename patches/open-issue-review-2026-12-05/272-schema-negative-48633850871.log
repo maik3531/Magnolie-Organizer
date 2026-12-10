@@ -1,0 +1,13 @@
+2026-12-10T19:55:33.5022973Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +1fd9f1c6a17bf285cc67d351637dae1857ecda1f:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T19:55:44.2849179Z  * [new ref]         1fd9f1c6a17bf285cc67d351637dae1857ecda1f -> origin/review/272-negative-wire-start-20261209
+2026-12-10T19:55:46.4098872Z 1fd9f1c6a17bf285cc67d351637dae1857ecda1f
+2026-12-10T19:56:21.5843944Z   git -c core.autocrlf=false -c core.eol=lf apply --check $p
+2026-12-10T19:56:21.5845159Z   git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $p
+2026-12-10T19:57:23.0215061Z Build succeeded.
+2026-12-10T19:57:23.0215293Z     0 Warning(s)
+2026-12-10T19:57:23.0215458Z     0 Error(s)
+2026-12-10T19:57:26.3279550Z Unhandled exception. System.IO.InvalidDataException: Unknown account schedule format.
+2026-12-10T19:57:26.3281371Z    at MagnolieOrganizer.Windows.ManagedAccountRuntimeUpdater.RunPersistedBackgroundCheck(String cache, String key, Func`2 check, CancellationToken stopping, Func`1 clock) in /_/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs:line 175
+2026-12-10T19:57:26.3283584Z    at MagnolieOrganizer.Windows.Tests.ManagedAccountUpdateScheduleTests.RunAsync() in /_/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs:line 75
+2026-12-10T19:57:26.3335740Z 272 UNKNOWN SCHEMA NEGATIVE CONTROL PASS
+2026-12-10T19:57:26.3592777Z ##[error]Process completed with exit code 1.
