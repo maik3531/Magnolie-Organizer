@@ -1,0 +1,152 @@
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs b/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
+--- a/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
++++ b/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
+@@ -740,6 +740,133 @@
+         return (selectedDirectory, live);
+     }
+ 
++    // Test-only observer for the regular start path. No product fields are mutated.
++    private sealed class UpdateRequestObserver : System.Diagnostics.Tracing.EventListener
++    {
++        private int metadataStarts;
++        internal int MetadataStarts => Interlocked.CompareExchange(ref metadataStarts, 0, 0);
++        protected override void OnEventSourceCreated(System.Diagnostics.Tracing.EventSource source)
++        {
++            if (source.Name == "System.Net.Http")
++                EnableEvents(source, System.Diagnostics.Tracing.EventLevel.Informational);
++        }
++        protected override void OnEventWritten(System.Diagnostics.Tracing.EventWrittenEventArgs data)
++        {
++            if (data.EventName != "RequestStart" || data.PayloadNames is null || data.Payload is null)
++                return;
++            string? host = null, path = null;
++            for (int i = 0; i < data.PayloadNames.Count && i < data.Payload.Count; i++)
++            {
++                if (data.PayloadNames[i] == "host") host = data.Payload[i] as string;
++                if (data.PayloadNames[i] == "pathAndQuery") path = data.Payload[i] as string;
++            }
++            if (string.Equals(host, "product-details.mozilla.org", StringComparison.OrdinalIgnoreCase) &&
++                path == "/1.0/thunderbird_versions.json")
++                Interlocked.Increment(ref metadataStarts);
++        }
++    }
++
++    private static (Task? Worker, DateTimeOffset RetryAt) ReadUpdateWorker()
++    {
++        const System.Reflection.BindingFlags flags =
++            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
++        var type = typeof(ManagedAccountRuntimeUpdater);
++        var gate = type.GetField("Gate", flags)?.GetValue(null)
++            ?? throw new InvalidOperationException("Review worker gate not found.");
++        var worker = type.GetField("worker", flags)
++            ?? throw new InvalidOperationException("Review worker field not found.");
++        var retry = type.GetField("retryAt", flags)
++            ?? throw new InvalidOperationException("Review retry field not found.");
++        lock (gate)
++            return ((Task?)worker.GetValue(null), (DateTimeOffset)retry.GetValue(null)!);
++    }
++
++    private static async Task<int> ProbeRegularUpdateTriggerAsync(string runtime, string profile,
++        string nativeHost, CancellationToken token)
++    {
++        // This baseline measures whether the regular entrypoint even requests metadata.
++        // Do not seed an update cache, change a profile floor, or call StageAsync directly.
++        var cache = Path.Combine(Path.GetDirectoryName(profile)!, "runtime-cache");
++        TestAssert.That(!Directory.Exists(cache) && !File.Exists(cache), "Existing cache refused.");
++        var packageBefore = LegacyRuntimeFiles(runtime);
++        var initial = ReadUpdateWorker();
++        TestAssert.That(initial.Worker is null && initial.RetryAt <= DateTimeOffset.UtcNow,
++            "Expected fresh worker and no retry suppression.");
++        int launcher = 0;
++        void ObserveStart(string line)
++        {
++            if (line.StartsWith("started-pid=", StringComparison.Ordinal) &&
++                int.TryParse(line["started-pid=".Length..], out int pid)) launcher = pid;
++        }
++        using var observer = new UpdateRequestObserver();
++        bool observedMissingTrigger = true;
++        async Task RecordAsync(string phase, Func<Task> start)
++        {
++            var before = ReadUpdateWorker();
++            int requests = observer.MetadataStarts;
++            var watch = Stopwatch.StartNew();
++            await start();
++            watch.Stop();
++            // A bounded observation window, not a proof about future periodic activity.
++            await Task.Delay(TimeSpan.FromSeconds(2), token);
++            var after = ReadUpdateWorker();
++            int delta = observer.MetadataStarts - requests;
++            bool absent = before.Worker is null && after.Worker is null && delta == 0;
++            observedMissingTrigger &= absent;
++            Console.WriteLine(new JsonObject { ["regularUpdatePhase"] = phase,
++                ["retryNotSuppressedBefore"] = before.RetryAt <= DateTimeOffset.UtcNow,
++                ["workerBefore"] = before.Worker is not null, ["workerAfter"] = after.Worker is not null,
++                ["workerChanged"] = !ReferenceEquals(before.Worker, after.Worker),
++                ["metadataRequestStarts"] = delta, ["startMs"] = watch.Elapsed.TotalMilliseconds,
++                ["observationMs"] = 2000, ["noObservedTrigger"] = absent }.ToJsonString());
++        }
++        try
++        {
++            await RecordAsync("cold-start", () => ManagedInternetAccounts.EnsureStartedAsync(
++                token, profile, runtime, nativeHost, ObserveStart));
++            TestAssert.That(launcher > 0, "Cold launch not observed.");
++            var cold = await ObserveAsync("trigger-cold", runtime, profile, nativeHost, launcher, token);
++            await ObserveComponentsAsync("trigger-cold", runtime, profile, nativeHost, cold, token);
++            int originalLauncher = launcher;
++            await RecordAsync("warm-attach", () => ManagedInternetAccounts.EnsureStartedAsync(
++                token, profile, runtime, nativeHost, ObserveStart));
++            TestAssert.That(launcher == originalLauncher, "Warm attach launched another process.");
++            var warm = await ObserveAsync("trigger-warm", runtime, profile, nativeHost, launcher, token);
++            await ObserveComponentsAsync("trigger-warm", runtime, profile, nativeHost, warm, token);
++            TestAssert.That(cold == warm, "Warm attach changed native identity.");
++            using var browser = Process.GetProcessById(warm.Browser);
++            await ManagedInternetAccounts.StopAsync();
++            await browser.WaitForExitAsync(token);
++            TestAssert.That(!ManagedInternetAccounts.ProfileIsLocked(profile), "Profile remained locked.");
++            TestAssert.That(packageBefore.SequenceEqual(LegacyRuntimeFiles(runtime)), "Package changed.");
++            // Positive control AFTER measurements: the same metadata URL must generate
++            // an observable .NET event, even if the bounded network attempt fails.
++            int beforeControl = observer.MetadataStarts;
++            using var handler = new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false };
++            using var client = new System.Net.Http.HttpClient(handler);
++            using var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Head,
++                "https://product-details.mozilla.org/1.0/thunderbird_versions.json");
++            using var control = CancellationTokenSource.CreateLinkedTokenSource(token);
++            control.CancelAfter(TimeSpan.FromSeconds(8));
++            try
++            {
++                using var response = await client.SendAsync(request,
++                    System.Net.Http.HttpCompletionOption.ResponseHeadersRead, control.Token);
++            }
++            catch (System.Net.Http.HttpRequestException) { }
++            catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
++            token.ThrowIfCancellationRequested();
++            int controlEvents = observer.MetadataStarts - beforeControl;
++            TestAssert.That(controlEvents > 0, "Metadata observer control failed; absence is inconclusive.");
++            Console.WriteLine(new JsonObject { ["regularUpdateResult"] = "observed",
++                ["controlMetadataRequestStarts"] = controlEvents, ["noObservedTriggerBoth"] = observedMissingTrigger,
++                ["sameNativeIdentity"] = true, ["packageUnchanged"] = true,
++                ["profileStopped"] = true }.ToJsonString());
++            return 0;
++        }
++        finally { await ManagedInternetAccounts.StopAsync(); }
++    }
++
+     internal static async Task<int> RunAsync(string runtime, string profile, string nativeHost)
+     {
+         // Dedicated fresh hosted runner only; InstallHost writes a per-user registry entry.
+@@ -762,6 +889,14 @@
+         { existing.Dispose(); throw new InvalidOperationException("Existing Thunderbird process refused."); }
+         var migrationMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_MIGRATION_PROBE") == "1";
+         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(migrationMode ? 12 : 8));
++        if (Environment.GetEnvironmentVariable("MAGNOLIE_272_REGULAR_TRIGGER_PROBE") == "1")
++        {
++            if (migrationMode || Environment.GetEnvironmentVariable("MAGNOLIE_272_MAR_PROBE") == "1" ||
++                Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FIXTURE") == "1" ||
++                Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FAILURE_PROBE") == "1")
++                throw new InvalidOperationException("Regular trigger probe requires the untouched package path.");
++            return await ProbeRegularUpdateTriggerAsync(runtime, profile, nativeHost, deadline.Token);
++        }
+         if (Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FAILURE_PROBE") == "1")
+             return await ProbeCacheFailureAsync(runtime, profile, deadline.Token);
+         var marMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_MAR_PROBE") == "1";
