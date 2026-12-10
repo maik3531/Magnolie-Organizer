@@ -1,0 +1,53 @@
+CI 48598891905, head 05e88efd0a701ee00c4eb39db4f1d95797333b73, completed/success. Auszüge aus den tatsächlich rückgelesenen Joblogs; keine vollständigen Rohlogs. Kontrollierte HTTP-Testfehler, keine physische Netzunterbrechung.
+
+Job 149339200491
+2026-12-10T16:56:08.5663021Z 05e88efd0a701ee00c4eb39db4f1d95797333b73
+2026-12-10T16:58:02.8316917Z     0 Warning(s)
+2026-12-10T16:58:02.8317128Z     0 Error(s)
+2026-12-10T16:58:28.8151961Z     0 Warning(s)
+2026-12-10T16:58:28.8152241Z     0 Error(s)
+2026-12-10T16:58:37.9516415Z 272 TEMPORARY PROVIDER tbsync 5.3.9.4 c8e00ad1b138ece2f4efb06fc8089538fbb5344c9ee462fec6c31d64fa7a9fed
+2026-12-10T16:58:37.9528990Z 272 TEMPORARY PROVIDER eas 5.3.13.2 a412832587dba7d33c958075fc4ef5af2a2c8f9c16c9629f5882efcc0252e939
+2026-12-10T16:59:00.0141858Z {"regularUpdatePhase":"cold-start","retryNotSuppressedBefore":true,"workerBefore":false,"workerAfter":true,"workerChanged":true,"metadataRequestStarts":1,"startMs":3373.8453,"observationMs":2000,"noObservedTrigger":false}
+2026-12-10T16:59:00.0143910Z {"faultMode":"offline","metadata":1,"checksums":0,"marRequests":0,"marReads":0,"retryMs":598406,"stagingClean":true,"originalAdmitted":true}
+2026-12-10T16:59:00.0144961Z {"fileUsersPhase":"trigger-cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T16:59:00.0148091Z {"phase":"trigger-cold","launchPid":6692,"browserPidReported":6692,"pipeHostPidKernel":8176,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":8176,"parent":6692,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":6692,"parent":576,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T16:59:00.0151511Z {"componentPhase":"trigger-cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T16:59:00.0153772Z {"regularUpdatePhase":"warm-attach","retryNotSuppressedBefore":true,"workerBefore":true,"workerAfter":true,"workerChanged":false,"metadataRequestStarts":0,"startMs":74.5383,"observationMs":2000,"noObservedTrigger":false}
+2026-12-10T16:59:00.0155238Z {"fileUsersPhase":"trigger-warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T16:59:00.0158215Z {"phase":"trigger-warm","launchPid":6692,"browserPidReported":6692,"pipeHostPidKernel":8176,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":8176,"parent":6692,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":6692,"parent":576,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T16:59:00.0161613Z {"componentPhase":"trigger-warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T16:59:00.0163764Z {"regularUpdateResult":"fault-observed","faultMode":"offline","warmDueRespected":true,"sameNativeIdentity":true,"packageUnchanged":true,"profileStopped":true}
+2026-12-10T16:59:00.5847836Z warning: in the working copy of 'magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:59:00.5849373Z warning: in the working copy of 'magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:59:00.5852048Z warning: in the working copy of 'magnolie-organizer-windows/ManagedInternetAccounts.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:59:00.5856547Z warning: in the working copy of 'magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:59:00.5862392Z warning: in the working copy of 'magnolie-organizer-windows/tests/Program.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:59:00.5867043Z warning: in the working copy of 'patches/review-272-negative-wire-start-20261209/OFFLINE-INTERRUPTED.patch', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:59:00.5869911Z warning: in the working copy of 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch', LF will be replaced by CRLF the next time Git touches it
+
+Job 149339199977
+2026-12-10T16:56:09.3867813Z 05e88efd0a701ee00c4eb39db4f1d95797333b73
+2026-12-10T16:57:37.4273402Z     0 Warning(s)
+2026-12-10T16:57:37.4273711Z     0 Error(s)
+2026-12-10T16:58:08.7254637Z     0 Warning(s)
+2026-12-10T16:58:08.7255149Z     0 Error(s)
+2026-12-10T16:58:17.9832172Z 272 TEMPORARY PROVIDER tbsync 5.3.9.4 c8e00ad1b138ece2f4efb06fc8089538fbb5344c9ee462fec6c31d64fa7a9fed
+2026-12-10T16:58:17.9848378Z 272 TEMPORARY PROVIDER eas 5.3.13.2 a412832587dba7d33c958075fc4ef5af2a2c8f9c16c9629f5882efcc0252e939
+2026-12-10T16:58:35.8738726Z {"regularUpdatePhase":"cold-start","retryNotSuppressedBefore":true,"workerBefore":false,"workerAfter":true,"workerChanged":true,"metadataRequestStarts":1,"startMs":2814.915,"observationMs":2000,"noObservedTrigger":false}
+2026-12-10T16:58:35.8741128Z {"faultMode":"interrupted","metadata":1,"checksums":1,"marRequests":1,"marReads":2,"retryMs":598406,"stagingClean":true,"originalAdmitted":true}
+2026-12-10T16:58:35.8742663Z {"fileUsersPhase":"trigger-cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T16:58:35.8746566Z {"phase":"trigger-cold","launchPid":3708,"browserPidReported":3708,"pipeHostPidKernel":4644,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":4644,"parent":3708,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3708,"parent":1856,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T16:58:35.8751311Z {"componentPhase":"trigger-cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T16:58:35.8754456Z {"regularUpdatePhase":"warm-attach","retryNotSuppressedBefore":true,"workerBefore":true,"workerAfter":true,"workerChanged":false,"metadataRequestStarts":0,"startMs":63.6337,"observationMs":2000,"noObservedTrigger":false}
+2026-12-10T16:58:35.8756472Z {"fileUsersPhase":"trigger-warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T16:58:35.8760204Z {"phase":"trigger-warm","launchPid":3708,"browserPidReported":3708,"pipeHostPidKernel":4644,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":4644,"parent":3708,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3708,"parent":1856,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T16:58:35.8765182Z {"componentPhase":"trigger-warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T16:58:35.8767924Z {"regularUpdateResult":"fault-observed","faultMode":"interrupted","warmDueRespected":true,"sameNativeIdentity":true,"packageUnchanged":true,"profileStopped":true}
+2026-12-10T16:58:36.3012744Z warning: in the working copy of 'magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:58:36.3014795Z warning: in the working copy of 'magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:58:36.3019194Z warning: in the working copy of 'magnolie-organizer-windows/ManagedInternetAccounts.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:58:36.3025230Z warning: in the working copy of 'magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:58:36.3033171Z warning: in the working copy of 'magnolie-organizer-windows/tests/Program.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:58:36.3039276Z warning: in the working copy of 'patches/review-272-negative-wire-start-20261209/OFFLINE-INTERRUPTED.patch', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T16:58:36.3042406Z warning: in the working copy of 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch', LF will be replaced by CRLF the next time Git touches it
