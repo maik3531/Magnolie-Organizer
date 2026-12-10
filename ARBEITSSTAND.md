@@ -9,16 +9,24 @@ synthetische Speicher-/Snapshot-ACKs und MCP-Antworten. Die ursprünglichen
 monotone 5-s-Wartebudget; der explizite Legacy-Messmodus behält die ursprüngliche
 100-Pump-Grenze ohne Timer-Yields. Keine Produktänderung und kein Retry.
 
-20 lokale Harness-Vertragsfälle bestanden. Die integrierte Node-Probe bestand
+Der [gezielte Windowslauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48462917349/job/148867540371)
+bestand unter Node 22.23.5 und Bun 1.4.4 jeweils 20 Harness-Vertragsfälle sowie
 321 Assertions im Standard-, Legacy- und absichtlich verzögerten Standardlauf.
-Ein kontrollierter Legacy-Abbruch zeigte vor der Schleifengrenze einen noch
-offenen Digest. Der gezielte Windowsnachweis ist beim ersten Sichern noch offen;
-die ursprüngliche sporadische CI-Ursache wird nicht als behoben dargestellt.
+Mit verzögerter echter Digest-Auslieferung erfasste der Legacy-Modus in beiden
+Laufzeiten die erwartete Grenze nach 100 Pumpen: jeweils ein offener Digest,
+noch keine Speicher-/Snapshot-Anfrage oder MCP-Antwort. Die unverzögerten
+Legacy-Läufe bestanden ebenfalls; die ursprüngliche sporadische CI-Ursache
+wird deshalb nicht als bewiesen oder behoben dargestellt.
 Details, Messbedeutung und Prüfgrenzen stehen im
 [Prüfbericht zu #964](contracts/windows-contact-copy-measurements-964.md).
+Der [JSON-Nachweis](contracts/windows-contact-copy-measurements-964-results.json)
+hält ausgeführte Quellen, Laufzeiten und tatsächliche Grenzsnapshots fest.
 Reviewworkflow und absichtliche Verzögerung bleiben getrennte Prüfwerkzeuge.
-Dieser Arbeitsstand wird auf einem benannten Zweig gesichert, ohne main-Merge
-oder Paketfreigabe.
+Der übernehmbare Patch liegt auf `codex/964-contact-copy-measurements-20261210`;
+der getrennte Reviewzweig heißt `codex/964-windows-test-measurement-20261210`.
+Keine Zusammenführung in main oder Paketfreigabe; #964 bleibt für die
+ursprüngliche sporadische Ursache offen. Das gesamte Archivgate ist durch
+den gezielten Messlauf nicht abgenommen.
 
 ## Thunderbird – Alarmübernahme geprüft (#75)
 

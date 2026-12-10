@@ -123,7 +123,44 @@ nicht die Ursache des historischen sporadischen Abbruchs.
   `organizer_contact_read`, 100 Pumpen, 3,802 ms, ein offener Digest,
   keine Speicher-/Snapshot-Anfrage und keine MCP-Antwort. Das belegt die
   Messung dieser absichtlich herbeigeführten Verzögerung.
-- Der gezielte Windows-/Bun-Nachweis steht beim ersten Sichern noch aus.
-  Vollständiges Archivgate, native Providerzustellung und Paketabnahme sind
-  dadurch nicht belegt; insbesondere bleibt der getrennte #161-Katalogbefund
-  außerhalb dieses Patches. Die ursprüngliche sporadische Ursache bleibt offen.
+- Der gemeinsame Desktop-Harness bestand nach Erzeugung der benötigten
+  Kataloge zusätzlich 61 Windows-Web- und 57 Linux-Web-Regressionsfälle.
+
+### Abgeschlossene Windows-Prüfung
+
+[Windows-Messlauf 48462917349 / Job 148867540371](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48462917349/job/148867540371)
+ist auf `07a1f643081b54c0dc9ffbdcfbd83febd8c21374` erfolgreich abgeschlossen.
+Der ausgeführte Testcode entspricht exakt dem isolierten
+[Zielcodecommit e0d72b49](https://github.com/maik3531/Magnolie-Organizer/commit/e0d72b49d35f5635ca51e1763fbfbf90da494eef);
+der Reviewcommit ergänzt ausschließlich vier getrennte Prüfwerkzeuge.
+Der [dauerhafte JSON-Nachweis](windows-contact-copy-measurements-964-results.json)
+enthält die tatsächlich rückgelesenen Ergebnisse, Quellhashes und Grenzsnapshots.
+
+| Windows 2022 x64 | Node 22.23.5 | Bun 1.4.4 |
+| --- | --- | --- |
+| Harness-Verträge | 20/20 | 20/20 |
+| Reguläres 5-s-Wartebudget | 321/321 | 321/321 |
+| Originales 100-Pump-Vergleichsbudget ohne Verzögerung | 321/321 | 321/321 |
+| 5-s-Wartebudget mit 25 ms absichtlicher Digest-Auslieferungsverzögerung | 321/321 | 321/321 |
+| Originalbudget mit derselben Verzögerung | Erwarteter Diagnoseabbruch, Exit 1 | Erwarteter Diagnoseabbruch, Exit 1 |
+
+Beide kontrollierten Abbrüche betreffen `organizer_contact_read` in der
+Windows-Webwurzel, jeweils nach genau 100 Pumpen: Node nach 6,895 ms,
+Bun nach 4,216 ms. Gemessen wurden jeweils ein gestarteter, noch offener
+Digest-Aufruf und weder eine Speicher-/Snapshot-Anfrage noch eine MCP-Antwort.
+Der Review-Preload verzögert die Auslieferung nach der echten Berechnung;
+daraus folgt keine Aussage, dass die native Hashberechnung noch lief.
+
+Alle sechs vollständig erfolgreichen Windows-Produktläufe protokollierten
+38 Operationen an beiden echten Webquellen. Die zwei absichtlich abgebrochenen
+Legacy-Läufe sind ausdrücklich keine bestandenen 321-Assertions-Läufe.
+Windows-CRLF-Quellhashes und kanonische LF-Quellhashes sind im JSON getrennt
+und durch reine Zeilenendenumwandlung verglichen. Das heruntergeladene
+Prüfartefakt stimmt mit seiner veröffentlichten SHA-256 überein.
+
+Der [reguläre Archivlauf 48462916861](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48462916861)
+läuft beim Abschluss dieser gezielten Auswertung noch; seine GUI-Vorprüfung
+ist erfolgreich. Ein vollständiges Archivgate, native Providerzustellung
+oder eine Paketabnahme sind damit nicht belegt. Der getrennte #161-Katalogbefund
+bleibt außerhalb dieses Patches. **Die ursprüngliche sporadische Ursache bleibt
+offen; der Messpatch ist gezielt unter Windows/Node und Windows/Bun geprüft.**
