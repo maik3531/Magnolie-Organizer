@@ -1,0 +1,44 @@
+Ausgewählte unveränderte CI-Logzeilen, 10.12.2026; kein vollständiges Log.
+Native: https://github.com/maik3531/Magnolie-Organizer/actions/runs/48491601241/job/148963587477
+2026-12-10T06:57:53.8100591Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +736f049d1506b3e7f2dd54d01ba195f9ed312407:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T06:57:59.1831713Z  * [new ref]         736f049d1506b3e7f2dd54d01ba195f9ed312407 -> origin/review/272-negative-wire-start-20261209
+2026-12-10T06:58:01.4326834Z 736f049d1506b3e7f2dd54d01ba195f9ed312407
+2026-12-10T06:59:21.3639375Z     0 Warning(s)
+2026-12-10T06:59:21.3639861Z     0 Error(s)
+2026-12-10T06:59:56.4182771Z     0 Warning(s)
+2026-12-10T06:59:56.4183070Z     0 Error(s)
+2026-12-10T07:00:37.1872773Z {"fileUsersPhase":"legacy-before","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T07:00:37.1877781Z {"phase":"legacy-before","launchPid":1604,"browserPidReported":1604,"pipeHostPidKernel":7604,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":7604,"parent":1604,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":1604,"parent":7756,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T07:00:37.1886410Z {"componentPhase":"legacy-before","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T07:00:37.1888935Z {"migrationPhase":"legacy-stopped","version":"158.0.1.0","snapshotEntries":95,"actualProfile":true}
+2026-12-10T07:00:37.1893139Z {"marStage":"selected","version":"160.0.0.0","buildId":20261106235107,"sha512":"244c23200ed3a1afe6f341bf1a9d95732da23571d24d74eec191e365685b910ce1c79edad92f9e2d5f4ccb0adf4c7667314beb521b6638717f4c5fdb730f67e6","packageUnchanged":true,"syntheticProfileUnchanged":true,"freshProfileStillAbsent":false,"existingProfileUnchanged":true}
+2026-12-10T07:00:37.1894753Z {"fileUsersPhase":"cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T07:00:37.1897541Z {"phase":"cold","launchPid":3188,"browserPidReported":3188,"pipeHostPidKernel":2836,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":2836,"parent":3188,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3188,"parent":7756,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T07:00:37.1900289Z {"componentPhase":"cold","correlated":true,"runtimeVersion":"160.0","runtimeBuildId":"20261106235107","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T07:00:37.1901361Z {"cacheAttachPhase":"cold-ready","noNewLauncher":true}
+2026-12-10T07:00:37.1901899Z {"fileUsersPhase":"reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T07:00:37.1906192Z {"phase":"reconnect","launchPid":3188,"browserPidReported":3188,"pipeHostPidKernel":2836,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":2836,"parent":3188,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3188,"parent":7756,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T07:00:37.1910361Z {"componentPhase":"reconnect","correlated":true,"runtimeVersion":"160.0","runtimeBuildId":"20261106235107","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T07:00:37.1912058Z {"fileUsersPhase":"stopped","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-10T07:00:37.1912967Z {"fileUsersPhase":"warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T07:00:37.1916421Z {"phase":"warm","launchPid":6848,"browserPidReported":6848,"pipeHostPidKernel":1880,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1880,"parent":6848,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":6848,"parent":7756,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T07:00:37.1919476Z {"componentPhase":"warm","correlated":true,"runtimeVersion":"160.0","runtimeBuildId":"20261106235107","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T07:00:37.1920590Z {"cacheAttachPhase":"restart-ready","noNewLauncher":true}
+2026-12-10T07:00:37.1922643Z {"fileUsersPhase":"warm-reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T07:00:37.1924844Z {"phase":"warm-reconnect","launchPid":6848,"browserPidReported":6848,"pipeHostPidKernel":1880,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":1880,"parent":6848,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":6848,"parent":7756,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T07:00:37.1927676Z {"componentPhase":"warm-reconnect","correlated":true,"runtimeVersion":"160.0","runtimeBuildId":"20261106235107","addonVersions":["5.3.9.4","5.3.13.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T07:00:37.1929262Z {"migrationPhase":"migrated-stopped","version":"160.0.0.0","sameProfile":true,"sentinelUnchanged":true,"ownerUnchanged":true,"legacyPackageUnchanged":true,"recoveryPending":false}
+
+Archiv: https://github.com/maik3531/Magnolie-Organizer/actions/runs/48491601188/job/148963587928
+2026-12-10T06:57:54.8624056Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +736f049d1506b3e7f2dd54d01ba195f9ed312407:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T06:58:00.2301595Z  * [new ref]         736f049d1506b3e7f2dd54d01ba195f9ed312407 -> origin/review/272-negative-wire-start-20261209
+2026-12-10T06:58:02.5745158Z 736f049d1506b3e7f2dd54d01ba195f9ed312407
+2026-12-10T07:45:49.7402428Z TEST START contact-copy-birthday.js
+2026-12-10T07:45:53.5706707Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3830
+2026-12-10T07:46:40.8775111Z TEST START mcp-sync-run.js
+2026-12-10T07:46:43.7886215Z TEST END mcp-sync-run.js: status=0, signal=none, error=none, elapsedMs=2911
+2026-12-10T07:52:09.4520372Z FAIL localization-completeness.js
+2026-12-10T07:52:09.4523197Z FAIL web-smoke.js
+2026-12-10T07:52:09.4528268Z PASS contact-copy-birthday.js
+2026-12-10T07:52:09.4535496Z PASS mcp-sync-run.js
+2026-12-10T07:52:09.4589336Z 155/157 test programs passed
