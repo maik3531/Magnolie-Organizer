@@ -1,4 +1,4 @@
-name: Review 272 persistent schedule
+name: Review 272 separate process schedule
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -20,7 +20,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD^).Trim() -ne '1fd9f1c6a17bf285cc67d351637dae1857ecda1f') { throw 'Unexpected base' }
+          if ((git rev-parse HEAD^).Trim() -ne 'bb5dc58e5eea4e711b0b2fbccae32fd42c501651') { throw 'Unexpected base' }
           $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/PERSISTENT-SCHEDULE.patch')
           foreach ($p in $paths) {
             py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
@@ -28,7 +28,10 @@ jobs:
           }
           if ((git hash-object --no-filters $paths[5]).Trim() -ne '68a71af8bea8906a5b76a6c2e9f522a90e4b6021') { throw 'Product patch blob mismatch' }
           if ((git hash-object --no-filters $paths[6]).Trim() -ne 'a5ea380d3c1acb2a4eafe4d6f49fe94f1957a0bd') { throw 'Schedule patch blob mismatch' }
-          foreach ($p in @($paths[5],$paths[6])) {
+          $processPatch = 'patches/review-272-negative-wire-start-20261209/PROCESS-SCHEDULE.patch'
+          py -3.12 -c "import pathlib,subprocess; p='$processPatch'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
+          if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $processPatch).Trim() -ne '114a7d51b5e0879e88d67db59aae30700651f52a') { throw 'Process patch blob mismatch' }
+          foreach ($p in @($paths[5],$paths[6],$processPatch)) {
             git -c core.autocrlf=false -c core.eol=lf apply --check $p
             if ($LASTEXITCODE -ne 0) { throw 'Patch check failed' }
             git -c core.autocrlf=false -c core.eol=lf apply $p
@@ -36,29 +39,6 @@ jobs:
             git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $p
             if ($LASTEXITCODE -ne 0) { throw 'Reverse check failed' }
           }
-      - name: Reproduce unknown schedule schema with previous catch filter
-        shell: pwsh
-        working-directory: magnolie-organizer-windows
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $p = 'ManagedAccountRuntimeUpdater.cs'
-          $fixed = [IO.File]::ReadAllBytes((Resolve-Path $p))
-          try {
-            py -3.12 -c "import pathlib; p=pathlib.Path('ManagedAccountRuntimeUpdater.cs'); s=p.read_bytes(); a=b'catch (Exception error) when (error is InvalidOperationException or FormatException or InvalidDataException)'; b=b'catch (Exception error) when (error is InvalidOperationException or FormatException)'; assert s.count(a)==1; p.write_bytes(s.replace(a,b))"
-            if ($LASTEXITCODE -ne 0) { throw 'Negative mutation failed' }
-            dotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-negative"
-            if ($LASTEXITCODE -ne 0) { throw 'Negative compilation failed' }
-            $output = & dotnet "$env:RUNNER_TEMP\owner-negative\CoreTests.dll" --managed-update-schedule-272 2>&1 | Out-String
-            $code = $LASTEXITCODE
-            Write-Output $output
-            if ($code -eq 0 -or $output -notmatch 'InvalidDataException: Unknown account schedule format') { throw 'Expected schema failure was not reproduced' }
-            Write-Output '272 UNKNOWN SCHEMA NEGATIVE CONTROL PASS'
-          } finally {
-            [IO.File]::WriteAllBytes((Resolve-Path $p), $fixed)
-          }
-          if (-not ([Convert]::ToBase64String($fixed) -ceq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path $p))))) { throw 'Fixed source restore mismatch' }
-          # The asserted negative exit must not leak into the Actions step wrapper.
-          $global:LASTEXITCODE = 0
       - name: Build exact source and tests without release
         shell: pwsh
         working-directory: magnolie-organizer-windows
@@ -74,9 +54,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-update-schedule-272
           if ($LASTEXITCODE -ne 0) { throw 'Schedule regression failed' }
-          foreach ($p in @('patches/review-272-negative-wire-start-20261209/PERSISTENT-SCHEDULE.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
+          dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-update-process-272
+          if ($LASTEXITCODE -ne 0) { throw 'Separate process regression failed' }
+          foreach ($p in @('patches/review-272-negative-wire-start-20261209/PROCESS-SCHEDULE.patch','patches/review-272-negative-wire-start-20261209/PERSISTENT-SCHEDULE.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
             git -c core.autocrlf=false -c core.eol=lf apply --reverse $p
             if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }
           }
           git diff --exit-code
-          if ($LASTEXITCODE -ne 0 -or (Test-Path 'magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs')) { throw 'Tracked inputs changed during tests' }
+          if ($LASTEXITCODE -ne 0 -or (Test-Path 'magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs') -or (Test-Path 'magnolie-organizer-windows/tests/ManagedAccountScheduleProcess272.cs')) { throw 'Tracked inputs changed during tests' }

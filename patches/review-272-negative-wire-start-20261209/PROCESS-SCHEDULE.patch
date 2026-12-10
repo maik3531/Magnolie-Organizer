@@ -1,0 +1,175 @@
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -1,4 +1,8 @@
+ using MagnolieOrganizer.Windows.Tests;
++if (args is ["--managed-update-process-272"])
++    return await ManagedAccountScheduleProcess272.RunAsync();
++if (args is ["--managed-update-process-worker-272", var scheduleCache, var scheduleMode, var scheduleClock, var scheduleKey])
++    return await ManagedAccountScheduleProcess272.WorkerAsync(scheduleCache, scheduleMode, scheduleClock, scheduleKey);
+ if (args is ["--managed-update-schedule-272"])
+ {
+     await ManagedAccountUpdateScheduleTests.RunAsync();
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountScheduleProcess272.cs b/magnolie-organizer-windows/tests/ManagedAccountScheduleProcess272.cs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/ManagedAccountScheduleProcess272.cs
+@@ -0,0 +1,158 @@
++using System.Diagnostics;
++using System.Globalization;
++using System.Reflection;
++using System.Text.Json.Nodes;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class ManagedAccountScheduleProcess272
++{
++    private const long Day = 86400000, Retry = 600000;
++    private static readonly long Start = new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds();
++
++    internal static async Task<int> WorkerAsync(string cache, string mode, string clock, string key)
++    {
++        if (!OperatingSystem.IsWindows()) return 77;
++        long wall = long.Parse(clock, CultureInfo.InvariantCulture), tick = 0;
++        var calls = 0;
++        var parent = Path.GetDirectoryName(cache)!;
++        DateTimeOffset Clock() => DateTimeOffset.FromUnixTimeMilliseconds(Interlocked.Read(ref wall));
++        async Task Check(CancellationToken token)
++        {
++            Interlocked.Increment(ref calls);
++            File.AppendAllText(Path.Combine(parent, "calls.txt"), mode + Environment.NewLine);
++            if (mode == "offline") throw new IOException("Controlled offline check");
++            if (mode == "hold")
++            {
++                File.WriteAllText(Path.Combine(parent, "entered"), "held");
++                using var bound = CancellationTokenSource.CreateLinkedTokenSource(token);
++                bound.CancelAfter(TimeSpan.FromSeconds(45));
++                while (!File.Exists(Path.Combine(parent, "release")))
++                    await Task.Delay(20, bound.Token);
++            }
++        }
++        Task<long> Run(CancellationToken token) =>
++            ManagedAccountRuntimeUpdater.RunPersistedBackgroundCheck(cache, key, Check, token, Clock);
++
++        long delay;
++        if (mode == "contend")
++        {
++            try { await Run(CancellationToken.None); }
++            catch (IOException) when (calls == 0)
++            {
++                Console.WriteLine($"272 PROCESS {Environment.ProcessId} contend calls=0 lease=blocked");
++                return 0;
++            }
++            throw new InvalidOperationException("Competing process did not encounter the exclusive schedule lease.");
++        }
++        if (mode == "timer")
++        {
++            // Real timer callbacks; accelerated wall and monotonic clocks, not a real 24h wait.
++            var first = ManagedAccountRuntimeUpdater.RegisterBackgroundCheck(key, Run,
++                () => Interlocked.Read(ref tick), TimeSpan.FromMilliseconds(20))
++                ?? throw new InvalidOperationException("Fresh process did not register the timer.");
++            try
++            {
++                await first.WaitAsync(TimeSpan.FromSeconds(5));
++                TestAssert.That(calls == 0, "Restart before due performed the optional check.");
++                Interlocked.Add(ref wall, 60000);
++                Interlocked.Add(ref tick, 60000);
++                var expected = Interlocked.Read(ref wall) + Day;
++                var deadline = Stopwatch.StartNew();
++                while (deadline.Elapsed < TimeSpan.FromSeconds(10))
++                {
++                    try
++                    {
++                        if (JsonNode.Parse(File.ReadAllText(Path.Combine(cache, "background-due.json")))?["due_ms"]?.GetValue<long>() == expected)
++                            break;
++                    }
++                    catch (IOException) { }
++                    await Task.Delay(20);
++                }
++                TestAssert.That(deadline.Elapsed < TimeSpan.FromSeconds(10) && calls == 1,
++                    "Periodic check did not persist its new due date without another registration.");
++                delay = Day;
++            }
++            finally { await ManagedAccountRuntimeUpdater.StopAsync(); }
++            await Task.Delay(100);
++            TestAssert.That(calls == 1, "Timer repeated after shutdown.");
++        }
++        else delay = await Run(CancellationToken.None);
++        Console.WriteLine($"272 PROCESS {Environment.ProcessId} {mode} calls={calls} delay={delay}");
++        return 0;
++    }
++
++    private static Process Launch(string cache, string mode, long wall, string key)
++    {
++        var info = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
++        foreach (var arg in new[] { Assembly.GetExecutingAssembly().Location, "--managed-update-process-worker-272", cache, mode, wall.ToString(CultureInfo.InvariantCulture), key })
++            info.ArgumentList.Add(arg);
++        return Process.Start(info) ?? throw new InvalidOperationException("Could not start independent schedule worker.");
++    }
++
++    private static async Task Finish(Process process, string expected)
++    {
++        var stdout = process.StandardOutput.ReadToEndAsync();
++        var stderr = process.StandardError.ReadToEndAsync();
++        try
++        {
++            await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(60));
++            var output = await stdout;
++            var errors = await stderr;
++            Console.WriteLine(output);
++            TestAssert.That(process.ExitCode == 0 && output.Contains($"272 PROCESS {process.Id} {expected}", StringComparison.Ordinal),
++                $"Process {process.Id} failed: {process.ExitCode}, {output}, {errors}");
++        }
++        finally
++        {
++            if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(); }
++        }
++    }
++
++    internal static async Task<int> RunAsync()
++    {
++        if (!OperatingSystem.IsWindows()) return 77;
++        var root = Path.Combine(Path.GetTempPath(), "magnolie-272-process-" + Guid.NewGuid().ToString("N"));
++        Directory.CreateDirectory(root);
++        var cache = Path.Combine(root, "runtime-cache");
++        async Task Step(string mode, long wall, string key, string expected)
++        {
++            using var child = Launch(cache, mode, wall, key);
++            await Finish(child, expected);
++        }
++        try
++        {
++            await Step("success", Start, "a", "success calls=1 delay=86400000");
++            await Step("before", Start + 3600000, "a", "before calls=0 delay=82800000");
++            await Step("offline", Start + Day, "a", "offline calls=1 delay=600000");
++            await Step("before", Start + Day + Retry - 60000, "a", "before calls=0 delay=60000");
++            await Step("timer", Start + Day + Retry - 60000, "a", "timer calls=1 delay=86400000");
++            await Step("before", Start + Day + Retry, "a", "before calls=0 delay=86400000");
++            await Step("generation", Start + Day + Retry, "b", "generation calls=1 delay=86400000");
++            using (var holder = Launch(cache, "hold", Start + Day + Retry, "c"))
++            {
++                try
++                {
++                    var deadline = Stopwatch.StartNew();
++                    while (!File.Exists(Path.Combine(root, "entered")) && !holder.HasExited && deadline.Elapsed < TimeSpan.FromSeconds(15))
++                        await Task.Delay(20);
++                    TestAssert.That(File.Exists(Path.Combine(root, "entered")) && !holder.HasExited, "Holder did not enter the protected check.");
++                    await Step("contend", Start + Day + Retry, "c", "contend calls=0 lease=blocked");
++                    File.WriteAllText(Path.Combine(root, "release"), "go");
++                    await Finish(holder, "hold calls=1 delay=86400000");
++                }
++                finally
++                {
++                    if (!holder.HasExited) { holder.Kill(entireProcessTree: true); await holder.WaitForExitAsync(); }
++                }
++            }
++            await Step("before", Start + Day + Retry, "c", "before calls=0 delay=86400000");
++            TestAssert.That(File.ReadAllLines(Path.Combine(root, "calls.txt")).SequenceEqual(new[] { "success", "offline", "timer", "generation", "hold" }),
++                "Actual process check count or order differs.");
++            Console.WriteLine("272 SEPARATE PROCESS SCHEDULE / TIMER / LEASE PASS");
++            return 0;
++        }
++        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
++    }
++}
