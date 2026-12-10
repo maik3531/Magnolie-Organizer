@@ -188,7 +188,7 @@ python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_personal_sync
     pruefungen/test_restkorrekturen.py pruefungen/test_thunderbird_schema23.py \
     pruefungen/test_update_security.py pruefungen/test_thunderbird_contacts.py \
     pruefungen/test_release_packaging.py pruefungen/test_release_authorization.py pruefungen/test_notes_provenance.py pruefungen/test_feature_packaging.py \
-    pruefungen/test_native_import_regressions.py
+    pruefungen/test_native_import_regressions.py pruefungen/test_school_holiday_sources.py
 TZ=Europe/Berlin python3 -m pytest -q pruefungen/test_recurrence.py \
     pruefungen/test_recurrence_oracle.py pruefungen/test_recurrence_integration.py \
     pruefungen/test_recurrence_timezones.py pruefungen/test_runtime_packaging.py

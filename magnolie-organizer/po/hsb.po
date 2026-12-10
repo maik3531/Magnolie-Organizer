@@ -11171,3 +11171,32 @@ msgstr "Wobłuk protyki"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Wubjerće region abo wobłuk protyki, zo byšće regionalne swjate dny nałožili."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Importowane protyki šulskich prózdnin"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "Wubjerće jenož protyki, kotrež jenož šulske prózdniny wobsahuja. Wšě dopominanja z tutych protykow su znjemóžnjene; jich zapiski wostanu widźomne. Protyki ze změšanym wobsahom njewubjerajće."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Žórła importowanych protykow hišće k dispoziciji njejsu."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Přewjele žórłow protykow šulskich prózdnin."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Dataj protyki šulskich prózdnin (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Žórło protyki šulskich prózdnin njeda so jednozmyslnje postajić."

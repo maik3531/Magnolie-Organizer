@@ -1,29 +1,88 @@
 # Aktueller Arbeitsstand
 
-## Windows-PAD – Release-Aktualität (#595, 8. Dezember 2026)
+## Windows-PAD – Release-Aktualität (#595, PR #959, 10. Dezember 2026)
 
-Der Prüfzweig `review/pad-595-release-freshness-20261208` baut auf dem
-Metadatenpatch `ad225d2a16a73f098790855e81a3784137947bb1` und der Standardbasis
-`e002438e3594f0102c76f7ca9370ab6602b55584` auf. Er ergänzt die aktuelle
-GitHub-Release-Liste als unabhängige Referenz für den Windows-PAD. Der
-numerisch neueste stabile Organizer-Release wird vor der Installerprüfung
-ausgewählt; fehlende Assets, API-Fehler und veraltete Felder ergeben einen Fehler.
-Der eigene Workflow prüft PAD-Änderungen und nach Veröffentlichung sowie täglich.
-Die Vorgehensweise steht in [docs/PAD.md](docs/PAD.md).
+Der Prüfzweig `review/pad-595-release-freshness-20261208` enthält die fünf
+zwischenzeitlichen Commits aus `main` bis
+`63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`. Der Zusammenführungskonflikt
+betraf ausschließlich diese Arbeitsstandsdatei; die hinzugekommenen Einträge
+zu Thunderbird #75 und Ferienquellen #161 sind vollständig erhalten.
+PAD-Code, Workflow, Feed und Dokumentation sind gegenüber dem bisherigen
+PR-Stand `81564906d4189fd761693b9c349b4e14df02ed2a` unverändert.
 
-Geprüft: 35 Regressionstests und vollständiger Offlinevalidator bestanden.
-Der Livevergleich bestätigte 2.0.34, veröffentlicht am 05.12.2026 UTC, mit
-177094691 Installerbytes. Der unveränderte Validator und die Originaldateien
-aus der genannten Standardbasis meldeten für 2.0.30 noch Erfolg; der neue
-Liveprüfer lehnte dieselben Originaldateien mit konkreten Feldabweichungen ab.
-Der Prüfpfad verändert keine Quelldateien. Ein unabhängiges Code-Review fand
-keinen blockierenden Befund; die Gesamtfrist wird auch nach der letzten
-API-Antwort geprüft.
+Der Patch ergänzt die aktuelle GitHub-Release-Liste als unabhängige Referenz
+für den Windows-PAD. Der numerisch neueste stabile Organizer-Release wird
+vor der Installerprüfung ausgewählt; fehlende Assets, API-Fehler und veraltete
+Felder ergeben einen Fehler. Der eigene Workflow prüft PAD-Änderungen und
+nach Veröffentlichung sowie täglich. Die Vorgehensweise steht in
+[docs/PAD.md](docs/PAD.md).
 
-Nächster Schritt: den gesicherten Quellpatch übernehmen. Erst danach gelten
-der neue Feedinhalt und die automatischen Prüfungen auf dem Standardzweig.
-Öffentliche Raw-Auslieferung und Portalübernahme sind durch diesen
-Metadatenabgleich nicht abgenommen; diese Aufgaben bleiben in #595.
+Erneut geprüft am 10. Dezember 2026: 35 Regressionstests und vollständiger
+Offlinevalidator bestanden. Der Livevergleich bestätigte 2.0.34,
+veröffentlicht am 05.12.2026 UTC, mit 177094691 Installerbytes. Der
+unveränderte Validator und die Originaldateien aus dem oben genannten
+`main` meldeten für 2.0.30 weiterhin Erfolg (Exit 0); der neue Liveprüfer
+lehnte dieselben Originaldateien mit konkreten Abweichungen für Version,
+Datum, Größen und Downloadadresse ab (Exit 1). Das korrigierte Feed- und
+Snapshot-Paar bestand beide Prüfungen (jeweils Exit 0). SHA-256-Vergleiche
+bestätigten unveränderte Eingabedateien. Der unabhängige Code-Review fand
+keinen blockierenden Befund.
+
+Nächster Schritt: den aktualisierten [PR #959](https://github.com/maik3531/Magnolie-Organizer/pull/959)
+übernehmen. Erst danach gelten der neue Feedinhalt und die automatischen
+Prüfungen auf dem Standardzweig. Öffentliche Raw-Auslieferung,
+Installerbytes und Portalübernahme sind durch diesen Metadatenabgleich
+nicht abgenommen; diese Aufgaben bleiben in #595.
+
+## Thunderbird – Alarmübernahme geprüft (#75)
+
+Der geprüfte Quellenstand und die Nachweise sind in
+[PR #962](https://github.com/maik3531/Magnolie-Organizer/pull/962)
+zusammengefasst.
+
+Die im Windows-Kontenbau vorgesehene Thunderbird-Version 158.0.1 bietet über
+ihre vorhandenen Alarmbeobachter keine selektive, flüchtige Übergabe vor der
+Standardanzeige. Der native Lauf in einer getrennten Linux-Prüflaufzeit
+bestand neun Vertragsszenarien: Rückgabewerte, offene Promises und Exceptions
+verhindern die synchrone Annahme durch den Originalmonitor nicht. Erledigen
+und Schlummern ändern dagegen den gespeicherten Erinnerungszustand. Die
+Originalmodule stimmen bytegenau mit dem offiziellen Release-Quellstand
+überein; die getesteten Laufzeitkopien blieben unverändert.
+
+Die [wiederholbare native Probe](tools/thunderbird-alarm-probe/README.md) und
+der [Befund mit Prüfnachweis](contracts/thunderbird-alarm-handoff-75.md)
+sind gesichert. Geprüft wurde die Monitorannahme, nicht die sichtbare
+Betriebssystemzustellung oder ein installiertes Windows-Paket. Die aktuelle
+Magnolie-Brücke bietet außerdem nur Anfrage/Antwort; die Zuordnung zwischen
+lokaler Importquelle und lebendem Thunderbird-Profil ist für eine
+Alarmübernahme noch nicht belegt. #75 bleibt offen. Eine Unterdrückungsoption
+oder ein Eingriff in persönliche Kalender wurde nicht umgesetzt.
+
+## Schulferien – importierte Quellen ohne tägliche Alarme (#161)
+
+Der Quellenpatch bindet die stumme Ferienregel an die ausdrücklich gewählte
+Kalenderquelle. Der neue Schulferien-Dateiimport übernimmt Termine und
+Quellenentscheidung gemeinsam vor dem ersten Speichern. Bereits importierte
+reine Ferienkalender können unter Erinnerungen ausgewählt werden. Titel,
+Kategorien und gleich aussehende Kennungen anderer Quellen erteilen keine
+Stummschaltung. Die ursprünglichen Termine und Alarme bleiben gespeichert;
+auch private gleichnamige Termine erinnern weiter.
+
+Der Linux-Gegenlauf am unveränderten Stand `e002438e` lieferte Ferien- und
+Privatalarm; der korrigierte Stand nur den Privatalarm. Bestanden sind 159
+Linux-Prüfungen, sechs Windows-Reminder-Testgruppen und der Windows-Quellbau
+ohne Warnungen oder Fehler. Die neue Desktop-UI-Prüfung besteht mit 22
+Szenarien und 468 Assertions, auch im isolierten Windows-Quellenlayout.
+Die abschließenden macOS-/Tablet-Projektions-, Import-, Alias- und
+Alarmprüfungen sowie die 19 kompilierten Übersetzungen sind im
+[Quell- und Prüfnachweis](contracts/school-holiday-reminder-sources-161.md)
+dokumentiert. Der unabhängige Abschlussreview hat keine offenen Blocker.
+
+Dies ist ein geprüfter Quellenstand ohne Paketveröffentlichung. Native
+Installation und Betriebssystemzustellung bleiben abzunehmen. Der optionale
+Einmalalarm pro Ferienzeitraum bleibt in
+[#161](https://github.com/maik3531/Magnolie-Organizer/issues/161) offen; dafür
+sind eine belegte Periodenidentität und dauerhafte Zustellregeln erforderlich.
 
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 

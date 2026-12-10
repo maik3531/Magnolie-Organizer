@@ -240,6 +240,7 @@
     const T = window.OrganizerTest, data = T.daten(), result = new Map();
     const settings = data.einstellungen.erinnerung;
     if (!settings.an) return [];
+    const schoolHolidaySource = T.schulferienQuellenPruefer(data);
     const add = (item, time, section, custom, mode = '', title = item.titel) => {
       if (!Number.isFinite(time) || time <= 0) return;
       const source = item.icsQuelleId || item.syncKalenderUid || item.kalenderQuelle?.id || '';
@@ -270,6 +271,9 @@
       (x.wiederholung?.art && !['none','keine'].includes(x.wiederholung.art));
     const absolute = window.MagnolieTabletActions.absoluteAlarms;
     for (const item of data.termine.concat(T.customTermineFuerErinnerung())) {
+      // The book's explicit source choice also covers imported absolute alarms.
+      // Filter the projection only; retain every original calendar record.
+      if (schoolHolidaySource(item)) continue;
       for (const {at,titel} of absolute(item,false)) add(item,at,'kalender',item.id.startsWith('custom:'),'absolute',titel);
       if (recurring(item)) continue;
       const time = +T.terminZeitpunkt(item);
@@ -360,8 +364,10 @@
       exportCalendar(message.art); return;
     }
     if (message.cmd === 'import') {
-      if (message.art !== 'ics' || Object.keys(message).some(key=>!['cmd','art'].includes(key))) throw Error(beta(0));
-      action('tablet_import','ics'); return;
+      if (message.art !== 'ics' || Object.keys(message).some(key=>!['cmd','art','schulferienToken'].includes(key)) ||
+          message.schulferienToken !== undefined && (typeof message.schulferienToken !== 'string' ||
+            !message.schulferienToken || message.schulferienToken.length>1024 || /[\x00-\x1f\x7f]/.test(message.schulferienToken))) throw Error(beta(0));
+      action('tablet_import','ics',message.schulferienToken || ''); return;
     }
     if (davCommands.has(message.cmd) && (!loaded || blocked || replacement)) throw Error(tr('Warning: The data could not be saved.'));
     if (!supported.has(message.cmd)) {
@@ -377,23 +383,37 @@
     native(message);
   }
   window.webkit = {messageHandlers:{bridge:{postMessage: text => send(JSON.parse(text))}}};
-  function action(cmd, format = 'json') {
-    if (!loaded || blocked || replacement || pendingAction || pendingCalendar || pendingCalendarExport || pendingSystemImport) return;
+  function releaseSchoolImport(candidate) {
+    if (candidate?.schoolHolidayToken) window.App.importErgebnis({art:'ics',abgebrochen:true,
+      schulferienToken:candidate.schoolHolidayToken});
+  }
+  function action(cmd, format = 'json', schoolHolidayToken = '') {
+    if (typeof schoolHolidayToken !== 'string' || schoolHolidayToken.length>1024 || /[\x00-\x1f\x7f]/.test(schoolHolidayToken) ||
+        schoolHolidayToken && (cmd !== 'tablet_import' || format !== 'ics')) throw Error(beta(0));
+    if (!loaded || blocked || replacement || pendingAction || pendingCalendar || pendingCalendarExport || pendingSystemImport) {
+      releaseSchoolImport({schoolHolidayToken}); return;
+    }
     if (cmd === 'tablet_import' && !['json','ics'].includes(format)) throw Error(beta(0));
     if (cmd === 'tablet_export_ics' && !['ics-termine','ics-aufgaben','ics-jahrestage'].includes(format)) throw Error(beta(0));
     // Reuse the desktop editor guard and its durable-save queue before opening SAF.
     pendingAction = cmd;
+    let calendar;
     window.MagnolieTabletActions.afterSave(() => {
       pendingAction = null;
       if (cmd === 'tablet_import') {
         const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
-        if (format === 'ics') pendingCalendar = {requestId};
+        if (format === 'ics') pendingCalendar = calendar = {requestId,schoolHolidayToken};
         native({cmd,format,requestId});
       } else if (cmd === 'tablet_export_ics') {
         const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
         pendingCalendarExport={requestId}; native({cmd,art:format,requestId});
       } else native({cmd});
-    }).then(ok => { if (!ok) pendingAction = null; });
+    }).then(ok => { if (!ok) { pendingAction = null; releaseSchoolImport({schoolHolidayToken}); } })
+      .catch(() => {
+        pendingAction = null;
+        if (calendar && pendingCalendar === calendar) pendingCalendar = null;
+        releaseSchoolImport({schoolHolidayToken}); status(tr('Import failed.'));
+      });
   }
   function exportCalendar(kind) { action('tablet_export_ics',kind); }
   function calendarMetadata(data, payload, commit) {
@@ -421,13 +441,17 @@
     const finish = () => {
       if (pendingCalendar !== candidate) return;
       pendingCalendar = null;
+      releaseSchoolImport(candidate);
       if (Number.isSafeInteger(payload.pickerToken)) native({cmd:'tablet_calendar_import_done',
         requestId:payload.requestId,pickerToken:payload.pickerToken});
     };
-    if (payload.fehler) { pendingCalendar=null; status(tr('Import failed.')); return; }
+    if (payload.fehler) { pendingCalendar=null; releaseSchoolImport(candidate); status(tr('Import failed.')); return; }
     try {
-      const incoming = payload.data, data = window.OrganizerTest.daten();
-      if (!incoming || !incoming.icsImportMetadata || !['termine','aufgaben','jahrestage'].every(key=>Array.isArray(incoming[key]))) throw Error(tr('Import failed.'));
+      const source = payload.data, data = window.OrganizerTest.daten();
+      if (!source || !source.icsImportMetadata || !['termine','aufgaben','jahrestage'].every(key=>Array.isArray(source[key]))) throw Error(tr('Import failed.'));
+      const incoming = {...source};
+      delete incoming.schulferienToken;
+      if (candidate.schoolHolidayToken) { incoming.art='ics'; incoming.schulferienToken=candidate.schoolHolidayToken; }
       const bytes = text => new TextEncoder().encode(text).length;
       const size = bytes(JSON.stringify(incoming));
       if (size > 8*1024*1024 || ['termine','aufgaben','jahrestage'].reduce((sum,key)=>sum+incoming[key].length,0)>5000 || size + bytes(JSON.stringify(data)) > 16*1024*1024) throw Error(tr('Import failed.'));
@@ -576,6 +600,7 @@
           }
           if (blocked || replacement && p.token !== replacement.token) break;
           if (pendingCalendar && pendingCalendar.requestId !== p.requestId) break;
+          releaseSchoolImport(pendingCalendar);
           pendingCalendar=null;
           replacement=null; pendingAction=null; status(tr('Cancel')); break;
         case 'feiertageErgebnis': if (loaded && !blocked && !replacement) window.App.feiertageErgebnis(p); break;

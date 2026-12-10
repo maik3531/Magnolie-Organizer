@@ -53,6 +53,20 @@ final class FileImportProtocolTests: XCTestCase {
                 language: "en", timeZone: "UTC", homeCountry: "DE"))
         }
     }
+    func testSchoolHolidayTokenOnlyQualifiesExplicitICSSelection() throws {
+        XCTAssertNoThrow(try Request(#"{"cmd":"import","art":"ics","schulferienToken":"local-operation"}"#))
+        let invalidTokens: [Any] = ["", true, 17, "line\noperation", String(repeating: "a", count: 1025)]
+        for token in invalidTokens {
+            let fields: [String: Any] = ["cmd": "import", "art": "ics", "schulferienToken": token]
+            XCTAssertThrowsError(try Request(String(decoding: wire(fields), as: UTF8.self)))
+        }
+        for format in FileImportProtocol.formats where format != "ics" {
+            var fields: [String: Any] = ["cmd": "import", "art": format, "schulferienToken": "wrong-purpose"]
+            if format == "muell" { fields["muellToken"] = "waste-operation" }
+            XCTAssertThrowsError(try Request(String(decoding: wire(fields), as: UTF8.self)))
+        }
+        XCTAssertThrowsError(try Request(#"{"cmd":"import","art":"ics","schulferienToken":"local-operation","path":"/unselected.ics"}"#))
+    }
     func testSuccessfulResultIsBoundToSourceAndParserManifest() throws {
         let source = try input(), value = envelope(try input())
         let result = try FileImportProtocol.response(wire(value), input: source, manifestSHA256: manifest)

@@ -220,6 +220,11 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             if let id = fields["id"] as? NSNumber { result["id"] = id }
             if let token = fields["token"] as? String { result["token"] = token }
             if let requestID = fields["requestId"] as? String, requestID.utf8.count <= 1024 { result["requestId"] = requestID }
+            if command == "import", fields["art"] as? String == "ics",
+               let token = fields["schulferienToken"] as? String, !token.isEmpty, token.utf8.count <= 1024,
+               !token.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) {
+                result["art"] = "ics"; result["schulferienToken"] = token
+            }
             if command == "entsperren" {
                 failureCount += 1
                 if failureCount >= 3 { unlockAfter = Date().addingTimeInterval(300); failureCount = 0 }
@@ -296,6 +301,15 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         }
         let generation = documentGeneration, format = request.text("art")
         Task { @MainActor in
+            // Release explicit source intent even when the host declines before
+            // prepare (busy, locked, changed document). Successful cleanup is
+            // idempotent; the callback cannot classify or import any records.
+            defer {
+                if self.documentGeneration == generation, format == "ics",
+                   let token = request.fields["schulferienToken"] as? String {
+                    self.send("importErgebnis", ["art": "ics", "abgebrochen": true, "schulferienToken": token])
+                }
+            }
             let current = { [weak self] in
                 guard let self else { return false }
                 return self.plain != nil && !self.restoring && !self.closePending && !self.systemSyncBusy && self.documentGeneration == generation
@@ -318,7 +332,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                     return ["language": language, "timeZone": zone, "homeCountry": country]
                 }, prepare: {
                     guard current() else { throw BetaError("The document changed. Start the file import again.") }
-                    return try await self.fileImportUI("return await window.App.macOSBetaPrepareFileImport(format);", arguments: ["format": format])
+                    return try await self.fileImportUI("return await window.App.macOSBetaPrepareFileImport(format, schulferienToken);",
+                        arguments: ["format": format, "schulferienToken": request.fields["schulferienToken"] as? String ?? ""])
                 }, commit: { payload, token in
                     guard current() else { throw BetaError("The document changed. Start the file import again.") }
                     return try await self.fileImportUI("return await window.App.macOSBetaCommitFileImport(payload, token);", arguments: ["payload": payload, "token": token])
