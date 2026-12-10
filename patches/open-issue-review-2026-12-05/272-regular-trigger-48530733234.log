@@ -1,0 +1,18 @@
+# Auszug aus tatsächlich rückgelesenem Windows-CI 48530733234 / Job 149097190329, completed/success
+# Quellcommit 3e2738f41260cc4531ebc3efc888eeb22fb64650; ANSI-Farbcodes und CR entfernt, übrige ausgewählte Zeilen unverändert.
+# Vollständiger Lauf: https://github.com/maik3531/Magnolie-Organizer/actions/runs/48530733234/job/149097190329
+2026-12-10T10:59:39.7510882Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=4 origin +3e2738f41260cc4531ebc3efc888eeb22fb64650:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T10:59:44.9519384Z  * [new ref]         3e2738f41260cc4531ebc3efc888eeb22fb64650 -> origin/review/272-negative-wire-start-20261209
+2026-12-10T10:59:47.1904413Z 3e2738f41260cc4531ebc3efc888eeb22fb64650
+2026-12-10T11:00:23.6105119Z REGULAR-TRIGGER git apply/reverse PASS original=6afddec2fe0b1e8b7e753e7024ee549d2d1e0504 candidate=0a7a8a70049a4ee8f39445c1524795698e13f3b2
+2026-12-10T11:01:17.6309324Z Build succeeded.
+2026-12-10T11:01:17.6309782Z     0 Warning(s)
+2026-12-10T11:01:17.6310117Z     0 Error(s)
+2026-12-10T11:01:53.4342903Z Build succeeded.
+2026-12-10T11:01:53.4343261Z     0 Warning(s)
+2026-12-10T11:01:53.4344793Z     0 Error(s)
+2026-12-10T11:02:17.4218925Z {"regularUpdatePhase":"cold-start","retryNotSuppressedBefore":true,"workerBefore":false,"workerAfter":false,"workerChanged":false,"metadataRequestStarts":0,"startMs":3051.6412,"observationMs":2000,"noObservedTrigger":true}
+2026-12-10T11:02:17.4233435Z {"componentPhase":"trigger-cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T11:02:17.4236106Z {"regularUpdatePhase":"warm-attach","retryNotSuppressedBefore":true,"workerBefore":false,"workerAfter":false,"workerChanged":false,"metadataRequestStarts":0,"startMs":64.6195,"observationMs":2000,"noObservedTrigger":true}
+2026-12-10T11:02:17.4242535Z {"componentPhase":"trigger-warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T11:02:17.4244400Z {"regularUpdateResult":"observed","controlMetadataRequestStarts":1,"noObservedTriggerBoth":true,"sameNativeIdentity":true,"packageUnchanged":true,"profileStopped":true}
