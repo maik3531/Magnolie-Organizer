@@ -106,7 +106,7 @@ diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnol
 -    {
 -        Task? pending;
 -        lock (Gate) { lifetime.Cancel(); pending = worker; }
-+    private static Timer? backgroundTimer;
++    private static System.Threading.Timer? backgroundTimer;
 +    private static string backgroundTimerKey = "";
 +    private static long backgroundTimerGeneration;
 +    private const long BackgroundSuccessDelay = 24L * 60 * 60 * 1000;
@@ -213,7 +213,7 @@ diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnol
 +                backgroundTimerKey = key;
 +                var generation = ++backgroundTimerGeneration;
 +                var interval = period ?? TimeSpan.FromMinutes(1);
-+                backgroundTimer = new Timer(_ =>
++                backgroundTimer = new System.Threading.Timer(state =>
 +                {
 +                    lock (Gate)
 +                    {
@@ -290,7 +290,7 @@ diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnol
 +
 +    internal static void RequestBackgroundUpdate(string profile, string packagedRuntime, bool preferInstalled)
 +    {
-+        var key = profile + "\\n" + packagedRuntime + "\\n" + preferInstalled;
++        var key = profile + "\n" + packagedRuntime + "\n" + preferInstalled;
 +        _ = RegisterBackgroundCheck(key, async stopping =>
 +        {
 +            stopping.ThrowIfCancellationRequested();
@@ -304,7 +304,7 @@ diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnol
 +                return BackgroundRetryDelay;
 +            var descriptor = store.Read(Path.Combine(packagedRuntime, "runtime.json"), 64 * 1024)
 +                ?? throw new InvalidDataException("Missing packaged account runtime descriptor.");
-+            var persistedKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key.ToUpperInvariant() + "\\n" + descriptor)));
++            var persistedKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key.ToUpperInvariant() + "\n" + descriptor)));
 +            var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
 +            return await RunPersistedBackgroundCheck(cache, persistedKey, async token =>
 +            {
