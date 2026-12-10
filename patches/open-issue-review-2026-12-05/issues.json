@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle Paketlisting erneut gelesen: 1.0.21, hinzugefügt 04.11.2026; genaue F-Droid-Quellcommit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "GitHub 17 zurückgelieferte jüngste Releases/Assets (per_page=20) und drei Tags frisch geprüft, v2.0.34 aktuell, Notes 1.0.22 unter v2.0.31, macOS/Tablet 1.0.1 Beta. F-Droid 1.0.21 öffentlich gelesen; Store/Play nicht frisch verifiziert."
+    "verification_note": "GitHub-Releases/Assets und Tags v2.0.34, v2.0.31, notes-v1.0.22 frisch gelesen und unverändert. F-Droid 1.0.21 öffentlich gelesen, Store/Play nicht frisch verifiziert."
   },
   "open_count": 109,
   "comparison": {
@@ -2040,18 +2040,18 @@
       "number": 948,
       "title": "Windows x64: Shared-Web-Pakettest mcp-sync-run erreicht den erwarteten Commit nicht",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/948",
-      "updated": "2026-12-10T02:59:15Z",
-      "comments": 7,
+      "updated": "2026-12-10T03:54:39Z",
+      "comments": 8,
       "priority": "P1",
-      "status": "P1 weiterhin relevant: vorhandener Testpatch auf drei Pins und beiden Webquellen erfolgreich fokussiert CI-geprüft und anwendbar; sporadische Ursache und integriertes Archivgate offen.",
-      "next": "Archivgate 48460418535 auswerten, bei fehlendem Commit produktiven SaveACK-/Hash-Pfad untersuchen; keine Wiederholung identischer fokussierter Suite ohne Anlass.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/948#issuecomment-7573406260",
+      "status": "P1 weiterhin relevant: Testpatch fokussiert und im regulären Archivgate erfolgreich, sporadische Ursache offen; Paketgate durch #161 blockiert.",
+      "next": "Bei tatsächlichem erneuten Ausfall SaveACK/Commit-Übergang untersuchen; keine identische Zieltestwiederholung ohne Anlass; vollständiges Paketgate nach #161.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/948#issuecomment-7574423086",
       "history": {
         "category": "diagnosis_remaining",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/3fc4654598900e27ecd70ff8fad70845267d074e/patches/open-issue-review-2026-12-05/948-save-wait.patch | Archiv 48435141353 / 148771823919 @ be66fc7c: app/web PASS, shared-Web erneut AssertionError undefined == true, mcp-sync-run.js:108, Exit 1 (2521 ms). Testblob main/Review identisch 52f656acb0d600f7bce22867e6f73f86ae17a411. Ursache weiterhin offen; vorhandenen Prüfpatch nativ prüfen.",
         "remaining": "Integrierte CI-Ursachenprüfung und Paketgate; kein Produktpatch."
       },
-      "review_level": "7 Methoden pro Webkopie über 4 Pins identisch; 6/6 kontrollierte Node-Szenarien; 4 Text-Hunk-Roundtrips; kein JSDOM/Native | Archiv 48435141353 / 148771823919 @ be66fc7c: app/web PASS, shared-Web erneut AssertionError undefined == true, mcp-sync-run.js:108, Exit 1 (2521 ms). Testblob main/Review identisch 52f656acb0d600f7bce22867e6f73f86ae17a411. Ursache weiterhin offen; vorhandenen Prüfpatch nativ prüfen. | Vorhandener Prüfpatch 948-save-wait.patch auf main und beiden historischen Testpins blobidentisch anwendbar; Reviewcommit 6ed7d5e6bd95f68f320791b39cb361ef3f18a227, 4/4 Blobs rückgelesen. Erstes CI 48460418710 3/3 Jobs rot, 12/12 Programmläufe vor MCP wegen fehlender generierter normative-timezones.js abgebrochen; Git-Apply-/Kandidatenvergleich-/Reverseprüfung erreicht, kein MCP-Testurteil. Eigener Workflowfehler korrigiert in e451d37ca89db76441ad8b4e76e765aaafa42ebd (2/2 Blobs exakt rückgelesen), kanonische Zeitzonen-Rezeptur je Pin und beide Webwurzeln, Hashvergleich; Testpatch unverändert. CI 48460604169, Stand 48460604065:in_progress/offen, 48460604169:completed/success. Archiv 48460418535 auf Erstcommit in_progress beim früheren Abruf; kein neuer Produktfix. | CI 48460604169 @ e451d37ca89db76441ad8b4e76e765aaafa42ebd completed/success, 3/3 Matrixjobs, 12/12 Programmläufe (Original 6/6, Kandidat 6/6, drei Quellpins und zwei Webkopien); echte Checkout-/PASS-/END-Zeilen rückgelesen. Git-Apply, Kandidatenbytevergleich, Rückwärtsprüfung und git diff grün. Guard 48460604065 2/2. Kein sporadischer Originalfehler reproduziert, keine alleinige Ursache belegt. Windows-Pfade aktivieren no_journal-Zweig nicht, echte native Bridge/Provider und Linux-nativer Lauf nicht nachgewiesen. Archiv 48460418535 GUI-Preflight success, Build in_progress. Erster Gegenlauf mit eigenem Fixture-Aufbaufehler separat dokumentiert; kein Produktpatch.",
+      "review_level": "7 Methoden pro Webkopie über 4 Pins identisch; 6/6 kontrollierte Node-Szenarien; 4 Text-Hunk-Roundtrips; kein JSDOM/Native | Archiv 48435141353 / 148771823919 @ be66fc7c: app/web PASS, shared-Web erneut AssertionError undefined == true, mcp-sync-run.js:108, Exit 1 (2521 ms). Testblob main/Review identisch 52f656acb0d600f7bce22867e6f73f86ae17a411. Ursache weiterhin offen; vorhandenen Prüfpatch nativ prüfen. | Vorhandener Prüfpatch 948-save-wait.patch auf main und beiden historischen Testpins blobidentisch anwendbar; Reviewcommit 6ed7d5e6bd95f68f320791b39cb361ef3f18a227, 4/4 Blobs rückgelesen. Erstes CI 48460418710 3/3 Jobs rot, 12/12 Programmläufe vor MCP wegen fehlender generierter normative-timezones.js abgebrochen; Git-Apply-/Kandidatenvergleich-/Reverseprüfung erreicht, kein MCP-Testurteil. Eigener Workflowfehler korrigiert in e451d37ca89db76441ad8b4e76e765aaafa42ebd (2/2 Blobs exakt rückgelesen), kanonische Zeitzonen-Rezeptur je Pin und beide Webwurzeln, Hashvergleich; Testpatch unverändert. CI 48460604169, Stand 48460604065:in_progress/offen, 48460604169:completed/success. Archiv 48460418535 auf Erstcommit in_progress beim früheren Abruf; kein neuer Produktfix. | CI 48460604169 @ e451d37ca89db76441ad8b4e76e765aaafa42ebd completed/success, 3/3 Matrixjobs, 12/12 Programmläufe (Original 6/6, Kandidat 6/6, drei Quellpins und zwei Webkopien); echte Checkout-/PASS-/END-Zeilen rückgelesen. Git-Apply, Kandidatenbytevergleich, Rückwärtsprüfung und git diff grün. Guard 48460604065 2/2. Kein sporadischer Originalfehler reproduziert, keine alleinige Ursache belegt. Windows-Pfade aktivieren no_journal-Zweig nicht, echte native Bridge/Provider und Linux-nativer Lauf nicht nachgewiesen. Archiv 48460418535 GUI-Preflight success, Build in_progress. Erster Gegenlauf mit eigenem Fixture-Aufbaufehler separat dokumentiert; kein Produktpatch. | Archivgate 48460418535 / 148859073415 @ 6ed7d5e6bd95f68f320791b39cb361ef3f18a227 completed/failure: 599/599 CoreTests, 155/157 Webprogramme; mcp-sync-run.js Exit 0 (2308 ms), contact-copy-birthday.js Exit 0 (2993 ms); localization-completeness.js und web-smoke.js rot (#161), GUI-Preflight success, Paketbau übersprungen. Kein neuer eigener Testlauf oder Kausalnachweis.",
       "ownership": "Eigene CI-Abnahmereservierung 7573330723 beendet; vor weiterer Arbeit frischen Thread lesen.",
       "artifact_blob": "4d72585f19c1c7c0ccd7ff298a98020e342932b3",
       "review_date": "2026-12-10",
@@ -2156,23 +2156,23 @@
       "number": 964,
       "title": "Windows-Archivgate: Kontaktgeburtstags-MCP-Test bricht im synthetischen Transport-Wartebudget ab",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/964",
-      "updated": "2026-12-09T10:58:47Z",
-      "comments": 4,
+      "updated": "2026-12-10T03:22:40Z",
+      "comments": 6,
       "priority": "P1",
-      "status": "Test-Harness-Patch: Ziel-CI 3 x 321/321 + je 5/5, zusätzlich Kontakt-Test im regulären Archivgate Exit 0; Gesamtgate 155/157 nur #161-Katalogblocker, ursprüngliche sporadische Ursache nicht abschließend belegt.",
-      "next": "Nach #161-Katalogübergabe integriertes Archivgate prüfen; kein erneuter identischer Zieltest.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7548777341",
+      "status": "P1 weiterhin relevant: Codex-Messpatch in Draft-PR #966, gezielte Windows-Tests mit kontrollierter Legacy-Grenze erfolgreich; historische sporadische Ursache offen.",
+      "next": "Codex-Archiv 48462916861 auswerten, bei tatsächlichem Ausfall Messdaten prüfen; keine konkurrierende Umsetzung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7573848911",
       "history": {
         "category": "implementation_remaining",
         "patch": "Testdiff https://github.com/maik3531/Magnolie-Organizer/commit/75497c3e876be843a643d64279ba2a744b33b55c; Produktcode unverändert, Reviewworkflow/Delaydatei nicht übernehmen. | Ziel-CI 48256582154 / 148139727453 success auf exakt 75497c3e. | Gegenbeleg: unveränderter Originaltest auf e8800f54469b8e86db06f12572f527fff40c1fc8 im Archivjob 148174472620 Exit 0 (2988 ms), Originalblob 10b4dad44f84e74cacf50cc97999eaeeedb0f2e0 identisch main. Kein Kausalnachweis aus Einzelpass.",
         "remaining": "Vollständiges Windows-Archivgate und exakte Ursache des ursprünglichen Ausfalls noch offen."
       },
-      "review_level": "Testblob 10b4dad44 auf main/v2.0.34/Reviewcommit identisch; originaler Windows-Logabbruch im zweiten MCP-Test, 160/160 erste Wurzel; lokaler Node-Methodenhost 5/5, keine Produktabnahme; Ziel-CI in_progress. | Windows-Ziel-CI completed/success, tatsächliche Logs 3 x 321/321 + 5/5 unter Bun 1.4.4, Node und Node mit 25-ms-Digest-Preload; zwei echte Quellwurzeln, keine native GUI. Guard 48256581751 success. | Reguläre Windows-CI 48256581762 / 148139726234 @ 75497c3e completed/failure: 599/599 CoreTests, contact-copy-birthday.js status=0 3208 ms, 155/157 Webprogramme; nur localization-completeness.js und web-smoke.js rot. GUI-Preflight grün. Kein neuer eigener Testlauf bei Logauswertung. | Originaltestpass im weiteren vollständigen Archivgate; 155/157, nur #161-Katalogfehler. Keine neue eigene Testausführung. | Zweiter zusätzlicher Originaltestpass: 148242309831 @ 116df45c, unveränderter Blob 10b4dad44, Exit 0 / 3814 ms; 155/157 nur #161. Keine neue Ursachenreproduktion. | Archivgate 48318498199 / 148354329176 @ bb619a79 completed/failure: 155/157 Webprogramme, nur #161 localization-completeness und web-smoke (sechs fehlende Schlüssel); #964 Originaltest Exit 0, 3320 ms; GUI-Preflight success, kein Paketbau. Keine neue Ursachenreproduktion. Nur lesender Nachweis, keine konkurrierende Arbeit.",
-      "ownership": "Eigene Teilreservierung 7544439513 beendet durch 7544482261; vor Folgearbeit erneut prüfen.",
-      "review_date": "2026-12-09",
+      "review_level": "Testblob 10b4dad44 auf main/v2.0.34/Reviewcommit identisch; originaler Windows-Logabbruch im zweiten MCP-Test, 160/160 erste Wurzel; lokaler Node-Methodenhost 5/5, keine Produktabnahme; Ziel-CI in_progress. | Windows-Ziel-CI completed/success, tatsächliche Logs 3 x 321/321 + 5/5 unter Bun 1.4.4, Node und Node mit 25-ms-Digest-Preload; zwei echte Quellwurzeln, keine native GUI. Guard 48256581751 success. | Reguläre Windows-CI 48256581762 / 148139726234 @ 75497c3e completed/failure: 599/599 CoreTests, contact-copy-birthday.js status=0 3208 ms, 155/157 Webprogramme; nur localization-completeness.js und web-smoke.js rot. GUI-Preflight grün. Kein neuer eigener Testlauf bei Logauswertung. | Originaltestpass im weiteren vollständigen Archivgate; 155/157, nur #161-Katalogfehler. Keine neue eigene Testausführung. | Zweiter zusätzlicher Originaltestpass: 148242309831 @ 116df45c, unveränderter Blob 10b4dad44, Exit 0 / 3814 ms; 155/157 nur #161. Keine neue Ursachenreproduktion. | Archivgate 48318498199 / 148354329176 @ bb619a79 completed/failure: 155/157 Webprogramme, nur #161 localization-completeness und web-smoke (sechs fehlende Schlüssel); #964 Originaltest Exit 0, 3320 ms; GUI-Preflight success, kein Paketbau. Keine neue Ursachenreproduktion. Nur lesender Nachweis, keine konkurrierende Arbeit. | Codex-Messpatch PR #966 @ 9c5af7ada6e5861bc4f9eff8e90a16c3ae199d74, Basis main 63cfe4b, Draft. Windows-CI 48462917349/148867540371 @ 07a1f643081b54c0dc9ffbdcfbd83febd8c21374: je Node/Bun drei 321-Assertion-Läufe erfolgreich, verzögerte Legacy-Läufe erwarteter Exit 1; echte Digest-Auslieferung absichtlich 25 ms verzögert. 20/20 Helper je Runtime laut Codex-Bericht; tatsächliche sechs positiven und zwei negativen JSON-Zeilen rückgelesen. Kein Beweis der historischen Ursache. Archiv 48462916861 GUI-Preflight grün, Build in_progress. Keine eigene parallele Implementierung.",
+      "ownership": "Codex-Teilreservierung 7573495253 beendet laut 7573848911; Draft #966 vorhanden, keine parallele Entwicklung.",
+      "review_date": "2026-12-10",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7544482261"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7573848911"
     }
   ],
   "closed_followups": [
@@ -2598,6 +2598,7 @@
     }
   ],
   "open_prs": [
+    966,
     965,
     963,
     960,

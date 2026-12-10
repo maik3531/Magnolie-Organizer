@@ -1,3 +1,17 @@
+## 10.12.2026 – #948 Archivgate ausgewertet, Codex-Messpatch #964 erfasst
+
+Archivgate 48460418535 / 148859073415 @ 6ed7d5e6bd95f68f320791b39cb361ef3f18a227 completed/failure: 599/599 CoreTests, 155/157 Webprogramme; mcp-sync-run.js Exit 0 (2308 ms), contact-copy-birthday.js Exit 0 (2993 ms); localization-completeness.js und web-smoke.js rot (#161), GUI-Preflight success, Paketbau übersprungen. Kein neuer eigener Testlauf oder Kausalnachweis.
+[CI](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48460418535/job/148859073415), [Logauszug](open-issue-review-2026-12-05/948-archive-48460418535.log), [Fachnachtrag](https://github.com/maik3531/Magnolie-Organizer/issues/948#issuecomment-7574423086).
+
+Codex-Messpatch PR #966 @ 9c5af7ada6e5861bc4f9eff8e90a16c3ae199d74, Basis main 63cfe4b, Draft. Windows-CI 48462917349/148867540371 @ 07a1f643081b54c0dc9ffbdcfbd83febd8c21374: je Node/Bun drei 321-Assertion-Läufe erfolgreich, verzögerte Legacy-Läufe erwarteter Exit 1; echte Digest-Auslieferung absichtlich 25 ms verzögert. 20/20 Helper je Runtime laut Codex-Bericht; tatsächliche sechs positiven und zwei negativen JSON-Zeilen rückgelesen. Kein Beweis der historischen Ursache. Archiv 48462916861 GUI-Preflight grün, Build in_progress. Keine eigene parallele Implementierung.
+[PR #966](https://github.com/maik3531/Magnolie-Organizer/pull/966), [Windows-CI](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48462917349/job/148867540371), [Fachübergabe #964](https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7573848911). Produkt-Webcode im PR unverändert, acht geänderte Test-/Dokumentationspfade. Keine Übernahme oder eigene Testausführung behauptet.
+
+Main 63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e unverändert. GitHub-Releases/Assets frisch geprüft: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (Linux/Windows/KDE/Handbuch, macOS/Tablet 1.0.1 Beta), Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, Quelltag notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 (04.11.2026), genaue Quellbindung offen, Store/Play nicht frisch verifiziert. 109 offene Fachissues vollständig über zwei API-Seiten mit Inventar abgeglichen, keine Zu-/Abgänge, Zeitstempeländerungen #948, #964; neun offene PRs (+#966). Kein vollständiger fachlicher Einzelreview oder Abschluss.
+
+**Nächster freier Prüfschritt:** #272 tatsächliche automatische Komponentenaktualisierung und Aktivierung getrennt fortsetzen, vor Änderungen Zuständigkeit frisch prüfen. #964 Archivgate 48462916861 bei Abschluss auswerten. Keine parallele #161-Arbeit, keine Pause, kein Produkt-main-Merge/Release.
+
+---
+
 ## 10.12.2026 – #948 fokussierter Gegenlauf abgeschlossen
 
 CI 48460604169 @ e451d37ca89db76441ad8b4e76e765aaafa42ebd completed/success, 3/3 Matrixjobs, 12/12 Programmläufe (Original 6/6, Kandidat 6/6, drei Quellpins und zwei Webkopien); echte Checkout-/PASS-/END-Zeilen rückgelesen. Git-Apply, Kandidatenbytevergleich, Rückwärtsprüfung und git diff grün. Guard 48460604065 2/2. Kein sporadischer Originalfehler reproduziert, keine alleinige Ursache belegt. Windows-Pfade aktivieren no_journal-Zweig nicht, echte native Bridge/Provider und Linux-nativer Lauf nicht nachgewiesen. Archiv 48460418535 GUI-Preflight success, Build in_progress. Erster Gegenlauf mit eigenem Fixture-Aufbaufehler separat dokumentiert; kein Produktpatch.
