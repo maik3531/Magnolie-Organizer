@@ -1,0 +1,26 @@
+Originalauszug GitHub Actions Job 148867540050, Run 48462916861, 10.12.2026. Nur lesend, keine eigene Testausführung.
+2026-12-10T03:15:22.8030098Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +07a1f643081b54c0dc9ffbdcfbd83febd8c21374:refs/remotes/origin/codex/964-windows-test-measurement-20261210
+2026-12-10T03:15:27.8844425Z  * [new ref]         07a1f643081b54c0dc9ffbdcfbd83febd8c21374 -> origin/codex/964-windows-test-measurement-20261210
+2026-12-10T03:15:30.0194046Z 07a1f643081b54c0dc9ffbdcfbd83febd8c21374
+2026-12-10T04:06:09.5404537Z CoreTests: 599/599 Gruppen bestanden.
+2026-12-10T04:06:43.7963606Z TEST START localization-completeness.js
+2026-12-10T04:06:43.8619723Z AssertionError: de: key set differs from POT
+2026-12-10T04:06:43.8760247Z TEST END localization-completeness.js: status=1, signal=none, error=none, elapsedMs=70
+2026-12-10T04:08:54.2683362Z TEST START web-smoke.js
+2026-12-10T04:08:58.2355074Z AssertionError [ERR_ASSERTION]: de: missing/fuzzy Imported school holiday calendars
+2026-12-10T04:08:58.2767393Z TEST END web-smoke.js: status=1, signal=none, error=none, elapsedMs=4008
+2026-12-10T04:09:13.5350520Z TEST START contact-copy-diagnostics-cases.js
+2026-12-10T04:09:13.7890106Z TEST END contact-copy-diagnostics-cases.js: status=0, signal=none, error=none, elapsedMs=254
+2026-12-10T04:09:13.7892828Z TEST START contact-copy-birthday.js
+2026-12-10T04:09:14.1465805Z CONTACT_COPY_MANIFEST {"waitMode":"deadline","platform":"win32","arch":"x64","node":"v26.3.0","bun":"1.4.4","pid":5404,"commit":"07a1f643081b54c0dc9ffbdcfbd83febd8c21374","nativeHostAcceptance":false,"syntheticTimers":true,"files":[{"path":"Magnolie-Organizer-Windows-2.0.30/tests/contact-copy-birthday.js","sha256":"65b83030b733db09b5c55aaf25843e1d91e10d32748a2da3996ad5f7679a246a"},{"path":"Magnolie-Organizer-Windows-2.0.30/tests/desktop-state-regressions.js","sha256":"cfa8b4125a3f0990d3c80df25c5e5ba265577e5a1ac58f707864ed7bae0ecb36"},{"path":"Magnolie-Organizer-Windows-2.0.30/tests/contact-copy-diagnostics.cjs","sha256":"3126f9e0642b7c9d7059dcb3a42eb0e74ee2cb0df62b3ac2b5332ca3868b64e3"},{"path":"Magnolie-Organizer-Windows-2.0.30/app/web/anwendung.js","sha256":"46d0dfbbdad2bd9a33cae68b3c5b569d7932afe306d729b8374b28072e6bddd8"},{"path":"Magnolie-Organizer-Windows-2.0.30/app/web/mcp-protocol.js","sha256":"3c700f6b6c07d5e293831a11675135165785f890416d2b67f1319fe89adcaf6b"},{"path":"Magnolie-Organizer-Windows-2.0.30/shared/magnolie-organizer/web/anwendung.js","sha256":"fcd76feff937c17e3b5d8c70843c84b7c51753c8c685998de6244e49ea11f43c"},{"path":"Magnolie-Organizer-Windows-2.0.30/shared/magnolie-organizer/web/mcp-protocol.js","sha256":"3c700f6b6c07d5e293831a11675135165785f890416d2b67f1319fe89adcaf6b"}]}
+2026-12-10T04:09:16.0726915Z Magnolie-Organizer-Windows-2.0.30\app\web: 160 contact-only birthday checks passed
+2026-12-10T04:09:17.6023421Z Magnolie-Organizer-Windows-2.0.30\shared\magnolie-organizer\web: 160 contact-only birthday checks passed
+2026-12-10T04:09:17.6277105Z TEST END contact-copy-birthday.js: status=0, signal=none, error=none, elapsedMs=3838
+2026-12-10T04:10:05.2790318Z TEST START mcp-sync-run.js
+2026-12-10T04:10:08.1726113Z TEST END mcp-sync-run.js: status=0, signal=none, error=none, elapsedMs=2894
+2026-12-10T04:15:48.0166856Z FAIL localization-completeness.js
+2026-12-10T04:15:48.0168892Z FAIL web-smoke.js
+2026-12-10T04:15:48.0172425Z PASS contact-copy-diagnostics-cases.js
+2026-12-10T04:15:48.0172722Z PASS contact-copy-birthday.js
+2026-12-10T04:15:48.0177471Z PASS mcp-sync-run.js
+2026-12-10T04:15:48.0233877Z 156/158 test programs passed
