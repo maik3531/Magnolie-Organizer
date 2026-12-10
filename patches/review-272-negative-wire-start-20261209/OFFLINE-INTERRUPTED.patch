@@ -1,0 +1,298 @@
+diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+--- a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
++++ b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+@@ -212,17 +212,68 @@
+         return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+     }
+ 
+-    internal static async Task StageAsync(string profile, string packagedRuntime, string cache, CancellationToken stopping,
+-        Version? newerThan = null)
+-    {
+-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+-        deadline.CancelAfter(TimeSpan.FromMinutes(3));
+-        var token = deadline.Token;
+-        var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+-        var providers = ManagedAccountRuntimeResolver.ProviderCompatibility(packagedRuntime);
+-        var updater = Path.Combine(packagedRuntime, "updater.exe");
+-        if (!MozillaCodeTrust.IsTrusted(updater)) throw new InvalidDataException("The packaged Mozilla updater could not be verified.");
+-        using var handler = new HttpClientHandler { AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All };
++    // Temporary review-only deterministic HTTP transport; never include in product delivery.
++    internal static int ReviewMetadataRequests, ReviewChecksumRequests, ReviewMarRequests, ReviewMarReads;
++    private sealed class Review272FaultHandler : HttpMessageHandler
++    {
++        private readonly string mode = Environment.GetEnvironmentVariable("MAGNOLIE_272_FAULT_MODE") ?? "";
++        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
++        {
++            token.ThrowIfCancellationRequested();
++            if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
++                Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted" ||
++                mode is not ("offline" or "interrupted"))
++                throw new InvalidOperationException("Review-only fault transport refused.");
++            var url = request.RequestUri?.AbsoluteUri;
++            if (url == "https://product-details.mozilla.org/1.0/thunderbird_versions.json")
++            {
++                Interlocked.Increment(ref ReviewMetadataRequests);
++                if (mode == "offline") throw new HttpRequestException("Review fixture: offline metadata.");
++                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
++                    { Content = new StringContent("{\"LATEST_THUNDERBIRD_VERSION\":\"160.0\"}") });
++            }
++            if (url == "https://archive.mozilla.org/pub/thunderbird/releases/160.0/SHA512SUMS")
++            {
++                Interlocked.Increment(ref ReviewChecksumRequests);
++                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
++                    { Content = new StringContent(new string('0', 128) + "  update/win64/de/thunderbird-160.0.complete.mar\n") });
++            }
++            if (url == "https://archive.mozilla.org/pub/thunderbird/releases/160.0/update/win64/de/thunderbird-160.0.complete.mar")
++            {
++                Interlocked.Increment(ref ReviewMarRequests);
++                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
++                    { Content = new StreamContent(new InterruptedReviewMarStream()) });
++            }
++            throw new InvalidOperationException("Unexpected review HTTP path.");
++        }
++    }
++
++    private sealed class InterruptedReviewMarStream() : MemoryStream(new byte[4096], writable: false)
++    {
++        private int BeforeRead(CancellationToken token)
++        {
++            token.ThrowIfCancellationRequested();
++            var count = Interlocked.Increment(ref ReviewMarReads);
++            if (count != 1) throw new IOException("Review fixture: MAR connection lost after first block.");
++            return count;
++        }
++        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token = default)
++        { BeforeRead(token); return ValueTask.FromResult(base.Read(buffer.Span)); }
++        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken token)
++        { BeforeRead(token); return Task.FromResult(base.Read(buffer, offset, count)); }
++    }
++
++    internal static async Task StageAsync(string profile, string packagedRuntime, string cache, CancellationToken stopping,
++        Version? newerThan = null)
++    {
++        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping);
++        deadline.CancelAfter(TimeSpan.FromMinutes(3));
++        var token = deadline.Token;
++        var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
++        var providers = ManagedAccountRuntimeResolver.ProviderCompatibility(packagedRuntime);
++        var updater = Path.Combine(packagedRuntime, "updater.exe");
++        if (!MozillaCodeTrust.IsTrusted(updater)) throw new InvalidDataException("The packaged Mozilla updater could not be verified.");
++        using HttpMessageHandler handler = newerThan is not null ? new Review272FaultHandler() : new HttpClientHandler { AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All };
+         using var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+         var metadata = JsonNode.Parse(await ReadTextAsync(http,
+             new Uri("https://product-details.mozilla.org/1.0/thunderbird_versions.json"), 64 * 1024, token).ConfigureAwait(false));
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs b/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
+--- a/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
++++ b/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
+@@ -740,28 +740,189 @@
+         return (selectedDirectory, live);
+     }
+ 
+-    internal static async Task<int> RunAsync(string runtime, string profile, string nativeHost)
+-    {
+-        // Dedicated fresh hosted runner only; InstallHost writes a per-user registry entry.
+-        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+-            Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
+-            throw new InvalidOperationException("Fresh hosted runner required.");
+-        var temp = Path.GetFullPath(Environment.GetEnvironmentVariable("RUNNER_TEMP") ?? throw new InvalidOperationException());
+-        profile = Path.GetFullPath(profile); runtime = Path.GetFullPath(runtime); nativeHost = Path.GetFullPath(nativeHost);
+-        if (!SamePath(Path.GetDirectoryName(profile), temp) ||
+-            !Path.GetFileName(profile).StartsWith("fresh-272-", StringComparison.Ordinal) ||
+-            Directory.Exists(profile) || File.Exists(profile) || File.Exists(ThunderbirdBridge.ManagedManifestPath) ||
+-            File.Exists(ThunderbirdBridge.ManifestPath) || Directory.Exists(ManagedInternetAccounts.Profile))
+-            throw new InvalidOperationException("Existing profile or native host registration refused.");
+-        foreach (var host in new[] { ThunderbirdBridge.HostName, ThunderbirdBridge.ManagedHostName })
+-        {
+-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Mozilla\NativeMessagingHosts\" + host);
+-            if (key is not null) throw new InvalidOperationException("Existing host registration refused.");
+-        }
+-        foreach (var existing in Process.GetProcessesByName("thunderbird"))
+-        { existing.Dispose(); throw new InvalidOperationException("Existing Thunderbird process refused."); }
+-        var migrationMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_MIGRATION_PROBE") == "1";
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(migrationMode ? 12 : 8));
++    // Test-only observer for the regular start path. No product fields are mutated.
++    private sealed class UpdateRequestObserver : System.Diagnostics.Tracing.EventListener
++    {
++        private int metadataStarts;
++        internal int MetadataStarts => Interlocked.CompareExchange(ref metadataStarts, 0, 0);
++        protected override void OnEventSourceCreated(System.Diagnostics.Tracing.EventSource source)
++        {
++            if (source.Name == "System.Net.Http")
++                EnableEvents(source, System.Diagnostics.Tracing.EventLevel.Informational);
++        }
++        protected override void OnEventWritten(System.Diagnostics.Tracing.EventWrittenEventArgs data)
++        {
++            if (data.EventName != "RequestStart" || data.PayloadNames is null || data.Payload is null)
++                return;
++            string? host = null, path = null;
++            for (int i = 0; i < data.PayloadNames.Count && i < data.Payload.Count; i++)
++            {
++                if (data.PayloadNames[i] == "host") host = data.Payload[i] as string;
++                if (data.PayloadNames[i] == "pathAndQuery") path = data.Payload[i] as string;
++            }
++            if (string.Equals(host, "product-details.mozilla.org", StringComparison.OrdinalIgnoreCase) &&
++                path == "/1.0/thunderbird_versions.json")
++                Interlocked.Increment(ref metadataStarts);
++        }
++    }
++
++    private static (Task? Worker, DateTimeOffset RetryAt, long BackgroundDueAt) ReadUpdateWorker()
++    {
++        const System.Reflection.BindingFlags flags =
++            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
++        var type = typeof(ManagedAccountRuntimeUpdater);
++        var gate = type.GetField("Gate", flags)?.GetValue(null)
++            ?? throw new InvalidOperationException("Review worker gate not found.");
++        var worker = type.GetField("worker", flags)
++            ?? throw new InvalidOperationException("Review worker field not found.");
++        var retry = type.GetField("retryAt", flags)
++            ?? throw new InvalidOperationException("Review retry field not found.");
++        var due = type.GetField("backgroundDueAt", flags)
++            ?? throw new InvalidOperationException("Review background due field not found.");
++        lock (gate)
++            return ((Task?)worker.GetValue(null), (DateTimeOffset)retry.GetValue(null)!, (long)due.GetValue(null)!);
++    }
++
++    private static async Task<int> ProbeRegularUpdateTriggerAsync(string runtime, string profile,
++        string nativeHost, CancellationToken token)
++    {
++        // Test-only historical Latest fixture; real archive, MAR and native staging.
++        // No cache seed, profile floor, direct StageAsync call, or activation.
++        var packaged = MozillaRuntimeBuild.Parse("158.0.1");
++        var providers = ManagedAccountRuntimeResolver.ProviderCompatibility(runtime);
++        var candidateVersion = MozillaRuntimeBuild.Parse("160.0").Version;
++        TestAssert.That(providers.All(p => p.Supports(packaged.Version) && p.Supports(candidateVersion) &&
++                !p.Supports(MozillaRuntimeBuild.Parse("162.0").Version)) &&
++            ManagedAccountRuntimePolicy.NewerUpdateVersion("160.0", null, packaged, providers, packaged.Version) == "160.0",
++            "Compatible fixture does not match the actual provider bounds.");
++        TestAssert.That(XpiVersion(Path.Combine(runtime, "magnolie-extensions", "tbsync@jobisoft.de.xpi"), "tbsync@jobisoft.de") == "5.3.9.4" &&
++            XpiVersion(Path.Combine(runtime, "magnolie-extensions", "eas4tbsync@jobisoft.de.xpi"), "eas4tbsync@jobisoft.de") == "5.3.13.2",
++            "Expected temporary provider generation.");
++        var cache = Path.Combine(Path.GetDirectoryName(profile)!, "runtime-cache");
++        TestAssert.That(!Directory.Exists(cache) && !File.Exists(cache), "Existing cache refused.");
++        var packageBefore = LegacyRuntimeFiles(runtime);
++        var initial = ReadUpdateWorker();
++        TestAssert.That(initial.Worker is null && initial.RetryAt <= DateTimeOffset.UtcNow,
++            "Expected fresh worker and no retry suppression.");
++        int launcher = 0;
++        void ObserveStart(string line)
++        {
++            if (line.StartsWith("started-pid=", StringComparison.Ordinal) &&
++                int.TryParse(line["started-pid=".Length..], out int pid)) launcher = pid;
++        }
++        var mode = Environment.GetEnvironmentVariable("MAGNOLIE_272_FAULT_MODE") ?? throw new InvalidOperationException("Missing fault mode.");
++        TestAssert.That(mode is "offline" or "interrupted", "Unexpected fault mode.");
++        int MetadataStarts() => Volatile.Read(ref ManagedAccountRuntimeUpdater.ReviewMetadataRequests);
++        bool observedMissingTrigger = true;
++        async Task RecordAsync(string phase, Func<Task> start)
++        {
++            var before = ReadUpdateWorker();
++            int requests = MetadataStarts();
++            var watch = Stopwatch.StartNew();
++            await start();
++            watch.Stop();
++            // A bounded observation window, not a proof about future periodic activity.
++            await Task.Delay(TimeSpan.FromSeconds(2), token);
++            var after = ReadUpdateWorker();
++            int delta = MetadataStarts() - requests;
++            bool absent = before.Worker is null && after.Worker is null && delta == 0;
++            observedMissingTrigger &= absent;
++            Console.WriteLine(new JsonObject { ["regularUpdatePhase"] = phase,
++                ["retryNotSuppressedBefore"] = before.RetryAt <= DateTimeOffset.UtcNow,
++                ["workerBefore"] = before.Worker is not null, ["workerAfter"] = after.Worker is not null,
++                ["workerChanged"] = !ReferenceEquals(before.Worker, after.Worker),
++                ["metadataRequestStarts"] = delta, ["startMs"] = watch.Elapsed.TotalMilliseconds,
++                ["observationMs"] = 2000, ["noObservedTrigger"] = absent }.ToJsonString());
++        }
++        try
++        {
++            await RecordAsync("cold-start", () => ManagedInternetAccounts.EnsureStartedAsync(
++                token, profile, runtime, nativeHost, ObserveStart));
++            TestAssert.That(launcher > 0, "Cold launch not observed.");
++            var coldWorker = ReadUpdateWorker().Worker ?? throw new InvalidOperationException("Regular cold start did not queue update worker.");
++            await coldWorker.WaitAsync(TimeSpan.FromMinutes(4), token);
++            var completed = ReadUpdateWorker();
++            long remaining = completed.BackgroundDueAt - Environment.TickCount64;
++            TestAssert.That(remaining > 8L * 60 * 1000 && remaining <= 10L * 60 * 1000,
++                "Fault must schedule short retry, not successful due time.");
++            TestAssert.That(MetadataStarts() == 1, "Expected exactly one faulted metadata request.");
++            int checksums = ManagedAccountRuntimeUpdater.ReviewChecksumRequests;
++            int mars = ManagedAccountRuntimeUpdater.ReviewMarRequests;
++            int reads = ManagedAccountRuntimeUpdater.ReviewMarReads;
++            var pending = Path.Combine(cache, "pending");
++            if (mode == "offline")
++                TestAssert.That(checksums == 0 && mars == 0 && reads == 0 && !Directory.Exists(cache),
++                    "Offline metadata failure touched the staging cache.");
++            else
++            {
++                TestAssert.That(checksums == 1 && mars == 1 && reads == 2 && Directory.Exists(pending) &&
++                    !Directory.EnumerateDirectories(pending).Any() && !Directory.EnumerateDirectories(cache, "tb-*").Any(),
++                    "Interrupted body was not observed or staging residue remained.");
++                using var lease = ManagedAccountRuntimeUpdater.OpenPendingCache(cache);
++            }
++            var admitted = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, false, token);
++            TestAssert.That(SamePath(admitted.Executable, Path.Combine(runtime, "thunderbird.exe")),
++                "Fault displaced the original runtime.");
++            Console.WriteLine(new JsonObject { ["faultMode"] = mode, ["metadata"] = MetadataStarts(),
++                ["checksums"] = checksums, ["marRequests"] = mars, ["marReads"] = reads,
++                ["retryMs"] = remaining, ["stagingClean"] = true, ["originalAdmitted"] = true }.ToJsonString());
++            int beforeWarm = MetadataStarts();
++            var cold = await ObserveAsync("trigger-cold", runtime, profile, nativeHost, launcher, token);
++            await ObserveComponentsAsync("trigger-cold", runtime, profile, nativeHost, cold, token);
++            int originalLauncher = launcher;
++            await RecordAsync("warm-attach", () => ManagedInternetAccounts.EnsureStartedAsync(
++                token, profile, runtime, nativeHost, ObserveStart));
++            TestAssert.That(launcher == originalLauncher, "Warm attach launched another process.");
++            TestAssert.That(ReferenceEquals(coldWorker, ReadUpdateWorker().Worker) && MetadataStarts() == beforeWarm,
++                "Warm attach ignored successful due time or queued another worker.");
++            TestAssert.That(mode == "offline" ? !Directory.Exists(cache) : !Directory.EnumerateDirectories(pending).Any(),
++                "Warm attach changed the faulted cache.");
++            var warm = await ObserveAsync("trigger-warm", runtime, profile, nativeHost, launcher, token);
++            await ObserveComponentsAsync("trigger-warm", runtime, profile, nativeHost, warm, token);
++            TestAssert.That(cold == warm, "Warm attach changed native identity.");
++            using var browser = Process.GetProcessById(warm.Browser);
++            await ManagedInternetAccounts.StopAsync();
++            await browser.WaitForExitAsync(token);
++            TestAssert.That(!ManagedInternetAccounts.ProfileIsLocked(profile), "Profile remained locked.");
++            TestAssert.That(packageBefore.SequenceEqual(LegacyRuntimeFiles(runtime)), "Package changed.");
++            Console.WriteLine(new JsonObject { ["regularUpdateResult"] = "fault-observed",
++                ["faultMode"] = mode, ["warmDueRespected"] = true, ["sameNativeIdentity"] = true,
++                ["packageUnchanged"] = true, ["profileStopped"] = true }.ToJsonString());
++            return 0;
++        }
++        finally { await ManagedInternetAccounts.StopAsync(); }
++    }
++
++    internal static async Task<int> RunAsync(string runtime, string profile, string nativeHost)
++    {
++        // Dedicated fresh hosted runner only; InstallHost writes a per-user registry entry.
++        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
++            Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
++            throw new InvalidOperationException("Fresh hosted runner required.");
++        var temp = Path.GetFullPath(Environment.GetEnvironmentVariable("RUNNER_TEMP") ?? throw new InvalidOperationException());
++        profile = Path.GetFullPath(profile); runtime = Path.GetFullPath(runtime); nativeHost = Path.GetFullPath(nativeHost);
++        if (!SamePath(Path.GetDirectoryName(profile), temp) ||
++            !Path.GetFileName(profile).StartsWith("fresh-272-", StringComparison.Ordinal) ||
++            Directory.Exists(profile) || File.Exists(profile) || File.Exists(ThunderbirdBridge.ManagedManifestPath) ||
++            File.Exists(ThunderbirdBridge.ManifestPath) || Directory.Exists(ManagedInternetAccounts.Profile))
++            throw new InvalidOperationException("Existing profile or native host registration refused.");
++        foreach (var host in new[] { ThunderbirdBridge.HostName, ThunderbirdBridge.ManagedHostName })
++        {
++            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Mozilla\NativeMessagingHosts\" + host);
++            if (key is not null) throw new InvalidOperationException("Existing host registration refused.");
++        }
++        foreach (var existing in Process.GetProcessesByName("thunderbird"))
++        { existing.Dispose(); throw new InvalidOperationException("Existing Thunderbird process refused."); }
++        var migrationMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_MIGRATION_PROBE") == "1";
++        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(migrationMode ? 12 : 8));
++        if (Environment.GetEnvironmentVariable("MAGNOLIE_272_REGULAR_TRIGGER_PROBE") == "1")
++        {
++            if (migrationMode || Environment.GetEnvironmentVariable("MAGNOLIE_272_MAR_PROBE") == "1" ||
++                Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FIXTURE") == "1" ||
++                Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FAILURE_PROBE") == "1")
++                throw new InvalidOperationException("Regular trigger probe requires the untouched package path.");
++            return await ProbeRegularUpdateTriggerAsync(runtime, profile, nativeHost, deadline.Token);
++        }
+         if (Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FAILURE_PROBE") == "1")
+             return await ProbeCacheFailureAsync(runtime, profile, deadline.Token);
+         var marMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_MAR_PROBE") == "1";

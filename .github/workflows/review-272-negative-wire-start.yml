@@ -1,4 +1,4 @@
-name: Review 272 compatible pending MAR trigger
+name: Review 272 offline and interrupted MAR
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -8,7 +8,12 @@ jobs:
   native:
     runs-on: windows-2022
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [offline, interrupted]
     env:
+      MAGNOLIE_272_FAULT_MODE: ${{ matrix.mode }}
       MAGNOLIE_272_REGULAR_TRIGGER_PROBE: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -22,8 +27,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD^).Trim() -ne '29d1016d0c1113ab2449d351c529da058632b843') { throw 'Unexpected base' }
-          $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/COMPATIBLE-PENDING.patch')
+          if ((git rev-parse HEAD^).Trim() -ne '4f39e76bd193eab47a012b0f509cdb7cbb521039') { throw 'Unexpected base' }
+          $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/OFFLINE-INTERRUPTED.patch')
           foreach ($p in $paths) {
             py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
             if ($LASTEXITCODE -ne 0) { throw 'Exact blob materialization failed' }
@@ -60,7 +65,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           py -3.12 patches/review-272-negative-wire-start-20261209/prepare-mar-providers.py "$env:RUNNER_TEMP\owner-runtime" "$env:RUNNER_TEMP\owner-downloads"
           if ($LASTEXITCODE -ne 0) { throw 'Temporary provider build failed' }
-      - name: Regular cold start and warm attach with compatible version fixture
+      - name: Regular cold start and warm attach with controlled transport failure
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -73,13 +78,14 @@ jobs:
           $result = @($log | Where-Object { $_ -match '"regularUpdateResult":' } | ForEach-Object { $_ | ConvertFrom-Json })
           $components = @($log | Where-Object { $_ -match '"componentPhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
           if ($phases.Count -ne 2 -or $phases[0].regularUpdatePhase -ne 'cold-start' -or $phases[1].regularUpdatePhase -ne 'warm-attach') { throw 'Missing phase evidence' }
-          if ($result.Count -ne 1 -or $result[0].regularUpdateResult -ne 'observed' -or $result[0].controlMetadataRequestStarts -le 0 -or -not $result[0].coldCheckCompleted -or -not $result[0].warmDueRespected -or -not $result[0].compatiblePendingNotAdmitted -or $result[0].noObservedTriggerBoth -or -not $result[0].sameNativeIdentity -or -not $result[0].packageUnchanged -or -not $result[0].profileStopped) { throw 'Missing positive control or identity evidence' }
+          if ($result.Count -ne 1 -or $result[0].regularUpdateResult -ne 'fault-observed' -or $result[0].faultMode -ne $env:MAGNOLIE_272_FAULT_MODE -or -not $result[0].warmDueRespected -or -not $result[0].sameNativeIdentity -or -not $result[0].packageUnchanged -or -not $result[0].profileStopped) { throw 'Missing fault or identity evidence' }
           $valid = @($components | Where-Object { $_.runtimeVersion -eq '158.0.1' -and $_.addonVersions[0] -eq '5.3.9.4' -and $_.addonVersions[1] -eq '5.3.13.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter })
           if ($components.Count -ne 2 -or $valid.Count -ne 2) { throw 'Two correlated running-component readbacks required' }
-          $stage = @($log | Where-Object { $_ -match '"pendingStage":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          $overrides = @($log | Where-Object { $_ -match '^272 TEST METADATA OVERRIDE: .* -> 160\.0$' })
-          if ($overrides.Count -ne 1 -or $stage.Count -ne 1 -or $stage[0].pendingStage -ne 'verified' -or $stage[0].version -ne '160.0' -or -not $stage[0].notAdmitted -or $stage[0].sha512 -notmatch '^[0-9a-f]{128}$') { throw 'Missing real pending MAR evidence' }
-          foreach ($p in @('patches/review-272-negative-wire-start-20261209/COMPATIBLE-PENDING.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
+          $fault = @($log | Where-Object { $_ -match '"faultMode":' -and $_ -match '"stagingClean":' } | ForEach-Object { $_ | ConvertFrom-Json })
+          if ($fault.Count -ne 1 -or -not $fault[0].stagingClean -or -not $fault[0].originalAdmitted -or $fault[0].metadata -ne 1) { throw 'Missing staging fault evidence' }
+          if ($env:MAGNOLIE_272_FAULT_MODE -eq 'offline' -and ($fault[0].marRequests -ne 0 -or $fault[0].marReads -ne 0)) { throw 'Offline case reached MAR' }
+          if ($env:MAGNOLIE_272_FAULT_MODE -eq 'interrupted' -and ($fault[0].checksums -ne 1 -or $fault[0].marRequests -ne 1 -or $fault[0].marReads -ne 2)) { throw 'Interrupted body not observed' }
+          foreach ($p in @('patches/review-272-negative-wire-start-20261209/OFFLINE-INTERRUPTED.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
             git -c core.autocrlf=false -c core.eol=lf apply --reverse $p
             if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }
           }
