@@ -1,5 +1,25 @@
 # Aktueller Arbeitsstand
 
+## Windows – Messpatch für sporadischen Kontaktgeburtstags-Testabbruch (#964)
+
+Auf Basis `63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e` ergänzt der isolierte
+Testpatch operationbezogene Messdaten für Wartezeit, echte WebCrypto-Digests,
+synthetische Speicher-/Snapshot-ACKs und MCP-Antworten. Die ursprünglichen
+321 fachlichen Assertions bleiben erhalten. Der Standard verwendet das
+monotone 5-s-Wartebudget; der explizite Legacy-Messmodus behält die ursprüngliche
+100-Pump-Grenze ohne Timer-Yields. Keine Produktänderung und kein Retry.
+
+20 lokale Harness-Vertragsfälle bestanden. Die integrierte Node-Probe bestand
+321 Assertions im Standard-, Legacy- und absichtlich verzögerten Standardlauf.
+Ein kontrollierter Legacy-Abbruch zeigte vor der Schleifengrenze einen noch
+offenen Digest. Der gezielte Windowsnachweis ist beim ersten Sichern noch offen;
+die ursprüngliche sporadische CI-Ursache wird nicht als behoben dargestellt.
+Details, Messbedeutung und Prüfgrenzen stehen im
+[Prüfbericht zu #964](contracts/windows-contact-copy-measurements-964.md).
+Reviewworkflow und absichtliche Verzögerung bleiben getrennte Prüfwerkzeuge.
+Dieser Arbeitsstand wird auf einem benannten Zweig gesichert, ohne main-Merge
+oder Paketfreigabe.
+
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
 Der geprüfte Quellenstand und die Nachweise sind in

@@ -1,7 +1,9 @@
 "use strict";
 // #776: real canonical Linux/Windows UI; native transport replies are synthetic.
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), Module = require("node:module");
-const { createHash } = require("node:crypto");
+const { createHash, webcrypto } = require("node:crypto");
+const { ContactDiagnostics, waitModeFromEnvironment } = require("./contact-copy-diagnostics.cjs");
+const waitMode = waitModeFromEnvironment();
 const file = path.join(__dirname, "desktop-state-regressions.js"), harness = new Module(file, module);
 harness.filename = file; harness.paths = Module._nodeModulePaths(__dirname);
 harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[0] + "\nmodule.exports={boot,roots};", file);
@@ -10,7 +12,7 @@ const digest = value => createHash("sha256").update(JSON.stringify(value)).diges
 // Frozen #775 exchange fixture lives with this test so the standalone Windows
 // source archive can exercise the contract without the macOS development tree.
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, "resources/system-contact-copy-exchange-v1.json"), "utf8"));
-let checks = 0;
+let checks = 0, contexts = 0;
 const eq = (actual, expected, label) => { assert.deepEqual(clone(actual), clone(expected), label); checks++; };
 const ok = (actual, label) => { assert.ok(actual, label); checks++; };
 function copy(id, date = "1604-02-29") {
@@ -30,26 +32,29 @@ function book(date = "1604-02-29") {
     futureRoot: { keep: [1, 2] } };
 }
 async function context(web, data = book()) {
-  const b = await harness.exports.boot(web, clone(data)), seen = new Set();
+  const measurement = new ContactDiagnostics({ source: path.relative(path.resolve(__dirname, "../.."), web).replaceAll("\\", "/"), context: ++contexts });
+  const b = await harness.exports.boot(web, clone(data), true, { subtle: measurement.subtle(webcrypto.subtle) }), seen = new Set();
+  // boot already parsed the bridge message. Observe the same object once,
+  // keeping payload text and contact data out of the measurement record.
+  const push = b.messages.push;
+  b.messages.push = function (...messages) {
+    const length = Reflect.apply(push, this, messages);
+    for (const message of messages) measurement.message(message);
+    return length;
+  };
+  for (const message of b.messages) measurement.message(message);
   b.pump = async () => {
     for (let step = 0; step < 8; step++) {
       for (const message of [...b.messages]) {
         const key = message.cmd + ":" + (message.id || message.token || "");
         if (seen.has(key)) continue;
-        if (message.cmd === "speichern") { seen.add(key); b.w.App.gespeichert({ id: message.id, ok: true }); }
-        if (message.cmd === "mutations_snapshot") { seen.add(key); b.w.App.mutationsSnapshot({ token: message.token, ok: true }); }
+        if (message.cmd === "speichern") { seen.add(key); measurement.ack("save", message.id); b.w.App.gespeichert({ id: message.id, ok: true }); }
+        if (message.cmd === "mutations_snapshot") { seen.add(key); measurement.ack("snapshot", message.token); b.w.App.mutationsSnapshot({ token: message.token, ok: true }); }
       }
       await tick();
     }
   };
-  b.settle = async promise => {
-    let finished = false, result, failure;
-    promise.then(value => { finished = true; result = value; }, error => { finished = true; failure = error; });
-    for (let attempt = 0; attempt < 100 && !finished; attempt++) await b.pump();
-    assert.ok(finished, "Actual UI operation settles within the bounded synthetic transport loop");
-    if (failure) throw failure;
-    return result;
-  };
+  b.settle = (start, label = "file import", invocation) => measurement.run(start, b.pump, { label, invocation, mode: waitMode });
   b.save = async () => { b.t.speichereJetzt(); await b.pump(); return JSON.parse(b.saves().at(-1).text); };
   await b.save(); return b;
 }
@@ -70,7 +75,7 @@ async function mcp(b) {
   let sequence = 0;
   const call = async message => {
     const invocation = (++sequence).toString(16).padStart(48, "0");
-    await b.settle(b.w.App.mcpRequest({ session: "a".repeat(48), invocation, message }));
+    await b.settle(() => b.w.App.mcpRequest({ session: "a".repeat(48), invocation, message }), message.params?.name || message.method, invocation);
     const reply = b.messages.find(value => value.cmd === "mcp_antwort" && value.invocation === invocation);
     ok(reply, "Actual MCP bridge returns its bounded response"); return reply.response;
   };
@@ -84,6 +89,13 @@ async function mcp(b) {
 }
 (async () => {
   eq(harness.exports.roots.length, 2, "Both canonical product sources are required");
+  console.log("CONTACT_COPY_MANIFEST " + JSON.stringify({ waitMode, platform: process.platform, arch: process.arch,
+    node: process.version, bun: process.versions.bun || null, pid: process.pid, commit: process.env.GITHUB_SHA || null,
+    nativeHostAcceptance: false, syntheticTimers: true,
+    files: [__filename, file, path.join(__dirname, "contact-copy-diagnostics.cjs"),
+      ...harness.exports.roots.flatMap(web => [path.join(web, "anwendung.js"), path.join(web, "mcp-protocol.js")])]
+      .map(filename => ({ path: path.relative(path.resolve(__dirname, "../.."), filename).replaceAll("\\", "/"),
+        sha256: createHash("sha256").update(fs.readFileSync(filename)).digest("hex") })) }));
   for (const web of harness.exports.roots) {
     const start = checks;
     for (const date of ["1988-02-29", "--02-29", "1604-02-29", ""]) {
@@ -182,7 +194,7 @@ async function mcp(b) {
         const pending = w.App.importErgebnis(clone(input));
         for (let step = 0; step < 100 && w.document.querySelector("[data-import-anwenden]")?.disabled; step++) await b.pump();
         const apply = w.document.querySelector("[data-import-anwenden]"); ok(apply && !apply.disabled, "Actual JSON contact review becomes ready");
-        apply.click(); await b.settle(pending); await b.save();
+        await b.settle(() => { apply.click(); return pending; }, "file import apply"); await b.save();
         eq(t.daten().kontakte.length, 1, "Explicit file review creates exactly one contact");
         const contact = t.daten().kontakte[0];
         eq(contact.geburtstag, "1604-02-29", "Actual reviewed JSON import preserves the explicit year");
