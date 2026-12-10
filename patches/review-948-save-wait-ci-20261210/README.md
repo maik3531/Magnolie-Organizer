@@ -1,0 +1,5 @@
+# #948 – isolierter Original/Kandidat-CI-Gegenlauf (10.12.2026)
+
+Basis 63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e. Historische CI-Pins a85dd5c394a9097d9b8e688bddb8e187139c700b und ae92d2158c916545d78d962e445a639551cc856f. Testblob auf allen drei Pins 52f656acb0d600f7bce22867e6f73f86ae17a411. Der bereits gelieferte Testpatch ist textuell vorwärts/rückwärts exakt angewendet; keine Änderung an Produktdateien. Original-Patch aus #948 (7467775133), Blob 4d72585f19c1c7c0ccd7ff298a98020e342932b3.
+
+Windows-2022, Bun 1.4.4 wie regulärer Archivlauf; pro Pin originale und korrigierte Testdatei gegen jede der zwei echten Quell-Webkopien separat. Lockfile-Installation, Git-Apply-Check, Kandidatenbytevergleich und Rückwärtsprüfung im CI. Originalfehler werden protokolliert, Kandidatenfehler sperren das Zielgate. Keine künstliche Erfolgsannahme bei grünem Original. Die Quell-Webkopien werden direkt geprüft; dies ersetzt nicht das vollständige Archivgate, native WebView-/Provider-/Geräteabnahme oder eine belegte Ursache des sporadischen Fehlers. Derzeit noch kein CI-Ergebnis.

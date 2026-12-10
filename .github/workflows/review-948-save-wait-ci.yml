@@ -1,0 +1,78 @@
+name: Review 948 MCP save-wait comparison
+on:
+  push:
+    branches: ['review/948-save-wait-ci-20261210']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        pin:
+          - 63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e
+          - a85dd5c394a9097d9b8e688bddb8e187139c700b
+          - ae92d2158c916545d78d962e445a639551cc856f
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.pin }}
+          persist-credentials: false
+          path: baseline
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.4.4'
+      - name: Compare original and candidate on both source web copies
+        shell: pwsh
+        working-directory: baseline
+        env:
+          EXPECTED_PIN: ${{ matrix.pin }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $test = 'magnolie-organizer-windows/tests/mcp-sync-run.js'
+          $patch = Join-Path $env:GITHUB_WORKSPACE 'candidate/patches/review-948-save-wait-ci-20261210/948-save-wait.patch'
+          $candidate = Join-Path $env:GITHUB_WORKSPACE "candidate/$test"
+          if ((git rev-parse HEAD) -ne $env:EXPECTED_PIN) { throw 'Wrong source pin' }
+          if ((git hash-object $test) -ne '52f656acb0d600f7bce22867e6f73f86ae17a411') { throw 'Unexpected original test blob' }
+          git apply --check $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Patch not applicable' }
+          Push-Location magnolie-organizer-windows
+          try {
+            bun install --frozen-lockfile
+            if ($LASTEXITCODE -ne 0) { throw 'Locked install failed' }
+          } finally { Pop-Location }
+          $roots = @(
+            (Resolve-Path 'magnolie-organizer-windows/app/web').Path,
+            (Resolve-Path 'magnolie-organizer/web').Path
+          )
+          $candidateFailures = 0
+          foreach ($variant in @('original','candidate')) {
+            if ($variant -eq 'candidate') {
+              git apply $patch
+              if ($LASTEXITCODE -ne 0) { throw 'Patch application failed' }
+              if ((git hash-object $test) -ne (git hash-object $candidate)) { throw 'Candidate bytes differ' }
+            }
+            foreach ($root in $roots) {
+              $env:MAGNOLIE_WEB = $root
+              Write-Output "948 BEGIN pin=$env:EXPECTED_PIN variant=$variant web=$root"
+              bun $test
+              $exitCode = $LASTEXITCODE
+              Write-Output "948 END pin=$env:EXPECTED_PIN variant=$variant web=$root exit=$exitCode"
+              if ($variant -eq 'candidate' -and $exitCode -ne 0) { $candidateFailures++ }
+            }
+          }
+          Remove-Item Env:MAGNOLIE_WEB
+          git apply --reverse --check $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Reverse check failed' }
+          git apply --reverse $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Reverse failed' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked baseline changed' }
+          if ($candidateFailures -ne 0) { throw "$candidateFailures candidate web runs failed" }
