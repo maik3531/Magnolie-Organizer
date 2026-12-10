@@ -24,8 +24,21 @@ internal static class ManagedAccountRuntimeUpdater
     {
         token.ThrowIfCancellationRequested();
         var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
-        AccountRuntimeCandidate? Existing() => ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime,
-            CompletedDirectories(cache), preferInstalled ? null : []);
+        AccountRuntimeCandidate? Existing()
+        {
+            IEnumerable<string> completed;
+            try { completed = CompletedDirectories(cache); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
+                or System.Text.Json.JsonException or InvalidOperationException or FormatException)
+            {
+                // A failed cache read must not invalidate an independently compatible runtime.
+                // Do not admit, repair or stage into this cache; preserve its original error if no fallback exists.
+                var fallback = ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, [], preferInstalled ? null : []);
+                if (fallback is null) throw;
+                return fallback;
+            }
+            return ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, preferInstalled ? null : []);
+        }
         if (Existing() is { } ready) { token.ThrowIfCancellationRequested(); return ready; }
         token.ThrowIfCancellationRequested();
         var key = Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);

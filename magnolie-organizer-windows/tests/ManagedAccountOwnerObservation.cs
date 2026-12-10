@@ -505,7 +505,7 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             .OrderBy(value => value, StringComparer.Ordinal).ToArray();
         try
         {
-            foreach (var name in new[] { "no-cache", "owned-incomplete", "unowned", "invalid-json", "wrong-schema" })
+            foreach (var name in new[] { "no-cache", "owned-incomplete", "unowned", "invalid-json", "wrong-schema", "unowned-signed", "owned-signed" })
             {
                 var fixture = Path.Combine(root, name);
                 var profile = Path.Combine(fixture, "profile");
@@ -518,32 +518,63 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
                     Directory.CreateDirectory(cache);
                     Directory.CreateDirectory(Path.Combine(cache, ".staging-fixture"));
                     File.WriteAllText(Path.Combine(cache, ".staging-fixture", "unfinished"), "fixture");
-                    if (name != "unowned")
+                    if (name is not ("unowned" or "unowned-signed"))
                         File.WriteAllText(Path.Combine(cache, "magnolie-runtime-cache.json"),
                             name == "invalid-json" ? "{" : name == "wrong-schema" ? "{\"schema\":2}" : "{\"schema\":1}");
                 }
+                var signedCache = name is "unowned-signed" or "owned-signed";
+                var incompletePackage = Path.Combine(fixture, "incomplete-package");
+                string? cachedExecutable = null;
+                if (signedCache)
+                {
+                    var completed = Path.Combine(cache, "tb-" + version + "-" +
+                        package.Build.BuildId.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N"));
+                    Directory.CreateDirectory(completed);
+                    foreach (var file in new[] { "thunderbird.exe", "application.ini" })
+                        File.Copy(Path.Combine(runtime, file), Path.Combine(completed, file));
+                    cachedExecutable = Path.Combine(completed, "thunderbird.exe");
+                    File.WriteAllText(Path.Combine(completed, "magnolie-runtime.json"), new JsonObject
+                    {
+                        ["schema"] = 1, ["version"] = version, ["build_id"] = package.Build.BuildId
+                    }.ToJsonString());
+                    TestAssert.That(ManagedAccountRuntimeResolver.ReadCandidate(cachedExecutable, AccountRuntimeSource.Managed) is not null,
+                        "Signed cached candidate not independently readable.");
+                    Directory.CreateDirectory(Path.Combine(incompletePackage, "magnolie-extensions"));
+                    foreach (var id in new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de" })
+                        File.Copy(Path.Combine(runtime, "magnolie-extensions", id + ".xpi"),
+                            Path.Combine(incompletePackage, "magnolie-extensions", id + ".xpi"));
+                }
                 var before = Snapshot(fixture);
                 string outcome;
+                var cacheOnlyBlocked = false;
                 try
                 {
-                    var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, false, token);
-                    TestAssert.That(SamePath(selected.Executable, executable) && selected.Build == package.Build,
+                    var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile,
+                        name == "owned-signed" ? incompletePackage : runtime, false, token);
+                    var expected = name == "owned-signed" ? cachedExecutable! : executable;
+                    TestAssert.That(SamePath(selected.Executable, expected) && selected.Build == package.Build,
                         "Wrong runtime returned from fallback.");
-                    outcome = "package-selected";
+                    outcome = name == "owned-signed" ? "cache-selected" : "package-selected";
                 }
                 catch (InvalidDataException) { outcome = "invalid-cache-blocked"; }
                 catch (System.Text.Json.JsonException) { outcome = "invalid-json-blocked"; }
+                TestAssert.That(outcome == (name == "owned-signed" ? "cache-selected" : "package-selected"),
+                    "Expected independent package fallback or owned-cache selection.");
+                if (name == "unowned-signed")
+                {
+                    try { await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, incompletePackage, false, token); }
+                    catch (InvalidDataException) { cacheOnlyBlocked = true; }
+                    TestAssert.That(cacheOnlyBlocked, "An unowned cache must not be used without a compatible independent runtime.");
+                }
                 TestAssert.That(before.SequenceEqual(Snapshot(fixture)), "Cache/profile fixture changed during selection.");
-                if (name is "no-cache" or "owned-incomplete")
-                    TestAssert.That(outcome == "package-selected", "Positive fallback control failed.");
                 TestAssert.That(FileDigest(executable) == originalDigest &&
                     originalProviders.SequenceEqual(new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de" }
                         .Select(id => FileDigest(Path.Combine(runtime, "magnolie-extensions", id + ".xpi")))),
                     "Packaged executable or providers changed.");
                 Console.WriteLine(new JsonObject { ["cacheFailureCase"] = name, ["outcome"] = outcome,
-                    ["fixtureUnchanged"] = true, ["packageUnchanged"] = true }.ToJsonString());
+                    ["fixtureUnchanged"] = true, ["packageUnchanged"] = true, ["cacheOnlyBlocked"] = cacheOnlyBlocked }.ToJsonString());
             }
-            Console.WriteLine("272 CACHE FAILURE PROBE COMPLETE: 5 cases; inspect outcomes, not a product fix.");
+            Console.WriteLine("272 CACHE FALLBACK REGRESSION COMPLETE: 7 cases.");
             return 0;
         }
         finally { await ManagedAccountRuntimeUpdater.StopAsync(); Directory.Delete(root, true); }

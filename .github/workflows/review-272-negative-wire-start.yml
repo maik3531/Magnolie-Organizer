@@ -1,4 +1,4 @@
-name: Review 272 native invalid cache fallback diagnosis
+name: Review 272 native invalid cache fallback regression
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -41,8 +41,9 @@ jobs:
           $profile = Join-Path $env:RUNNER_TEMP ('fresh-272-' + [guid]::NewGuid().ToString('N'))
           $log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-owner-observation "$env:RUNNER_TEMP\owner-runtime" $profile "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")
           $log | Write-Output
-          if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 CACHE FAILURE PROBE COMPLETE: 5 cases; inspect outcomes, not a product fix.')) { throw 'Cache fallback diagnosis incomplete' }
+          if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 CACHE FALLBACK REGRESSION COMPLETE: 7 cases.')) { throw 'Cache fallback diagnosis incomplete' }
           $cases = @($log | Where-Object { $_ -match '"cacheFailureCase":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          if ($cases.Count -ne 5 -or @($cases | Select-Object -ExpandProperty cacheFailureCase -Unique).Count -ne 5 -or @($cases | Where-Object { $_.fixtureUnchanged -and $_.packageUnchanged }).Count -ne 5) { throw 'Five distinct unchanged-fixture cases required' }
+          if ($cases.Count -ne 7 -or @($cases | Select-Object -ExpandProperty cacheFailureCase -Unique).Count -ne 7 -or @($cases | Where-Object { $_.fixtureUnchanged -and $_.packageUnchanged }).Count -ne 7) { throw 'Seven distinct unchanged-fixture cases required' }
+          if (@($cases | Where-Object { $_.outcome -eq 'package-selected' }).Count -ne 6 -or @($cases | Where-Object { $_.cacheFailureCase -eq 'owned-signed' -and $_.outcome -eq 'cache-selected' }).Count -ne 1 -or @($cases | Where-Object { $_.cacheFailureCase -eq 'unowned-signed' -and $_.cacheOnlyBlocked }).Count -ne 1) { throw 'Fallback and cache admission controls failed' }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }
