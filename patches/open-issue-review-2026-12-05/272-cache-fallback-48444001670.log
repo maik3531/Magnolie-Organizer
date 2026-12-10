@@ -1,0 +1,17 @@
+# GitHub Windows job 148802744051; run 48444001670; selected lines from actual log
+2026-12-10T00:55:43.6066568Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5aba837f4822ec920493532cbaeeeaa6cd54295b:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T00:55:49.0039036Z  * [new ref]         5aba837f4822ec920493532cbaeeeaa6cd54295b -> origin/review/272-negative-wire-start-20261209
+2026-12-10T00:55:51.1936406Z 5aba837f4822ec920493532cbaeeeaa6cd54295b
+2026-12-10T00:57:12.2928249Z     0 Warning(s)
+2026-12-10T00:57:12.2928558Z     0 Error(s)
+2026-12-10T00:57:49.7355831Z     0 Warning(s)
+2026-12-10T00:57:49.7356121Z     0 Error(s)
+2026-12-10T00:57:58.5965571Z [36;1mif ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 CACHE FALLBACK REGRESSION COMPLETE: 7 cases.')) { throw 'Cache fallback diagnosis incomplete' }[0m
+2026-12-10T00:58:01.8369126Z {"cacheFailureCase":"no-cache","outcome":"package-selected","fixtureUnchanged":true,"packageUnchanged":true,"cacheOnlyBlocked":false}
+2026-12-10T00:58:01.8372224Z {"cacheFailureCase":"owned-incomplete","outcome":"package-selected","fixtureUnchanged":true,"packageUnchanged":true,"cacheOnlyBlocked":false}
+2026-12-10T00:58:01.8374735Z {"cacheFailureCase":"unowned","outcome":"package-selected","fixtureUnchanged":true,"packageUnchanged":true,"cacheOnlyBlocked":false}
+2026-12-10T00:58:01.8376603Z {"cacheFailureCase":"invalid-json","outcome":"package-selected","fixtureUnchanged":true,"packageUnchanged":true,"cacheOnlyBlocked":false}
+2026-12-10T00:58:01.8378786Z {"cacheFailureCase":"wrong-schema","outcome":"package-selected","fixtureUnchanged":true,"packageUnchanged":true,"cacheOnlyBlocked":false}
+2026-12-10T00:58:01.8380674Z {"cacheFailureCase":"unowned-signed","outcome":"package-selected","fixtureUnchanged":true,"packageUnchanged":true,"cacheOnlyBlocked":true}
+2026-12-10T00:58:01.8382778Z {"cacheFailureCase":"owned-signed","outcome":"cache-selected","fixtureUnchanged":true,"packageUnchanged":true,"cacheOnlyBlocked":false}
+2026-12-10T00:58:01.8383933Z 272 CACHE FALLBACK REGRESSION COMPLETE: 7 cases.
