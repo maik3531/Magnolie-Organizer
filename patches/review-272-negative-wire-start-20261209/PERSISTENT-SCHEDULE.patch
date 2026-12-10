@@ -265,7 +265,7 @@ diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnol
 +                    if (state["key"]?.GetValue<string>() == key && due > current && due <= current + BackgroundSuccessDelay)
 +                        return due - current;
 +                }
-+                catch (Exception error) when (error is InvalidOperationException or FormatException)
++                catch (Exception error) when (error is InvalidOperationException or FormatException or InvalidDataException)
 +                { } // malformed fields do not suppress a new check
 +            }
 +        }
@@ -337,7 +337,7 @@ diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnol
 diff --git a/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs b/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs
 --- a/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs
 +++ b/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs
-@@ -37,42 +37,85 @@
+@@ -37,42 +37,88 @@
          }
          finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
  
@@ -411,6 +411,9 @@ diff --git a/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.
 +            TestAssert.That(File.ReadAllText(schedule) == before && calls == 5, "Cancelled check changed persistent scheduling state.");
 +            File.WriteAllText(schedule, "{invalid");
 +            TestAssert.That(await Run("generation-b", Check) == 86400000 && calls == 6, "Malformed disposable schedule did not recover.");
++            File.WriteAllText(schedule, "{\"schema\":2,\"key\":\"generation-b\",\"due_ms\":9223372036854775807}");
++            TestAssert.That(await Run("generation-b", Check) == 86400000 && calls == 7, "Unknown disposable schedule schema blocked a new check.");
++            TestAssert.That(await Run("generation-b", Check) == 86400000 && calls == 7, "Recovered schedule was not persisted.");
 +        }
 +        finally { if (Directory.Exists(scheduleRoot)) Directory.Delete(scheduleRoot, true); }
 +
