@@ -1,5 +1,39 @@
 # Aktueller Arbeitsstand
 
+## Windows-PAD – Release-Aktualität (#595, PR #959, 10. Dezember 2026)
+
+Der Prüfzweig `review/pad-595-release-freshness-20261208` enthält die fünf
+zwischenzeitlichen Commits aus `main` bis
+`63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`. Der Zusammenführungskonflikt
+betraf ausschließlich diese Arbeitsstandsdatei; die hinzugekommenen Einträge
+zu Thunderbird #75 und Ferienquellen #161 sind vollständig erhalten.
+PAD-Code, Workflow, Feed und Dokumentation sind gegenüber dem bisherigen
+PR-Stand `81564906d4189fd761693b9c349b4e14df02ed2a` unverändert.
+
+Der Patch ergänzt die aktuelle GitHub-Release-Liste als unabhängige Referenz
+für den Windows-PAD. Der numerisch neueste stabile Organizer-Release wird
+vor der Installerprüfung ausgewählt; fehlende Assets, API-Fehler und veraltete
+Felder ergeben einen Fehler. Der eigene Workflow prüft PAD-Änderungen und
+nach Veröffentlichung sowie täglich. Die Vorgehensweise steht in
+[docs/PAD.md](docs/PAD.md).
+
+Erneut geprüft am 10. Dezember 2026: 35 Regressionstests und vollständiger
+Offlinevalidator bestanden. Der Livevergleich bestätigte 2.0.34,
+veröffentlicht am 05.12.2026 UTC, mit 177094691 Installerbytes. Der
+unveränderte Validator und die Originaldateien aus dem oben genannten
+`main` meldeten für 2.0.30 weiterhin Erfolg (Exit 0); der neue Liveprüfer
+lehnte dieselben Originaldateien mit konkreten Abweichungen für Version,
+Datum, Größen und Downloadadresse ab (Exit 1). Das korrigierte Feed- und
+Snapshot-Paar bestand beide Prüfungen (jeweils Exit 0). SHA-256-Vergleiche
+bestätigten unveränderte Eingabedateien. Der unabhängige Code-Review fand
+keinen blockierenden Befund.
+
+Nächster Schritt: den aktualisierten [PR #959](https://github.com/maik3531/Magnolie-Organizer/pull/959)
+übernehmen. Erst danach gelten der neue Feedinhalt und die automatischen
+Prüfungen auf dem Standardzweig. Öffentliche Raw-Auslieferung,
+Installerbytes und Portalübernahme sind durch diesen Metadatenabgleich
+nicht abgenommen; diese Aufgaben bleiben in #595.
+
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
 Der geprüfte Quellenstand und die Nachweise sind in

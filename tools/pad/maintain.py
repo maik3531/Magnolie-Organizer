@@ -30,24 +30,44 @@ REQUIRED += [f'Program_Descriptions/{lang}/{field}' for lang in LANGS
     for field in ['Keywords']+[f'Char_Desc_{n}' for n in (45,80,250,450,2000)]]
 
 def facts(release):
-    tag=release['tag_name']
-    if not re.fullmatch(r'v\d+\.\d+\.\d+',tag) or release['draft'] or release['prerelease']:
+    if not isinstance(release,dict):
+        raise ValueError('Release metadata must be an object')
+    tag=release.get('tag_name')
+    if (not isinstance(tag,str) or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+',tag)
+            or release.get('draft') is not False or release.get('prerelease') is not False):
         raise ValueError('Requires a published stable Organizer release vN.N.N')
     version=tag[1:]
-    if release['html_url'] != REPO+'/releases/tag/'+tag:
+    if release.get('html_url') != REPO+'/releases/tag/'+tag:
         raise ValueError('Wrong repository')
     name=f'Magnolie-Organizer-Windows-{version}-Setup-x64.exe'
-    assets=[a for a in release['assets'] if a['name']==name]
+    if not isinstance(release.get('assets'),list) or not all(isinstance(a,dict) for a in release['assets']):
+        raise ValueError('Release assets must be a list of objects')
+    assets=[a for a in release['assets'] if a.get('name')==name]
     if len(assets)!=1: raise ValueError('Exactly one matching Windows installer required')
     asset=assets[0]
-    if asset['state']!='uploaded' or not isinstance(asset['size'],int) or asset['size']<=0:
+    if asset.get('state')!='uploaded' or type(asset.get('size')) is not int or asset['size']<=0:
         raise ValueError('Invalid asset state/size')
     url=REPO+'/releases/download/'+tag+'/'+name
-    if asset['browser_download_url']!=url: raise ValueError('Unexpected download URL')
-    date=dt.datetime.fromisoformat(release['published_at'].replace('Z','+00:00')).date()
+    if asset.get('browser_download_url')!=url: raise ValueError('Unexpected download URL')
+    published=release.get('published_at')
+    if not isinstance(published,str): raise ValueError('Missing published_at timestamp')
+    try:
+        timestamp=dt.datetime.fromisoformat(published.replace('Z','+00:00'))
+    except ValueError as error:
+        raise ValueError('Invalid published_at timestamp') from error
+    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+        raise ValueError('published_at must include a timezone')
+    date=timestamp.astimezone(dt.timezone.utc).date()
     return version,asset,date
 
-def validate(root,release):
+def read_feed(path=FEED):
+    # The canonical PAD is UTF-8. Decode before checking declarations so a
+    # differently encoded DTD cannot bypass a check of the raw byte spelling.
+    data=path.read_text(encoding='utf-8-sig')
+    if '<!DOCTYPE' in data or '<!ENTITY' in data: raise ValueError('DTD/entities forbidden')
+    return ET.fromstring(data)
+
+def validate(root,release,quiet=False):
     errors=[]
     if root.tag!='XML_DIZ_INFO': errors.append('Wrong XML root')
     rules={f.findtext('Path').removeprefix('XML_DIZ_INFO/'):f.findtext('RegEx')
@@ -79,25 +99,26 @@ def validate(root,release):
       'MASTER_PAD_VERSION_INFO/CERTIFIED':'N',
       'Program_Info/Program_OS_Support':'WinOther'}
     for path,value in expected.items():
-        if root.findtext(path)!=value: errors.append('Fact mismatch: '+path)
+        actual=root.findtext(path)
+        if actual!=value: errors.append(f'Fact mismatch: {path}: found {actual!r}, expected {value!r}')
     for node in root.iter():
         if node.tag.endswith('_URL') and node.text and not node.text.startswith('https://'):
             errors.append('Non-HTTPS URL: '+node.tag)
-    if set(c.tag for c in root.find('Program_Descriptions'))!=set(LANGS):
+    descriptions=root.find('Program_Descriptions')
+    if descriptions is None or set(c.tag for c in descriptions)!=set(LANGS):
         errors.append('Description language set differs')
     if errors: raise ValueError('\n'.join(errors))
-    print('PASS: XML structure, field patterns, required self-hosted profile fields, five description blocks, release date/version/asset URL/byte size and derived sizes.')
-    print('LIMIT: This is not AppVisor certification or proof of catalog acceptance. Omitted identity/address/service fields and network checks are documented in docs/PAD.md.')
+    if not quiet:
+        print('PASS: XML structure, field patterns, required self-hosted profile fields, five description blocks, release date/version/asset URL/byte size and derived sizes.')
+        print('LIMIT: This offline check does not establish release freshness, AppVisor certification or catalog acceptance. Run tools/pad/check_release.py for current release metadata; see docs/PAD.md.')
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--update-release',type=Path,help='saved GitHub release JSON')
     parser.add_argument('--change-info',help='reviewed English Windows change summary, <=300 characters')
     args=parser.parse_args()
-    data=FEED.read_bytes()
-    if b'<!DOCTYPE' in data or b'<!ENTITY' in data: raise ValueError('DTD/entities forbidden')
-    root=ET.fromstring(data)
-    release=json.loads((args.update_release or RELEASE).read_text())
+    root=read_feed()
+    release=json.loads((args.update_release or RELEASE).read_text(encoding='utf-8'))
     if args.update_release:
         if not args.change_info: raise ValueError('--change-info required for update')
         version,asset,date=facts(release)
@@ -112,10 +133,10 @@ def main():
     if args.update_release:
         ET.indent(root,space='  ')
         FEED.write_bytes(ET.tostring(root,encoding='utf-8',xml_declaration=True))
-        RELEASE.write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n')
+        RELEASE.write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         print('Updated local files only; review diff and verify live URLs before publication.')
 
 if __name__=='__main__':
     try: main()
-    except (ValueError,KeyError,ET.ParseError) as error:
+    except (OSError,ValueError,KeyError,ET.ParseError) as error:
         print(str(error),file=sys.stderr); sys.exit(1)
