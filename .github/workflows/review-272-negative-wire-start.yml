@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '8.0.408'
@@ -25,7 +25,7 @@ jobs:
           $src = 'magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs'
           $patch = 'patches/review-272-negative-wire-start-20261209/REGULAR-TRIGGER.patch'
           $expected = '6afddec2fe0b1e8b7e753e7024ee549d2d1e0504'
-          if ((git rev-parse HEAD^).Trim() -ne '72786c8729ce03f7154490ff9edef31dc88f36ef' -or (git rev-parse HEAD~2).Trim() -ne '736f049d1506b3e7f2dd54d01ba195f9ed312407') { throw 'Unexpected probe ancestry' }
+          if ((git rev-parse HEAD^).Trim() -ne '33da62d1d966691038d8a3d25906b0af5dd66c35' -or (git rev-parse HEAD~3).Trim() -ne '736f049d1506b3e7f2dd54d01ba195f9ed312407') { throw 'Unexpected probe ancestry' }
           if ((git rev-parse "HEAD:$src").Trim() -ne $expected) { throw 'Harness blob mismatch' }
           if ((git rev-parse "HEAD:$patch").Trim() -ne '0a1881bad05aa9b2a3b0727a936df7f55b2da9f5') { throw 'Patch blob mismatch' }
           # Use exact Git blob bytes, independent of Windows CRLF checkout conversion.
@@ -35,18 +35,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Exact patch materialization failed' }
           if ((git hash-object --no-filters $src).Trim() -ne $expected) { throw 'Harness bytes mismatch' }
           if ((git hash-object --no-filters $patch).Trim() -ne '0a1881bad05aa9b2a3b0727a936df7f55b2da9f5') { throw 'Patch bytes mismatch' }
-          git apply --check $patch
-          if ($LASTEXITCODE -ne 0) { throw 'Forward git apply check failed' }
-          git apply $patch
-          if ($LASTEXITCODE -ne 0) { throw 'Forward git apply failed' }
+          git -c core.autocrlf=false -c core.eol=lf apply --check $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Forward git -c core.autocrlf=false -c core.eol=lf apply check failed' }
+          git -c core.autocrlf=false -c core.eol=lf apply $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Forward git -c core.autocrlf=false -c core.eol=lf apply failed' }
           $changed = @(git diff --name-only)
           if ($changed.Count -ne 1 -or $changed[0] -ne $src) { throw 'Unexpected patched paths' }
           $candidate = (git hash-object --no-filters $src).Trim()
-          git apply --reverse --check $patch
-          if ($LASTEXITCODE -ne 0) { throw 'Reverse git apply check failed' }
-          git apply --reverse $patch
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Reverse git -c core.autocrlf=false -c core.eol=lf apply check failed' }
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse $patch
           if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $src).Trim() -ne $expected) { throw 'Original source not restored' }
-          git apply $patch
+          git -c core.autocrlf=false -c core.eol=lf apply $patch
           if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $src).Trim() -ne $candidate) { throw 'Candidate source not reproducible' }
           Write-Output "REGULAR-TRIGGER git apply/reverse PASS original=$expected candidate=$candidate"
       - name: Build exact source and tests without release
@@ -83,7 +83,7 @@ jobs:
           $valid = @($components | Where-Object { $_.runtimeVersion -eq '158.0.1' -and $_.addonVersions[0] -eq '5.3.8.4' -and $_.addonVersions[1] -eq '5.3.11.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter })
           if ($components.Count -ne 2 -or $valid.Count -ne 2) { throw 'Two correlated original-component readbacks required' }
           $src = 'magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs'
-          git apply --reverse 'patches/review-272-negative-wire-start-20261209/REGULAR-TRIGGER.patch'
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/REGULAR-TRIGGER.patch'
           if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $src).Trim() -ne '6afddec2fe0b1e8b7e753e7024ee549d2d1e0504') { throw 'Post-probe original source restoration failed' }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }
