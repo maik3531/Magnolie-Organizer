@@ -1,4 +1,4 @@
-name: Review 272 offline and interrupted MAR
+name: Review 272 persistent schedule
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -8,13 +8,6 @@ jobs:
   native:
     runs-on: windows-2022
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [offline, interrupted]
-    env:
-      MAGNOLIE_272_FAULT_MODE: ${{ matrix.mode }}
-      MAGNOLIE_272_REGULAR_TRIGGER_PROBE: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,12 +16,12 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '8.0.408'
-      - name: Verify and apply both exact patches
+      - name: Verify and apply optional and schedule patches
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD^).Trim() -ne '4f39e76bd193eab47a012b0f509cdb7cbb521039') { throw 'Unexpected base' }
-          $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/OFFLINE-INTERRUPTED.patch')
+          if ((git rev-parse HEAD^).Trim() -ne '05e88efd0a701ee00c4eb39db4f1d95797333b73') { throw 'Unexpected base' }
+          $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/PERSISTENT-SCHEDULE.patch')
           foreach ($p in $paths) {
             py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
             if ($LASTEXITCODE -ne 0) { throw 'Exact blob materialization failed' }
@@ -51,41 +44,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Product compilation failed' }
           dotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-tests"
           if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
-          Copy-Item -Recurse -LiteralPath 'app\thunderbird' -Destination "$env:RUNNER_TEMP\owner-tests\thunderbird"
-      - name: Extract pinned runtime, no installation
-        shell: pwsh
-        working-directory: magnolie-organizer-windows
-        run: |
-          $ErrorActionPreference = 'Stop'
-          py -3.12 werkzeuge/account_runtime.py --output "$env:RUNNER_TEMP\owner-runtime" --cache "$env:RUNNER_TEMP\owner-downloads" --seven-zip 'C:\Program Files\7-Zip\7z.exe'
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned runtime preparation failed' }
-      - name: Prepare temporary compatible providers
+      - name: Persistent schedule and periodic trigger tests
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          py -3.12 patches/review-272-negative-wire-start-20261209/prepare-mar-providers.py "$env:RUNNER_TEMP\owner-runtime" "$env:RUNNER_TEMP\owner-downloads"
-          if ($LASTEXITCODE -ne 0) { throw 'Temporary provider build failed' }
-      - name: Regular cold start and warm attach with controlled transport failure
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $profile = Join-Path $env:RUNNER_TEMP ('fresh-272-' + [guid]::NewGuid().ToString('N'))
-          $log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-owner-observation "$env:RUNNER_TEMP\owner-runtime" $profile "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")
-          $probeExit = $LASTEXITCODE
-          $log | Write-Output
-          if ($probeExit -ne 0) { throw 'Regular start or observer probe failed' }
-          $phases = @($log | Where-Object { $_ -match '"regularUpdatePhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          $result = @($log | Where-Object { $_ -match '"regularUpdateResult":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          $components = @($log | Where-Object { $_ -match '"componentPhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          if ($phases.Count -ne 2 -or $phases[0].regularUpdatePhase -ne 'cold-start' -or $phases[1].regularUpdatePhase -ne 'warm-attach') { throw 'Missing phase evidence' }
-          if ($result.Count -ne 1 -or $result[0].regularUpdateResult -ne 'fault-observed' -or $result[0].faultMode -ne $env:MAGNOLIE_272_FAULT_MODE -or -not $result[0].warmDueRespected -or -not $result[0].sameNativeIdentity -or -not $result[0].packageUnchanged -or -not $result[0].profileStopped) { throw 'Missing fault or identity evidence' }
-          $valid = @($components | Where-Object { $_.runtimeVersion -eq '158.0.1' -and $_.addonVersions[0] -eq '5.3.9.4' -and $_.addonVersions[1] -eq '5.3.13.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter })
-          if ($components.Count -ne 2 -or $valid.Count -ne 2) { throw 'Two correlated running-component readbacks required' }
-          $fault = @($log | Where-Object { $_ -match '"faultMode":' -and $_ -match '"stagingClean":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          if ($fault.Count -ne 1 -or -not $fault[0].stagingClean -or -not $fault[0].originalAdmitted -or $fault[0].metadata -ne 1) { throw 'Missing staging fault evidence' }
-          if ($env:MAGNOLIE_272_FAULT_MODE -eq 'offline' -and ($fault[0].marRequests -ne 0 -or $fault[0].marReads -ne 0)) { throw 'Offline case reached MAR' }
-          if ($env:MAGNOLIE_272_FAULT_MODE -eq 'interrupted' -and ($fault[0].checksums -ne 1 -or $fault[0].marRequests -ne 1 -or $fault[0].marReads -ne 2)) { throw 'Interrupted body not observed' }
-          foreach ($p in @('patches/review-272-negative-wire-start-20261209/OFFLINE-INTERRUPTED.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
+          dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-update-schedule-272
+          if ($LASTEXITCODE -ne 0) { throw 'Schedule regression failed' }
+          foreach ($p in @('patches/review-272-negative-wire-start-20261209/PERSISTENT-SCHEDULE.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {
             git -c core.autocrlf=false -c core.eol=lf apply --reverse $p
             if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }
           }

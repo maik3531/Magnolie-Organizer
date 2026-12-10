@@ -1,0 +1,461 @@
+diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+--- a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
++++ b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+@@ -19,107 +19,231 @@
+     private static DateTimeOffset retryAt;
+     private static string backgroundKey = "";
+     private static long backgroundDueAt;
+-    private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
+-
+-    internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
+-        bool preferInstalled, CancellationToken token)
+-    {
+-        token.ThrowIfCancellationRequested();
+-        var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
+-        AccountRuntimeCandidate? Existing()
+-        {
+-            IEnumerable<string> completed;
+-            try { completed = CompletedDirectories(cache); }
+-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
+-                or System.Text.Json.JsonException or InvalidOperationException or FormatException)
+-            {
+-                // A failed cache read must not invalidate an independently compatible runtime.
+-                // Do not admit, repair or stage into this cache; preserve its original error if no fallback exists.
+-                var fallback = ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, [], preferInstalled ? null : []);
+-                if (fallback is null) throw;
+-                return fallback;
+-            }
+-            return ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, preferInstalled ? null : []);
+-        }
+-        if (Existing() is { } ready) { token.ThrowIfCancellationRequested(); return ready; }
+-        token.ThrowIfCancellationRequested();
+-        var key = Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+-        Task pending;
+-        lock (Gate)
+-        {
+-            if (worker is null || worker.IsCompleted && (lifetime.IsCancellationRequested || workerKey != key || DateTimeOffset.UtcNow >= retryAt))
+-            {
+-                if (lifetime.IsCancellationRequested) { lifetime.Dispose(); lifetime = new(); }
+-                workerKey = key;
+-                retryAt = DateTimeOffset.UtcNow.AddMinutes(10);
+-                var stopping = lifetime.Token;
+-                worker = Task.Run(() => StageAsync(profile, packagedRuntime, cache, stopping));
+-            }
+-            pending = worker;
+-        }
+-        if (!pending.IsCompleted) throw new AccountRuntimeUpdatingException();
+-        try { await pending.WaitAsync(token).ConfigureAwait(false); }
+-        catch (Exception error) when (error is not OperationCanceledException)
+-        { throw new IOException("A compatible account helper could not be prepared.", error); }
+-        return Existing() ?? throw new IOException("The prepared account helper is not compatible with the profile and providers.");
+-    }
+-
+-    // The existing worker is shared with required recovery. Healthy account starts
+-    // never await this optional check and never start a second worker.
+-    internal static Task? QueueBackgroundCheck(string key, Func<CancellationToken, Task> check, Func<long>? clock = null)
+-    {
+-        var now = clock ?? (() => Environment.TickCount64);
+-        lock (Gate)
+-        {
+-            if (lifetime.IsCancellationRequested || worker is { IsCompleted: false } ||
+-                string.Equals(backgroundKey, key, StringComparison.OrdinalIgnoreCase) && now() < backgroundDueAt)
+-                return null;
+-            backgroundKey = key;
+-            workerKey = ""; // a later required recovery must not inherit the optional check's retry gate
+-            var stopping = lifetime.Token;
+-            worker = Task.Run(async () =>
+-            {
+-                var delay = 10L * 60 * 1000;
+-                try
+-                {
+-                    await check(stopping).ConfigureAwait(false);
+-                    delay = 24L * 60 * 60 * 1000;
+-                }
+-                catch (Exception error)
+-                {
+-                    // Optional discovery/staging must not turn a healthy account into an error.
+-                    // Do not log paths, account identifiers or credentials.
+-                    Debug.WriteLine("Account component background check: " + error.GetType().Name);
+-                }
+-                finally
+-                {
+-                    lock (Gate) backgroundDueAt = now() + delay;
+-                }
+-            });
+-            return worker;
+-        }
+-    }
+-
+-    internal static void RequestBackgroundUpdate(string profile, string packagedRuntime, bool preferInstalled)
+-    {
+-        _ = QueueBackgroundCheck(profile + "\n" + packagedRuntime + "\n" + preferInstalled, async stopping =>
+-        {
+-            stopping.ThrowIfCancellationRequested();
+-            var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
+-            var completed = CompletedDirectories(cache).ToArray();
+-            var ready = ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, preferInstalled ? null : []);
+-            if (ready is null) return; // the existing required-recovery path owns this case
+-            var managed = ready.Source == AccountRuntimeSource.Managed ? ready :
+-                ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, []);
+-            var floor = managed is not null && managed.Build.Version > ready.Build.Version ? managed.Build.Version : ready.Build.Version;
+-            await StageAsync(profile, packagedRuntime, cache, stopping, floor).ConfigureAwait(false);
+-        });
+-    }
+-
+-    internal static async Task StopAsync()
+-    {
+-        Task? pending;
+-        lock (Gate) { lifetime.Cancel(); pending = worker; }
++    private static Timer? backgroundTimer;
++    private static string backgroundTimerKey = "";
++    private static long backgroundTimerGeneration;
++    private const long BackgroundSuccessDelay = 24L * 60 * 60 * 1000;
++    private const long BackgroundRetryDelay = 10L * 60 * 1000;
++    private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
++
++    internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
++        bool preferInstalled, CancellationToken token)
++    {
++        token.ThrowIfCancellationRequested();
++        var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
++        AccountRuntimeCandidate? Existing()
++        {
++            IEnumerable<string> completed;
++            try { completed = CompletedDirectories(cache); }
++            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
++                or System.Text.Json.JsonException or InvalidOperationException or FormatException)
++            {
++                // A failed cache read must not invalidate an independently compatible runtime.
++                // Do not admit, repair or stage into this cache; preserve its original error if no fallback exists.
++                var fallback = ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, [], preferInstalled ? null : []);
++                if (fallback is null) throw;
++                return fallback;
++            }
++            return ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, preferInstalled ? null : []);
++        }
++        if (Existing() is { } ready) { token.ThrowIfCancellationRequested(); return ready; }
++        token.ThrowIfCancellationRequested();
++        var key = Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);
++        Task pending;
++        lock (Gate)
++        {
++            if (worker is null || worker.IsCompleted && (lifetime.IsCancellationRequested || workerKey != key || DateTimeOffset.UtcNow >= retryAt))
++            {
++                if (lifetime.IsCancellationRequested) { lifetime.Dispose(); lifetime = new(); }
++                workerKey = key;
++                retryAt = DateTimeOffset.UtcNow.AddMinutes(10);
++                var stopping = lifetime.Token;
++                worker = Task.Run(() => StageAsync(profile, packagedRuntime, cache, stopping));
++            }
++            pending = worker;
++        }
++        if (!pending.IsCompleted) throw new AccountRuntimeUpdatingException();
++        try { await pending.WaitAsync(token).ConfigureAwait(false); }
++        catch (Exception error) when (error is not OperationCanceledException)
++        { throw new IOException("A compatible account helper could not be prepared.", error); }
++        return Existing() ?? throw new IOException("The prepared account helper is not compatible with the profile and providers.");
++    }
++
++    // The existing worker is shared with required recovery. Healthy account starts
++    // never await this optional check and never start a second worker.
++    internal static Task? QueueBackgroundCheck(string key, Func<CancellationToken, Task> check, Func<long>? clock = null)
++        => QueueBackgroundCheckCore(key, async token =>
++        {
++            await check(token).ConfigureAwait(false);
++            return BackgroundSuccessDelay;
++        }, clock);
++
++    private static Task? QueueBackgroundCheckCore(string key, Func<CancellationToken, Task<long>> check, Func<long>? clock = null)
++    {
++        var now = clock ?? (() => Environment.TickCount64);
++        lock (Gate)
++        {
++            if (lifetime.IsCancellationRequested || worker is { IsCompleted: false } ||
++                string.Equals(backgroundKey, key, StringComparison.OrdinalIgnoreCase) && now() < backgroundDueAt)
++                return null;
++            backgroundKey = key;
++            workerKey = ""; // a later required recovery must not inherit the optional check's retry gate
++            var stopping = lifetime.Token;
++            worker = Task.Run(async () =>
++            {
++                var delay = BackgroundRetryDelay;
++                try
++                {
++                    delay = Math.Clamp(await check(stopping).ConfigureAwait(false), 1L, BackgroundSuccessDelay);
++                }
++                catch (Exception error)
++                {
++                    // Optional discovery/staging must not turn a healthy account into an error.
++                    // Do not log paths, account identifiers or credentials.
++                    Debug.WriteLine("Account component background check: " + error.GetType().Name);
++                }
++                finally
++                {
++                    lock (Gate) backgroundDueAt = now() + delay;
++                }
++            });
++            return worker;
++        }
++    }
++
++    // The timer is owned by the Organizer lifetime, not by a window or an
++    // individual account RPC. Its callback only queues work, never does disk or
++    // network I/O on the timer thread, and stale callbacks cannot re-register.
++    internal static Task? RegisterBackgroundCheck(string key, Func<CancellationToken, Task<long>> check,
++        Func<long>? clock = null, TimeSpan? period = null)
++    {
++        lock (Gate)
++        {
++            if (lifetime.IsCancellationRequested) return null;
++            if (backgroundTimer is null || !string.Equals(backgroundTimerKey, key, StringComparison.OrdinalIgnoreCase))
++            {
++                backgroundTimer?.Dispose();
++                backgroundTimerKey = key;
++                var generation = ++backgroundTimerGeneration;
++                var interval = period ?? TimeSpan.FromMinutes(1);
++                backgroundTimer = new Timer(_ =>
++                {
++                    lock (Gate)
++                    {
++                        if (generation == backgroundTimerGeneration && !lifetime.IsCancellationRequested)
++                            _ = QueueBackgroundCheckCore(key, check, clock);
++                    }
++                }, null, interval, interval);
++            }
++            return QueueBackgroundCheckCore(key, check, clock);
++        }
++    }
++
++    internal static FileStream OpenBackgroundScheduleLease(string cache)
++    {
++        if (Directory.Exists(cache) && (File.GetAttributes(cache) & FileAttributes.ReparsePoint) != 0)
++            throw new InvalidDataException("Account runtime caches cannot be filesystem links.");
++        PrepareCache(cache);
++        var path = Path.Combine(cache, ".background-schedule.lock");
++        if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
++            throw new InvalidDataException("Account schedule leases cannot be filesystem links.");
++        return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
++    }
++
++    // Only the optional check uses this persisted due date. Required recovery
++    // has its own retry gate. The lease spans read, check and atomic write,
++    // preventing another Organizer process from duplicating the optional check.
++    internal static async Task<long> RunPersistedBackgroundCheck(string cache, string key,
++        Func<CancellationToken, Task> check, CancellationToken stopping, Func<DateTimeOffset>? clock = null)
++    {
++        var now = clock ?? (() => DateTimeOffset.UtcNow);
++        stopping.ThrowIfCancellationRequested();
++        using var lease = OpenBackgroundScheduleLease(cache);
++        var path = Path.Combine(cache, "background-due.json");
++        var store = new AtomicStore();
++        var raw = store.Read(path, 4096);
++        if (raw is not null)
++        {
++            JsonNode? saved = null;
++            try { saved = JsonNode.Parse(raw); }
++            catch (System.Text.Json.JsonException) { } // repair only this disposable scheduling metadata
++            if (saved is JsonObject state)
++            {
++                try
++                {
++                    if (state["schema"]?.GetValue<int>() != 1)
++                        throw new InvalidDataException("Unknown account schedule format.");
++                    var due = state["due_ms"]?.GetValue<long>() ?? 0;
++                    var current = now().ToUnixTimeMilliseconds();
++                    if (state["key"]?.GetValue<string>() == key && due > current && due <= current + BackgroundSuccessDelay)
++                        return due - current;
++                }
++                catch (Exception error) when (error is InvalidOperationException or FormatException)
++                { } // malformed fields do not suppress a new check
++            }
++        }
++        var delay = BackgroundRetryDelay;
++        try
++        {
++            await check(stopping).ConfigureAwait(false);
++            delay = BackgroundSuccessDelay;
++        }
++        catch (OperationCanceledException) when (stopping.IsCancellationRequested) { throw; }
++        catch (Exception error)
++        {
++            Debug.WriteLine("Account component background check: " + error.GetType().Name);
++        }
++        stopping.ThrowIfCancellationRequested();
++        store.Write(path, new JsonObject
++        {
++            ["schema"] = 1, ["key"] = key, ["due_ms"] = now().ToUnixTimeMilliseconds() + delay
++        }.ToJsonString(), 4096);
++        return delay;
++    }
++
++    internal static void RequestBackgroundUpdate(string profile, string packagedRuntime, bool preferInstalled)
++    {
++        var key = profile + "\\n" + packagedRuntime + "\\n" + preferInstalled;
++        _ = RegisterBackgroundCheck(key, async stopping =>
++        {
++            stopping.ThrowIfCancellationRequested();
++            // The profile may have been removed or replaced since the last RPC.
++            // No timer may grant ownership or recreate a revoked profile.
++            if (!Directory.Exists(profile) || (File.GetAttributes(profile) & FileAttributes.ReparsePoint) != 0)
++                return BackgroundRetryDelay;
++            var store = new AtomicStore();
++            var marker = store.Read(Path.Combine(profile, "magnolie-managed.json"), 4096);
++            if (marker is null || JsonNode.Parse(marker)?["schema"]?.GetValue<int>() != 1)
++                return BackgroundRetryDelay;
++            var descriptor = store.Read(Path.Combine(packagedRuntime, "runtime.json"), 64 * 1024)
++                ?? throw new InvalidDataException("Missing packaged account runtime descriptor.");
++            var persistedKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key.ToUpperInvariant() + "\\n" + descriptor)));
++            var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
++            return await RunPersistedBackgroundCheck(cache, persistedKey, async token =>
++            {
++                var completed = CompletedDirectories(cache).ToArray();
++                var ready = ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, preferInstalled ? null : []);
++                if (ready is null) throw new IOException("Required account runtime recovery owns this case.");
++                var managed = ready.Source == AccountRuntimeSource.Managed ? ready :
++                    ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime, completed, []);
++                var floor = managed is not null && managed.Build.Version > ready.Build.Version ? managed.Build.Version : ready.Build.Version;
++                await StageAsync(profile, packagedRuntime, cache, token, floor).ConfigureAwait(false);
++            }, stopping).ConfigureAwait(false);
++        });
++    }
++
++    internal static async Task StopAsync()
++    {
++        Task? pending;
++        lock (Gate)
++        {
++            ++backgroundTimerGeneration;
++            backgroundTimer?.Dispose();
++            backgroundTimer = null;
++            backgroundTimerKey = "";
++            lifetime.Cancel();
++            pending = worker;
++        }
+         if (pending is null) return;
+         try { await pending.WaitAsync(TimeSpan.FromSeconds(8)).ConfigureAwait(false); }
+         catch (Exception) { } // A previously reported update failure must not break application shutdown.
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs b/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs
+--- a/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs
++++ b/magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs
+@@ -37,42 +37,85 @@
+         }
+         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+ 
+-        long now = 100;
+-        long Clock() => now;
+-        var entered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+-        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+-        var first = ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", async token =>
+-        {
+-            entered.SetResult(true);
+-            await release.Task.WaitAsync(token);
+-        }, Clock) ?? throw new InvalidOperationException("Initial background check not queued.");
+-        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+-        TestAssert.That(!first.IsCompleted, "Fixture was not held in flight.");
+-        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("FIXTURE", _ => Task.CompletedTask, Clock) is null,
+-            "Repeated same-profile readiness queued a duplicate.");
+-        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("other", _ => Task.CompletedTask, Clock) is null,
+-            "Another profile bypassed the global worker gate.");
+-        release.SetResult(true);
+-        await first.WaitAsync(TimeSpan.FromSeconds(5));
+-        now += 24L * 60 * 60 * 1000 - 1;
+-        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null, "Successful check repeated before due.");
+-        now++;
+-        var failure = ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.FromException(new IOException("offline")), Clock)
+-            ?? throw new InvalidOperationException("Due background check not queued.");
+-        await failure.WaitAsync(TimeSpan.FromSeconds(5));
+-        now += 10L * 60 * 1000 - 1;
+-        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null, "Offline retry hot-loop.");
+-        now++;
+-        var stopping = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+-        var last = ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", async token =>
+-        {
+-            stopping.SetResult(true);
+-            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+-        }, Clock) ?? throw new InvalidOperationException("Offline retry was not queued.");
+-        await stopping.Task.WaitAsync(TimeSpan.FromSeconds(5));
+-        await ManagedAccountRuntimeUpdater.StopAsync();
+-        TestAssert.That(last.IsCompleted && ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null,
+-            "Shutdown left the optional worker alive or accepted a new check.");
++        var scheduleRoot = Path.Combine(Path.GetTempPath(), "magnolie-272-schedule-" + Guid.NewGuid().ToString("N"));
++        try
++        {
++            var cache = Path.Combine(scheduleRoot, "runtime-cache");
++            var wall = new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero);
++            var calls = 0;
++            Task Check(CancellationToken _) { calls++; return Task.CompletedTask; }
++            Task<long> Run(string key, Func<CancellationToken, Task> check, CancellationToken token = default)
++                => ManagedAccountRuntimeUpdater.RunPersistedBackgroundCheck(cache, key, check, token, () => wall);
++            using (var lease = ManagedAccountRuntimeUpdater.OpenBackgroundScheduleLease(cache))
++                TestAssert.Throws<IOException>(() => { using var other = ManagedAccountRuntimeUpdater.OpenBackgroundScheduleLease(cache); },
++                    "A second schedule writer obtained the same filesystem lease.");
++            TestAssert.That(await Run("generation-a", Check) == 86400000 && calls == 1, "Initial check not persisted.");
++            wall = wall.AddHours(1);
++            TestAssert.That(await Run("generation-a", Check) == 82800000 && calls == 1, "A fresh schedule invocation lost the persistent due date.");
++            wall = wall.AddHours(23);
++            TestAssert.That(await Run("generation-a", _ => { calls++; return Task.FromException(new IOException("offline")); }) == 600000 && calls == 2,
++                "Failed check did not persist the shorter retry.");
++            wall = wall.AddMinutes(9);
++            TestAssert.That(await Run("generation-a", Check) == 60000 && calls == 2, "Restart bypassed offline retry.");
++            wall = wall.AddMinutes(1);
++            TestAssert.That(await Run("generation-a", Check) == 86400000 && calls == 3, "Due retry not executed.");
++            TestAssert.That(await Run("generation-b", Check) == 86400000 && calls == 4, "New packaged generation inherited an old due date.");
++            wall = wall.AddDays(-2);
++            TestAssert.That(await Run("generation-b", Check) == 86400000 && calls == 5, "Clock rollback deferred checks beyond the bounded window.");
++            var schedule = Path.Combine(cache, "background-due.json");
++            var before = File.ReadAllText(schedule);
++            using var cancel = new CancellationTokenSource();
++            cancel.Cancel();
++            try { await Run("generation-c", Check, cancel.Token); throw new InvalidOperationException("Cancelled check ran."); }
++            catch (OperationCanceledException) { }
++            TestAssert.That(File.ReadAllText(schedule) == before && calls == 5, "Cancelled check changed persistent scheduling state.");
++            File.WriteAllText(schedule, "{invalid");
++            TestAssert.That(await Run("generation-b", Check) == 86400000 && calls == 6, "Malformed disposable schedule did not recover.");
++        }
++        finally { if (Directory.Exists(scheduleRoot)) Directory.Delete(scheduleRoot, true); }
++
++        long now = 100;
++        long Clock() => Interlocked.Read(ref now);
++        var entered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var first = ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", async token =>
++        {
++            entered.SetResult(true);
++            await release.Task.WaitAsync(token);
++        }, Clock) ?? throw new InvalidOperationException("Initial background check not queued.");
++        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
++        TestAssert.That(!first.IsCompleted, "Fixture was not held in flight.");
++        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("FIXTURE", _ => Task.CompletedTask, Clock) is null,
++            "Repeated same-profile readiness queued a duplicate.");
++        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("other", _ => Task.CompletedTask, Clock) is null,
++            "Another profile bypassed the global worker gate.");
++        release.SetResult(true);
++        await first.WaitAsync(TimeSpan.FromSeconds(5));
++        now += 24L * 60 * 60 * 1000 - 1;
++        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null, "Successful check repeated before due.");
++        now++;
++        var failure = ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.FromException(new IOException("offline")), Clock)
++            ?? throw new InvalidOperationException("Due background check not queued.");
++        await failure.WaitAsync(TimeSpan.FromSeconds(5));
++        now += 10L * 60 * 1000 - 1;
++        TestAssert.That(ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null, "Offline retry hot-loop.");
++        now++;
++        var stopping = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var timerCalls = 0;
++        var last = ManagedAccountRuntimeUpdater.RegisterBackgroundCheck("fixture", async token =>
++        {
++            if (Interlocked.Increment(ref timerCalls) == 1) return 100L;
++            stopping.TrySetResult(true);
++            await Task.Delay(Timeout.InfiniteTimeSpan, token);
++            return 100L;
++        }, Clock, TimeSpan.FromMilliseconds(20)) ?? throw new InvalidOperationException("Offline retry was not queued.");
++        await last.WaitAsync(TimeSpan.FromSeconds(5));
++        Interlocked.Add(ref now, 100);
++        await stopping.Task.WaitAsync(TimeSpan.FromSeconds(5)); // timer, no second account call
++        await ManagedAccountRuntimeUpdater.StopAsync();
++        await Task.Delay(100);
++        TestAssert.That(timerCalls == 2 && ManagedAccountRuntimeUpdater.QueueBackgroundCheck("fixture", _ => Task.CompletedTask, Clock) is null,
++            "Shutdown left the optional timer alive or accepted a new check.");
+         Console.WriteLine("272 OPTIONAL UPDATE SCHEDULE / PENDING CACHE PASS");
+     }
+ }
