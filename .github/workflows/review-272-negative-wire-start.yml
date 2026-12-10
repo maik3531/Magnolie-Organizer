@@ -20,13 +20,14 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD^).Trim() -ne 'eac6be6d0766796a15e6df769688e0a95299f0e4') { throw 'Unexpected base' }
+          if ((git rev-parse HEAD^).Trim() -ne '1fd9f1c6a17bf285cc67d351637dae1857ecda1f') { throw 'Unexpected base' }
           $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/PERSISTENT-SCHEDULE.patch')
           foreach ($p in $paths) {
             py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
             if ($LASTEXITCODE -ne 0) { throw 'Exact blob materialization failed' }
           }
           if ((git hash-object --no-filters $paths[5]).Trim() -ne '68a71af8bea8906a5b76a6c2e9f522a90e4b6021') { throw 'Product patch blob mismatch' }
+          if ((git hash-object --no-filters $paths[6]).Trim() -ne 'a5ea380d3c1acb2a4eafe4d6f49fe94f1957a0bd') { throw 'Schedule patch blob mismatch' }
           foreach ($p in @($paths[5],$paths[6])) {
             git -c core.autocrlf=false -c core.eol=lf apply --check $p
             if ($LASTEXITCODE -ne 0) { throw 'Patch check failed' }
@@ -55,6 +56,9 @@ jobs:
           } finally {
             [IO.File]::WriteAllBytes((Resolve-Path $p), $fixed)
           }
+          if (-not ([Convert]::ToBase64String($fixed) -ceq [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path $p))))) { throw 'Fixed source restore mismatch' }
+          # The asserted negative exit must not leak into the Actions step wrapper.
+          $global:LASTEXITCODE = 0
       - name: Build exact source and tests without release
         shell: pwsh
         working-directory: magnolie-organizer-windows
