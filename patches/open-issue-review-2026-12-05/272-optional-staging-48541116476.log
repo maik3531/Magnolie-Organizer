@@ -1,0 +1,20 @@
+CI run 48541116476 / job 149133205428 / head 2becea384f7d26ca0e07ae8345ab709eca9f0979
+Selected original log lines; step success confirmed by job API. Guard run 48541116287 both jobs success.
+2026-12-10T12:00:44.6031898Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +2becea384f7d26ca0e07ae8345ab709eca9f0979:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T12:00:51.8828299Z  * [new ref]         2becea384f7d26ca0e07ae8345ab709eca9f0979 -> origin/review/272-negative-wire-start-20261209
+2026-12-10T12:00:54.1507802Z 2becea384f7d26ca0e07ae8345ab709eca9f0979
+2026-12-10T12:01:22.6384736Z if ((git rev-parse HEAD^).Trim() -ne '3e2738f41260cc4531ebc3efc888eeb22fb64650') { throw 'Unexpected base' }
+2026-12-10T12:01:22.6390689Z git -c core.autocrlf=false -c core.eol=lf apply --check 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+2026-12-10T12:01:22.6392522Z git -c core.autocrlf=false -c core.eol=lf apply 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+2026-12-10T12:01:22.6394011Z git -c core.autocrlf=false -c core.eol=lf apply --reverse --check 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+2026-12-10T12:01:25.0885501Z if ($code -ne 0 -or ($log -notcontains '272 OPTIONAL UPDATE SCHEDULE / PENDING CACHE PASS')) { throw 'Targeted test failed or did not run' }
+2026-12-10T12:02:19.1324934Z Build succeeded.
+2026-12-10T12:02:19.1325451Z     0 Warning(s)
+2026-12-10T12:02:19.1325909Z     0 Error(s)
+2026-12-10T12:02:53.8189097Z Build succeeded.
+2026-12-10T12:02:53.8189480Z     0 Warning(s)
+2026-12-10T12:02:53.8189746Z     0 Error(s)
+2026-12-10T12:02:57.7343074Z 272 OPTIONAL UPDATE SCHEDULE / PENDING CACHE PASS
+2026-12-10T12:02:57.8014318Z ##[group]Run git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+2026-12-10T12:02:57.8015501Z git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch'
+2026-12-10T12:02:57.8017433Z git diff --exit-code
