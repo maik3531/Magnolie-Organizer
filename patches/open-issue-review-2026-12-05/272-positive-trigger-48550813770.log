@@ -1,0 +1,311 @@
+﻿2026-12-10T12:56:24.1103366Z Current runner version: '2.338.2'
+2026-12-10T12:56:24.1139869Z ##[group]Runner Image Provisioner
+2026-12-10T12:56:24.1141150Z Hosted Compute Agent
+2026-12-10T12:56:24.1142034Z Version: 20261207.648
+2026-12-10T12:56:24.1142983Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-10T12:56:24.1144177Z Build Date: 2026-12-07T12:11:09Z
+2026-12-10T12:56:24.1145220Z Worker ID: {49937f1e-5a50-4a97-aad1-00b916d2f6bf}
+2026-12-10T12:56:24.1146365Z Region: westus
+2026-12-10T12:56:24.1147163Z Cloud: Azure
+2026-12-10T12:56:24.1147894Z ##[endgroup]
+2026-12-10T12:56:24.1150005Z ##[group]Operating System
+2026-12-10T12:56:24.1150986Z Microsoft Windows Server 2022
+2026-12-10T12:56:24.1152016Z 10.0.20348
+2026-12-10T12:56:24.1152769Z Datacenter
+2026-12-10T12:56:24.1153506Z ##[endgroup]
+2026-12-10T12:56:24.1154362Z ##[group]Runner Image
+2026-12-10T12:56:24.1155285Z Image: windows-2022
+2026-12-10T12:56:24.1156234Z Version: 20261207.389.1
+2026-12-10T12:56:24.1159416Z Included Software: https://github.com/actions/runner-images/blob/win22/20261207.389/images/windows/Windows2022-Readme.md
+2026-12-10T12:56:24.1162160Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261207.389
+2026-12-10T12:56:24.1163790Z ##[endgroup]
+2026-12-10T12:56:24.1165547Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T12:56:24.1168113Z Contents: read
+2026-12-10T12:56:24.1168975Z Metadata: read
+2026-12-10T12:56:24.1169783Z ##[endgroup]
+2026-12-10T12:56:24.1172730Z Secret source: Actions
+2026-12-10T12:56:24.1174152Z Cache mode: write
+2026-12-10T12:56:24.1175330Z Prepare workflow directory
+2026-12-10T12:56:24.1766904Z Prepare all required actions
+2026-12-10T12:56:24.1871813Z Getting action download info
+2026-12-10T12:56:24.6876183Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-10T12:56:24.8526858Z Download action repository 'actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9' (SHA:67a3573c9a986a3f9c594539f4ab511d57bb3ce9)
+2026-12-10T12:56:25.9277204Z Complete job name: native
+2026-12-10T12:56:26.1878436Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-10T12:56:26.1879782Z with:
+2026-12-10T12:56:26.1880281Z   persist-credentials: false
+2026-12-10T12:56:26.1880848Z   fetch-depth: 2
+2026-12-10T12:56:26.1881362Z   repository: maik3531/Magnolie-Organizer
+2026-12-10T12:56:26.1886199Z   token: ***
+2026-12-10T12:56:26.1886701Z   ssh-strict: true
+2026-12-10T12:56:26.1887197Z   ssh-user: git
+2026-12-10T12:56:26.1887674Z   clean: true
+2026-12-10T12:56:26.1888191Z   sparse-checkout-cone-mode: true
+2026-12-10T12:56:26.1888814Z   fetch-tags: false
+2026-12-10T12:56:26.1889329Z   show-progress: true
+2026-12-10T12:56:26.1889843Z   lfs: false
+2026-12-10T12:56:26.1890328Z   submodules: false
+2026-12-10T12:56:26.1890858Z   set-safe-directory: true
+2026-12-10T12:56:26.1891467Z   allow-unsafe-pr-checkout: false
+2026-12-10T12:56:26.1892287Z env:
+2026-12-10T12:56:26.1892801Z   MAGNOLIE_272_REGULAR_TRIGGER_PROBE: 1
+2026-12-10T12:56:26.1893516Z ##[endgroup]
+2026-12-10T12:56:26.3468074Z Syncing repository: maik3531/Magnolie-Organizer
+2026-12-10T12:56:26.3470124Z ##[group]Getting Git version info
+2026-12-10T12:56:26.3471005Z Working directory is 'D:\a\Magnolie-Organizer\Magnolie-Organizer'
+2026-12-10T12:56:26.4798119Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T12:56:27.4152841Z git version 2.56.1.windows.2
+2026-12-10T12:56:27.4203633Z ##[endgroup]
+2026-12-10T12:56:27.4227485Z Temporarily overriding HOME='D:\a\_temp\5cc0c211-2abc-49fa-b80c-ce6388511e21' before making global git config changes
+2026-12-10T12:56:27.4231877Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T12:56:27.4241835Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Magnolie-Organizer\Magnolie-Organizer
+2026-12-10T12:56:27.5404370Z Deleting the contents of 'D:\a\Magnolie-Organizer\Magnolie-Organizer'
+2026-12-10T12:56:27.5411577Z ##[group]Initializing the repository
+2026-12-10T12:56:27.5423075Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Magnolie-Organizer\Magnolie-Organizer
+2026-12-10T12:56:27.6818401Z Initialized empty Git repository in D:/a/Magnolie-Organizer/Magnolie-Organizer/.git/
+2026-12-10T12:56:27.6865570Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/maik3531/Magnolie-Organizer
+2026-12-10T12:56:27.8089601Z ##[endgroup]
+2026-12-10T12:56:27.8090343Z ##[group]Disabling automatic garbage collection
+2026-12-10T12:56:27.8090985Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-10T12:56:27.8380220Z ##[endgroup]
+2026-12-10T12:56:27.8380838Z ##[group]Setting up auth
+2026-12-10T12:56:27.8394237Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T12:56:27.8690299Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T12:56:30.9505806Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T12:56:30.9818349Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T12:56:31.4628409Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T12:56:31.4930189Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T12:56:32.0025222Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-10T12:56:32.0344400Z ##[endgroup]
+2026-12-10T12:56:32.0348041Z ##[group]Fetching the repository
+2026-12-10T12:56:32.0362387Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +63d986f124a8c60671836070062ae51df6e71af5:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T12:56:44.4572355Z From https://github.com/maik3531/Magnolie-Organizer
+2026-12-10T12:56:44.4573502Z  * [new ref]         63d986f124a8c60671836070062ae51df6e71af5 -> origin/review/272-negative-wire-start-20261209
+2026-12-10T12:56:44.4604633Z ##[endgroup]
+2026-12-10T12:56:44.4605305Z ##[group]Determining the checkout info
+2026-12-10T12:56:44.4607929Z ##[endgroup]
+2026-12-10T12:56:44.4618053Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-10T12:56:44.5205479Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-10T12:56:44.5498969Z ##[group]Checking out the ref
+2026-12-10T12:56:44.5508831Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B review/272-negative-wire-start-20261209 refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T12:56:45.6194531Z Updating files:  50% (2505/4996)
+2026-12-10T12:56:45.6802061Z Updating files:  51% (2548/4996)
+2026-12-10T12:56:45.7407000Z Updating files:  52% (2598/4996)
+2026-12-10T12:56:45.8064685Z Updating files:  53% (2648/4996)
+2026-12-10T12:56:45.8165767Z Updating files:  54% (2698/4996)
+2026-12-10T12:56:45.9429092Z Updating files:  55% (2748/4996)
+2026-12-10T12:56:45.9872053Z Updating files:  56% (2798/4996)
+2026-12-10T12:56:46.0006526Z Updating files:  57% (2848/4996)
+2026-12-10T12:56:46.0112240Z Updating files:  58% (2898/4996)
+2026-12-10T12:56:46.0225860Z Updating files:  59% (2948/4996)
+2026-12-10T12:56:46.0341770Z Updating files:  60% (2998/4996)
+2026-12-10T12:56:46.0461177Z Updating files:  61% (3048/4996)
+2026-12-10T12:56:46.0565324Z Updating files:  62% (3098/4996)
+2026-12-10T12:56:46.0664931Z Updating files:  63% (3148/4996)
+2026-12-10T12:56:46.0776449Z Updating files:  64% (3198/4996)
+2026-12-10T12:56:46.0885809Z Updating files:  65% (3248/4996)
+2026-12-10T12:56:46.0992307Z Updating files:  66% (3298/4996)
+2026-12-10T12:56:46.1107790Z Updating files:  67% (3348/4996)
+2026-12-10T12:56:46.1203942Z Updating files:  68% (3398/4996)
+2026-12-10T12:56:46.1417599Z Updating files:  69% (3448/4996)
+2026-12-10T12:56:46.1634880Z Updating files:  70% (3498/4996)
+2026-12-10T12:56:46.1778954Z Updating files:  71% (3548/4996)
+2026-12-10T12:56:46.1954431Z Updating files:  72% (3598/4996)
+2026-12-10T12:56:46.2067467Z Updating files:  73% (3648/4996)
+2026-12-10T12:56:46.2414091Z Updating files:  74% (3698/4996)
+2026-12-10T12:56:46.2537444Z Updating files:  75% (3747/4996)
+2026-12-10T12:56:46.2646631Z Updating files:  76% (3797/4996)
+2026-12-10T12:56:46.2749746Z Updating files:  77% (3847/4996)
+2026-12-10T12:56:46.2884233Z Updating files:  78% (3897/4996)
+2026-12-10T12:56:46.2988411Z Updating files:  79% (3947/4996)
+2026-12-10T12:56:46.3089077Z Updating files:  80% (3997/4996)
+2026-12-10T12:56:46.3201611Z Updating files:  81% (4047/4996)
+2026-12-10T12:56:46.3313075Z Updating files:  82% (4097/4996)
+2026-12-10T12:56:46.3415844Z Updating files:  83% (4147/4996)
+2026-12-10T12:56:46.3538156Z Updating files:  84% (4197/4996)
+2026-12-10T12:56:46.3654695Z Updating files:  85% (4247/4996)
+2026-12-10T12:56:46.3766179Z Updating files:  86% (4297/4996)
+2026-12-10T12:56:46.3869276Z Updating files:  87% (4347/4996)
+2026-12-10T12:56:46.3976633Z Updating files:  88% (4397/4996)
+2026-12-10T12:56:46.4233536Z Updating files:  89% (4447/4996)
+2026-12-10T12:56:46.4553445Z Updating files:  90% (4497/4996)
+2026-12-10T12:56:46.5691126Z Updating files:  91% (4547/4996)
+2026-12-10T12:56:46.5806771Z Updating files:  92% (4597/4996)
+2026-12-10T12:56:46.5911263Z Updating files:  93% (4647/4996)
+2026-12-10T12:56:46.6005014Z Updating files:  94% (4697/4996)
+2026-12-10T12:56:46.6099386Z Updating files:  95% (4747/4996)
+2026-12-10T12:56:46.6101414Z Updating files:  95% (4796/4996)
+2026-12-10T12:56:46.6202049Z Updating files:  96% (4797/4996)
+2026-12-10T12:56:46.6290337Z Updating files:  97% (4847/4996)
+2026-12-10T12:56:46.6403467Z Updating files:  98% (4897/4996)
+2026-12-10T12:56:46.6513794Z Updating files:  99% (4947/4996)
+2026-12-10T12:56:46.6514364Z Updating files: 100% (4996/4996)
+2026-12-10T12:56:46.6514761Z Updating files: 100% (4996/4996), done.
+2026-12-10T12:56:46.6692413Z Switched to a new branch 'review/272-negative-wire-start-20261209'
+2026-12-10T12:56:46.6835809Z branch 'review/272-negative-wire-start-20261209' set up to track 'origin/review/272-negative-wire-start-20261209'.
+2026-12-10T12:56:46.6963555Z ##[endgroup]
+2026-12-10T12:56:46.7540352Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-10T12:56:46.7812341Z 63d986f124a8c60671836070062ae51df6e71af5
+2026-12-10T12:56:46.7846228Z ##[group]Removing auth
+2026-12-10T12:56:46.7855733Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T12:56:46.8147750Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T12:56:47.3434903Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T12:56:47.3706941Z http.https://github.com/.extraheader
+2026-12-10T12:56:47.3741583Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-10T12:56:47.4045581Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T12:56:47.9060239Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T12:56:47.9362358Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T12:56:48.4679043Z ##[endgroup]
+2026-12-10T12:56:48.5054630Z ##[group]Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+2026-12-10T12:56:48.5055144Z with:
+2026-12-10T12:56:48.5055365Z   dotnet-version: 8.0.408
+2026-12-10T12:56:48.5055621Z   cache: false
+2026-12-10T12:56:48.5055821Z env:
+2026-12-10T12:56:48.5056022Z   MAGNOLIE_272_REGULAR_TRIGGER_PROBE: 1
+2026-12-10T12:56:48.5056302Z ##[endgroup]
+2026-12-10T12:56:48.6837984Z (node:5832) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T12:56:48.6839085Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T12:56:48.8519812Z [command]"C:\Program Files\PowerShell\7\pwsh.exe" -NoLogo -Sta -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command & 'D:\a\_actions\actions\setup-dotnet\67a3573c9a986a3f9c594539f4ab511d57bb3ce9\externals\install-dotnet.ps1' -SkipNonVersionedFiles -Runtime dotnet -Channel LTS
+2026-12-10T12:56:51.7087393Z dotnet-install: Downloaded file https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.zip size is 36983775 bytes.
+2026-12-10T12:56:51.7091006Z dotnet-install: Either downloaded or local package size can not be measured. One of them may be corrupted.
+2026-12-10T12:56:51.7115533Z dotnet-install: Extracting the archive.
+2026-12-10T12:56:52.5937055Z dotnet-install: Note that the script does not ensure your Windows version is supported during the installation.
+2026-12-10T12:56:52.5943889Z dotnet-install: To check the list of supported versions, go to https://learn.microsoft.com/dotnet/core/install/windows#supported-versions
+2026-12-10T12:56:52.5950587Z dotnet-install: Installed version is 10.0.16
+2026-12-10T12:56:52.5956605Z dotnet-install: Installation finished
+2026-12-10T12:56:52.7474008Z [command]"C:\Program Files\PowerShell\7\pwsh.exe" -NoLogo -Sta -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command & 'D:\a\_actions\actions\setup-dotnet\67a3573c9a986a3f9c594539f4ab511d57bb3ce9\externals\install-dotnet.ps1' -SkipNonVersionedFiles -Version 8.0.408
+2026-12-10T12:57:04.6374527Z dotnet-install: Downloaded file https://builds.dotnet.microsoft.com/dotnet/Sdk/8.0.408/dotnet-sdk-8.0.408-win-x64.zip size is 281538746 bytes.
+2026-12-10T12:57:04.6380485Z dotnet-install: Either downloaded or local package size can not be measured. One of them may be corrupted.
+2026-12-10T12:57:04.6408194Z dotnet-install: Extracting the archive.
+2026-12-10T12:57:24.1623575Z dotnet-install: Note that the script does not ensure your Windows version is supported during the installation.
+2026-12-10T12:57:24.1628711Z dotnet-install: To check the list of supported versions, go to https://learn.microsoft.com/dotnet/core/install/windows#supported-versions
+2026-12-10T12:57:24.1634658Z dotnet-install: Installed version is 8.0.408
+2026-12-10T12:57:24.1640433Z dotnet-install: Installation finished
+2026-12-10T12:57:24.2337568Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T12:57:24.2338096Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T12:57:24.2338816Z [36;1mif ((git rev-parse HEAD^).Trim() -ne '2becea384f7d26ca0e07ae8345ab709eca9f0979') { throw 'Unexpected base' }[0m
+2026-12-10T12:57:24.2341701Z [36;1m$paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/POSITIVE-TRIGGER.patch')[0m
+2026-12-10T12:57:24.2344245Z [36;1mforeach ($p in $paths) {[0m
+2026-12-10T12:57:24.2345230Z [36;1m  py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"[0m
+2026-12-10T12:57:24.2346134Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Exact blob materialization failed' }[0m
+2026-12-10T12:57:24.2346621Z [36;1m}[0m
+2026-12-10T12:57:24.2347337Z [36;1mif ((git hash-object --no-filters $paths[5]).Trim() -ne '68a71af8bea8906a5b76a6c2e9f522a90e4b6021') { throw 'Product patch blob mismatch' }[0m
+2026-12-10T12:57:24.2348205Z [36;1mforeach ($p in @($paths[5],$paths[6])) {[0m
+2026-12-10T12:57:24.2348657Z [36;1m  git -c core.autocrlf=false -c core.eol=lf apply --check $p[0m
+2026-12-10T12:57:24.2349174Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Patch check failed' }[0m
+2026-12-10T12:57:24.2349647Z [36;1m  git -c core.autocrlf=false -c core.eol=lf apply $p[0m
+2026-12-10T12:57:24.2350110Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Patch apply failed' }[0m
+2026-12-10T12:57:24.2350646Z [36;1m  git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $p[0m
+2026-12-10T12:57:24.2351212Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Reverse check failed' }[0m
+2026-12-10T12:57:24.2351594Z [36;1m}[0m
+2026-12-10T12:57:24.2458367Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T12:57:24.2459001Z env:
+2026-12-10T12:57:24.2459332Z   MAGNOLIE_272_REGULAR_TRIGGER_PROBE: 1
+2026-12-10T12:57:24.2459819Z   DOTNET_ROOT: C:\Program Files\dotnet
+2026-12-10T12:57:24.2460258Z ##[endgroup]
+2026-12-10T12:57:29.0798482Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T12:57:29.0799061Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T12:57:29.0799930Z [36;1mdotnet build MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-product"[0m
+2026-12-10T12:57:29.0800938Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Product compilation failed' }[0m
+2026-12-10T12:57:29.0801873Z [36;1mdotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-tests"[0m
+2026-12-10T12:57:29.0802801Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }[0m
+2026-12-10T12:57:29.0803681Z [36;1mCopy-Item -Recurse -LiteralPath 'app\thunderbird' -Destination "$env:RUNNER_TEMP\owner-tests\thunderbird"[0m
+2026-12-10T12:57:29.0844972Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T12:57:29.0845384Z env:
+2026-12-10T12:57:29.0845615Z   MAGNOLIE_272_REGULAR_TRIGGER_PROBE: 1
+2026-12-10T12:57:29.0845999Z   DOTNET_ROOT: C:\Program Files\dotnet
+2026-12-10T12:57:29.0846302Z ##[endgroup]
+2026-12-10T12:58:24.9799078Z   Determining projects to restore...
+2026-12-10T12:58:37.2932838Z   Restored D:\a\Magnolie-Organizer\Magnolie-Organizer\magnolie-organizer-windows\MagnolieOrganizer.Windows.csproj (in 11.25 sec).
+2026-12-10T12:59:09.7903438Z   MagnolieOrganizer.Windows -> D:\a\_temp\owner-product\Magnolie Organizer.dll
+2026-12-10T12:59:09.8374358Z 
+2026-12-10T12:59:09.8374906Z Build succeeded.
+2026-12-10T12:59:09.8375270Z     0 Warning(s)
+2026-12-10T12:59:09.8375590Z     0 Error(s)
+2026-12-10T12:59:09.8375721Z 
+2026-12-10T12:59:09.8375958Z Time Elapsed 00:00:53.07
+2026-12-10T12:59:10.6855611Z   Determining projects to restore...
+2026-12-10T12:59:10.7913034Z   Restored D:\a\Magnolie-Organizer\Magnolie-Organizer\magnolie-organizer-windows\tests\CoreTests.csproj (in 55 ms).
+2026-12-10T12:59:47.8918025Z   CoreTests -> D:\a\_temp\owner-tests\CoreTests.dll
+2026-12-10T12:59:47.8920370Z 
+2026-12-10T12:59:47.8921999Z Build succeeded.
+2026-12-10T12:59:47.8922563Z     0 Warning(s)
+2026-12-10T12:59:47.8922921Z     0 Error(s)
+2026-12-10T12:59:47.8923153Z 
+2026-12-10T12:59:47.8923436Z Time Elapsed 00:00:37.29
+2026-12-10T12:59:48.2160706Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T12:59:48.2161443Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T12:59:48.2163044Z [36;1mpy -3.12 werkzeuge/account_runtime.py --output "$env:RUNNER_TEMP\owner-runtime" --cache "$env:RUNNER_TEMP\owner-downloads" --seven-zip 'C:\Program Files\7-Zip\7z.exe'[0m
+2026-12-10T12:59:48.2166246Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Pinned runtime preparation failed' }[0m
+2026-12-10T12:59:48.2235929Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T12:59:48.2236543Z env:
+2026-12-10T12:59:48.2236861Z   MAGNOLIE_272_REGULAR_TRIGGER_PROBE: 1
+2026-12-10T12:59:48.2237334Z   DOTNET_ROOT: C:\Program Files\dotnet
+2026-12-10T12:59:48.2237713Z ##[endgroup]
+2026-12-10T12:59:57.0677464Z Prepared application-local account runtime: D:\a\_temp\owner-runtime
+2026-12-10T12:59:57.2381909Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T12:59:57.2382483Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T12:59:57.2383401Z [36;1m$latest = (Invoke-RestMethod -Uri 'https://product-details.mozilla.org/1.0/thunderbird_versions.json' -TimeoutSec 20).LATEST_THUNDERBIRD_VERSION[0m
+2026-12-10T12:59:57.2384595Z [36;1mif ($latest -ne '162.0') { throw 'Live Latest changed; fixture needs re-evaluation, not a product failure' }[0m
+2026-12-10T12:59:57.2385507Z [36;1m$profile = Join-Path $env:RUNNER_TEMP ('fresh-272-' + [guid]::NewGuid().ToString('N'))[0m
+2026-12-10T12:59:57.2386769Z [36;1m$log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-owner-observation "$env:RUNNER_TEMP\owner-runtime" $profile "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")[0m
+2026-12-10T12:59:57.2387830Z [36;1m$probeExit = $LASTEXITCODE[0m
+2026-12-10T12:59:57.2388197Z [36;1m$log | Write-Output[0m
+2026-12-10T12:59:57.2388757Z [36;1mif ($probeExit -ne 0) { throw 'Regular start or observer probe failed' }[0m
+2026-12-10T12:59:57.2389578Z [36;1m$phases = @($log | Where-Object { $_ -match '"regularUpdatePhase":' } | ForEach-Object { $_ | ConvertFrom-Json })[0m
+2026-12-10T12:59:57.2390551Z [36;1m$result = @($log | Where-Object { $_ -match '"regularUpdateResult":' } | ForEach-Object { $_ | ConvertFrom-Json })[0m
+2026-12-10T12:59:57.2391512Z [36;1m$components = @($log | Where-Object { $_ -match '"componentPhase":' } | ForEach-Object { $_ | ConvertFrom-Json })[0m
+2026-12-10T12:59:57.2392740Z [36;1mif ($phases.Count -ne 2 -or $phases[0].regularUpdatePhase -ne 'cold-start' -or $phases[1].regularUpdatePhase -ne 'warm-attach') { throw 'Missing phase evidence' }[0m
+2026-12-10T12:59:57.2395279Z [36;1mif ($result.Count -ne 1 -or $result[0].regularUpdateResult -ne 'observed' -or $result[0].controlMetadataRequestStarts -le 0 -or -not $result[0].coldCheckCompleted -or -not $result[0].warmDueRespected -or -not $result[0].incompatibleNotStaged -or $result[0].noObservedTriggerBoth -or -not $result[0].sameNativeIdentity -or -not $result[0].packageUnchanged -or -not $result[0].profileStopped) { throw 'Missing positive control or identity evidence' }[0m
+2026-12-10T12:59:57.2397933Z [36;1m$valid = @($components | Where-Object { $_.runtimeVersion -eq '158.0.1' -and $_.addonVersions[0] -eq '5.3.8.4' -and $_.addonVersions[1] -eq '5.3.11.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter })[0m
+2026-12-10T12:59:57.2399327Z [36;1mif ($components.Count -ne 2 -or $valid.Count -ne 2) { throw 'Two correlated original-component readbacks required' }[0m
+2026-12-10T12:59:57.2400433Z [36;1m$latestAfter = (Invoke-RestMethod -Uri 'https://product-details.mozilla.org/1.0/thunderbird_versions.json' -TimeoutSec 20).LATEST_THUNDERBIRD_VERSION[0m
+2026-12-10T12:59:57.2401450Z [36;1mif ($latestAfter -ne '162.0') { throw 'Live Latest changed during test; result inconclusive' }[0m
+2026-12-10T12:59:57.2402571Z [36;1mforeach ($p in @('patches/review-272-negative-wire-start-20261209/POSITIVE-TRIGGER.patch','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch')) {[0m
+2026-12-10T12:59:57.2403571Z [36;1m  git -c core.autocrlf=false -c core.eol=lf apply --reverse $p[0m
+2026-12-10T12:59:57.2404147Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }[0m
+2026-12-10T12:59:57.2404578Z [36;1m}[0m
+2026-12-10T12:59:57.2405026Z [36;1mgit diff --exit-code[0m
+2026-12-10T12:59:57.2405816Z [36;1mif ($LASTEXITCODE -ne 0 -or (Test-Path 'magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs')) { throw 'Tracked inputs changed during tests' }[0m
+2026-12-10T12:59:57.2445954Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T12:59:57.2446418Z env:
+2026-12-10T12:59:57.2446709Z   MAGNOLIE_272_REGULAR_TRIGGER_PROBE: 1
+2026-12-10T12:59:57.2447092Z   DOTNET_ROOT: C:\Program Files\dotnet
+2026-12-10T12:59:57.2447445Z ##[endgroup]
+2026-12-10T13:00:28.1113265Z {"regularUpdatePhase":"cold-start","retryNotSuppressedBefore":true,"workerBefore":false,"workerAfter":true,"workerChanged":true,"metadataRequestStarts":1,"startMs":3778.2714,"observationMs":2000,"noObservedTrigger":false}
+2026-12-10T13:00:28.1116235Z {"fileUsersPhase":"trigger-cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T13:00:28.1121754Z {"phase":"trigger-cold","launchPid":3576,"browserPidReported":3576,"pipeHostPidKernel":4116,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":4116,"parent":3576,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3576,"parent":5224,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T13:00:28.1126909Z {"componentPhase":"trigger-cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T13:00:28.1129344Z {"regularUpdatePhase":"warm-attach","retryNotSuppressedBefore":true,"workerBefore":true,"workerAfter":true,"workerChanged":false,"metadataRequestStarts":0,"startMs":85.6951,"observationMs":2000,"noObservedTrigger":false}
+2026-12-10T13:00:28.1130907Z {"fileUsersPhase":"trigger-warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-10T13:00:28.1133939Z {"phase":"trigger-warm","launchPid":3576,"browserPidReported":3576,"pipeHostPidKernel":4116,"launcherHandoffObserved":false,"profileLocked":true,"browserInObservedHostChain":true,"browserProfileArgument":true,"ownerCandidate":true,"chain":[{"pid":4116,"parent":3576,"nativeHostImage":true,"runtimeImage":false,"fixtureProfileArgument":false,"chronologyOk":true},{"pid":3576,"parent":5224,"nativeHostImage":false,"runtimeImage":true,"fixtureProfileArgument":true,"chronologyOk":true}]}
+2026-12-10T13:00:28.1137455Z {"componentPhase":"trigger-warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-10T13:00:28.1139867Z {"regularUpdateResult":"observed","controlMetadataRequestStarts":1,"noObservedTriggerBoth":false,"coldCheckCompleted":true,"warmDueRespected":true,"incompatibleNotStaged":true,"sameNativeIdentity":true,"packageUnchanged":true,"profileStopped":true}
+2026-12-10T13:00:29.0306677Z warning: in the working copy of 'magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T13:00:29.0309419Z warning: in the working copy of 'magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T13:00:29.0314354Z warning: in the working copy of 'magnolie-organizer-windows/ManagedInternetAccounts.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T13:00:29.0322255Z warning: in the working copy of 'magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T13:00:29.0333127Z warning: in the working copy of 'magnolie-organizer-windows/tests/Program.cs', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T13:00:29.0340496Z warning: in the working copy of 'patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T13:00:29.0343139Z warning: in the working copy of 'patches/review-272-negative-wire-start-20261209/POSITIVE-TRIGGER.patch', LF will be replaced by CRLF the next time Git touches it
+2026-12-10T13:00:29.6594769Z Post job cleanup.
+2026-12-10T13:00:29.8095672Z (node:7096) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T13:00:29.8096552Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T13:00:29.8412196Z Post job cleanup.
+2026-12-10T13:00:30.0687707Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T13:00:30.1073827Z git version 2.56.1.windows.2
+2026-12-10T13:00:30.1145464Z Temporarily overriding HOME='D:\a\_temp\19701b8b-bc29-4aa3-aadc-c07a1b2266dd' before making global git config changes
+2026-12-10T13:00:30.1146971Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T13:00:30.1158988Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Magnolie-Organizer\Magnolie-Organizer
+2026-12-10T13:00:30.1603979Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T13:00:30.1936191Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T13:00:30.7151365Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T13:00:30.7470662Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T13:00:31.2937396Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T13:00:31.3259791Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T13:00:31.8789033Z Cleaning up orphan processes
+2026-12-10T13:00:31.8970161Z Terminate orphan process: pid (4656) (MSBuild)
+2026-12-10T13:00:31.9183196Z Terminate orphan process: pid (4516) (conhost)
+2026-12-10T13:00:31.9320236Z Terminate orphan process: pid (788) (VBCSCompiler)
+2026-12-10T13:00:31.9527357Z Terminate orphan process: pid (2324) (conhost)
+2026-12-10T13:00:31.9709266Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
