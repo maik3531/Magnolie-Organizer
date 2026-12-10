@@ -1,0 +1,19 @@
+Selected original log lines; CI 48622445272/149424098513 completed/success; no new execution in this extraction.
+https://github.com/maik3531/Magnolie-Organizer/actions/runs/48622445272/job/149424098513
+2026-12-10T18:57:58.8322456Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +eac6be6d0766796a15e6df769688e0a95299f0e4:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-10T18:58:04.1422889Z  * [new ref]         eac6be6d0766796a15e6df769688e0a95299f0e4 -> origin/review/272-negative-wire-start-20261209
+2026-12-10T18:58:06.3206316Z eac6be6d0766796a15e6df769688e0a95299f0e4
+2026-12-10T18:58:36.2478005Z   if ($LASTEXITCODE -ne 0) { throw 'Patch check failed' }
+2026-12-10T18:58:36.2478780Z   if ($LASTEXITCODE -ne 0) { throw 'Patch apply failed' }
+2026-12-10T18:58:36.2479676Z   if ($LASTEXITCODE -ne 0) { throw 'Reverse check failed' }
+2026-12-10T18:59:27.0239677Z Build succeeded.
+2026-12-10T18:59:27.0240074Z     0 Warning(s)
+2026-12-10T18:59:27.0240457Z     0 Error(s)
+2026-12-10T19:00:03.4969755Z   CoreTests -> D:\a\_temp\owner-tests\CoreTests.dll
+2026-12-10T19:00:03.4973670Z Build succeeded.
+2026-12-10T19:00:03.4974092Z     0 Warning(s)
+2026-12-10T19:00:03.4974483Z     0 Error(s)
+2026-12-10T19:00:03.8483841Z dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-update-schedule-272
+2026-12-10T19:00:03.8487295Z   if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }
+2026-12-10T19:00:03.8488009Z git diff --exit-code
+2026-12-10T19:00:06.6343488Z 272 OPTIONAL UPDATE SCHEDULE / PENDING CACHE PASS
