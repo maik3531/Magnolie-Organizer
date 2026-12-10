@@ -1,4 +1,4 @@
-name: Review 272 actual MAR staging and provider start
+name: Review 272 actual MAR staging and existing profile migration
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 25
     env:
       MAGNOLIE_272_MAR_PROBE: '1'
+      MAGNOLIE_272_MIGRATION_PROBE: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -38,9 +39,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          Copy-Item -Recurse -LiteralPath "$env:RUNNER_TEMP\owner-runtime" -Destination "$env:RUNNER_TEMP\owner-runtime-legacy"
           py -3.12 patches/review-272-negative-wire-start-20261209/prepare-mar-providers.py "$env:RUNNER_TEMP\owner-runtime" "$env:RUNNER_TEMP\owner-downloads"
           if ($LASTEXITCODE -ne 0) { throw 'Temporary provider build failed' }
-      - name: Real Mozilla MAR stage and fresh profile native provider readback
+      - name: Real Mozilla MAR stage and existing profile native migration readback
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -50,7 +52,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Actual MAR or native start probe failed' }
           $stage = @($log | Where-Object { $_ -match '"marStage":' } | ForEach-Object { $_ | ConvertFrom-Json })
           $components = @($log | Where-Object { $_ -match '"componentPhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
-          if ($stage.Count -ne 1 -or $stage[0].marStage -ne 'selected' -or -not $stage[0].packageUnchanged -or -not $stage[0].syntheticProfileUnchanged) { throw 'Actual MAR stage evidence missing' }
-          if ($components.Count -ne 4 -or @($components | Where-Object { $_.runtimeVersion -eq '160.0' -and $_.addonVersions[0] -eq '5.3.9.4' -and $_.addonVersions[1] -eq '5.3.13.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter }).Count -ne 4) { throw 'Four native component observations required' }
+          $migration = @($log | Where-Object { $_ -match '"migrationPhase":' } | ForEach-Object { $_ | ConvertFrom-Json })
+          if ($stage.Count -ne 1 -or $stage[0].marStage -ne 'selected' -or -not $stage[0].packageUnchanged -or -not $stage[0].syntheticProfileUnchanged -or -not $stage[0].existingProfileUnchanged -or $stage[0].freshProfileStillAbsent) { throw 'Actual MAR stage and stopped-profile preservation evidence missing' }
+          $old = @($components | Where-Object { $_.componentPhase -eq 'legacy-before' -and $_.runtimeVersion -eq '158.0.1' -and $_.addonVersions[0] -eq '5.3.8.4' -and $_.addonVersions[1] -eq '5.3.11.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter })
+          $new = @($components | Where-Object { $_.runtimeVersion -eq '160.0' -and $_.addonVersions[0] -eq '5.3.9.4' -and $_.addonVersions[1] -eq '5.3.13.2' -and $_.allActive -and $_.correlated -and $_.diskXpisMatch -and $_.fixtureOwnerBeforeAfter })
+          if ($components.Count -ne 5 -or $old.Count -ne 1 -or $new.Count -ne 4) { throw 'One legacy and four migrated component observations required' }
+          if ($migration.Count -ne 2 -or $migration[0].migrationPhase -ne 'legacy-stopped' -or -not $migration[0].actualProfile -or $migration[0].snapshotEntries -le 0 -or $migration[1].migrationPhase -ne 'migrated-stopped' -or -not $migration[1].sameProfile -or -not $migration[1].sentinelUnchanged -or -not $migration[1].ownerUnchanged -or -not $migration[1].legacyPackageUnchanged -or $migration[1].recoveryPending) { throw 'Profile migration evidence missing' }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }

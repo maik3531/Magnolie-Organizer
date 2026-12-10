@@ -581,10 +581,91 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         finally { await ManagedAccountRuntimeUpdater.StopAsync(); Directory.Delete(root, true); }
     }
 
-    // Exercise the real network/MAR staging path with a synthetic compatibility
-    // floor. The subsequently opened profile is separate and initially empty.
+    // Snapshot the isolated, stopped fixture; never traverse links.
+    private static string[] SnapshotStoppedProfile(string profile)
+    {
+        TestAssert.That(!ManagedInternetAccounts.ProfileIsLocked(profile), "Profile must be stopped before snapshot.");
+        var pending = new Stack<string>();
+        var entries = new List<string>();
+        long total = 0;
+        pending.Push(profile);
+        while (pending.TryPop(out var directory))
+        {
+            if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("Profile fixture contains a link.");
+            foreach (var path in Directory.EnumerateFileSystemEntries(directory))
+            {
+                if (entries.Count >= 10000) throw new InvalidDataException("Profile fixture exceeds entry limit.");
+                var attributes = File.GetAttributes(path);
+                if ((attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidDataException("Profile fixture contains a link.");
+                var relative = Path.GetRelativePath(profile, path);
+                if ((attributes & FileAttributes.Directory) != 0)
+                {
+                    entries.Add("D:" + relative);
+                    pending.Push(path);
+                }
+                else
+                {
+                    total = checked(total + new FileInfo(path).Length);
+                    if (total > 500L * 1024 * 1024) throw new InvalidDataException("Profile fixture exceeds size limit.");
+                    entries.Add("F:" + relative + ":" + FileDigest(path));
+                }
+            }
+        }
+        return entries.OrderBy(item => item, StringComparer.Ordinal).ToArray();
+    }
+
+    private static string[] LegacyRuntimeFiles(string runtime) =>
+        new[] { "thunderbird.exe", "application.ini", "runtime.json",
+            "magnolie-extensions/tbsync@jobisoft.de.xpi", "magnolie-extensions/eas4tbsync@jobisoft.de.xpi" }
+        .Select(name => FileDigest(Path.Combine(runtime, name))).ToArray();
+
+    private static async Task<string[]> ProbeLegacyProfileAsync(
+        string legacy, string profile, string nativeHost, CancellationToken token)
+    {
+        TestAssert.That(!Directory.Exists(profile), "Legacy fixture must start absent.");
+        TestAssert.That(ExpectedRuntime(legacy).Version == MozillaRuntimeBuild.Parse("158.0.1").Version &&
+            XpiVersion(Path.Combine(legacy, "magnolie-extensions", "tbsync@jobisoft.de.xpi"), "tbsync@jobisoft.de") == "5.3.8.4" &&
+            XpiVersion(Path.Combine(legacy, "magnolie-extensions", "eas4tbsync@jobisoft.de.xpi"), "eas4tbsync@jobisoft.de") == "5.3.11.2",
+            "Unexpected legacy package generation.");
+        int launcher = 0;
+        void ObserveStart(string line)
+        {
+            if (line.StartsWith("started-pid=", StringComparison.Ordinal) &&
+                int.TryParse(line["started-pid=".Length..], out int pid)) launcher = pid;
+        }
+        try
+        {
+            await ManagedInternetAccounts.EnsureStartedAsync(token, profile, legacy, nativeHost, ObserveStart);
+            TestAssert.That(launcher > 0, "Legacy launch not observed.");
+            var old = await ObserveAsync("legacy-before", legacy, profile, nativeHost, launcher, token);
+            await ObserveComponentsAsync("legacy-before", legacy, profile, nativeHost, old, token);
+            using var browser = Process.GetProcessById(old.Browser);
+            await ManagedInternetAccounts.StopAsync();
+            await browser.WaitForExitAsync(token);
+        }
+        finally { await ManagedInternetAccounts.StopAsync(); }
+        TestAssert.That(!ManagedInternetAccounts.ProfileIsLocked(profile), "Legacy profile remains locked.");
+        var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+        TestAssert.That(requirement is not null && requirement.Version == MozillaRuntimeBuild.Parse("158.0.1").Version &&
+            requirement.BuildId > 0, "Legacy profile was not actually opened by the old runtime.");
+        TestAssert.That(File.Exists(Path.Combine(profile, "magnolie-managed.json")) &&
+            File.Exists(Path.Combine(profile, "prefs.js")) &&
+            File.Exists(Path.Combine(profile, "extensions.json")), "Legacy profile data missing.");
+        var sentinel = Path.Combine(profile, "magnolie-review-272-sentinel.txt");
+        using (var stream = new FileStream(sentinel, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        using (var writer = new StreamWriter(stream)) writer.Write("synthetic-profile-data-" + Guid.NewGuid().ToString("N"));
+        var snapshot = SnapshotStoppedProfile(profile);
+        Console.WriteLine(new JsonObject { ["migrationPhase"] = "legacy-stopped", ["version"] = requirement!.Version.ToString(),
+            ["snapshotEntries"] = snapshot.Length, ["actualProfile"] = true }.ToJsonString());
+        return snapshot;
+    }
+
+    // Exercise real network/MAR staging with a separate synthetic compatibility
+    // floor; the start profile can be fresh or a stopped, real legacy fixture.
     private static async Task<(string Runtime, string Profile)> ProbeMarStageAsync(
-        string package, string root, CancellationToken token)
+        string package, string root, CancellationToken token, string[]? existingSnapshot = null)
     {
         Directory.CreateDirectory(root);
         var floor = Path.Combine(root, "synthetic-floor");
@@ -628,6 +709,9 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
                 "Staging modified synthetic profile.");
             TestAssert.That(original.SequenceEqual(files.Select(name => FileDigest(Path.Combine(package, name)))),
                 "Staging modified base runtime or provider sources.");
+            if (existingSnapshot is not null)
+                TestAssert.That(existingSnapshot.SequenceEqual(SnapshotStoppedProfile(live)),
+                    "Staging modified the stopped legacy profile.");
             Console.WriteLine("272 REAL MAR INPUTS UNCHANGED");
         }
         var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(floor, package, false, token);
@@ -644,12 +728,15 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             !Directory.EnumerateDirectories(cache, ".staging-*").Any(),
             "Stage did not publish its own complete marker or left unfinished work.");
         var next = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(live, package, false, token);
-        TestAssert.That(SamePath(next.Executable, selected.Executable) && !Directory.Exists(live),
-            "Fresh profile should select the completed cache without writing it.");
+        TestAssert.That(SamePath(next.Executable, selected.Executable), "Start profile did not select the completed cache.");
+        TestAssert.That(existingSnapshot is null ? !Directory.Exists(live) :
+            existingSnapshot.SequenceEqual(SnapshotStoppedProfile(live)),
+            "Runtime selection wrote the start profile.");
         Console.WriteLine(new JsonObject { ["marStage"] = "selected", ["version"] = selected.Build.Version.ToString(),
             ["buildId"] = selected.Build.BuildId, ["sha512"] = state["mar_sha512"]!.GetValue<string>(),
             ["packageUnchanged"] = true, ["syntheticProfileUnchanged"] = true,
-            ["freshProfileStillAbsent"] = true }.ToJsonString());
+            ["freshProfileStillAbsent"] = existingSnapshot is null,
+            ["existingProfileUnchanged"] = existingSnapshot is not null }.ToJsonString());
         return (selectedDirectory, live);
     }
 
@@ -673,15 +760,29 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
         }
         foreach (var existing in Process.GetProcessesByName("thunderbird"))
         { existing.Dispose(); throw new InvalidOperationException("Existing Thunderbird process refused."); }
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(8));
+        var migrationMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_MIGRATION_PROBE") == "1";
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(migrationMode ? 12 : 8));
         if (Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FAILURE_PROBE") == "1")
             return await ProbeCacheFailureAsync(runtime, profile, deadline.Token);
         var marMode = Environment.GetEnvironmentVariable("MAGNOLIE_272_MAR_PROBE") == "1";
+        if (migrationMode && !marMode) throw new InvalidOperationException("Migration requires the real MAR probe.");
         var cacheMode = marMode || Environment.GetEnvironmentVariable("MAGNOLIE_272_CACHE_FIXTURE") == "1";
         var packagedRuntime = runtime;
+        string? legacyRuntime = null, markerDigest = null, sentinelDigest = null;
+        string[]? legacyFiles = null;
         if (marMode)
         {
-            (runtime, profile) = await ProbeMarStageAsync(packagedRuntime, profile, deadline.Token);
+            string[]? existingSnapshot = null;
+            if (migrationMode)
+            {
+                legacyRuntime = Path.Combine(temp, "owner-runtime-legacy");
+                legacyFiles = LegacyRuntimeFiles(legacyRuntime);
+                var live = Path.Combine(profile, "live-profile");
+                existingSnapshot = await ProbeLegacyProfileAsync(legacyRuntime, live, nativeHost, deadline.Token);
+                markerDigest = FileDigest(Path.Combine(live, "magnolie-managed.json"));
+                sentinelDigest = FileDigest(Path.Combine(live, "magnolie-review-272-sentinel.txt"));
+            }
+            (runtime, profile) = await ProbeMarStageAsync(packagedRuntime, profile, deadline.Token, existingSnapshot);
         }
         else if (cacheMode)
         {
@@ -742,7 +843,25 @@ ConvertTo-Json -InputObject @($rows) -Compress -Depth 3";
             var warmAgain = await ObserveAsync("warm-reconnect", runtime, profile, nativeHost, launcher, deadline.Token);
             await ObserveComponentsAsync("warm-reconnect", runtime, profile, nativeHost, warmAgain, deadline.Token, marMode ? packagedRuntime : null);
             TestAssert.That(warm == warmAgain, "Warm repeated pipe connection changed browser/host identity.");
-            Console.WriteLine("272 REAL RUNTIME OBSERVATION COMPLETE: 4 phases; inspect ownerCandidate fields, not an authorization proof.");
+            if (migrationMode)
+            {
+                using var migratedBrowser = Process.GetProcessById(warm.Browser);
+                await ManagedInternetAccounts.StopAsync();
+                await migratedBrowser.WaitForExitAsync(deadline.Token);
+                TestAssert.That(!ManagedInternetAccounts.ProfileIsLocked(profile), "Migrated profile remains locked.");
+                var migrated = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+                TestAssert.That(migrated is not null && migrated.Version == MozillaRuntimeBuild.Parse("160.0").Version &&
+                    migrated.BuildId > 0, "Existing profile did not record the migrated runtime.");
+                TestAssert.That(FileDigest(Path.Combine(profile, "magnolie-managed.json")) == markerDigest &&
+                    FileDigest(Path.Combine(profile, "magnolie-review-272-sentinel.txt")) == sentinelDigest &&
+                    !File.Exists(Path.Combine(profile, "magnolie-extension-transaction.json")) &&
+                    legacyFiles!.SequenceEqual(LegacyRuntimeFiles(legacyRuntime!)),
+                    "Migration lost fixture data, ownership, or left recovery pending.");
+                Console.WriteLine(new JsonObject { ["migrationPhase"] = "migrated-stopped", ["version"] = migrated!.Version.ToString(),
+                    ["sameProfile"] = true, ["sentinelUnchanged"] = true, ["ownerUnchanged"] = true,
+                    ["legacyPackageUnchanged"] = true, ["recoveryPending"] = false }.ToJsonString());
+            }
+            Console.WriteLine("272 REAL RUNTIME OBSERVATION COMPLETE: 4 new phases; inspect ownerCandidate fields, not an authorization proof.");
             return 0;
         }
         finally { await ManagedInternetAccounts.StopAsync(); }
