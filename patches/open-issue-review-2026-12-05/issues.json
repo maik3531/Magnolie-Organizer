@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
+  "main": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -95,17 +95,21 @@
       991
     ],
     "latest_main_delta": {
-      "from": "4e1ba96ab5b60f2c467279c6d00668bdf517785f",
-      "to": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
-      "commits": 5,
+      "from": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
+      "to": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
+      "commits": 28,
       "metadata_changed": [
-        192,
-        973
+        973,
+        683
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
       "merged_prs": [
-        997
+        998,
+        999,
+        1000,
+        1001,
+        1002
       ],
       "new_open_prs": []
     }
@@ -1320,21 +1324,25 @@
       "number": 683,
       "title": "CalDAV: echter Testserver, Legacy-Baselines und Konfliktmatrix nach installierter Farbformularabnahme – Rest #652",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/683",
-      "updated": "2026-12-08T07:28:34Z",
-      "comments": 5,
+      "updated": "2026-12-11T18:55:57Z",
+      "comments": 7,
       "priority": "P1",
-      "status": "P1-Teilbefund im Mac-Planer bestätigt; Legacy-Absence-Kandidat geliefert, 30/48→48/48 Hostbedingungen; native XCTest-/Koordinator-/Live-Abnahme offen",
-      "next": "Teilpatch c5e69ffd nach frischem #958-Abgleich integrieren und tatsächliche DAVSyncPlannerTests auf Mac ausführen; ungelöste Legacy-Absenz im künftigen autorisierten Koordinator sichtbar halten; dauerhaftes Save/Journal, Live-/Legacy-Matrix. Alten 0c367735 nicht erneut anwenden.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/683#issuecomment-7509570384",
+      "status": "Vorhandener Legacy-Absence-Zweidateienpatch auf aktueller Basis isoliert integriert; beide Prä-/Nachbilder identisch, native XCTest-CI gestartet, Ergebnis offen.",
+      "next": "CI 48852582391 (Intel/ARM, UTC/Berlin) und Guard 48852582309 tatsächliche Ausgaben prüfen; eigene Teilreservierung bis Auswertung aktiv; #958 separat, kombinierte Revision und Live-/Koordinatorabnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/683#issuecomment-7631327032",
       "history": {
         "category": "implementation_remaining",
         "patch": "Öffentlicher Originalpatch 0c367735 ist erreichbar (94.541 Bytes, SHA 1b828c9e…). Syntaktisch gültig, 5/8 Dateidiffs exakt reverse-check; drei Dateien wurden inzwischen weiterentwickelt. Den alten Achtdateienpatch nicht erneut auf main anwenden.",
         "remaining": "Tatsächliche portbezogene DAV-Koordination/Serverabnahme, If-Match/412, Legacy-Baselines, parallele Remoteänderung, dauerhafter Save/Neustart.",
         "latest_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/c5e69ffdcf5f1e390f7a1812354675565d217e09.patch",
-        "proof": "https://github.com/maik3531/Magnolie-Organizer/blob/1db1fd1a0722e6bc233c64e897b6f48aa6b923a7/patches/codereview-dav-legacy-absence-683-2026-12-08/README.md"
+        "proof": "https://github.com/maik3531/Magnolie-Organizer/blob/1db1fd1a0722e6bc233c64e897b6f48aa6b923a7/patches/codereview-dav-legacy-absence-683-2026-12-08/README.md",
+        "latest_native_candidate": "https://github.com/maik3531/Magnolie-Organizer/commit/d9fbc7760ba4b68e95700bfeac448cb55e99c6e3"
       },
-      "review_level": "Aktueller Originalzweig und Legacy-Projektion auf zwei Pins identisch, kontrollierter Swift-Host tatsächlich ausgeführt; vollständige XCTest-Methode enthalten, nicht ausgeführt.",
-      "ownership": "Eigene Teilreservierung beendet am 08.12.; #958 ETag-Guard getrennt aktiv. Vor Folgeschritt frisch lesen."
+      "review_level": "Vollständige Prä-/Nachbildblobs, GitHub-Compare und Reviewref geprüft; keine neue Laufzeitausführung nachgewiesen.",
+      "ownership": "ChatGPT-Code-Monitoring nur native Legacy-Absence-Prüfung, #958 ETag aktiv getrennt.",
+      "review_date": "2026-12-11",
+      "review_main": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 689,
@@ -2250,17 +2258,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T17:52:51Z",
-      "comments": 29,
+      "updated": "2026-12-11T18:51:30Z",
+      "comments": 48,
       "priority": "P1",
-      "status": "PR #997 in main: vier getrennte Foto-/Video-Upload-/Download-Freigaben, kontorevisionsgebunden, persistierte Android-Tree-Rechte; Codex arbeitet an bedingter WebDAV-Publikation und starkem Stage-ETag.",
-      "next": "Codex-Reservierung respektieren; starke ETag-Wartephase und Publikationsjournal nach öffentlicher Übernahme prüfen, native Dokumentanbieter-/Server-/Geräteabnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7629565063",
-      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt.",
-      "ownership": "Codex aktiv (7629565063), keine Doppelarbeit.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7629565063",
+      "status": "PRs #998–#1002 in main: Tablet-Originaltransport, journalisierte generische/Nextcloud-Uploads, native Kandidaten-/Durchlauf-/Dublettenprüfung und JobScheduler je Upload-Richtung. Versionsgebundener Ersatz aktiv Codex.",
+      "next": "Keine konkurrierende Arbeit; neue typisierte Vorgänger-/Zielversionen abgleichen sobald öffentlich. Native Downloadpublikation, reale Geräte-/Scheduler-/Paketabnahme und Plattformparität offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7631209767",
+      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt. | 28 Commits/26 Dateidiffs auf main gelesen; 50 JVM und zwei TLS-Server, 33 JVM für Scheduler laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv (7631209767), keine Doppelarbeit.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7631209767",
       "review_date": "2026-12-11",
-      "review_main": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
+      "review_main": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
