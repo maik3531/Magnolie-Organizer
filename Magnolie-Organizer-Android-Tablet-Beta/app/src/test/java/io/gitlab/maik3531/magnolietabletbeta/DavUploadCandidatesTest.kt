@@ -2,10 +2,20 @@ package io.gitlab.maik3531.magnolietabletbeta
 
 import android.provider.DocumentsContract.Document
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DavUploadCandidatesTest {
+    @Test fun eitherTheOriginalDocumentOrItsOccupiedNamePreventsDeletion() {
+        val id = "document-A"
+        val name = "image.jpg"
+        assertTrue(matchesDavUploadEntry(id, "renamed.jpg", id, name))
+        assertTrue(matchesDavUploadEntry("other-document", "IMAGE.JPG", id, name))
+        assertFalse(matchesDavUploadEntry("other-document", "unrelated.jpg", id, name))
+    }
+
     @Test fun onlyUniqueDirectReadableCandidatesOfTheSelectedTypeAreOffered() {
         fun entry(id: Int, name: String, mime: String = "image/jpeg", flags: Int = 0) =
             DavOriginalDocumentEntry(id.toString(), name, mime, flags)

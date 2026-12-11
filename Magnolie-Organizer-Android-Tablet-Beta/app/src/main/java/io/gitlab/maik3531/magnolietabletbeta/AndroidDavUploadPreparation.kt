@@ -16,6 +16,50 @@ internal object AndroidDavUploadPreparation {
         return runDavUploadPass(candidates, cancellation) { candidate -> publish(context, candidate, cancellation) }
     }
 
+    fun runDeletionOnce(context: Context, direction: DavOriginalsDirection, grantId: String,
+                        cancellation: DavCancellation): DavDeletionPassResult {
+        cancellation.check()
+        val trees = AndroidDavOriginalsTrees(context.contentResolver)
+        val selection = AndroidDavAccounts.service(context).uploadSelection(direction, grantId) { grant ->
+            trees.hasPermission(direction, grant)
+        }
+        if (!selection.grant.applyDeletions) return DavDeletionPassResult(0, 0, 0)
+        val candidates = publicationJournal(context, selection.type)
+            .deletionCandidates(grantId, direction, cancellation, selection.requireCurrent)
+        if (candidates.isEmpty()) return DavDeletionPassResult(0, 0, 0)
+        val folder = trees.directoryWitness(direction, selection.grant, cancellation)
+        val missing = AndroidDavOriginalsDocuments(context.contentResolver)
+            .missingUploads(folder, candidates, cancellation, selection.requireCurrent)
+        requireSameFolder(trees, direction, selection.grant, folder, cancellation, selection.requireCurrent)
+        return runDavDeletionPass(missing, cancellation) { deleteCandidate(context, it, cancellation) }
+    }
+
+    fun deleteCandidate(context: Context, candidate: DavUploadJournal.DeletionCandidate,
+                        cancellation: DavCancellation): DavUploadJournal.Deletion {
+        cancellation.check()
+        val scope = candidate.scope
+        if (!scope.applyDeletions) throw DavAccountException("dav_original_not_granted")
+        val trees = AndroidDavOriginalsTrees(context.contentResolver)
+        val account = AndroidDavAccounts.service(context)
+        fun hasPermission(grant: DavOriginalsFolderGrant) = trees.hasPermission(scope.direction, grant)
+        val selection = account.uploadSelection(scope.direction, scope.grantId, ::hasPermission)
+        if (!selection.grant.applyDeletions) throw DavAccountException("dav_original_not_granted")
+        val folder by lazy(LazyThreadSafetyMode.NONE) { trees.directoryWitness(scope.direction, selection.grant, cancellation) }
+        return publicationJournal(context, selection.type).deletePublished(candidate, cancellation, selection.requireCurrent,
+            requireMissingSource = { requireMissingSource(context, scope, trees, selection, folder, cancellation) }) { id ->
+            account.originalsDeletionStage(scope, id, cancellation, ::hasPermission)
+        }
+    }
+
+    private fun requireMissingSource(context: Context, scope: DavUploadJournal.Scope, trees: AndroidDavOriginalsTrees,
+                                     selection: DavAccountService.UploadSelection, folder: AndroidDavOriginalsTrees.DirectoryWitness,
+                                     cancellation: DavCancellation) {
+        cancellation.check()
+        requireSameFolder(trees, scope.direction, selection.grant, folder, cancellation, selection.requireCurrent)
+        AndroidDavOriginalsDocuments(context.contentResolver).requireAbsentUpload(folder, scope, cancellation, selection.requireCurrent)
+        requireSameFolder(trees, scope.direction, selection.grant, folder, cancellation, selection.requireCurrent)
+    }
+
     private class Candidate(
         val direction: DavOriginalsDirection,
         val selection: DavAccountService.UploadSelection,
@@ -74,7 +118,8 @@ internal object AndroidDavUploadPreparation {
         requireWrite()
         val source = AndroidDavOriginalsDocuments(context.contentResolver).captureUpload(candidate.folder, candidate.name, cancellation,
             requireCurrent, expectedDocument = candidate.file.document)
-        val scope = DavUploadJournal.Scope(candidate.selection.grant.id, candidate.direction, candidate.name, source.document.toString())
+        val scope = DavUploadJournal.Scope(candidate.selection.grant.id, candidate.direction, candidate.name, source.document.toString(),
+            candidate.selection.grant.applyDeletions)
         return Source(scope, source.original, ::requireWrite)
     }
 
@@ -87,6 +132,11 @@ internal object AndroidDavUploadPreparation {
     }
 
     private class NextcloudJournals(val publication: DavUploadJournal, val chunks: DavNextcloudChunkJournal)
+
+    private fun publicationJournal(context: Context, type: DavAccountType): DavUploadJournal = when (type) {
+        DavAccountType.GENERIC_DAV -> journal(context)
+        DavAccountType.NEXTCLOUD -> nextcloudJournals(context).publication
+    }
 
     private var instance: DavUploadJournal? = null
     private var nextcloud: NextcloudJournals? = null
