@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Windows-Quellarchiv – MCP-Synchronisationsprüfung (#948)
+
+Nach dem SaveACK wartet der Test mit einer lokalen Frist auf den tatsächlichen
+Phasenwechsel. Eine gezielt verzögerte Web-Crypto-Prüfsumme reproduzierte den
+fehlenden Commit im alten Test. Die korrigierte Prüfung bestand mit derselben
+Verzögerung in `app/web` und `shared/magnolie-organizer/web`, einschließlich
+Commit-Bestätigung und Negativfällen, auf den betroffenen und aktuellen Quellen.
+Der Nachweis gilt für den Test; der vollständige Windows-Paketlauf ist separat.
+
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
 Der geprüfte Quellenstand und die Nachweise sind in
