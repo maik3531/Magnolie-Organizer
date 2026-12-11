@@ -10,6 +10,7 @@ import importlib
 import secrets
 import io
 import json
+import math
 import os
 import re
 import socket
@@ -50,6 +51,7 @@ SECURE_FRAME_MAX = 1048576
 APPLICATION_MAX = 262144
 CONTROL_FIELDS = {"p", "type"}
 PAIR_COMMIT_MS = 10 * 60 * 1000
+IDENTIFIER_WINDOW_MS = 60_000
 CLOCK_SKEW_MS = 5 * 60 * 1000
 DAY_MS = 24 * 60 * 60 * 1000
 EVENT_RETENTION_MS = 7 * DAY_MS
@@ -5841,10 +5843,12 @@ class PhoneService:
                 self._purge_identifiers(peer_id)
                 body = device_status_request_body(request_id, versions, include_identifiers, identifier_mode=True)
                 created = now_ms()
-                self.identifier_requests[peer_id] = (request_id, channel, peer["static_public"], time.monotonic() + 60, include_identifiers)
+                self.identifier_requests[peer_id] = (request_id, channel, peer["static_public"],
+                    time.monotonic() + IDENTIFIER_WINDOW_MS / 1000, include_identifiers)
                 try:
                     channel.send({"type": "message", "v": 1, "message_id": str(uuid.uuid4()),
-                        "kind": "device_status.request", "created_ms": created, "expires_ms": created + 60000, "body": body})
+                        "kind": "device_status.request", "created_ms": created,
+                        "expires_ms": created + IDENTIFIER_WINDOW_MS, "body": body})
                 except Exception:
                     self._purge_identifiers(peer_id)
                     raise
@@ -5879,13 +5883,13 @@ class PhoneService:
             current = self.transient_identifiers.get(peer_id)
             status = payload.get("status", {})
             if (not peer or not current or peer_id not in self.connections or not self._identifiers_allowed(peer)
-                    or current[1] <= now_ms() or current[5] <= time.monotonic() or current[3] != peer["static_public"]
+                    or current[5] <= time.monotonic() or current[3] != peer["static_public"]
                     or current[4] is not self.connections.get(peer_id)):
                 self.transient_identifiers.pop(peer_id, None)
                 return dict(payload, status=without_device_identifiers(status))
             if current[1] != status.get("identifiers_expires_ms") or current[2] != status.get("request_id"):
                 return dict(payload, status=without_device_identifiers(status))
-            return dict(payload, status=dict(status, identifiers=current[0]))
+            return dict(payload, status=dict(status, identifiers=current[0], identifiers_window_ms=current[6]))
 
     def _receive_identifiers(self, peer, channel, payload):
         with self.lock:
@@ -5900,17 +5904,22 @@ class PhoneService:
                         or self.connections.get(peer_id) is not channel):
                     raise PermissionError
                 error = "expired"
-                if time.monotonic() >= request[3] or now_ms() >= payload["expires_ms"]:
+                received_at, received_ms = time.monotonic(), now_ms()
+                if received_at >= request[3] or received_ms >= payload["expires_ms"]:
                     raise PermissionError
                 error = "invalid_schema"
-                if payload["expires_ms"] - payload["created_ms"] > 60000 or report.get("version") != 4:
+                if payload["expires_ms"] - payload["created_ms"] > IDENTIFIER_WINDOW_MS or report.get("version") != 4:
                     raise PermissionError
                 if not request[4] and any(field["status"] != "not_shared" for field in report["identifiers"].values()):
                     raise PermissionError
                 self.identifier_requests.pop(peer_id, None)
-                expiry = min(payload["expires_ms"], now_ms() + 60000)
+                expiry = min(payload["expires_ms"], received_ms + IDENTIFIER_WINDOW_MS)
+                deadline = min(request[3], received_at + (expiry - received_ms) / 1000)
+                # The UI starts its own monotonic timer before the native
+                # request. Give it a span from that request, never a new TTL.
+                window = IDENTIFIER_WINDOW_MS - math.ceil(1000 * (request[3] - deadline))
                 self.transient_identifiers[peer_id] = (report["identifiers"], expiry, report["request_id"], peer["static_public"], channel,
-                    time.monotonic() + max(0, expiry - now_ms()) / 1000)
+                    deadline, window)
                 self.store.cache_status(peer_id, report)
                 self.callback("device_status", {"device_id": peer_id, "display_name": peer["display_name"],
                     "status": dict(report, identifiers_expires_ms=expiry,

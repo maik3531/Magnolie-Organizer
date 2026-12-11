@@ -2304,6 +2304,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   const geraeteKennungen = new Map();
+  const geraeteKennungenFristMs = 60000;
   const geraeteKennungenAnfragen = new Map();
   const telefonStandardAnfragen = new Map();
   const personalSyncBetriebWartend = new Map();
@@ -2400,7 +2401,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       peer.capabilities?.items?.device_status?.versions?.includes(4) &&
       peer.grants?.grants?.device_status && peer.local_grants?.grants?.device_status;
     if (!allowed) geraeteKennungenAnfragen.delete(offenesGeraet);
-    if (entry && (!allowed || entry.deadline <= performance.now() || entry.expires <= Date.now() || entry.revision !== peer.capabilities?.revision || entry.fingerprint !== peer.fingerprint)) geraeteKennungen.delete(offenesGeraet);
+    if (entry && (!allowed || entry.deadline <= performance.now() || entry.revision !== peer.capabilities?.revision || entry.fingerprint !== peer.fingerprint)) geraeteKennungen.delete(offenesGeraet);
     for (const name of ["phone_number", "serial", "imei"]) {
       const field = dialog?.querySelector('[data-identifier="' + name + '"]');
       if (!field) continue;
@@ -2422,14 +2423,16 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     const peer = (telefonStand?.peers || []).find(p => p.device_id === offenesGeraet);
     const request = geraeteKennungenAnfragen.get(offenesGeraet);
     const requestDeadline = request?.deadline;
-    if (status.identifiers && request?.id === status.request_id && requestDeadline > performance.now() && peer?.own_device && peer.remote_own_device &&
+    const now = performance.now(), windowMs = status.identifiers_window_ms;
+    if (status.identifiers && status.request_id === request?.id && requestDeadline > now && peer?.own_device && peer.remote_own_device &&
       typeof peer.fingerprint === "string" && status.identifiers_peer_fingerprint === peer.fingerprint) {
       geraeteKennungenAnfragen.delete(offenesGeraet);
-      const expires = Math.min(Number(status.identifiers_expires_ms) || 0, Date.now() + 60000);
-      if (expires > Date.now()) {
-        const deadline = Math.min(requestDeadline, performance.now() + expires - Date.now());
-        geraeteKennungen.set(offenesGeraet, { values: status.identifiers, expires, deadline, revision: peer.capabilities?.revision, fingerprint: peer.fingerprint });
-        setTimeout(zeichneGeraeteKennungen, Math.max(0, deadline - performance.now()) + 1);
+      if (Number.isInteger(windowMs) && windowMs > 0 && windowMs <= geraeteKennungenFristMs) {
+        const deadline = requestDeadline - geraeteKennungenFristMs + windowMs;
+        if (deadline > now) {
+          geraeteKennungen.set(offenesGeraet, { values: status.identifiers, deadline, revision: peer.capabilities?.revision, fingerprint: peer.fingerprint });
+          setTimeout(zeichneGeraeteKennungen, deadline - now + 1);
+        }
       }
     }
     zeichneGeraeteKennungen();
@@ -2494,7 +2497,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     offenesGeraet = kennung;
     geraeteKennungen.clear(); geraeteKennungenAnfragen.clear();
     const requestId = anrufClientRef();
-    geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + 60000 });
+    geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + geraeteKennungenFristMs });
     const schleier = el("div", "eingabe-schleier geraet-schleier");
     schleier.id = "geraet-schleier";
     const dialog = el("div", "eingabe-dialog geraet-dialog");
@@ -2538,7 +2541,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     };
     const aktualisieren = knopf(_("Refresh"), "hauptknopf", () => {
       const requestId = anrufClientRef();
-      geraeteKennungen.delete(kennung); geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + 60000 }); zeichneGeraeteKennungen();
+      geraeteKennungen.delete(kennung); geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + geraeteKennungenFristMs }); zeichneGeraeteKennungen();
       Bruecke.sende({ cmd: "telefon_status_anfordern", kennung: kennung, requestId: requestId });
       Bruecke.sende({ cmd: "telefon_stand" });
     });
@@ -40259,7 +40262,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           const data = value.deviceStatus;
           if (!data || !Number.isInteger(data.protocol_version) || data.protocol_version < 1 || data.protocol_version > 4) throw new MagnolieMcp.ToolError("invalid_result", "Native device-status version was incomplete");
           try { MagnolieMcp.validate(data, mcpGeraeteStatusSchema(true, data.protocol_version)); } catch { throw new MagnolieMcp.ToolError("invalid_result", "Native device-status report was incomplete"); }
-          if (data.peer_id !== args.peer_id || data.fingerprint.toUpperCase() !== args.fingerprint.toUpperCase() || data.report.request_id !== query || data.include_identifiers !== request.includeIdentifiers || (data.protocol_version === 4) !== request.includeIdentifiers || data.expires_ms <= Date.now() || data.expires_ms < data.received_ms || data.expires_ms - data.received_ms > 60000) throw new MagnolieMcp.ToolError("source_changed", "Native status did not match the selected peer/request/temporary scope");
+          // The native bridge rechecks the local deadline at dispatch. UTC
+          // values describe the result and must not be aged by the web clock.
+          const lifetime = data.expires_ms - data.received_ms;
+          if (data.peer_id !== args.peer_id || data.fingerprint.toUpperCase() !== args.fingerprint.toUpperCase() ||
+              data.report.request_id !== query || data.include_identifiers !== request.includeIdentifiers ||
+              (data.protocol_version === 4) !== request.includeIdentifiers || lifetime <= 0 || lifetime > 60000)
+            throw new MagnolieMcp.ToolError("source_changed", "Native status did not match the selected peer/request/temporary scope");
           const status = kopie(data.report), identifiers = status.identifiers || null; delete status.identifiers; delete status.version; delete status.request_id;
           if (identifiers && Object.values(identifiers).some(field => field.status === "available" ? !field.value.length : field.value !== "")) throw new MagnolieMcp.ToolError("invalid_result", "Identifier availability/value fields were inconsistent");
           for (const [available, total] of [["storage_available_bytes", "storage_total_bytes"], ["memory_available_bytes", "memory_total_bytes"]]) if (status[available] >= 0 && status[total] >= 0 && status[available] > status[total]) throw new MagnolieMcp.ToolError("invalid_result", "Native status resource values were inconsistent");
