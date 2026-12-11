@@ -11,9 +11,13 @@ regulären Sync, Quellenisolierung, Dateirücklesen und vollständiges Aufräume
 Der native Diagnoselauf bestätigte, dass EDS 3.52 trotz Readonly einen
 Cache-Schreibauftrag quittieren kann, ohne die Datei zu ändern. Vier
 ECal-Schreibwege prüfen deshalb jetzt die nativen Inhaltsrechte vor dem
-Aufruf. Die 158 Hostfälle bestehen; der native Grünlauf des Rechteguards
-steht noch aus. Die Hostumgebung hat weder EDS-Bindings noch einen startbaren
-privaten D-Bus; die nativen Belege stammen aus dem isolierten Linux-CI-Lauf.
+Aufruf. Auf `77bbd78c` bestehen 158 Hostfälle ohne Fehler/Skips und alle
+18 nativen EDS-Prüfgruppen einschließlich unveränderter Readonly-Baselines,
+Cursor-/Löschmarkenerhalt und bestätigtem Quellen-/Prozess-Cleanup.
+Der [native CI-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48870804067)
+und seine Originalbelege sind im Prüfvertrag gebunden. Die Hostumgebung hat
+weder EDS-Bindings noch einen startbaren privaten D-Bus; die nativen Belege
+stammen aus dem isolierten Linux-CI-Lauf.
 Echte Internetanbieter, unabhängiger Server-Rückabgleich und installierte
 Pakete bleiben separat abzunehmen. Aufbau und Grenzen stehen im
 [Prüfvertrag](contracts/eds-native-provider-156.md).

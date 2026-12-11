@@ -164,6 +164,37 @@ bleiben. Die historische Google-Meldung aus #65 bleibt bis dahin unbestätigt.
 
 ## Ausgeführte Prüfungen
 
-Die endgültigen Lauf- und Quellenbelege werden nach Abschluss der nativen
-CI-Stufe hier ergänzt. Ein fehlgeschlagener oder blockierter Lauf wird nicht
-als erfolgreicher Providerbeleg ausgegeben.
+Der [native CI-Lauf 48870804067](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48870804067)
+auf `77bbd78c33c43921c2580416673d9f0a9c624c48` ist vollständig erfolgreich.
+Original-Joblog, heruntergeladenes Artifact und native JSON-/JUnit-Berichte
+wurden gelesen und gegen die tatsächlich geprüften Quellprüfsummen abgeglichen.
+
+| Prüfgruppe | Bestanden | Fehler / übersprungen |
+| --- | ---: | ---: |
+| Bestehende Quittungs-, Kalender-, Geburtstags- und Adressbuchregressionen | 72 | 0 / 0 |
+| Lesende Quelleninventur und Fehlergrenzen, Host | 34 | 0 / 0 |
+| Isolierungsrunner, Zeitlimit und Nachweisvollständigkeit, Host | 16 | 0 / 0 |
+| Unabhängige ICS-Belege: vollständig, abgeschnitten, mehrdeutig | 8 | 0 / 0 |
+| ECal-Schreibrechtegrenze einschließlich Akonadi-Abgrenzung | 28 | 0 / 0 |
+| **Hosttests insgesamt** | **158** | **0 / 0** |
+| **Echte native EDS-Prüfgruppen** | **18** | **0 / 0** |
+
+Native Laufzeit: Ubuntu 24.04, EDS `3.52.3-0ubuntu1.2`, Python 3.12.3,
+PyGObject 3.48.2 und ICalGLib 3.0.17. Alle vier eigenen Quellen wurden
+bestätigt entfernt; die privaten Prozesse waren beendet und das temporäre
+Profil vollständig entfernt. Alle vier vom Produktguard abgelehnten
+Readonly-Schreibwege ließen Kalenderbestand und Datei unverändert. Die
+regulären Readonly-Syncfälle erhielten Identität, ausstehende Änderung,
+abgelaufene Löschmarke und beide Cursor.
+
+Der lokale Provider meldete `refresh_supported=False`. Bestanden ist damit
+die korrekte Fähigkeitserkennung; ein unterstützter nativer Refresh oder
+dessen Abschluss wird nicht behauptet. Ein Rechteentzug zwischen der
+unmittelbaren Rechteabfrage und dem nativen Aufruf ist ebenfalls keine durch
+diese Probe bestätigte atomare Garantie.
+
+[Dauerhafte Originalbelege und Prüfsummen](../pruefnachweise/eds-native-provider-156/manifest.json)
+erhalten den fehlgeschlagenen Diagnoselauf, den erfolgreichen nativen Lauf,
+den originalen grünen JUnit-Bericht und die tatsächlichen Paketversionen.
+Der Quellenstand des nativen Erfolgs bleibt der genannte Commit; spätere
+reine Dokumentationsänderungen werden nicht als neue native Läufe ausgegeben.
