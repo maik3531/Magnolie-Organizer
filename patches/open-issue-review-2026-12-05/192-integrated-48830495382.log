@@ -1,0 +1,61 @@
+##[group]Run set -euo pipefail
+2026-12-11T16:56:09.9170591Z set -euo pipefail
+2026-12-11T16:56:09.9171002Z git merge-base --is-ancestor 4e1ba96ab5b60f2c467279c6d00668bdf517785f HEAD
+2026-12-11T16:56:09.9171569Z test "$(git rev-parse HEAD:magnolie-organizer/web/anwendung.js)" = "320cbfd3c0e092135846cfe030646500ff7656d8"
+2026-12-11T16:56:09.9172250Z test "$(git rev-parse HEAD:magnolie-organizer-windows/app/web/anwendung.js)" = "36ee980611ee390eab78729a1411d4aacc86bb32"
+2026-12-11T16:56:09.9173408Z git diff --check 4e1ba96ab5b60f2c467279c6d00668bdf517785f HEAD -- .github/workflows/review-192-integrated-terminal-20261211.yml magnolie-organizer-windows/tests/mcp-phone-call-actors.js
+2026-12-11T16:56:09.9174226Z sha256sum patches/review-192-integrated-terminal/192-call-terminal.patch
+2026-12-11T16:56:09.9174718Z git apply --check patches/review-192-integrated-terminal/192-call-terminal.patch
+2026-12-11T16:56:10.3254086Z shell: /usr/bin/bash -e {0}
+2026-12-11T16:56:10.3254657Z ##[endgroup]
+2026-12-11T16:56:10.3773970Z 65d73fb104ac87502a3d1cf95b829202d833084372c934ab66b01c5d4c469b2c  patches/review-192-integrated-terminal/192-call-terminal.patch
+2026-12-11T16:56:10.4006193Z ##[group]Run npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+2026-12-11T16:56:10.4006704Z npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+2026-12-11T16:56:10.4036231Z shell: /usr/bin/bash -e {0}
+2026-12-11T16:56:10.4036611Z ##[endgroup]
+2026-12-11T16:56:13.3906302Z npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+2026-12-11T16:56:13.6781868Z 
+2026-12-11T16:56:13.6782851Z added 39 packages in 2s
+2026-12-11T16:56:13.7003309Z ##[group]Run set -euo pipefail
+2026-12-11T16:56:13.7003686Z set -euo pipefail
+2026-12-11T16:56:13.7004165Z for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+2026-12-11T16:56:13.7004781Z   for scenario in late_report_after_cancel late_error_after_cancel stale_nonterminal_after_report stale_error_after_report; do
+2026-12-11T16:56:13.7005238Z     rc=0
+2026-12-11T16:56:13.7005806Z     MAGNOLIE_WEB="$PWD/$web" MAGNOLIE_CALL_RACE_CASE="$scenario" node magnolie-organizer-windows/tests/mcp-phone-call-actors.js >/tmp/192-red.log 2>&1 || rc=$?
+2026-12-11T16:56:13.7006354Z     cat /tmp/192-red.log
+2026-12-11T16:56:13.7006605Z     test "$rc" = 1
+2026-12-11T16:56:13.7007028Z     grep -F "MCP TERMINAL REGRESSION: $scenario" /tmp/192-red.log
+2026-12-11T16:56:13.7007411Z     echo "192 EXACT RED $web $scenario"
+2026-12-11T16:56:13.7007659Z   done
+2026-12-11T16:56:13.7007972Z done
+2026-12-11T16:56:13.7039205Z shell: /usr/bin/bash -e {0}
+2026-12-11T16:56:13.7039550Z ##[endgroup]
+2026-12-11T16:56:13.9901797Z Error: ENOENT: no such file or directory, open '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web/normative-timezones.js'
+2026-12-11T16:56:13.9902393Z     at Object.readFileSync (node:fs:440:20)
+2026-12-11T16:56:13.9902924Z     at Object.boot (/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/desktop-state-regressions.js:32:13)
+2026-12-11T16:56:13.9903875Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:14:37
+2026-12-11T16:56:13.9904649Z     at Object.<anonymous> (/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:129:3)
+2026-12-11T16:56:13.9905296Z     at Module._compile (node:internal/modules/cjs/loader:1781:14)
+2026-12-11T16:56:13.9905661Z     at Object..js (node:internal/modules/cjs/loader:1913:10)
+2026-12-11T16:56:13.9905990Z     at Module.load (node:internal/modules/cjs/loader:1505:32)
+2026-12-11T16:56:13.9906405Z     at Function._load (node:internal/modules/cjs/loader:1309:12)
+2026-12-11T16:56:13.9906757Z     at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+2026-12-11T16:56:13.9907175Z     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5) {
+2026-12-11T16:56:13.9907576Z   errno: -2,
+2026-12-11T16:56:13.9907785Z   code: 'ENOENT',
+2026-12-11T16:56:13.9908038Z   syscall: 'open',
+2026-12-11T16:56:13.9908437Z   path: '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web/normative-timezones.js'
+2026-12-11T16:56:13.9908879Z }
+2026-12-11T16:56:13.9920630Z ##[error]Process completed with exit code 1.
+2026-12-11T16:56:14.0026217Z Post job cleanup.
+2026-12-11T16:56:14.0663936Z [command]/usr/bin/git version
+2026-12-11T16:56:14.0700630Z git version 2.56.1
+2026-12-11T16:56:14.0725300Z Temporarily overriding HOME='/home/runner/work/_temp/258d2b72-c9f7-4b2f-b7a5-57c99f5cb3cb' before making global git config changes
+2026-12-11T16:56:14.0726404Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:56:14.0728080Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-12-11T16:56:14.0767443Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:56:14.0790742Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:56:14.0956846Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:56:14.0979974Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:56:14.1290916Z Cleaning up orphan processes
+2026-12-11T16:56:14.1563187Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
