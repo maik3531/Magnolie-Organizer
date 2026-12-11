@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
+  "main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -96,16 +96,26 @@
     ],
     "latest_main_delta": {
       "from": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
-      "to": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
-      "commits": 0,
+      "to": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
+      "commits": 28,
       "metadata_changed": [
-        683,
-        973
+        973,
+        915,
+        382,
+        156
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
-      "merged_prs": [],
-      "new_open_prs": []
+      "merged_prs": [
+        1004,
+        1005,
+        1007,
+        1008,
+        1009
+      ],
+      "new_open_prs": [
+        1006
+      ]
     }
   },
   "issues": [
@@ -273,24 +283,24 @@
       "number": 156,
       "title": "Native Online-Konten: Providerfähigkeiten und Google-Rückabgleich tatsächlich prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/156",
-      "updated": "2026-12-11T15:56:55Z",
-      "comments": 7,
+      "updated": "2026-12-11T20:49:19Z",
+      "comments": 9,
       "priority": "P1",
-      "status": "Teilpatch ECal-Schreibquittung vollständig geliefert und integriert geprüft (4/8 Original, 8/8 mit Patch; gesamte Suite 72/72). Produktübernahme und native Providerabnahme offen.",
-      "next": "Bei späterer Übernahme Testdatei mit Produktpatch übernehmen, Reviewworkflow nicht. Native Anbieterrechte und unabhängigen tatsächlichen Server-Readback separat prüfen; keine Wiederholung identischer Quelltests.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7626355837",
+      "status": "Quittungspatch und native Schreibrechteschutz-Ergänzung in main (#1009); tatsächlicher lokaler EDS-Readonly-Fehler reproduziert und behoben. Cloud-/Paketrest offen.",
+      "next": "Unabhängiger Rückabgleich echter Google-/Nextcloud-/Exchange-/Microsoft365-Konten, Refresh und GUI/Paket nur autorisiert. Alten EDS-Patch nicht erneut anwenden.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7634417253",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein zusätzlich anzuwendender Patch und kein neuer bestätigter Adapterfehler im Issue.",
         "remaining": "Konkrete installierte Anbieterquellen, Rechte, Save/Sync/Provider-Rücklesen; ursprünglicher Google-Rücksyncbericht bleibt unbestätigt."
       },
-      "review_level": "CI 48818864195 completed/success, exakter Quellpin und Patch SHA-256, alle 4 negativen Originalfälle falsches ok=true, positive 4/4; mit Patch 72/72, keine Skips; tatsächliche Git-Anwendung, Diffprüfung, Rücknahme, Guard 2/2.",
-      "ownership": "Eigene Teilreservierung 7624379628 beendet; native Anbieterabnahme weiterhin offen.",
+      "review_level": "CI 48818864195 completed/success, exakter Quellpin und Patch SHA-256, alle 4 negativen Originalfälle falsches ok=true, positive 4/4; mit Patch 72/72, keine Skips; tatsächliche Git-Anwendung, Diffprüfung, Rücknahme, Guard 2/2. | Native PR-Originaljob 150291775001 gelesen: 158 passed in 3.67s, native_cases 18/status passed; tatsächlicher Checkout 0f2693fd... und main haben identischen Git-Baum dc68df9d3270440ae16d9b1725733337e85dbf5d. Fremdlauf, kein eigener neuer Test.",
+      "ownership": "Teilreservierungen abgeschlossen; vor Cloud-Folge neu lesen.",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/4a03cf20152503bcfb357de94e313663696840cc/patches/open-issue-review-2026-12-05/eds-calendar-write-156.patch",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7626355837",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7634417253",
       "review_candidate": "https://github.com/maik3531/Magnolie-Organizer/commit/1af6689a81988ec9b04601792670837e2046dcfd",
       "review_date": "2026-12-11",
-      "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
+      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "test_log": "patches/open-issue-review-2026-12-05/156-integrated-48818864195.log"
     },
@@ -810,8 +820,8 @@
       "number": 382,
       "title": "Termin-Einzellöschung: native Providerabnahme und alte Mehrfach-Uhrzeiten nach #379",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/382",
-      "updated": "2026-12-11T13:58:38Z",
-      "comments": 6,
+      "updated": "2026-12-11T20:16:14Z",
+      "comments": 7,
       "priority": "P1",
       "status": "Teilpatch für gespeicherte exakte Legacy-Uhrzeitausnahmen erneut anwendbar und geprüft auf aktuellem main; weiter teilweise behoben.",
       "next": "Nur aktualisierten Projektionspatch einmal übernehmen lassen; genaue neue Instanz-/Restore-Identität und native Provider-/Reminder-/Export-Abnahme separat entwickeln.",
@@ -822,13 +832,13 @@
         "remaining": "Genau adressierbare Legacy-Instanzen, verlustfreier Papierkorb/Provider-Rückweg und native Quellen-/Paketabnahme."
       },
       "review_level": "Aktueller Quell-/Methodenvergleich; 40/40 Guardbedingungen und 40/72→72/72 Projektionsbedingungen im kontrollierten V8-Host; Teilpatch; native Prüfung offen | Aktueller main: 6 Text-Hunks auf zwei vollständigen geänderten Dateien exakt vorwärts/rückwärts; 24/48→48/48 V8, sechs neue Überlappungsfälle je Plattform, alle drei Artefakte rückgelesen; keine native Abnahme.",
-      "ownership": "Eigene Teilreservierung 7622739127 beendet; vor Folgearbeit neu lesen.",
+      "ownership": "Neue separate Einzelaktionsreservierung 7633366605 auf Nutzerauftrag aktiv; keine Doppelarbeit.",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/396a64c432b90168a4736e106046a8eb7b87d913/patches/open-issue-review-2026-12-05/382-legacy-current-2026-12-11.patch",
       "artifact_blob": "52225d974f71e024ed75beda816eb5df9d976848",
       "review_date": "2026-12-11",
-      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7622772110"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7633366605"
     },
     {
       "number": 392,
@@ -1797,21 +1807,21 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-11T13:34:41Z",
-      "comments": 24,
+      "updated": "2026-12-11T20:36:00Z",
+      "comments": 26,
       "priority": "P1",
-      "status": "Teilweise belegt, sichtbare Desktop→Notes-Paketabnahme weiter offen; #988 Legacy-Fristkorrektur in main.",
-      "next": "Echte lokale Grafik-Logind-Sitzung mit ScreenCast, beide sichtbaren Richtungen am selben DEB/APK-Paar, Windows und KWin; V2 #934 nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625 | https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7617264692 | https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7622149980",
-      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung | Codex meldet vorhandene Cinnamon/X11-Portalumgebung nur Screenshot, kein ScreenCast. 17/17 Hostfälle #988 laut Bericht, keine neue sichtbare Abnahme. | Codex meldet gebaute private DEB/APK-Paarbytes und Signatur verifiziert, keine Installation; ScreenCast bleibt offen.",
-      "ownership": "Vor eigener Bearbeitung neu prüfen; Codex #934 aktiv.",
+      "status": "Passive ScreenCast-Vorprüfung #1008 in main; 37 Tests inkl. 10 echter isolierter D-Bus-Fälle belegt; sichtbare Übertragung nicht abgenommen.",
+      "next": "Private Senderanbindung und echte Portalwahl, sichtbarer Stream/STOP/Drain, Windows und KWin-Zusatzmonitor. Vorprüfung nicht wiederholen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7634006080",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung | Codex meldet vorhandene Cinnamon/X11-Portalumgebung nur Screenshot, kein ScreenCast. 17/17 Hostfälle #988 laut Bericht, keine neue sichtbare Abnahme. | Codex meldet gebaute private DEB/APK-Paarbytes und Signatur verifiziert, keine Installation; ScreenCast bleibt offen. | PR #1008 merged, Originaljob 150283986261: Ran 37 tests in 14.602s, OK. Produktdokumentation und 4 Paketlistenänderungen im main-Diff gelesen; kein eigener Geräte-/Testlauf.",
+      "ownership": "Vorprüfungsreservierung beendet, vor Sender-Folge neu lesen.",
       "history": {
         "predecessor": 245,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625"
       },
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7617264692",
       "review_date": "2026-12-11",
-      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2095,14 +2105,14 @@
       "updated": "2026-12-07T22:26:04Z",
       "comments": 3,
       "priority": "P1",
-      "status": "P1 reproduziert; aktueller Testpatch bd8e1039 genau 1 Commit vor / 0 hinter main; Produktfehler NICHT behoben",
-      "next": "Mit #936/#934/#914 koordinierte Produktkorrektur: ausgehandelter Langtransfer-/Abschlussnachweis, Wiederaufnahme ohne vorausgesetztes SAVED-Peerwissen, kurze Altguards erhalten; native MediaStore-/Paket-/END-Abnahme.",
+      "status": "Reproduzierender Testpatch bd8e1039 historisch geprüft, jetzt 1 vor/104 hinter main; kein Produktfix, aktuelle Anwendbarkeit nicht bestätigt.",
+      "next": "Nach Zuständigkeitsfreigabe Testpatch auf aktuellem main isoliert überprüfen; ausgehandelten Abschlussnachweis und Wiederaufnahme ohne vorausgesetztes SAVED-Peerwissen mit #936/#934/#914 koordinieren.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7498085397",
-      "review_level": "3/3 Transfer-Blob-Pins identisch, 10-Dateien-Diff ohne Produktänderung, 4 fremde JUnit-XMLs gelesen: 13/13, 0 Fehler/Skips, keine eigene Testausführung",
+      "review_level": "3/3 Transfer-Blob-Pins identisch, 10-Dateien-Diff ohne Produktänderung, 4 fremde JUnit-XMLs gelesen: 13/13, 0 Fehler/Skips, keine eigene Testausführung | Aktueller GitHub-Compare 1/104, 10 Dateien auf historischer Mergebase; keine erneute Patchanwendung.",
       "ownership": "Testpatch geliefert; verwandte aktive Codex-Umfänge #936/#934/#914 nicht doppeln",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/bd8e1039fc256c6bf391f148274c227fbe1c0a9b.patch",
-      "review_date": "2026-12-07",
-      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_date": "2026-12-11",
+      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2252,17 +2262,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T19:54:21Z",
-      "comments": 64,
+      "updated": "2026-12-11T20:54:21Z",
+      "comments": 75,
       "priority": "P1",
-      "status": "Öffentlicher Stand unverändert #998–#1002. Codex privat: bedingtes MOVE, Vorgängerjournal, A→B→A, DELETE-Transport, Löschjournal, SAF-Abwesenheit und Namensindex; gezieltes natives DELETE aktiv reserviert.",
-      "next": "Gezielte DELETE-Integration nicht doppeln; echte Nextcloud-Gegenläufe und öffentliche Übernahme prüfen, native Geräte-/Paketabnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7632676103",
-      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt. | 28 Commits/26 Dateidiffs auf main gelesen; 50 JVM und zwei TLS-Server, 33 JVM für Scheduler laut Codex, kein eigener Lauf. | 15 neue Codex-Kommentare gelesen; private Testmeldungen, keine eigene Ausführung oder neue main-Übernahme.",
-      "ownership": "Codex aktiv (7632676103), keine Doppelarbeit.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7632676103",
+      "status": "Tablet bedingte Aktualisierung/Löschung #1005 und Uploadplananzeige #1004 in main; Windows-Ordnerprüfung #1006 offen, Windows-Grant-Folge aktiv Codex.",
+      "next": "Keine Doppelarbeit am Windows-Grant; #1006 CI/Merge und Tablet native Abnahme sowie echte Server-/Geräteprüfung verfolgen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7634580878",
+      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt. | 28 Commits/26 Dateidiffs auf main gelesen; 50 JVM und zwei TLS-Server, 33 JVM für Scheduler laut Codex, kein eigener Lauf. | 15 neue Codex-Kommentare gelesen; private Testmeldungen, keine eigene Ausführung oder neue main-Übernahme. | PR #1004/#1005 merged, #1006 open; 28-Commit-Delta mit Tablet-Transport/Journal/Pass und Tests identifiziert. Windows-Folgeprüfung laut Codex wegen aktiver CI noch nicht gestartet. Kein eigener Lauf.",
+      "ownership": "Codex aktiv Windows-Konto-/Grant-Bindung; nicht doppeln.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7633861979",
       "review_date": "2026-12-11",
-      "review_main": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
+      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2284,13 +2294,13 @@
     {
       "number": 994,
       "priority": "P1",
-      "status": "Native Paketabnahme offen, kein zusätzlicher Quellfix belegt; #991 Quellfix in main.",
-      "next": "Auf autorisiertem Paketpaar echte Originalmedien auf Linux und Windows Direct/Store bei Webcam-Start/Stop bis SAVED/Readback/END prüfen; Replay und tatsächlichen Widerruf prüfen; keine automatische Installation.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/994 | https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7622273534",
-      "review_level": "Issue-Text und #991 Quell-Diff gelesen; kein eigener nativer Lauf.",
-      "ownership": "Codex-Folgeabnahme; vor neuer Arbeit Zuständigkeit frisch prüfen.",
+      "status": "Lesender Paketbelegprüfer #1007 in main; 52 Prüfertests grün. Native Ereigniserfassung fehlt; native Paketabnahme bewusst blockiert.",
+      "next": "Native Collector für Intent/Reader vor/nach ACK, Replay und echten Widerruf an autorisiertem Linux/Windows Direct/Store-Paar entwickeln bzw. koordinieren. Offline-Konsistenz nicht als Paketabnahme werten.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1007 | https://github.com/maik3531/Magnolie-Organizer/blob/c1e37727c8241102e1f6c8054413a8ef08a66ac0/docs/NOTES-WEBCAM-PAKETPRUEFUNG-994.md",
+      "review_level": "Merged PR #1007, Originaljob 150280116715: Ran 52 tests in 4.435s, OK. Dokumentation ausdrücklich native Erfassung nicht implementiert, Exit 3 trotz konsistenter Offlinebelege. Keine eigene Testausführung.",
+      "ownership": "Vor Collector-Folge aktuelle Zuständigkeit abgleichen.",
       "review_date": "2026-12-11",
-      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "title": "Paketabnahme: Notes-Medienauftrag bei Webcam-Start und -Stop auf Linux und Windows",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/994",
@@ -2979,6 +2989,7 @@
     }
   ],
   "open_prs": [
+    1006,
     966,
     965,
     963,
