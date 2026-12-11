@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+  "main": "04b09f62cb556c8d9bf653990191798d824a8938",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -95,24 +95,19 @@
       991
     ],
     "latest_main_delta": {
-      "from": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
-      "to": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
-      "commits": 2,
+      "from": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+      "to": "04b09f62cb556c8d9bf653990191798d824a8938",
+      "commits": 4,
       "metadata_changed": [
-        994,
+        992,
         973,
-        936,
-        915,
-        382
+        934,
+        156
       ],
-      "new_open_issues": [
-        994
-      ],
-      "removed_open_issues": [
-        991
-      ],
+      "new_open_issues": [],
+      "removed_open_issues": [],
       "merged_prs": [
-        993
+        995
       ],
       "new_open_prs": []
     }
@@ -282,20 +277,25 @@
       "number": 156,
       "title": "Native Online-Konten: Providerfähigkeiten und Google-Rückabgleich tatsächlich prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/156",
-      "updated": "2026-12-06T18:15:03Z",
-      "comments": 2,
+      "updated": "2026-12-11T14:58:10Z",
+      "comments": 4,
       "priority": "P1",
-      "status": "Weiterhin relevant – negative ECal-Schreibquittung in den Originalmethoden reproduziert; enger Korrekturpatch geprüft geliefert; tatsächlicher Google-Rückabgleich und native Rechte offen",
-      "next": "Teilpatch integriert prüfen: regulärer Sync mit negativer Quittung, Cursor, Tombstone, Jahrestag; reale GI-Bindung und unabhängiges Server-Rücklesen, EDS-Readonly-Rechte für Kalender und Adressbuch. #275/#290 nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7462318667",
+      "status": "Vorhandener ECal-Quittungs-Teilpatch weiterhin textanwendbar; integrierter Prüfstand mit acht positiven/negativen Fällen veröffentlicht, CI-Ergebnis offen.",
+      "next": "CI 48808064687 Original-Log und Rot/Grün auswerten, ggf. Fixture korrigieren. Native GI/Readonly/Google-Readback bleiben offen, #275/#290 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7624445783",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein zusätzlich anzuwendender Patch und kein neuer bestätigter Adapterfehler im Issue.",
         "remaining": "Konkrete installierte Anbieterquellen, Rechte, Save/Sync/Provider-Rücklesen; ursprünglicher Google-Rücksyncbericht bleibt unbestätigt."
       },
-      "review_level": "Aktueller Quell-/Methodenvergleich, 18/42 → 42/42 kontrollierte Python-Bedingungen; 3 Hunks auf beiden vollständigen Quellpins vorwärts/rückwärts geprüft; native Abnahme offen",
-      "ownership": "Eigener abgegrenzter Teilpatch geprüft übergeben; keine aktive Reservierung aus diesem Lauf",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/4a03cf20152503bcfb357de94e313663696840cc/patches/open-issue-review-2026-12-05/eds-calendar-write-156.patch"
+      "review_level": "3 eindeutige Hunks auf vollständigem main-Blob c2dbf38e vorwärts/rückwärts textgeprüft; 3 Lieferblobs rückgelesen; keine neue Laufzeitprüfung bestätigt.",
+      "ownership": "Eigene Teilreservierung 7624379628 bis CI-Auswertung aktiv.",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/4a03cf20152503bcfb357de94e313663696840cc/patches/open-issue-review-2026-12-05/eds-calendar-write-156.patch",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7624379628",
+      "review_candidate": "https://github.com/maik3531/Magnolie-Organizer/commit/5fd04c88db709e0cf1352034a95abd41e715fe85",
+      "review_date": "2026-12-11",
+      "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 161,
@@ -2004,23 +2004,23 @@
       "number": 934,
       "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
-      "updated": "2026-12-11T12:21:59Z",
-      "comments": 67,
+      "updated": "2026-12-11T14:50:36Z",
+      "comments": 68,
       "priority": "P1",
       "status": "Teilweise behoben; Windows-Archivnachweis CoreTests 601/601, Web 155/157 (#161); Notes Release-Unit 3/3 laut Codex; neue Folgebefunde #991/#992 reserviert.",
       "next": "Codex-Folgebefunde getrennt verfolgen; installierte Abnahme und verbleibende Zeit-/Capability-Verträge.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618399541 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618586063 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618614006 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620239981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620271202",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618399541 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618586063 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618614006 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620239981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620271202 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7624234554",
       "review_level": "Fremdnachweise aus Fachkommentaren, nicht selbst ausgeführt; zwei neue getrennte Webcam-Capability-Befunde.",
-      "ownership": "Codex aktiv, keine Parallelbearbeitung.",
+      "ownership": "Codex aktiv: allgemeiner Gerätestatus und getrennte Kennungsfreigabe bei ±1h.",
       "history": {
         "category": "new_active_codex",
         "patch": "Kein eigener Patch; #931 zuerst.",
         "remaining": "Geräteuhr-/Zeitzonen-/Zeitwechselmatrix über tatsächliche Schnittstellen und Plattformen."
       },
       "review_report": "983-pairing-parity-2026-12-11.md",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7619060097",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7624234554",
       "review_date": "2026-12-11",
-      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+      "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2248,17 +2248,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T13:50:51Z",
-      "comments": 9,
+      "updated": "2026-12-11T14:24:28Z",
+      "comments": 12,
       "priority": "P1",
-      "status": "Windows-Datei-DAV-Kontoprüfung #982 und Tablet #986 in main; teilweise behoben.",
-      "next": "Native Auswahl/Freigaben, Transfer/Löschung, Recovery und installierte Plattformabnahmen; macOS-Reservierung respektieren.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7617239720 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7620291154 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7621975675 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7622567506",
-      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test.",
-      "ownership": "Codex explizit für native macOS DAVAccountServiceTests reserviert.",
+      "status": "Windows #982, Tablet #986, macOS #995 in main; teilweise behoben, Intel XCTest 21/21 laut Codex.",
+      "next": "ARM-/installierte Abnahme, native Ordnerfreigaben, echter Originaltransfer und Recovery; Codex-Koordination.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7617239720 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7620291154 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7621975675 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7622567506 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7623504417",
+      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf.",
+      "ownership": "Mac-Kontoprüfung durch Codex übergeben, weitere Restarbeit koordinieren.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7622567506",
       "review_date": "2026-12-11",
-      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+      "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2266,15 +2266,15 @@
       "title": "Webcam-Aktivierung darf den laufenden persönlichen Verbindungsabgleich nicht entwerten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/992",
       "priority": "P1",
-      "status": "Neuer reproduzierter Linux-Quellbefund laut Codex: Webcam-only Capability-Revision entwertet laufenden persönlichen Verbindungsauftrag; Windows Quellverdacht.",
-      "next": "Eigenständige Webcam-Aushandlung und persönliche Reader-Autorität erhalten, reale Rechte-/Reader-/Buchänderungen weiterhin wirksam; native Windows/Notes/Paketprüfung.",
-      "review_level": "Issue-Text und Kommentare gelesen; Quellenbindung/Fremdreproduktion laut Codex, kein eigener Lauf.",
-      "updated": "2026-12-11T12:53:20Z",
-      "comments": 0,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/992",
+      "status": "Windows↔Notes V2-Originalreader bei ±1h und unveränderte Capability-Revision laut Codex 2/2; privater Stand, öffentliche Übernahme nicht belegt.",
+      "next": "Codex-Übernahme und native Direct/Store/Notes/Kameraabnahme getrennt verfolgen.",
+      "review_level": "Fremdberichte 12/12 Webcam-Parent, 2+2 Gruppen und gekoppelt 2/2; nicht selbst ausgeführt.",
+      "updated": "2026-12-11T14:50:18Z",
+      "comments": 5,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/992#issuecomment-7624162990 | https://github.com/maik3531/Magnolie-Organizer/issues/992#issuecomment-7624226190",
       "ownership": "Explizit Codex reserviert.",
       "review_date": "2026-12-11",
-      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+      "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
