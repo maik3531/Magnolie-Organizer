@@ -15,39 +15,65 @@ import org.json.JSONTokener
 
 class DavAccountException(val code: String) : Exception(code)
 
-/** Canonical native nextcloud.json metadata; no organizer records, source selections or passwords. */
-class DavAccountConfiguration(
-    val accountType: DavAccountType = DavAccountType.NEXTCLOUD,
+/** Canonical native nextcloud.json metadata; no organizer records or passwords. */
+class DavAccountConfiguration private constructor(
+    val accountType: DavAccountType,
     val davEnabled: Boolean,
-    val mailboxEnabled: Boolean = false,
+    val mailboxEnabled: Boolean,
     server: String,
-    user: String
+    user: String,
+    originals: Map<DavOriginalsDirection, DavOriginalsFolderGrant>
 ) {
+    constructor(accountType: DavAccountType = DavAccountType.NEXTCLOUD, davEnabled: Boolean,
+                mailboxEnabled: Boolean = false, server: String, user: String) :
+        this(accountType, davEnabled, mailboxEnabled, server, user, emptyMap())
+
     val identity: DavCredentialIdentity
     val server: String
     val user: String
+    internal val originals = originals.toMap()
     init {
-        if (server.toByteArray(Charsets.UTF_8).size > 4096 || accountType == DavAccountType.GENERIC_DAV && mailboxEnabled) invalidConfiguration()
+        if (server.toByteArray(Charsets.UTF_8).size > 4096 || accountType == DavAccountType.GENERIC_DAV && mailboxEnabled ||
+            !davEnabled && originals.isNotEmpty()) invalidConfiguration()
         identity = DavCredentialIdentity(server, user, accountType)
         this.server = identity.server.toASCIIString(); this.user = identity.username
     }
-    fun toCanonicalMap(): Map<String, Any> = linkedMapOf("kontoArt" to accountType.wireName,
-        "davAktiv" to davEnabled, "briefkastenAktiv" to mailboxEnabled, "server" to server, "benutzer" to user)
+    fun toCanonicalMap(): Map<String, Any> = linkedMapOf<String, Any>("kontoArt" to accountType.wireName,
+        "davAktiv" to davEnabled, "briefkastenAktiv" to mailboxEnabled, "server" to server, "benutzer" to user).apply {
+        if (originals.isNotEmpty()) {
+            put("originals", DavOriginalsDirection.entries.mapNotNull { direction ->
+                originals[direction]?.let { direction.wireName to it.record() }
+            }.toMap())
+        }
+    }
+
+    internal fun withOriginals(grants: Map<DavOriginalsDirection, DavOriginalsFolderGrant>) =
+        DavAccountConfiguration(accountType, davEnabled, mailboxEnabled, server, user, grants)
     override fun equals(other: Any?): Boolean = other is DavAccountConfiguration && toCanonicalMap() == other.toCanonicalMap()
     override fun hashCode(): Int = toCanonicalMap().hashCode()
     companion object {
         fun fromCanonicalMap(value: Map<String, Any?>): DavAccountConfiguration {
-            val keys = value.keys
+            val keys = value.keys - "originals"
             if (keys != setOf("aktiv", "server", "benutzer") &&
                 keys != setOf("davAktiv", "briefkastenAktiv", "server", "benutzer") &&
                 keys != setOf("kontoArt", "davAktiv", "briefkastenAktiv", "server", "benutzer")) invalidConfiguration()
             val type = if ("kontoArt" !in keys) DavAccountType.NEXTCLOUD else
                 DavAccountType.entries.firstOrNull { it.wireName == value["kontoArt"] } ?: invalidConfiguration()
             val legacy = "aktiv" in keys
-            return DavAccountConfiguration(type,
+            val account = DavAccountConfiguration(type,
                 value[if (legacy) "aktiv" else "davAktiv"] as? Boolean ?: invalidConfiguration(),
                 value[if (legacy) "aktiv" else "briefkastenAktiv"] as? Boolean ?: invalidConfiguration(),
                 value["server"] as? String ?: invalidConfiguration(), value["benutzer"] as? String ?: invalidConfiguration())
+            if (!value.containsKey("originals")) return account
+            if ("kontoArt" !in keys) invalidConfiguration()
+            val raw = when (val input = value["originals"]) {
+                is JSONObject -> input
+                is Map<*, *> -> JSONObject(input)
+                else -> invalidConfiguration()
+            }
+            return account.withOriginals(raw.keys().asSequence().associate { name ->
+                DavOriginalsDirection.parse(name) to DavOriginalsFolderGrant.parse(raw.optJSONObject(name) ?: invalidConfiguration())
+            })
         }
         private fun invalidConfiguration(): Nothing = throw DavAccountException("invalid_config")
     }
@@ -77,6 +103,7 @@ class DavAccountFileStore(
     private val checkpoint: (String) -> Unit = {},
     private val fileOps: StorageFileOps = NioStorageFileOps
 ) : DavAccountConfigurationStore {
+    private val maximumBytes = 65_536
     private val directory = fileOps.ensurePrivateDirectory(directory)
     private val syncDirectory = syncDirectory ?: fileOps::syncDirectory
     private val owner = fileOps.stat(this.directory)!!.owner
@@ -89,14 +116,14 @@ class DavAccountFileStore(
     private fun validateFile() {
         val info = fileOps.stat(file) ?: throw DavAccountException("invalid_config")
         if (!info.isRegular || info.owner != owner || info.links != 1L || info.mode and 0x3f != 0 ||
-            info.size !in 1..16_384) throw DavAccountException("invalid_config")
+            info.size !in 1..maximumBytes.toLong()) throw DavAccountException("invalid_config")
     }
     @Synchronized override fun read(): DavAccountConfiguration? {
         validateDirectory()
         if (fileOps.stat(file) == null) return null
         validateFile()
         try {
-            val data = fileOps.read(file, 16_384) ?: throw DavAccountException("invalid_config")
+            val data = fileOps.read(file, maximumBytes) ?: throw DavAccountException("invalid_config")
             val text = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(data)).toString()
             val tokener = JSONTokener(text)
             val parsed = tokener.nextValue() as? JSONObject ?: throw DavAccountException("invalid_config")
@@ -114,7 +141,7 @@ class DavAccountFileStore(
             syncDirectory(directory)
         } else {
             val bytes = JSONObject(configuration.toCanonicalMap()).toString().toByteArray(Charsets.UTF_8)
-            if (bytes.size > 16_384) throw DavAccountException("invalid_config")
+            if (bytes.size > maximumBytes) throw DavAccountException("invalid_config")
             val temporary = fileOps.temporary(directory, ".nextcloud-")
             try {
                 fileOps.writeAndSync(temporary, bytes, 16_384)
@@ -204,6 +231,15 @@ class DavAccountService(
             if (config == null) stream.writeBoolean(false) else {
                 stream.writeBoolean(true); field(config.accountType.wireName); stream.writeBoolean(config.davEnabled)
                 stream.writeBoolean(config.mailboxEnabled); field(config.server); field(config.user)
+                for (direction in DavOriginalsDirection.entries) {
+                    val grant = config.originals[direction]
+                    stream.writeBoolean(grant != null)
+                    if (grant != null) {
+                        field(grant.id); field(grant.tree); stream.writeBoolean(grant.applyDeletions)
+                        stream.writeInt(grant.remote.size)
+                        for (component in grant.remote) field(component)
+                    }
+                }
             }
             field(secret)
         }
@@ -251,25 +287,29 @@ class DavAccountService(
         if (snapshot().revision != previous.revision || sameIdentity && priorTarget != previous.secret) throw DavAccountException("conflict")
         val replacement = if (applicationPassword.isNotEmpty()) applicationPassword else if (clearPassword) null else priorTarget
         if (configuration.davEnabled && (replacement.isNullOrEmpty() || !sameIdentity && applicationPassword.isEmpty())) throw DavAccountException("app_password_missing")
+        val savedConfiguration = configuration.withOriginals(
+            if (configuration.davEnabled && sameIdentity && replacement == previous.secret)
+                previous.configuration.originals else emptyMap()
+        )
         try {
             if (applicationPassword.isNotEmpty()) credentials.write(target, applicationPassword)
             else if (clearPassword) credentials.delete(target)
-            this.configuration.replace(configuration)
+            this.configuration.replace(savedConfiguration)
             val readback = snapshot()
-            if (readback.configuration != configuration || readback.secret != replacement) throw DavAccountException("verification_failed")
+            if (readback.configuration != savedConfiguration || readback.secret != replacement) throw DavAccountException("verification_failed")
             if (oldIdentity != null && !sameIdentity) {
                 credentials.delete(oldIdentity)
                 if (credentials.read(oldIdentity) != null) throw DavAccountException("verification_failed")
             }
             val final = snapshot()
-            if (final.configuration != configuration || final.secret != replacement) throw DavAccountException("verification_failed")
+            if (final.configuration != savedConfiguration || final.secret != replacement) throw DavAccountException("verification_failed")
             epoch++
             cachedDiscovery = null
             return status(snapshot())
         } catch (error: Exception) {
             try {
                 val actual = this.configuration.read()
-                if (actual != previous.configuration && actual != configuration) throw DavAccountException("verification_failed")
+                if (actual != previous.configuration && actual != savedConfiguration) throw DavAccountException("verification_failed")
                 val currentTarget = credentials.read(target)
                 if (currentTarget != priorTarget && currentTarget != replacement) throw DavAccountException("verification_failed")
                 if (oldIdentity != null && !sameIdentity) {
@@ -312,8 +352,21 @@ class DavAccountService(
             config.accountType, bounded)
     }
 
-    internal fun verifyOriginalsFolder(expectedRevision: String, components: List<String>, cancellation: DavCancellation): java.net.URI {
+    internal class VerifiedOriginalsFolder internal constructor(
+        internal val owner: DavAccountService,
+        internal val revision: String,
+        components: List<String>,
+        val uri: java.net.URI,
+    ) {
+        internal val components = components.toList()
+    }
+
+    internal fun verifyOriginalsFolder(expectedRevision: String, components: List<String>, cancellation: DavCancellation): java.net.URI =
+        captureOriginalsFolder(expectedRevision, components, cancellation).uri
+
+    internal fun captureOriginalsFolder(expectedRevision: String, components: List<String>, cancellation: DavCancellation): VerifiedOriginalsFolder {
         cancellation.check()
+        val selected = components.toList()
         val before = synchronized(this) {
             val current = snapshot()
             if (current.revision != expectedRevision) throw DavAccountException("conflict")
@@ -326,10 +379,62 @@ class DavAccountService(
                 if (snapshot().revision != before.revision) throw DavAccountException("conflict")
             }
         }
-        val folder = checkedClient(before, ::requireCurrent).verifyFileCollection(components, cancellation)
+        val folder = checkedClient(before, ::requireCurrent).verifyFileCollection(selected, cancellation)
         cancellation.check()
         requireCurrent()
-        return folder
+        return VerifiedOriginalsFolder(this, expectedRevision, selected, folder)
+    }
+
+    @Synchronized internal fun saveOriginalsFolder(folder: VerifiedOriginalsFolder, direction: DavOriginalsDirection,
+        tree: String, applyDeletions: Boolean, permissionCurrent: () -> Boolean): DavAccountStatus {
+        val before = snapshot()
+        if (folder.owner !== this || folder.revision != before.revision) throw DavAccountException("conflict")
+        val account = before.configuration?.takeIf { it.davEnabled && !before.secret.isNullOrEmpty() }
+            ?: throw DavAccountException("not_active")
+        fun requirePermission() {
+            if (!permissionCurrent()) throw DavAccountException("file_tree_permission_missing")
+        }
+        requirePermission()
+        val old = account.originals[direction]
+        if (old?.matches(tree, folder.components, applyDeletions) == true) return status(before)
+        val selection = DavOriginalsFolderGrant.select(tree, folder.components, applyDeletions)
+        return replaceOriginals(before, account.withOriginals(account.originals + (direction to selection)), ::requirePermission)
+    }
+
+    @Synchronized internal fun revokeOriginalsFolder(expectedRevision: String, direction: DavOriginalsDirection): DavAccountStatus {
+        val before = snapshot()
+        if (before.revision != expectedRevision) throw DavAccountException("conflict")
+        val account = before.configuration ?: throw DavAccountException("not_active")
+        if (direction !in account.originals) return status(before)
+        return replaceOriginals(before, account.withOriginals(account.originals - direction)) {}
+    }
+
+    private fun replaceOriginals(before: Snapshot, wanted: DavAccountConfiguration, requireCurrent: () -> Unit): DavAccountStatus {
+        if (snapshot().revision != before.revision) throw DavAccountException("conflict")
+        requireCurrent()
+        try {
+            configuration.replace(wanted)
+            val after = snapshot()
+            if (after.configuration != wanted || after.secret != before.secret) throw DavAccountException("verification_failed")
+            requireCurrent()
+            epoch++
+            cachedDiscovery = null
+            return status(snapshot())
+        } catch (error: Exception) {
+            try {
+                val actual = snapshot()
+                if (actual.secret != before.secret || actual.configuration !in listOf(before.configuration, wanted))
+                    throw DavAccountException("verification_failed")
+                if (actual.configuration == wanted) configuration.replace(before.configuration)
+                val restored = snapshot()
+                if (restored.configuration != before.configuration || restored.secret != before.secret)
+                    throw DavAccountException("verification_failed")
+            } catch (_: Exception) {
+                poisoned = true; cachedDiscovery = null
+                throw DavAccountException("verification_failed")
+            }
+            throw error
+        }
     }
 
     fun discover(expectedRevision: String, cancellation: DavCancellation = DavCancellation()): DavAccountDiscovery {

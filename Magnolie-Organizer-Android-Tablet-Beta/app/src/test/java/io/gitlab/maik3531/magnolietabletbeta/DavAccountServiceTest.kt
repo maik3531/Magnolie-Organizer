@@ -207,6 +207,61 @@ class DavAccountServiceTest {
         assertFalse(changed.status().connectivityChecked)
     }
 
+    @Test fun originalsSelectionsAreIndependentDurableAndInvalidatedByCredentialReplacement() = directory { dir ->
+        val store = DavAccountFileStore(dir)
+        val credentials = AccountCredentialMemory()
+        val account = DavAccountConfiguration(DavAccountType.GENERIC_DAV, true, server = "https://cloud.example/cloud", user = "person")
+        val remote = listOf("Camera")
+        val reply = xml(row("/cloud/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+        var service = DavAccountService(store, credentials, BoundedHttpTransport { _, _ -> reply })
+        val configured = service.save(service.status().revision!!, account, "fixture-secret")
+        val proof = service.captureOriginalsFolder(configured.revision!!, remote, DavCancellation())
+        val upload = DavOriginalsDirection.PHOTO_UPLOAD
+        val download = DavOriginalsDirection.VIDEO_DOWNLOAD
+        val tree = "content://fixture.provider/tree/primary%3AMedia"
+        expect("file_tree_permission_missing") { service.saveOriginalsFolder(proof, upload, tree, true) { false } }
+        assertTrue(store.read()!!.originals.isEmpty())
+        val allowed = service.saveOriginalsFolder(proof, upload, tree, true) { true }
+        expect("conflict") { service.saveOriginalsFolder(proof, download, tree, false) { true } }
+        val fresh = service.captureOriginalsFolder(allowed.revision!!, remote, DavCancellation())
+        val dual = service.saveOriginalsFolder(fresh, download, tree, false) { true }
+        val originals = store.read()!!.originals
+        assertEquals(setOf(upload, download), originals.keys)
+        assertTrue(originals.getValue(upload).applyDeletions)
+        assertFalse(originals.getValue(download).applyDeletions)
+        assertNotEquals(originals.getValue(upload).id, originals.getValue(download).id)
+        assertFalse(dual.payload().values.any { it.toString().contains(tree) })
+
+        service = DavAccountService(DavAccountFileStore(dir), credentials)
+        assertEquals(originals, service.status().configuration!!.originals)
+        val saved = service.save(service.status().revision!!, account)
+        assertEquals(originals, saved.configuration!!.originals)
+        val single = service.revokeOriginalsFolder(saved.revision!!, upload)
+        assertEquals(mapOf(download to originals.getValue(download)), single.configuration!!.originals)
+        val rotated = service.save(single.revision!!, account, "different-secret")
+        assertTrue(rotated.configuration!!.originals.isEmpty())
+        assertTrue(store.read()!!.originals.isEmpty())
+    }
+
+    @Test fun permissionLostDuringGrantCommitRollsBackWithoutRevokingAnotherDirection() {
+        val store = AccountConfigurationMemory()
+        val reply = xml(row("/nextcloud/remote.php/dav/files/person/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+        val service = DavAccountService(store, AccountCredentialMemory(), BoundedHttpTransport { _, _ -> reply })
+        val initial = service.save(service.status().revision!!, config(), "fixture-secret")
+        val remote = listOf("Camera")
+        val tree = "content://fixture.provider/tree/primary%3ACamera"
+        val first = service.captureOriginalsFolder(initial.revision!!, remote, DavCancellation())
+        val saved = service.saveOriginalsFolder(first, DavOriginalsDirection.PHOTO_UPLOAD, tree, false) { true }
+        val second = service.captureOriginalsFolder(saved.revision!!, remote, DavCancellation())
+        var checks = 0
+        expect("file_tree_permission_missing") {
+            service.saveOriginalsFolder(second, DavOriginalsDirection.VIDEO_DOWNLOAD, tree, true) { ++checks < 3 }
+        }
+        assertEquals(3, checks)
+        assertEquals(saved.revision, service.status().revision)
+        assertEquals(saved.configuration!!.originals, store.value!!.originals)
+    }
+
     private fun directory(action: (File) -> Unit) {
         val dir = Files.createTempDirectory("dav-account-test").toFile()
         try { action(dir) } finally { dir.deleteRecursively() }
