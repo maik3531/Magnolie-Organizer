@@ -193,6 +193,16 @@ regulärer Schluss beim Erst- und Zweitstart nativ geprüft. Die gemeinsame
 Paketveröffentlichung wird separat in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113) verfolgt.
 [Paketabnahme in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810).
 
+## Android-Tablet – Datei-WebDAV-Kontoprüfung (#973)
+
+Die vorhandene Kontoprüfung kann bei fehlendem CalDAV/CardDAV einen reinen
+Datei-WebDAV-Ordner erkennen. Sie verlangt eine genaue HTTPS-Ordnerantwort ohne
+Weiterleitung und mit unveränderter Kontorevision. Die Tablet-Hosttests prüfen
+den Nextcloud-Dateiroot und den konfigurierten generischen Ordner, falsche
+Antworten und vorhandene Kalender-/Kontakte-Pfade. Die Kontoprüfung erteilt
+keine Medienfreigabe. Auswahl, Originaltransfer und installierte Abnahme
+bleiben offen.
+
 ## Desktop-Kalender – #903
 
 Identische Gedenktage erscheinen in der Tagesansicht einmal, auch wenn sie

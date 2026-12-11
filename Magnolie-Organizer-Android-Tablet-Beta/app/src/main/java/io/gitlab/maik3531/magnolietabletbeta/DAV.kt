@@ -153,7 +153,8 @@ class DavClient(
     }
 
     private fun request(method: String, uri: URI, body: ByteArray = byteArrayOf(), headers: Map<String, String> = emptyMap(),
-                        limit: Int = XML_LIMIT, expected: Set<Int>, cancellation: DavCancellation): Pair<BoundedHttpResponse, URI> {
+                         limit: Int = XML_LIMIT, expected: Set<Int>, cancellation: DavCancellation,
+                         allowRedirect: Boolean = true): Pair<BoundedHttpResponse, URI> {
         var target = sameOrigin(uri.toASCIIString())
         val authenticated = headers + mapOf("Authorization" to "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8)), "User-Agent" to "Magnolie-Organizer-Tablet/2.0.30")
         val started = System.nanoTime()
@@ -167,7 +168,7 @@ class DavClient(
             if (response.body.size > limit) throw DavException("response_too_large")
             if (response.status in 300..399) {
                 val location = response.headers["location"]
-                if (attempt != 0 || location == null) throw DavException("http_${response.status}", response.status)
+                if (!allowRedirect || attempt != 0 || location == null) throw DavException("http_${response.status}", response.status)
                 target = sameOrigin(location, target)
             } else {
                 when (response.status) {
@@ -186,6 +187,25 @@ class DavClient(
         val body = "<d:propfind xmlns:d=\"DAV:\" xmlns:c=\"$CAL\" xmlns:a=\"$CARD\"><d:prop>$properties</d:prop></d:propfind>"
         val (response, finalUri) = request("PROPFIND", uri, body.toByteArray(Charsets.UTF_8), mapOf("Depth" to depth, "Content-Type" to "application/xml; charset=utf-8"), expected = setOf(207), cancellation = cancellation)
         return DavXml.rows(response.body, strict = false) to finalUri
+    }
+
+    internal fun verifyFileRoot(cancellation: DavCancellation) {
+        val path = if (accountType == DavAccountType.NEXTCLOUD) {
+            if (username in setOf(".", "..") || username.any { it == '/' || it == '\\' })
+                throw DavException("invalid_configuration")
+            "/remote.php/dav/files/${encodeSegment(username)}/"
+        } else "/"
+        val root = sameOrigin(server.toASCIIString() + path)
+        val body = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
+        val (response, _) = request("PROPFIND", root, body.toByteArray(Charsets.UTF_8),
+            mapOf("Depth" to "0", "Content-Type" to "application/xml; charset=utf-8"),
+            expected = setOf(207), cancellation = cancellation, allowRedirect = false)
+        val row = DavXml.rows(response.body, strict = true, exactFileRoot = true).single()
+        val href = sameOrigin(row.href, root).toASCIIString()
+        val type = row.properties["$DAV|resourcetype"]
+        if (href !in setOf(root.toASCIIString(), root.toASCIIString().removeSuffix("/")) ||
+            type?.children?.singleOrNull()?.key != "$DAV|collection")
+            throw DavException("invalid_response")
     }
 
     fun home(kind: DavKind, cancellation: DavCancellation = DavCancellation()): URI {
@@ -340,7 +360,7 @@ private class DavNode(val key: String, val attributes: Map<String, String>) {
 }
 private class DavRow(val href: String, val properties: Map<String, DavNode>)
 private object DavXml {
-    fun rows(data: ByteArray, strict: Boolean): List<DavRow> {
+    fun rows(data: ByteArray, strict: Boolean, exactFileRoot: Boolean = false): List<DavRow> {
         if (data.size > DavClient.ITEM_LIMIT) throw DavException("response_too_large")
         val text = try {
             Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(data)).toString()
@@ -368,7 +388,10 @@ private object DavXml {
         if (root.key != "DAV:|multistatus") throw DavException("partial_multistatus")
         val responses = root.children.filter { it.key == "DAV:|response" }
         if (responses.size > DavClient.LIST_LIMIT) throw DavException("response_too_large")
+        if (exactFileRoot && responses.size != 1) throw DavException("invalid_response")
         return responses.map { response ->
+            if (exactFileRoot && response.children.count { it.key == "DAV:|href" } != 1)
+                throw DavException("invalid_response")
             val href = response.child("DAV:", "href")?.text.orEmpty()
             val status = response.child("DAV:", "status")?.text
             val propstats = response.children.filter { it.key == "DAV:|propstat" }
@@ -381,7 +404,10 @@ private object DavXml {
                 }
                 val prop = propstat.child("DAV:", "prop")
                 if (prop == null) { if (strict) throw DavException("partial_multistatus"); continue }
-                for (child in prop.children) props[child.key] = child
+                for (child in prop.children) {
+                    if (props.put(child.key, child) != null && exactFileRoot)
+                        throw DavException("invalid_response")
+                }
             }
             DavRow(href, props)
         }

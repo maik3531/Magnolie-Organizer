@@ -71,6 +71,73 @@ class DavAccountServiceTest {
         xml(row("/calendars/person/personal/", "<d:resourcetype><c:calendar/></d:resourcetype><d:displayname>Personal</d:displayname>")),
         xml(row("/.well-known/carddav", "<a:addressbook-home-set><d:href>/addressbooks/person/</d:href></a:addressbook-home-set>")),
         xml(row("/addressbooks/person/contacts/", "<d:resourcetype><a:addressbook/></d:resourcetype><d:displayname>Contacts</d:displayname>")))
+    private fun unavailableServices(type: DavAccountType): List<BoundedHttpResponse> =
+        List(if (type == DavAccountType.NEXTCLOUD) 6 else 4) { BoundedHttpResponse(404) }
+
+    @Test fun connectionTestAcceptsTheConfiguredFileCollectionWithoutCalendarOrContacts() {
+        val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        for ((type, path) in listOf(
+            DavAccountType.NEXTCLOUD to "/nextcloud/remote.php/dav/files/file%20owner/",
+            DavAccountType.GENERIC_DAV to "/nextcloud/"
+        )) {
+            val store = AccountConfigurationMemory().apply {
+                value = DavAccountConfiguration(type, true, server = "https://cloud.example/nextcloud", user = "file owner")
+            }
+            val credentials = AccountCredentialMemory().apply { items[store.value!!.identity.storageKey] = "fixture-secret" }
+            val transport = AccountTransportScript(*(unavailableServices(type) + xml(row(path, collection))).toTypedArray())
+            val service = DavAccountService(store, credentials, transport)
+            val revision = service.status().revision!!
+            val result = service.discover(revision)
+            assertTrue(result.reachable)
+            assertFalse(result.partial)
+            assertEquals("none", result.status.errorCode)
+            assertEquals(revision, result.status.revision)
+            assertTrue(result.status.calendars.isEmpty() && result.status.addressBooks.isEmpty())
+            val requests = transport.requests
+            assertEquals(unavailableServices(type).size + 1, requests.size)
+            assertTrue(requests.all { it.method == "PROPFIND" })
+            assertEquals("https://cloud.example$path", requests.last().uri.toASCIIString())
+            assertEquals("0", requests.last().headers["Depth"])
+            assertTrue(requests.last().body.toString(Charsets.UTF_8).contains("<d:resourcetype/>"))
+        }
+    }
+
+    @Test fun fileRootRejectsRedirectsWrongResourcesAndChangedAccounts() {
+        val type = DavAccountType.GENERIC_DAV
+        val store = AccountConfigurationMemory().apply {
+            value = DavAccountConfiguration(type, true, server = "https://cloud.example/nextcloud", user = "person")
+        }
+        val credentials = AccountCredentialMemory().apply { items[store.value!!.identity.storageKey] = "fixture-secret" }
+        val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        val valid = row("/nextcloud/", collection)
+        val invalidResponses = listOf(
+            BoundedHttpResponse(200, body = xml(valid).body),
+            BoundedHttpResponse(307, mapOf("Location" to "/different/")),
+            xml(row("/different/", collection)),
+            xml(row("https://other.example/nextcloud/", collection)),
+            xml(row("/nextcloud/", "<d:resourcetype/>")),
+            xml(valid + row("/different/", collection)),
+            xml(valid.replace("</d:href>", "</d:href><d:href>/different/</d:href>")),
+            xml(row("/nextcloud/", collection + collection))
+        )
+        for (invalid in invalidResponses) {
+            val transport = AccountTransportScript(*(unavailableServices(type) + invalid).toTypedArray())
+            val service = DavAccountService(store, credentials, transport)
+            assertFalse(service.discover(service.status().revision!!).reachable)
+            assertEquals(5, transport.requests.size)
+        }
+        val source = AccountTransportScript(*(unavailableServices(type) + xml(valid)).toTypedArray())
+        val service = DavAccountService(store, credentials, BoundedHttpTransport { request, cancellation ->
+            source.send(request, cancellation).also {
+                if (source.requests.size == 5)
+                    store.value = DavAccountConfiguration(type, true, server = "https://other.example", user = "person")
+            }
+        })
+        val before = service.status().revision!!
+        expect("conflict") { service.discover(before) }
+        assertFalse(service.status().connectivityChecked)
+    }
+
     private fun directory(action: (File) -> Unit) {
         val dir = Files.createTempDirectory("dav-account-test").toFile()
         try { action(dir) } finally { dir.deleteRecursively() }
