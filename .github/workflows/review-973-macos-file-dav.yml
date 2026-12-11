@@ -22,7 +22,7 @@ jobs:
       - name: Verify the exact product source and CI-only difference
         run: |
           set -euo pipefail
-          expected=8d5bdaa9f03b5094df744953478b1a1290813226
+          expected=39d871f33695fd9bf9cf39df5558cb46d244e39e
           git merge-base --is-ancestor "$expected" HEAD
           test "$(git diff --name-only "$expected" HEAD)" = .github/workflows/review-973-macos-file-dav.yml
       - name: Verify existing macOS account behavior and file-only collections
