@@ -268,7 +268,10 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                             throw error
                         }
                     }
-                    val staged = if (record.phase == Phase.STAGED) record else stage(record, assemble)
+                    val staged = if (record.phase == Phase.STAGED) record else {
+                        requireWrite()
+                        stage(record, assemble)
+                    }
                     var moveETag: String? = null
                     val actual = try {
                         val stage = remote(staged.id)

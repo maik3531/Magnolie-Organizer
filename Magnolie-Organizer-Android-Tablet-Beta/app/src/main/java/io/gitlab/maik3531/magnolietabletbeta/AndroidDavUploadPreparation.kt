@@ -95,14 +95,15 @@ internal object AndroidDavUploadPreparation {
             DavAccountType.GENERIC_DAV -> {
                 val selected = account.genericOriginalsUpload(direction, candidate.name, cancellation, grantId, ::hasPermission)
                 val source = source(context, trees, candidate, cancellation, selected.requireCurrent)
-                journal(context).publishNew(source.scope, source.original, cancellation, source.requireWrite, selected.stage)
+                journal(context).publishWithUpdates(source.scope, source.original, cancellation, selected.requireCurrent,
+                    source.requireWrite, selected.stage)
             }
             DavAccountType.NEXTCLOUD -> {
                 val selected = account.nextcloudOriginalsUpload(direction, candidate.name, cancellation, grantId, ::hasPermission)
                 val source = source(context, trees, candidate, cancellation, selected.requireCurrent)
                 val journals = nextcloudJournals(context)
                 journals.publication.publishNextcloud(source.scope, source.original, cancellation, selected.requireCurrent,
-                    source.requireWrite, journals.chunks) { id -> selected.upload(id, source.original.size) }
+                    source.requireWrite, journals.chunks, allowReplacement = true) { id -> selected.upload(id, source.original.size) }
             }
         }
     }

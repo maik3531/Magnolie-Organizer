@@ -395,8 +395,10 @@ class DavUploadJournalTest {
             var value = changed
             val source = DavGenericUploadStage.Original.capture({}) { read -> value.byteInputStream().use(read) }
             tls.queueReplacement(changed, priorTag)
+            var writeChecks = 0
             val error = assertThrows(DavAccountException::class.java) {
-                reader.publishWithUpdates(scope, source, DavCancellation(), {}, { value = "later original" }, remote)
+                reader.publishWithUpdates(scope, source, DavCancellation(), {},
+                    { if (++writeChecks == 2) value = "later original" }, remote)
             }
             assertEquals("dav_original_source_changed", error.code)
             val requests = List(20) { tls.take() }
