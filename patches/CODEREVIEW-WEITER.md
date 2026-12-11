@@ -1,3 +1,15 @@
+## 11.12.2026 – Linux-Paarungsfortsetzung in main, #272 Vertrauensgrenze
+
+Main `b4e12c4e37eb6bb0aae7b2e766820285fd86a912` (+4 Commits, #984/#985). 109 offene Fachissues und 10 PRs; beide REST-Seiten vollständig gegen Vorinventar abgeglichen, Mitgliedschaft unverändert. Neue #983 zwischen den Läufen eröffnet und durch Codex geschlossen; in closed_followups erfasst. Metadaten geändert: #934, #950, #973. 17 Releases/Assets erneut geprüft: Desktop Linux/Windows/KDE/Handbuch v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Mac/Tablet Beta 1.0.1 in demselben Release; Notes 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, Quelltag notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`; F-Droid 1.0.21, genaue Quellbindung offen, Store/Play nicht verifiziert. 
+
+- #983/#934: [Quell-/Plattformabgleich](open-issue-review-2026-12-05/983-pairing-parity-2026-12-11.md); #984/985 tatsächlich in main. Verweigernder lokaler Grant-Nullzustand lesbar, Wire positiv; neue Linux-Pending-Frist bootmonoton. 5 bzw. 9 Hostfälle laut Codex; GUI-Folge 41/41 und beide Renderer laut Codex, Windows vorbereitet. Windows/Notes besitzen abweichende Speicher-/Wanduhrverträge; kein identischer Linux-Ladefehler belegt. Installierter Nachweis #950 offen. Keine konkurrierende Arbeit.
+- #973: #982 offen/konfliktfrei; Android-Tablet 42/42 JVM/HTTPS laut Codex, keine installierte Abnahme/Medienfreigabe. Keine parallele Implementierung.
+- #272: [Vertrauensgrenzen-Quellabgleich](open-issue-review-2026-12-05/272-trust-boundary-2026-12-11.md); tatsächlicher Direct-Herausgeber und Store-Paketidentität gemäß #647 noch nicht belegt. Kein unsicherer Signatur-/Publisher-Fallback. Vorherigen Staging-Prüflog unter b51601a0 rückgelesen. Kein neuer Produktpatch, keine neuen Tests. Nächster freier Schritt: unabhängig autorisierte Identitätsquelle und Assembly-Ressourcenbindung vor Staging konkretisieren, dann Aufrufer, Aktivierung/Rückfall und kumulativer Test; Zuständigkeit frisch prüfen. Unabhängige offene Aufgaben bei blockierter Signaturabnahme vorziehen.
+
+[Inventar](open-issue-review-2026-12-05/issues.json). Vollständige fachliche Einzelprüfung/Patchversorgung weiterhin nicht erreicht. Kein main-Merge, Release, neue Automation oder Schließung durch diesen Lauf.
+
+---
+
 ## 11.12.2026 – #272 Staging-Bindungs-Teilpatch nativ bestätigt
 
 CI 48749608578/149861779660 auf 4bf97b781580a8eac6e0cf2e5b7d1e961d35e319 completed/success, exakten Checkout und Original-Log gelesen; tatsächliche Git-Anwendung/Rücknahme/Diff success, CoreTests- und Produktbuild je 0 Compilerwarnungen/0 Fehler, echter Marker '272 BOUND STAGING PASS: descriptor schema/duplicate/hash, valid/no-op/new generation, provider/bridge mutation, extra/duplicate member, late rejection, account preservation', Guard 48749608573 2/2 success. Separater Runner-Hinweis auf Node-20-Actions-Deprecation. Synthetische unabhängige Erwartung, kein regulärer Produktaufrufer oder tatsächliche Direct-/Store-Authentifizierung, kein Add-on-Code/echte Konten/Registrierung, keine installierte Abnahme.
