@@ -1,0 +1,84 @@
+name: Review 947 tablet Gradle JVM only
+on:
+  push:
+    branches: ['review/947-tablet-gradle-20261212']
+    paths: ['.github/workflows/review-947-tablet.yml', 'patches/review-947-tablet-20261212/**']
+permissions:
+  contents: read
+jobs:
+  tablet-jvm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MAGNOLIE_JS_RUNTIME: node
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Apply exact reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "2e673c7cb663b0c5ebbf45c32e08b75990761732"
+          echo '1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126  patches/review-947-tablet-20261212/947-roundtrip-current.patch' | sha256sum -c
+          git apply --check 'patches/review-947-tablet-20261212/947-roundtrip-current.patch'
+          git apply 'patches/review-947-tablet-20261212/947-roundtrip-current.patch'
+          git apply --reverse --check 'patches/review-947-tablet-20261212/947-roundtrip-current.patch'
+          git diff --check
+          git diff --name-only
+      - name: Prepare the documented bounded tablet test environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gettext openjdk-21-jdk-headless libvirt-daemon-system libvirt-clients acl
+          sudo systemctl start libvirtd
+          sudo setfacl -m "u:$(id -un):rw" /run/libvirt/libvirt-sock
+          echo 'JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64' >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          timeout 600 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+          npm install --prefix .ci-js --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          echo "NODE_PATH=$GITHUB_WORKSPACE/.ci-js/node_modules" >> "$GITHUB_ENV"
+          (cd magnolie-organizer; mkdir -p web/i18n; while read -r language; do python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"; done < po/LINGUAS)
+          mkdir -p /tmp/opencode "$GITHUB_WORKSPACE/../Test-VMs-20260912" "$HOME/.local/share/magnolie-testing/vms/rebuild-20260912"
+          mkdir -p Magnolie-Organizer-Android-Tablet-Beta/artifacts
+          sudo loginctl enable-linger "$(id -un)"
+          sudo systemctl start "user@$(id -u).service"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+      - name: Regular tablet Gradle unit tests (no APK or signing)
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/build-beta.sh --readiness
+          systemd-run --user --wait --pipe --collect \
+            --setenv="MAGNOLIE_JS_RUNTIME=$MAGNOLIE_JS_RUNTIME" \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" \
+            --setenv="NODE_PATH=$NODE_PATH" --setenv="JAVA_HOME=$JAVA_HOME" --setenv="GRADLE_USER_HOME=$HOME/.gradle" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=570 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B tools/offline-checks.py --jvm --online </dev/null
+      - name: Report exact ICS test counts
+        if: always()
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          paths = list(Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          print("Gradle XML files:", len(paths))
+          for path in paths:
+              if "ICalendarImportTest" in path.name or "ICalendarExportTest" in path.name:
+                  root=ET.parse(path).getroot()
+                  print(path.name, root.attrib)
+                  for case in root.findall("testcase"):
+                      if "marked" in case.attrib.get("name", ""):
+                          print(ET.tostring(case, encoding="unicode"))
+          PY
