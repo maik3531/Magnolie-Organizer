@@ -381,6 +381,98 @@ class DAVTest {
         assertEquals(3, methods.count { it == "MOVE" })
     }
 
+    @Test fun replacementUsesTaggedSourceAndDestinationAfterVerifyingBothOriginals() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val id = java.util.UUID.randomUUID()
+        val stage = client.genericUploadStage(listOf("Photos"), id, transport) {}
+        val name = "image proof.jpg"
+        val old = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val updated = DavGenericUploadStage.Original.capture({}) { read -> "modified".byteInputStream().use(read) }
+        val previousTag = "\"prior\""
+        val stageTag = "\"stage\""
+        val resultTag = "\"updated\""
+        val scope = DavUploadJournal.Scope("1".repeat(32), DavOriginalsDirection.PHOTO_UPLOAD, name,
+            "content://fixture.provider/tree/chosen/document/image")
+        val previous = DavUploadJournal.AcknowledgedVersion(scope, java.util.UUID.randomUUID(), old.size, old.sha256, previousTag)
+        fun offer(tag: String, content: String) {
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", content.length).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody(content))
+        }
+        offer(stageTag, "modified")
+        offer(previousTag, "original")
+        tls.server.enqueue(MockResponse().setResponseCode(204).setHeader("ETag", resultTag))
+        tls.server.enqueue(MockResponse().setResponseCode(404))
+        offer(resultTag, "modified")
+        val actual = stage.replaceOwned(previous, updated, stageTag, DavCancellation(),
+            moveAcknowledged = { assertEquals(resultTag, it); assertEquals(5, tls.server.requestCount) }) {
+            assertEquals(4, tls.server.requestCount)
+        }
+        assertEquals(resultTag, actual)
+        val requests = List(8) { tls.server.takeRequest(2, TimeUnit.SECONDS)!! }
+        val source = tls.uri("/account/Photos/.magnolie-upload-$id.part").toASCIIString()
+        val target = tls.uri("/account/Photos/image%20proof.jpg").toASCIIString()
+        val move = requests.single { it.method == "MOVE" }
+        assertEquals(URI(source).rawPath, move.path)
+        assertEquals(target, move.getHeader("Destination"))
+        assertEquals("T", move.getHeader("Overwrite"))
+        assertEquals(stageTag, move.getHeader("If-Match"))
+        assertEquals("<$source> ([$stageTag]) <$target> ([$previousTag])", move.getHeader("If"))
+        assertEquals(listOf(stageTag, previousTag, resultTag), requests.filter { it.method == "GET" }.map { it.getHeader("If-Match") })
+    }
+
+    @Test fun replacementDoesNotSendMoveForAnUnusableTagOrDifferentSameLengthPredecessor() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
+        val old = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val updated = DavGenericUploadStage.Original.capture({}) { read -> "modified".byteInputStream().use(read) }
+        val scope = DavUploadJournal.Scope("1".repeat(32), DavOriginalsDirection.PHOTO_UPLOAD, "image.jpg",
+            "content://fixture.provider/tree/chosen/document/image")
+        val stageTag = "\"stage\""
+        val priorTag = "\"prior\""
+        fun replace(tag: String) = stage.replaceOwned(
+            DavUploadJournal.AcknowledgedVersion(scope, java.util.UUID.randomUUID(), old.size, old.sha256, tag),
+            updated, stageTag, DavCancellation(), moveAcknowledged = { fail("Unexpected MOVE reply") }) {
+            fail("Unexpected write-ahead transition")
+        }
+        expect("dav_original_etag_unavailable") { replace("\"reject]tag\"") }
+        assertEquals(0, tls.server.requestCount)
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", updated.size).setHeader("ETag", stageTag))
+        tls.server.enqueue(MockResponse().setHeader("ETag", stageTag).setBody("modified"))
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", old.size).setHeader("ETag", priorTag))
+        tls.server.enqueue(MockResponse().setHeader("ETag", priorTag).setBody("falsifie"))
+        expect("dav_original_changed") { replace(priorTag) }
+        assertEquals(4, tls.server.requestCount)
+        assertEquals(listOf("HEAD", "GET", "HEAD", "GET"), List(4) { tls.server.takeRequest(2, TimeUnit.SECONDS)!!.method })
+    }
+
+    @Test fun replacementDoesNotRepeatMoveOrAcknowledgeARejectedPrecondition() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
+        val old = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val update = DavGenericUploadStage.Original.capture({}) { read -> "modified".byteInputStream().use(read) }
+        val scope = DavUploadJournal.Scope("1".repeat(32), DavOriginalsDirection.PHOTO_UPLOAD, "image.jpg",
+            "content://fixture.provider/tree/chosen/document/image")
+        val stageTag = "\"stage\""
+        val priorTag = "\"prior\""
+        for ((content, tag) in listOf("modified" to stageTag, "original" to priorTag)) {
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", content.length).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody(content))
+        }
+        tls.server.enqueue(MockResponse().setResponseCode(412))
+        val prior = DavUploadJournal.AcknowledgedVersion(scope, java.util.UUID.randomUUID(), old.size, old.sha256, priorTag)
+        expect("dav_original_move_rejected", 412) {
+            stage.replaceOwned(prior, update, stageTag, DavCancellation(), moveAcknowledged = { fail("Unexpected ACK") }) {
+                assertEquals(4, tls.server.requestCount)
+            }
+        }
+        val requests = List(5) { tls.server.takeRequest(2, TimeUnit.SECONDS)!! }
+        assertEquals(listOf("HEAD", "GET", "HEAD", "GET", "MOVE"), requests.map { it.method })
+        assertEquals(5, tls.server.requestCount)
+    }
+
     @Test fun nextcloudChunkCollectionBindsSelectedAccountDestinationAndLongByteOffsets() {
         val transport = DavScriptTransport(BoundedHttpResponse(404), BoundedHttpResponse(201))
         val id = java.util.UUID.fromString("6d73065c-3df4-4a5d-82e8-d46d95239189")
