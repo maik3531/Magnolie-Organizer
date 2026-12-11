@@ -1,0 +1,34 @@
+# Original-Logauszug (ANSI/CR entfernt; Auswahl relevanter Zeilen)
+Run 48749608578; Job 149861779660; Review 4bf97b781580a8eac6e0cf2e5b7d1e961d35e319
+Quelle https://github.com/maik3531/Magnolie-Organizer/actions/runs/48749608578/job/149861779660
+GitHub API Job: completed/success
+Set up job: completed/success
+Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262: completed/success
+Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9: completed/success
+Exact source and staging patch: completed/success
+Compile and run bound actual profile staging: completed/success
+Reverse patch and verify original files: completed/success
+Post Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9: completed/success
+Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262: completed/success
+Complete job: completed/success
+Guard 48749608573: windows-update: success; storage: success
+
+2026-12-11T08:58:05.7430285Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +4bf97b781580a8eac6e0cf2e5b7d1e961d35e319:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-11T08:58:11.0215293Z  * [new ref]         4bf97b781580a8eac6e0cf2e5b7d1e961d35e319 -> origin/review/272-negative-wire-start-20261209
+2026-12-11T08:58:12.8456301Z 4bf97b781580a8eac6e0cf2e5b7d1e961d35e319
+2026-12-11T08:58:44.0363783Z git -c core.autocrlf=false -c core.eol=lf apply --check $patch
+2026-12-11T08:58:44.0364426Z git -c core.autocrlf=false -c core.eol=lf apply $patch
+2026-12-11T08:59:30.6895573Z Build succeeded.
+2026-12-11T08:59:30.6895916Z     0 Warning(s)
+2026-12-11T08:59:30.6896139Z     0 Error(s)
+2026-12-11T08:59:36.6299328Z 272 BOUND STAGING PASS: descriptor schema/duplicate/hash, valid/no-op/new generation, provider/bridge mutation, extra/duplicate member, late rejection, account preservation
+2026-12-11T08:59:59.2534698Z Build succeeded.
+2026-12-11T08:59:59.2537232Z     0 Warning(s)
+2026-12-11T08:59:59.2540086Z     0 Error(s)
+2026-12-11T08:59:59.4320606Z ##[group]Run git -c core.autocrlf=false -c core.eol=lf apply --reverse --check 'patches/review-272-negative-wire-start-20261209/GENERATION-BOUND-STAGING.patch'
+2026-12-11T08:59:59.4322163Z git -c core.autocrlf=false -c core.eol=lf apply --reverse --check 'patches/review-272-negative-wire-start-20261209/GENERATION-BOUND-STAGING.patch'
+2026-12-11T08:59:59.4325071Z git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/GENERATION-BOUND-STAGING.patch'
+2026-12-11T08:59:59.4326417Z git diff --exit-code
+2026-12-11T09:00:03.4004843Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+Grenzen: kontrollierte Test-Erwartung, synthetische Profil-/XPI-Fixtures, kein authentifizierter Produktaufrufer, kein Add-on-Start oder echtes Konto, keine installierte Abnahme.
