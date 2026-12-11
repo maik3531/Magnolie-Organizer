@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   dav-account:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 18
     defaults:
       run:
@@ -18,12 +18,12 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Verify the exact product source and CI-only difference
         run: |
           set -euo pipefail
           expected=8d5bdaa9f03b5094df744953478b1a1290813226
-          test "$(git rev-parse HEAD^)" = "$expected"
+          git merge-base --is-ancestor "$expected" HEAD
           test "$(git diff --name-only "$expected" HEAD)" = .github/workflows/review-973-macos-file-dav.yml
       - name: Verify existing macOS account behavior and file-only collections
         working-directory: Magnolie-Organizer-macOS-Beta
@@ -31,6 +31,7 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "12.7"
         run: |
           set -euo pipefail
+          test "$(uname -m)" = x86_64
           swift --version
           log="$RUNNER_TEMP/973-dav-account.log"
           swift test -c release --jobs 2 --filter DAVAccountServiceTests 2>&1 | tee "$log"
