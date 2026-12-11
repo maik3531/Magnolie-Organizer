@@ -320,6 +320,21 @@ public actor DAVAccountService {
         if let secret { try credentials.write(secret, for: identity) }
         else { try credentials.delete(for: identity) }
     }
+
+    // Account-relative collection admission for native file-folder setup.
+    // This verifies the server only; it does not select or persist a local folder.
+    func verifyFileCollection(_ components: [String], expectedRevision: String) async throws {
+        let before = try snapshot()
+        guard before.revision == expectedRevision else { throw DAVAccountError.conflict }
+        guard let configuration = before.configuration, configuration.davAktiv else { throw DAVAccountError.notActive }
+        guard let secret = before.secret, !secret.isEmpty else { throw DAVAccountError.missingPassword }
+        let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: secret,
+            accountType: configuration.kontoArt, transport: transport)
+        try await client.verifyFileCollection(components)
+        try Task.checkCancellation()
+        guard try snapshot().revision == expectedRevision else { throw DAVAccountError.conflict }
+    }
+
     public func discover(expectedRevision: String) async throws -> DAVAccountDiscovery {
         let before = try snapshot()
         guard before.revision == expectedRevision else { throw DAVAccountError.conflict }

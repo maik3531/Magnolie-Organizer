@@ -175,6 +175,86 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertFalse(current.connectivityChecked)
     }
 
+    func testSelectedFileCollectionUsesOnlyTheSavedAccount() async throws {
+        let paths: [(DAVAccountType, String)] = [
+            (.nextcloud, "/nextcloud/remote.php/dav/files/file%20owner/Photos/K%C3%B6ln/"),
+            (.genericDAV, "/nextcloud/Photos/K%C3%B6ln/")
+        ]
+        let collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        for (type, path) in paths {
+            let config = try DAVAccountConfiguration(kontoArt: type, davAktiv: true, server: "https://cloud.example/nextcloud", benutzer: "file owner")
+            let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
+            store.value = config
+            credentials.items[try config.identity.storageKey] = "fixture-secret"
+            let transport = AccountScriptTransport([accountXML(accountRow(String(path.dropLast()), collection))])
+            let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+            let initial = await service.status()
+            let revision = try XCTUnwrap(initial.revision)
+            let selection = ["Photos", "Köln"]
+            await expect(.conflict) { try await service.verifyFileCollection(selection, expectedRevision: "stale") }
+            for invalid in [["Photos", ".."], ["https://other.example/"], ["Photos", ""]] {
+                do {
+                    try await service.verifyFileCollection(invalid, expectedRevision: revision)
+                    XCTFail("Accepted invalid account-relative components")
+                } catch let error as DAVError {
+                    XCTAssertEqual(error, .resourceScopeRejected)
+                }
+            }
+            try await service.verifyFileCollection(selection, expectedRevision: revision)
+            let request = await transport.lastRequest()
+            let count = await transport.requestCount()
+            let current = await service.status()
+            XCTAssertEqual(count, 1)
+            XCTAssertEqual(request?.url.absoluteString, "https://cloud.example" + path)
+            XCTAssertEqual(request?.method, "PROPFIND")
+            XCTAssertEqual(request?.headers["Depth"], "0")
+            XCTAssertEqual(current.revision, revision)
+            XCTAssertFalse(current.connectivityChecked)
+        }
+    }
+
+    func testSelectedFileCollectionRejectsAliasedRepliesAndLateAccountChanges() async throws {
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/nextcloud", benutzer: "person")
+        let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
+        store.value = config
+        credentials.items[try config.identity.storageKey] = "fixture-secret"
+        let selection = ["Photos", "Köln"]
+        let path = "/nextcloud/Photos/K%C3%B6ln/"
+        let collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        let valid = accountRow(path, collection)
+        let rejected = [
+            BoundedHTTPResponse(status: 307, headers: ["Location": path]),
+            accountXML(accountRow("/nextcloud/Photos/Ko%CC%88ln/", collection)),
+            accountXML(accountRow("/nextcloud/Photos/%2E%2E/Photos/K%C3%B6ln/", collection)),
+            accountXML(accountRow("https://other.example" + path, collection)),
+            accountXML(accountRow(path, "<d:resourcetype/>")),
+            accountXML(valid + accountRow(path + "child/", collection))
+        ]
+        for response in rejected {
+            let transport = AccountScriptTransport([response])
+            let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+            let initial = await service.status()
+            do {
+                try await service.verifyFileCollection(selection, expectedRevision: XCTUnwrap(initial.revision))
+                XCTFail("Accepted a different or ambiguous file collection")
+            } catch is DAVError {}
+            let count = await transport.requestCount()
+            XCTAssertEqual(count, 1)
+        }
+
+        let transport = AccountScriptTransport([accountXML(valid)])
+        let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+        let initial = await service.status()
+        let revision = try XCTUnwrap(initial.revision)
+        await transport.beforeReply(1) {
+            let replacement = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://other.example", benutzer: "person")
+            _ = try await service.save(expectedRevision: revision, configuration: replacement, applicationPassword: "replacement-secret")
+        }
+        await expect(.conflict) { try await service.verifyFileCollection(selection, expectedRevision: revision) }
+        let count = await transport.requestCount()
+        XCTAssertEqual(count, 1)
+    }
+
     func testCanonicalConfigurationAndLegacyShapesRejectSecretsAndWrongTypes() throws {
         let configuration = try configuration()
         XCTAssertEqual(try DAVAccountConfiguration(dictionary: configuration.dictionary), configuration)
