@@ -47,12 +47,17 @@ private actor AccountScriptTransport: BoundedHTTPTransport {
     private var entered = false
     private var enteredWaiter: CheckedContinuation<Void, Never>?
     private var releaseWaiter: CheckedContinuation<Void, Never>?
+    private var replyBarrier: (index: Int, action: @Sendable () async throws -> Void)?
     init(_ replies: [BoundedHTTPResponse], gate: Bool = false) { self.replies = replies; self.gate = gate }
     func send(_ request: BoundedHTTPRequest) async throws -> BoundedHTTPResponse {
         requests.append(request)
         if gate && requests.count == 1 {
             entered = true; enteredWaiter?.resume(); enteredWaiter = nil
             await withCheckedContinuation { releaseWaiter = $0 }
+        }
+        if let replyBarrier = replyBarrier, replyBarrier.index == requests.count {
+            self.replyBarrier = nil
+            try await replyBarrier.action()
         }
         guard !replies.isEmpty else { throw DAVError.invalidResponse }
         return replies.removeFirst()
@@ -62,6 +67,8 @@ private actor AccountScriptTransport: BoundedHTTPTransport {
     }
     func release() { releaseWaiter?.resume(); releaseWaiter = nil }
     func requestCount() -> Int { requests.count }
+    func lastRequest() -> BoundedHTTPRequest? { requests.last }
+    func beforeReply(_ index: Int, _ action: @escaping @Sendable () async throws -> Void) { replyBarrier = (index, action) }
 }
 
 final class DAVAccountServiceTests: XCTestCase {
@@ -96,6 +103,78 @@ final class DAVAccountServiceTests: XCTestCase {
          accountXML(accountRow("/.well-known/carddav", "<a:addressbook-home-set><d:href>/addressbooks/person/</d:href></a:addressbook-home-set>")),
          accountXML(accountRow("/addressbooks/person/contacts/", "<d:resourcetype><a:addressbook/></d:resourcetype><d:displayname>Contacts</d:displayname>"))]
     }
+
+    private func unavailableServices(_ type: DAVAccountType) -> [BoundedHTTPResponse] {
+        Array(repeating: BoundedHTTPResponse(status: 404), count: type == .nextcloud ? 6 : 4)
+    }
+
+    func testConnectionRecognizesOnlyTheConfiguredFileCollection() async throws {
+        let collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        let roots: [(DAVAccountType, String)] = [
+            (.nextcloud, "/nextcloud/remote.php/dav/files/file%20owner/"), (.genericDAV, "/nextcloud/")
+        ]
+        for (type, path) in roots {
+            let config = try DAVAccountConfiguration(kontoArt: type, davAktiv: true, server: "https://cloud.example/nextcloud", benutzer: "file owner")
+            let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
+            store.value = config
+            credentials.items[config.identity.storageKey] = "fixture-secret"
+            let transport = AccountScriptTransport(unavailableServices(type) + [accountXML(accountRow(path, collection))])
+            let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+            let before = await service.status()
+            let result = try await service.discover(expectedRevision: XCTUnwrap(before.revision))
+            XCTAssertTrue(result.reachable); XCTAssertFalse(result.partial)
+            XCTAssertEqual(result.status.errorCode, "none")
+            XCTAssertEqual(result.status.revision, before.revision)
+            XCTAssertTrue(result.status.calendars.isEmpty && result.status.addressBooks.isEmpty)
+            let count = await transport.requestCount()
+            let last = await transport.lastRequest()
+            XCTAssertEqual(count, unavailableServices(type).count + 1)
+            XCTAssertEqual(last?.url.absoluteString, "https://cloud.example" + path)
+            XCTAssertEqual(last?.method, "PROPFIND")
+            XCTAssertEqual(last?.headers["Depth"], "0")
+        }
+    }
+
+    func testFileRootRejectsRedirectsWrongResourcesAndChangedAccounts() async throws {
+        let type: DAVAccountType = .genericDAV
+        let config = try DAVAccountConfiguration(kontoArt: type, davAktiv: true, server: "https://cloud.example/nextcloud", benutzer: "person")
+        let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
+        store.value = config
+        credentials.items[config.identity.storageKey] = "fixture-secret"
+        let collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        let valid = accountRow("/nextcloud/", collection)
+        let rejected = [
+            BoundedHTTPResponse(status: 200, body: accountXML(valid).body),
+            BoundedHTTPResponse(status: 307, headers: ["Location": "/different/"]),
+            accountXML(accountRow("/different/", collection)),
+            accountXML(accountRow("https://other.example/nextcloud/", collection)),
+            accountXML(accountRow("/nextcloud/", "<d:resourcetype/>")),
+            accountXML(valid + accountRow("/different/", collection)),
+            accountXML(valid.replacingOccurrences(of: "</d:href>", with: "</d:href><d:href>/different/</d:href>")),
+            accountXML(accountRow("/nextcloud/", collection + collection))
+        ]
+        for response in rejected {
+            let transport = AccountScriptTransport(unavailableServices(type) + [response])
+            let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+            let before = await service.status()
+            let result = try await service.discover(expectedRevision: XCTUnwrap(before.revision))
+            let count = await transport.requestCount()
+            XCTAssertFalse(result.reachable)
+            XCTAssertEqual(count, 5)
+        }
+        let transport = AccountScriptTransport(unavailableServices(type) + [accountXML(valid)])
+        let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+        let before = await service.status()
+        let revision = try XCTUnwrap(before.revision)
+        await transport.beforeReply(5) {
+            let replacement = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://other.example", benutzer: "person")
+            _ = try await service.save(expectedRevision: revision, configuration: replacement, applicationPassword: "replacement-secret")
+        }
+        await expect(.conflict) { _ = try await service.discover(expectedRevision: revision) }
+        let current = await service.status()
+        XCTAssertFalse(current.connectivityChecked)
+    }
+
     func testCanonicalConfigurationAndLegacyShapesRejectSecretsAndWrongTypes() throws {
         let configuration = try configuration()
         XCTAssertEqual(try DAVAccountConfiguration(dictionary: configuration.dictionary), configuration)
