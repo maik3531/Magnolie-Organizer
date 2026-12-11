@@ -24,6 +24,40 @@ Quittung und eine nichtleere UID; Modify und Remove benötigen ausdrücklich
 `a968909274901d1d9aae3aa37bbb6e7ce83639f40533421f9812983f9923276a`.
 Die Akonadi-Zweige und die bisherigen API-Signatur-Rückfälle bleiben erhalten.
 
+## Im nativen Lauf bestätigter Readonly-Befund
+
+Der erste echte Lauf mit EDS `3.52.3-0ubuntu1.2` bestand elf native Gruppen
+und stoppte bei der erwarteten Schreibschutz-Ablehnung. Der anschließende
+[Diagnoselauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48870201689)
+auf `bbfd4a26b6998aff6d38b7a36b24f26c875f2d00` bestätigte die Ursache:
+Der Client meldete vor und nach Create `is_readonly() == True`, die richtige
+eigene Custom-Datei war mit `writable=False` gebunden, trotzdem lieferte der
+Produktwrapper eine neue UID. Die native Baseline wuchs von einem auf zwei
+Termine; die Datei enthielt nach der getrennt protokollierten Beobachtung
+weiterhin einen Termin und hatte denselben SHA-256-Wert.
+
+Die [passende EDS-Upstream-Quelle](https://github.com/GNOME/evolution-data-server/blob/80c262f12cae9a8b6f4f3c2d3d399d434ca7a7f2/src/calendar/backends/file/e-cal-backend-file.c)
+erklärt das: Die Dateibackend-Schreibmethoden ändern den internen Bestand,
+während die spätere Speicherung bei fehlender Schreibbarkeit unterbleibt.
+Eine zwingende native `PERMISSION_DENIED`-Exception war deshalb keine
+zulässige Annahme der ersten Testversion. Der rote Beleg bleibt erhalten.
+
+Die enge Produktkorrektur fragt die nativen Inhaltsrechte unmittelbar vor
+Create, Modify, Remove und dem abgesicherten Remove ab. Nur ausdrücklich
+`is_readonly() is False` erlaubt den Schreibaufruf. Readonly wird als
+produktseitiger `PermissionError` abgelehnt; fehlende, fehlerhafte oder unklare
+Rechte liefern den vorhandenen Fehler für unvollständige Backend-Ergebnisse.
+Die bestehende Sync-Fehlerbehandlung erhält dadurch lokale Daten, Löschmarken
+und Cursor. Die native Prüfung verlangt unveränderten Speicher- und
+Dateibestand und benennt die Ablehnung ausdrücklich als Produktguard.
+Sie wird nicht in eine native Ablehnung des Dateibackends umetikettiert.
+
+28 zusätzliche Hostfälle prüfen diese Grenze einschließlich Rechtewiderruf,
+unbekannter Rechte und der separaten Akonadi-Pfade. Vor der Korrektur
+scheiterten genau 21 Schutzfälle; sieben Positivkontrollen bestanden.
+Ein bestehender Cleanup-Test erhält die echte positive Readonly-Abfrage in
+seiner schreibbaren Client-Fixture; seine fachlichen Assertions bleiben erhalten.
+
 ## Wiederholbarer nativer Lauf
 
 ```bash
@@ -43,7 +77,8 @@ Der eigene Kontrollkalender bleibt außerhalb der gewählten Synchronisation.
 Seine vollständige Baseline muss unverändert bleiben. Die Readonly-Quelle
 verweist auf eine eigene ICS-Datei und wird über `SourceLocal.set_writable(False)`
 geöffnet. Die Prüfung verlangt anschließend den tatsächlichen Readonly-Status
-des Clients sowie unveränderte Providerdaten nach abgelehnten Schreibversuchen.
+des Clients sowie unveränderte Providerdaten nach den vom Produktguard
+abgelehnten Schreibversuchen.
 Ein Quellen-Konfigurationsrecht wird nicht als Termin-Schreibrecht ausgelegt.
 
 Der JSON-Beleg unterscheidet native Ergebnisse, Provider-Rücklesen, unabhängiges

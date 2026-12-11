@@ -20664,9 +20664,27 @@ def _akonadi_ical_text(text):
         "\r\nEND:VCALENDAR\r\n"
 
 
+def _eds_kalender_schreibrecht(client):
+    """Prüft Inhaltsrechte vor jedem ECal-Schreibaufruf, nicht Quellrechte.
+
+    Der lokale EDS-Provider kann trotz Readonly einen Cache-Schreibauftrag
+    quittieren und erst die spätere Dateispeicherung unterlassen (#156).
+    """
+    try:
+        nur_lesen = client.is_readonly()
+    except Exception as fehler:
+        raise RuntimeError(_(
+            "The calendar backend reported an incomplete result.")) from fehler
+    if nur_lesen is True:
+        raise PermissionError(_nur_lesen_text())
+    if nur_lesen is not False:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
+
+
 def eds_event_anlegen(client, text):
     if isinstance(client, AkonadiClient):
         return client.create(_akonadi_ical_text(text))
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     comp = _icomp_aus_text(text)
     if comp is None:
@@ -20688,6 +20706,7 @@ def eds_event_aendern(client, text):
     if isinstance(client, AkonadiClient):
         client.modify_content(_akonadi_ical_text(text))
         return
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     comp = _icomp_aus_text(text)
     if comp is None:
@@ -20705,6 +20724,7 @@ def eds_event_loeschen(client, uid_wert):
     if isinstance(client, AkonadiClient):
         client.delete(uid_wert)
         return
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     try:
         ergebnis = client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL,
@@ -20730,6 +20750,7 @@ def eds_event_text_lesen(client, uid_wert):
 
 def eds_event_loeschen_abgesichert(client, uid_wert):
     _eds_client_online(client)
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     if not hasattr(ECal.OperationFlags, "CONFLICT_FAIL"):
         raise ValueError("EDS conflict-failing removal is unavailable")

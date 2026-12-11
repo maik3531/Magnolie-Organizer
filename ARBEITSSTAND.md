@@ -8,8 +8,12 @@ korrekturen und die acht integrierten Quittungstests übernommen. Die bisherigen
 rein lesende Inventur tatsächlicher Systemquellen und ein isolierter nativer
 Prüflauf mit 18 festen Prüfgruppen für echte lokale EDS-Quellen, Schreibschutz,
 regulären Sync, Quellenisolierung, Dateirücklesen und vollständiges Aufräumen.
-Die native CI-Auswertung steht für diesen Arbeitsstand noch aus; die
-Hostumgebung hat weder EDS-Bindings noch einen startbaren privaten D-Bus.
+Der native Diagnoselauf bestätigte, dass EDS 3.52 trotz Readonly einen
+Cache-Schreibauftrag quittieren kann, ohne die Datei zu ändern. Vier
+ECal-Schreibwege prüfen deshalb jetzt die nativen Inhaltsrechte vor dem
+Aufruf. Die 158 Hostfälle bestehen; der native Grünlauf des Rechteguards
+steht noch aus. Die Hostumgebung hat weder EDS-Bindings noch einen startbaren
+privaten D-Bus; die nativen Belege stammen aus dem isolierten Linux-CI-Lauf.
 Echte Internetanbieter, unabhängiger Server-Rückabgleich und installierte
 Pakete bleiben separat abzunehmen. Aufbau und Grenzen stehen im
 [Prüfvertrag](contracts/eds-native-provider-156.md).

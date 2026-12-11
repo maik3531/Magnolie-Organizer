@@ -559,6 +559,7 @@ class NativeProbe:
             "modify": lambda: self.product.eds_event_aendern(client,
                 self.wire(uid, "Owned readonly denied modify")),
             "remove": lambda: self.product.eds_event_loeschen(client, uid),
+            "remove_guarded": lambda: self.product.eds_event_loeschen_abgesichert(client, uid),
         }
         observations = self.report.setdefault("readonly_write_observations", [])
         for operation_name, operation in operations.items():
@@ -578,22 +579,33 @@ class NativeProbe:
                 "native_count_before": len(before),
                 "file_sha256_before": sha256(self.paths["readonly"]),
                 "wrapper_returned_without_error": False,
+                "native_provider_permission_error": False,
             }
             observations.append(observation)
             require(observation["readonly_before"] is True
                     and observation["custom_file_writable"] is False
                     and observation["custom_file_matches_owned_fixture"] is True,
                     "readonly_fixture_identity_or_rights_changed")
-            denied = False
+            guard_denied = False
             returned = None
             try:
                 returned = operation()
+            except PermissionError as error:
+                guard_denied = (type(error) is PermissionError and
+                                str(error) == self.product._nur_lesen_text())
+                observation["rejection_origin"] = ("product_native_rights_guard" if guard_denied
+                                                    else "unexpected_product_permission_error")
+                observation["product_error"] = {
+                    "type": type(error).__name__,
+                    "exact_readonly_message": str(error) == self.product._nur_lesen_text()}
             except self.GLib.Error as error:
-                denied = error.matches(self.ES.Client.error_quark(),
-                                       self.ES.ClientError.PERMISSION_DENIED)
+                native_denied = error.matches(self.ES.Client.error_quark(),
+                                              self.ES.ClientError.PERMISSION_DENIED)
+                observation["rejection_origin"] = "native_provider"
+                observation["native_provider_permission_error"] = native_denied
                 observation["native_error"] = {
                     "domain": error.domain, "code": error.code,
-                    "typed_permission_denied": denied}
+                    "typed_permission_denied": native_denied}
             else:
                 observation["wrapper_returned_without_error"] = True
                 observation["wrapper_return_type"] = type(returned).__name__
@@ -636,11 +648,17 @@ class NativeProbe:
                 readonly_after_disk_observation=client.is_readonly())
             if observation["wrapper_returned_without_error"]:
                 raise AssertionError("readonly_provider_accepted_write")
-            require(denied, "readonly_rejection_is_not_typed_permission_denied")
+            require(guard_denied, "readonly_rejection_is_not_product_native_rights_guard")
+            require(observation["readonly_after"] is True
+                    and observation["readonly_after_disk_observation"] is True
+                    and after == before and not observation["file_changed"],
+                    "readonly_guard_changed_provider_baseline_or_rights")
         require(self.snapshot("readonly") == self.before["readonly"] and
                 sha256(self.paths["readonly"]) == self.before["readonly_file"],
                 "readonly_native_rejection_changed_baseline")
-        return {"typed_permission_denied": ["create", "modify", "remove"],
+        return {"rejected_operations": ["create", "modify", "remove", "remove_guarded"],
+                "rejection_origin": "product_native_rights_guard",
+                "native_provider_permission_error": False,
                 "baseline_and_file_unchanged": True}
 
     def readonly_sync_create_preserves_identity(self):

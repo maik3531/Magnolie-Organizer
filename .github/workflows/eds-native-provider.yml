@@ -53,6 +53,7 @@ jobs:
             magnolie-organizer/pruefungen/test_eds_provider_inventory.py \
             magnolie-organizer/pruefungen/test_eds_native_runner.py \
             magnolie-organizer/pruefungen/test_eds_native_evidence.py \
+            magnolie-organizer/pruefungen/test_eds_native_rights.py \
             --junitxml="$RUNNER_TEMP/eds-provider-evidence/host-tests.xml"
       - name: Run real EDS providers in a private session
         shell: bash
