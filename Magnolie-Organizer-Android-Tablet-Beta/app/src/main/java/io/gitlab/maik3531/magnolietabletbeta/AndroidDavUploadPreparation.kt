@@ -10,6 +10,11 @@ import javax.crypto.SecretKey
 
 /** Reads the native source in the background, then journals the stage and conditional MOVE. */
 internal object AndroidDavUploadPreparation {
+    fun runOnce(context: Context, direction: DavOriginalsDirection, cancellation: DavCancellation): DavUploadPassResult {
+        val candidates = listCandidates(context, direction, cancellation)
+        return runDavUploadPass(candidates, cancellation) { candidate -> publish(context, candidate, cancellation) }
+    }
+
     class Candidate internal constructor(
         val direction: DavOriginalsDirection,
         internal val selection: DavAccountService.UploadSelection,
@@ -108,7 +113,7 @@ internal object AndroidDavUploadPreparation {
         files.syncDirectory(root)
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val key = (keyStore.getKey(alias, null) as? SecretKey) ?: run {
-            if (files.children(directory).isNotEmpty()) throw DavException("dav_original_stage_held")
+            if (files.children(directory).isNotEmpty()) throw DavAccountException("dav_original_stage_held")
             KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
                 init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
