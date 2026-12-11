@@ -34,7 +34,9 @@ class DavAccountConfiguration private constructor(
     internal val originals = originals.toMap()
     init {
         if (server.toByteArray(Charsets.UTF_8).size > 4096 || accountType == DavAccountType.GENERIC_DAV && mailboxEnabled ||
-            !davEnabled && originals.isNotEmpty()) invalidConfiguration()
+            !davEnabled && originals.isNotEmpty() ||
+            originals.any { (direction, grant) -> grant.ownedRights and direction.requiredRights != grant.ownedRights })
+            invalidConfiguration()
         identity = DavCredentialIdentity(server, user, accountType)
         this.server = identity.server.toASCIIString(); this.user = identity.username
     }
@@ -236,6 +238,7 @@ class DavAccountService(
                     stream.writeBoolean(grant != null)
                     if (grant != null) {
                         field(grant.id); field(grant.tree); stream.writeBoolean(grant.applyDeletions)
+                        stream.writeInt(grant.ownedRights)
                         stream.writeInt(grant.remote.size)
                         for (component in grant.remote) field(component)
                     }
@@ -386,7 +389,7 @@ class DavAccountService(
     }
 
     @Synchronized internal fun saveOriginalsFolder(folder: VerifiedOriginalsFolder, direction: DavOriginalsDirection,
-        tree: String, applyDeletions: Boolean, permissionCurrent: () -> Boolean): DavAccountStatus {
+        tree: String, applyDeletions: Boolean, acquiredRights: Int = 0, permissionCurrent: () -> Boolean): DavAccountStatus {
         val before = snapshot()
         if (folder.owner !== this || folder.revision != before.revision) throw DavAccountException("conflict")
         val account = before.configuration?.takeIf { it.davEnabled && !before.secret.isNullOrEmpty() }
@@ -396,9 +399,12 @@ class DavAccountService(
         }
         requirePermission()
         val old = account.originals[direction]
-        if (old?.matches(tree, folder.components, applyDeletions) == true) return status(before)
-        val selection = DavOriginalsFolderGrant.select(tree, folder.components, applyDeletions)
-        return replaceOriginals(before, account.withOriginals(account.originals + (direction to selection)), ::requirePermission)
+        val owned = acquiredRights or (old?.takeIf { it.tree == tree }?.ownedRights ?: 0)
+        val selection = if (old?.matches(tree, folder.components, applyDeletions) == true)
+            old.withOwnedRights(owned) else DavOriginalsFolderGrant.select(tree, folder.components, applyDeletions, owned)
+        val grants = updateOriginals(account.originals, direction, selection)
+        if (grants == account.originals) return status(before)
+        return replaceOriginals(before, account.withOriginals(grants), ::requirePermission)
     }
 
     @Synchronized internal fun revokeOriginalsFolder(expectedRevision: String, direction: DavOriginalsDirection): DavAccountStatus {
@@ -406,7 +412,24 @@ class DavAccountService(
         if (before.revision != expectedRevision) throw DavAccountException("conflict")
         val account = before.configuration ?: throw DavAccountException("not_active")
         if (direction !in account.originals) return status(before)
-        return replaceOriginals(before, account.withOriginals(account.originals - direction)) {}
+        return replaceOriginals(before, account.withOriginals(updateOriginals(account.originals, direction, null))) {}
+    }
+
+    private fun updateOriginals(
+        previous: Map<DavOriginalsDirection, DavOriginalsFolderGrant>, direction: DavOriginalsDirection,
+        selection: DavOriginalsFolderGrant?,
+    ): Map<DavOriginalsDirection, DavOriginalsFolderGrant> {
+        val grants = previous.toMutableMap()
+        val removed = if (selection == null) grants.remove(direction) else grants.put(direction, selection)
+        if (removed == null || removed.tree == selection?.tree) return grants
+        var owned = removed.ownedRights
+        for ((key, remaining) in grants.toMap()) {
+            if (remaining.tree != removed.tree) continue
+            val shared = owned and key.requiredRights
+            grants[key] = remaining.withOwnedRights(remaining.ownedRights or shared)
+            owned = owned and shared.inv()
+        }
+        return grants
     }
 
     private fun replaceOriginals(before: Snapshot, wanted: DavAccountConfiguration, requireCurrent: () -> Unit): DavAccountStatus {

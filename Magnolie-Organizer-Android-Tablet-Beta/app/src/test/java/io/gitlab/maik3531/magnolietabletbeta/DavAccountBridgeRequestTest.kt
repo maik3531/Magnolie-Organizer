@@ -80,6 +80,26 @@ class DavAccountBridgeRequestTest {
         assertFalse(failure.getBoolean("verifiedCollection"))
         assertFalse(failure.has("persisted"))
     }
+
+    @Test fun fileFolderGrantsRequireATypedDirectionAndNeverAcceptATreeFromThePage() {
+        fun base() = request(DavAccountBridgeRequest.FILE_GRANT).put("requestId", "tree")
+            .put("expectedRevision", revision).put("lane", "video_download")
+        val select = base().put("action", "select").put("remote", JSONArray(listOf("Videos"))).put("delete", false)
+        val parsed = DavAccountBridgeRequest.parse(select)
+        assertEquals(DavOriginalsDirection.VIDEO_DOWNLOAD, parsed.direction)
+        assertTrue(parsed.discovery)
+        assertFalse(parsed.applyDeletions)
+        assertEquals(listOf("Videos"), parsed.remoteFolder)
+        val revoke = DavAccountBridgeRequest.parse(base().put("action", "revoke"))
+        assertNull(revoke.remoteFolder)
+        assertFalse(revoke.discovery)
+        rejected(JSONObject(select.toString()).put("tree", "content://fixture.provider/tree/primary%3AVideos"))
+        rejected(JSONObject(select.toString()).put("delete", 1))
+        rejected(base().put("action", "revoke").put("remote", JSONArray()))
+        assertThrows(DavAccountException::class.java) {
+            DavAccountBridgeRequest.parse(base().put("action", "revoke").put("lane", "any"))
+        }
+    }
     @Test fun unavailableServiceNeverInventsProviderSnapshotOrRevision() {
         for (cmd in DavAccountBridgeRequest.commands) {
             val failed = DavAccountBridgeRequest.failure(cmd,"request",null,"secret_service_unavailable")

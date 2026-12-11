@@ -221,14 +221,16 @@ class DavAccountServiceTest {
         val tree = "content://fixture.provider/tree/primary%3AMedia"
         expect("file_tree_permission_missing") { service.saveOriginalsFolder(proof, upload, tree, true) { false } }
         assertTrue(store.read()!!.originals.isEmpty())
-        val allowed = service.saveOriginalsFolder(proof, upload, tree, true) { true }
+        val allowed = service.saveOriginalsFolder(proof, upload, tree, true, acquiredRights = TREE_READ) { true }
         expect("conflict") { service.saveOriginalsFolder(proof, download, tree, false) { true } }
         val fresh = service.captureOriginalsFolder(allowed.revision!!, remote, DavCancellation())
-        val dual = service.saveOriginalsFolder(fresh, download, tree, false) { true }
+        val dual = service.saveOriginalsFolder(fresh, download, tree, false, acquiredRights = TREE_WRITE) { true }
         val originals = store.read()!!.originals
         assertEquals(setOf(upload, download), originals.keys)
         assertTrue(originals.getValue(upload).applyDeletions)
+        assertEquals(TREE_READ, originals.getValue(upload).ownedRights)
         assertFalse(originals.getValue(download).applyDeletions)
+        assertEquals(TREE_WRITE, originals.getValue(download).ownedRights)
         assertNotEquals(originals.getValue(upload).id, originals.getValue(download).id)
         assertFalse(dual.payload().values.any { it.toString().contains(tree) })
 
@@ -237,7 +239,10 @@ class DavAccountServiceTest {
         val saved = service.save(service.status().revision!!, account)
         assertEquals(originals, saved.configuration!!.originals)
         val single = service.revokeOriginalsFolder(saved.revision!!, upload)
-        assertEquals(mapOf(download to originals.getValue(download)), single.configuration!!.originals)
+        // Ownership of Android's READ bit follows the surviving lane without
+        // changing its transfer identity (the native layer releases only unused bits).
+        val retained = originals.getValue(download).withOwnedRights(TREE_READ or TREE_WRITE)
+        assertEquals(mapOf(download to retained), single.configuration!!.originals)
         val rotated = service.save(single.revision!!, account, "different-secret")
         assertTrue(rotated.configuration!!.originals.isEmpty())
         assertTrue(store.read()!!.originals.isEmpty())

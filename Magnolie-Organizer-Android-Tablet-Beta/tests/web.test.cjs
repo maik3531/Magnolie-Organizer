@@ -299,6 +299,31 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   ok(folderResult.textContent==='Server folder verified.' && !folderButton.disabled &&
     accountChanges===1 && JSON.stringify(disk)===accountProfile,
     'only the current folder check is displayed and no account or record is saved');
+  const permissions=w.document.getElementById('dav-file-folder-grants');
+  const photos=permissions.querySelector('[data-lane="photo_upload"]');
+  photos.querySelector('input[type=text]').value='/Photos';
+  photos.querySelector('input[type=checkbox]').checked=true;
+  const serverField=w.document.getElementById('briefkasten-url');
+  const savedServer=serverField.value;
+  serverField.value='https://draft-elsewhere.example/';
+  const beforeDraft=messages.length;
+  photos.querySelector('button').click();
+  assert.equal(messages.length,beforeDraft,'an unsaved DAV endpoint must not open the chooser for the old account');
+  serverField.value=savedServer;
+  photos.querySelector('button').click();
+  const pick=messages.filter(m=>m.cmd==='dav_originale_freigabe').at(-1);
+  const pickCount=messages.filter(m=>m.cmd==='dav_originale_freigabe').length;
+  photos.querySelector('button').click();
+  ok(permissions.querySelectorAll('[data-lane]').length===4 && pick.lane==='photo_upload' && pick.action==='select' &&
+    pick.delete===true && JSON.stringify(pick.remote)==='["Photos"]' && !Object.hasOwn(pick,'tree') &&
+    messages.filter(m=>m.cmd==='dav_originale_freigabe').length===pickCount,
+    'one native folder chooser request binds the explicitly selected DAV direction without granting a web-supplied tree');
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:'old-folder',ok:true,status:account}});
+  assert.ok(permissions.disabled);
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:pick.requestId,cancelled:true}});
+  ok(!permissions.disabled && !permissions.querySelector('[data-lane="photo_upload"] p').textContent &&
+    accountChanges===1 && JSON.stringify(disk)===accountProfile,
+    'cancelling the correlated chooser leaves existing data and directions unchanged');
   account={...account,revision:(++accountCounter).toString(16).padStart(64,'0')};
   const staleRevision=accountSave.expectedRevision;
   namedButton('Save').click(); await wait();await wait();

@@ -6,7 +6,7 @@
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
     'feiertage','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
-    'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','eds_status','android_systemzugriff']);
+    'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
     'baumBriefkastenPruefung','baumDavPruefung','edsStatus']);
   for (const command of davCommands) supported.add(command);
@@ -26,6 +26,16 @@
   }
   const davNotice = 'Account setup and read-only discovery. Calendar/contact synchronization is not implemented.';
   let davFolder = null;
+  let davGrant = null;
+  const davRemoteComponents = path => path === '/' ? [] : path.replace(/^\/|\/$/g,'').split('/');
+  function savedDavAccountVisible(form, account) {
+    const text = selector => form.querySelector(selector)?.value?.trim() || '';
+    return form.querySelector('#nextcloud-dav-an')?.checked === account.davAktiv &&
+      text('#dav-konto-art') === account.kontoArt &&
+      text('#briefkasten-url').replace(/\/+$/,'') === (account.url || '').replace(/\/+$/,'') &&
+      text('#briefkasten-benutzer') === account.benutzer &&
+      !(form.querySelector('#briefkasten-kennwort')?.value);
+  }
   function renderDavFileFolder(form, account) {
     form.querySelector('#dav-file-folder-check')?.remove();
     if (!account?.davAktiv || !account.kennwortVorhanden || !/^[0-9a-f]{64}$/.test(account.revision || '')) {
@@ -61,18 +71,21 @@
     check.addEventListener('click',()=>{
       if (!loaded || blocked || replacement || state !== davFolder || state.request) return;
       const path = input.value;
+      if (!savedDavAccountVisible(form,account)) {
+        state.message = result.textContent = tr('Save the DAV account changes first.');
+        return;
+      }
       if (!path) {
         state.message = result.textContent = tr('Enter the server folder, or / for the account root.');
         return;
       }
-      const relative = path.replace(/^\/|\/$/g,'');
       const requestId = crypto.randomUUID();
       state.path = path;
       state.request = requestId;
       state.message = result.textContent = '';
       check.disabled = true;
       send({cmd:'dav_originale_ordner_pruefen',requestId,expectedRevision:state.revision,
-        remote:path === '/' ? [] : relative.split('/')});
+        remote:davRemoteComponents(path)});
       setTimeout(()=>{
         if (state !== davFolder || state.request !== requestId) return;
         finishDavFileFolder({requestId,ok:false});
@@ -92,6 +105,85 @@
       group.querySelector('button').disabled = false;
       group.querySelector('[role=status]').textContent = davFolder.message;
     }
+  }
+  function renderDavOriginalsGrants(form, account) {
+    form.querySelector('#dav-file-folder-grants')?.remove();
+    if (!account?.davAktiv || !account.kennwortVorhanden || !/^[0-9a-f]{64}$/.test(account.revision || '')) {
+      davGrant = null;
+      return;
+    }
+    if (davGrant?.revision !== account.revision)
+      davGrant = { revision: account.revision, requestId: null, account };
+    const state = davGrant;
+    state.account = account;
+    const group = document.createElement('fieldset');
+    group.id = 'dav-file-folder-grants';
+    const title = document.createElement('legend');
+    title.textContent = tr('Photo and video originals');
+    const notice = document.createElement('p');
+    notice.textContent = tr('Folder permissions can be set up here. Original file transfer is not available yet.');
+    const result = document.createElement('p');
+    result.setAttribute('role','status');
+    group.append(title,notice,result);
+    for (const [lane, media, direction] of [
+      ['photo_upload','Photos','Upload to the DAV folder'], ['photo_download','Photos','Download from the DAV folder'],
+      ['video_upload','Videos','Upload to the DAV folder'], ['video_download','Videos','Download from the DAV folder']]) {
+      const saved = account.originals?.[lane];
+      const row = document.createElement('fieldset');
+      row.dataset.lane = lane;
+      const heading = document.createElement('legend');
+      heading.textContent = `${tr(media)}: ${tr(direction)}`;
+      const folderLabel = document.createElement('label');
+      folderLabel.textContent = tr('Server folder');
+      const folder = document.createElement('input');
+      folder.type = 'text';
+      folder.maxLength = 4096;
+      folder.value = saved?.remote?.join('/') || '/';
+      folderLabel.append(folder);
+      const deletionsLabel = document.createElement('label');
+      const deletions = document.createElement('input');
+      deletions.type = 'checkbox';
+      deletions.checked = saved?.delete === true;
+      deletionsLabel.append(deletions,document.createTextNode(tr('Apply deletions in this direction')));
+      const permission = document.createElement('p');
+      if (saved) permission.textContent = saved.permissionCurrent ? tr('Folder selected') : tr('Folder access is unavailable.');
+      const doAction = action => {
+        if (!loaded || blocked || replacement || state !== davGrant || state.requestId) return;
+        if (action === 'select' && !savedDavAccountVisible(form, account)) {
+          result.textContent = tr('Save the DAV account changes first.');
+          return;
+        }
+        if (action === 'select' && !folder.value) {
+          result.textContent = tr('Enter the server folder, or / for the account root.');
+          return;
+        }
+        state.requestId = crypto.randomUUID();
+        result.textContent = '';
+        group.disabled = true;
+        send({cmd:'dav_originale_freigabe',requestId:state.requestId,expectedRevision:state.revision,lane,action,
+          ...(action === 'select' ? {remote:davRemoteComponents(folder.value),delete:deletions.checked} : {})});
+      };
+      row.append(heading,folderLabel,deletionsLabel,permission,button(tr('Choose folder …'),()=>doAction('select')));
+      if (saved) row.append(button(tr('Revoke'),()=>doAction('revoke')));
+      group.append(row);
+    }
+    group.disabled = !!state.requestId;
+    form.append(group);
+  }
+  function finishDavOriginalsGrant(payload) {
+    if (!loaded || blocked || replacement || !davGrant?.requestId || payload?.requestId !== davGrant.requestId) return;
+    davGrant.requestId = null;
+    if (payload.ok === true && payload.status) {
+      window.App.baumBriefkastenStatus(payload.status);
+      return;
+    }
+    const group = document.getElementById('dav-file-folder-grants');
+    if (group) {
+      group.disabled = false;
+      group.querySelector('[role=status]').textContent = payload.cancelled ? tr('Cancel') : tr('The DAV account operation failed.');
+    }
+    if (payload.fehlerCode === 'conflict' || payload.fehlerCode === 'file_tree_release_failed')
+      send({cmd:'baum_briefkasten_status'});
   }
   let systemPermissions = {}, systemPending = null, systemSnapshot = {}, pendingSystemImport = null;
   let systemFocusReturn = '', systemNotice = '';
@@ -297,6 +389,7 @@
         form.append(refresh);
       }
       renderDavFileFolder(form,account);
+      renderDavOriginalsGrants(form,account);
     }
   });
   function native(message) {
@@ -629,6 +722,7 @@
       }
       switch (message.callback) {
         case 'davOriginaleOrdnerPruefung': finishDavFileFolder(p); break;
+        case 'davOriginaleFreigabe': finishDavOriginalsGrant(p); break;
         case 'init': initialize(p); break;
         case 'ready':
           if (blocked || p.session !== session || p.revision !== revision) break;
