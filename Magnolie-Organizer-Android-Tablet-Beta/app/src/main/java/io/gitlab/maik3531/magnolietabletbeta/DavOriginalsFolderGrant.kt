@@ -2,6 +2,7 @@ package io.gitlab.maik3531.magnolietabletbeta
 
 import java.net.URI
 import java.net.URISyntaxException
+import java.util.Locale
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,7 +16,19 @@ internal enum class DavOriginalsDirection(val wireName: String, val requiredRigh
     VIDEO_UPLOAD("video_upload", TREE_READ),
     VIDEO_DOWNLOAD("video_download", TREE_READ or TREE_WRITE);
 
+    fun acceptsOriginal(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        val extensions = when (this) {
+            PHOTO_UPLOAD, PHOTO_DOWNLOAD -> photos
+            VIDEO_UPLOAD, VIDEO_DOWNLOAD -> videos
+        }
+        return !lower.startsWith(".magnolie-") && lower.substringAfterLast('.', "") in extensions
+    }
+
     companion object {
+        private val photos = setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "bmp", "tif", "tiff", "dng")
+        private val videos = setOf("mp4", "mov", "mkv", "webm", "avi", "m4v", "mpeg", "mpg", "ogv", "wmv", "ts")
+
         fun parse(wireName: String): DavOriginalsDirection =
             entries.firstOrNull { it.wireName == wireName } ?: throw DavAccountException("invalid_originals_grant")
     }

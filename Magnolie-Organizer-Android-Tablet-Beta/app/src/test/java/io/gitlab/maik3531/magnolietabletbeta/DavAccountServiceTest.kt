@@ -267,6 +267,108 @@ class DavAccountServiceTest {
         assertEquals(saved.configuration!!.originals, store.value!!.originals)
     }
 
+    @Test fun originalReadsAndWritesKeepSeparateDirectionsAndRejectLostRights() = DAVTest.TlsFixture().use { tls ->
+        val store = AccountConfigurationMemory()
+        val service = DavAccountService(store, AccountCredentialMemory(), tls.transport())
+        val config = DavAccountConfiguration(DavAccountType.GENERIC_DAV, true, server = tls.uri("/account").toASCIIString(), user = "person")
+        val saved = service.save(service.status().revision!!, config, "fixture-secret")
+        val remote = listOf("Camera")
+        fun folder(revision: String): DavAccountService.VerifiedOriginalsFolder {
+            val response = xml(row("/account/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+            tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(response.body.decodeToString()))
+            return service.captureOriginalsFolder(revision, remote, DavCancellation())
+        }
+        val tree = "content://fixture.provider/tree/primary%3ACamera"
+        val download = DavOriginalsDirection.PHOTO_DOWNLOAD
+        val upload = DavOriginalsDirection.VIDEO_UPLOAD
+        val first = service.saveOriginalsFolder(folder(saved.revision!!), download, tree, false) { true }
+        val both = service.saveOriginalsFolder(folder(first.revision!!), upload, tree, false) { true }
+        var permission = true
+        expect("dav_original_type") {
+            service.originalsDownload(download, "video.mp4", DavCancellation()) { true }
+        }
+        val uploadId = java.util.UUID.randomUUID()
+        expect("invalid_originals_grant") {
+            service.genericOriginalsUpload(download, "photo.jpg", DavCancellation()) { true }
+        }
+        expect("dav_original_type") {
+            service.genericOriginalsUpload(upload, "photo.jpg", DavCancellation()) { true }
+        }
+        var uploadPermission = true
+        val folderReply = xml(row("/account/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(folderReply.body.decodeToString()))
+        val selected = service.genericOriginalsUpload(upload, "video.mp4", DavCancellation()) { grant ->
+            grant.tree == tree && uploadPermission
+        }
+        val writer = selected.stage(uploadId)
+        val original = DavGenericUploadStage.Original(5, "36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c") { read ->
+            "abcde".byteInputStream().use(read)
+        }
+        uploadPermission = false
+        expect("file_tree_permission_missing") { writer.put(original, DavCancellation()) }
+        uploadPermission = true
+        val listing = xml(row("/account/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>") +
+            row("/account/Camera/photo.jpg", "<d:resourcetype/>"))
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(listing.body.decodeToString()))
+        val reader = service.originalsDownload(download, "photo.jpg", DavCancellation()) { grant ->
+            grant.tree == tree && permission
+        }
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Length", 5))
+        val version = reader.head(DavCancellation())
+        val afterSibling = service.revokeOriginalsFolder(both.revision!!, upload)
+        expect("conflict") { writer.verify(original, DavCancellation()) }
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setBody("abcde"))
+        val stage = java.io.ByteArrayOutputStream()
+        assertEquals(5L, reader.copy(version, 0, stage, DavCancellation()))
+        assertArrayEquals("abcde".toByteArray(), stage.toByteArray())
+        permission = false
+        expect("file_tree_permission_missing") { reader.head(DavCancellation()) }
+        permission = true
+        service.revokeOriginalsFolder(afterSibling.revision!!, download)
+        expect("conflict") { reader.copy(version, 0, stage, DavCancellation()) }
+        assertEquals(6, tls.server.requestCount)
+    }
+
+    @Test fun nextcloudOriginalUploadUsesTheSavedTypedSelectionAndRetiresOnRevocation() = DAVTest.TlsFixture().use { tls ->
+        val service = DavAccountService(AccountConfigurationMemory(), AccountCredentialMemory(), tls.transport())
+        val config = DavAccountConfiguration(DavAccountType.NEXTCLOUD, true, server = tls.uri("/account").toASCIIString(), user = "person")
+        val saved = service.save(service.status().revision!!, config, "fixture-secret")
+        val tree = "content://fixture.provider/tree/primary%3ACamera"
+        val remote = listOf("Camera")
+        val path = "/account/remote.php/dav/files/person/Camera/"
+        val collection = xml(row(path, "<d:resourcetype><d:collection/></d:resourcetype>")).body.decodeToString()
+        fun offerCollection() {
+            tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(collection))
+        }
+        offerCollection()
+        val verified = service.captureOriginalsFolder(saved.revision!!, remote, DavCancellation())
+        val direction = DavOriginalsDirection.VIDEO_UPLOAD
+        val granted = service.saveOriginalsFolder(verified, direction, tree, false) { true }
+        expect("invalid_originals_grant") {
+            service.nextcloudOriginalsUpload(DavOriginalsDirection.VIDEO_DOWNLOAD, "movie.mp4", DavCancellation()) { true }
+        }
+        expect("dav_original_type") {
+            service.nextcloudOriginalsUpload(direction, "photo.jpg", DavCancellation()) { true }
+        }
+        expect("invalid_config") {
+            service.genericOriginalsUpload(direction, "movie.mp4", DavCancellation()) { true }
+        }
+        var permission = true
+        offerCollection()
+        val selected = service.nextcloudOriginalsUpload(direction, "movie.mp4", DavCancellation()) {
+            permission && it.tree == tree && it.remote == remote
+        }
+        val id = java.util.UUID.randomUUID()
+        val upload = selected.upload(id, 17)
+        assertEquals("$path.magnolie-upload-$id.stage", upload.stage.rawPath)
+        permission = false
+        expect("file_tree_permission_missing") { upload.start(DavCancellation()) { fail("Missing READ still permits MKCOL") } }
+        permission = true
+        service.revokeOriginalsFolder(granted.revision!!, direction)
+        expect("conflict") { upload.start(DavCancellation()) { fail("Revoked grant still permits MKCOL") } }
+        assertEquals(2, tls.server.requestCount)
+    }
+
     private fun directory(action: (File) -> Unit) {
         val dir = Files.createTempDirectory("dav-account-test").toFile()
         try { action(dir) } finally { dir.deleteRecursively() }
