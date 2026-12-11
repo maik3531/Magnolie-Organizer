@@ -3651,12 +3651,16 @@ class PhoneService:
                 not valid_uuid(payload.get('message_id'), 4) or
                 not valid_timestamp(payload.get('created_ms')) or not valid_timestamp(payload.get('expires_ms')) or
                 not 0 < payload['expires_ms'] - payload['created_ms'] <= 60_000 or
-                payload['created_ms'] > received + CLOCK_SKEW_MS or payload['expires_ms'] <= received or
                 len(canonical(payload)) > 4096):
             raise ValueError('invalid ephemeral webcam control')
         owner = getattr(self, '_native_webcam_owner', None)
         status, error = 'rejected', 'not_granted'
-        if (getattr(self, '_native_camera_built', False) and owner is not None and owner.belongs(peer, channel)):
+        # A legacy clock disagreement rejects this control, not the paired reader.
+        if payload['expires_ms'] <= received:
+            error = 'expired'
+        elif payload['created_ms'] > received + CLOCK_SKEW_MS:
+            error = 'invalid_schema'
+        elif getattr(self, '_native_camera_built', False) and owner is not None and owner.belongs(peer, channel):
             try:
                 owner.submit(payload['kind'], payload['body'])
                 status, error = 'accepted', 'none'
