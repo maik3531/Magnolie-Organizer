@@ -1,0 +1,16 @@
+2026-12-11T05:59:04.4321091Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +4c5bc7f1bfeec7ef6d6a4f9d92adbc237c3a449a:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-11T05:59:12.0420764Z  * [new ref]         4c5bc7f1bfeec7ef6d6a4f9d92adbc237c3a449a -> origin/review/272-negative-wire-start-20261209
+2026-12-11T05:59:15.2045789Z 4c5bc7f1bfeec7ef6d6a4f9d92adbc237c3a449a
+2026-12-11T05:59:46.4310750Z [36;1mgit -c core.autocrlf=false -c core.eol=lf apply --check $patch[0m
+2026-12-11T05:59:46.4312397Z [36;1mgit -c core.autocrlf=false -c core.eol=lf apply $patch[0m
+2026-12-11T06:00:48.7844457Z   CoreTests -> D:\a\Magnolie-Organizer\Magnolie-Organizer\magnolie-organizer-windows\tests\bin\Release\net8.0\CoreTests.dll
+2026-12-11T06:00:48.8312609Z Build succeeded.
+2026-12-11T06:00:48.8313199Z     0 Warning(s)
+2026-12-11T06:00:48.8313645Z     0 Error(s)
+2026-12-11T06:00:48.8314092Z Time Elapsed 00:00:48.55
+2026-12-11T06:00:53.4050152Z {"same_version_provider_compatible":true,"changed_provider_copied":true,"changed_bridge_copied":true,"unchanged_provider_and_account":true}
+2026-12-11T06:00:53.4051637Z 272 UNBOUND SOURCE ACCEPTANCE REPRODUCED (fixture, not fix)
+2026-12-11T06:00:53.9292156Z ##[group]Run git -c core.autocrlf=false -c core.eol=lf apply --reverse --check 'patches/review-272-negative-wire-start-20261209/GENERATION-SOURCE-PROBE.patch'
+2026-12-11T06:00:53.9294700Z [36;1mgit -c core.autocrlf=false -c core.eol=lf apply --reverse --check 'patches/review-272-negative-wire-start-20261209/GENERATION-SOURCE-PROBE.patch'[0m
+2026-12-11T06:00:53.9297349Z [36;1mgit -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/GENERATION-SOURCE-PROBE.patch'[0m
+2026-12-11T06:00:53.9299567Z [36;1mgit diff --exit-code[0m
