@@ -173,13 +173,13 @@
   function finishDavOriginalsGrant(payload) {
     if (!loaded || blocked || replacement || !davGrant?.requestId || payload?.requestId !== davGrant.requestId) return;
     davGrant.requestId = null;
+    const group = document.getElementById('dav-file-folder-grants');
+    if (group) group.disabled = false;
     if (payload.ok === true && payload.status) {
       window.App.baumBriefkastenStatus(payload.status);
       return;
     }
-    const group = document.getElementById('dav-file-folder-grants');
     if (group) {
-      group.disabled = false;
       group.querySelector('[role=status]').textContent = payload.cancelled ? tr('Cancel') : tr('The DAV account operation failed.');
     }
     if (payload.fehlerCode === 'conflict' || payload.fehlerCode === 'file_tree_release_failed')

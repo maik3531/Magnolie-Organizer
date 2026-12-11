@@ -124,4 +124,23 @@ class DavAccountBridgeRequestTest {
         assertEquals(revision,failed.getJSONObject("nextcloud").getString("revision"))
     }
 
+    @Test fun rejectedAccountSaveIncludesExistingFolderGrantsWithoutTheirTreeUris() {
+        val direction = DavOriginalsDirection.PHOTO_UPLOAD
+        val grant = DavOriginalsFolderGrant.select("content://fixture.provider/tree/primary%3ACamera",
+            listOf("Photos"), true, TREE_READ)
+        val configuration = DavAccountConfiguration(davEnabled = true, server = "https://cloud.example", user = "user")
+            .withOriginals(mapOf(direction to grant))
+        val status = DavAccountStatus(configuration, true, revision, "configured", "none")
+        val payload = DavAccountBridgeRequest.failure("baum_briefkasten_speichern", "failed-save", status, "conflict") { lane, saved ->
+            lane == direction && saved == grant
+        }
+        assertFalse(payload.getBoolean("persisted"))
+        assertEquals(revision, payload.getString("revision"))
+        val photo = payload.getJSONObject("originals").getJSONObject(direction.wireName)
+        assertEquals("Photos", photo.getJSONArray("remote").getString(0))
+        assertTrue(photo.getBoolean("delete"))
+        assertTrue(photo.getBoolean("permissionCurrent"))
+        assertFalse(payload.toString().contains(grant.tree))
+    }
+
 }

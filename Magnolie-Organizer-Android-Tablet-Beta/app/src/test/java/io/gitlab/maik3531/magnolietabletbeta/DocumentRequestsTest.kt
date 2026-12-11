@@ -34,6 +34,20 @@ class DocumentRequestsTest {
         }
     }
 
+    @Test fun onlyAccountChooserSurvivesBookSaveWithinTheSamePage() {
+        val requests = DocumentRequests()
+        val revised = pageA.copy(revision = "saved-again")
+        val request = requests.begin(false, 1, pageA, accountScoped = true)
+        assertEquals(request, requests.take(request.code, 1, revised))
+        assertTrue(requests.isActive(request))
+        assertTrue(requests.finish(request.code))
+        for ((generation, page) in listOf(2 to revised, 1 to pageB, 1 to null)) {
+            val next = requests.begin(false, 1, pageA, accountScoped = true)
+            assertNull(requests.take(next.code, generation, page))
+            assertFalse(requests.isActive(next))
+        }
+    }
+
     @Test fun recreatedActivityNeverReusesPendingRequestCode() {
         val old=DocumentRequests()
         val request=old.begin(true,1,pageA)

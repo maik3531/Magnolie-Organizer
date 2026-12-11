@@ -322,15 +322,28 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   assert.ok(permissions.disabled);
   w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:pick.requestId,cancelled:true}});
   ok(!permissions.disabled && !permissions.querySelector('[data-lane="photo_upload"] p').textContent &&
-    accountChanges===1 && JSON.stringify(disk)===accountProfile,
+     accountChanges===1 && JSON.stringify(disk)===accountProfile,
     'cancelling the correlated chooser leaves existing data and directions unchanged');
-  account={...account,revision:(++accountCounter).toString(16).padStart(64,'0')};
+  account={...account,revision:(++accountCounter).toString(16).padStart(64,'0'),
+    originals:{photo_upload:{remote:['Photos'],delete:true,permissionCurrent:true}}};
   const staleRevision=accountSave.expectedRevision;
   namedButton('Save').click(); await wait();await wait();
   const staleSave=messages.filter(m=>m.cmd==='baum_briefkasten_speichern').at(-1);
   ok(staleSave.expectedRevision!==account.revision && staleSave.expectedRevision!==staleRevision && accountChanges===1 &&
     w.document.getElementById('nextcloud-status').textContent.includes('Account changed'),
     'stale GUI revision is not silently replaced and native conflict cannot change account or book');
+  const afterRejectedSave=w.document.querySelector('#dav-file-folder-grants [data-lane="photo_upload"]');
+  ok(afterRejectedSave.querySelector('p').textContent==='Folder selected' &&
+    [...afterRejectedSave.querySelectorAll('button')].some(control=>control.textContent==='Revoke' && !control.disabled),
+    'a rejected account save leaves the existing grant visible and revocable');
+  w.Tablet.receive({callback:'baumBriefkastenStatus',payload:account});await wait();
+  const selectedPermissions=w.document.getElementById('dav-file-folder-grants');
+  selectedPermissions.querySelector('[data-lane="photo_upload"] button').click();
+  const repeatedPick=messages.filter(m=>m.cmd==='dav_originale_freigabe').at(-1);
+  assert.ok(selectedPermissions.disabled);
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:repeatedPick.requestId,ok:true,status:account}});
+  ok(!selectedPermissions.disabled && selectedPermissions.querySelector('[data-lane="photo_upload"] p').textContent==='Folder selected',
+    'unchanged successful folder selection re-enables all direction controls and retains the grant');
   discoveryError='Synthetic DAV discovery is unavailable';
   namedButton('Test connection').click();await wait();await wait();
   const connection=messages.filter(m=>m.cmd==='baum_briefkasten_pruefen').at(-1);

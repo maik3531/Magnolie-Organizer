@@ -40,12 +40,23 @@ internal class DavAccountBridgeRequest private constructor(
                 .put("fehler",actual.getValue("fehler")).put("fehlerCode",status.errorCode)
                 .also { if (requestId != null) it.put("requestId",requestId) }
         }
-        fun failure(command: String, requestId: String?, status: DavAccountStatus?, code: String): JSONObject {
+        fun accountPayload(status: DavAccountStatus, requestId: String? = null, persisted: Boolean? = null,
+                           permissionCurrent: (DavOriginalsDirection, DavOriginalsFolderGrant) -> Boolean): JSONObject {
+            val originals = JSONObject()
+            for ((direction, grant) in status.configuration?.originals.orEmpty()) {
+                originals.put(direction.wireName, JSONObject().put("remote", JSONArray(grant.remote))
+                    .put("delete", grant.applyDeletions).put("permissionCurrent", permissionCurrent(direction, grant)))
+            }
+            return JSONObject(status.payload(requestId, persisted)).put("originals", originals)
+        }
+
+        fun failure(command: String, requestId: String?, status: DavAccountStatus?, code: String,
+                    permissionCurrent: (DavOriginalsDirection, DavOriginalsFolderGrant) -> Boolean = { _, _ -> false }): JSONObject {
             val payload = if (command == CHECK_FILE_FOLDER) JSONObject().put("verifiedCollection", false)
                 else if (command == FILE_GRANT) JSONObject()
                 else if (status == null) JSONObject().put("android",true).put("systemAccountSyncImplemented",false)
                 else if (command == "eds_status") sources(status,requestId)
-                else JSONObject(status.payload(requestId,if (command == "baum_briefkasten_speichern") false else null))
+                else accountPayload(status, requestId, if (command == "baum_briefkasten_speichern") false else null, permissionCurrent)
             payload.put("ok",false).put("fehlerCode",code).put("fehler","The DAV account operation failed.")
             if (requestId != null) payload.put("requestId",requestId)
             if (command == "baum_briefkasten_speichern") payload.put("persisted",false).put("verified",false)

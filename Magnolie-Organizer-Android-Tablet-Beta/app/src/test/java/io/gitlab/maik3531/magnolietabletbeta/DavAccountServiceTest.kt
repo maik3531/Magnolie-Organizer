@@ -549,6 +549,18 @@ class DavAccountServiceTest {
         assertArrayEquals(original, organizer.readBytes())
         store.replace(null); assertNull(store.read()); assertArrayEquals(original, organizer.readBytes())
     }
+    @Test fun allFourValidLongFolderPathsSurviveAStoreReopen() = directory { dir ->
+        val store = DavAccountFileStore(dir)
+        val remote = List(16) { "a".repeat(255) }
+        val grants = DavOriginalsDirection.entries.associateWith { direction ->
+            DavOriginalsFolderGrant.select("content://fixture.provider/tree/primary%3A${direction.wireName}",
+                remote, false, direction.requiredRights)
+        }
+        val account = config().withOriginals(grants)
+        store.replace(account)
+        assertTrue(store.file.length() > 16_384)
+        assertEquals(account, DavAccountFileStore(dir).read())
+    }
     @Test fun realEncryptedCredentialAndConfigStoresRollBackAfterRenameDirectorySyncFailure() = directory { dir ->
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         val secretDirectory = dir.resolve("credentials")

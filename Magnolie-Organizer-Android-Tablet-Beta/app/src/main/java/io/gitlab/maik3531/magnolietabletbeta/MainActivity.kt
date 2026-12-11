@@ -371,29 +371,23 @@ class MainActivity : Activity() {
             if (!accountCurrent(epoch,session) || cancellation != null && accountCancellation !== cancellation) return@execute
             val code = DavAccountService.errorCode(error)
             val actual = try { AndroidDavAccounts.service(this).status() } catch (_: Exception) { null }
-            val payload = DavAccountBridgeRequest.failure(command,requestId,actual,code)
+            val payload = DavAccountBridgeRequest.failure(command, requestId, actual, code,
+                AndroidDavOriginalsTrees(contentResolver)::hasPermission)
             accountReply(DavAccountBridgeRequest.callback(command),payload,epoch,session,cancellation)
         }
     }
 
     private fun davTreeCancelled(requestId: String?) = JSONObject().put("requestId", requestId).put("cancelled", true)
 
-    private fun davAccountPayload(status: DavAccountStatus, requestId: String? = null, persisted: Boolean? = null): JSONObject {
-        val trees = AndroidDavOriginalsTrees(contentResolver)
-        val originals = JSONObject()
-        for ((direction, grant) in status.configuration?.originals.orEmpty()) {
-            originals.put(direction.wireName, JSONObject().put("remote", JSONArray(grant.remote))
-                .put("delete", grant.applyDeletions).put("permissionCurrent", trees.hasPermission(direction, grant)))
-        }
-        return JSONObject(status.payload(requestId, persisted)).put("originals", originals)
-    }
+    private fun davAccountPayload(status: DavAccountStatus, requestId: String? = null, persisted: Boolean? = null): JSONObject =
+        DavAccountBridgeRequest.accountPayload(status, requestId, persisted, AndroidDavOriginalsTrees(contentResolver)::hasPermission)
 
     @Suppress("DEPRECATION")
     private fun chooseDavTree(request: DavAccountBridgeRequest, folder: DavAccountService.VerifiedOriginalsFolder,
                               epoch: Int, session: DocumentSession, cancellation: DavCancellation) {
         runOnUiThread {
             if (!accountCurrent(epoch, session)) return@runOnUiThread
-            if (!currentPage(epoch, session) || accountCancellation !== cancellation) {
+            if (accountCancellation !== cancellation) {
                 respond(request.callback, davTreeCancelled(request.requestId), epoch)
                 return@runOnUiThread
             }
@@ -402,7 +396,7 @@ class MainActivity : Activity() {
                 return@runOnUiThread
             }
             try {
-                val selection = documentRequests.begin(false, epoch, session, requestId = request.requestId)
+                val selection = documentRequests.begin(false, epoch, session, requestId = request.requestId, accountScoped = true)
                 pendingDavTree = PendingDavTree(selection, request, folder, cancellation)
                 documentBusy = true
                 startActivityForResult(AndroidDavOriginalsTrees(contentResolver).chooser(requireNotNull(request.direction)), selection.code)
@@ -430,7 +424,7 @@ class MainActivity : Activity() {
         AndroidStore.io.execute {
             fun requireSelection() {
                 cancellation.check()
-                if (!currentPage(document.generation, document.session) || !documentRequests.isActive(document))
+                if (!accountCurrent(document.generation, document.session) || !documentRequests.isActive(document))
                     throw java.util.concurrent.CancellationException()
             }
             var payload: JSONObject? = null
@@ -778,7 +772,7 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode,resultCode,data)
         pendingDavTree?.takeIf { it.document.code == requestCode }?.let { tree ->
             val document = documentRequests.take(requestCode, generation, documentSession)
-            if (document != null && document == tree.document && currentPage(document.generation, document.session))
+            if (document != null && document == tree.document && accountCurrent(document.generation, document.session))
                 finishDavTree(tree, resultCode, data)
             else {
                 clearDavTree()

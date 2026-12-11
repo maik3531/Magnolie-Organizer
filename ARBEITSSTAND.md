@@ -270,7 +270,8 @@ ein eigener lokaler Ordner freigeben. Die App öffnet den Android-Ordnerdialog
 nach der Serverordnerprüfung und speichert die Auswahl nur mit dauerhaftem
 Leserecht, bei Downloads zusätzlich mit Schreibrecht. Beim Widerruf einer
 Richtung bleiben gemeinsam genutzte Rechte für die übrigen Richtungen erhalten.
-Geprüft sind 215 Webchecks, die Android-Kompilierung und 60 Android-JVM-Fälle.
+Geprüft sind Android-Kompilierung, die projizierte Weboberfläche und die
+Android-JVM-Fälle zu Konto, Ordnerdialog und Rechteverwaltung.
 Die Abnahme mit einem echten Android-Dokumentanbieter, Originaltransfers und
 deren Löschabgleich stehen aus. [Prüfstand in #973](https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7627185296).
 

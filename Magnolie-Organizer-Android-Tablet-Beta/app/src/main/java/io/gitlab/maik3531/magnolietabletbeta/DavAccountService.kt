@@ -146,7 +146,7 @@ class DavAccountFileStore(
             if (bytes.size > maximumBytes) throw DavAccountException("invalid_config")
             val temporary = fileOps.temporary(directory, ".nextcloud-")
             try {
-                fileOps.writeAndSync(temporary, bytes, 16_384)
+                fileOps.writeAndSync(temporary, bytes, maximumBytes)
                 checkpoint("file-sync")
                 fileOps.atomicReplace(temporary, file)
                 checkpoint("rename")
