@@ -9,6 +9,12 @@ für allgemeinen Status und die Zeitzone des eigenen Telefons. Die Prüfung
 betrifft diese Übergabe; Uhrabweichungen beim Anfrage-/Antwortaustausch und
 die Abnahme installierter Pakete stehen getrennt aus.
 
+Die Zeitzonenerkennung in Linux übernimmt die korrelierte native Antwort des
+eigenen Telefons innerhalb der lokalen Erkennungsfrist auch bei ±1 Stunde
+Uhrabweichung. Die gemeldete IANA-Zone und ihre Zeitangabe bleiben erhalten;
+die Vorschau ändert vor der Buchverankerung keine Einstellungen. Andere
+Quellen behalten ihre bisherige Frischeprüfung.
+
 ## Windows-Quellarchiv – MCP-Synchronisationsprüfung (#948)
 
 Nach dem SaveACK wartet der Test mit einer lokalen Frist auf den tatsächlichen

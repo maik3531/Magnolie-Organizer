@@ -696,6 +696,8 @@ def zeitzone_automatisch_aktualisieren(phone=None, erwartet=None, pfad=None, hol
                     "time_zone": vorher["timeZone"], "source": "manual", "checked_at_ms": now, "fallback": False}
         ende = time.monotonic() + 20
         def pruefen():
+            if time.monotonic() >= ende:
+                raise TimeoutError("time_zone_timeout")
             if not erlaubt():
                 raise PermissionError("locked")
             if regional_einstellungen_geprueft_lesen(pfad) != vorher:
@@ -710,12 +712,12 @@ def zeitzone_automatisch_aktualisieren(phone=None, erwartet=None, pfad=None, hol
             pruefen()
             return funktion()
         quellen = {
-            "phone": lambda: lesen(lambda: phone.read_own_time_zone() if phone is not None else None),
             "gps": lambda: zonen.from_coordinates(lesen(gps_lader or zonen.geoclue_location), laden, now),
             "ip": lambda: zonen.from_ip(laden),
             "system": lambda: lesen(lambda: zonen.system_zone() or "system"),
         }
-        beobachtet = zonen.detect(vorher, quellen, now)
+        aktuell_telefon = None if phone is None else lambda: lesen(phone.read_own_time_zone)
+        beobachtet = zonen.detect(vorher, quellen, now, read_current_phone=aktuell_telefon)
         pruefen()
         geschrieben = vorher
         geaendert = (vorher["timeZone"] != beobachtet["zone"] or vorher["timeZoneDetectedSource"] != beobachtet["source"] or
