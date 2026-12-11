@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
+
+Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
+authentifizierten WLAN-Verbindung eine schon vereinbarte Medienfreigabe und
+deren laufenden Auftrag aufrecht. Der verschlüsselte Release-Test bestätigt
+dies vor und nach der Quittung, beim Webcam-Stop und nach Wiederholung einer
+alten Meldung. Ein tatsächlicher Rechteentzug wirkt weiterhin vor der Quittung.
+Die installierte Abnahme mit Linux und Windows bleibt offen.
+
 ## Windows – Datei-WebDAV-Kontoprüfung (#973)
 
 Die bestehende Kontoprüfung kann einen reinen Datei-WebDAV-Endpunkt erkennen,
