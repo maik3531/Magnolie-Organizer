@@ -102,7 +102,8 @@
         994,
         973,
         936,
-        915
+        915,
+        382
       ],
       "new_open_issues": [
         994
@@ -809,20 +810,25 @@
       "number": 382,
       "title": "Termin-Einzellöschung: native Providerabnahme und alte Mehrfach-Uhrzeiten nach #379",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/382",
-      "updated": "2026-12-06T01:03:04Z",
-      "comments": 4,
+      "updated": "2026-12-11T13:58:38Z",
+      "comments": 6,
       "priority": "P1",
-      "status": "Weiterhin relevant, teilweise behoben: #379/#383 integriert; präzise gespeicherte Legacy-Uhrzeitausnahme ignoriert; enger Projektionspatch aktuell geprüft geliefert",
-      "next": "Teilpatch nur auf freier aktualisierter Basis übernehmen; zeitgenaue Legacy-Instanzidentität, sichere Erzeugung/Restore und native Reminder-/Export-/Provider-Readback bleiben offen; keine Sperre lockern.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7448865420",
+      "status": "Teilpatch für gespeicherte exakte Legacy-Uhrzeitausnahmen erneut anwendbar und geprüft auf aktuellem main; weiter teilweise behoben.",
+      "next": "Nur aktualisierten Projektionspatch einmal übernehmen lassen; genaue neue Instanz-/Restore-Identität und native Provider-/Reminder-/Export-Abnahme separat entwickeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7448865420 | https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7622772110",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein aktueller vollständiger Patch für den Legacy-Mehrfachzeitrest; die historischen #379/#383-Teilfixes sind Quellbestand.",
         "remaining": "Genau adressierbare Legacy-Instanzen, verlustfreier Papierkorb/Provider-Rückweg und native Quellen-/Paketabnahme."
       },
-      "review_level": "Aktueller Quell-/Methodenvergleich; 40/40 Guardbedingungen und 40/72→72/72 Projektionsbedingungen im kontrollierten V8-Host; Teilpatch; native Prüfung offen",
-      "ownership": "eigene Reservierung mit Übergabe beendet; vor Folgearbeit neu lesen",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/tree/9466345c1813350579c075bddd267ea8625c51dd/patches/legacy-time-exceptions-382-20261206"
+      "review_level": "Aktueller Quell-/Methodenvergleich; 40/40 Guardbedingungen und 40/72→72/72 Projektionsbedingungen im kontrollierten V8-Host; Teilpatch; native Prüfung offen | Aktueller main: 6 Text-Hunks auf zwei vollständigen geänderten Dateien exakt vorwärts/rückwärts; 24/48→48/48 V8, sechs neue Überlappungsfälle je Plattform, alle drei Artefakte rückgelesen; keine native Abnahme.",
+      "ownership": "Eigene Teilreservierung 7622739127 beendet; vor Folgearbeit neu lesen.",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/396a64c432b90168a4736e106046a8eb7b87d913/patches/open-issue-review-2026-12-05/382-legacy-current-2026-12-11.patch",
+      "artifact_blob": "52225d974f71e024ed75beda816eb5df9d976848",
+      "review_date": "2026-12-11",
+      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7622772110"
     },
     {
       "number": 392,
