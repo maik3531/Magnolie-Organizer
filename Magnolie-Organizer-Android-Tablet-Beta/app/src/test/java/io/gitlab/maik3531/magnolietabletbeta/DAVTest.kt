@@ -426,6 +426,46 @@ class DAVTest {
         assertEquals(1, canceled.requests.size)
     }
 
+    @Test fun nextcloudChunkProofSkipsOnlyMatchingRetainedReceipts() {
+        val id = java.util.UUID.randomUUID()
+        val root = "/nextcloud/remote.php/dav/uploads/person/magnolie-original-$id/"
+        val collection = row(root, "<d:resourcetype><d:collection/></d:resourcetype>").replace("</d:response>",
+            "<d:propstat><d:prop><d:getetag/><d:getcontentlength/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response>")
+        val first = "<d:resourcetype/><d:getetag>\"first\"</d:getetag><d:getcontentlength>8388608</d:getcontentlength>"
+        val last = "<d:resourcetype/><d:getetag>\"last\"</d:getetag><d:getcontentlength>24</d:getcontentlength>"
+        val transport = DavScriptTransport(
+            xml(collection + row(".file", "<d:resourcetype/>") + row("00001", first)),
+            xml(row(root + "00003", last)))
+        val upload = client(transport).nextcloudOriginalUpload(listOf("Movies"), id, 16_777_240) {}
+        val receipt = DavClient.NextcloudChunkReceipt(8_388_608, "\"first\"")
+        assertEquals(listOf(2, 3), upload.missing(mapOf(1 to receipt), DavCancellation()))
+        assertEquals(DavClient.NextcloudChunkReceipt(24, "\"last\""), upload.receipt(3, DavCancellation()))
+        assertEquals(listOf("1", "0"), transport.requests.map { it.headers["Depth"] })
+        assertEquals(listOf(root, root + "00003"), transport.requests.map { it.uri.rawPath })
+        assertTrue(transport.requests.all { it.headers["Destination"] == upload.stage.toASCIIString() &&
+            it.headers["OC-Total-Length"] == "16777240" })
+    }
+
+    @Test fun nextcloudChunkProofRejectsUnownedWeakOrOutOfScopeRows() {
+        val id = java.util.UUID.randomUUID()
+        val root = "/nextcloud/remote.php/dav/uploads/person/magnolie-original-$id/"
+        val collection = row(root, "<d:resourcetype><d:collection/></d:resourcetype>")
+        val member = "<d:resourcetype/><d:getetag>\"first\"</d:getetag><d:getcontentlength>24</d:getcontentlength>"
+        val cases = listOf(
+            "dav_chunk_changed" to (collection + row("00001", member)),
+            "dav_chunk_changed" to (collection + row("00001", member.replace("\"first\"", "W/\"first\""))),
+            "partial_multistatus" to (collection + row("00001", member) + row(root + "%300001", member)),
+            "dav_folder_scope" to (collection + row("nested%2F00001", member)),
+            "dav_folder_scope" to (collection + row("/nextcloud/different/00001", member)),
+            "partial_multistatus" to row("00001", member)
+        )
+        for ((code, response) in cases) {
+            val transport = DavScriptTransport(xml(response))
+            val upload = client(transport).nextcloudOriginalUpload(emptyList(), id, 24) {}
+            expect(code) { upload.missing(emptyMap(), DavCancellation()) }
+        }
+    }
+
     @Test fun originalListsSelectTypedDirectMembersUnderEitherDavRoot() {
         val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
         val file = "<d:resourcetype/>"
