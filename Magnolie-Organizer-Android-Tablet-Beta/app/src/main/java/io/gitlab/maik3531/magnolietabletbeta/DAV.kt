@@ -236,24 +236,81 @@ class DavClient(
     internal fun originalsDownload(components: List<String>, name: String, streaming: OkHttpBoundedTransport,
         selectionId: String? = null, requireCurrent: () -> Unit): DavOriginalDownload {
         val path = encodedFileFolder(listOf(name))
-        val uri = sameOrigin(fileCollectionUri(components).toASCIIString() + path)
+        return originalsDownload(sameOrigin(fileCollectionUri(components).toASCIIString() + path), streaming,
+            selectionId, requireCurrent)
+    }
+
+    internal fun originalsDownload(uri: URI, streaming: OkHttpBoundedTransport,
+        selectionId: String?, requireCurrent: () -> Unit): DavOriginalDownload {
         val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
-        return DavOriginalDownload(uri, authorization, streaming, requireCurrent, selectionId)
+        return DavOriginalDownload(sameOrigin(uri.toASCIIString()), authorization, streaming, requireCurrent, selectionId)
     }
 
     internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {
         val folder = fileCollectionUri(components)
-        val body = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
-        val (response, _) = request("PROPFIND", folder, body.toByteArray(Charsets.UTF_8),
-            mapOf("Depth" to "0", "Content-Type" to "application/xml; charset=utf-8"),
-            expected = setOf(207), cancellation = cancellation, allowRedirect = false)
-        val row = DavXml.rows(response.body, strict = true, exactFileRoot = true).single()
+        val row = fileCollectionRows(folder, "0", cancellation).singleOrNull() ?: throw DavException("invalid_response")
         val href = sameOrigin(row.href, folder).toASCIIString()
         val type = row.properties["$DAV|resourcetype"]
         if (href !in setOf(folder.toASCIIString(), folder.toASCIIString().removeSuffix("/")) ||
             type?.children?.singleOrNull()?.key != "$DAV|collection")
             throw DavException("invalid_response")
         return folder
+    }
+
+    internal data class OriginalMember(val name: String, val href: URI)
+
+    internal fun listOriginals(components: List<String>, direction: DavOriginalsDirection,
+                               cancellation: DavCancellation): List<OriginalMember> {
+        val folder = fileCollectionUri(components)
+        val root = normalizeFileEscapes(folder.rawPath)
+        val entries = mutableSetOf<String>()
+        val originals = mutableListOf<OriginalMember>()
+        var rootSeen = false
+        for (row in fileCollectionRows(folder, "1", cancellation)) {
+            cancellation.check()
+            val parsed = try { URI(row.href) } catch (_: java.net.URISyntaxException) {
+                throw DavException("dav_folder_scope")
+            }
+            val path = parsed.path ?: throw DavException("dav_folder_scope")
+            if ("//" in path || path.count { it == '/' } != parsed.rawPath.count { it == '/' } ||
+                path.any { it == '\\' || it == '\uFFFD' || it < ' ' || it == '\u007f' } ||
+                path.split('/').any { it == "." || it == ".." })
+                throw DavException("dav_folder_scope")
+            val href = sameOrigin(row.href, folder)
+            val scopedPath = normalizeFileEscapes(href.rawPath)
+            val type = row.properties["$DAV|resourcetype"] ?: throw DavException("partial_multistatus")
+            val isCollection = type.child(DAV, "collection") != null
+            if (scopedPath == root || scopedPath == root.removeSuffix("/")) {
+                if (!isCollection || rootSeen) throw DavException("partial_multistatus")
+                rootSeen = true
+                continue
+            }
+            if (!scopedPath.startsWith(root) || !href.path.startsWith(folder.path)) throw DavException("dav_folder_scope")
+            val tail = href.path.removePrefix(folder.path)
+            val name = if (isCollection) tail.removeSuffix("/") else tail
+            if (name.isEmpty() || '/' in name) throw DavException("dav_folder_scope")
+            if (!entries.add(name)) throw DavException("partial_multistatus")
+            if (!isCollection && type.children.isEmpty() && direction.acceptsOriginal(name)) {
+                encodedFileFolder(listOf(name))
+                originals.add(OriginalMember(name, href))
+            }
+        }
+        if (!rootSeen) throw DavException("partial_multistatus")
+        return originals.sortedBy { it.name }
+    }
+
+    private fun normalizeFileEscapes(path: String): String = fileEscape.replace(path) { escape ->
+        val code = escape.value.substring(1).toInt(16)
+        if (code in 65..90 || code in 97..122 || code in 48..57 || code.toChar() in "-._~") code.toChar().toString()
+        else escape.value.uppercase(Locale.ROOT)
+    }
+
+    private fun fileCollectionRows(folder: URI, depth: String, cancellation: DavCancellation): List<DavRow> {
+        val body = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
+        val (response, _) = request("PROPFIND", folder, body.toByteArray(Charsets.UTF_8),
+            mapOf("Depth" to depth, "Content-Type" to "application/xml; charset=utf-8"),
+            expected = setOf(207), cancellation = cancellation, allowRedirect = false)
+        return DavXml.rows(response.body, strict = true, exactFileRows = true)
     }
 
     fun home(kind: DavKind, cancellation: DavCancellation = DavCancellation()): URI {
@@ -339,6 +396,7 @@ class DavClient(
         private const val DAV = "DAV:"
         private const val CAL = "urn:ietf:params:xml:ns:caldav"
         private const val CARD = "urn:ietf:params:xml:ns:carddav"
+        private val fileEscape = Regex("%[0-9a-fA-F]{2}")
         fun sourceId(kind: DavKind, href: URI, accountType: DavAccountType = DavAccountType.NEXTCLOUD): String {
             val hash = MessageDigest.getInstance("SHA-256").digest(href.toASCIIString().toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
             return "${accountType.wireName}-${kind.wireName}:$hash"
@@ -419,7 +477,7 @@ private class DavNode(val key: String, val attributes: Map<String, String>) {
 }
 private class DavRow(val href: String, val properties: Map<String, DavNode>)
 private object DavXml {
-    fun rows(data: ByteArray, strict: Boolean, exactFileRoot: Boolean = false): List<DavRow> {
+    fun rows(data: ByteArray, strict: Boolean, exactFileRows: Boolean = false): List<DavRow> {
         if (data.size > DavClient.ITEM_LIMIT) throw DavException("response_too_large")
         val text = try {
             Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(data)).toString()
@@ -447,9 +505,8 @@ private object DavXml {
         if (root.key != "DAV:|multistatus") throw DavException("partial_multistatus")
         val responses = root.children.filter { it.key == "DAV:|response" }
         if (responses.size > DavClient.LIST_LIMIT) throw DavException("response_too_large")
-        if (exactFileRoot && responses.size != 1) throw DavException("invalid_response")
         return responses.map { response ->
-            if (exactFileRoot && response.children.count { it.key == "DAV:|href" } != 1)
+            if (exactFileRows && response.children.count { it.key == "DAV:|href" } != 1)
                 throw DavException("invalid_response")
             val href = response.child("DAV:", "href")?.text.orEmpty()
             val status = response.child("DAV:", "status")?.text
@@ -464,7 +521,7 @@ private object DavXml {
                 val prop = propstat.child("DAV:", "prop")
                 if (prop == null) { if (strict) throw DavException("partial_multistatus"); continue }
                 for (child in prop.children) {
-                    if (props.put(child.key, child) != null && exactFileRoot)
+                    if (props.put(child.key, child) != null && exactFileRows)
                         throw DavException("invalid_response")
                 }
             }

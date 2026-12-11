@@ -17,7 +17,7 @@ internal object AndroidDavDownloadPreparation {
     fun prepare(context: Context, direction: DavOriginalsDirection, name: String, cancellation: DavCancellation): Prepared {
         val trees = AndroidDavOriginalsTrees(context.contentResolver)
         var selection: DavOriginalsFolderGrant? = null
-        val source = AndroidDavAccounts.service(context).originalsDownload(direction, name) { grant ->
+        val source = AndroidDavAccounts.service(context).originalsDownload(direction, name, cancellation) { grant ->
             selection = grant
             trees.hasPermission(direction, grant)
         }

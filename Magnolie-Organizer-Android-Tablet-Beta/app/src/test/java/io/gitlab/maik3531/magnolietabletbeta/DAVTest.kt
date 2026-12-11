@@ -241,6 +241,54 @@ class DAVTest {
         override fun close() { server.close() }
     }
 
+    @Test fun originalListsSelectTypedDirectMembersUnderEitherDavRoot() {
+        val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        val file = "<d:resourcetype/>"
+        for (type in DavAccountType.entries) TlsFixture().use { tls ->
+            val root = if (type == DavAccountType.NEXTCLOUD) "/account/remote.php/dav/files/person/" else "/account/"
+            val path = root + "Camera/"
+            val listing = xml(row(path, collection) + row(path + "a%20(1).JPG", file) +
+                row("v.mp4", file) + row(path + "child/", collection) + row(".magnolie-upload-abc.JPG", file))
+            val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", type, tls.transport())
+            for ((direction, expected) in listOf(
+                DavOriginalsDirection.PHOTO_DOWNLOAD to "a (1).JPG", DavOriginalsDirection.VIDEO_DOWNLOAD to "v.mp4"
+            )) {
+                tls.server.enqueue(MockResponse().setResponseCode(207).setBody(listing.body.decodeToString()))
+                val member = client.listOriginals(listOf("Camera"), direction, DavCancellation()).single()
+                assertEquals(expected, member.name)
+                assertEquals(path + if (expected.endsWith(".mp4")) "v.mp4" else "a%20(1).JPG", member.href.rawPath)
+                val request = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+                assertEquals(path, request.path)
+                assertEquals("1", request.getHeader("Depth"))
+                assertEquals("PROPFIND", request.method)
+            }
+        }
+    }
+
+    @Test fun originalListsDoNotTurnScopeErrorsOrPartialMultistatusIntoAnEmptyFolder() {
+        val root = "/nextcloud/Camera/"
+        val folder = row(root, "<d:resourcetype><d:collection/></d:resourcetype>")
+        val file = "<d:resourcetype/>"
+        val malformed = listOf(
+            "partial_multistatus" to row(root + "a.jpg", file),
+            "partial_multistatus" to (folder + folder),
+            "partial_multistatus" to (folder + row("a.jpg", file) + row("%61.jpg", file)),
+            "partial_multistatus" to (folder + row("a.jpg", "")),
+            "partial_multistatus" to (folder + row("a.jpg", file, "403 Forbidden")),
+            "dav_folder_scope" to (folder + row(root + "nested/a.jpg", file)),
+            "dav_folder_scope" to (folder + row(root + "nested%2Fa.jpg", file)),
+            "dav_folder_scope" to (folder + row(root + "nested/../a.jpg", file)),
+            "dav_folder_scope" to (folder + row(root + "nested/%2e%2e/a.jpg", file)),
+            "dav_folder_scope" to (folder + row("/nextcloud/Camera2/a.jpg", file)),
+            "dav_origin_rejected" to (folder + row("https://else.example$root" + "a.jpg", file))
+        )
+        val transport = DavScriptTransport(*malformed.map { xml(it.second) }.toTypedArray())
+        val client = client(transport, DavAccountType.GENERIC_DAV)
+        for ((code, _) in malformed) expect(code) {
+            client.listOriginals(listOf("Camera"), DavOriginalsDirection.PHOTO_DOWNLOAD, DavCancellation())
+        }
+    }
+
     @Test fun tlsOriginalReadsJoinExactRangesForNextcloudAndGenericDav() {
         for (type in DavAccountType.entries) TlsFixture().use { tls ->
             val transport = tls.transport()

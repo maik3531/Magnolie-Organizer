@@ -416,9 +416,11 @@ class DavAccountService(
     }
 
     internal fun originalsDownload(
-        direction: DavOriginalsDirection, name: String, hasPermission: (DavOriginalsFolderGrant) -> Boolean,
+        direction: DavOriginalsDirection, name: String, cancellation: DavCancellation,
+        hasPermission: (DavOriginalsFolderGrant) -> Boolean,
     ): DavOriginalDownload {
         if (direction.requiredRights and TREE_WRITE == 0) throw DavAccountException("invalid_originals_grant")
+        if (!direction.acceptsOriginal(name)) throw DavAccountException("dav_original_type")
         val before = synchronized(this) { snapshot() }
         val account = before.configuration?.takeIf { it.davEnabled } ?: throw DavAccountException("not_active")
         val credential = before.secret?.takeIf { it.isNotEmpty() } ?: throw DavAccountException("app_password_missing")
@@ -437,8 +439,12 @@ class DavAccountService(
             }
         }
         requireCurrent()
+        val member = checkedClient(before, ::requireCurrent).listOriginals(grant.remote, direction, cancellation)
+            .singleOrNull { it.name == name } ?: throw DavAccountException("dav_original_missing")
+        cancellation.check()
+        requireCurrent()
         return DavClient(account.server, account.user, credential, account.accountType, streaming)
-            .originalsDownload(grant.remote, name, streaming, grant.id, ::requireCurrent)
+            .originalsDownload(member.href, streaming, grant.id, ::requireCurrent)
     }
 
     private fun updateOriginals(

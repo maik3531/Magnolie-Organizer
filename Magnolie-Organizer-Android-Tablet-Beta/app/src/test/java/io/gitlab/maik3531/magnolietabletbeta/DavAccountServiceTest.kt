@@ -284,7 +284,15 @@ class DavAccountServiceTest {
         val first = service.saveOriginalsFolder(folder(saved.revision!!), download, tree, false) { true }
         val both = service.saveOriginalsFolder(folder(first.revision!!), upload, tree, false) { true }
         var permission = true
-        val reader = service.originalsDownload(download, "photo.jpg") { grant -> grant.tree == tree && permission }
+        expect("dav_original_type") {
+            service.originalsDownload(download, "video.mp4", DavCancellation()) { true }
+        }
+        val listing = xml(row("/account/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>") +
+            row("/account/Camera/photo.jpg", "<d:resourcetype/>"))
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(listing.body.decodeToString()))
+        val reader = service.originalsDownload(download, "photo.jpg", DavCancellation()) { grant ->
+            grant.tree == tree && permission
+        }
         tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Length", 5))
         val version = reader.head(DavCancellation())
         val afterSibling = service.revokeOriginalsFolder(both.revision!!, upload)
@@ -297,7 +305,7 @@ class DavAccountServiceTest {
         permission = true
         service.revokeOriginalsFolder(afterSibling.revision!!, download)
         expect("conflict") { reader.copy(version, 0, stage, DavCancellation()) }
-        assertEquals(4, tls.server.requestCount)
+        assertEquals(5, tls.server.requestCount)
     }
 
     private fun directory(action: (File) -> Unit) {
