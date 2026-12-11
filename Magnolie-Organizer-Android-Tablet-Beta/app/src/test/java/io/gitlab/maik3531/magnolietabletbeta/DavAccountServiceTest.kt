@@ -267,7 +267,7 @@ class DavAccountServiceTest {
         assertEquals(saved.configuration!!.originals, store.value!!.originals)
     }
 
-    @Test fun downloadAdmissionKeepsTheExactLaneAcrossSiblingRevocationAndRejectsLostRights() = DAVTest.TlsFixture().use { tls ->
+    @Test fun originalReadsAndWritesKeepSeparateDirectionsAndRejectLostRights() = DAVTest.TlsFixture().use { tls ->
         val store = AccountConfigurationMemory()
         val service = DavAccountService(store, AccountCredentialMemory(), tls.transport())
         val config = DavAccountConfiguration(DavAccountType.GENERIC_DAV, true, server = tls.uri("/account").toASCIIString(), user = "person")
@@ -287,6 +287,25 @@ class DavAccountServiceTest {
         expect("dav_original_type") {
             service.originalsDownload(download, "video.mp4", DavCancellation()) { true }
         }
+        val uploadId = java.util.UUID.randomUUID()
+        expect("invalid_originals_grant") {
+            service.genericOriginalsUpload(download, "photo.jpg", uploadId, DavCancellation()) { true }
+        }
+        expect("dav_original_type") {
+            service.genericOriginalsUpload(upload, "photo.jpg", uploadId, DavCancellation()) { true }
+        }
+        var uploadPermission = true
+        val folderReply = xml(row("/account/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(folderReply.body.decodeToString()))
+        val writer = service.genericOriginalsUpload(upload, "video.mp4", uploadId, DavCancellation()) { grant ->
+            grant.tree == tree && uploadPermission
+        }
+        val original = DavGenericUploadStage.Original(5, "36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c") {
+            "abcde".byteInputStream()
+        }
+        uploadPermission = false
+        expect("file_tree_permission_missing") { writer.put(original, DavCancellation()) }
+        uploadPermission = true
         val listing = xml(row("/account/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>") +
             row("/account/Camera/photo.jpg", "<d:resourcetype/>"))
         tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(listing.body.decodeToString()))
@@ -296,6 +315,7 @@ class DavAccountServiceTest {
         tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Length", 5))
         val version = reader.head(DavCancellation())
         val afterSibling = service.revokeOriginalsFolder(both.revision!!, upload)
+        expect("conflict") { writer.verify(original, DavCancellation()) }
         tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setBody("abcde"))
         val stage = java.io.ByteArrayOutputStream()
         assertEquals(5L, reader.copy(version, 0, stage, DavCancellation()))
@@ -305,7 +325,7 @@ class DavAccountServiceTest {
         permission = true
         service.revokeOriginalsFolder(afterSibling.revision!!, download)
         expect("conflict") { reader.copy(version, 0, stage, DavCancellation()) }
-        assertEquals(5, tls.server.requestCount)
+        assertEquals(6, tls.server.requestCount)
     }
 
     private fun directory(action: (File) -> Unit) {

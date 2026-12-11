@@ -72,19 +72,20 @@ class OkHttpBoundedTransport internal constructor(client: okhttp3.OkHttpClient) 
         .build()
 
     internal fun <T> originalResponse(uri: URI, method: String, headers: Map<String, String>,
-        cancellation: DavCancellation, requireCurrent: () -> Unit, consume: (okhttp3.Response) -> T): T {
+        cancellation: DavCancellation, requireCurrent: () -> Unit,
+        body: okhttp3.RequestBody? = null, consume: (okhttp3.Response) -> T): T {
         cancellation.check()
         requireCurrent()
         requireHttps(uri, allowQuery = false)
-        require(method == "HEAD" || method == "GET")
-        val request = okhttp3.Request.Builder().url(uri.toASCIIString()).method(method, null)
+        require(if (body == null) method == "HEAD" || method == "GET" else method == "PUT" && body.isOneShot())
+        val request = okhttp3.Request.Builder().url(uri.toASCIIString()).method(method, body)
         for ((key, value) in headers) request.header(key, value)
         request.header("Accept-Encoding", "identity")
         val original = request.build()
         val call = client.newCall(original)
-        // A progressing original download need not finish inside one metadata
-        // deadline. Connect/read inactivity and cancellation remain bounded.
-        if (method == "GET") call.timeout().clearTimeout()
+        // Progressing original bytes are not bound to the metadata deadline.
+        // Connect, read and write inactivity and explicit cancellation remain bounded.
+        if (method != "HEAD") call.timeout().clearTimeout()
         val unregister = cancellation.register { call.cancel() }
         try {
             return call.execute().use { response ->
@@ -102,6 +103,12 @@ class OkHttpBoundedTransport internal constructor(client: okhttp3.OkHttpClient) 
         } catch (error: java.net.ProtocolException) {
             cancellation.check()
             throw DavException("incomplete_response")
+        } catch (error: Exception) {
+            // A guard or input/output failure may stop streaming before OkHttp
+            // sees the declared body end. Abort that call as well.
+            call.cancel()
+            cancellation.check()
+            throw error
         } finally { unregister() }
     }
 
@@ -244,6 +251,14 @@ class DavClient(
         selectionId: String?, requireCurrent: () -> Unit): DavOriginalDownload {
         val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
         return DavOriginalDownload(sameOrigin(uri.toASCIIString()), authorization, streaming, requireCurrent, selectionId)
+    }
+
+    internal fun genericUploadStage(components: List<String>, uploadId: java.util.UUID, streaming: OkHttpBoundedTransport,
+                                   requireCurrent: () -> Unit): DavGenericUploadStage {
+        if (accountType != DavAccountType.GENERIC_DAV) throw DavException("invalid_configuration")
+        val uri = sameOrigin(fileCollectionUri(components).toASCIIString() + ".magnolie-upload-$uploadId.part")
+        val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
+        return DavGenericUploadStage(uri, authorization, streaming, requireCurrent)
     }
 
     internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {

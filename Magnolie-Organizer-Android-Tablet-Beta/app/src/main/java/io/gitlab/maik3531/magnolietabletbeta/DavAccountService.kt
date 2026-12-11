@@ -6,6 +6,7 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import java.security.SecureRandom
+import java.util.UUID
 import java.util.concurrent.CancellationException
 import java.util.concurrent.TimeUnit
 import javax.crypto.Mac
@@ -420,7 +421,38 @@ class DavAccountService(
         hasPermission: (DavOriginalsFolderGrant) -> Boolean,
     ): DavOriginalDownload {
         if (direction.requiredRights and TREE_WRITE == 0) throw DavAccountException("invalid_originals_grant")
+        val access = originalsAccess(direction, name, hasPermission)
+        val member = checkedClient(access.snapshot, access.requireCurrent)
+            .listOriginals(access.grant.remote, direction, cancellation)
+            .singleOrNull { it.name == name } ?: throw DavAccountException("dav_original_missing")
+        cancellation.check()
+        access.requireCurrent()
+        return access.client.originalsDownload(member.href, access.streaming, access.grant.id, access.requireCurrent)
+    }
+
+    internal fun genericOriginalsUpload(
+        direction: DavOriginalsDirection, name: String, uploadId: UUID, cancellation: DavCancellation,
+        hasPermission: (DavOriginalsFolderGrant) -> Boolean,
+    ): DavGenericUploadStage {
+        if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
+        val access = originalsAccess(direction, name, hasPermission)
+        if (access.client.accountType != DavAccountType.GENERIC_DAV) throw DavAccountException("invalid_config")
+        checkedClient(access.snapshot, access.requireCurrent).verifyFileCollection(access.grant.remote, cancellation)
+        cancellation.check()
+        access.requireCurrent()
+        return access.client.genericUploadStage(access.grant.remote, uploadId, access.streaming, access.requireCurrent)
+    }
+
+    private class OriginalsAccess(
+        val snapshot: Snapshot, val grant: DavOriginalsFolderGrant, val client: DavClient,
+        val streaming: OkHttpBoundedTransport, val requireCurrent: () -> Unit,
+    )
+
+    private fun originalsAccess(
+        direction: DavOriginalsDirection, name: String, hasPermission: (DavOriginalsFolderGrant) -> Boolean,
+    ): OriginalsAccess {
         if (!direction.acceptsOriginal(name)) throw DavAccountException("dav_original_type")
+        DavClient.encodedFileFolder(listOf(name))
         val before = synchronized(this) { snapshot() }
         val account = before.configuration?.takeIf { it.davEnabled } ?: throw DavAccountException("not_active")
         val credential = before.secret?.takeIf { it.isNotEmpty() } ?: throw DavAccountException("app_password_missing")
@@ -439,12 +471,8 @@ class DavAccountService(
             }
         }
         requireCurrent()
-        val member = checkedClient(before, ::requireCurrent).listOriginals(grant.remote, direction, cancellation)
-            .singleOrNull { it.name == name } ?: throw DavAccountException("dav_original_missing")
-        cancellation.check()
-        requireCurrent()
-        return DavClient(account.server, account.user, credential, account.accountType, streaming)
-            .originalsDownload(member.href, streaming, grant.id, ::requireCurrent)
+        val client = DavClient(account.server, account.user, credential, account.accountType, streaming)
+        return OriginalsAccess(before, grant, client, streaming, ::requireCurrent)
     }
 
     private fun updateOriginals(
