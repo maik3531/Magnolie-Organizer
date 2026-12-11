@@ -86,12 +86,17 @@ internal class DavGenericUploadStage(
         val condition = "<${uri.toASCIIString()}> (${taggedVersion(stagedETag)}) " +
             "<${destination.toASCIIString()}> (${taggedVersion(previous.etag)})"
         if (verify(original, cancellation) != stagedETag) throw DavException("dav_original_changed")
-        val target = reader(destination)
+        verifyOwnedPredecessor(previous, cancellation)
+        val headers = mapOf("Overwrite" to "T", "If-Match" to stagedETag, "If" to condition)
+        return move(destination, original, cancellation, headers, 204, moveAcknowledged, beforeMove)
+    }
+
+    fun verifyOwnedPredecessor(previous: DavUploadJournal.AcknowledgedVersion, cancellation: DavCancellation) {
+        taggedVersion(previous.etag)
+        val target = reader(destination(previous.scope.name))
         val version = target.head(cancellation)
         if (version.strongETag != previous.etag) throw DavException("dav_original_changed")
         verify(target, previous.size, previous.sha256, cancellation, version)
-        val headers = mapOf("Overwrite" to "T", "If-Match" to stagedETag, "If" to condition)
-        return move(destination, original, cancellation, headers, 204, moveAcknowledged, beforeMove)
     }
 
     private fun taggedVersion(etag: String): String {

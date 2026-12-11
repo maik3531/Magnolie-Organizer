@@ -320,4 +320,96 @@ class DavUploadJournalTest {
             }
         }
     }
+
+    @Test fun anUncertainReplacementKeepsItsOwnIdentityAndReopensWithoutAnotherMove() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val changed = "other original"
+            val priorTag = "\"prior\""
+            val finalTag = "\"updated\""
+            fun publish(value: String) = DavUploadJournal(directory, { key }).publishWithUpdates(scope, original(value),
+                DavCancellation(), {}, {}, remote)
+            tls.queueFirstMove(MockResponse().setResponseCode(201).setHeader("ETag", priorTag))
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, priorTag)
+            val first = publish(bytes)
+            assertNotNull(first.acknowledgedVersion)
+
+            tls.queueReplacement(changed, priorTag)
+            tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            assertThrows(IOException::class.java) { publish(changed) }
+            val afterMove = tls.server.requestCount
+            assertEquals("dav_original_move_uncertain", assertThrows(DavException::class.java) { publish("local again") }.code)
+            assertEquals(afterMove, tls.server.requestCount)
+
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(changed, finalTag)
+            val recovered = publish(changed)
+            assertFalse(recovered.acknowledged)
+            assertNull(recovered.acknowledgedVersion)
+            assertNotEquals(first.uploadId, recovered.uploadId)
+            val requests = List(afterMove + 3) { tls.take() }
+            val updates = requests.filter { it.method == "MOVE" }
+            assertEquals(listOf("F", "T"), updates.map { it.getHeader("Overwrite") })
+            assertTrue(updates.last().path!!.contains(recovered.uploadId.toString()))
+            assertTrue(updates.last().getHeader("If")!!.contains("([$priorTag])"))
+            assertEquals(listOf("HEAD", "HEAD", "GET"), requests.takeLast(3).map { it.method })
+        }
+    }
+
+    @Test fun a412ReplacementRemainsHeldEvenIfItsOldContentReturns() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val priorTag = "\"prior\""
+            val changed = "other original"
+            fun publish(value: String) = DavUploadJournal(directory, { key }).publishWithUpdates(scope, original(value),
+                DavCancellation(), {}, {}, remote)
+            tls.queueFirstMove(MockResponse().setResponseCode(201).setHeader("ETag", priorTag))
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, priorTag)
+            assertNotNull(publish(bytes).acknowledgedVersion)
+
+            tls.queueReplacement(changed, priorTag)
+            tls.server.enqueue(MockResponse().setResponseCode(412))
+            assertEquals(412, assertThrows(DavException::class.java) { publish(changed) }.status)
+            val afterConflict = tls.server.requestCount
+            tls.readback(bytes, priorTag)
+            assertEquals("dav_original_changed", assertThrows(DavException::class.java) { publish(changed) }.code)
+            val requests = List(afterConflict + 2) { tls.take() }
+            assertEquals(2, requests.count { it.method == "MOVE" })
+            assertEquals(listOf("HEAD", "GET"), requests.takeLast(2).map { it.method })
+        }
+    }
+
+    @Test fun aNativeSourceEditAfterStagingDoesNotOpenTheReplacementMove() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val reader = DavUploadJournal(directory, { key })
+            val priorTag = "\"prior\""
+            val changed = "other original"
+            tls.queueFirstMove(MockResponse().setResponseCode(201).setHeader("ETag", priorTag))
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, priorTag)
+            assertNotNull(reader.publishWithUpdates(scope, original(), DavCancellation(), {}, {}, remote).acknowledgedVersion)
+
+            var value = changed
+            val source = DavGenericUploadStage.Original.capture({}) { read -> value.byteInputStream().use(read) }
+            tls.queueReplacement(changed, priorTag)
+            val error = assertThrows(DavAccountException::class.java) {
+                reader.publishWithUpdates(scope, source, DavCancellation(), {}, { value = "later original" }, remote)
+            }
+            assertEquals("dav_original_source_changed", error.code)
+            val requests = List(20) { tls.take() }
+            assertEquals(20, tls.server.requestCount)
+            assertEquals(listOf("F"), requests.filter { it.method == "MOVE" }.map { it.getHeader("Overwrite") })
+        }
+    }
+
+    private fun DAVTest.TlsFixture.queueReplacement(changed: String, priorTag: String) {
+        readback(bytes, priorTag)
+        server.enqueue(MockResponse().setResponseCode(201))
+        readback(changed)
+        readback(changed)
+        readback(bytes, priorTag)
+    }
 }

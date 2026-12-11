@@ -32,13 +32,14 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         val uploadId: UUID, val etag: String, val acknowledged: Boolean, val acknowledgedVersion: AcknowledgedVersion? = null,
     )
 
-    // Stored by ordinal in format 1. Keep all existing values in place.
+    // Stored by ordinal. Keep all existing values in place.
     private enum class Phase {
         READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED, MOVE_ACKNOWLEDGED, MATCHED_AFTER_ACK, OBSERVED_OCCUPIED,
         PUBLISHED_ACK_BOUND, RETIRED_ACK
     }
+    private data class Predecessor(val id: UUID, val size: Long, val sha: String, val etag: String)
     private data class Record(val id: UUID, val document: String, val size: Long, val sha: String, val phase: Phase,
-                              val etag: String? = null)
+                              val etag: String? = null, val predecessor: Predecessor? = null)
 
     private val root = files.ensurePrivateDirectory(directory, create = true)
     private val crypto = DatenDateiKrypto(key)
@@ -46,13 +47,20 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
     fun stage(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
               requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage): Staged =
         withJob(scope, original, cancellation, requireCurrent, remote) { job ->
-            val record = job.stage(job.load())
+            val saved = job.load()
+            if (saved.predecessor != null) throw DavException("dav_original_move_uncertain")
+            val record = job.stage(saved)
             Staged(record.id, record.size, record.sha, requireNotNull(record.etag))
         }
 
     fun publishNew(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
                    requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage): Publication =
         withJob(scope, original, cancellation, requireCurrent, remote) { it.publishNew() }
+
+    fun publishWithUpdates(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
+                           requireCurrent: () -> Unit, requireWrite: () -> Unit,
+                           remote: (UUID) -> DavGenericUploadStage): Publication =
+        withJob(scope, original, cancellation, requireCurrent, remote) { it.publishNew(requireWrite, allowReplacement = true) }
 
     fun publishNextcloud(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
                          requireCurrent: () -> Unit, requireWrite: () -> Unit, chunks: DavNextcloudChunkJournal,
@@ -82,13 +90,23 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
     private inner class Job(val path: File, val scope: Scope, val original: DavGenericUploadStage.Original,
                             val cancellation: DavCancellation, val current: () -> Unit, val remote: (UUID) -> DavGenericUploadStage) {
-        fun load(): Record {
+        fun load(allowReplacement: Boolean = false): Record {
             val saved = read(path)
             if (saved?.document == scope.document && saved.size == original.size && saved.sha == original.sha256) return saved
+            if (saved?.predecessor != null && saved.phase in setOf(Phase.PUBLISHING, Phase.MOVE_ACKNOWLEDGED))
+                throw DavException("dav_original_move_uncertain")
+            val predecessor = if (allowReplacement && saved?.document == scope.document) {
+                when (saved.phase) {
+                    Phase.PUBLISHED_ACK_BOUND -> Predecessor(saved.id, saved.size, saved.sha, requireNotNull(saved.etag))
+                    Phase.READY, Phase.SENDING, Phase.STAGED -> saved.predecessor
+                    else -> null
+                }
+            } else null
             if (saved != null) preserve(path, saved, current)
-            val phase = if (saved != null && saved.phase !in setOf(Phase.READY, Phase.SENDING, Phase.STAGED))
-                Phase.OBSERVED_OCCUPIED else Phase.READY
-            return newRecord(path, scope, original, current, phase)
+            val heldName = saved != null && predecessor == null &&
+                (saved.predecessor != null || saved.phase !in setOf(Phase.READY, Phase.SENDING, Phase.STAGED))
+            val phase = if (heldName) Phase.OBSERVED_OCCUPIED else Phase.READY
+            return newRecord(path, scope, original, current, phase, predecessor)
         }
 
         fun stage(record: Record, assemble: ((UUID) -> String)? = null): Record {
@@ -108,7 +126,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                     // own identity; any later PUT must use a different .part.
                     if (record.phase == Phase.SENDING && error.code == "dav_original_head_rejected" && error.status == 404) {
                         preserve(path, record, current)
-                        newRecord(path, scope, original, current)
+                        newRecord(path, scope, original, current, predecessor = record.predecessor)
                     }
                     throw error
                 }
@@ -119,9 +137,12 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             return staged
         }
 
-        fun publishNew(requireWrite: () -> Unit = {}, assemble: ((UUID) -> String)? = null): Publication {
-            val record = load()
-            if (record.phase == Phase.READY || record.phase == Phase.OBSERVED_OCCUPIED) {
+        fun publishNew(requireWrite: () -> Unit = {}, allowReplacement: Boolean = false,
+                       assemble: ((UUID) -> String)? = null): Publication {
+            val record = load(allowReplacement)
+            val previous = record.predecessor?.let { AcknowledgedVersion(scope, it.id, it.size, it.sha, it.etag) }
+            if (previous != null && !allowReplacement) throw DavException("dav_original_move_uncertain")
+            if (previous == null && (record.phase == Phase.READY || record.phase == Phase.OBSERVED_OCCUPIED)) {
                 val matched = remote(record.id).matchExisting(scope.name, original, cancellation) {
                     if (record.phase == Phase.READY) write(path, record.copy(phase = Phase.OBSERVED_OCCUPIED), current)
                 }
@@ -151,33 +172,51 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                         Phase.MATCHED_AFTER_ACK, Phase.RETIRED_ACK -> Phase.MATCHED_AFTER_ACK
                         else -> Phase.MATCHED
                     }
-                    record.copy(phase = phase, etag = actual)
+                    record.copy(phase = phase, etag = actual, predecessor = null)
                 }
                 Phase.READY, Phase.SENDING, Phase.STAGED -> {
+                    if (previous != null && record.phase == Phase.READY) {
+                        try { remote(record.id).verifyOwnedPredecessor(previous, cancellation) } catch (error: DavException) {
+                            if (changedPublishedVersion(error)) holdOccupied(record)
+                            throw error
+                        }
+                    }
                     val staged = if (record.phase == Phase.STAGED) record else stage(record, assemble)
                     var moveETag: String? = null
                     val actual = try {
-                        remote(staged.id).publishNew(scope.name, original, requireNotNull(staged.etag), cancellation,
-                            occupied = { write(path, staged.copy(phase = Phase.OBSERVED_OCCUPIED, etag = null), current) },
-                            moveAcknowledged = { tag ->
-                                write(path, staged.copy(phase = Phase.MOVE_ACKNOWLEDGED, etag = tag), current)
-                                moveETag = tag
-                            }) {
+                        val stage = remote(staged.id)
+                        val stageTag = requireNotNull(staged.etag)
+                        val acknowledge = { tag: String? ->
+                            write(path, staged.copy(phase = Phase.MOVE_ACKNOWLEDGED, etag = tag), current)
+                            moveETag = tag
+                        }
+                        val beforeMove = {
                             requireWrite()
+                            if (previous != null) {
+                                val latest = DavGenericUploadStage.Original.capture(current, original.read)
+                                if (latest.size != original.size || latest.sha256 != original.sha256)
+                                    throw DavAccountException("dav_original_source_changed")
+                                requireWrite()
+                            }
                             write(path, staged.copy(phase = Phase.PUBLISHING), current)
                         }
+                        if (previous != null) stage.replaceOwned(previous, original, stageTag, cancellation, acknowledge, beforeMove)
+                        else stage.publishNew(scope.name, original, stageTag, cancellation,
+                            occupied = { holdOccupied(staged) }, moveAcknowledged = acknowledge, beforeMove = beforeMove)
                     } catch (error: DavException) {
                         // Only an actual negative precondition reply proves the
                         // MOVE did not run. Other failures remain readback-only.
                         val acknowledgedTag = moveETag
                         if (acknowledgedTag != null && changedPublishedVersion(error))
                             write(path, staged.copy(phase = Phase.RETIRED_ACK, etag = acknowledgedTag), current)
-                        else if (error.code == "dav_original_move_rejected" && error.status == 412)
-                            write(path, staged, current)
+                        else if (error.code == "dav_original_move_rejected" && error.status == 412) {
+                            if (previous != null) holdOccupied(staged) else write(path, staged, current)
+                        } else if (previous != null && changedPublishedVersion(error) && read(path)?.phase == Phase.STAGED)
+                            holdOccupied(staged)
                         throw error
                     }
                     val phase = if (moveETag == actual) Phase.PUBLISHED_ACK_BOUND else Phase.PUBLISHED
-                    staged.copy(phase = phase, etag = actual)
+                    staged.copy(phase = phase, etag = actual, predecessor = null)
                 }
             }
             if (published != record) write(path, published, current)
@@ -187,11 +226,15 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                 AcknowledgedVersion(scope, published.id, published.size, published.sha, tag) else null
             return Publication(published.id, tag, published.phase == Phase.PUBLISHED || version != null, version)
         }
+
+        private fun holdOccupied(record: Record) =
+            write(path, record.copy(phase = Phase.OBSERVED_OCCUPIED, etag = null, predecessor = null), current)
     }
 
     private fun newRecord(path: File, scope: Scope, original: DavGenericUploadStage.Original, current: () -> Unit,
-                          phase: Phase = Phase.READY): Record =
-        Record(UUID.randomUUID(), scope.document, original.size, original.sha256, phase).also { write(path, it, current) }
+                          phase: Phase = Phase.READY, predecessor: Predecessor? = null): Record =
+        Record(UUID.randomUUID(), scope.document, original.size, original.sha256, phase, predecessor = predecessor)
+            .also { write(path, it, current) }
 
     private fun preserve(path: File, record: Record, current: () -> Unit) {
         val archive = File(root, "${path.nameWithoutExtension}-${record.id}.enc")
@@ -210,13 +253,20 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         val plain = try { crypto.entschluesseln(bytes, path.name) } catch (_: Exception) { held() }
         return try {
             DataInputStream(ByteArrayInputStream(plain)).use { data ->
-                if (data.readInt() != FORMAT) held()
+                val format = data.readInt()
+                if (format != FORMAT && format != FORMAT_REPLACEMENT) held()
                 val id = UUID(data.readLong(), data.readLong())
                 val document = data.readUTF()
                 val size = data.readLong()
                 val sha = data.readUTF()
                 val phase = Phase.entries.getOrNull(data.readUnsignedByte()) ?: held()
                 val etag = data.readUTF().ifEmpty { null }
+                val predecessor = if (format == FORMAT_REPLACEMENT) {
+                    val previous = Predecessor(UUID(data.readLong(), data.readLong()), data.readLong(), data.readUTF(), data.readUTF())
+                    if (previous.id == id || previous.size <= 0 || !SHA.matches(previous.sha) ||
+                        !DavOriginalDownload.isStrongETag(previous.etag) || phase !in REPLACEMENT_PHASES) held()
+                    previous
+                } else null
                 val validVersion = when (phase) {
                     Phase.READY, Phase.SENDING, Phase.OBSERVED_OCCUPIED -> etag == null
                     Phase.MOVE_ACKNOWLEDGED -> true
@@ -225,7 +275,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                 if (size <= 0 || !SHA.matches(sha) || !document.startsWith("content://") ||
                     document.toByteArray().size > 8192 || !validVersion ||
                     etag?.let { !DavOriginalDownload.isStrongETag(it) } == true || data.read() != -1) held()
-                Record(id, document, size, sha, phase, etag)
+                Record(id, document, size, sha, phase, etag, predecessor)
             }
         } catch (_: java.io.IOException) { held() }
         finally { plain.fill(0) }
@@ -235,7 +285,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         current()
         val encoded = ByteArrayOutputStream()
         DataOutputStream(encoded).use { output ->
-            output.writeInt(FORMAT)
+            output.writeInt(if (record.predecessor != null) FORMAT_REPLACEMENT else FORMAT)
             output.writeLong(record.id.mostSignificantBits)
             output.writeLong(record.id.leastSignificantBits)
             output.writeUTF(record.document)
@@ -243,6 +293,13 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             output.writeUTF(record.sha)
             output.writeByte(record.phase.ordinal)
             output.writeUTF(record.etag.orEmpty())
+            record.predecessor?.let {
+                output.writeLong(it.id.mostSignificantBits)
+                output.writeLong(it.id.leastSignificantBits)
+                output.writeLong(it.size)
+                output.writeUTF(it.sha)
+                output.writeUTF(it.etag)
+            }
         }
         val plain = encoded.toByteArray()
         val bytes = try { crypto.verschluesseln(plain, path.name) } finally { plain.fill(0) }
@@ -263,7 +320,10 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         }
 
         const val FORMAT = 1
+        const val FORMAT_REPLACEMENT = 2
         const val LIMIT = 32_768
+        val REPLACEMENT_PHASES = setOf(Phase.READY, Phase.SENDING, Phase.STAGED, Phase.PUBLISHING,
+            Phase.MOVE_ACKNOWLEDGED, Phase.RETIRED_ACK)
         val GRANT_ID = Regex("[0-9a-f]{32}")
         val SHA = Regex("[0-9a-f]{64}")
         val owners = ConcurrentHashMap.newKeySet<String>()
