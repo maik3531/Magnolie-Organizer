@@ -10,43 +10,73 @@ import javax.crypto.SecretKey
 
 /** Reads the native source in the background, then journals the stage and conditional MOVE. */
 internal object AndroidDavUploadPreparation {
-    fun publishNew(context: Context, direction: DavOriginalsDirection, name: String,
-                   cancellation: DavCancellation): DavUploadJournal.Publication {
-        val trees = AndroidDavOriginalsTrees(context.contentResolver)
-        val selected = AndroidDavAccounts.service(context).genericOriginalsUpload(direction, name, cancellation) { grant ->
-            trees.hasPermission(direction, grant)
-        }
-        val source = source(context, trees, direction, name, cancellation, selected.grant, selected.requireCurrent)
-        return journal(context).publishNew(source.scope, source.original, cancellation, source.requireWrite, selected.stage)
+    class Candidate internal constructor(
+        val direction: DavOriginalsDirection,
+        internal val selection: DavAccountService.UploadSelection,
+        internal val folder: AndroidDavOriginalsTrees.DirectoryWitness,
+        internal val file: AndroidDavOriginalsDocuments.UploadCandidate,
+    ) {
+        val name get() = file.name
     }
 
-    fun publishNextcloud(context: Context, direction: DavOriginalsDirection, name: String,
-                         cancellation: DavCancellation): DavUploadJournal.Publication {
+    fun listCandidates(context: Context, direction: DavOriginalsDirection, cancellation: DavCancellation): List<Candidate> {
         val trees = AndroidDavOriginalsTrees(context.contentResolver)
-        val selected = AndroidDavAccounts.service(context).nextcloudOriginalsUpload(direction, name, cancellation) { grant ->
+        cancellation.check()
+        val selection = AndroidDavAccounts.service(context).uploadSelection(direction) { grant ->
             trees.hasPermission(direction, grant)
         }
-        val source = source(context, trees, direction, name, cancellation, selected.grant, selected.requireCurrent)
-        val journals = nextcloudJournals(context)
-        return journals.publication.publishNextcloud(source.scope, source.original, cancellation, selected.requireCurrent,
-            source.requireWrite, journals.chunks) { id -> selected.upload(id, source.original.size) }
+        val folder = trees.directoryWitness(direction, selection.grant, cancellation)
+        val files = AndroidDavOriginalsDocuments(context.contentResolver)
+            .listUploads(folder, direction, cancellation, selection.requireCurrent)
+        requireSameFolder(trees, direction, selection.grant, folder, cancellation, selection.requireCurrent)
+        return files.map { Candidate(direction, selection, folder, it) }
+    }
+
+    fun publish(context: Context, candidate: Candidate, cancellation: DavCancellation): DavUploadJournal.Publication {
+        cancellation.check()
+        candidate.selection.requireCurrent()
+        val trees = AndroidDavOriginalsTrees(context.contentResolver)
+        val account = AndroidDavAccounts.service(context)
+        val direction = candidate.direction
+        val grantId = candidate.selection.grant.id
+        fun hasPermission(grant: DavOriginalsFolderGrant) = trees.hasPermission(direction, grant)
+        return when (candidate.selection.type) {
+            DavAccountType.GENERIC_DAV -> {
+                val selected = account.genericOriginalsUpload(direction, candidate.name, cancellation, grantId, ::hasPermission)
+                val source = source(context, trees, candidate, cancellation, selected.requireCurrent)
+                journal(context).publishNew(source.scope, source.original, cancellation, source.requireWrite, selected.stage)
+            }
+            DavAccountType.NEXTCLOUD -> {
+                val selected = account.nextcloudOriginalsUpload(direction, candidate.name, cancellation, grantId, ::hasPermission)
+                val source = source(context, trees, candidate, cancellation, selected.requireCurrent)
+                val journals = nextcloudJournals(context)
+                journals.publication.publishNextcloud(source.scope, source.original, cancellation, selected.requireCurrent,
+                    source.requireWrite, journals.chunks) { id -> selected.upload(id, source.original.size) }
+            }
+        }
     }
 
     private class Source(val scope: DavUploadJournal.Scope, val original: DavGenericUploadStage.Original,
                          val requireWrite: () -> Unit)
 
-    private fun source(context: Context, trees: AndroidDavOriginalsTrees, direction: DavOriginalsDirection,
-                       name: String, cancellation: DavCancellation, grant: DavOriginalsFolderGrant,
+    private fun source(context: Context, trees: AndroidDavOriginalsTrees, candidate: Candidate, cancellation: DavCancellation,
                        requireCurrent: () -> Unit): Source {
-        val folder = trees.directoryWitness(direction, grant, cancellation)
-        val source = AndroidDavOriginalsDocuments(context.contentResolver).captureUpload(folder, name, cancellation, requireCurrent)
         fun requireWrite() {
-            if (trees.directoryWitness(direction, grant, cancellation) != folder)
-                throw DavAccountException("file_tree_permission_missing")
-            requireCurrent()
+            requireSameFolder(trees, candidate.direction, candidate.selection.grant, candidate.folder, cancellation, requireCurrent)
         }
-        val scope = DavUploadJournal.Scope(grant.id, direction, name, source.document.toString())
+        requireWrite()
+        val source = AndroidDavOriginalsDocuments(context.contentResolver).captureUpload(candidate.folder, candidate.name, cancellation,
+            requireCurrent, expectedDocument = candidate.file.document)
+        val scope = DavUploadJournal.Scope(candidate.selection.grant.id, candidate.direction, candidate.name, source.document.toString())
         return Source(scope, source.original, ::requireWrite)
+    }
+
+    private fun requireSameFolder(trees: AndroidDavOriginalsTrees, direction: DavOriginalsDirection, grant: DavOriginalsFolderGrant,
+                                  folder: AndroidDavOriginalsTrees.DirectoryWitness, cancellation: DavCancellation,
+                                  requireCurrent: () -> Unit) {
+        if (trees.directoryWitness(direction, grant, cancellation) != folder)
+            throw DavAccountException("file_tree_permission_missing")
+        requireCurrent()
     }
 
     private class NextcloudJournals(val publication: DavUploadJournal, val chunks: DavNextcloudChunkJournal)

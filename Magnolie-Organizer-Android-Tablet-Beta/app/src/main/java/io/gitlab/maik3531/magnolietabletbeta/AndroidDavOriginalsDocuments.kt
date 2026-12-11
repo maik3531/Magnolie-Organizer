@@ -13,9 +13,38 @@ import java.security.MessageDigest
 /** Read-only observation. Even an exact byte match conveys no write or delete rights. */
 internal enum class DavDownloadTargetState { ABSENT, MATCHED, CONFLICT }
 
+internal data class DavOriginalDocumentEntry(val id: String, val name: String, val mime: String, val flags: Int) {
+    val directFile get() = mime != DocumentsContract.Document.MIME_TYPE_DIR &&
+        flags and (DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT or DocumentsContract.Document.FLAG_PARTIAL) == 0
+}
+
+/** Unreadable rows still occupy their name. Only a sole, directly readable row is a candidate. */
+internal fun davUploadCandidates(entries: List<DavOriginalDocumentEntry>, direction: DavOriginalsDirection): List<DavOriginalDocumentEntry> {
+    if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
+    val byName = sortedMapOf<String, MutableList<DavOriginalDocumentEntry>>(String.CASE_INSENSITIVE_ORDER)
+    for (entry in entries) byName.getOrPut(entry.name) { mutableListOf() }.add(entry)
+    return byName.values.mapNotNull { rows ->
+        val candidate = rows.singleOrNull()?.takeIf { it.directFile && direction.acceptsOriginal(it.name) }
+            ?: return@mapNotNull null
+        try {
+            DavClient.encodedFileFolder(listOf(candidate.name))
+            candidate
+        } catch (_: DavException) { null }
+    }
+}
+
 internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolver) {
-    private data class Child(val id: String, val name: String, val mime: String, val flags: Int)
     class UploadOriginal(val document: Uri, val original: DavGenericUploadStage.Original)
+    data class UploadCandidate(val name: String, val document: Uri)
+
+    fun listUploads(folder: AndroidDavOriginalsTrees.DirectoryWitness, direction: DavOriginalsDirection,
+                    cancellation: DavCancellation, requireCurrent: () -> Unit): List<UploadCandidate> {
+        if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
+        val rows = children(folder, cancellation, requireCurrent) { true }
+        return davUploadCandidates(rows, direction).map { row ->
+            UploadCandidate(row.name, DocumentsContract.buildDocumentUriUsingTree(folder.tree, row.id))
+        }
+    }
 
     fun inspect(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String, receipt: DavOriginalDownloadStage.Verified,
                 cancellation: DavCancellation, requireCurrent: () -> Unit): DavDownloadTargetState {
@@ -35,7 +64,7 @@ internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolve
     }
 
     fun captureUpload(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String, cancellation: DavCancellation,
-                      requireCurrent: () -> Unit): UploadOriginal {
+                      requireCurrent: () -> Unit, expectedDocument: Uri? = null): UploadOriginal {
         fun current() {
             cancellation.check()
             requireCurrent()
@@ -43,6 +72,7 @@ internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolve
         val child = exactFile(siblings(folder, name, cancellation, ::current), name)
             ?: throw DavAccountException("dav_original_source_changed")
         val document = DocumentsContract.buildDocumentUriUsingTree(folder.tree, child.id)
+        if (expectedDocument != null && expectedDocument != document) throw DavAccountException("dav_original_source_changed")
         fun requireSameDocument() {
             if (exactFile(siblings(folder, name, cancellation, ::current), name) != child)
                 throw DavAccountException("dav_original_source_changed")
@@ -55,13 +85,16 @@ internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolve
         return UploadOriginal(document, original)
     }
 
-    private fun exactFile(entries: List<Child>, name: String): Child? = entries.singleOrNull()?.takeIf {
-        it.name == name && it.mime != DocumentsContract.Document.MIME_TYPE_DIR &&
-            it.flags and (DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT or DocumentsContract.Document.FLAG_PARTIAL) == 0
-    }
+    private fun exactFile(entries: List<DavOriginalDocumentEntry>, name: String): DavOriginalDocumentEntry? =
+        entries.singleOrNull()?.takeIf { it.name == name && it.directFile }
 
     private fun siblings(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String,
-                         cancellation: DavCancellation, current: () -> Unit): List<Child> {
+                         cancellation: DavCancellation, current: () -> Unit): List<DavOriginalDocumentEntry> =
+        children(folder, cancellation, current) { it.equals(name, ignoreCase = true) }
+
+    private fun children(folder: AndroidDavOriginalsTrees.DirectoryWitness, cancellation: DavCancellation,
+                         current: () -> Unit, include: (String) -> Boolean): List<DavOriginalDocumentEntry> {
+        cancellation.check()
         current()
         val parentId = DocumentsContract.getDocumentId(folder.document)
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(folder.tree, parentId)
@@ -74,7 +107,7 @@ internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolve
                 val extras = cursor.extras
                 if (extras.getBoolean(DocumentsContract.EXTRA_LOADING) || extras.containsKey(DocumentsContract.EXTRA_ERROR))
                     throw DavAccountException("dav_original_target_unavailable")
-                val matches = mutableListOf<Child>()
+                val matches = mutableListOf<DavOriginalDocumentEntry>()
                 val ids = mutableSetOf<String>()
                 val idColumn = cursor.getColumnIndexOrThrow(columns[0])
                 val nameColumn = cursor.getColumnIndexOrThrow(columns[1])
@@ -89,14 +122,16 @@ internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolve
                         ?: throw DavAccountException("dav_original_target_unavailable")
                     if (!ids.add(id) || id == parentId)
                         throw DavAccountException("dav_original_target_unavailable")
-                    if (displayName.equals(name, ignoreCase = true)) {
+                    if (include(displayName)) {
                         val mime = cursor.getString(mimeColumn)
                             ?: throw DavAccountException("dav_original_target_unavailable")
-                        matches.add(Child(id, displayName, mime, cursor.getInt(flagsColumn)))
+                        val flags = cursor.getInt(flagsColumn)
+                        matches.add(DavOriginalDocumentEntry(id, displayName, mime, flags))
                     }
                 }
                 matches
             } ?: throw DavAccountException("dav_original_target_unavailable")
+            cancellation.check()
             current()
             return result
         } catch (_: OperationCanceledException) {
