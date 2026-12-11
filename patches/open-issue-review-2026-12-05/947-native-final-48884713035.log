@@ -1,0 +1,80 @@
+Originaljob 150335313786 – ausgewählte unveränderte Zeilen, keine vollständigen Logs
+2026-12-11T22:00:52.3346546Z [36;1mif ((git rev-parse HEAD^) -ne 'c1e37727c8241102e1f6c8054413a8ef08a66ac0') { throw 'Unexpected product base' }[0m
+2026-12-11T22:00:52.3348791Z [36;1mgit apply --check $p[0m
+2026-12-11T22:00:52.3349091Z [36;1mgit apply $p[0m
+2026-12-11T22:00:52.3349394Z [36;1mgit apply --reverse --check $p[0m
+2026-12-11T22:00:52.3349728Z [36;1mgit diff --check[0m
+2026-12-11T22:00:52.6486437Z patches/review-947-native-20261211/947-roundtrip-current.patch:329: trailing whitespace.
+2026-12-11T22:00:52.6487742Z patches/review-947-native-20261211/947-roundtrip-current.patch:330: trailing whitespace.
+2026-12-11T22:00:52.6488833Z patches/review-947-native-20261211/947-roundtrip-current.patch:331: trailing whitespace.
+2026-12-11T22:00:52.6489965Z patches/review-947-native-20261211/947-roundtrip-current.patch:332: trailing whitespace.
+2026-12-11T22:00:52.6491130Z patches/review-947-native-20261211/947-roundtrip-current.patch:333: trailing whitespace.
+2026-12-11T22:01:40.5879647Z     0 Warning(s)
+2026-12-11T22:01:40.5879859Z     0 Error(s)
+2026-12-11T22:01:44.6297016Z   OK     ICS anniversary detached / file roundtrip / recurrence identity (#947) (1.11 s)
+2026-12-11T22:01:44.6297889Z CoreTests: 1/1 Gruppen bestanden.
+2026-12-11T22:01:45.7892691Z   OK     Nextcloud ICS birthdays (0.13 s)
+2026-12-11T22:01:45.7937259Z   OK     Nextcloud ICS birthdays / edited last-February recurrence (0.00 s)
+2026-12-11T22:01:45.7944153Z   OK     Nextcloud ICS birthdays / reimport with detached override (0.00 s)
+2026-12-11T22:01:45.7944680Z CoreTests: 3/3 Gruppen bestanden.
+2026-12-11T22:01:46.9979979Z   OK     ICS unfolding / actual codec / semantic compatibility (0.13 s)
+2026-12-11T22:01:46.9980542Z CoreTests: 1/1 Gruppen bestanden.
+2026-12-11T22:01:48.5155716Z   OK     Reminder / School holiday sources / native ICS / restart (0.45 s)
+2026-12-11T22:01:48.5156312Z CoreTests: 1/1 Gruppen bestanden.
+2026-12-11T22:01:50.4594768Z   OK     DAV file-only accounts / current HTTPS root proof without a media grant (0.84 s)
+2026-12-11T22:01:50.4595191Z CoreTests: 1/1 Gruppen bestanden.
+
+Originaljob 150335314210 – ausgewählte unveränderte Zeilen, keine vollständigen Logs
+2026-12-11T22:00:34.9569490Z [36;1mtest "$(git rev-parse HEAD^)" = c1e37727c8241102e1f6c8054413a8ef08a66ac0[0m
+2026-12-11T22:00:34.9573570Z [36;1mgit apply --check "$p"[0m
+2026-12-11T22:00:34.9574060Z [36;1mgit apply "$p"[0m
+2026-12-11T22:00:34.9574540Z [36;1mgit apply --reverse --check "$p"[0m
+2026-12-11T22:00:34.9575250Z [36;1mgit diff --check[0m
+2026-12-11T22:00:35.0851880Z 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126  patches/review-947-native-20261211/947-roundtrip-current.patch
+2026-12-11T22:04:24.8059530Z Test Suite 'Selected tests' started at 2026-12-11 22:04:21.837.
+2026-12-11T22:04:24.8731340Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift:318: -[BetaCoreTests.ICalendarImportTests testLiveCanonicalImportAndReexportProduceIndependentOracleFiles] : Test skipped - Run tools/check_calendar.py --swift to execute the actual canonical parser oracle.
+2026-12-11T22:04:24.8754650Z Test Case '-[BetaCoreTests.ICalendarImportTests testMarkedDetachedAnniversariesSurviveFileRoundtrips]' passed (0.412 seconds).
+2026-12-11T22:04:24.8802160Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.817 (2.819) seconds
+2026-12-11T22:04:24.8808670Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.817 (2.819) seconds
+2026-12-11T22:04:24.8811320Z Test Suite 'Selected tests' passed at 2026-12-11 22:04:24.659.
+2026-12-11T22:04:24.8882940Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.817 (2.822) seconds
+2026-12-11T22:04:24.8926110Z ↳ Target Platform: x86_64-apple-macos14.0
+2026-12-11T22:04:31.4343420Z Test Suite 'Selected tests' started at 2026-12-11 23:04:27.820.
+2026-12-11T22:04:31.4479110Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift:318: -[BetaCoreTests.ICalendarImportTests testLiveCanonicalImportAndReexportProduceIndependentOracleFiles] : Test skipped - Run tools/check_calendar.py --swift to execute the actual canonical parser oracle.
+2026-12-11T22:04:31.4522140Z Test Case '-[BetaCoreTests.ICalendarImportTests testMarkedDetachedAnniversariesSurviveFileRoundtrips]' passed (0.438 seconds).
+2026-12-11T22:04:31.4562530Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 3.454 (3.461) seconds
+2026-12-11T22:04:31.4567820Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 3.454 (3.461) seconds
+2026-12-11T22:04:31.4569760Z Test Suite 'Selected tests' passed at 2026-12-11 23:04:31.286.
+2026-12-11T22:04:31.4572000Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 3.454 (3.467) seconds
+2026-12-11T22:04:31.4574670Z ↳ Target Platform: x86_64-apple-macos14.0
+
+Originaljob 150335314379 – ausgewählte unveränderte Zeilen, keine vollständigen Logs
+2026-12-11T22:00:27.5812490Z [36;1mtest "$(git rev-parse HEAD^)" = c1e37727c8241102e1f6c8054413a8ef08a66ac0[0m
+2026-12-11T22:00:27.5818730Z [36;1mgit apply --check "$p"[0m
+2026-12-11T22:00:27.5819290Z [36;1mgit apply "$p"[0m
+2026-12-11T22:00:27.5819820Z [36;1mgit apply --reverse --check "$p"[0m
+2026-12-11T22:00:27.5820400Z [36;1mgit diff --check[0m
+2026-12-11T22:00:27.7821370Z 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126  patches/review-947-native-20261211/947-roundtrip-current.patch
+2026-12-11T22:02:27.8767820Z Test Suite 'Selected tests' started at 2026-12-11 22:02:26.058.
+2026-12-11T22:02:28.0549690Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift:318: -[BetaCoreTests.ICalendarImportTests testLiveCanonicalImportAndReexportProduceIndependentOracleFiles] : Test skipped - Run tools/check_calendar.py --swift to execute the actual canonical parser oracle.
+2026-12-11T22:02:28.1080300Z Test Case '-[BetaCoreTests.ICalendarImportTests testMarkedDetachedAnniversariesSurviveFileRoundtrips]' passed (0.193 seconds).
+2026-12-11T22:02:28.2139770Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.587 (1.589) seconds
+2026-12-11T22:02:28.2344550Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.587 (1.590) seconds
+2026-12-11T22:02:28.2447030Z Test Suite 'Selected tests' passed at 2026-12-11 22:02:27.655.
+2026-12-11T22:02:28.2548610Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.587 (1.597) seconds
+2026-12-11T22:02:28.2792090Z ↳ Target Platform: arm64e-apple-macos14.0
+2026-12-11T22:02:31.8052570Z Test Suite 'Selected tests' started at 2026-12-11 23:02:30.562.
+2026-12-11T22:02:31.8457660Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift:318: -[BetaCoreTests.ICalendarImportTests testLiveCanonicalImportAndReexportProduceIndependentOracleFiles] : Test skipped - Run tools/check_calendar.py --swift to execute the actual canonical parser oracle.
+2026-12-11T22:02:31.8476730Z Test Case '-[BetaCoreTests.ICalendarImportTests testMarkedDetachedAnniversariesSurviveFileRoundtrips]' passed (0.258 seconds).
+2026-12-11T22:02:31.8494210Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.137 (1.138) seconds
+2026-12-11T22:02:31.8495820Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.137 (1.138) seconds
+2026-12-11T22:02:31.8496370Z Test Suite 'Selected tests' passed at 2026-12-11 23:02:31.707.
+2026-12-11T22:02:31.8496820Z 	 Executed 14 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.137 (1.145) seconds
+2026-12-11T22:02:31.8499500Z ↳ Target Platform: arm64e-apple-macos14.0
+2026-12-11T22:04:46.2424870Z Test Case '-[BetaCoreTests.ICalendarImportTests testMarkedDetachedAnniversariesSurviveFileRoundtrips]' passed (0.139 seconds).
+2026-12-11T22:04:46.2438430Z 	 Executed 14 tests, with 0 failures (0 unexpected) in 0.699 (0.700) seconds
+2026-12-11T22:04:46.2735370Z 	 Executed 565 tests, with 11 tests skipped and 0 failures (0 unexpected) in 52.523 (52.558) seconds
+2026-12-11T22:04:46.2735750Z 	 Executed 565 tests, with 11 tests skipped and 0 failures (0 unexpected) in 52.523 (52.560) seconds
+2026-12-11T22:04:46.2742630Z ↳ Target Platform: arm64e-apple-macos14.0
+2026-12-11T22:04:46.2743020Z Swift test finished (TZ=UTC, elapsed=53.9s, exit=0)
+2026-12-11T22:04:46.2766590Z Published parser resource-patch sibling/recurrence/task oracle passed

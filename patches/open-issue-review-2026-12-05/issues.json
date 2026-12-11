@@ -100,15 +100,12 @@
       "commits": 0,
       "metadata_changed": [
         973,
-        915,
         947
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
       "merged_prs": [],
-      "new_open_prs": [
-        1010
-      ]
+      "new_open_prs": []
     }
   },
   "issues": [
@@ -2112,26 +2109,26 @@
       "number": 947,
       "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
-      "updated": "2026-12-11T22:00:27Z",
-      "comments": 11,
+      "updated": "2026-12-11T22:54:26Z",
+      "comments": 12,
       "priority": "P1",
-      "status": "Aktualisierter kumulativer Patch: Linux CI 225/225 und Import-/Exportvertrag grün auf c1e37727; beide Mac Git-Anwendungs-/Quellpin-Schritte grün, Mac XCTest/Oracle und Windows noch offen.",
-      "next": "CI 48884713035 tatsächliche Originalprotokolle und Git-/XCTest-/Oracle-/Windows-/Linux-Ergebnisse auswerten. Kein alter Patch zusätzlich. #382 Desktop-PR bei neuer main-Basis erneut abgleichen; Tablet Gradle/SAF und installierte Geräteabnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7636243902",
+      "status": "Aktualisierter kumulativer Patch, Desktop-Teilprüfung vollständig geliefert und geprüft; Tablet/SAF und installierte Abnahme offen.",
+      "next": "Bei freier Zuständigkeit reguläre Tablet-Gradle/SAF-Prüfung auf aktuellem Quellstand; #382-Codec-Überschneidung vor Übernahme prüfen, #958 getrennt. Keine alten Patches zusätzlich.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7637764371",
       "history": {
         "category": "patch_rebased_acceptance_open",
-        "patch": "Aktualisierter kumulativer 13-Dateien-Patch https://github.com/maik3531/Magnolie-Organizer/blob/b010f985b451670f32ce3464b1bbdc63ba52c67e/patches/review-947-current-20261208/947-roundtrip-current.patch; SHA-256 c2af3f5002fad00d89e806be6f7cfc71ab5ee420ef501e6b4c5b080b1ee31158. Ersetzt vorherige beide #947-Patches; entfernt alte Arbeitsstandsnotiz.",
-        "remaining": "Bei freier Zuständigkeit Mac-XCTest/Oracle auf tatsächlich verfügbarer Runnerumgebung und reguläre Tablet-Gradle/SAF-Tests nachholen; keine blinde Wiederholung des abgebrochenen Mac-Jobs. Nur aktuellen kumulativen Patch anwenden; #569 getrennt.",
+        "patch": "Aktualisierter kumulativer Patch https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch; SHA-256 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126. Ersetzt vorherige Revisionen.",
+        "remaining": "Bei freier Zuständigkeit reguläre Tablet-Gradle/SAF-Prüfung auf aktuellem Quellstand; #382-Codec-Überschneidung vor Übernahme prüfen, #958 getrennt. Keine alten Patches zusätzlich.",
         "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
       },
-      "review_level": "10 bestehende Dateien, 11 exakte Text-Hunks, drei neue Pfade weiterhin frei; nur Kontext ergänzt. Reviewref, drei Lieferblobs und Fachkommentar rückgelesen. ARM Git apply/check/reverse/diff/source pins step success, keine neue bestandene Laufzeitprüfung behauptet. | Original-Linuxjob 150335314393 success, 225 passed in 8.49s; SHA256 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126; Git apply/check/reverse/diff und Import-/Exportvertrag bestanden.",
-      "ownership": "Eigene Teilreservierung 7636181692 bis CI-Auswertung aktiv; #382/#958 nicht doppeln.",
+      "review_level": "10 bestehende Dateien, 11 exakte Text-Hunks, drei neue Pfade weiterhin frei; nur Kontext ergänzt. Reviewref, drei Lieferblobs und Fachkommentar rückgelesen. ARM Git apply/check/reverse/diff/source pins step success, keine neue bestandene Laufzeitprüfung behauptet. | Original-Linuxjob 150335314393 success, 225 passed in 8.49s; SHA256 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126; Git apply/check/reverse/diff und Import-/Exportvertrag bestanden. | Originaljobs 150335313786/150335314210/150335314379 success. Windows 7/7 Gruppen; Mac Intel/ARM je zwei TZ 13 bestanden + 1 Oracle-Skip, 0 Fehler je Lauf; ARM Oracle 565 XCTest inkl. 11 Skips (554 bestanden), ICS-Teil 14/14 inkl. Live-Oracle, unabhängiger Geschwister-/Serien-/Aufgabenoracle grün. Linux 225/225.",
+      "ownership": "Eigene Desktop-Teilreservierung beendet; #382/#958 nicht doppeln.",
       "review_date": "2026-12-11",
       "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch",
       "patch_git_blob": "fba5d109dcf9796ac3ab9c4d69566a15d593002d",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7524556243",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7637764371",
       "review_candidate": "e592df58320dacb86b3e4d133d286d0cd6f516bb"
     },
     {
@@ -2256,15 +2253,15 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T21:36:55Z",
-      "comments": 85,
+      "updated": "2026-12-11T22:54:34Z",
+      "comments": 101,
       "priority": "P1",
-      "status": "Windows-Originaldownload-Einzelpfad (GET, geschützte Zwischenablage, natives Ziel, No-Replace/lesende Wiederaufnahme) privat laut Codex geprüft; öffentliche Übernahme und echter NTFS-/Serverlauf offen. #1006 noch offen.",
-      "next": "Aktiven Codex-Umfang nicht doppeln; echte NTFS-/Serverprüfung, öffentliche Integration, danach Scheduler-/Paketabnahme.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7635712415",
-      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt. | 28 Commits/26 Dateidiffs auf main gelesen; 50 JVM und zwei TLS-Server, 33 JVM für Scheduler laut Codex, kein eigener Lauf. | 15 neue Codex-Kommentare gelesen; private Testmeldungen, keine eigene Ausführung oder neue main-Übernahme. | PR #1004/#1005 merged, #1006 open; 28-Commit-Delta mit Tablet-Transport/Journal/Pass und Tests identifiziert. Windows-Folgeprüfung laut Codex wegen aktiver CI noch nicht gestartet. Kein eigener Lauf.",
-      "ownership": "Codex aktiv Windows-Konto-/Grant-Bindung; nicht doppeln.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7633861979",
+      "status": "Aktive Codex-Arbeit: Windows geschützte Downloadwiederaufnahme und nur lesende Bytegleichheit laut Codex privat geprüft; native DPAPI/NTFS/Automatik offen. Mac Depth-0 Ordnerbindung reserviert.",
+      "next": "Codex-Übernahme und native Nachweise abgleichen; keine parallele Implementierung des Windows-Downloads oder macOS Depth-0.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7637680723",
+      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt. | 28 Commits/26 Dateidiffs auf main gelesen; 50 JVM und zwei TLS-Server, 33 JVM für Scheduler laut Codex, kein eigener Lauf. | 15 neue Codex-Kommentare gelesen; private Testmeldungen, keine eigene Ausführung oder neue main-Übernahme. | PR #1004/#1005 merged, #1006 open; 28-Commit-Delta mit Tablet-Transport/Journal/Pass und Tests identifiziert. Windows-Folgeprüfung laut Codex wegen aktiver CI noch nicht gestartet. Kein eigener Lauf. | Codex-Berichte 7637473266–7637680723 gelesen; keine eigene Ausführung oder öffentliche Übernahme behauptet.",
+      "ownership": "Aktiv durch Codex (Windows Download, macOS Depth-0).",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7637680723",
       "review_date": "2026-12-11",
       "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
