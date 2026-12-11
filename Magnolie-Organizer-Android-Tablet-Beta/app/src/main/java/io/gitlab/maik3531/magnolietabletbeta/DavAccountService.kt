@@ -291,6 +291,47 @@ class DavAccountService(
     private fun restore(secret: String?, identity: DavCredentialIdentity) {
         if (secret != null) credentials.write(identity, secret) else credentials.delete(identity)
     }
+    // Both account discovery and folder selection use the saved credentials,
+    // one local elapsed-time budget, and a fresh account check around each call.
+    private fun checkedClient(snapshot: Snapshot, requireCurrent: () -> Unit): DavClient {
+        val config = snapshot.configuration ?: throw DavAccountException("not_active")
+        val deadline = monotonicNanos() + TimeUnit.SECONDS.toNanos(60)
+        val bounded = BoundedHttpTransport { request, token ->
+            token.check()
+            val remaining = deadline - monotonicNanos()
+            if (remaining <= 0) throw DavException("timeout")
+            requireCurrent()
+            val response = transport.send(BoundedHttpRequest(request.uri, request.method, request.headers, request.body,
+                minOf(request.timeoutMillis, TimeUnit.NANOSECONDS.toMillis(remaining).coerceAtLeast(1)), request.maxResponseBytes), token)
+            token.check()
+            if (monotonicNanos() > deadline) throw DavException("timeout")
+            requireCurrent()
+            response
+        }
+        return DavClient(config.server, config.user, snapshot.secret ?: throw DavAccountException("app_password_missing"),
+            config.accountType, bounded)
+    }
+
+    internal fun verifyOriginalsFolder(expectedRevision: String, components: List<String>, cancellation: DavCancellation): java.net.URI {
+        cancellation.check()
+        val before = synchronized(this) {
+            val current = snapshot()
+            if (current.revision != expectedRevision) throw DavAccountException("conflict")
+            if (current.configuration?.davEnabled != true) throw DavAccountException("not_active")
+            if (current.secret.isNullOrEmpty()) throw DavAccountException("app_password_missing")
+            current
+        }
+        fun requireCurrent() {
+            synchronized(this) {
+                if (snapshot().revision != before.revision) throw DavAccountException("conflict")
+            }
+        }
+        val folder = checkedClient(before, ::requireCurrent).verifyFileCollection(components, cancellation)
+        cancellation.check()
+        requireCurrent()
+        return folder
+    }
+
     fun discover(expectedRevision: String, cancellation: DavCancellation = DavCancellation()): DavAccountDiscovery {
         cancellation.check()
         val (before,generation) = synchronized(this) {
@@ -310,21 +351,7 @@ class DavAccountService(
                     throw DavAccountException("conflict")
             }
         }
-        val config = before.configuration!!
-        val deadline = monotonicNanos() + TimeUnit.SECONDS.toNanos(60)
-        val bounded = BoundedHttpTransport { request, token ->
-            token.check()
-            val remaining = deadline - monotonicNanos()
-            if (remaining <= 0) throw DavException("timeout")
-            requireCurrent()
-            val response = transport.send(BoundedHttpRequest(request.uri, request.method, request.headers, request.body,
-                minOf(request.timeoutMillis, TimeUnit.NANOSECONDS.toMillis(remaining).coerceAtLeast(1)), request.maxResponseBytes), token)
-            token.check()
-            if (monotonicNanos() > deadline) throw DavException("timeout")
-            requireCurrent()
-            response
-        }
-        val client = DavClient(config.server, config.user, before.secret!!, config.accountType, bounded)
+        val client = checkedClient(before, ::requireCurrent)
         var calendars = emptyList<DavCollection>(); var books = emptyList<DavCollection>(); var code = "none"
         var unavailable: DavException? = null
         fun collections(kind: DavKind): List<DavCollection> = try {
@@ -340,7 +367,7 @@ class DavAccountService(
             books = collections(DavKind.ADDRESSBOOK)
             requireCurrent()
             unavailable?.let { failure ->
-                if (calendars.isEmpty() && books.isEmpty()) client.verifyFileRoot(cancellation)
+                if (calendars.isEmpty() && books.isEmpty()) client.verifyFileCollection(emptyList(), cancellation)
                 else code = errorCode(failure)
             }
             requireCurrent()
@@ -363,7 +390,8 @@ class DavAccountService(
                 "unauthorized" -> "http_401"
                 "forbidden" -> "http_403"
                 "conflict" -> error.status?.let { "http_$it" } ?: "conflict"
-                "invalid_configuration" -> "invalid_config"
+                 "invalid_configuration" -> "invalid_config"
+                 "invalid_file_folder" -> "invalid_file_folder"
                 "transport_error" -> "network_error"
                 "dav_origin_rejected", "malformed_xml", "partial_multistatus", "incomplete_report", "report_outside_collection", "invalid_response", "response_too_large", "incomplete_response" -> "invalid_response"
                 "timeout" -> "timeout"

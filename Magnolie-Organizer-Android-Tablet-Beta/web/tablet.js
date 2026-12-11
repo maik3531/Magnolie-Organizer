@@ -6,7 +6,7 @@
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
     'feiertage','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
-    'baum_briefkasten_pruefen','baum_dav_pruefen','eds_status','android_systemzugriff']);
+    'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
     'baumBriefkastenPruefung','baumDavPruefung','edsStatus']);
   for (const command of davCommands) supported.add(command);
@@ -25,6 +25,74 @@
     if (el) el.textContent = text;
   }
   const davNotice = 'Account setup and read-only discovery. Calendar/contact synchronization is not implemented.';
+  let davFolder = null;
+  function renderDavFileFolder(form, account) {
+    form.querySelector('#dav-file-folder-check')?.remove();
+    if (!account?.davAktiv || !account.kennwortVorhanden || !/^[0-9a-f]{64}$/.test(account.revision || '')) {
+      davFolder = null;
+      return;
+    }
+    if (davFolder?.revision !== account.revision)
+      davFolder = { revision: account.revision, path: '/', request: null, message: '' };
+    const state = davFolder;
+    const group = document.createElement('fieldset');
+    group.id = 'dav-file-folder-check';
+    const title = document.createElement('legend');
+    title.textContent = tr('File WebDAV');
+    const label = document.createElement('label');
+    label.textContent = tr('Server folder');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = state.path;
+    input.maxLength = 4096;
+    const result = document.createElement('p');
+    result.setAttribute('role','status');
+    result.textContent = state.message;
+    const check = document.createElement('button');
+    check.type = 'button';
+    check.textContent = tr('Test connection');
+    input.addEventListener('input',()=>{
+      state.path = input.value;
+      state.message = result.textContent = '';
+      state.request = null;
+      check.disabled = false;
+    });
+    check.disabled = !!state.request;
+    check.addEventListener('click',()=>{
+      if (!loaded || blocked || replacement || state !== davFolder || state.request) return;
+      const path = input.value;
+      if (!path) {
+        state.message = result.textContent = tr('Enter the server folder, or / for the account root.');
+        return;
+      }
+      const relative = path.replace(/^\/|\/$/g,'');
+      const requestId = crypto.randomUUID();
+      state.path = path;
+      state.request = requestId;
+      state.message = result.textContent = '';
+      check.disabled = true;
+      send({cmd:'dav_originale_ordner_pruefen',requestId,expectedRevision:state.revision,
+        remote:path === '/' ? [] : relative.split('/')});
+      setTimeout(()=>{
+        if (state !== davFolder || state.request !== requestId) return;
+        finishDavFileFolder({requestId,ok:false});
+      },65000);
+    });
+    label.append(input);
+    group.append(title,label,check,result);
+    form.append(group);
+  }
+  function finishDavFileFolder(payload) {
+    if (!loaded || blocked || replacement || !davFolder?.request || payload?.requestId !== davFolder.request) return;
+    const verified = payload.ok === true && payload.verifiedCollection === true && payload.revision === davFolder.revision;
+    davFolder.request = null;
+    davFolder.message = verified ? tr('Server folder verified.') : tr('The DAV account operation failed.');
+    const group = document.getElementById('dav-file-folder-check');
+    if (group) {
+      group.querySelector('button').disabled = false;
+      group.querySelector('[role=status]').textContent = davFolder.message;
+    }
+  }
   let systemPermissions = {}, systemPending = null, systemSnapshot = {}, pendingSystemImport = null;
   let systemFocusReturn = '', systemNotice = '';
   const systemSelection = {contacts:'',events:''};
@@ -228,6 +296,7 @@
         });
         form.append(refresh);
       }
+      renderDavFileFolder(form,account);
     }
   });
   function native(message) {
@@ -559,6 +628,7 @@
         return;
       }
       switch (message.callback) {
+        case 'davOriginaleOrdnerPruefung': finishDavFileFolder(p); break;
         case 'init': initialize(p); break;
         case 'ready':
           if (blocked || p.session !== session || p.revision !== revision) break;

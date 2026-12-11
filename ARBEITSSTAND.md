@@ -261,9 +261,12 @@ Die vorhandene Kontoprüfung kann bei fehlendem CalDAV/CardDAV einen reinen
 Datei-WebDAV-Ordner erkennen. Sie verlangt eine genaue HTTPS-Ordnerantwort ohne
 Weiterleitung und mit unveränderter Kontorevision. Die Tablet-Hosttests prüfen
 den Nextcloud-Dateiroot und den konfigurierten generischen Ordner, falsche
-Antworten und vorhandene Kalender-/Kontakte-Pfade. Die Kontoprüfung erteilt
-keine Medienfreigabe. Auswahl, Originaltransfer und installierte Abnahme
-bleiben offen.
+Antworten und vorhandene Kalender-/Kontakte-Pfade. In den Kontoeinstellungen
+lässt sich außerdem ein konkreter Serverordner lesend prüfen. Für diesen
+Test gelten dieselbe Kontorevision, die vorhandenen Zugangsdaten und die
+genaue HTTPS-Ordnerantwort. Geprüft sind 51 Tablet-JVM- und 213 Webchecks.
+Die Prüfung erteilt keine lokale Ordner- oder Medienfreigabe. Die native
+Ordnerauswahl, Originaltransfers und installierte Abnahme bleiben offen.
 
 ## Desktop-Kalender – #903
 
