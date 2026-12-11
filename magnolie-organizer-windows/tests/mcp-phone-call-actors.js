@@ -6,13 +6,17 @@ harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const watchdog = setTimeout(() => { console.error("MCP phone call actors timed out"); process.exit(1); }, 30000);
 (async () => {
-  for (const web of harness.exports.roots) for (const scenario of ["success", "cancel_create", "cancel_start", "wrong_ref", "extra", "book_change", "draft", "session_close"]) {
+  const races = ["late_report_after_cancel", "late_error_after_cancel", "stale_nonterminal_after_report", "stale_error_after_report"];
+  const scenarios = ["success", "cancel_create", "cancel_start", "wrong_ref", "extra", "book_change", "draft", "session_close", ...races];
+  const selected = process.env.MAGNOLIE_CALL_RACE_CASE;
+  if (selected) assert.ok(scenarios.includes(selected), "unknown scenario");
+  for (const web of harness.exports.roots) for (const scenario of selected ? [selected] : scenarios) {
     const b = await harness.exports.boot(web, {});
     try {
       if (b.saves().length) b.ack(); await tick(); b.w.eval(fs.readFileSync(path.join(web, "mcp-protocol.js"), "utf8"));
       const target = { peer_id: "11111111-1111-4111-8111-111111111111", fingerprint: "ABCD-1234-5678-90EF" }, source = "a".repeat(64);
       const reference = "22222222-2222-4222-8222-222222222222", actorId = "33333333-3333-4333-8333-333333333333", token = "b".repeat(64);
-      const requests = []; let sequence = 0, held, operation, command, reported = false;
+      const requests = [], heldStatus = []; let sequence = 0, held, operation, command, reported = false, holdStatus = false;
       const native = (phase = reported ? "reported" : "awaiting_phone") => {
         const result = phase === "reported" ? { state: "submitted", error: "none", occurred_ms: Date.now(),
           ...(command === "dial" ? { client_ref: operation } : { command_ref: operation, call_ref: reference }) } : null;
@@ -40,6 +44,7 @@ const watchdog = setTimeout(() => { console.error("MCP phone call actors timed o
         }
         if (request.action === "call_actor_create") { operation = request.operationId; command = request.command; reported = false; }
         if (request.action === "call_actor_create" && ["cancel_create", "session_close"].includes(scenario) || request.action === "call_actor_start" && scenario === "cancel_start") { held = message; return; }
+        if (holdStatus && request.action === "call_actor_status") { heldStatus.push(message); return; }
         queueMicrotask(() => reply(message));
       };
       async function rpc(method, params, session = "a".repeat(48)) {
@@ -77,6 +82,37 @@ const watchdog = setTimeout(() => { console.error("MCP phone call actors timed o
         }
         for (let n = 0; n < 100 && state.phase !== "awaiting_phone"; n++) { await tick(); state = ok(await call("organizer_phone_call_command_status", { operation_id: id })); }
         assert.equal(state.phase, "awaiting_phone", JSON.stringify(state)); assert.equal(state.phone_result_received, false);
+        if (races.includes(scenario)) {
+          holdStatus = true;
+          const status = () => call("organizer_phone_call_command_status", { operation_id: id });
+          const waitHeld = async count => {
+            for (let n = 0; n < 100 && heldStatus.length < count; n++) await tick();
+            assert.equal(heldStatus.length, count, "status RPC did not reach native bridge");
+          };
+          const first = status(); await waitHeld(1);
+          const cancelling = scenario.endsWith("_cancel");
+          if (cancelling) {
+            state = ok(await call("organizer_phone_call_command_cancel", { operation_id: id }));
+            assert.equal(state.phase, "cancelled");
+          } else {
+            const second = status(); await waitHeld(2);
+            reported = true; reply(heldStatus[1]);
+            state = ok(await second); assert.equal(state.phase, "reported");
+            assert.equal(state.phone_result.client_ref, operation);
+          }
+          if (scenario.includes("_error_")) {
+            b.w.App.telefonMcpErgebnis({ requestId: heldStatus[0].requestId, ok: false, code: "native_operation_failed" });
+          } else {
+            reported = cancelling; reply(heldStatus[0]);
+          }
+          const late = ok(await first);
+          assert.equal(late.phase, state.phase, "MCP TERMINAL REGRESSION: " + scenario);
+          assert.deepEqual(JSON.parse(JSON.stringify(late)), JSON.parse(JSON.stringify(state)));
+          assert.deepEqual(JSON.parse(JSON.stringify(ok(await status()))), JSON.parse(JSON.stringify(state)));
+          assert.equal(heldStatus.length, cancelling ? 1 : 2);
+          assert.equal(requests.filter(value => value.action === "call_actor_cancel").length, cancelling ? 1 : 0);
+          continue;
+        }
         if (scenario === "book_change") b.w.App.init({ daten: JSON.parse(JSON.stringify(b.t.daten())), neu: false, regional: { language: "en", timeZone: "UTC" } });
         reported = true; state = ok(await call("organizer_phone_call_command_status", { operation_id: id }));
         if (["wrong_ref", "extra", "book_change"].includes(scenario)) {

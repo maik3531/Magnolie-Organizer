@@ -1,0 +1,50 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -41733,8 +41733,19 @@
+           const job = mcpTelefonAnrufJob(owner, operation_id);
+           if (!mcpTelefonAnrufTerminal(job)) try {
+             mcpTelefonAnrufGuard(job);
+-            if (job.handle && job.phase !== "starting") { const value = await mcpTelefonAnrufNative(job, "call_actor_status", {}, signal); mcpTelefonAnrufGuard(job); mcpTelefonAnrufUebernehmen(job, value.callActor); }
+-          } catch (error) { if (signal.aborted) throw error; job.phase = "failed"; job.error = error.code || "native_operation_failed"; job.unknown ||= job.dispatched; mcpTelefonAnrufStop(job); }
++            if (job.handle && job.phase !== "starting") {
++              const value = await mcpTelefonAnrufNative(job, "call_actor_status", {}, signal);
++              if (!mcpTelefonAnrufTerminal(job)) {
++                mcpTelefonAnrufGuard(job);
++                mcpTelefonAnrufUebernehmen(job, value.callActor);
++              }
++            }
++          } catch (error) {
++            if (signal.aborted) throw error;
++            if (!mcpTelefonAnrufTerminal(job)) {
++              job.phase = "failed"; job.error = error.code || "native_operation_failed"; job.unknown ||= job.dispatched; mcpTelefonAnrufStop(job);
++            }
++          }
+           return mcpTelefonAnrufAntwort(job);
+         } },
+       { name: "organizer_phone_call_command_cancel", description: "Cancel this session's call-operation owner and waiting. A claimed native dispatch cannot be recalled. Late command reports do not alter GUI drafts or dialogs.",
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40476,8 +40476,19 @@
+           const job = mcpTelefonAnrufJob(owner, operation_id);
+           if (!mcpTelefonAnrufTerminal(job)) try {
+             mcpTelefonAnrufGuard(job);
+-            if (job.handle && job.phase !== "starting") { const value = await mcpTelefonAnrufNative(job, "call_actor_status", {}, signal); mcpTelefonAnrufGuard(job); mcpTelefonAnrufUebernehmen(job, value.callActor); }
+-          } catch (error) { if (signal.aborted) throw error; job.phase = "failed"; job.error = error.code || "native_operation_failed"; job.unknown ||= job.dispatched; mcpTelefonAnrufStop(job); }
++            if (job.handle && job.phase !== "starting") {
++              const value = await mcpTelefonAnrufNative(job, "call_actor_status", {}, signal);
++              if (!mcpTelefonAnrufTerminal(job)) {
++                mcpTelefonAnrufGuard(job);
++                mcpTelefonAnrufUebernehmen(job, value.callActor);
++              }
++            }
++          } catch (error) {
++            if (signal.aborted) throw error;
++            if (!mcpTelefonAnrufTerminal(job)) {
++              job.phase = "failed"; job.error = error.code || "native_operation_failed"; job.unknown ||= job.dispatched; mcpTelefonAnrufStop(job);
++            }
++          }
+           return mcpTelefonAnrufAntwort(job);
+         } },
+       { name: "organizer_phone_call_command_cancel", description: "Cancel this session's call-operation owner and waiting. A claimed native dispatch cannot be recalled. Late command reports do not alter GUI drafts or dialogs.",

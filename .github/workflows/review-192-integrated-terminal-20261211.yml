@@ -1,0 +1,49 @@
+name: Review 192 integrated MCP terminal state
+on:
+  push:
+    branches: [review/192-integrated-terminal-20261211]
+permissions:
+  contents: read
+jobs:
+  terminal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify source and patch
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 4e1ba96ab5b60f2c467279c6d00668bdf517785f HEAD
+          test "$(git rev-parse HEAD:magnolie-organizer/web/anwendung.js)" = "320cbfd3c0e092135846cfe030646500ff7656d8"
+          test "$(git rev-parse HEAD:magnolie-organizer-windows/app/web/anwendung.js)" = "36ee980611ee390eab78729a1411d4aacc86bb32"
+          git diff --check 4e1ba96ab5b60f2c467279c6d00668bdf517785f HEAD -- .github/workflows/review-192-integrated-terminal-20261211.yml magnolie-organizer-windows/tests/mcp-phone-call-actors.js
+          sha256sum patches/review-192-integrated-terminal/192-call-terminal.patch
+          git apply --check patches/review-192-integrated-terminal/192-call-terminal.patch
+      - name: Install existing test dependencies
+        working-directory: magnolie-organizer-windows
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Eight exact negative cases on original
+        run: |
+          set -euo pipefail
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            for scenario in late_report_after_cancel late_error_after_cancel stale_nonterminal_after_report stale_error_after_report; do
+              rc=0
+              MAGNOLIE_WEB="$PWD/$web" MAGNOLIE_CALL_RACE_CASE="$scenario" node magnolie-organizer-windows/tests/mcp-phone-call-actors.js >/tmp/192-red.log 2>&1 || rc=$?
+              cat /tmp/192-red.log
+              test "$rc" = 1
+              grep -F "MCP TERMINAL REGRESSION: $scenario" /tmp/192-red.log
+              echo "192 EXACT RED $web $scenario"
+            done
+          done
+      - name: Apply and run all call actor scenarios on both web projections
+        run: |
+          set -euo pipefail
+          git apply patches/review-192-integrated-terminal/192-call-terminal.patch
+          git diff --check -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js
+          node magnolie-organizer-windows/tests/mcp-phone-call-actors.js
+          git apply -R --check patches/review-192-integrated-terminal/192-call-terminal.patch
+          git apply -R patches/review-192-integrated-terminal/192-call-terminal.patch
+          git diff --exit-code
