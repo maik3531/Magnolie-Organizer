@@ -1,0 +1,168 @@
+diff --git a/magnolie-organizer-windows/ThunderbirdBridge.cs b/magnolie-organizer-windows/ThunderbirdBridge.cs
+--- a/magnolie-organizer-windows/ThunderbirdBridge.cs
++++ b/magnolie-organizer-windows/ThunderbirdBridge.cs
+@@ -119,36 +119,68 @@
+         }
+     }
+ 
+-    internal static async Task<JsonObject> CallAsync(JsonObject request, CancellationToken token, int connectTimeout = 1500,
+-        bool managed = false, string? testPipeName = null, string? expectedManagedHost = null,
+-        string? expectedManagedProfile = null, string? packagedManagedRuntime = null,
+-        bool preferInstalledManagedRuntime = true, string? expectedBrowserExecutable = null)
+-    {
+-        var id = Guid.NewGuid().ToString("N"); request["id"] = id; request["version"] = 1;
+-        using var pipe = new NamedPipeClientStream(".", testPipeName ?? PipeName + (managed ? "-accounts" : ""), PipeDirection.InOut,
+-            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+-        await pipe.ConnectAsync(connectTimeout, token).ConfigureAwait(false);
+-        if (expectedManagedHost is not null && !OperatingSystem.IsWindows())
+-            throw new PlatformNotSupportedException();
+-        using var peer = expectedManagedHost is not null && OperatingSystem.IsWindows()
+-            ? CaptureExpectedManagedHost(pipe, expectedManagedHost) : null;
+-        using var startPeer = expectedManagedProfile is not null && OperatingSystem.IsWindows()
+-            ? ManagedAccountStartPeer.Capture(peer ?? throw new ManagedPipePeerRejectedException(), pipe,
+-                expectedManagedProfile, packagedManagedRuntime ?? throw new ManagedPipePeerRejectedException(),
+-                preferInstalledManagedRuntime, expectedBrowserExecutable, token) : null;
+-        if (expectedManagedProfile is not null && startPeer is null)
+-            throw new ManagedPipePeerRejectedException();
+-        await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(request), MaximumRequestBytes, token).ConfigureAwait(false);
+-        var bytes = await ReadFrameAsync(pipe, MaximumResponseBytes, token).ConfigureAwait(false);
+-        if (peer is not null && OperatingSystem.IsWindows() &&
+-            !peer.MatchesImage(pipe, expectedManagedHost!))
+-            throw new ManagedPipePeerRejectedException();
+-        var response = JsonNode.Parse(bytes, documentOptions: new JsonDocumentOptions { MaxDepth = 16 }) as JsonObject;
+-        if (response is null || response["id"]?.GetValue<string>() != id || response["version"]?.GetValue<int>() != 1)
+-            throw new InvalidDataException("Invalid Thunderbird response.");
+-        if (response["ok"]?.GetValue<bool>() != true)
+-            throw new ThunderbirdBridgeException();
+-        if (startPeer is not null && OperatingSystem.IsWindows())
++    internal static Task<JsonObject> CallAsync(JsonObject request, CancellationToken token, int connectTimeout = 1500,
++        bool managed = false, string? testPipeName = null, string? expectedManagedHost = null,
++        string? expectedManagedProfile = null, string? packagedManagedRuntime = null,
++        bool preferInstalledManagedRuntime = true, string? expectedBrowserExecutable = null) =>
++        CallCoreAsync(request, token, connectTimeout, managed, testPipeName, expectedManagedHost,
++            expectedManagedProfile, packagedManagedRuntime, preferInstalledManagedRuntime, expectedBrowserExecutable, null);
++
++    // This operation is intentionally distinct from the ordinary environment
++    // response. The expected generation comes from the caller, not the reply.
++    // Versions alone do not authenticate the loaded XPI bytes.
++    internal static Task<JsonObject> ReadManagedComponentsAsync(string expectedHost, string expectedProfile,
++        string packagedRuntime, bool preferInstalled, string expectedBrowserExecutable,
++        MozillaRuntimeBuild expectedRuntime, IReadOnlyDictionary<string, string> expectedAddons,
++        CancellationToken token, int connectTimeout = 1500)
++    {
++        ArgumentNullException.ThrowIfNull(expectedHost);
++        ArgumentNullException.ThrowIfNull(expectedProfile);
++        ArgumentNullException.ThrowIfNull(packagedRuntime);
++        ArgumentNullException.ThrowIfNull(expectedBrowserExecutable);
++        ArgumentNullException.ThrowIfNull(expectedRuntime);
++        ArgumentNullException.ThrowIfNull(expectedAddons);
++        var snapshot = expectedAddons.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
++        return CallCoreAsync(new JsonObject { ["op"] = "managed-components" }, token, connectTimeout,
++            true, null, expectedHost, expectedProfile, packagedRuntime, preferInstalled,
++            expectedBrowserExecutable, (expectedRuntime, snapshot));
++    }
++
++    private static async Task<JsonObject> CallCoreAsync(JsonObject request, CancellationToken token, int connectTimeout,
++        bool managed, string? testPipeName, string? expectedManagedHost, string? expectedManagedProfile,
++        string? packagedManagedRuntime, bool preferInstalledManagedRuntime, string? expectedBrowserExecutable,
++        (MozillaRuntimeBuild Runtime, IReadOnlyDictionary<string, string> Addons)? expectedComponents)
++    {
++        var id = Guid.NewGuid().ToString("N"); request["id"] = id; request["version"] = 1;
++        using var pipe = new NamedPipeClientStream(".", testPipeName ?? PipeName + (managed ? "-accounts" : ""), PipeDirection.InOut,
++            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
++        await pipe.ConnectAsync(connectTimeout, token).ConfigureAwait(false);
++        if (expectedManagedHost is not null && !OperatingSystem.IsWindows())
++            throw new PlatformNotSupportedException();
++        using var peer = expectedManagedHost is not null && OperatingSystem.IsWindows()
++            ? CaptureExpectedManagedHost(pipe, expectedManagedHost) : null;
++        using var startPeer = expectedManagedProfile is not null && OperatingSystem.IsWindows()
++            ? ManagedAccountStartPeer.Capture(peer ?? throw new ManagedPipePeerRejectedException(), pipe,
++                expectedManagedProfile, packagedManagedRuntime ?? throw new ManagedPipePeerRejectedException(),
++                preferInstalledManagedRuntime, expectedBrowserExecutable, token) : null;
++        if ((expectedManagedProfile is not null || expectedComponents is not null) && startPeer is null)
++            throw new ManagedPipePeerRejectedException();
++        await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(request), MaximumRequestBytes, token).ConfigureAwait(false);
++        var bytes = await ReadFrameAsync(pipe, MaximumResponseBytes, token).ConfigureAwait(false);
++        if (peer is not null && OperatingSystem.IsWindows() &&
++            !peer.MatchesImage(pipe, expectedManagedHost!))
++            throw new ManagedPipePeerRejectedException();
++        var response = JsonNode.Parse(bytes, documentOptions: new JsonDocumentOptions { MaxDepth = 16 }) as JsonObject;
++        if (response is null || response["id"]?.GetValue<string>() != id || response["version"]?.GetValue<int>() != 1)
++            throw new InvalidDataException("Invalid Thunderbird response.");
++        if (response["ok"]?.GetValue<bool>() != true)
++            throw new ThunderbirdBridgeException();
++        if (expectedComponents is { } components)
++        {
++            if (startPeer is null || !OperatingSystem.IsWindows()) throw new ManagedPipePeerRejectedException();
++            startPeer.VerifyComponentResponse(pipe, response, components.Runtime, components.Addons, token);
++        }
++        else if (startPeer is not null && OperatingSystem.IsWindows())
+             startPeer.VerifyResponse(pipe, response, token);
+         return response;
+     }
+diff --git a/magnolie-organizer-windows/ManagedAccountStartPeer.cs b/magnolie-organizer-windows/ManagedAccountStartPeer.cs
+--- a/magnolie-organizer-windows/ManagedAccountStartPeer.cs
++++ b/magnolie-organizer-windows/ManagedAccountStartPeer.cs
+@@ -83,6 +83,25 @@
+         }
+     }
+ 
++    internal void VerifyComponentResponse(NamedPipeClientStream pipe, JsonObject response,
++        MozillaRuntimeBuild expectedRuntime, IReadOnlyDictionary<string, string> expectedAddons, CancellationToken token)
++    {
++        try
++        {
++            // CallCoreAsync already checked the request ID, protocol and success.
++            // Use this independently captured browser PID and profile, never a
++            // PID/profile inferred from the component report itself.
++            if (!ManagedComponentReadback.Matches(response, profile, (int)browser.Pid, expectedRuntime, expectedAddons))
++                throw new ManagedPipePeerRejectedException();
++            VerifyLiveProfile(pipe, token);
++        }
++        catch (Exception error) when (IsObservationFailure(error))
++        {
++            if (error is ManagedPipePeerRejectedException) throw;
++            throw new ManagedPipePeerRejectedException(error);
++        }
++    }
++
+     [StructLayout(LayoutKind.Sequential)]
+     private struct RmProcess
+     {
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs b/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
+--- a/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
++++ b/magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs
+@@ -349,6 +349,33 @@
+         TestAssert.That(before.Users.Length == 1 && before.Matches(browser) &&
+             ManagedInternetAccounts.ProfileIsLocked(profile), "Independent pre-RPC fixture owner observation failed.");
+ 
++        // Negative control: the environment contract is not relaxed for the
++        // differently shaped component reply. The dedicated operation alone
++        // binds the independent expected generation to the captured peer.
++        var expectedBrowser = Path.Combine(runtime, "thunderbird.exe");
++        await TestAssert.ThrowsAsync<ManagedPipePeerRejectedException>(() =>
++            ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "managed-components" }, token, 10000,
++                managed: true, expectedManagedHost: nativeHost, expectedManagedProfile: profile,
++                packagedManagedRuntime: providerSource, preferInstalledManagedRuntime: false,
++                expectedBrowserExecutable: expectedBrowser), "Ordinary start response unexpectedly accepted component payload.");
++        var authenticated = await ThunderbirdBridge.ReadManagedComponentsAsync(nativeHost, profile, providerSource,
++            false, expectedBrowser, expectedRuntime, expected, token, 10000);
++        TestAssert.That(ManagedComponentReadback.Matches(authenticated, profile, previous.Browser, expectedRuntime, expected),
++            "Authenticated component report differs from independently expected generation.");
++        var wrongGeneration = new Dictionary<string, string>(expected, StringComparer.Ordinal);
++        wrongGeneration[ids[0]] = expected[ids[0]] == "0.0" ? "0.1" : "0.0";
++        await TestAssert.ThrowsAsync<ManagedPipePeerRejectedException>(() =>
++            ThunderbirdBridge.ReadManagedComponentsAsync(nativeHost, profile, providerSource,
++                false, expectedBrowser, expectedRuntime, wrongGeneration, token, 10000),
++            "Authenticated readback accepted wrong provider generation.");
++        var wrongRuntime = MozillaRuntimeBuild.Parse("0.1_20261019221403");
++        await TestAssert.ThrowsAsync<ManagedPipePeerRejectedException>(() =>
++            ThunderbirdBridge.ReadManagedComponentsAsync(nativeHost, profile, providerSource,
++                false, expectedBrowser, wrongRuntime, expected, token, 10000),
++            "Authenticated readback accepted wrong runtime generation.");
++        Console.WriteLine(new JsonObject { ["authComponentPhase"] = phase, ["ordinaryRejected"] = true,
++            ["correctAccepted"] = true, ["wrongAddonRejected"] = true, ["wrongRuntimeRejected"] = true }.ToJsonString());
++
+         using var pipe = new NamedPipeClientStream(".", ThunderbirdBridge.PipeName + "-accounts",
+             PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+         await pipe.ConnectAsync(10000, token);
