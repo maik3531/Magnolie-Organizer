@@ -252,6 +252,23 @@ def valid_uuid(value, version=None):
         return False
 
 
+def _pair_commit_clock():
+    # CLOCK_BOOTTIME includes suspend and survives a service restart. The
+    # kernel boot ID prevents reusing its values after a reboot.
+    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as source:
+        boot = source.read().strip()
+    return {"boot": boot, "started_ms": time.clock_gettime_ns(time.CLOCK_BOOTTIME) // 1_000_000}
+
+
+def _pair_commit_current(peer):
+    saved = peer.get("pending_clock")
+    if saved is None:
+        return peer.get("pending_expires_ms", 0) > now_ms()
+    current = _pair_commit_clock()
+    return (saved["boot"] == current["boot"]
+            and 0 <= current["started_ms"] - saved["started_ms"] < PAIR_COMMIT_MS)
+
+
 def hkdf(ikm, salt, info, length):
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -414,7 +431,6 @@ class PhoneStore:
             raise RuntimeError("Telefon-Gegenstellenliste ist beschaedigt.")
         if not isinstance(peers["items"], list) or len(peers["items"]) > 8:
             raise RuntimeError("Telefon-Gegenstellenliste ist beschaedigt.")
-        now = now_ms()
         result = []
         migrated = False
         for peer in peers["items"]:
@@ -460,7 +476,7 @@ class PhoneStore:
                     items["incoming_call_state"]["versions"] = [2]
                     migrated = True
             self._validate_peer(peer)
-            if peer["state"] != "pair_commit_pending" or peer["pending_expires_ms"] > now:
+            if peer["state"] != "pair_commit_pending" or _pair_commit_current(peer):
                 result.append(peer)
         if migrated or len(result) != len(peers["items"]):
             self.peers = result
@@ -534,6 +550,13 @@ class PhoneStore:
                 time_sync_contract.validate_settings(policy)
         pending = {"pending_transcript", "pending_phone_finish_proof",
                    "pending_desktop_finish_proof", "pending_expires_ms"}
+        if isinstance(peer, dict) and "pending_clock" in peer:
+            pending.add("pending_clock")
+            clock = peer["pending_clock"]
+            if (not isinstance(clock, dict) or set(clock) != {"boot", "started_ms"}
+                    or not valid_uuid(clock["boot"])
+                    or type(clock["started_ms"]) is not int or clock["started_ms"] < 0):
+                raise RuntimeError("Telefon-Gegenstellenliste ist beschaedigt.")
         if (not isinstance(peer, dict) or peer.get("state") not in {
                 "paired", "pair_commit_pending"}
                 or set(peer) != common | (pending if peer.get("state") ==
@@ -10011,6 +10034,7 @@ class PhoneService:
                 return
             sock.settimeout(10)
             expires = now_ms() + PAIR_COMMIT_MS
+            pending_clock = _pair_commit_clock()
             peer = {}
             local_preferences = previous.get('personal_sync', {}) if previous else {}
             own = True
@@ -10037,7 +10061,7 @@ class PhoneService:
                              key, b"magnolie-phone-pair-v1/finish\0", "phone", transcript)),
                          "pending_desktop_finish_proof": b64(proof(
                              key, b"magnolie-phone-pair-v1/finish\0", "desktop", transcript)),
-                         "pending_expires_ms": expires})
+                          "pending_expires_ms": expires, "pending_clock": pending_clock})
             with self.lock:
                 if setup and (self.setup_pairing is not setup or time.monotonic() >= self.pairing_until):
                     raise ValueError("setup invitation expired")
@@ -10077,27 +10101,30 @@ class PhoneService:
     def _finish_pending(self, sock, finish):
         candidates = [peer for peer in self.store.peers
                       if peer.get("state") == "pair_commit_pending"
-                      and peer.get("pending_expires_ms", 0) > now_ms()
                       and finish.get("transcript") == peer.get("pending_transcript")]
         if len(candidates) != 1:
             raise ValueError("unknown pending finish")
         self._commit_pending(sock, candidates[0], finish)
 
     def _commit_pending(self, sock, peer, finish):
-        expected = {"p": PROTOCOL, "type": "pair_finish", "side": "phone",
-                    "transcript": peer["pending_transcript"],
-                    "proof": peer["pending_phone_finish_proof"]}
-        if finish != expected or peer["pending_expires_ms"] <= now_ms():
-            raise ValueError("invalid phone finish")
-        response = {"p": PROTOCOL, "type": "pair_finish", "side": "desktop",
-                    "transcript": peer["pending_transcript"],
-                    "proof": peer["pending_desktop_finish_proof"]}
-        for name in ("pending_transcript", "pending_phone_finish_proof",
-                     "pending_desktop_finish_proof", "pending_expires_ms"):
-            peer.pop(name, None)
-        peer["state"] = "paired"
-        peer["last_contact_ms"] = now_ms()
-        self.store.save_peers()
+        with self.lock:
+            if (self.store.peer(peer["device_id"]) is not peer
+                    or peer["state"] != "pair_commit_pending" or not _pair_commit_current(peer)):
+                raise ValueError("invalid phone finish")
+            expected = {"p": PROTOCOL, "type": "pair_finish", "side": "phone",
+                        "transcript": peer["pending_transcript"],
+                        "proof": peer["pending_phone_finish_proof"]}
+            if finish != expected:
+                raise ValueError("invalid phone finish")
+            response = {"p": PROTOCOL, "type": "pair_finish", "side": "desktop",
+                        "transcript": peer["pending_transcript"],
+                        "proof": peer["pending_desktop_finish_proof"]}
+            for name in ("pending_transcript", "pending_phone_finish_proof",
+                         "pending_desktop_finish_proof", "pending_expires_ms", "pending_clock"):
+                peer.pop(name, None)
+            peer["state"] = "paired"
+            peer["last_contact_ms"] = now_ms()
+            self.store.save_peers()
         send_frame(sock, response)
 
     def _session(self, sock, start, transport="wifi", expected_peer=None):
@@ -10345,7 +10372,7 @@ class PhoneService:
         now = time.monotonic() if now is None else now
         for peer in list(self.store.peers):
             peer_id = peer["device_id"]
-            if peer.get("state") == "pair_commit_pending" and peer.get("pending_expires_ms", 0) <= now_ms():
+            if peer.get("state") == "pair_commit_pending" and not _pair_commit_current(peer):
                 continue
             config = peer.get("bluetooth", {})
             transport = self.connection_transports.get(peer_id)

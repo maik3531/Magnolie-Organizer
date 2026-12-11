@@ -737,6 +737,85 @@ def test_expired_pair_commit_is_removed_on_restart():
         assert phone.PhoneStore(path, "Test desktop").peers == []
 
 
+@pytest.mark.parametrize("wall_offset,elapsed,same_boot,accepted", [
+    (3_600_000, 1, True, True),
+    (-3_600_000, phone.PAIR_COMMIT_MS - 1, True, True),
+    (-3_600_000, phone.PAIR_COMMIT_MS, True, False),
+    (-3_600_000, -1, True, False),
+    (-3_600_000, 1, False, False),
+])
+def test_pair_finish_uses_original_boot_clock_after_restart(tmp_path, monkeypatch, wall_offset, elapsed, same_boot, accepted):
+    from concurrent.futures import ThreadPoolExecutor
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+
+    with open(VEKTORPFAD, encoding="utf-8") as source:
+        vector = json.load(source)["pairing"]
+    init = vector["pair_init"]
+    wall = phone.now_ms()
+    initial = phone._pair_commit_clock()
+    monkeypatch.setattr(phone, "now_ms", lambda: wall)
+    monkeypatch.setattr(phone, "_pair_commit_clock", lambda: initial)
+    service = phone.PhoneService(tmp_path, "Test desktop")
+    service.pairing_token = phone.unb64(init["pairing_token"], 16)
+    service.pairing_until = time.monotonic() + 10
+    service.callback = lambda event, values: (
+        service.confirm_pairing(values["attempt_id"], True) if event == "pairing_code" else None)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        desktop, mobile = socket.socketpair()
+        with desktop, mobile:
+            mobile.settimeout(3)
+            pairing = executor.submit(service._pair, desktop, init)
+            response = phone.receive_frame(mobile, phone.PAIR_FRAME_MAX)
+            transcript = hashlib.sha256(phone.canonical(init) + phone.canonical(response)).digest()
+            secrets = []
+            for name in ("ephemeral", "static"):
+                private = X25519PrivateKey.from_private_bytes(phone.unb64(vector[f"phone_{name}_private"], 32))
+                public = X25519PublicKey.from_public_bytes(phone.unb64(response[f"{name}_public"], 32))
+                secrets.append(private.exchange(public))
+            key = phone.hkdf(b"".join(secrets), hashlib.sha256(b"magnolie-phone-pair-v1/salt\0" + transcript).digest(),
+                             b"magnolie-phone-pair-v1/key\0" + transcript, 32)
+
+            def frame(phase, side):
+                label = f"magnolie-phone-pair-v1/{phase}\0".encode("ascii")
+                return {"p": phone.PROTOCOL, "type": f"pair_{phase}", "side": side,
+                        "transcript": phone.b64(transcript), "proof": phone.b64(phone.proof(key, label, side, transcript))}
+
+            phone.send_frame(mobile, frame("confirm", "phone"))
+            assert phone.receive_frame(mobile, phone.PAIR_FRAME_MAX) == frame("confirm", "desktop")
+            mobile.shutdown(socket.SHUT_WR)
+            with pytest.raises(EOFError, match="incomplete frame"):
+                pairing.result(timeout=3)
+    finish = frame("finish", "phone")
+    monkeypatch.setattr(phone, "now_ms", lambda: wall + wall_offset)
+    monkeypatch.setattr(phone, "_pair_commit_clock", lambda: {
+        "boot": initial["boot"] if same_boot else str(uuid.uuid4()),
+        "started_ms": initial["started_ms"] + elapsed})
+    address = "12:34:56:78:9A:BC"
+    service.store.peers[0]["bluetooth"] = {"enabled": True, "address": address}
+    service.bluetooth_backend = mock.Mock()
+    service.bluetooth_backend.paired.return_value = False
+    service._bluetooth_tick(100)
+    service._bluetooth_tick(100 + phone.BLUETOOTH_FALLBACK_SECONDS)
+    assert service.bluetooth_backend.paired.call_args_list == ([mock.call(address)] if accepted else [])
+    service.bluetooth_backend.connect.assert_not_called()
+    left, right = socket.socketpair()
+    with left, right:
+        if not accepted:
+            with pytest.raises(ValueError, match="invalid phone finish"):
+                service._finish_pending(left, finish)
+            assert phone.PhoneStore(tmp_path, "Test desktop").peers == []
+            return
+        reopened = phone.PhoneService(tmp_path, "Test desktop")
+        with pytest.raises(ValueError, match="invalid phone finish"):
+            reopened._finish_pending(left, {**finish, "proof": phone.b64(b"\0" * 32)})
+        reopened._finish_pending(left, finish)
+        assert phone.receive_frame(right, phone.PAIR_FRAME_MAX) == frame("finish", "desktop")
+        with pytest.raises(ValueError, match="unknown pending finish"):
+            reopened._finish_pending(left, finish)
+        paired = phone.PhoneStore(tmp_path, "Test desktop").peers[0]
+        assert paired["state"] == "paired" and "pending_clock" not in paired
+
+
 def test_queue_retry_ack_retention_and_status_request_persist():
     with tempfile.TemporaryDirectory() as root:
         path = os.path.join(root, "telefon")
