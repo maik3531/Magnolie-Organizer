@@ -73,9 +73,14 @@ verwirft Antworten für eine überholte Kontorevision. Ein konkret gewählter
 Serverordner wird mit `PROPFIND` und `Depth: 0` am selben gespeicherten
 Konto bestätigt. Die Prüfung deckt beide Providertypen, abweichende
 Pfadbytes und einen Kontowechsel während der Antwort ab.
-[23 Kontotests auf Intel-macOS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48893162541/job/150364732204)
-sind bestanden. Native lokale Ordnerfreigaben, Originaltransfers und die
-installierte Abnahme bleiben offen.
+Für die Vorbereitung der lokalen Auswahl wird die native Auswahlfunktion erst
+nach der Serverprüfung einmal aufgerufen. Ein Konto- oder Dokumentwechsel
+verwirft das Ergebnis. Der geöffnete Ordner wird ohne Symlink-Verfolgung geprüft:
+Upload benötigt Lese- und Durchgangsrecht, Download zusätzlich Schreibrecht.
+[26 Kontotests auf Intel-macOS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48898799758/job/150384179537)
+sind bestanden, mit einem gesteuerten Auswahlaufruf und echten lokalen
+Dateisystemprüfungen. Dauerhafte lokale Ordnerfreigaben, Originaltransfers und
+die installierte Abnahme bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 

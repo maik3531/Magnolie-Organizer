@@ -1,3 +1,4 @@
+import Darwin
 import XCTest
 @testable import BetaCore
 
@@ -69,6 +70,13 @@ private actor AccountScriptTransport: BoundedHTTPTransport {
     func requestCount() -> Int { requests.count }
     func lastRequest() -> BoundedHTTPRequest? { requests.last }
     func beforeReply(_ index: Int, _ action: @escaping @Sendable () async throws -> Void) { replyBarrier = (index, action) }
+}
+
+private actor AccountFolderPicker {
+    let url: URL?
+    private(set) var calls = 0
+    init(_ url: URL?) { self.url = url }
+    func select() -> URL? { calls += 1; return url }
 }
 
 final class DAVAccountServiceTests: XCTestCase {
@@ -253,6 +261,146 @@ final class DAVAccountServiceTests: XCTestCase {
         await expect(.conflict) { try await service.verifyFileCollection(selection, expectedRevision: revision) }
         let count = await transport.requestCount()
         XCTAssertEqual(count, 1)
+    }
+
+    private func localFolderFixture() throws -> URL {
+        // Foundation can shorten /private/var back to /var after resolving.
+        // The positive fixture needs the actual alias-free Darwin path.
+        let canonical = try XCTUnwrap(realpath(FileManager.default.temporaryDirectory.path, nil))
+        defer { free(canonical) }
+        let directory = URL(fileURLWithPath: String(cString: canonical), isDirectory: true)
+            .appendingPathComponent("dav-folder-" + UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+        return directory
+    }
+
+    func testNativeFileFolderPickerFollowsVerifiedRemoteSelectionOnce() async throws {
+        let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        store.value = config
+        credentials.items[try config.identity.storageKey] = "fixture-secret"
+        let collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        let folder = accountXML(accountRow("/files/Photos/", collection))
+        let transport = AccountScriptTransport([accountXML(accountRow("/files/Other/", collection)), folder, folder])
+        let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: store.revisionNamespace)
+        let session = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let picker = AccountFolderPicker(try localFolderFixture())
+        await expect(.conflict) {
+            _ = try await service.prepareFileFolderSelection(["Photos"], direction: .photoUpload, expectedRevision: "stale",
+                bookSession: session, select: { await picker.select() })
+        }
+        let staleRequests = await transport.requestCount(), stalePicks = await picker.calls
+        XCTAssertEqual(staleRequests, 0)
+        XCTAssertEqual(stalePicks, 0)
+
+        do {
+            _ = try await service.prepareFileFolderSelection(["Photos"], direction: .photoUpload, expectedRevision: revision,
+                bookSession: session, select: { await picker.select() })
+            XCTFail("An unrelated server folder opened the native picker")
+        } catch let error as DAVError {
+            XCTAssertEqual(error, .invalidResponse)
+        }
+        let rejectedPicks = await picker.calls
+        XCTAssertEqual(rejectedPicks, 0)
+
+        let chosen = try await service.prepareFileFolderSelection(["Photos"], direction: .photoUpload, expectedRevision: revision,
+            bookSession: session, select: {
+                let requests = await transport.requestCount()
+                XCTAssertEqual(requests, 2)
+                return await picker.select()
+            })
+        let prepared = try XCTUnwrap(chosen)
+        XCTAssertEqual(prepared.direction, .photoUpload)
+        XCTAssertEqual(prepared.remoteComponents, ["Photos"])
+        XCTAssertEqual(prepared.accountRevision, revision)
+        XCTAssertEqual(prepared.bookSession, session)
+        XCTAssertNoThrow(try prepared.localFolder.validate())
+        let picks = await picker.calls
+        XCTAssertEqual(picks, 1)
+
+        let canceled = AccountFolderPicker(nil)
+        let none = try await service.prepareFileFolderSelection(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            bookSession: session, select: { await canceled.select() })
+        XCTAssertNil(none)
+        let canceledPicks = await canceled.calls
+        XCTAssertEqual(canceledPicks, 1)
+    }
+
+    func testNativeFileFolderPickerRejectsChangesDuringSelection() async throws {
+        for closeBook in [false, true] {
+            let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
+            let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+            store.value = config
+            credentials.items[try config.identity.storageKey] = "fixture-secret"
+            let folder = accountXML(accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+            let transport = AccountScriptTransport([folder])
+            let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+            try await fixtureAdmitBook(service, namespace: store.revisionNamespace)
+            let session = try service.captureBookSession()
+            let status = await service.status()
+            let revision = try XCTUnwrap(status.revision)
+            let picker = AccountFolderPicker(try localFolderFixture())
+            do {
+                _ = try await service.prepareFileFolderSelection(["Photos"], direction: .videoDownload, expectedRevision: revision,
+                    bookSession: session, select: {
+                        if closeBook { service.invalidateBookAdmission() }
+                        else {
+                            let replacement = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true,
+                                server: "https://other.example/files", benutzer: "person")
+                            _ = try await service.save(expectedRevision: revision, configuration: replacement, applicationPassword: "replacement-secret")
+                        }
+                        return await picker.select()
+                    })
+                XCTFail("An expired picker result became native setup proof")
+            } catch {
+                if closeBook { XCTAssertEqual(error as? DAVAccountLeaseError, .bookAdmissionClosed) }
+                else { XCTAssertEqual(error as? DAVAccountError, .conflict) }
+            }
+            let picks = await picker.calls
+            XCTAssertEqual(picks, 1)
+        }
+    }
+
+    func testNativeFileFolderWitnessRejectsAliasesReplacementAndWrongRights() throws {
+        let root = try localFolderFixture()
+        let folder = root.appendingPathComponent("chosen", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o500])
+
+        do {
+            try FileManager.default.setAttributes([.posixPermissions: 0o100], ofItemAtPath: root.path)
+            defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path) }
+            let list = open(root.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+            let failure = errno
+            if list >= 0 { close(list) }
+            XCTAssertEqual(list, -1)
+            XCTAssertEqual(failure, EACCES)
+            let traversed = try DAVFileLocalFolder(selectedURL: folder, direction: .photoUpload)
+            XCTAssertNoThrow(try traversed.validate())
+        }
+
+        let upload = try DAVFileLocalFolder(selectedURL: folder, direction: .photoUpload)
+        XCTAssertNoThrow(try upload.validate())
+        for direction in [DAVFileFolderDirection.photoDownload, .videoDownload] {
+            XCTAssertThrowsError(try DAVFileLocalFolder(selectedURL: folder, direction: direction)) {
+                XCTAssertEqual($0 as? DAVFileFolderError, .insufficientAccess)
+            }
+        }
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        let download = try DAVFileLocalFolder(selectedURL: folder, direction: .videoDownload)
+        let retained = root.appendingPathComponent("retained", isDirectory: true)
+        try FileManager.default.moveItem(at: folder, to: retained)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        XCTAssertThrowsError(try download.validate()) { XCTAssertEqual($0 as? DAVFileFolderError, .directoryChanged) }
+
+        let alias = root.appendingPathComponent("alias", isDirectory: true)
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: root)
+        XCTAssertThrowsError(try DAVFileLocalFolder(selectedURL: alias.appendingPathComponent("retained"), direction: .videoUpload)) {
+            XCTAssertEqual($0 as? DAVFileFolderError, .unsafeDirectory)
+        }
     }
 
     func testCanonicalConfigurationAndLegacyShapesRejectSecretsAndWrongTypes() throws {

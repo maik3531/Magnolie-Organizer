@@ -335,6 +335,28 @@ public actor DAVAccountService {
         guard try snapshot().revision == expectedRevision else { throw DAVAccountError.conflict }
     }
 
+    public func prepareFileFolderSelection(_ components: [String], direction: DAVFileFolderDirection,
+        expectedRevision: String, bookSession: DAVBookSessionTicket,
+        select: @MainActor @Sendable () async throws -> URL?) async throws -> DAVFileFolderSelection? {
+        try bookAdmission.validate(bookSession)
+        try await verifyFileCollection(components, expectedRevision: expectedRevision)
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+
+        let selected = try await select()
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        guard let selected else { return nil }
+        let local = try DAVFileLocalFolder(selectedURL: selected, direction: direction)
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return DAVFileFolderSelection(direction: direction, remoteComponents: components, localFolder: local,
+            accountRevision: expectedRevision, bookSession: bookSession)
+    }
+
+    private func validateFileFolderSelection(expectedRevision: String, bookSession: DAVBookSessionTicket) throws {
+        try Task.checkCancellation()
+        try bookAdmission.validate(bookSession)
+        guard try snapshot().revision == expectedRevision else { throw DAVAccountError.conflict }
+    }
+
     public func discover(expectedRevision: String) async throws -> DAVAccountDiscovery {
         let before = try snapshot()
         guard before.revision == expectedRevision else { throw DAVAccountError.conflict }
