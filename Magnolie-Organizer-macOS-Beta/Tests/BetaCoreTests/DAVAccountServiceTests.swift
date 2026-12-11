@@ -117,7 +117,7 @@ final class DAVAccountServiceTests: XCTestCase {
             let config = try DAVAccountConfiguration(kontoArt: type, davAktiv: true, server: "https://cloud.example/nextcloud", benutzer: "file owner")
             let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
             store.value = config
-            credentials.items[config.identity.storageKey] = "fixture-secret"
+            credentials.items[try config.identity.storageKey] = "fixture-secret"
             let transport = AccountScriptTransport(unavailableServices(type) + [accountXML(accountRow(path, collection))])
             let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
             let before = await service.status()
@@ -140,7 +140,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let config = try DAVAccountConfiguration(kontoArt: type, davAktiv: true, server: "https://cloud.example/nextcloud", benutzer: "person")
         let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
         store.value = config
-        credentials.items[config.identity.storageKey] = "fixture-secret"
+        credentials.items[try config.identity.storageKey] = "fixture-secret"
         let collection = "<d:resourcetype><d:collection/></d:resourcetype>"
         let valid = accountRow("/nextcloud/", collection)
         let rejected = [
