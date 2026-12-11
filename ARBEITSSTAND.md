@@ -27,6 +27,11 @@ zwischen Prüfung und Fristberechnung ändert das Zeitfenster nicht. 17
 Hostfälle prüfen die Steuerung einschließlich dieses Fristrands. Abweichende
 Uhren bereits beim Austausch und die sichtbare Paketabnahme bleiben offen.
 
+Eine zu alte oder vorausdatierte Webcam-Steuernachricht wird auf Linux
+einzeln abgelehnt. Die authentifizierte Verbindung bleibt für andere Dienste
+verfügbar. Der verschlüsselte Hosttest weist dies bei ±1 Stunde nach; der
+uhrunabhängige Webcam-Austausch und die Geräteabnahme bleiben offen.
+
 ## Linux – gespeicherter Paarungsinitialzustand (#983)
 
 Nach bestätigtem Paarungsdialog lässt sich das lokale Gegenstellenprofil auch
