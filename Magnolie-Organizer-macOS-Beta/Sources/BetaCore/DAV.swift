@@ -355,30 +355,47 @@ public final class DAVClient {
     }
 
     func verifyFileRoot() async throws {
-        let path: String
+        try await verifyFileCollection([])
+    }
+
+    func verifyFileCollection(_ components: [String]) async throws {
+        let segment = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+        guard components.count <= 32 else { throw DAVError.resourceScopeRejected }
+        let suffix = try components.map { component -> String in
+            guard !component.isEmpty, component != ".", component != "..", component.utf8.count <= 4096,
+                  !component.contains("/"), !component.contains("\\"),
+                  !component.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }),
+                  let encoded = component.addingPercentEncoding(withAllowedCharacters: segment) else {
+                throw DAVError.resourceScopeRejected
+            }
+            return encoded + "/"
+        }.joined()
+        guard suffix.utf8.count <= 4096 else { throw DAVError.resourceScopeRejected }
+        let rootPath: String
         if accountType == .nextcloud {
-            let segment = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
             guard username != ".", username != "..", !username.contains("/"), !username.contains("\\"),
                   let user = username.addingPercentEncoding(withAllowedCharacters: segment) else {
                 throw DAVError.invalidConfiguration
             }
-            path = "/remote.php/dav/files/\(user)/"
+            rootPath = "/remote.php/dav/files/\(user)/"
         } else {
-            path = "/"
+            rootPath = "/"
         }
-        let root = try sameOriginURL(server.absoluteString + path)
+        let requested = server.absoluteString + rootPath + suffix
+        let requestedPath = try Self.recoveryPath(requested)
+        let target = try sameOriginURL(requested)
+        guard try Self.recoveryPath(target.absoluteString) == requestedPath else { throw DAVError.resourceScopeRejected }
         let query = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
-        let (response, _) = try await request("PROPFIND", url: root, body: Data(query.utf8),
+        let (response, _) = try await request("PROPFIND", url: target, body: Data(query.utf8),
             headers: ["Depth": "0", "Content-Type": "application/xml; charset=utf-8"], expected: [207], allowRedirect: false)
         guard let row = try DAVXML.rows(response.body, strict: true, exactFileRoot: true).first,
               let type = row.properties[Self.dav + "|resourcetype"], type.children.count == 1,
               type.children.first?.key == Self.dav + "|collection" else {
             throw DAVError.invalidResponse
         }
-        let href = OpaqueUTF8Identity(try sameOriginURL(row.href, relativeTo: root).absoluteString)
-        let expected = root.absoluteString
-        let sansSlash = expected.hasSuffix("/") ? String(expected.dropLast()) : expected
-        guard href == OpaqueUTF8Identity(expected) || href == OpaqueUTF8Identity(sansSlash) else {
+        let returnedPath = try Self.rawResolvedRecoveryPath(row.href, relativeTo: target)
+        _ = try sameOriginURL(row.href, relativeTo: target)
+        guard returnedPath == requestedPath || returnedPath == Data(requestedPath.dropLast()) else {
             throw DAVError.invalidResponse
         }
     }

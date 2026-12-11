@@ -64,14 +64,18 @@ Offline-Belegen bleibt die native Paketabnahme deshalb blockiert (Exit 3).
 ausdrücklich dafür freigegebenen, passenden Paketstand; Quellprüfung,
 Paketinstallation und Veröffentlichung bleiben getrennt.
 
-## macOS – Datei-WebDAV-Kontoprüfung (#973)
+## macOS – Datei-WebDAV-Konto und Serverordner (#973)
 
 Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,
 wenn CalDAV und CardDAV fehlen. Die Prüfung unterscheidet den Nextcloud-
 Dateiroot und den generischen WebDAV-Ordner, folgt keiner Weiterleitung und
-verwirft Antworten für eine überholte Kontorevision. Die gezielten
-Kontotests auf Intel-macOS sind bestanden. Native Ordnerfreigaben,
-Originaltransfers und die installierte Abnahme bleiben offen.
+verwirft Antworten für eine überholte Kontorevision. Ein konkret gewählter
+Serverordner wird mit `PROPFIND` und `Depth: 0` am selben gespeicherten
+Konto bestätigt. Die Prüfung deckt beide Providertypen, abweichende
+Pfadbytes und einen Kontowechsel während der Antwort ab.
+[23 Kontotests auf Intel-macOS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48893162541/job/150364732204)
+sind bestanden. Native lokale Ordnerfreigaben, Originaltransfers und die
+installierte Abnahme bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
