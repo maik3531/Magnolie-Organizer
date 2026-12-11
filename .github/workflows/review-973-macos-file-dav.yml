@@ -1,0 +1,41 @@
+name: Review macOS selected file WebDAV collection (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-selected-collection]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-account:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact product source and CI-only difference
+        run: |
+          set -euo pipefail
+          expected=1a804186dfd1c65375578a4be8788fc7650df0bf
+          git merge-base --is-ancestor "$expected" HEAD
+          test "$(git diff --name-only "$expected" HEAD)" = .github/workflows/review-973-macos-file-dav.yml
+      - name: Verify macOS account behavior and selected file collections
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.7"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          swift --version
+          log="$RUNNER_TEMP/973-dav-selected-collection.log"
+          swift test -c release --jobs 2 --filter DAVAccountServiceTests 2>&1 | tee "$log"
+          grep -E 'Test Case .*testConnectionRecognizesOnlyTheConfiguredFileCollection.*passed' "$log"
+          grep -E 'Test Case .*testFileRootRejectsRedirectsWrongResourcesAndChangedAccounts.*passed' "$log"
+          grep -E 'Test Case .*testSelectedFileCollectionUsesOnlyTheSavedAccount.*passed' "$log"
+          grep -E 'Test Case .*testSelectedFileCollectionRejectsAliasedRepliesAndLateAccountChanges.*passed' "$log"
