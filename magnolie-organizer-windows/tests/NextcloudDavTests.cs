@@ -10,6 +10,67 @@ namespace MagnolieOrganizer.Windows.Tests;
 
 internal static class NextcloudDavTests
 {
+    internal static async Task FileOnlyAccountReachabilityAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-");
+        try
+        {
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), new Protector());
+            foreach (var provider in new[] { "nextcloud", "generic-dav" })
+            {
+                var account = new NextcloudMailboxSettings(true, false, "https://cloud.example/nested", "fixture name")
+                    { AccountType = provider };
+                settings.SaveConfiguration(account, "synthetic-only", false);
+                var folder = provider == "nextcloud" ? "/nested/remote.php/dav/files/fixture%20name/" : "/nested/";
+                var userdav = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("fixture name:synthetic-only"));
+                foreach (var scenario in new[] { "folder", "sibling", "other_origin", "plain_file", "extra_row", "wrong_status", "redirect", "changed_account" })
+                {
+                    var fileRequests = 0;
+                    using var http = new HttpClient(new Handler(async request =>
+                    {
+                        TestAssert.That(request.RequestUri!.Host == "cloud.example" && request.Method.Method == "PROPFIND" &&
+                            request.Headers.Authorization?.ToString() == userdav, "The account check escaped its HTTPS account or performed a mutation.");
+                        var body = await request.Content!.ReadAsStringAsync();
+                        // The file-only server has no calendar or address book discovery.
+                        if (body.Contains("home-set", StringComparison.Ordinal) || request.RequestUri.AbsolutePath != folder)
+                            return new HttpResponseMessage(HttpStatusCode.NotFound);
+                        fileRequests++;
+                        TestAssert.That(request.Headers.GetValues("Depth").Single() == "0" &&
+                            body.Contains("<d:resourcetype/>", StringComparison.Ordinal), "File DAV tested more than the root resource type.");
+                        if (scenario == "redirect")
+                            return new HttpResponseMessage(HttpStatusCode.TemporaryRedirect)
+                                { Headers = { Location = new Uri("https://elsewhere.example/files/") } };
+                        if (scenario == "changed_account") settings.Save(account);
+                        var href = scenario switch
+                        {
+                            "sibling" => "/elsewhere/",
+                            "other_origin" => "https://elsewhere.example" + folder,
+                            _ => folder
+                        };
+                        var kind = scenario == "plain_file" ? "" : "<d:collection/>";
+                        var row = $"<d:response><d:href>{href}</d:href>" +
+                            $"<d:propstat><d:prop><d:resourcetype>{kind}</d:resourcetype></d:prop>" +
+                            "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>";
+                        if (scenario == "extra_row") row += row;
+                        var response = Xml($"<d:multistatus xmlns:d=\"DAV:\">{row}</d:multistatus>");
+                        if (scenario == "wrong_status") response.StatusCode = HttpStatusCode.OK;
+                        return response;
+                    }));
+                    using var client = new NextcloudDavClient(settings, http);
+                    var result = await client.TestConnectionAsync(settings.ReadSnapshot().Revision, default);
+                    TestAssert.That(fileRequests == 1, $"{provider}/{scenario}: expected one exact file-root query.");
+                    if (scenario == "changed_account")
+                        TestAssert.That(!result.Ok && result.Code == "conflict", "A replaced account kept a positive DAV result.");
+                    else
+                        TestAssert.That(result.Ok && result.Reachable == (scenario == "folder") && result.Calendars == 0 &&
+                            result.AddressBooks == 0, $"{provider}/{scenario}: file DAV reachability was not tied to the exact collection.");
+                }
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
     internal static async Task WildcardVersionBindingAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "magnolie-dav-wildcard-" + Guid.NewGuid().ToString("N"));

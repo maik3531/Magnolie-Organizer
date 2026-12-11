@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Windows – Datei-WebDAV-Kontoprüfung (#973)
+
+Die bestehende Kontoprüfung kann einen reinen Datei-WebDAV-Endpunkt erkennen,
+wenn CalDAV und CardDAV dort fehlen. Der Nextcloud-Dateiroot und der
+konfigurierte generische Dateiordner werden getrennt geprüft. Die Hostprüfung
+bestätigt die genaue HTTPS-Ordnerantwort und verwirft unter anderem falsche
+Ressourcen, Weiterleitungen und Ergebnisse einer überholten Kontorevision.
+Native Ordnerfreigaben, Originaltransfer und installierte Abnahme bleiben offen.
+
 ## Linux – bereits empfangener Gerätestatus (#934)
 
 Der native Statuspfad hält ab Annahme der korrelierten Antwort dieselbe lokal
