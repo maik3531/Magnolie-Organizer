@@ -100,19 +100,23 @@ internal class DavGenericUploadStage(
     fun verify(original: Original, cancellation: DavCancellation): String = verify(reader(uri), original, cancellation)
 
     fun publishNew(name: String, original: Original, stagedETag: String, cancellation: DavCancellation,
-                   beforeMove: () -> Unit): String {
+                   moveAcknowledged: (String?) -> Unit = {}, beforeMove: () -> Unit): String {
         val destination = destination(name)
         if (!missing(reader(destination), cancellation)) throw DavException("dav_original_target_exists", 412)
         if (verify(original, cancellation) != stagedETag) throw DavException("dav_original_changed")
         cancellation.check()
         requireCurrent()
         beforeMove()
-        transport.originalResponse(uri, "MOVE", mapOf("Authorization" to authorization,
+        val acknowledgedETag = transport.originalResponse(uri, "MOVE", mapOf("Authorization" to authorization,
             "Destination" to destination.toASCIIString(), "Overwrite" to "F", "If-Match" to stagedETag),
             cancellation, requireCurrent) { response ->
             if (response.code != 201) throw DavException("dav_original_move_rejected", response.code)
+            response.headers.values("ETag").singleOrNull()?.takeIf(DavOriginalDownload::isStrongETag)
         }
-        return readMoved(name, original, cancellation)
+        moveAcknowledged(acknowledgedETag)
+        val finalETag = readMoved(name, original, cancellation)
+        if (acknowledgedETag != null && acknowledgedETag != finalETag) throw DavException("dav_original_changed")
+        return finalETag
     }
 
     /** A lost response can establish equality, but this alone conveys no ownership. */
@@ -137,8 +141,9 @@ internal class DavGenericUploadStage(
 
     private fun verify(reader: DavOriginalDownload, original: Original, cancellation: DavCancellation): String {
         val version = reader.head(cancellation)
-        val etag = version.strongETag ?: throw DavException("dav_original_changed")
         if (version.size != original.size) throw DavException("dav_original_size_changed")
+        val etag = version.strongETag ?: throw DavException(
+            if (version.weakETag) "dav_original_etag_pending" else "dav_original_etag_unavailable")
         val digest = MessageDigest.getInstance("SHA-256")
         val output = object : OutputStream() {
             override fun write(value: Int) { digest.update(value.toByte()) }

@@ -170,6 +170,44 @@ class DavUploadJournalTest {
         }
     }
 
+    @Test fun weakEtagsKeepTheSameStageAndLateReadbackNeedsAnAckBoundFinalVersion() {
+        val finalTag = "\"published\""
+        for (ackTag in listOf(finalTag, null)) withJournal { directory ->
+            DAVTest.TlsFixture().use { tls ->
+                val remote = tls.factory()
+                fun publish() = DavUploadJournal(directory, { key }).publishNew(scope, original(), DavCancellation(), {}, remote)
+                fun weak(tag: String) = MockResponse().setHeader("Content-Length", bytes.toByteArray().size)
+                    .setHeader("ETag", "W/$tag")
+                tls.server.enqueue(MockResponse().setResponseCode(201))
+                tls.server.enqueue(weak(etag))
+                assertEquals("dav_original_etag_pending", assertThrows(DavException::class.java) { publish() }.code)
+                assertEquals(2, tls.server.requestCount)
+
+                tls.readback(bytes)
+                tls.server.enqueue(MockResponse().setResponseCode(404))
+                tls.readback(bytes)
+                val ack = MockResponse().setResponseCode(201)
+                ackTag?.let { ack.setHeader("ETag", it) }
+                tls.server.enqueue(ack)
+                tls.server.enqueue(MockResponse().setResponseCode(404))
+                tls.server.enqueue(weak(finalTag))
+                assertEquals("dav_original_etag_pending", assertThrows(DavException::class.java) { publish() }.code)
+                assertEquals(10, tls.server.requestCount)
+
+                tls.server.enqueue(MockResponse().setResponseCode(404))
+                tls.readback(bytes, finalTag)
+                val proved = publish()
+                assertEquals(ackTag != null, proved.acknowledged)
+                val requests = List(13) { tls.take() }
+                val put = requests.single { it.method == "PUT" }
+                val move = requests.single { it.method == "MOVE" }
+                assertEquals(put.path, move.path)
+                assertEquals(etag, move.getHeader("If-Match"))
+                assertEquals(listOf("HEAD", "HEAD", "GET"), requests.takeLast(3).map { it.method })
+            }
+        }
+    }
+
     private fun DAVTest.TlsFixture.queueFirstMove(reply: MockResponse) {
         server.enqueue(MockResponse().setResponseCode(201))
         readback(bytes)

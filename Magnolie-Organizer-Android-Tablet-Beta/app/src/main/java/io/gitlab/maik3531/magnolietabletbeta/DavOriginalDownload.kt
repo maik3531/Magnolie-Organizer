@@ -14,7 +14,8 @@ internal class DavOriginalDownload(
     private val requireCurrent: () -> Unit,
     private val selectionId: String?,
 ) {
-    class Version internal constructor(internal val source: DavOriginalDownload, val size: Long, val strongETag: String?)
+    class Version internal constructor(internal val source: DavOriginalDownload, val size: Long, val strongETag: String?,
+                                       val weakETag: Boolean)
 
     fun head(cancellation: DavCancellation): Version =
         transport.originalResponse(uri, "HEAD", mapOf("Authorization" to authorization), cancellation, requireCurrent) { response ->
@@ -25,7 +26,9 @@ internal class DavOriginalDownload(
                 ?: throw DavException("dav_original_size_changed")
             val tags = response.headers.values("ETag")
             if (tags.size > 1) throw DavException("dav_original_changed")
-            Version(this, length, tags.singleOrNull()?.takeIf(::isStrongETag))
+            val tag = tags.singleOrNull()
+            Version(this, length, tag?.takeIf(::isStrongETag),
+                tag != null && tag.startsWith("W/") && isStrongETag(tag.removePrefix("W/")))
         }
 
     fun copy(version: Version, offset: Long, stage: OutputStream, cancellation: DavCancellation): Long {

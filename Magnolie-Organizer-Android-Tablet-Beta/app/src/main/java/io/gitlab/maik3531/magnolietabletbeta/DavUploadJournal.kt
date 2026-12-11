@@ -26,7 +26,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
     class Publication internal constructor(val uploadId: UUID, val etag: String, val acknowledged: Boolean)
 
-    private enum class Phase { READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED }
+    private enum class Phase { READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED, MOVE_ACKNOWLEDGED, MATCHED_AFTER_ACK }
     private data class Record(val id: UUID, val document: String, val size: Long, val sha: String, val phase: Phase,
                               val etag: String? = null)
 
@@ -98,17 +98,23 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         fun publishNew(): Publication {
             val record = load()
             val published = when (record.phase) {
-                Phase.PUBLISHING, Phase.PUBLISHED, Phase.MATCHED -> {
+                Phase.PUBLISHING, Phase.PUBLISHED, Phase.MATCHED, Phase.MOVE_ACKNOWLEDGED, Phase.MATCHED_AFTER_ACK -> {
                     val actual = remote(record.id).readMoved(scope.name, original, cancellation)
                     // A readback without the original ACK, or with a different
                     // final ETag, establishes byte equality only.
-                    val phase = if (record.phase == Phase.PUBLISHED && record.etag == actual) Phase.PUBLISHED else Phase.MATCHED
+                    val phase = when (record.phase) {
+                        Phase.MOVE_ACKNOWLEDGED, Phase.PUBLISHED ->
+                            if (record.etag == actual) Phase.PUBLISHED else Phase.MATCHED_AFTER_ACK
+                        Phase.MATCHED_AFTER_ACK -> Phase.MATCHED_AFTER_ACK
+                        else -> Phase.MATCHED
+                    }
                     record.copy(phase = phase, etag = actual)
                 }
                 Phase.READY, Phase.SENDING, Phase.STAGED -> {
                     val staged = if (record.phase == Phase.STAGED) record else stage(record)
                     val actual = try {
-                        remote(staged.id).publishNew(scope.name, original, requireNotNull(staged.etag), cancellation) {
+                        remote(staged.id).publishNew(scope.name, original, requireNotNull(staged.etag), cancellation,
+                            moveAcknowledged = { tag -> write(path, staged.copy(phase = Phase.MOVE_ACKNOWLEDGED, etag = tag), current) }) {
                             write(path, staged.copy(phase = Phase.PUBLISHING), current)
                         }
                     } catch (error: DavException) {
@@ -153,8 +159,13 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                 val sha = data.readUTF()
                 val phase = Phase.entries.getOrNull(data.readUnsignedByte()) ?: held()
                 val etag = data.readUTF().ifEmpty { null }
+                val validVersion = when (phase) {
+                    Phase.READY, Phase.SENDING -> etag == null
+                    Phase.MOVE_ACKNOWLEDGED -> true
+                    else -> etag != null
+                }
                 if (size <= 0 || !SHA.matches(sha) || !document.startsWith("content://") ||
-                    document.toByteArray().size > 8192 || (phase != Phase.READY && phase != Phase.SENDING) != (etag != null) ||
+                    document.toByteArray().size > 8192 || !validVersion ||
                     etag?.let { !DavOriginalDownload.isStrongETag(it) } == true || data.read() != -1) held()
                 Record(id, document, size, sha, phase, etag)
             }
