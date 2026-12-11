@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+  "main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,21 @@
       "source_commit": null,
       "note": "Offizielle Paketlisting erneut gelesen: 1.0.21, hinzugefügt 04.11.2026; genaue F-Droid-Quellcommit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases/Assets und direkte Tagauflösung v2.0.34, v2.0.31, notes-v1.0.22 am 11.12.2026 erneut geprüft; offizielles F-Droid-Listing 1.0.21 erneut gelesen, genaue Quellbindung offen. Store/Play nicht frisch verifiziert."
+    "verification_note": "17 GitHub-Releases/Assets und direkte Tagauflösung v2.0.34/v2.0.31/notes-v1.0.22 frisch geprüft; F-Droid 1.0.21 erneut offiziell gelesen. Microsoft Store bereits veröffentlicht, Nutzerkorrektur 11.12.2026. Offizielle öffentliche Store-Kategorieseite bestätigt kostenlose Listung; Version 2.0.34.0 laut #113, aktuelle Paketbytes/Tag/Commit und native Abnahme nicht unabhängig bestätigt. Google Play nicht veröffentlicht, Nutzerentscheidung offen; kein technischer Fehler, keine Abnahme- oder Abschlussvoraussetzung. Keine Store-Einreichung ohne ausdrücklichen Auftrag.",
+    "microsoft_store": {
+      "listed": true,
+      "reported_version": "2.0.34.0",
+      "source_commit": null,
+      "url": "https://apps.microsoft.com/detail/9PGN3T53HJD3",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7446985493",
+      "public_listing": "https://www.microsoft.com/en-us/store/new/apps/pc%26?msockid=09fce18d11ad6ad40efdf72610046b37&skipitems=250",
+      "note": "Microsoft Store bereits veröffentlicht, Nutzerkorrektur 11.12.2026. Offizielle öffentliche Store-Kategorieseite bestätigt kostenlose Listung; Version 2.0.34.0 laut #113, aktuelle Paketbytes/Tag/Commit und native Abnahme nicht unabhängig bestätigt. Google Play nicht veröffentlicht, Nutzerentscheidung offen; kein technischer Fehler, keine Abnahme- oder Abschlussvoraussetzung. Keine Store-Einreichung ohne ausdrücklichen Auftrag."
+    },
+    "google_play": {
+      "published": false,
+      "decision": "offen; nicht Teil der Abschluss-/Abnahmevoraussetzung",
+      "source": "Nutzerkorrektur 11.12.2026"
+    }
   },
   "open_count": 111,
   "comparison": {
@@ -64,7 +78,8 @@
       972,
       973,
       992,
-      991
+      991,
+      994
     ],
     "removed": [
       245,
@@ -76,24 +91,27 @@
       970,
       971,
       972,
-      948
+      948,
+      991
     ],
     "latest_main_delta": {
-      "from": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
-      "to": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+      "from": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+      "to": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
       "commits": 2,
       "metadata_changed": [
+        994,
         973,
-        934,
-        336
+        936,
+        915
       ],
       "new_open_issues": [
-        992,
+        994
+      ],
+      "removed_open_issues": [
         991
       ],
-      "removed_open_issues": [],
       "merged_prs": [
-        982
+        993
       ],
       "new_open_prs": []
     }
@@ -167,9 +185,9 @@
       "updated": "2026-12-11T08:07:57Z",
       "comments": 788,
       "priority": "P2",
-      "status": "Store 2.0.34.0 laut #113 gelistet; exaktes signiertes MSIX/Abnahme offen. SaveACK-Test #948 in main, Windows-Archiv weiterhin wegen #161 Katalogregression blockiert; unsigned Transport-ZIP und installierte Abnahme in #113 offen.",
+      "status": "Store 2.0.34.0 laut #113 gelistet; exaktes signiertes MSIX/Abnahme offen. SaveACK-Test #948 in main, Windows-Archiv weiterhin wegen #161 Katalogregression blockiert; unsigned Transport-ZIP und installierte Abnahme in #113 offen. | Store-Veröffentlichung vom Nutzer bestätigt; Google Play nicht veröffentlicht und nicht Abschlusskriterium.",
       "next": "Nach #161 Katalogkorrektur normales Windows-Paketgate und die übrige dokumentierte Paketmatrix abnehmen; keine Veröffentlichung oder Installationsfreigabe aus Review.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7614181082 | https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7613844741",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7614181082 | https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7613844741 | https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7446985493",
       "history": {
         "category": "integration_acceptance",
         "patch": "34 direkte Patchdateien des Root-Umfangs syntaktisch gelesen; historische Serien nicht erneut als Gesamtpatch anwenden. Vollständige 77-Issue-Matrix folgt als maßgebliche aktuelle Übergabe.",
@@ -178,7 +196,7 @@
       "review_level": "Jüngsten #113-Fachbericht und #948-PR gelesen; beide mcp-sync-run-Webkopien und 599/599 CoreTests im früheren Archiv laut Fachbericht bestanden. Kein neuer eigener Paketlauf.",
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
       "review_date": "2026-12-11",
-      "review_main": "d44737f762d590e93cea52c7597b3d5580cefa14",
+      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -1769,13 +1787,13 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-11T10:21:16Z",
-      "comments": 23,
+      "updated": "2026-12-11T13:34:41Z",
+      "comments": 24,
       "priority": "P1",
       "status": "Teilweise belegt, sichtbare Desktop→Notes-Paketabnahme weiter offen; #988 Legacy-Fristkorrektur in main.",
       "next": "Echte lokale Grafik-Logind-Sitzung mit ScreenCast, beide sichtbaren Richtungen am selben DEB/APK-Paar, Windows und KWin; V2 #934 nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625 | https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7617264692",
-      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung | Codex meldet vorhandene Cinnamon/X11-Portalumgebung nur Screenshot, kein ScreenCast. 17/17 Hostfälle #988 laut Bericht, keine neue sichtbare Abnahme.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625 | https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7617264692 | https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7622149980",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung | Codex meldet vorhandene Cinnamon/X11-Portalumgebung nur Screenshot, kein ScreenCast. 17/17 Hostfälle #988 laut Bericht, keine neue sichtbare Abnahme. | Codex meldet gebaute private DEB/APK-Paarbytes und Signatur verifiziert, keine Installation; ScreenCast bleibt offen.",
       "ownership": "Vor eigener Bearbeitung neu prüfen; Codex #934 aktiv.",
       "history": {
         "predecessor": 245,
@@ -1783,7 +1801,7 @@
       },
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7617264692",
       "review_date": "2026-12-11",
-      "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
+      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2003,18 +2021,18 @@
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-11T02:03:03Z",
-      "comments": 269,
+      "updated": "2026-12-11T13:33:47Z",
+      "comments": 271,
       "priority": "P1",
       "status": "Teilweise behoben laut Codex; optimierter gekoppelter Groß-Resume erfolgreich, echte >2/>4 GiB und Geräte-/Paketpfade offen",
       "next": "Nicht erneut unveränderte Loopbacks ausführen. Geeigneter autorisierter nativer Runner und reale WLAN-/Fern-Gegenstellen, exaktes Paketpaar und vollständige >2/>4-GiB-Nutzlast erforderlich; Codex-Koordination prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7591863275 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7593181608 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7595061695 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7596963447 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7598317911 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7599447609 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7601333080 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7602913818 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7604396737 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7606003874 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7606738767 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7607193830",
-      "review_level": "Privater Codex-Bericht 1352,563 s: 800 DURABLE, TCP getrennt, frisches ACCEPT nur letztes Byte von 52.428.801 B, SHA256 unverändert, ein Publish, SAVED/Readback/Backup/Format-4-END und deduplizierte Wiederholung. 1800-s Runnerkappe reicht bei gemessenem Tempo nicht für echte >2/>4 GiB. Nicht selbst ausgeführt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7591863275 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7593181608 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7595061695 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7596963447 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7598317911 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7599447609 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7601333080 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7602913818 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7604396737 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7606003874 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7606738767 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7607193830 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7622126872",
+      "review_level": "Privater Codex-Bericht 1352,563 s: 800 DURABLE, TCP getrennt, frisches ACCEPT nur letztes Byte von 52.428.801 B, SHA256 unverändert, ein Publish, SAVED/Readback/Backup/Format-4-END und deduplizierte Wiederholung. 1800-s Runnerkappe reicht bei gemessenem Tempo nicht für echte >2/>4 GiB. Nicht selbst ausgeführt. | Codex: private Release-Testuhr korrekt now benannt, zwei Testaufrufe, 2/2 erneut grün; 176 unveränderte Ergebnisse, keine eigene Ausführung oder Mehr-GiB-Abnahme.",
       "ownership": "Codex verlagert Quellarbeit auf #937; #936 offen für separate Abnahmen; vor neuer Arbeit frisch koordinieren.",
       "review_report": "7605040032: Gekoppelter langsamer Groß-Readback grün: `f095454c1…` privat gesichert/rückgelesen, 52.428.801 B, 801 DURABLE, genau ein Notes-Publish, zwei tatsächlich je 35 s verzögerte Provider-Opens; Readback nach 106,792 s ab erster Verzögerung. SHA-256 `c3c524bd66f954ce51b63fbe9a8bb01e5717eb6614e0f6060195a0b37c4ed7c0`, SAVED, Linux-Backup/Format-4-END und deduplizierte Wiederholung. In Bearbeitung durch Codex: Linux-Timer für den gesonderten Provider-Publish/Readback-Fortschritt auf genau diesem Großvideo-ACCEPT; keine Heartbeats oder Duplikate als Fortschritt, kein Eingriff in kürzere Altpfade. Hardware, größere Payloads und reale Routen offen. | 7605699453: Der neue beidseitige Fortschrittspfad ist gekoppelt grün (`b1a5c9aa0…` privat gesichert/rückgelesen): frische ACKs des Child auf dem Großvideo-Reader, echte Verify/Publish/Readback-Frames im aktuellen ACCEPT, zwei je 35 s verzögerte Provider-Opens, 107,470 s bis Readback bei aktivem Linux-Stillstandswächter. 52.428.801 B mit unverändertem SHA-256 `c3c524bd66f954ce51b63fbe9a8bb01e5717eb6614e0f6060195a0b37c4ed7c0`, 801 DURABLE, einmal veröffentlicht, SAVED/Backup/Archiv/END und Wiederholung ohne neue Kopie. In Bearbeitung durch Codex: die separaten Linux-Mixed-Gesamtzeitgrenzen für echte lokal bestätigte DATA-Fortschritte, die alten kurzen Zulassungsfenster bleiben eigenständig. Kein Nachweis für reale Routen, Geräte oder Pakete. | 7605794476: Linux-Mixed nutzt auf `d8a3d05a5…` privat gesichert/rückgelesen denselben lokalen Buch-Zeitwächter in Zulassung und Worker. Geschütztes DURABLE, neue exakt gebundene Abschlussbeobachtungen und tatsächlich geprüfte Cache-Bytes verlängern ihn; Replay verlängert ihn nicht. Sieben Hostfälle einschließlich simulierter ehemaliger Zwei-Stunden-Grenze, V1/V2, Queue und Legacy-Originalen grün. Zwei Queue-Testdoubles mussten zunächst die bereits bestehende `pending_segment_video_origin`-Abfrage abbilden. In Bearbeitung durch Codex: dieselbe Trennung für Linux-Großvideo-Quellvorbereitung und ihren separaten Sicherungsbuch-Cutoff. Keine neue Geräte- oder Paketabnahme. | 7605872665: Linux-Großvideo-Quellvorbereitung auf `0725e4aa9…` privat gesichert/rückgelesen: 5 Hostfälle, echte geprüfte Cipher-Blöcke tragen die Vorbereitung über die alte Buchgrenze, 60 s Stillstand halten, exakter Resume und Legacy-Fälle grün. In Bearbeitung durch Codex: eigenes lokales Fortschritts-/Stillstandsfenster für Raw-Backup, unabhängige Verifikation und END unter demselben Buch, ohne Änderungen an der verhandelten Übertragung. | 7605942384: Linux Raw-Backup und Format-4-END auf `6470aec54…` privat gesichert/rückgelesen: acht Hostfälle, echte geprüfte Raw-/Cipher-Reads tragen den Abschluss über die frühere Buchgrenze; 60 s ohne neue Bytes halten vor dem Archiv, geschützter Readback bleibt erhalten. Rename-Recovery und Altformate bleiben geprüft. In Bearbeitung durch Codex: dieselbe Trennung für die Notes-Mixed-Zulassung eines bereits tatsächlich angenommenen Großoriginals, aktuelle Buch-, Reader- und Größenprofilrechte bleiben erforderlich. | 7606003874: Notes-Mixed-Zulassung auf `0cbc39735…` privat gesichert/rückgelesen: zwei echte bestätigte 64-KiB-Blöcke im geschützten Stage eines 4-GiB+1-Manifests, der zweite hinter der simulierten alten 7.200-s-Grenze; ohne aktuelles Größenprofil bleibt die Zulassung gesperrt. Kein vollständiger 4-GiB-Transfer. In Bearbeitung durch Codex: gemeinsamer Lauf der geänderten Linux- und Notes-Quellen mit echtem DATA/Readback/Backup/END über einen gezielt kurz gesetzten anfänglichen Linux-Buchendpunkt, ohne Systemuhränderung.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7606738767",
       "review_date": "2026-12-11",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "history": {
         "patch": "undefinedCodex-Bericht b4ddfc643 privat, keine öffentliche Übernahme verifiziert."
@@ -2224,33 +2242,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T12:22:45Z",
-      "comments": 7,
+      "updated": "2026-12-11T13:50:51Z",
+      "comments": 9,
       "priority": "P1",
       "status": "Windows-Datei-DAV-Kontoprüfung #982 und Tablet #986 in main; teilweise behoben.",
       "next": "Native Auswahl/Freigaben, Transfer/Löschung, Recovery und installierte Plattformabnahmen; macOS-Reservierung respektieren.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7617239720 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7620291154",
-      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt.",
-      "ownership": "Codex aktiv, macOS explizit reserviert.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7617239720 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7620291154 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7621975675 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7622567506",
+      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test.",
+      "ownership": "Codex explizit für native macOS DAVAccountServiceTests reserviert.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7622567506",
       "review_date": "2026-12-11",
-      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
-    },
-    {
-      "number": 991,
-      "title": "Notes: Webcam-Verfügbarkeit darf eine bestehende Medienfreigabe nicht zurücksetzen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/991",
-      "priority": "P1",
-      "status": "Neuer reproduzierter Quellbefund laut Codex: Webcam-Marker 24 entwertet Notes-Medieneinigung; extrahierter Kotlin-Vergleich, kein fertiger Produktfix.",
-      "next": "Verschlüsselte tatsächliche ACK-/Start-/Stop-/Replay-/Widerrufsprüfung mit gleichbleibendem Medienauftrag; anschließend installierte Abnahme.",
-      "review_level": "Issue und beide Kommentare gelesen; Windows-Quellpfad laut Codex ebenfalls betroffen; kein eigener Produktlauf.",
-      "updated": "2026-12-11T12:33:45Z",
-      "comments": 2,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7620043514 | https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7620572805",
-      "ownership": "Explizit Codex reserviert.",
-      "review_date": "2026-12-11",
-      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2268,6 +2270,22 @@
       "review_date": "2026-12-11",
       "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+    },
+    {
+      "number": 994,
+      "priority": "P1",
+      "status": "Native Paketabnahme offen, kein zusätzlicher Quellfix belegt; #991 Quellfix in main.",
+      "next": "Auf autorisiertem Paketpaar echte Originalmedien auf Linux und Windows Direct/Store bei Webcam-Start/Stop bis SAVED/Readback/END prüfen; Replay und tatsächlichen Widerruf prüfen; keine automatische Installation.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/994 | https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7622273534",
+      "review_level": "Issue-Text und #991 Quell-Diff gelesen; kein eigener nativer Lauf.",
+      "ownership": "Codex-Folgeabnahme; vor neuer Arbeit Zuständigkeit frisch prüfen.",
+      "review_date": "2026-12-11",
+      "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "title": "Paketabnahme: Notes-Medienauftrag bei Webcam-Start und -Stop auf Linux und Windows",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/994",
+      "updated": "2026-12-11T13:37:50Z",
+      "comments": 0
     }
   ],
   "closed_followups": [
@@ -2926,6 +2944,28 @@
       "successor": 950,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/984 | https://github.com/maik3531/Magnolie-Organizer/issues/983#issuecomment-7615823601 | https://github.com/maik3531/Magnolie-Organizer/issues/950#issuecomment-7615823166",
       "assessment": "Zwischen den Läufen neu und geschlossen durch Codex; Quellfix 6adc4c23/be172c7d in main, Diff gelesen. Lokaler verweigernder Nullgrant, Wire unverändert. 5/5 laut Codex; keine eigene Ausführung. Windows/Notes abweichende Verträge, kein gleicher Ladefehler belegt; #934/#950 bleiben offen."
+    },
+    {
+      "previous": {
+        "number": 991,
+        "title": "Notes: Webcam-Verfügbarkeit darf eine bestehende Medienfreigabe nicht zurücksetzen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/991",
+        "priority": "P1",
+        "status": "Neuer reproduzierter Quellbefund laut Codex: Webcam-Marker 24 entwertet Notes-Medieneinigung; extrahierter Kotlin-Vergleich, kein fertiger Produktfix.",
+        "next": "Verschlüsselte tatsächliche ACK-/Start-/Stop-/Replay-/Widerrufsprüfung mit gleichbleibendem Medienauftrag; anschließend installierte Abnahme.",
+        "review_level": "Issue und beide Kommentare gelesen; Windows-Quellpfad laut Codex ebenfalls betroffen; kein eigener Produktlauf.",
+        "updated": "2026-12-11T12:33:45Z",
+        "comments": 2,
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7620043514 | https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7620572805",
+        "ownership": "Explizit Codex reserviert.",
+        "review_date": "2026-12-11",
+        "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-11T13:39:26Z",
+      "successor": 994,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7622273534 | https://github.com/maik3531/Magnolie-Organizer/pull/993",
+      "assessment": "Codex geschlossen; tatsächlicher Diff in main 33744c36 gelesen: nur revisions-/Webcam-Marker-neutraler Medienvergleich und Regression. Release-Reader 2/2 rot→grün laut Codex, kein eigener Test; native Abnahme #994, persönlicher Abgleich #992."
     }
   ],
   "open_prs": [
