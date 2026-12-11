@@ -434,12 +434,21 @@ class DavAccountService(
         val grant: DavOriginalsFolderGrant, val requireCurrent: () -> Unit, val stage: (UUID) -> DavGenericUploadStage,
     )
 
+    internal class UploadSelection(val grant: DavOriginalsFolderGrant, val type: DavAccountType, val requireCurrent: () -> Unit)
+
+    internal fun uploadSelection(direction: DavOriginalsDirection, hasPermission: (DavOriginalsFolderGrant) -> Boolean): UploadSelection {
+        if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
+        val access = originalsAccess(direction, null, hasPermission)
+        return UploadSelection(access.grant, access.client.accountType, access.requireCurrent)
+    }
+
     internal fun genericOriginalsUpload(
         direction: DavOriginalsDirection, name: String, cancellation: DavCancellation,
+        expectedGrantId: String? = null,
         hasPermission: (DavOriginalsFolderGrant) -> Boolean,
     ): GenericUploadFolder {
         if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
-        val access = originalsAccess(direction, name, hasPermission)
+        val access = originalsAccess(direction, name, hasPermission, expectedGrantId)
         if (access.client.accountType != DavAccountType.GENERIC_DAV) throw DavAccountException("invalid_config")
         checkedClient(access.snapshot, access.requireCurrent).verifyFileCollection(access.grant.remote, cancellation)
         cancellation.check()
@@ -456,10 +465,11 @@ class DavAccountService(
 
     internal fun nextcloudOriginalsUpload(
         direction: DavOriginalsDirection, name: String, cancellation: DavCancellation,
+        expectedGrantId: String? = null,
         hasPermission: (DavOriginalsFolderGrant) -> Boolean,
     ): NextcloudUploadFolder {
         if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
-        val access = originalsAccess(direction, name, hasPermission)
+        val access = originalsAccess(direction, name, hasPermission, expectedGrantId)
         if (access.client.accountType != DavAccountType.NEXTCLOUD) throw DavAccountException("invalid_config")
         checkedClient(access.snapshot, access.requireCurrent).verifyFileCollection(access.grant.remote, cancellation)
         cancellation.check()
@@ -475,14 +485,18 @@ class DavAccountService(
     )
 
     private fun originalsAccess(
-        direction: DavOriginalsDirection, name: String, hasPermission: (DavOriginalsFolderGrant) -> Boolean,
+        direction: DavOriginalsDirection, name: String?, hasPermission: (DavOriginalsFolderGrant) -> Boolean,
+        expectedGrantId: String? = null,
     ): OriginalsAccess {
-        if (!direction.acceptsOriginal(name)) throw DavAccountException("dav_original_type")
-        DavClient.encodedFileFolder(listOf(name))
+        if (name != null) {
+            if (!direction.acceptsOriginal(name)) throw DavAccountException("dav_original_type")
+            DavClient.encodedFileFolder(listOf(name))
+        }
         val before = synchronized(this) { snapshot() }
         val account = before.configuration?.takeIf { it.davEnabled } ?: throw DavAccountException("not_active")
         val credential = before.secret?.takeIf { it.isNotEmpty() } ?: throw DavAccountException("app_password_missing")
         val grant = account.originals[direction] ?: throw DavAccountException("invalid_originals_grant")
+        if (expectedGrantId != null && grant.id != expectedGrantId) throw DavAccountException("conflict")
         val streaming = transport as? OkHttpBoundedTransport ?: throw DavAccountException("dav_stream_unavailable")
         fun requireCurrent() {
             synchronized(this) {

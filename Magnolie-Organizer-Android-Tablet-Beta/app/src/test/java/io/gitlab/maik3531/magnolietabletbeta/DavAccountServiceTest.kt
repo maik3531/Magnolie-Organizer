@@ -354,8 +354,11 @@ class DavAccountServiceTest {
             service.genericOriginalsUpload(direction, "movie.mp4", DavCancellation()) { true }
         }
         var permission = true
+        val candidateSelection = service.uploadSelection(direction) { permission && it.tree == tree }
+        assertEquals(DavAccountType.NEXTCLOUD, candidateSelection.type)
+        assertEquals(1, tls.server.requestCount)
         offerCollection()
-        val selected = service.nextcloudOriginalsUpload(direction, "movie.mp4", DavCancellation()) {
+        val selected = service.nextcloudOriginalsUpload(direction, "movie.mp4", DavCancellation(), candidateSelection.grant.id) {
             permission && it.tree == tree && it.remote == remote
         }
         val id = java.util.UUID.randomUUID()
@@ -364,9 +367,17 @@ class DavAccountServiceTest {
         permission = false
         expect("file_tree_permission_missing") { upload.start(DavCancellation()) { fail("Missing READ still permits MKCOL") } }
         permission = true
-        service.revokeOriginalsFolder(granted.revision!!, direction)
+        val revoked = service.revokeOriginalsFolder(granted.revision!!, direction)
         expect("conflict") { upload.start(DavCancellation()) { fail("Revoked grant still permits MKCOL") } }
         assertEquals(2, tls.server.requestCount)
+        offerCollection()
+        val replacement = service.captureOriginalsFolder(revoked.revision!!, remote, DavCancellation())
+        service.saveOriginalsFolder(replacement, direction, tree, false) { true }
+        expect("conflict") { candidateSelection.requireCurrent() }
+        expect("conflict") {
+            service.nextcloudOriginalsUpload(direction, "movie.mp4", DavCancellation(), candidateSelection.grant.id) { true }
+        }
+        assertEquals(3, tls.server.requestCount)
     }
 
     private fun directory(action: (File) -> Unit) {
