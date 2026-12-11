@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "04b09f62cb556c8d9bf653990191798d824a8938",
+  "main": "4e1ba96ab5b60f2c467279c6d00668bdf517785f",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle Paketlisting erneut gelesen: 1.0.21, hinzugefügt 04.11.2026; genaue F-Droid-Quellcommit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases/Assets und direkte Tagauflösung v2.0.34/v2.0.31/notes-v1.0.22 frisch geprüft; F-Droid 1.0.21 erneut offiziell gelesen. Microsoft Store bereits veröffentlicht, Nutzerkorrektur 11.12.2026. Offizielle öffentliche Store-Kategorieseite bestätigt kostenlose Listung; Version 2.0.34.0 laut #113, aktuelle Paketbytes/Tag/Commit und native Abnahme nicht unabhängig bestätigt. Google Play nicht veröffentlicht, Nutzerentscheidung offen; kein technischer Fehler, keine Abnahme- oder Abschlussvoraussetzung. Keine Store-Einreichung ohne ausdrücklichen Auftrag.",
+    "verification_note": "17 GitHub-Releases/Assets und direkte Tagauflösung v2.0.34/v2.0.31/notes-v1.0.22 am 11.12.2026 geprüft; F-Droid 1.0.21 erneut offiziell gelesen. Microsoft Store veröffentlicht, 2.0.34.0 laut Projektbericht, aktuelle Paketbytes/Tag/Commit nicht unabhängig bestätigt. Google Play freiwillig, keine Abnahme- oder Abschlussvoraussetzung.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -96,16 +96,20 @@
     ],
     "latest_main_delta": {
       "from": "04b09f62cb556c8d9bf653990191798d824a8938",
-      "to": "04b09f62cb556c8d9bf653990191798d824a8938",
-      "commits": 0,
+      "to": "4e1ba96ab5b60f2c467279c6d00668bdf517785f",
+      "commits": 2,
       "metadata_changed": [
-        156,
-        934
+        973,
+        192
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
-      "merged_prs": [],
-      "new_open_prs": []
+      "merged_prs": [
+        996
+      ],
+      "new_open_prs": [
+        997
+      ]
     }
   },
   "issues": [
@@ -339,20 +343,20 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-07T09:35:00Z",
-      "comments": 10,
+      "updated": "2026-12-11T16:56:15Z",
+      "comments": 12,
       "priority": "P1",
-      "status": "P1-Teilbefund im P2-Gesamtumfang: verspätete Statusantworten überschreiben terminalen Call-Zustand; geprüfter Teilpatch geliefert. Historischer #192/#194-Dokupatch übernommen; weitere MCP-Aktionen offen",
-      "next": "Teilpatch gegen aktuelle Basis übernehmen lassen und integrierte parallele RPC/DOM-/native Tests; Routing, SMS-Senden/Verlauf/Planung und KDE-Empfang/Aktionen nur an vorhandene Handler anschließen, keine neue Freigabe. Nichtterminale Antwortreihenfolge und physische Geräteabnahme gesondert.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7477821845",
+      "status": "P1-Teilpatch weiterhin textuell anwendbar, integrierter RPC-/DOM-Prüfkandidat für Terminalzustandsrennen auf aktuellem main veröffentlicht; CI in_progress, noch keine bestandene integrierte Laufzeitprüfung.",
+      "next": "CI 48830495382 auf exakt acht erwartete Negativfälle und alle 24 grünen Szenarien auswerten, ggf. Prüffixture korrigieren; Teilreservierung erst danach beenden. Native Telefon-/Paketabnahme, Routing/SMS/KDE-Rest getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7627927575",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "28/44→44/44 V8-Handlerbedingungen, 11 je Release/main × Linux/Windows; echte Schema-Validierung, kontrollierte Native-/Job-Doubles; 4 Text-Roundtrips, kein DOM/RPC/native/CI-Lauf",
-      "ownership": "eigener Teilumfang beendet; historischer Codex-Dokumentationshandoff abgeschlossen; vor Folgearbeit neu lesen",
-      "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/495d20ad878680f7d334f48a8ef4563eca590d98/patches/open-issue-review-2026-12-05/192-call-terminal.patch"
+      "review_level": "Zwei vollständige Produktblobs exakt vorwärts/rückwärts textgeprüft; regulärer RPC/DOM-Test erweitert, CI läuft; keine neue Laufzeitaussage",
+      "ownership": "Eigene Teilreservierung 7627873210 bis CI-Auswertung aktiv; keine parallele Implementierung.",
+      "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/19408356c9449934cecd035e65633bb132107b39/patches/review-192-integrated-terminal/192-call-terminal.patch"
     },
     {
       "number": 194,
@@ -2245,14 +2249,14 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T14:24:28Z",
-      "comments": 12,
+      "updated": "2026-12-11T16:56:04Z",
+      "comments": 19,
       "priority": "P1",
-      "status": "Windows #982, Tablet #986, macOS #995 in main; teilweise behoben, Intel XCTest 21/21 laut Codex.",
-      "next": "ARM-/installierte Abnahme, native Ordnerfreigaben, echter Originaltransfer und Recovery; Codex-Koordination.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7617239720 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7620291154 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7621975675 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7622567506 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7623504417",
+      "status": "Windows #982, Tablet #986/#996, macOS #995 in main; serverseitige Tablet-Ordnerprüfung ohne Freigabe. PR #997 offen/konfliktfrei für getrennte lokale Ordnerrechte. Native Download-Staging privat laut Codex geprüft; echte Veröffentlichung/Transfer offen.",
+      "next": "Codex-Übernahme #997 und geschützte Download-Publikation/Löschjournal verfolgen; keine parallele Arbeit; reale Server-/Geräte-/Paketabnahme.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7627788640",
       "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf.",
-      "ownership": "Mac-Kontoprüfung durch Codex übergeben, weitere Restarbeit koordinieren.",
+      "ownership": "Codex aktiv, 7627526246/7627788640; keine Doppelarbeit.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7622567506",
       "review_date": "2026-12-11",
       "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
@@ -2972,6 +2976,7 @@
     }
   ],
   "open_prs": [
+    997,
     966,
     965,
     963,
