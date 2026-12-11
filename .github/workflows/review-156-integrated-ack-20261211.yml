@@ -1,0 +1,54 @@
+name: Review 156 integrated ECal acknowledgement
+on:
+  push:
+    branches: [review/156-integrated-ack-20261211]
+permissions:
+  contents: read
+jobs:
+  acknowledgement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact original source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "04b09f62cb556c8d9bf653990191798d824a8938"
+          test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie-organizer)" = "c2dbf38e19197a6c09351b4a5a1801da313b3343"
+          git diff --check HEAD^ HEAD
+          sha256sum patches/review-156-integrated-ack/eds-calendar-write.patch
+          git apply --check patches/review-156-integrated-ack/eds-calendar-write.patch
+      - name: Prepare disposable Linux test environment
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-pytest python3-cryptography python3-gi python3-dbus python3-pil gir1.2-gdkpixbuf-2.0 gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+      - name: Red run and exact failure check
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          set -euo pipefail
+          rc=0
+          /usr/bin/python3 -m pytest -q magnolie-organizer/pruefungen/test_eds_write_ack_156.py --junitxml=/tmp/156-red.xml || rc=$?
+          test "$rc" = 1
+          /usr/bin/python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('/tmp/156-red.xml').findall('.//testcase')
+          assert len(cases) == 8
+          failures = {c.attrib['name'] for c in cases if c.find('failure') is not None}
+          assert failures == {f'test_integrated_eds_write_ack[False-{op}]' for op in ('create','modify','delete','anniversary')}, failures
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('156 EXACT NEGATIVE CASES RED')
+          PY
+      - name: Apply old patch and run integrated regression
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          set -euo pipefail
+          git apply patches/review-156-integrated-ack/eds-calendar-write.patch
+          /usr/bin/python3 -m pytest -q -ra magnolie-organizer/pruefungen/test_eds_write_ack_156.py magnolie-organizer/pruefungen/test_eds_calendar_dedup.py magnolie-organizer/pruefungen/test_eds_birthday_cleanup.py magnolie-organizer/pruefungen/test_eds_adressbuch_sync.py
+          git apply -R --check patches/review-156-integrated-ack/eds-calendar-write.patch
+          git apply -R patches/review-156-integrated-ack/eds-calendar-write.patch
+          git diff --exit-code
