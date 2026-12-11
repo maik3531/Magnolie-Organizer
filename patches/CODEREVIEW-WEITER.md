@@ -1,3 +1,9 @@
+## 11.12.2026 – #156 CI-Vorprüfung korrigiert
+
+[Erster Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48808064687/job/150063750214) auf 5fd04c88 failure vor Testausführung: Checkout und Quellpin korrekt, `git diff --check` beanstandet notwendige Leerzeichen der unveränderten Unified-Diff-Kontextzeilen. [Reviewworkflow-Korrektur](https://github.com/maik3531/Magnolie-Organizer/commit/95df8d60b7c0a1ca7892c5eb55bec945dbd18236) nur auf Reviewzweig, erwartete Elternrevision eingehalten und Datei exakt rückgelesen; Diffprüfung separat für Workflow/Testquelle und angewandten Produktpatch, Patchblob unverändert. [CI 48808468727](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48808468727), Guard 48808468824 beim Abruf in_progress. [Fachnachtrag](https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7624504574) rückgelesen. Eigene Teilreservierung bleibt bis Auswertung aktiv; kein bestandener Laufzeittest, keine Freigabe. Nächster Schritt: tatsächliche Rot-/Grün- und Git-Anwendungsprüfung auf korrigiertem Reviewworkflow auswerten. Sonstiger Bestand und Regeln im folgenden Eintrag.
+
+---
+
 ## 11.12.2026 – #156 integrierter ECal-Quittungsprüfkandidat, #995 in main
 
 Main `04b09f62cb556c8d9bf653990191798d824a8938` (+4 Commits, #995), 111 offene Fachissues, 9 PRs; beide REST-Seiten vollständig gegen Vorinventar abgeglichen, keine Zu-/Abgänge, Metadatenänderungen #992, #973, #934, #156. 17 Releases/Assets und direkte Tagauflösung frisch: v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (Linux/Windows/KDE/Handbuch, Mac/Tablet 1.0.1 Beta), Notes 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`. F-Droid 1.0.21 erneut aus offizieller Listung, genaue Commitbindung offen. Microsoft Store veröffentlicht, 2.0.34.0 laut Projektbericht, Paketbytes nicht neu verifiziert. Google Play ausdrücklich optional, keine Abschlussvoraussetzung.
