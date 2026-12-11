@@ -16,7 +16,16 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
     private val crypto = DatenDateiKrypto(key)
 
     fun send(scope: DavUploadJournal.Scope, original: DavGenericUploadStage.Original, upload: DavClient.NextcloudOriginalUpload,
-             cancellation: DavCancellation, requireCurrent: () -> Unit): Map<Int, DavClient.NextcloudChunkReceipt> {
+             cancellation: DavCancellation, requireCurrent: () -> Unit): Map<Int, DavClient.NextcloudChunkReceipt> =
+        withJob(scope, original, upload, cancellation, requireCurrent) { it.completeParts() }
+
+    fun assemble(scope: DavUploadJournal.Scope, original: DavGenericUploadStage.Original, upload: DavClient.NextcloudOriginalUpload,
+                 cancellation: DavCancellation, requireCurrent: () -> Unit): String =
+        withJob(scope, original, upload, cancellation, requireCurrent) { it.assemble() }
+
+    private fun <T> withJob(scope: DavUploadJournal.Scope, original: DavGenericUploadStage.Original,
+                            upload: DavClient.NextcloudOriginalUpload, cancellation: DavCancellation,
+                            requireCurrent: () -> Unit, work: (Job) -> T): T {
         val id = jobId(scope, original, upload)
         val path = File(root, id)
         if (!owners.add(path.absolutePath)) throw DavException("dav_original_stage_busy")
@@ -29,25 +38,44 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
             val directory = files.ensurePrivateDirectory(path, create = true)
             files.syncDirectory(root)
             files.syncDirectory(directory)
-            val job = Job(id, directory, upload, cancellation, ::current)
-            val plan = DavNextcloudSource.prepare(upload, original, cancellation, ::current)
-            job.create()
-            val retained = job.retained(plan)
-            val missing = upload.missing(retained, cancellation)
-            plan.sendMissing(missing.toSet(), cancellation, ::current) { number, part ->
-                retained[number] = job.send(number, part)
-            }
-            if (upload.missing(retained, cancellation).isNotEmpty()) throw DavException("dav_chunk_incomplete")
-            current()
-            return retained.toMap()
+            return work(Job(id, directory, upload, original, cancellation, ::current))
         } finally { owners.remove(path.absolutePath) }
     }
 
     private inner class Job(val id: String, val directory: File, val upload: DavClient.NextcloudOriginalUpload,
-                            val cancellation: DavCancellation, val current: () -> Unit) {
+                            val original: DavGenericUploadStage.Original, val cancellation: DavCancellation, val current: () -> Unit) {
         private val head = File(directory, "collection.enc")
 
-        fun create() {
+        fun completeParts(): Map<Int, DavClient.NextcloudChunkReceipt> {
+            val plan = DavNextcloudSource.prepare(upload, original, cancellation, current)
+            create()
+            val retained = retained(plan)
+            val missing = upload.missing(retained, cancellation)
+            plan.sendMissing(missing.toSet(), cancellation, current) { number, part ->
+                retained[number] = send(number, part)
+            }
+            if (upload.missing(retained, cancellation).isNotEmpty()) throw DavException("dav_chunk_incomplete")
+            current()
+            return retained.toMap()
+        }
+
+        fun assemble(): String {
+            val state = read(head)
+            val tag = when (state) {
+                "assembling", "assembled" -> upload.readAssembly(original, cancellation)
+                else -> try {
+                    upload.assemble(completeParts(), original, cancellation) { write(head, "assembling") }
+                } catch (error: DavException) {
+                    if (error.code == "dav_original_move_rejected" && error.status == 412) write(head, "assembly-conflict")
+                    throw error
+                }
+            }
+            if (state != "assembled") write(head, "assembled")
+            current()
+            return tag
+        }
+
+        private fun create() {
             when (read(head)) {
                 null -> {
                     if (files.children(directory).isNotEmpty()) held()
@@ -61,7 +89,7 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
             }
         }
 
-        fun retained(plan: DavNextcloudSource): MutableMap<Int, DavClient.NextcloudChunkReceipt> {
+        private fun retained(plan: DavNextcloudSource): MutableMap<Int, DavClient.NextcloudChunkReceipt> {
             val result = mutableMapOf<Int, DavClient.NextcloudChunkReceipt>()
             for (file in files.children(directory)) {
                 current()
@@ -84,7 +112,7 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
             return result
         }
 
-        fun send(number: Int, part: DavGenericUploadStage.Original): DavClient.NextcloudChunkReceipt {
+        private fun send(number: Int, part: DavGenericUploadStage.Original): DavClient.NextcloudChunkReceipt {
             val file = File(directory, "chunk-$number.enc")
             var acknowledged = false
             val receipt = upload.putChunk(number, part, cancellation, beforePut = {

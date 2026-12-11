@@ -93,4 +93,48 @@ class DavNextcloudChunkJournalTest {
             assertEquals(listOf("HEAD", "MKCOL", "PROPFIND", "PUT", "PROPFIND"), methods)
         }
     }
+
+    @Test fun lostAssemblyReplyReadsTheExactStageAndDoesNotAssembleAgain() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val upload = tls.upload()
+            fun assemble() = DavNextcloudChunkJournal(directory, { key }).assemble(scope, original(), upload, DavCancellation()) {}
+            tls.offerAssembly(upload, MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            assertThrows(IOException::class.java) { assemble() }
+            assertEquals(9, tls.server.requestCount)
+
+            val stageTag = "\"assembled\""
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", stageTag))
+            tls.server.enqueue(MockResponse().setHeader("ETag", stageTag).setBody(okio.Buffer().write(bytes)))
+            assertEquals(stageTag, assemble())
+            val requests = List(11) { requireNotNull(tls.server.takeRequest(2, TimeUnit.SECONDS)) }
+            val move = requests.single { it.method == "MOVE" }
+            assertEquals(upload.chunk(1).href.resolve(".file").rawPath, move.path)
+            assertEquals(upload.stage.toASCIIString(), move.getHeader("Destination"))
+            assertEquals(bytes.size.toString(), move.getHeader("OC-Total-Length"))
+            assertEquals("F", move.getHeader("Overwrite"))
+            assertEquals(listOf("HEAD", "GET"), requests.takeLast(2).map { it.method })
+            assertTrue(requests.takeLast(2).all { it.path == upload.stage.rawPath })
+        }
+    }
+
+    @Test fun rejectedAssemblyCannotAdoptAnotherStageOnRestart() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val upload = tls.upload()
+            fun assemble() = DavNextcloudChunkJournal(directory, { key }).assemble(scope, original(), upload, DavCancellation()) {}
+            tls.offerAssembly(upload, MockResponse().setResponseCode(412))
+            assertEquals(412, assertThrows(DavException::class.java) { assemble() }.status)
+            assertEquals("dav_chunk_journal_held", assertThrows(DavException::class.java) { assemble() }.code)
+            assertEquals(9, tls.server.requestCount)
+        }
+    }
+
+    private fun DAVTest.TlsFixture.offerAssembly(upload: DavClient.NextcloudOriginalUpload, move: MockResponse) {
+        begin(upload)
+        server.enqueue(MockResponse().setResponseCode(201).setHeader("ETag", tag))
+        offerListing(upload, hasChunk = true, depthOne = false)
+        offerListing(upload, hasChunk = true)
+        server.enqueue(MockResponse().setResponseCode(404))
+        offerListing(upload, hasChunk = true)
+        server.enqueue(move)
+    }
 }

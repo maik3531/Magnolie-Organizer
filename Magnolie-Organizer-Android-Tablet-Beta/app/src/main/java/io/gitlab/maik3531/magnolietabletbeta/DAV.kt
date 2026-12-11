@@ -287,6 +287,7 @@ class DavClient(
         private val collection: URI, val stage: URI, private val size: Long, private val requireCurrent: () -> Unit,
     ) {
         private val headers = mapOf("Destination" to stage.toASCIIString(), "OC-Total-Length" to size.toString())
+        private val authorization get() = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
         val chunkCount = ((size - 1) / NEXTCLOUD_CHUNK_BYTES + 1).toInt()
 
         fun chunk(number: Int): NextcloudChunk {
@@ -322,7 +323,6 @@ class DavClient(
             cancellation.check()
             requireCurrent()
             beforePut()
-            val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
             val tag = streaming.originalResponse(chunk.href, "PUT",
                 headers + mapOf("Authorization" to authorization, "If-None-Match" to "*"), cancellation, requireCurrent,
                 original.requestBody(cancellation, requireCurrent)) { response ->
@@ -343,6 +343,36 @@ class DavClient(
             val observed = observe(null, cancellation)
             if (observed.any { (number, receipt) -> retained[number] != receipt }) throw DavException("dav_chunk_changed")
             return (1..chunkCount).filterNot(observed::containsKey)
+        }
+
+        fun assemble(retained: Map<Int, NextcloudChunkReceipt>, original: DavGenericUploadStage.Original,
+                     cancellation: DavCancellation, beforeMove: () -> Unit): String {
+            if (original.size != size) throw DavException("dav_original_size_changed")
+            val (streaming, verifier) = assemblyTransport()
+            cancellation.check()
+            requireCurrent()
+            val target = request("HEAD", stage, expected = setOf(200, 404),
+                cancellation = cancellation, allowRedirect = false).first
+            if (target.status != 404) throw DavException("dav_original_target_exists", 412)
+            if (missing(retained, cancellation).isNotEmpty()) throw DavException("dav_chunk_incomplete")
+            cancellation.check()
+            requireCurrent()
+            beforeMove()
+            streaming.originalResponse(collection.resolve(".file"), "MOVE",
+                headers + mapOf("Authorization" to authorization, "Overwrite" to "F"), cancellation, requireCurrent) { response ->
+                if (response.code != 201) throw DavException("dav_original_move_rejected", response.code)
+            }
+            return verifier.verify(original, cancellation)
+        }
+
+        fun readAssembly(original: DavGenericUploadStage.Original, cancellation: DavCancellation): String {
+            if (original.size != size) throw DavException("dav_original_size_changed")
+            return assemblyTransport().second.verify(original, cancellation)
+        }
+
+        private fun assemblyTransport(): Pair<OkHttpBoundedTransport, DavGenericUploadStage> {
+            val streaming = transport as? OkHttpBoundedTransport ?: throw DavException("dav_stream_unavailable")
+            return streaming to DavGenericUploadStage(stage, authorization, streaming, requireCurrent)
         }
 
         private fun observe(number: Int?, cancellation: DavCancellation): Map<Int, NextcloudChunkReceipt> {
