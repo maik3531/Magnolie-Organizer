@@ -50,6 +50,13 @@ Einmalalarm pro Ferienzeitraum bleibt in
 [#161](https://github.com/maik3531/Magnolie-Organizer/issues/161) offen; dafür
 sind eine belegte Periodenidentität und dauerhafte Zustellregeln erforderlich.
 
+## Linux – leere DAV-Kontaktfreigabe im Hosttest (#972)
+
+Der Leerfall verwendet den echten nativen Kontospeicher und prüft, dass weder
+Buch noch Zugangsdaten gelesen oder eine Kontodatei angelegt werden. Eine getrennte
+Negativprobe erhält die Ablehnung fremder Kontotypen. 27 gezielte DAV-Tests
+bestanden ohne installierte Sprachkataloge. Der Produktcode bleibt unverändert.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
