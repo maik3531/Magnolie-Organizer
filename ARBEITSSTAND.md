@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Kalender – native EDS-Providerprüfungen (#156)
+
+Auf Basis `5e26fde4` sind die drei bereits geprüften ECal-Schreibquittungs-
+korrekturen und die acht integrierten Quittungstests übernommen. Die bisherigen
+72 Kalender-/Adressbuchregressionen bestehen erneut. Ergänzt sind eine
+rein lesende Inventur tatsächlicher Systemquellen und ein isolierter nativer
+Prüflauf mit 18 festen Prüfgruppen für echte lokale EDS-Quellen, Schreibschutz,
+regulären Sync, Quellenisolierung, Dateirücklesen und vollständiges Aufräumen.
+Die native CI-Auswertung steht für diesen Arbeitsstand noch aus; die
+Hostumgebung hat weder EDS-Bindings noch einen startbaren privaten D-Bus.
+Echte Internetanbieter, unabhängiger Server-Rückabgleich und installierte
+Pakete bleiben separat abzunehmen. Aufbau und Grenzen stehen im
+[Prüfvertrag](contracts/eds-native-provider-156.md).
+
 ## macOS – Datei-WebDAV-Kontoprüfung (#973)
 
 Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,

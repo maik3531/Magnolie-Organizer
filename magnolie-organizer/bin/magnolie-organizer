@@ -20676,7 +20676,11 @@ def eds_event_anlegen(client, text):
     except TypeError:
         ergebnis = client.create_object_sync(comp, None)
     if isinstance(ergebnis, tuple):
-        return ergebnis[-1] if ergebnis[0] else None
+        if len(ergebnis) != 2 or ergebnis[0] is not True:
+            raise RuntimeError(_("The calendar backend reported an incomplete result."))
+        ergebnis = ergebnis[1]
+    if not isinstance(ergebnis, str) or not ergebnis.strip():
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
     return ergebnis
 
 
@@ -20689,10 +20693,12 @@ def eds_event_aendern(client, text):
     if comp is None:
         raise RuntimeError(_("Appointment could not be read"))
     try:
-        client.modify_object_sync(comp, ECal.ObjModType.ALL,
-                                  ECal.OperationFlags.NONE, None)
+        ergebnis = client.modify_object_sync(comp, ECal.ObjModType.ALL,
+                                            ECal.OperationFlags.NONE, None)
     except TypeError:
-        client.modify_object_sync(comp, ECal.ObjModType.ALL, None)
+        ergebnis = client.modify_object_sync(comp, ECal.ObjModType.ALL, None)
+    if ergebnis is not True:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
 
 
 def eds_event_loeschen(client, uid_wert):
@@ -20701,10 +20707,12 @@ def eds_event_loeschen(client, uid_wert):
         return
     ECal = _EDS["ECal"]
     try:
-        client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL,
-                                  ECal.OperationFlags.NONE, None)
+        ergebnis = client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL,
+                                            ECal.OperationFlags.NONE, None)
     except TypeError:
-        client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL, None)
+        ergebnis = client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL, None)
+    if ergebnis is not True:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
 
 
 def eds_event_text_lesen(client, uid_wert):
