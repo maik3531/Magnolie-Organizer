@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## macOS – Datei-WebDAV-Kontoprüfung (#973)
+
+Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,
+wenn CalDAV und CardDAV fehlen. Die Prüfung unterscheidet den Nextcloud-
+Dateiroot und den generischen WebDAV-Ordner, folgt keiner Weiterleitung und
+verwirft Antworten für eine überholte Kontorevision. Die gezielten
+Kontotests auf Intel-macOS sind bestanden. Native Ordnerfreigaben,
+Originaltransfers und die installierte Abnahme bleiben offen.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
