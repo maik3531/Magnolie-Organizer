@@ -73,13 +73,18 @@ public enum DAVSyncPlanner {
         private let assignments: [Assignment]
         private let supportsTasks: Bool
         private let preservedTaskEntries: [Entry]
+        private let preservedLegacyAbsences: [Entry]
+        /// Absent remote resources whose legacy hash cannot prove local content is unchanged.
+        /// The coordinator must report these as unresolved; neither deletion nor upload was planned.
+        public var quarantinedRemoteAbsences: Int { preservedLegacyAbsences.count }
         private let priorTasksInitialized: Bool
         fileprivate init(sourceUID: String, syncEpoch: String, createdAt: Date, preview: LocalState, operations: [Operation],
-                         conflictCopies: Int, quarantinedDeletions: Int, assignments: [Assignment], supportsTasks: Bool, preservedTaskEntries: [Entry], priorTasksInitialized: Bool) {
+                         conflictCopies: Int, quarantinedDeletions: Int, assignments: [Assignment], supportsTasks: Bool, preservedTaskEntries: [Entry], preservedLegacyAbsences: [Entry], priorTasksInitialized: Bool) {
             self.sourceUID = sourceUID; self.syncEpoch = syncEpoch; self.createdAt = createdAt; self.preview = preview
             self.operations = operations; self.conflictCopies = conflictCopies; self.quarantinedDeletions = quarantinedDeletions
             self.assignments = assignments; self.supportsTasks = supportsTasks
-            self.preservedTaskEntries = preservedTaskEntries; self.priorTasksInitialized = priorTasksInitialized
+            self.preservedTaskEntries = preservedTaskEntries; self.preservedLegacyAbsences = preservedLegacyAbsences
+            self.priorTasksInitialized = priorTasksInitialized
         }
         public func finalize(acknowledgements: [Acknowledgement]) throws -> Finalized {
             guard acknowledgements.count == operations.count else { throw DAVSyncPlannerError.invalidAcknowledgement }
@@ -101,7 +106,7 @@ public enum DAVSyncPlanner {
                 }
             }
             var values = ["appointment": preview.appointments, "task": preview.tasks, "anniversary": preview.anniversaries]
-            var entries: [Entry] = preservedTaskEntries
+            var entries: [Entry] = preservedTaskEntries + preservedLegacyAbsences
             var lookup: [OpaqueUTF8Identity: Int] = [:]
             for domain in [Domain.appointment, .task, .anniversary] {
                 for (index, value) in values[domain.rawValue]!.enumerated() where OpaqueUTF8Identity(DAVSyncPlanner.text(value, "syncKalenderUid")) == OpaqueUTF8Identity(sourceUID) {
@@ -288,6 +293,7 @@ public enum DAVSyncPlanner {
         var desired: [Key: Desired] = [:], hrefs: [Key: URL] = [:], etags: [Key: String] = [:], seenRemote = Set<Key>()
         var updateKeys = Set<Key>(), insertKeys = Set<Key>(), deleteKeys = Set<Key>()
         var pendingDeletes: [Deletion] = [], quarantined = 0
+        var preservedLegacyAbsences: [Entry] = []
         var selectedDeletes: [Key: Deletion] = [:]
         for deletion in local.deletions {
             guard OpaqueUTF8Identity(deletion.sourceUID) == OpaqueUTF8Identity(source.uid), deletion.domain != .task || supportsTasks else { pendingDeletes.append(deletion); continue }
@@ -331,6 +337,13 @@ public enum DAVSyncPlanner {
                 output[item.domain.rawValue]![item.index] = value
                 desired[item.key] = Desired(domain: item.domain, value: value); hrefs[item.key] = row.href; etags[item.key] = row.etag
             } else if !additive(item.domain), let entry = base[item.key], try hash(item.value, item.domain, format: entry.format) == entry.localHash {
+                // Older fingerprints omit fields such as color. Absence plus a legacy
+                // clean hash proves neither a safe local deletion nor an intended upload.
+                // Keep both the local row and the original evidence until reconciled.
+                if entry.format != DAVSyncBaseline.format {
+                    preservedLegacyAbsences.append(entry)
+                    continue
+                }
                 var value = item.value, bindings = value["syncQuellen"] as? [String: Any] ?? [:]
                 bindings.removeValue(forKey: source.uid)
                 if bindings.isEmpty { output[item.domain.rawValue]![item.index] = nil }
@@ -436,6 +449,7 @@ public enum DAVSyncPlanner {
             operations: operations.sorted { $0.href.absoluteString < $1.href.absoluteString }, conflictCopies: conflictCopies,
             quarantinedDeletions: quarantined, assignments: assignments, supportsTasks: supportsTasks,
             preservedTaskEntries: supportsTasks ? [] : (baseline?.entries.filter { $0.domain == .task } ?? []),
+            preservedLegacyAbsences: preservedLegacyAbsences,
             priorTasksInitialized: !restoreAdditive && baseline?.syncEpoch == syncEpoch ? (baseline?.tasksInitialized ?? false) : false)
     }
     private static func encode(_ values: [Desired], keys: [Key], context: CalendarTimeContext, createdAt: Date) throws -> Data {

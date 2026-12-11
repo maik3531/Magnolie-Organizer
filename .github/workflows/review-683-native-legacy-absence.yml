@@ -1,0 +1,52 @@
+name: Review 683 native DAV legacy absence
+on:
+  push:
+    branches: [review/683-native-legacy-absence-20261211]
+    paths:
+      - '.github/workflows/review-683-native-legacy-absence.yml'
+      - 'Magnolie-Organizer-macOS-Beta/**'
+permissions:
+  contents: read
+jobs:
+  planner:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.7"
+      EXPECT_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+      - name: Verify the exact reviewed sources
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$EXPECT_ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse a8bcac2376200a886537e0f38230f3ffcc6665f0:Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVSyncPlanner.swift)" = e19a366f2516aae3bd594e600d135b5ad0051764
+          test "$(git rev-parse a8bcac2376200a886537e0f38230f3ffcc6665f0:Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncPlannerTests.swift)" = 5e1ec2d622eac21fa73e68e9eb00e9a66543f45c
+          test "$(git rev-parse HEAD:Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVSyncPlanner.swift)" = a1c8649601333c270ffbf94eacc0c1098c32e477
+          test "$(git rev-parse HEAD:Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncPlannerTests.swift)" = c85d663e2834df0577f1db644a417e3dea908b75
+          git diff --check a8bcac2376200a886537e0f38230f3ffcc6665f0 HEAD
+          swift --version
+      - name: Native planner XCTest including legacy absence and finalize
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          TZ=UTC swift test --jobs 2 --filter DAVSyncPlannerTests
+          TZ=Europe/Berlin swift test --jobs 2 --skip-build --filter DAVSyncPlannerTests
+      - name: Verify unchanged tracked checkout
+        run: git diff --exit-code && git diff --cached --exit-code

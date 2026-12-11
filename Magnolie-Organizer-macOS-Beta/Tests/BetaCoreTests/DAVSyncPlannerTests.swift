@@ -353,6 +353,66 @@ final class DAVSyncPlannerTests: XCTestCase {
             XCTAssertTrue(preserved.contains { $0["akzentFarbe"] as? String == "#112233" })
         }
     }
+    func testLegacyAbsentResourceKeepsLocalColorAndEvidenceWithoutMutation() throws {
+        for domain in [Planner.Domain.appointment, .task] {
+            let remote = try snapshot(domain == .task ? task() : event()), seeded = try seed(remote)
+            let prior = seeded.baseline.entries[0]
+            let original = domain == .task ? seeded.state.tasks[0] : seeded.state.appointments[0]
+            let legacyHash = try DAVSyncBaseline.linuxCompatibilityHash(original, kind: domain)
+            let format = domain == .task ? "linux-1" : "linux-calendar-2"
+            let legacy = Planner.Baseline(sourceUID: source().uid, syncEpoch: epoch, appointmentsInitialized: true, tasksInitialized: true,
+                anniversariesInitialized: true, entries: [.init(domain: domain, key: prior.key, localUID: prior.localUID,
+                    href: prior.href, etag: prior.etag, format: format, localHash: legacyHash, remoteHash: legacyHash)])
+            let empty = try snapshot("")
+            for multi in [false, true] {
+                var edited = original; edited["akzentFarbe"] = "#112233"
+                if multi {
+                    var bindings = edited["syncQuellen"] as! [String: Any]
+                    bindings["other-calendar:fixture"] = ["id": "other-id", "etag": "other-etag"]
+                    edited["syncQuellen"] = bindings
+                }
+                XCTAssertEqual(try DAVSyncBaseline.linuxCompatibilityHash(edited, kind: domain), legacyHash)
+                XCTAssertNotEqual(try DAVSyncBaseline.hash(edited, kind: domain), prior.localHash)
+                let local = domain == .task ? state(seeded.state, tasks: [edited]) : state(seeded.state, appointments: [edited])
+                let result = try plan(empty, local, legacy)
+                XCTAssertEqual(result.quarantinedRemoteAbsences, 1)
+                XCTAssertTrue(result.operations.isEmpty)
+                let final = try result.finalize(acknowledgements: [])
+                let preserved = domain == .task ? final.state.tasks : final.state.appointments
+                XCTAssertEqual(preserved.count, 1)
+                guard let row = preserved.first, let retained = final.baseline.entries.first else {
+                    XCTFail("Missing retained record or legacy evidence"); continue
+                }
+                XCTAssertEqual(try DAVSyncBaseline.canonicalJSON(row), try DAVSyncBaseline.canonicalJSON(edited))
+                XCTAssertEqual(final.baseline.entries.count, 1)
+                XCTAssertEqual(retained.format, format)
+                XCTAssertEqual(retained.localHash, legacyHash); XCTAssertEqual(retained.remoteHash, legacyHash)
+                XCTAssertEqual(retained.href, prior.href); XCTAssertEqual(retained.etag, prior.etag)
+                XCTAssertEqual(retained.localUID, prior.localUID); XCTAssertEqual(retained.key, prior.key)
+                let repeated = try plan(empty, final.state, final.baseline)
+                XCTAssertEqual(repeated.quarantinedRemoteAbsences, 1)
+                XCTAssertTrue(repeated.operations.isEmpty)
+                let reappeared = try plan(remote, final.state, final.baseline)
+                XCTAssertEqual(reappeared.quarantinedRemoteAbsences, 0)
+                XCTAssertEqual(reappeared.conflictCopies, 1)
+                let recovered = domain == .task ? reappeared.preview.tasks : reappeared.preview.appointments
+                XCTAssertTrue(recovered.contains { $0["akzentFarbe"] as? String == "#112233" })
+            }
+            // Native complete evidence still permits its existing clean-deletion path.
+            let native = try plan(empty, seeded.state, seeded.baseline)
+            XCTAssertTrue(native.operations.isEmpty); XCTAssertEqual(native.quarantinedRemoteAbsences, 0)
+            XCTAssertTrue((domain == .task ? native.preview.tasks : native.preview.appointments).isEmpty)
+            // A tracked legacy edit continues through the existing conditional-create path.
+            var changed = original; changed["titel"] = "Known local edit"
+            let dirty = domain == .task ? state(seeded.state, tasks: [changed]) : state(seeded.state, appointments: [changed])
+            let create = try plan(empty, dirty, legacy)
+            XCTAssertEqual(create.quarantinedRemoteAbsences, 0)
+            XCTAssertEqual(create.operations.count, 1)
+            XCTAssertEqual(create.operations.first?.kind, .create)
+            XCTAssertEqual(create.operations.first?.ifNoneMatch, "*")
+        }
+    }
+
     func testAliasedTaskUpdateKeepsOriginalIdentityAndParentAcrossReimport() throws {
         let alias = "urn:magnolie:task:d84279835cf61466e9d6378231ec4d63fc01a40d30729c0c8ae9bf4766b1e225"
         func identity(_ uid: String, parent: String) throws -> String {
