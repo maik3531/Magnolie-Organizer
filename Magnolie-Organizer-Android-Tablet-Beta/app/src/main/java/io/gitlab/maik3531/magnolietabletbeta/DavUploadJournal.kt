@@ -34,6 +34,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
     )
 
     enum class Deletion { ACKNOWLEDGED, ABSENT_WITHOUT_ACK }
+    class DeletionCandidate internal constructor(val scope: Scope, val uploadId: UUID)
 
     // Stored by ordinal. Keep all existing values in place.
     private enum class Phase {
@@ -77,11 +78,42 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             }
         }
 
-    fun deletePublished(scope: Scope, cancellation: DavCancellation, requireCurrent: () -> Unit,
+    fun deletionCandidates(grantId: String, direction: DavOriginalsDirection, cancellation: DavCancellation,
+                           requireCurrent: () -> Unit): List<DeletionCandidate> {
+        cancellation.check()
+        requireCurrent()
+        val directory = deletionIndex(grantId, direction, create = false) ?: return emptyList()
+        val entries = files.children(directory)
+        if (entries.size > DavClient.LIST_LIMIT) throw DavException("dav_original_target_unavailable")
+        val candidates = mutableListOf<DeletionCandidate>()
+        for (entry in entries.sortedBy { it.name }) {
+            cancellation.check()
+            requireCurrent()
+            if (!INDEX_ENTRY.matches(entry.name)) continue
+            try {
+                val name = readDeletionName(entry) ?: continue
+                val path = scopePath(grantId, direction, name)
+                if (path.name != entry.name) held()
+                val record = read(path) ?: continue
+                if (record.phase in DELETE_CANDIDATE_PHASES) {
+                    val scope = Scope(grantId, direction, name, record.document, applyDeletions = true)
+                    candidates.add(DeletionCandidate(scope, record.id))
+                }
+            } catch (error: DavException) {
+                if (error.code != "dav_original_stage_held") throw error
+            }
+        }
+        cancellation.check()
+        requireCurrent()
+        return candidates
+    }
+
+    fun deletePublished(candidate: DeletionCandidate, cancellation: DavCancellation, requireCurrent: () -> Unit,
                         requireMissingSource: () -> Unit, remote: (UUID) -> DavGenericUploadStage): Deletion {
+        val scope = candidate.scope
         if (!scope.applyDeletions) throw DavException("dav_original_not_granted")
         return withRecord(scope, cancellation, requireCurrent) { path, current ->
-            val saved = read(path)?.takeIf { it.document == scope.document }
+            val saved = read(path)?.takeIf { it.document == scope.document && it.id == candidate.uploadId }
                 ?: throw DavException("dav_original_not_granted")
             if (saved.phase !in DELETE_READBACK_PHASES && saved.phase != Phase.PUBLISHED_ACK_BOUND)
                 throw DavException("dav_original_not_granted")
@@ -119,8 +151,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
     private fun <T> withRecord(scope: Scope, cancellation: DavCancellation, requireCurrent: () -> Unit,
                                work: (File, () -> Unit) -> T): T {
-        val name = "${scope.grantId}\u0000${scope.direction.wireName}\u0000${scope.name}"
-        val path = File(root, "${hash(name)}.enc")
+        val path = scopePath(scope.grantId, scope.direction, scope.name)
         if (!owners.add(path.absolutePath)) throw DavException("dav_original_stage_busy")
         fun current() {
             cancellation.check()
@@ -189,6 +220,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             val record = load(allowReplacement)
             val previous = record.predecessor?.let { AcknowledgedVersion(scope, it.id, it.size, it.sha, it.etag) }
             if (previous != null && !allowReplacement) throw DavException("dav_original_move_uncertain")
+            if (scope.applyDeletions) rememberDeletionName(scope, path.name, current)
             if (previous == null && (record.phase == Phase.READY || record.phase == Phase.OBSERVED_OCCUPIED)) {
                 val matched = remote(record.id).matchExisting(scope.name, original, cancellation) {
                     if (record.phase == Phase.READY) write(path, record.copy(phase = Phase.OBSERVED_OCCUPIED), current)
@@ -292,7 +324,46 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         else if (saved != record) held()
     }
 
-    private fun pending(path: File) = File(root, "${path.name}.pending")
+    private fun scopePath(grantId: String, direction: DavOriginalsDirection, name: String) =
+        File(root, "${hash("$grantId\u0000${direction.wireName}\u0000$name")}.enc")
+
+    private fun deletionIndex(grantId: String, direction: DavOriginalsDirection, create: Boolean): File? {
+        if (!GRANT_ID.matches(grantId) || direction.requiredRights != TREE_READ)
+            throw DavException("invalid_originals_grant")
+        val path = File(root, "delete-${hash("$grantId\u0000${direction.wireName}")}")
+        if (!create && files.stat(path) == null) return null
+        val directory = files.ensurePrivateDirectory(path, create = create)
+        if (create) files.syncDirectory(root)
+        return directory
+    }
+
+    private fun rememberDeletionName(scope: Scope, key: String, current: () -> Unit) {
+        current()
+        val directory = requireNotNull(deletionIndex(scope.grantId, scope.direction, create = true))
+        val path = File(directory, key)
+        val existing = readDeletionName(path)
+        if (existing == scope.name) return
+        if (existing != null) held()
+        val plain = scope.name.toByteArray(Charsets.UTF_8)
+        val encrypted = try { crypto.verschluesseln(plain, deletionNameContext(path)) } finally { plain.fill(0) }
+        val temporary = pending(path)
+        files.writeAndSync(temporary, encrypted, LIMIT, exclusive = true)
+        files.atomicReplace(temporary, path)
+        files.syncDirectory(directory)
+        if (readDeletionName(path) != scope.name) held()
+        current()
+    }
+
+    private fun readDeletionName(path: File): String? {
+        if (files.stat(pending(path)) != null) held()
+        val message = files.read(path, LIMIT) ?: return null
+        val plain = try { crypto.entschluesseln(message, deletionNameContext(path)) } catch (_: Exception) { held() }
+        return try { plain.toString(Charsets.UTF_8) } finally { plain.fill(0) }
+    }
+
+    private fun deletionNameContext(path: File) = "delete-index:${path.parentFile!!.name}:${path.name}"
+
+    private fun pending(path: File) = File(path.parentFile, "${path.name}.pending")
 
     private fun read(path: File): Record? {
         // An interrupted local replacement is held for recovery, not taken as
@@ -374,8 +445,10 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         val REPLACEMENT_PHASES = setOf(Phase.READY, Phase.SENDING, Phase.STAGED, Phase.PUBLISHING,
             Phase.MOVE_ACKNOWLEDGED, Phase.RETIRED_ACK)
         val DELETE_READBACK_PHASES = setOf(Phase.DELETING, Phase.DELETE_ACKNOWLEDGED, Phase.DELETED_ACK_BOUND, Phase.DELETED_READBACK)
+        val DELETE_CANDIDATE_PHASES = setOf(Phase.PUBLISHED_ACK_BOUND, Phase.DELETING, Phase.DELETE_ACKNOWLEDGED)
         val GRANT_ID = Regex("[0-9a-f]{32}")
         val SHA = Regex("[0-9a-f]{64}")
+        val INDEX_ENTRY = Regex("[0-9a-f]{64}\\.enc")
         val owners = ConcurrentHashMap.newKeySet<String>()
         fun hash(value: String): String = MessageDigest.getInstance("SHA-256").digest(value.toByteArray())
             .joinToString("") { "%02x".format(it.toInt() and 0xff) }

@@ -418,8 +418,8 @@ class DavUploadJournalTest {
             val remote = tls.factory()
             val grant = deletableScope()
             val published = "\"published\""
-            fun delete() = DavUploadJournal(directory, { key }).deletePublished(grant, DavCancellation(), {}, {}, remote)
-            tls.offerOwnedOriginal(directory, grant, remote, published)
+            val candidate = tls.offerOwnedOriginal(directory, grant, remote, published)
+            fun delete() = DavUploadJournal(directory, { key }).deletePublished(candidate, DavCancellation(), {}, {}, remote)
             tls.readback(bytes, published)
             tls.server.enqueue(MockResponse().setResponseCode(204))
             tls.server.enqueue(MockResponse().setResponseCode(503))
@@ -427,6 +427,8 @@ class DavUploadJournalTest {
 
             tls.server.enqueue(MockResponse().setResponseCode(404))
             assertEquals(DavUploadJournal.Deletion.ACKNOWLEDGED, delete())
+            assertTrue(DavUploadJournal(directory, { key })
+                .deletionCandidates(grant.grantId, grant.direction, DavCancellation()) {}.isEmpty())
             tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.length).setHeader("ETag", "\"foreign\""))
             assertEquals("dav_original_delete_uncertain", assertThrows(DavException::class.java) { delete() }.code)
             val requests = List(17) { tls.take() }
@@ -442,8 +444,8 @@ class DavUploadJournalTest {
             val remote = tls.factory()
             val grant = deletableScope()
             val published = "\"published\""
-            fun delete() = DavUploadJournal(directory, { key }).deletePublished(grant, DavCancellation(), {}, {}, remote)
-            tls.offerOwnedOriginal(directory, grant, remote, published)
+            val candidate = tls.offerOwnedOriginal(directory, grant, remote, published)
+            fun delete() = DavUploadJournal(directory, { key }).deletePublished(candidate, DavCancellation(), {}, {}, remote)
             tls.readback(bytes, published)
             tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
             assertThrows(IOException::class.java) { delete() }
@@ -468,8 +470,8 @@ class DavUploadJournalTest {
             val remote = tls.factory()
             val grant = deletableScope()
             val published = "\"published\""
-            fun delete() = DavUploadJournal(directory, { key }).deletePublished(grant, DavCancellation(), {}, {}, remote)
-            tls.offerOwnedOriginal(directory, grant, remote, published)
+            val candidate = tls.offerOwnedOriginal(directory, grant, remote, published)
+            fun delete() = DavUploadJournal(directory, { key }).deletePublished(candidate, DavCancellation(), {}, {}, remote)
             tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.length).setHeader("ETag", "\"foreign\""))
             assertEquals("dav_original_changed", assertThrows(DavException::class.java) { delete() }.code)
             val checked = tls.server.requestCount
@@ -484,11 +486,58 @@ class DavUploadJournalTest {
 
     private fun DAVTest.TlsFixture.offerOwnedOriginal(
         directory: File, grant: DavUploadJournal.Scope, remote: (UUID) -> DavGenericUploadStage, tag: String,
-    ) {
+    ): DavUploadJournal.DeletionCandidate {
         queueFirstMove(MockResponse().setResponseCode(201).setHeader("ETag", tag))
         server.enqueue(MockResponse().setResponseCode(404))
         readback(bytes, tag)
         val publication = DavUploadJournal(directory, { key }).publishNew(grant, original(), DavCancellation(), {}, remote)
         assertEquals(tag, publication.acknowledgedVersion?.etag)
+        val candidate = DavUploadJournal(directory, { key })
+            .deletionCandidates(grant.grantId, grant.direction, DavCancellation()) {}.single()
+        assertEquals(publication.uploadId, candidate.uploadId)
+        assertEquals(grant.document, candidate.scope.document)
+        return candidate
+    }
+
+    @Test fun deletionIndexKeepsItsGrantAndRejectsAnOlderCandidateAfterAReplacement() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val grant = deletableScope()
+            val priorTag = "\"prior\""
+            val old = tls.offerOwnedOriginal(directory, grant, remote, priorTag)
+            assertEquals(grant.name, old.scope.name)
+            assertTrue(old.scope.applyDeletions)
+            val reader = DavUploadJournal(directory, { key })
+            assertTrue(reader.deletionCandidates("2".repeat(32), grant.direction, DavCancellation()) {}.isEmpty())
+            assertTrue(reader.deletionCandidates(grant.grantId, DavOriginalsDirection.VIDEO_UPLOAD, DavCancellation()) {}.isEmpty())
+
+            val changed = "other original"
+            val newTag = "\"new\""
+            tls.queueReplacement(changed, priorTag)
+            tls.server.enqueue(MockResponse().setResponseCode(204).setHeader("ETag", newTag))
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(changed, newTag)
+            val replacement = reader.publishWithUpdates(grant, original(changed), DavCancellation(), {}, {}, remote)
+            val next = reader.deletionCandidates(grant.grantId, grant.direction, DavCancellation()) {}.single()
+            assertEquals(replacement.uploadId, next.uploadId)
+            assertNotEquals(old.uploadId, next.uploadId)
+            val requests = tls.server.requestCount
+            assertEquals("dav_original_not_granted", assertThrows(DavException::class.java) {
+                reader.deletePublished(old, DavCancellation(), {}, { fail("The old candidate is stale") }, remote)
+            }.code)
+            assertEquals(requests, tls.server.requestCount)
+        }
+    }
+
+    @Test fun indexedByteEqualityDoesNotMakeADeletionCandidate() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val grant = deletableScope()
+            val reader = DavUploadJournal(directory, { key })
+            tls.readback(bytes, "\"external\"")
+            val publication = reader.publishNew(grant, original(), DavCancellation(), {}, tls.factory())
+            assertFalse(publication.acknowledged)
+            assertTrue(reader.deletionCandidates(grant.grantId, grant.direction, DavCancellation()) {}.isEmpty())
+            assertEquals(2, tls.server.requestCount)
+        }
     }
 }
