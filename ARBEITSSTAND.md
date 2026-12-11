@@ -57,6 +57,11 @@ Buch noch Zugangsdaten gelesen oder eine Kontodatei angelegt werden. Eine getren
 Negativprobe erhält die Ablehnung fremder Kontotypen. 27 gezielte DAV-Tests
 bestanden ohne installierte Sprachkataloge. Der Produktcode bleibt unverändert.
 
+Die separate Statusprüfung für einen gesperrten Schlüsselbund erwartet unter
+[#976](https://github.com/maik3531/Magnolie-Organizer/issues/976) den Wartetext
+des geladenen Katalogs und den unveränderten Fehlercode. Geprüft mit deutschem
+Katalog und mit englischem Ausgangstext ohne installierten Katalog.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

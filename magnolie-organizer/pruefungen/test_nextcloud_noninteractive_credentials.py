@@ -171,8 +171,10 @@ def test_native_read_only_account_status_is_quiet_and_reports_waiting_not_passwo
     monkeypatch.setattr(native, 'nextcloud_speicher', lambda: store)
     result = native.nextcloud_status(discover=False)
     if locked:
-        assert result['fehlerCode'] == 'secret_service_locked' and 'Waiting for account access' in result['fehler']
-        assert 'not stored' not in result['fehler']
+        assert result['zustand'] == 'fehler'
+        assert result['fehlerCode'] == 'secret_service_locked'
+        assert result['fehler'] == native._(
+            'Waiting for account access. Unlock the system keyring when convenient.')
     else:
         assert result['zustand'] == 'bereit' and result['kennwortVorhanden'] is True
 
