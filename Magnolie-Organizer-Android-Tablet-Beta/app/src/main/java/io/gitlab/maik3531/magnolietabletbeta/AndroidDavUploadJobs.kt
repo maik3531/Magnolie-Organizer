@@ -101,6 +101,7 @@ class AndroidDavUploadJobService : JobService() {
         worker.execute {
             val retry = try {
                 AndroidDavUploadPreparation.runOnce(applicationContext, slot.direction, grant, run.cancellation)
+                AndroidDavUploadPreparation.runDeletionOnce(applicationContext, slot.direction, grant, run.cancellation)
                 false
             } catch (_: CancellationException) {
                 false
