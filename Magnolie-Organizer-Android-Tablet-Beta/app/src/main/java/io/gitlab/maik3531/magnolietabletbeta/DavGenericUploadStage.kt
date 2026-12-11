@@ -97,8 +97,45 @@ internal class DavGenericUploadStage(
         return verify(original, cancellation)
     }
 
-    fun verify(original: Original, cancellation: DavCancellation): String {
-        val reader = DavOriginalDownload(uri, authorization, transport, requireCurrent, null)
+    fun verify(original: Original, cancellation: DavCancellation): String = verify(reader(uri), original, cancellation)
+
+    fun publishNew(name: String, original: Original, stagedETag: String, cancellation: DavCancellation,
+                   beforeMove: () -> Unit): String {
+        val destination = destination(name)
+        if (!missing(reader(destination), cancellation)) throw DavException("dav_original_target_exists", 412)
+        if (verify(original, cancellation) != stagedETag) throw DavException("dav_original_changed")
+        cancellation.check()
+        requireCurrent()
+        beforeMove()
+        transport.originalResponse(uri, "MOVE", mapOf("Authorization" to authorization,
+            "Destination" to destination.toASCIIString(), "Overwrite" to "F", "If-Match" to stagedETag),
+            cancellation, requireCurrent) { response ->
+            if (response.code != 201) throw DavException("dav_original_move_rejected", response.code)
+        }
+        return readMoved(name, original, cancellation)
+    }
+
+    /** A lost response can establish equality, but this alone conveys no ownership. */
+    fun readMoved(name: String, original: Original, cancellation: DavCancellation): String {
+        if (!missing(reader(uri), cancellation)) throw DavException("dav_original_move_uncertain")
+        return verify(reader(destination(name)), original, cancellation)
+    }
+
+    private fun destination(name: String): URI {
+        if (name.startsWith(".magnolie-", ignoreCase = true)) throw DavException("invalid_file_folder")
+        return uri.resolve(DavClient.encodedFileFolder(listOf(name)))
+    }
+
+    private fun reader(target: URI) = DavOriginalDownload(target, authorization, transport, requireCurrent, null)
+
+    private fun missing(reader: DavOriginalDownload, cancellation: DavCancellation): Boolean = try {
+        reader.head(cancellation)
+        false
+    } catch (error: DavException) {
+        if (error.code == "dav_original_head_rejected" && error.status == 404) true else throw error
+    }
+
+    private fun verify(reader: DavOriginalDownload, original: Original, cancellation: DavCancellation): String {
         val version = reader.head(cancellation)
         val etag = version.strongETag ?: throw DavException("dav_original_changed")
         if (version.size != original.size) throw DavException("dav_original_size_changed")

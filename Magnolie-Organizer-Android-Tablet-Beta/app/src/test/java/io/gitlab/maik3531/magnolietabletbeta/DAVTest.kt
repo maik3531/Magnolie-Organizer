@@ -319,6 +319,68 @@ class DAVTest {
         expect("dav_original_source_changed") { stage.put(unavailable, DavCancellation()) }
     }
 
+    @Test fun genericMoveUsesExactNewDestinationAndVerifiesItAfterTheStageDisappears() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val id = java.util.UUID.randomUUID()
+        val stage = client.genericUploadStage(listOf("Photos"), id, transport) {}
+        val original = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val stageTag = "\"staged\""
+        val destinationTag = "\"published\""
+        fun queueReadback(tag: String) {
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", original.size).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+        }
+        tls.server.enqueue(MockResponse().setResponseCode(404))
+        queueReadback(stageTag)
+        tls.server.enqueue(MockResponse().setResponseCode(201))
+        tls.server.enqueue(MockResponse().setResponseCode(404))
+        queueReadback(destinationTag)
+        assertEquals(destinationTag, stage.publishNew("original copy.jpg", original, stageTag, DavCancellation()) {
+            assertEquals(3, tls.server.requestCount)
+        })
+        val requests = List(7) { tls.server.takeRequest(2, TimeUnit.SECONDS)!! }
+        assertEquals(listOf("HEAD", "HEAD", "GET", "MOVE", "HEAD", "HEAD", "GET"), requests.map { it.method })
+        val move = requests[3]
+        assertEquals("/account/Photos/.magnolie-upload-$id.part", move.path)
+        assertEquals(tls.uri("/account/Photos/original%20copy.jpg").toASCIIString(), move.getHeader("Destination"))
+        assertEquals("F", move.getHeader("Overwrite"))
+        assertEquals(stageTag, move.getHeader("If-Match"))
+        assertEquals(destinationTag, requests.last().getHeader("If-Match"))
+    }
+
+    @Test fun genericMoveDeniesRacedTargetAndLostReplyCanOnlyBeReadBack() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
+        val original = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val tag = "\"current\""
+        fun queueMove(method: MockResponse) {
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", original.size).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+            tls.server.enqueue(method)
+        }
+        queueMove(MockResponse().setResponseCode(412))
+        expect("dav_original_move_rejected", 412) { stage.publishNew("image.jpg", original, tag, DavCancellation()) {} }
+        assertEquals(4, tls.server.requestCount)
+
+        queueMove(MockResponse().setResponseCode(503).setHeader("Retry-After", "0"))
+        expect("dav_original_move_rejected", 503) { stage.publishNew("image.jpg", original, tag, DavCancellation()) {} }
+        assertEquals(8, tls.server.requestCount)
+
+        queueMove(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        assertThrows(java.io.IOException::class.java) { stage.publishNew("image.jpg", original, tag, DavCancellation()) {} }
+        assertEquals(12, tls.server.requestCount)
+        tls.server.enqueue(MockResponse().setResponseCode(404))
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", original.size).setHeader("ETag", tag))
+        tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+        assertEquals(tag, stage.readMoved("image.jpg", original, DavCancellation()))
+        val methods = List(15) { tls.server.takeRequest(2, TimeUnit.SECONDS)!!.method }
+        assertEquals(listOf("HEAD", "HEAD", "GET"), methods.takeLast(3))
+        assertEquals(3, methods.count { it == "MOVE" })
+    }
+
     @Test fun originalListsSelectTypedDirectMembersUnderEitherDavRoot() {
         val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
         val file = "<d:resourcetype/>"

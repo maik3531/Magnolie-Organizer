@@ -77,15 +77,23 @@ class OkHttpBoundedTransport internal constructor(client: okhttp3.OkHttpClient) 
         cancellation.check()
         requireCurrent()
         requireHttps(uri, allowQuery = false)
-        require(if (body == null) method == "HEAD" || method == "GET" else method == "PUT" && body.isOneShot())
-        val request = okhttp3.Request.Builder().url(uri.toASCIIString()).method(method, body)
+        require(if (body == null) method in setOf("HEAD", "GET", "MOVE") else method == "PUT" && body.isOneShot())
+        // A one-shot empty body prevents OkHttp from replaying a MOVE on
+        // HTTP replies such as 503 with Retry-After: 0.
+        val originalBody = if (method == "MOVE") object : okhttp3.RequestBody() {
+            override fun contentType(): okhttp3.MediaType? = null
+            override fun contentLength() = 0L
+            override fun isOneShot() = true
+            override fun writeTo(sink: okio.BufferedSink) = Unit
+        } else body
+        val request = okhttp3.Request.Builder().url(uri.toASCIIString()).method(method, originalBody)
         for ((key, value) in headers) request.header(key, value)
         request.header("Accept-Encoding", "identity")
         val original = request.build()
         val call = client.newCall(original)
         // Progressing original bytes are not bound to the metadata deadline.
         // Connect, read and write inactivity and explicit cancellation remain bounded.
-        if (method != "HEAD") call.timeout().clearTimeout()
+        if (method == "GET" || method == "PUT") call.timeout().clearTimeout()
         val unregister = cancellation.register { call.cancel() }
         try {
             return call.execute().use { response ->
