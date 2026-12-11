@@ -1,5 +1,27 @@
 # Aktueller Arbeitsstand
 
+## Notes – lesende Webcam-Paketprüfung (#994)
+
+Der [Paketprüfer](tools/notes_webcam_package_check.py) bindet vorhandene
+Notes-Artefakte an die kanonische Bauprovenienz, das Produktionszertifikat
+und die beiden Webcam-Regressionen von #993. Linux, Windows Direct und
+Windows Store benötigen getrennte Paket- und Laufbelege. Der Prüfer liest
+tatsächliche Original-/Readback-Dateien und korreliert Angebot, Annahme,
+SAVED sowie vorhandene Notes-Quell-END-Nachrichten mit den Produktparsern.
+Geänderte Pakete, unvollständige Dateien und fremde Auftragsbelege werden
+abgewiesen; die CI prüft dieses Verhalten mit synthetischen Negativfällen.
+Die 52 gezielten Prüfertests sind bestanden. Die externen SDK-Antworten
+werden darin simuliert; ein neuer signierter Paketlauf ist damit nicht belegt.
+
+Die [Abnahmeanleitung](docs/NOTES-WEBCAM-PAKETPRUEFUNG-994.md) hält die
+noch erforderliche native Erfassung fest. Die vorhandenen Diagnosen belegen
+die ursprüngliche Intent-/Reader-Identität vor und nach Webcam-ACK sowie
+Duplikat und echten Widerruf nicht vollständig. Auch bei konsistenten
+Offline-Belegen bleibt die native Paketabnahme deshalb blockiert (Exit 3).
+#994 bleibt offen. Der nächste Schritt ist die native Erfassung auf einem
+ausdrücklich dafür freigegebenen, passenden Paketstand; Quellprüfung,
+Paketinstallation und Veröffentlichung bleiben getrennt.
+
 ## macOS – Datei-WebDAV-Kontoprüfung (#973)
 
 Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,
