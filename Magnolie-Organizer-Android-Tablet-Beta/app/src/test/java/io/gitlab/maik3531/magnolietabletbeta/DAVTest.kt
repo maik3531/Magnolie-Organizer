@@ -227,7 +227,7 @@ class DAVTest {
         assertTrue(transport.requests.isEmpty())
     }
 
-    private class TlsFixture : AutoCloseable {
+    internal class TlsFixture : AutoCloseable {
         val certificate = HeldCertificate.Builder().commonName("localhost").addSubjectAlternativeName("localhost").build()
         val serverCertificates = HandshakeCertificates.Builder().heldCertificate(certificate).build()
         val clientCertificates = HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build()
@@ -239,6 +239,73 @@ class DAVTest {
         }
         fun uri(path: String = "/dav/") = server.url(path).toUri()
         override fun close() { server.close() }
+    }
+
+    @Test fun tlsOriginalReadsJoinExactRangesForNextcloudAndGenericDav() {
+        for (type in DavAccountType.entries) TlsFixture().use { tls ->
+            val transport = tls.transport()
+            val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", type, transport)
+            val source = client.originalsDownload(listOf("Photo sets"), "original.jpg", transport) {}
+            val tag = "\"fixture-etag\""
+            val bytes = ByteArray(170_381) { (it * 31).toByte() }
+            val offset = 67_821
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", tag))
+            val version = source.head(DavCancellation())
+            assertEquals(bytes.size.toLong(), version.size)
+            assertEquals(tag, version.strongETag)
+            val head = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+            val path = if (type == DavAccountType.NEXTCLOUD) "/account/remote.php/dav/files/person/" else "/account/"
+            assertEquals(path + "Photo%20sets/original.jpg", head.path)
+            assertEquals("HEAD", head.method)
+            assertEquals("identity", head.getHeader("Accept-Encoding"))
+            assertTrue(head.getHeader("Authorization")!!.startsWith("Basic "))
+
+            tls.server.enqueue(MockResponse().setResponseCode(206).setHeader("ETag", tag)
+                .setHeader("Content-Range", "bytes $offset-${bytes.lastIndex}/${bytes.size}")
+                .setBody(okio.Buffer().write(bytes, offset, bytes.size - offset)))
+            val stage = java.io.ByteArrayOutputStream().apply { write(bytes, 0, offset) }
+            assertEquals((bytes.size - offset).toLong(), source.copy(version, offset.toLong(), stage, DavCancellation()))
+            assertArrayEquals(bytes, stage.toByteArray())
+            val request = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+            assertEquals(head.path, request.path)
+            assertEquals("bytes=$offset-", request.getHeader("Range"))
+            assertEquals(tag, request.getHeader("If-Range"))
+            assertEquals(tag, request.getHeader("If-Match"))
+        }
+    }
+
+    @Test fun originalReadsRejectWeakResumeWrongRangeAndEncodingBeforeWritingAStage() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val source = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+            .originalsDownload(emptyList(), "original.jpg", transport) {}
+        val stage = java.io.ByteArrayOutputStream()
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", 5).setHeader("ETag", "W/\"weak\""))
+        val weak = source.head(DavCancellation())
+        assertNull(weak.strongETag)
+        expect("dav_original_range_changed") { source.copy(weak, 2, stage, DavCancellation()) }
+        assertEquals(1, tls.server.requestCount)
+
+        tls.server.enqueue(MockResponse().setBody("abcde"))
+        assertEquals(5L, source.copy(weak, 0, stage, DavCancellation()))
+        assertArrayEquals("abcde".toByteArray(), stage.toByteArray())
+        stage.reset()
+        val tag = "\"current\""
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", 5).setHeader("ETag", tag))
+        val current = source.head(DavCancellation())
+        for ((code, reply) in listOf(
+            "dav_original_range_changed" to MockResponse().setResponseCode(206).setBody("cde")
+                .setHeader("ETag", tag).setHeader("Content-Range", "bytes 1-3/5"),
+            "dav_original_encoding" to MockResponse().setResponseCode(206).setBody("cde")
+                .setHeader("ETag", tag).setHeader("Content-Range", "bytes 2-4/5").setHeader("Content-Encoding", "gzip"),
+            "dav_original_changed" to MockResponse().setResponseCode(206).setBody("cde")
+                .setHeader("ETag", "\"changed\"").setHeader("Content-Range", "bytes 2-4/5"),
+            "dav_original_range_changed" to MockResponse().setResponseCode(307).setHeader("Location", "https://evil.example/bytes")
+        )) {
+            tls.server.enqueue(reply)
+            expect(code) { source.copy(current, 2, stage, DavCancellation()) }
+            assertEquals(0, stage.size())
+        }
+        assertEquals(7, tls.server.requestCount)
     }
 
     @Test fun realTlsTransportSendsDavMethodsAndReturnsRedirectWithoutFollowing() {

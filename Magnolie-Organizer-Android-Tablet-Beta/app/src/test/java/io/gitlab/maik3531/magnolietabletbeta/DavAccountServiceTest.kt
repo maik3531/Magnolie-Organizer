@@ -267,6 +267,39 @@ class DavAccountServiceTest {
         assertEquals(saved.configuration!!.originals, store.value!!.originals)
     }
 
+    @Test fun downloadAdmissionKeepsTheExactLaneAcrossSiblingRevocationAndRejectsLostRights() = DAVTest.TlsFixture().use { tls ->
+        val store = AccountConfigurationMemory()
+        val service = DavAccountService(store, AccountCredentialMemory(), tls.transport())
+        val config = DavAccountConfiguration(DavAccountType.GENERIC_DAV, true, server = tls.uri("/account").toASCIIString(), user = "person")
+        val saved = service.save(service.status().revision!!, config, "fixture-secret")
+        val remote = listOf("Camera")
+        fun folder(revision: String): DavAccountService.VerifiedOriginalsFolder {
+            val response = xml(row("/account/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+            tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(response.body.decodeToString()))
+            return service.captureOriginalsFolder(revision, remote, DavCancellation())
+        }
+        val tree = "content://fixture.provider/tree/primary%3ACamera"
+        val download = DavOriginalsDirection.PHOTO_DOWNLOAD
+        val upload = DavOriginalsDirection.VIDEO_UPLOAD
+        val first = service.saveOriginalsFolder(folder(saved.revision!!), download, tree, false) { true }
+        val both = service.saveOriginalsFolder(folder(first.revision!!), upload, tree, false) { true }
+        var permission = true
+        val reader = service.originalsDownload(download, "photo.jpg") { grant -> grant.tree == tree && permission }
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Length", 5))
+        val version = reader.head(DavCancellation())
+        val afterSibling = service.revokeOriginalsFolder(both.revision!!, upload)
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setBody("abcde"))
+        val stage = java.io.ByteArrayOutputStream()
+        assertEquals(5L, reader.copy(version, 0, stage, DavCancellation()))
+        assertArrayEquals("abcde".toByteArray(), stage.toByteArray())
+        permission = false
+        expect("file_tree_permission_missing") { reader.head(DavCancellation()) }
+        permission = true
+        service.revokeOriginalsFolder(afterSibling.revision!!, download)
+        expect("conflict") { reader.copy(version, 0, stage, DavCancellation()) }
+        assertEquals(4, tls.server.requestCount)
+    }
+
     private fun directory(action: (File) -> Unit) {
         val dir = Files.createTempDirectory("dav-account-test").toFile()
         try { action(dir) } finally { dir.deleteRecursively() }

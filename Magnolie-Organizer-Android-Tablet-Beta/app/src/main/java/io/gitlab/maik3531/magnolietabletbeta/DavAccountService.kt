@@ -415,6 +415,32 @@ class DavAccountService(
         return replaceOriginals(before, account.withOriginals(updateOriginals(account.originals, direction, null))) {}
     }
 
+    internal fun originalsDownload(
+        direction: DavOriginalsDirection, name: String, hasPermission: (DavOriginalsFolderGrant) -> Boolean,
+    ): DavOriginalDownload {
+        if (direction.requiredRights and TREE_WRITE == 0) throw DavAccountException("invalid_originals_grant")
+        val before = synchronized(this) { snapshot() }
+        val account = before.configuration?.takeIf { it.davEnabled } ?: throw DavAccountException("not_active")
+        val credential = before.secret?.takeIf { it.isNotEmpty() } ?: throw DavAccountException("app_password_missing")
+        val grant = account.originals[direction] ?: throw DavAccountException("invalid_originals_grant")
+        val streaming = transport as? OkHttpBoundedTransport ?: throw DavAccountException("dav_stream_unavailable")
+        fun requireCurrent() {
+            synchronized(this) {
+                val current = snapshot()
+                val selected = current.configuration?.originals?.get(direction)
+                // Changes to another direction or bookkeeping of shared SAF
+                // bits do not replace this selection or the authenticated account.
+                if (current.configuration?.identity?.storageKey != account.identity.storageKey || !current.configuration.davEnabled ||
+                    current.secret != credential || selected?.id != grant.id ||
+                    !selected.matches(grant.tree, grant.remote, grant.applyDeletions)) throw DavAccountException("conflict")
+                if (!hasPermission(grant)) throw DavAccountException("file_tree_permission_missing")
+            }
+        }
+        requireCurrent()
+        return DavClient(account.server, account.user, credential, account.accountType, streaming)
+            .originalsDownload(grant.remote, name, streaming, ::requireCurrent)
+    }
+
     private fun updateOriginals(
         previous: Map<DavOriginalsDirection, DavOriginalsFolderGrant>, direction: DavOriginalsDirection,
         selection: DavOriginalsFolderGrant?,

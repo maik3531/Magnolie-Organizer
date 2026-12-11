@@ -71,6 +71,40 @@ class OkHttpBoundedTransport internal constructor(client: okhttp3.OkHttpClient) 
         .writeTimeout(60, TimeUnit.SECONDS).callTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    internal fun <T> originalResponse(uri: URI, method: String, headers: Map<String, String>,
+        cancellation: DavCancellation, requireCurrent: () -> Unit, consume: (okhttp3.Response) -> T): T {
+        cancellation.check()
+        requireCurrent()
+        requireHttps(uri, allowQuery = false)
+        require(method == "HEAD" || method == "GET")
+        val request = okhttp3.Request.Builder().url(uri.toASCIIString()).method(method, null)
+        for ((key, value) in headers) request.header(key, value)
+        request.header("Accept-Encoding", "identity")
+        val original = request.build()
+        val call = client.newCall(original)
+        // A progressing original download need not finish inside one metadata
+        // deadline. Connect/read inactivity and cancellation remain bounded.
+        if (method == "GET") call.timeout().clearTimeout()
+        val unregister = cancellation.register { call.cancel() }
+        try {
+            return call.execute().use { response ->
+                cancellation.check()
+                requireCurrent()
+                if (response.request.url != original.url) throw DavException("dav_origin_rejected")
+                val result = consume(response)
+                cancellation.check()
+                requireCurrent()
+                result
+            }
+        } catch (error: java.io.InterruptedIOException) {
+            cancellation.check()
+            throw DavException("timeout")
+        } catch (error: java.net.ProtocolException) {
+            cancellation.check()
+            throw DavException("incomplete_response")
+        } finally { unregister() }
+    }
+
     override fun send(request: BoundedHttpRequest, cancellation: DavCancellation): BoundedHttpResponse {
         cancellation.check()
         requireHttps(request.uri, allowQuery = true)
@@ -189,14 +223,26 @@ class DavClient(
         return DavXml.rows(response.body, strict = false) to finalUri
     }
 
-    internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {
+    private fun fileCollectionUri(components: List<String>): URI {
         val relative = encodedFileFolder(components)
         val path = if (accountType == DavAccountType.NEXTCLOUD) {
             if (username in setOf(".", "..") || username.any { it == '/' || it == '\\' })
                 throw DavException("invalid_configuration")
             "/remote.php/dav/files/${encodeSegment(username)}/"
         } else "/"
-        val folder = sameOrigin(server.toASCIIString() + path + if (relative.isEmpty()) "" else "$relative/")
+        return sameOrigin(server.toASCIIString() + path + if (relative.isEmpty()) "" else "$relative/")
+    }
+
+    internal fun originalsDownload(components: List<String>, name: String, streaming: OkHttpBoundedTransport,
+        requireCurrent: () -> Unit): DavOriginalDownload {
+        val path = encodedFileFolder(listOf(name))
+        val uri = sameOrigin(fileCollectionUri(components).toASCIIString() + path)
+        val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
+        return DavOriginalDownload(uri, authorization, streaming, requireCurrent)
+    }
+
+    internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {
+        val folder = fileCollectionUri(components)
         val body = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
         val (response, _) = request("PROPFIND", folder, body.toByteArray(Charsets.UTF_8),
             mapOf("Depth" to "0", "Content-Type" to "application/xml; charset=utf-8"),
