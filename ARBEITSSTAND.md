@@ -15,6 +15,12 @@ Uhrabweichung. Die gemeldete IANA-Zone und ihre Zeitangabe bleiben erhalten;
 die Vorschau ändert vor der Buchverankerung keine Einstellungen. Andere
 Quellen behalten ihre bisherige Frischeprüfung.
 
+Nach bestätigtem Paarungsdialog bleibt die zehnminütige Frist für `pair_finish`
+auch beim Neustart des Linux-Dienstes innerhalb desselben Systemstarts unabhängig
+von Wanduhränderungen. Die Bluetooth-Wiederaufnahme nutzt dieselbe Frist.
+Unvollständige Versuche aus einem anderen Systemstart werden verworfen. Ein
+bereits gekoppeltes Gerät bleibt davon unberührt.
+
 ## Linux – gespeicherter Paarungsinitialzustand (#983)
 
 Nach bestätigtem Paarungsdialog lässt sich das lokale Gegenstellenprofil auch
