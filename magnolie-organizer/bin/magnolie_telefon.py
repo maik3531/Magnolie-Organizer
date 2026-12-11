@@ -559,7 +559,7 @@ class PhoneStore:
                 or not isinstance(personal["last_report"], dict)):
             raise RuntimeError("Telefon-Gegenstellenliste ist beschaedigt.")
         unb64(peer["static_public"], 32)
-        validate_grants(peer["grants"])
+        validate_grants(peer["grants"], allow_initial=True)
         validate_grants(peer["local_grants"])
         if peer["capabilities"]:
             try:
@@ -11749,11 +11749,14 @@ def validate_capabilities(body):
     return body
 
 
-def validate_grants(body):
+def validate_grants(body, *, allow_initial=False):
     if (not isinstance(body, dict) or set(body) != {"revision", "grants"}
-            or not _validate_revision(body["revision"])
             or not isinstance(body["grants"], dict)
             or set(body["grants"]) != GRANT_NAMES
             or any(not isinstance(value, bool) for value in body["grants"].values())):
+        raise ValueError("invalid grants")
+    if not _validate_revision(body["revision"]) and not (
+            allow_initial and type(body["revision"]) is int and body["revision"] == 0
+            and not any(body["grants"].values())):
         raise ValueError("invalid grants")
     return body
