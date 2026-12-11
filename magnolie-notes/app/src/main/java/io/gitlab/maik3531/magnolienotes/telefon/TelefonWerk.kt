@@ -752,8 +752,19 @@ class TelefonWerk private constructor(private val context: Context, private val 
         }
         if (!current) return // A replay of a superseded control is not a new witness.
         val previousBody = previous?.get("body") as? JsonObject
+        fun mediaControlBody(value: JsonObject): Map<String, JsonElement> {
+            val fields = value - "revision"
+            if (kind != "capabilities.update") return fields
+            // Webcam availability never grants or revokes Gallery access.
+            val items = value.getValue("items").jsonObject
+            val status = items.getValue("device_status").jsonObject
+            val webcam = JsonPrimitive(PhoneWebcamControl.DISCOVERY_VERSION)
+            val versions = status.getValue("versions").jsonArray.filterNot { it == webcam }
+            val mediaStatus = JsonObject(status + ("versions" to JsonArray(versions)))
+            return fields + ("items" to JsonObject(items + ("device_status" to mediaStatus)))
+        }
         val equivalentRefresh = (kind == "capabilities.update" || kind == "grants.update") && previousBody != null &&
-            previousBody.long("revision") < body.long("revision") && (previousBody - "revision") == (body - "revision")
+            previousBody.long("revision") < body.long("revision") && mediaControlBody(previousBody) == mediaControlBody(body)
         if (!written && equivalentRefresh) reader.equivalentPending[kind] = message
         else if (written || previous != message) reader.equivalentPending.remove(kind)
         if (previous != message && !equivalentRefresh) {
