@@ -466,6 +466,64 @@ class DAVTest {
         }
     }
 
+    @Test fun nextcloudChunkPutRequiresOriginalBytesAndASeparateDepthZeroReceipt() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.NEXTCLOUD, transport)
+        val id = java.util.UUID.randomUUID()
+        val bytes = ByteArray(170_381) { (it * 31).toByte() }
+        val source = DavGenericUploadStage.Original.capture({}) { read -> bytes.inputStream().use(read) }
+        val upload = client.nextcloudOriginalUpload(listOf("Video sets"), id, 8_388_608 + source.size) {}
+        val member = "/account/remote.php/dav/uploads/person/magnolie-original-$id/00002"
+        val tag = "\"chunk-two\""
+        val properties = "<d:resourcetype/><d:getetag>$tag</d:getetag><d:getcontentlength>${bytes.size}</d:getcontentlength>"
+        tls.server.enqueue(MockResponse().setResponseCode(201).setHeader("ETag", tag))
+        tls.server.enqueue(MockResponse().setResponseCode(207).setBody(xml(row(member, properties)).body.decodeToString()))
+        var acknowledged = false
+        val confirmed = upload.putChunk(2, source, DavCancellation(), beforePut = {
+            assertEquals(0, tls.server.requestCount)
+        }, putAcknowledged = {
+            assertEquals(tag, it)
+            assertEquals(1, tls.server.requestCount)
+            acknowledged = true
+        })
+        assertTrue(acknowledged)
+        assertEquals(DavClient.NextcloudChunkReceipt(source.size, tag), confirmed)
+        val put = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+        val proof = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+        assertEquals(listOf("PUT", "PROPFIND"), listOf(put.method, proof.method))
+        assertEquals(listOf(member, member), listOf(put.path, proof.path))
+        assertArrayEquals(bytes, put.body.readByteArray())
+        assertEquals("*", put.getHeader("If-None-Match"))
+        assertEquals("0", proof.getHeader("Depth"))
+        for (request in listOf(put, proof)) {
+            assertEquals(upload.stage.toASCIIString(), request.getHeader("Destination"))
+            assertEquals((8_388_608 + source.size).toString(), request.getHeader("OC-Total-Length"))
+        }
+    }
+
+    @Test fun nextcloudChunkDoesNotReturnAReceiptAfterLostPutOrChangedProof() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.NEXTCLOUD, transport)
+        val source = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val upload = client.nextcloudOriginalUpload(emptyList(), java.util.UUID.randomUUID(), source.size) {}
+        tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        assertThrows(java.io.IOException::class.java) {
+            upload.putChunk(1, source, DavCancellation(), {}, { fail("A lost PUT reply cannot acknowledge the bytes") })
+        }
+        assertEquals(1, tls.server.requestCount)
+
+        val originalTag = "\"put-version\""
+        val changedTag = "\"other-version\""
+        val properties = "<d:resourcetype/><d:getetag>$changedTag</d:getetag><d:getcontentlength>${source.size}</d:getcontentlength>"
+        tls.server.enqueue(MockResponse().setResponseCode(201).setHeader("ETag", originalTag))
+        tls.server.enqueue(MockResponse().setResponseCode(207)
+            .setBody(xml(row(upload.chunk(1).href.rawPath, properties)).body.decodeToString()))
+        expect("dav_chunk_changed") {
+            upload.putChunk(1, source, DavCancellation(), {}, { assertEquals(originalTag, it) })
+        }
+        assertEquals(3, tls.server.requestCount)
+    }
+
     @Test fun originalListsSelectTypedDirectMembersUnderEitherDavRoot() {
         val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
         val file = "<d:resourcetype/>"

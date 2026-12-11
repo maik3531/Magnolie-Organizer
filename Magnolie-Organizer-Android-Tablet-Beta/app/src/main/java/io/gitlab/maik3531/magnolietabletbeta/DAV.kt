@@ -314,6 +314,27 @@ class DavClient(
         fun receipt(number: Int, cancellation: DavCancellation): NextcloudChunkReceipt =
             observe(number, cancellation).getValue(number)
 
+        fun putChunk(number: Int, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
+                     beforePut: () -> Unit, putAcknowledged: (String?) -> Unit): NextcloudChunkReceipt {
+            val chunk = chunk(number)
+            if (original.size != chunk.size) throw DavException("dav_original_size_changed")
+            val streaming = transport as? OkHttpBoundedTransport ?: throw DavException("dav_stream_unavailable")
+            cancellation.check()
+            requireCurrent()
+            beforePut()
+            val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
+            val tag = streaming.originalResponse(chunk.href, "PUT",
+                headers + mapOf("Authorization" to authorization, "If-None-Match" to "*"), cancellation, requireCurrent,
+                original.requestBody(cancellation, requireCurrent)) { response ->
+                if (response.code != 201) throw DavException("dav_chunk_put_rejected", response.code)
+                response.headers.values("ETag").singleOrNull()?.takeIf(DavOriginalDownload::isStrongETag)
+            }
+            putAcknowledged(tag)
+            val confirmed = receipt(number, cancellation)
+            if (tag != null && confirmed.etag != tag) throw DavException("dav_chunk_changed")
+            return confirmed
+        }
+
         fun missing(retained: Map<Int, NextcloudChunkReceipt>, cancellation: DavCancellation): List<Int> {
             for ((number, receipt) in retained) {
                 if (chunk(number).size != receipt.size || !DavOriginalDownload.isStrongETag(receipt.etag))

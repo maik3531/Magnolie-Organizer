@@ -47,49 +47,7 @@ internal class DavGenericUploadStage(
     }
 
     fun put(original: Original, cancellation: DavCancellation): String {
-        fun current() {
-            cancellation.check()
-            requireCurrent()
-        }
-        val request = object : RequestBody() {
-            override fun contentType() = "application/octet-stream".toMediaType()
-            override fun contentLength() = original.size
-            override fun isOneShot() = true
-
-            override fun writeTo(sink: BufferedSink) {
-                current()
-                val digest = MessageDigest.getInstance("SHA-256")
-                val buffer = ByteArray(65_536)
-                try {
-                    var last = 0
-                    original.read { input ->
-                        if (last != 0) throw DavException("dav_original_changed")
-                        var remaining = original.size
-                        while (remaining > 0) {
-                            current()
-                            val count = input.read(buffer, 0, minOf(remaining, buffer.size.toLong()).toInt())
-                            current()
-                            if (count <= 0) throw DavException("dav_original_size_changed")
-                            digest.update(buffer, 0, count)
-                            remaining -= count
-                            if (remaining == 0L) {
-                                if (input.read() != -1 || hex(digest.digest()) != original.sha256)
-                                    throw DavException("dav_original_changed")
-                                last = count
-                            } else {
-                                current()
-                                sink.write(buffer, 0, count)
-                            }
-                        }
-                    }
-                    // The native reader also checks provider errors and rechecks
-                    // the document entry before the request can send its last block.
-                    if (last == 0) throw DavException("dav_original_size_changed")
-                    current()
-                    sink.write(buffer, 0, last)
-                } finally { buffer.fill(0) }
-            }
-        }
+        val request = original.requestBody(cancellation, requireCurrent)
         transport.originalResponse(uri, "PUT", mapOf("Authorization" to authorization, "If-None-Match" to "*"),
             cancellation, requireCurrent, request) { response ->
             if (response.code != 201) throw DavException("dav_original_stage_put_rejected", response.code)
@@ -154,7 +112,53 @@ internal class DavGenericUploadStage(
         return etag
     }
 
-    private companion object {
-        fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+}
+
+internal fun DavGenericUploadStage.Original.requestBody(cancellation: DavCancellation, requireCurrent: () -> Unit): RequestBody {
+    val original = this
+    fun current() {
+        cancellation.check()
+        requireCurrent()
+    }
+    return object : RequestBody() {
+        override fun contentType() = "application/octet-stream".toMediaType()
+        override fun contentLength() = original.size
+        override fun isOneShot() = true
+
+        override fun writeTo(sink: BufferedSink) {
+            current()
+            val digest = MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(65_536)
+            try {
+                var last = 0
+                original.read { input ->
+                    if (last != 0) throw DavException("dav_original_changed")
+                    var remaining = original.size
+                    while (remaining > 0) {
+                        current()
+                        val count = input.read(buffer, 0, minOf(remaining, buffer.size.toLong()).toInt())
+                        current()
+                        if (count <= 0) throw DavException("dav_original_size_changed")
+                        digest.update(buffer, 0, count)
+                        remaining -= count
+                        if (remaining == 0L) {
+                            if (input.read() != -1 || hex(digest.digest()) != original.sha256)
+                                throw DavException("dav_original_changed")
+                            last = count
+                        } else {
+                            current()
+                            sink.write(buffer, 0, count)
+                        }
+                    }
+                }
+                // The native reader also checks provider errors and rechecks
+                // the document entry before the request can send its last block.
+                if (last == 0) throw DavException("dav_original_size_changed")
+                current()
+                sink.write(buffer, 0, last)
+            } finally { buffer.fill(0) }
+        }
     }
 }
+
+private fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
