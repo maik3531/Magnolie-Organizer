@@ -1,0 +1,630 @@
+{
+  "main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+  "original_patch_blob": "064423fcd18935175538e73173475f78477347a5",
+  "original_harness_blob": "6e2130108d8dfec39f065e13d6ba7040669b41f0",
+  "details": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "source_blob": "320cbfd3c0e092135846cfe030646500ff7656d8",
+      "hunks": 3,
+      "roundtrip": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "source_blob": "36ee980611ee390eab78729a1411d4aacc86bb32",
+      "hunks": 3,
+      "roundtrip": true
+    }
+  ],
+  "environment": "V8 with controlled FS/process and existing product-method doubles; no Node CLI, GUI, ICS worker or provider",
+  "before": {
+    "exit": 1,
+    "logs": [
+      {
+        "path": "magnolie-organizer/web/anwendung.js",
+        "result": [
+          {
+            "name": "exclude afternoon",
+            "expected": "09:00",
+            "actual": "09:00,15:00",
+            "pass": false
+          },
+          {
+            "name": "exclude morning",
+            "expected": "15:00",
+            "actual": "09:00,15:00",
+            "pass": false
+          },
+          {
+            "name": "exclude first instance",
+            "expected": "",
+            "actual": "09:00",
+            "pass": false
+          },
+          {
+            "name": "exclude both exact clocks",
+            "expected": "",
+            "actual": "09:00,15:00",
+            "pass": false
+          },
+          {
+            "name": "later regular occurrence stays",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "nonmatching clock stays",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "seconds zero means same clock",
+            "expected": "09:00",
+            "actual": "09:00,15:00",
+            "pass": false
+          },
+          {
+            "name": "nonzero seconds must not suppress minute clock",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "malformed exclusions stay harmless",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "missing exception field",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "date-only precedence",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "all-day cannot match a timed exclusion",
+            "expected": "(DATE)",
+            "actual": "(DATE)",
+            "pass": true
+          },
+          {
+            "name": "custom recurrence with one added time",
+            "expected": "",
+            "actual": "15:00",
+            "pass": false
+          },
+          {
+            "name": "identical additional time is not a second occurrence",
+            "expected": "",
+            "actual": "09:00",
+            "pass": false
+          },
+          {
+            "name": "base multiday excluded on all covered days",
+            "expected": "",
+            "actual": "09:00",
+            "pass": false
+          },
+          {
+            "name": "base multiday must not use display day as identity",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "raw single remains worker-owned",
+            "expected": "09:00:1",
+            "actual": "09:00:1",
+            "pass": true
+          },
+          {
+            "name": "raw series remains worker-owned",
+            "expected": "09:00:1",
+            "actual": "09:00:1",
+            "pass": true
+          },
+          {
+            "name": "overlap latest exact start excluded, previous start survives",
+            "expected": "2026-12-07 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": false
+          },
+          {
+            "name": "overlap two latest exact starts excluded, third survives",
+            "expected": "2026-12-06 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": false
+          },
+          {
+            "name": "overlap all three exact starts excluded",
+            "expected": "",
+            "actual": "2026-12-08 09:00",
+            "pass": false
+          },
+          {
+            "name": "overlap unchanged latest preference",
+            "expected": "2026-12-08 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap wrong seconds do not hide latest",
+            "expected": "2026-12-08 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap date-only plus exact fallback",
+            "expected": "2026-12-06 09:00",
+            "actual": "2026-12-07 09:00",
+            "pass": false
+          }
+        ]
+      },
+      {
+        "path": "magnolie-organizer-windows/app/web/anwendung.js",
+        "result": [
+          {
+            "name": "exclude afternoon",
+            "expected": "09:00",
+            "actual": "09:00,15:00",
+            "pass": false
+          },
+          {
+            "name": "exclude morning",
+            "expected": "15:00",
+            "actual": "09:00,15:00",
+            "pass": false
+          },
+          {
+            "name": "exclude first instance",
+            "expected": "",
+            "actual": "09:00",
+            "pass": false
+          },
+          {
+            "name": "exclude both exact clocks",
+            "expected": "",
+            "actual": "09:00,15:00",
+            "pass": false
+          },
+          {
+            "name": "later regular occurrence stays",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "nonmatching clock stays",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "seconds zero means same clock",
+            "expected": "09:00",
+            "actual": "09:00,15:00",
+            "pass": false
+          },
+          {
+            "name": "nonzero seconds must not suppress minute clock",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "malformed exclusions stay harmless",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "missing exception field",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "date-only precedence",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "all-day cannot match a timed exclusion",
+            "expected": "(DATE)",
+            "actual": "(DATE)",
+            "pass": true
+          },
+          {
+            "name": "custom recurrence with one added time",
+            "expected": "",
+            "actual": "15:00",
+            "pass": false
+          },
+          {
+            "name": "identical additional time is not a second occurrence",
+            "expected": "",
+            "actual": "09:00",
+            "pass": false
+          },
+          {
+            "name": "base multiday excluded on all covered days",
+            "expected": "",
+            "actual": "09:00",
+            "pass": false
+          },
+          {
+            "name": "base multiday must not use display day as identity",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "raw single remains worker-owned",
+            "expected": "09:00:1",
+            "actual": "09:00:1",
+            "pass": true
+          },
+          {
+            "name": "raw series remains worker-owned",
+            "expected": "09:00:1",
+            "actual": "09:00:1",
+            "pass": true
+          },
+          {
+            "name": "overlap latest exact start excluded, previous start survives",
+            "expected": "2026-12-07 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": false
+          },
+          {
+            "name": "overlap two latest exact starts excluded, third survives",
+            "expected": "2026-12-06 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": false
+          },
+          {
+            "name": "overlap all three exact starts excluded",
+            "expected": "",
+            "actual": "2026-12-08 09:00",
+            "pass": false
+          },
+          {
+            "name": "overlap unchanged latest preference",
+            "expected": "2026-12-08 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap wrong seconds do not hide latest",
+            "expected": "2026-12-08 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap date-only plus exact fallback",
+            "expected": "2026-12-06 09:00",
+            "actual": "2026-12-07 09:00",
+            "pass": false
+          }
+        ]
+      }
+    ],
+    "passed": 24,
+    "total": 48
+  },
+  "after": {
+    "exit": 0,
+    "logs": [
+      {
+        "path": "magnolie-organizer/web/anwendung.js",
+        "result": [
+          {
+            "name": "exclude afternoon",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "exclude morning",
+            "expected": "15:00",
+            "actual": "15:00",
+            "pass": true
+          },
+          {
+            "name": "exclude first instance",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "exclude both exact clocks",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "later regular occurrence stays",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "nonmatching clock stays",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "seconds zero means same clock",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "nonzero seconds must not suppress minute clock",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "malformed exclusions stay harmless",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "missing exception field",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "date-only precedence",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "all-day cannot match a timed exclusion",
+            "expected": "(DATE)",
+            "actual": "(DATE)",
+            "pass": true
+          },
+          {
+            "name": "custom recurrence with one added time",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "identical additional time is not a second occurrence",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "base multiday excluded on all covered days",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "base multiday must not use display day as identity",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "raw single remains worker-owned",
+            "expected": "09:00:1",
+            "actual": "09:00:1",
+            "pass": true
+          },
+          {
+            "name": "raw series remains worker-owned",
+            "expected": "09:00:1",
+            "actual": "09:00:1",
+            "pass": true
+          },
+          {
+            "name": "overlap latest exact start excluded, previous start survives",
+            "expected": "2026-12-07 09:00",
+            "actual": "2026-12-07 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap two latest exact starts excluded, third survives",
+            "expected": "2026-12-06 09:00",
+            "actual": "2026-12-06 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap all three exact starts excluded",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "overlap unchanged latest preference",
+            "expected": "2026-12-08 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap wrong seconds do not hide latest",
+            "expected": "2026-12-08 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap date-only plus exact fallback",
+            "expected": "2026-12-06 09:00",
+            "actual": "2026-12-06 09:00",
+            "pass": true
+          }
+        ]
+      },
+      {
+        "path": "magnolie-organizer-windows/app/web/anwendung.js",
+        "result": [
+          {
+            "name": "exclude afternoon",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "exclude morning",
+            "expected": "15:00",
+            "actual": "15:00",
+            "pass": true
+          },
+          {
+            "name": "exclude first instance",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "exclude both exact clocks",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "later regular occurrence stays",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "nonmatching clock stays",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "seconds zero means same clock",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "nonzero seconds must not suppress minute clock",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "malformed exclusions stay harmless",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "missing exception field",
+            "expected": "09:00,15:00",
+            "actual": "09:00,15:00",
+            "pass": true
+          },
+          {
+            "name": "date-only precedence",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "all-day cannot match a timed exclusion",
+            "expected": "(DATE)",
+            "actual": "(DATE)",
+            "pass": true
+          },
+          {
+            "name": "custom recurrence with one added time",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "identical additional time is not a second occurrence",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "base multiday excluded on all covered days",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "base multiday must not use display day as identity",
+            "expected": "09:00",
+            "actual": "09:00",
+            "pass": true
+          },
+          {
+            "name": "raw single remains worker-owned",
+            "expected": "09:00:1",
+            "actual": "09:00:1",
+            "pass": true
+          },
+          {
+            "name": "raw series remains worker-owned",
+            "expected": "09:00:1",
+            "actual": "09:00:1",
+            "pass": true
+          },
+          {
+            "name": "overlap latest exact start excluded, previous start survives",
+            "expected": "2026-12-07 09:00",
+            "actual": "2026-12-07 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap two latest exact starts excluded, third survives",
+            "expected": "2026-12-06 09:00",
+            "actual": "2026-12-06 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap all three exact starts excluded",
+            "expected": "",
+            "actual": "",
+            "pass": true
+          },
+          {
+            "name": "overlap unchanged latest preference",
+            "expected": "2026-12-08 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap wrong seconds do not hide latest",
+            "expected": "2026-12-08 09:00",
+            "actual": "2026-12-08 09:00",
+            "pass": true
+          },
+          {
+            "name": "overlap date-only plus exact fallback",
+            "expected": "2026-12-06 09:00",
+            "actual": "2026-12-06 09:00",
+            "pass": true
+          }
+        ]
+      }
+    ],
+    "passed": 48,
+    "total": 48
+  }
+}
