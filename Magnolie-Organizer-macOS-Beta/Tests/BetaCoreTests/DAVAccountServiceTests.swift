@@ -1,4 +1,5 @@
 import Darwin
+import Security
 import XCTest
 @testable import BetaCore
 
@@ -401,6 +402,140 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertThrowsError(try DAVFileLocalFolder(selectedURL: alias.appendingPathComponent("retained"), direction: .videoUpload)) {
             XCTAssertEqual($0 as? DAVFileFolderError, .unsafeDirectory)
         }
+    }
+
+    private func isolatedFolderKeychain() throws -> SecKeychain {
+        let path = try localFolderFixture().appendingPathComponent("file-folders.keychain-db").path
+        let password = Array("temporary-native-file-folder-fixture".utf8)
+        var storage: SecKeychain?
+        let result = path.withCString { path in
+            password.withUnsafeBytes { bytes in
+                SecKeychainCreate(path, UInt32(bytes.count), bytes.baseAddress, false, nil, &storage)
+            }
+        }
+        XCTAssertEqual(result, errSecSuccess)
+        let keychain = try XCTUnwrap(storage)
+        addTeardownBlock { _ = SecKeychainDelete(keychain) }
+        return keychain
+    }
+
+    func testNativeFileFolderGrantsReopenIndependentlyAndBindTheActualCredential() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let keychainService = "test.file-folders." + UUID().uuidString
+        let folders = DAVFileFolderGrantStore(operations: operations, service: keychainService)
+        let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        store.value = config
+        credentials.items[try config.identity.storageKey] = "fixture-secret"
+        let reply = accountXML(accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+        let transport = AccountScriptTransport(Array(repeating: reply, count: 5))
+        let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: store.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let before = await service.status()
+        let revision = try XCTUnwrap(before.revision)
+        let picker = AccountFolderPicker(try localFolderFixture())
+
+        for direction in DAVFileFolderDirection.allCases {
+            let current = try await service.fileFolderStatus(direction, folders: folders, bookSession: ticket)
+            XCTAssertNil(current.revision)
+            XCTAssertFalse(current.configured)
+            let slot = DAVFileFolderGrantStore.identity(namespace: store.revisionNamespace, direction: direction)
+            let (result, _) = operations.copy([kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: keychainService, kSecAttrAccount as String: slot, kSecReturnData as String: true])
+            XCTAssertEqual(result, errSecItemNotFound)
+        }
+        let canceled = try await service.chooseAndSaveFileFolder(["Photos"], direction: .videoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { nil })
+        XCTAssertNil(canceled)
+        let untouched = try await service.fileFolderStatus(.videoUpload, folders: folders, bookSession: ticket)
+        XCTAssertNil(untouched.revision)
+
+        let upload = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let download = try await service.chooseAndSaveFileFolder(["Photos"], direction: .videoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let savedUpload = try XCTUnwrap(upload)
+        let savedDownload = try XCTUnwrap(download)
+        XCTAssertTrue(savedUpload.configured && savedUpload.folderAvailable && savedDownload.configured && savedDownload.folderAvailable)
+        XCTAssertNotEqual(savedUpload.grantID, savedDownload.grantID)
+        let repeatUpload = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: savedUpload.revision, bookSession: ticket, folders: folders, select: { await picker.select() })
+        XCTAssertEqual(repeatUpload, savedUpload)
+
+        let reopened = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
+        let reopenedFolders = DAVFileFolderGrantStore(operations: operations, service: keychainService)
+        try await fixtureAdmitBook(reopened, namespace: store.revisionNamespace)
+        let reopenedTicket = try reopened.captureBookSession()
+        let current = await reopened.status()
+        let reopenedRevision = try XCTUnwrap(current.revision)
+        XCTAssertNotEqual(reopenedRevision, revision)
+        let reopenedUpload = try await reopened.fileFolderStatus(.photoUpload, folders: reopenedFolders, bookSession: reopenedTicket)
+        let reopenedDownload = try await reopened.fileFolderStatus(.videoDownload, folders: reopenedFolders, bookSession: reopenedTicket)
+        XCTAssertEqual(reopenedUpload, savedUpload)
+        XCTAssertEqual(reopenedDownload, savedDownload)
+
+        let previousEditor = try XCTUnwrap(savedUpload.revision)
+        do {
+            _ = try await reopened.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: reopenedRevision,
+                expectedFolderRevision: previousEditor, bookSession: reopenedTicket, folders: reopenedFolders, select: {
+                    _ = try await reopened.revokeFileFolder(.photoUpload, expectedRevision: reopenedRevision,
+                        expectedFolderRevision: previousEditor, bookSession: reopenedTicket, folders: reopenedFolders)
+                    return await picker.select()
+                })
+            XCTFail("An older chooser revived a revoked grant")
+        } catch let error as DAVFileFolderGrantError {
+            XCTAssertEqual(error, .staleEditor)
+        }
+        let revoked = try await reopened.fileFolderStatus(.photoUpload, folders: reopenedFolders, bookSession: reopenedTicket)
+        let independent = try await reopened.fileFolderStatus(.videoDownload, folders: reopenedFolders, bookSession: reopenedTicket)
+        XCTAssertFalse(revoked.configured)
+        XCTAssertNotEqual(revoked.revision, previousEditor)
+        XCTAssertEqual(independent, savedDownload)
+
+        _ = try await reopened.save(expectedRevision: reopenedRevision, configuration: config, applicationPassword: "changed-fixture-secret")
+        let staleCredential = try await reopened.fileFolderStatus(.videoDownload, folders: reopenedFolders, bookSession: reopenedTicket)
+        XCTAssertFalse(staleCredential.configured)
+        XCTAssertFalse(staleCredential.folderAvailable)
+        XCTAssertEqual(staleCredential.revision, savedDownload.revision)
+        XCTAssertNil(staleCredential.grantID)
+
+        let corruptSlot = DAVFileFolderGrantStore.identity(namespace: store.revisionNamespace, direction: .photoUpload)
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService, kSecAttrAccount as String: corruptSlot]
+        XCTAssertEqual(operations.update(query, attributes: [kSecValueData as String: Data([0xff])]), errSecSuccess)
+        do {
+            _ = try await reopened.fileFolderStatus(.photoUpload, folders: reopenedFolders, bookSession: reopenedTicket)
+            XCTFail("Corrupt slot appeared usable or empty")
+        } catch let error as DAVFileFolderGrantError {
+            XCTAssertEqual(error, .corruptRecord)
+        }
+        let stillIndependent = try await reopened.fileFolderStatus(.videoDownload, folders: reopenedFolders, bookSession: reopenedTicket)
+        XCTAssertEqual(stillIndependent, staleCredential)
+    }
+
+    func testNativeFileFolderKeychainUpdateMatchesTheStoredEditorRevision() throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "test.file-folder-cas." + UUID().uuidString,
+            kSecAttrAccount as String: "fixture-slot", kSecAttrSynchronizable as String: false,
+            kSecUseAuthenticationUI as String: kSecUseAuthenticationUIFail]
+        let old = Data("old-editor".utf8), current = Data("current-editor".utf8)
+        var first = query
+        first[kSecAttrGeneric as String] = old
+        first[kSecValueData as String] = Data("first".utf8)
+        XCTAssertEqual(operations.add(first), errSecSuccess)
+        var stale = query
+        stale[kSecAttrGeneric as String] = old
+        let kept = Data("current-value".utf8)
+        XCTAssertEqual(operations.update(stale, attributes: [kSecAttrGeneric as String: current, kSecValueData as String: kept]), errSecSuccess)
+        XCTAssertEqual(operations.update(stale, attributes: [kSecValueData as String: Data("foreign".utf8)]), errSecItemNotFound)
+        var readback = query
+        readback[kSecAttrGeneric as String] = current
+        readback[kSecReturnData as String] = true
+        let (result, data) = operations.copy(readback)
+        XCTAssertEqual(result, errSecSuccess)
+        XCTAssertEqual(data, kept)
     }
 
     func testCanonicalConfigurationAndLegacyShapesRejectSecretsAndWrongTypes() throws {

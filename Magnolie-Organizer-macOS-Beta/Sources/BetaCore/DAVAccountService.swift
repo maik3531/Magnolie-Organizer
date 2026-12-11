@@ -357,6 +357,51 @@ public actor DAVAccountService {
         guard try snapshot().revision == expectedRevision else { throw DAVAccountError.conflict }
     }
 
+    private func fileFolderAccount(_ snapshot: Snapshot) throws -> DAVFileFolderAccount? {
+        guard let configuration = snapshot.configuration, configuration.davAktiv,
+              let secret = snapshot.secret, !secret.isEmpty else { return nil }
+        return DAVFileFolderAccount(identity: try configuration.identity.storageKey, credential: secret)
+    }
+
+    public func fileFolderStatus(_ direction: DAVFileFolderDirection, folders: DAVFileFolderGrantStore,
+                                 bookSession: DAVBookSessionTicket) throws -> DAVFileFolderGrantStatus {
+        try bookAdmission.validate(bookSession)
+        let before = try snapshot()
+        let status = try folders.status(namespace: configurationStore.revisionNamespace, direction: direction,
+                                        account: fileFolderAccount(before))
+        try validateFileFolderSelection(expectedRevision: before.revision, bookSession: bookSession)
+        return status
+    }
+
+    public func chooseAndSaveFileFolder(_ components: [String], direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID?, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, select: @MainActor @Sendable () async throws -> URL?) async throws -> DAVFileFolderGrantStatus? {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let namespace = configurationStore.revisionNamespace
+        try folders.requireEditor(namespace: namespace, direction: direction, revision: expectedFolderRevision)
+        guard let selection = try await prepareFileFolderSelection(components, direction: direction,
+            expectedRevision: expectedRevision, bookSession: bookSession, select: select) else { return nil }
+
+        let current = try snapshot()
+        guard current.revision == selection.accountRevision,
+              let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
+        let result = try bookAdmission.withCurrent(selection.bookSession) {
+            try folders.save(selection, namespace: namespace, account: account, expectedRevision: expectedFolderRevision)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
+    }
+
+    public func revokeFileFolder(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+        bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileFolderGrantStatus {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let result = try bookAdmission.withCurrent(bookSession) {
+            try folders.revoke(namespace: configurationStore.revisionNamespace, direction: direction, expectedRevision: expectedFolderRevision)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
+    }
+
     public func discover(expectedRevision: String) async throws -> DAVAccountDiscovery {
         let before = try snapshot()
         guard before.revision == expectedRevision else { throw DAVAccountError.conflict }

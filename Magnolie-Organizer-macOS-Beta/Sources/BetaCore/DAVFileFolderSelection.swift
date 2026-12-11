@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 
-public enum DAVFileFolderDirection: String, CaseIterable, Sendable {
+public enum DAVFileFolderDirection: String, CaseIterable, Codable, Sendable {
     case photoUpload = "photo_upload", photoDownload = "photo_download"
     case videoUpload = "video_upload", videoDownload = "video_download"
 
@@ -26,13 +26,13 @@ public struct DAVFileFolderSelection: Sendable {
     internal let bookSession: DAVBookSessionTicket
 }
 
-internal struct DAVFileLocalFolder: Sendable {
-    private struct Identity: Equatable, Sendable {
+internal struct DAVFileLocalFolder: Codable, Equatable, Sendable {
+    private struct Identity: Codable, Equatable, Sendable {
         let device: Int64, inode: UInt64, birthSeconds: Int64, birthNanoseconds: Int64
     }
 
     internal let path: String
-    private let direction: DAVFileFolderDirection
+    internal let direction: DAVFileFolderDirection
     private let identity: Identity
 
     init(selectedURL: URL, direction: DAVFileFolderDirection) throws {
@@ -50,6 +50,11 @@ internal struct DAVFileLocalFolder: Sendable {
         guard try Self.readIdentity(at: path, direction: direction) == identity else {
             throw DAVFileFolderError.directoryChanged
         }
+    }
+
+    static func == (left: Self, right: Self) -> Bool {
+        OpaqueUTF8Identity(left.path) == OpaqueUTF8Identity(right.path)
+            && left.direction == right.direction && left.identity == right.identity
     }
 
     private static func readIdentity(at path: String, direction: DAVFileFolderDirection) throws -> Identity {
