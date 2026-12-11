@@ -115,13 +115,20 @@ internal static class TimeZoneManagementTests
             var path = Path.Combine(root, "regional.json"); var saved = Settings(); saved["timeZoneDetection"] = "phone";
             RegionalSettings.Write(path, JsonSerializer.SerializeToElement(saved));
             var original = RegionalSettings.ReadVerified(path); var image = File.ReadAllBytes(path);
+            var captured = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             Task<JsonObject?> Phone(CancellationToken _) => Task.FromResult<JsonObject?>(new JsonObject
-            { ["zone"] = "Asia/Tokyo", ["captured_ms"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
-            var preview = await TimeZoneManagement.RefreshAsync(path, JsonSerializer.SerializeToElement(original), Phone,
-                () => true, CancellationToken.None, apply: false);
-            TestAssert.That(preview["time_zone"]!.GetValue<string>() == "Asia/Tokyo" && preview["native_changed"]!.GetValue<bool>() == false &&
-                JsonNode.DeepEquals(preview["regional"], original) && File.ReadAllBytes(path).AsSpan().SequenceEqual(image),
-                "Detection changed the native zone before durable book anchoring.");
+            { ["zone"] = "Asia/Tokyo", ["captured_ms"] = captured });
+            var now = captured;
+            foreach (var offset in new long[] { 0, -3_600_000, 3_600_000 })
+            {
+                captured = now + offset;
+                var preview = await TimeZoneManagement.RefreshAsync(path, JsonSerializer.SerializeToElement(original), Phone,
+                    () => true, CancellationToken.None, apply: false);
+                TestAssert.That(preview["time_zone"]!.GetValue<string>() == "Asia/Tokyo" && preview["source"]!.GetValue<string>() == "phone" &&
+                    preview["captured_ms"]!.GetValue<long>() == captured && preview["native_changed"]!.GetValue<bool>() == false &&
+                    JsonNode.DeepEquals(preview["regional"], original) && File.ReadAllBytes(path).AsSpan().SequenceEqual(image),
+                    "Detection lost a current phone zone or changed the native zone before durable book anchoring.");
+            }
             var permitted = true;
             Task<JsonObject?> ChangedSource(CancellationToken token) { permitted = false; return Phone(token); }
             var revoked = false;

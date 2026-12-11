@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Linux und Windows – Übergabe des nativen Gerätestatus (#934)
+
+Windows hält die lokal monotone Frist des bereits angenommenen Gerätestatus
+auch bei einem Wanduhrsprung ein. Die Zeitzonenauswahl kann eine aktuelle, mit
+dem eigenen Telefon korrelierte native Antwort innerhalb der lokalen Frist
+übernehmen. Linux- und Windows-Webansicht prüfen die Antwortzuordnung und das
+zulässige Zeitintervall; die native Brücke prüft den Ablauf beim Abgeben der
+Antwort. Gemeldete UTC-Werte bleiben erhalten. Der Austausch mit abweichender
+Telefonuhr und die installierte Abnahme bleiben getrennte Prüfpunkte.
+
+Die Kennungsanzeige in Linux und Windows bleibt an die ursprüngliche lokale
+Anfragefrist gebunden. Ein Wanduhrsprung blendet gültige Kennungen weder vorzeitig
+aus noch verlängert er ihre Anzeige. Windows nutzt für neue bestätigte
+Paarungsabschlüsse die lokale Zehn-Minuten-Frist des ursprünglichen
+Systemstarts. Ist der Systemstart nicht feststellbar, ist die Wiederaufnahme
+auf denselben Prozess begrenzt. Der Ablauf eines Abschlussbelegs hebt eine
+bereits bestätigte Paarung nicht auf.
+
 ## Linux – bereits empfangener Gerätestatus (#934)
 
 Der native Statuspfad hält ab Annahme der korrelierten Antwort dieselbe lokal

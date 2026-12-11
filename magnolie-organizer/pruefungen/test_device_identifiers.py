@@ -57,7 +57,7 @@ def response(request_id):
 
 
 @pytest.mark.parametrize("proxy", [False, True])
-@pytest.mark.parametrize("change", ["valid", "revoked", "new-request", "new-report", "old-response", "duplicate-response", "expired", "disconnected", "locked", "resolver-failed"])
+@pytest.mark.parametrize("change", ["valid", "wall-forward", "wall-backward", "revoked", "new-request", "new-report", "old-response", "duplicate-response", "expired", "disconnected", "locked", "resolver-failed"])
 def test_native_ui_queue_rechecks_identifiers_at_dispatch(setup, monkeypatch, change, proxy, request):
     service, peer, channel, events = setup
     transport = service
@@ -90,6 +90,9 @@ def test_native_ui_queue_rechecks_identifiers_at_dispatch(setup, monkeypatch, ch
     owner._telefon_ereignis("device_status", payload)
     assert queued and not scripts
     if change == "revoked": remote_status_grant(service, peer, channel, False)
+    elif change in ("wall-forward", "wall-backward"):
+        wall = phone.now_ms()
+        monkeypatch.setattr(phone, "now_ms", lambda: wall + (3_600_000 if change == "wall-forward" else -3_600_000))
     elif change in ("new-request", "new-report", "old-response", "duplicate-response"):
         next_request = str(uuid.uuid4())
         transport.request_status(peer["device_id"], request_id=next_request)
@@ -107,7 +110,8 @@ def test_native_ui_queue_rechecks_identifiers_at_dispatch(setup, monkeypatch, ch
         def unavailable(_): raise RuntimeError("synthetic resolver failure")
         monkeypatch.setattr(transport, "current_identifier_event", unavailable)
     while queued: queued.pop(0)()
-    assert bool(scripts) and any("000000000000001" in script for script in scripts) is (change == "valid")
+    assert bool(scripts) and any("000000000000001" in script for script in scripts) is (
+        change in ("valid", "wall-forward", "wall-backward"))
     if change in ("new-request", "new-report", "old-response", "duplicate-response"):
         if change in ("new-request", "old-response"):
             assert service.identifier_requests.get(peer["device_id"], (None,))[0] == next_request
@@ -124,6 +128,27 @@ def test_bad_ui_request_identity_never_sends_or_reserves(setup, request_id):
     service, peer, channel, _ = setup
     with pytest.raises(ValueError): service.request_status(peer["device_id"], request_id=request_id)
     assert not channel.sent and not service.identifier_requests
+
+
+def test_original_request_bounds_a_short_identifier_reply(setup, monkeypatch):
+    service, peer, channel, events = setup
+    tick = 1000
+    monkeypatch.setattr(phone.time, "monotonic", lambda: tick)
+    wall = phone.now_ms()
+    monkeypatch.setattr(phone, "now_ms", lambda: wall)
+    request_id = service.request_status(peer["device_id"])
+    tick += 12
+    reply = response(request_id)
+    reply["expires_ms"] = wall + 3000
+    service._payload(peer, channel, reply)
+    assert channel.sent[-1]["status"] == "accepted"
+    payload = events[-1][1]
+    tick += 2
+    status = service.current_identifier_event(payload)["status"]
+    assert status["identifiers_window_ms"] == 15_000
+    assert status["identifiers_expires_ms"] == wall + 3000
+    tick += 1
+    assert "identifiers" not in service.current_identifier_event(payload)["status"]
 
 
 def test_matching_encrypted_transport_and_no_persistent_ids(setup):

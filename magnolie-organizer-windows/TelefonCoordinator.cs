@@ -108,10 +108,12 @@ internal sealed partial class TelefonCoordinator : IDisposable
 
     internal TelefonCoordinator(WindowsPaths paths, Func<string, object, Task> emit,
         Func<Task<object>>? kdeStatus = null, IBluetoothRadio? bluetoothRadio = null, TelefonStore? dataStore = null,
-        ITelefonBluetoothClient? bluetoothClient = null, bool foregroundEnabled = false, bool localOnly = false)
+        ITelefonBluetoothClient? bluetoothClient = null, bool foregroundEnabled = false, bool localOnly = false,
+        TimeProvider? statusResultClock = null)
     {
         this.foregroundEnabled = foregroundEnabled;
         this.localOnly = localOnly;
+        this.statusResultClock = statusResultClock ?? TimeProvider.System;
         this.bluetoothClient = bluetoothClient ?? (localOnly ? null : TelefonBluetoothClient.Create());
         radioSwitch = new BluetoothRadioSwitch(bluetoothRadio);
         logPath = Path.Combine(paths.Logs, "telefon.log");
@@ -1642,10 +1644,10 @@ internal sealed partial class TelefonCoordinator : IDisposable
         foreach (var token in personalCommits.Where(item => item.Value.PeerId == peerId).Select(item => item.Key).ToArray())
             if (personalCommits.Remove(token, out var pending)) pending.Completion.TrySetResult("temporary");
         var bluetoothAddress = setup?.Address.StartsWith("bluetooth:", StringComparison.Ordinal) == true ? setup.Address[10..] : "";
-        store.SavePending(new TelefonPeer(peerId, peerName, peerStatic, BluetoothAddress: bluetoothAddress), secrets.Transcript,
+        store.SaveConfirmedPairingPending(new TelefonPeer(peerId, peerName, peerStatic, BluetoothAddress: bluetoothAddress), secrets.Transcript,
             TelefonCrypto.PairProof(secrets.Key, "finish", "phone", secrets.Transcript),
             TelefonCrypto.PairProof(secrets.Key, "finish", "desktop", secrets.Transcript),
-            DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeMilliseconds());
+            DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         }
         Log("", "pair_confirm", "Am Rechner bestätigt und vorgemerkt.");
         await WriteFrameAsync(stream, Proof("pair_confirm", "desktop", "confirm", secrets), cancellation);
@@ -2304,7 +2306,7 @@ internal sealed partial class TelefonConnection : IDisposable
         {
             var message = new JsonObject { ["type"] = "message", ["v"] = 1, ["message_id"] = Guid.NewGuid().ToString("D"),
                 ["kind"] = kind, ["created_ms"] = now, ["expires_ms"] = now + 60_000, ["body"] = body.DeepClone() };
-            await Task.Run(() => store.SendIdentifierRequest(peer, body, now, () => SendPlainAsync(message).GetAwaiter().GetResult()), cancellation);
+            await Task.Run(() => store.SendIdentifierRequest(peer, body, () => SendPlainAsync(message).GetAwaiter().GetResult()), cancellation);
             return;
         }
         if (kind == "device_status.request") store.RememberStatusRequest(peer.Id, body["request_id"]!.GetValue<string>(), checked(now + ttl));
