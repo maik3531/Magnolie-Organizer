@@ -1,0 +1,587 @@
+﻿2026-12-11T16:58:10.7314309Z Current runner version: '2.338.2'
+2026-12-11T16:58:10.7339593Z ##[group]Runner Image Provisioner
+2026-12-11T16:58:10.7340433Z Hosted Compute Agent
+2026-12-11T16:58:10.7340967Z Version: 20261111.635
+2026-12-11T16:58:10.7341637Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-11T16:58:10.7342320Z Build Date: 2026-11-11T01:49:01Z
+2026-12-11T16:58:10.7342963Z Worker ID: {a1c41d93-d2bc-4988-858e-40645c996a23}
+2026-12-11T16:58:10.7343704Z Region: westus2
+2026-12-11T16:58:10.7344198Z Cloud: Azure
+2026-12-11T16:58:10.7344768Z ##[endgroup]
+2026-12-11T16:58:10.7345976Z ##[group]Operating System
+2026-12-11T16:58:10.7346637Z Ubuntu
+2026-12-11T16:58:10.7347155Z 24.04.5
+2026-12-11T16:58:10.7347639Z LTS
+2026-12-11T16:58:10.7348462Z ##[endgroup]
+2026-12-11T16:58:10.7348997Z ##[group]Runner Image
+2026-12-11T16:58:10.7349689Z Image: ubuntu-24.04
+2026-12-11T16:58:10.7350244Z Version: 20261129.29.1
+2026-12-11T16:58:10.7351383Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-11T16:58:10.7352848Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-11T16:58:10.7354192Z ##[endgroup]
+2026-12-11T16:58:10.7355247Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T16:58:10.7357350Z Contents: read
+2026-12-11T16:58:10.7358147Z Metadata: read
+2026-12-11T16:58:10.7358798Z ##[endgroup]
+2026-12-11T16:58:10.7360889Z Secret source: Actions
+2026-12-11T16:58:10.7361784Z Cache mode: write
+2026-12-11T16:58:10.7362496Z Prepare workflow directory
+2026-12-11T16:58:10.7671481Z Prepare all required actions
+2026-12-11T16:58:10.7738897Z Getting action download info
+2026-12-11T16:58:11.2132477Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-11T16:58:11.4592777Z Complete job name: terminal
+2026-12-11T16:58:11.5533040Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-11T16:58:11.5534019Z with:
+2026-12-11T16:58:11.5534464Z   persist-credentials: false
+2026-12-11T16:58:11.5534926Z   fetch-depth: 0
+2026-12-11T16:58:11.5535355Z   repository: maik3531/Magnolie-Organizer
+2026-12-11T16:58:11.5539310Z   token: ***
+2026-12-11T16:58:11.5539711Z   ssh-strict: true
+2026-12-11T16:58:11.5540116Z   ssh-user: git
+2026-12-11T16:58:11.5540502Z   clean: true
+2026-12-11T16:58:11.5540912Z   sparse-checkout-cone-mode: true
+2026-12-11T16:58:11.5541382Z   fetch-tags: false
+2026-12-11T16:58:11.5541789Z   show-progress: true
+2026-12-11T16:58:11.5542194Z   lfs: false
+2026-12-11T16:58:11.5542575Z   submodules: false
+2026-12-11T16:58:11.5542985Z   set-safe-directory: true
+2026-12-11T16:58:11.5543738Z ##[endgroup]
+2026-12-11T16:58:11.8771253Z Syncing repository: maik3531/Magnolie-Organizer
+2026-12-11T16:58:11.8774056Z ##[group]Getting Git version info
+2026-12-11T16:58:11.8775001Z Working directory is '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-12-11T16:58:11.8776212Z [command]/usr/bin/git version
+2026-12-11T16:58:11.8847904Z git version 2.56.1
+2026-12-11T16:58:11.8869076Z ##[endgroup]
+2026-12-11T16:58:11.8885048Z Temporarily overriding HOME='/home/runner/work/_temp/2b06ddde-95b7-4a56-9ec8-bc223192caae' before making global git config changes
+2026-12-11T16:58:11.8887552Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:58:11.8891369Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-12-11T16:58:11.9069310Z Deleting the contents of '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-12-11T16:58:11.9088594Z ##[group]Initializing the repository
+2026-12-11T16:58:11.9098667Z [command]/usr/bin/git init /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-12-11T16:58:11.9472499Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T16:58:11.9475681Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T16:58:11.9476585Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T16:58:11.9477537Z hint: call:
+2026-12-11T16:58:11.9477899Z hint:
+2026-12-11T16:58:11.9478677Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T16:58:11.9479489Z hint:
+2026-12-11T16:58:11.9480202Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T16:58:11.9481439Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T16:58:11.9482437Z hint:
+2026-12-11T16:58:11.9482985Z hint: 	git branch -m <name>
+2026-12-11T16:58:11.9483594Z hint:
+2026-12-11T16:58:11.9484416Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T16:58:11.9488993Z Initialized empty Git repository in /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/
+2026-12-11T16:58:11.9498671Z [command]/usr/bin/git remote add origin https://github.com/maik3531/Magnolie-Organizer
+2026-12-11T16:58:11.9567215Z ##[endgroup]
+2026-12-11T16:58:11.9568195Z ##[group]Disabling automatic garbage collection
+2026-12-11T16:58:11.9573155Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-11T16:58:11.9625835Z ##[endgroup]
+2026-12-11T16:58:11.9626549Z ##[group]Setting up auth
+2026-12-11T16:58:11.9641865Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:58:11.9696061Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:58:12.2154131Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:58:12.2199630Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:58:12.2461214Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T16:58:12.2518773Z ##[endgroup]
+2026-12-11T16:58:12.2519871Z ##[group]Fetching the repository
+2026-12-11T16:58:12.3240603Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-11T16:58:28.1948390Z From https://github.com/maik3531/Magnolie-Organizer
+2026-12-11T16:58:28.1949953Z  * [new branch]        chatgpt/issue395-tray-endurance-20261129 -> origin/chatgpt/issue395-tray-endurance-20261129
+2026-12-11T16:58:28.1951355Z  * [new branch]        chatgpt/issue896-tray-status-worker -> origin/chatgpt/issue896-tray-status-worker
+2026-12-11T16:58:28.1954488Z  * [new branch]        check/898-macos-native  -> origin/check/898-macos-native
+2026-12-11T16:58:28.1955923Z  * [new branch]        check/898-macos-package -> origin/check/898-macos-package
+2026-12-11T16:58:28.1957099Z  * [new branch]        codex/275-status-retry-regressions -> origin/codex/275-status-retry-regressions
+2026-12-11T16:58:28.1958420Z  * [new branch]        codex/765-press-review-20261124 -> origin/codex/765-press-review-20261124
+2026-12-11T16:58:28.1960051Z  * [new branch]        codex/964-contact-copy-measurements-20261210 -> origin/codex/964-contact-copy-measurements-20261210
+2026-12-11T16:58:28.1961497Z  * [new branch]        codex/964-windows-test-measurement-20261210 -> origin/codex/964-windows-test-measurement-20261210
+2026-12-11T16:58:28.1962562Z  * [new branch]        codex/gitlab-release-storage-698 -> origin/codex/gitlab-release-storage-698
+2026-12-11T16:58:28.1963477Z  * [new branch]        codex/issue-924-media-isolation -> origin/codex/issue-924-media-isolation
+2026-12-11T16:58:28.1964471Z  * [new branch]        codex/issue-937-windows-media-events -> origin/codex/issue-937-windows-media-events
+2026-12-11T16:58:28.1965486Z  * [new branch]        codex/notes-941-long-save-test -> origin/codex/notes-941-long-save-test
+2026-12-11T16:58:28.1966321Z  * [new branch]        codex/ports-2.0.30      -> origin/codex/ports-2.0.30
+2026-12-11T16:58:28.1967641Z  * [new branch]        codex/release-registry-compat-707 -> origin/codex/release-registry-compat-707
+2026-12-11T16:58:28.1968848Z  * [new branch]        codex/windows-ci-handbook -> origin/codex/windows-ci-handbook
+2026-12-11T16:58:28.1969962Z  * [new branch]        diagnostics/issue-75-thunderbird-alarm-contract -> origin/diagnostics/issue-75-thunderbird-alarm-contract
+2026-12-11T16:58:28.1971150Z  * [new branch]        docs/central-press-maintenance-702 -> origin/docs/central-press-maintenance-702
+2026-12-11T16:58:28.1972243Z  * [new branch]        docs/fdroid-catalogue-2026-11-11 -> origin/docs/fdroid-catalogue-2026-11-11
+2026-12-11T16:58:28.1973184Z  * [new branch]        docs/gitlab-links-only-702 -> origin/docs/gitlab-links-only-702
+2026-12-11T16:58:28.1974130Z  * [new branch]        docs/linux-today-readmes-2026-11-19 -> origin/docs/linux-today-readmes-2026-11-19
+2026-12-11T16:58:28.1974971Z  * [new branch]        docs/press-evening-20261124 -> origin/docs/press-evening-20261124
+2026-12-11T16:58:28.1975589Z  * [new branch]        docs/press-list-2026-11-19 -> origin/docs/press-list-2026-11-19
+2026-12-11T16:58:28.1976157Z  * [new branch]        fix/336-book-save-continuity -> origin/fix/336-book-save-continuity
+2026-12-11T16:58:28.1976761Z  * [new branch]        fix/758-java-connection-refusal -> origin/fix/758-java-connection-refusal
+2026-12-11T16:58:28.1977297Z  * [new branch]        fix/764-keine-mm-vorgabe -> origin/fix/764-keine-mm-vorgabe
+2026-12-11T16:58:28.1978082Z  * [new branch]        fix/934-desktop-local-clock-deadlines -> origin/fix/934-desktop-local-clock-deadlines
+2026-12-11T16:58:28.1978795Z  * [new branch]        fix/934-linux-own-zone-receipt -> origin/fix/934-linux-own-zone-receipt
+2026-12-11T16:58:28.1979612Z  * [new branch]        fix/934-linux-pair-finish-clock -> origin/fix/934-linux-pair-finish-clock
+2026-12-11T16:58:28.1980259Z  * [new branch]        fix/934-linux-screen-probe-receipt-clock -> origin/fix/934-linux-screen-probe-receipt-clock
+2026-12-11T16:58:28.1980933Z  * [new branch]        fix/934-linux-status-local-expiry -> origin/fix/934-linux-status-local-expiry
+2026-12-11T16:58:28.1981521Z  * [new branch]        fix/934-linux-webcam-wall-rejection -> origin/fix/934-linux-webcam-wall-rejection
+2026-12-11T16:58:28.1982102Z  * [new branch]        fix/934-notes-pair-finish-clock -> origin/fix/934-notes-pair-finish-clock
+2026-12-11T16:58:28.1982618Z  * [new branch]        fix/948-mcp-sync-save-ack -> origin/fix/948-mcp-sync-save-ack
+2026-12-11T16:58:28.1983158Z  * [new branch]        fix/968-album-drain-reader-fixture -> origin/fix/968-album-drain-reader-fixture
+2026-12-11T16:58:28.1983775Z  * [new branch]        fix/969-video-destination-availability -> origin/fix/969-video-destination-availability
+2026-12-11T16:58:28.1984416Z  * [new branch]        fix/972-native-dav-approval-fixture -> origin/fix/972-native-dav-approval-fixture
+2026-12-11T16:58:28.1984966Z  * [new branch]        fix/973-macos-file-only-dav -> origin/fix/973-macos-file-only-dav
+2026-12-11T16:58:28.1985492Z  * [new branch]        fix/973-tablet-dav-folder-check -> origin/fix/973-tablet-dav-folder-check
+2026-12-11T16:58:28.1986046Z  * [new branch]        fix/973-tablet-dav-saf-folders -> origin/fix/973-tablet-dav-saf-folders
+2026-12-11T16:58:28.1986748Z  * [new branch]        fix/973-tablet-file-dav-account -> origin/fix/973-tablet-file-dav-account
+2026-12-11T16:58:28.1987356Z  * [new branch]        fix/973-windows-file-dav-account -> origin/fix/973-windows-file-dav-account
+2026-12-11T16:58:28.1987884Z  * [new branch]        fix/976-dav-status-catalog -> origin/fix/976-dav-status-catalog
+2026-12-11T16:58:28.1988880Z  * [new branch]        fix/983-linux-pair-initial-grants -> origin/fix/983-linux-pair-initial-grants
+2026-12-11T16:58:28.1989513Z  * [new branch]        fix/991-notes-webcam-media-readiness -> origin/fix/991-notes-webcam-media-readiness
+2026-12-11T16:58:28.1990154Z  * [new branch]        fix/flatpak-check-expectations-695 -> origin/fix/flatpak-check-expectations-695
+2026-12-11T16:58:28.1990858Z  * [new branch]        issue-245-mirror-readiness -> origin/issue-245-mirror-readiness
+2026-12-11T16:58:28.1991308Z  * [new branch]        main                    -> origin/main
+2026-12-11T16:58:28.1991778Z  * [new branch]        patch/810-intel-editor-prueflauf -> origin/patch/810-intel-editor-prueflauf
+2026-12-11T16:58:28.1992356Z  * [new branch]        patch/810-macos-ics-kalenderfarbe -> origin/patch/810-macos-ics-kalenderfarbe
+2026-12-11T16:58:28.1992974Z  * [new branch]        patch/810-macos-intel-kalender-bau-test -> origin/patch/810-macos-intel-kalender-bau-test
+2026-12-11T16:58:28.1993630Z  * [new branch]        patch/810-tablet-notiztext-scroll-fokus -> origin/patch/810-tablet-notiztext-scroll-fokus
+2026-12-11T16:58:28.1994261Z  * [new branch]        patch/810-tablet-webview-ime-insets -> origin/patch/810-tablet-webview-ime-insets
+2026-12-11T16:58:28.1994861Z  * [new branch]        patch/853-totensonntag-svg-20261205 -> origin/patch/853-totensonntag-svg-20261205
+2026-12-11T16:58:28.1995492Z  * [new branch]        patch/892-handbuch-sms-bildausschnitt -> origin/patch/892-handbuch-sms-bildausschnitt
+2026-12-11T16:58:28.1996104Z  * [new branch]        patch/909-910-festive-svg-20261205 -> origin/patch/909-910-festive-svg-20261205
+2026-12-11T16:58:28.1996745Z  * [new branch]        patch/issue-900-contact-lifecycle-20261204 -> origin/patch/issue-900-contact-lifecycle-20261204
+2026-12-11T16:58:28.1997378Z  * [new branch]        press/780-campaign-check-20261126 -> origin/press/780-campaign-check-20261126
+2026-12-11T16:58:28.1998151Z  * [new branch]        press/central-gitlab-link-730 -> origin/press/central-gitlab-link-730
+2026-12-11T16:58:28.1998825Z  * [new branch]        press/publication-review-2026-11-20 -> origin/press/publication-review-2026-11-20
+2026-12-11T16:58:28.1999559Z  * [new branch]        pruefung/897-appimage-enchant -> origin/pruefung/897-appimage-enchant
+2026-12-11T16:58:28.2000070Z  * [new branch]        release-2.0.12          -> origin/release-2.0.12
+2026-12-11T16:58:28.2000498Z  * [new branch]        release-2.0.13          -> origin/release-2.0.13
+2026-12-11T16:58:28.2000905Z  * [new branch]        release-2.0.14          -> origin/release-2.0.14
+2026-12-11T16:58:28.2001295Z  * [new branch]        release-2.0.15          -> origin/release-2.0.15
+2026-12-11T16:58:28.2001705Z  * [new branch]        release-2.0.16          -> origin/release-2.0.16
+2026-12-11T16:58:28.2002101Z  * [new branch]        release-2.0.17          -> origin/release-2.0.17
+2026-12-11T16:58:28.2002495Z  * [new branch]        release-2.0.19          -> origin/release-2.0.19
+2026-12-11T16:58:28.2002906Z  * [new branch]        release/linux-2.0.32    -> origin/release/linux-2.0.32
+2026-12-11T16:58:28.2003335Z  * [new branch]        release/linux-2.0.33    -> origin/release/linux-2.0.33
+2026-12-11T16:58:28.2003850Z  * [new branch]        review/156-integrated-ack-20261211 -> origin/review/156-integrated-ack-20261211
+2026-12-11T16:58:28.2004478Z  * [new branch]        review/192-integrated-terminal-20261211 -> origin/review/192-integrated-terminal-20261211
+2026-12-11T16:58:28.2005066Z  * [new branch]        review/272-combined-20261209 -> origin/review/272-combined-20261209
+2026-12-11T16:58:28.2005696Z  * [new branch]        review/272-component-preflight-probe-20261208 -> origin/review/272-component-preflight-probe-20261208
+2026-12-11T16:58:28.2006388Z  * [new branch]        review/272-component-readback-20261209 -> origin/review/272-component-readback-20261209
+2026-12-11T16:58:28.2007017Z  * [new branch]        review/272-component-recovery-20261208 -> origin/review/272-component-recovery-20261208
+2026-12-11T16:58:28.2007675Z  * [new branch]        review/272-component-transaction-20261208 -> origin/review/272-component-transaction-20261208
+2026-12-11T16:58:28.2008787Z  * [new branch]        review/272-csharp-readback-20261209 -> origin/review/272-csharp-readback-20261209
+2026-12-11T16:58:28.2009456Z  * [new branch]        review/272-extension-recovery-probe-20261208 -> origin/review/272-extension-recovery-probe-20261208
+2026-12-11T16:58:28.2010312Z  * [new branch]        review/272-extension-recovery-rebase-20261208 -> origin/review/272-extension-recovery-rebase-20261208
+2026-12-11T16:58:28.2011003Z  * [new branch]        review/272-locked-target-probe-20261208 -> origin/review/272-locked-target-probe-20261208
+2026-12-11T16:58:28.2011689Z  * [new branch]        review/272-native-owner-observation-20261209 -> origin/review/272-native-owner-observation-20261209
+2026-12-11T16:58:28.2012363Z  * [new branch]        review/272-negative-wire-start-20261209 -> origin/review/272-negative-wire-start-20261209
+2026-12-11T16:58:28.2012944Z  * [new branch]        review/272-pipe-peer-20261209 -> origin/review/272-pipe-peer-20261209
+2026-12-11T16:58:28.2013508Z  * [new branch]        review/272-xpi-integration-20261208 -> origin/review/272-xpi-integration-20261208
+2026-12-11T16:58:28.2014072Z  * [new branch]        review/336-integration-20261211 -> origin/review/336-integration-20261211
+2026-12-11T16:58:28.2014680Z  * [new branch]        review/441-anniversary-frontend-20261208 -> origin/review/441-anniversary-frontend-20261208
+2026-12-11T16:58:28.2015315Z  * [new branch]        review/441-windows-saveack-20261208 -> origin/review/441-windows-saveack-20261208
+2026-12-11T16:58:28.2015978Z  * [new branch]        review/853-national-motifs-mac-tablet-20261129 -> origin/review/853-national-motifs-mac-tablet-20261129
+2026-12-11T16:58:28.2016601Z  * [new branch]        review/873-capacity-20261130 -> origin/review/873-capacity-20261130
+2026-12-11T16:58:28.2017164Z  * [new branch]        review/947-roundtrip-current-20261208 -> origin/review/947-roundtrip-current-20261208
+2026-12-11T16:58:28.2017744Z  * [new branch]        review/948-save-wait-ci-20261210 -> origin/review/948-save-wait-ci-20261210
+2026-12-11T16:58:28.2018705Z  * [new branch]        review/964-contact-copy-wait-20261209 -> origin/review/964-contact-copy-wait-20261209
+2026-12-11T16:58:28.2019328Z  * [new branch]        review/972-empty-dav-fixture-20261211 -> origin/review/972-empty-dav-fixture-20261211
+2026-12-11T16:58:28.2020225Z  * [new branch]        review/973-macos-file-dav-source -> origin/review/973-macos-file-dav-source
+2026-12-11T16:58:28.2020899Z  * [new branch]        review/account-status-retry-275-20261205 -> origin/review/account-status-retry-275-20261205
+2026-12-11T16:58:28.2021798Z  * [new branch]        review/appimage-enchant-relocation-897-20261203 -> origin/review/appimage-enchant-relocation-897-20261203
+2026-12-11T16:58:28.2022541Z  * [new branch]        review/audit-272-20261206 -> origin/review/audit-272-20261206
+2026-12-11T16:58:28.2023041Z  * [new branch]        review/audit-538-941-20261207 -> origin/review/audit-538-941-20261207
+2026-12-11T16:58:28.2023619Z  * [new branch]        review/calendar-metadata-911-20261205 -> origin/review/calendar-metadata-911-20261205
+2026-12-11T16:58:28.2024260Z  * [new branch]        review/dav-441-identity-guard-20261208 -> origin/review/dav-441-identity-guard-20261208
+2026-12-11T16:58:28.2024921Z  * [new branch]        review/dav-441-legacy-no-contact-20261208 -> origin/review/dav-441-legacy-no-contact-20261208
+2026-12-11T16:58:28.2025522Z  * [new branch]        review/dav-441-saveack-20261208 -> origin/review/dav-441-saveack-20261208
+2026-12-11T16:58:28.2026099Z  * [new branch]        review/dav-683-legacy-absence-20261208 -> origin/review/dav-683-legacy-absence-20261208
+2026-12-11T16:58:28.2026662Z  * [new branch]        review/dav-etag-958-20261208 -> origin/review/dav-etag-958-20261208
+2026-12-11T16:58:28.2027173Z  * [new branch]        review/dk-esbjerg-860-20261203 -> origin/review/dk-esbjerg-860-20261203
+2026-12-11T16:58:28.2027742Z  * [new branch]        review/dk-esbjerg-scope-860-20261204 -> origin/review/dk-esbjerg-scope-860-20261204
+2026-12-11T16:58:28.2028636Z  * [new branch]        review/dk-frederikshavn-860-20261204 -> origin/review/dk-frederikshavn-860-20261204
+2026-12-11T16:58:28.2029250Z  * [new branch]        review/dk-herning-native-860-20261204 -> origin/review/dk-herning-native-860-20261204
+2026-12-11T16:58:28.2030031Z  * [new branch]        review/dk-herning-sources-860-20261204 -> origin/review/dk-herning-sources-860-20261204
+2026-12-11T16:58:28.2030627Z  * [new branch]        review/dk-hjoerring-860-20261205 -> origin/review/dk-hjoerring-860-20261205
+2026-12-11T16:58:28.2031232Z  * [new branch]        review/dk-hjoerring-native-860-20261205 -> origin/review/dk-hjoerring-native-860-20261205
+2026-12-11T16:58:28.2031827Z  * [new branch]        review/dk-holstebro-860-20261204 -> origin/review/dk-holstebro-860-20261204
+2026-12-11T16:58:28.2032416Z  * [new branch]        review/dk-holstebro-native-860-20261204 -> origin/review/dk-holstebro-native-860-20261204
+2026-12-11T16:58:28.2032987Z  * [new branch]        review/dk-horsens-860-20261204 -> origin/review/dk-horsens-860-20261204
+2026-12-11T16:58:28.2033563Z  * [new branch]        review/dk-horsens-native-860-20261204 -> origin/review/dk-horsens-native-860-20261204
+2026-12-11T16:58:28.2034203Z  * [new branch]        review/dk-kalundborg-native-860-20261203 -> origin/review/dk-kalundborg-native-860-20261203
+2026-12-11T16:58:28.2034865Z  * [new branch]        review/dk-kalundborg-source-860-20261203 -> origin/review/dk-kalundborg-source-860-20261203
+2026-12-11T16:58:28.2035441Z  * [new branch]        review/dk-kolding-860-20261204 -> origin/review/dk-kolding-860-20261204
+2026-12-11T16:58:28.2035999Z  * [new branch]        review/dk-kolding-native-860-20261204 -> origin/review/dk-kolding-native-860-20261204
+2026-12-11T16:58:28.2036624Z  * [new branch]        review/dk-silkeborg-viborg-860-20261204 -> origin/review/dk-silkeborg-viborg-860-20261204
+2026-12-11T16:58:28.2037313Z  * [new branch]        review/dk-silkeborg-viborg-native-860-20261204 -> origin/review/dk-silkeborg-viborg-native-860-20261204
+2026-12-11T16:58:28.2038275Z  * [new branch]        review/dk-soenderborg-860-20261204 -> origin/review/dk-soenderborg-860-20261204
+2026-12-11T16:58:28.2038917Z  * [new branch]        review/dk-soenderborg-native-860-20261204 -> origin/review/dk-soenderborg-native-860-20261204
+2026-12-11T16:58:28.2039532Z  * [new branch]        review/dk-svendborg-860-20261205 -> origin/review/dk-svendborg-860-20261205
+2026-12-11T16:58:28.2040119Z  * [new branch]        review/dk-svendborg-native-860-20261205 -> origin/review/dk-svendborg-native-860-20261205
+2026-12-11T16:58:28.2040696Z  * [new branch]        review/dk-varde-860-20261204 -> origin/review/dk-varde-860-20261204
+2026-12-11T16:58:28.2041242Z  * [new branch]        review/dk-varde-native-860-20261204 -> origin/review/dk-varde-native-860-20261204
+2026-12-11T16:58:28.2041870Z  * [new branch]        review/holiday-bridge-parity-860-20261201 -> origin/review/holiday-bridge-parity-860-20261201
+2026-12-11T16:58:28.2042579Z  * [new branch]        review/holiday-country-expansion-860-20261129 -> origin/review/holiday-country-expansion-860-20261129
+2026-12-11T16:58:28.2043297Z  * [new branch]        review/holiday-country-language-860-20261129 -> origin/review/holiday-country-language-860-20261129
+2026-12-11T16:58:28.2044000Z  * [new branch]        review/holiday-explicit-scope-860-20261201 -> origin/review/holiday-explicit-scope-860-20261201
+2026-12-11T16:58:28.2044632Z  * [new branch]        review/holiday-global-860-20261129 -> origin/review/holiday-global-860-20261129
+2026-12-11T16:58:28.2045270Z  * [new branch]        review/holiday-hosttest-877-patch-20261130 -> origin/review/holiday-hosttest-877-patch-20261130
+2026-12-11T16:58:28.2045934Z  * [new branch]        review/holiday-legacy-reopen-860-20261203 -> origin/review/holiday-legacy-reopen-860-20261203
+2026-12-11T16:58:28.2046539Z  * [new branch]        review/holiday-msmt-860-20261130 -> origin/review/holiday-msmt-860-20261130
+2026-12-11T16:58:28.2047133Z  * [new branch]        review/holiday-multisource-860-20261130 -> origin/review/holiday-multisource-860-20261130
+2026-12-11T16:58:28.2047885Z  * [new branch]        review/holiday-native-school-scope-linux-860-20261202 -> origin/review/holiday-native-school-scope-linux-860-20261202
+2026-12-11T16:58:28.2049035Z  * [new branch]        review/holiday-native-school-scope-mac-860-20261201 -> origin/review/holiday-native-school-scope-mac-860-20261201
+2026-12-11T16:58:28.2049912Z  * [new branch]        review/holiday-native-school-scope-tablet-860-20261202 -> origin/review/holiday-native-school-scope-tablet-860-20261202
+2026-12-11T16:58:28.2050784Z  * [new branch]        review/holiday-native-school-scope-windows-860-20261202 -> origin/review/holiday-native-school-scope-windows-860-20261202
+2026-12-11T16:58:28.2051520Z  * [new branch]        review/holiday-ods-860-20261203 -> origin/review/holiday-ods-860-20261203
+2026-12-11T16:58:28.2052195Z  * [new branch]        review/holiday-provider-projection-860-20261201 -> origin/review/holiday-provider-projection-860-20261201
+2026-12-11T16:58:28.2052913Z  * [new branch]        review/holiday-public-only-860-20261201 -> origin/review/holiday-public-only-860-20261201
+2026-12-11T16:58:28.2053601Z  * [new branch]        review/holiday-public-only-audit-860-20261201 -> origin/review/holiday-public-only-audit-860-20261201
+2026-12-11T16:58:28.2054350Z  * [new branch]        review/holiday-receipt-roundtrip-860-20261130 -> origin/review/holiday-receipt-roundtrip-860-20261130
+2026-12-11T16:58:28.2055022Z  * [new branch]        review/holiday-regional-860-20261130 -> origin/review/holiday-regional-860-20261130
+2026-12-11T16:58:28.2055687Z  * [new branch]        review/holiday-regional-csharp-860-20261201 -> origin/review/holiday-regional-csharp-860-20261201
+2026-12-11T16:58:28.2056408Z  * [new branch]        review/holiday-regional-integrated-860-20261201 -> origin/review/holiday-regional-integrated-860-20261201
+2026-12-11T16:58:28.2057126Z  * [new branch]        review/holiday-regional-kotlin-860-20261201 -> origin/review/holiday-regional-kotlin-860-20261201
+2026-12-11T16:58:28.2058174Z  * [new branch]        review/holiday-regional-kotlin-envelope-860-20261201 -> origin/review/holiday-regional-kotlin-envelope-860-20261201
+2026-12-11T16:58:28.2058994Z  * [new branch]        review/holiday-regional-policy-860-20261201 -> origin/review/holiday-regional-policy-860-20261201
+2026-12-11T16:58:28.2059696Z  * [new branch]        review/holiday-regional-ports-860-20261201 -> origin/review/holiday-regional-ports-860-20261201
+2026-12-11T16:58:28.2060376Z  * [new branch]        review/holiday-regional-swift-860-20261201 -> origin/review/holiday-regional-swift-860-20261201
+2026-12-11T16:58:28.2061126Z  * [new branch]        review/holiday-regional-swift-envelope-860-20261201 -> origin/review/holiday-regional-swift-envelope-860-20261201
+2026-12-11T16:58:28.2061859Z  * [new branch]        review/holiday-saxony-source-860-20261201 -> origin/review/holiday-saxony-source-860-20261201
+2026-12-11T16:58:28.2062558Z  * [new branch]        review/holiday-school-capability-860-20261202 -> origin/review/holiday-school-capability-860-20261202
+2026-12-11T16:58:28.2063337Z  * [new branch]        review/holiday-school-scope-continuity-860-20261201 -> origin/review/holiday-school-scope-continuity-860-20261201
+2026-12-11T16:58:28.2064142Z  * [new branch]        review/holiday-school-scope-contract-860-20261201 -> origin/review/holiday-school-scope-contract-860-20261201
+2026-12-11T16:58:28.2064946Z  * [new branch]        review/holiday-school-scope-persistence-860-20261201 -> origin/review/holiday-school-scope-persistence-860-20261201
+2026-12-11T16:58:28.2065726Z  * [new branch]        review/holiday-scope-mcp-protocol-860-20261201 -> origin/review/holiday-scope-mcp-protocol-860-20261201
+2026-12-11T16:58:28.2066430Z  * [new branch]        review/holiday-scope-output-860-20261201 -> origin/review/holiday-scope-output-860-20261201
+2026-12-11T16:58:28.2067143Z  * [new branch]        review/holiday-selection-generation-860-20261201 -> origin/review/holiday-selection-generation-860-20261201
+2026-12-11T16:58:28.2067877Z  * [new branch]        review/holiday-setup-fixture-877-20261130 -> origin/review/holiday-setup-fixture-877-20261130
+2026-12-11T16:58:28.2068790Z  * [new branch]        review/holiday-setup-generation-860-20261201 -> origin/review/holiday-setup-generation-860-20261201
+2026-12-11T16:58:28.2069619Z  * [new branch]        review/holiday-time-contract-860-20261203 -> origin/review/holiday-time-contract-860-20261203
+2026-12-11T16:58:28.2070279Z  * [new branch]        review/ics-pair-candidate-465-20261205 -> origin/review/ics-pair-candidate-465-20261205
+2026-12-11T16:58:28.2070945Z  * [new branch]        review/ics-pair-normalization-465-20261205 -> origin/review/ics-pair-normalization-465-20261205
+2026-12-11T16:58:28.2071602Z  * [new branch]        review/ics-pair-preflight-465-20261205 -> origin/review/ics-pair-preflight-465-20261205
+2026-12-11T16:58:28.2072214Z  * [new branch]        review/ics-pair-reopen-465-20261205 -> origin/review/ics-pair-reopen-465-20261205
+2026-12-11T16:58:28.2072873Z  * [new branch]        review/ie-source-audit-860-20261203 -> origin/review/ie-source-audit-860-20261203
+2026-12-11T16:58:28.2073524Z  * [new branch]        review/legacy-time-exceptions-382-20261206 -> origin/review/legacy-time-exceptions-382-20261206
+2026-12-11T16:58:28.2074267Z  * [new branch]        review/note-import-field-boundaries-912-20261205 -> origin/review/note-import-field-boundaries-912-20261205
+2026-12-11T16:58:28.2074982Z  * [new branch]        review/open-issue-patch-audit-20261129 -> origin/review/open-issue-patch-audit-20261129
+2026-12-11T16:58:28.2075662Z  * [new branch]        review/openholidays-198-polish-864-20261129 -> origin/review/openholidays-198-polish-864-20261129
+2026-12-11T16:58:28.2076343Z  * [new branch]        review/pad-595-20261208 -> origin/review/pad-595-20261208
+2026-12-11T16:58:28.2076938Z  * [new branch]        review/pad-595-release-freshness-20261208 -> origin/review/pad-595-release-freshness-20261208
+2026-12-11T16:58:28.2077758Z  * [new branch]        review/plasma-tray-messpatch-896-20261202 -> origin/review/plasma-tray-messpatch-896-20261202
+2026-12-11T16:58:28.2078625Z  * [new branch]        review/regional-school-display-20261128 -> origin/review/regional-school-display-20261128
+2026-12-11T16:58:28.2079314Z  * [new branch]        review/tablet-print-lifecycle-907-20261205 -> origin/review/tablet-print-lifecycle-907-20261205
+2026-12-11T16:58:28.2079944Z  * [new branch]        review/zeit-farben-860-ci-20261203 -> origin/review/zeit-farben-860-ci-20261203
+2026-12-11T16:58:28.2080539Z  * [new branch]        review/zeit-tagesfarben-860-20261203 -> origin/review/zeit-tagesfarben-860-20261203
+2026-12-11T16:58:28.2081096Z  * [new branch]        verify/810-intel-editorlauf -> origin/verify/810-intel-editorlauf
+2026-12-11T16:58:28.2081622Z  * [new branch]        verify/810-intel-kalenderlauf -> origin/verify/810-intel-kalenderlauf
+2026-12-11T16:58:28.2082187Z  * [new branch]        verify/891-native-dictionary-only -> origin/verify/891-native-dictionary-only
+2026-12-11T16:58:28.2082728Z  * [new branch]        website-independent-702 -> origin/website-independent-702
+2026-12-11T16:58:28.2083194Z  * [new branch]        website/languages-713   -> origin/website/languages-713
+2026-12-11T16:58:28.2083657Z  * [new branch]        website/legal-notices-708 -> origin/website/legal-notices-708
+2026-12-11T16:58:28.2084133Z  * [new branch]        website/tray-favicon-715 -> origin/website/tray-favicon-715
+2026-12-11T16:58:28.2084686Z  * [new branch]        work/441-contact-identity-test-20261208 -> origin/work/441-contact-identity-test-20261208
+2026-12-11T16:58:28.2085307Z  * [new branch]        work/465-mac-occurrence-native-ci -> origin/work/465-mac-occurrence-native-ci
+2026-12-11T16:58:28.2085850Z  * [new branch]        work/721-airplay-package-sdk -> origin/work/721-airplay-package-sdk
+2026-12-11T16:58:28.2086330Z  * [new branch]        work/721-macos-airplay  -> origin/work/721-macos-airplay
+2026-12-11T16:58:28.2086850Z  * [new branch]        work/753-linux-photo-measurement -> origin/work/753-linux-photo-measurement
+2026-12-11T16:58:28.2087490Z  * [new branch]        work/756-linux-kde-receive-probe-20261206 -> origin/work/756-linux-kde-receive-probe-20261206
+2026-12-11T16:58:28.2088265Z  * [new branch]        work/770-macos-calendar-import -> origin/work/770-macos-calendar-import
+2026-12-11T16:58:28.2088903Z  * [new branch]        work/772-apple-notes-copy -> origin/work/772-apple-notes-copy
+2026-12-11T16:58:28.2089433Z  * [new branch]        work/773-calendar-settings-entry -> origin/work/773-calendar-settings-entry
+2026-12-11T16:58:28.2089980Z  * [new branch]        work/774-notes-account-draft -> origin/work/774-notes-account-draft
+2026-12-11T16:58:28.2090489Z  * [new branch]        work/775-macos-contact-copy -> origin/work/775-macos-contact-copy
+2026-12-11T16:58:28.2090985Z  * [new branch]        work/777-macos-reminder-copy -> origin/work/777-macos-reminder-copy
+2026-12-11T16:58:28.2091532Z  * [new branch]        work/810-android-container-probe -> origin/work/810-android-container-probe
+2026-12-11T16:58:28.2092067Z  * [new branch]        work/810-android-focus-probe -> origin/work/810-android-focus-probe
+2026-12-11T16:58:28.2092633Z  * [new branch]        work/810-android-original-host-probe -> origin/work/810-android-original-host-probe
+2026-12-11T16:58:28.2093223Z  * [new branch]        work/810-macos-private-transfer -> origin/work/810-macos-private-transfer
+2026-12-11T16:58:28.2093743Z  * [new branch]        work/810-tablet-note-reopen -> origin/work/810-tablet-note-reopen
+2026-12-11T16:58:28.2094259Z  * [new branch]        work/849-notes-mehrpartnertest -> origin/work/849-notes-mehrpartnertest
+2026-12-11T16:58:28.2094814Z  * [new branch]        work/853-national-motifs-wk-check -> origin/work/853-national-motifs-wk-check
+2026-12-11T16:58:28.2095425Z  * [new branch]        work/891-windows-dictionary-preflight -> origin/work/891-windows-dictionary-preflight
+2026-12-11T16:58:28.2096004Z  * [new branch]        work/898-macos-contact-review -> origin/work/898-macos-contact-review
+2026-12-11T16:58:28.2096612Z  * [new branch]        work/954-drawing-save-tests -> origin/work/954-drawing-save-tests
+2026-12-11T16:58:28.2097120Z  * [new branch]        work/android-tablet-20261126 -> origin/work/android-tablet-20261126
+2026-12-11T16:58:28.2097661Z  * [new branch]        work/codereview-20261127-patches -> origin/work/codereview-20261127-patches
+2026-12-11T16:58:28.2098471Z  * [new branch]        work/codereview-20261127-round2-patches -> origin/work/codereview-20261127-round2-patches
+2026-12-11T16:58:28.2099134Z  * [new branch]        work/codereview-20261127-round3-patches -> origin/work/codereview-20261127-round3-patches
+2026-12-11T16:58:28.2099729Z  * [new branch]        work/codereview-854-fr-20261128 -> origin/work/codereview-854-fr-20261128
+2026-12-11T16:58:28.2100298Z  * [new branch]        work/issue-153-windows-input-owner -> origin/work/issue-153-windows-input-owner
+2026-12-11T16:58:28.2100843Z  * [new branch]        work/issue-161-holiday-once -> origin/work/issue-161-holiday-once
+2026-12-11T16:58:28.2101407Z  * [new branch]        work/issue-161-holiday-source-policy -> origin/work/issue-161-holiday-source-policy
+2026-12-11T16:58:28.2102090Z  * [new branch]        work/issue-680-macos-reminder-probe-20261204 -> origin/work/issue-680-macos-reminder-probe-20261204
+2026-12-11T16:58:28.2102801Z  * [new branch]        work/issue-786-macos-system-sync-scheduler -> origin/work/issue-786-macos-system-sync-scheduler
+2026-12-11T16:58:28.2103467Z  * [new branch]        work/issue-803-period-forecast-patch -> origin/work/issue-803-period-forecast-patch
+2026-12-11T16:58:28.2104089Z  * [new branch]        work/issue-810-tablet-note-focus-diag -> origin/work/issue-810-tablet-note-focus-diag
+2026-12-11T16:58:28.2104745Z  * [new branch]        work/issue-810-tablet-releasegate-20261201 -> origin/work/issue-810-tablet-releasegate-20261201
+2026-12-11T16:58:28.2105342Z  * [new branch]        work/issue-884-gui-preflight -> origin/work/issue-884-gui-preflight
+2026-12-11T16:58:28.2105928Z  * [new branch]        work/issue-884-hosted-transport-20261201 -> origin/work/issue-884-hosted-transport-20261201
+2026-12-11T16:58:28.2106581Z  * [new branch]        work/issue-884-interactive-acceptance -> origin/work/issue-884-interactive-acceptance
+2026-12-11T16:58:28.2107333Z  * [new branch]        work/issue-901-handbook-store-patch -> origin/work/issue-901-handbook-store-patch
+2026-12-11T16:58:28.2107899Z  * [new branch]        work/issue-935-backup-timing -> origin/work/issue-935-backup-timing
+2026-12-11T16:58:28.2108711Z  * [new branch]        work/issue-947-detached-file-roundtrip -> origin/work/issue-947-detached-file-roundtrip
+2026-12-11T16:58:28.2109330Z  * [new branch]        work/issue-955-fdroid-update-gate -> origin/work/issue-955-fdroid-update-gate
+2026-12-11T16:58:28.2109932Z  * [new branch]        work/issue395-duration-test-20261128 -> origin/work/issue395-duration-test-20261128
+2026-12-11T16:58:28.2110509Z  * [new branch]        work/macos-issue-fixes-20261126 -> origin/work/macos-issue-fixes-20261126
+2026-12-11T16:58:28.2111044Z  * [new branch]        work/notes-956-gradle-tests -> origin/work/notes-956-gradle-tests
+2026-12-11T16:58:28.2111571Z  * [new branch]        work/open-issues-audit-20261127 -> origin/work/open-issues-audit-20261127
+2026-12-11T16:58:28.2112139Z  * [new branch]        work/review-853-preview-20261128 -> origin/work/review-853-preview-20261128
+2026-12-11T16:58:28.2112782Z  * [new branch]        work/windows-392-backup-maintenance-20261207 -> origin/work/windows-392-backup-maintenance-20261207
+2026-12-11T16:58:28.2113333Z  * [new tag]           notes-v1.0.22           -> notes-v1.0.22
+2026-12-11T16:58:28.2113694Z  * [new tag]           v2.0.14                 -> v2.0.14
+2026-12-11T16:58:28.2114018Z  * [new tag]           v2.0.15                 -> v2.0.15
+2026-12-11T16:58:28.2114339Z  * [new tag]           v2.0.16                 -> v2.0.16
+2026-12-11T16:58:28.2114661Z  * [new tag]           v2.0.17                 -> v2.0.17
+2026-12-11T16:58:28.2114985Z  * [new tag]           v2.0.18                 -> v2.0.18
+2026-12-11T16:58:28.2115420Z  * [new tag]           v2.0.19                 -> v2.0.19
+2026-12-11T16:58:28.2115737Z  * [new tag]           v2.0.20                 -> v2.0.20
+2026-12-11T16:58:28.2116057Z  * [new tag]           v2.0.21                 -> v2.0.21
+2026-12-11T16:58:28.2116371Z  * [new tag]           v2.0.22                 -> v2.0.22
+2026-12-11T16:58:28.2116682Z  * [new tag]           v2.0.23                 -> v2.0.23
+2026-12-11T16:58:28.2116989Z  * [new tag]           v2.0.24                 -> v2.0.24
+2026-12-11T16:58:28.2117302Z  * [new tag]           v2.0.25                 -> v2.0.25
+2026-12-11T16:58:28.2117614Z  * [new tag]           v2.0.26                 -> v2.0.26
+2026-12-11T16:58:28.2118088Z  * [new tag]           v2.0.27                 -> v2.0.27
+2026-12-11T16:58:28.2118413Z  * [new tag]           v2.0.28                 -> v2.0.28
+2026-12-11T16:58:28.2118728Z  * [new tag]           v2.0.29                 -> v2.0.29
+2026-12-11T16:58:28.2119042Z  * [new tag]           v2.0.30                 -> v2.0.30
+2026-12-11T16:58:28.2119361Z  * [new tag]           v2.0.31                 -> v2.0.31
+2026-12-11T16:58:28.2119693Z  * [new tag]           v2.0.32-linux           -> v2.0.32-linux
+2026-12-11T16:58:28.2120049Z  * [new tag]           v2.0.33-linux           -> v2.0.33-linux
+2026-12-11T16:58:28.2120378Z  * [new tag]           v2.0.34                 -> v2.0.34
+2026-12-11T16:58:28.2121639Z [command]/usr/bin/git branch --list --remote origin/review/192-integrated-terminal-20261211
+2026-12-11T16:58:28.3158990Z   origin/review/192-integrated-terminal-20261211
+2026-12-11T16:58:28.3168573Z [command]/usr/bin/git rev-parse refs/remotes/origin/review/192-integrated-terminal-20261211
+2026-12-11T16:58:28.3204223Z 87f87536804d4afe7884d410c0daaff866df4ccc
+2026-12-11T16:58:28.3208379Z ##[endgroup]
+2026-12-11T16:58:28.3208838Z ##[group]Determining the checkout info
+2026-12-11T16:58:28.3291780Z ##[endgroup]
+2026-12-11T16:58:28.3305844Z [command]/usr/bin/git sparse-checkout disable
+2026-12-11T16:58:28.3307276Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T16:58:28.3327119Z ##[group]Checking out the ref
+2026-12-11T16:58:28.3332204Z [command]/usr/bin/git checkout --progress --force -B review/192-integrated-terminal-20261211 refs/remotes/origin/review/192-integrated-terminal-20261211
+2026-12-11T16:58:29.2392143Z Switched to a new branch 'review/192-integrated-terminal-20261211'
+2026-12-11T16:58:29.2395927Z branch 'review/192-integrated-terminal-20261211' set up to track 'origin/review/192-integrated-terminal-20261211'.
+2026-12-11T16:58:29.2501966Z ##[endgroup]
+2026-12-11T16:58:29.2559761Z [command]/usr/bin/git log -1 --format=%H
+2026-12-11T16:58:29.2599742Z 87f87536804d4afe7884d410c0daaff866df4ccc
+2026-12-11T16:58:29.2610624Z ##[group]Removing auth
+2026-12-11T16:58:29.2614431Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:58:29.2658842Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:58:29.2922058Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:58:29.2962729Z http.https://github.com/.extraheader
+2026-12-11T16:58:29.2971396Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-11T16:58:29.3020956Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:58:29.3274634Z ##[endgroup]
+2026-12-11T16:58:29.3493738Z ##[group]Run set -euo pipefail
+2026-12-11T16:58:29.3494219Z [36;1mset -euo pipefail[0m
+2026-12-11T16:58:29.3494682Z [36;1mgit merge-base --is-ancestor 4e1ba96ab5b60f2c467279c6d00668bdf517785f HEAD[0m
+2026-12-11T16:58:29.3495347Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/web/anwendung.js)" = "320cbfd3c0e092135846cfe030646500ff7656d8"[0m
+2026-12-11T16:58:29.3496131Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer-windows/app/web/anwendung.js)" = "36ee980611ee390eab78729a1411d4aacc86bb32"[0m
+2026-12-11T16:58:29.3497230Z [36;1mgit diff --check 4e1ba96ab5b60f2c467279c6d00668bdf517785f HEAD -- .github/workflows/review-192-integrated-terminal-20261211.yml magnolie-organizer-windows/tests/mcp-phone-call-actors.js[0m
+2026-12-11T16:58:29.3498337Z [36;1msha256sum patches/review-192-integrated-terminal/192-call-terminal.patch[0m
+2026-12-11T16:58:29.3498898Z [36;1mgit apply --check patches/review-192-integrated-terminal/192-call-terminal.patch[0m
+2026-12-11T16:58:29.3547527Z shell: /usr/bin/bash -e {0}
+2026-12-11T16:58:29.3547900Z ##[endgroup]
+2026-12-11T16:58:29.3750388Z 65d73fb104ac87502a3d1cf95b829202d833084372c934ab66b01c5d4c469b2c  patches/review-192-integrated-terminal/192-call-terminal.patch
+2026-12-11T16:58:29.4016857Z ##[group]Run npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+2026-12-11T16:58:29.4017473Z [36;1mnpm install --ignore-scripts --no-audit --no-fund --package-lock=false[0m
+2026-12-11T16:58:29.4063160Z shell: /usr/bin/bash -e {0}
+2026-12-11T16:58:29.4063492Z ##[endgroup]
+2026-12-11T16:58:31.7515301Z npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+2026-12-11T16:58:32.1551320Z 
+2026-12-11T16:58:32.1552265Z added 39 packages in 2s
+2026-12-11T16:58:32.2007627Z ##[group]Run set -euo pipefail
+2026-12-11T16:58:32.2008185Z [36;1mset -euo pipefail[0m
+2026-12-11T16:58:32.2008540Z [36;1mfor web in magnolie-organizer/web magnolie-organizer-windows/app/web; do[0m
+2026-12-11T16:58:32.2009030Z [36;1m  python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output "$web"[0m
+2026-12-11T16:58:32.2009677Z [36;1m  echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -[0m
+2026-12-11T16:58:32.2010166Z [36;1mdone[0m
+2026-12-11T16:58:32.2054849Z shell: /usr/bin/bash -e {0}
+2026-12-11T16:58:32.2055102Z ##[endgroup]
+2026-12-11T16:58:32.2616405Z magnolie-organizer/web/normative-timezones.js: OK
+2026-12-11T16:58:32.3131033Z magnolie-organizer-windows/app/web/normative-timezones.js: OK
+2026-12-11T16:58:32.3167406Z ##[group]Run set -euo pipefail
+2026-12-11T16:58:32.3167705Z [36;1mset -euo pipefail[0m
+2026-12-11T16:58:32.3168282Z [36;1mfor web in magnolie-organizer/web magnolie-organizer-windows/app/web; do[0m
+2026-12-11T16:58:32.3168911Z [36;1m  for scenario in late_report_after_cancel late_error_after_cancel stale_nonterminal_after_report stale_error_after_report; do[0m
+2026-12-11T16:58:32.3169403Z [36;1m    rc=0[0m
+2026-12-11T16:58:32.3169959Z [36;1m    MAGNOLIE_WEB="$PWD/$web" MAGNOLIE_CALL_RACE_CASE="$scenario" node magnolie-organizer-windows/tests/mcp-phone-call-actors.js >/tmp/192-red.log 2>&1 || rc=$?[0m
+2026-12-11T16:58:32.3170598Z [36;1m    cat /tmp/192-red.log[0m
+2026-12-11T16:58:32.3170840Z [36;1m    test "$rc" = 1[0m
+2026-12-11T16:58:32.3171155Z [36;1m    grep -F "MCP TERMINAL REGRESSION: $scenario" /tmp/192-red.log[0m
+2026-12-11T16:58:32.3171491Z [36;1m    echo "192 EXACT RED $web $scenario"[0m
+2026-12-11T16:58:32.3171759Z [36;1m  done[0m
+2026-12-11T16:58:32.3171978Z [36;1mdone[0m
+2026-12-11T16:58:32.3215609Z shell: /usr/bin/bash -e {0}
+2026-12-11T16:58:32.3215856Z ##[endgroup]
+2026-12-11T16:58:33.0538160Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_report_after_cancel
+2026-12-11T16:58:33.0538822Z + actual - expected
+2026-12-11T16:58:33.0538999Z 
+2026-12-11T16:58:33.0539150Z + 'failed'
+2026-12-11T16:58:33.0539447Z - 'cancelled'
+2026-12-11T16:58:33.0539635Z 
+2026-12-11T16:58:33.0540222Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:109:18 {
+2026-12-11T16:58:33.0540857Z   generatedMessage: false,
+2026-12-11T16:58:33.0541082Z   code: 'ERR_ASSERTION',
+2026-12-11T16:58:33.0541281Z   actual: 'failed',
+2026-12-11T16:58:33.0541505Z   expected: 'cancelled',
+2026-12-11T16:58:33.0541724Z   operator: 'strictEqual',
+2026-12-11T16:58:33.0541929Z   diff: 'simple'
+2026-12-11T16:58:33.0542100Z }
+2026-12-11T16:58:33.0551093Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_report_after_cancel
+2026-12-11T16:58:33.0553162Z 192 EXACT RED magnolie-organizer/web late_report_after_cancel
+2026-12-11T16:58:33.6370140Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_error_after_cancel
+2026-12-11T16:58:33.6370729Z + actual - expected
+2026-12-11T16:58:33.6370914Z 
+2026-12-11T16:58:33.6371017Z + 'failed'
+2026-12-11T16:58:33.6371264Z - 'cancelled'
+2026-12-11T16:58:33.6371423Z 
+2026-12-11T16:58:33.6372025Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:109:18 {
+2026-12-11T16:58:33.6372879Z   generatedMessage: false,
+2026-12-11T16:58:33.6373230Z   code: 'ERR_ASSERTION',
+2026-12-11T16:58:33.6373527Z   actual: 'failed',
+2026-12-11T16:58:33.6373788Z   expected: 'cancelled',
+2026-12-11T16:58:33.6374085Z   operator: 'strictEqual',
+2026-12-11T16:58:33.6374397Z   diff: 'simple'
+2026-12-11T16:58:33.6374652Z }
+2026-12-11T16:58:33.6384080Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_error_after_cancel
+2026-12-11T16:58:33.6385260Z 192 EXACT RED magnolie-organizer/web late_error_after_cancel
+2026-12-11T16:58:34.2131645Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: stale_nonterminal_after_report
+2026-12-11T16:58:34.2132352Z + actual - expected
+2026-12-11T16:58:34.2132549Z 
+2026-12-11T16:58:34.2132669Z + 'awaiting_phone'
+2026-12-11T16:58:34.2132951Z - 'reported'
+2026-12-11T16:58:34.2133106Z 
+2026-12-11T16:58:34.2133737Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:109:18 {
+2026-12-11T16:58:34.2134580Z   generatedMessage: false,
+2026-12-11T16:58:34.2134860Z   code: 'ERR_ASSERTION',
+2026-12-11T16:58:34.2135073Z   actual: 'awaiting_phone',
+2026-12-11T16:58:34.2135303Z   expected: 'reported',
+2026-12-11T16:58:34.2135521Z   operator: 'strictEqual',
+2026-12-11T16:58:34.2135731Z   diff: 'simple'
+2026-12-11T16:58:34.2135914Z }
+2026-12-11T16:58:34.2144487Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: stale_nonterminal_after_report
+2026-12-11T16:58:34.2145736Z 192 EXACT RED magnolie-organizer/web stale_nonterminal_after_report
+2026-12-11T16:58:34.7911475Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: stale_error_after_report
+2026-12-11T16:58:34.7912153Z + actual - expected
+2026-12-11T16:58:34.7912325Z 
+2026-12-11T16:58:34.7912436Z + 'failed'
+2026-12-11T16:58:34.7912722Z - 'reported'
+2026-12-11T16:58:34.7912897Z 
+2026-12-11T16:58:34.7913688Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:109:18 {
+2026-12-11T16:58:34.7914358Z   generatedMessage: false,
+2026-12-11T16:58:34.7914577Z   code: 'ERR_ASSERTION',
+2026-12-11T16:58:34.7914779Z   actual: 'failed',
+2026-12-11T16:58:34.7914980Z   expected: 'reported',
+2026-12-11T16:58:34.7915179Z   operator: 'strictEqual',
+2026-12-11T16:58:34.7915379Z   diff: 'simple'
+2026-12-11T16:58:34.7915550Z }
+2026-12-11T16:58:34.7923787Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: stale_error_after_report
+2026-12-11T16:58:34.7925921Z 192 EXACT RED magnolie-organizer/web stale_error_after_report
+2026-12-11T16:58:35.3623554Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_report_after_cancel
+2026-12-11T16:58:35.3624013Z + actual - expected
+2026-12-11T16:58:35.3624142Z 
+2026-12-11T16:58:35.3624224Z + 'failed'
+2026-12-11T16:58:35.3624404Z - 'cancelled'
+2026-12-11T16:58:35.3624510Z 
+2026-12-11T16:58:35.3625027Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:109:18 {
+2026-12-11T16:58:35.3625990Z   generatedMessage: false,
+2026-12-11T16:58:35.3626339Z   code: 'ERR_ASSERTION',
+2026-12-11T16:58:35.3626669Z   actual: 'failed',
+2026-12-11T16:58:35.3626938Z   expected: 'cancelled',
+2026-12-11T16:58:35.3627254Z   operator: 'strictEqual',
+2026-12-11T16:58:35.3627589Z   diff: 'simple'
+2026-12-11T16:58:35.3627877Z }
+2026-12-11T16:58:35.3637639Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_report_after_cancel
+2026-12-11T16:58:35.3649119Z 192 EXACT RED magnolie-organizer-windows/app/web late_report_after_cancel
+2026-12-11T16:58:36.0035789Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_error_after_cancel
+2026-12-11T16:58:36.0036409Z + actual - expected
+2026-12-11T16:58:36.0036599Z 
+2026-12-11T16:58:36.0036742Z + 'failed'
+2026-12-11T16:58:36.0037070Z - 'cancelled'
+2026-12-11T16:58:36.0037300Z 
+2026-12-11T16:58:36.0038074Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:109:18 {
+2026-12-11T16:58:36.0038885Z   generatedMessage: false,
+2026-12-11T16:58:36.0039096Z   code: 'ERR_ASSERTION',
+2026-12-11T16:58:36.0039308Z   actual: 'failed',
+2026-12-11T16:58:36.0039506Z   expected: 'cancelled',
+2026-12-11T16:58:36.0039710Z   operator: 'strictEqual',
+2026-12-11T16:58:36.0039917Z   diff: 'simple'
+2026-12-11T16:58:36.0040091Z }
+2026-12-11T16:58:36.0048677Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_error_after_cancel
+2026-12-11T16:58:36.0050869Z 192 EXACT RED magnolie-organizer-windows/app/web late_error_after_cancel
+2026-12-11T16:58:36.5770519Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: stale_nonterminal_after_report
+2026-12-11T16:58:36.5771102Z + actual - expected
+2026-12-11T16:58:36.5771275Z 
+2026-12-11T16:58:36.5771371Z + 'awaiting_phone'
+2026-12-11T16:58:36.5771601Z - 'reported'
+2026-12-11T16:58:36.5771739Z 
+2026-12-11T16:58:36.5772236Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:109:18 {
+2026-12-11T16:58:36.5772919Z   generatedMessage: false,
+2026-12-11T16:58:36.5773218Z   code: 'ERR_ASSERTION',
+2026-12-11T16:58:36.5773521Z   actual: 'awaiting_phone',
+2026-12-11T16:58:36.5773760Z   expected: 'reported',
+2026-12-11T16:58:36.5773962Z   operator: 'strictEqual',
+2026-12-11T16:58:36.5774158Z   diff: 'simple'
+2026-12-11T16:58:36.5774328Z }
+2026-12-11T16:58:36.5787886Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: stale_nonterminal_after_report
+2026-12-11T16:58:36.5789255Z 192 EXACT RED magnolie-organizer-windows/app/web stale_nonterminal_after_report
+2026-12-11T16:58:37.1550085Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: stale_error_after_report
+2026-12-11T16:58:37.1550654Z + actual - expected
+2026-12-11T16:58:37.1550842Z 
+2026-12-11T16:58:37.1550947Z + 'failed'
+2026-12-11T16:58:37.1551179Z - 'reported'
+2026-12-11T16:58:37.1551307Z 
+2026-12-11T16:58:37.1551801Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/mcp-phone-call-actors.js:109:18 {
+2026-12-11T16:58:37.1552546Z   generatedMessage: false,
+2026-12-11T16:58:37.1552855Z   code: 'ERR_ASSERTION',
+2026-12-11T16:58:37.1553184Z   actual: 'failed',
+2026-12-11T16:58:37.1553510Z   expected: 'reported',
+2026-12-11T16:58:37.1553938Z   operator: 'strictEqual',
+2026-12-11T16:58:37.1554350Z   diff: 'simple'
+2026-12-11T16:58:37.1554677Z }
+2026-12-11T16:58:37.1564992Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: stale_error_after_report
+2026-12-11T16:58:37.1566426Z 192 EXACT RED magnolie-organizer-windows/app/web stale_error_after_report
+2026-12-11T16:58:37.1599337Z ##[group]Run set -euo pipefail
+2026-12-11T16:58:37.1599623Z [36;1mset -euo pipefail[0m
+2026-12-11T16:58:37.1599963Z [36;1mgit apply patches/review-192-integrated-terminal/192-call-terminal.patch[0m
+2026-12-11T16:58:37.1600528Z [36;1mgit diff --check -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js[0m
+2026-12-11T16:58:37.1601059Z [36;1mnode magnolie-organizer-windows/tests/mcp-phone-call-actors.js[0m
+2026-12-11T16:58:37.1601532Z [36;1mgit apply -R --check patches/review-192-integrated-terminal/192-call-terminal.patch[0m
+2026-12-11T16:58:37.1602016Z [36;1mgit apply -R patches/review-192-integrated-terminal/192-call-terminal.patch[0m
+2026-12-11T16:58:37.1602364Z [36;1mgit diff --exit-code[0m
+2026-12-11T16:58:37.1642549Z shell: /usr/bin/bash -e {0}
+2026-12-11T16:58:37.1642794Z ##[endgroup]
+2026-12-11T16:58:37.8057710Z MCP CALL ACTOR PASS: success /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:38.0038655Z MCP CALL ACTOR PASS: cancel_create /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:38.1766298Z MCP CALL ACTOR PASS: cancel_start /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:38.3374427Z MCP CALL ACTOR PASS: wrong_ref /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:38.4789665Z MCP CALL ACTOR PASS: extra /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:38.6499211Z MCP CALL ACTOR PASS: book_change /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:38.8108795Z MCP CALL ACTOR PASS: draft /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:38.9844711Z MCP CALL ACTOR PASS: session_close /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:39.1371808Z MCP CALL ACTOR PASS: late_report_after_cancel /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:39.2796225Z MCP CALL ACTOR PASS: late_error_after_cancel /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:39.4290783Z MCP CALL ACTOR PASS: stale_nonterminal_after_report /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:39.5945156Z MCP CALL ACTOR PASS: stale_error_after_report /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-11T16:58:39.7458758Z MCP CALL ACTOR PASS: success /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:39.9201646Z MCP CALL ACTOR PASS: cancel_create /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:40.0905676Z MCP CALL ACTOR PASS: cancel_start /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:40.2410380Z MCP CALL ACTOR PASS: wrong_ref /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:40.3943161Z MCP CALL ACTOR PASS: extra /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:40.5510358Z MCP CALL ACTOR PASS: book_change /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:40.7219647Z MCP CALL ACTOR PASS: draft /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:40.8929282Z MCP CALL ACTOR PASS: session_close /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:41.0999522Z MCP CALL ACTOR PASS: late_report_after_cancel /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:41.2583403Z MCP CALL ACTOR PASS: late_error_after_cancel /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:41.4085312Z MCP CALL ACTOR PASS: stale_nonterminal_after_report /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:41.5713946Z MCP CALL ACTOR PASS: stale_error_after_report /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-11T16:58:42.0924352Z Post job cleanup.
+2026-12-11T16:58:42.1783739Z [command]/usr/bin/git version
+2026-12-11T16:58:42.1829248Z git version 2.56.1
+2026-12-11T16:58:42.1857504Z Temporarily overriding HOME='/home/runner/work/_temp/62e19d02-89bb-46c1-8b21-cde1f7c41b4c' before making global git config changes
+2026-12-11T16:58:42.1859158Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T16:58:42.1862962Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-12-11T16:58:42.1974483Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T16:58:42.1989964Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T16:58:42.2286252Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T16:58:42.2341377Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T16:58:42.2918160Z Cleaning up orphan processes
+2026-12-11T16:58:42.3381384Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

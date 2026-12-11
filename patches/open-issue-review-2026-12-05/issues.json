@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "4e1ba96ab5b60f2c467279c6d00668bdf517785f",
+  "main": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -95,21 +95,19 @@
       991
     ],
     "latest_main_delta": {
-      "from": "04b09f62cb556c8d9bf653990191798d824a8938",
-      "to": "4e1ba96ab5b60f2c467279c6d00668bdf517785f",
-      "commits": 2,
+      "from": "4e1ba96ab5b60f2c467279c6d00668bdf517785f",
+      "to": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
+      "commits": 5,
       "metadata_changed": [
-        973,
-        192
+        192,
+        973
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
       "merged_prs": [
-        996
-      ],
-      "new_open_prs": [
         997
-      ]
+      ],
+      "new_open_prs": []
     }
   },
   "issues": [
@@ -343,20 +341,23 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-11T16:58:18Z",
-      "comments": 13,
+      "updated": "2026-12-11T17:54:23Z",
+      "comments": 14,
       "priority": "P1",
-      "status": "Git-Anwendungsprüfung auf aktuellem main bestanden; integrierter RPC/DOM-Lauf zunächst wegen fehlender generierter Zeitzonendatei vor Testausführung abgebrochen, Reviewworkflow korrigiert; CI 48830918344 in_progress.",
-      "next": "CI 48830918344 auf acht exakte Rotfälle und alle 24 grünen Szenarien auswerten, bei Bedarf Fixture korrigieren; Teilreservierung erst danach beenden. Native Telefon-/Paketabnahme und Routing/SMS/KDE-Rest separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7627980158",
+      "status": "Terminalzustands-Teilpatch vollständig geliefert und integriert geprüft; acht exakte Rotfälle, 24/24 mit Patch. Gesamtissue weiterhin relevant.",
+      "next": "Nichtterminaler Ablauf, Routing/SMS/KDE und native Abnahmen getrennt; keine Wiederholung identischer Terminaltests. Vor Folgearbeit Zuständigkeit frisch prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7629614908",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "2 Text-Roundtrips, git apply --check und Quellpins im CI bestätigt; noch keine integrierten Laufzeitnachweise.",
-      "ownership": "Eigene Teilreservierung 7627873210 bis CI-Auswertung aktiv; keine parallele Implementierung.",
-      "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/19408356c9449934cecd035e65633bb132107b39/patches/review-192-integrated-terminal/192-call-terminal.patch"
+      "review_level": "CI 48830918344/150144808797: 8 exakte Rotfälle, 24/24 JSDOM/RPC-Szenarien mit Patch, Git-Rücknahme/Diffcheck bestanden; beide Produktblobs in main unverändert. Kontrollierte Bridge, keine echte Telefonaktion.",
+      "ownership": "Eigene Teilreservierung beendet (7629614908).",
+      "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/87f87536804d4afe7884d410c0daaff866df4ccc/patches/review-192-integrated-terminal/192-call-terminal.patch",
+      "review_date": "2026-12-11",
+      "review_main": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 194,
@@ -2249,17 +2250,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T16:56:04Z",
-      "comments": 19,
+      "updated": "2026-12-11T17:52:51Z",
+      "comments": 29,
       "priority": "P1",
-      "status": "Windows #982, Tablet #986/#996, macOS #995 in main; serverseitige Tablet-Ordnerprüfung ohne Freigabe. PR #997 offen/konfliktfrei für getrennte lokale Ordnerrechte. Native Download-Staging privat laut Codex geprüft; echte Veröffentlichung/Transfer offen.",
-      "next": "Codex-Übernahme #997 und geschützte Download-Publikation/Löschjournal verfolgen; keine parallele Arbeit; reale Server-/Geräte-/Paketabnahme.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7627788640",
-      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf.",
-      "ownership": "Codex aktiv, 7627526246/7627788640; keine Doppelarbeit.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7622567506",
+      "status": "PR #997 in main: vier getrennte Foto-/Video-Upload-/Download-Freigaben, kontorevisionsgebunden, persistierte Android-Tree-Rechte; Codex arbeitet an bedingter WebDAV-Publikation und starkem Stage-ETag.",
+      "next": "Codex-Reservierung respektieren; starke ETag-Wartephase und Publikationsjournal nach öffentlicher Übernahme prüfen, native Dokumentanbieter-/Server-/Geräteabnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7629565063",
+      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt.",
+      "ownership": "Codex aktiv (7629565063), keine Doppelarbeit.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7629565063",
       "review_date": "2026-12-11",
-      "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
+      "review_main": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2976,7 +2977,6 @@
     }
   ],
   "open_prs": [
-    997,
     966,
     965,
     963,
