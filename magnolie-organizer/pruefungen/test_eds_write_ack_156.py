@@ -23,8 +23,14 @@ def test_integrated_eds_write_ack(monkeypatch, operation, ack):
     client = Client()
     remote = {"uid": "meeting", "datum": "2026-09-01", "zeit": "10:00",
               "titel": "Remote", "geaendert": 100}
-    wire = m.vevent_text(remote)
+    # The remote provider fixture must not inherit the runner wall clock.
+    # Both iCalendar stamps are older than the expired deletion marker.
+    wire = "\r\n".join(("BEGIN:VEVENT", "UID:meeting",
+        "DTSTAMP:20260901T080000Z", "LAST-MODIFIED:20260901T080000Z",
+        "DTSTART:20260901T100000", "DTEND:20260901T103000",
+        "SUMMARY:Remote", "END:VEVENT", ""))
     remote_time = m.ics_lesen(wire)["termine"][0]["geaendert"]
+    assert remote_time == 1788249600000
     local, tombstones, anniversaries = [], [], []
     if operation == "create":
         local = [dict(remote, uid="new-local", sync=False,
