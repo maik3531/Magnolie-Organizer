@@ -1,0 +1,50 @@
+2026-12-11T22:00:16.7878589Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +e592df58320dacb86b3e4d133d286d0cd6f516bb:refs/remotes/origin/review/947-native-roundtrip-20261211
+2026-12-11T22:00:21.3478201Z  * [new ref]         e592df58320dacb86b3e4d133d286d0cd6f516bb -> origin/review/947-native-roundtrip-20261211
+2026-12-11T22:00:22.0744523Z e592df58320dacb86b3e4d133d286d0cd6f516bb
+2026-12-11T22:00:27.0660216Z [36;1mgit apply --check "$p"[0m
+2026-12-11T22:00:27.0660467Z [36;1mgit apply "$p"[0m
+2026-12-11T22:00:27.0660767Z [36;1mgit apply --reverse --check "$p"[0m
+2026-12-11T22:00:27.0661035Z [36;1mgit diff --check[0m
+2026-12-11T22:00:27.0784723Z 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126  patches/review-947-native-20261211/947-roundtrip-current.patch
+2026-12-11T22:00:36.2241871Z 225 passed in 8.49s
+2026-12-11T22:00:37.0335083Z   ok   - ICS-Termine behalten alle zugesagten Felder und lange Notizen
+2026-12-11T22:00:37.0337305Z   ok   - ordinaler Monatswochentag bleibt beim ganztägigen ICS-Rundlauf exakt
+2026-12-11T22:00:37.0345573Z   ok   - zeitgebundene zweitägige BYSETPOS-Monatsserie bleibt exakt
+2026-12-11T22:00:37.0346436Z   ok   - ICS-Aufgaben ueberstehen den Rundlauf
+2026-12-11T22:00:37.0347310Z   ok   - ICS-Jahrestage behalten Typ und Schaltjahrdatum
+2026-12-11T22:00:37.0348035Z   ok   - ICS-Jahrestagsziel: ''
+2026-12-11T22:00:37.0348811Z   ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+2026-12-11T22:00:37.0349336Z   ok   - ICS-Jahrestagsziel: ''
+2026-12-11T22:00:37.0349726Z   ok   - ICS-Jahrestagsziel: 'RRULE:FREQ=YEARLY\n'
+2026-12-11T22:00:37.0350211Z   ok   - ICS-Jahrestagsziel: 'RDATE;VALUE=DATE:20270103\n'
+2026-12-11T22:00:37.0350685Z   ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+2026-12-11T22:00:37.0351238Z   ok   - ICS-Jahrestagsziel: 'RRULE:FREQ=YEARLY\nRDATE;VALUE=DATE:20270103\n'
+2026-12-11T22:00:37.0351737Z   ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+2026-12-11T22:00:37.0352176Z   ok   - ICS-Jahrestagsziel: 'EXDATE;VALUE=DATE:20271205\n'
+2026-12-11T22:00:37.0352659Z   ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+2026-12-11T22:00:37.0353097Z   ok   - ICS-Jahrestagsziel: 'EXRULE:FREQ=YEARLY\n'
+2026-12-11T22:00:37.0353601Z   ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+2026-12-11T22:00:37.0354307Z   ok   - ICS-Jahrestagsziel: 'RECURRENCE-ID;VALUE=DATE:20261205\n'
+2026-12-11T22:00:37.0354765Z   ok   - ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten
+2026-12-11T22:00:37.0355263Z   ok   - vCard-Kontakte behalten Anschrift, Kommunikation und lange Notiz
+2026-12-11T22:00:37.0355749Z   ok   - VCF bewahrt Foto bytegleich, jahrlose BDAY, Typen und Land
+2026-12-11T22:00:37.0356397Z   ok   - jahrlose VCF nutzt RFC 6350 mit legalem Datum, URI-Foto und Text-Telefon; volle BDAY bleibt v3-kompatibel
+2026-12-11T22:00:37.0357215Z   ok   - ICS bewahrt jahrlose Jahrestage mit gültigem Projektdatum und Erweiterung
+2026-12-11T22:00:37.0357765Z   ok   - LDIF-Kontakte behalten Unicode, Mehrfachwerte, Dollar, JPEG und Geburtstag
+2026-12-11T22:00:37.0358412Z   ok   - LDIF-Ausgabe erfindet für jahrlose Geburtstage kein Jahr
+2026-12-11T22:00:37.0358998Z   ok   - LDIF bewahrt alle Attribute des Alt-Goldens, Original-UID und volle vCard-Erweiterung bei korrekter Faltung
+2026-12-11T22:00:37.0359654Z   ok   - unveraendertes altes LDIF-Golden bleibt vollstaendig lesbar
+2026-12-11T22:00:37.0360267Z   ok   - LDIF-DN maskiert führende und abschließende Leerzeichen und Sonderzeichen
+2026-12-11T22:00:37.0360938Z   ok   - LDIF verhindert Injektionen, vergibt eindeutige LDAP-UIDs und bewahrt PNG sowie Original-UIDs verlustlos
+2026-12-11T22:00:37.0361652Z   ok   - LDIF-Teilname 0 behaelt Originalfelder und waehlt die Klasse ohne erfundenen Nachnamen
+2026-12-11T22:00:37.0362300Z   ok   - LDIF-Teilname 1 behaelt Originalfelder und waehlt die Klasse ohne erfundenen Nachnamen
+2026-12-11T22:00:37.0362908Z   ok   - LDIF-Teilname 2 behaelt Originalfelder und waehlt die Klasse ohne erfundenen Nachnamen
+2026-12-11T22:00:37.0363492Z   ok   - LDIF wird atomar, ohne BOM und mit privaten Dateirechten geschrieben
+2026-12-11T22:00:37.0363997Z   ok   - komplexe ICS-Serie, Quell-TZID, Alarm und Anhang bleiben opak erhalten
+2026-12-11T22:00:37.0365036Z   ok   - plattformübergreifende Goldens bewahren Serie, Alarm, Foto und BDAY
+2026-12-11T22:00:37.0365662Z   ok   - unbekannte ICS-Eigenschaften, Parameter und Alarme bleiben im Roundtrip erhalten
+2026-12-11T22:00:37.0366404Z   ok   - Serienstamm und Ausnahme behalten beim Export dieselbe UID
+2026-12-11T22:00:37.0366871Z   ok   - Lotus-CSV-Termine ueberstehen Export und erneuten Import
+2026-12-11T22:00:37.0367311Z   ok   - ODS-Export bleibt gueltig und bewahrt lange Zellinhalte
+2026-12-11T22:00:37.0367793Z   ok   - alle zugesagten Dateiimportpfade bleiben im Programmkern vorhanden
+2026-12-11T22:00:37.0368246Z IMPORT-/EXPORT-VERTRAG BESTANDEN

@@ -2115,7 +2115,7 @@
       "updated": "2026-12-11T22:00:27Z",
       "comments": 11,
       "priority": "P1",
-      "status": "Kontextkonflikt im Windows-Testregistrierungs-Hunk behoben; aktualisierter 13-Dateien-Patch auf c1e37727 textuell vorwärts/rückwärts geprüft; ARM-Git-Anwendung und Quellpins im CI-Schritt success. Laufzeittests in vier CI-Jobs ausstehend.",
+      "status": "Aktualisierter kumulativer Patch: Linux CI 225/225 und Import-/Exportvertrag grün auf c1e37727; beide Mac Git-Anwendungs-/Quellpin-Schritte grün, Mac XCTest/Oracle und Windows noch offen.",
       "next": "CI 48884713035 tatsächliche Originalprotokolle und Git-/XCTest-/Oracle-/Windows-/Linux-Ergebnisse auswerten. Kein alter Patch zusätzlich. #382 Desktop-PR bei neuer main-Basis erneut abgleichen; Tablet Gradle/SAF und installierte Geräteabnahme offen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7636243902",
       "history": {
@@ -2124,7 +2124,7 @@
         "remaining": "Bei freier Zuständigkeit Mac-XCTest/Oracle auf tatsächlich verfügbarer Runnerumgebung und reguläre Tablet-Gradle/SAF-Tests nachholen; keine blinde Wiederholung des abgebrochenen Mac-Jobs. Nur aktuellen kumulativen Patch anwenden; #569 getrennt.",
         "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
       },
-      "review_level": "10 bestehende Dateien, 11 exakte Text-Hunks, drei neue Pfade weiterhin frei; nur Kontext ergänzt. Reviewref, drei Lieferblobs und Fachkommentar rückgelesen. ARM Git apply/check/reverse/diff/source pins step success, keine neue bestandene Laufzeitprüfung behauptet.",
+      "review_level": "10 bestehende Dateien, 11 exakte Text-Hunks, drei neue Pfade weiterhin frei; nur Kontext ergänzt. Reviewref, drei Lieferblobs und Fachkommentar rückgelesen. ARM Git apply/check/reverse/diff/source pins step success, keine neue bestandene Laufzeitprüfung behauptet. | Original-Linuxjob 150335314393 success, 225 passed in 8.49s; SHA256 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126; Git apply/check/reverse/diff und Import-/Exportvertrag bestanden.",
       "ownership": "Eigene Teilreservierung 7636181692 bis CI-Auswertung aktiv; #382/#958 nicht doppeln.",
       "review_date": "2026-12-11",
       "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
