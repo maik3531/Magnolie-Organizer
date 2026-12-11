@@ -143,4 +143,26 @@ class DavAccountBridgeRequestTest {
         assertFalse(payload.toString().contains(grant.tree))
     }
 
+    @Test fun onlyAnActuallyScheduledAndPermittedUploadGetsStatusOnTheExistingAccountBridge() {
+        val photo = DavOriginalsDirection.PHOTO_UPLOAD
+        val video = DavOriginalsDirection.VIDEO_UPLOAD
+        val download = DavOriginalsDirection.PHOTO_DOWNLOAD
+        val tree = "content://fixture.provider/tree/chosen"
+        val grant = DavOriginalsFolderGrant.select(tree, listOf("Photos"), false, TREE_READ)
+        val configuration = DavAccountConfiguration(davEnabled = true, server = "https://cloud.example", user = "user")
+            .withOriginals(mapOf(photo to grant, video to grant, download to grant))
+        val status = DavAccountStatus(configuration, true, revision, "configured", "none")
+        val queried = mutableListOf<DavOriginalsDirection>()
+        val payload = DavAccountBridgeRequest.accountPayload(status, permissionCurrent = { lane, _ -> lane != video },
+            uploadScheduled = { lane, saved -> queried.add(lane); saved.id == grant.id })
+        val original = payload.getJSONObject("originals")
+        assertTrue(payload.getBoolean("uploadJobsAvailable"))
+        assertEquals(listOf(photo), queried)
+        assertTrue(original.getJSONObject(photo.wireName).getBoolean("uploadScheduled"))
+        assertFalse(original.getJSONObject(video.wireName).getBoolean("uploadScheduled"))
+        assertFalse(original.getJSONObject(download.wireName).has("uploadScheduled"))
+        assertFalse(payload.toString().contains(grant.id))
+        assertFalse(payload.toString().contains(grant.tree))
+    }
+
 }
