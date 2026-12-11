@@ -46,8 +46,6 @@ internal class DavGenericUploadStage(
         }
     }
 
-    internal fun checkCurrent() = requireCurrent()
-
     fun put(original: Original, cancellation: DavCancellation): String {
         fun current() {
             cancellation.check()

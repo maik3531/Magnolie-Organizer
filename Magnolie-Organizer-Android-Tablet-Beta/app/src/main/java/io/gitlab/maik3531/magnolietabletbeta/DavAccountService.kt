@@ -430,17 +430,23 @@ class DavAccountService(
         return access.client.originalsDownload(member.href, access.streaming, access.grant.id, access.requireCurrent)
     }
 
+    internal class GenericUploadFolder(
+        val grant: DavOriginalsFolderGrant, val requireCurrent: () -> Unit, val stage: (UUID) -> DavGenericUploadStage,
+    )
+
     internal fun genericOriginalsUpload(
-        direction: DavOriginalsDirection, name: String, uploadId: UUID, cancellation: DavCancellation,
+        direction: DavOriginalsDirection, name: String, cancellation: DavCancellation,
         hasPermission: (DavOriginalsFolderGrant) -> Boolean,
-    ): DavGenericUploadStage {
+    ): GenericUploadFolder {
         if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
         val access = originalsAccess(direction, name, hasPermission)
         if (access.client.accountType != DavAccountType.GENERIC_DAV) throw DavAccountException("invalid_config")
         checkedClient(access.snapshot, access.requireCurrent).verifyFileCollection(access.grant.remote, cancellation)
         cancellation.check()
         access.requireCurrent()
-        return access.client.genericUploadStage(access.grant.remote, uploadId, access.streaming, access.requireCurrent)
+        return GenericUploadFolder(access.grant, access.requireCurrent) { uploadId ->
+            access.client.genericUploadStage(access.grant.remote, uploadId, access.streaming, access.requireCurrent)
+        }
     }
 
     private class OriginalsAccess(

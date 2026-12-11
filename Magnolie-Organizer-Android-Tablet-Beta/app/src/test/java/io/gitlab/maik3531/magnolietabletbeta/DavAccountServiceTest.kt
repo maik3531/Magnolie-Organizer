@@ -289,17 +289,18 @@ class DavAccountServiceTest {
         }
         val uploadId = java.util.UUID.randomUUID()
         expect("invalid_originals_grant") {
-            service.genericOriginalsUpload(download, "photo.jpg", uploadId, DavCancellation()) { true }
+            service.genericOriginalsUpload(download, "photo.jpg", DavCancellation()) { true }
         }
         expect("dav_original_type") {
-            service.genericOriginalsUpload(upload, "photo.jpg", uploadId, DavCancellation()) { true }
+            service.genericOriginalsUpload(upload, "photo.jpg", DavCancellation()) { true }
         }
         var uploadPermission = true
         val folderReply = xml(row("/account/Camera/", "<d:resourcetype><d:collection/></d:resourcetype>"))
         tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(folderReply.body.decodeToString()))
-        val writer = service.genericOriginalsUpload(upload, "video.mp4", uploadId, DavCancellation()) { grant ->
+        val selected = service.genericOriginalsUpload(upload, "video.mp4", DavCancellation()) { grant ->
             grant.tree == tree && uploadPermission
         }
+        val writer = selected.stage(uploadId)
         val original = DavGenericUploadStage.Original(5, "36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c") { read ->
             "abcde".byteInputStream().use(read)
         }
