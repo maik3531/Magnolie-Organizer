@@ -1,30 +1,73 @@
 # Aktueller Arbeitsstand
 
-## Zeichenblatt – Speichern nach Undo/Redo geprüft (#954)
+## Zeichenblatt – Konfliktpatch für PR #965 aktualisiert (#954)
 
-Prüfzweig: `work/954-drawing-save-tests`, Basis `main`
-`63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`. Der geprüfte Vorschlag ist auf
-diesem entfernten Zweig in [Entwurfs-PR #965](https://github.com/maik3531/Magnolie-Organizer/pull/965)
-gesichert. Die Übernahme nach `main` ist noch offen.
-Der vorhandene Undo-Patch ist
-auf diesem Arbeitszweig angewendet und um integrierte Speichertests ergänzt.
-Zwanzig Szenarien bestanden gegen die Windows- und Linux-Anwendungsquellen;
-ohne Undo-Korrektur schlagen dieselben Tests in 18 von 20 Fällen erwartungsgemäß
-fehl. Die Tests verwenden echte JavaScript-Speicheraufträge und neue
-Anwendungsinstanzen mit den zurückgelesenen temporären Dateiinhalten.
+Stand 11.12.2026: Der Prüfstand für `work/954-drawing-save-tests` enthält
+`main` bis `a8bcac2376200a886537e0f38230f3ffcc6665f0`. Der bisher nur als
+Git-Objekt vorliegende Konfliktkandidat `c24e3f5c` ist auf
+`backup/pr-965-conflict-20261211` gesichert und bleibt Teil der Historie.
+Die Arbeitsstand-Einträge aus `main` bleiben vollständig erhalten; im
+Tablet-Webtest sind sowohl die neuen DAV-Prüfungen als auch die beiden
+History-Aufrufzeilen aus [PR #965](https://github.com/maik3531/Magnolie-Organizer/pull/965)
+enthalten. Sieben weitere Produkt-/Testdateien sind bytegleich zum alten PR.
 
-Laufende Speicheraufträge, neuere Undo/Redo-Änderungen, fremde/alte ACKs,
-Schreibfehler und verlorene ACKs sind abgedeckt. Die regelmäßigen Windows-
-Webtests führen den neuen Test aus. Die vollständigen Mac-/Tablet-Projektoren
-und ihre ergänzten Historyprüfungen bestanden; der reguläre Tablet-Weblauf
-meldet 222/222 Checks. Die vorhandenen Zeichenblatt-/Pointerprüfungen und
-14/14 ergänzende Speicherprüfungen bestanden ebenfalls.
+Erneut bestanden: 20/20 Save/Reopen-Fälle gegen Windows und Linux,
+44/44 History-Modellgruppen, Tablet-Projektion einschließlich `--check`,
+228 Tablet-Webchecks und der gezielte Mac-Projektionstest mit 11/11
+Historygruppen. Die zwei während der Prüfung hinzugekommenen main-Commits
+ändern keine der geprüften Web-/Testquellen; alle 84 erzeugten Tablet-Dateien
+bleiben bytegleich zum bestandenen Lauf.
 
-[Prüfbericht und Wiederholungsbefehle](contracts/drawing-history-save-954.md)
-unterscheiden den geprüften JavaScript-/Dateivertrag von der noch offenen
-nativen Paket-, Buchschreiber- und Rasterabnahme. #954 bleibt offen; #458 ist
-ein gesonderter Rasterbefund. Nächster Schritt ist die Übernahme des geprüften
-Vorschlags nach `main`, anschließend native Abnahme. Keine Paketveröffentlichung.
+Der [aktuelle Konflikt- und Integrationsnachweis](contracts/drawing-history-conflict-965.md)
+trennt diese Ergebnisse vom [ursprünglichen Prüflauf vom 09.12.2026](contracts/drawing-history-save-954.md)
+mit damals 222 Tablet-Checks. #954 bleibt für die weitere Übernahme offen;
+native Paket-, Buchschreiber- und Pixelabnahme bleiben gesondert. #458
+behandelt den Rasterbefund. Der Entwurfs-PR ist noch keine Produktfreigabe.
+
+## macOS – Datei-WebDAV-Kontoprüfung (#973)
+
+Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,
+wenn CalDAV und CardDAV fehlen. Die Prüfung unterscheidet den Nextcloud-
+Dateiroot und den generischen WebDAV-Ordner, folgt keiner Weiterleitung und
+verwirft Antworten für eine überholte Kontorevision. Die gezielten
+Kontotests auf Intel-macOS sind bestanden. Native Ordnerfreigaben,
+Originaltransfers und die installierte Abnahme bleiben offen.
+
+## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
+
+Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
+authentifizierten WLAN-Verbindung eine schon vereinbarte Medienfreigabe und
+deren laufenden Auftrag aufrecht. Der verschlüsselte Release-Test bestätigt
+dies vor und nach der Quittung, beim Webcam-Stop und nach Wiederholung einer
+alten Meldung. Ein tatsächlicher Rechteentzug wirkt weiterhin vor der Quittung.
+Die installierte Abnahme mit Linux und Windows bleibt offen.
+
+## Windows – Datei-WebDAV-Kontoprüfung (#973)
+
+Die bestehende Kontoprüfung kann einen reinen Datei-WebDAV-Endpunkt erkennen,
+wenn CalDAV und CardDAV dort fehlen. Der Nextcloud-Dateiroot und der
+konfigurierte generische Dateiordner werden getrennt geprüft. Die Hostprüfung
+bestätigt die genaue HTTPS-Ordnerantwort und verwirft unter anderem falsche
+Ressourcen, Weiterleitungen und Ergebnisse einer überholten Kontorevision.
+Native Ordnerfreigaben, Originaltransfer und installierte Abnahme bleiben offen.
+
+## Linux und Windows – Übergabe des nativen Gerätestatus (#934)
+
+Windows hält die lokal monotone Frist des bereits angenommenen Gerätestatus
+auch bei einem Wanduhrsprung ein. Die Zeitzonenauswahl kann eine aktuelle, mit
+dem eigenen Telefon korrelierte native Antwort innerhalb der lokalen Frist
+übernehmen. Linux- und Windows-Webansicht prüfen die Antwortzuordnung und das
+zulässige Zeitintervall; die native Brücke prüft den Ablauf beim Abgeben der
+Antwort. Gemeldete UTC-Werte bleiben erhalten. Der Austausch mit abweichender
+Telefonuhr und die installierte Abnahme bleiben getrennte Prüfpunkte.
+
+Die Kennungsanzeige in Linux und Windows bleibt an die ursprüngliche lokale
+Anfragefrist gebunden. Ein Wanduhrsprung blendet gültige Kennungen weder vorzeitig
+aus noch verlängert er ihre Anzeige. Windows nutzt für neue bestätigte
+Paarungsabschlüsse die lokale Zehn-Minuten-Frist des ursprünglichen
+Systemstarts. Ist der Systemstart nicht feststellbar, ist die Wiederaufnahme
+auf denselben Prozess begrenzt. Der Ablauf eines Abschlussbelegs hebt eine
+bereits bestätigte Paarung nicht auf.
 
 ## Linux – bereits empfangener Gerätestatus (#934)
 
@@ -47,11 +90,22 @@ von Wanduhränderungen. Die Bluetooth-Wiederaufnahme nutzt dieselbe Frist.
 Unvollständige Versuche aus einem anderen Systemstart werden verworfen. Ein
 bereits gekoppeltes Gerät bleibt davon unberührt.
 
+Notes hält die Frist für einen bestätigten, noch unvollständigen
+Paarungsabschluss auf der monotonen Uhr desselben Systemstarts. Ohne
+Systemstartnachweis bleibt sie auf denselben Prozess begrenzt. Zwei
+Release-Unitfälle, eine gekoppelte Bluetooth-Wiederaufnahme und der
+WLAN-Loopback-Fall bestanden; installierte Geräte bleiben separat zu prüfen.
+
 Die Linux-Steuerung für Notes → Organizer berechnet die lokale Restfrist
 einer zulässigen Bildschirmprobe am Empfangszeitpunkt. Ein Wanduhrsprung
 zwischen Prüfung und Fristberechnung ändert das Zeitfenster nicht. 17
 Hostfälle prüfen die Steuerung einschließlich dieses Fristrands. Abweichende
 Uhren bereits beim Austausch und die sichtbare Paketabnahme bleiben offen.
+
+Eine zu alte oder vorausdatierte Webcam-Steuernachricht wird auf Linux
+einzeln abgelehnt. Die authentifizierte Verbindung bleibt für andere Dienste
+verfügbar. Der verschlüsselte Hosttest weist dies bei ±1 Stunde nach; der
+uhrunabhängige Webcam-Austausch und die Geräteabnahme bleiben offen.
 
 ## Linux – gespeicherter Paarungsinitialzustand (#983)
 
@@ -225,15 +279,25 @@ regulärer Schluss beim Erst- und Zweitstart nativ geprüft. Die gemeinsame
 Paketveröffentlichung wird separat in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113) verfolgt.
 [Paketabnahme in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810).
 
-## Android-Tablet – Datei-WebDAV-Kontoprüfung (#973)
+## Android-Tablet – Datei-WebDAV-Konto und Ordnerfreigaben (#973)
 
 Die vorhandene Kontoprüfung kann bei fehlendem CalDAV/CardDAV einen reinen
 Datei-WebDAV-Ordner erkennen. Sie verlangt eine genaue HTTPS-Ordnerantwort ohne
 Weiterleitung und mit unveränderter Kontorevision. Die Tablet-Hosttests prüfen
 den Nextcloud-Dateiroot und den konfigurierten generischen Ordner, falsche
-Antworten und vorhandene Kalender-/Kontakte-Pfade. Die Kontoprüfung erteilt
-keine Medienfreigabe. Auswahl, Originaltransfer und installierte Abnahme
-bleiben offen.
+Antworten und vorhandene Kalender-/Kontakte-Pfade. In den Kontoeinstellungen
+lässt sich außerdem ein konkreter Serverordner lesend prüfen. Für diesen
+Test gelten dieselbe Kontorevision, die vorhandenen Zugangsdaten und die
+genaue HTTPS-Ordnerantwort. Geprüft sind 51 Tablet-JVM- und 213 Webchecks.
+Für jede Kombination aus Foto oder Video und Upload oder Download lässt sich
+ein eigener lokaler Ordner freigeben. Die App öffnet den Android-Ordnerdialog
+nach der Serverordnerprüfung und speichert die Auswahl nur mit dauerhaftem
+Leserecht, bei Downloads zusätzlich mit Schreibrecht. Beim Widerruf einer
+Richtung bleiben gemeinsam genutzte Rechte für die übrigen Richtungen erhalten.
+Geprüft sind Android-Kompilierung, die projizierte Weboberfläche und die
+Android-JVM-Fälle zu Konto, Ordnerdialog und Rechteverwaltung.
+Die Abnahme mit einem echten Android-Dokumentanbieter, Originaltransfers und
+deren Löschabgleich stehen aus. [Prüfstand in #973](https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7627185296).
 
 ## Desktop-Kalender – #903
 

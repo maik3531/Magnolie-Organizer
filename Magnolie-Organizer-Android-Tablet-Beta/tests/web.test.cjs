@@ -276,13 +276,74 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     !JSON.stringify(disk).includes('synthetic-dav-user') && !JSON.stringify(disk).includes('public-synthetic-app-password') &&
     !JSON.stringify(disk).includes('dav.example.test'),
     'account save and saved callback never insert credentials or account configuration into Organizer JSON');
-  account={...account,revision:(++accountCounter).toString(16).padStart(64,'0')};
+  const folderControls=w.document.getElementById('dav-file-folder-check');
+  const folderPath=folderControls.querySelector('input'), folderButton=folderControls.querySelector('button');
+  const folderResult=folderControls.querySelector('[role=status]');
+  const setFolder=path=>{folderPath.value=path;folderPath.dispatchEvent(new w.Event('input',{bubbles:true}));};
+  setFolder('/Photos/Köln');
+  folderButton.click();
+  const firstFolder=messages.filter(m=>m.cmd==='dav_originale_ordner_pruefen').at(-1);
+  setFolder('/Videos');
+  folderButton.click();
+  const checkedFolder=messages.filter(m=>m.cmd==='dav_originale_ordner_pruefen').at(-1);
+  ok(firstFolder.expectedRevision===account.revision && JSON.stringify(firstFolder.remote)==='["Photos","Köln"]' &&
+    checkedFolder.requestId!==firstFolder.requestId && JSON.stringify(checkedFolder.remote)==='["Videos"]' &&
+    !Object.hasOwn(checkedFolder,'url') && !Object.hasOwn(checkedFolder,'anwendungskennwort') && folderButton.disabled,
+    'file DAV account sends the selected components and saved revision without endpoint, credentials or grants');
+  w.Tablet.receive({callback:'davOriginaleOrdnerPruefung',payload:{requestId:firstFolder.requestId,
+    revision:account.revision,ok:true,verifiedCollection:true}});
+  assert.equal(folderResult.textContent,'');
+  assert.ok(folderButton.disabled);
+  w.Tablet.receive({callback:'davOriginaleOrdnerPruefung',payload:{requestId:checkedFolder.requestId,
+    revision:account.revision,ok:true,verifiedCollection:true}});
+  ok(folderResult.textContent==='Server folder verified.' && !folderButton.disabled &&
+    accountChanges===1 && JSON.stringify(disk)===accountProfile,
+    'only the current folder check is displayed and no account or record is saved');
+  const permissions=w.document.getElementById('dav-file-folder-grants');
+  const photos=permissions.querySelector('[data-lane="photo_upload"]');
+  photos.querySelector('input[type=text]').value='/Photos';
+  photos.querySelector('input[type=checkbox]').checked=true;
+  const serverField=w.document.getElementById('briefkasten-url');
+  const savedServer=serverField.value;
+  serverField.value='https://draft-elsewhere.example/';
+  const beforeDraft=messages.length;
+  photos.querySelector('button').click();
+  assert.equal(messages.length,beforeDraft,'an unsaved DAV endpoint must not open the chooser for the old account');
+  serverField.value=savedServer;
+  photos.querySelector('button').click();
+  const pick=messages.filter(m=>m.cmd==='dav_originale_freigabe').at(-1);
+  const pickCount=messages.filter(m=>m.cmd==='dav_originale_freigabe').length;
+  photos.querySelector('button').click();
+  ok(permissions.querySelectorAll('[data-lane]').length===4 && pick.lane==='photo_upload' && pick.action==='select' &&
+    pick.delete===true && JSON.stringify(pick.remote)==='["Photos"]' && !Object.hasOwn(pick,'tree') &&
+    messages.filter(m=>m.cmd==='dav_originale_freigabe').length===pickCount,
+    'one native folder chooser request binds the explicitly selected DAV direction without granting a web-supplied tree');
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:'old-folder',ok:true,status:account}});
+  assert.ok(permissions.disabled);
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:pick.requestId,cancelled:true}});
+  ok(!permissions.disabled && !permissions.querySelector('[data-lane="photo_upload"] p').textContent &&
+     accountChanges===1 && JSON.stringify(disk)===accountProfile,
+    'cancelling the correlated chooser leaves existing data and directions unchanged');
+  account={...account,revision:(++accountCounter).toString(16).padStart(64,'0'),
+    originals:{photo_upload:{remote:['Photos'],delete:true,permissionCurrent:true}}};
   const staleRevision=accountSave.expectedRevision;
   namedButton('Save').click(); await wait();await wait();
   const staleSave=messages.filter(m=>m.cmd==='baum_briefkasten_speichern').at(-1);
   ok(staleSave.expectedRevision!==account.revision && staleSave.expectedRevision!==staleRevision && accountChanges===1 &&
     w.document.getElementById('nextcloud-status').textContent.includes('Account changed'),
     'stale GUI revision is not silently replaced and native conflict cannot change account or book');
+  const afterRejectedSave=w.document.querySelector('#dav-file-folder-grants [data-lane="photo_upload"]');
+  ok(afterRejectedSave.querySelector('p').textContent==='Folder selected' &&
+    [...afterRejectedSave.querySelectorAll('button')].some(control=>control.textContent==='Revoke' && !control.disabled),
+    'a rejected account save leaves the existing grant visible and revocable');
+  w.Tablet.receive({callback:'baumBriefkastenStatus',payload:account});await wait();
+  const selectedPermissions=w.document.getElementById('dav-file-folder-grants');
+  selectedPermissions.querySelector('[data-lane="photo_upload"] button').click();
+  const repeatedPick=messages.filter(m=>m.cmd==='dav_originale_freigabe').at(-1);
+  assert.ok(selectedPermissions.disabled);
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:repeatedPick.requestId,ok:true,status:account}});
+  ok(!selectedPermissions.disabled && selectedPermissions.querySelector('[data-lane="photo_upload"] p').textContent==='Folder selected',
+    'unchanged successful folder selection re-enables all direction controls and retains the grant');
   discoveryError='Synthetic DAV discovery is unavailable';
   namedButton('Test connection').click();await wait();await wait();
   const connection=messages.filter(m=>m.cmd==='baum_briefkasten_pruefen').at(-1);

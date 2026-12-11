@@ -29,13 +29,16 @@ import kotlin.concurrent.thread
 class TelefonBluetoothSetupTest {
     private val pc = "AA:BB:CC:DD:EE:02"
     private class Pipe(private val socket: Socket, private val dropFinish: java.util.concurrent.atomic.AtomicBoolean? = null,
-        override val expiresAtNanos: Long = Long.MAX_VALUE) : TelefonRoehre {
+        override val expiresAtNanos: Long = Long.MAX_VALUE, private val onDropFinish: () -> Unit = {}) : TelefonRoehre {
         override val input get() = socket.getInputStream()
         override val output get() = object : java.io.OutputStream() {
             override fun write(value: Int) = socket.getOutputStream().write(value)
             override fun write(bytes: ByteArray, offset: Int, length: Int) {
                 if (dropFinish?.get() == true && String(bytes, offset, length, Charsets.UTF_8).contains("\"type\":\"pair_finish\"") &&
-                    dropFinish.compareAndSet(true, false)) throw java.io.IOException("Fixture dropped finish")
+                    dropFinish.compareAndSet(true, false)) {
+                    onDropFinish()
+                    throw java.io.IOException("Fixture dropped finish")
+                }
                 socket.getOutputStream().write(bytes, offset, length)
             }
             override fun flush() = socket.getOutputStream().flush()
@@ -57,6 +60,8 @@ class TelefonBluetoothSetupTest {
     @Test fun `legacy paired peer can bind a selected BlueZ transport without replacing its pinned key`() = live("linux", "legacy-binding")
     @Test fun `selected first Bluetooth session is not diverted to available WLAN`() = live("windows", "wifi-present")
     @Test fun `Linux resumes a dropped Bluetooth finish using the authenticated pending route`() = live("linux", "drop-finish")
+    @Test fun `Notes resumes a dropped Bluetooth finish when its legacy wall deadline is already past`() =
+        live("linux", "drop-finish", expiredWallDeadline = true)
     @Test fun `Windows resumes a dropped Bluetooth finish using the authenticated pending route`() = live("windows", "drop-finish")
     @Test fun `Bluetooth code deadline clears pending keys and UI without granting trust`() = live("windows", "expire-code")
     @Test fun `Linux OS denial wrong device app decline and code decline never persist trust`() {
@@ -69,7 +74,7 @@ class TelefonBluetoothSetupTest {
     @Test fun `adding a Windows computer keeps the previous pairing through secure reconnect`() = live("windows", savedComputer = true)
     @Test fun `adding a Linux computer keeps the previous pairing through secure reconnect`() = live("linux", savedComputer = true)
 
-    private fun live(platform: String, mode: String = "accept", savedComputer: Boolean = false) {
+    private fun live(platform: String, mode: String = "accept", savedComputer: Boolean = false, expiredWallDeadline: Boolean = false) {
         org.junit.Assume.assumeTrue(System.getenv("MAGNOLIE_BLUETOOTH_INTEGRATION") == "1")
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("magnolie_phone_settings", Context.MODE_PRIVATE).edit().clear().commit()
@@ -103,7 +108,15 @@ class TelefonBluetoothSetupTest {
                 override fun accept(): TelefonBluetoothLink {
                     val socket = server.accept()
                     return TelefonBluetoothLink(pc, Pipe(socket, dropFinish,
-                        if (mode == "expire-code") System.nanoTime() + TimeUnit.SECONDS.toNanos(5) else Long.MAX_VALUE))
+                        if (mode == "expire-code") System.nanoTime() + TimeUnit.SECONDS.toNanos(5) else Long.MAX_VALUE) {
+                        if (expiredWallDeadline) {
+                            val pending = checkNotNull(storage.peers().peer)
+                            check(pending.state == "paired_unverified")
+                            // Equivalent to a +1h wall jump for the saved legacy deadline;
+                            // the Android elapsed clock, proof and paired route stay untouched.
+                            storage.savePeer(pending.copy(pending_finish_expires_ms = pending.pending_finish_expires_ms - 3_600_000))
+                        }
+                    })
                 }
                 override fun close() = server.close()
             }

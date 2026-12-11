@@ -333,11 +333,24 @@ public actor DAVAccountService {
             transport: DAVAccountDeadlineTransport(base: transport, deadline: ProcessInfo.processInfo.systemUptime + 60))
         var calendars: [DAVCollection] = [], books: [DAVCollection] = []
         var code = "none"
+        func collectionsOrUnavailable(_ kind: DAVKind) async throws -> ([DAVCollection], DAVError?) {
+            do { return (try await client.collections(for: kind), nil) }
+            catch let error as DAVError where [.homeMissing, .httpStatus(404), .httpStatus(405)].contains(error) {
+                return ([], error)
+            }
+        }
         do {
-            calendars = try await client.collections(for: .calendar)
+            let calendar = try await collectionsOrUnavailable(.calendar)
+            calendars = calendar.0
             // Check between service discovery calls as well as after the final await.
             guard refreshGeneration == discoveryGeneration, try snapshot().revision == before.revision else { throw DAVAccountError.conflict }
-            books = try await client.collections(for: .addressbook)
+            let addressbook = try await collectionsOrUnavailable(.addressbook)
+            books = addressbook.0
+            guard refreshGeneration == discoveryGeneration, try snapshot().revision == before.revision else { throw DAVAccountError.conflict }
+            if let unavailable = calendar.1 ?? addressbook.1 {
+                if calendars.isEmpty && books.isEmpty { try await client.verifyFileRoot() }
+                else { code = Self.code(unavailable) }
+            }
         } catch is CancellationError { throw CancellationError() }
         catch { code = Self.code(error) }
         guard refreshGeneration == discoveryGeneration, try snapshot().revision == before.revision else { throw DAVAccountError.conflict }

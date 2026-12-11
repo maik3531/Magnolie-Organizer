@@ -289,6 +289,7 @@ runner.Add("MCP calls / current-session provenance / redacted observations", Mcp
 runner.Add("Call command origin / persisted metadata / private reply routing", CallCommandOriginTests.RunAsync);
 runner.Add("MCP call actors / owner admission / correlated native commands", McpCallActorTests.RunAsync);
 runner.Add("MCP device status / explicit identifiers / ephemeral source", McpDeviceStatusTests.RunAsync);
+runner.Add("GUI device identifiers / original monotonic request window", McpDeviceStatusTests.GuiIdentifierClock);
 runner.Add("MCP Notes settings / consent / shared preference store", McpNotesSettingsTests.RunAsync);
 runner.Add("Notes actor start / shared strict contract vectors", PersonalSyncActorContractTests.RunAsync);
 runner.Add("Personal batch byte boundaries / shared UTF-8 / actor envelope", PersonalBatchBoundaryTests.RunAsync);
@@ -380,6 +381,7 @@ runner.Add("Embedded timezone boundary anchors / historical UTC range", Recurren
 runner.Add("ICS unfolding / actual codec / semantic compatibility", CalendarUnfoldingTests.SemanticsAsync);
 runner.Add("ICS unfolding / bounded allocations / valid folded descriptions", CalendarUnfoldingTests.AllocationsAsync);
 runner.Add("DAV wildcard ETag / exact version preconditions / no transport", NextcloudDavTests.WildcardVersionBindingAsync);
+runner.Add("DAV file-only accounts / current HTTPS root proof without a media grant", NextcloudDavTests.FileOnlyAccountReachabilityAsync);
 runner.Add("Nextcloud CalDAV / CardDAV / Discovery / ETag / Sicherheit", NextcloudDavTests.RunAsync);
 runner.Add("Calendar birthday cleanup", CalendarBirthdayCleanupTests.RunAsync);
 runner.Add("Nextcloud ICS birthdays", NextcloudIcsBirthdayTests.RunAsync);
@@ -399,6 +401,7 @@ runner.Add("Magnolienbaum discovery / allowed UDP port / active listener", Magno
 runner.Add("Magnolienbaum Kontakte / Fotos / manuelle Löschvorschläge", ContractGroupTests.TreeContactsAsync);
 runner.Add("Telefonverbindung / Crypto / Pairingcode / Rahmen / Verträge", TelefonProtocolTests.RunAsync);
 runner.Add("Telefon renewal / existing binding / pending proofs", TelefonRepairTests.RunAsync);
+runner.Add("Phone pairing finish / original local boot window", TelefonRepairTests.PairFinishClock);
 runner.Add("Notes contacts / read-only / bounded pages / source binding", PhoneContactReadTests.RunAsync);
 runner.Add("Notes contact groups / separate opt-in / live tickets / saved readback", PhoneContactGroupTests.RunAsync);
 runner.Add("Notes contact values / scoped codec / correlated actual fields", PhoneContactValueWriteTests.RunAsync);

@@ -253,6 +253,31 @@ class PhoneWebcamWerkDispatchTest {
                 assertTrue(lane.matched())
                 assertSame(originalIntent, lane.incomingIntentFor(GalleryMediaType.IMAGES))
             }
+            val status = capabilities.getValue("device_status")
+            val webcam = PhoneWebcamControl.DISCOVERY_VERSION
+            assertFalse(webcam in status.versions)
+            val withWebcam = capabilities + ("device_status" to status.copy(
+                versions = (status.versions + webcam).sorted()))
+            val webcamStart = TelefonNachrichten.message("capabilities.update",
+                TelefonNachrichten.capabilities(8, withWebcam), 60_000)
+            fun retainMedia(update: JsonObject) {
+                controlWithWaitingAck(update) {
+                    assertTrue("A webcam-only update must retain the media lane before ACK", f.supportedMedia())
+                    assertSame(originalIntent, lane.incomingIntentFor(GalleryMediaType.IMAGES))
+                }
+                assertSame(lane, f.privateMediaSettings())
+                assertSame(originalIntent, lane.incomingIntentFor(GalleryMediaType.IMAGES))
+            }
+            retainMedia(webcamStart)
+            val webcamProbe = f.receive()
+            assertEquals(JsonPrimitive(PhoneWebcamControl.REQUEST), webcamProbe["kind"])
+            assertEquals(JsonPrimitive("probe"), webcamProbe.getValue("body").jsonObject["op"])
+            val webcamRuntime = checkNotNull(f.runtime())
+            retainMedia(capabilityRevision(9))
+            f.idleUntil { webcamRuntime.isCompletelyStopped() }
+            f.deliver(webcamStart)
+            assertEquals(TelefonNachrichten.ack(webcamStart.string("message_id"), "duplicate", "none"), f.receive())
+            assertSame(originalIntent, lane.incomingIntentFor(GalleryMediaType.IMAGES))
             assertNull(field(TelefonWerk::class.java, "galleryFileConnection").get(f.work))
             f.work.openNativeGalleryFileConnection(f.peer.device_id, f.peer.static_public, f.parent, 0) { true }.use { file ->
                 val token = checkNotNull(lane.incomingIntentFor(GalleryMediaType.IMAGES))

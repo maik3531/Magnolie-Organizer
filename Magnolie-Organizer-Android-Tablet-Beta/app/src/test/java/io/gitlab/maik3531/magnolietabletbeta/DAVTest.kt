@@ -227,7 +227,7 @@ class DAVTest {
         assertTrue(transport.requests.isEmpty())
     }
 
-    private class TlsFixture : AutoCloseable {
+    internal class TlsFixture : AutoCloseable {
         val certificate = HeldCertificate.Builder().commonName("localhost").addSubjectAlternativeName("localhost").build()
         val serverCertificates = HandshakeCertificates.Builder().heldCertificate(certificate).build()
         val clientCertificates = HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build()
@@ -239,6 +239,404 @@ class DAVTest {
         }
         fun uri(path: String = "/dav/") = server.url(path).toUri()
         override fun close() { server.close() }
+    }
+
+    @Test fun genericUploadUsesAConditionalNewStageThenReadsBackTheExactBytes() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val id = java.util.UUID.fromString("6d73065c-3df4-4a5d-82e8-d46d95239189")
+        val stage = client.genericUploadStage(listOf("Photos"), id, transport) {}
+        val bytes = ByteArray(170_381) { (it * 23).toByte() }
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
+        var sourceReads = 0
+        val original = DavGenericUploadStage.Original.capture({}) { read ->
+            sourceReads++
+            bytes.inputStream().use(read)
+        }
+        assertEquals(1, sourceReads)
+        assertEquals(bytes.size.toLong(), original.size)
+        assertEquals(digest, original.sha256)
+        val tag = "\"staged\""
+        tls.server.enqueue(MockResponse().setResponseCode(201))
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", tag))
+        tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody(okio.Buffer().write(bytes)))
+        assertEquals(tag, stage.put(original, DavCancellation()))
+        assertEquals(2, sourceReads)
+        val put = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+        val head = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+        val get = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+        assertEquals("/account/Photos/.magnolie-upload-$id.part", put.path)
+        assertEquals(listOf("PUT", "HEAD", "GET"), listOf(put.method, head.method, get.method))
+        assertEquals(listOf(put.path, put.path), listOf(head.path, get.path))
+        assertEquals("*", put.getHeader("If-None-Match"))
+        assertEquals(bytes.size.toString(), put.getHeader("Content-Length"))
+        assertArrayEquals(bytes, put.body.readByteArray())
+        assertEquals(tag, get.getHeader("If-Match"))
+        assertNull(get.getHeader("Range"))
+    }
+
+    @Test fun genericUploadLostReplyUsesReadbackInsteadOfRepeatingThePut() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
+        val bytes = "original".toByteArray()
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
+        val original = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { read -> bytes.inputStream().use(read) }
+        val tag = "\"already-saved\""
+        tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        assertThrows(java.io.IOException::class.java) { stage.put(original, DavCancellation()) }
+        assertEquals(1, tls.server.requestCount)
+        assertArrayEquals(bytes, tls.server.takeRequest(2, TimeUnit.SECONDS)!!.body.readByteArray())
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", tag))
+        tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+        assertEquals(tag, stage.verify(original, DavCancellation()))
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", tag))
+        tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("modified"))
+        expect("dav_original_changed") { stage.verify(original, DavCancellation()) }
+        assertEquals(5, tls.server.requestCount)
+    }
+
+    @Test fun genericUploadDoesNotQualifyExistingStageOrCompleteAChangedSource() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
+        val bytes = "original".toByteArray()
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
+        val original = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { read -> bytes.inputStream().use(read) }
+        tls.server.enqueue(MockResponse().setResponseCode(412))
+        expect("dav_original_stage_put_rejected", 412) { stage.put(original, DavCancellation()) }
+        val rejected = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+        assertEquals("PUT", rejected.method)
+        assertEquals(1, tls.server.requestCount)
+
+        val changed = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { read -> "modified".byteInputStream().use(read) }
+        expect("dav_original_changed") { stage.put(changed, DavCancellation()) }
+
+        val unavailable = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { read ->
+            bytes.inputStream().use(read)
+            throw DavException("dav_original_source_changed")
+        }
+        expect("dav_original_source_changed") { stage.put(unavailable, DavCancellation()) }
+    }
+
+    @Test fun genericMoveUsesExactNewDestinationAndVerifiesItAfterTheStageDisappears() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val id = java.util.UUID.randomUUID()
+        val stage = client.genericUploadStage(listOf("Photos"), id, transport) {}
+        val original = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val stageTag = "\"staged\""
+        val destinationTag = "\"published\""
+        fun queueReadback(tag: String) {
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", original.size).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+        }
+        tls.server.enqueue(MockResponse().setResponseCode(404))
+        queueReadback(stageTag)
+        tls.server.enqueue(MockResponse().setResponseCode(201))
+        tls.server.enqueue(MockResponse().setResponseCode(404))
+        queueReadback(destinationTag)
+        assertEquals(destinationTag, stage.publishNew("original copy.jpg", original, stageTag, DavCancellation()) {
+            assertEquals(3, tls.server.requestCount)
+        })
+        val requests = List(7) { tls.server.takeRequest(2, TimeUnit.SECONDS)!! }
+        assertEquals(listOf("HEAD", "HEAD", "GET", "MOVE", "HEAD", "HEAD", "GET"), requests.map { it.method })
+        val move = requests[3]
+        assertEquals("/account/Photos/.magnolie-upload-$id.part", move.path)
+        assertEquals(tls.uri("/account/Photos/original%20copy.jpg").toASCIIString(), move.getHeader("Destination"))
+        assertEquals("F", move.getHeader("Overwrite"))
+        assertEquals(stageTag, move.getHeader("If-Match"))
+        assertEquals(destinationTag, requests.last().getHeader("If-Match"))
+    }
+
+    @Test fun genericMoveDeniesRacedTargetAndLostReplyCanOnlyBeReadBack() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
+        val original = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val tag = "\"current\""
+        fun queueMove(method: MockResponse) {
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", original.size).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+            tls.server.enqueue(method)
+        }
+        queueMove(MockResponse().setResponseCode(412))
+        expect("dav_original_move_rejected", 412) { stage.publishNew("image.jpg", original, tag, DavCancellation()) {} }
+        assertEquals(4, tls.server.requestCount)
+
+        queueMove(MockResponse().setResponseCode(503).setHeader("Retry-After", "0"))
+        expect("dav_original_move_rejected", 503) { stage.publishNew("image.jpg", original, tag, DavCancellation()) {} }
+        assertEquals(8, tls.server.requestCount)
+
+        queueMove(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        assertThrows(java.io.IOException::class.java) { stage.publishNew("image.jpg", original, tag, DavCancellation()) {} }
+        assertEquals(12, tls.server.requestCount)
+        tls.server.enqueue(MockResponse().setResponseCode(404))
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", original.size).setHeader("ETag", tag))
+        tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+        assertEquals(tag, stage.readMoved("image.jpg", original, DavCancellation()))
+        val methods = List(15) { tls.server.takeRequest(2, TimeUnit.SECONDS)!!.method }
+        assertEquals(listOf("HEAD", "HEAD", "GET"), methods.takeLast(3))
+        assertEquals(3, methods.count { it == "MOVE" })
+    }
+
+    @Test fun nextcloudChunkCollectionBindsSelectedAccountDestinationAndLongByteOffsets() {
+        val transport = DavScriptTransport(BoundedHttpResponse(404), BoundedHttpResponse(201))
+        val id = java.util.UUID.fromString("6d73065c-3df4-4a5d-82e8-d46d95239189")
+        val size = 4_294_967_419L
+        val upload = client(transport).nextcloudOriginalUpload(listOf("Video sets"), id, size) {}
+        val uploadRoot = "$base/remote.php/dav/uploads/person/magnolie-original-$id/"
+        val target = "$base/remote.php/dav/files/person/Video%20sets/.magnolie-upload-$id.stage"
+        assertEquals(513, upload.chunkCount)
+        assertEquals(DavClient.NextcloudChunk(URI(uploadRoot + "00001"), 0L, 8_388_608L), upload.chunk(1))
+        assertEquals(DavClient.NextcloudChunk(URI(uploadRoot + "00513"), 4_294_967_296L, 123L), upload.chunk(513))
+        expect("dav_chunk_changed") { upload.chunk(514) }
+        upload.start(DavCancellation()) { assertEquals(listOf("HEAD"), transport.requests.map { it.method }) }
+        val (head, create) = transport.requests
+        assertEquals(target, head.uri.toASCIIString())
+        assertEquals("MKCOL", create.method)
+        assertEquals(uploadRoot, create.uri.toASCIIString())
+        assertEquals(target, create.headers["Destination"])
+        assertEquals(size.toString(), create.headers["OC-Total-Length"])
+        assertEquals(head.headers["Authorization"], create.headers["Authorization"])
+    }
+
+    @Test fun nextcloudChunkCollectionDoesNotCreateAfterConflictOrCancellation() {
+        val id = java.util.UUID.randomUUID()
+        val occupied = DavScriptTransport(BoundedHttpResponse(200))
+        expect("dav_original_target_exists", 412) {
+            client(occupied).nextcloudOriginalUpload(emptyList(), id, 100) {}
+                .start(DavCancellation()) { fail("Occupied stage must not start a new collection") }
+        }
+        assertEquals(listOf("HEAD"), occupied.requests.map { it.method })
+        val canceled = DavScriptTransport(BoundedHttpResponse(404))
+        val cancellation = DavCancellation()
+        assertThrows(CancellationException::class.java) {
+            client(canceled).nextcloudOriginalUpload(emptyList(), id, 100) {}
+                .start(cancellation) { cancellation.cancel() }
+        }
+        assertEquals(listOf("HEAD"), canceled.requests.map { it.method })
+        expect("invalid_configuration") {
+            client(canceled, DavAccountType.GENERIC_DAV).nextcloudOriginalUpload(emptyList(), id, 100) {}
+        }
+        expect("dav_original_size_changed") {
+            client(canceled).nextcloudOriginalUpload(emptyList(), id, Long.MAX_VALUE) {}
+        }
+        assertEquals(1, canceled.requests.size)
+    }
+
+    @Test fun nextcloudChunkProofSkipsOnlyMatchingRetainedReceipts() {
+        val id = java.util.UUID.randomUUID()
+        val root = "/nextcloud/remote.php/dav/uploads/person/magnolie-original-$id/"
+        val collection = row(root, "<d:resourcetype><d:collection/></d:resourcetype>").replace("</d:response>",
+            "<d:propstat><d:prop><d:getetag/><d:getcontentlength/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response>")
+        val first = "<d:resourcetype/><d:getetag>\"first\"</d:getetag><d:getcontentlength>8388608</d:getcontentlength>"
+        val last = "<d:resourcetype/><d:getetag>\"last\"</d:getetag><d:getcontentlength>24</d:getcontentlength>"
+        val transport = DavScriptTransport(
+            xml(collection + row(".file", "<d:resourcetype/>") + row("00001", first)),
+            xml(row(root + "00003", last)))
+        val upload = client(transport).nextcloudOriginalUpload(listOf("Movies"), id, 16_777_240) {}
+        val receipt = DavClient.NextcloudChunkReceipt(8_388_608, "\"first\"")
+        assertEquals(listOf(2, 3), upload.missing(mapOf(1 to receipt), DavCancellation()))
+        assertEquals(DavClient.NextcloudChunkReceipt(24, "\"last\""), upload.receipt(3, DavCancellation()))
+        assertEquals(listOf("1", "0"), transport.requests.map { it.headers["Depth"] })
+        assertEquals(listOf(root, root + "00003"), transport.requests.map { it.uri.rawPath })
+        assertTrue(transport.requests.all { it.headers["Destination"] == upload.stage.toASCIIString() &&
+            it.headers["OC-Total-Length"] == "16777240" })
+    }
+
+    @Test fun nextcloudChunkProofRejectsUnownedWeakOrOutOfScopeRows() {
+        val id = java.util.UUID.randomUUID()
+        val root = "/nextcloud/remote.php/dav/uploads/person/magnolie-original-$id/"
+        val collection = row(root, "<d:resourcetype><d:collection/></d:resourcetype>")
+        val member = "<d:resourcetype/><d:getetag>\"first\"</d:getetag><d:getcontentlength>24</d:getcontentlength>"
+        val cases = listOf(
+            "dav_chunk_changed" to (collection + row("00001", member)),
+            "dav_chunk_changed" to (collection + row("00001", member.replace("\"first\"", "W/\"first\""))),
+            "partial_multistatus" to (collection + row("00001", member) + row(root + "%300001", member)),
+            "dav_folder_scope" to (collection + row("nested%2F00001", member)),
+            "dav_folder_scope" to (collection + row("/nextcloud/different/00001", member)),
+            "partial_multistatus" to row("00001", member)
+        )
+        for ((code, response) in cases) {
+            val transport = DavScriptTransport(xml(response))
+            val upload = client(transport).nextcloudOriginalUpload(emptyList(), id, 24) {}
+            expect(code) { upload.missing(emptyMap(), DavCancellation()) }
+        }
+    }
+
+    @Test fun nextcloudChunkPutRequiresOriginalBytesAndASeparateDepthZeroReceipt() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.NEXTCLOUD, transport)
+        val id = java.util.UUID.randomUUID()
+        val bytes = ByteArray(170_381) { (it * 31).toByte() }
+        val source = DavGenericUploadStage.Original.capture({}) { read -> bytes.inputStream().use(read) }
+        val upload = client.nextcloudOriginalUpload(listOf("Video sets"), id, 8_388_608 + source.size) {}
+        val member = "/account/remote.php/dav/uploads/person/magnolie-original-$id/00002"
+        val tag = "\"chunk-two\""
+        val properties = "<d:resourcetype/><d:getetag>$tag</d:getetag><d:getcontentlength>${bytes.size}</d:getcontentlength>"
+        tls.server.enqueue(MockResponse().setResponseCode(201).setHeader("ETag", tag))
+        tls.server.enqueue(MockResponse().setResponseCode(207).setBody(xml(row(member, properties)).body.decodeToString()))
+        var acknowledged = false
+        val confirmed = upload.putChunk(2, source, DavCancellation(), beforePut = {
+            assertEquals(0, tls.server.requestCount)
+        }, putAcknowledged = {
+            assertEquals(tag, it)
+            assertEquals(1, tls.server.requestCount)
+            acknowledged = true
+        })
+        assertTrue(acknowledged)
+        assertEquals(DavClient.NextcloudChunkReceipt(source.size, tag), confirmed)
+        val put = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+        val proof = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+        assertEquals(listOf("PUT", "PROPFIND"), listOf(put.method, proof.method))
+        assertEquals(listOf(member, member), listOf(put.path, proof.path))
+        assertArrayEquals(bytes, put.body.readByteArray())
+        assertEquals("*", put.getHeader("If-None-Match"))
+        assertEquals("0", proof.getHeader("Depth"))
+        for (request in listOf(put, proof)) {
+            assertEquals(upload.stage.toASCIIString(), request.getHeader("Destination"))
+            assertEquals((8_388_608 + source.size).toString(), request.getHeader("OC-Total-Length"))
+        }
+    }
+
+    @Test fun nextcloudChunkDoesNotReturnAReceiptAfterLostPutOrChangedProof() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.NEXTCLOUD, transport)
+        val source = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val upload = client.nextcloudOriginalUpload(emptyList(), java.util.UUID.randomUUID(), source.size) {}
+        tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        assertThrows(java.io.IOException::class.java) {
+            upload.putChunk(1, source, DavCancellation(), {}, { fail("A lost PUT reply cannot acknowledge the bytes") })
+        }
+        assertEquals(1, tls.server.requestCount)
+
+        val originalTag = "\"put-version\""
+        val changedTag = "\"other-version\""
+        val properties = "<d:resourcetype/><d:getetag>$changedTag</d:getetag><d:getcontentlength>${source.size}</d:getcontentlength>"
+        tls.server.enqueue(MockResponse().setResponseCode(201).setHeader("ETag", originalTag))
+        tls.server.enqueue(MockResponse().setResponseCode(207)
+            .setBody(xml(row(upload.chunk(1).href.rawPath, properties)).body.decodeToString()))
+        expect("dav_chunk_changed") {
+            upload.putChunk(1, source, DavCancellation(), {}, { assertEquals(originalTag, it) })
+        }
+        assertEquals(3, tls.server.requestCount)
+    }
+
+    @Test fun originalListsSelectTypedDirectMembersUnderEitherDavRoot() {
+        val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        val file = "<d:resourcetype/>"
+        for (type in DavAccountType.entries) TlsFixture().use { tls ->
+            val root = if (type == DavAccountType.NEXTCLOUD) "/account/remote.php/dav/files/person/" else "/account/"
+            val path = root + "Camera/"
+            val listing = xml(row(path, collection) + row(path + "a%20(1).JPG", file) +
+                row("v.mp4", file) + row(path + "child/", collection) + row(".magnolie-upload-abc.JPG", file))
+            val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", type, tls.transport())
+            for ((direction, expected) in listOf(
+                DavOriginalsDirection.PHOTO_DOWNLOAD to "a (1).JPG", DavOriginalsDirection.VIDEO_DOWNLOAD to "v.mp4"
+            )) {
+                tls.server.enqueue(MockResponse().setResponseCode(207).setBody(listing.body.decodeToString()))
+                val member = client.listOriginals(listOf("Camera"), direction, DavCancellation()).single()
+                assertEquals(expected, member.name)
+                assertEquals(path + if (expected.endsWith(".mp4")) "v.mp4" else "a%20(1).JPG", member.href.rawPath)
+                val request = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+                assertEquals(path, request.path)
+                assertEquals("1", request.getHeader("Depth"))
+                assertEquals("PROPFIND", request.method)
+            }
+        }
+    }
+
+    @Test fun originalListsDoNotTurnScopeErrorsOrPartialMultistatusIntoAnEmptyFolder() {
+        val root = "/nextcloud/Camera/"
+        val folder = row(root, "<d:resourcetype><d:collection/></d:resourcetype>")
+        val file = "<d:resourcetype/>"
+        val malformed = listOf(
+            "partial_multistatus" to row(root + "a.jpg", file),
+            "partial_multistatus" to (folder + folder),
+            "partial_multistatus" to (folder + row("a.jpg", file) + row("%61.jpg", file)),
+            "partial_multistatus" to (folder + row("a.jpg", "")),
+            "partial_multistatus" to (folder + row("a.jpg", file, "403 Forbidden")),
+            "dav_folder_scope" to (folder + row(root + "nested/a.jpg", file)),
+            "dav_folder_scope" to (folder + row(root + "nested%2Fa.jpg", file)),
+            "dav_folder_scope" to (folder + row(root + "nested/../a.jpg", file)),
+            "dav_folder_scope" to (folder + row(root + "nested/%2e%2e/a.jpg", file)),
+            "dav_folder_scope" to (folder + row("/nextcloud/Camera2/a.jpg", file)),
+            "dav_origin_rejected" to (folder + row("https://else.example$root" + "a.jpg", file))
+        )
+        val transport = DavScriptTransport(*malformed.map { xml(it.second) }.toTypedArray())
+        val client = client(transport, DavAccountType.GENERIC_DAV)
+        for ((code, _) in malformed) expect(code) {
+            client.listOriginals(listOf("Camera"), DavOriginalsDirection.PHOTO_DOWNLOAD, DavCancellation())
+        }
+    }
+
+    @Test fun tlsOriginalReadsJoinExactRangesForNextcloudAndGenericDav() {
+        for (type in DavAccountType.entries) TlsFixture().use { tls ->
+            val transport = tls.transport()
+            val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", type, transport)
+            val source = client.originalsDownload(listOf("Photo sets"), "original.jpg", transport) {}
+            val tag = "\"fixture-etag\""
+            val bytes = ByteArray(170_381) { (it * 31).toByte() }
+            val offset = 67_821
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", tag))
+            val version = source.head(DavCancellation())
+            assertEquals(bytes.size.toLong(), version.size)
+            assertEquals(tag, version.strongETag)
+            val head = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+            val path = if (type == DavAccountType.NEXTCLOUD) "/account/remote.php/dav/files/person/" else "/account/"
+            assertEquals(path + "Photo%20sets/original.jpg", head.path)
+            assertEquals("HEAD", head.method)
+            assertEquals("identity", head.getHeader("Accept-Encoding"))
+            assertTrue(head.getHeader("Authorization")!!.startsWith("Basic "))
+
+            tls.server.enqueue(MockResponse().setResponseCode(206).setHeader("ETag", tag)
+                .setHeader("Content-Range", "bytes $offset-${bytes.lastIndex}/${bytes.size}")
+                .setBody(okio.Buffer().write(bytes, offset, bytes.size - offset)))
+            val stage = java.io.ByteArrayOutputStream().apply { write(bytes, 0, offset) }
+            assertEquals((bytes.size - offset).toLong(), source.copy(version, offset.toLong(), stage, DavCancellation()))
+            assertArrayEquals(bytes, stage.toByteArray())
+            val request = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
+            assertEquals(head.path, request.path)
+            assertEquals("bytes=$offset-", request.getHeader("Range"))
+            assertEquals(tag, request.getHeader("If-Range"))
+            assertEquals(tag, request.getHeader("If-Match"))
+        }
+    }
+
+    @Test fun originalReadsRejectWeakResumeWrongRangeAndEncodingBeforeWritingAStage() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val source = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+            .originalsDownload(emptyList(), "original.jpg", transport) {}
+        val stage = java.io.ByteArrayOutputStream()
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", 5).setHeader("ETag", "W/\"weak\""))
+        val weak = source.head(DavCancellation())
+        assertNull(weak.strongETag)
+        expect("dav_original_range_changed") { source.copy(weak, 2, stage, DavCancellation()) }
+        assertEquals(1, tls.server.requestCount)
+
+        tls.server.enqueue(MockResponse().setBody("abcde"))
+        assertEquals(5L, source.copy(weak, 0, stage, DavCancellation()))
+        assertArrayEquals("abcde".toByteArray(), stage.toByteArray())
+        stage.reset()
+        val tag = "\"current\""
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", 5).setHeader("ETag", tag))
+        val current = source.head(DavCancellation())
+        for ((code, reply) in listOf(
+            "dav_original_range_changed" to MockResponse().setResponseCode(206).setBody("cde")
+                .setHeader("ETag", tag).setHeader("Content-Range", "bytes 1-3/5"),
+            "dav_original_encoding" to MockResponse().setResponseCode(206).setBody("cde")
+                .setHeader("ETag", tag).setHeader("Content-Range", "bytes 2-4/5").setHeader("Content-Encoding", "gzip"),
+            "dav_original_changed" to MockResponse().setResponseCode(206).setBody("cde")
+                .setHeader("ETag", "\"changed\"").setHeader("Content-Range", "bytes 2-4/5"),
+            "dav_original_range_changed" to MockResponse().setResponseCode(307).setHeader("Location", "https://evil.example/bytes")
+        )) {
+            tls.server.enqueue(reply)
+            expect(code) { source.copy(current, 2, stage, DavCancellation()) }
+            assertEquals(0, stage.size())
+        }
+        assertEquals(7, tls.server.requestCount)
     }
 
     @Test fun realTlsTransportSendsDavMethodsAndReturnsRedirectWithoutFollowing() {

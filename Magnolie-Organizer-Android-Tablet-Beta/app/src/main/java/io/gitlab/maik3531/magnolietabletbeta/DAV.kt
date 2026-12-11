@@ -71,6 +71,55 @@ class OkHttpBoundedTransport internal constructor(client: okhttp3.OkHttpClient) 
         .writeTimeout(60, TimeUnit.SECONDS).callTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    internal fun <T> originalResponse(uri: URI, method: String, headers: Map<String, String>,
+        cancellation: DavCancellation, requireCurrent: () -> Unit,
+        body: okhttp3.RequestBody? = null, consume: (okhttp3.Response) -> T): T {
+        cancellation.check()
+        requireCurrent()
+        requireHttps(uri, allowQuery = false)
+        require(if (body == null) method in setOf("HEAD", "GET", "MOVE") else method == "PUT" && body.isOneShot())
+        // A one-shot empty body prevents OkHttp from replaying a MOVE on
+        // HTTP replies such as 503 with Retry-After: 0.
+        val originalBody = if (method == "MOVE") object : okhttp3.RequestBody() {
+            override fun contentType(): okhttp3.MediaType? = null
+            override fun contentLength() = 0L
+            override fun isOneShot() = true
+            override fun writeTo(sink: okio.BufferedSink) = Unit
+        } else body
+        val request = okhttp3.Request.Builder().url(uri.toASCIIString()).method(method, originalBody)
+        for ((key, value) in headers) request.header(key, value)
+        request.header("Accept-Encoding", "identity")
+        val original = request.build()
+        val call = client.newCall(original)
+        // Progressing original bytes are not bound to the metadata deadline.
+        // Connect, read and write inactivity and explicit cancellation remain bounded.
+        if (method == "GET" || method == "PUT") call.timeout().clearTimeout()
+        val unregister = cancellation.register { call.cancel() }
+        try {
+            return call.execute().use { response ->
+                cancellation.check()
+                requireCurrent()
+                if (response.request.url != original.url) throw DavException("dav_origin_rejected")
+                val result = consume(response)
+                cancellation.check()
+                requireCurrent()
+                result
+            }
+        } catch (error: java.io.InterruptedIOException) {
+            cancellation.check()
+            throw DavException("timeout")
+        } catch (error: java.net.ProtocolException) {
+            cancellation.check()
+            throw DavException("incomplete_response")
+        } catch (error: Exception) {
+            // A guard or input/output failure may stop streaming before OkHttp
+            // sees the declared body end. Abort that call as well.
+            call.cancel()
+            cancellation.check()
+            throw error
+        } finally { unregister() }
+    }
+
     override fun send(request: BoundedHttpRequest, cancellation: DavCancellation): BoundedHttpResponse {
         cancellation.check()
         requireHttps(request.uri, allowQuery = true)
@@ -189,23 +238,254 @@ class DavClient(
         return DavXml.rows(response.body, strict = false) to finalUri
     }
 
-    internal fun verifyFileRoot(cancellation: DavCancellation) {
+    private fun fileCollectionUri(components: List<String>): URI {
+        val relative = encodedFileFolder(components)
         val path = if (accountType == DavAccountType.NEXTCLOUD) {
             if (username in setOf(".", "..") || username.any { it == '/' || it == '\\' })
                 throw DavException("invalid_configuration")
             "/remote.php/dav/files/${encodeSegment(username)}/"
         } else "/"
-        val root = sameOrigin(server.toASCIIString() + path)
-        val body = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
-        val (response, _) = request("PROPFIND", root, body.toByteArray(Charsets.UTF_8),
-            mapOf("Depth" to "0", "Content-Type" to "application/xml; charset=utf-8"),
-            expected = setOf(207), cancellation = cancellation, allowRedirect = false)
-        val row = DavXml.rows(response.body, strict = true, exactFileRoot = true).single()
-        val href = sameOrigin(row.href, root).toASCIIString()
+        return sameOrigin(server.toASCIIString() + path + if (relative.isEmpty()) "" else "$relative/")
+    }
+
+    internal fun originalsDownload(components: List<String>, name: String, streaming: OkHttpBoundedTransport,
+        selectionId: String? = null, requireCurrent: () -> Unit): DavOriginalDownload {
+        val path = encodedFileFolder(listOf(name))
+        return originalsDownload(sameOrigin(fileCollectionUri(components).toASCIIString() + path), streaming,
+            selectionId, requireCurrent)
+    }
+
+    internal fun originalsDownload(uri: URI, streaming: OkHttpBoundedTransport,
+        selectionId: String?, requireCurrent: () -> Unit): DavOriginalDownload {
+        val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
+        return DavOriginalDownload(sameOrigin(uri.toASCIIString()), authorization, streaming, requireCurrent, selectionId)
+    }
+
+    internal fun genericUploadStage(components: List<String>, uploadId: java.util.UUID, streaming: OkHttpBoundedTransport,
+                                   requireCurrent: () -> Unit): DavGenericUploadStage {
+        if (accountType != DavAccountType.GENERIC_DAV) throw DavException("invalid_configuration")
+        val uri = sameOrigin(fileCollectionUri(components).toASCIIString() + ".magnolie-upload-$uploadId.part")
+        val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
+        return DavGenericUploadStage(uri, authorization, streaming, requireCurrent)
+    }
+
+    internal fun nextcloudOriginalUpload(components: List<String>, uploadId: java.util.UUID, size: Long,
+                                         requireCurrent: () -> Unit): NextcloudOriginalUpload {
+        if (accountType != DavAccountType.NEXTCLOUD) throw DavException("invalid_configuration")
+        if (size !in 1..NEXTCLOUD_CHUNK_BYTES * (LIST_LIMIT - 3L)) throw DavException("dav_original_size_changed")
+        val selected = fileCollectionUri(components)
+        val stage = sameOrigin(selected.toASCIIString() + ".magnolie-upload-$uploadId.stage")
+        val collection = sameOrigin(server.toASCIIString() +
+            "/remote.php/dav/uploads/${encodeSegment(username)}/magnolie-original-$uploadId/")
+        return NextcloudOriginalUpload(collection, stage, size, requireCurrent)
+    }
+
+    internal data class NextcloudChunk(val href: URI, val offset: Long, val size: Long)
+    internal data class NextcloudChunkReceipt(val size: Long, val etag: String)
+
+    internal inner class NextcloudOriginalUpload(
+        private val collection: URI, val stage: URI, private val size: Long, private val requireCurrent: () -> Unit,
+    ) {
+        private val headers = mapOf("Destination" to stage.toASCIIString(), "OC-Total-Length" to size.toString())
+        private val authorization get() = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
+        val chunkCount = ((size - 1) / NEXTCLOUD_CHUNK_BYTES + 1).toInt()
+
+        fun chunk(number: Int): NextcloudChunk {
+            if (number !in 1..chunkCount) throw DavException("dav_chunk_changed")
+            val offset = (number - 1) * NEXTCLOUD_CHUNK_BYTES
+            return NextcloudChunk(collection.resolve(number.toString().padStart(5, '0')), offset,
+                minOf(NEXTCLOUD_CHUNK_BYTES, size - offset))
+        }
+
+        fun start(cancellation: DavCancellation, beforeCreate: () -> Unit) {
+            cancellation.check()
+            requireCurrent()
+            val existing = request("HEAD", stage, expected = setOf(200, 404),
+                cancellation = cancellation, allowRedirect = false).first
+            if (existing.status != 404) throw DavException("dav_original_target_exists", 412)
+            requireCurrent()
+            beforeCreate()
+            cancellation.check()
+            requireCurrent()
+            request("MKCOL", collection, headers = headers, expected = setOf(201),
+                cancellation = cancellation, allowRedirect = false)
+            requireCurrent()
+        }
+
+        fun receipt(number: Int, cancellation: DavCancellation): NextcloudChunkReceipt =
+            observe(number, cancellation).getValue(number)
+
+        fun putChunk(number: Int, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
+                     beforePut: () -> Unit, putAcknowledged: (String?) -> Unit): NextcloudChunkReceipt {
+            val chunk = chunk(number)
+            if (original.size != chunk.size) throw DavException("dav_original_size_changed")
+            val streaming = transport as? OkHttpBoundedTransport ?: throw DavException("dav_stream_unavailable")
+            cancellation.check()
+            requireCurrent()
+            beforePut()
+            val tag = streaming.originalResponse(chunk.href, "PUT",
+                headers + mapOf("Authorization" to authorization, "If-None-Match" to "*"), cancellation, requireCurrent,
+                original.requestBody(cancellation, requireCurrent)) { response ->
+                if (response.code != 201) throw DavException("dav_chunk_put_rejected", response.code)
+                response.headers.values("ETag").singleOrNull()?.takeIf(DavOriginalDownload::isStrongETag)
+            }
+            putAcknowledged(tag)
+            val confirmed = receipt(number, cancellation)
+            if (tag != null && confirmed.etag != tag) throw DavException("dav_chunk_changed")
+            return confirmed
+        }
+
+        fun missing(retained: Map<Int, NextcloudChunkReceipt>, cancellation: DavCancellation): List<Int> {
+            for ((number, receipt) in retained) {
+                if (chunk(number).size != receipt.size || !DavOriginalDownload.isStrongETag(receipt.etag))
+                    throw DavException("dav_chunk_changed")
+            }
+            val observed = observe(null, cancellation)
+            if (observed.any { (number, receipt) -> retained[number] != receipt }) throw DavException("dav_chunk_changed")
+            return (1..chunkCount).filterNot(observed::containsKey)
+        }
+
+        fun assemble(retained: Map<Int, NextcloudChunkReceipt>, original: DavGenericUploadStage.Original,
+                     cancellation: DavCancellation, beforeMove: () -> Unit, moveAcknowledged: () -> Unit): String {
+            if (original.size != size) throw DavException("dav_original_size_changed")
+            val streaming = transport as? OkHttpBoundedTransport ?: throw DavException("dav_stream_unavailable")
+            cancellation.check()
+            requireCurrent()
+            val target = request("HEAD", stage, expected = setOf(200, 404),
+                cancellation = cancellation, allowRedirect = false).first
+            if (target.status != 404) throw DavException("dav_original_target_exists", 412)
+            if (missing(retained, cancellation).isNotEmpty()) throw DavException("dav_chunk_incomplete")
+            cancellation.check()
+            requireCurrent()
+            beforeMove()
+            streaming.originalResponse(collection.resolve(".file"), "MOVE",
+                headers + mapOf("Authorization" to authorization, "Overwrite" to "F"), cancellation, requireCurrent) { response ->
+                if (response.code != 201) throw DavException("dav_original_move_rejected", response.code)
+            }
+            moveAcknowledged()
+            return assemblyStage().verify(original, cancellation)
+        }
+
+        fun readAssembly(original: DavGenericUploadStage.Original, cancellation: DavCancellation): String {
+            if (original.size != size) throw DavException("dav_original_size_changed")
+            return assemblyStage().verify(original, cancellation)
+        }
+
+        fun assemblyStage(): DavGenericUploadStage {
+            val streaming = transport as? OkHttpBoundedTransport ?: throw DavException("dav_stream_unavailable")
+            return DavGenericUploadStage(stage, authorization, streaming, requireCurrent)
+        }
+
+        private fun observe(number: Int?, cancellation: DavCancellation): Map<Int, NextcloudChunkReceipt> {
+            cancellation.check()
+            requireCurrent()
+            val href = number?.let { chunk(it).href } ?: collection
+            val body = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:getetag/></d:prop></d:propfind>"
+            val (response, _) = request("PROPFIND", href, body.toByteArray(Charsets.UTF_8), headers + mapOf(
+                "Depth" to if (number == null) "1" else "0", "Content-Type" to "application/xml; charset=utf-8"),
+                limit = NEXTCLOUD_CHUNK_LIST_LIMIT, expected = setOf(207), cancellation = cancellation, allowRedirect = false)
+            val root = normalizeFileEscapes(collection.rawPath)
+            val seen = mutableSetOf<String>()
+            val confirmed = mutableMapOf<Int, NextcloudChunkReceipt>()
+            for (row in DavXml.rows(response.body, strict = true, exactFileRows = true, allowMissingProperties = true)) {
+                cancellation.check()
+                val target = normalizeFileEscapes(scopedFileHref(row.href, collection).rawPath)
+                val type = row.properties["$DAV|resourcetype"]
+                if (target == root || target == root.removeSuffix("/")) {
+                    if (number != null || !seen.add("") || type?.child(DAV, "collection") == null)
+                        throw DavException("partial_multistatus")
+                    continue
+                }
+                if (!target.startsWith(root)) throw DavException("dav_folder_scope")
+                val member = target.removePrefix(root)
+                if (!seen.add(member)) throw DavException("partial_multistatus")
+                if (number == null && member in setOf(".file", ".target")) continue
+                val index = member.takeIf { it.matches(Regex("[0-9]{5}")) }?.toInt()
+                    ?: throw DavException("dav_folder_scope")
+                if (number != null && number != index) throw DavException("partial_multistatus")
+                val expected = chunk(index).size
+                if (type?.children?.isEmpty() != true || row.properties["$DAV|getcontentlength"]?.text != expected.toString())
+                    throw DavException("dav_chunk_changed")
+                val tag = row.properties["$DAV|getetag"]?.text?.takeIf(DavOriginalDownload::isStrongETag)
+                    ?: throw DavException("dav_chunk_changed")
+                confirmed[index] = NextcloudChunkReceipt(expected, tag)
+            }
+            if (number == null && "" !in seen || number != null && confirmed.keys != setOf(number))
+                throw DavException("partial_multistatus")
+            requireCurrent()
+            return confirmed
+        }
+    }
+
+    internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {
+        val folder = fileCollectionUri(components)
+        val row = fileCollectionRows(folder, "0", cancellation).singleOrNull() ?: throw DavException("invalid_response")
+        val href = sameOrigin(row.href, folder).toASCIIString()
         val type = row.properties["$DAV|resourcetype"]
-        if (href !in setOf(root.toASCIIString(), root.toASCIIString().removeSuffix("/")) ||
+        if (href !in setOf(folder.toASCIIString(), folder.toASCIIString().removeSuffix("/")) ||
             type?.children?.singleOrNull()?.key != "$DAV|collection")
             throw DavException("invalid_response")
+        return folder
+    }
+
+    internal data class OriginalMember(val name: String, val href: URI)
+
+    internal fun listOriginals(components: List<String>, direction: DavOriginalsDirection,
+                               cancellation: DavCancellation): List<OriginalMember> {
+        val folder = fileCollectionUri(components)
+        val root = normalizeFileEscapes(folder.rawPath)
+        val entries = mutableSetOf<String>()
+        val originals = mutableListOf<OriginalMember>()
+        var rootSeen = false
+        for (row in fileCollectionRows(folder, "1", cancellation)) {
+            cancellation.check()
+            val href = scopedFileHref(row.href, folder)
+            val scopedPath = normalizeFileEscapes(href.rawPath)
+            val type = row.properties["$DAV|resourcetype"] ?: throw DavException("partial_multistatus")
+            val isCollection = type.child(DAV, "collection") != null
+            if (scopedPath == root || scopedPath == root.removeSuffix("/")) {
+                if (!isCollection || rootSeen) throw DavException("partial_multistatus")
+                rootSeen = true
+                continue
+            }
+            if (!scopedPath.startsWith(root) || !href.path.startsWith(folder.path)) throw DavException("dav_folder_scope")
+            val tail = href.path.removePrefix(folder.path)
+            val name = if (isCollection) tail.removeSuffix("/") else tail
+            if (name.isEmpty() || '/' in name) throw DavException("dav_folder_scope")
+            if (!entries.add(name)) throw DavException("partial_multistatus")
+            if (!isCollection && type.children.isEmpty() && direction.acceptsOriginal(name)) {
+                encodedFileFolder(listOf(name))
+                originals.add(OriginalMember(name, href))
+            }
+        }
+        if (!rootSeen) throw DavException("partial_multistatus")
+        return originals.sortedBy { it.name }
+    }
+
+    private fun scopedFileHref(value: String, folder: URI): URI {
+        val parsed = try { URI(value) } catch (_: java.net.URISyntaxException) {
+            throw DavException("dav_folder_scope")
+        }
+        val path = parsed.path ?: throw DavException("dav_folder_scope")
+        if ("//" in path || path.count { it == '/' } != parsed.rawPath.count { it == '/' } ||
+            path.any { it == '\\' || it == '\uFFFD' || it < ' ' || it == '\u007f' } ||
+            path.split('/').any { it == "." || it == ".." })
+            throw DavException("dav_folder_scope")
+        return sameOrigin(value, folder)
+    }
+
+    private fun normalizeFileEscapes(path: String): String = fileEscape.replace(path) { escape ->
+        val code = escape.value.substring(1).toInt(16)
+        if (code in 65..90 || code in 97..122 || code in 48..57 || code.toChar() in "-._~") code.toChar().toString()
+        else escape.value.uppercase(Locale.ROOT)
+    }
+
+    private fun fileCollectionRows(folder: URI, depth: String, cancellation: DavCancellation): List<DavRow> {
+        val body = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
+        val (response, _) = request("PROPFIND", folder, body.toByteArray(Charsets.UTF_8),
+            mapOf("Depth" to depth, "Content-Type" to "application/xml; charset=utf-8"),
+            expected = setOf(207), cancellation = cancellation, allowRedirect = false)
+        return DavXml.rows(response.body, strict = true, exactFileRows = true)
     }
 
     fun home(kind: DavKind, cancellation: DavCancellation = DavCancellation()): URI {
@@ -288,9 +568,12 @@ class DavClient(
         const val XML_LIMIT = 2 * 1024 * 1024
         const val ITEM_LIMIT = 42 * 1024 * 1024
         const val LIST_LIMIT = 10_000
+        private const val NEXTCLOUD_CHUNK_BYTES = 8L * 1024 * 1024
+        private const val NEXTCLOUD_CHUNK_LIST_LIMIT = 8 * 1024 * 1024
         private const val DAV = "DAV:"
         private const val CAL = "urn:ietf:params:xml:ns:caldav"
         private const val CARD = "urn:ietf:params:xml:ns:carddav"
+        private val fileEscape = Regex("%[0-9a-fA-F]{2}")
         fun sourceId(kind: DavKind, href: URI, accountType: DavAccountType = DavAccountType.NEXTCLOUD): String {
             val hash = MessageDigest.getInstance("SHA-256").digest(href.toASCIIString().toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
             return "${accountType.wireName}-${kind.wireName}:$hash"
@@ -306,6 +589,17 @@ class DavClient(
                 return URI("https://${authority(uri)}$path")
             } catch (error: Exception) { throw DavException("invalid_configuration") }
         }
+        internal fun encodedFileFolder(components: List<String>): String {
+            if (components.size > 32 || components.any { name ->
+                    name.isEmpty() || name.length > 4096 || name == "." || name == ".." || name.startsWith(".magnolie-upload-") ||
+                        name.any { it == '/' || it == '\\' || it < ' ' || it == '\u007f' } ||
+                        name.toByteArray(Charsets.UTF_8).toString(Charsets.UTF_8) != name
+                }) throw DavException("invalid_file_folder")
+            return components.joinToString("/") { encodeSegment(it) }.also {
+                if (it.length > 4096) throw DavException("invalid_file_folder")
+            }
+        }
+
         private fun encodeSegment(value: String): String = value.toByteArray(Charsets.UTF_8).joinToString("") { byte ->
             val int = byte.toInt() and 0xff
             if (int in 65..90 || int in 97..122 || int in 48..57 || int in listOf(45, 46, 95, 126)) int.toChar().toString() else "%%%02X".format(int)
@@ -360,7 +654,8 @@ private class DavNode(val key: String, val attributes: Map<String, String>) {
 }
 private class DavRow(val href: String, val properties: Map<String, DavNode>)
 private object DavXml {
-    fun rows(data: ByteArray, strict: Boolean, exactFileRoot: Boolean = false): List<DavRow> {
+    fun rows(data: ByteArray, strict: Boolean, exactFileRows: Boolean = false,
+             allowMissingProperties: Boolean = false): List<DavRow> {
         if (data.size > DavClient.ITEM_LIMIT) throw DavException("response_too_large")
         val text = try {
             Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(data)).toString()
@@ -388,25 +683,27 @@ private object DavXml {
         if (root.key != "DAV:|multistatus") throw DavException("partial_multistatus")
         val responses = root.children.filter { it.key == "DAV:|response" }
         if (responses.size > DavClient.LIST_LIMIT) throw DavException("response_too_large")
-        if (exactFileRoot && responses.size != 1) throw DavException("invalid_response")
         return responses.map { response ->
-            if (exactFileRoot && response.children.count { it.key == "DAV:|href" } != 1)
+            if (exactFileRows && response.children.count { it.key == "DAV:|href" } != 1)
                 throw DavException("invalid_response")
             val href = response.child("DAV:", "href")?.text.orEmpty()
             val status = response.child("DAV:", "status")?.text
             val propstats = response.children.filter { it.key == "DAV:|propstat" }
             if (strict && (href.isEmpty() || (status == null && propstats.isEmpty()) || (status != null && !success(status)))) throw DavException("partial_multistatus")
             val props = mutableMapOf<String, DavNode>()
+            val seen = if (exactFileRows) mutableSetOf<String>() else null
             for (propstat in propstats) {
-                if (!success(propstat.child("DAV:", "status")?.text.orEmpty())) {
-                    if (strict) throw DavException("partial_multistatus")
-                    continue
-                }
+                val propStatus = propstat.child("DAV:", "status")?.text.orEmpty()
                 val prop = propstat.child("DAV:", "prop")
                 if (prop == null) { if (strict) throw DavException("partial_multistatus"); continue }
+                if (seen != null && prop.children.any { !seen.add(it.key) }) throw DavException("invalid_response")
+                if (!success(propStatus)) {
+                    if (strict && !(allowMissingProperties && statusCode(propStatus) == "404"))
+                        throw DavException("partial_multistatus")
+                    continue
+                }
                 for (child in prop.children) {
-                    if (props.put(child.key, child) != null && exactFileRoot)
-                        throw DavException("invalid_response")
+                    props[child.key] = child
                 }
             }
             DavRow(href, props)
@@ -415,9 +712,10 @@ private object DavXml {
     private fun disableOptional(reader: XMLReader, name: String) {
         try { reader.setFeature(name, false) } catch (_: org.xml.sax.SAXNotRecognizedException) { } catch (_: org.xml.sax.SAXNotSupportedException) { }
     }
-    private fun success(status: String): Boolean {
+    private fun success(status: String): Boolean = statusCode(status) == "200"
+    private fun statusCode(status: String): String? {
         val parts = status.trim().split(Regex("\\s+"))
-        return parts.size >= 2 && parts[0].startsWith("HTTP/") && parts[1] == "200"
+        return if (parts.size >= 2 && parts[0].startsWith("HTTP/")) parts[1] else null
     }
     private class TreeHandler : DefaultHandler() {
         var root: DavNode? = null

@@ -151,16 +151,21 @@ def probe():
     return dict(version=24, request_id=str(uuid.uuid4()), nonce=secrets.token_hex(32), op='probe')
 
 
-def test_actual_encrypted_unsolicited_control_is_rejected_without_owner_or_persistence(connected, monkeypatch):
+@pytest.mark.parametrize(('offset', 'error'), [(0, 'not_granted'), (-3_600_000, 'expired'), (3_600_000, 'invalid_schema')])
+def test_actual_encrypted_unsolicited_control_is_rejected_without_owner_or_persistence(connected, monkeypatch, offset, error):
     service, peer, client = connected
     monkeypatch.setattr(service.store, 'remember_message', lambda *args: pytest.fail('webcam persisted'))
     monkeypatch.setattr(service.store, 'dedupe_result', lambda *args: pytest.fail('webcam replay lookup'))
-    message = client.request(probe())
+    message = service._webcam_control_message('device_status.request', probe())
+    message['created_ms'] += offset
+    message['expires_ms'] += offset
+    client.send(message)
     ack = client.receive()
-    assert ack == dict(type='ack', message_id=message['message_id'], status='rejected', error='not_granted')
+    assert ack == dict(type='ack', message_id=message['message_id'], status='rejected', error=error)
     assert service._native_webcam_owner is None and service._native_media_activity()['camera'] is False
     client.send(dict(type='ping', ping_id=str(uuid.uuid4()), sent_ms=phone.now_ms()))
     assert client.receive()['type'] == 'pong'
+    assert service.connections[peer['device_id']] is client.channel
 
 
 def test_signed_native_dispatch_negotiates_ephemeral_offer_prepared_and_ready_then_real_encrypted_av(connected):

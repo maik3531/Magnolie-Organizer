@@ -310,7 +310,8 @@ public final class DAVClient {
 
     private func request(_ method: String, url: URL, body: Data = Data(), headers: [String: String] = [:],
                          limit: Int = DAVClient.xmlLimit, expected: Set<Int>,
-                         validateDestination: ((String, URL?) throws -> Void)? = nil) async throws -> (BoundedHTTPResponse, URL) {
+                         validateDestination: ((String, URL?) throws -> Void)? = nil,
+                         allowRedirect: Bool = true) async throws -> (BoundedHTTPResponse, URL) {
         try validateDestination?(url.absoluteString, nil)
         var target = try sameOriginURL(url.absoluteString)
         var headers = headers
@@ -327,7 +328,7 @@ public final class DAVClient {
             guard (ProcessInfo.processInfo.systemUptime - started) <= timeout else { throw DAVError.timeout }
             guard response.body.count <= limit else { throw DAVError.responseTooLarge }
             if (300..<400).contains(response.status) {
-                guard attempt == 0, let location = response.headers["location"] else {
+                guard allowRedirect, attempt == 0, let location = response.headers["location"] else {
                     throw DAVError.httpStatus(response.status)
                 }
                 try validateDestination?(location, target)
@@ -351,6 +352,35 @@ public final class DAVClient {
         let (response, target) = try await request("PROPFIND", url: url, body: Data(body.utf8),
             headers: ["Depth": depth, "Content-Type": "application/xml; charset=utf-8"], expected: [207])
         return (try DAVXML.rows(response.body, strict: false), target)
+    }
+
+    func verifyFileRoot() async throws {
+        let path: String
+        if accountType == .nextcloud {
+            let segment = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+            guard username != ".", username != "..", !username.contains("/"), !username.contains("\\"),
+                  let user = username.addingPercentEncoding(withAllowedCharacters: segment) else {
+                throw DAVError.invalidConfiguration
+            }
+            path = "/remote.php/dav/files/\(user)/"
+        } else {
+            path = "/"
+        }
+        let root = try sameOriginURL(server.absoluteString + path)
+        let query = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
+        let (response, _) = try await request("PROPFIND", url: root, body: Data(query.utf8),
+            headers: ["Depth": "0", "Content-Type": "application/xml; charset=utf-8"], expected: [207], allowRedirect: false)
+        guard let row = try DAVXML.rows(response.body, strict: true, exactFileRoot: true).first,
+              let type = row.properties[Self.dav + "|resourcetype"], type.children.count == 1,
+              type.children.first?.key == Self.dav + "|collection" else {
+            throw DAVError.invalidResponse
+        }
+        let href = OpaqueUTF8Identity(try sameOriginURL(row.href, relativeTo: root).absoluteString)
+        let expected = root.absoluteString
+        let sansSlash = expected.hasSuffix("/") ? String(expected.dropLast()) : expected
+        guard href == OpaqueUTF8Identity(expected) || href == OpaqueUTF8Identity(sansSlash) else {
+            throw DAVError.invalidResponse
+        }
     }
 
     public func home(for kind: DAVKind) async throws -> URL {
@@ -600,7 +630,7 @@ private final class DAVXML: NSObject, XMLParserDelegate {
     private var failed = false
     private var nodes = 0
     private var textBytes = 0
-    static func rows(_ data: Data, strict: Bool) throws -> [DAVRow] {
+    static func rows(_ data: Data, strict: Bool, exactFileRoot: Bool = false) throws -> [DAVRow] {
         guard data.count <= DAVClient.itemLimit else { throw DAVError.responseTooLarge }
         // Only UTF-8 DAV XML is accepted. This also prevents alternate-encoding DTD bypasses.
         guard let text = String(data: data, encoding: .utf8), !text.contains("\0"),
@@ -615,8 +645,12 @@ private final class DAVXML: NSObject, XMLParserDelegate {
         guard root.key == "DAV:|multistatus" else { throw DAVError.partialMultistatus }
         let responses = root.children.filter { $0.key == "DAV:|response" }
         guard responses.count <= DAVClient.listLimit else { throw DAVError.responseTooLarge }
+        if exactFileRoot && responses.count != 1 { throw DAVError.invalidResponse }
         var rows: [DAVRow] = []
         for response in responses {
+            if exactFileRoot && response.children.filter({ $0.key == "DAV:|href" }).count != 1 {
+                throw DAVError.invalidResponse
+            }
             let href = response.child("DAV:", "href")?.text ?? ""
             let status = response.child("DAV:", "status")?.text
             let propstats = response.children.filter { $0.key == "DAV:|propstat" }
@@ -631,7 +665,11 @@ private final class DAVXML: NSObject, XMLParserDelegate {
                 guard let prop = propstat.child("DAV:", "prop") else {
                     if strict { throw DAVError.partialMultistatus }; continue
                 }
-                for child in prop.children { properties[child.key] = child }
+                for child in prop.children {
+                    if properties.updateValue(child, forKey: child.key) != nil && exactFileRoot {
+                        throw DAVError.invalidResponse
+                    }
+                }
             }
             rows.append(DAVRow(href: href, properties: properties))
         }

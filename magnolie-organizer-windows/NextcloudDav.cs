@@ -150,14 +150,56 @@ internal sealed class NextcloudDavClient : IDisposable
         if (snapshot.Revision != expectedRevision) return new(false, "conflict");
         if (snapshot.Settings?.DavActive != true || !snapshot.CredentialPresent) return new(false, "not_active");
         NextcloudDavSources? sources = null;
+        var fileCollection = false;
         var errorCode = "none";
-        try { sources = await ListSourcesAsync(cancellationToken).ConfigureAwait(false); }
+        try
+        {
+            try { sources = await ListSourcesAsync(cancellationToken).ConfigureAwait(false); }
+            catch (Exception error) when (error is DavServiceUnavailableException ||
+                error is HttpRequestException { StatusCode: HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed })
+            {
+                var context = settingsStore.Context(mailbox: false, expectedRevision: expectedRevision);
+                await VerifyFileRootAsync(context, cancellationToken).ConfigureAwait(false);
+                fileCollection = true;
+            }
+        }
         catch (OperationCanceledException) { errorCode = "timeout"; }
         catch (HttpRequestException error) { errorCode = error.StatusCode is { } status ? $"http_{(int)status}" : "network_error"; }
         catch (Exception) { errorCode = "native_operation_failed"; }
         if (settingsStore.ReadSnapshot().Revision != snapshot.Revision) return new(false, "conflict");
-        return new(true, "", snapshot.Revision, sources is not null, sources?.Error.Length > 0,
+        return new(true, "", snapshot.Revision, sources is not null || fileCollection, sources?.Error.Length > 0,
             sources?.Error.Length > 0 ? "partial_discovery" : errorCode, sources?.Calendars.Count ?? 0, sources?.AddressBooks.Count ?? 0);
+    }
+
+    private async Task VerifyFileRootAsync(NextcloudMailboxContext context, CancellationToken cancellationToken)
+    {
+        var path = "/";
+        if (context.Settings.AccountType == "nextcloud")
+        {
+            var user = context.Settings.User;
+            if (user is "." or ".." || user.IndexOfAny(['/', '\\']) >= 0)
+                throw new InvalidDataException("dav_original_file_root_not_confirmed");
+            path = "/remote.php/dav/files/" + Uri.EscapeDataString(user) + "/";
+        }
+        var folder = ServerUri(context, path);
+        using var request = Request(PropFind, folder, context);
+        request.Headers.TryAddWithoutValidation("Depth", "0");
+        request.Content = XmlContent("<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>");
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        EnsureSuccess(response);
+        if (response.StatusCode != HttpStatusCode.MultiStatus)
+            throw new InvalidDataException("dav_original_file_root_not_confirmed");
+        var xml = ParseXml(await ReadLimitedAsync(response, MaximumXmlBytes, cancellationToken).ConfigureAwait(false));
+        ValidateMultiStatus(xml);
+        XNamespace dav = "DAV:";
+        var rows = Responses(xml).Take(2).ToArray();
+        if (rows.Length != 1 || rows[0].Parent != xml.Root || rows[0].Elements(dav + "href").Count() != 1)
+            throw new InvalidDataException("dav_original_file_root_not_confirmed");
+        var href = ResolveDavHref(context, folder, DirectHref(rows[0])!).AbsoluteUri;
+        if ((href != folder.AbsoluteUri && href != folder.AbsoluteUri[..^1]) ||
+            SuccessfulProperties(rows[0]).SingleOrDefault(property => property.Name == dav + "resourcetype") is not { } type ||
+            type.Elements().Count() != 1 || type.Element(dav + "collection") is null)
+            throw new InvalidDataException("dav_original_file_root_not_confirmed");
     }
 
     internal async Task<IReadOnlyList<NextcloudDavObject>> ReadCalendarAsync(NextcloudDavSource source,

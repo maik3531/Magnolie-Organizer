@@ -61,6 +61,9 @@ class MainActivity : Activity() {
     private val accountNetwork = java.util.concurrent.Executors.newSingleThreadExecutor()
     @Volatile private var accountCancellation: DavCancellation? = null
     private fun cancelAccountDiscovery() { accountCancellation?.cancel(); accountCancellation = null }
+    private data class PendingDavTree(val document: DocumentRequests.Request, val request: DavAccountBridgeRequest,
+        val folder: DavAccountService.VerifiedOriginalsFolder, val cancellation: DavCancellation)
+    private var pendingDavTree: PendingDavTree? = null
     private val systemSourceWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
     @Volatile private var systemSourceControl: AndroidSystemSources.Control? = null
     @Volatile private var systemImportControl: AndroidSystemSources.Control? = null
@@ -222,7 +225,7 @@ class MainActivity : Activity() {
                 generation++; proxy = null; ready = false; startupReadyAtElapsed = 0L
                 documentSession = null; bootstrapStarted = false; restoreFenced = false
                 exporting = null; importToken = null; documentBusy = false
-                documentRequests.cancel()
+                clearDavTree()
                 startupMark(StartupPhase.PAGE_STARTED)
             }
             override fun onPageCommitVisible(view: WebView, url: String) { startupMark(StartupPhase.PAGE_VISIBLE) }
@@ -230,7 +233,7 @@ class MainActivity : Activity() {
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 cancelHolidayFetch(); cancelAccountDiscovery(); cancelSystemSources()
                 generation++; ready = false; startupReadyAtElapsed = 0L; proxy = null; documentSession = null
-                documentRequests.cancel(); view.destroy(); fatal(); return true
+                clearDavTree(); view.destroy(); fatal(); return true
             }
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -274,6 +277,8 @@ class MainActivity : Activity() {
         })
         startupMark(StartupPhase.LOAD_URL)
         web.loadUrl(START)
+        val app = applicationContext
+        AndroidStore.io.execute { AndroidDavUploadJobs.restore(app) }
     }
 
     @Suppress("DEPRECATION")
@@ -358,14 +363,102 @@ class MainActivity : Activity() {
 
     private fun accountFailure(command: String, requestId: String?, error: Exception, epoch: Int,
                                session: DocumentSession, cancellation: DavCancellation? = null) {
-        if (error is java.util.concurrent.CancellationException) return
+        if (error is java.util.concurrent.CancellationException || cancellation != null && accountCancellation !== cancellation) {
+            if (command == DavAccountBridgeRequest.FILE_GRANT)
+                accountReply(DavAccountBridgeRequest.callback(command), davTreeCancelled(requestId), epoch, session)
+            return
+        }
         // Never manufacture an empty provider snapshot to stand in for a failed read.
         AndroidStore.io.execute {
             if (!accountCurrent(epoch,session) || cancellation != null && accountCancellation !== cancellation) return@execute
             val code = DavAccountService.errorCode(error)
             val actual = try { AndroidDavAccounts.service(this).status() } catch (_: Exception) { null }
-            val payload = DavAccountBridgeRequest.failure(command,requestId,actual,code)
+            val payload = DavAccountBridgeRequest.failure(command, requestId, actual, code,
+                AndroidDavOriginalsTrees(contentResolver)::hasPermission)
             accountReply(DavAccountBridgeRequest.callback(command),payload,epoch,session,cancellation)
+        }
+    }
+
+    private fun davTreeCancelled(requestId: String?) = JSONObject().put("requestId", requestId).put("cancelled", true)
+
+    private fun davAccountPayload(status: DavAccountStatus, requestId: String? = null, persisted: Boolean? = null): JSONObject =
+        DavAccountBridgeRequest.accountPayload(status, requestId, persisted, AndroidDavOriginalsTrees(contentResolver)::hasPermission)
+
+    @Suppress("DEPRECATION")
+    private fun chooseDavTree(request: DavAccountBridgeRequest, folder: DavAccountService.VerifiedOriginalsFolder,
+                              epoch: Int, session: DocumentSession, cancellation: DavCancellation) {
+        runOnUiThread {
+            if (!accountCurrent(epoch, session)) return@runOnUiThread
+            if (accountCancellation !== cancellation) {
+                respond(request.callback, davTreeCancelled(request.requestId), epoch)
+                return@runOnUiThread
+            }
+            if (documentBusy) {
+                respond(request.callback, DavAccountBridgeRequest.failure(request.command, request.requestId, null, "document_busy"), epoch)
+                return@runOnUiThread
+            }
+            try {
+                val selection = documentRequests.begin(false, epoch, session, requestId = request.requestId, accountScoped = true)
+                pendingDavTree = PendingDavTree(selection, request, folder, cancellation)
+                documentBusy = true
+                startActivityForResult(AndroidDavOriginalsTrees(contentResolver).chooser(requireNotNull(request.direction)), selection.code)
+            } catch (_: Exception) {
+                clearDavTree()
+                respond(request.callback, DavAccountBridgeRequest.failure(request.command, request.requestId, null, "folder_chooser_unavailable"), epoch)
+            }
+        }
+    }
+
+    private fun clearDavTree() {
+        pendingDavTree = null
+        documentRequests.cancel()
+        documentBusy = false
+    }
+
+    private fun finishDavTree(selection: PendingDavTree, resultCode: Int, data: Intent?) {
+        val (document, request, folder, cancellation) = selection
+        if (resultCode != RESULT_OK || data?.data == null) {
+            clearDavTree()
+            if (accountCurrent(document.generation, document.session))
+                respond(request.callback, davTreeCancelled(request.requestId), document.generation)
+            return
+        }
+        AndroidStore.io.execute {
+            fun requireSelection() {
+                cancellation.check()
+                if (!accountCurrent(document.generation, document.session) || !documentRequests.isActive(document))
+                    throw java.util.concurrent.CancellationException()
+            }
+            var payload: JSONObject? = null
+            try {
+                requireSelection()
+                val service = AndroidDavAccounts.service(this)
+                val before = service.status()
+                if (before.revision != folder.revision) throw DavAccountException("conflict")
+                val trees = AndroidDavOriginalsTrees(contentResolver)
+                val direction = requireNotNull(request.direction)
+                val saved = trees.persist(data, direction, before.configuration?.originals.orEmpty(), cancellation) { tree, owned, current ->
+                    requireSelection()
+                    service.saveOriginalsFolder(folder, direction, tree, request.applyDeletions, owned) {
+                        requireSelection()
+                        current()
+                    }
+                }
+                AndroidDavUploadJobs.reconcile(applicationContext, saved)
+                trees.releaseRemoved(before.configuration?.originals.orEmpty(), saved.configuration?.originals.orEmpty())
+                payload = JSONObject().put("requestId", request.requestId).put("ok", true).put("status", davAccountPayload(saved))
+            } catch (_: java.util.concurrent.CancellationException) {
+                payload = davTreeCancelled(request.requestId)
+            }
+            catch (error: Exception) {
+                payload = DavAccountBridgeRequest.failure(request.command, request.requestId, null, DavAccountService.errorCode(error))
+            } finally {
+                runOnUiThread {
+                    if (pendingDavTree === selection) clearDavTree()
+                    if (payload != null && accountCurrent(document.generation, document.session))
+                        respond(request.callback, payload, document.generation)
+                }
+            }
         }
     }
 
@@ -375,34 +468,66 @@ class MainActivity : Activity() {
         val request = try { DavAccountBridgeRequest.parse(message) } catch (error: Exception) {
             accountFailure(command,requestId,error,epoch,session); return
         }
-        if (request.discovery || command == "baum_briefkasten_speichern") cancelAccountDiscovery()
+        if (request.discovery || command == "baum_briefkasten_speichern" || command == DavAccountBridgeRequest.FILE_GRANT)
+            cancelAccountDiscovery()
         val cancellation = if (request.discovery) DavCancellation().also { accountCancellation = it } else null
+        fun currentRequest(): Boolean {
+            if (!accountCurrent(epoch, session)) return false
+            if (cancellation == null || accountCancellation === cancellation) return true
+            if (command == DavAccountBridgeRequest.FILE_GRANT)
+                accountReply(request.callback, davTreeCancelled(requestId), epoch, session)
+            return false
+        }
         AndroidStore.io.execute {
-            if (!accountCurrent(epoch,session) || cancellation != null && accountCancellation !== cancellation) return@execute
+            if (!currentRequest()) return@execute
             try {
                 cancellation?.check()
                 // Keystore/configuration initialization and mutations never run on the UI thread.
                 val service = AndroidDavAccounts.service(this)
                 if (request.discovery) {
                     accountNetwork.execute accountDiscovery@{
-                        if (!accountCurrent(epoch,session) || accountCancellation !== cancellation) return@accountDiscovery
+                        if (!currentRequest()) return@accountDiscovery
                         try {
                             cancellation!!.check()
-                            val result = service.discover(requireNotNull(request.expectedRevision),cancellation)
-                            val payload = if (command == "baum_dav_pruefen")
-                                JSONObject(result.connectionTestPayload(requireNotNull(request.requestId)))
-                            else JSONObject(result.status.payload(request.requestId))
+                            val revision = requireNotNull(request.expectedRevision)
+                            if (command == DavAccountBridgeRequest.FILE_GRANT) {
+                                val folder = service.captureOriginalsFolder(revision, requireNotNull(request.remoteFolder), cancellation)
+                                chooseDavTree(request, folder, epoch, session, cancellation)
+                                return@accountDiscovery
+                            }
+                            val payload = if (command == DavAccountBridgeRequest.CHECK_FILE_FOLDER) {
+                                service.verifyOriginalsFolder(revision, requireNotNull(request.remoteFolder), cancellation)
+                                JSONObject().put("requestId", request.requestId).put("revision", revision)
+                                    .put("ok", true).put("verifiedCollection", true)
+                            } else {
+                                val result = service.discover(revision, cancellation)
+                                if (command == "baum_dav_pruefen")
+                                    JSONObject(result.connectionTestPayload(requireNotNull(request.requestId)))
+                                else davAccountPayload(result.status, request.requestId)
+                            }
                             accountReply(request.callback,payload,epoch,session,cancellation)
                         } catch (error: Exception) { accountFailure(command,request.requestId,error,epoch,session,cancellation) }
                     }
                 } else {
                     if (!accountCurrent(epoch,session)) return@execute
                     val payload = when (command) {
-                        "baum_briefkasten_speichern" -> JSONObject(service.save(requireNotNull(request.expectedRevision),
-                            requireNotNull(request.configuration),request.applicationPassword,request.clearPassword)
-                            .payload(request.requestId,true))
+                        "baum_briefkasten_speichern" -> {
+                            val before = service.status().configuration?.originals.orEmpty()
+                            val saved = service.save(requireNotNull(request.expectedRevision), requireNotNull(request.configuration),
+                                request.applicationPassword, request.clearPassword)
+                            AndroidDavUploadJobs.reconcile(applicationContext, saved)
+                            AndroidDavOriginalsTrees(contentResolver).releaseRemoved(before, saved.configuration?.originals.orEmpty())
+                            davAccountPayload(saved, request.requestId, true)
+                        }
+                        DavAccountBridgeRequest.FILE_GRANT -> {
+                            val before = service.status().configuration?.originals.orEmpty()
+                            val saved = service.revokeOriginalsFolder(requireNotNull(request.expectedRevision), requireNotNull(request.direction))
+                            AndroidDavUploadJobs.reconcile(applicationContext, saved)
+                            AndroidDavOriginalsTrees(contentResolver).releaseRemoved(before, saved.configuration?.originals.orEmpty())
+                            JSONObject().put("requestId", request.requestId).put("ok", true).put("status", davAccountPayload(saved))
+                        }
                         "eds_status" -> DavAccountBridgeRequest.sources(service.status(),request.requestId)
-                        else -> JSONObject(service.status().payload(request.requestId))
+                        else -> davAccountPayload(service.status(), request.requestId)
                     }
                     accountReply(request.callback,payload,epoch,session)
                 }
@@ -628,6 +753,13 @@ class MainActivity : Activity() {
         dialog.show()
     }
     private fun cancelDocument(requestIdOverride: String? = null) {
+        pendingDavTree?.let { tree ->
+            clearDavTree()
+            tree.cancellation.cancel()
+            if (accountCurrent(tree.document.generation, tree.document.session))
+                respond(tree.request.callback, davTreeCancelled(tree.request.requestId), tree.document.generation)
+            return
+        }
         runOnUiThread {
             if (restoreFenced) return@runOnUiThread
             val token = importToken; val session = documentSession
@@ -643,6 +775,17 @@ class MainActivity : Activity() {
     @Deprecated("Platform Activity result API is sufficient for this isolated host")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode,resultCode,data)
+        pendingDavTree?.takeIf { it.document.code == requestCode }?.let { tree ->
+            val document = documentRequests.take(requestCode, generation, documentSession)
+            if (document != null && document == tree.document && accountCurrent(document.generation, document.session))
+                finishDavTree(tree, resultCode, data)
+            else {
+                clearDavTree()
+                if (accountCurrent(tree.document.generation, tree.document.session))
+                    respond(tree.request.callback, davTreeCancelled(tree.request.requestId), tree.document.generation)
+            }
+            return
+        }
         val matched = documentRequests.matches(requestCode)
         val pendingRequest = if (matched) documentRequests.active() else null
         val selectedRequestId = pendingRequest?.requestId
@@ -950,7 +1093,7 @@ class MainActivity : Activity() {
     }
     override fun onDestroy() {
         cancelHolidayFetch(); cancelAccountDiscovery(); cancelSystemSources(); network.shutdownNow(); accountNetwork.shutdownNow(); systemSourceWorker.shutdownNow(); calendarImportWorker.shutdownNow()
-        generation++; ready=false; startupReadyAtElapsed=0L; proxy=null; documentSession=null; documentRequests.cancel()
+        generation++; ready=false; startupReadyAtElapsed=0L; proxy=null; documentSession=null; clearDavTree()
         val closingPrintViews = printViews.toList()
         printViews.clear()
         printing = false
