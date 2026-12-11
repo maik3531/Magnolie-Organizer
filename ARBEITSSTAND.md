@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Linux – passive Desktop-Vorprüfung für ScreenCast (#915)
+
+Auf Basis `5e26fde491e6b5efdcd1f961379e42376b857628` ergänzt der Zweig
+`work/915-desktop-preflight` den ausdrücklichen Aufruf
+`magnolie-organizer --desktop-screen-preflight [--json] [--mode monitor|window]`.
+Der Launcher prüft vor Profil-/GTK-Initialisierung das tatsächlich angebotene
+ScreenCast-Interface. Fehlender Bus, fehlendes Portal/Interface, Version,
+Quellmodus, Abfragefehler und Ownerwechsel werden getrennt gemeldet.
+Screenshot oder ein Desktopname begründen keine ScreenCast-Unterstützung.
+
+Lokal bestanden 20 Portaltests und sieben CLI-Subprozessfälle; die vier
+Linux-Paketlisten enthalten das neue Modul. Zehn echte isolierte D-Bus-Fälle
+sind wegen gesperrter Unix-Sockets lokal übersprungen und werden im gezielten
+PR-Workflow ohne erlaubte Skips verlangt. [Aufruf, Prüfumfang und Grenzen](magnolie-organizer/pruefungen/desktop-screen-preflight-915.md)
+sind dokumentiert. Die private Sender-UI wird nicht aktiviert. Echte
+Desktop-/Notes-Portalwahl, sichtbare Übertragung, STOP/Drain und der
+KWin-Zusatzmonitor bleiben in #915 offen; keine Paketfreigabe.
+
 ## macOS – Datei-WebDAV-Kontoprüfung (#973)
 
 Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,

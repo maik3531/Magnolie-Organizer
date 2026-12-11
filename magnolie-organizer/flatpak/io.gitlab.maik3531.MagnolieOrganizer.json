@@ -51,6 +51,7 @@
         "install -m 0644 bin/magnolie_desktop_screen_observer.py /app/bin/",
         "install -m 0644 bin/magnolie_desktop_screen_output.py /app/bin/",
         "install -m 0644 bin/magnolie_desktop_screen_portal.py /app/bin/",
+        "install -m 0644 bin/magnolie_desktop_screen_preflight.py /app/bin/",
         "install -m 0644 bin/magnolie_desktop_screen_run.py /app/bin/",
         "install -m 0644 bin/magnolie_desktop_screen_send.py /app/bin/",
         "install -m 0644 bin/magnolie_contact_notes_session.py /app/bin/",
