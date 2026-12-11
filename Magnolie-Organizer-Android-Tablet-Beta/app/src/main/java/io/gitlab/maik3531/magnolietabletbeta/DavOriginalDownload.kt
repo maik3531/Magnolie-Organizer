@@ -2,6 +2,7 @@ package io.gitlab.maik3531.magnolietabletbeta
 
 import java.io.OutputStream
 import java.net.URI
+import java.security.MessageDigest
 import okhttp3.Response
 
 /** Network boundary only. The caller owns an unpublished stage and must verify
@@ -11,6 +12,7 @@ internal class DavOriginalDownload(
     private val authorization: String,
     private val transport: OkHttpBoundedTransport,
     private val requireCurrent: () -> Unit,
+    private val selectionId: String?,
 ) {
     class Version internal constructor(internal val source: DavOriginalDownload, val size: Long, val strongETag: String?)
 
@@ -23,7 +25,7 @@ internal class DavOriginalDownload(
                 ?: throw DavException("dav_original_size_changed")
             val tags = response.headers.values("ETag")
             if (tags.size > 1) throw DavException("dav_original_changed")
-            Version(this, length, tags.singleOrNull()?.takeIf { strongETag.matches(it) })
+            Version(this, length, tags.singleOrNull()?.takeIf(::isStrongETag))
         }
 
     fun copy(version: Version, offset: Long, stage: OutputStream, cancellation: DavCancellation): Long {
@@ -64,13 +66,23 @@ internal class DavOriginalDownload(
         }
     }
 
+    internal fun checkCurrent() = requireCurrent()
+
+    internal val stageId: String get() {
+        val scope = selectionId?.takeIf { it.matches(Regex("[a-f0-9]{32}")) }
+            ?: throw DavException("invalid_originals_grant")
+        val bytes = "magnolie-tablet-original-download-v1\u0000$scope\u0000${uri.toASCIIString()}".toByteArray(Charsets.UTF_8)
+        return MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    }
+
     private fun identity(response: Response) {
         val values = response.headers.values("Content-Encoding")
         if (values.isNotEmpty() && (values.size != 1 || !values.single().equals("identity", ignoreCase = true)))
             throw DavException("dav_original_encoding")
     }
 
-    private companion object {
-        val strongETag = Regex("\"[\\x21\\x23-\\x7e\\x80-\\xff]*\"")
+    companion object {
+        private val strongETag = Regex("\"[\\x21\\x23-\\x7e\\x80-\\xff]*\"")
+        internal fun isStrongETag(tag: String) = tag.length <= 8192 && strongETag.matches(tag)
     }
 }

@@ -234,11 +234,11 @@ class DavClient(
     }
 
     internal fun originalsDownload(components: List<String>, name: String, streaming: OkHttpBoundedTransport,
-        requireCurrent: () -> Unit): DavOriginalDownload {
+        selectionId: String? = null, requireCurrent: () -> Unit): DavOriginalDownload {
         val path = encodedFileFolder(listOf(name))
         val uri = sameOrigin(fileCollectionUri(components).toASCIIString() + path)
         val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
-        return DavOriginalDownload(uri, authorization, streaming, requireCurrent)
+        return DavOriginalDownload(uri, authorization, streaming, requireCurrent, selectionId)
     }
 
     internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {

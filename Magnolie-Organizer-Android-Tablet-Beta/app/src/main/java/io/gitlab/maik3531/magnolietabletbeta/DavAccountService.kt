@@ -438,7 +438,7 @@ class DavAccountService(
         }
         requireCurrent()
         return DavClient(account.server, account.user, credential, account.accountType, streaming)
-            .originalsDownload(grant.remote, name, streaming, ::requireCurrent)
+            .originalsDownload(grant.remote, name, streaming, grant.id, ::requireCurrent)
     }
 
     private fun updateOriginals(
