@@ -41,7 +41,8 @@ jobs:
           $filters = @('Media events 937', 'Photo sync schedule', 'Device file channel metadata', 'Device file native transport')
           if ($IsWindows) {
             $filters += @('Windows deliberate mixed WLAN automatic', 'Windows original WLAN automatic PC',
-              'Collection producer', 'Device file automatic media', 'Windows original WLAN automatic fresh reader')
+              'Collection producer', 'Collection overlap guards',
+              'Device file automatic media', 'Windows original WLAN automatic fresh reader')
           }
           foreach ($filter in $filters) {
             dotnet tests/bin/Release/net8.0/CoreTests.dll $filter

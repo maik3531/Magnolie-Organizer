@@ -612,10 +612,10 @@ internal static class DeviceFileCollectionSourceTests
                 if (scenario != "unprepared") source.PrepareManifest();
                 if (scenario == "historical_source") source.Dispose();
                 var passType = typeof(TelefonConnection).GetNestedType("NativeCollectionMediaPass", System.Reflection.BindingFlags.NonPublic)!;
-                // Reflection does not supply the optional consent and root snapshot.
+                // Reflection requires the optional consent, root snapshot and change callback explicitly.
                 using var pass = (IDisposable)Activator.CreateInstance(passType, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
                     null, [f.Native.Store, f.Native.Peer.Id, "images", (Action)(() => { }), CancellationToken.None,
-                        scenario == "foreign_owner" ? new object() : f.Native.Connection, null, null], null)!;
+                        scenario == "foreign_owner" ? new object() : f.Native.Connection, null, null, null], null)!;
                 try
                 {
                     if (scenario == "unprepared") passType.GetMethod("AdmitMapping", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(pass, [source]);
