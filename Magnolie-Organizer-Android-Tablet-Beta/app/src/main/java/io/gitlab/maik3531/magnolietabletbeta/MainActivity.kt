@@ -382,7 +382,8 @@ class MainActivity : Activity() {
     private fun davTreeCancelled(requestId: String?) = JSONObject().put("requestId", requestId).put("cancelled", true)
 
     private fun davAccountPayload(status: DavAccountStatus, requestId: String? = null, persisted: Boolean? = null): JSONObject =
-        DavAccountBridgeRequest.accountPayload(status, requestId, persisted, AndroidDavOriginalsTrees(contentResolver)::hasPermission)
+        DavAccountBridgeRequest.accountPayload(status, requestId, persisted, AndroidDavOriginalsTrees(contentResolver)::hasPermission,
+            uploadScheduled = { direction, grant -> AndroidDavUploadJobs.isScheduled(applicationContext, direction, grant) })
 
     @Suppress("DEPRECATION")
     private fun chooseDavTree(request: DavAccountBridgeRequest, folder: DavAccountService.VerifiedOriginalsFolder,

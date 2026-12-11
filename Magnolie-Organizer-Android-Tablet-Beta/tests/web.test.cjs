@@ -343,7 +343,23 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   assert.ok(selectedPermissions.disabled);
   w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:repeatedPick.requestId,ok:true,status:account}});
   ok(!selectedPermissions.disabled && selectedPermissions.querySelector('[data-lane="photo_upload"] p').textContent==='Folder selected',
-    'unchanged successful folder selection re-enables all direction controls and retains the grant');
+     'unchanged successful folder selection re-enables all direction controls and retains the grant');
+  const withScheduledUploads={...account,uploadJobsAvailable:true,originals:{
+    ...account.originals,
+    photo_upload:{...account.originals.photo_upload,uploadScheduled:true},
+    video_upload:{remote:['Videos'],delete:false,permissionCurrent:false,uploadScheduled:true},
+    photo_download:{remote:['Photos'],delete:false,permissionCurrent:true,uploadScheduled:true}
+  }};
+  w.Tablet.receive({callback:'baumBriefkastenStatus',payload:withScheduledUploads});await wait();
+  const jobs=w.document.getElementById('dav-file-folder-grants');
+  ok(jobs.querySelector(':scope > p').textContent.startsWith('Download from the DAV folder:') &&
+     jobs.querySelector('[data-lane="photo_upload"] [role=status]')?.textContent==='Scheduled' &&
+     !jobs.querySelector('[data-lane="video_upload"] [role=status]') &&
+     !jobs.querySelector('[data-lane="photo_download"] [role=status]'),
+     'a confirmed native job is shown only in the permitted upload direction; downloads retain their availability notice');
+  w.Tablet.receive({callback:'baumBriefkastenStatus',payload:account});await wait();
+  ok(!w.document.querySelector('#dav-file-folder-grants [data-lane="photo_upload"] [role=status]'),
+     'an older native response without job evidence does not retain the scheduled label');
   discoveryError='Synthetic DAV discovery is unavailable';
   namedButton('Test connection').click();await wait();await wait();
   const connection=messages.filter(m=>m.cmd==='baum_briefkasten_pruefen').at(-1);

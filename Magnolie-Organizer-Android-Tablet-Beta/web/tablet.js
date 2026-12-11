@@ -121,7 +121,9 @@
     const title = document.createElement('legend');
     title.textContent = tr('Photo and video originals');
     const notice = document.createElement('p');
-    notice.textContent = tr('Folder permissions can be set up here. Original file transfer is not available yet.');
+    const uploadsAvailable = account.uploadJobsAvailable === true;
+    const unavailable = tr('Folder permissions can be set up here. Original file transfer is not available yet.');
+    notice.textContent = uploadsAvailable ? `${tr('Download from the DAV folder')}: ${unavailable}` : unavailable;
     const result = document.createElement('p');
     result.setAttribute('role','status');
     group.append(title,notice,result);
@@ -147,6 +149,10 @@
       deletionsLabel.append(deletions,document.createTextNode(tr('Apply deletions in this direction')));
       const permission = document.createElement('p');
       if (saved) permission.textContent = saved.permissionCurrent ? tr('Folder selected') : tr('Folder access is unavailable.');
+      const uploadState = document.createElement('p');
+      uploadState.setAttribute('role','status');
+      if (uploadsAvailable && lane.endsWith('_upload') && saved?.permissionCurrent === true && saved.uploadScheduled === true)
+        uploadState.textContent = tr('Scheduled');
       const doAction = action => {
         if (!loaded || blocked || replacement || state !== davGrant || state.requestId) return;
         if (action === 'select' && !savedDavAccountVisible(form, account)) {
@@ -164,6 +170,7 @@
           ...(action === 'select' ? {remote:davRemoteComponents(folder.value),delete:deletions.checked} : {})});
       };
       row.append(heading,folderLabel,deletionsLabel,permission,button(tr('Choose folder …'),()=>doAction('select')));
+      if (uploadState.textContent) row.append(uploadState);
       if (saved) row.append(button(tr('Revoke'),()=>doAction('revoke')));
       group.append(row);
     }
