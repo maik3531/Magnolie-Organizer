@@ -255,7 +255,7 @@ regulärer Schluss beim Erst- und Zweitstart nativ geprüft. Die gemeinsame
 Paketveröffentlichung wird separat in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113) verfolgt.
 [Paketabnahme in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810).
 
-## Android-Tablet – Datei-WebDAV-Kontoprüfung (#973)
+## Android-Tablet – Datei-WebDAV-Konto und Ordnerfreigaben (#973)
 
 Die vorhandene Kontoprüfung kann bei fehlendem CalDAV/CardDAV einen reinen
 Datei-WebDAV-Ordner erkennen. Sie verlangt eine genaue HTTPS-Ordnerantwort ohne
@@ -265,8 +265,14 @@ Antworten und vorhandene Kalender-/Kontakte-Pfade. In den Kontoeinstellungen
 lässt sich außerdem ein konkreter Serverordner lesend prüfen. Für diesen
 Test gelten dieselbe Kontorevision, die vorhandenen Zugangsdaten und die
 genaue HTTPS-Ordnerantwort. Geprüft sind 51 Tablet-JVM- und 213 Webchecks.
-Die Prüfung erteilt keine lokale Ordner- oder Medienfreigabe. Die native
-Ordnerauswahl, Originaltransfers und installierte Abnahme bleiben offen.
+Für jede Kombination aus Foto oder Video und Upload oder Download lässt sich
+ein eigener lokaler Ordner freigeben. Die App öffnet den Android-Ordnerdialog
+nach der Serverordnerprüfung und speichert die Auswahl nur mit dauerhaftem
+Leserecht, bei Downloads zusätzlich mit Schreibrecht. Beim Widerruf einer
+Richtung bleiben gemeinsam genutzte Rechte für die übrigen Richtungen erhalten.
+Geprüft sind 215 Webchecks, die Android-Kompilierung und 60 Android-JVM-Fälle.
+Die Abnahme mit einem echten Android-Dokumentanbieter, Originaltransfers und
+deren Löschabgleich stehen aus. [Prüfstand in #973](https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7627185296).
 
 ## Desktop-Kalender – #903
 
