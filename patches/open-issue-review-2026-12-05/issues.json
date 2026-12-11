@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+  "main": "bee6f1977d12f9ccd3a0316b0791e0e5ce70a93a",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -17,7 +17,7 @@
     },
     "verification_note": "17 GitHub-Releases/Assets und direkte Tagauflösung v2.0.34, v2.0.31, notes-v1.0.22 am 11.12.2026 erneut geprüft; offizielles F-Droid-Listing 1.0.21 erneut gelesen, genaue Quellbindung offen. Microsoft Store/Google Play nicht frisch verifiziert."
   },
-  "open_count": 115,
+  "open_count": 110,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -68,7 +68,12 @@
       245,
       269,
       330,
-      967
+      967,
+      968,
+      969,
+      970,
+      971,
+      972
     ]
   },
   "issues": [
@@ -252,21 +257,21 @@
       "number": 161,
       "title": "Schulferien: keine täglichen Erinnerungen, optional einmal pro Zeitraum",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/161",
-      "updated": "2026-12-10T08:11:54Z",
-      "comments": 9,
+      "updated": "2026-12-11T07:51:27Z",
+      "comments": 10,
       "priority": "P1",
-      "status": "Quellenpatch integriert; optionaler Einmalalarm ausdrücklich separat in Arbeit, Windows-Katalogregression weiterhin eigener reservierter Umfang.",
-      "next": "Einmalalarm und Windows-Kataloglieferung getrennt abwarten; nach Katalogkorrektur vollständiges Archivgate auf neuer Basis prüfen. Keine Parallelentwicklung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7517058484 | https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7540809229",
+      "status": "Einmalalarm aktiv separat reserviert; Windows-Katalogregression erneut im Archiv 48731364370 (155/157) berichtet, kein neuer Ursachenbefund.",
+      "next": "Reservierte Ferienlogik und Katalogkorrektur nicht doppeln; nach Übergabe Archivgate erneut prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7613844741",
       "history": {
         "category": "implementation_remaining",
         "patch": "PR #961 gemergt: 0ce0edada216b2c780882b58b12b6005061d2f80; main 70a604472e15420cc06be216391fb8e9c52ca368; identischer Git-Baum f755d70dab6bcedd1b5dc05aa8df3e8785b9f906; https://github.com/maik3531/Magnolie-Organizer/blob/0ce0edada216b2c780882b58b12b6005061d2f80/contracts/school-holiday-reminder-sources-161.md",
         "remaining": "Optionaler einmaliger Zeitraumalarm, Periodenidentität, Wiederimport/Datumsänderungen/Neustart; native Betriebssystemzustellung."
       },
-      "review_level": "Unabhängiger PR-/Git-Baumabgleich und CI-Rücklesen: 108 Tablet-Vertragstests + 5 synthetische SDK-Fälle; Storage/Windows-Update 2/2; GUI-Vorprüfung success, Windows-Archiv-/Baujob beim Abruf in_progress. Weitere Hosttests aus Fachübergabe, nicht selbst erneut ausgeführt. | Neuer Windows-Archivjob 148031368020 auf PR #963: 155/157, localization-completeness und web-smoke wegen sechs fehlender deutscher POT-Einträge; dritter beobachteter Lauf, keine neue Ursachenreproduktion. Transport/Installer übersprungen. | Weiterer Archivjob 148242309831 @ 116df45c: 155/157, nur dieselben zwei Katalog-Testprogramme rot. Kein konkurrierender Katalogpatch. | Archivgate 48318498199 / 148354329176 @ bb619a79 completed/failure: 155/157 Webprogramme, nur #161 localization-completeness und web-smoke (sechs fehlende Schlüssel); #964 Originaltest Exit 0, 3320 ms; GUI-Preflight success, kein Paketbau. Keine neue Ursachenreproduktion. Nur lesender Nachweis, keine konkurrierende Arbeit.",
+      "review_level": "Fachbericht frisch gelesen; nicht selbst ausgeführt, keine neue native Abnahme.",
       "ownership": "Einmalalarm in Arbeit (work/issue-161-holiday-once, 7579609907); getrennte Katalogreservierung 7536027673 weiterhin nicht als erledigt belegt.",
-      "review_date": "2026-12-09",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "review_date": "2026-12-11",
+      "review_main": "bee6f1977d12f9ccd3a0316b0791e0e5ce70a93a",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7579609907"
     },
@@ -1985,16 +1990,16 @@
       "number": 937,
       "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
-      "updated": "2026-12-11T06:35:55Z",
-      "comments": 30,
+      "updated": "2026-12-11T07:36:15Z",
+      "comments": 31,
       "priority": "P1",
-      "status": "Codex Windows V2 Watch-/Auto-Worker Teilnachweis; tatsächliche Notes→Windows-Dateikette fehlt",
-      "next": "Windows DPAPI/Katalog, V2-Medienlaufkette, Direct/Store-Abnahme; Codex-Reservierung respektieren.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/937#issuecomment-7612315393",
-      "review_level": "Private Codex-Hostprüfung 17606b159: typisierter Watch-Rahmen, READY/Sequenz/Widerruf, Hinweise zusammengefasst, ±1 h und sieben V1-Gruppen laut Bericht; nicht selbst ausgeführt.",
+      "status": "Codex aktiv: 36/36 Linux-V2-Quellbefehls-/Proof-Fälle laut Bericht, ±1 h und byteidentische Wiederholung im selben Reader; Windows/Notes-Gegenstücke vorbereitet, Build-/Native-Nachweis offen.",
+      "next": "Codex-Reservierung respektieren; tatsächlichen verschlüsselten Reply-Wiederholungstest und Windows/Notes-Nachweis abwarten.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/937#issuecomment-7613538268",
+      "review_level": "Fachbericht frisch gelesen; nicht selbst ausgeführt, keine neue native Abnahme.",
       "ownership": "Codex aktiv 7611698040; keine parallele Arbeit.",
-      "review_date": "2026-12-08",
-      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_date": "2026-12-11",
+      "review_main": "bee6f1977d12f9ccd3a0316b0791e0e5ce70a93a",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "history": {
         "patch": "undefinedPrivat 5393ff0c3 / c412e7f3a laut Codex; öffentliche Integration nicht bestätigt.",
@@ -2067,22 +2072,22 @@
       "number": 948,
       "title": "Windows x64: Shared-Web-Pakettest mcp-sync-run erreicht den erwarteten Commit nicht",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/948",
-      "updated": "2026-12-11T06:50:04Z",
-      "comments": 10,
+      "updated": "2026-12-11T07:52:17Z",
+      "comments": 11,
       "priority": "P1",
-      "status": "Testursache laut Codex reproduziert; PR #974 offen und mergeable=true/unstable, keine Paketabnahme",
-      "next": "PR #974 und CI prüfen; keine konkurrierende Implementierung; Windows-Paketlauf und installierte Abnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/948#issuecomment-7612594723",
+      "status": "PR #974: beide Archiv-Webkopien mcp-sync-run status=0, 599/599 CoreTests laut Fachbericht; Gesamtarchiv weiterhin 155/157 wegen #161. Keine installierte Abnahme.",
+      "next": "Archivgate nach unabhängiger Katalogkorrektur erneut prüfen; keine doppelte Arbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/948#issuecomment-7613860740",
       "history": {
         "category": "diagnosis_remaining",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/3fc4654598900e27ecd70ff8fad70845267d074e/patches/open-issue-review-2026-12-05/948-save-wait.patch | Archiv 48435141353 / 148771823919 @ be66fc7c: app/web PASS, shared-Web erneut AssertionError undefined == true, mcp-sync-run.js:108, Exit 1 (2521 ms). Testblob main/Review identisch 52f656acb0d600f7bce22867e6f73f86ae17a411. Ursache weiterhin offen; vorhandenen Prüfpatch nativ prüfen.",
         "remaining": "Integrierte CI-Ursachenprüfung und Paketgate; kein Produktpatch."
       },
-      "review_level": "Fremdbericht: 150 ms echte Prüfsumme nach SaveACK reproduziert unter Node 22/Bun 1.4.4, beobachteter Phasenwechsel statt fixer setImmediate-Runden, beide Layouts auf betroffenen/main-Ständen. PR head f59435b8b440106011163343a1ff44c6aec6335d.",
+      "review_level": "Fachbericht frisch gelesen; nicht selbst ausgeführt, keine neue native Abnahme.",
       "ownership": "Codex #948, 7612516062 / PR #974; keine parallele Arbeit.",
       "artifact_blob": "4d72585f19c1c7c0ccd7ff298a98020e342932b3",
-      "review_date": "2026-12-10",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "review_date": "2026-12-11",
+      "review_main": "bee6f1977d12f9ccd3a0316b0791e0e5ce70a93a",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/948#issuecomment-7573330723"
     },
@@ -2200,127 +2205,6 @@
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7573848911"
-    },
-    {
-      "number": 968,
-      "title": "Linux-Albumlauf-Abbruchtest: Reader-Mock liefert keine konkreten Fähigkeiten für den GUI-Bericht",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/968",
-      "updated": "2026-12-10T10:55:13Z",
-      "comments": 0,
-      "priority": "P2",
-      "status": "Neuer eigenständiger Testfixture-Befund #968; laut Codex auf unveränderter privater Basis und Integrationsstand reproduziert, kein installierter Produktfehler.",
-      "next": "Bei freier Zuständigkeit tatsächliche Reader-Capabilities-Fixture korrigieren (None oder konkrete gültige Projektion); danach ursprünglichen Drain-/STOP-/Quota-Test auf exakter Integrationsbasis ausführen. Nicht in aktiven #936-Medienumfang eingreifen; #871 anderer Testfall.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/968",
-      "history": {
-        "category": "test_failure",
-        "patch": "Kein fertiger Patch verlinkt; öffentlicher Testpfad vorhanden, privater Fehlerbericht nicht selbst reproduziert.",
-        "related": [
-          936,
-          871
-        ]
-      },
-      "review_level": "Issue-Text/0 Kommentare, öffentlicher Test-Blob 15552403459c46c3e3d74618898cbea064083444, Test ab Z.184 ruft report vor Workerstart auf; receiving-Fixture-Blob 85e64abec4d280d3b2c3129ba9db51020f3d866a. Kein eigener Testlauf.",
-      "ownership": "Keine explizite eigene Reservierung; #936-Codex-Integration aktiv, erst Überschneidungsfreiheit prüfen.",
-      "review_date": "2026-12-10",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
-    },
-    {
-      "number": 969,
-      "title": "Linux-Hosttest verwechselt gespeichertes Videoziel und aktuelle Verfügbarkeit",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/969",
-      "updated": "2026-12-10T12:28:47Z",
-      "comments": 0,
-      "priority": "P2",
-      "status": "Neuer eigenständiger Testfixture-Befund; private Reproduktion laut Codex, öffentliche Testdatei auf Release/main identisch. Kein installierter Produktfehler.",
-      "next": "Bei freier Zuständigkeit gezielt gespeicherte Policy/Version gegenüber aktuellem video_destination_available=false testen, ursprünglichen Witness und Schutzverhalten unverändert lassen. #936-Integration nicht parallel ändern; betroffenen tatsächlichen Hosttest ausführen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/969",
-      "history": {
-        "category": "test_failure",
-        "patch": "Kein fertiger Patch verlinkt; gezielte Suche nach video_destination_available liefert #969, keine passende PR-Suche nach 969; keine vollständige Dublettenprüfung.",
-        "related": [
-          936,
-          968
-        ],
-        "remaining": "Originaler Hosttest auf tatsächlicher freigegebener Basis, kein Produktfix erforderlich wenn Fixturebefund bestätigt."
-      },
-      "review_level": "Issue-Text/0 Kommentare, öffentlicher Testpfad magnolie-organizer/pruefungen/test_video_scope_preferences.py auf v2.0.34/main Blob cf6611803d8daa09e8795ce9d3c4cd9ce439c552 identisch. Test enthält assert prefs.read()==saved nach Verzeichnisaustausch; private Reproduktion nicht selbst ausgeführt.",
-      "ownership": "Kein eigener Bearbeitungsvermerk. #936 aktiv, verwandte Preference-/Mappingpfade nicht parallel ändern.",
-      "review_date": "2026-12-10",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
-    },
-    {
-      "number": 970,
-      "title": "Linux-Erstempfang: Buchwechsel meldet generischen Abbruch statt Buchversionswechsel",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/970",
-      "updated": "2026-12-10T17:58:53Z",
-      "comments": 0,
-      "priority": "P1",
-      "status": "Neuer Fachbefund laut privatem #936-Gegenlauf; Schutzabbruch korrekt, autoritativer Fehlergrund offenbar überschrieben; Fortbestand im veröffentlichten Produkt nicht reproduziert.",
-      "next": "Bei freier Zuständigkeit ersten Abbruchgrund über Buchwechsel/Katalogantwort im echten Erstempfang prüfen und erhalten, ohne Transfer oder Freigabe nach Leasewechsel; keine parallele #936-Änderung.",
-      "review_level": "Issue-Text/0 Kommentare; öffentlicher Testpfad magnolie-organizer/pruefungen/test_media_first_receive.py auf main und v2.0.34 Blob 407197dbcbc440281c6476c0a190dc5a2e961c5f identisch. Z.427 ff wechselt gespeichertes Buch unmittelbar vor Katalogdispatch; Z.472 erwartet media_retention_lease_changed. Kein eigener Lauf/Quellnachweis der überschriebenen Ursache.",
-      "history": {
-        "category": "diagnosis_remaining",
-        "patch": "Kein fertiger Patch verlinkt; private Reproduktion laut Issue.",
-        "related": [
-          936
-        ]
-      },
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/970",
-      "ownership": "Kein eigener Bearbeitungsvermerk; #936-Codex-Integration aktiv, erst Überschneidungsfreiheit prüfen.",
-      "review_date": "2026-12-10",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
-    },
-    {
-      "number": 971,
-      "title": "Linux-Collection-Hosttest: Rollenprüfung scheitert vor dem Autoritätscheck am alten members-Mock",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/971",
-      "updated": "2026-12-10T17:58:54Z",
-      "comments": 0,
-      "priority": "P2",
-      "status": "Neuer privater Testfixture-Befund; im öffentlichen main ist members(self) noch einparametrig, der gemeldete zusätzliche Parameter gehört nicht zum derzeitigen öffentlichen Stand. Kein Produktfehler.",
-      "next": "Auf freigegebener tatsächlicher #936-Integrationsbasis Wrapper-Signatur und unveränderte Weitergabe der Auswahl anpassen; alle drei Rollenprüfungen müssen den Autoritätscheck erreichen. Nicht blind auf main patchen.",
-      "review_level": "Issue-Text/0 Kommentare; Test magnolie-organizer/pruefungen/test_media_source_collection_worker.py auf main und v2.0.34 Blob d82b355e4c35baf28f561bf11029dcc9ee8a9597 identisch (Z.158 ff forged(owner) -> members(owner)); Produktionsdatei magnolie-organizer/bin/magnolie_media_source_collection_pass.py auf beiden Blob 64a42c58e91a24d580cbf6bf98fc967302ffe2da, Z.88 members(self). Die behauptete neue Signatur ist dort noch nicht vorhanden. Keine private Basis oder Tests selbst ausgeführt.",
-      "history": {
-        "category": "test_failure",
-        "patch": "Kein fertiger Patch verlinkt; Änderung erst auf freigegebener Integrationsbasis.",
-        "related": [
-          936,
-          968,
-          969
-        ]
-      },
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/971",
-      "ownership": "Kein eigener Bearbeitungsvermerk; #936-Codex-Integration aktiv, erst Überschneidungsfreiheit prüfen.",
-      "review_date": "2026-12-10",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
-    },
-    {
-      "number": 972,
-      "title": "Linux-DAV-Hosttests: leere Kontakte-Freigabe verwendet veraltetes Konto-Double",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/972",
-      "updated": "2026-12-11T04:56:36Z",
-      "comments": 2,
-      "priority": "P2",
-      "status": "Vollständiger geprüfter Fixture-Einzelpatch geliefert; alter Test reproduziert, neue Regressionen grün. Produktcode unverändert, öffentliche Übernahme offen.",
-      "next": "Codex kann ausschließlich Testpatch übernehmen; Reviewworkflow nicht übernehmen. Nach Übernahme regulären Credential-Gate-Lauf auf neuer Basis prüfen. Keine Paralleländerung #967.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/972#issuecomment-7610353178 | https://github.com/maik3531/Magnolie-Organizer/blob/3561080219b4125fcfbaf2780344a0de4b79f6f3/patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48716864811/job/149753419957",
-      "history": {
-        "category": "test_failure",
-        "patch": "Blob 39d747b952a03404752077934c249b5af07aae6a; Originaltestblob 55ad26bd27a508620231b81de4ffce67b53809d4 in main und Release identisch. CI: Original TypeError 1 rot; 2/2 gezielt und 27/27 vollständige Credential-Testdatei grün, Git apply/check/reverse/diff und Guard 2/2 grün.",
-        "remaining": "Keine Implementierungsrestlücke für diesen Testbefund. Produktübernahme offen, keine Live-/Paketabnahme.",
-        "related": [
-          967
-        ]
-      },
-      "review_level": "Echter Ubuntu-Quelltest auf isoliertem main-basierten Reviewzweig; keine installierte Abnahme.",
-      "ownership": "Eigene Teilreservierung 7610301110 durch Übergabe 7610353178 beendet.",
-      "review_date": "2026-12-11",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 973,
@@ -2790,6 +2674,168 @@
       "successor": 973,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7611689257",
       "assessment": "Fremdabschluss Linux-Quell-/Serverumfang: 115.283.971 B H.264 SHA256 882d017a6987bf609a902d150b6faf201ffced174ca4ad26bf842936ff1d59b1; Nextcloud Chunk-Fortsetzung 88,4 s, Apache PUT-Neustart 78,6 s; beide Downloads Range ab 2.097.269, 74,3/73,5 s; 45 Host-/Payloadfälle laut Codex. Keine eigene Live-Ausführung, keine öffentliche Übernahme oder Paketabnahme belegt. Rest #973."
+    },
+    {
+      "previous": {
+        "number": 968,
+        "title": "Linux-Albumlauf-Abbruchtest: Reader-Mock liefert keine konkreten Fähigkeiten für den GUI-Bericht",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/968",
+        "updated": "2026-12-10T10:55:13Z",
+        "comments": 0,
+        "priority": "P2",
+        "status": "Neuer eigenständiger Testfixture-Befund #968; laut Codex auf unveränderter privater Basis und Integrationsstand reproduziert, kein installierter Produktfehler.",
+        "next": "Bei freier Zuständigkeit tatsächliche Reader-Capabilities-Fixture korrigieren (None oder konkrete gültige Projektion); danach ursprünglichen Drain-/STOP-/Quota-Test auf exakter Integrationsbasis ausführen. Nicht in aktiven #936-Medienumfang eingreifen; #871 anderer Testfall.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/968",
+        "history": {
+          "category": "test_failure",
+          "patch": "Kein fertiger Patch verlinkt; öffentlicher Testpfad vorhanden, privater Fehlerbericht nicht selbst reproduziert.",
+          "related": [
+            936,
+            871
+          ]
+        },
+        "review_level": "Issue-Text/0 Kommentare, öffentlicher Test-Blob 15552403459c46c3e3d74618898cbea064083444, Test ab Z.184 ruft report vor Workerstart auf; receiving-Fixture-Blob 85e64abec4d280d3b2c3129ba9db51020f3d866a. Kein eigener Testlauf.",
+        "ownership": "Keine explizite eigene Reservierung; #936-Codex-Integration aktiv, erst Überschneidungsfreiheit prüfen.",
+        "review_date": "2026-12-10",
+        "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-11T07:16:11Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/968",
+      "assessment": "Öffentliche Fixture über PR #979 in main (bee6f197); laut Codex 2/2 öffentliche Drain/Wiederaufnahme, privat 1/1; Originaltransfer/Paket #936/#934 offen."
+    },
+    {
+      "previous": {
+        "number": 969,
+        "title": "Linux-Hosttest verwechselt gespeichertes Videoziel und aktuelle Verfügbarkeit",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/969",
+        "updated": "2026-12-10T12:28:47Z",
+        "comments": 0,
+        "priority": "P2",
+        "status": "Neuer eigenständiger Testfixture-Befund; private Reproduktion laut Codex, öffentliche Testdatei auf Release/main identisch. Kein installierter Produktfehler.",
+        "next": "Bei freier Zuständigkeit gezielt gespeicherte Policy/Version gegenüber aktuellem video_destination_available=false testen, ursprünglichen Witness und Schutzverhalten unverändert lassen. #936-Integration nicht parallel ändern; betroffenen tatsächlichen Hosttest ausführen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/969",
+        "history": {
+          "category": "test_failure",
+          "patch": "Kein fertiger Patch verlinkt; gezielte Suche nach video_destination_available liefert #969, keine passende PR-Suche nach 969; keine vollständige Dublettenprüfung.",
+          "related": [
+            936,
+            968
+          ],
+          "remaining": "Originaler Hosttest auf tatsächlicher freigegebener Basis, kein Produktfix erforderlich wenn Fixturebefund bestätigt."
+        },
+        "review_level": "Issue-Text/0 Kommentare, öffentlicher Testpfad magnolie-organizer/pruefungen/test_video_scope_preferences.py auf v2.0.34/main Blob cf6611803d8daa09e8795ce9d3c4cd9ce439c552 identisch. Test enthält assert prefs.read()==saved nach Verzeichnisaustausch; private Reproduktion nicht selbst ausgeführt.",
+        "ownership": "Kein eigener Bearbeitungsvermerk. #936 aktiv, verwandte Preference-/Mappingpfade nicht parallel ändern.",
+        "review_date": "2026-12-10",
+        "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-11T07:13:30Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/969",
+      "assessment": "Öffentliche Testkorrektur über gemergten PR #978 (5e3221cb); gespeicherter Head/Policy vs. aktuelle Nichtverfügbarkeit getrennt, kein Produktfix. Keine eigenen Tests; #936 bleibt."
+    },
+    {
+      "previous": {
+        "number": 970,
+        "title": "Linux-Erstempfang: Buchwechsel meldet generischen Abbruch statt Buchversionswechsel",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/970",
+        "updated": "2026-12-10T17:58:53Z",
+        "comments": 0,
+        "priority": "P1",
+        "status": "Neuer Fachbefund laut privatem #936-Gegenlauf; Schutzabbruch korrekt, autoritativer Fehlergrund offenbar überschrieben; Fortbestand im veröffentlichten Produkt nicht reproduziert.",
+        "next": "Bei freier Zuständigkeit ersten Abbruchgrund über Buchwechsel/Katalogantwort im echten Erstempfang prüfen und erhalten, ohne Transfer oder Freigabe nach Leasewechsel; keine parallele #936-Änderung.",
+        "review_level": "Issue-Text/0 Kommentare; öffentlicher Testpfad magnolie-organizer/pruefungen/test_media_first_receive.py auf main und v2.0.34 Blob 407197dbcbc440281c6476c0a190dc5a2e961c5f identisch. Z.427 ff wechselt gespeichertes Buch unmittelbar vor Katalogdispatch; Z.472 erwartet media_retention_lease_changed. Kein eigener Lauf/Quellnachweis der überschriebenen Ursache.",
+        "history": {
+          "category": "diagnosis_remaining",
+          "patch": "Kein fertiger Patch verlinkt; private Reproduktion laut Issue.",
+          "related": [
+            936
+          ]
+        },
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/970",
+        "ownership": "Kein eigener Bearbeitungsvermerk; #936-Codex-Integration aktiv, erst Überschneidungsfreiheit prüfen.",
+        "review_date": "2026-12-10",
+        "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-11T07:11:50Z",
+      "successor": 950,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/970",
+      "assessment": "Privater Integrationsfix de3f7f52 laut Codex 15/15 Hostfälle; öffentlicher main cedf1656 laut Codex bereits grün, keine öffentliche Übernahme des privaten Fixes belegt. Paketabnahme #950/#934."
+    },
+    {
+      "previous": {
+        "number": 971,
+        "title": "Linux-Collection-Hosttest: Rollenprüfung scheitert vor dem Autoritätscheck am alten members-Mock",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/971",
+        "updated": "2026-12-10T17:58:54Z",
+        "comments": 0,
+        "priority": "P2",
+        "status": "Neuer privater Testfixture-Befund; im öffentlichen main ist members(self) noch einparametrig, der gemeldete zusätzliche Parameter gehört nicht zum derzeitigen öffentlichen Stand. Kein Produktfehler.",
+        "next": "Auf freigegebener tatsächlicher #936-Integrationsbasis Wrapper-Signatur und unveränderte Weitergabe der Auswahl anpassen; alle drei Rollenprüfungen müssen den Autoritätscheck erreichen. Nicht blind auf main patchen.",
+        "review_level": "Issue-Text/0 Kommentare; Test magnolie-organizer/pruefungen/test_media_source_collection_worker.py auf main und v2.0.34 Blob d82b355e4c35baf28f561bf11029dcc9ee8a9597 identisch (Z.158 ff forged(owner) -> members(owner)); Produktionsdatei magnolie-organizer/bin/magnolie_media_source_collection_pass.py auf beiden Blob 64a42c58e91a24d580cbf6bf98fc967302ffe2da, Z.88 members(self). Die behauptete neue Signatur ist dort noch nicht vorhanden. Keine private Basis oder Tests selbst ausgeführt.",
+        "history": {
+          "category": "test_failure",
+          "patch": "Kein fertiger Patch verlinkt; Änderung erst auf freigegebener Integrationsbasis.",
+          "related": [
+            936,
+            968,
+            969
+          ]
+        },
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/971",
+        "ownership": "Kein eigener Bearbeitungsvermerk; #936-Codex-Integration aktiv, erst Überschneidungsfreiheit prüfen.",
+        "review_date": "2026-12-10",
+        "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-11T07:08:58Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/971",
+      "assessment": "Privater Integrationsfixture-Fix 0066adae laut Codex 4/4 Hosttests, keine öffentliche Übernahme behauptet; #936 bleibt."
+    },
+    {
+      "previous": {
+        "number": 972,
+        "title": "Linux-DAV-Hosttests: leere Kontakte-Freigabe verwendet veraltetes Konto-Double",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/972",
+        "updated": "2026-12-11T04:56:36Z",
+        "comments": 2,
+        "priority": "P2",
+        "status": "Vollständiger geprüfter Fixture-Einzelpatch geliefert; alter Test reproduziert, neue Regressionen grün. Produktcode unverändert, öffentliche Übernahme offen.",
+        "next": "Codex kann ausschließlich Testpatch übernehmen; Reviewworkflow nicht übernehmen. Nach Übernahme regulären Credential-Gate-Lauf auf neuer Basis prüfen. Keine Paralleländerung #967.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/972#issuecomment-7610353178 | https://github.com/maik3531/Magnolie-Organizer/blob/3561080219b4125fcfbaf2780344a0de4b79f6f3/patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48716864811/job/149753419957",
+        "history": {
+          "category": "test_failure",
+          "patch": "Blob 39d747b952a03404752077934c249b5af07aae6a; Originaltestblob 55ad26bd27a508620231b81de4ffce67b53809d4 in main und Release identisch. CI: Original TypeError 1 rot; 2/2 gezielt und 27/27 vollständige Credential-Testdatei grün, Git apply/check/reverse/diff und Guard 2/2 grün.",
+          "remaining": "Keine Implementierungsrestlücke für diesen Testbefund. Produktübernahme offen, keine Live-/Paketabnahme.",
+          "related": [
+            967
+          ]
+        },
+        "review_level": "Echter Ubuntu-Quelltest auf isoliertem main-basierten Reviewzweig; keine installierte Abnahme.",
+        "ownership": "Eigene Teilreservierung 7610301110 durch Übergabe 7610353178 beendet.",
+        "review_date": "2026-12-11",
+        "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-11T07:05:45Z",
+      "successor": null,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/972",
+      "assessment": "Reviewpatch laut Commit 8a53130d und PR #975 übernommen, Issue durch Codex geschlossen. 27/27 voriger eigener CI-Nachweis; kein neuer Test in diesem Lauf. Unabhängige Statusfixture #976 über PR #977 übernommen."
+    },
+    {
+      "previous": {
+        "number": 976,
+        "title": "Linux-DAV-Hosttest setzt englischen Wartetext trotz geladenem Sprachkatalog voraus",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/976"
+      },
+      "closed_at": "2026-12-11T07:06:59Z",
+      "successor": null,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/977",
+      "assessment": "Zwischen den Läufen neu und geschlossen; gemergter Testpatch d46fdc51/cedf1656, nur lokalisierte Statusassertion. Keine eigene Testausführung."
     }
   ],
   "open_prs": [
