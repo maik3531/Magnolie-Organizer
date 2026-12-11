@@ -5629,7 +5629,7 @@ class PhoneService:
         now = time.monotonic()
         self.mcp_status_retired = {key: deadline for key, deadline in self.mcp_status_retired.items() if deadline > now}
         for key, result in list(self.mcp_status_results.items()):
-            if result["deadline"] <= now or result["expires_ms"] <= now_ms():
+            if result["deadline"] <= now:
                 self.mcp_status_results.pop(key, None)
 
     def read_device_status(self, peer_id, expected_fingerprint, include_identifiers=False, request_id=None, expected_revision=None, cancelled=None, time_zone=False):
@@ -5672,8 +5672,9 @@ class PhoneService:
                 result = entry["result"]
                 if not result:
                     raise ValueError("invalid_status_result")
-                self.mcp_status_results[request_id] = {**entry, "report": result["report"], "received_ms": result["received_ms"],
-                    "expires_ms": result["expires_ms"], "deadline": time.monotonic() + min(60000, max(0, result["expires_ms"] - now_ms())) / 1000}
+                if time.monotonic() >= result["deadline"]:
+                    raise PermissionError("device_status_expired")
+                self.mcp_status_results[request_id] = {**entry, **result}
                 return request_id
         finally:
             with self.lock:
@@ -5752,15 +5753,20 @@ class PhoneService:
                         (entry["peer"], entry["key"], entry["channel"]) != (peer["device_id"], peer["static_public"], channel)):
                     raise PermissionError
                 error = "expired"
+                received_at = time.monotonic()
                 now = now_ms()
-                if (time.monotonic() >= entry["deadline"] or payload["expires_ms"] <= now or
+                if (received_at >= entry["deadline"] or payload["expires_ms"] <= now or
                         payload["expires_ms"] - payload["created_ms"] > (60000 if entry["include"] else 300000)):
                     raise PermissionError
                 version = report.get("version", 3 if "app_version" in report else 2 if "sdk_int" in report else 1)
                 error = "invalid_schema"
                 if version != entry["version"] or not entry["include"] and "identifiers" in report:
                     raise PermissionError
-                entry["result"] = {"report": copy.deepcopy(report), "received_ms": now, "expires_ms": min(payload["expires_ms"], now + 60000)}
+                expires = min(payload["expires_ms"], now + 60000)
+                # The V1 envelope must be live at receipt. After that, handoff
+                # and consumption share the same local, non-renewable deadline.
+                entry["result"] = {"report": copy.deepcopy(report), "received_ms": now, "expires_ms": expires,
+                    "deadline": received_at + (expires - now) / 1000}
                 entry["event"].set()
                 channel.send({"type": "ack", "message_id": payload["message_id"], "status": "accepted", "error": "none"})
                 return True
