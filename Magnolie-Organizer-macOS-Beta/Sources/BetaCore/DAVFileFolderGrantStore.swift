@@ -15,7 +15,7 @@ public struct DAVFileFolderGrantStatus: Equatable, Sendable {
 
 internal struct DAVFileFolderAccount {
     let identity: String
-    let credential: String
+    let credential: DAVStoredCredential
 }
 
 /// One private, non-synchronizing Keychain item per profile and typed direction.
@@ -94,7 +94,8 @@ public final class DAVFileFolderGrantStore: @unchecked Sendable {
     }
 
     private func binding(_ account: DAVFileFolderAccount, slot: String, key: Data) -> Data {
-        let material = OpaqueUTF8Identity(parts: ["Magnolie-file-DAV-folder-credential-v1", slot, account.identity, account.credential]).bytes
+        let material = OpaqueUTF8Identity(parts: ["Magnolie-file-DAV-folder-credential-v2", slot, account.identity,
+                                                account.credential.generation?.uuidString ?? "", account.credential.secret]).bytes
         return Data(HMAC<SHA256>.authenticationCode(for: material, using: SymmetricKey(data: key)))
     }
 

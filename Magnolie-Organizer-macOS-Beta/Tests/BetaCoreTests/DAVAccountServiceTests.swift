@@ -423,10 +423,12 @@ final class DAVAccountServiceTests: XCTestCase {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let keychainService = "test.file-folders." + UUID().uuidString
         let folders = DAVFileFolderGrantStore(operations: operations, service: keychainService)
-        let store = AccountMemoryConfiguration(), credentials = AccountMemoryCredentials()
+        let store = AccountMemoryConfiguration()
+        let credentialService = "test.file-folder-credentials." + UUID().uuidString
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: credentialService)
         let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
         store.value = config
-        credentials.items[try config.identity.storageKey] = "fixture-secret"
+        try credentials.write("fixture-secret", for: config.identity)
         let reply = accountXML(accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>"))
         let transport = AccountScriptTransport(Array(repeating: reply, count: 5))
         let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
@@ -493,12 +495,22 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertNotEqual(revoked.revision, previousEditor)
         XCTAssertEqual(independent, savedDownload)
 
-        _ = try await reopened.save(expectedRevision: reopenedRevision, configuration: config, applicationPassword: "changed-fixture-secret")
+        let changed = try await reopened.save(expectedRevision: reopenedRevision, configuration: config, applicationPassword: "changed-fixture-secret")
         let staleCredential = try await reopened.fileFolderStatus(.videoDownload, folders: reopenedFolders, bookSession: reopenedTicket)
         XCTAssertFalse(staleCredential.configured)
         XCTAssertFalse(staleCredential.folderAvailable)
         XCTAssertEqual(staleCredential.revision, savedDownload.revision)
         XCTAssertNil(staleCredential.grantID)
+
+        _ = try await reopened.save(expectedRevision: XCTUnwrap(changed.revision), configuration: config, applicationPassword: "fixture-secret")
+        let restoredCredentials = KeychainDAVCredentialStore(operations: operations, service: credentialService)
+        let restarted = DAVAccountService(configuration: store, credentials: restoredCredentials, transport: transport)
+        try await fixtureAdmitBook(restarted, namespace: store.revisionNamespace)
+        let restartedTicket = try restarted.captureBookSession()
+        let restartedFolders = DAVFileFolderGrantStore(operations: operations, service: keychainService)
+        XCTAssertEqual(try restoredCredentials.read(for: config.identity), "fixture-secret")
+        let stillDenied = try await restarted.fileFolderStatus(.videoDownload, folders: restartedFolders, bookSession: restartedTicket)
+        XCTAssertEqual(stillDenied, staleCredential, "Restoring the old password must not restore its grants")
 
         let corruptSlot = DAVFileFolderGrantStore.identity(namespace: store.revisionNamespace, direction: .photoUpload)
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
