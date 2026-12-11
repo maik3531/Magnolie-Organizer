@@ -114,6 +114,14 @@ class DavNextcloudChunkJournalTest {
             assertEquals("F", move.getHeader("Overwrite"))
             assertEquals(listOf("HEAD", "GET"), requests.takeLast(2).map { it.method })
             assertTrue(requests.takeLast(2).all { it.path == upload.stage.rawPath })
+
+            tls.offerStage(stageTag)
+            val denied = assertThrows(DavException::class.java) {
+                DavNextcloudChunkJournal(directory, { key }).assemble(scope, original(), upload, DavCancellation(),
+                    requireAcknowledgement = true) {}
+            }
+            assertEquals("dav_original_move_uncertain", denied.code)
+            assertEquals(13, tls.server.requestCount)
         }
     }
 
@@ -136,5 +144,57 @@ class DavNextcloudChunkJournalTest {
         server.enqueue(MockResponse().setResponseCode(404))
         offerListing(upload, hasChunk = true)
         server.enqueue(move)
+    }
+
+    @Test fun publicationReopensDurableNextcloudIdAndAcknowledgedAssemblyAfterReadbackFailure() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val publication = File(directory, "publication").apply { check(mkdir()) }
+            val parts = File(directory, "chunks").apply { check(mkdir()) }
+            val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.NEXTCLOUD, tls.transport())
+            fun publish(factory: (UUID) -> DavClient.NextcloudOriginalUpload) =
+                DavUploadJournal(publication, { key }).publishNextcloud(scope, original(), DavCancellation(), {}, {},
+                    DavNextcloudChunkJournal(parts, { key }), factory)
+
+            lateinit var id: UUID
+            assertThrows(IOException::class.java) {
+                publish {
+                    id = it
+                    throw IOException("Stopped just before starting the remote upload")
+                }
+            }
+            assertEquals(0, tls.server.requestCount)
+            val upload = client.nextcloudOriginalUpload(listOf("Videos"), id, bytes.size.toLong()) {}
+            fun resume() = publish { currentId -> assertEquals(id, currentId); upload }
+            tls.offerAssembly(upload, MockResponse().setResponseCode(201))
+            tls.server.enqueue(MockResponse().setResponseCode(503))
+            assertThrows(DavException::class.java) { resume() }
+            assertEquals(10, tls.server.requestCount)
+
+            val stageTag = "\"stage\""
+            val finalTag = "\"final\""
+            tls.offerStage(stageTag)
+            tls.server.enqueue(MockResponse().setResponseCode(404)) // final name before MOVE
+            tls.offerStage(stageTag)
+            tls.server.enqueue(MockResponse().setResponseCode(201).setHeader("ETag", finalTag))
+            tls.server.enqueue(MockResponse().setResponseCode(404)) // stage after MOVE
+            tls.offerStage(finalTag)
+            val result = resume()
+            assertEquals(id, result.uploadId)
+            assertEquals(finalTag, result.etag)
+            assertTrue(result.acknowledged)
+            val requests = List(19) { requireNotNull(tls.server.takeRequest(2, TimeUnit.SECONDS)) }
+            assertEquals(1, requests.count { it.method == "PUT" })
+            assertEquals(1, requests.count { it.method == "MKCOL" })
+            val moves = requests.filter { it.method == "MOVE" }
+            assertEquals(listOf(upload.chunk(1).href.resolve(".file").rawPath, upload.stage.rawPath), moves.map { it.path })
+            assertEquals(stageTag, moves.last().getHeader("If-Match"))
+            assertEquals("F", moves.last().getHeader("Overwrite"))
+            assertEquals(upload.stage.resolve("video.mp4").toASCIIString(), moves.last().getHeader("Destination"))
+        }
+    }
+
+    private fun DAVTest.TlsFixture.offerStage(etag: String) {
+        server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", etag))
+        server.enqueue(MockResponse().setHeader("ETag", etag).setBody(okio.Buffer().write(bytes)))
     }
 }

@@ -20,12 +20,13 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
         withJob(scope, original, upload, cancellation, requireCurrent) { it.completeParts() }
 
     fun assemble(scope: DavUploadJournal.Scope, original: DavGenericUploadStage.Original, upload: DavClient.NextcloudOriginalUpload,
-                 cancellation: DavCancellation, requireCurrent: () -> Unit): String =
-        withJob(scope, original, upload, cancellation, requireCurrent) { it.assemble() }
+                 cancellation: DavCancellation, requireAcknowledgement: Boolean = false,
+                 requireWrite: () -> Unit = {}, requireCurrent: () -> Unit): String =
+        withJob(scope, original, upload, cancellation, requireCurrent, requireWrite) { it.assemble(requireAcknowledgement) }
 
     private fun <T> withJob(scope: DavUploadJournal.Scope, original: DavGenericUploadStage.Original,
                             upload: DavClient.NextcloudOriginalUpload, cancellation: DavCancellation,
-                            requireCurrent: () -> Unit, work: (Job) -> T): T {
+                            requireCurrent: () -> Unit, requireWrite: () -> Unit = {}, work: (Job) -> T): T {
         val id = jobId(scope, original, upload)
         val path = File(root, id)
         if (!owners.add(path.absolutePath)) throw DavException("dav_original_stage_busy")
@@ -38,12 +39,13 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
             val directory = files.ensurePrivateDirectory(path, create = true)
             files.syncDirectory(root)
             files.syncDirectory(directory)
-            return work(Job(id, directory, upload, original, cancellation, ::current))
+            return work(Job(id, directory, upload, original, cancellation, ::current, requireWrite))
         } finally { owners.remove(path.absolutePath) }
     }
 
     private inner class Job(val id: String, val directory: File, val upload: DavClient.NextcloudOriginalUpload,
-                            val original: DavGenericUploadStage.Original, val cancellation: DavCancellation, val current: () -> Unit) {
+                            val original: DavGenericUploadStage.Original, val cancellation: DavCancellation,
+                            val current: () -> Unit, val requireWrite: () -> Unit) {
         private val head = File(directory, "collection.enc")
 
         fun completeParts(): Map<Int, DavClient.NextcloudChunkReceipt> {
@@ -59,18 +61,23 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
             return retained.toMap()
         }
 
-        fun assemble(): String {
+        fun assemble(requireAcknowledgement: Boolean): String {
             val state = read(head)
             val tag = when (state) {
-                "assembling", "assembled" -> upload.readAssembly(original, cancellation)
+                "assembling", "assembled", "assembly-acknowledged" -> upload.readAssembly(original, cancellation)
                 else -> try {
-                    upload.assemble(completeParts(), original, cancellation) { write(head, "assembling") }
+                    upload.assemble(completeParts(), original, cancellation,
+                        beforeMove = { requireWrite(); write(head, "assembling") },
+                        moveAcknowledged = { write(head, "assembly-acknowledged") })
                 } catch (error: DavException) {
                     if (error.code == "dav_original_move_rejected" && error.status == 412) write(head, "assembly-conflict")
                     throw error
                 }
             }
-            if (state != "assembled") write(head, "assembled")
+            // After a lost reply the matching bytes can be read, but cannot
+            // give us write authority over a stage whose creation was not acknowledged.
+            if (state in setOf("assembling", "assembled") && requireAcknowledgement)
+                throw DavException("dav_original_move_uncertain")
             current()
             return tag
         }
@@ -79,7 +86,7 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
             when (read(head)) {
                 null -> {
                     if (files.children(directory).isNotEmpty()) held()
-                    upload.start(cancellation) { write(head, "creating") }
+                    upload.start(cancellation) { requireWrite(); write(head, "creating") }
                     write(head, "active")
                 }
                 "active" -> Unit
@@ -116,6 +123,7 @@ internal class DavNextcloudChunkJournal(directory: File, key: () -> SecretKey, p
             val file = File(directory, "chunk-$number.enc")
             var acknowledged = false
             val receipt = upload.putChunk(number, part, cancellation, beforePut = {
+                requireWrite()
                 writePart(file, Part(Phase.PUTTING, part.sha256))
             }, putAcknowledged = { tag ->
                 writePart(file, Part(Phase.ACKNOWLEDGED, part.sha256, tag))

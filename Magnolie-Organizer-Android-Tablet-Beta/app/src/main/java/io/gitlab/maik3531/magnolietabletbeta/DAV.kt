@@ -346,9 +346,9 @@ class DavClient(
         }
 
         fun assemble(retained: Map<Int, NextcloudChunkReceipt>, original: DavGenericUploadStage.Original,
-                     cancellation: DavCancellation, beforeMove: () -> Unit): String {
+                     cancellation: DavCancellation, beforeMove: () -> Unit, moveAcknowledged: () -> Unit): String {
             if (original.size != size) throw DavException("dav_original_size_changed")
-            val (streaming, verifier) = assemblyTransport()
+            val streaming = transport as? OkHttpBoundedTransport ?: throw DavException("dav_stream_unavailable")
             cancellation.check()
             requireCurrent()
             val target = request("HEAD", stage, expected = setOf(200, 404),
@@ -362,17 +362,18 @@ class DavClient(
                 headers + mapOf("Authorization" to authorization, "Overwrite" to "F"), cancellation, requireCurrent) { response ->
                 if (response.code != 201) throw DavException("dav_original_move_rejected", response.code)
             }
-            return verifier.verify(original, cancellation)
+            moveAcknowledged()
+            return assemblyStage().verify(original, cancellation)
         }
 
         fun readAssembly(original: DavGenericUploadStage.Original, cancellation: DavCancellation): String {
             if (original.size != size) throw DavException("dav_original_size_changed")
-            return assemblyTransport().second.verify(original, cancellation)
+            return assemblyStage().verify(original, cancellation)
         }
 
-        private fun assemblyTransport(): Pair<OkHttpBoundedTransport, DavGenericUploadStage> {
+        fun assemblyStage(): DavGenericUploadStage {
             val streaming = transport as? OkHttpBoundedTransport ?: throw DavException("dav_stream_unavailable")
-            return streaming to DavGenericUploadStage(stage, authorization, streaming, requireCurrent)
+            return DavGenericUploadStage(stage, authorization, streaming, requireCurrent)
         }
 
         private fun observe(number: Int?, cancellation: DavCancellation): Map<Int, NextcloudChunkReceipt> {

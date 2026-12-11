@@ -44,6 +44,16 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                    requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage): Publication =
         withJob(scope, original, cancellation, requireCurrent, remote) { it.publishNew() }
 
+    fun publishNextcloud(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
+                         requireCurrent: () -> Unit, requireWrite: () -> Unit, chunks: DavNextcloudChunkJournal,
+                         upload: (UUID) -> DavClient.NextcloudOriginalUpload): Publication =
+        withJob(scope, original, cancellation, requireCurrent, { upload(it).assemblyStage() }) { job ->
+            job.publishNew(requireWrite) { id ->
+                chunks.assemble(scope, original, upload(id), cancellation, requireAcknowledgement = true,
+                    requireWrite = requireWrite, requireCurrent = requireCurrent)
+            }
+        }
+
     private fun <T> withJob(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
                             requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage, work: (Job) -> T): T {
         val name = "${scope.grantId}\u0000${scope.direction.wireName}\u0000${scope.name}"
@@ -69,16 +79,18 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             return newRecord(path, scope, original, current)
         }
 
-        fun stage(record: Record): Record {
+        fun stage(record: Record, assemble: ((UUID) -> String)? = null): Record {
             if (record.phase !in setOf(Phase.READY, Phase.SENDING, Phase.STAGED))
                 throw DavException("dav_original_move_uncertain")
-            val stage = remote(record.id)
-            val etag = if (record.phase == Phase.READY) {
+            val etag = if (assemble != null && record.phase != Phase.STAGED) {
+                if (record.phase == Phase.READY) write(path, record.copy(phase = Phase.SENDING), current)
+                assemble(record.id)
+            } else if (record.phase == Phase.READY) {
                 write(path, record.copy(phase = Phase.SENDING), current)
-                stage.put(original, cancellation)
+                remote(record.id).put(original, cancellation)
             } else {
                 try {
-                    stage.verify(original, cancellation)
+                    remote(record.id).verify(original, cancellation)
                 } catch (error: DavException) {
                     // The old PUT might still have reached the server. Retain its
                     // own identity; any later PUT must use a different .part.
@@ -95,7 +107,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             return staged
         }
 
-        fun publishNew(): Publication {
+        fun publishNew(requireWrite: () -> Unit = {}, assemble: ((UUID) -> String)? = null): Publication {
             val record = load()
             val published = when (record.phase) {
                 Phase.PUBLISHING, Phase.PUBLISHED, Phase.MATCHED, Phase.MOVE_ACKNOWLEDGED, Phase.MATCHED_AFTER_ACK -> {
@@ -111,10 +123,11 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                     record.copy(phase = phase, etag = actual)
                 }
                 Phase.READY, Phase.SENDING, Phase.STAGED -> {
-                    val staged = if (record.phase == Phase.STAGED) record else stage(record)
+                    val staged = if (record.phase == Phase.STAGED) record else stage(record, assemble)
                     val actual = try {
                         remote(staged.id).publishNew(scope.name, original, requireNotNull(staged.etag), cancellation,
                             moveAcknowledged = { tag -> write(path, staged.copy(phase = Phase.MOVE_ACKNOWLEDGED, etag = tag), current) }) {
+                            requireWrite()
                             write(path, staged.copy(phase = Phase.PUBLISHING), current)
                         }
                     } catch (error: DavException) {

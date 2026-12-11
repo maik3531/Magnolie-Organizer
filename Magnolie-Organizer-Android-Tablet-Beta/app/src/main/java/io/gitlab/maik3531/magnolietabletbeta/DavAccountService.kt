@@ -449,6 +449,26 @@ class DavAccountService(
         }
     }
 
+    internal class NextcloudUploadFolder(
+        val grant: DavOriginalsFolderGrant, val requireCurrent: () -> Unit,
+        val upload: (UUID, Long) -> DavClient.NextcloudOriginalUpload,
+    )
+
+    internal fun nextcloudOriginalsUpload(
+        direction: DavOriginalsDirection, name: String, cancellation: DavCancellation,
+        hasPermission: (DavOriginalsFolderGrant) -> Boolean,
+    ): NextcloudUploadFolder {
+        if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
+        val access = originalsAccess(direction, name, hasPermission)
+        if (access.client.accountType != DavAccountType.NEXTCLOUD) throw DavAccountException("invalid_config")
+        checkedClient(access.snapshot, access.requireCurrent).verifyFileCollection(access.grant.remote, cancellation)
+        cancellation.check()
+        access.requireCurrent()
+        return NextcloudUploadFolder(access.grant, access.requireCurrent) { uploadId, size ->
+            access.client.nextcloudOriginalUpload(access.grant.remote, uploadId, size, access.requireCurrent)
+        }
+    }
+
     private class OriginalsAccess(
         val snapshot: Snapshot, val grant: DavOriginalsFolderGrant, val client: DavClient,
         val streaming: OkHttpBoundedTransport, val requireCurrent: () -> Unit,
