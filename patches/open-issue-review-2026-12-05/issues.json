@@ -95,26 +95,18 @@
       991
     ],
     "latest_main_delta": {
-      "from": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
+      "from": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "to": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
-      "commits": 28,
+      "commits": 0,
       "metadata_changed": [
         973,
-        915,
-        382,
-        156
+        915
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
-      "merged_prs": [
-        1004,
-        1005,
-        1007,
-        1008,
-        1009
-      ],
+      "merged_prs": [],
       "new_open_prs": [
-        1006
+        1010
       ]
     }
   },
@@ -823,15 +815,15 @@
       "updated": "2026-12-11T20:16:14Z",
       "comments": 7,
       "priority": "P1",
-      "status": "Teilpatch für gespeicherte exakte Legacy-Uhrzeitausnahmen erneut anwendbar und geprüft auf aktuellem main; weiter teilweise behoben.",
-      "next": "Nur aktualisierten Projektionspatch einmal übernehmen lassen; genaue neue Instanz-/Restore-Identität und native Provider-/Reminder-/Export-Abnahme separat entwickeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7448865420 | https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7622772110",
+      "status": "Vorheriger Projektions-Teilpatch jetzt Bestandteil des neuen Entwurfs-PR #1010 laut PR-Beschreibung; präzise Einzelaktion/Restore/Reminder/ICS geliefert durch anderen Lauf. PR dirty, Guard scheitert an fehlender Trusted-base-Ancestry; Windows-CI läuft.",
+      "next": "Zuständigen Lauf Branch aktualisieren lassen, keine parallele Implementierung; nach aktualisierter Basis tatsächliche integrierte CI und native Provider-/Paket-/Override-Restabnahmen prüfen. Alten Projektionspatch nicht zusätzlich anwenden.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1010",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein aktueller vollständiger Patch für den Legacy-Mehrfachzeitrest; die historischen #379/#383-Teilfixes sind Quellbestand.",
         "remaining": "Genau adressierbare Legacy-Instanzen, verlustfreier Papierkorb/Provider-Rückweg und native Quellen-/Paketabnahme."
       },
-      "review_level": "Aktueller Quell-/Methodenvergleich; 40/40 Guardbedingungen und 40/72→72/72 Projektionsbedingungen im kontrollierten V8-Host; Teilpatch; native Prüfung offen | Aktueller main: 6 Text-Hunks auf zwei vollständigen geänderten Dateien exakt vorwärts/rückwärts; 24/48→48/48 V8, sechs neue Überlappungsfälle je Plattform, alle drei Artefakte rückgelesen; keine native Abnahme.",
+      "review_level": "24 PR-Dateipfade und PR-Beschreibung gelesen; Guard-Originaljob 150319729627 Exit 2: Trusted base is not an ancestor of head; refresh the branch first. Keine eigene Testausführung. PR-Testzahlen nur laut PR.",
       "ownership": "Neue separate Einzelaktionsreservierung 7633366605 auf Nutzerauftrag aktiv; keine Doppelarbeit.",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/396a64c432b90168a4736e106046a8eb7b87d913/patches/open-issue-review-2026-12-05/382-legacy-current-2026-12-11.patch",
       "artifact_blob": "52225d974f71e024ed75beda816eb5df9d976848",
@@ -1807,12 +1799,12 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-11T20:36:00Z",
-      "comments": 26,
+      "updated": "2026-12-11T21:04:56Z",
+      "comments": 27,
       "priority": "P1",
-      "status": "Passive ScreenCast-Vorprüfung #1008 in main; 37 Tests inkl. 10 echter isolierter D-Bus-Fälle belegt; sichtbare Übertragung nicht abgenommen.",
-      "next": "Private Senderanbindung und echte Portalwahl, sichtbarer Stream/STOP/Drain, Windows und KWin-Zusatzmonitor. Vorprüfung nicht wiederholen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7634006080",
+      "status": "Passive ScreenCast-Vorprüfung #1008 in main; zusätzlich tatsächliche Cinnamon/X11-Sitzung laut Fachbericht mit Exit 1 screencast_missing, portal-only/read_only, capture_tested=false. Sichtbare Übertragung nicht abgenommen.",
+      "next": "Autorisierte geeignete grafische Sitzung und Notes-Gegenstelle für echte Auswahl, Zustimmung, Bild, STOP beider Richtungen am reservierten Paketpaar; Windows/KWin separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7634906757",
       "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung | Codex meldet vorhandene Cinnamon/X11-Portalumgebung nur Screenshot, kein ScreenCast. 17/17 Hostfälle #988 laut Bericht, keine neue sichtbare Abnahme. | Codex meldet gebaute private DEB/APK-Paarbytes und Signatur verifiziert, keine Installation; ScreenCast bleibt offen. | PR #1008 merged, Originaljob 150283986261: Ran 37 tests in 14.602s, OK. Produktdokumentation und 4 Paketlistenänderungen im main-Diff gelesen; kein eigener Geräte-/Testlauf.",
       "ownership": "Vorprüfungsreservierung beendet, vor Sender-Folge neu lesen.",
       "history": {
@@ -2122,8 +2114,8 @@
       "updated": "2026-12-08T17:05:52Z",
       "comments": 8,
       "priority": "P1",
-      "status": "Kumulativer 13-Dateien-Patch auf aktuellem main anwendbar; Linux 225/225, Windows 6/6 reguläre CoreTests-Gruppen auf gleicher Basis grün. Mac-Job cancelled ohne Schritte; Tablet-JVM historisch, native Abnahmen offen.",
-      "next": "Bei freier Zuständigkeit Mac-XCTest/Oracle auf tatsächlich verfügbarer Runnerumgebung und reguläre Tablet-Gradle/SAF-Tests nachholen; keine blinde Wiederholung des abgebrochenen Mac-Jobs. Nur aktuellen kumulativen Patch anwenden; #569 getrennt.",
+      "status": "Kumulativer 13-Dateien-Patch nicht mehr vollständig textuell anwendbar: Windows-Testregistrierung kollidiert mit neuem DAV-File-only-Eintrag. 10 bestehende Dateien geprüft: 9 mit 10 eindeutigen Hunks und exakter Rücknahme, ein Hunk ohne exaktes Präimage. Drei neue Dateien weiterhin nicht vorhanden. Mac-/Tablet-Präimageblobs identisch; native Nachweise offen.",
+      "next": "Bei erfolgreicher Fachissue-Reservierung ausschließlich Testregistrierungs-Hunk rebasieren, neuen DAV-Test erhalten; Git apply/check und betroffene Regressionen auf aktueller Basis. Mac ARM/Intel XCTest und unabhängigen Oracle nachholen (Runner bei #683 erfolgreich). #382-Überschneidung in Linux/C# beim späteren Integrationsstand prüfen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7524556243",
       "history": {
         "category": "patch_rebased_acceptance_open",
@@ -2131,10 +2123,10 @@
         "remaining": "Bei freier Zuständigkeit Mac-XCTest/Oracle auf tatsächlich verfügbarer Runnerumgebung und reguläre Tablet-Gradle/SAF-Tests nachholen; keine blinde Wiederholung des abgebrochenen Mac-Jobs. Nur aktuellen kumulativen Patch anwenden; #569 getrennt.",
         "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
       },
-      "review_level": "Linux CI 48101518856/Linux 147601801047: 225 Pytests + Import-/Exportvertrag, git apply/check/reverse/diff check; Mac 147601801868 completed/cancelled, keine Schritte, Log 404 BlobNotFound. Neue isolierte Windows-Prüfung 48113304299 @ 15505d4d gestartet, job 147643885189 in_progress, reguläre CoreTests inkl. #947, Nextcloud, unfolding, #161. Guard 48113304043 beide Jobs success. Keine neue Windows-Testausgabe bisher. | Windows CI 48113304299 @ 15505d4d, Job 147643885189 success; Originalprotokoll gelesen, tatsächliche Anwendung/Rückprüfung/diff check und Fixture-Identität, regulärer Release-Build 0 Warnungen/0 Fehler, #947 1/1 + Nextcloud 3/3 + Unfolding 1/1 + #161 1/1. Kein zusätzlicher Produktpatch; keine GUI/Paketabnahme.",
-      "ownership": "Eigene Windows-Teilreservierung mit 7524556243 abgeschlossen; vor Folgearbeit neu lesen.",
-      "review_date": "2026-12-08",
-      "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
+      "review_level": "Frischer vollständiger Text-Hunkvergleich gegen c1e37727, kein Git-CLI-/Laufzeittest. Zwei Versuche zur Fachissue-Reservierung lieferten internen Toolfehler; Rücklesen bestätigte nach erstem Versuch keinen neuen Kommentar. Keine konkurrierende Arbeit oder neuer Patch.",
+      "ownership": "Keine eigene aktive Reservierung bestätigt; #382 Desktop-PR nicht doppeln.",
+      "review_date": "2026-12-11",
+      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/b010f985b451670f32ce3464b1bbdc63ba52c67e/patches/review-947-current-20261208/947-roundtrip-current.patch",
       "patch_git_blob": "e77a793231992cc899b42fcc8b4d44f5540b6f45",
@@ -2262,12 +2254,12 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T20:54:21Z",
-      "comments": 75,
+      "updated": "2026-12-11T21:36:55Z",
+      "comments": 85,
       "priority": "P1",
-      "status": "Tablet bedingte Aktualisierung/Löschung #1005 und Uploadplananzeige #1004 in main; Windows-Ordnerprüfung #1006 offen, Windows-Grant-Folge aktiv Codex.",
-      "next": "Keine Doppelarbeit am Windows-Grant; #1006 CI/Merge und Tablet native Abnahme sowie echte Server-/Geräteprüfung verfolgen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7634580878",
+      "status": "Windows-Originaldownload-Einzelpfad (GET, geschützte Zwischenablage, natives Ziel, No-Replace/lesende Wiederaufnahme) privat laut Codex geprüft; öffentliche Übernahme und echter NTFS-/Serverlauf offen. #1006 noch offen.",
+      "next": "Aktiven Codex-Umfang nicht doppeln; echte NTFS-/Serverprüfung, öffentliche Integration, danach Scheduler-/Paketabnahme.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7635712415",
       "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt. | 28 Commits/26 Dateidiffs auf main gelesen; 50 JVM und zwei TLS-Server, 33 JVM für Scheduler laut Codex, kein eigener Lauf. | 15 neue Codex-Kommentare gelesen; private Testmeldungen, keine eigene Ausführung oder neue main-Übernahme. | PR #1004/#1005 merged, #1006 open; 28-Commit-Delta mit Tablet-Transport/Journal/Pass und Tests identifiziert. Windows-Folgeprüfung laut Codex wegen aktiver CI noch nicht gestartet. Kein eigener Lauf.",
       "ownership": "Codex aktiv Windows-Konto-/Grant-Bindung; nicht doppeln.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7633861979",
@@ -2989,6 +2981,7 @@
     }
   ],
   "open_prs": [
+    1010,
     1006,
     966,
     965,
