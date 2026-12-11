@@ -1,3 +1,4 @@
+import Darwin
 import XCTest
 @testable import BetaCore
 
@@ -364,6 +365,18 @@ final class DAVAccountServiceTests: XCTestCase {
         let root = try localFolderFixture()
         let folder = root.appendingPathComponent("chosen", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o500])
+
+        do {
+            try FileManager.default.setAttributes([.posixPermissions: 0o100], ofItemAtPath: root.path)
+            defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path) }
+            let list = open(root.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+            let failure = errno
+            if list >= 0 { close(list) }
+            XCTAssertEqual(list, -1)
+            XCTAssertEqual(failure, EACCES)
+            let traversed = try DAVFileLocalFolder(selectedURL: folder, direction: .photoUpload)
+            XCTAssertNoThrow(try traversed.validate())
+        }
 
         let upload = try DAVFileLocalFolder(selectedURL: folder, direction: .photoUpload)
         XCTAssertNoThrow(try upload.validate())

@@ -53,21 +53,15 @@ internal struct DAVFileLocalFolder: Sendable {
     }
 
     private static func readIdentity(at path: String, direction: DAVFileFolderDirection) throws -> Identity {
-        guard path.hasPrefix("/"), !path.contains("\0") else { throw DAVFileFolderError.unsafeDirectory }
-        let flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC
-        var directory = open("/", flags)
+        guard path.hasPrefix("/"), !path.contains("\0"),
+              !path.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) else {
+            throw DAVFileFolderError.unsafeDirectory
+        }
+        // Darwin rejects symlinks in the entire path in one open. Ancestors
+        // need search permission, but only the selected directory needs read.
+        let directory = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
         guard directory >= 0 else { throw DAVFileFolderError.unsafeDirectory }
         defer { close(directory) }
-
-        // Walk from a held parent so an alias in an intermediate component
-        // cannot redirect the selected directory.
-        for component in path.split(separator: "/") {
-            guard component != ".", component != ".." else { throw DAVFileFolderError.unsafeDirectory }
-            let next = String(component).withCString { openat(directory, $0, flags) }
-            guard next >= 0 else { throw DAVFileFolderError.unsafeDirectory }
-            close(directory)
-            directory = next
-        }
 
         var info = stat()
         guard fstat(directory, &info) == 0, info.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR),
