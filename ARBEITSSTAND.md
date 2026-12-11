@@ -62,6 +62,13 @@ Die separate Statusprüfung für einen gesperrten Schlüsselbund erwartet unter
 des geladenen Katalogs und den unveränderten Fehlercode. Geprüft mit deutschem
 Katalog und mit englischem Ausgangstext ohne installierten Katalog.
 
+## Linux – gespeichertes Videoziel und aktuelle Verfügbarkeit (#969)
+
+Der Hosttest prüft getrennt, dass ein Ersatzverzeichnis abgewiesen wird, der
+gespeicherte Zielnachweis erhalten bleibt und die aktuelle Verfügbarkeit
+erlischt. Ausschalten bleibt möglich; ein anschließender Zielwechsel verlangt
+weiterhin eine ausdrückliche Zuordnung.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
