@@ -1,0 +1,23 @@
+# CI 48818864195 / Job 150101907360: unveränderter Testresultat-Logauszug
+ ---------------------
+2026-12-11T15:55:40.7652424Z =========================== short test summary info ============================
+2026-12-11T15:55:40.7658182Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[False-create] - assert True is False
+2026-12-11T15:55:40.7659144Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[False-modify] - assert True is False
+2026-12-11T15:55:40.7660192Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[False-delete] - assert True is False
+2026-12-11T15:55:40.7661075Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[False-anniversary] - assert True is False
+2026-12-11T15:55:40.7661681Z 4 failed, 4 passed in 2.41s
+2026-12-11T15:55:40.8258036Z 156 EXACT NEGATIVE CASES RED
+2026-12-11T15:55:40.8334268Z ##[group]Run set -euo pipefail
+2026-12-11T15:55:40.8334617Z [36;1mset -euo pipefail[0m
+2026-12-11T15:55:40.8335017Z [36;1mgit apply patches/review-156-integrated-ack/eds-calendar-write.patch[0m
+2026-12-11T15:55:40.8335557Z [36;1mgit diff --check -- magnolie-organizer/bin/magnolie-organizer[0m
+2026-12-11T15:55:40.8336817Z [36;1m/usr/bin/python3 -m pytest -q -ra magnolie-organizer/pruefungen/test_eds_write_ack_156.py magnolie-organizer/pruefungen/test_eds_calendar_dedup.py magnolie-organizer/pruefungen/test_eds_birthday_cleanup.py magnolie-organizer/pruefungen/test_eds_adressbuch_sync.py[0m
+2026-12-11T15:55:40.8338129Z [36;1mgit apply -R --check patches/review-156-integrated-ack/eds-calendar-write.patch[0m
+2026-12-11T15:55:40.8338700Z [36;1mgit apply -R patches/review-156-integrated-ack/eds-calendar-write.patch[0m
+2026-12-11T15:55:40.8339112Z [36;1mgit diff --exit-code[0m
+2026-12-11T15:55:40.8381773Z shell: /usr/bin/bash -e {0}
+2026-12-11T15:55:40.8382128Z env:
+2026-12-11T15:55:40.8382374Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-11T15:55:40.8382642Z ##[endgroup]
+2026-12-11T15:55:41.9988428Z ........................................................................ [100%]
+2026-12-11T15:55:41.9989025Z 72 passed in 0.98s
