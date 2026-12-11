@@ -1,4 +1,4 @@
-name: Review 272 account generation build identity
+name: Review 272 account generation runtime source probe
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -7,7 +7,7 @@ permissions:
 jobs:
   native:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -16,69 +16,43 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '8.0.408'
-      - name: Apply source-bound isolated patch
+      - name: Exact source and diagnostic patch
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD^).Trim() -ne 'c92177c1ee1fb095430e14a85a79ec5baefa4ef3') { throw 'Unexpected base' }
-          $paths = @('magnolie-organizer-windows/werkzeuge/account_runtime.py','magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj','magnolie-organizer-windows/build/Build.ps1','magnolie-organizer-windows/build/Release.Common.ps1','magnolie-organizer-windows/tests/test_account_runtime.py','patches/review-272-negative-wire-start-20261209/GENERATION-BUILD.patch')
-          foreach ($p in $paths) {
+          if ((git rev-parse HEAD^).Trim() -ne 'a61de180031b8ea6a4db6771048c683f61838afc') { throw 'Unexpected base' }
+          $pins = @{
+            'magnolie-organizer-windows/ManagedInternetAccounts.cs' = '7f5e8c4b1a0c693683658b690ad1f0a82a1d8a11'
+            'magnolie-organizer-windows/ManagedAccountRuntimeResolver.cs' = '615e9b2110f7f7bf0bd9719038f6a92e2479e058'
+            'magnolie-organizer-windows/ThunderbirdBridge.cs' = '9e61c995fd43576f64a7030ba066e6141cfbd254'
+            'magnolie-organizer-windows/tests/Program.cs' = 'a2789ed73876552315d43b85a65ed1cb951a61e1'
+            'magnolie-organizer-windows/tests/CoreTests.csproj' = 'e63ff5e7c3f3566eeeb37e09a891a2937775195f'
+          }
+          foreach ($p in $pins.Keys) {
+            if ((git rev-parse ("HEAD:" + $p)).Trim() -ne $pins[$p]) { throw "Source pin mismatch: $p" }
+          }
+          $patch = 'patches/review-272-negative-wire-start-20261209/GENERATION-SOURCE-PROBE.patch'
+          foreach ($p in @('magnolie-organizer-windows/tests/Program.cs', $patch)) {
             py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
             if ($LASTEXITCODE -ne 0) { throw 'Exact blob materialization failed' }
           }
-          $patch = $paths[-1]
           git -c core.autocrlf=false -c core.eol=lf apply --check $patch
-          if ($LASTEXITCODE -ne 0) { throw 'Patch check failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnostic patch check failed' }
           git -c core.autocrlf=false -c core.eol=lf apply $patch
-          if ($LASTEXITCODE -ne 0) { throw 'Patch apply failed' }
-          git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnostic patch application failed' }
+      - name: Compile and run actual source-path diagnostic (not a fix)
+        shell: pwsh
+        run: |
+          dotnet build magnolie-organizer-windows/tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnostic build failed' }
+          dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release --no-build -- --managed-account-generation-source-272
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnostic did not reproduce expected acceptance' }
+      - name: Reverse diagnostic patch
+        shell: pwsh
+        run: |
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse --check 'patches/review-272-negative-wire-start-20261209/GENERATION-SOURCE-PROBE.patch'
           if ($LASTEXITCODE -ne 0) { throw 'Reverse check failed' }
-      - name: Provider generator fixtures
-        shell: pwsh
-        working-directory: magnolie-organizer-windows
-        run: |
-          py -3.12 -m pip install pytest
-          if ($LASTEXITCODE -ne 0) { throw 'pytest setup failed' }
-          py -3.12 -B -m pytest -q -p no:cacheprovider tests/test_account_runtime.py
-          if ($LASTEXITCODE -ne 0) { throw 'Provider generation regression failed' }
-      - name: Prepare real pinned components and compile embedded identity
-        shell: pwsh
-        working-directory: magnolie-organizer-windows
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $runtime = Join-Path $env:RUNNER_TEMP 'generation-runtime'
-          $expected = Join-Path $env:RUNNER_TEMP 'account-generation.json'
-          $out = Join-Path $env:RUNNER_TEMP 'generation-product'
-          py -3.12 werkzeuge/account_runtime.py --output $runtime --cache "$env:RUNNER_TEMP\generation-downloads" --seven-zip 'C:\Program Files\7-Zip\7z.exe' --generation-output $expected
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned generation preparation failed' }
-          dotnet build MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true "-p:MagnolieAccountGenerationFile=$expected" -o $out
-          if ($LASTEXITCODE -ne 0) { throw 'Product compilation failed' }
-          . ./build/Release.Common.ps1
-          $assembly = Join-Path $out 'Magnolie Organizer.dll'
-          Assert-AccountGenerationResource $assembly $expected
-          py -3.12 werkzeuge/account_runtime.py --output $runtime --verify-generation $expected --bridge-source (Join-Path $out 'thunderbird')
-          if ($LASTEXITCODE -ne 0) { throw 'Published bridge generation mismatch' }
-          Get-Content -LiteralPath $expected
-          Get-FileHash -LiteralPath $expected -Algorithm SHA256 | Format-List
-          $bad = Join-Path $env:RUNNER_TEMP 'wrong-generation.json'
-          [IO.File]::WriteAllBytes($bad, [IO.File]::ReadAllBytes($expected))
-          $bytes = [IO.File]::ReadAllBytes($bad)
-          $bytes[0] = 32
-          [IO.File]::WriteAllBytes($bad, $bytes)
-          $rejected = $false
-          try { Assert-AccountGenerationResource $assembly $bad } catch { $rejected = $true }
-          if (-not $rejected) { throw 'Altered expected resource accepted' }
-          $xpi = Join-Path $runtime 'magnolie-extensions/tbsync@jobisoft.de.xpi'
-          $stream = [IO.File]::Open($xpi, [IO.FileMode]::Append)
-          try { $stream.WriteByte(0) } finally { $stream.Dispose() }
-          py -3.12 werkzeuge/account_runtime.py --output $runtime --verify-generation $expected --bridge-source (Join-Path $out 'thunderbird')
-          if ($LASTEXITCODE -eq 0) { throw 'Same-version changed XPI accepted' }
-          $global:LASTEXITCODE = 0
-          Write-Host '272 GENERATION INPUT / EMBEDDED READBACK / NEGATIVE CONTROLS PASS'
-      - name: Reverse isolated patch
-        shell: pwsh
-        run: |
-          git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/GENERATION-BUILD.patch'
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/GENERATION-SOURCE-PROBE.patch'
           if ($LASTEXITCODE -ne 0) { throw 'Reverse failed' }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }

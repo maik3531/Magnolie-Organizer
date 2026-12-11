@@ -1,0 +1,108 @@
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -1,3 +1,5 @@
+ using MagnolieOrganizer.Windows.Tests;
++if (args is ["--managed-account-generation-source-272"])
++    return ManagedAccountGenerationSourceProbe272.Run();
+ if (args is ["--managed-account-negative-wire-272", var negativeWireCase, var expectedNativeHost])
+     return await ManagedAccountNegativeWire272.RunAsync(negativeWireCase, expectedNativeHost);
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountGenerationSourceProbe272.cs b/magnolie-organizer-windows/tests/ManagedAccountGenerationSourceProbe272.cs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/ManagedAccountGenerationSourceProbe272.cs
+@@ -0,0 +1,94 @@
++using System.IO.Compression;
++using System.Security.Cryptography;
++using System.Text.Json.Nodes;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class ManagedAccountGenerationSourceProbe272
++{
++    internal static int Run()
++    {
++        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
++        var root = Path.Combine(Path.GetTempPath(), "magnolie-272-source-" + Guid.NewGuid().ToString("N"));
++        Directory.CreateDirectory(root);
++        try
++        {
++            var runtime = Path.Combine(root, "runtime");
++            var sources = Path.Combine(runtime, "magnolie-extensions");
++            Directory.CreateDirectory(sources);
++            File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "not executable; fixture only");
++            File.WriteAllText(Path.Combine(runtime, "runtime.json"), "{}");
++            const string firstId = "tbsync@jobisoft.de", secondId = "eas4tbsync@jobisoft.de";
++            var first = Path.Combine(sources, firstId + ".xpi");
++            var second = Path.Combine(sources, secondId + ".xpi");
++            var bridge = Path.Combine(root, "bridge.xpi");
++            WriteAddon(first, firstId, "5.3.8.4", "original provider");
++            WriteAddon(second, secondId, "5.3.11.2", "original control");
++            WriteAddon(bridge, ThunderbirdBridge.ExtensionId, "1.2.6", "original bridge");
++            var profile = Path.Combine(root, "profile");
++            ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
++            var account = Path.Combine(profile, "fixture-account-data");
++            File.WriteAllText(account, "preserve");
++            var installed = Path.Combine(profile, "extensions");
++            var firstTarget = Path.Combine(installed, firstId + ".xpi");
++            var secondTarget = Path.Combine(installed, secondId + ".xpi");
++            var bridgeTarget = Path.Combine(installed, ThunderbirdBridge.ExtensionId + ".xpi");
++            var firstHash = Hash(firstTarget);
++            var secondHash = Hash(secondTarget);
++            var bridgeHash = Hash(bridgeTarget);
++            TestAssert.That(Hash(first) == firstHash && Hash(second) == secondHash &&
++                Hash(bridge) == bridgeHash, "Original fixture not copied exactly.");
++            TestAssert.That(ManagedAccountRuntimeResolver.ProviderCompatibility(runtime).Count == 2,
++                "Original provider fixture rejected.");
++            // Only a harmless text member changes. No addon code is executed.
++            WriteAddon(first, firstId, "5.3.8.4", "different provider bytes");
++            TestAssert.That(Hash(first) != firstHash, "Provider mutation did not change bytes.");
++            var compatible = ManagedAccountRuntimeResolver.ProviderCompatibility(runtime).Count == 2;
++            ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
++            var providerCopied = Hash(firstTarget) == Hash(first) && Hash(firstTarget) != firstHash;
++            TestAssert.That(compatible && providerCopied, "Expected unbound provider acceptance not reproduced.");
++            TestAssert.That(Hash(secondTarget) == secondHash && Hash(bridgeTarget) == bridgeHash,
++                "Independent fixture control changed.");
++            WriteAddon(bridge, ThunderbirdBridge.ExtensionId, "1.2.6", "different bridge bytes");
++            TestAssert.That(Hash(bridge) != bridgeHash, "Bridge mutation did not change bytes.");
++            ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
++            var bridgeCopied = Hash(bridgeTarget) == Hash(bridge) && Hash(bridgeTarget) != bridgeHash;
++            TestAssert.That(bridgeCopied, "Expected unbound bridge acceptance not reproduced.");
++            TestAssert.That(Hash(secondTarget) == secondHash && File.ReadAllText(account) == "preserve" &&
++                !File.Exists(Path.Combine(profile, "magnolie-extension-transaction.json")),
++                "Fixture account/control or journal changed unexpectedly.");
++            Console.WriteLine(new JsonObject {
++                ["same_version_provider_compatible"] = compatible,
++                ["changed_provider_copied"] = providerCopied,
++                ["changed_bridge_copied"] = bridgeCopied,
++                ["unchanged_provider_and_account"] = true
++            }.ToJsonString());
++            Console.WriteLine("272 UNBOUND SOURCE ACCEPTANCE REPRODUCED (fixture, not fix)");
++            return 0;
++        }
++        finally { Directory.Delete(root, true); }
++    }
++
++    private static string Hash(string path)
++    {
++        using var stream = File.OpenRead(path);
++        return Convert.ToHexString(SHA256.HashData(stream));
++    }
++
++    private static void WriteAddon(string path, string id, string version, string marker)
++    {
++        using var file = File.Create(path);
++        using var zip = new ZipArchive(file, ZipArchiveMode.Create);
++        using (var manifest = new StreamWriter(zip.CreateEntry("manifest.json").Open()))
++            manifest.Write(new JsonObject {
++                ["version"] = version,
++                ["browser_specific_settings"] = new JsonObject {
++                    ["gecko"] = new JsonObject { ["id"] = id,
++                        ["strict_min_version"] = "153.0", ["strict_max_version"] = "158.*" }
++                }
++            }.ToJsonString());
++        using var member = new StreamWriter(zip.CreateEntry("fixture.txt").Open());
++        member.Write(marker);
++    }
++}
