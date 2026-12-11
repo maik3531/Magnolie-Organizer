@@ -110,8 +110,17 @@ Property, Timeout, Zugriffsverweigerung und geänderte Fähigkeiten. Lokal
 wurden diese Fälle wegen einer Sperre bereits beim Erzeugen eines
 Unix-Sockets ausdrücklich übersprungen. Der gezielte Workflow
 `Desktop ScreenCast preflight` verlangt ihre Ausführung; übersprungene
-Fälle lassen den CI-Gate fehlschlagen. Ein CI-Ergebnis ist gesondert beim
-Pull Request zu prüfen.
+Fälle lassen den CI-Gate fehlschlagen.
+
+Anschließend bestand [CI-Lauf 48869269472](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48869269472)
+mit **37 Tests, null Fehlern und null Skips**. Geprüft wurde der Quellenstand
+`2731cd224d30d2b500bfed80e083be99498e30e4` im PR-Mergestand
+`77e84169be702c70d149297061154dba521de625` gegen `b3433b56`.
+Der echte D-Bus führte damit alle zehn zusätzlichen Fixture-Fälle aus,
+einschließlich Screenshot-only, Quellenwahl und Timeout. Derselbe CI-Lauf
+bestätigte die Vollständigkeit aller vier Linux-Payloadlisten. Diese
+Ergebnisse sind mit [PR #1008](https://github.com/maik3531/Magnolie-Organizer/pull/1008)
+verknüpft; der folgende Nachtrag ändert ausschließlich Dokumentation.
 
 ```bash
 /usr/bin/python3 -B magnolie-organizer/pruefungen/test_desktop_screen_portal.py -v

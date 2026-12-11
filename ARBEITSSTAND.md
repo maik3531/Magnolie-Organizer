@@ -10,10 +10,12 @@ ScreenCast-Interface. Fehlender Bus, fehlendes Portal/Interface, Version,
 Quellmodus, Abfragefehler und Ownerwechsel werden getrennt gemeldet.
 Screenshot oder ein Desktopname begründen keine ScreenCast-Unterstützung.
 
-Lokal bestanden 20 Portaltests und sieben CLI-Subprozessfälle; die vier
-Linux-Paketlisten enthalten das neue Modul. Zehn echte isolierte D-Bus-Fälle
-sind wegen gesperrter Unix-Sockets lokal übersprungen und werden im gezielten
-PR-Workflow ohne erlaubte Skips verlangt. [Aufruf, Prüfumfang und Grenzen](magnolie-organizer/pruefungen/desktop-screen-preflight-915.md)
+Lokal bestanden 20 Portaltests und sieben CLI-Subprozessfälle. Anschließend
+bestand [CI-Lauf 48869269472](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48869269472)
+auf Quelle `2731cd224d30d2b500bfed80e083be99498e30e4` alle **37 Tests ohne
+Skips**, einschließlich zehn Fällen auf einem echten isolierten D-Bus.
+Die vier Linux-Paketlisten enthalten das neue Modul. [PR #1008](https://github.com/maik3531/Magnolie-Organizer/pull/1008)
+sichert die Quelle; [Aufruf, Prüfumfang und Grenzen](magnolie-organizer/pruefungen/desktop-screen-preflight-915.md)
 sind dokumentiert. Die private Sender-UI wird nicht aktiviert. Echte
 Desktop-/Notes-Portalwahl, sichtbare Übertragung, STOP/Drain und der
 KWin-Zusatzmonitor bleiben in #915 offen; keine Paketfreigabe.
