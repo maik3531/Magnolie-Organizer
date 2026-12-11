@@ -264,7 +264,11 @@ final class DAVAccountServiceTests: XCTestCase {
     }
 
     private func localFolderFixture() throws -> URL {
-        let directory = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
+        // Foundation can shorten /private/var back to /var after resolving.
+        // The positive fixture needs the actual alias-free Darwin path.
+        let canonical = try XCTUnwrap(realpath(FileManager.default.temporaryDirectory.path, nil))
+        defer { free(canonical) }
+        let directory = URL(fileURLWithPath: String(cString: canonical), isDirectory: true)
             .appendingPathComponent("dav-folder-" + UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
