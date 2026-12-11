@@ -16,15 +16,22 @@ internal object AndroidDavUploadPreparation {
         return runDavUploadPass(candidates, cancellation) { candidate -> publish(context, candidate, cancellation) }
     }
 
-    fun deletionCandidates(context: Context, direction: DavOriginalsDirection, grantId: String,
-                           cancellation: DavCancellation): List<DavUploadJournal.DeletionCandidate> {
+    fun runDeletionOnce(context: Context, direction: DavOriginalsDirection, grantId: String,
+                        cancellation: DavCancellation): DavDeletionPassResult {
         cancellation.check()
         val trees = AndroidDavOriginalsTrees(context.contentResolver)
         val selection = AndroidDavAccounts.service(context).uploadSelection(direction, grantId) { grant ->
             trees.hasPermission(direction, grant)
         }
-        if (!selection.grant.applyDeletions) return emptyList()
-        return publicationJournal(context, selection.type).deletionCandidates(grantId, direction, cancellation, selection.requireCurrent)
+        if (!selection.grant.applyDeletions) return DavDeletionPassResult(0, 0, 0)
+        val candidates = publicationJournal(context, selection.type)
+            .deletionCandidates(grantId, direction, cancellation, selection.requireCurrent)
+        if (candidates.isEmpty()) return DavDeletionPassResult(0, 0, 0)
+        val folder = trees.directoryWitness(direction, selection.grant, cancellation)
+        val missing = AndroidDavOriginalsDocuments(context.contentResolver)
+            .missingUploads(folder, candidates, cancellation, selection.requireCurrent)
+        requireSameFolder(trees, direction, selection.grant, folder, cancellation, selection.requireCurrent)
+        return runDavDeletionPass(missing, cancellation) { deleteCandidate(context, it, cancellation) }
     }
 
     fun deleteCandidate(context: Context, candidate: DavUploadJournal.DeletionCandidate,

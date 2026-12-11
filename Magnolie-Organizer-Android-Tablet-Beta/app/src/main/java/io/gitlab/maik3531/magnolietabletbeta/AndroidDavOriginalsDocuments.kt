@@ -52,17 +52,30 @@ internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolve
     fun requireAbsentUpload(folder: AndroidDavOriginalsTrees.DirectoryWitness, scope: DavUploadJournal.Scope,
                             cancellation: DavCancellation, requireCurrent: () -> Unit) {
         if (!scope.applyDeletions) throw DavAccountException("dav_original_not_granted")
-        val recorded = Uri.parse(scope.document)
-        val previousId = try { DocumentsContract.getDocumentId(recorded) } catch (_: IllegalArgumentException) {
-            throw DavAccountException("dav_original_source_changed")
-        }
-        if (previousId.isEmpty() || recorded == folder.document ||
-            DocumentsContract.buildDocumentUriUsingTree(folder.tree, previousId) != recorded)
-            throw DavAccountException("dav_original_source_changed")
+        val previousId = recordedUploadId(folder, scope) ?: throw DavAccountException("dav_original_source_changed")
         val matches = children(folder, cancellation, requireCurrent) { id, name ->
             matchesDavUploadEntry(id, name, previousId, scope.name)
         }
         if (matches.isNotEmpty()) throw DavAccountException("dav_original_source_present")
+    }
+
+    fun missingUploads(folder: AndroidDavOriginalsTrees.DirectoryWitness, candidates: List<DavUploadJournal.DeletionCandidate>,
+                       cancellation: DavCancellation, requireCurrent: () -> Unit): List<DavUploadJournal.DeletionCandidate> {
+        val children = children(folder, cancellation, requireCurrent) { _, _ -> true }
+        val ids = children.mapTo(mutableSetOf()) { it.id }
+        val names = children.mapTo(sortedSetOf(String.CASE_INSENSITIVE_ORDER)) { it.name }
+        return candidates.filter {
+            cancellation.check()
+            val id = recordedUploadId(folder, it.scope)
+            id != null && id !in ids && it.scope.name !in names
+        }.also { requireCurrent() }
+    }
+
+    private fun recordedUploadId(folder: AndroidDavOriginalsTrees.DirectoryWitness, scope: DavUploadJournal.Scope): String? {
+        val recorded = Uri.parse(scope.document)
+        val id = try { DocumentsContract.getDocumentId(recorded) } catch (_: IllegalArgumentException) { return null }
+        return id.takeIf { it.isNotEmpty() && recorded != folder.document &&
+            DocumentsContract.buildDocumentUriUsingTree(folder.tree, it) == recorded }
     }
 
     fun inspect(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String, receipt: DavOriginalDownloadStage.Verified,

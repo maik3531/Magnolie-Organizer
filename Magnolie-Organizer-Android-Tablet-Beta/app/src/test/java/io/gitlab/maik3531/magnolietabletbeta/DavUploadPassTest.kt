@@ -58,4 +58,40 @@ class DavUploadPassTest {
             runDavUploadPass(emptyList<Unit>(), cancellation) { error("Opened a file in an empty selection") }
         }
     }
+
+    @Test fun deletionPassContinuesPastIndividualHoldsAndDistinguishesAbsenceFromAnAck() {
+        val result = runDavDeletionPass(listOf(1, 2, 3, 4, 5), DavCancellation()) { candidate ->
+            when (candidate) {
+                1 -> throw DavAccountException("dav_original_source_present")
+                2 -> throw DavException("dav_original_delete_rejected", 412)
+                3 -> throw DavException("dav_original_not_granted")
+                4 -> DavUploadJournal.Deletion.ABSENT_WITHOUT_ACK
+                else -> DavUploadJournal.Deletion.ACKNOWLEDGED
+            }
+        }
+        assertEquals(DavDeletionPassResult(acknowledged = 1, absentWithoutAck = 1, held = 3), result)
+    }
+
+    @Test fun deletionPassStopsOnAuthorityLossOrCancellation() {
+        for (error in listOf(
+            DavAccountException("file_tree_permission_missing"), DavException("dav_original_delete_rejected", 401),
+            IOException("offline"),
+        )) {
+            val actual = assertThrows(Exception::class.java) {
+                runDavDeletionPass(listOf(1, 2), DavCancellation()) {
+                    if (it != 1) fail("Opened a second candidate after loss of authority")
+                    throw error
+                }
+            }
+            assertSame(error, actual)
+        }
+        val cancellation = DavCancellation()
+        assertThrows(CancellationException::class.java) {
+            runDavDeletionPass(listOf(1, 2), cancellation) { candidate ->
+                if (candidate != 1) fail("Opened a second candidate after cancellation")
+                cancellation.cancel()
+                DavUploadJournal.Deletion.ABSENT_WITHOUT_ACK
+            }
+        }
+    }
 }
