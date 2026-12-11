@@ -560,15 +560,83 @@ class NativeProbe:
                 self.wire(uid, "Owned readonly denied modify")),
             "remove": lambda: self.product.eds_event_loeschen(client, uid),
         }
-        for operation in operations.values():
+        observations = self.report.setdefault("readonly_write_observations", [])
+        for operation_name, operation in operations.items():
+            before = self.snapshot("readonly")
+            source = self.registry.ref_source(self.ids["readonly"])
+            extension = source.get_extension(self.ES.SOURCE_EXTENSION_LOCAL_BACKEND)
+            custom_file = extension.get_custom_file()
+            observation = {
+                "operation": operation_name,
+                "call_boundary": "original_product_wrapper",
+                "readonly_before": client.is_readonly(),
+                "online_before": client.is_online(),
+                "source_configuration_writable": source.get_writable(),
+                "custom_file_writable": extension.get_writable(),
+                "custom_file_matches_owned_fixture": custom_file is not None and
+                    custom_file.get_path() == str(self.paths["readonly"]),
+                "native_count_before": len(before),
+                "file_sha256_before": sha256(self.paths["readonly"]),
+                "wrapper_returned_without_error": False,
+            }
+            observations.append(observation)
+            require(observation["readonly_before"] is True
+                    and observation["custom_file_writable"] is False
+                    and observation["custom_file_matches_owned_fixture"] is True,
+                    "readonly_fixture_identity_or_rights_changed")
+            denied = False
+            returned = None
             try:
-                operation()
+                returned = operation()
             except self.GLib.Error as error:
-                require(error.matches(self.ES.Client.error_quark(),
-                                      self.ES.ClientError.PERMISSION_DENIED),
-                        "readonly_rejection_is_not_typed_permission_denied")
+                denied = error.matches(self.ES.Client.error_quark(),
+                                       self.ES.ClientError.PERMISSION_DENIED)
+                observation["native_error"] = {
+                    "domain": error.domain, "code": error.code,
+                    "typed_permission_denied": denied}
             else:
+                observation["wrapper_returned_without_error"] = True
+                observation["wrapper_return_type"] = type(returned).__name__
+                # This UID is generated inside the private synthetic fixture.
+                # The wrapper return is not labelled a captured raw GI return.
+                if isinstance(returned, (str, bool)) or returned is None:
+                    observation["wrapper_return"] = returned
+            after = self.snapshot("readonly")
+            observation.update(
+                readonly_after=client.is_readonly(), online_after=client.is_online(),
+                native_count_after=len(after), native_snapshot_changed=after != before,
+                native_added_uids=sorted(set(after) - set(before)),
+                native_removed_uids=sorted(set(before) - set(after)),
+                native_changed_uids=sorted(key for key in set(before) & set(after)
+                                           if before[key] != after[key]))
+            # A local EDS backend can acknowledge a cache change while refusing
+            # its later disk save. Keep these observations separate. A bounded
+            # observation is not a claim that a future flush can never happen.
+            observed_for = 0.0
+            if observation["wrapper_returned_without_error"]:
+                start = time.monotonic()
+                context = self.GLib.MainContext.default()
+                while time.monotonic() - start < 1.0:
+                    while context.pending():
+                        context.iteration(False)
+                    time.sleep(0.05)
+                observed_for = time.monotonic() - start
+            file_hash = sha256(self.paths["readonly"])
+            file_state = disk_events(self.paths["readonly"])
+            attempted_uid = (returned if operation_name == "create" and
+                             isinstance(returned, str) and returned else
+                             self.event_ids["readonly-new"] if operation_name == "create" else uid)
+            observation.update(
+                file_sha256_after=file_hash,
+                file_changed=file_hash != observation["file_sha256_before"],
+                file_event_count=len(file_state),
+                attempted_uid_present_in_native_snapshot=attempted_uid in after,
+                attempted_uid_present_in_file=attempted_uid in file_state,
+                disk_observation_seconds=round(observed_for, 3),
+                readonly_after_disk_observation=client.is_readonly())
+            if observation["wrapper_returned_without_error"]:
                 raise AssertionError("readonly_provider_accepted_write")
+            require(denied, "readonly_rejection_is_not_typed_permission_denied")
         require(self.snapshot("readonly") == self.before["readonly"] and
                 sha256(self.paths["readonly"]) == self.before["readonly_file"],
                 "readonly_native_rejection_changed_baseline")
