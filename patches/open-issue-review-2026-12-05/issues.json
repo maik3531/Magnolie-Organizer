@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "b4e12c4e37eb6bb0aae7b2e766820285fd86a912",
+  "main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -77,17 +77,23 @@
       948
     ],
     "latest_main_delta": {
-      "from": "d44737f762d590e93cea52c7597b3d5580cefa14",
-      "to": "b4e12c4e37eb6bb0aae7b2e766820285fd86a912",
+      "from": "b4e12c4e37eb6bb0aae7b2e766820285fd86a912",
+      "to": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
       "commits": 4,
       "open_membership_unchanged": true,
-      "closed_between_runs": [
-        983
-      ],
       "metadata_changed": [
+        272,
+        915,
         934,
-        950,
+        954,
         973
+      ],
+      "merged_prs": [
+        986,
+        988
+      ],
+      "new_open_prs": [
+        987
       ]
     }
   },
@@ -422,8 +428,8 @@
       "number": 272,
       "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
-      "updated": "2026-12-11T09:01:45Z",
-      "comments": 102,
+      "updated": "2026-12-11T10:01:09Z",
+      "comments": 103,
       "priority": "P1",
       "status": "Teilpatch nativ geprüft, weiterhin offen: unabhängige produktive Direct-/Store-Vertrauensgrenze fehlt. Neuer Quellabgleich; keine neue Implementierung.",
       "next": "Unabhängige autorisierte Direct-Signer-/Store-Identität gemäß #647 belegen; tatsächliche Assembly-/Ressourcenbindung vor Staging, dann Aufrufer, gemeinsame Aktivierung/Readiness/Rollback und kumulativer Gegenlauf. Vor Implementierung frisch reservieren.",
@@ -434,10 +440,10 @@
         "remaining": "Unabhängige Direct-/Store-Vertrauensgrenze und produktiven Aufrufer integrieren; sichere gemeinsame Aktivierung/Readiness/Rückfall unter Erhalt der Kontodaten und kumulativer Gegenlauf. Vor neuer Bearbeitung frisch reservieren.",
         "latest_2026_12_11": "Fünf Quelldateien byteidentisch zu main, Text-Vorwärts-/Rückwärtsrekonstruktion auf Review/main/Release erfolgreich; keine unmittelbare Git-/Compilerprüfung auf Release. Build-Identität vor Publish, tatsächliche XPI- und Bridge-Quellhashes eingebettet und PE-Ressourcen-/Dateiverifikation vorgesehen. Ressource allein keine Authentifizierung; keine Signierung/Paketlauf/Aktivierung. | CI 48709958709 / 149730467137 @ a61de180031b8ea6a4db6771048c683f61838afc completed/success, Guard 48709958785 2/2; 2 Python-Tests inkl. geänderter gleichversioniger XPI/Bridge/Build-ID, real gepinnte Komponenten, 0 Warnungen/0 Fehler, PEReader-Ressource und Bridge-Quellhashes bestätigt, beide Negativkontrollen bestanden. Git apply/check/reverse/diff bestanden. Kein vollständiger Build.ps1-Publikationslauf oder Signierung/Authentifizierung einer signierten Assembly zur Laufzeit."
       },
-      "review_level": "CI 48749608578/149861779660 auf 4bf97b781580a8eac6e0cf2e5b7d1e961d35e319 completed/success, exakten Checkout und Original-Log gelesen; tatsächliche Git-Anwendung/Rücknahme/Diff success, CoreTests- und Produktbuild je 0 Compilerwarnungen/0 Fehler, echter Marker '272 BOUND STAGING PASS: descriptor schema/duplicate/hash, valid/no-op/new generation, provider/bridge mutation, extra/duplicate member, late rejection, account preservation', Guard 48749608573 2/2 success. Separater Runner-Hinweis auf Node-20-Actions-Deprecation. Synthetische unabhängige Erwartung, kein regulärer Produktaufrufer oder tatsächliche Direct-/Store-Authentifizierung, kein Add-on-Code/echte Konten/Registrierung, keine installierte Abnahme. | 11.12. neuer main nur Linux-Diff. Direct-/Store-Authentifizierung als separate fehlende Eingangsbedingung lokalisiert. Früherer Logblob b51601a021468b09e28029f27fb8c400aa44a1b0 rückgelesen; keine neue Testausführung.",
+      "review_level": "CI 48749608578/149861779660 auf 4bf97b781580a8eac6e0cf2e5b7d1e961d35e319 completed/success, exakten Checkout und Original-Log gelesen; tatsächliche Git-Anwendung/Rücknahme/Diff success, CoreTests- und Produktbuild je 0 Compilerwarnungen/0 Fehler, echter Marker '272 BOUND STAGING PASS: descriptor schema/duplicate/hash, valid/no-op/new generation, provider/bridge mutation, extra/duplicate member, late rejection, account preservation', Guard 48749608573 2/2 success. Separater Runner-Hinweis auf Node-20-Actions-Deprecation. Synthetische unabhängige Erwartung, kein regulärer Produktaufrufer oder tatsächliche Direct-/Store-Authentifizierung, kein Add-on-Code/echte Konten/Registrierung, keine installierte Abnahme. | 11.12. neuer main nur Linux-Diff. Direct-/Store-Authentifizierung als separate fehlende Eingangsbedingung lokalisiert. Früherer Logblob b51601a021468b09e28029f27fb8c400aa44a1b0 rückgelesen; keine neue Testausführung. | Neue vier main-Commits nur Tablet-DAV und Linux-Screen/Tests/ARBEITSSTAND; Windows-Vertrauensgrenze unverändert. #647 erneut gelesen; keine autorisierte tatsächliche Signeridentität belegt. Keine neue Implementierung.",
       "ownership": "Eigene Staging-Teilreservierung 7615278135 beendet; vor Folgepatch neue Reservierung prüfen.",
       "review_date": "2026-12-11",
-      "review_main": "b4e12c4e37eb6bb0aae7b2e766820285fd86a912",
+      "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7615436073",
       "review_report": "272-trust-boundary-2026-12-11.md"
@@ -1762,18 +1768,22 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-06T08:00:29Z",
-      "comments": 22,
+      "updated": "2026-12-11T10:21:16Z",
+      "comments": 23,
       "priority": "P1",
-      "status": "Nachfolge #245 – Android→Linux im privaten Paketpaar laut Codex nativ belegt; Desktop→Notes, Windows und echter Zweitmonitor offen",
-      "next": "Produktive Senderanbindung und echte Portal/KWin-Zuordnung prüfen; Windows/Gerätefreigabe abwarten; private Belege nicht als veröffentlicht ausgeben.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625",
-      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
-      "ownership": "keine Kommentare im neuen Issue; vor Bearbeitung alten und neuen Thread erneut prüfen",
+      "status": "Teilweise belegt, sichtbare Desktop→Notes-Paketabnahme weiter offen; #988 Legacy-Fristkorrektur in main.",
+      "next": "Echte lokale Grafik-Logind-Sitzung mit ScreenCast, beide sichtbaren Richtungen am selben DEB/APK-Paar, Windows und KWin; V2 #934 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625 | https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7617264692",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung | Codex meldet vorhandene Cinnamon/X11-Portalumgebung nur Screenshot, kein ScreenCast. 17/17 Hostfälle #988 laut Bericht, keine neue sichtbare Abnahme.",
+      "ownership": "Vor eigener Bearbeitung neu prüfen; Codex #934 aktiv.",
       "history": {
         "predecessor": 245,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625"
-      }
+      },
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7617264692",
+      "review_date": "2026-12-11",
+      "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 916,
@@ -1969,23 +1979,23 @@
       "number": 934,
       "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
-      "updated": "2026-12-11T09:37:10Z",
-      "comments": 53,
+      "updated": "2026-12-11T10:44:47Z",
+      "comments": 59,
       "priority": "P1",
-      "status": "Teilweise in main behoben (#980/#981/#985); Linux-Paarungsabschluss neu an Boot-ID/CLOCK_BOOTTIME gebunden. Legacy-Pending ohne Clock und weitere Plattformpfade getrennt; Codex aktiv bei GUI-Uhrsprung.",
-      "next": "Codex GUI-/Windows-Arbeit nicht doppeln; Windows/Notes Pending-/Grant-Persistenz, V2, Mac/Tablet und native Paket-/Transportabnahme nach Zuständigkeitsprüfung verfolgen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732",
-      "review_level": "Öffentlichen main-Diff der drei Linux-Produktpfade und zwei Testdateien gelesen: 7357f1dc/43438b04, 7ebddc08/d44737f7. PR #980 29/29 Integrations-/12/12 main-Hostfälle, #981 34/34 Integration/9/9 main laut PR; keine eigene Ausführung. FS2-Loopback ±1 h und Organizer-Uhrsprung +43 s, exakte Challenge/ACK-Originalfreigabe, 15/15 Linux + 3/3 Kotlin laut Codex; Windows-Hostgruppen und keine Compilerfehler/-warnungen laut Bericht, noch nicht als öffentliche Übernahme belegt. | #985 tatsächlicher Diff gelesen, 9 öffentliche Hostfälle laut Codex. Neuer GUI-Befund 41/41 Host und beide Renderer laut Codex; Windows-Test vorbereitet. Keine eigene Ausführung.",
-      "ownership": "Codex aktiv; keine konkurrierende Arbeit.",
+      "status": "Teilweise in main behoben: zusätzlich #988 Linux-Legacy-Screen-Probe; #987 offener Windows/GUI/Paarungs-PR. V2 privat, Codex aktiv.",
+      "next": "#987 und V2-Android-Release-Dispatcher, echte MediaProjection und Paketabnahme verfolgen; keine parallele Arbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205",
+      "review_level": "Öffentlichen main-Diff der drei Linux-Produktpfade und zwei Testdateien gelesen: 7357f1dc/43438b04, 7ebddc08/d44737f7. PR #980 29/29 Integrations-/12/12 main-Hostfälle, #981 34/34 Integration/9/9 main laut PR; keine eigene Ausführung. FS2-Loopback ±1 h und Organizer-Uhrsprung +43 s, exakte Challenge/ACK-Originalfreigabe, 15/15 Linux + 3/3 Kotlin laut Codex; Windows-Hostgruppen und keine Compilerfehler/-warnungen laut Bericht, noch nicht als öffentliche Übernahme belegt. | #985 tatsächlicher Diff gelesen, 9 öffentliche Hostfälle laut Codex. Neuer GUI-Befund 41/41 Host und beide Renderer laut Codex; Windows-Test vorbereitet. Keine eigene Ausführung. | Tatsächlichen #988 main-Diff gelesen: ein Empfangszeitpunkt, verbleibende Frist max(received_wall, created_ms), neue parametrische Tests. Codex meldet 27+38 Linux, 5 Kotlin, 2 gekoppelte verschlüsselte JVM-Proben auf privatem V2-Stand; nicht selbst ausgeführt. #987 PR-Bericht 6/6 Windows-Gruppen, Linux 41/41, beide Renderer; Archivgate #161 rot.",
+      "ownership": "Codex aktiv.",
       "history": {
         "category": "new_active_codex",
         "patch": "Kein eigener Patch; #931 zuerst.",
         "remaining": "Geräteuhr-/Zeitzonen-/Zeitwechselmatrix über tatsächliche Schnittstellen und Plattformen."
       },
       "review_report": "983-pairing-parity-2026-12-11.md",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205",
       "review_date": "2026-12-11",
-      "review_main": "b4e12c4e37eb6bb0aae7b2e766820285fd86a912",
+      "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2116,24 +2126,24 @@
       "number": 954,
       "title": "Zeichenblatt: Undo nach Blattdrehung entfernt Strich nicht, Redo dupliziert ihn",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/954",
-      "updated": "2026-12-09T20:54:52Z",
-      "comments": 2,
+      "updated": "2026-12-11T10:57:16Z",
+      "comments": 4,
       "priority": "P1",
-      "status": "Reproduzierter Modellfehler; isolierter Patch geliefert, im separat freigegebenen Entwurfs-PR #965 mit Save/Reopen- und Projektorregressionen ergänzt; Produktübernahme offen.",
-      "next": "Entwurfs-PR #965 und reguläre Windows-CI/Produktübernahme verfolgen; native Save/Reopen-/Pixel-/Geräteabnahme getrennt. Keine parallele Implementierung; #458 bleibt gesondert.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7565539121",
+      "status": "Produkt-/Testpatch aktuell auf unveränderten Präimages, aber Entwurfs-PR #965 dirty: reiner Dokumentationskonflikt. Konfliktkandidat erstellt, Ref-Update fehlgeschlagen.",
+      "next": "Autorisierten Branch-Update-Pfad klären; Konfliktkandidat auf dann aktuelle Basis übertragen; reguläre CI und native Save/Reopen-/Schreiber-/Pixelabnahme getrennt. #458 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7565539121 | https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7618200257",
       "history": {
         "category": "patch_delivered",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/c97fce592a081a51016c481a7004384a9fd152f8/patches/open-issue-review-2026-12-05/954-drawing-history.patch | https://github.com/maik3531/Magnolie-Organizer/pull/965 (freigegebener Entwurfs-PR, Head 84f3bb119466c76957dcb699c1f540d61cf57338)",
         "remaining": "Reguläre Windows-CI, Produktübernahme, native Schreib-/Pixel-/Geräteabnahme; #458 separat."
       },
-      "review_level": "11 fachliche Gruppen × 8 Quell-/Portkonfigurationen, 8/88→88/88 V8 mit Canvas-Doubles; 4 Text-Roundtrips, kein nativer Nachweis | PR #965 @ 84f3bb119466c76957dcb699c1f540d61cf57338: Bericht und maschinenlesbare Ergebnisse gelesen, laut dokumentiertem Lauf 20/20 Save/Reopen, Original 2/20, 44/44 Modellgruppen, 14/14 zusätzliche Speicherkontrollen, Tablet 222/222 und Mac 11/11 Projektionshistory; nativer Schreiber/Canvas Doubles. Kein neuer eigener Test.",
-      "ownership": "Eigene Patchlieferung abgeschlossen; vorhandener Folgearbeitszweig/Entwurfs-PR #965, keine Doppelarbeit.",
-      "review_date": "2026-12-09",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "review_level": "11 fachliche Gruppen × 8 Quell-/Portkonfigurationen, 8/88→88/88 V8 mit Canvas-Doubles; 4 Text-Roundtrips, kein nativer Nachweis | PR #965 @ 84f3bb119466c76957dcb699c1f540d61cf57338: Bericht und maschinenlesbare Ergebnisse gelesen, laut dokumentiertem Lauf 20/20 Save/Reopen, Original 2/20, 44/44 Modellgruppen, 14/14 zusätzliche Speicherkontrollen, Tablet 222/222 und Mac 11/11 Projektionshistory; nativer Schreiber/Canvas Doubles. Kein neuer eigener Test. | 4 vollständige Git-Trees; 6 vorhandene Präimages unverändert, 4 neue Pfade kollisionsfrei, ARBEITSSTAND einzige beidseitige Abweichung. Tatsächlicher V8-Modell-Gegenlauf Original 2/22, Kandidat 22/22 (Desktop und manifestabgeleiteter Port), identische Modellblobs, keine neue native Abdeckung. Kandidat c24e3f5ce763cfe351dd208302810e75152bccd3 / Baum badcea4a2d5c3c813b8859982dcf0f7d8693b9f7, 4960 übrige Baumdateien exakt; zwei Ref-Updates UNKNOWN: Action failed; PR-Head unverändert.",
+      "ownership": "Eigene Teilreservierung 7618166249 beendet, kein aktiver eigener Schreibauftrag.",
+      "review_date": "2026-12-11",
+      "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "artifact_blob": "00d11bb3c2b858bfc8dc6c76544130ad1641029f",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7565539121"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7618200257"
     },
     {
       "number": 955,
@@ -2213,17 +2223,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T09:48:12Z",
-      "comments": 4,
+      "updated": "2026-12-11T10:20:15Z",
+      "comments": 6,
       "priority": "P1",
-      "status": "Teilweise umgesetzt, aktiver Codex: Windows #982 konfliktfrei; Android-Tablet Datei-DAV-Kontoprüfung als Quelltest 42/42 laut Fachbericht. Keine installierte Abnahme/Medienfreigabe.",
-      "next": "Codex-Übernahme und Buildslot abwarten; Ordnerfreigaben, Transfer/Löschung, Recovery, Windows Direct/Store, Mac/Tablet und Linux-Paketabnahme verfolgen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145",
-      "review_level": "PR head fe8c30f75244f4550e35e13f7ac21be4b7580a91, base d44737f7, mergeable=true; zwei Hostgruppen auf privater und öffentlicher Basis laut PR (0 Fehler/Warnungen), kontrollierte HTTP-Antworten, exakte 207 Collection/Kontorevision, falsche Ressourcen/Origin/Redirect negativ. Kein eigener Lauf oder echter Windows-Servernachweis. | Android-Tablet 42/42 JVM Kotlin 2.4.21 inkl. HTTPS-Testserver laut Codex, falscher Origin/Pfad/Typ/mehrere Ressourcen/Redirect abgewiesen, keine eigene Ausführung.",
-      "ownership": "Codex aktiv; keine eigene Reservierung.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145",
+      "status": "Tablet-Datei-DAV-Kontoprüfung #986 in main, Windows #982 offen, macOS durch Codex reserviert.",
+      "next": "Native Auswahl/Freigaben, Transfer/Löschung, Recovery und installierte Plattformabnahmen; macOS-Reservierung respektieren.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7617239720 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182",
+      "review_level": "PR head fe8c30f75244f4550e35e13f7ac21be4b7580a91, base d44737f7, mergeable=true; zwei Hostgruppen auf privater und öffentlicher Basis laut PR (0 Fehler/Warnungen), kontrollierte HTTP-Antworten, exakte 207 Collection/Kontorevision, falsche Ressourcen/Origin/Redirect negativ. Kein eigener Lauf oder echter Windows-Servernachweis. | Android-Tablet 42/42 JVM Kotlin 2.4.21 inkl. HTTPS-Testserver laut Codex, falscher Origin/Pfad/Typ/mehrere Ressourcen/Redirect abgewiesen, keine eigene Ausführung. | Tatsächliche zwei Kotlin-Produktdiffs und Testdiff #986 in main gelesen, genaue 207-Collection ohne Redirect mit Kontorevision; 42 JVM und 6 Kontobrückenprüfungen laut Codex, keine eigene Ausführung.",
+      "ownership": "Codex aktiv, macOS explizit reserviert.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182",
       "review_date": "2026-12-11",
-      "review_main": "b4e12c4e37eb6bb0aae7b2e766820285fd86a912",
+      "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     }
   ],
@@ -2886,6 +2896,7 @@
     }
   ],
   "open_prs": [
+    987,
     982,
     966,
     965,

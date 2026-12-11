@@ -1,3 +1,16 @@
+## 11.12.2026 – #954 Konfliktkandidat, #986/#988 in main
+
+Main `4ad6d45392e2ece4bbce612e9655311f8fbae84c` (+4 Commits, #986/#988). 109 offene Fachissues, 11 PRs (+987), vollständiger Abgleich beider REST-Seiten, keine Zu-/Abgänge. Metadatenänderungen #272, #915, #934, #954, #973. 17 Releases/Assets erneut geprüft: Desktop Linux/Windows/KDE/Handbuch v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Mac/Tablet Beta 1.0.1 in demselben Release; Notes 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, Quelltag notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`; F-Droid 1.0.21 offiziell erneut gelesen, genaue Quellbindung offen, Store/Play nicht verifiziert.
+
+- #954: [Konfliktprüfung](open-issue-review-2026-12-05/954-pr965-current-2026-12-11.md), [Fachübergabe](https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7618200257). Produkt-/Testpräimages unverändert, einziger beidseitig abweichender Pfad ARBEITSSTAND; V8-Modelltest 2/22→22/22 auf Original/Kandidat (identische Produktblobs, keine zusätzliche native Abdeckung). Konfliktkandidat c24e3f5c erstellt und rückgelesen, Ref-Update zweimal UNKNOWN: Action failed, PR bleibt dirty. Eigene Teilreservierung beendet. Keine neue CI.
+- #934/#915: #988 tatsächlich in main, Empfangszeitpunkt für Legacy-Screen-Probe und gedeckelte Restfrist. #987 offener Windows-/GUI-/Pairing-PR; privater V2-Fachbericht 27+38 Linux, 5 Kotlin und 2 verschlüsselte gekoppelte Proben laut Codex, kein eigener Lauf. Android-Release-Dispatcher/MediaProjection/Paketabnahme offen. Cinnamon/X11 laut #915 nur Screenshot, kein ScreenCast. Keine parallele Implementierung.
+- #973: #986 tatsächlich in main, Konto-/Transportnachweis 42 + 6 Kontobrückenfälle laut Codex, kein eigener Lauf. Mac explizit durch Codex reserviert; Ordnerwahl/Freigabe/Transfer und native Abnahme offen.
+- #272: #647 erneut gelesen, tatsächliche unabhängige Direct-/Store-Identität weiterhin nicht belegt; neuer main-Diff ohne Windows-Produktpfade. Keine Signaturabschwächung. Nächster freier Schritt bleibt autorisierte Identitätsquelle und Assembly-Ressourcenbindung vor Staging, dann Aufrufer, gemeinsame Aktivierung/Readiness/Rollback. Bei Blockade unabhängige offene Aufgaben vorziehen; #954 Ref-Update-Blocker getrennt klären.
+
+[Inventar](open-issue-review-2026-12-05/issues.json). Vollständige fachliche Einzelprüfung/Patchversorgung weiterhin nicht erreicht. Kein Produkt-main-Merge, Release, neue Automation oder Schließung durch diesen Lauf.
+
+---
+
 ## 11.12.2026 – Linux-Paarungsfortsetzung in main, #272 Vertrauensgrenze
 
 Main `b4e12c4e37eb6bb0aae7b2e766820285fd86a912` (+4 Commits, #984/#985). 109 offene Fachissues und 10 PRs; beide REST-Seiten vollständig gegen Vorinventar abgeglichen, Mitgliedschaft unverändert. Neue #983 zwischen den Läufen eröffnet und durch Codex geschlossen; in closed_followups erfasst. Metadaten geändert: #934, #950, #973. 17 Releases/Assets erneut geprüft: Desktop Linux/Windows/KDE/Handbuch v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Mac/Tablet Beta 1.0.1 in demselben Release; Notes 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, Quelltag notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`; F-Droid 1.0.21, genaue Quellbindung offen, Store/Play nicht verifiziert. 
