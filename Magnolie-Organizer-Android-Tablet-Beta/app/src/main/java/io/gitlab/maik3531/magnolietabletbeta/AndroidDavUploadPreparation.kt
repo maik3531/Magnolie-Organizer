@@ -16,6 +16,18 @@ internal object AndroidDavUploadPreparation {
         return runDavUploadPass(candidates, cancellation) { candidate -> publish(context, candidate, cancellation) }
     }
 
+    fun requireMissingSource(context: Context, scope: DavUploadJournal.Scope, cancellation: DavCancellation) {
+        cancellation.check()
+        if (!scope.applyDeletions) throw DavAccountException("dav_original_not_granted")
+        val trees = AndroidDavOriginalsTrees(context.contentResolver)
+        val selection = AndroidDavAccounts.service(context).uploadSelection(scope.direction, scope.grantId) { grant ->
+            grant.applyDeletions && trees.hasPermission(scope.direction, grant)
+        }
+        val folder = trees.directoryWitness(scope.direction, selection.grant, cancellation)
+        AndroidDavOriginalsDocuments(context.contentResolver).requireAbsentUpload(folder, scope, cancellation, selection.requireCurrent)
+        requireSameFolder(trees, scope.direction, selection.grant, folder, cancellation, selection.requireCurrent)
+    }
+
     private class Candidate(
         val direction: DavOriginalsDirection,
         val selection: DavAccountService.UploadSelection,
