@@ -1,0 +1,80 @@
+name: Review macOS native DAV path diagnostic (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-local-folder-path-diagnostic]
+
+permissions:
+  contents: read
+
+jobs:
+  path:
+    runs-on: macos-15-intel
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact product source and CI-only difference
+        run: |
+          set -euo pipefail
+          expected=46493f1c2f4b9e8c6174e6baa4d7da752e3c734a
+          test "$(git rev-parse HEAD^)" = "$expected"
+          test "$(git diff --name-only "$expected" HEAD)" = .github/workflows/review-973-macos-dav-path-diagnostic.yml
+      - name: Measure Foundation and Darwin paths for isolated fixture directories
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          cat > "$RUNNER_TEMP/973-path.swift" <<'SWIFT'
+          import Darwin
+          import Foundation
+
+          func canonical(_ path: String) throws -> String {
+              guard let resolved = realpath(path, nil) else { throw POSIXError(.ENOENT) }
+              defer { free(resolved) }
+              return String(cString: resolved)
+          }
+
+          func firstAlias(_ path: String) -> String {
+              var prefix = ""
+              for component in path.split(separator: "/") {
+                  prefix += "/" + String(component)
+                  var info = stat()
+                  if lstat(prefix, &info) == 0, info.st_mode & mode_t(S_IFMT) == mode_t(S_IFLNK) { return prefix }
+              }
+              return "-"
+          }
+
+          func report(_ label: String, _ url: URL) throws {
+              let path = url.path
+              let resolved = try canonical(path)
+              let admissible = path.hasPrefix("/") && !path.contains("\0")
+                  && !path.split(separator: "/").contains(where: { $0 == "." || $0 == ".." })
+              let fd = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
+              let failure = fd < 0 ? errno : 0
+              defer { if fd >= 0 { close(fd) } }
+              var info = stat()
+              let identified = fd >= 0 && fstat(fd, &info) == 0 && info.st_ino != 0
+              let permitted = fd >= 0 && faccessat(fd, ".", R_OK | X_OK | W_OK, AT_EACCESS) == 0
+              print("\(label) admissible=\(admissible) same-as-realpath=\(path == resolved) first-symlink=\(firstAlias(path)) open-errno=\(failure) identified=\(identified) permitted=\(permitted)")
+          }
+
+          let manager = FileManager.default
+          let rawRoot = manager.temporaryDirectory
+          let fixture = rawRoot.appendingPathComponent("dav-path-" + UUID().uuidString, isDirectory: true)
+          try manager.createDirectory(at: fixture, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+          defer { try? manager.removeItem(at: fixture) }
+          try report("temp-raw", fixture)
+          try report("temp-foundation", rawRoot.resolvingSymlinksInPath().appendingPathComponent(fixture.lastPathComponent, isDirectory: true))
+          let exact = try canonical(fixture.path)
+          try report("temp-posix", URL(fileURLWithPath: exact, isDirectory: true))
+          let alias = URL(fileURLWithPath: exact, isDirectory: true).appendingPathComponent("alias", isDirectory: true)
+          try manager.createSymbolicLink(at: alias, withDestinationURL: URL(fileURLWithPath: exact, isDirectory: true))
+          try report("deliberate-alias", alias)
+          SWIFT
+          swift "$RUNNER_TEMP/973-path.swift"
