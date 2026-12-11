@@ -25,6 +25,13 @@ jobs:
       - name: Install existing test dependencies
         working-directory: magnolie-organizer-windows
         run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Generate the reviewed timezone assets in both disposable web roots
+        run: |
+          set -euo pipefail
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output "$web"
+            echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -
+          done
       - name: Eight exact negative cases on original
         run: |
           set -euo pipefail
