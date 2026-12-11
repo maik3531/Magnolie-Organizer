@@ -17,7 +17,7 @@
     },
     "verification_note": "17 GitHub-Releases/Assets und direkte Tagauflösung v2.0.34, v2.0.31, notes-v1.0.22 am 11.12.2026 erneut geprüft; offizielles F-Droid-Listing 1.0.21 erneut gelesen, genaue Quellbindung offen. Microsoft Store/Google Play nicht frisch verifiziert."
   },
-  "open_count": 114,
+  "open_count": 115,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -60,7 +60,8 @@
       968,
       969,
       970,
-      971
+      971,
+      972
     ],
     "removed": [
       245,
@@ -2202,12 +2203,12 @@
       "number": 967,
       "title": "Foto- und Video-Originale mit selbst gehostetem Nextcloud/WebDAV synchronisieren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/967",
-      "updated": "2026-12-11T03:57:10Z",
-      "comments": 5,
+      "updated": "2026-12-11T04:57:25Z",
+      "comments": 11,
       "priority": "P2",
-      "status": "Aktiv durch Codex; getrennte Apache-/Nextcloud-Live-DAV- und Nextcloud-Chunk-Probe laut privaten Fachberichten bestanden; produktiver geschützter Abgleich unvollständig.",
-      "next": "Keine konkurrierende Arbeit. Persistente Konto-/Ordnerwahl, geschütztes Chunkjournal, Automatik, Löschregeln, native/installierte Abnahme und produktive Übernahme prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/967 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7608931605 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609001197 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609137131 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609280962",
+      "status": "Aktiv durch Codex: geschütztes Nextcloud-Uploadjournal, Verlust des MOVE-Abschlussbelegs, Konto-/Ordnerbindung und lokale Range-Wiederaufnahme auf Nextcloud und Apache laut privaten Fachberichten geprüft; Bestandsabgleich/Automatik unvollständig.",
+      "next": "Keine konkurrierende Arbeit. Bestandsabgleich, Automatik und Löschregeln, Plattformparität und installierte Abnahme nach Codex-Übergabe prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/967 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7608931605 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609001197 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609137131 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609280962 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609416460 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609481236 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7609614352 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7610287094 | https://github.com/maik3531/Magnolie-Organizer/issues/967#issuecomment-7610298940",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein Patch im frisch gelesenen Issue verlinkt; nicht aus CalDAV/CardDAV-/Mailbox-Funktion ableiten.",
@@ -2217,11 +2218,11 @@
           914
         ],
         "remaining": "Originaldateien, getrennte Richtung/Löschfreigaben, kontrollierte Fortsetzung, Konflikterhalt und native zwei Serverarten.",
-        "latest_2026_12_11": "Laut Codex: Nextcloud 31.0.14 HTTPS GET/Range 2.510.871 B exakt; Apache 2.4.66 Stage-PUT/412, starker HEAD-ETag und GET/Range; Konto-/Ordnergrenzen und Widerruf, Apache bedingtes MOVE, Nextcloud GET; Nextcloud Chunk 00001 8.388.608 B nach neuer TLS unverändert, nur 00002 gesendet, final 10.291.871 B SHA256 21b737d2d0c4e90258bc1e511cc458100d6a0a4ef00132ab372e25c83c81df4c. Keine eigene Live-Ausführung, kein generischer WebDAV-Teiluploadnachweis."
+        "latest_2026_12_11": "Laut Codex: Nextcloud 31.0.14 HTTPS GET/Range 2.510.871 B exakt; Apache 2.4.66 Stage-PUT/412, starker HEAD-ETag und GET/Range; Konto-/Ordnergrenzen und Widerruf, Apache bedingtes MOVE, Nextcloud GET; Nextcloud Chunk 00001 8.388.608 B nach neuer TLS unverändert, nur 00002 gesendet, final 10.291.871 B SHA256 21b737d2d0c4e90258bc1e511cc458100d6a0a4ef00132ab372e25c83c81df4c. Keine eigene Live-Ausführung, kein generischer WebDAV-Teiluploadnachweis. | 7609481236: Die Wiederaufnahme nach verlorenem endgültigem MOVE ist gegen die vorhandene Docker-Nextcloud auf `a834fa84…` bestätigt. Vier getrennte Prozesse: bestätigter Block 00001, nur fehlender Block 00002 und Zusammenfügung, einmaliges endgültiges MOVE mit Abbruch vor dem lokalen Abschlussbeleg, danach vollständiges SHA-256-Rücklesen ohne erneuten PUT oder MOVE. Genau 10.291.871 B, SHA-256 `21b737d2d0c4e90258bc1e511cc458100d6a0a4ef00132ab372e25c83c81df4c`. Die Testdaten wurden entfernt. Konto-/Ordnerfreigaben, der automatische Abgleich und Paketabnahmen bleiben offen. | 7609614352: Die native Kontofreigabe ist jetzt im Worker und im Journal gebunden (`a56f23f43…`). Die Vier-Prozess-Probe gegen die echte Nextcloud hat den Upload nach dauerhaft gespeichertem Block fortgesetzt, während eines späteren Prozesses eine unabhängige Foto-Lesefreigabe geändert und nach verlorenem endgültigem MOVE ohne Wiederholung exakt 10.291.871 B (SHA-256 `21b737d2d0c4e90258bc1e511cc458100d6a0a4ef00132ab372e25c83c81df4c`) zurückgelesen. In den 26 bestandenen Original-Hosttests: ein lesender Auftrag kann kein PUT/MOVE beginnen; Stopp vor dem ersten Datenblock schreibt keine Bytes; ein ersetzter lokaler Ordner und eine neu erteilte Freigabe sperren den alten Auftrag. Abgleichlogik, UI und Paketabnahme bleiben offen. | 7610287094: Die Linux-Einstellungen für Datei-WebDAV stehen im bestehenden DAV-Konto (`479f15001…`). Foto- und Video-Upload/-Download erhalten getrennte Serverordner, einen nativen lokalen Ordnerdialog, eine eigene Löschwahl (standardmäßig aus) und separaten Widerruf. 33 gezielte Hostprüfungen und die bestehende Linux-jsdom-Oberflächensuite sind grün. Der lokale Empfangsauftrag (`7cd6eeadd…`) bestand 29 Original-Hosttests: bestätigte Teilbytes werden nur unter unverändert starkem ETag fortgesetzt; schwache Validatoren verlangen einen neuen vollständigen GET. Ein vor dem lokalen Abschlussbeleg bereits veröffentlichtes Original wird wiedererkannt, und eine unabhängige Zielkopie bleibt stehen. Native Serverproben laufen; Bestandsabgleich, Automatik und Paketabnahme sind noch offen. | 7610298940: Der lokale Linux-Empfang ist jetzt mit zwei getrennten echten HTTPS-Datei-DAV-Servern bestätigt (`7cd6eeadd…`): isolierte Nextcloud 31 und Apache/mod_dav_fs. Jeweils Abbruch nach 1.071.013 tatsächlichen Bytes, neues Konto-Clientobjekt, nur der fehlende Range, genau eine lokale Veröffentlichung und Wiedererkennung ohne weiteren GET nach Verlust des Abschlussbelegs. Beidseits exakt 2.510.871 B und SHA-256 `2907a9622a6082cf073a408d041b65b8c4d6c0833c23bc102413197ae86380e1`, Testdaten entfernt. Die getrennte Apache-Probe hat weiterhin keine Teil-PUT-Fortsetzung. Bestandsabgleich, Automatik und Paketabnahme sind offen. | 7610371401: Der Upload aus dem nativ gewählten lokalen Ordner ist gegen die echte Nextcloud bestätigt (`192616709…`, zuvor 51 bestandene Hostfälle). Ein Upload und eine endgültige Veröffentlichung; identische Wiederholung ohne Schreibzugriff. Eine lokale Änderung mit unverändertem Namen, Dateigröße und mtime wurde am SHA erkannt; die bereits vorhandene Serverkopie blieb byte-identisch. Rücklese: 2.510.871 B, SHA-256 `2907a9622a6082cf073a408d041b65b8c4d6c0833c23bc102413197ae86380e1`. Nächster Teil ist der native generische PUT-Neustart und danach der Bestandsabgleich; keine installierte Abnahme."
       },
-      "review_level": "Issue-Text und Kommentarbestand gelesen, keine Implementierung oder vollständiger Quellaudit.",
+      "review_level": "Aktuelle Fachberichte gelesen; kein eigener Live-Test oder Zugriff auf private Quellen. Keine öffentliche Übernahme nachgewiesen.",
       "ownership": "Ausdrücklich nach laufendem #936-Arbeitspunkt einordnen; keine parallele Arbeit an dessen gemeinsamem Originaltransferumfang.",
-      "review_date": "2026-12-10",
+      "review_date": "2026-12-11",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
@@ -2319,6 +2320,30 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/971",
       "ownership": "Kein eigener Bearbeitungsvermerk; #936-Codex-Integration aktiv, erst Überschneidungsfreiheit prüfen.",
       "review_date": "2026-12-10",
+      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+    },
+    {
+      "number": 972,
+      "title": "Linux-DAV-Hosttests: leere Kontakte-Freigabe verwendet veraltetes Konto-Double",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/972",
+      "updated": "2026-12-11T04:56:36Z",
+      "comments": 2,
+      "priority": "P2",
+      "status": "Vollständiger geprüfter Fixture-Einzelpatch geliefert; alter Test reproduziert, neue Regressionen grün. Produktcode unverändert, öffentliche Übernahme offen.",
+      "next": "Codex kann ausschließlich Testpatch übernehmen; Reviewworkflow nicht übernehmen. Nach Übernahme regulären Credential-Gate-Lauf auf neuer Basis prüfen. Keine Paralleländerung #967.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/972#issuecomment-7610353178 | https://github.com/maik3531/Magnolie-Organizer/blob/3561080219b4125fcfbaf2780344a0de4b79f6f3/patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48716864811/job/149753419957",
+      "history": {
+        "category": "test_failure",
+        "patch": "Blob 39d747b952a03404752077934c249b5af07aae6a; Originaltestblob 55ad26bd27a508620231b81de4ffce67b53809d4 in main und Release identisch. CI: Original TypeError 1 rot; 2/2 gezielt und 27/27 vollständige Credential-Testdatei grün, Git apply/check/reverse/diff und Guard 2/2 grün.",
+        "remaining": "Keine Implementierungsrestlücke für diesen Testbefund. Produktübernahme offen, keine Live-/Paketabnahme.",
+        "related": [
+          967
+        ]
+      },
+      "review_level": "Echter Ubuntu-Quelltest auf isoliertem main-basierten Reviewzweig; keine installierte Abnahme.",
+      "ownership": "Eigene Teilreservierung 7610301110 durch Übergabe 7610353178 beendet.",
+      "review_date": "2026-12-11",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     }

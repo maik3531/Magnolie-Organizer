@@ -1,0 +1,24 @@
+# #972 – tatsächliche Auszüge aus CI 48716864811 / Job 149753419957, Ubuntu/Python 3.12
+# Head 3561080219b4125fcfbaf2780344a0de4b79f6f3; Guard 48716864775: windows-update=success, storage=success
+# Nur relevante Originalzeilen, ANSI-Farbcodes entfernt.
+2026-12-11T04:55:47.8393110Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3561080219b4125fcfbaf2780344a0de4b79f6f3:refs/remotes/origin/review/972-empty-dav-fixture-20261211
+2026-12-11T04:55:52.6255347Z  * [new ref]         3561080219b4125fcfbaf2780344a0de4b79f6f3 -> origin/review/972-empty-dav-fixture-20261211
+2026-12-11T04:55:53.3151004Z 3561080219b4125fcfbaf2780344a0de4b79f6f3
+2026-12-11T04:55:56.2444845Z test "$(git hash-object magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py)" = 55ad26bd27a508620231b81de4ffce67b53809d4
+2026-12-11T04:55:56.2445572Z test "$(git hash-object magnolie-organizer/bin/magnolie_contact_source_dav.py)" = 2e0deac57f55ad3d2bc23357fe285a02a9b67594
+2026-12-11T04:55:56.2446186Z test "$(git hash-object magnolie-organizer/bin/magnolie_nextcloud.py)" = 2313f17cdfc955a636e57d89053b1261c5f653d0
+2026-12-11T04:55:56.2449037Z grep -F 'TypeError: contact_source_native_account_required' /tmp/972-baseline.log
+2026-12-11T04:55:56.2449530Z git apply --check patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch
+2026-12-11T04:55:56.2450020Z git apply patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch
+2026-12-11T04:55:56.2452468Z git apply --reverse --check patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch
+2026-12-11T04:55:56.2453004Z git apply --reverse patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch
+2026-12-11T04:55:56.2453406Z git diff --exit-code
+2026-12-11T04:55:56.2453733Z echo '972 BASELINE / EMPTY SCOPE / NATIVE TYPE GUARD PASS'
+2026-12-11T04:55:57.1048996Z E           TypeError: contact_source_native_account_required
+2026-12-11T04:55:57.1051231Z FAILED magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py::test_empty_native_approval_scope_does_not_touch_credentials_or_book - TypeError: contact_source_native_account_required
+2026-12-11T04:55:57.1052164Z 1 failed in 0.63s
+2026-12-11T04:55:57.1052552Z E           TypeError: contact_source_native_account_required
+2026-12-11T04:55:57.1053579Z FAILED magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py::test_empty_native_approval_scope_does_not_touch_credentials_or_book - TypeError: contact_source_native_account_required
+2026-12-11T04:55:57.3781308Z 2 passed in 0.14s
+2026-12-11T04:55:58.3901846Z 27 passed in 0.85s
+2026-12-11T04:55:58.8482293Z 972 BASELINE / EMPTY SCOPE / NATIVE TYPE GUARD PASS
