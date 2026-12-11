@@ -1,5 +1,27 @@
 # Aktueller Arbeitsstand
 
+## Kalender – native EDS-Providerprüfungen (#156)
+
+Auf Basis `5e26fde4` sind die drei bereits geprüften ECal-Schreibquittungs-
+korrekturen und die acht integrierten Quittungstests übernommen. Die bisherigen
+72 Kalender-/Adressbuchregressionen bestehen erneut. Ergänzt sind eine
+rein lesende Inventur tatsächlicher Systemquellen und ein isolierter nativer
+Prüflauf mit 18 festen Prüfgruppen für echte lokale EDS-Quellen, Schreibschutz,
+regulären Sync, Quellenisolierung, Dateirücklesen und vollständiges Aufräumen.
+Der native Diagnoselauf bestätigte, dass EDS 3.52 trotz Readonly einen
+Cache-Schreibauftrag quittieren kann, ohne die Datei zu ändern. Vier
+ECal-Schreibwege prüfen deshalb jetzt die nativen Inhaltsrechte vor dem
+Aufruf. Auf `77bbd78c` bestehen 158 Hostfälle ohne Fehler/Skips und alle
+18 nativen EDS-Prüfgruppen einschließlich unveränderter Readonly-Baselines,
+Cursor-/Löschmarkenerhalt und bestätigtem Quellen-/Prozess-Cleanup.
+Der [native CI-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48870804067)
+und seine Originalbelege sind im Prüfvertrag gebunden. Die Hostumgebung hat
+weder EDS-Bindings noch einen startbaren privaten D-Bus; die nativen Belege
+stammen aus dem isolierten Linux-CI-Lauf.
+Echte Internetanbieter, unabhängiger Server-Rückabgleich und installierte
+Pakete bleiben separat abzunehmen. Aufbau und Grenzen stehen im
+[Prüfvertrag](contracts/eds-native-provider-156.md).
+
 ## Linux – passive Desktop-Vorprüfung für ScreenCast (#915)
 
 Auf Basis `5e26fde491e6b5efdcd1f961379e42376b857628` ergänzt der Zweig
