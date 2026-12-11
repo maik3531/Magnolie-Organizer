@@ -457,6 +457,11 @@ class DavUploadJournalTest {
 
             tls.server.enqueue(MockResponse().setResponseCode(404))
             assertEquals(DavUploadJournal.Deletion.ABSENT_WITHOUT_ACK, delete())
+            val afterAbsence = tls.server.requestCount
+            assertEquals("dav_original_delete_uncertain", assertThrows(DavException::class.java) {
+                DavUploadJournal(directory, { key }).publishNew(grant, original(), DavCancellation(), {}, remote)
+            }.code)
+            assertEquals(afterAbsence, tls.server.requestCount)
             tls.server.enqueue(MockResponse().setResponseCode(404))
             assertEquals(DavUploadJournal.Deletion.ABSENT_WITHOUT_ACK, delete())
             val requests = List(sent + 2) { tls.take() }
@@ -538,6 +543,46 @@ class DavUploadJournalTest {
             assertFalse(publication.acknowledged)
             assertTrue(reader.deletionCandidates(grant.grantId, grant.direction, DavCancellation()) {}.isEmpty())
             assertEquals(2, tls.server.requestCount)
+        }
+    }
+
+    @Test fun confirmedDeletionAllowsOnlyAFreshUploadToAnActuallyAbsentName() {
+        for (occupied in listOf(false, true)) withJournal { directory ->
+            DAVTest.TlsFixture().use { tls ->
+                val remote = tls.factory()
+                val grant = deletableScope()
+                val tag = "\"first\""
+                val fresh = "\"reappeared\""
+                val old = tls.offerOwnedOriginal(directory, grant, remote, tag)
+                tls.readback(bytes, tag)
+                tls.server.enqueue(MockResponse().setResponseCode(204))
+                tls.server.enqueue(MockResponse().setResponseCode(404))
+                val journal = DavUploadJournal(directory, { key })
+                assertEquals(DavUploadJournal.Deletion.ACKNOWLEDGED,
+                    journal.deletePublished(old, DavCancellation(), {}, {}, remote))
+
+                if (occupied) {
+                    tls.readback(bytes, "\"external\"")
+                } else {
+                    tls.queueFirstMove(MockResponse().setResponseCode(201).setHeader("ETag", fresh))
+                    tls.server.enqueue(MockResponse().setResponseCode(404))
+                    tls.readback(bytes, fresh)
+                }
+                val readded = journal.publishNew(grant, original(), DavCancellation(), {}, remote)
+                assertNotEquals(old.uploadId, readded.uploadId)
+                assertEquals(!occupied, readded.acknowledged)
+                assertEquals(if (occupied) null else fresh, readded.acknowledgedVersion?.etag)
+                val sent = tls.server.requestCount
+                assertEquals("dav_original_not_granted", assertThrows(DavException::class.java) {
+                    journal.deletePublished(old, DavCancellation(), {}, {}, remote)
+                }.code)
+                assertEquals(sent, tls.server.requestCount)
+                val observed = List(sent) { tls.take() }
+                assertEquals(1, observed.count { it.method == "DELETE" })
+                assertEquals(if (occupied) 1 else 2, observed.count { it.method == "PUT" })
+                assertEquals(if (occupied) listOf("F") else listOf("F", "F"),
+                    observed.filter { it.method == "MOVE" }.map { it.getHeader("Overwrite") })
+            }
         }
     }
 }

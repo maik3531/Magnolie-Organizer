@@ -166,10 +166,16 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
     private inner class Job(val path: File, val scope: Scope, val original: DavGenericUploadStage.Original,
                             val cancellation: DavCancellation, val current: () -> Unit, val remote: (UUID) -> DavGenericUploadStage) {
-        fun load(allowReplacement: Boolean = false): Record {
+        fun load(allowReplacement: Boolean = false, allowReadd: Boolean = false): Record {
             val saved = read(path)
             if (saved?.phase == Phase.DELETING || saved?.phase == Phase.DELETE_ACKNOWLEDGED)
                 throw DavException("dav_original_delete_uncertain")
+            if (allowReadd && scope.applyDeletions && saved?.phase == Phase.DELETED_ACK_BOUND) {
+                // The native source was absent at a confirmed deletion. A
+                // fresh original uses a new ID and the ordinary absent-name lane.
+                preserve(path, saved, current)
+                return newRecord(path, scope, original, current)
+            }
             if (saved?.document == scope.document && saved.size == original.size && saved.sha == original.sha256) return saved
             if (saved?.predecessor != null && saved.phase in setOf(Phase.PUBLISHING, Phase.MOVE_ACKNOWLEDGED))
                 throw DavException("dav_original_move_uncertain")
@@ -217,7 +223,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
         fun publishNew(requireWrite: () -> Unit = {}, allowReplacement: Boolean = false,
                        assemble: ((UUID) -> String)? = null): Publication {
-            val record = load(allowReplacement)
+            val record = load(allowReplacement, allowReadd = true)
             val previous = record.predecessor?.let { AcknowledgedVersion(scope, it.id, it.size, it.sha, it.etag) }
             if (previous != null && !allowReplacement) throw DavException("dav_original_move_uncertain")
             if (scope.applyDeletions) rememberDeletionName(scope, path.name, current)
