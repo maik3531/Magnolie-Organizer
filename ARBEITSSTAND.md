@@ -15,6 +15,14 @@ Uhrabweichung. Die gemeldete IANA-Zone und ihre Zeitangabe bleiben erhalten;
 die Vorschau ändert vor der Buchverankerung keine Einstellungen. Andere
 Quellen behalten ihre bisherige Frischeprüfung.
 
+## Linux – gespeicherter Paarungsinitialzustand (#983)
+
+Nach bestätigtem Paarungsdialog lässt sich das lokale Gegenstellenprofil auch
+vor der ersten Grant-Nachricht wieder laden. Revision null ist ausschließlich
+als vollständig verweigernder lokaler Ausgangszustand lesbar. Das Protokoll
+verlangt weiter eine positive Revision; der Ausgangszustand erteilt keine
+Rechte.
+
 ## Windows-Quellarchiv – MCP-Synchronisationsprüfung (#948)
 
 Nach dem SaveACK wartet der Test mit einer lokalen Frist auf den tatsächlichen

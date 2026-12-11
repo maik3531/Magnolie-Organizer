@@ -681,6 +681,28 @@ def _pending_peer(vectors, expires_ms):
             "pending_expires_ms": expires_ms}
 
 
+@pytest.mark.parametrize("state", ["pair_commit_pending", "paired"])
+def test_stored_initial_remote_grants_do_not_grant_authority(tmp_path, state):
+    with open(VEKTORPFAD, encoding="utf-8") as source:
+        vectors = json.load(source)
+    peer = _pending_peer(vectors, phone.now_ms() + phone.PAIR_COMMIT_MS)
+    if state == "paired":
+        peer = {key: value for key, value in peer.items() if not key.startswith("pending_")}
+        peer["state"] = state
+    grants = {"revision": 0, "grants": dict.fromkeys(phone.GRANT_NAMES, False)}
+    peer["grants"] = grants
+    store = phone.PhoneStore(tmp_path, "Test desktop")
+    store.peers.append(peer)
+    store.save_peers()
+    assert phone.PhoneStore(tmp_path, "Test desktop").peers[0]["grants"] == grants
+    with pytest.raises(ValueError, match="invalid grants"):
+        phone.validate_grants(grants)
+    grants["grants"]["device_status"] = True
+    store.save_peers()
+    with pytest.raises(ValueError, match="invalid grants"):
+        phone.PhoneStore(tmp_path, "Test desktop")
+
+
 def test_pair_commit_pending_survives_restart_and_retries_finish():
     vectors = json.load(open(VEKTORPFAD, encoding="utf-8"))
     with tempfile.TemporaryDirectory() as root:
