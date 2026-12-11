@@ -118,6 +118,10 @@ internal class DavGenericUploadStage(
         }
     }
 
+    fun readDeletion(name: String, cancellation: DavCancellation) {
+        if (!missing(reader(destination(name)), cancellation)) throw DavException("dav_original_delete_uncertain")
+    }
+
     private fun taggedVersion(etag: String): String {
         if (!DavOriginalDownload.isStrongETag(etag) || etag.any { it in "[]" || it.code > 0x7e })
             throw DavException("dav_original_etag_unavailable")

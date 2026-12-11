@@ -33,10 +33,13 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         val uploadId: UUID, val etag: String, val acknowledged: Boolean, val acknowledgedVersion: AcknowledgedVersion? = null,
     )
 
+    enum class Deletion { ACKNOWLEDGED, ABSENT_WITHOUT_ACK }
+
     // Stored by ordinal. Keep all existing values in place.
     private enum class Phase {
         READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED, MOVE_ACKNOWLEDGED, MATCHED_AFTER_ACK, OBSERVED_OCCUPIED,
-        PUBLISHED_ACK_BOUND, RETIRED_ACK
+        PUBLISHED_ACK_BOUND, RETIRED_ACK,
+        DELETING, DELETE_ACKNOWLEDGED, DELETED_ACK_BOUND, DELETED_READBACK, DELETE_CONFLICT
     }
     private data class Predecessor(val id: UUID, val size: Long, val sha: String, val etag: String)
     private data class Record(val id: UUID, val document: String, val size: Long, val sha: String, val phase: Phase,
@@ -74,8 +77,48 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             }
         }
 
+    fun deletePublished(scope: Scope, cancellation: DavCancellation, requireCurrent: () -> Unit,
+                        requireMissingSource: () -> Unit, remote: (UUID) -> DavGenericUploadStage): Deletion {
+        if (!scope.applyDeletions) throw DavException("dav_original_not_granted")
+        return withRecord(scope, cancellation, requireCurrent) { path, current ->
+            val saved = read(path)?.takeIf { it.document == scope.document }
+                ?: throw DavException("dav_original_not_granted")
+            if (saved.phase !in DELETE_READBACK_PHASES && saved.phase != Phase.PUBLISHED_ACK_BOUND)
+                throw DavException("dav_original_not_granted")
+            requireMissingSource()
+            val stage = remote(saved.id)
+            val record = if (saved.phase == Phase.PUBLISHED_ACK_BOUND) {
+                val owned = AcknowledgedVersion(scope, saved.id, saved.size, saved.sha, requireNotNull(saved.etag))
+                try {
+                    stage.deleteOwned(owned, cancellation, requireMissingSource) {
+                        write(path, saved.copy(phase = Phase.DELETING), current)
+                    }
+                } catch (error: DavException) {
+                    if (changedPublishedVersion(error) ||
+                        (error.code == "dav_original_delete_rejected" && error.status in setOf(404, 412)))
+                        write(path, saved.copy(phase = Phase.DELETE_CONFLICT), current)
+                    throw error
+                }
+                saved.copy(phase = Phase.DELETE_ACKNOWLEDGED).also { write(path, it, current) }
+            } else saved
+            stage.readDeletion(scope.name, cancellation)
+            requireMissingSource()
+            val acknowledged = record.phase == Phase.DELETE_ACKNOWLEDGED || record.phase == Phase.DELETED_ACK_BOUND
+            val retired = record.copy(phase = if (acknowledged) Phase.DELETED_ACK_BOUND else Phase.DELETED_READBACK)
+            if (retired != record) write(path, retired, current)
+            current()
+            if (acknowledged) Deletion.ACKNOWLEDGED else Deletion.ABSENT_WITHOUT_ACK
+        }
+    }
+
     private fun <T> withJob(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
-                            requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage, work: (Job) -> T): T {
+                             requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage, work: (Job) -> T): T =
+        withRecord(scope, cancellation, requireCurrent) { path, current ->
+            work(Job(path, scope, original, cancellation, current, remote))
+        }
+
+    private fun <T> withRecord(scope: Scope, cancellation: DavCancellation, requireCurrent: () -> Unit,
+                               work: (File, () -> Unit) -> T): T {
         val name = "${scope.grantId}\u0000${scope.direction.wireName}\u0000${scope.name}"
         val path = File(root, "${hash(name)}.enc")
         if (!owners.add(path.absolutePath)) throw DavException("dav_original_stage_busy")
@@ -86,7 +129,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         try {
             current()
             files.syncDirectory(root)
-            return work(Job(path, scope, original, cancellation, ::current, remote))
+            return work(path, ::current)
         } finally { owners.remove(path.absolutePath) }
     }
 
@@ -94,6 +137,8 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                             val cancellation: DavCancellation, val current: () -> Unit, val remote: (UUID) -> DavGenericUploadStage) {
         fun load(allowReplacement: Boolean = false): Record {
             val saved = read(path)
+            if (saved?.phase == Phase.DELETING || saved?.phase == Phase.DELETE_ACKNOWLEDGED)
+                throw DavException("dav_original_delete_uncertain")
             if (saved?.document == scope.document && saved.size == original.size && saved.sha == original.sha256) return saved
             if (saved?.predecessor != null && saved.phase in setOf(Phase.PUBLISHING, Phase.MOVE_ACKNOWLEDGED))
                 throw DavException("dav_original_move_uncertain")
@@ -153,6 +198,8 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                 if (record.phase == Phase.OBSERVED_OCCUPIED) throw DavException("dav_original_head_rejected", 404)
             }
             val published = when (record.phase) {
+                Phase.DELETING, Phase.DELETE_ACKNOWLEDGED, Phase.DELETED_ACK_BOUND, Phase.DELETED_READBACK,
+                Phase.DELETE_CONFLICT -> throw DavException("dav_original_delete_uncertain")
                 Phase.OBSERVED_OCCUPIED -> held()
                 Phase.PUBLISHING, Phase.PUBLISHED, Phase.MATCHED, Phase.MOVE_ACKNOWLEDGED, Phase.MATCHED_AFTER_ACK,
                 Phase.PUBLISHED_ACK_BOUND, Phase.RETIRED_ACK -> {
@@ -326,6 +373,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         const val LIMIT = 32_768
         val REPLACEMENT_PHASES = setOf(Phase.READY, Phase.SENDING, Phase.STAGED, Phase.PUBLISHING,
             Phase.MOVE_ACKNOWLEDGED, Phase.RETIRED_ACK)
+        val DELETE_READBACK_PHASES = setOf(Phase.DELETING, Phase.DELETE_ACKNOWLEDGED, Phase.DELETED_ACK_BOUND, Phase.DELETED_READBACK)
         val GRANT_ID = Regex("[0-9a-f]{32}")
         val SHA = Regex("[0-9a-f]{64}")
         val owners = ConcurrentHashMap.newKeySet<String>()

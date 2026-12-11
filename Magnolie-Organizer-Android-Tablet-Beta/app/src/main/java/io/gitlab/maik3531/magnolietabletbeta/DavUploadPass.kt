@@ -31,7 +31,7 @@ internal fun <Candidate> runDavUploadPass(
 private fun davUploadFileHeld(error: DavException): Boolean = when (error.code) {
     "dav_original_target_exists", "dav_original_changed", "dav_original_size_changed",
     "dav_original_etag_pending", "dav_original_etag_unavailable", "dav_original_move_uncertain",
-    "dav_original_stage_busy", "dav_original_stage_held", "dav_chunk_changed",
+    "dav_original_stage_busy", "dav_original_stage_held", "dav_original_delete_uncertain", "dav_chunk_changed",
     "dav_chunk_journal_held", "dav_chunk_incomplete" -> true
     "dav_original_move_rejected", "dav_original_stage_put_rejected", "dav_chunk_put_rejected" -> error.status == 412
     "dav_original_head_rejected" -> error.status == 404

@@ -412,4 +412,83 @@ class DavUploadJournalTest {
         readback(changed)
         readback(bytes, priorTag)
     }
+
+    @Test fun anAcknowledgedDeleteReopensAfterAFailedHeadAndNeverErasesAReturnedName() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val grant = deletableScope()
+            val published = "\"published\""
+            fun delete() = DavUploadJournal(directory, { key }).deletePublished(grant, DavCancellation(), {}, {}, remote)
+            tls.offerOwnedOriginal(directory, grant, remote, published)
+            tls.readback(bytes, published)
+            tls.server.enqueue(MockResponse().setResponseCode(204))
+            tls.server.enqueue(MockResponse().setResponseCode(503))
+            assertEquals(503, assertThrows(DavException::class.java) { delete() }.status)
+
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            assertEquals(DavUploadJournal.Deletion.ACKNOWLEDGED, delete())
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.length).setHeader("ETag", "\"foreign\""))
+            assertEquals("dav_original_delete_uncertain", assertThrows(DavException::class.java) { delete() }.code)
+            val requests = List(17) { tls.take() }
+            val erase = requests.single { it.method == "DELETE" }
+            assertEquals("/account/Photos/image.jpg", erase.path)
+            assertEquals(published, erase.getHeader("If-Match"))
+            assertEquals(listOf("DELETE", "HEAD", "HEAD", "HEAD"), requests.takeLast(4).map { it.method })
+        }
+    }
+
+    @Test fun lostDeleteReplyCanOnlyEstablishAbsenceAndDoesNotReleasePendingPublication() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val grant = deletableScope()
+            val published = "\"published\""
+            fun delete() = DavUploadJournal(directory, { key }).deletePublished(grant, DavCancellation(), {}, {}, remote)
+            tls.offerOwnedOriginal(directory, grant, remote, published)
+            tls.readback(bytes, published)
+            tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            assertThrows(IOException::class.java) { delete() }
+            val sent = tls.server.requestCount
+            assertEquals("dav_original_delete_uncertain", assertThrows(DavException::class.java) {
+                DavUploadJournal(directory, { key }).publishNew(grant, original("returned original"), DavCancellation(), {}, remote)
+            }.code)
+            assertEquals(sent, tls.server.requestCount)
+
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            assertEquals(DavUploadJournal.Deletion.ABSENT_WITHOUT_ACK, delete())
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            assertEquals(DavUploadJournal.Deletion.ABSENT_WITHOUT_ACK, delete())
+            val requests = List(sent + 2) { tls.take() }
+            assertEquals(1, requests.count { it.method == "DELETE" })
+            assertEquals(listOf("DELETE", "HEAD", "HEAD"), requests.takeLast(3).map { it.method })
+        }
+    }
+
+    @Test fun anObservedForeignVersionPermanentlyBlocksDeletingTheOldPublication() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val grant = deletableScope()
+            val published = "\"published\""
+            fun delete() = DavUploadJournal(directory, { key }).deletePublished(grant, DavCancellation(), {}, {}, remote)
+            tls.offerOwnedOriginal(directory, grant, remote, published)
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.length).setHeader("ETag", "\"foreign\""))
+            assertEquals("dav_original_changed", assertThrows(DavException::class.java) { delete() }.code)
+            val checked = tls.server.requestCount
+            assertEquals("dav_original_not_granted", assertThrows(DavException::class.java) { delete() }.code)
+            assertEquals(checked, tls.server.requestCount)
+            assertTrue(List(checked) { tls.take() }.none { it.method == "DELETE" })
+        }
+    }
+
+    private fun deletableScope() =
+        DavUploadJournal.Scope(scope.grantId, scope.direction, scope.name, scope.document, applyDeletions = true)
+
+    private fun DAVTest.TlsFixture.offerOwnedOriginal(
+        directory: File, grant: DavUploadJournal.Scope, remote: (UUID) -> DavGenericUploadStage, tag: String,
+    ) {
+        queueFirstMove(MockResponse().setResponseCode(201).setHeader("ETag", tag))
+        server.enqueue(MockResponse().setResponseCode(404))
+        readback(bytes, tag)
+        val publication = DavUploadJournal(directory, { key }).publishNew(grant, original(), DavCancellation(), {}, remote)
+        assertEquals(tag, publication.acknowledgedVersion?.etag)
+    }
 }
