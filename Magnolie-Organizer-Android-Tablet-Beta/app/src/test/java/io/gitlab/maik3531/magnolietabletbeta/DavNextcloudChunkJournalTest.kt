@@ -153,7 +153,7 @@ class DavNextcloudChunkJournalTest {
             val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.NEXTCLOUD, tls.transport())
             fun publish(factory: (UUID) -> DavClient.NextcloudOriginalUpload) =
                 DavUploadJournal(publication, { key }).publishNextcloud(scope, original(), DavCancellation(), {}, {},
-                    DavNextcloudChunkJournal(parts, { key }), factory)
+                    DavNextcloudChunkJournal(parts, { key }), upload = factory)
 
             lateinit var id: UUID
             assertThrows(IOException::class.java) {
@@ -195,8 +195,68 @@ class DavNextcloudChunkJournalTest {
         }
     }
 
-    private fun DAVTest.TlsFixture.offerStage(etag: String) {
-        server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", etag))
-        server.enqueue(MockResponse().setHeader("ETag", etag).setBody(okio.Buffer().write(bytes)))
+    @Test fun nextcloudReplacementsAdvanceTheAcknowledgedVersionAndDoNotReuseTheFirstIdentity() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val publication = File(directory, "publication").apply { check(mkdir()) }
+            val parts = File(directory, "parts").apply { check(mkdir()) }
+            val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.NEXTCLOUD, tls.transport())
+            fun publish(data: ByteArray, allow: Boolean, factory: (UUID) -> DavClient.NextcloudOriginalUpload): DavUploadJournal.Publication {
+                val original = DavGenericUploadStage.Original.capture({}) { read -> data.inputStream().use(read) }
+                return DavUploadJournal(publication, { key }).publishNextcloud(scope, original, DavCancellation(), {}, {},
+                    DavNextcloudChunkJournal(parts, { key }), allowReplacement = allow, upload = factory)
+            }
+
+            val localEdit = bytes.copyOf().apply { this[lastIndex] = (last().toInt() xor 1).toByte() }
+            val variants = listOf(bytes, localEdit, bytes)
+            val finalTags = listOf("\"version-a\"", "\"version-b\"", "\"version-a-new\"")
+            val ids = mutableListOf<UUID>()
+            for ((index, data) in variants.withIndex()) {
+                lateinit var id: UUID
+                assertThrows(IOException::class.java) {
+                    publish(data, allow = true) { pendingId ->
+                        id = pendingId
+                        throw IOException("Stopped just before remote preflight")
+                    }
+                }
+                ids.add(id)
+                val upload = client.nextcloudOriginalUpload(listOf("Videos"), id, data.size.toLong()) {}
+                if (index == 0) {
+                    tls.server.enqueue(MockResponse().setResponseCode(404))
+                } else {
+                    val before = tls.server.requestCount
+                    assertEquals("dav_original_move_uncertain", assertThrows(DavException::class.java) {
+                        publish(data, allow = false) { fail("Default upload cannot touch a replacement"); upload }
+                    }.code)
+                    assertEquals(before, tls.server.requestCount)
+                    tls.offerStage(finalTags[index - 1], variants[index - 1])
+                }
+                tls.offerAssembly(upload, MockResponse().setResponseCode(201))
+                val stageTag = "\"stage-$index\""
+                tls.offerStage(stageTag, data)
+                if (index == 0) tls.server.enqueue(MockResponse().setResponseCode(404))
+                tls.offerStage(stageTag, data)
+                if (index != 0) tls.offerStage(finalTags[index - 1], variants[index - 1])
+                tls.server.enqueue(MockResponse().setResponseCode(if (index == 0) 201 else 204).setHeader("ETag", finalTags[index]))
+                tls.server.enqueue(MockResponse().setResponseCode(404))
+                tls.offerStage(finalTags[index], data)
+
+                val receipt = publish(data, allow = true) { currentId -> assertEquals(id, currentId); upload }
+                assertEquals(id, receipt.uploadId)
+                assertEquals(finalTags[index], receipt.acknowledgedVersion?.etag)
+            }
+            assertEquals(3, ids.toSet().size)
+            val requests = List(tls.server.requestCount) { requireNotNull(tls.server.takeRequest(2, TimeUnit.SECONDS)) }
+            assertEquals(3, requests.count { it.method == "PUT" })
+            assertEquals(3, requests.count { it.method == "MOVE" && it.path!!.endsWith("/.file") })
+            val publications = requests.filter { it.method == "MOVE" && it.path!!.endsWith(".stage") }
+            assertEquals(listOf("F", "T", "T"), publications.map { it.getHeader("Overwrite") })
+            assertTrue(publications[1].getHeader("If")!!.endsWith("([${finalTags[0]}])"))
+            assertTrue(publications[2].getHeader("If")!!.endsWith("([${finalTags[1]}])"))
+        }
+    }
+
+    private fun DAVTest.TlsFixture.offerStage(etag: String, data: ByteArray = bytes) {
+        server.enqueue(MockResponse().setHeader("Content-Length", data.size).setHeader("ETag", etag))
+        server.enqueue(MockResponse().setHeader("ETag", etag).setBody(okio.Buffer().write(data)))
     }
 }

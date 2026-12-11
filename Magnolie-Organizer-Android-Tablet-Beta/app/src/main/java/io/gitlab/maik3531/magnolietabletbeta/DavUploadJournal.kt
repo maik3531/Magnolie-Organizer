@@ -64,9 +64,10 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
     fun publishNextcloud(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
                          requireCurrent: () -> Unit, requireWrite: () -> Unit, chunks: DavNextcloudChunkJournal,
+                         allowReplacement: Boolean = false,
                          upload: (UUID) -> DavClient.NextcloudOriginalUpload): Publication =
         withJob(scope, original, cancellation, requireCurrent, { upload(it).assemblyStage() }) { job ->
-            job.publishNew(requireWrite) { id ->
+            job.publishNew(requireWrite, allowReplacement) { id ->
                 chunks.assemble(scope, original, upload(id), cancellation, requireAcknowledgement = true,
                     requireWrite = requireWrite, requireCurrent = requireCurrent)
             }
