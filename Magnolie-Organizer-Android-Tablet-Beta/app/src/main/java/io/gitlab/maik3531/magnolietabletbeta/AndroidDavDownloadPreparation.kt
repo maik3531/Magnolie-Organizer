@@ -12,7 +12,7 @@ import javax.crypto.SecretKey
  * No provider file is created by this operation. Call on the background worker. */
 internal object AndroidDavDownloadPreparation {
     class Prepared internal constructor(val folder: AndroidDavOriginalsTrees.DirectoryWitness,
-        val receipt: DavOriginalDownloadStage.Verified)
+        val receipt: DavOriginalDownloadStage.Verified, val target: DavDownloadTargetState)
 
     fun prepare(context: Context, direction: DavOriginalsDirection, name: String, cancellation: DavCancellation): Prepared {
         val trees = AndroidDavOriginalsTrees(context.contentResolver)
@@ -24,10 +24,12 @@ internal object AndroidDavDownloadPreparation {
         val grant = requireNotNull(selection)
         val witness = trees.directoryWitness(direction, grant, cancellation)
         val receipt = stage(context).prepare(source, cancellation)
+        val target = AndroidDavDownloadTarget(context.contentResolver)
+            .inspect(witness, name, receipt, cancellation, source::checkCurrent)
         if (trees.directoryWitness(direction, grant, cancellation) != witness)
             throw DavAccountException("file_tree_permission_missing")
         source.checkCurrent()
-        return Prepared(witness, receipt)
+        return Prepared(witness, receipt, target)
     }
 
     private var instance: DavOriginalDownloadStage? = null

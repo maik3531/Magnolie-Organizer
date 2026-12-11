@@ -138,4 +138,23 @@ class DavOriginalDownloadStageTest {
             assertNull(tls.take().getHeader("Range"))
         }
     }
+
+    @Test fun targetMatchUsesAllOriginalBytesAndRejectsSameLengthEdits() {
+        val original = ByteArray(170_381) { (it * 31).toByte() }
+        val changed = original.copyOf().apply { this[lastIndex] = (last().toInt() xor 1).toByte() }
+        val size = original.size.toLong()
+        val digest = sha(original)
+        assertTrue(matchesDavOriginal(original.inputStream(), size, digest) {})
+        assertFalse(matchesDavOriginal(changed.inputStream(), size, digest) {})
+        assertFalse(matchesDavOriginal(original.copyOf(original.size - 1).inputStream(), size, digest) {})
+        assertFalse(matchesDavOriginal(original.copyOf(original.size + 1).inputStream(), size, digest) {})
+        val cancellation = DavCancellation()
+        var checks = 0
+        assertThrows(java.util.concurrent.CancellationException::class.java) {
+            matchesDavOriginal(original.inputStream(), size, digest) {
+                if (++checks == 4) cancellation.cancel()
+                cancellation.check()
+            }
+        }
+    }
 }
