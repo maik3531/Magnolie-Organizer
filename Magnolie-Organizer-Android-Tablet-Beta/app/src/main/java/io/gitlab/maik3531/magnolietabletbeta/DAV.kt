@@ -77,10 +77,10 @@ class OkHttpBoundedTransport internal constructor(client: okhttp3.OkHttpClient) 
         cancellation.check()
         requireCurrent()
         requireHttps(uri, allowQuery = false)
-        require(if (body == null) method in setOf("HEAD", "GET", "MOVE") else method == "PUT" && body.isOneShot())
-        // A one-shot empty body prevents OkHttp from replaying a MOVE on
+        require(if (body == null) method in setOf("HEAD", "GET", "MOVE", "DELETE") else method == "PUT" && body.isOneShot())
+        // A one-shot empty body prevents OkHttp from replaying a MOVE or DELETE on
         // HTTP replies such as 503 with Retry-After: 0.
-        val originalBody = if (method == "MOVE") object : okhttp3.RequestBody() {
+        val originalBody = if (method == "MOVE" || method == "DELETE") object : okhttp3.RequestBody() {
             override fun contentType(): okhttp3.MediaType? = null
             override fun contentLength() = 0L
             override fun isOneShot() = true

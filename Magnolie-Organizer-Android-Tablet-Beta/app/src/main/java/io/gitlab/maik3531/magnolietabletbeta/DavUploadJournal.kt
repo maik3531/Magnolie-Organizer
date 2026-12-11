@@ -13,7 +13,8 @@ import javax.crypto.SecretKey
 
 /** Durable authority for a private stage and one conditional publication attempt. */
 internal class DavUploadJournal(directory: File, key: () -> SecretKey, private val files: StorageFileOps = NioStorageFileOps) {
-    class Scope(val grantId: String, val direction: DavOriginalsDirection, val name: String, val document: String) {
+    class Scope(val grantId: String, val direction: DavOriginalsDirection, val name: String, val document: String,
+                val applyDeletions: Boolean = false) {
         init {
             DavClient.encodedFileFolder(listOf(name))
             if (!grantId.matches(GRANT_ID) || direction.requiredRights != TREE_READ ||

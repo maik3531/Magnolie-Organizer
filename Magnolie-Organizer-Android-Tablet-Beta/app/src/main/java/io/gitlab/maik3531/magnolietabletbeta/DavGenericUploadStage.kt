@@ -99,6 +99,25 @@ internal class DavGenericUploadStage(
         verify(target, previous.size, previous.sha256, cancellation, version)
     }
 
+    /** A delete caller must protect the intent before supplying its exact conditional write. */
+    fun deleteOwned(previous: DavUploadJournal.AcknowledgedVersion, cancellation: DavCancellation,
+                    requireMissingSource: () -> Unit, beforeDelete: () -> Unit) {
+        if (!previous.scope.applyDeletions) throw DavException("dav_original_not_granted")
+        cancellation.check()
+        requireCurrent()
+        requireMissingSource()
+        val target = destination(previous.scope.name)
+        verifyOwnedPredecessor(previous, cancellation)
+        requireMissingSource()
+        cancellation.check()
+        requireCurrent()
+        beforeDelete()
+        transport.originalResponse(target, "DELETE", mapOf("Authorization" to authorization, "If-Match" to previous.etag),
+            cancellation, requireCurrent) { response ->
+            if (response.code != 204) throw DavException("dav_original_delete_rejected", response.code)
+        }
+    }
+
     private fun taggedVersion(etag: String): String {
         if (!DavOriginalDownload.isStrongETag(etag) || etag.any { it in "[]" || it.code > 0x7e })
             throw DavException("dav_original_etag_unavailable")

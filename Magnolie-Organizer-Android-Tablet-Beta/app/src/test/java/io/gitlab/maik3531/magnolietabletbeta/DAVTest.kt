@@ -473,6 +473,67 @@ class DAVTest {
         assertEquals(5, tls.server.requestCount)
     }
 
+    @Test fun deletionRequiresItsOwnPermissionAndRechecksAbsenceBeforeAnExactConditionalDelete() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri("/account").toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val stage = client.genericUploadStage(listOf("Photos"), java.util.UUID.randomUUID(), transport) {}
+        val original = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val tag = "\"owned\""
+        fun witness(delete: Boolean): DavUploadJournal.AcknowledgedVersion {
+            val scope = DavUploadJournal.Scope("1".repeat(32), DavOriginalsDirection.PHOTO_UPLOAD, "image proof.jpg",
+                "content://fixture.provider/tree/chosen/document/image", applyDeletions = delete)
+            return DavUploadJournal.AcknowledgedVersion(scope, java.util.UUID.randomUUID(), original.size, original.sha256, tag)
+        }
+        expect("dav_original_not_granted") {
+            stage.deleteOwned(witness(false), DavCancellation(), { fail("Unexpected native check") }) { fail("Unexpected delete") }
+        }
+        assertEquals(0, tls.server.requestCount)
+
+        fun offerHeadAndReadback() {
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", original.size).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+        }
+        offerHeadAndReadback()
+        var checks = 0
+        expect("dav_original_source_present") {
+            stage.deleteOwned(witness(true), DavCancellation(), {
+                if (++checks == 2) throw DavException("dav_original_source_present")
+            }) { fail("The source came back") }
+        }
+        assertEquals(2, tls.server.requestCount)
+        offerHeadAndReadback()
+        tls.server.enqueue(MockResponse().setResponseCode(204))
+        checks = 0
+        stage.deleteOwned(witness(true), DavCancellation(), { checks++ }) {
+            assertEquals(2, checks)
+            assertEquals(4, tls.server.requestCount)
+        }
+        val requests = List(5) { tls.server.takeRequest(2, TimeUnit.SECONDS)!! }
+        assertEquals(listOf("HEAD", "GET", "HEAD", "GET", "DELETE"), requests.map { it.method })
+        assertTrue(requests.all { it.path == "/account/Photos/image%20proof.jpg" })
+        assertEquals(tag, requests.last().getHeader("If-Match"))
+        assertEquals(0L, requests.last().bodySize)
+    }
+
+    @Test fun aDeleteReplyWithRetryAfterDoesNotProduceASecondDelete() = TlsFixture().use { tls ->
+        val transport = tls.transport()
+        val client = DavClient(tls.uri().toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
+        val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
+        val scope = DavUploadJournal.Scope("1".repeat(32), DavOriginalsDirection.PHOTO_UPLOAD, "image.jpg",
+            "content://fixture.provider/tree/chosen/document/image", applyDeletions = true)
+        val original = DavGenericUploadStage.Original.capture({}) { read -> "original".byteInputStream().use(read) }
+        val tag = "\"owned\""
+        val owned = DavUploadJournal.AcknowledgedVersion(scope, java.util.UUID.randomUUID(), original.size, original.sha256, tag)
+        tls.server.enqueue(MockResponse().setHeader("Content-Length", original.size).setHeader("ETag", tag))
+        tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody("original"))
+        tls.server.enqueue(MockResponse().setResponseCode(503).setHeader("Retry-After", "0"))
+        expect("dav_original_delete_rejected", 503) {
+            stage.deleteOwned(owned, DavCancellation(), {}) { assertEquals(2, tls.server.requestCount) }
+        }
+        assertEquals(3, tls.server.requestCount)
+        assertEquals(listOf("HEAD", "GET", "DELETE"), List(3) { tls.server.takeRequest(2, TimeUnit.SECONDS)!!.method })
+    }
+
     @Test fun nextcloudChunkCollectionBindsSelectedAccountDestinationAndLongByteOffsets() {
         val transport = DavScriptTransport(BoundedHttpResponse(404), BoundedHttpResponse(201))
         val id = java.util.UUID.fromString("6d73065c-3df4-4a5d-82e8-d46d95239189")

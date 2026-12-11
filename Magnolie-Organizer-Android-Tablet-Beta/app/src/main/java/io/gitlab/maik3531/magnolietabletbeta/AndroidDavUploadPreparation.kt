@@ -74,7 +74,8 @@ internal object AndroidDavUploadPreparation {
         requireWrite()
         val source = AndroidDavOriginalsDocuments(context.contentResolver).captureUpload(candidate.folder, candidate.name, cancellation,
             requireCurrent, expectedDocument = candidate.file.document)
-        val scope = DavUploadJournal.Scope(candidate.selection.grant.id, candidate.direction, candidate.name, source.document.toString())
+        val scope = DavUploadJournal.Scope(candidate.selection.grant.id, candidate.direction, candidate.name, source.document.toString(),
+            candidate.selection.grant.applyDeletions)
         return Source(scope, source.original, ::requireWrite)
     }
 
