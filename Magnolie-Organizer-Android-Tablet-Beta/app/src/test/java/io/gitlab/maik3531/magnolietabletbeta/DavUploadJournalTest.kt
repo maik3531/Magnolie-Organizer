@@ -129,10 +129,14 @@ class DavUploadJournalTest {
             val acknowledged = publish()
             assertTrue(acknowledged.acknowledged)
             assertEquals(finalTag, acknowledged.etag)
+            assertNull(acknowledged.acknowledgedVersion)
 
             tls.server.enqueue(MockResponse().setResponseCode(404))
             tls.readback(bytes, finalTag)
-            assertEquals(acknowledged.uploadId, publish().also { assertTrue(it.acknowledged) }.uploadId)
+            assertEquals(acknowledged.uploadId, publish().also {
+                assertTrue(it.acknowledged)
+                assertNull(it.acknowledgedVersion)
+            }.uploadId)
 
             tls.server.enqueue(MockResponse().setResponseCode(404))
             tls.readback(bytes, "\"same-bytes-new-version\"")
@@ -162,6 +166,7 @@ class DavUploadJournalTest {
             val matched = publish()
             assertFalse(matched.acknowledged)
             assertEquals(finalTag, matched.etag)
+            assertNull(matched.acknowledgedVersion)
             val requests = List(12) { tls.take() }
             assertEquals(1, requests.count { it.method == "PUT" })
             val move = requests.single { it.method == "MOVE" }
@@ -199,6 +204,7 @@ class DavUploadJournalTest {
                 tls.readback(bytes, finalTag)
                 val proved = publish()
                 assertEquals(ackTag != null, proved.acknowledged)
+                assertEquals(ackTag, proved.acknowledgedVersion?.etag)
                 val requests = List(14) { tls.take() }
                 val put = requests.single { it.method == "PUT" }
                 val move = requests.single { it.method == "MOVE" }
@@ -216,6 +222,58 @@ class DavUploadJournalTest {
         server.enqueue(MockResponse().setResponseCode(404))
         readback(bytes)
         server.enqueue(reply)
+    }
+
+    @Test fun strongMoveAckBindsTheExactBaselineAndANewVersionIrreversiblyRetiresIt() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val original = original()
+            val tag = "\"acknowledged\""
+            fun publish() = DavUploadJournal(directory, { key }).publishNew(scope, original, DavCancellation(), {}, remote)
+            fun offerFinal(visibleTag: String, data: String = bytes) {
+                tls.server.enqueue(MockResponse().setResponseCode(404))
+                tls.readback(data, visibleTag)
+            }
+            tls.queueFirstMove(MockResponse().setResponseCode(201).setHeader("ETag", tag))
+            offerFinal(tag)
+            val published = publish()
+            val version = requireNotNull(published.acknowledgedVersion)
+            assertSame(scope, version.scope)
+            assertEquals(published.uploadId, version.uploadId)
+            assertEquals(original.size, version.size)
+            assertEquals(original.sha256, version.sha256)
+            assertEquals(tag, version.etag)
+
+            offerFinal(tag)
+            assertEquals(tag, publish().acknowledgedVersion?.etag)
+            offerFinal("\"new-version\"", "x".repeat(bytes.length))
+            assertEquals("dav_original_changed", assertThrows(DavException::class.java) { publish() }.code)
+            offerFinal(tag)
+            val retired = publish()
+            assertFalse(retired.acknowledged)
+            assertNull(retired.acknowledgedVersion)
+            val methods = List(20) { tls.take().method }
+            assertEquals(1, methods.count { it == "PUT" })
+            assertEquals(1, methods.count { it == "MOVE" })
+        }
+    }
+
+    @Test fun anImmediateConflictingReadbackAlsoRetiresTheStrongAck() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val tag = "\"acknowledged\""
+            fun publish() = DavUploadJournal(directory, { key }).publishNew(scope, original(), DavCancellation(), {}, remote)
+            tls.queueFirstMove(MockResponse().setResponseCode(201).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, "\"other-version\"")
+            assertEquals("dav_original_changed", assertThrows(DavException::class.java) { publish() }.code)
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, tag)
+            val proof = publish()
+            assertFalse(proof.acknowledged)
+            assertNull(proof.acknowledgedVersion)
+            assertEquals(14, tls.server.requestCount)
+        }
     }
 
     @Test fun preexistingBytesAreMatchedOnlyAndDoNotResurrectAfterDeletion() = withJournal { directory ->

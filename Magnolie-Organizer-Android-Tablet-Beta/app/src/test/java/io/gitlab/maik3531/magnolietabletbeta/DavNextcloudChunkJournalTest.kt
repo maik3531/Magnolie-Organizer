@@ -183,6 +183,7 @@ class DavNextcloudChunkJournalTest {
             assertEquals(id, result.uploadId)
             assertEquals(finalTag, result.etag)
             assertTrue(result.acknowledged)
+            assertEquals(finalTag, result.acknowledgedVersion?.etag)
             val requests = List(20) { requireNotNull(tls.server.takeRequest(2, TimeUnit.SECONDS)) }
             assertEquals(1, requests.count { it.method == "PUT" })
             assertEquals(1, requests.count { it.method == "MKCOL" })

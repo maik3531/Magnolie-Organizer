@@ -24,10 +24,18 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
     class Staged internal constructor(val uploadId: UUID, val size: Long, val sha256: String, val etag: String)
 
-    class Publication internal constructor(val uploadId: UUID, val etag: String, val acknowledged: Boolean)
+    class AcknowledgedVersion internal constructor(
+        val scope: Scope, val uploadId: UUID, val size: Long, val sha256: String, val etag: String,
+    )
 
+    class Publication internal constructor(
+        val uploadId: UUID, val etag: String, val acknowledged: Boolean, val acknowledgedVersion: AcknowledgedVersion? = null,
+    )
+
+    // Stored by ordinal in format 1. Keep all existing values in place.
     private enum class Phase {
-        READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED, MOVE_ACKNOWLEDGED, MATCHED_AFTER_ACK, OBSERVED_OCCUPIED
+        READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED, MOVE_ACKNOWLEDGED, MATCHED_AFTER_ACK, OBSERVED_OCCUPIED,
+        PUBLISHED_ACK_BOUND, RETIRED_ACK
     }
     private data class Record(val id: UUID, val document: String, val size: Long, val sha: String, val phase: Phase,
                               val etag: String? = null)
@@ -123,39 +131,61 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             }
             val published = when (record.phase) {
                 Phase.OBSERVED_OCCUPIED -> held()
-                Phase.PUBLISHING, Phase.PUBLISHED, Phase.MATCHED, Phase.MOVE_ACKNOWLEDGED, Phase.MATCHED_AFTER_ACK -> {
-                    val actual = remote(record.id).readMoved(scope.name, original, cancellation)
+                Phase.PUBLISHING, Phase.PUBLISHED, Phase.MATCHED, Phase.MOVE_ACKNOWLEDGED, Phase.MATCHED_AFTER_ACK,
+                Phase.PUBLISHED_ACK_BOUND, Phase.RETIRED_ACK -> {
+                    val actual = try {
+                        remote(record.id).readMoved(scope.name, original, cancellation)
+                    } catch (error: DavException) {
+                        if (record.etag != null && record.phase in setOf(Phase.PUBLISHED_ACK_BOUND, Phase.MOVE_ACKNOWLEDGED) &&
+                            changedPublishedVersion(error))
+                            write(path, record.copy(phase = Phase.RETIRED_ACK), current)
+                        throw error
+                    }
                     // A readback without the original ACK, or with a different
                     // final ETag, establishes byte equality only.
                     val phase = when (record.phase) {
-                        Phase.MOVE_ACKNOWLEDGED, Phase.PUBLISHED ->
+                        Phase.MOVE_ACKNOWLEDGED, Phase.PUBLISHED_ACK_BOUND ->
+                            if (record.etag == actual) Phase.PUBLISHED_ACK_BOUND else Phase.MATCHED_AFTER_ACK
+                        Phase.PUBLISHED ->
                             if (record.etag == actual) Phase.PUBLISHED else Phase.MATCHED_AFTER_ACK
-                        Phase.MATCHED_AFTER_ACK -> Phase.MATCHED_AFTER_ACK
+                        Phase.MATCHED_AFTER_ACK, Phase.RETIRED_ACK -> Phase.MATCHED_AFTER_ACK
                         else -> Phase.MATCHED
                     }
                     record.copy(phase = phase, etag = actual)
                 }
                 Phase.READY, Phase.SENDING, Phase.STAGED -> {
                     val staged = if (record.phase == Phase.STAGED) record else stage(record, assemble)
+                    var moveETag: String? = null
                     val actual = try {
                         remote(staged.id).publishNew(scope.name, original, requireNotNull(staged.etag), cancellation,
                             occupied = { write(path, staged.copy(phase = Phase.OBSERVED_OCCUPIED, etag = null), current) },
-                            moveAcknowledged = { tag -> write(path, staged.copy(phase = Phase.MOVE_ACKNOWLEDGED, etag = tag), current) }) {
+                            moveAcknowledged = { tag ->
+                                write(path, staged.copy(phase = Phase.MOVE_ACKNOWLEDGED, etag = tag), current)
+                                moveETag = tag
+                            }) {
                             requireWrite()
                             write(path, staged.copy(phase = Phase.PUBLISHING), current)
                         }
                     } catch (error: DavException) {
                         // Only an actual negative precondition reply proves the
                         // MOVE did not run. Other failures remain readback-only.
-                        if (error.code == "dav_original_move_rejected" && error.status == 412) write(path, staged, current)
+                        val acknowledgedTag = moveETag
+                        if (acknowledgedTag != null && changedPublishedVersion(error))
+                            write(path, staged.copy(phase = Phase.RETIRED_ACK, etag = acknowledgedTag), current)
+                        else if (error.code == "dav_original_move_rejected" && error.status == 412)
+                            write(path, staged, current)
                         throw error
                     }
-                    staged.copy(phase = Phase.PUBLISHED, etag = actual)
+                    val phase = if (moveETag == actual) Phase.PUBLISHED_ACK_BOUND else Phase.PUBLISHED
+                    staged.copy(phase = phase, etag = actual)
                 }
             }
             if (published != record) write(path, published, current)
             current()
-            return Publication(published.id, requireNotNull(published.etag), published.phase == Phase.PUBLISHED)
+            val tag = requireNotNull(published.etag)
+            val version = if (published.phase == Phase.PUBLISHED_ACK_BOUND)
+                AcknowledgedVersion(scope, published.id, published.size, published.sha, tag) else null
+            return Publication(published.id, tag, published.phase == Phase.PUBLISHED || version != null, version)
         }
     }
 
@@ -225,6 +255,13 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
     }
 
     private companion object {
+        fun changedPublishedVersion(error: DavException): Boolean = when (error.code) {
+            "dav_original_changed", "dav_original_size_changed" -> true
+            "dav_original_head_rejected" -> error.status == 404
+            "dav_original_range_changed" -> error.status in setOf(404, 412)
+            else -> false
+        }
+
         const val FORMAT = 1
         const val LIMIT = 32_768
         val GRANT_ID = Regex("[0-9a-f]{32}")
