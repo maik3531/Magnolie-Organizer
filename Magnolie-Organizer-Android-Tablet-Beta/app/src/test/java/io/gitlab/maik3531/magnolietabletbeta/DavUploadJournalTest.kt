@@ -137,7 +137,7 @@ class DavUploadJournalTest {
             tls.server.enqueue(MockResponse().setResponseCode(404))
             tls.readback(bytes, "\"same-bytes-new-version\"")
             assertFalse(publish().acknowledged)
-            val methods = List(16) { tls.take().method }
+            val methods = List(17) { tls.take().method }
             assertEquals(1, methods.count { it == "PUT" })
             assertEquals(1, methods.count { it == "MOVE" })
             assertEquals(listOf("HEAD", "HEAD", "GET", "HEAD", "HEAD", "GET"), methods.takeLast(6))
@@ -155,14 +155,14 @@ class DavUploadJournalTest {
             tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.toByteArray().size).setHeader("ETag", etag))
             val pending = assertThrows(DavException::class.java) { publish() }
             assertEquals("dav_original_move_uncertain", pending.code)
-            assertEquals(8, tls.server.requestCount)
+            assertEquals(9, tls.server.requestCount)
 
             tls.server.enqueue(MockResponse().setResponseCode(404))
             tls.readback(bytes, finalTag)
             val matched = publish()
             assertFalse(matched.acknowledged)
             assertEquals(finalTag, matched.etag)
-            val requests = List(11) { tls.take() }
+            val requests = List(12) { tls.take() }
             assertEquals(1, requests.count { it.method == "PUT" })
             val move = requests.single { it.method == "MOVE" }
             assertEquals("/account/Photos/.magnolie-upload-${matched.uploadId}.part", move.path)
@@ -178,10 +178,11 @@ class DavUploadJournalTest {
                 fun publish() = DavUploadJournal(directory, { key }).publishNew(scope, original(), DavCancellation(), {}, remote)
                 fun weak(tag: String) = MockResponse().setHeader("Content-Length", bytes.toByteArray().size)
                     .setHeader("ETag", "W/$tag")
+                tls.server.enqueue(MockResponse().setResponseCode(404)) // final name before staging
                 tls.server.enqueue(MockResponse().setResponseCode(201))
                 tls.server.enqueue(weak(etag))
                 assertEquals("dav_original_etag_pending", assertThrows(DavException::class.java) { publish() }.code)
-                assertEquals(2, tls.server.requestCount)
+                assertEquals(3, tls.server.requestCount)
 
                 tls.readback(bytes)
                 tls.server.enqueue(MockResponse().setResponseCode(404))
@@ -192,13 +193,13 @@ class DavUploadJournalTest {
                 tls.server.enqueue(MockResponse().setResponseCode(404))
                 tls.server.enqueue(weak(finalTag))
                 assertEquals("dav_original_etag_pending", assertThrows(DavException::class.java) { publish() }.code)
-                assertEquals(10, tls.server.requestCount)
+                assertEquals(11, tls.server.requestCount)
 
                 tls.server.enqueue(MockResponse().setResponseCode(404))
                 tls.readback(bytes, finalTag)
                 val proved = publish()
                 assertEquals(ackTag != null, proved.acknowledged)
-                val requests = List(13) { tls.take() }
+                val requests = List(14) { tls.take() }
                 val put = requests.single { it.method == "PUT" }
                 val move = requests.single { it.method == "MOVE" }
                 assertEquals(put.path, move.path)
@@ -209,10 +210,56 @@ class DavUploadJournalTest {
     }
 
     private fun DAVTest.TlsFixture.queueFirstMove(reply: MockResponse) {
+        server.enqueue(MockResponse().setResponseCode(404)) // final name before staging
         server.enqueue(MockResponse().setResponseCode(201))
         readback(bytes)
         server.enqueue(MockResponse().setResponseCode(404))
         readback(bytes)
         server.enqueue(reply)
+    }
+
+    @Test fun preexistingBytesAreMatchedOnlyAndDoNotResurrectAfterDeletion() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            fun publish(value: String = bytes) =
+                DavUploadJournal(directory, { key }).publishNew(scope, original(value), DavCancellation(), {}, remote)
+            tls.readback(bytes, "\"foreign-version\"")
+            val matched = publish()
+            assertFalse(matched.acknowledged)
+            assertEquals("\"foreign-version\"", matched.etag)
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            assertEquals(404, assertThrows(DavException::class.java) { publish() }.status)
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            assertEquals(404, assertThrows(DavException::class.java) { publish("edited local original") }.status)
+            val requests = List(4) { tls.take() }
+            assertEquals(listOf("HEAD", "GET", "HEAD", "HEAD"), requests.map { it.method })
+            assertTrue(requests.all { it.path == "/account/Photos/image.jpg" })
+            assertEquals("\"foreign-version\"", requests[1].getHeader("If-Match"))
+        }
+    }
+
+    @Test fun differentSameLengthBytesAndRacedNameAreHeldWithoutReplacingAnything() {
+        for (raced in listOf(false, true)) withJournal { directory ->
+            DAVTest.TlsFixture().use { tls ->
+                val remote = tls.factory()
+                fun publish() = DavUploadJournal(directory, { key }).publishNew(scope, original(), DavCancellation(), {}, remote)
+                if (raced) {
+                    tls.server.enqueue(MockResponse().setResponseCode(404))
+                    tls.server.enqueue(MockResponse().setResponseCode(201))
+                    tls.readback(bytes)
+                    tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.length).setHeader("ETag", "\"foreign\""))
+                } else {
+                    tls.readback("x".repeat(bytes.length), "\"foreign\"")
+                }
+                val conflict = assertThrows(DavException::class.java) { publish() }
+                assertEquals(if (raced) "dav_original_target_exists" else "dav_original_changed", conflict.code)
+                tls.server.enqueue(MockResponse().setResponseCode(404))
+                assertEquals(404, assertThrows(DavException::class.java) { publish() }.status)
+                val expected = if (raced) listOf("HEAD", "PUT", "HEAD", "GET", "HEAD", "HEAD") else listOf("HEAD", "GET", "HEAD")
+                val requests = List(expected.size) { tls.take() }
+                assertEquals(expected, requests.map { it.method })
+                assertEquals("/account/Photos/image.jpg", requests.last().path)
+            }
+        }
     }
 }

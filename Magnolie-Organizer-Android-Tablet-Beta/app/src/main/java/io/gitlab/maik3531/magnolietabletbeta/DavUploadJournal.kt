@@ -26,7 +26,9 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
     class Publication internal constructor(val uploadId: UUID, val etag: String, val acknowledged: Boolean)
 
-    private enum class Phase { READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED, MOVE_ACKNOWLEDGED, MATCHED_AFTER_ACK }
+    private enum class Phase {
+        READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED, MOVE_ACKNOWLEDGED, MATCHED_AFTER_ACK, OBSERVED_OCCUPIED
+    }
     private data class Record(val id: UUID, val document: String, val size: Long, val sha: String, val phase: Phase,
                               val etag: String? = null)
 
@@ -76,7 +78,9 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
             val saved = read(path)
             if (saved?.document == scope.document && saved.size == original.size && saved.sha == original.sha256) return saved
             if (saved != null) preserve(path, saved, current)
-            return newRecord(path, scope, original, current)
+            val phase = if (saved != null && saved.phase !in setOf(Phase.READY, Phase.SENDING, Phase.STAGED))
+                Phase.OBSERVED_OCCUPIED else Phase.READY
+            return newRecord(path, scope, original, current, phase)
         }
 
         fun stage(record: Record, assemble: ((UUID) -> String)? = null): Record {
@@ -109,7 +113,16 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
         fun publishNew(requireWrite: () -> Unit = {}, assemble: ((UUID) -> String)? = null): Publication {
             val record = load()
+            if (record.phase == Phase.READY || record.phase == Phase.OBSERVED_OCCUPIED) {
+                val matched = remote(record.id).matchExisting(scope.name, original, cancellation) {
+                    if (record.phase == Phase.READY) write(path, record.copy(phase = Phase.OBSERVED_OCCUPIED), current)
+                }
+                current()
+                if (matched != null) return Publication(record.id, matched, acknowledged = false)
+                if (record.phase == Phase.OBSERVED_OCCUPIED) throw DavException("dav_original_head_rejected", 404)
+            }
             val published = when (record.phase) {
+                Phase.OBSERVED_OCCUPIED -> held()
                 Phase.PUBLISHING, Phase.PUBLISHED, Phase.MATCHED, Phase.MOVE_ACKNOWLEDGED, Phase.MATCHED_AFTER_ACK -> {
                     val actual = remote(record.id).readMoved(scope.name, original, cancellation)
                     // A readback without the original ACK, or with a different
@@ -126,6 +139,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                     val staged = if (record.phase == Phase.STAGED) record else stage(record, assemble)
                     val actual = try {
                         remote(staged.id).publishNew(scope.name, original, requireNotNull(staged.etag), cancellation,
+                            occupied = { write(path, staged.copy(phase = Phase.OBSERVED_OCCUPIED, etag = null), current) },
                             moveAcknowledged = { tag -> write(path, staged.copy(phase = Phase.MOVE_ACKNOWLEDGED, etag = tag), current) }) {
                             requireWrite()
                             write(path, staged.copy(phase = Phase.PUBLISHING), current)
@@ -145,8 +159,9 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         }
     }
 
-    private fun newRecord(path: File, scope: Scope, original: DavGenericUploadStage.Original, current: () -> Unit): Record =
-        Record(UUID.randomUUID(), scope.document, original.size, original.sha256, Phase.READY).also { write(path, it, current) }
+    private fun newRecord(path: File, scope: Scope, original: DavGenericUploadStage.Original, current: () -> Unit,
+                          phase: Phase = Phase.READY): Record =
+        Record(UUID.randomUUID(), scope.document, original.size, original.sha256, phase).also { write(path, it, current) }
 
     private fun preserve(path: File, record: Record, current: () -> Unit) {
         val archive = File(root, "${path.nameWithoutExtension}-${record.id}.enc")
@@ -173,7 +188,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                 val phase = Phase.entries.getOrNull(data.readUnsignedByte()) ?: held()
                 val etag = data.readUTF().ifEmpty { null }
                 val validVersion = when (phase) {
-                    Phase.READY, Phase.SENDING -> etag == null
+                    Phase.READY, Phase.SENDING, Phase.OBSERVED_OCCUPIED -> etag == null
                     Phase.MOVE_ACKNOWLEDGED -> true
                     else -> etag != null
                 }
