@@ -1,0 +1,378 @@
+diff --git a/magnolie-organizer-windows/ManagedInternetAccounts.cs b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+--- a/magnolie-organizer-windows/ManagedInternetAccounts.cs
++++ b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+@@ -122,6 +122,128 @@
+     }
+ }
+ 
++// An identity record is not a trust decision. The caller must obtain these
++// bytes from an independently authenticated package/assembly before use.
++// This class never reads an adjacent JSON file or chooses a publisher.
++internal sealed class ManagedAccountExtensionExpectation
++{
++    private static readonly string[] ProviderIds = ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de"];
++    private static readonly string[] BridgeNames = ["manifest.json", "background.js", "api.js", "schema.json"];
++    private const int MaximumMemberBytes = 4 * 1024 * 1024;
++    private readonly (string Version, string Hash)[] providers;
++    private readonly string bridgeVersion;
++    private readonly Dictionary<string, string> bridgeFiles;
++
++    private ManagedAccountExtensionExpectation((string Version, string Hash)[] providers,
++        string bridgeVersion, Dictionary<string, string> bridgeFiles)
++    { this.providers = providers; this.bridgeVersion = bridgeVersion; this.bridgeFiles = bridgeFiles; }
++
++    internal static ManagedAccountExtensionExpectation Parse(ReadOnlyMemory<byte> descriptor)
++    {
++        if (descriptor.Length is < 1 or > 16384) throw new InvalidDataException("Invalid account generation descriptor size.");
++        try
++        {
++            using var document = JsonDocument.Parse(descriptor, new JsonDocumentOptions { MaxDepth = 8 });
++            var root = document.RootElement;
++            RequireKeys(root, "schema", "runtime", "providers", "bridge");
++            if (root.GetProperty("schema").GetInt32() != 1) throw new InvalidDataException("Unknown account generation schema.");
++            var runtime = root.GetProperty("runtime");
++            RequireKeys(runtime, "version", "build_id", "upstream_sha256");
++            ReadText(runtime.GetProperty("version"));
++            var build = ReadText(runtime.GetProperty("build_id"));
++            if (build.Length != 14 || !build.All(char.IsAsciiDigit)) throw new InvalidDataException("Invalid account runtime build.");
++            ReadHash(runtime.GetProperty("upstream_sha256"));
++            // Runtime selection/activation is a separate contract; the values
++            // above are validated for shape, not treated as runtime admission.
++            var list = root.GetProperty("providers");
++            if (list.GetArrayLength() != ProviderIds.Length) throw new InvalidDataException("Incomplete account providers.");
++            var byId = new Dictionary<string, (string Version, string Hash)>(StringComparer.Ordinal);
++            foreach (var item in list.EnumerateArray())
++            {
++                RequireKeys(item, "id", "version", "sha256", "upstream_sha256");
++                var id = ReadText(item.GetProperty("id"));
++                ReadHash(item.GetProperty("upstream_sha256"));
++                if (!ProviderIds.Contains(id, StringComparer.Ordinal) ||
++                    !byId.TryAdd(id, (ReadText(item.GetProperty("version")), ReadHash(item.GetProperty("sha256")))))
++                    throw new InvalidDataException("Unexpected account provider identity.");
++            }
++            var bridge = root.GetProperty("bridge");
++            RequireKeys(bridge, "id", "version", "files");
++            if (ReadText(bridge.GetProperty("id")) != ThunderbirdBridge.ExtensionId)
++                throw new InvalidDataException("Unexpected account bridge identity.");
++            var files = bridge.GetProperty("files");
++            RequireKeys(files, BridgeNames);
++            return new(ProviderIds.Select(id => byId[id]).ToArray(), ReadText(bridge.GetProperty("version")),
++                BridgeNames.ToDictionary(name => name, name => ReadHash(files.GetProperty(name)), StringComparer.Ordinal));
++        }
++        catch (Exception error) when (error is JsonException or InvalidOperationException or FormatException or KeyNotFoundException)
++        { throw new InvalidDataException("Invalid account generation descriptor.", error); }
++    }
++
++    private static void RequireKeys(JsonElement element, params string[] names)
++    {
++        var remaining = new HashSet<string>(names, StringComparer.Ordinal);
++        foreach (var property in element.EnumerateObject())
++            if (!remaining.Remove(property.Name)) throw new InvalidDataException("Unexpected or duplicate account generation field.");
++        if (remaining.Count != 0) throw new InvalidDataException("Incomplete account generation descriptor.");
++    }
++
++    private static string ReadText(JsonElement value) =>
++        value.GetString() is { Length: > 0 and <= 128 } text && !text.Any(char.IsControl)
++            ? text : throw new InvalidDataException("Invalid account generation text.");
++
++    private static string ReadHash(JsonElement value)
++    {
++        var hash = ReadText(value);
++        if (hash.Length != 64 || !hash.All(Uri.IsHexDigit)) throw new InvalidDataException("Invalid account generation hash.");
++        return hash.ToUpperInvariant();
++    }
++
++    // The transaction's copy/readback must use the SAME raw digest. For the
++    // generated bridge, authenticate the exact four ZIP members under one
++    // read lease and bind that raw ZIP digest to the copy and final readback.
++    internal void Verify(int index, string source, string sourceHash, string version)
++    {
++        if (index >= 0 && index < providers.Length)
++        {
++            var expected = providers[index];
++            if (version != expected.Version || sourceHash != expected.Hash)
++                throw new InvalidDataException("Account provider differs from expected generation.");
++            return;
++        }
++        if (index != providers.Length || version != bridgeVersion)
++            throw new InvalidDataException("Account bridge differs from expected generation.");
++        using var file = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read);
++        if (file.Length is < 1 or > 16 * 1024 * 1024 ||
++            Convert.ToHexString(SHA256.HashData(file)) != sourceHash)
++            throw new InvalidDataException("Account bridge changed during verification.");
++        file.Position = 0;
++        using var zip = new ZipArchive(file, ZipArchiveMode.Read, leaveOpen: true);
++        if (zip.Entries.Count != bridgeFiles.Count) throw new InvalidDataException("Unexpected account bridge entries.");
++        var seen = new HashSet<string>(StringComparer.Ordinal);
++        foreach (var entry in zip.Entries)
++        {
++            if (!seen.Add(entry.FullName) || !bridgeFiles.TryGetValue(entry.FullName, out var expected) ||
++                entry.Length is < 1 or > MaximumMemberBytes)
++                throw new InvalidDataException("Unexpected account bridge member.");
++            using var input = entry.Open();
++            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
++            var buffer = new byte[8192];
++            long total = 0;
++            int count;
++            while ((count = input.Read(buffer, 0, buffer.Length)) != 0)
++            {
++                total += count;
++                if (total > entry.Length || total > MaximumMemberBytes)
++                    throw new InvalidDataException("Oversized account bridge member.");
++                hash.AppendData(buffer, 0, count);
++            }
++            if (total != entry.Length || Convert.ToHexString(hash.GetHashAndReset()) != expected)
++                throw new InvalidDataException("Account bridge member differs from expected generation.");
++        }
++    }
++}
++
+ internal static class ManagedInternetAccounts
+ {
+     internal static string Profile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+@@ -161,15 +283,17 @@
+     }
+ 
+     internal static void PrepareProfile(string profile, string runtime, string bridgeXpi, string language,
+-        Action<int>? afterExtensionReplace = null, Action<int>? afterExtensionRestore = null)
++        Action<int>? afterExtensionReplace = null, Action<int>? afterExtensionRestore = null,
++        ManagedAccountExtensionExpectation? expectation = null)
+     {
+         profile = Path.TrimEndingDirectorySeparator(Path.GetFullPath(profile));
+         using var preparation = OpenProfilePreparation(profile);
+-        PrepareProfileUnderGate(profile, runtime, bridgeXpi, language, afterExtensionReplace, afterExtensionRestore);
++        PrepareProfileUnderGate(profile, runtime, bridgeXpi, language, afterExtensionReplace, afterExtensionRestore, expectation);
+     }
+ 
+     private static void PrepareProfileUnderGate(string profile, string runtime, string bridgeXpi, string language,
+-        Action<int>? afterExtensionReplace = null, Action<int>? afterExtensionRestore = null)
++        Action<int>? afterExtensionReplace = null, Action<int>? afterExtensionRestore = null,
++        ManagedAccountExtensionExpectation? expectation = null)
+     {
+         ValidateOwnedProfile(profile);
+         var extensions = Path.Combine(profile, "extensions");
+@@ -185,11 +309,16 @@
+             Path.Combine(runtime, "magnolie-extensions", ExtensionIds[1] + ".xpi"),
+             bridgeXpi
+         };
+-        for (int i = 0; i < ExtensionIds.Length; i++) ReadExtensionVersion(addonSources[i], ExtensionIds[i]);
++        for (int i = 0; i < ExtensionIds.Length; i++)
++        {
++            if (expectation is not null && !CheckedExtensionFile(addonSources[i]))
++                throw new InvalidDataException("Missing expected account extension.");
++            ReadExtensionVersion(addonSources[i], ExtensionIds[i]);
++        }
+         Directory.CreateDirectory(extensions);
+         CheckExtensionDirectory(extensions);
+         var cachedVersions = CachedAddonVersions(profile);
+-        StageExtensionSet(profile, extensions, addonSources, cachedVersions, afterExtensionReplace);
++        StageExtensionSet(profile, extensions, addonSources, cachedVersions, afterExtensionReplace, expectation);
+         var preferences = new Dictionary<string, object>
+         {
+             ["extensions.magnolie.managed"] = true,
+@@ -453,7 +582,8 @@
+     }
+ 
+     private static void StageExtensionSet(string profile, string extensions, string[] sources,
+-        IReadOnlyDictionary<string, string> cachedVersions, Action<int>? afterReplace)
++        IReadOnlyDictionary<string, string> cachedVersions, Action<int>? afterReplace,
++        ManagedAccountExtensionExpectation? expectation)
+     {
+         var token = Guid.NewGuid().ToString("N");
+         var work = ExtensionWork(profile, token);
+@@ -467,6 +597,9 @@
+                 var target = ExtensionTarget(extensions, index);
+                 var version = ReadExtensionVersion(source, ExtensionIds[index]);
+                 var sourceHash = ExtensionHash(source);
++                // Even an identical target must match the independent expectation.
++                // No target is replaced until all sources have passed this loop.
++                expectation?.Verify(index, source, sourceHash, version);
+                 var exists = CheckedExtensionFile(target);
+                 var oldHash = exists ? ExtensionHash(target) : null;
+                 var previous = exists ? File.GetLastWriteTimeUtc(target) : DateTime.MinValue;
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -1,4 +1,6 @@
+ using MagnolieOrganizer.Windows.Tests;
++if (args is ["--managed-account-bound-staging-272"])
++    return ManagedAccountBoundStaging272.Run();
+ if (args is ["--managed-account-negative-wire-272", var negativeWireCase, var expectedNativeHost])
+     return await ManagedAccountNegativeWire272.RunAsync(negativeWireCase, expectedNativeHost);
+ if (args.FirstOrDefault() == "--managed-account-negative-wire-worker-272")
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountBoundStaging272.cs b/magnolie-organizer-windows/tests/ManagedAccountBoundStaging272.cs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/ManagedAccountBoundStaging272.cs
+@@ -0,0 +1,171 @@
++using System.IO.Compression;
++using System.Security.Cryptography;
++using System.Text;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class ManagedAccountBoundStaging272
++{
++    private const string FirstId = "tbsync@jobisoft.de", SecondId = "eas4tbsync@jobisoft.de";
++    private const string FirstVersion = "5.3.8.4", SecondVersion = "5.3.11.2", BridgeVersion = "1.2.6";
++    internal static int Run()
++    {
++        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
++        var root = Path.Combine(Path.GetTempPath(), "magnolie-272-bound-" + Guid.NewGuid().ToString("N"));
++        Directory.CreateDirectory(root);
++        try
++        {
++            var runtime = Path.Combine(root, "runtime");
++            var sources = Path.Combine(runtime, "magnolie-extensions");
++            Directory.CreateDirectory(sources);
++            File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "not executable; fixture only");
++            File.WriteAllText(Path.Combine(runtime, "runtime.json"), "{}");
++            var first = Path.Combine(sources, FirstId + ".xpi");
++            var second = Path.Combine(sources, SecondId + ".xpi");
++            var bridge = Path.Combine(root, "bridge.xpi");
++            WriteAddon(first, FirstId, FirstVersion, "original provider");
++            WriteAddon(second, SecondId, SecondVersion, "original control");
++            WriteAddon(bridge, ThunderbirdBridge.ExtensionId, BridgeVersion, "original bridge");
++            var originalFirst = File.ReadAllBytes(first);
++            var originalBridge = File.ReadAllBytes(bridge);
++            var descriptor = Descriptor(first, second, bridge);
++            // The test authority supplies a fixed independent expectation before
++            // any mutation. This is not a signed product descriptor or trust test.
++            var expected = ManagedAccountExtensionExpectation.Parse(descriptor);
++            var descriptorText = Encoding.UTF8.GetString(descriptor);
++            Reject(() => ManagedAccountExtensionExpectation.Parse(Encoding.UTF8.GetBytes(
++                descriptorText.Replace("\"schema\":1", "\"schema\":1,\"schema\":1"))), "Duplicate field");
++            Reject(() => ManagedAccountExtensionExpectation.Parse(Encoding.UTF8.GetBytes(
++                descriptorText.Replace("\"schema\":1", "\"schema\":2"))), "Unknown schema");
++            var malformed = JsonNode.Parse(descriptorText)!.AsObject();
++            malformed["providers"]!.AsArray()[0]!["sha256"] = "invalid";
++            Reject(() => ManagedAccountExtensionExpectation.Parse(Encoding.UTF8.GetBytes(malformed.ToJsonString())), "Invalid hash");
++            var profile = Path.Combine(root, "profile");
++            void Prepare(ManagedAccountExtensionExpectation generation) =>
++                ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de", expectation: generation);
++            Prepare(expected);
++            var account = Path.Combine(profile, "fixture-account-data");
++            File.WriteAllText(account, "preserve");
++            var installed = Path.Combine(profile, "extensions");
++            var firstTarget = Path.Combine(installed, FirstId + ".xpi");
++            var secondTarget = Path.Combine(installed, SecondId + ".xpi");
++            var bridgeTarget = Path.Combine(installed, ThunderbirdBridge.ExtensionId + ".xpi");
++            var firstHash = Hash(firstTarget);
++            var secondHash = Hash(secondTarget);
++            var bridgeHash = Hash(bridgeTarget);
++            void Unchanged(string firstExpected)
++            {
++                TestAssert.That(Hash(firstTarget) == firstExpected && Hash(secondTarget) == secondHash &&
++                    Hash(bridgeTarget) == bridgeHash && File.ReadAllText(account) == "preserve" &&
++                    !File.Exists(Path.Combine(profile, "magnolie-extension-transaction.json")),
++                    "Provider/bridge/account or transaction changed unexpectedly.");
++            }
++            TestAssert.That(firstHash == Hash(first) && secondHash == Hash(second) && bridgeHash == Hash(bridge),
++                "Valid generation did not stage exact bytes.");
++            var firstStamp = File.GetLastWriteTimeUtc(firstTarget);
++            Prepare(expected);
++            Unchanged(firstHash);
++            TestAssert.That(File.GetLastWriteTimeUtc(firstTarget) == firstStamp, "Valid no-op rewrote the provider.");
++
++            WriteAddon(first, FirstId, FirstVersion, "different provider bytes");
++            TestAssert.That(Hash(first) != firstHash, "Fixture did not change provider bytes.");
++            Reject(() => Prepare(expected), "Same-version provider");
++            Unchanged(firstHash);
++            // Existing and incoming bytes being equal must not skip the gate.
++            File.Copy(first, firstTarget, true);
++            Reject(() => Prepare(expected), "Same corrupted source and target");
++            Unchanged(Hash(first));
++            File.WriteAllBytes(firstTarget, originalFirst);
++            File.WriteAllBytes(first, originalFirst);
++            Unchanged(firstHash);
++
++            WriteAddon(bridge, ThunderbirdBridge.ExtensionId, BridgeVersion, "different bridge bytes");
++            Reject(() => Prepare(expected), "Same-version bridge");
++            Unchanged(firstHash);
++            File.WriteAllBytes(bridge, originalBridge);
++            foreach (var member in new[] { "unexpected.js", "api.js" })
++            {
++                using (var zip = ZipFile.Open(bridge, ZipArchiveMode.Update))
++                using (var writer = new StreamWriter(zip.CreateEntry(member).Open())) writer.Write("unexpected");
++                Reject(() => Prepare(expected), "Extra or duplicate bridge member");
++                Unchanged(firstHash);
++                File.WriteAllBytes(bridge, originalBridge);
++            }
++
++            // A valid new first provider may have been staged before bridge
++            // rejection. It must not be published, and the old set must remain.
++            WriteAddon(first, FirstId, FirstVersion, "new independently expected provider");
++            var next = ManagedAccountExtensionExpectation.Parse(Descriptor(first, second, bridge));
++            WriteAddon(bridge, ThunderbirdBridge.ExtensionId, BridgeVersion, "different bridge bytes");
++            Reject(() => Prepare(next), "Late bridge rejection");
++            Unchanged(firstHash);
++            File.WriteAllBytes(bridge, originalBridge);
++            Prepare(next);
++            TestAssert.That(Hash(first) != firstHash, "New approved generation did not differ.");
++            Unchanged(Hash(first));
++            Console.WriteLine("272 BOUND STAGING PASS: descriptor schema/duplicate/hash, valid/no-op/new generation, provider/bridge mutation, extra/duplicate member, late rejection, account preservation");
++            return 0;
++        }
++        finally { Directory.Delete(root, true); }
++    }
++
++    private static void Reject(Action action, string label)
++    {
++        try { action(); }
++        catch (InvalidDataException) { return; }
++        throw new InvalidOperationException(label + " was not rejected.");
++    }
++
++    private static string Hash(string path)
++    {
++        using var stream = File.OpenRead(path);
++        return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
++    }
++
++    private static byte[] Descriptor(string first, string second, string bridge)
++    {
++        using var zip = ZipFile.OpenRead(bridge);
++        var files = new Dictionary<string, string>(StringComparer.Ordinal);
++        foreach (var entry in zip.Entries)
++        {
++            using var input = entry.Open();
++            files.Add(entry.FullName, Convert.ToHexString(SHA256.HashData(input)).ToLowerInvariant());
++        }
++        return JsonSerializer.SerializeToUtf8Bytes(new
++        {
++            schema = 1,
++            runtime = new { version = "158.0.1", build_id = "20261019221403", upstream_sha256 = new string('a', 64) },
++            providers = new[] {
++                new { id = FirstId, version = FirstVersion, sha256 = Hash(first), upstream_sha256 = new string('b', 64) },
++                new { id = SecondId, version = SecondVersion, sha256 = Hash(second), upstream_sha256 = new string('c', 64) }
++            },
++            bridge = new { id = ThunderbirdBridge.ExtensionId, version = BridgeVersion, files }
++        });
++    }
++
++    private static void WriteAddon(string path, string id, string version, string marker)
++    {
++        using var file = File.Create(path);
++        using var zip = new ZipArchive(file, ZipArchiveMode.Create);
++        using (var manifest = new StreamWriter(zip.CreateEntry("manifest.json").Open()))
++            manifest.Write(new JsonObject {
++                ["version"] = version,
++                ["browser_specific_settings"] = new JsonObject {
++                    ["gecko"] = new JsonObject { ["id"] = id, ["strict_min_version"] = "153.0", ["strict_max_version"] = "158.*" }
++                }
++            }.ToJsonString());
++        if (id == ThunderbirdBridge.ExtensionId)
++        {
++            foreach (var name in new[] { "background.js", "api.js", "schema.json" })
++                using (var writer = new StreamWriter(zip.CreateEntry(name).Open())) writer.Write(name == "api.js" ? marker : name);
++        }
++        else
++        {
++            using var writer = new StreamWriter(zip.CreateEntry("fixture.txt").Open());
++            writer.Write(marker);
++        }
++    }
++}
