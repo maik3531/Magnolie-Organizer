@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Linux – bereits empfangener Gerätestatus (#934)
+
+Der native Statuspfad hält ab Annahme der korrelierten Antwort dieselbe lokal
+monotone Restfrist bis zum Abruf. Die UTC-Angaben im Bericht bleiben erhalten.
+Die Hostprobe prüft Sprünge von −1 h und +1 h zwischen Antwort und Weitergabe
+für allgemeinen Status und die Zeitzone des eigenen Telefons. Die Prüfung
+betrifft diese Übergabe; Uhrabweichungen beim Anfrage-/Antwortaustausch und
+die Abnahme installierter Pakete stehen getrennt aus.
+
 ## Windows-Quellarchiv – MCP-Synchronisationsprüfung (#948)
 
 Nach dem SaveACK wartet der Test mit einer lokalen Frist auf den tatsächlichen
