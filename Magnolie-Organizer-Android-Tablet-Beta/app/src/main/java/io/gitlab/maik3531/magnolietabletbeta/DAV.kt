@@ -190,13 +190,7 @@ class DavClient(
     }
 
     internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {
-        if (components.size > 32 || components.any { name ->
-                name.isEmpty() || name.length > 4096 || name == "." || name == ".." || name.startsWith(".magnolie-upload-") ||
-                    name.any { it == '/' || it == '\\' || it < ' ' || it == '\u007f' } ||
-                    name.toByteArray(Charsets.UTF_8).toString(Charsets.UTF_8) != name
-            }) throw DavException("invalid_file_folder")
-        val relative = components.joinToString("/") { encodeSegment(it) }
-        if (relative.length > 4096) throw DavException("invalid_file_folder")
+        val relative = encodedFileFolder(components)
         val path = if (accountType == DavAccountType.NEXTCLOUD) {
             if (username in setOf(".", "..") || username.any { it == '/' || it == '\\' })
                 throw DavException("invalid_configuration")
@@ -314,6 +308,17 @@ class DavClient(
                 return URI("https://${authority(uri)}$path")
             } catch (error: Exception) { throw DavException("invalid_configuration") }
         }
+        internal fun encodedFileFolder(components: List<String>): String {
+            if (components.size > 32 || components.any { name ->
+                    name.isEmpty() || name.length > 4096 || name == "." || name == ".." || name.startsWith(".magnolie-upload-") ||
+                        name.any { it == '/' || it == '\\' || it < ' ' || it == '\u007f' } ||
+                        name.toByteArray(Charsets.UTF_8).toString(Charsets.UTF_8) != name
+                }) throw DavException("invalid_file_folder")
+            return components.joinToString("/") { encodeSegment(it) }.also {
+                if (it.length > 4096) throw DavException("invalid_file_folder")
+            }
+        }
+
         private fun encodeSegment(value: String): String = value.toByteArray(Charsets.UTF_8).joinToString("") { byte ->
             val int = byte.toInt() and 0xff
             if (int in 65..90 || int in 97..122 || int in 48..57 || int in listOf(45, 46, 95, 126)) int.toChar().toString() else "%%%02X".format(int)

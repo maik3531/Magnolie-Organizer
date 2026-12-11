@@ -80,6 +80,26 @@ class DavAccountBridgeRequestTest {
         assertFalse(failure.getBoolean("verifiedCollection"))
         assertFalse(failure.has("persisted"))
     }
+
+    @Test fun fileFolderGrantsRequireATypedDirectionAndNeverAcceptATreeFromThePage() {
+        fun base() = request(DavAccountBridgeRequest.FILE_GRANT).put("requestId", "tree")
+            .put("expectedRevision", revision).put("lane", "video_download")
+        val select = base().put("action", "select").put("remote", JSONArray(listOf("Videos"))).put("delete", false)
+        val parsed = DavAccountBridgeRequest.parse(select)
+        assertEquals(DavOriginalsDirection.VIDEO_DOWNLOAD, parsed.direction)
+        assertTrue(parsed.discovery)
+        assertFalse(parsed.applyDeletions)
+        assertEquals(listOf("Videos"), parsed.remoteFolder)
+        val revoke = DavAccountBridgeRequest.parse(base().put("action", "revoke"))
+        assertNull(revoke.remoteFolder)
+        assertFalse(revoke.discovery)
+        rejected(JSONObject(select.toString()).put("tree", "content://fixture.provider/tree/primary%3AVideos"))
+        rejected(JSONObject(select.toString()).put("delete", 1))
+        rejected(base().put("action", "revoke").put("remote", JSONArray()))
+        assertThrows(DavAccountException::class.java) {
+            DavAccountBridgeRequest.parse(base().put("action", "revoke").put("lane", "any"))
+        }
+    }
     @Test fun unavailableServiceNeverInventsProviderSnapshotOrRevision() {
         for (cmd in DavAccountBridgeRequest.commands) {
             val failed = DavAccountBridgeRequest.failure(cmd,"request",null,"secret_service_unavailable")
@@ -102,6 +122,25 @@ class DavAccountBridgeRequestTest {
         assertFalse(failed.getBoolean("ok"))
         assertEquals(calendar.uid,failed.getJSONArray("kalender").getJSONObject(0).getString("uid"))
         assertEquals(revision,failed.getJSONObject("nextcloud").getString("revision"))
+    }
+
+    @Test fun rejectedAccountSaveIncludesExistingFolderGrantsWithoutTheirTreeUris() {
+        val direction = DavOriginalsDirection.PHOTO_UPLOAD
+        val grant = DavOriginalsFolderGrant.select("content://fixture.provider/tree/primary%3ACamera",
+            listOf("Photos"), true, TREE_READ)
+        val configuration = DavAccountConfiguration(davEnabled = true, server = "https://cloud.example", user = "user")
+            .withOriginals(mapOf(direction to grant))
+        val status = DavAccountStatus(configuration, true, revision, "configured", "none")
+        val payload = DavAccountBridgeRequest.failure("baum_briefkasten_speichern", "failed-save", status, "conflict") { lane, saved ->
+            lane == direction && saved == grant
+        }
+        assertFalse(payload.getBoolean("persisted"))
+        assertEquals(revision, payload.getString("revision"))
+        val photo = payload.getJSONObject("originals").getJSONObject(direction.wireName)
+        assertEquals("Photos", photo.getJSONArray("remote").getString(0))
+        assertTrue(photo.getBoolean("delete"))
+        assertTrue(photo.getBoolean("permissionCurrent"))
+        assertFalse(payload.toString().contains(grant.tree))
     }
 
 }
