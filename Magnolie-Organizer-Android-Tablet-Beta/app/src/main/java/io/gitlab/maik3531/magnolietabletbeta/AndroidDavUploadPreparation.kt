@@ -16,14 +16,39 @@ internal object AndroidDavUploadPreparation {
         return runDavUploadPass(candidates, cancellation) { candidate -> publish(context, candidate, cancellation) }
     }
 
-    fun requireMissingSource(context: Context, scope: DavUploadJournal.Scope, cancellation: DavCancellation) {
+    fun deletionCandidates(context: Context, direction: DavOriginalsDirection, grantId: String,
+                           cancellation: DavCancellation): List<DavUploadJournal.DeletionCandidate> {
         cancellation.check()
+        val trees = AndroidDavOriginalsTrees(context.contentResolver)
+        val selection = AndroidDavAccounts.service(context).uploadSelection(direction, grantId) { grant ->
+            trees.hasPermission(direction, grant)
+        }
+        if (!selection.grant.applyDeletions) return emptyList()
+        return publicationJournal(context, selection.type).deletionCandidates(grantId, direction, cancellation, selection.requireCurrent)
+    }
+
+    fun deleteCandidate(context: Context, candidate: DavUploadJournal.DeletionCandidate,
+                        cancellation: DavCancellation): DavUploadJournal.Deletion {
+        cancellation.check()
+        val scope = candidate.scope
         if (!scope.applyDeletions) throw DavAccountException("dav_original_not_granted")
         val trees = AndroidDavOriginalsTrees(context.contentResolver)
-        val selection = AndroidDavAccounts.service(context).uploadSelection(scope.direction, scope.grantId) { grant ->
-            grant.applyDeletions && trees.hasPermission(scope.direction, grant)
+        val account = AndroidDavAccounts.service(context)
+        fun hasPermission(grant: DavOriginalsFolderGrant) = trees.hasPermission(scope.direction, grant)
+        val selection = account.uploadSelection(scope.direction, scope.grantId, ::hasPermission)
+        if (!selection.grant.applyDeletions) throw DavAccountException("dav_original_not_granted")
+        val folder by lazy(LazyThreadSafetyMode.NONE) { trees.directoryWitness(scope.direction, selection.grant, cancellation) }
+        return publicationJournal(context, selection.type).deletePublished(candidate, cancellation, selection.requireCurrent,
+            requireMissingSource = { requireMissingSource(context, scope, trees, selection, folder, cancellation) }) { id ->
+            account.originalsDeletionStage(scope, id, cancellation, ::hasPermission)
         }
-        val folder = trees.directoryWitness(scope.direction, selection.grant, cancellation)
+    }
+
+    private fun requireMissingSource(context: Context, scope: DavUploadJournal.Scope, trees: AndroidDavOriginalsTrees,
+                                     selection: DavAccountService.UploadSelection, folder: AndroidDavOriginalsTrees.DirectoryWitness,
+                                     cancellation: DavCancellation) {
+        cancellation.check()
+        requireSameFolder(trees, scope.direction, selection.grant, folder, cancellation, selection.requireCurrent)
         AndroidDavOriginalsDocuments(context.contentResolver).requireAbsentUpload(folder, scope, cancellation, selection.requireCurrent)
         requireSameFolder(trees, scope.direction, selection.grant, folder, cancellation, selection.requireCurrent)
     }
@@ -100,6 +125,11 @@ internal object AndroidDavUploadPreparation {
     }
 
     private class NextcloudJournals(val publication: DavUploadJournal, val chunks: DavNextcloudChunkJournal)
+
+    private fun publicationJournal(context: Context, type: DavAccountType): DavUploadJournal = when (type) {
+        DavAccountType.GENERIC_DAV -> journal(context)
+        DavAccountType.NEXTCLOUD -> nextcloudJournals(context).publication
+    }
 
     private var instance: DavUploadJournal? = null
     private var nextcloud: NextcloudJournals? = null

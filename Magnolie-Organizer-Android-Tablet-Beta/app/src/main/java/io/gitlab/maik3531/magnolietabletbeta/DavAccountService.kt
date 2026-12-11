@@ -480,6 +480,19 @@ class DavAccountService(
         }
     }
 
+    internal fun originalsDeletionStage(
+        scope: DavUploadJournal.Scope, uploadId: UUID, cancellation: DavCancellation,
+        hasPermission: (DavOriginalsFolderGrant) -> Boolean,
+    ): DavGenericUploadStage {
+        if (!scope.applyDeletions) throw DavAccountException("dav_original_not_granted")
+        val access = originalsAccess(scope.direction, scope.name, hasPermission, scope.grantId)
+        if (!access.grant.applyDeletions) throw DavAccountException("dav_original_not_granted")
+        checkedClient(access.snapshot, access.requireCurrent).verifyFileCollection(access.grant.remote, cancellation)
+        cancellation.check()
+        access.requireCurrent()
+        return access.client.originalUploadStage(access.grant.remote, uploadId, access.streaming, access.requireCurrent)
+    }
+
     private class OriginalsAccess(
         val snapshot: Snapshot, val grant: DavOriginalsFolderGrant, val client: DavClient,
         val streaming: OkHttpBoundedTransport, val requireCurrent: () -> Unit,

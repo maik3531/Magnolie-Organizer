@@ -262,19 +262,28 @@ class DavClient(
     }
 
     internal fun genericUploadStage(components: List<String>, uploadId: java.util.UUID, streaming: OkHttpBoundedTransport,
-                                   requireCurrent: () -> Unit): DavGenericUploadStage {
+                                    requireCurrent: () -> Unit): DavGenericUploadStage {
         if (accountType != DavAccountType.GENERIC_DAV) throw DavException("invalid_configuration")
-        val uri = sameOrigin(fileCollectionUri(components).toASCIIString() + ".magnolie-upload-$uploadId.part")
+        return originalUploadStage(components, uploadId, streaming, requireCurrent)
+    }
+
+    internal fun originalUploadStage(components: List<String>, uploadId: java.util.UUID, streaming: OkHttpBoundedTransport,
+                                     requireCurrent: () -> Unit): DavGenericUploadStage {
+        val uri = originalUploadStageUri(components, uploadId)
         val authorization = "Basic " + StandardBase64.encode("$username:$password".toByteArray(Charsets.UTF_8))
         return DavGenericUploadStage(uri, authorization, streaming, requireCurrent)
+    }
+
+    private fun originalUploadStageUri(components: List<String>, uploadId: java.util.UUID): URI {
+        val suffix = if (accountType == DavAccountType.NEXTCLOUD) "stage" else "part"
+        return sameOrigin(fileCollectionUri(components).toASCIIString() + ".magnolie-upload-$uploadId.$suffix")
     }
 
     internal fun nextcloudOriginalUpload(components: List<String>, uploadId: java.util.UUID, size: Long,
                                          requireCurrent: () -> Unit): NextcloudOriginalUpload {
         if (accountType != DavAccountType.NEXTCLOUD) throw DavException("invalid_configuration")
         if (size !in 1..NEXTCLOUD_CHUNK_BYTES * (LIST_LIMIT - 3L)) throw DavException("dav_original_size_changed")
-        val selected = fileCollectionUri(components)
-        val stage = sameOrigin(selected.toASCIIString() + ".magnolie-upload-$uploadId.stage")
+        val stage = originalUploadStageUri(components, uploadId)
         val collection = sameOrigin(server.toASCIIString() +
             "/remote.php/dav/uploads/${encodeSegment(username)}/magnolie-original-$uploadId/")
         return NextcloudOriginalUpload(collection, stage, size, requireCurrent)
