@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
+  "main": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -77,24 +77,20 @@
       948
     ],
     "latest_main_delta": {
-      "from": "b4e12c4e37eb6bb0aae7b2e766820285fd86a912",
-      "to": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
-      "commits": 4,
+      "from": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
+      "to": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
+      "commits": 6,
       "open_membership_unchanged": true,
       "metadata_changed": [
-        272,
-        915,
         934,
-        954,
-        973
+        336
       ],
       "merged_prs": [
-        986,
-        988
-      ],
-      "new_open_prs": [
+        989,
+        990,
         987
-      ]
+      ],
+      "new_open_prs": []
     }
   },
   "issues": [
@@ -686,21 +682,21 @@
       "number": 336,
       "title": "Animationen im Fotobereich belassen und optionalen Unterordner Animationen unterstützen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/336",
-      "updated": "2026-12-08T07:05:20Z",
-      "comments": 30,
+      "updated": "2026-12-11T11:55:36Z",
+      "comments": 32,
       "priority": "P1",
-      "status": "Teilweise behoben/Fresh-Routing integriert; Buchkontinuitätspatch 3476ad13 auf aktuellem main textuell exakt anwendbar (23/23 Hunks, 8/8 Postimages), nicht übernommen.",
-      "next": "Integrierte Regression nach tatsächlicher Übernahme in getrenntem Kandidaten gegen acht zwischenzeitliche main-Commits; zwei IPC-Umgebungsfälle und übriger Bestandsumzug/native Abnahme offen. Alten Patch nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7509071030",
+      "status": "Teilweise behoben/Fresh-Routing integriert; acht unveränderte Patchblobs auf frischem isoliertem main-Kandidaten, native Linux-CI in_progress/pending; kein Produktmerge.",
+      "next": "CI 48777537675/149957197274 und Guard 48777532999 auf tatsächliche Logs, Ergebnisse und Grenzen auswerten. Falls Umgebung fehlschlägt Ursache präzisieren, keine unveränderte Wiederholung. Rest Bestandsumzug und native Paketabnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7509071030 | https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7619602454 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48777537675",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Vollständiger Teilpatch 3476ad13 geliefert, erneute exakte Anwendung in Textprüfung 23/23 Hunks, 8/8 Postimages; historisch 156 bestanden, zwei IPC-Blocker; kein tatsächlicher Git-/neuer Python-Lauf.",
+        "patch": "Vollständiger Teilpatch 3476ad13 geliefert, erneute exakte Anwendung in Textprüfung 23/23 Hunks, 8/8 Postimages; historisch 156 bestanden, zwei IPC-Blocker; kein tatsächlicher Git-/neuer Python-Lauf. | Isolierter Integrationscommit 0e25650341710c52179e9c147b321f69aad87f8a auf bff5a05d (41 neue main-Commits seit ursprünglicher Basis); vollständige 4961 Blobpfade exakt, 6 vorhandene Präimages unverändert, 2 neue Testpfade frei; 8 Originalpatchblobs plus Reviewworkflow. CI in_progress/pending, Guard 149957176437:completed/success, 149957176988:completed/success; Logauswertung noch offen.",
         "remaining": "Integrierter Nachlauf des Teilpatches und native Linux-Paketabnahme; übriger Bestandsumzug, Windows-Parität getrennt. Keine Aktivierung aus bloßer Quellprüfung."
       },
-      "review_level": "Drei vollständige Trees, sechs bestehende Preimages identisch und zwei neue Pfade frei; 23/23 Hunks exakt angewendet, 8/8 Kandidattexte identisch; historische 158 Einzelresultate rückgelesen.",
-      "ownership": "Eigene lesende Prüfung abgeschlossen; separater Teilpatch bereits geliefert; fremde Medienreservierungen unangetastet.",
-      "review_date": "2026-12-08",
-      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_level": "Frischer vollständiger Git-Baumabgleich, isolierter tatsächlicher Integrationskandidat; keine neue bestandene Regression ohne Log.",
+      "ownership": "Eigene begrenzte CI-Teilreservierung 7619571674 bis Logauswertung aktiv, Übergabe 7619602454.",
+      "review_date": "2026-12-11",
+      "review_main": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -1979,23 +1975,23 @@
       "number": 934,
       "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
-      "updated": "2026-12-11T10:44:47Z",
-      "comments": 59,
+      "updated": "2026-12-11T11:34:02Z",
+      "comments": 65,
       "priority": "P1",
-      "status": "Teilweise in main behoben: zusätzlich #988 Linux-Legacy-Screen-Probe; #987 offener Windows/GUI/Paarungs-PR. V2 privat, Codex aktiv.",
-      "next": "#987 und V2-Android-Release-Dispatcher, echte MediaProjection und Paketabnahme verfolgen; keine parallele Arbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205",
-      "review_level": "Öffentlichen main-Diff der drei Linux-Produktpfade und zwei Testdateien gelesen: 7357f1dc/43438b04, 7ebddc08/d44737f7. PR #980 29/29 Integrations-/12/12 main-Hostfälle, #981 34/34 Integration/9/9 main laut PR; keine eigene Ausführung. FS2-Loopback ±1 h und Organizer-Uhrsprung +43 s, exakte Challenge/ACK-Originalfreigabe, 15/15 Linux + 3/3 Kotlin laut Codex; Windows-Hostgruppen und keine Compilerfehler/-warnungen laut Bericht, noch nicht als öffentliche Übernahme belegt. | #985 tatsächlicher Diff gelesen, 9 öffentliche Hostfälle laut Codex. Neuer GUI-Befund 41/41 Host und beide Renderer laut Codex; Windows-Test vorbereitet. Keine eigene Ausführung. | Tatsächlichen #988 main-Diff gelesen: ein Empfangszeitpunkt, verbleibende Frist max(received_wall, created_ms), neue parametrische Tests. Codex meldet 27+38 Linux, 5 Kotlin, 2 gekoppelte verschlüsselte JVM-Proben auf privatem V2-Stand; nicht selbst ausgeführt. #987 PR-Bericht 6/6 Windows-Gruppen, Linux 41/41, beide Renderer; Archivgate #161 rot.",
-      "ownership": "Codex aktiv.",
+      "status": "Teilweise in main behoben: #987 Windows/Desktop lokale Fristen, #989 Linux Webcam-Ablehnung ohne Readerabbruch, #990 Notes Paarungsabschluss; private V2-Komposition mit zwei neuen Befunden aktiv Codex.",
+      "next": "Private V2 Bildschirmmarker 29/Medienfreigabe und Webcam-Budget laut aktiven Codex-Reservierungen nicht doppeln; echten uhrunabhängigen Webcam-Austausch, Android-Dispatcher/MediaProjection und native Paketabnahme getrennt verfolgen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618399541 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618586063 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618614006",
+      "review_level": "Öffentliche sechs Commit-Diffs (22 Pfade) gelesen, drei übernommene Teilkorrekturen belegt; 14/14 Linux public, 23/23 privat, 2+1+1 Notes, 41 Linux-Kennungsfälle und 601 CoreTests laut Codex; kein eigener Lauf.",
+      "ownership": "Aktiv Codex, private V2-Komposition #914: 7619010989 und 7619060097; keine Konkurrenz.",
       "history": {
         "category": "new_active_codex",
         "patch": "Kein eigener Patch; #931 zuerst.",
         "remaining": "Geräteuhr-/Zeitzonen-/Zeitwechselmatrix über tatsächliche Schnittstellen und Plattformen."
       },
       "review_report": "983-pairing-parity-2026-12-11.md",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7619060097",
       "review_date": "2026-12-11",
-      "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
+      "review_main": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2896,7 +2892,6 @@
     }
   ],
   "open_prs": [
-    987,
     982,
     966,
     965,

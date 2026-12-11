@@ -1,3 +1,15 @@
+## 11.12.2026 – #336 integrierter Linux-Prüfkandidat, #934 drei PRs in main
+
+Main `bff5a05ddf03fc57a4e2de7fbe81146644f0e72f` (+6 Commits gegenüber 4ad6d453, #987/#989/#990). 109 offene Fachissues, 10 PRs; beide REST-Seiten vollständig abgeglichen, keine Zu-/Abgänge, Metadatenänderungen #336/#934. 17 Releases/Assets erneut geprüft: Linux/Windows/KDE/Handbuch v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Mac/Tablet Beta 1.0.1 im selben Release; Notes direkt 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`; F-Droid 1.0.21 offiziell erneut gelesen, genaue Quellbindung offen. Store/Play nicht verifiziert.
+
+- #336: [Integrationsbericht](open-issue-review-2026-12-05/336-integration-2026-12-11.md), [Fachübergabe](https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7619602454). Alle 8 Patchblobs unverändert auf aktuellem isoliertem main-Stand, 4961 Blobpfade exakt. Kandidat 0e25650341710c52179e9c147b321f69aad87f8a, [CI 48777537675](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48777537675) in_progress/pending; Teilreservierung 7619571674 bis Logauswertung aktiv. Kein neuer Produktfix. Lokaler Git-DNS weiter blockiert. Nächster Schritt: tatsächliche Test-/Guard-Logs auswerten und fachlich sichern, verbleibende Fehler/Umgebungsgrenzen getrennt.
+- #934: #987 lokale Windows-/Desktop-Fristen, #989 Linux-Webcam-Einzelablehnung ohne Readerabbruch, #990 Notes-Paarungsabschluss auf lokalem Bootfenster tatsächlich in main. 22 geänderte Dateien, Quell-Diffs gelesen; 14/14 Linux public, 23/23 privat, 2+1+1 Notes, 41 Linux-Kennungsfälle und 601 CoreTests laut Codex, nicht selbst ausgeführt. Zwei neue private V2-Kompositionsbefunde in aktiver Codex-Reservierung (7619010989, 7619060097): Marker 29 darf Medienfreigabe nicht umklassifizieren, Legacy-Webcam-Budget darf nicht von reinem Bootstrapmarker blockiert werden; keine parallele Implementierung.
+- #272 weiterhin unabhängige Direct-/Store-Identität offen; #954 bestehender Ref-Update-Blocker nicht umgangen. Bei freier Arbeit unabhängige konkrete P1-Lieferlücken vorziehen.
+
+[Inventar](open-issue-review-2026-12-05/issues.json). Vollständige fachliche Einzelprüfung/Patchversorgung weiterhin nicht erreicht. Kein Produkt-main-Merge, Release, neue Automation oder Schließung durch diesen Lauf.
+
+---
+
 ## 11.12.2026 – #954 Konfliktkandidat, #986/#988 in main
 
 Main `4ad6d45392e2ece4bbce612e9655311f8fbae84c` (+4 Commits, #986/#988). 109 offene Fachissues, 11 PRs (+987), vollständiger Abgleich beider REST-Seiten, keine Zu-/Abgänge. Metadatenänderungen #272, #915, #934, #954, #973. 17 Releases/Assets erneut geprüft: Desktop Linux/Windows/KDE/Handbuch v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Mac/Tablet Beta 1.0.1 in demselben Release; Notes 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, Quelltag notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`; F-Droid 1.0.21 offiziell erneut gelesen, genaue Quellbindung offen, Store/Play nicht verifiziert.
