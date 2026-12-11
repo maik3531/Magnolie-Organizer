@@ -1,0 +1,96 @@
+package io.gitlab.maik3531.magnolietabletbeta
+
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+import javax.crypto.spec.SecretKeySpec
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.SocketPolicy
+import org.junit.Assert.*
+import org.junit.Test
+
+class DavNextcloudChunkJournalTest {
+    private val key = SecretKeySpec(ByteArray(32) { (it + 1).toByte() }, "AES")
+    private val scope = DavUploadJournal.Scope("1".repeat(32), DavOriginalsDirection.VIDEO_UPLOAD, "video.mp4",
+        "content://fixture.provider/tree/chosen/document/movie")
+    private val tag = "\"first\""
+    private val bytes = ByteArray(170_381) { (it * 31).toByte() }
+    private fun original() = DavGenericUploadStage.Original.capture({}) { read -> bytes.inputStream().use(read) }
+
+    private fun DAVTest.TlsFixture.upload(): DavClient.NextcloudOriginalUpload =
+        DavClient(uri("/account").toASCIIString(), "person", "fixture", DavAccountType.NEXTCLOUD, transport())
+            .nextcloudOriginalUpload(listOf("Videos"), UUID.randomUUID(), bytes.size.toLong()) {}
+
+    private fun DAVTest.TlsFixture.offerListing(upload: DavClient.NextcloudOriginalUpload, hasChunk: Boolean, depthOne: Boolean = true) {
+        val path = upload.chunk(1).href.rawPath
+        val root = if (depthOne) row(path.substringBeforeLast('/') + "/", "<d:resourcetype><d:collection/></d:resourcetype>") else ""
+        val part = if (hasChunk) row(path,
+            "<d:resourcetype/><d:getcontentlength>${bytes.size}</d:getcontentlength><d:getetag>$tag</d:getetag>") else ""
+        server.enqueue(MockResponse().setResponseCode(207).setBody("<d:multistatus xmlns:d=\"DAV:\">$root$part</d:multistatus>"))
+    }
+
+    private fun row(href: String, properties: String) = "<d:response><d:href>$href</d:href><d:propstat>" +
+        "<d:prop>$properties</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+
+    private fun DAVTest.TlsFixture.begin(upload: DavClient.NextcloudOriginalUpload) {
+        server.enqueue(MockResponse().setResponseCode(404))
+        server.enqueue(MockResponse().setResponseCode(201))
+        offerListing(upload, hasChunk = false)
+    }
+
+    private fun withJournal(test: (File) -> Unit) {
+        val root = Files.createTempDirectory("nextcloud-chunk-journal").toFile()
+        try { test(root) } finally { root.deleteRecursively() }
+    }
+
+    @Test fun lostPropfindAfterAckReopensOnlyThatReceiptAndCanRepairAnActuallyMissingPart() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val upload = tls.upload()
+            fun send() = DavNextcloudChunkJournal(directory, { key }).send(scope, original(), upload, DavCancellation()) {}
+            tls.begin(upload)
+            tls.server.enqueue(MockResponse().setResponseCode(201).setHeader("ETag", tag))
+            tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            assertThrows(DavException::class.java) { send() }
+            assertEquals(5, tls.server.requestCount)
+
+            tls.offerListing(upload, hasChunk = true, depthOne = false)
+            tls.offerListing(upload, hasChunk = true)
+            tls.offerListing(upload, hasChunk = true)
+            val proved = mapOf(1 to DavClient.NextcloudChunkReceipt(bytes.size.toLong(), tag))
+            assertEquals(proved, send())
+            assertEquals(8, tls.server.requestCount)
+
+            // Same original/collection, but the previously confirmed part really is missing.
+            tls.offerListing(upload, hasChunk = false)
+            tls.server.enqueue(MockResponse().setResponseCode(201).setHeader("ETag", tag))
+            tls.offerListing(upload, hasChunk = true, depthOne = false)
+            tls.offerListing(upload, hasChunk = true)
+            assertEquals(proved, send())
+            val requests = List(12) { requireNotNull(tls.server.takeRequest(2, TimeUnit.SECONDS)) }
+            assertEquals(listOf("PROPFIND", "PROPFIND", "PROPFIND"), requests.subList(5, 8).map { it.method })
+            assertEquals(1, requests.count { it.method == "MKCOL" })
+            val writes = requests.filter { it.method == "PUT" }
+            assertEquals(2, writes.size)
+            assertTrue(writes.all { it.path == upload.chunk(1).href.rawPath && it.getHeader("If-None-Match") == "*" })
+            assertTrue(writes.all { it.body.readByteArray().contentEquals(bytes) })
+        }
+    }
+
+    @Test fun unexplainedServerPartAfterLostPutReplyIsHeldWithoutAnotherPut() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val upload = tls.upload()
+            fun send() = DavNextcloudChunkJournal(directory, { key }).send(scope, original(), upload, DavCancellation()) {}
+            tls.begin(upload)
+            tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            assertThrows(IOException::class.java) { send() }
+            tls.offerListing(upload, hasChunk = true)
+            val error = assertThrows(DavException::class.java) { send() }
+            assertEquals("dav_chunk_changed", error.code)
+            assertEquals(5, tls.server.requestCount)
+            val methods = List(5) { requireNotNull(tls.server.takeRequest(2, TimeUnit.SECONDS)).method }
+            assertEquals(listOf("HEAD", "MKCOL", "PROPFIND", "PUT", "PROPFIND"), methods)
+        }
+    }
+}

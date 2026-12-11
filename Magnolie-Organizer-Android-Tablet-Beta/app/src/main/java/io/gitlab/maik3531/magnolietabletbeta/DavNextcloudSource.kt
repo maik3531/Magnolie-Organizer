@@ -9,6 +9,8 @@ internal class DavNextcloudSource private constructor(
     private val original: DavGenericUploadStage.Original,
     private val digests: List<String>,
 ) {
+    fun matches(number: Int, sha256: String): Boolean = digests.getOrNull(number - 1) == sha256
+
     fun sendMissing(missing: Set<Int>, cancellation: DavCancellation, requireCurrent: () -> Unit,
                     send: (Int, DavGenericUploadStage.Original) -> Unit) {
         if (missing.any { it !in 1..upload.chunkCount }) throw DavException("dav_chunk_changed")
