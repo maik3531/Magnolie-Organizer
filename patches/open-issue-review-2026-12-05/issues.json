@@ -100,7 +100,8 @@
       "commits": 0,
       "metadata_changed": [
         973,
-        915
+        915,
+        947
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
@@ -2111,26 +2112,27 @@
       "number": 947,
       "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
-      "updated": "2026-12-08T17:05:52Z",
-      "comments": 8,
+      "updated": "2026-12-11T22:00:27Z",
+      "comments": 11,
       "priority": "P1",
-      "status": "Kumulativer 13-Dateien-Patch nicht mehr vollständig textuell anwendbar: Windows-Testregistrierung kollidiert mit neuem DAV-File-only-Eintrag. 10 bestehende Dateien geprüft: 9 mit 10 eindeutigen Hunks und exakter Rücknahme, ein Hunk ohne exaktes Präimage. Drei neue Dateien weiterhin nicht vorhanden. Mac-/Tablet-Präimageblobs identisch; native Nachweise offen.",
-      "next": "Bei erfolgreicher Fachissue-Reservierung ausschließlich Testregistrierungs-Hunk rebasieren, neuen DAV-Test erhalten; Git apply/check und betroffene Regressionen auf aktueller Basis. Mac ARM/Intel XCTest und unabhängigen Oracle nachholen (Runner bei #683 erfolgreich). #382-Überschneidung in Linux/C# beim späteren Integrationsstand prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7524556243",
+      "status": "Kontextkonflikt im Windows-Testregistrierungs-Hunk behoben; aktualisierter 13-Dateien-Patch auf c1e37727 textuell vorwärts/rückwärts geprüft; ARM-Git-Anwendung und Quellpins im CI-Schritt success. Laufzeittests in vier CI-Jobs ausstehend.",
+      "next": "CI 48884713035 tatsächliche Originalprotokolle und Git-/XCTest-/Oracle-/Windows-/Linux-Ergebnisse auswerten. Kein alter Patch zusätzlich. #382 Desktop-PR bei neuer main-Basis erneut abgleichen; Tablet Gradle/SAF und installierte Geräteabnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7636243902",
       "history": {
         "category": "patch_rebased_acceptance_open",
         "patch": "Aktualisierter kumulativer 13-Dateien-Patch https://github.com/maik3531/Magnolie-Organizer/blob/b010f985b451670f32ce3464b1bbdc63ba52c67e/patches/review-947-current-20261208/947-roundtrip-current.patch; SHA-256 c2af3f5002fad00d89e806be6f7cfc71ab5ee420ef501e6b4c5b080b1ee31158. Ersetzt vorherige beide #947-Patches; entfernt alte Arbeitsstandsnotiz.",
         "remaining": "Bei freier Zuständigkeit Mac-XCTest/Oracle auf tatsächlich verfügbarer Runnerumgebung und reguläre Tablet-Gradle/SAF-Tests nachholen; keine blinde Wiederholung des abgebrochenen Mac-Jobs. Nur aktuellen kumulativen Patch anwenden; #569 getrennt.",
         "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
       },
-      "review_level": "Frischer vollständiger Text-Hunkvergleich gegen c1e37727, kein Git-CLI-/Laufzeittest. Zwei Versuche zur Fachissue-Reservierung lieferten internen Toolfehler; Rücklesen bestätigte nach erstem Versuch keinen neuen Kommentar. Keine konkurrierende Arbeit oder neuer Patch.",
-      "ownership": "Keine eigene aktive Reservierung bestätigt; #382 Desktop-PR nicht doppeln.",
+      "review_level": "10 bestehende Dateien, 11 exakte Text-Hunks, drei neue Pfade weiterhin frei; nur Kontext ergänzt. Reviewref, drei Lieferblobs und Fachkommentar rückgelesen. ARM Git apply/check/reverse/diff/source pins step success, keine neue bestandene Laufzeitprüfung behauptet.",
+      "ownership": "Eigene Teilreservierung 7636181692 bis CI-Auswertung aktiv; #382/#958 nicht doppeln.",
       "review_date": "2026-12-11",
       "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/b010f985b451670f32ce3464b1bbdc63ba52c67e/patches/review-947-current-20261208/947-roundtrip-current.patch",
-      "patch_git_blob": "e77a793231992cc899b42fcc8b4d44f5540b6f45",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7524556243"
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch",
+      "patch_git_blob": "fba5d109dcf9796ac3ab9c4d69566a15d593002d",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7524556243",
+      "review_candidate": "e592df58320dacb86b3e4d133d286d0cd6f516bb"
     },
     {
       "number": 950,
