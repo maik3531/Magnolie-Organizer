@@ -6,7 +6,7 @@ import java.util.UUID
 /** Reads the native source in the background. The worker must journal the
  * selected source and upload ID before it can send anything. */
 internal object AndroidDavUploadPreparation {
-    class Prepared internal constructor(val stage: DavGenericUploadStage, val original: DavGenericUploadStage.Original)
+    class Prepared internal constructor(val stage: DavGenericUploadStage, val original: AndroidDavOriginalsDocuments.UploadOriginal)
 
     fun prepare(context: Context, direction: DavOriginalsDirection, name: String, uploadId: UUID,
                 cancellation: DavCancellation): Prepared {

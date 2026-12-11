@@ -15,6 +15,7 @@ internal enum class DavDownloadTargetState { ABSENT, MATCHED, CONFLICT }
 
 internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolver) {
     private data class Child(val id: String, val name: String, val mime: String, val flags: Int)
+    class UploadOriginal(val document: Uri, val original: DavGenericUploadStage.Original)
 
     fun inspect(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String, receipt: DavOriginalDownloadStage.Verified,
                 cancellation: DavCancellation, requireCurrent: () -> Unit): DavDownloadTargetState {
@@ -34,7 +35,7 @@ internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolve
     }
 
     fun captureUpload(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String, cancellation: DavCancellation,
-                      requireCurrent: () -> Unit): DavGenericUploadStage.Original {
+                      requireCurrent: () -> Unit): UploadOriginal {
         fun current() {
             cancellation.check()
             requireCurrent()
@@ -46,16 +47,17 @@ internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolve
             if (exactFile(siblings(folder, name, cancellation, ::current), name) != child)
                 throw DavAccountException("dav_original_source_changed")
         }
-        return DavGenericUploadStage.Original.capture(::current) { read ->
+        val original = DavGenericUploadStage.Original.capture(::current) { read ->
             requireSameDocument()
             readDocument(document, cancellation, ::current, read)
             requireSameDocument()
         }
+        return UploadOriginal(document, original)
     }
 
     private fun exactFile(entries: List<Child>, name: String): Child? = entries.singleOrNull()?.takeIf {
         it.name == name && it.mime != DocumentsContract.Document.MIME_TYPE_DIR &&
-            it.flags and DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT == 0
+            it.flags and (DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT or DocumentsContract.Document.FLAG_PARTIAL) == 0
     }
 
     private fun siblings(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String,
