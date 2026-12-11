@@ -69,6 +69,13 @@ gespeicherte Zielnachweis erhalten bleibt und die aktuelle Verfügbarkeit
 erlischt. Ausschalten bleibt möglich; ein anschließender Zielwechsel verlangt
 weiterhin eine ausdrückliche Zuordnung.
 
+## Linux – Hosttest für den Albumabbruch (#968)
+
+Der Reader im Test steht ausdrücklich vor dem Capability-Austausch. Der Test
+erreicht dadurch wieder den realen Abbruch: Der Worker wartet auf das Ende des
+laufenden Blocks, schließt den Empfang, veröffentlicht nichts und behält die
+reservierte Quota bis zur Wiederaufnahme.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
