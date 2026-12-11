@@ -90,6 +90,13 @@ class ProtectedRelocationOwner(NativeMediaRetention):
         identity=self._authority.identity
         return [identity.receiver_id,identity.receiver_identity_sha256,peer.peer_id,peer.identity_sha256,peer.pairing_epoch]
 
+    def _book_continuity_owner(self,intent):
+        return sha256(b'magnolie-relocation-book-owner-v1\0'+canonical(
+            dict(subject=self._subject(),intent=intent.wire()))).hexdigest()
+
+    def _comparison_book_version(self,intent):
+        return self._relocation_book_version(intent.book_sha256,self._book_continuity_owner(intent))
+
     def _read_intent(self):
         if self._held:raise TransferError('photo_relocation_owner_held')
         subject=self._subject()
@@ -189,6 +196,7 @@ class ProtectedRelocationOwner(NativeMediaRetention):
                 if self._read_intent() is not None:raise TransferError('photo_relocation_owner_already_recorded')
                 blob=self._protection.seal(canonical(dict(db=list(self._identity),subject=subject,intent=intent.wire())),self._FOLDER_DOMAIN)
                 self._db.execute('INSERT INTO meta(key,value) VALUES(?,?)',(self._FOLDER_KEY,blob))
+                self._pin_relocation_book(intent.book_sha256,self._book_continuity_owner(intent))
                 lease()
             if self.read_folder_intent()!=intent or journal.read()!=empty:
                 raise TransferError('photo_relocation_original_owner_changed')
@@ -448,6 +456,7 @@ class ProtectedRelocationOwner(NativeMediaRetention):
                 if self._read_intent() is not None:raise TransferError('photo_relocation_owner_already_recorded')
                 blob=self._protection.seal(canonical(dict(db=list(self._identity),subject=subject,intent=intent.wire())),self._INTENT_DOMAIN)
                 self._db.execute('INSERT INTO meta(key,value) VALUES(?,?)',(self._INTENT_KEY,blob))
+                self._pin_relocation_book(intent.book_sha256,self._book_continuity_owner(intent))
                 lease()
             self.require_intent(intent);lease()
             yield intent,lease
@@ -640,10 +649,11 @@ class ProtectedRelocationOwner(NativeMediaRetention):
         if mapping.protected_record_sha256 not in intent.mappings or relocation_destination_digest(mapping.destination)!=intent.destination_sha256:
             raise TransferError('photo_relocation_original_receipt_changed')
         witness=self.require_checkpoint(intent)
+        book_version=None
 
         def current():
             if require_original() is not True:return False
-            if self.saved_book_version()!=intent.book_sha256:
+            if book_version is not None and self._comparison_book_version(intent)!=book_version:
                 raise TransferError('photo_relocation_original_book_changed')
             if self.require_checkpoint(intent)!=witness:
                 raise TransferError('photo_relocation_original_checkpoint_changed')
@@ -658,6 +668,8 @@ class ProtectedRelocationOwner(NativeMediaRetention):
         if (snapshot.attempts!=ordinals or tuple(i for i,_ in snapshot.outcomes)!=ordinals
                 or any(record.phase!='moved' for _,record in snapshot.outcomes)):
             raise TransferError('photo_relocation_selection_held')
+        book_version=self._comparison_book_version(intent)
+        if not current():raise TransferError('photo_relocation_original_owner_ended')
         return journal.observe_moved_saved_target(snapshot,mapping,accepted,receipt,current_binding,require_original=current)
 
 
@@ -665,7 +677,7 @@ class RelocationComparison:
     """Read-only comparison view inside the caller's existing media lane."""
     def __init__(self,owner,journal,require_activity,mappings):
         self._owner=owner;self._journal=journal;self._activity=require_activity
-        self._mappings=mappings;self._roots=None
+        self._mappings=mappings;self._roots=None;self._book_version=None
         require_activity()
         self._folder,self._intent,self._witness=owner._read_comparison_checkpoint()
         self._snapshot=journal.read()
@@ -683,6 +695,7 @@ class RelocationComparison:
             if (snapshot.attempts!=ordinals or tuple(i for i,_ in snapshot.outcomes)!=ordinals
                     or any(record.phase!='moved' for _,record in snapshot.outcomes)):
                 raise TransferError('photo_relocation_selection_held')
+            self._book_version=owner._comparison_book_version(self._folder or intent)
         self._current()
 
     def _current(self):
@@ -690,7 +703,7 @@ class RelocationComparison:
         if self._folder is None and self._owner.read_intent()!=self._intent:
             raise TransferError('photo_relocation_original_owner_changed')
         if self._intent is not None:
-            if self._owner.saved_book_version()!=self._intent.book_sha256:
+            if self._owner._comparison_book_version(self._folder or self._intent)!=self._book_version:
                 raise TransferError('photo_relocation_original_book_changed')
             if self._folder is None:
                 checkpoint_matches=self._owner.require_checkpoint(self._intent)==self._witness

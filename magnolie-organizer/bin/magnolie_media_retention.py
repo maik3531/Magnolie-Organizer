@@ -100,6 +100,8 @@ class NativeMediaActivity:
 class NativeMediaRetention(NativeMediaActivity):
     KEY='media_trash_retention:local:v1'
     DOMAIN='media-trash-retention-v1/local'
+    _RELOCATION_BOOK_KEY='media_relocation_book:local:v1'
+    _RELOCATION_BOOK_DOMAIN='media-relocation-book-v1/local'
     MAX_ACTIVE_COPY_SECONDS=2*60*60
 
     def __init__(self,native_directory):
@@ -161,10 +163,93 @@ class NativeMediaRetention(NativeMediaActivity):
         self._db.execute('INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)',(self.KEY,blob))
         if self._read()!=value:raise TransferError('media_retention_readback_failed')
 
+    def _read_relocation_book(self):
+        """Independent read continuity, never a saved receipt or move permit."""
+        self._fresh()
+        row=self._db.execute('SELECT value FROM meta WHERE key=?',(self._RELOCATION_BOOK_KEY,)).fetchone()
+        if row is None:return None
+        blob,=row
+        if type(blob) is not bytes or not 28<=len(blob)<=4096:
+            raise TransferError('photo_relocation_invalid_book_continuity')
+        plain=self._protection.unseal(blob,self._RELOCATION_BOOK_DOMAIN);value=strict_json(plain)
+        def digest(item):
+            return type(item) is str and len(item)==64 and all(char in '0123456789abcdef' for char in item)
+        if (type(value) is not dict or set(value)!={'format','db','owner_sha256','original_version','current_version','pending_token'}
+                or type(value['format']) is not int or value['format']!=1
+                or type(value['db']) is not list or any(type(number) is not int for number in value['db'])
+                or value['db']!=list(self._identity) or canonical(value)!=plain
+                or not digest(value['owner_sha256']) or not digest(value['original_version'])
+                or value['current_version'] is not None and not digest(value['current_version'])
+                or value['pending_token'] is not None and not digest(value['pending_token'])
+                or value['current_version'] is not None and value['pending_token'] is not None):
+            raise TransferError('photo_relocation_invalid_book_continuity')
+        self._fresh()
+        if self._db.execute('SELECT value FROM meta WHERE key=?',(self._RELOCATION_BOOK_KEY,)).fetchone()!=row:
+            raise TransferError('photo_relocation_original_book_changed')
+        return value
+
+    def _write_relocation_book(self,value):
+        if not self._db.in_transaction:raise TransferError('photo_relocation_original_owner_required')
+        blob=self._protection.seal(canonical(value),self._RELOCATION_BOOK_DOMAIN)
+        self._db.execute('INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)',(self._RELOCATION_BOOK_KEY,blob))
+        if self._read_relocation_book()!=value:raise TransferError('photo_relocation_original_book_changed')
+
+    def _pin_relocation_book(self,book_version,owner_sha256):
+        """Called in the original confirmed owner's transaction, before moving.
+
+        One bounded anchor follows that exact operation. Readers never create
+        or repair it from a journal, and historical records remain immutable.
+        """
+        if not self._db.in_transaction or self.saved_book_version()!=book_version:
+            raise TransferError('photo_relocation_original_book_changed')
+        if self._read_relocation_book() is not None:
+            raise TransferError('photo_relocation_owner_already_recorded')
+        self._write_relocation_book(dict(format=1,db=list(self._identity),owner_sha256=owner_sha256,
+            original_version=book_version,current_version=book_version,pending_token=None))
+
+    def _relocation_book_version(self,book_version,owner_sha256):
+        """Recognize a prior revision only for a separately proven terminal read.
+
+        Return the CURRENT exact revision so a reader can pin it for its entire
+        operation. A normal save may admit a new comparison, not prolong one.
+        """
+        current=self.saved_book_version()
+        if current!=book_version:
+            value=self._read_relocation_book()
+            if (value is None or value['original_version']!=book_version or value['owner_sha256']!=owner_sha256
+                    or value['current_version']!=current or value['pending_token'] is not None
+                    or self.saved_book_version()!=current):
+                raise TransferError('photo_relocation_original_book_changed')
+        return current
+
+    def _relocation_book_for_save(self):
+        try:return self._read_relocation_book()
+        except Exception:
+            # A damaged optional anchor holds relocation reads, not the user's
+            # book save. Leave it untouched; never bootstrap a replacement.
+            return None
+
     def pause(self):
+        """Retire the current saved revision without promising continuity."""
+        return self._pause(continuing_save=False)
+
+    def _pause_for_save(self):
+        return self._pause(continuing_save=True)
+
+    def _pause(self,*,continuing_save):
         with self._transaction():
-            self._read() # Never overwrite an unauthenticated/corrupt policy.
+            previous=self._read() # Never overwrite an unauthenticated/corrupt policy.
             token=secrets.token_hex(32)
+            continuity=self._relocation_book_for_save()
+            if continuity is not None:
+                continues=(continuing_save and previous is not None and previous['days'] is not None
+                    and continuity['pending_token'] is None
+                    and continuity['current_version']==sha256(canonical(previous)).hexdigest())
+                if continues:
+                    try:continues=self._book_file()==previous['book_file']
+                    except (OSError,TransferError):continues=False
+                self._write_relocation_book(dict(continuity,current_version=None,
+                    pending_token=token if continues else None))
             self._write(dict(format=1,token=token,days=None,book_sha256=None,book_file=None))
         return token
 
@@ -180,8 +265,13 @@ class NativeMediaRetention(NativeMediaActivity):
             current=self._read()
             if current is None or current['token']!=token or current['days'] is not None:
                 raise TransferError('media_retention_save_superseded')
-            self._write(dict(format=1,token=token,days=days,book_sha256=book_hash(saved_book),
-                book_file=self._book_file()))
+            value=dict(format=1,token=token,days=days,book_sha256=book_hash(saved_book),
+                book_file=self._book_file())
+            continuity=self._relocation_book_for_save()
+            self._write(value)
+            if continuity is not None and continuity['pending_token']==token:
+                self._write_relocation_book(dict(continuity,current_version=sha256(canonical(value)).hexdigest(),
+                    pending_token=None))
 
     def adopt_existing_saved(self,decode_book=None,current=lambda:True):
         """First adoption only, from the actual fixed native file, never the UI.
@@ -297,7 +387,7 @@ def saved_book_retention(native_directory,saved_book):
         if os.path.lexists(Path(native_directory)/'phone.db'):raise
         yield result;return # No phone root/key/database creation just for settings.
     try:
-        token=policy.pause()
+        token=policy._pause_for_save()
         yield result
         try:policy.publish_saved(token,saved_book)
         except Exception as error:result['repair_error']=type(error).__name__

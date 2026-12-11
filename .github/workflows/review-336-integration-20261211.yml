@@ -1,0 +1,52 @@
+name: Review 336 current Linux integration
+on:
+  push:
+    branches: [review/336-integration-20261211]
+permissions:
+  contents: read
+jobs:
+  continuity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the exact review basis and the eight delivered blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f"
+          git diff --check HEAD^ HEAD
+          test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_media_relocation_journal.py)" = "ffb056399534d759a784e37b38d9d103bc1d7ca8"
+          test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_media_relocation_owner.py)" = "81d9ddf64dc58226240919fd3bcdfd2f6f9bb72b"
+          test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_media_retention.py)" = "7856796dbe51728bfc0b1f5fe2c5f5e5e7523c2b"
+          test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_media_book_continuity.py)" = "b7970a358a9af22573b26afd701154c395cff112"
+          test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_media_relocation_continuity.py)" = "646c817f04330470959281a0467efa248e2ec331"
+          test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_media_retention_policy.py)" = "1d441f01e17dceace87f40048126f68246e6263a"
+          test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_photo_animation_layout.py)" = "2c2c3149f7206877aab356892b2bc171d901e416"
+          test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_photo_version_workflow.py)" = "c36a739ea088f52ed28d4bf488c875d2e9eefdf2"
+          echo '336 EXACT INTEGRATION TREE PASS'
+      - name: Prepare disposable Linux test environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-pytest python3-cryptography python3-gi python3-dbus python3-pil gir1.2-gdkpixbuf-2.0 gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+          test ! -e /tmp/opencode
+          mkdir -m 700 /tmp/opencode
+          /usr/bin/python3 -c 'import socket; s=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM); s.close()'
+      - name: Run existing continuity and dependent workflow regressions
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -m pytest -q -ra \
+            magnolie-organizer/pruefungen/test_media_book_continuity.py \
+            magnolie-organizer/pruefungen/test_media_relocation_continuity.py \
+            magnolie-organizer/pruefungen/test_media_retention_policy.py \
+            magnolie-organizer/pruefungen/test_media_relocation_journal.py \
+            magnolie-organizer/pruefungen/test_photo_version_workflow.py \
+            magnolie-organizer/pruefungen/test_photo_animation_layout.py \
+            magnolie-organizer/pruefungen/test_animation_target_routing.py
