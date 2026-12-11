@@ -24,7 +24,7 @@ internal object AndroidDavDownloadPreparation {
         val grant = requireNotNull(selection)
         val witness = trees.directoryWitness(direction, grant, cancellation)
         val receipt = stage(context).prepare(source, cancellation)
-        val target = AndroidDavDownloadTarget(context.contentResolver)
+        val target = AndroidDavOriginalsDocuments(context.contentResolver)
             .inspect(witness, name, receipt, cancellation, source::checkCurrent)
         if (trees.directoryWitness(direction, grant, cancellation) != witness)
             throw DavAccountException("file_tree_permission_missing")

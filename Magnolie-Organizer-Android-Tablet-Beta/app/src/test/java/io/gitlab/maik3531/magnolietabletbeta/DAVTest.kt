@@ -248,12 +248,20 @@ class DAVTest {
         val stage = client.genericUploadStage(listOf("Photos"), id, transport) {}
         val bytes = ByteArray(170_381) { (it * 23).toByte() }
         val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
-        val original = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { bytes.inputStream() }
+        var sourceReads = 0
+        val original = DavGenericUploadStage.Original.capture({}) { read ->
+            sourceReads++
+            bytes.inputStream().use(read)
+        }
+        assertEquals(1, sourceReads)
+        assertEquals(bytes.size.toLong(), original.size)
+        assertEquals(digest, original.sha256)
         val tag = "\"staged\""
         tls.server.enqueue(MockResponse().setResponseCode(201))
         tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.size).setHeader("ETag", tag))
         tls.server.enqueue(MockResponse().setHeader("ETag", tag).setBody(okio.Buffer().write(bytes)))
         assertEquals(tag, stage.put(original, DavCancellation()))
+        assertEquals(2, sourceReads)
         val put = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
         val head = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
         val get = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
@@ -273,7 +281,7 @@ class DAVTest {
         val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
         val bytes = "original".toByteArray()
         val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
-        val original = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { bytes.inputStream() }
+        val original = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { read -> bytes.inputStream().use(read) }
         val tag = "\"already-saved\""
         tls.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
         assertThrows(java.io.IOException::class.java) { stage.put(original, DavCancellation()) }
@@ -294,15 +302,21 @@ class DAVTest {
         val stage = client.genericUploadStage(emptyList(), java.util.UUID.randomUUID(), transport) {}
         val bytes = "original".toByteArray()
         val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
-        val original = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { bytes.inputStream() }
+        val original = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { read -> bytes.inputStream().use(read) }
         tls.server.enqueue(MockResponse().setResponseCode(412))
         expect("dav_original_stage_put_rejected", 412) { stage.put(original, DavCancellation()) }
         val rejected = tls.server.takeRequest(2, TimeUnit.SECONDS)!!
         assertEquals("PUT", rejected.method)
         assertEquals(1, tls.server.requestCount)
 
-        val changed = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { "modified".byteInputStream() }
+        val changed = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { read -> "modified".byteInputStream().use(read) }
         expect("dav_original_changed") { stage.put(changed, DavCancellation()) }
+
+        val unavailable = DavGenericUploadStage.Original(bytes.size.toLong(), digest) { read ->
+            bytes.inputStream().use(read)
+            throw DavException("dav_original_source_changed")
+        }
+        expect("dav_original_source_changed") { stage.put(unavailable, DavCancellation()) }
     }
 
     @Test fun originalListsSelectTypedDirectMembersUnderEitherDavRoot() {

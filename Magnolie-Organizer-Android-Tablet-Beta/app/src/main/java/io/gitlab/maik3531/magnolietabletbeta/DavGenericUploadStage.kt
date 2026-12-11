@@ -16,11 +16,37 @@ internal class DavGenericUploadStage(
     private val transport: OkHttpBoundedTransport,
     private val requireCurrent: () -> Unit,
 ) {
-    class Original(val size: Long, val sha256: String, val open: () -> InputStream) {
+    class Original(val size: Long, val sha256: String, val read: ((InputStream) -> Unit) -> Unit) {
         init {
             if (size <= 0 || !sha256.matches(Regex("[0-9a-f]{64}"))) throw DavException("dav_original_changed")
         }
+
+        companion object {
+            fun capture(current: () -> Unit, read: ((InputStream) -> Unit) -> Unit): Original {
+                var size = 0L
+                val sha256 = MessageDigest.getInstance("SHA-256")
+                val buffer = ByteArray(65_536)
+                try {
+                    current()
+                    read { input ->
+                        while (true) {
+                            current()
+                            val count = input.read(buffer)
+                            current()
+                            if (count < 0) break
+                            if (count == 0 || size > Long.MAX_VALUE - count) throw DavException("dav_original_size_changed")
+                            sha256.update(buffer, 0, count)
+                            size += count
+                        }
+                    }
+                    current()
+                    return Original(size, hex(sha256.digest()), read)
+                } finally { buffer.fill(0) }
+            }
+        }
     }
+
+    internal fun checkCurrent() = requireCurrent()
 
     fun put(original: Original, cancellation: DavCancellation): String {
         fun current() {
@@ -37,7 +63,9 @@ internal class DavGenericUploadStage(
                 val digest = MessageDigest.getInstance("SHA-256")
                 val buffer = ByteArray(65_536)
                 try {
-                    original.open().use { input ->
+                    var last = 0
+                    original.read { input ->
+                        if (last != 0) throw DavException("dav_original_changed")
                         var remaining = original.size
                         while (remaining > 0) {
                             current()
@@ -46,12 +74,21 @@ internal class DavGenericUploadStage(
                             if (count <= 0) throw DavException("dav_original_size_changed")
                             digest.update(buffer, 0, count)
                             remaining -= count
-                            if (remaining == 0L && (input.read() != -1 || hex(digest.digest()) != original.sha256))
-                                throw DavException("dav_original_changed")
-                            current()
-                            sink.write(buffer, 0, count)
+                            if (remaining == 0L) {
+                                if (input.read() != -1 || hex(digest.digest()) != original.sha256)
+                                    throw DavException("dav_original_changed")
+                                last = count
+                            } else {
+                                current()
+                                sink.write(buffer, 0, count)
+                            }
                         }
                     }
+                    // The native reader also checks provider errors and rechecks
+                    // the document entry before the request can send its last block.
+                    if (last == 0) throw DavException("dav_original_size_changed")
+                    current()
+                    sink.write(buffer, 0, last)
                 } finally { buffer.fill(0) }
             }
         }
@@ -77,5 +114,7 @@ internal class DavGenericUploadStage(
         return etag
     }
 
-    private fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    private companion object {
+        fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    }
 }

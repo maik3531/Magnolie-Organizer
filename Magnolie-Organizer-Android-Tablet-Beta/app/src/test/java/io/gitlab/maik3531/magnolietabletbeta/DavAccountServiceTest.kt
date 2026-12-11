@@ -300,8 +300,8 @@ class DavAccountServiceTest {
         val writer = service.genericOriginalsUpload(upload, "video.mp4", uploadId, DavCancellation()) { grant ->
             grant.tree == tree && uploadPermission
         }
-        val original = DavGenericUploadStage.Original(5, "36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c") {
-            "abcde".byteInputStream()
+        val original = DavGenericUploadStage.Original(5, "36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c") { read ->
+            "abcde".byteInputStream().use(read)
         }
         uploadPermission = false
         expect("file_tree_permission_missing") { writer.put(original, DavCancellation()) }

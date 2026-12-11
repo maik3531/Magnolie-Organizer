@@ -13,7 +13,7 @@ import java.security.MessageDigest
 /** Read-only observation. Even an exact byte match conveys no write or delete rights. */
 internal enum class DavDownloadTargetState { ABSENT, MATCHED, CONFLICT }
 
-internal class AndroidDavDownloadTarget(private val resolver: ContentResolver) {
+internal class AndroidDavOriginalsDocuments(private val resolver: ContentResolver) {
     private data class Child(val id: String, val name: String, val mime: String, val flags: Int)
 
     fun inspect(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String, receipt: DavOriginalDownloadStage.Verified,
@@ -24,14 +24,38 @@ internal class AndroidDavDownloadTarget(private val resolver: ContentResolver) {
         }
         val first = siblings(folder, name, cancellation, ::current)
         if (first.isEmpty()) return DavDownloadTargetState.ABSENT
-        val child = first.singleOrNull()?.takeIf {
-            it.name == name && it.mime != DocumentsContract.Document.MIME_TYPE_DIR &&
-                it.flags and DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT == 0
-        } ?: return DavDownloadTargetState.CONFLICT
+        val child = exactFile(first, name) ?: return DavDownloadTargetState.CONFLICT
         val document = DocumentsContract.buildDocumentUriUsingTree(folder.tree, child.id)
-        val matches = matchDocument(document, receipt, cancellation, ::current)
+        val matches = readDocument(document, cancellation, ::current) { input ->
+            matchesDavOriginal(input, receipt.size, receipt.sha256, ::current)
+        }
         return if (matches && siblings(folder, name, cancellation, ::current) == first)
             DavDownloadTargetState.MATCHED else DavDownloadTargetState.CONFLICT
+    }
+
+    fun captureUpload(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String, cancellation: DavCancellation,
+                      requireCurrent: () -> Unit): DavGenericUploadStage.Original {
+        fun current() {
+            cancellation.check()
+            requireCurrent()
+        }
+        val child = exactFile(siblings(folder, name, cancellation, ::current), name)
+            ?: throw DavAccountException("dav_original_source_changed")
+        val document = DocumentsContract.buildDocumentUriUsingTree(folder.tree, child.id)
+        fun requireSameDocument() {
+            if (exactFile(siblings(folder, name, cancellation, ::current), name) != child)
+                throw DavAccountException("dav_original_source_changed")
+        }
+        return DavGenericUploadStage.Original.capture(::current) { read ->
+            requireSameDocument()
+            readDocument(document, cancellation, ::current, read)
+            requireSameDocument()
+        }
+    }
+
+    private fun exactFile(entries: List<Child>, name: String): Child? = entries.singleOrNull()?.takeIf {
+        it.name == name && it.mime != DocumentsContract.Document.MIME_TYPE_DIR &&
+            it.flags and DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT == 0
     }
 
     private fun siblings(folder: AndroidDavOriginalsTrees.DirectoryWitness, name: String,
@@ -79,8 +103,8 @@ internal class AndroidDavDownloadTarget(private val resolver: ContentResolver) {
         } finally { unregister() }
     }
 
-    private fun matchDocument(document: Uri, receipt: DavOriginalDownloadStage.Verified,
-                              cancellation: DavCancellation, current: () -> Unit): Boolean {
+    private fun <T> readDocument(document: Uri, cancellation: DavCancellation, current: () -> Unit,
+                                 read: (InputStream) -> T): T {
         current()
         val signal = CancellationSignal()
         val unregister = cancellation.register(signal::cancel)
@@ -90,10 +114,10 @@ internal class AndroidDavDownloadTarget(private val resolver: ContentResolver) {
             return ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { input ->
                 val closeOnCancel = cancellation.register { runCatching { input.close() } }
                 try {
-                    val matches = matchesDavOriginal(input, receipt.size, receipt.sha256, current)
+                    val result = read(input)
                     if (descriptor.canDetectErrors()) descriptor.checkError()
                     current()
-                    matches
+                    result
                 } finally { closeOnCancel() }
             }
         } catch (_: OperationCanceledException) {
