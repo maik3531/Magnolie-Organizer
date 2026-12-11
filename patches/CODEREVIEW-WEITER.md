@@ -1,3 +1,16 @@
+## 11.12.2026 – #336 integrierter Linux-Lauf 158/158; #982 in main, zwei Webcam-Fachissues
+
+Main `72b6e9f6c70eeb6381f66502aafc93222bdb33e9` (+2 Commits, #982). 111 offene Fachissues, 9 PRs; beide REST-Seiten abgeglichen, neue Issues #992, #991, Abgänge keine. 17 Releases/Assets erneut geprüft: Linux/Windows/KDE/Handbuch v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`; Mac/Tablet 1.0.1 Beta im selben Release; Notes direkt 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`; F-Droid 1.0.21 offiziell gelesen, genaue Quellbindung offen. Store/Play nicht verifiziert.
+
+- #336: [Original-CI](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48777537675/job/149957197274) completed/success auf `0e25650341710c52179e9c147b321f69aad87f8a`, exakt acht Patchblobs, echte sieben Linux-Python-Module 158 passed in 270.89s, keine Skips, AF_UNIX erfolgreich, Guard 48777532999 2/2. [Original-Log](open-issue-review-2026-12-05/336-integration-48777537675.log), [Fachabschluss](https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7621100209) rückgelesen; eigene Teilreservierung beendet. Die zwei früheren IPC-Blocker sind damit in dieser Testumgebung ausgeräumt. Delta #982 nur Windows-DAV/Arbeitsstand; keine Linux-Änderung. Kontinuitätsteil vollständig geliefert; übriger Bestandsumzug, Windows-Parität, installierte Abnahme und Produktübernahme offen. Reviewworkflow nicht übernehmen. Node-20-Actions-Deprecation separat.
+- #973: #982 tatsächlich in main, Quell-Diff geprüft, Windows-Datei-DAV-Ordnerprüfung ohne Kalender/Kontakte; Codex-Fremdnachweis, kein eigener Test. Native Freigaben/Transfer/Recovery und installierte Abnahmen offen.
+- #934: 601/601 CoreTests, Web 155/157 (#161), Notes Release-Unit 3/3 laut Codex. Neue #991/#992 Webcam-Capability-Befunde ausdrücklich Codex-reserviert; keine konkurrierende Arbeit. #991 betrifft Medienfreigabe, #992 persönlichen Verbindungsabgleich.
+- Nächster freier Schritt: #272 Vertrauensgrenze weiterhin offen, #954 Ref-Blocker prüfen; bei unveränderten Blockern unabhängige P1-Patchlücke aus Inventar auswählen, vor Umsetzung aktuelle Reservierungen lesen. #336 CI-Teilprüfung nicht unverändert wiederholen. Keine neue native Dauerabnahme #395 gestartet.
+
+[Inventar](open-issue-review-2026-12-05/issues.json). Vollständige fachliche Einzelprüfung/Patchversorgung nicht erreicht. Kein Produkt-main-Merge, Release, neue Automation oder Schließung durch diesen Lauf.
+
+---
+
 ## 11.12.2026 – #336 integrierter Linux-Prüfkandidat, #934 drei PRs in main
 
 Main `bff5a05ddf03fc57a4e2de7fbe81146644f0e72f` (+6 Commits gegenüber 4ad6d453, #987/#989/#990). 109 offene Fachissues, 10 PRs; beide REST-Seiten vollständig abgeglichen, keine Zu-/Abgänge, Metadatenänderungen #336/#934. 17 Releases/Assets erneut geprüft: Linux/Windows/KDE/Handbuch v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Mac/Tablet Beta 1.0.1 im selben Release; Notes direkt 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`; F-Droid 1.0.21 offiziell erneut gelesen, genaue Quellbindung offen. Store/Play nicht verifiziert.

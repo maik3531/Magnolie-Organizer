@@ -1,0 +1,868 @@
+﻿2026-12-11T11:55:25.3096173Z Current runner version: '2.338.2'
+2026-12-11T11:55:25.3111545Z ##[group]Runner Image Provisioner
+2026-12-11T11:55:25.3112140Z Hosted Compute Agent
+2026-12-11T11:55:25.3112671Z Version: 20261111.635
+2026-12-11T11:55:25.3113097Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-11T11:55:25.3113572Z Build Date: 2026-11-11T01:49:01Z
+2026-12-11T11:55:25.3114004Z Worker ID: {1a85b5d2-fd06-42e2-be63-d0105320d17e}
+2026-12-11T11:55:25.3114430Z Region: westcentralus
+2026-12-11T11:55:25.3114782Z Cloud: Azure
+2026-12-11T11:55:25.3115105Z ##[endgroup]
+2026-12-11T11:55:25.3115939Z ##[group]Operating System
+2026-12-11T11:55:25.3116322Z Ubuntu
+2026-12-11T11:55:25.3116663Z 24.04.5
+2026-12-11T11:55:25.3116979Z LTS
+2026-12-11T11:55:25.3117287Z ##[endgroup]
+2026-12-11T11:55:25.3117642Z ##[group]Runner Image
+2026-12-11T11:55:25.3118032Z Image: ubuntu-24.04
+2026-12-11T11:55:25.3118354Z Version: 20261129.29.1
+2026-12-11T11:55:25.3119148Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-11T11:55:25.3120018Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-11T11:55:25.3120587Z ##[endgroup]
+2026-12-11T11:55:25.3121539Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T11:55:25.3123030Z Contents: read
+2026-12-11T11:55:25.3123364Z Metadata: read
+2026-12-11T11:55:25.3123876Z ##[endgroup]
+2026-12-11T11:55:25.3125383Z Secret source: Actions
+2026-12-11T11:55:25.3125944Z Cache mode: write
+2026-12-11T11:55:25.3126523Z Prepare workflow directory
+2026-12-11T11:55:25.3322732Z Prepare all required actions
+2026-12-11T11:55:25.3365192Z Getting action download info
+2026-12-11T11:55:25.6734540Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-11T11:55:25.8371699Z Complete job name: continuity
+2026-12-11T11:55:25.8929359Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-11T11:55:25.8929972Z with:
+2026-12-11T11:55:25.8930223Z   persist-credentials: false
+2026-12-11T11:55:25.8930525Z   fetch-depth: 0
+2026-12-11T11:55:25.8930777Z   repository: maik3531/Magnolie-Organizer
+2026-12-11T11:55:25.8932845Z   token: ***
+2026-12-11T11:55:25.8933071Z   ssh-strict: true
+2026-12-11T11:55:25.8933301Z   ssh-user: git
+2026-12-11T11:55:25.8933545Z   clean: true
+2026-12-11T11:55:25.8933863Z   sparse-checkout-cone-mode: true
+2026-12-11T11:55:25.8934140Z   fetch-tags: false
+2026-12-11T11:55:25.8934379Z   show-progress: true
+2026-12-11T11:55:25.8934616Z   lfs: false
+2026-12-11T11:55:25.8934835Z   submodules: false
+2026-12-11T11:55:25.8935080Z   set-safe-directory: true
+2026-12-11T11:55:25.8935444Z ##[endgroup]
+2026-12-11T11:55:26.0614968Z Syncing repository: maik3531/Magnolie-Organizer
+2026-12-11T11:55:26.0616096Z ##[group]Getting Git version info
+2026-12-11T11:55:26.0616777Z Working directory is '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-12-11T11:55:26.0617518Z [command]/usr/bin/git version
+2026-12-11T11:55:26.0665005Z git version 2.56.1
+2026-12-11T11:55:26.0677170Z ##[endgroup]
+2026-12-11T11:55:26.0686728Z Temporarily overriding HOME='/home/runner/work/_temp/a7aea736-e233-4357-9ccf-d94a66c001ad' before making global git config changes
+2026-12-11T11:55:26.0687956Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T11:55:26.0690002Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-12-11T11:55:26.0730801Z Deleting the contents of '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-12-11T11:55:26.0738222Z ##[group]Initializing the repository
+2026-12-11T11:55:26.0738914Z [command]/usr/bin/git init /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-12-11T11:55:26.0810308Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T11:55:26.0811133Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T11:55:26.0811872Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T11:55:26.0813012Z hint: call:
+2026-12-11T11:55:26.0813319Z hint:
+2026-12-11T11:55:26.0813748Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T11:55:26.0814072Z hint:
+2026-12-11T11:55:26.0814370Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T11:55:26.0814968Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T11:55:26.0815551Z hint:
+2026-12-11T11:55:26.0815877Z hint: 	git branch -m <name>
+2026-12-11T11:55:26.0816244Z hint:
+2026-12-11T11:55:26.0816736Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T11:55:26.0817675Z Initialized empty Git repository in /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/
+2026-12-11T11:55:26.0826418Z [command]/usr/bin/git remote add origin https://github.com/maik3531/Magnolie-Organizer
+2026-12-11T11:55:26.0873331Z ##[endgroup]
+2026-12-11T11:55:26.0873763Z ##[group]Disabling automatic garbage collection
+2026-12-11T11:55:26.0877417Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-11T11:55:26.0923854Z ##[endgroup]
+2026-12-11T11:55:26.0924248Z ##[group]Setting up auth
+2026-12-11T11:55:26.0924726Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:55:26.0951292Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:55:26.1241708Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:55:26.1284650Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:55:26.1460061Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T11:55:26.1798641Z ##[endgroup]
+2026-12-11T11:55:26.1799050Z ##[group]Fetching the repository
+2026-12-11T11:55:26.1898554Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-11T11:55:37.2297940Z From https://github.com/maik3531/Magnolie-Organizer
+2026-12-11T11:55:37.2298688Z  * [new branch]        chatgpt/issue395-tray-endurance-20261129 -> origin/chatgpt/issue395-tray-endurance-20261129
+2026-12-11T11:55:37.2299331Z  * [new branch]        chatgpt/issue896-tray-status-worker -> origin/chatgpt/issue896-tray-status-worker
+2026-12-11T11:55:37.2299827Z  * [new branch]        check/898-macos-native  -> origin/check/898-macos-native
+2026-12-11T11:55:37.2300395Z  * [new branch]        check/898-macos-package -> origin/check/898-macos-package
+2026-12-11T11:55:37.2300928Z  * [new branch]        codex/275-status-retry-regressions -> origin/codex/275-status-retry-regressions
+2026-12-11T11:55:37.2301472Z  * [new branch]        codex/765-press-review-20261124 -> origin/codex/765-press-review-20261124
+2026-12-11T11:55:37.2302182Z  * [new branch]        codex/964-contact-copy-measurements-20261210 -> origin/codex/964-contact-copy-measurements-20261210
+2026-12-11T11:55:37.2303047Z  * [new branch]        codex/964-windows-test-measurement-20261210 -> origin/codex/964-windows-test-measurement-20261210
+2026-12-11T11:55:37.2303701Z  * [new branch]        codex/gitlab-release-storage-698 -> origin/codex/gitlab-release-storage-698
+2026-12-11T11:55:37.2304245Z  * [new branch]        codex/issue-924-media-isolation -> origin/codex/issue-924-media-isolation
+2026-12-11T11:55:37.2304847Z  * [new branch]        codex/issue-937-windows-media-events -> origin/codex/issue-937-windows-media-events
+2026-12-11T11:55:37.2305424Z  * [new branch]        codex/notes-941-long-save-test -> origin/codex/notes-941-long-save-test
+2026-12-11T11:55:37.2305847Z  * [new branch]        codex/ports-2.0.30      -> origin/codex/ports-2.0.30
+2026-12-11T11:55:37.2306822Z  * [new branch]        codex/release-registry-compat-707 -> origin/codex/release-registry-compat-707
+2026-12-11T11:55:37.2307311Z  * [new branch]        codex/windows-ci-handbook -> origin/codex/windows-ci-handbook
+2026-12-11T11:55:37.2307927Z  * [new branch]        diagnostics/issue-75-thunderbird-alarm-contract -> origin/diagnostics/issue-75-thunderbird-alarm-contract
+2026-12-11T11:55:37.2308387Z  * [new branch]        docs/central-press-maintenance-702 -> origin/docs/central-press-maintenance-702
+2026-12-11T11:55:37.2308766Z  * [new branch]        docs/fdroid-catalogue-2026-11-11 -> origin/docs/fdroid-catalogue-2026-11-11
+2026-12-11T11:55:37.2309098Z  * [new branch]        docs/gitlab-links-only-702 -> origin/docs/gitlab-links-only-702
+2026-12-11T11:55:37.2309458Z  * [new branch]        docs/linux-today-readmes-2026-11-19 -> origin/docs/linux-today-readmes-2026-11-19
+2026-12-11T11:55:37.2309791Z  * [new branch]        docs/press-evening-20261124 -> origin/docs/press-evening-20261124
+2026-12-11T11:55:37.2310106Z  * [new branch]        docs/press-list-2026-11-19 -> origin/docs/press-list-2026-11-19
+2026-12-11T11:55:37.2310420Z  * [new branch]        fix/336-book-save-continuity -> origin/fix/336-book-save-continuity
+2026-12-11T11:55:37.2310788Z  * [new branch]        fix/758-java-connection-refusal -> origin/fix/758-java-connection-refusal
+2026-12-11T11:55:37.2311093Z  * [new branch]        fix/764-keine-mm-vorgabe -> origin/fix/764-keine-mm-vorgabe
+2026-12-11T11:55:37.2311458Z  * [new branch]        fix/934-desktop-local-clock-deadlines -> origin/fix/934-desktop-local-clock-deadlines
+2026-12-11T11:55:37.2311859Z  * [new branch]        fix/934-linux-own-zone-receipt -> origin/fix/934-linux-own-zone-receipt
+2026-12-11T11:55:37.2312375Z  * [new branch]        fix/934-linux-pair-finish-clock -> origin/fix/934-linux-pair-finish-clock
+2026-12-11T11:55:37.2313051Z  * [new branch]        fix/934-linux-screen-probe-receipt-clock -> origin/fix/934-linux-screen-probe-receipt-clock
+2026-12-11T11:55:37.2313599Z  * [new branch]        fix/934-linux-status-local-expiry -> origin/fix/934-linux-status-local-expiry
+2026-12-11T11:55:37.2313975Z  * [new branch]        fix/934-linux-webcam-wall-rejection -> origin/fix/934-linux-webcam-wall-rejection
+2026-12-11T11:55:37.2314550Z  * [new branch]        fix/934-notes-pair-finish-clock -> origin/fix/934-notes-pair-finish-clock
+2026-12-11T11:55:37.2315005Z  * [new branch]        fix/948-mcp-sync-save-ack -> origin/fix/948-mcp-sync-save-ack
+2026-12-11T11:55:37.2315407Z  * [new branch]        fix/968-album-drain-reader-fixture -> origin/fix/968-album-drain-reader-fixture
+2026-12-11T11:55:37.2315791Z  * [new branch]        fix/969-video-destination-availability -> origin/fix/969-video-destination-availability
+2026-12-11T11:55:37.2316197Z  * [new branch]        fix/972-native-dav-approval-fixture -> origin/fix/972-native-dav-approval-fixture
+2026-12-11T11:55:37.2316546Z  * [new branch]        fix/973-tablet-file-dav-account -> origin/fix/973-tablet-file-dav-account
+2026-12-11T11:55:37.2316918Z  * [new branch]        fix/973-windows-file-dav-account -> origin/fix/973-windows-file-dav-account
+2026-12-11T11:55:37.2317228Z  * [new branch]        fix/976-dav-status-catalog -> origin/fix/976-dav-status-catalog
+2026-12-11T11:55:37.2317548Z  * [new branch]        fix/983-linux-pair-initial-grants -> origin/fix/983-linux-pair-initial-grants
+2026-12-11T11:55:37.2317907Z  * [new branch]        fix/flatpak-check-expectations-695 -> origin/fix/flatpak-check-expectations-695
+2026-12-11T11:55:37.2318237Z  * [new branch]        issue-245-mirror-readiness -> origin/issue-245-mirror-readiness
+2026-12-11T11:55:37.2318502Z  * [new branch]        main                    -> origin/main
+2026-12-11T11:55:37.2318782Z  * [new branch]        patch/810-intel-editor-prueflauf -> origin/patch/810-intel-editor-prueflauf
+2026-12-11T11:55:37.2319132Z  * [new branch]        patch/810-macos-ics-kalenderfarbe -> origin/patch/810-macos-ics-kalenderfarbe
+2026-12-11T11:55:37.2319613Z  * [new branch]        patch/810-macos-intel-kalender-bau-test -> origin/patch/810-macos-intel-kalender-bau-test
+2026-12-11T11:55:37.2320012Z  * [new branch]        patch/810-tablet-notiztext-scroll-fokus -> origin/patch/810-tablet-notiztext-scroll-fokus
+2026-12-11T11:55:37.2320395Z  * [new branch]        patch/810-tablet-webview-ime-insets -> origin/patch/810-tablet-webview-ime-insets
+2026-12-11T11:55:37.2320755Z  * [new branch]        patch/853-totensonntag-svg-20261205 -> origin/patch/853-totensonntag-svg-20261205
+2026-12-11T11:55:37.2321123Z  * [new branch]        patch/892-handbuch-sms-bildausschnitt -> origin/patch/892-handbuch-sms-bildausschnitt
+2026-12-11T11:55:37.2321487Z  * [new branch]        patch/909-910-festive-svg-20261205 -> origin/patch/909-910-festive-svg-20261205
+2026-12-11T11:55:37.2321877Z  * [new branch]        patch/issue-900-contact-lifecycle-20261204 -> origin/patch/issue-900-contact-lifecycle-20261204
+2026-12-11T11:55:37.2322260Z  * [new branch]        press/780-campaign-check-20261126 -> origin/press/780-campaign-check-20261126
+2026-12-11T11:55:37.2322745Z  * [new branch]        press/central-gitlab-link-730 -> origin/press/central-gitlab-link-730
+2026-12-11T11:55:37.2323091Z  * [new branch]        press/publication-review-2026-11-20 -> origin/press/publication-review-2026-11-20
+2026-12-11T11:55:37.2323453Z  * [new branch]        pruefung/897-appimage-enchant -> origin/pruefung/897-appimage-enchant
+2026-12-11T11:55:37.2323742Z  * [new branch]        release-2.0.12          -> origin/release-2.0.12
+2026-12-11T11:55:37.2323986Z  * [new branch]        release-2.0.13          -> origin/release-2.0.13
+2026-12-11T11:55:37.2324229Z  * [new branch]        release-2.0.14          -> origin/release-2.0.14
+2026-12-11T11:55:37.2324470Z  * [new branch]        release-2.0.15          -> origin/release-2.0.15
+2026-12-11T11:55:37.2324802Z  * [new branch]        release-2.0.16          -> origin/release-2.0.16
+2026-12-11T11:55:37.2325076Z  * [new branch]        release-2.0.17          -> origin/release-2.0.17
+2026-12-11T11:55:37.2325393Z  * [new branch]        release-2.0.19          -> origin/release-2.0.19
+2026-12-11T11:55:37.2325677Z  * [new branch]        release/linux-2.0.32    -> origin/release/linux-2.0.32
+2026-12-11T11:55:37.2325952Z  * [new branch]        release/linux-2.0.33    -> origin/release/linux-2.0.33
+2026-12-11T11:55:37.2326237Z  * [new branch]        review/272-combined-20261209 -> origin/review/272-combined-20261209
+2026-12-11T11:55:37.2326616Z  * [new branch]        review/272-component-preflight-probe-20261208 -> origin/review/272-component-preflight-probe-20261208
+2026-12-11T11:55:37.2327032Z  * [new branch]        review/272-component-readback-20261209 -> origin/review/272-component-readback-20261209
+2026-12-11T11:55:37.2327421Z  * [new branch]        review/272-component-recovery-20261208 -> origin/review/272-component-recovery-20261208
+2026-12-11T11:55:37.2327815Z  * [new branch]        review/272-component-transaction-20261208 -> origin/review/272-component-transaction-20261208
+2026-12-11T11:55:37.2328208Z  * [new branch]        review/272-csharp-readback-20261209 -> origin/review/272-csharp-readback-20261209
+2026-12-11T11:55:37.2328601Z  * [new branch]        review/272-extension-recovery-probe-20261208 -> origin/review/272-extension-recovery-probe-20261208
+2026-12-11T11:55:37.2329033Z  * [new branch]        review/272-extension-recovery-rebase-20261208 -> origin/review/272-extension-recovery-rebase-20261208
+2026-12-11T11:55:37.2329448Z  * [new branch]        review/272-locked-target-probe-20261208 -> origin/review/272-locked-target-probe-20261208
+2026-12-11T11:55:37.2329855Z  * [new branch]        review/272-native-owner-observation-20261209 -> origin/review/272-native-owner-observation-20261209
+2026-12-11T11:55:37.2330258Z  * [new branch]        review/272-negative-wire-start-20261209 -> origin/review/272-negative-wire-start-20261209
+2026-12-11T11:55:37.2330613Z  * [new branch]        review/272-pipe-peer-20261209 -> origin/review/272-pipe-peer-20261209
+2026-12-11T11:55:37.2331033Z  * [new branch]        review/272-xpi-integration-20261208 -> origin/review/272-xpi-integration-20261208
+2026-12-11T11:55:37.2331371Z  * [new branch]        review/336-integration-20261211 -> origin/review/336-integration-20261211
+2026-12-11T11:55:37.2331729Z  * [new branch]        review/441-anniversary-frontend-20261208 -> origin/review/441-anniversary-frontend-20261208
+2026-12-11T11:55:37.2332101Z  * [new branch]        review/441-windows-saveack-20261208 -> origin/review/441-windows-saveack-20261208
+2026-12-11T11:55:37.2332623Z  * [new branch]        review/853-national-motifs-mac-tablet-20261129 -> origin/review/853-national-motifs-mac-tablet-20261129
+2026-12-11T11:55:37.2333027Z  * [new branch]        review/873-capacity-20261130 -> origin/review/873-capacity-20261130
+2026-12-11T11:55:37.2333374Z  * [new branch]        review/947-roundtrip-current-20261208 -> origin/review/947-roundtrip-current-20261208
+2026-12-11T11:55:37.2333729Z  * [new branch]        review/948-save-wait-ci-20261210 -> origin/review/948-save-wait-ci-20261210
+2026-12-11T11:55:37.2334087Z  * [new branch]        review/964-contact-copy-wait-20261209 -> origin/review/964-contact-copy-wait-20261209
+2026-12-11T11:55:37.2334458Z  * [new branch]        review/972-empty-dav-fixture-20261211 -> origin/review/972-empty-dav-fixture-20261211
+2026-12-11T11:55:37.2334846Z  * [new branch]        review/account-status-retry-275-20261205 -> origin/review/account-status-retry-275-20261205
+2026-12-11T11:55:37.2335279Z  * [new branch]        review/appimage-enchant-relocation-897-20261203 -> origin/review/appimage-enchant-relocation-897-20261203
+2026-12-11T11:55:37.2335648Z  * [new branch]        review/audit-272-20261206 -> origin/review/audit-272-20261206
+2026-12-11T11:55:37.2335946Z  * [new branch]        review/audit-538-941-20261207 -> origin/review/audit-538-941-20261207
+2026-12-11T11:55:37.2336384Z  * [new branch]        review/calendar-metadata-911-20261205 -> origin/review/calendar-metadata-911-20261205
+2026-12-11T11:55:37.2336775Z  * [new branch]        review/dav-441-identity-guard-20261208 -> origin/review/dav-441-identity-guard-20261208
+2026-12-11T11:55:37.2337179Z  * [new branch]        review/dav-441-legacy-no-contact-20261208 -> origin/review/dav-441-legacy-no-contact-20261208
+2026-12-11T11:55:37.2337543Z  * [new branch]        review/dav-441-saveack-20261208 -> origin/review/dav-441-saveack-20261208
+2026-12-11T11:55:37.2337893Z  * [new branch]        review/dav-683-legacy-absence-20261208 -> origin/review/dav-683-legacy-absence-20261208
+2026-12-11T11:55:37.2338236Z  * [new branch]        review/dav-etag-958-20261208 -> origin/review/dav-etag-958-20261208
+2026-12-11T11:55:37.2338552Z  * [new branch]        review/dk-esbjerg-860-20261203 -> origin/review/dk-esbjerg-860-20261203
+2026-12-11T11:55:37.2338905Z  * [new branch]        review/dk-esbjerg-scope-860-20261204 -> origin/review/dk-esbjerg-scope-860-20261204
+2026-12-11T11:55:37.2339272Z  * [new branch]        review/dk-frederikshavn-860-20261204 -> origin/review/dk-frederikshavn-860-20261204
+2026-12-11T11:55:37.2339646Z  * [new branch]        review/dk-herning-native-860-20261204 -> origin/review/dk-herning-native-860-20261204
+2026-12-11T11:55:37.2340024Z  * [new branch]        review/dk-herning-sources-860-20261204 -> origin/review/dk-herning-sources-860-20261204
+2026-12-11T11:55:37.2340382Z  * [new branch]        review/dk-hjoerring-860-20261205 -> origin/review/dk-hjoerring-860-20261205
+2026-12-11T11:55:37.2340744Z  * [new branch]        review/dk-hjoerring-native-860-20261205 -> origin/review/dk-hjoerring-native-860-20261205
+2026-12-11T11:55:37.2341107Z  * [new branch]        review/dk-holstebro-860-20261204 -> origin/review/dk-holstebro-860-20261204
+2026-12-11T11:55:37.2341467Z  * [new branch]        review/dk-holstebro-native-860-20261204 -> origin/review/dk-holstebro-native-860-20261204
+2026-12-11T11:55:37.2341826Z  * [new branch]        review/dk-horsens-860-20261204 -> origin/review/dk-horsens-860-20261204
+2026-12-11T11:55:37.2342170Z  * [new branch]        review/dk-horsens-native-860-20261204 -> origin/review/dk-horsens-native-860-20261204
+2026-12-11T11:55:37.2342832Z  * [new branch]        review/dk-kalundborg-native-860-20261203 -> origin/review/dk-kalundborg-native-860-20261203
+2026-12-11T11:55:37.2343227Z  * [new branch]        review/dk-kalundborg-source-860-20261203 -> origin/review/dk-kalundborg-source-860-20261203
+2026-12-11T11:55:37.2343586Z  * [new branch]        review/dk-kolding-860-20261204 -> origin/review/dk-kolding-860-20261204
+2026-12-11T11:55:37.2343928Z  * [new branch]        review/dk-kolding-native-860-20261204 -> origin/review/dk-kolding-native-860-20261204
+2026-12-11T11:55:37.2344308Z  * [new branch]        review/dk-silkeborg-viborg-860-20261204 -> origin/review/dk-silkeborg-viborg-860-20261204
+2026-12-11T11:55:37.2344727Z  * [new branch]        review/dk-silkeborg-viborg-native-860-20261204 -> origin/review/dk-silkeborg-viborg-native-860-20261204
+2026-12-11T11:55:37.2345245Z  * [new branch]        review/dk-soenderborg-860-20261204 -> origin/review/dk-soenderborg-860-20261204
+2026-12-11T11:55:37.2345741Z  * [new branch]        review/dk-soenderborg-native-860-20261204 -> origin/review/dk-soenderborg-native-860-20261204
+2026-12-11T11:55:37.2346287Z  * [new branch]        review/dk-svendborg-860-20261205 -> origin/review/dk-svendborg-860-20261205
+2026-12-11T11:55:37.2346719Z  * [new branch]        review/dk-svendborg-native-860-20261205 -> origin/review/dk-svendborg-native-860-20261205
+2026-12-11T11:55:37.2347066Z  * [new branch]        review/dk-varde-860-20261204 -> origin/review/dk-varde-860-20261204
+2026-12-11T11:55:37.2347394Z  * [new branch]        review/dk-varde-native-860-20261204 -> origin/review/dk-varde-native-860-20261204
+2026-12-11T11:55:37.2347776Z  * [new branch]        review/holiday-bridge-parity-860-20261201 -> origin/review/holiday-bridge-parity-860-20261201
+2026-12-11T11:55:37.2348296Z  * [new branch]        review/holiday-country-expansion-860-20261129 -> origin/review/holiday-country-expansion-860-20261129
+2026-12-11T11:55:37.2348730Z  * [new branch]        review/holiday-country-language-860-20261129 -> origin/review/holiday-country-language-860-20261129
+2026-12-11T11:55:37.2349157Z  * [new branch]        review/holiday-explicit-scope-860-20261201 -> origin/review/holiday-explicit-scope-860-20261201
+2026-12-11T11:55:37.2349539Z  * [new branch]        review/holiday-global-860-20261129 -> origin/review/holiday-global-860-20261129
+2026-12-11T11:55:37.2349920Z  * [new branch]        review/holiday-hosttest-877-patch-20261130 -> origin/review/holiday-hosttest-877-patch-20261130
+2026-12-11T11:55:37.2350331Z  * [new branch]        review/holiday-legacy-reopen-860-20261203 -> origin/review/holiday-legacy-reopen-860-20261203
+2026-12-11T11:55:37.2350726Z  * [new branch]        review/holiday-msmt-860-20261130 -> origin/review/holiday-msmt-860-20261130
+2026-12-11T11:55:37.2351092Z  * [new branch]        review/holiday-multisource-860-20261130 -> origin/review/holiday-multisource-860-20261130
+2026-12-11T11:55:37.2351547Z  * [new branch]        review/holiday-native-school-scope-linux-860-20261202 -> origin/review/holiday-native-school-scope-linux-860-20261202
+2026-12-11T11:55:37.2352052Z  * [new branch]        review/holiday-native-school-scope-mac-860-20261201 -> origin/review/holiday-native-school-scope-mac-860-20261201
+2026-12-11T11:55:37.2352697Z  * [new branch]        review/holiday-native-school-scope-tablet-860-20261202 -> origin/review/holiday-native-school-scope-tablet-860-20261202
+2026-12-11T11:55:37.2353224Z  * [new branch]        review/holiday-native-school-scope-windows-860-20261202 -> origin/review/holiday-native-school-scope-windows-860-20261202
+2026-12-11T11:55:37.2353653Z  * [new branch]        review/holiday-ods-860-20261203 -> origin/review/holiday-ods-860-20261203
+2026-12-11T11:55:37.2354054Z  * [new branch]        review/holiday-provider-projection-860-20261201 -> origin/review/holiday-provider-projection-860-20261201
+2026-12-11T11:55:37.2354477Z  * [new branch]        review/holiday-public-only-860-20261201 -> origin/review/holiday-public-only-860-20261201
+2026-12-11T11:55:37.2355013Z  * [new branch]        review/holiday-public-only-audit-860-20261201 -> origin/review/holiday-public-only-audit-860-20261201
+2026-12-11T11:55:37.2355454Z  * [new branch]        review/holiday-receipt-roundtrip-860-20261130 -> origin/review/holiday-receipt-roundtrip-860-20261130
+2026-12-11T11:55:37.2355863Z  * [new branch]        review/holiday-regional-860-20261130 -> origin/review/holiday-regional-860-20261130
+2026-12-11T11:55:37.2356258Z  * [new branch]        review/holiday-regional-csharp-860-20261201 -> origin/review/holiday-regional-csharp-860-20261201
+2026-12-11T11:55:37.2356696Z  * [new branch]        review/holiday-regional-integrated-860-20261201 -> origin/review/holiday-regional-integrated-860-20261201
+2026-12-11T11:55:37.2357134Z  * [new branch]        review/holiday-regional-kotlin-860-20261201 -> origin/review/holiday-regional-kotlin-860-20261201
+2026-12-11T11:55:37.2357593Z  * [new branch]        review/holiday-regional-kotlin-envelope-860-20261201 -> origin/review/holiday-regional-kotlin-envelope-860-20261201
+2026-12-11T11:55:37.2358054Z  * [new branch]        review/holiday-regional-policy-860-20261201 -> origin/review/holiday-regional-policy-860-20261201
+2026-12-11T11:55:37.2358473Z  * [new branch]        review/holiday-regional-ports-860-20261201 -> origin/review/holiday-regional-ports-860-20261201
+2026-12-11T11:55:37.2358885Z  * [new branch]        review/holiday-regional-swift-860-20261201 -> origin/review/holiday-regional-swift-860-20261201
+2026-12-11T11:55:37.2359333Z  * [new branch]        review/holiday-regional-swift-envelope-860-20261201 -> origin/review/holiday-regional-swift-envelope-860-20261201
+2026-12-11T11:55:37.2359779Z  * [new branch]        review/holiday-saxony-source-860-20261201 -> origin/review/holiday-saxony-source-860-20261201
+2026-12-11T11:55:37.2360280Z  * [new branch]        review/holiday-school-capability-860-20261202 -> origin/review/holiday-school-capability-860-20261202
+2026-12-11T11:55:37.2360742Z  * [new branch]        review/holiday-school-scope-continuity-860-20261201 -> origin/review/holiday-school-scope-continuity-860-20261201
+2026-12-11T11:55:37.2361227Z  * [new branch]        review/holiday-school-scope-contract-860-20261201 -> origin/review/holiday-school-scope-contract-860-20261201
+2026-12-11T11:55:37.2361714Z  * [new branch]        review/holiday-school-scope-persistence-860-20261201 -> origin/review/holiday-school-scope-persistence-860-20261201
+2026-12-11T11:55:37.2362190Z  * [new branch]        review/holiday-scope-mcp-protocol-860-20261201 -> origin/review/holiday-scope-mcp-protocol-860-20261201
+2026-12-11T11:55:37.2362687Z  * [new branch]        review/holiday-scope-output-860-20261201 -> origin/review/holiday-scope-output-860-20261201
+2026-12-11T11:55:37.2363124Z  * [new branch]        review/holiday-selection-generation-860-20261201 -> origin/review/holiday-selection-generation-860-20261201
+2026-12-11T11:55:37.2363558Z  * [new branch]        review/holiday-setup-fixture-877-20261130 -> origin/review/holiday-setup-fixture-877-20261130
+2026-12-11T11:55:37.2363984Z  * [new branch]        review/holiday-setup-generation-860-20261201 -> origin/review/holiday-setup-generation-860-20261201
+2026-12-11T11:55:37.2364402Z  * [new branch]        review/holiday-time-contract-860-20261203 -> origin/review/holiday-time-contract-860-20261203
+2026-12-11T11:55:37.2364798Z  * [new branch]        review/ics-pair-candidate-465-20261205 -> origin/review/ics-pair-candidate-465-20261205
+2026-12-11T11:55:37.2365200Z  * [new branch]        review/ics-pair-normalization-465-20261205 -> origin/review/ics-pair-normalization-465-20261205
+2026-12-11T11:55:37.2365602Z  * [new branch]        review/ics-pair-preflight-465-20261205 -> origin/review/ics-pair-preflight-465-20261205
+2026-12-11T11:55:37.2365986Z  * [new branch]        review/ics-pair-reopen-465-20261205 -> origin/review/ics-pair-reopen-465-20261205
+2026-12-11T11:55:37.2366575Z  * [new branch]        review/ie-source-audit-860-20261203 -> origin/review/ie-source-audit-860-20261203
+2026-12-11T11:55:37.2367056Z  * [new branch]        review/legacy-time-exceptions-382-20261206 -> origin/review/legacy-time-exceptions-382-20261206
+2026-12-11T11:55:37.2367760Z  * [new branch]        review/note-import-field-boundaries-912-20261205 -> origin/review/note-import-field-boundaries-912-20261205
+2026-12-11T11:55:37.2368365Z  * [new branch]        review/open-issue-patch-audit-20261129 -> origin/review/open-issue-patch-audit-20261129
+2026-12-11T11:55:37.2368773Z  * [new branch]        review/openholidays-198-polish-864-20261129 -> origin/review/openholidays-198-polish-864-20261129
+2026-12-11T11:55:37.2369134Z  * [new branch]        review/pad-595-20261208 -> origin/review/pad-595-20261208
+2026-12-11T11:55:37.2369474Z  * [new branch]        review/pad-595-release-freshness-20261208 -> origin/review/pad-595-release-freshness-20261208
+2026-12-11T11:55:37.2369902Z  * [new branch]        review/plasma-tray-messpatch-896-20261202 -> origin/review/plasma-tray-messpatch-896-20261202
+2026-12-11T11:55:37.2370322Z  * [new branch]        review/regional-school-display-20261128 -> origin/review/regional-school-display-20261128
+2026-12-11T11:55:37.2370732Z  * [new branch]        review/tablet-print-lifecycle-907-20261205 -> origin/review/tablet-print-lifecycle-907-20261205
+2026-12-11T11:55:37.2371350Z  * [new branch]        review/zeit-farben-860-ci-20261203 -> origin/review/zeit-farben-860-ci-20261203
+2026-12-11T11:55:37.2371919Z  * [new branch]        review/zeit-tagesfarben-860-20261203 -> origin/review/zeit-tagesfarben-860-20261203
+2026-12-11T11:55:37.2372276Z  * [new branch]        verify/810-intel-editorlauf -> origin/verify/810-intel-editorlauf
+2026-12-11T11:55:37.2372788Z  * [new branch]        verify/810-intel-kalenderlauf -> origin/verify/810-intel-kalenderlauf
+2026-12-11T11:55:37.2373273Z  * [new branch]        verify/891-native-dictionary-only -> origin/verify/891-native-dictionary-only
+2026-12-11T11:55:37.2373626Z  * [new branch]        website-independent-702 -> origin/website-independent-702
+2026-12-11T11:55:37.2373941Z  * [new branch]        website/languages-713   -> origin/website/languages-713
+2026-12-11T11:55:37.2374231Z  * [new branch]        website/legal-notices-708 -> origin/website/legal-notices-708
+2026-12-11T11:55:37.2374529Z  * [new branch]        website/tray-favicon-715 -> origin/website/tray-favicon-715
+2026-12-11T11:55:37.2374954Z  * [new branch]        work/441-contact-identity-test-20261208 -> origin/work/441-contact-identity-test-20261208
+2026-12-11T11:55:37.2375426Z  * [new branch]        work/465-mac-occurrence-native-ci -> origin/work/465-mac-occurrence-native-ci
+2026-12-11T11:55:37.2375819Z  * [new branch]        work/721-airplay-package-sdk -> origin/work/721-airplay-package-sdk
+2026-12-11T11:55:37.2376143Z  * [new branch]        work/721-macos-airplay  -> origin/work/721-macos-airplay
+2026-12-11T11:55:37.2376488Z  * [new branch]        work/753-linux-photo-measurement -> origin/work/753-linux-photo-measurement
+2026-12-11T11:55:37.2376865Z  * [new branch]        work/756-linux-kde-receive-probe-20261206 -> origin/work/756-linux-kde-receive-probe-20261206
+2026-12-11T11:55:37.2377236Z  * [new branch]        work/770-macos-calendar-import -> origin/work/770-macos-calendar-import
+2026-12-11T11:55:37.2377547Z  * [new branch]        work/772-apple-notes-copy -> origin/work/772-apple-notes-copy
+2026-12-11T11:55:37.2377863Z  * [new branch]        work/773-calendar-settings-entry -> origin/work/773-calendar-settings-entry
+2026-12-11T11:55:37.2378217Z  * [new branch]        work/774-notes-account-draft -> origin/work/774-notes-account-draft
+2026-12-11T11:55:37.2378519Z  * [new branch]        work/775-macos-contact-copy -> origin/work/775-macos-contact-copy
+2026-12-11T11:55:37.2378829Z  * [new branch]        work/777-macos-reminder-copy -> origin/work/777-macos-reminder-copy
+2026-12-11T11:55:37.2379164Z  * [new branch]        work/810-android-container-probe -> origin/work/810-android-container-probe
+2026-12-11T11:55:37.2379491Z  * [new branch]        work/810-android-focus-probe -> origin/work/810-android-focus-probe
+2026-12-11T11:55:37.2379924Z  * [new branch]        work/810-android-original-host-probe -> origin/work/810-android-original-host-probe
+2026-12-11T11:55:37.2380277Z  * [new branch]        work/810-macos-private-transfer -> origin/work/810-macos-private-transfer
+2026-12-11T11:55:37.2380592Z  * [new branch]        work/810-tablet-note-reopen -> origin/work/810-tablet-note-reopen
+2026-12-11T11:55:37.2380906Z  * [new branch]        work/849-notes-mehrpartnertest -> origin/work/849-notes-mehrpartnertest
+2026-12-11T11:55:37.2381244Z  * [new branch]        work/853-national-motifs-wk-check -> origin/work/853-national-motifs-wk-check
+2026-12-11T11:55:37.2381613Z  * [new branch]        work/891-windows-dictionary-preflight -> origin/work/891-windows-dictionary-preflight
+2026-12-11T11:55:37.2381975Z  * [new branch]        work/898-macos-contact-review -> origin/work/898-macos-contact-review
+2026-12-11T11:55:37.2382281Z  * [new branch]        work/954-drawing-save-tests -> origin/work/954-drawing-save-tests
+2026-12-11T11:55:37.2382732Z  * [new branch]        work/android-tablet-20261126 -> origin/work/android-tablet-20261126
+2026-12-11T11:55:37.2383060Z  * [new branch]        work/codereview-20261127-patches -> origin/work/codereview-20261127-patches
+2026-12-11T11:55:37.2383430Z  * [new branch]        work/codereview-20261127-round2-patches -> origin/work/codereview-20261127-round2-patches
+2026-12-11T11:55:37.2383822Z  * [new branch]        work/codereview-20261127-round3-patches -> origin/work/codereview-20261127-round3-patches
+2026-12-11T11:55:37.2384186Z  * [new branch]        work/codereview-854-fr-20261128 -> origin/work/codereview-854-fr-20261128
+2026-12-11T11:55:37.2384549Z  * [new branch]        work/issue-153-windows-input-owner -> origin/work/issue-153-windows-input-owner
+2026-12-11T11:55:37.2385060Z  * [new branch]        work/issue-161-holiday-once -> origin/work/issue-161-holiday-once
+2026-12-11T11:55:37.2385409Z  * [new branch]        work/issue-161-holiday-source-policy -> origin/work/issue-161-holiday-source-policy
+2026-12-11T11:55:37.2385819Z  * [new branch]        work/issue-680-macos-reminder-probe-20261204 -> origin/work/issue-680-macos-reminder-probe-20261204
+2026-12-11T11:55:37.2386248Z  * [new branch]        work/issue-786-macos-system-sync-scheduler -> origin/work/issue-786-macos-system-sync-scheduler
+2026-12-11T11:55:37.2386647Z  * [new branch]        work/issue-803-period-forecast-patch -> origin/work/issue-803-period-forecast-patch
+2026-12-11T11:55:37.2387027Z  * [new branch]        work/issue-810-tablet-note-focus-diag -> origin/work/issue-810-tablet-note-focus-diag
+2026-12-11T11:55:37.2387427Z  * [new branch]        work/issue-810-tablet-releasegate-20261201 -> origin/work/issue-810-tablet-releasegate-20261201
+2026-12-11T11:55:37.2387787Z  * [new branch]        work/issue-884-gui-preflight -> origin/work/issue-884-gui-preflight
+2026-12-11T11:55:37.2388146Z  * [new branch]        work/issue-884-hosted-transport-20261201 -> origin/work/issue-884-hosted-transport-20261201
+2026-12-11T11:55:37.2388541Z  * [new branch]        work/issue-884-interactive-acceptance -> origin/work/issue-884-interactive-acceptance
+2026-12-11T11:55:37.2388913Z  * [new branch]        work/issue-901-handbook-store-patch -> origin/work/issue-901-handbook-store-patch
+2026-12-11T11:55:37.2389249Z  * [new branch]        work/issue-935-backup-timing -> origin/work/issue-935-backup-timing
+2026-12-11T11:55:37.2389603Z  * [new branch]        work/issue-947-detached-file-roundtrip -> origin/work/issue-947-detached-file-roundtrip
+2026-12-11T11:55:37.2389974Z  * [new branch]        work/issue-955-fdroid-update-gate -> origin/work/issue-955-fdroid-update-gate
+2026-12-11T11:55:37.2390333Z  * [new branch]        work/issue395-duration-test-20261128 -> origin/work/issue395-duration-test-20261128
+2026-12-11T11:55:37.2390684Z  * [new branch]        work/macos-issue-fixes-20261126 -> origin/work/macos-issue-fixes-20261126
+2026-12-11T11:55:37.2390997Z  * [new branch]        work/notes-956-gradle-tests -> origin/work/notes-956-gradle-tests
+2026-12-11T11:55:37.2391395Z  * [new branch]        work/open-issues-audit-20261127 -> origin/work/open-issues-audit-20261127
+2026-12-11T11:55:37.2391727Z  * [new branch]        work/review-853-preview-20261128 -> origin/work/review-853-preview-20261128
+2026-12-11T11:55:37.2392112Z  * [new branch]        work/windows-392-backup-maintenance-20261207 -> origin/work/windows-392-backup-maintenance-20261207
+2026-12-11T11:55:37.2392445Z  * [new tag]           notes-v1.0.22           -> notes-v1.0.22
+2026-12-11T11:55:37.2392799Z  * [new tag]           v2.0.14                 -> v2.0.14
+2026-12-11T11:55:37.2393011Z  * [new tag]           v2.0.15                 -> v2.0.15
+2026-12-11T11:55:37.2393211Z  * [new tag]           v2.0.16                 -> v2.0.16
+2026-12-11T11:55:37.2393406Z  * [new tag]           v2.0.17                 -> v2.0.17
+2026-12-11T11:55:37.2393605Z  * [new tag]           v2.0.18                 -> v2.0.18
+2026-12-11T11:55:37.2393801Z  * [new tag]           v2.0.19                 -> v2.0.19
+2026-12-11T11:55:37.2394003Z  * [new tag]           v2.0.20                 -> v2.0.20
+2026-12-11T11:55:37.2394194Z  * [new tag]           v2.0.21                 -> v2.0.21
+2026-12-11T11:55:37.2394385Z  * [new tag]           v2.0.22                 -> v2.0.22
+2026-12-11T11:55:37.2394578Z  * [new tag]           v2.0.23                 -> v2.0.23
+2026-12-11T11:55:37.2394769Z  * [new tag]           v2.0.24                 -> v2.0.24
+2026-12-11T11:55:37.2394959Z  * [new tag]           v2.0.25                 -> v2.0.25
+2026-12-11T11:55:37.2395161Z  * [new tag]           v2.0.26                 -> v2.0.26
+2026-12-11T11:55:37.2395363Z  * [new tag]           v2.0.27                 -> v2.0.27
+2026-12-11T11:55:37.2395556Z  * [new tag]           v2.0.28                 -> v2.0.28
+2026-12-11T11:55:37.2395748Z  * [new tag]           v2.0.29                 -> v2.0.29
+2026-12-11T11:55:37.2396032Z  * [new tag]           v2.0.30                 -> v2.0.30
+2026-12-11T11:55:37.2396225Z  * [new tag]           v2.0.31                 -> v2.0.31
+2026-12-11T11:55:37.2396431Z  * [new tag]           v2.0.32-linux           -> v2.0.32-linux
+2026-12-11T11:55:37.2396645Z  * [new tag]           v2.0.33-linux           -> v2.0.33-linux
+2026-12-11T11:55:37.2396852Z  * [new tag]           v2.0.34                 -> v2.0.34
+2026-12-11T11:55:37.2397853Z [command]/usr/bin/git branch --list --remote origin/review/336-integration-20261211
+2026-12-11T11:55:37.2398107Z   origin/review/336-integration-20261211
+2026-12-11T11:55:37.2398551Z [command]/usr/bin/git rev-parse refs/remotes/origin/review/336-integration-20261211
+2026-12-11T11:55:37.2402170Z 0e25650341710c52179e9c147b321f69aad87f8a
+2026-12-11T11:55:37.2405612Z ##[endgroup]
+2026-12-11T11:55:37.2405982Z ##[group]Determining the checkout info
+2026-12-11T11:55:37.2406720Z ##[endgroup]
+2026-12-11T11:55:37.2409742Z [command]/usr/bin/git sparse-checkout disable
+2026-12-11T11:55:37.2459419Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T11:55:37.2491250Z ##[group]Checking out the ref
+2026-12-11T11:55:37.2494623Z [command]/usr/bin/git checkout --progress --force -B review/336-integration-20261211 refs/remotes/origin/review/336-integration-20261211
+2026-12-11T11:55:37.9294840Z Switched to a new branch 'review/336-integration-20261211'
+2026-12-11T11:55:37.9296424Z branch 'review/336-integration-20261211' set up to track 'origin/review/336-integration-20261211'.
+2026-12-11T11:55:37.9387397Z ##[endgroup]
+2026-12-11T11:55:37.9431521Z [command]/usr/bin/git log -1 --format=%H
+2026-12-11T11:55:37.9460436Z 0e25650341710c52179e9c147b321f69aad87f8a
+2026-12-11T11:55:37.9468213Z ##[group]Removing auth
+2026-12-11T11:55:37.9470559Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:55:37.9565455Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:55:37.9700758Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:55:37.9728962Z http.https://github.com/.extraheader
+2026-12-11T11:55:37.9734240Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-11T11:55:37.9767878Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:55:37.9946478Z ##[endgroup]
+2026-12-11T11:55:38.0108091Z ##[group]Run set -euo pipefail
+2026-12-11T11:55:38.0108381Z [36;1mset -euo pipefail[0m
+2026-12-11T11:55:38.0108662Z [36;1mtest "$(git rev-parse HEAD^)" = "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f"[0m
+2026-12-11T11:55:38.0108917Z [36;1mgit diff --check HEAD^ HEAD[0m
+2026-12-11T11:55:38.0109262Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_media_relocation_journal.py)" = "ffb056399534d759a784e37b38d9d103bc1d7ca8"[0m
+2026-12-11T11:55:38.0109781Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_media_relocation_owner.py)" = "81d9ddf64dc58226240919fd3bcdfd2f6f9bb72b"[0m
+2026-12-11T11:55:38.0110267Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_media_retention.py)" = "7856796dbe51728bfc0b1f5fe2c5f5e5e7523c2b"[0m
+2026-12-11T11:55:38.0110753Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_media_book_continuity.py)" = "b7970a358a9af22573b26afd701154c395cff112"[0m
+2026-12-11T11:55:38.0111287Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_media_relocation_continuity.py)" = "646c817f04330470959281a0467efa248e2ec331"[0m
+2026-12-11T11:55:38.0111790Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_media_retention_policy.py)" = "1d441f01e17dceace87f40048126f68246e6263a"[0m
+2026-12-11T11:55:38.0112288Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_photo_animation_layout.py)" = "2c2c3149f7206877aab356892b2bc171d901e416"[0m
+2026-12-11T11:55:38.0113006Z [36;1mtest "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_photo_version_workflow.py)" = "c36a739ea088f52ed28d4bf488c875d2e9eefdf2"[0m
+2026-12-11T11:55:38.0113360Z [36;1mecho '336 EXACT INTEGRATION TREE PASS'[0m
+2026-12-11T11:55:38.0150832Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-11T11:55:38.0151052Z ##[endgroup]
+2026-12-11T11:55:38.0378457Z 336 EXACT INTEGRATION TREE PASS
+2026-12-11T11:55:38.0401243Z ##[group]Run set -euo pipefail
+2026-12-11T11:55:38.0401469Z [36;1mset -euo pipefail[0m
+2026-12-11T11:55:38.0401635Z [36;1msudo apt-get update -qq[0m
+2026-12-11T11:55:38.0402064Z [36;1msudo apt-get install -y --no-install-recommends python3-pytest python3-cryptography python3-gi python3-dbus python3-pil gir1.2-gdkpixbuf-2.0 gir1.2-gtk-3.0 gir1.2-webkit2-4.1[0m
+2026-12-11T11:55:38.0402678Z [36;1mtest ! -e /tmp/opencode[0m
+2026-12-11T11:55:38.0402852Z [36;1mmkdir -m 700 /tmp/opencode[0m
+2026-12-11T11:55:38.0403136Z [36;1m/usr/bin/python3 -c 'import socket; s=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM); s.close()'[0m
+2026-12-11T11:55:38.0432312Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-11T11:55:38.0432641Z ##[endgroup]
+2026-12-11T11:55:42.3341151Z Reading package lists...
+2026-12-11T11:55:42.5254083Z Building dependency tree...
+2026-12-11T11:55:42.5259028Z Reading state information...
+2026-12-11T11:55:42.6289198Z python3-cryptography is already the newest version (41.0.7-4ubuntu0.4).
+2026-12-11T11:55:42.6289992Z python3-cryptography set to manually installed.
+2026-12-11T11:55:42.6290427Z python3-gi is already the newest version (3.48.2-1).
+2026-12-11T11:55:42.6290807Z python3-gi set to manually installed.
+2026-12-11T11:55:42.6291196Z python3-dbus is already the newest version (1.3.2-5build3).
+2026-12-11T11:55:42.6291591Z python3-dbus set to manually installed.
+2026-12-11T11:55:42.6291960Z The following additional packages will be installed:
+2026-12-11T11:55:42.6292446Z   bubblewrap gir1.2-atk-1.0 gir1.2-freedesktop gir1.2-harfbuzz-0.0
+2026-12-11T11:55:42.6293646Z   gir1.2-javascriptcoregtk-4.1 gir1.2-pango-1.0 gir1.2-soup-3.0
+2026-12-11T11:55:42.6294174Z   glib-networking glib-networking-common glib-networking-services
+2026-12-11T11:55:42.6294583Z   gsettings-desktop-schemas gstreamer1.0-plugins-base
+2026-12-11T11:55:42.6295013Z   gstreamer1.0-plugins-good libaa1 libasyncns0 libavc1394-0 libcaca0
+2026-12-11T11:55:42.6295510Z   libcdparanoia0 libdv4t64 libegl-mesa0 libegl1 libflac12t64 libgles2
+2026-12-11T11:55:42.6295964Z   libgstreamer-gl1.0-0 libgstreamer-plugins-base1.0-0
+2026-12-11T11:55:42.6296434Z   libgstreamer-plugins-good1.0-0 libharfbuzz-gobject0 libharfbuzz-icu0
+2026-12-11T11:55:42.6296916Z   libharfbuzz0b libhyphen0 libiec61883-0 libimagequant0
+2026-12-11T11:55:42.6297348Z   libjavascriptcoregtk-4.1-0 libmanette-0.2-0 libmp3lame0 libmpg123-0t64
+2026-12-11T11:55:42.6297916Z   libopus0 liborc-0.4-0t64 libpangoxft-1.0-0 libproxy1v5 libpulse0 libraqm0
+2026-12-11T11:55:42.6298434Z   libraw1394-11 libsecret-1-0 libsecret-common libshout3 libsndfile1
+2026-12-11T11:55:42.6298813Z   libsoup-3.0-0 libsoup-3.0-common libspeex1 libtag1v5 libtag1v5-vanilla
+2026-12-11T11:55:42.6299172Z   libtheora0 libtwolame0 libv4l-0t64 libv4lconvert0t64 libvisual-0.4-0
+2026-12-11T11:55:42.6299535Z   libvorbisenc2 libvpx9 libwavpack1 libwayland-server0 libwebkit2gtk-4.1-0
+2026-12-11T11:55:42.6299997Z   python3-iniconfig python3-pluggy session-migration xdg-dbus-proxy
+2026-12-11T11:55:42.6300190Z Suggested packages:
+2026-12-11T11:55:42.6300362Z   gvfs libdv-bin oss-compat libvisual-0.4-plugins opus-tools pulseaudio
+2026-12-11T11:55:42.6300603Z   libraw1394-doc speex gstreamer1.0-libav gstreamer1.0-plugins-bad
+2026-12-11T11:55:42.6300799Z   gstreamer1.0-alsa python-pil-doc
+2026-12-11T11:55:42.6300937Z Recommended packages:
+2026-12-11T11:55:42.6301108Z   gstreamer1.0-x gstreamer1.0-gl xdg-desktop-portal-gtk python3-olefile
+2026-12-11T11:55:42.6581487Z The following NEW packages will be installed:
+2026-12-11T11:55:42.6582468Z   bubblewrap gir1.2-atk-1.0 gir1.2-freedesktop gir1.2-gdkpixbuf-2.0
+2026-12-11T11:55:42.6583251Z   gir1.2-gtk-3.0 gir1.2-harfbuzz-0.0 gir1.2-javascriptcoregtk-4.1
+2026-12-11T11:55:42.6583735Z   gir1.2-pango-1.0 gir1.2-soup-3.0 gir1.2-webkit2-4.1 glib-networking
+2026-12-11T11:55:42.6584261Z   glib-networking-common glib-networking-services gsettings-desktop-schemas
+2026-12-11T11:55:42.6585248Z   gstreamer1.0-plugins-base gstreamer1.0-plugins-good libaa1 libasyncns0
+2026-12-11T11:55:42.6585771Z   libavc1394-0 libcaca0 libcdparanoia0 libdv4t64 libegl-mesa0 libegl1
+2026-12-11T11:55:42.6586287Z   libflac12t64 libgles2 libgstreamer-gl1.0-0 libgstreamer-plugins-base1.0-0
+2026-12-11T11:55:42.6586859Z   libgstreamer-plugins-good1.0-0 libharfbuzz-gobject0 libharfbuzz-icu0
+2026-12-11T11:55:42.6587378Z   libhyphen0 libiec61883-0 libimagequant0 libjavascriptcoregtk-4.1-0
+2026-12-11T11:55:42.6587879Z   libmanette-0.2-0 libmp3lame0 libmpg123-0t64 libopus0 liborc-0.4-0t64
+2026-12-11T11:55:42.6588397Z   libpangoxft-1.0-0 libproxy1v5 libpulse0 libraqm0 libraw1394-11 libsecret-1-0
+2026-12-11T11:55:42.6588951Z   libsecret-common libshout3 libsndfile1 libsoup-3.0-0 libsoup-3.0-common
+2026-12-11T11:55:42.6589530Z   libspeex1 libtag1v5 libtag1v5-vanilla libtheora0 libtwolame0 libv4l-0t64
+2026-12-11T11:55:42.6590061Z   libv4lconvert0t64 libvisual-0.4-0 libvorbisenc2 libvpx9 libwavpack1
+2026-12-11T11:55:42.6590609Z   libwayland-server0 libwebkit2gtk-4.1-0 python3-iniconfig python3-pil
+2026-12-11T11:55:42.6591135Z   python3-pluggy python3-pytest session-migration xdg-dbus-proxy
+2026-12-11T11:55:42.6591658Z The following packages will be upgraded:
+2026-12-11T11:55:42.6592057Z   libharfbuzz0b
+2026-12-11T11:55:42.6754258Z 1 upgraded, 70 newly installed, 0 to remove and 112 not upgraded.
+2026-12-11T11:55:42.6754565Z Need to get 44.8 MB of archives.
+2026-12-11T11:55:42.6754748Z After this operation, 165 MB of additional disk space will be used.
+2026-12-11T11:55:42.6754965Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-11T11:55:42.8127459Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 bubblewrap amd64 0.9.0-1ubuntu0.3 [50.4 kB]
+2026-12-11T11:55:42.8173027Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 gir1.2-atk-1.0 amd64 2.52.0-1build1 [23.1 kB]
+2026-12-11T11:55:42.8191078Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 gir1.2-freedesktop amd64 1.80.1-1 [49.7 kB]
+2026-12-11T11:55:42.8208280Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gir1.2-gdkpixbuf-2.0 amd64 2.42.10+dfsg-3ubuntu3.3 [9482 B]
+2026-12-11T11:55:42.8223966Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libharfbuzz0b amd64 8.3.0-2ubuntu0.1 [469 kB]
+2026-12-11T11:55:42.8269167Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libharfbuzz-gobject0 amd64 8.3.0-2ubuntu0.1 [34.3 kB]
+2026-12-11T11:55:42.8284995Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gir1.2-harfbuzz-0.0 amd64 8.3.0-2ubuntu0.1 [44.5 kB]
+2026-12-11T11:55:42.8302713Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libpangoxft-1.0-0 amd64 1.52.1+ds-1build1 [20.3 kB]
+2026-12-11T11:55:42.8319213Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 gir1.2-pango-1.0 amd64 1.52.1+ds-1build1 [34.8 kB]
+2026-12-11T11:55:42.8338475Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gir1.2-gtk-3.0 amd64 3.24.41-4ubuntu1.3 [245 kB]
+2026-12-11T11:55:42.8363348Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libjavascriptcoregtk-4.1-0 amd64 2.52.6-0ubuntu0.24.04.2 [8156 kB]
+2026-12-11T11:55:42.9945312Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gir1.2-javascriptcoregtk-4.1 amd64 2.52.6-0ubuntu0.24.04.2 [38.6 kB]
+2026-12-11T11:55:42.9961116Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libproxy1v5 amd64 0.5.4-4build1 [26.5 kB]
+2026-12-11T11:55:42.9976173Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking-common all 2.80.0-1build1 [6702 B]
+2026-12-11T11:55:42.9989140Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking-services amd64 2.80.0-1build1 [12.8 kB]
+2026-12-11T11:55:43.0003403Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 session-migration amd64 0.3.9build1 [9034 B]
+2026-12-11T11:55:43.0018567Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gsettings-desktop-schemas all 46.1-0ubuntu1 [35.6 kB]
+2026-12-11T11:55:43.0033312Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 glib-networking amd64 2.80.0-1build1 [64.1 kB]
+2026-12-11T11:55:43.0477165Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsoup-3.0-common all 3.4.4-5ubuntu0.11 [13.0 kB]
+2026-12-11T11:55:43.0503163Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsoup-3.0-0 amd64 3.4.4-5ubuntu0.11 [292 kB]
+2026-12-11T11:55:43.0525221Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gir1.2-soup-3.0 amd64 3.4.4-5ubuntu0.11 [22.5 kB]
+2026-12-11T11:55:43.0540995Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libcdparanoia0 amd64 3.10.2+debian-14build3 [48.5 kB]
+2026-12-11T11:55:43.0557590Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 liborc-0.4-0t64 amd64 1:0.4.38-1ubuntu0.1 [207 kB]
+2026-12-11T11:55:43.0582638Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgstreamer-plugins-base1.0-0 amd64 1.24.2-1ubuntu0.8 [864 kB]
+2026-12-11T11:55:43.0636124Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libopus0 amd64 1.4-1build1 [208 kB]
+2026-12-11T11:55:43.0659521Z Get:27 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libtheora0 amd64 1.1.1+dfsg.1-16.1build3 [211 kB]
+2026-12-11T11:55:43.0686109Z Get:28 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libvisual-0.4-0 amd64 0.4.2-2build1 [115 kB]
+2026-12-11T11:55:43.0704137Z Get:29 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libvorbisenc2 amd64 1.3.7-1build3 [80.8 kB]
+2026-12-11T11:55:43.0722236Z Get:30 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gstreamer1.0-plugins-base amd64 1.24.2-1ubuntu0.8 [722 kB]
+2026-12-11T11:55:43.0764555Z Get:31 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libaa1 amd64 1.4p5-51.1 [49.9 kB]
+2026-12-11T11:55:43.0781465Z Get:32 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libraw1394-11 amd64 2.1.2-2build3 [26.2 kB]
+2026-12-11T11:55:43.0798083Z Get:33 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libavc1394-0 amd64 0.5.4-5build3 [15.4 kB]
+2026-12-11T11:55:43.0813500Z Get:34 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libcaca0 amd64 0.99.beta20-4ubuntu0.2 [209 kB]
+2026-12-11T11:55:43.0835211Z Get:35 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libdv4t64 amd64 1.0.0-17.1build1 [63.2 kB]
+2026-12-11T11:55:43.0851961Z Get:36 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libflac12t64 amd64 1.4.3+ds-2.1ubuntu2 [197 kB]
+2026-12-11T11:55:43.0874575Z Get:37 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgstreamer-plugins-good1.0-0 amd64 1.24.2-1ubuntu1.11 [35.1 kB]
+2026-12-11T11:55:43.1316209Z Get:38 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libiec61883-0 amd64 1.2.0-6build1 [24.5 kB]
+2026-12-11T11:55:43.1331721Z Get:39 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libmp3lame0 amd64 3.100-6build1 [142 kB]
+2026-12-11T11:55:43.1352730Z Get:40 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpg123-0t64 amd64 1.32.5-1ubuntu1.1 [169 kB]
+2026-12-11T11:55:43.1375314Z Get:41 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libasyncns0 amd64 0.8-6build4 [11.3 kB]
+2026-12-11T11:55:43.1390255Z Get:42 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsndfile1 amd64 1.2.2-1ubuntu5.24.04.3 [210 kB]
+2026-12-11T11:55:43.1421128Z Get:43 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpulse0 amd64 1:16.1+dfsg1-2ubuntu10.1 [292 kB]
+2026-12-11T11:55:43.1449397Z Get:44 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libspeex1 amd64 1.2.1-2ubuntu2.24.04.2 [59.8 kB]
+2026-12-11T11:55:43.1466071Z Get:45 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libshout3 amd64 2.4.6-1build2 [50.3 kB]
+2026-12-11T11:55:43.1482228Z Get:46 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libtag1v5-vanilla amd64 1.13.1-1ubuntu0.1 [326 kB]
+2026-12-11T11:55:43.1514539Z Get:47 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libtag1v5 amd64 1.13.1-1ubuntu0.1 [11.7 kB]
+2026-12-11T11:55:43.1528484Z Get:48 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libtwolame0 amd64 0.4.0-2build3 [52.3 kB]
+2026-12-11T11:55:43.1544833Z Get:49 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libv4lconvert0t64 amd64 1.26.1-4build3 [87.6 kB]
+2026-12-11T11:55:43.1576200Z Get:50 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libv4l-0t64 amd64 1.26.1-4build3 [46.9 kB]
+2026-12-11T11:55:43.1591669Z Get:51 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libvpx9 amd64 1.14.0-1ubuntu2.3 [1143 kB]
+2026-12-11T11:55:43.1656758Z Get:52 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libwavpack1 amd64 5.6.0-1build1 [84.6 kB]
+2026-12-11T11:55:43.1675389Z Get:53 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gstreamer1.0-plugins-good amd64 1.24.2-1ubuntu1.11 [2236 kB]
+2026-12-11T11:55:43.1788372Z Get:54 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libgles2 amd64 1.7.0-1build1 [17.1 kB]
+2026-12-11T11:55:43.1804041Z Get:55 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 xdg-dbus-proxy amd64 0.1.5-1ubuntu0.2 [26.4 kB]
+2026-12-11T11:55:43.1818945Z Get:56 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libegl-mesa0 amd64 25.2.8-0ubuntu0.24.04.5 [117 kB]
+2026-12-11T11:55:43.2275816Z Get:57 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libegl1 amd64 1.7.0-1build1 [28.7 kB]
+2026-12-11T11:55:43.2292670Z Get:58 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgstreamer-gl1.0-0 amd64 1.24.2-1ubuntu0.8 [215 kB]
+2026-12-11T11:55:43.2323104Z Get:59 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libharfbuzz-icu0 amd64 8.3.0-2ubuntu0.1 [13.3 kB]
+2026-12-11T11:55:43.2338677Z Get:60 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libhyphen0 amd64 2.8.8-7build3 [26.5 kB]
+2026-12-11T11:55:43.2353914Z Get:61 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libmanette-0.2-0 amd64 0.2.7-1build2 [30.6 kB]
+2026-12-11T11:55:43.2368316Z Get:62 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libsecret-common all 0.21.4-1build3 [4962 B]
+2026-12-11T11:55:43.2382967Z Get:63 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libsecret-1-0 amd64 0.21.4-1build3 [116 kB]
+2026-12-11T11:55:43.2402291Z Get:64 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libwayland-server0 amd64 1.22.0-2.1build1 [33.9 kB]
+2026-12-11T11:55:43.2419911Z Get:65 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libwebkit2gtk-4.1-0 amd64 2.52.6-0ubuntu0.24.04.2 [25.5 MB]
+2026-12-11T11:55:43.8130817Z Get:66 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gir1.2-webkit2-4.1 amd64 2.52.6-0ubuntu0.24.04.2 [105 kB]
+2026-12-11T11:55:43.8151150Z Get:67 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libimagequant0 amd64 2.18.0-1build1 [36.3 kB]
+2026-12-11T11:55:43.8166542Z Get:68 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libraqm0 amd64 0.10.1-1build1 [15.0 kB]
+2026-12-11T11:55:43.8181504Z Get:69 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 python3-iniconfig all 1.1.1-2 [6024 B]
+2026-12-11T11:55:43.8195065Z Get:70 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-pil amd64 10.2.0-1ubuntu1.5 [456 kB]
+2026-12-11T11:55:43.8231247Z Get:71 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 python3-pluggy all 1.4.0-1 [20.4 kB]
+2026-12-11T11:55:43.8245802Z Get:72 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 python3-pytest all 7.4.4-1 [305 kB]
+2026-12-11T11:55:44.0487386Z Fetched 44.8 MB in 1s (38.6 MB/s)
+2026-12-11T11:55:44.0659083Z Selecting previously unselected package bubblewrap.
+2026-12-11T11:55:44.0835069Z (Reading database ... 
+2026-12-11T11:55:44.0835461Z (Reading database ... 5%
+2026-12-11T11:55:44.0835666Z (Reading database ... 10%
+2026-12-11T11:55:44.0835857Z (Reading database ... 15%
+2026-12-11T11:55:44.0836045Z (Reading database ... 20%
+2026-12-11T11:55:44.0836233Z (Reading database ... 25%
+2026-12-11T11:55:44.0836746Z (Reading database ... 30%
+2026-12-11T11:55:44.0836935Z (Reading database ... 35%
+2026-12-11T11:55:44.0837120Z (Reading database ... 40%
+2026-12-11T11:55:44.0837302Z (Reading database ... 45%
+2026-12-11T11:55:44.0837489Z (Reading database ... 50%
+2026-12-11T11:55:44.0865874Z (Reading database ... 55%
+2026-12-11T11:55:44.2055320Z (Reading database ... 60%
+2026-12-11T11:55:44.3605545Z (Reading database ... 65%
+2026-12-11T11:55:44.5020738Z (Reading database ... 70%
+2026-12-11T11:55:44.7501082Z (Reading database ... 75%
+2026-12-11T11:55:44.9114588Z (Reading database ... 80%
+2026-12-11T11:55:45.0592165Z (Reading database ... 85%
+2026-12-11T11:55:45.2562869Z (Reading database ... 90%
+2026-12-11T11:55:45.3590841Z (Reading database ... 95%
+2026-12-11T11:55:45.3591052Z (Reading database ... 100%
+2026-12-11T11:55:45.3591241Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-11T11:55:45.3624978Z Preparing to unpack .../00-bubblewrap_0.9.0-1ubuntu0.3_amd64.deb ...
+2026-12-11T11:55:45.3717049Z Unpacking bubblewrap (0.9.0-1ubuntu0.3) ...
+2026-12-11T11:55:45.3970877Z Selecting previously unselected package gir1.2-atk-1.0:amd64.
+2026-12-11T11:55:45.4071696Z Preparing to unpack .../01-gir1.2-atk-1.0_2.52.0-1build1_amd64.deb ...
+2026-12-11T11:55:45.4077594Z Unpacking gir1.2-atk-1.0:amd64 (2.52.0-1build1) ...
+2026-12-11T11:55:45.4417288Z Selecting previously unselected package gir1.2-freedesktop:amd64.
+2026-12-11T11:55:45.4516137Z Preparing to unpack .../02-gir1.2-freedesktop_1.80.1-1_amd64.deb ...
+2026-12-11T11:55:45.4521431Z Unpacking gir1.2-freedesktop:amd64 (1.80.1-1) ...
+2026-12-11T11:55:45.4712628Z Selecting previously unselected package gir1.2-gdkpixbuf-2.0:amd64.
+2026-12-11T11:55:45.4810720Z Preparing to unpack .../03-gir1.2-gdkpixbuf-2.0_2.42.10+dfsg-3ubuntu3.3_amd64.deb ...
+2026-12-11T11:55:45.4815884Z Unpacking gir1.2-gdkpixbuf-2.0:amd64 (2.42.10+dfsg-3ubuntu3.3) ...
+2026-12-11T11:55:45.5104708Z Preparing to unpack .../04-libharfbuzz0b_8.3.0-2ubuntu0.1_amd64.deb ...
+2026-12-11T11:55:45.5128084Z Unpacking libharfbuzz0b:amd64 (8.3.0-2ubuntu0.1) over (8.3.0-2build2) ...
+2026-12-11T11:55:45.5365156Z Selecting previously unselected package libharfbuzz-gobject0:amd64.
+2026-12-11T11:55:45.5463633Z Preparing to unpack .../05-libharfbuzz-gobject0_8.3.0-2ubuntu0.1_amd64.deb ...
+2026-12-11T11:55:45.5469373Z Unpacking libharfbuzz-gobject0:amd64 (8.3.0-2ubuntu0.1) ...
+2026-12-11T11:55:45.5717381Z Selecting previously unselected package gir1.2-harfbuzz-0.0:amd64.
+2026-12-11T11:55:45.5818042Z Preparing to unpack .../06-gir1.2-harfbuzz-0.0_8.3.0-2ubuntu0.1_amd64.deb ...
+2026-12-11T11:55:45.5824372Z Unpacking gir1.2-harfbuzz-0.0:amd64 (8.3.0-2ubuntu0.1) ...
+2026-12-11T11:55:45.6015617Z Selecting previously unselected package libpangoxft-1.0-0:amd64.
+2026-12-11T11:55:45.6114736Z Preparing to unpack .../07-libpangoxft-1.0-0_1.52.1+ds-1build1_amd64.deb ...
+2026-12-11T11:55:45.6120044Z Unpacking libpangoxft-1.0-0:amd64 (1.52.1+ds-1build1) ...
+2026-12-11T11:55:45.6438607Z Selecting previously unselected package gir1.2-pango-1.0:amd64.
+2026-12-11T11:55:45.6536464Z Preparing to unpack .../08-gir1.2-pango-1.0_1.52.1+ds-1build1_amd64.deb ...
+2026-12-11T11:55:45.6542353Z Unpacking gir1.2-pango-1.0:amd64 (1.52.1+ds-1build1) ...
+2026-12-11T11:55:45.6723625Z Selecting previously unselected package gir1.2-gtk-3.0:amd64.
+2026-12-11T11:55:45.6822125Z Preparing to unpack .../09-gir1.2-gtk-3.0_3.24.41-4ubuntu1.3_amd64.deb ...
+2026-12-11T11:55:45.6827345Z Unpacking gir1.2-gtk-3.0:amd64 (3.24.41-4ubuntu1.3) ...
+2026-12-11T11:55:45.7040032Z Selecting previously unselected package libjavascriptcoregtk-4.1-0:amd64.
+2026-12-11T11:55:45.7139379Z Preparing to unpack .../10-libjavascriptcoregtk-4.1-0_2.52.6-0ubuntu0.24.04.2_amd64.deb ...
+2026-12-11T11:55:45.7145538Z Unpacking libjavascriptcoregtk-4.1-0:amd64 (2.52.6-0ubuntu0.24.04.2) ...
+2026-12-11T11:55:45.9660576Z Selecting previously unselected package gir1.2-javascriptcoregtk-4.1:amd64.
+2026-12-11T11:55:45.9767324Z Preparing to unpack .../11-gir1.2-javascriptcoregtk-4.1_2.52.6-0ubuntu0.24.04.2_amd64.deb ...
+2026-12-11T11:55:45.9772190Z Unpacking gir1.2-javascriptcoregtk-4.1:amd64 (2.52.6-0ubuntu0.24.04.2) ...
+2026-12-11T11:55:45.9966122Z Selecting previously unselected package libproxy1v5:amd64.
+2026-12-11T11:55:46.0070809Z Preparing to unpack .../12-libproxy1v5_0.5.4-4build1_amd64.deb ...
+2026-12-11T11:55:46.0077075Z Unpacking libproxy1v5:amd64 (0.5.4-4build1) ...
+2026-12-11T11:55:46.0265635Z Selecting previously unselected package glib-networking-common.
+2026-12-11T11:55:46.0367300Z Preparing to unpack .../13-glib-networking-common_2.80.0-1build1_all.deb ...
+2026-12-11T11:55:46.0372091Z Unpacking glib-networking-common (2.80.0-1build1) ...
+2026-12-11T11:55:46.0544035Z Selecting previously unselected package glib-networking-services.
+2026-12-11T11:55:46.0644966Z Preparing to unpack .../14-glib-networking-services_2.80.0-1build1_amd64.deb ...
+2026-12-11T11:55:46.0650403Z Unpacking glib-networking-services (2.80.0-1build1) ...
+2026-12-11T11:55:46.0842258Z Selecting previously unselected package session-migration.
+2026-12-11T11:55:46.0941887Z Preparing to unpack .../15-session-migration_0.3.9build1_amd64.deb ...
+2026-12-11T11:55:46.0948442Z Unpacking session-migration (0.3.9build1) ...
+2026-12-11T11:55:46.1138116Z Selecting previously unselected package gsettings-desktop-schemas.
+2026-12-11T11:55:46.1238449Z Preparing to unpack .../16-gsettings-desktop-schemas_46.1-0ubuntu1_all.deb ...
+2026-12-11T11:55:46.1243714Z Unpacking gsettings-desktop-schemas (46.1-0ubuntu1) ...
+2026-12-11T11:55:46.1689595Z Selecting previously unselected package glib-networking:amd64.
+2026-12-11T11:55:46.1789734Z Preparing to unpack .../17-glib-networking_2.80.0-1build1_amd64.deb ...
+2026-12-11T11:55:46.1795876Z Unpacking glib-networking:amd64 (2.80.0-1build1) ...
+2026-12-11T11:55:46.1982785Z Selecting previously unselected package libsoup-3.0-common.
+2026-12-11T11:55:46.2082044Z Preparing to unpack .../18-libsoup-3.0-common_3.4.4-5ubuntu0.11_all.deb ...
+2026-12-11T11:55:46.2087466Z Unpacking libsoup-3.0-common (3.4.4-5ubuntu0.11) ...
+2026-12-11T11:55:46.2267339Z Selecting previously unselected package libsoup-3.0-0:amd64.
+2026-12-11T11:55:46.2364989Z Preparing to unpack .../19-libsoup-3.0-0_3.4.4-5ubuntu0.11_amd64.deb ...
+2026-12-11T11:55:46.2370902Z Unpacking libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...
+2026-12-11T11:55:46.2583073Z Selecting previously unselected package gir1.2-soup-3.0:amd64.
+2026-12-11T11:55:46.2680671Z Preparing to unpack .../20-gir1.2-soup-3.0_3.4.4-5ubuntu0.11_amd64.deb ...
+2026-12-11T11:55:46.2685959Z Unpacking gir1.2-soup-3.0:amd64 (3.4.4-5ubuntu0.11) ...
+2026-12-11T11:55:46.2865140Z Selecting previously unselected package libcdparanoia0:amd64.
+2026-12-11T11:55:46.2962881Z Preparing to unpack .../21-libcdparanoia0_3.10.2+debian-14build3_amd64.deb ...
+2026-12-11T11:55:46.2968526Z Unpacking libcdparanoia0:amd64 (3.10.2+debian-14build3) ...
+2026-12-11T11:55:46.3159359Z Selecting previously unselected package liborc-0.4-0t64:amd64.
+2026-12-11T11:55:46.3256550Z Preparing to unpack .../22-liborc-0.4-0t64_1%3a0.4.38-1ubuntu0.1_amd64.deb ...
+2026-12-11T11:55:46.3262234Z Unpacking liborc-0.4-0t64:amd64 (1:0.4.38-1ubuntu0.1) ...
+2026-12-11T11:55:46.3651416Z Selecting previously unselected package libgstreamer-plugins-base1.0-0:amd64.
+2026-12-11T11:55:46.3751046Z Preparing to unpack .../23-libgstreamer-plugins-base1.0-0_1.24.2-1ubuntu0.8_amd64.deb ...
+2026-12-11T11:55:46.3756849Z Unpacking libgstreamer-plugins-base1.0-0:amd64 (1.24.2-1ubuntu0.8) ...
+2026-12-11T11:55:46.4046196Z Selecting previously unselected package libopus0:amd64.
+2026-12-11T11:55:46.4145948Z Preparing to unpack .../24-libopus0_1.4-1build1_amd64.deb ...
+2026-12-11T11:55:46.4151718Z Unpacking libopus0:amd64 (1.4-1build1) ...
+2026-12-11T11:55:46.4349759Z Selecting previously unselected package libtheora0:amd64.
+2026-12-11T11:55:46.4448251Z Preparing to unpack .../25-libtheora0_1.1.1+dfsg.1-16.1build3_amd64.deb ...
+2026-12-11T11:55:46.4453856Z Unpacking libtheora0:amd64 (1.1.1+dfsg.1-16.1build3) ...
+2026-12-11T11:55:46.4655074Z Selecting previously unselected package libvisual-0.4-0:amd64.
+2026-12-11T11:55:46.4753829Z Preparing to unpack .../26-libvisual-0.4-0_0.4.2-2build1_amd64.deb ...
+2026-12-11T11:55:46.4759143Z Unpacking libvisual-0.4-0:amd64 (0.4.2-2build1) ...
+2026-12-11T11:55:46.4956926Z Selecting previously unselected package libvorbisenc2:amd64.
+2026-12-11T11:55:46.5054287Z Preparing to unpack .../27-libvorbisenc2_1.3.7-1build3_amd64.deb ...
+2026-12-11T11:55:46.5059681Z Unpacking libvorbisenc2:amd64 (1.3.7-1build3) ...
+2026-12-11T11:55:46.5251154Z Selecting previously unselected package gstreamer1.0-plugins-base:amd64.
+2026-12-11T11:55:46.5349256Z Preparing to unpack .../28-gstreamer1.0-plugins-base_1.24.2-1ubuntu0.8_amd64.deb ...
+2026-12-11T11:55:46.5354583Z Unpacking gstreamer1.0-plugins-base:amd64 (1.24.2-1ubuntu0.8) ...
+2026-12-11T11:55:46.5773966Z Selecting previously unselected package libaa1:amd64.
+2026-12-11T11:55:46.5874352Z Preparing to unpack .../29-libaa1_1.4p5-51.1_amd64.deb ...
+2026-12-11T11:55:46.5880746Z Unpacking libaa1:amd64 (1.4p5-51.1) ...
+2026-12-11T11:55:46.6069426Z Selecting previously unselected package libraw1394-11:amd64.
+2026-12-11T11:55:46.6169186Z Preparing to unpack .../30-libraw1394-11_2.1.2-2build3_amd64.deb ...
+2026-12-11T11:55:46.6174738Z Unpacking libraw1394-11:amd64 (2.1.2-2build3) ...
+2026-12-11T11:55:46.6360285Z Selecting previously unselected package libavc1394-0:amd64.
+2026-12-11T11:55:46.6457994Z Preparing to unpack .../31-libavc1394-0_0.5.4-5build3_amd64.deb ...
+2026-12-11T11:55:46.6463783Z Unpacking libavc1394-0:amd64 (0.5.4-5build3) ...
+2026-12-11T11:55:46.6648230Z Selecting previously unselected package libcaca0:amd64.
+2026-12-11T11:55:46.6744457Z Preparing to unpack .../32-libcaca0_0.99.beta20-4ubuntu0.2_amd64.deb ...
+2026-12-11T11:55:46.6750221Z Unpacking libcaca0:amd64 (0.99.beta20-4ubuntu0.2) ...
+2026-12-11T11:55:46.6959008Z Selecting previously unselected package libdv4t64:amd64.
+2026-12-11T11:55:46.7054774Z Preparing to unpack .../33-libdv4t64_1.0.0-17.1build1_amd64.deb ...
+2026-12-11T11:55:46.7060485Z Unpacking libdv4t64:amd64 (1.0.0-17.1build1) ...
+2026-12-11T11:55:46.7258478Z Selecting previously unselected package libflac12t64:amd64.
+2026-12-11T11:55:46.7355692Z Preparing to unpack .../34-libflac12t64_1.4.3+ds-2.1ubuntu2_amd64.deb ...
+2026-12-11T11:55:46.7361689Z Unpacking libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+2026-12-11T11:55:46.7722924Z Selecting previously unselected package libgstreamer-plugins-good1.0-0:amd64.
+2026-12-11T11:55:46.7818797Z Preparing to unpack .../35-libgstreamer-plugins-good1.0-0_1.24.2-1ubuntu1.11_amd64.deb ...
+2026-12-11T11:55:46.7824383Z Unpacking libgstreamer-plugins-good1.0-0:amd64 (1.24.2-1ubuntu1.11) ...
+2026-12-11T11:55:46.8016926Z Selecting previously unselected package libiec61883-0:amd64.
+2026-12-11T11:55:46.8113152Z Preparing to unpack .../36-libiec61883-0_1.2.0-6build1_amd64.deb ...
+2026-12-11T11:55:46.8118732Z Unpacking libiec61883-0:amd64 (1.2.0-6build1) ...
+2026-12-11T11:55:46.8306610Z Selecting previously unselected package libmp3lame0:amd64.
+2026-12-11T11:55:46.8404833Z Preparing to unpack .../37-libmp3lame0_3.100-6build1_amd64.deb ...
+2026-12-11T11:55:46.8410795Z Unpacking libmp3lame0:amd64 (3.100-6build1) ...
+2026-12-11T11:55:46.8606784Z Selecting previously unselected package libmpg123-0t64:amd64.
+2026-12-11T11:55:46.8703235Z Preparing to unpack .../38-libmpg123-0t64_1.32.5-1ubuntu1.1_amd64.deb ...
+2026-12-11T11:55:46.8709306Z Unpacking libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+2026-12-11T11:55:46.8906929Z Selecting previously unselected package libasyncns0:amd64.
+2026-12-11T11:55:46.9002465Z Preparing to unpack .../39-libasyncns0_0.8-6build4_amd64.deb ...
+2026-12-11T11:55:46.9008449Z Unpacking libasyncns0:amd64 (0.8-6build4) ...
+2026-12-11T11:55:46.9191775Z Selecting previously unselected package libsndfile1:amd64.
+2026-12-11T11:55:46.9287190Z Preparing to unpack .../40-libsndfile1_1.2.2-1ubuntu5.24.04.3_amd64.deb ...
+2026-12-11T11:55:46.9293078Z Unpacking libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...
+2026-12-11T11:55:46.9633294Z Selecting previously unselected package libpulse0:amd64.
+2026-12-11T11:55:46.9728464Z Preparing to unpack .../41-libpulse0_1%3a16.1+dfsg1-2ubuntu10.1_amd64.deb ...
+2026-12-11T11:55:46.9789615Z Unpacking libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+2026-12-11T11:55:47.0000360Z Selecting previously unselected package libspeex1:amd64.
+2026-12-11T11:55:47.0098676Z Preparing to unpack .../42-libspeex1_1.2.1-2ubuntu2.24.04.2_amd64.deb ...
+2026-12-11T11:55:47.0104394Z Unpacking libspeex1:amd64 (1.2.1-2ubuntu2.24.04.2) ...
+2026-12-11T11:55:47.0294791Z Selecting previously unselected package libshout3:amd64.
+2026-12-11T11:55:47.0392448Z Preparing to unpack .../43-libshout3_2.4.6-1build2_amd64.deb ...
+2026-12-11T11:55:47.0398028Z Unpacking libshout3:amd64 (2.4.6-1build2) ...
+2026-12-11T11:55:47.0588500Z Selecting previously unselected package libtag1v5-vanilla:amd64.
+2026-12-11T11:55:47.0686597Z Preparing to unpack .../44-libtag1v5-vanilla_1.13.1-1ubuntu0.1_amd64.deb ...
+2026-12-11T11:55:47.0692376Z Unpacking libtag1v5-vanilla:amd64 (1.13.1-1ubuntu0.1) ...
+2026-12-11T11:55:47.0900777Z Selecting previously unselected package libtag1v5:amd64.
+2026-12-11T11:55:47.1001327Z Preparing to unpack .../45-libtag1v5_1.13.1-1ubuntu0.1_amd64.deb ...
+2026-12-11T11:55:47.1007284Z Unpacking libtag1v5:amd64 (1.13.1-1ubuntu0.1) ...
+2026-12-11T11:55:47.1195466Z Selecting previously unselected package libtwolame0:amd64.
+2026-12-11T11:55:47.1295370Z Preparing to unpack .../46-libtwolame0_0.4.0-2build3_amd64.deb ...
+2026-12-11T11:55:47.1301236Z Unpacking libtwolame0:amd64 (0.4.0-2build3) ...
+2026-12-11T11:55:47.1638862Z Selecting previously unselected package libv4lconvert0t64:amd64.
+2026-12-11T11:55:47.1737279Z Preparing to unpack .../47-libv4lconvert0t64_1.26.1-4build3_amd64.deb ...
+2026-12-11T11:55:47.1742993Z Unpacking libv4lconvert0t64:amd64 (1.26.1-4build3) ...
+2026-12-11T11:55:47.1939447Z Selecting previously unselected package libv4l-0t64:amd64.
+2026-12-11T11:55:47.2036988Z Preparing to unpack .../48-libv4l-0t64_1.26.1-4build3_amd64.deb ...
+2026-12-11T11:55:47.2042763Z Unpacking libv4l-0t64:amd64 (1.26.1-4build3) ...
+2026-12-11T11:55:47.2240211Z Selecting previously unselected package libvpx9:amd64.
+2026-12-11T11:55:47.2337924Z Preparing to unpack .../49-libvpx9_1.14.0-1ubuntu2.3_amd64.deb ...
+2026-12-11T11:55:47.2344245Z Unpacking libvpx9:amd64 (1.14.0-1ubuntu2.3) ...
+2026-12-11T11:55:47.2658053Z Selecting previously unselected package libwavpack1:amd64.
+2026-12-11T11:55:47.2760891Z Preparing to unpack .../50-libwavpack1_5.6.0-1build1_amd64.deb ...
+2026-12-11T11:55:47.2767646Z Unpacking libwavpack1:amd64 (5.6.0-1build1) ...
+2026-12-11T11:55:47.2960245Z Selecting previously unselected package gstreamer1.0-plugins-good:amd64.
+2026-12-11T11:55:47.3061029Z Preparing to unpack .../51-gstreamer1.0-plugins-good_1.24.2-1ubuntu1.11_amd64.deb ...
+2026-12-11T11:55:47.3067525Z Unpacking gstreamer1.0-plugins-good:amd64 (1.24.2-1ubuntu1.11) ...
+2026-12-11T11:55:47.3922816Z Selecting previously unselected package libgles2:amd64.
+2026-12-11T11:55:47.4028375Z Preparing to unpack .../52-libgles2_1.7.0-1build1_amd64.deb ...
+2026-12-11T11:55:47.4034296Z Unpacking libgles2:amd64 (1.7.0-1build1) ...
+2026-12-11T11:55:47.4221638Z Selecting previously unselected package xdg-dbus-proxy.
+2026-12-11T11:55:47.4325179Z Preparing to unpack .../53-xdg-dbus-proxy_0.1.5-1ubuntu0.2_amd64.deb ...
+2026-12-11T11:55:47.4330438Z Unpacking xdg-dbus-proxy (0.1.5-1ubuntu0.2) ...
+2026-12-11T11:55:47.4522332Z Selecting previously unselected package libegl-mesa0:amd64.
+2026-12-11T11:55:47.4623773Z Preparing to unpack .../54-libegl-mesa0_25.2.8-0ubuntu0.24.04.5_amd64.deb ...
+2026-12-11T11:55:47.4629855Z Unpacking libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2026-12-11T11:55:47.4830146Z Selecting previously unselected package libegl1:amd64.
+2026-12-11T11:55:47.4931510Z Preparing to unpack .../55-libegl1_1.7.0-1build1_amd64.deb ...
+2026-12-11T11:55:47.4938182Z Unpacking libegl1:amd64 (1.7.0-1build1) ...
+2026-12-11T11:55:47.5129804Z Selecting previously unselected package libgstreamer-gl1.0-0:amd64.
+2026-12-11T11:55:47.5229538Z Preparing to unpack .../56-libgstreamer-gl1.0-0_1.24.2-1ubuntu0.8_amd64.deb ...
+2026-12-11T11:55:47.5234601Z Unpacking libgstreamer-gl1.0-0:amd64 (1.24.2-1ubuntu0.8) ...
+2026-12-11T11:55:47.5437312Z Selecting previously unselected package libharfbuzz-icu0:amd64.
+2026-12-11T11:55:47.5536293Z Preparing to unpack .../57-libharfbuzz-icu0_8.3.0-2ubuntu0.1_amd64.deb ...
+2026-12-11T11:55:47.5713856Z Unpacking libharfbuzz-icu0:amd64 (8.3.0-2ubuntu0.1) ...
+2026-12-11T11:55:47.5901631Z Selecting previously unselected package libhyphen0:amd64.
+2026-12-11T11:55:47.6000148Z Preparing to unpack .../58-libhyphen0_2.8.8-7build3_amd64.deb ...
+2026-12-11T11:55:47.6006281Z Unpacking libhyphen0:amd64 (2.8.8-7build3) ...
+2026-12-11T11:55:47.6198221Z Selecting previously unselected package libmanette-0.2-0:amd64.
+2026-12-11T11:55:47.6297706Z Preparing to unpack .../59-libmanette-0.2-0_0.2.7-1build2_amd64.deb ...
+2026-12-11T11:55:47.6303575Z Unpacking libmanette-0.2-0:amd64 (0.2.7-1build2) ...
+2026-12-11T11:55:47.6486350Z Selecting previously unselected package libsecret-common.
+2026-12-11T11:55:47.6584430Z Preparing to unpack .../60-libsecret-common_0.21.4-1build3_all.deb ...
+2026-12-11T11:55:47.6590102Z Unpacking libsecret-common (0.21.4-1build3) ...
+2026-12-11T11:55:47.6773053Z Selecting previously unselected package libsecret-1-0:amd64.
+2026-12-11T11:55:47.6870765Z Preparing to unpack .../61-libsecret-1-0_0.21.4-1build3_amd64.deb ...
+2026-12-11T11:55:47.6876406Z Unpacking libsecret-1-0:amd64 (0.21.4-1build3) ...
+2026-12-11T11:55:47.7071778Z Selecting previously unselected package libwayland-server0:amd64.
+2026-12-11T11:55:47.7169821Z Preparing to unpack .../62-libwayland-server0_1.22.0-2.1build1_amd64.deb ...
+2026-12-11T11:55:47.7176183Z Unpacking libwayland-server0:amd64 (1.22.0-2.1build1) ...
+2026-12-11T11:55:47.7370443Z Selecting previously unselected package libwebkit2gtk-4.1-0:amd64.
+2026-12-11T11:55:47.7470006Z Preparing to unpack .../63-libwebkit2gtk-4.1-0_2.52.6-0ubuntu0.24.04.2_amd64.deb ...
+2026-12-11T11:55:47.7476174Z Unpacking libwebkit2gtk-4.1-0:amd64 (2.52.6-0ubuntu0.24.04.2) ...
+2026-12-11T11:55:48.4869565Z Selecting previously unselected package gir1.2-webkit2-4.1:amd64.
+2026-12-11T11:55:48.4975646Z Preparing to unpack .../64-gir1.2-webkit2-4.1_2.52.6-0ubuntu0.24.04.2_amd64.deb ...
+2026-12-11T11:55:48.4980786Z Unpacking gir1.2-webkit2-4.1:amd64 (2.52.6-0ubuntu0.24.04.2) ...
+2026-12-11T11:55:48.5185556Z Selecting previously unselected package libimagequant0:amd64.
+2026-12-11T11:55:48.5288604Z Preparing to unpack .../65-libimagequant0_2.18.0-1build1_amd64.deb ...
+2026-12-11T11:55:48.5294768Z Unpacking libimagequant0:amd64 (2.18.0-1build1) ...
+2026-12-11T11:55:48.5487501Z Selecting previously unselected package libraqm0:amd64.
+2026-12-11T11:55:48.5588034Z Preparing to unpack .../66-libraqm0_0.10.1-1build1_amd64.deb ...
+2026-12-11T11:55:48.5593694Z Unpacking libraqm0:amd64 (0.10.1-1build1) ...
+2026-12-11T11:55:48.5776106Z Selecting previously unselected package python3-iniconfig.
+2026-12-11T11:55:48.5887280Z Preparing to unpack .../67-python3-iniconfig_1.1.1-2_all.deb ...
+2026-12-11T11:55:48.5892706Z Unpacking python3-iniconfig (1.1.1-2) ...
+2026-12-11T11:55:48.6275265Z Selecting previously unselected package python3-pil:amd64.
+2026-12-11T11:55:48.6376037Z Preparing to unpack .../68-python3-pil_10.2.0-1ubuntu1.5_amd64.deb ...
+2026-12-11T11:55:48.6381911Z Unpacking python3-pil:amd64 (10.2.0-1ubuntu1.5) ...
+2026-12-11T11:55:48.6752856Z Selecting previously unselected package python3-pluggy.
+2026-12-11T11:55:48.6854906Z Preparing to unpack .../69-python3-pluggy_1.4.0-1_all.deb ...
+2026-12-11T11:55:48.6861926Z Unpacking python3-pluggy (1.4.0-1) ...
+2026-12-11T11:55:48.7066591Z Selecting previously unselected package python3-pytest.
+2026-12-11T11:55:48.7166855Z Preparing to unpack .../70-python3-pytest_7.4.4-1_all.deb ...
+2026-12-11T11:55:48.7172684Z Unpacking python3-pytest (7.4.4-1) ...
+2026-12-11T11:55:48.7803402Z Setting up bubblewrap (0.9.0-1ubuntu0.3) ...
+2026-12-11T11:55:48.7838755Z Setting up python3-iniconfig (1.1.1-2) ...
+2026-12-11T11:55:48.8971766Z Setting up libcdparanoia0:amd64 (3.10.2+debian-14build3) ...
+2026-12-11T11:55:48.8986796Z Setting up libwayland-server0:amd64 (1.22.0-2.1build1) ...
+2026-12-11T11:55:48.9001212Z Setting up session-migration (0.3.9build1) ...
+2026-12-11T11:55:48.9826337Z Created symlink /etc/systemd/user/graphical-session-pre.target.wants/session-migration.service → /usr/lib/systemd/user/session-migration.service.
+2026-12-11T11:55:48.9826837Z 
+2026-12-11T11:55:48.9848214Z Setting up libraw1394-11:amd64 (2.1.2-2build3) ...
+2026-12-11T11:55:48.9865066Z Setting up libproxy1v5:amd64 (0.5.4-4build1) ...
+2026-12-11T11:55:48.9880349Z Setting up gir1.2-freedesktop:amd64 (1.80.1-1) ...
+2026-12-11T11:55:48.9894733Z Setting up libtag1v5-vanilla:amd64 (1.13.1-1ubuntu0.1) ...
+2026-12-11T11:55:48.9909691Z Setting up libspeex1:amd64 (1.2.1-2ubuntu2.24.04.2) ...
+2026-12-11T11:55:48.9924213Z Setting up libcaca0:amd64 (0.99.beta20-4ubuntu0.2) ...
+2026-12-11T11:55:48.9940646Z Setting up libv4lconvert0t64:amd64 (1.26.1-4build3) ...
+2026-12-11T11:55:48.9955838Z Setting up libpangoxft-1.0-0:amd64 (1.52.1+ds-1build1) ...
+2026-12-11T11:55:48.9970234Z Setting up libtwolame0:amd64 (0.4.0-2build3) ...
+2026-12-11T11:55:48.9985275Z Setting up gir1.2-gdkpixbuf-2.0:amd64 (2.42.10+dfsg-3ubuntu3.3) ...
+2026-12-11T11:55:48.9999093Z Setting up libhyphen0:amd64 (2.8.8-7build3) ...
+2026-12-11T11:55:49.0013447Z Setting up libvisual-0.4-0:amd64 (0.4.2-2build1) ...
+2026-12-11T11:55:49.0028895Z Setting up gir1.2-atk-1.0:amd64 (2.52.0-1build1) ...
+2026-12-11T11:55:49.0046231Z Setting up libmanette-0.2-0:amd64 (0.2.7-1build2) ...
+2026-12-11T11:55:49.0061350Z Setting up libsoup-3.0-common (3.4.4-5ubuntu0.11) ...
+2026-12-11T11:55:49.0075739Z Setting up libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+2026-12-11T11:55:49.0250125Z Setting up liborc-0.4-0t64:amd64 (1:0.4.38-1ubuntu0.1) ...
+2026-12-11T11:55:49.0342808Z Setting up libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2026-12-11T11:55:49.0356175Z Setting up libjavascriptcoregtk-4.1-0:amd64 (2.52.6-0ubuntu0.24.04.2) ...
+2026-12-11T11:55:49.0368787Z Setting up libgles2:amd64 (1.7.0-1build1) ...
+2026-12-11T11:55:49.0381516Z Setting up libopus0:amd64 (1.4-1build1) ...
+2026-12-11T11:55:49.0394212Z Setting up libimagequant0:amd64 (2.18.0-1build1) ...
+2026-12-11T11:55:49.0446577Z Setting up libdv4t64:amd64 (1.0.0-17.1build1) ...
+2026-12-11T11:55:49.0458835Z Setting up python3-pluggy (1.4.0-1) ...
+2026-12-11T11:55:49.1168346Z Setting up libv4l-0t64:amd64 (1.26.1-4build3) ...
+2026-12-11T11:55:49.1181731Z Setting up xdg-dbus-proxy (0.1.5-1ubuntu0.2) ...
+2026-12-11T11:55:49.1194377Z Setting up libvpx9:amd64 (1.14.0-1ubuntu2.3) ...
+2026-12-11T11:55:49.1206704Z Setting up libtag1v5:amd64 (1.13.1-1ubuntu0.1) ...
+2026-12-11T11:55:49.1218956Z Setting up libasyncns0:amd64 (0.8-6build4) ...
+2026-12-11T11:55:49.1232442Z Setting up libwavpack1:amd64 (5.6.0-1build1) ...
+2026-12-11T11:55:49.1246175Z Setting up libtheora0:amd64 (1.1.1+dfsg.1-16.1build3) ...
+2026-12-11T11:55:49.1258838Z Setting up libegl1:amd64 (1.7.0-1build1) ...
+2026-12-11T11:55:49.1275584Z Setting up libharfbuzz0b:amd64 (8.3.0-2ubuntu0.1) ...
+2026-12-11T11:55:49.1287800Z Setting up libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+2026-12-11T11:55:49.1302120Z Setting up glib-networking-common (2.80.0-1build1) ...
+2026-12-11T11:55:49.1315239Z Setting up libsecret-common (0.21.4-1build3) ...
+2026-12-11T11:55:49.1329358Z Setting up libmp3lame0:amd64 (3.100-6build1) ...
+2026-12-11T11:55:49.1342088Z Setting up libvorbisenc2:amd64 (1.3.7-1build3) ...
+2026-12-11T11:55:49.1356900Z Setting up libaa1:amd64 (1.4p5-51.1) ...
+2026-12-11T11:55:49.1371648Z Setting up libiec61883-0:amd64 (1.2.0-6build1) ...
+2026-12-11T11:55:49.1384521Z Setting up libavc1394-0:amd64 (0.5.4-5build3) ...
+2026-12-11T11:55:49.1397116Z Setting up gsettings-desktop-schemas (46.1-0ubuntu1) ...
+2026-12-11T11:55:49.1412395Z Setting up glib-networking-services (2.80.0-1build1) ...
+2026-12-11T11:55:49.1429205Z Setting up libharfbuzz-icu0:amd64 (8.3.0-2ubuntu0.1) ...
+2026-12-11T11:55:49.1441941Z Setting up python3-pytest (7.4.4-1) ...
+2026-12-11T11:55:49.3143739Z Setting up libgstreamer-plugins-base1.0-0:amd64 (1.24.2-1ubuntu0.8) ...
+2026-12-11T11:55:49.3158137Z Setting up libharfbuzz-gobject0:amd64 (8.3.0-2ubuntu0.1) ...
+2026-12-11T11:55:49.3171505Z Setting up gir1.2-harfbuzz-0.0:amd64 (8.3.0-2ubuntu0.1) ...
+2026-12-11T11:55:49.3186190Z Setting up gir1.2-javascriptcoregtk-4.1:amd64 (2.52.6-0ubuntu0.24.04.2) ...
+2026-12-11T11:55:49.3199284Z Setting up gir1.2-pango-1.0:amd64 (1.52.1+ds-1build1) ...
+2026-12-11T11:55:49.3214718Z Setting up libsecret-1-0:amd64 (0.21.4-1build3) ...
+2026-12-11T11:55:49.3227781Z Setting up libgstreamer-plugins-good1.0-0:amd64 (1.24.2-1ubuntu1.11) ...
+2026-12-11T11:55:49.3243505Z Setting up libgstreamer-gl1.0-0:amd64 (1.24.2-1ubuntu0.8) ...
+2026-12-11T11:55:49.3256885Z Setting up gstreamer1.0-plugins-base:amd64 (1.24.2-1ubuntu0.8) ...
+2026-12-11T11:55:49.3269877Z Setting up libraqm0:amd64 (0.10.1-1build1) ...
+2026-12-11T11:55:49.3285546Z Setting up libshout3:amd64 (2.4.6-1build2) ...
+2026-12-11T11:55:49.3298268Z Setting up libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...
+2026-12-11T11:55:49.3328023Z Setting up libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+2026-12-11T11:55:49.3369207Z Setting up gir1.2-gtk-3.0:amd64 (3.24.41-4ubuntu1.3) ...
+2026-12-11T11:55:49.3384013Z Setting up python3-pil:amd64 (10.2.0-1ubuntu1.5) ...
+2026-12-11T11:55:49.5238284Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-11T11:55:51.1569022Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-11T11:55:51.1588380Z Not building database; man-db/auto-update is not 'true'.
+2026-12-11T11:55:51.1598915Z Processing triggers for libglib2.0-0t64:amd64 (2.80.0-6ubuntu3.10) ...
+2026-12-11T11:55:51.1799237Z Setting up glib-networking:amd64 (2.80.0-1build1) ...
+2026-12-11T11:55:51.1840420Z Setting up libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...
+2026-12-11T11:55:51.1863225Z Setting up gir1.2-soup-3.0:amd64 (3.4.4-5ubuntu0.11) ...
+2026-12-11T11:55:51.1900876Z Setting up gstreamer1.0-plugins-good:amd64 (1.24.2-1ubuntu1.11) ...
+2026-12-11T11:55:51.2083692Z Setting up libwebkit2gtk-4.1-0:amd64 (2.52.6-0ubuntu0.24.04.2) ...
+2026-12-11T11:55:51.2106679Z Setting up gir1.2-webkit2-4.1:amd64 (2.52.6-0ubuntu0.24.04.2) ...
+2026-12-11T11:55:51.2123638Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-11T11:55:51.6735221Z 
+2026-12-11T11:55:51.6735631Z Running kernel seems to be up-to-date.
+2026-12-11T11:55:51.6735801Z 
+2026-12-11T11:55:51.6735859Z No services need to be restarted.
+2026-12-11T11:55:51.6735957Z 
+2026-12-11T11:55:51.6736046Z No containers need to be restarted.
+2026-12-11T11:55:51.6736144Z 
+2026-12-11T11:55:51.6736222Z No user sessions are running outdated binaries.
+2026-12-11T11:55:51.6736332Z 
+2026-12-11T11:55:51.6736439Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-11T11:55:52.5006251Z ##[group]Run set -euo pipefail
+2026-12-11T11:55:52.5006444Z [36;1mset -euo pipefail[0m
+2026-12-11T11:55:52.5006594Z [36;1m/usr/bin/python3 -m pytest -q -ra \[0m
+2026-12-11T11:55:52.5006808Z [36;1m  magnolie-organizer/pruefungen/test_media_book_continuity.py \[0m
+2026-12-11T11:55:52.5007074Z [36;1m  magnolie-organizer/pruefungen/test_media_relocation_continuity.py \[0m
+2026-12-11T11:55:52.5007331Z [36;1m  magnolie-organizer/pruefungen/test_media_retention_policy.py \[0m
+2026-12-11T11:55:52.5007585Z [36;1m  magnolie-organizer/pruefungen/test_media_relocation_journal.py \[0m
+2026-12-11T11:55:52.5007837Z [36;1m  magnolie-organizer/pruefungen/test_photo_version_workflow.py \[0m
+2026-12-11T11:55:52.5008091Z [36;1m  magnolie-organizer/pruefungen/test_photo_animation_layout.py \[0m
+2026-12-11T11:55:52.5008340Z [36;1m  magnolie-organizer/pruefungen/test_animation_target_routing.py[0m
+2026-12-11T11:55:52.5042434Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:55:52.5042673Z env:
+2026-12-11T11:55:52.5042789Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-11T11:55:52.5042932Z ##[endgroup]
+2026-12-11T11:56:50.0915413Z ........................................................................ [ 45%]
+2026-12-11T12:00:11.0282219Z ........................................................................ [ 91%]
+2026-12-11T12:00:23.4832707Z ..............                                                           [100%]
+2026-12-11T12:00:23.4833061Z 158 passed in 270.89s (0:04:30)
+2026-12-11T12:00:23.5662441Z Post job cleanup.
+2026-12-11T12:00:23.6210884Z [command]/usr/bin/git version
+2026-12-11T12:00:23.6241886Z git version 2.56.1
+2026-12-11T12:00:23.6263313Z Temporarily overriding HOME='/home/runner/work/_temp/c15a1981-c36d-4d94-b86e-e702fd1a692e' before making global git config changes
+2026-12-11T12:00:23.6263999Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T12:00:23.6266661Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-12-11T12:00:23.6297263Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T12:00:23.6349528Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T12:00:23.6559560Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T12:00:23.6597898Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T12:00:23.6984263Z Cleaning up orphan processes
+2026-12-11T12:00:23.7220932Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

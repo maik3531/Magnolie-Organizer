@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "main": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
+  "main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,9 +15,9 @@
       "source_commit": null,
       "note": "Offizielle Paketlisting erneut gelesen: 1.0.21, hinzugefügt 04.11.2026; genaue F-Droid-Quellcommit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases/Assets und direkte Tagauflösung v2.0.34, v2.0.31, notes-v1.0.22 am 11.12.2026 erneut geprüft; offizielles F-Droid-Listing 1.0.21 erneut gelesen, genaue Quellbindung offen. Microsoft Store/Google Play nicht frisch verifiziert."
+    "verification_note": "17 GitHub-Releases/Assets und direkte Tagauflösung v2.0.34, v2.0.31, notes-v1.0.22 am 11.12.2026 erneut geprüft; offizielles F-Droid-Listing 1.0.21 erneut gelesen, genaue Quellbindung offen. Store/Play nicht frisch verifiziert."
   },
-  "open_count": 109,
+  "open_count": 111,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -62,7 +62,9 @@
       970,
       971,
       972,
-      973
+      973,
+      992,
+      991
     ],
     "removed": [
       245,
@@ -77,18 +79,21 @@
       948
     ],
     "latest_main_delta": {
-      "from": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
-      "to": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
-      "commits": 6,
-      "open_membership_unchanged": true,
+      "from": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
+      "to": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+      "commits": 2,
       "metadata_changed": [
+        973,
         934,
         336
       ],
+      "new_open_issues": [
+        992,
+        991
+      ],
+      "removed_open_issues": [],
       "merged_prs": [
-        989,
-        990,
-        987
+        982
       ],
       "new_open_prs": []
     }
@@ -682,21 +687,21 @@
       "number": 336,
       "title": "Animationen im Fotobereich belassen und optionalen Unterordner Animationen unterstützen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/336",
-      "updated": "2026-12-11T11:55:36Z",
-      "comments": 32,
+      "updated": "2026-12-11T12:54:10Z",
+      "comments": 33,
       "priority": "P1",
-      "status": "Teilweise behoben/Fresh-Routing integriert; acht unveränderte Patchblobs auf frischem isoliertem main-Kandidaten, native Linux-CI in_progress/pending; kein Produktmerge.",
-      "next": "CI 48777537675/149957197274 und Guard 48777532999 auf tatsächliche Logs, Ergebnisse und Grenzen auswerten. Falls Umgebung fehlschlägt Ursache präzisieren, keine unveränderte Wiederholung. Rest Bestandsumzug und native Paketabnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7509071030 | https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7619602454 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48777537675",
+      "status": "Kontinuitätsteil vollständig geliefert und integriert geprüft (158/158); Gesamtissue teilweise behoben, Übernahme offen.",
+      "next": "Unveränderten Kontinuitätspatch nur einmal übernehmen lassen; übrigen Bestandsumzug und Windows-Parität koordinieren, installierte Abnahme getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7509071030 | https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7619602454 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48777537675 | https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7621100209",
       "history": {
         "category": "implementation_remaining",
-        "patch": "Vollständiger Teilpatch 3476ad13 geliefert, erneute exakte Anwendung in Textprüfung 23/23 Hunks, 8/8 Postimages; historisch 156 bestanden, zwei IPC-Blocker; kein tatsächlicher Git-/neuer Python-Lauf. | Isolierter Integrationscommit 0e25650341710c52179e9c147b321f69aad87f8a auf bff5a05d (41 neue main-Commits seit ursprünglicher Basis); vollständige 4961 Blobpfade exakt, 6 vorhandene Präimages unverändert, 2 neue Testpfade frei; 8 Originalpatchblobs plus Reviewworkflow. CI in_progress/pending, Guard 149957176437:completed/success, 149957176988:completed/success; Logauswertung noch offen.",
-        "remaining": "Integrierter Nachlauf des Teilpatches und native Linux-Paketabnahme; übriger Bestandsumzug, Windows-Parität getrennt. Keine Aktivierung aus bloßer Quellprüfung."
+        "patch": "Vollständiger Teilpatch 3476ad13 geliefert, erneute exakte Anwendung in Textprüfung 23/23 Hunks, 8/8 Postimages; historisch 156 bestanden, zwei IPC-Blocker; kein tatsächlicher Git-/neuer Python-Lauf. | Isolierter Integrationscommit 0e25650341710c52179e9c147b321f69aad87f8a auf bff5a05d (41 neue main-Commits seit ursprünglicher Basis); vollständige 4961 Blobpfade exakt, 6 vorhandene Präimages unverändert, 2 neue Testpfade frei; 8 Originalpatchblobs plus Reviewworkflow. CI in_progress/pending, Guard 149957176437:completed/success, 149957176988:completed/success; Logauswertung noch offen. | 11.12.2026 Original-CI 48777537675/149957197274 completed/success, 158/158, keine Skips, Guard 2/2.",
+        "remaining": "Übriger Bestandsumzug, Windows-Parität, installierte Abnahme und Produktübernahme offen; Kontinuitätsteil im verfügbaren Rahmen vollständig."
       },
-      "review_level": "Frischer vollständiger Git-Baumabgleich, isolierter tatsächlicher Integrationskandidat; keine neue bestandene Regression ohne Log.",
-      "ownership": "Eigene begrenzte CI-Teilreservierung 7619571674 bis Logauswertung aktiv, Übergabe 7619602454.",
+      "review_level": "Eigener CI-Original-Log, exakt 0e256503 auf bff5a05d, sieben echte Python-Module 158/158 in 270.89s, AF_UNIX erfolgreich, Guard 2/2; main-Delta #982 nur Windows-DAV und ARBEITSSTAND. Keine installierte Abnahme.",
+      "ownership": "Eigene begrenzte Reservierung 7619571674 beendet, Abschluss 7621100209.",
       "review_date": "2026-12-11",
-      "review_main": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
+      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -1975,14 +1980,14 @@
       "number": 934,
       "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
-      "updated": "2026-12-11T11:34:02Z",
-      "comments": 65,
+      "updated": "2026-12-11T12:21:59Z",
+      "comments": 67,
       "priority": "P1",
-      "status": "Teilweise in main behoben: #987 Windows/Desktop lokale Fristen, #989 Linux Webcam-Ablehnung ohne Readerabbruch, #990 Notes Paarungsabschluss; private V2-Komposition mit zwei neuen Befunden aktiv Codex.",
-      "next": "Private V2 Bildschirmmarker 29/Medienfreigabe und Webcam-Budget laut aktiven Codex-Reservierungen nicht doppeln; echten uhrunabhängigen Webcam-Austausch, Android-Dispatcher/MediaProjection und native Paketabnahme getrennt verfolgen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618399541 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618586063 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618614006",
-      "review_level": "Öffentliche sechs Commit-Diffs (22 Pfade) gelesen, drei übernommene Teilkorrekturen belegt; 14/14 Linux public, 23/23 privat, 2+1+1 Notes, 41 Linux-Kennungsfälle und 601 CoreTests laut Codex; kein eigener Lauf.",
-      "ownership": "Aktiv Codex, private V2-Komposition #914: 7619010989 und 7619060097; keine Konkurrenz.",
+      "status": "Teilweise behoben; Windows-Archivnachweis CoreTests 601/601, Web 155/157 (#161); Notes Release-Unit 3/3 laut Codex; neue Folgebefunde #991/#992 reserviert.",
+      "next": "Codex-Folgebefunde getrennt verfolgen; installierte Abnahme und verbleibende Zeit-/Capability-Verträge.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618399541 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618586063 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618614006 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620239981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620271202",
+      "review_level": "Fremdnachweise aus Fachkommentaren, nicht selbst ausgeführt; zwei neue getrennte Webcam-Capability-Befunde.",
+      "ownership": "Codex aktiv, keine Parallelbearbeitung.",
       "history": {
         "category": "new_active_codex",
         "patch": "Kein eigener Patch; #931 zuerst.",
@@ -1991,7 +1996,7 @@
       "review_report": "983-pairing-parity-2026-12-11.md",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7619060097",
       "review_date": "2026-12-11",
-      "review_main": "bff5a05ddf03fc57a4e2de7fbe81146644f0e72f",
+      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2219,17 +2224,49 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-11T10:20:15Z",
-      "comments": 6,
+      "updated": "2026-12-11T12:22:45Z",
+      "comments": 7,
       "priority": "P1",
-      "status": "Tablet-Datei-DAV-Kontoprüfung #986 in main, Windows #982 offen, macOS durch Codex reserviert.",
+      "status": "Windows-Datei-DAV-Kontoprüfung #982 und Tablet #986 in main; teilweise behoben.",
       "next": "Native Auswahl/Freigaben, Transfer/Löschung, Recovery und installierte Plattformabnahmen; macOS-Reservierung respektieren.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7617239720 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182",
-      "review_level": "PR head fe8c30f75244f4550e35e13f7ac21be4b7580a91, base d44737f7, mergeable=true; zwei Hostgruppen auf privater und öffentlicher Basis laut PR (0 Fehler/Warnungen), kontrollierte HTTP-Antworten, exakte 207 Collection/Kontorevision, falsche Ressourcen/Origin/Redirect negativ. Kein eigener Lauf oder echter Windows-Servernachweis. | Android-Tablet 42/42 JVM Kotlin 2.4.21 inkl. HTTPS-Testserver laut Codex, falscher Origin/Pfad/Typ/mehrere Ressourcen/Redirect abgewiesen, keine eigene Ausführung. | Tatsächliche zwei Kotlin-Produktdiffs und Testdiff #986 in main gelesen, genaue 207-Collection ohne Redirect mit Kontorevision; 42 JVM und 6 Kontobrückenprüfungen laut Codex, keine eigene Ausführung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/982 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7615270528 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616501145 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7617239720 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182 | https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7620291154",
+      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt.",
       "ownership": "Codex aktiv, macOS explizit reserviert.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7616888182",
       "review_date": "2026-12-11",
-      "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
+      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+    },
+    {
+      "number": 991,
+      "title": "Notes: Webcam-Verfügbarkeit darf eine bestehende Medienfreigabe nicht zurücksetzen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/991",
+      "priority": "P1",
+      "status": "Neuer reproduzierter Quellbefund laut Codex: Webcam-Marker 24 entwertet Notes-Medieneinigung; extrahierter Kotlin-Vergleich, kein fertiger Produktfix.",
+      "next": "Verschlüsselte tatsächliche ACK-/Start-/Stop-/Replay-/Widerrufsprüfung mit gleichbleibendem Medienauftrag; anschließend installierte Abnahme.",
+      "review_level": "Issue und beide Kommentare gelesen; Windows-Quellpfad laut Codex ebenfalls betroffen; kein eigener Produktlauf.",
+      "updated": "2026-12-11T12:33:45Z",
+      "comments": 2,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7620043514 | https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7620572805",
+      "ownership": "Explizit Codex reserviert.",
+      "review_date": "2026-12-11",
+      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+    },
+    {
+      "number": 992,
+      "title": "Webcam-Aktivierung darf den laufenden persönlichen Verbindungsabgleich nicht entwerten",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/992",
+      "priority": "P1",
+      "status": "Neuer reproduzierter Linux-Quellbefund laut Codex: Webcam-only Capability-Revision entwertet laufenden persönlichen Verbindungsauftrag; Windows Quellverdacht.",
+      "next": "Eigenständige Webcam-Aushandlung und persönliche Reader-Autorität erhalten, reale Rechte-/Reader-/Buchänderungen weiterhin wirksam; native Windows/Notes/Paketprüfung.",
+      "review_level": "Issue-Text und Kommentare gelesen; Quellenbindung/Fremdreproduktion laut Codex, kein eigener Lauf.",
+      "updated": "2026-12-11T12:53:20Z",
+      "comments": 0,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/992",
+      "ownership": "Explizit Codex reserviert.",
+      "review_date": "2026-12-11",
+      "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     }
   ],
@@ -2892,7 +2929,6 @@
     }
   ],
   "open_prs": [
-    982,
     966,
     965,
     963,
