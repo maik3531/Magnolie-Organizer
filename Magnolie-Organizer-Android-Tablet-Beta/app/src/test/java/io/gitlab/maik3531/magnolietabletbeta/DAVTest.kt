@@ -381,6 +381,51 @@ class DAVTest {
         assertEquals(3, methods.count { it == "MOVE" })
     }
 
+    @Test fun nextcloudChunkCollectionBindsSelectedAccountDestinationAndLongByteOffsets() {
+        val transport = DavScriptTransport(BoundedHttpResponse(404), BoundedHttpResponse(201))
+        val id = java.util.UUID.fromString("6d73065c-3df4-4a5d-82e8-d46d95239189")
+        val size = 4_294_967_419L
+        val upload = client(transport).nextcloudOriginalUpload(listOf("Video sets"), id, size) {}
+        val uploadRoot = "$base/remote.php/dav/uploads/person/magnolie-original-$id/"
+        val target = "$base/remote.php/dav/files/person/Video%20sets/.magnolie-upload-$id.stage"
+        assertEquals(513, upload.chunkCount)
+        assertEquals(DavClient.NextcloudChunk(URI(uploadRoot + "00001"), 0L, 8_388_608L), upload.chunk(1))
+        assertEquals(DavClient.NextcloudChunk(URI(uploadRoot + "00513"), 4_294_967_296L, 123L), upload.chunk(513))
+        expect("dav_chunk_changed") { upload.chunk(514) }
+        upload.start(DavCancellation()) { assertEquals(listOf("HEAD"), transport.requests.map { it.method }) }
+        val (head, create) = transport.requests
+        assertEquals(target, head.uri.toASCIIString())
+        assertEquals("MKCOL", create.method)
+        assertEquals(uploadRoot, create.uri.toASCIIString())
+        assertEquals(target, create.headers["Destination"])
+        assertEquals(size.toString(), create.headers["OC-Total-Length"])
+        assertEquals(head.headers["Authorization"], create.headers["Authorization"])
+    }
+
+    @Test fun nextcloudChunkCollectionDoesNotCreateAfterConflictOrCancellation() {
+        val id = java.util.UUID.randomUUID()
+        val occupied = DavScriptTransport(BoundedHttpResponse(200))
+        expect("dav_original_target_exists", 412) {
+            client(occupied).nextcloudOriginalUpload(emptyList(), id, 100) {}
+                .start(DavCancellation()) { fail("Occupied stage must not start a new collection") }
+        }
+        assertEquals(listOf("HEAD"), occupied.requests.map { it.method })
+        val canceled = DavScriptTransport(BoundedHttpResponse(404))
+        val cancellation = DavCancellation()
+        assertThrows(CancellationException::class.java) {
+            client(canceled).nextcloudOriginalUpload(emptyList(), id, 100) {}
+                .start(cancellation) { cancellation.cancel() }
+        }
+        assertEquals(listOf("HEAD"), canceled.requests.map { it.method })
+        expect("invalid_configuration") {
+            client(canceled, DavAccountType.GENERIC_DAV).nextcloudOriginalUpload(emptyList(), id, 100) {}
+        }
+        expect("dav_original_size_changed") {
+            client(canceled).nextcloudOriginalUpload(emptyList(), id, Long.MAX_VALUE) {}
+        }
+        assertEquals(1, canceled.requests.size)
+    }
+
     @Test fun originalListsSelectTypedDirectMembersUnderEitherDavRoot() {
         val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
         val file = "<d:resourcetype/>"

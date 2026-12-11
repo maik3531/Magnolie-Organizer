@@ -269,6 +269,48 @@ class DavClient(
         return DavGenericUploadStage(uri, authorization, streaming, requireCurrent)
     }
 
+    internal fun nextcloudOriginalUpload(components: List<String>, uploadId: java.util.UUID, size: Long,
+                                         requireCurrent: () -> Unit): NextcloudOriginalUpload {
+        if (accountType != DavAccountType.NEXTCLOUD) throw DavException("invalid_configuration")
+        if (size !in 1..NEXTCLOUD_CHUNK_BYTES * (LIST_LIMIT - 3L)) throw DavException("dav_original_size_changed")
+        val selected = fileCollectionUri(components)
+        val stage = sameOrigin(selected.toASCIIString() + ".magnolie-upload-$uploadId.stage")
+        val collection = sameOrigin(server.toASCIIString() +
+            "/remote.php/dav/uploads/${encodeSegment(username)}/magnolie-original-$uploadId/")
+        return NextcloudOriginalUpload(collection, stage, size, requireCurrent)
+    }
+
+    internal data class NextcloudChunk(val href: URI, val offset: Long, val size: Long)
+
+    internal inner class NextcloudOriginalUpload(
+        private val collection: URI, val stage: URI, private val size: Long, private val requireCurrent: () -> Unit,
+    ) {
+        private val headers = mapOf("Destination" to stage.toASCIIString(), "OC-Total-Length" to size.toString())
+        val chunkCount = ((size - 1) / NEXTCLOUD_CHUNK_BYTES + 1).toInt()
+
+        fun chunk(number: Int): NextcloudChunk {
+            if (number !in 1..chunkCount) throw DavException("dav_chunk_changed")
+            val offset = (number - 1) * NEXTCLOUD_CHUNK_BYTES
+            return NextcloudChunk(collection.resolve(number.toString().padStart(5, '0')), offset,
+                minOf(NEXTCLOUD_CHUNK_BYTES, size - offset))
+        }
+
+        fun start(cancellation: DavCancellation, beforeCreate: () -> Unit) {
+            cancellation.check()
+            requireCurrent()
+            val existing = request("HEAD", stage, expected = setOf(200, 404),
+                cancellation = cancellation, allowRedirect = false).first
+            if (existing.status != 404) throw DavException("dav_original_target_exists", 412)
+            requireCurrent()
+            beforeCreate()
+            cancellation.check()
+            requireCurrent()
+            request("MKCOL", collection, headers = headers, expected = setOf(201),
+                cancellation = cancellation, allowRedirect = false)
+            requireCurrent()
+        }
+    }
+
     internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {
         val folder = fileCollectionUri(components)
         val row = fileCollectionRows(folder, "0", cancellation).singleOrNull() ?: throw DavException("invalid_response")
@@ -416,6 +458,7 @@ class DavClient(
         const val XML_LIMIT = 2 * 1024 * 1024
         const val ITEM_LIMIT = 42 * 1024 * 1024
         const val LIST_LIMIT = 10_000
+        private const val NEXTCLOUD_CHUNK_BYTES = 8L * 1024 * 1024
         private const val DAV = "DAV:"
         private const val CAL = "urn:ietf:params:xml:ns:caldav"
         private const val CARD = "urn:ietf:params:xml:ns:carddav"
