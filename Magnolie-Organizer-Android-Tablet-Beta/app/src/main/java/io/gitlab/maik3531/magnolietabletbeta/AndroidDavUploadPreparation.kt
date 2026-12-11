@@ -8,10 +8,10 @@ import java.security.KeyStore
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 
-/** Reads the native source in the background, then journals and writes the private stage. */
+/** Reads the native source in the background, then journals the stage and conditional MOVE. */
 internal object AndroidDavUploadPreparation {
-    fun stage(context: Context, direction: DavOriginalsDirection, name: String,
-              cancellation: DavCancellation): DavUploadJournal.Staged {
+    fun publishNew(context: Context, direction: DavOriginalsDirection, name: String,
+                   cancellation: DavCancellation): DavUploadJournal.Publication {
         val resolver = context.contentResolver
         val trees = AndroidDavOriginalsTrees(resolver)
         val selected = AndroidDavAccounts.service(context).genericOriginalsUpload(direction, name, cancellation) { grant ->
@@ -26,7 +26,7 @@ internal object AndroidDavUploadPreparation {
             selected.requireCurrent()
         }
         val scope = DavUploadJournal.Scope(grant.id, direction, name, source.document.toString())
-        return journal(context).stage(scope, source.original, cancellation, ::current, selected.stage)
+        return journal(context).publishNew(scope, source.original, cancellation, ::current, selected.stage)
     }
 
     private var instance: DavUploadJournal? = null

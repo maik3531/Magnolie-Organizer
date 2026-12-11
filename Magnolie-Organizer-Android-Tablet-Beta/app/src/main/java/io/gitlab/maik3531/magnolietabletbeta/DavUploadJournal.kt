@@ -11,7 +11,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.SecretKey
 
-/** Durable authority for the private .part stage only. No final-name or deletion receipt. */
+/** Durable authority for a private stage and one conditional publication attempt. */
 internal class DavUploadJournal(directory: File, key: () -> SecretKey, private val files: StorageFileOps = NioStorageFileOps) {
     class Scope(val grantId: String, val direction: DavOriginalsDirection, val name: String, val document: String) {
         init {
@@ -24,7 +24,9 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
 
     class Staged internal constructor(val uploadId: UUID, val size: Long, val sha256: String, val etag: String)
 
-    private enum class Phase { READY, SENDING, STAGED }
+    class Publication internal constructor(val uploadId: UUID, val etag: String, val acknowledged: Boolean)
+
+    private enum class Phase { READY, SENDING, STAGED, PUBLISHING, PUBLISHED, MATCHED }
     private data class Record(val id: UUID, val document: String, val size: Long, val sha: String, val phase: Phase,
                               val etag: String? = null)
 
@@ -32,7 +34,18 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
     private val crypto = DatenDateiKrypto(key)
 
     fun stage(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
-              requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage): Staged {
+              requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage): Staged =
+        withJob(scope, original, cancellation, requireCurrent, remote) { job ->
+            val record = job.stage(job.load())
+            Staged(record.id, record.size, record.sha, requireNotNull(record.etag))
+        }
+
+    fun publishNew(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
+                   requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage): Publication =
+        withJob(scope, original, cancellation, requireCurrent, remote) { it.publishNew() }
+
+    private fun <T> withJob(scope: Scope, original: DavGenericUploadStage.Original, cancellation: DavCancellation,
+                            requireCurrent: () -> Unit, remote: (UUID) -> DavGenericUploadStage, work: (Job) -> T): T {
         val name = "${scope.grantId}\u0000${scope.direction.wireName}\u0000${scope.name}"
         val path = File(root, "${hash(name)}.enc")
         if (!owners.add(path.absolutePath)) throw DavException("dav_original_stage_busy")
@@ -43,16 +56,25 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
         try {
             current()
             files.syncDirectory(root)
+            return work(Job(path, scope, original, cancellation, ::current, remote))
+        } finally { owners.remove(path.absolutePath) }
+    }
+
+    private inner class Job(val path: File, val scope: Scope, val original: DavGenericUploadStage.Original,
+                            val cancellation: DavCancellation, val current: () -> Unit, val remote: (UUID) -> DavGenericUploadStage) {
+        fun load(): Record {
             val saved = read(path)
-            val record = if (saved?.document == scope.document && saved.size == original.size && saved.sha == original.sha256)
-                saved
-            else {
-                if (saved != null) preserve(path, saved, ::current)
-                newRecord(path, scope, original, ::current)
-            }
+            if (saved?.document == scope.document && saved.size == original.size && saved.sha == original.sha256) return saved
+            if (saved != null) preserve(path, saved, current)
+            return newRecord(path, scope, original, current)
+        }
+
+        fun stage(record: Record): Record {
+            if (record.phase !in setOf(Phase.READY, Phase.SENDING, Phase.STAGED))
+                throw DavException("dav_original_move_uncertain")
             val stage = remote(record.id)
             val etag = if (record.phase == Phase.READY) {
-                write(path, record.copy(phase = Phase.SENDING), ::current)
+                write(path, record.copy(phase = Phase.SENDING), current)
                 stage.put(original, cancellation)
             } else {
                 try {
@@ -61,17 +83,47 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                     // The old PUT might still have reached the server. Retain its
                     // own identity; any later PUT must use a different .part.
                     if (record.phase == Phase.SENDING && error.code == "dav_original_head_rejected" && error.status == 404) {
-                        preserve(path, record, ::current)
-                        newRecord(path, scope, original, ::current)
+                        preserve(path, record, current)
+                        newRecord(path, scope, original, current)
                     }
                     throw error
                 }
             }
             val staged = record.copy(phase = Phase.STAGED, etag = etag)
-            if (staged != record) write(path, staged, ::current)
+            if (staged != record) write(path, staged, current)
             current()
-            return Staged(record.id, record.size, record.sha, etag)
-        } finally { owners.remove(path.absolutePath) }
+            return staged
+        }
+
+        fun publishNew(): Publication {
+            val record = load()
+            val published = when (record.phase) {
+                Phase.PUBLISHING, Phase.PUBLISHED, Phase.MATCHED -> {
+                    val actual = remote(record.id).readMoved(scope.name, original, cancellation)
+                    // A readback without the original ACK, or with a different
+                    // final ETag, establishes byte equality only.
+                    val phase = if (record.phase == Phase.PUBLISHED && record.etag == actual) Phase.PUBLISHED else Phase.MATCHED
+                    record.copy(phase = phase, etag = actual)
+                }
+                Phase.READY, Phase.SENDING, Phase.STAGED -> {
+                    val staged = if (record.phase == Phase.STAGED) record else stage(record)
+                    val actual = try {
+                        remote(staged.id).publishNew(scope.name, original, requireNotNull(staged.etag), cancellation) {
+                            write(path, staged.copy(phase = Phase.PUBLISHING), current)
+                        }
+                    } catch (error: DavException) {
+                        // Only an actual negative precondition reply proves the
+                        // MOVE did not run. Other failures remain readback-only.
+                        if (error.code == "dav_original_move_rejected" && error.status == 412) write(path, staged, current)
+                        throw error
+                    }
+                    staged.copy(phase = Phase.PUBLISHED, etag = actual)
+                }
+            }
+            if (published != record) write(path, published, current)
+            current()
+            return Publication(published.id, requireNotNull(published.etag), published.phase == Phase.PUBLISHED)
+        }
     }
 
     private fun newRecord(path: File, scope: Scope, original: DavGenericUploadStage.Original, current: () -> Unit): Record =
@@ -102,7 +154,7 @@ internal class DavUploadJournal(directory: File, key: () -> SecretKey, private v
                 val phase = Phase.entries.getOrNull(data.readUnsignedByte()) ?: held()
                 val etag = data.readUTF().ifEmpty { null }
                 if (size <= 0 || !SHA.matches(sha) || !document.startsWith("content://") ||
-                    document.toByteArray().size > 8192 || (phase == Phase.STAGED) != (etag != null) ||
+                    document.toByteArray().size > 8192 || (phase != Phase.READY && phase != Phase.SENDING) != (etag != null) ||
                     etag?.let { !DavOriginalDownload.isStrongETag(it) } == true || data.read() != -1) held()
                 Record(id, document, size, sha, phase, etag)
             }

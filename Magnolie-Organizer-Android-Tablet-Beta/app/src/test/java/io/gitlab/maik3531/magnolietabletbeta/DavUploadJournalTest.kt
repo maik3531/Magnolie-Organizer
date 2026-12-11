@@ -36,9 +36,9 @@ class DavUploadJournalTest {
         return { id -> client.genericUploadStage(listOf("Photos"), id, transport) {} }
     }
 
-    private fun DAVTest.TlsFixture.readback(value: String) {
-        server.enqueue(MockResponse().setHeader("Content-Length", value.toByteArray().size).setHeader("ETag", etag))
-        server.enqueue(MockResponse().setHeader("ETag", etag).setBody(value))
+    private fun DAVTest.TlsFixture.readback(value: String, tag: String = etag) {
+        server.enqueue(MockResponse().setHeader("Content-Length", value.toByteArray().size).setHeader("ETag", tag))
+        server.enqueue(MockResponse().setHeader("ETag", tag).setBody(value))
     }
 
     private fun DAVTest.TlsFixture.take() = requireNotNull(server.takeRequest(2, TimeUnit.SECONDS))
@@ -116,5 +116,65 @@ class DavUploadJournalTest {
             assertEquals("dav_original_stage_held", held.code)
             assertEquals(0, tls.server.requestCount)
         }
+    }
+
+    @Test fun publishedReceiptNeedsAnActualMoveReplyAndTheSameReadBackVersion() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val finalTag = "\"published\""
+            fun publish() = DavUploadJournal(directory, { key }).publishNew(scope, original(), DavCancellation(), {}, remote)
+            tls.queueFirstMove(MockResponse().setResponseCode(201))
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, finalTag)
+            val acknowledged = publish()
+            assertTrue(acknowledged.acknowledged)
+            assertEquals(finalTag, acknowledged.etag)
+
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, finalTag)
+            assertEquals(acknowledged.uploadId, publish().also { assertTrue(it.acknowledged) }.uploadId)
+
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, "\"same-bytes-new-version\"")
+            assertFalse(publish().acknowledged)
+            val methods = List(16) { tls.take().method }
+            assertEquals(1, methods.count { it == "PUT" })
+            assertEquals(1, methods.count { it == "MOVE" })
+            assertEquals(listOf("HEAD", "HEAD", "GET", "HEAD", "HEAD", "GET"), methods.takeLast(6))
+        }
+    }
+
+    @Test fun lostMoveReplyOnlyReadsTheStageAndFinalWithoutRestoringAcknowledgement() = withJournal { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val remote = tls.factory()
+            val finalTag = "\"published\""
+            fun publish() = DavUploadJournal(directory, { key }).publishNew(scope, original(), DavCancellation(), {}, remote)
+            tls.queueFirstMove(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            assertThrows(IOException::class.java) { publish() }
+
+            tls.server.enqueue(MockResponse().setHeader("Content-Length", bytes.toByteArray().size).setHeader("ETag", etag))
+            val pending = assertThrows(DavException::class.java) { publish() }
+            assertEquals("dav_original_move_uncertain", pending.code)
+            assertEquals(8, tls.server.requestCount)
+
+            tls.server.enqueue(MockResponse().setResponseCode(404))
+            tls.readback(bytes, finalTag)
+            val matched = publish()
+            assertFalse(matched.acknowledged)
+            assertEquals(finalTag, matched.etag)
+            val requests = List(11) { tls.take() }
+            assertEquals(1, requests.count { it.method == "PUT" })
+            val move = requests.single { it.method == "MOVE" }
+            assertEquals("/account/Photos/.magnolie-upload-${matched.uploadId}.part", move.path)
+            assertEquals(listOf("HEAD", "HEAD", "HEAD", "GET"), requests.takeLast(4).map { it.method })
+        }
+    }
+
+    private fun DAVTest.TlsFixture.queueFirstMove(reply: MockResponse) {
+        server.enqueue(MockResponse().setResponseCode(201))
+        readback(bytes)
+        server.enqueue(MockResponse().setResponseCode(404))
+        readback(bytes)
+        server.enqueue(reply)
     }
 }
