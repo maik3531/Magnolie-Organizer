@@ -22,6 +22,48 @@ Echte Internetanbieter, unabhängiger Server-Rückabgleich und installierte
 Pakete bleiben separat abzunehmen. Aufbau und Grenzen stehen im
 [Prüfvertrag](contracts/eds-native-provider-156.md).
 
+## Linux – passive Desktop-Vorprüfung für ScreenCast (#915)
+
+Auf Basis `5e26fde491e6b5efdcd1f961379e42376b857628` ergänzt der Zweig
+`work/915-desktop-preflight` den ausdrücklichen Aufruf
+`magnolie-organizer --desktop-screen-preflight [--json] [--mode monitor|window]`.
+Der Launcher prüft vor Profil-/GTK-Initialisierung das tatsächlich angebotene
+ScreenCast-Interface. Fehlender Bus, fehlendes Portal/Interface, Version,
+Quellmodus, Abfragefehler und Ownerwechsel werden getrennt gemeldet.
+Screenshot oder ein Desktopname begründen keine ScreenCast-Unterstützung.
+
+Lokal bestanden 20 Portaltests und sieben CLI-Subprozessfälle. Anschließend
+bestand [CI-Lauf 48869269472](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48869269472)
+auf Quelle `2731cd224d30d2b500bfed80e083be99498e30e4` alle **37 Tests ohne
+Skips**, einschließlich zehn Fällen auf einem echten isolierten D-Bus.
+Die vier Linux-Paketlisten enthalten das neue Modul. [PR #1008](https://github.com/maik3531/Magnolie-Organizer/pull/1008)
+sichert die Quelle; [Aufruf, Prüfumfang und Grenzen](magnolie-organizer/pruefungen/desktop-screen-preflight-915.md)
+sind dokumentiert. Die private Sender-UI wird nicht aktiviert. Echte
+Desktop-/Notes-Portalwahl, sichtbare Übertragung, STOP/Drain und der
+KWin-Zusatzmonitor bleiben in #915 offen; keine Paketfreigabe.
+
+## Notes – lesende Webcam-Paketprüfung (#994)
+
+Der [Paketprüfer](tools/notes_webcam_package_check.py) bindet vorhandene
+Notes-Artefakte an die kanonische Bauprovenienz, das Produktionszertifikat
+und die beiden Webcam-Regressionen von #993. Linux, Windows Direct und
+Windows Store benötigen getrennte Paket- und Laufbelege. Der Prüfer liest
+tatsächliche Original-/Readback-Dateien und korreliert Angebot, Annahme,
+SAVED sowie vorhandene Notes-Quell-END-Nachrichten mit den Produktparsern.
+Geänderte Pakete, unvollständige Dateien und fremde Auftragsbelege werden
+abgewiesen; die CI prüft dieses Verhalten mit synthetischen Negativfällen.
+Die 52 gezielten Prüfertests sind bestanden. Die externen SDK-Antworten
+werden darin simuliert; ein neuer signierter Paketlauf ist damit nicht belegt.
+
+Die [Abnahmeanleitung](docs/NOTES-WEBCAM-PAKETPRUEFUNG-994.md) hält die
+noch erforderliche native Erfassung fest. Die vorhandenen Diagnosen belegen
+die ursprüngliche Intent-/Reader-Identität vor und nach Webcam-ACK sowie
+Duplikat und echten Widerruf nicht vollständig. Auch bei konsistenten
+Offline-Belegen bleibt die native Paketabnahme deshalb blockiert (Exit 3).
+#994 bleibt offen. Der nächste Schritt ist die native Erfassung auf einem
+ausdrücklich dafür freigegebenen, passenden Paketstand; Quellprüfung,
+Paketinstallation und Veröffentlichung bleiben getrennt.
+
 ## macOS – Datei-WebDAV-Kontoprüfung (#973)
 
 Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,

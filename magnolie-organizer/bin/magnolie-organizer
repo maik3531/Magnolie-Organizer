@@ -74,6 +74,13 @@ def kurzoptionen_normalisieren(argumente):
 
 if __name__ == "__main__":
     sys.argv[1:] = kurzoptionen_normalisieren(sys.argv[1:])
+    if any(argument == "--desktop-screen-preflight" or
+           argument.startswith("--desktop-screen-preflight=") for argument in sys.argv[1:]):
+        # Diagnose before graphics overrides, crash reporting, profiles or GTK.
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from magnolie_desktop_screen_preflight import main as desktop_screen_preflight_main
+        sys.exit(desktop_screen_preflight_main(sys.argv[1:]))
 
 
 def _grafik_kompatibilitaet_einrichten():
@@ -33151,6 +33158,9 @@ def haupt():
         wayland_hilfe = ("EXPERIMENTELL: Magnolie-Meldeblatt nativ unter Wayland testen"
                          if deutsch else
                          "EXPERIMENTAL: test the Magnolie sheet on native Wayland")
+        screen_preflight_hilfe = ("ScreenCast-Portal passiv prüfen; keine Bildschirmaufnahme"
+                                  if deutsch else
+                                  "Check ScreenCast portal capabilities without capturing the screen")
         sprache_argument = "SPRACHE" if deutsch else "LANGUAGE"
         datei_argument = "DATEI" if deutsch else "FILE"
         zeilen = [
@@ -33169,6 +33179,8 @@ def haupt():
             "                                  " + _("Log file: ~/.local/state/magnolie-organizer/debug.log"),
             "  magnolie-organizer --wayland-magnolie-probe",
             "                                  " + wayland_hilfe,
+            "  magnolie-organizer --desktop-screen-preflight [--json] [--mode monitor|window]",
+            "                                  " + screen_preflight_hilfe,
             "  magnolie-organizer -l " + sprache_argument + " / " + sprache_option,
             "                                  " + _("Use a supported language code or system for this invocation"),
             "  magnolie-organizer -P [" + datei_argument + "] / " + pot_option,

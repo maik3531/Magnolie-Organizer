@@ -55,7 +55,8 @@ internal class DavGenericUploadStage(
         return verify(original, cancellation)
     }
 
-    fun verify(original: Original, cancellation: DavCancellation): String = verify(reader(uri), original, cancellation)
+    fun verify(original: Original, cancellation: DavCancellation): String =
+        verify(reader(uri), original.size, original.sha256, cancellation)
 
     /** An occupied final name can only be read here. Absence is an exact HEAD 404. */
     fun matchExisting(name: String, original: Original, cancellation: DavCancellation, occupied: () -> Unit): String? {
@@ -64,7 +65,7 @@ internal class DavGenericUploadStage(
             if (error.code == "dav_original_head_rejected" && error.status == 404) return null
             throw error
         }
-        return verify(target, original, cancellation, version)
+        return verify(target, original.size, original.sha256, cancellation, version)
     }
 
     fun publishNew(name: String, original: Original, stagedETag: String, cancellation: DavCancellation,
@@ -72,25 +73,86 @@ internal class DavGenericUploadStage(
         val destination = destination(name)
         if (!missing(reader(destination), cancellation, occupied)) throw DavException("dav_original_target_exists", 412)
         if (verify(original, cancellation) != stagedETag) throw DavException("dav_original_changed")
+        val headers = mapOf("Overwrite" to "F", "If-Match" to stagedETag)
+        return move(destination, original, cancellation, headers, 201, moveAcknowledged, beforeMove)
+    }
+
+    /** The journal must bind this ACK-backed predecessor and the new stage to the same selection. */
+    fun replaceOwned(previous: DavUploadJournal.AcknowledgedVersion, original: Original, stagedETag: String,
+                     cancellation: DavCancellation, moveAcknowledged: (String?) -> Unit,
+                     beforeMove: () -> Unit): String {
+        val name = previous.scope.name
+        val destination = destination(name)
+        val condition = "<${uri.toASCIIString()}> (${taggedVersion(stagedETag)}) " +
+            "<${destination.toASCIIString()}> (${taggedVersion(previous.etag)})"
+        if (verify(original, cancellation) != stagedETag) throw DavException("dav_original_changed")
+        verifyOwnedPredecessor(previous, cancellation)
+        val headers = mapOf("Overwrite" to "T", "If-Match" to stagedETag, "If" to condition)
+        return move(destination, original, cancellation, headers, 204, moveAcknowledged, beforeMove)
+    }
+
+    fun verifyOwnedPredecessor(previous: DavUploadJournal.AcknowledgedVersion, cancellation: DavCancellation) {
+        taggedVersion(previous.etag)
+        val target = reader(destination(previous.scope.name))
+        val version = target.head(cancellation)
+        if (version.strongETag != previous.etag) throw DavException("dav_original_changed")
+        verify(target, previous.size, previous.sha256, cancellation, version)
+    }
+
+    /** A delete caller must protect the intent before supplying its exact conditional write. */
+    fun deleteOwned(previous: DavUploadJournal.AcknowledgedVersion, cancellation: DavCancellation,
+                    requireMissingSource: () -> Unit, beforeDelete: () -> Unit) {
+        if (!previous.scope.applyDeletions) throw DavException("dav_original_not_granted")
+        cancellation.check()
+        requireCurrent()
+        requireMissingSource()
+        val target = destination(previous.scope.name)
+        verifyOwnedPredecessor(previous, cancellation)
+        requireMissingSource()
+        cancellation.check()
+        requireCurrent()
+        beforeDelete()
+        transport.originalResponse(target, "DELETE", mapOf("Authorization" to authorization, "If-Match" to previous.etag),
+            cancellation, requireCurrent) { response ->
+            if (response.code != 204) throw DavException("dav_original_delete_rejected", response.code)
+        }
+    }
+
+    fun readDeletion(name: String, cancellation: DavCancellation) {
+        if (!missing(reader(destination(name)), cancellation)) throw DavException("dav_original_delete_uncertain")
+    }
+
+    private fun taggedVersion(etag: String): String {
+        if (!DavOriginalDownload.isStrongETag(etag) || etag.any { it in "[]" || it.code > 0x7e })
+            throw DavException("dav_original_etag_unavailable")
+        return "[$etag]"
+    }
+
+    private fun move(destination: URI, original: Original, cancellation: DavCancellation,
+                     headers: Map<String, String>, expected: Int, moveAcknowledged: (String?) -> Unit,
+                     beforeMove: () -> Unit): String {
         cancellation.check()
         requireCurrent()
         beforeMove()
         val acknowledgedETag = transport.originalResponse(uri, "MOVE", mapOf("Authorization" to authorization,
-            "Destination" to destination.toASCIIString(), "Overwrite" to "F", "If-Match" to stagedETag),
+            "Destination" to destination.toASCIIString()) + headers,
             cancellation, requireCurrent) { response ->
-            if (response.code != 201) throw DavException("dav_original_move_rejected", response.code)
+            if (response.code != expected) throw DavException("dav_original_move_rejected", response.code)
             response.headers.values("ETag").singleOrNull()?.takeIf(DavOriginalDownload::isStrongETag)
         }
         moveAcknowledged(acknowledgedETag)
-        val finalETag = readMoved(name, original, cancellation)
+        val finalETag = readMoved(destination, original, cancellation)
         if (acknowledgedETag != null && acknowledgedETag != finalETag) throw DavException("dav_original_changed")
         return finalETag
     }
 
     /** A lost response can establish equality, but this alone conveys no ownership. */
-    fun readMoved(name: String, original: Original, cancellation: DavCancellation): String {
+    fun readMoved(name: String, original: Original, cancellation: DavCancellation): String =
+        readMoved(destination(name), original, cancellation)
+
+    private fun readMoved(destination: URI, original: Original, cancellation: DavCancellation): String {
         if (!missing(reader(uri), cancellation)) throw DavException("dav_original_move_uncertain")
-        return verify(reader(destination(name)), original, cancellation)
+        return verify(reader(destination), original.size, original.sha256, cancellation)
     }
 
     private fun destination(name: String): URI {
@@ -107,9 +169,9 @@ internal class DavGenericUploadStage(
         if (error.code == "dav_original_head_rejected" && error.status == 404) true else throw error
     }
 
-    private fun verify(reader: DavOriginalDownload, original: Original, cancellation: DavCancellation,
+    private fun verify(reader: DavOriginalDownload, size: Long, sha256: String, cancellation: DavCancellation,
                        version: DavOriginalDownload.Version = reader.head(cancellation)): String {
-        if (version.size != original.size) throw DavException("dav_original_size_changed")
+        if (version.size != size) throw DavException("dav_original_size_changed")
         val etag = version.strongETag ?: throw DavException(
             if (version.weakETag) "dav_original_etag_pending" else "dav_original_etag_unavailable")
         val digest = MessageDigest.getInstance("SHA-256")
@@ -118,7 +180,7 @@ internal class DavGenericUploadStage(
             override fun write(bytes: ByteArray, offset: Int, length: Int) { digest.update(bytes, offset, length) }
         }
         reader.copy(version, 0, output, cancellation)
-        if (hex(digest.digest()) != original.sha256) throw DavException("dav_original_changed")
+        if (hex(digest.digest()) != sha256) throw DavException("dav_original_changed")
         return etag
     }
 
