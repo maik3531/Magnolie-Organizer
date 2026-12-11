@@ -21,6 +21,12 @@ von Wanduhränderungen. Die Bluetooth-Wiederaufnahme nutzt dieselbe Frist.
 Unvollständige Versuche aus einem anderen Systemstart werden verworfen. Ein
 bereits gekoppeltes Gerät bleibt davon unberührt.
 
+Die Linux-Steuerung für Notes → Organizer berechnet die lokale Restfrist
+einer zulässigen Bildschirmprobe am Empfangszeitpunkt. Ein Wanduhrsprung
+zwischen Prüfung und Fristberechnung ändert das Zeitfenster nicht. 17
+Hostfälle prüfen die Steuerung einschließlich dieses Fristrands. Abweichende
+Uhren bereits beim Austausch und die sichtbare Paketabnahme bleiben offen.
+
 ## Linux – gespeicherter Paarungsinitialzustand (#983)
 
 Nach bestätigtem Paarungsdialog lässt sich das lokale Gegenstellenprofil auch
