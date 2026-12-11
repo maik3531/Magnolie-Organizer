@@ -1,0 +1,148 @@
+Originalauszug CI 48852582391 / 150221711088; ausgewählte unveränderte Logzeilen, nicht vollständiges 1.688.014-Zeichen-Log.
+2026-12-11T18:57:48.7868360Z d9fbc7760ba4b68e95700bfeac448cb55e99c6e3
+2026-12-11T18:57:52.2129390Z d9fbc7760ba4b68e95700bfeac448cb55e99c6e3
+2026-12-11T18:57:52.7987350Z [36;1mtest "$(git rev-parse a8bcac2376200a886537e0f38230f3ffcc6665f0:Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVSyncPlanner.swift)" = e19a366f2516aae3bd594e600d135b5ad0051764[0m
+2026-12-11T18:57:52.7991320Z [36;1mtest "$(git rev-parse a8bcac2376200a886537e0f38230f3ffcc6665f0:Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncPlannerTests.swift)" = 5e1ec2d622eac21fa73e68e9eb00e9a66543f45c[0m
+2026-12-11T18:57:52.7995240Z [36;1mtest "$(git rev-parse HEAD:Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVSyncPlanner.swift)" = a1c8649601333c270ffbf94eacc0c1098c32e477[0m
+2026-12-11T18:57:52.7998420Z [36;1mtest "$(git rev-parse HEAD:Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncPlannerTests.swift)" = c85d663e2834df0577f1db644a417e3dea908b75[0m
+2026-12-11T18:57:52.8000670Z [36;1mgit diff --check a8bcac2376200a886537e0f38230f3ffcc6665f0 HEAD[0m
+2026-12-11T18:58:00.8798830Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-11T18:58:00.8800130Z Target: x86_64-apple-macosx15.0
+2026-12-11T18:58:00.9025020Z [36;1mTZ=UTC swift test --jobs 2 --filter DAVSyncPlannerTests[0m
+2026-12-11T18:58:00.9026000Z [36;1mTZ=Europe/Berlin swift test --jobs 2 --skip-build --filter DAVSyncPlannerTests[0m
+2026-12-11T19:00:48.4632260Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testAcknowledgementsMustMatchEveryOperationAndSpecificETags]' started.
+2026-12-11T19:00:48.4656680Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testAcknowledgementsMustMatchEveryOperationAndSpecificETags]' passed (1.525 seconds).
+2026-12-11T19:00:48.4687860Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testAliasedTaskUpdateKeepsOriginalIdentityAndParentAcrossReimport]' started.
+2026-12-11T19:00:48.4717780Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testAliasedTaskUpdateKeepsOriginalIdentityAndParentAcrossReimport]' passed (0.076 seconds).
+2026-12-11T19:00:48.4720180Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testBaselineIgnoresTransportBookMetadataButDetectsRawAndVisibleChanges]' started.
+2026-12-11T19:00:48.4749710Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testBaselineIgnoresTransportBookMetadataButDetectsRawAndVisibleChanges]' passed (0.012 seconds).
+2026-12-11T19:00:48.4788140Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testCanonicalNativeAndReleasedLinuxFingerprintVectors]' started.
+2026-12-11T19:00:48.4816410Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testCanonicalNativeAndReleasedLinuxFingerprintVectors]' passed (0.015 seconds).
+2026-12-11T19:00:48.4847160Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testClearingAccentUnderExistingWrapperCannotCommitInheritedColor]' started.
+2026-12-11T19:00:48.4899580Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testClearingAccentUnderExistingWrapperCannotCommitInheritedColor]' passed (0.030 seconds).
+2026-12-11T19:00:48.4935140Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testColorOnlyUIEditWritesAndSurvivesRepeatedReimportForEventsAndTasks]' started.
+2026-12-11T19:00:48.4938740Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testColorOnlyUIEditWritesAndSurvivesRepeatedReimportForEventsAndTasks]' passed (0.133 seconds).
+2026-12-11T19:00:48.4976250Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testConcurrentEditsPreserveDeterministicConflictCopyAndRemoteOriginal]' started.
+2026-12-11T19:00:48.5007360Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testConcurrentEditsPreserveDeterministicConflictCopyAndRemoteOriginal]' passed (0.032 seconds).
+2026-12-11T19:00:48.5033040Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testDefaultNormalizationDoesNotFabricateChangesAndCanonicalJSONUsesLiteralKeyOrder]' started.
+2026-12-11T19:00:48.5065860Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testDefaultNormalizationDoesNotFabricateChangesAndCanonicalJSONUsesLiteralKeyOrder]' passed (0.006 seconds).
+2026-12-11T19:00:48.5101200Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testExplicitEncoderTimestampIsRepeatableAndOnlyGeneratedStampChanges]' started.
+2026-12-11T19:00:48.5133170Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testExplicitEncoderTimestampIsRepeatableAndOnlyGeneratedStampChanges]' passed (0.009 seconds).
+2026-12-11T19:00:48.5182960Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testExplicitVersionBoundDeletionPatchesSiblingInsteadOfDeletingWholeResource]' started.
+2026-12-11T19:00:48.5197770Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testExplicitVersionBoundDeletionPatchesSiblingInsteadOfDeletingWholeResource]' passed (0.033 seconds).
+2026-12-11T19:00:48.5225520Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFirstRunAndRestoreAreAdditiveAndPreserveExplicitDeletionIntents]' started.
+2026-12-11T19:00:48.5255590Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFirstRunAndRestoreAreAdditiveAndPreserveExplicitDeletionIntents]' passed (0.025 seconds).
+2026-12-11T19:00:48.5295670Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFirstRunAndRestoreUploadSelectedLocalOnlyRecordsConditionally]' started.
+2026-12-11T19:00:48.5334660Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFirstRunAndRestoreUploadSelectedLocalOnlyRecordsConditionally]' passed (0.046 seconds).
+2026-12-11T19:00:48.5351420Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFreshRemoteEditReplacesKnownFieldsAndKeepsUnknownLocalMetadata]' started.
+2026-12-11T19:00:48.5385630Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFreshRemoteEditReplacesKnownFieldsAndKeepsUnknownLocalMetadata]' passed (0.018 seconds).
+2026-12-11T19:00:48.5418070Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLastComponentDeletionUsesDeleteAndExplicitAnniversaryDeletionIsSupported]' started.
+2026-12-11T19:00:48.5447630Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLastComponentDeletionUsesDeleteAndExplicitAnniversaryDeletionIsSupported]' passed (0.009 seconds).
+2026-12-11T19:00:48.5473280Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLegacyAbsentResourceKeepsLocalColorAndEvidenceWithoutMutation]' started.
+2026-12-11T19:00:48.5506750Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLegacyAbsentResourceKeepsLocalColorAndEvidenceWithoutMutation]' passed (0.092 seconds).
+2026-12-11T19:00:48.5539240Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLegacyHashCannotSilentlyAdoptOverUntrackedLocalColor]' started.
+2026-12-11T19:00:48.5574120Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLegacyHashCannotSilentlyAdoptOverUntrackedLocalColor]' passed (0.024 seconds).
+2026-12-11T19:00:48.5603050Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLocalEditPatchesOnlyItsComponentAndAllSiblingETagsAdvanceAfterAck]' started.
+2026-12-11T19:00:48.5676980Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLocalEditPatchesOnlyItsComponentAndAllSiblingETagsAdvanceAfterAck]' passed (0.032 seconds).
+2026-12-11T19:00:48.5730470Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testMissingRemoteWithDirtyLocalPlansConditionalCreateUsingFrozenBody]' started.
+2026-12-11T19:00:48.5764840Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testMissingRemoteWithDirtyLocalPlansConditionalCreateUsingFrozenBody]' passed (0.016 seconds).
+2026-12-11T19:00:48.5803490Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testNativeColorHashKeepsParameterizedAndNestedSourceProperties]' started.
+2026-12-11T19:00:48.5819080Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testNativeColorHashKeepsParameterizedAndNestedSourceProperties]' passed (0.010 seconds).
+2026-12-11T19:00:48.5858040Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOtherProviderDeletionIntentAndOpaquePayloadAreNotConsumed]' started.
+2026-12-11T19:00:48.5934630Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOtherProviderDeletionIntentAndOpaquePayloadAreNotConsumed]' passed (0.006 seconds).
+2026-12-11T19:00:48.5965010Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOversizedBaselineRejectedBeforePlanning]' started.
+2026-12-11T19:00:48.6002270Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOversizedBaselineRejectedBeforePlanning]' passed (0.022 seconds).
+2026-12-11T19:00:48.6025530Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testPlannerCancellationNeverReturnsPartialCandidate]' started.
+2026-12-11T19:00:48.6055940Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testPlannerCancellationNeverReturnsPartialCandidate]' passed (0.005 seconds).
+2026-12-11T19:00:48.6096930Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testProviderReclassificationPreservesOldTypedRecordAsConflictAndImportsActualType]' started.
+2026-12-11T19:00:48.6129550Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testProviderReclassificationPreservesOldTypedRecordAsConflictAndImportsActualType]' passed (0.014 seconds).
+2026-12-11T19:00:48.6159980Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testSourceScopedRemoteDeletionKeepsOtherProviderBindingAndUnknownFields]' started.
+2026-12-11T19:00:48.6189260Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testSourceScopedRemoteDeletionKeepsOtherProviderBindingAndUnknownFields]' passed (0.006 seconds).
+2026-12-11T19:00:48.6219340Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testTaskAndMarkedAnniversaryLocalEditsShareOneVersionBoundResourcePatch]' started.
+2026-12-11T19:00:48.6249820Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testTaskAndMarkedAnniversaryLocalEditsShareOneVersionBoundResourcePatch]' passed (0.051 seconds).
+2026-12-11T19:00:48.6281230Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testTwoEditsAfterRemovingProviderStandardColorDoNotConflict]' started.
+2026-12-11T19:00:48.6311470Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testTwoEditsAfterRemovingProviderStandardColorDoNotConflict]' passed (0.085 seconds).
+2026-12-11T19:00:48.6342190Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testUnsupportedTaskCapabilityPreservesTasksAndPriorTaskCursorEntries]' started.
+2026-12-11T19:00:48.6374960Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testUnsupportedTaskCapabilityPreservesTasksAndPriorTaskCursorEntries]' passed (0.012 seconds).
+2026-12-11T19:00:48.6424860Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testUnsupportedTasksDoNotCarryOldRestoreDeleteAuthorityIntoNewEpoch]' started.
+2026-12-11T19:00:48.6460690Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testUnsupportedTasksDoNotCarryOldRestoreDeleteAuthorityIntoNewEpoch]' passed (0.010 seconds).
+2026-12-11T19:00:48.6522510Z Test Suite 'DAVSyncPlannerTests' passed at 2026-12-11 19:00:48.321.
+2026-12-11T19:00:48.6552060Z 	 Executed 28 tests, with 0 failures (0 unexpected) in 2.352 (2.355) seconds
+2026-12-11T19:00:48.6599520Z Test Suite 'Magnolie-Organizer-macOS-BetaPackageTests.xctest' passed at 2026-12-11 19:00:48.321.
+2026-12-11T19:00:48.6607040Z 	 Executed 28 tests, with 0 failures (0 unexpected) in 2.352 (2.355) seconds
+2026-12-11T19:00:48.6651990Z Test Suite 'Selected tests' passed at 2026-12-11 19:00:48.321.
+2026-12-11T19:00:48.6682860Z 	 Executed 28 tests, with 0 failures (0 unexpected) in 2.352 (2.358) seconds
+2026-12-11T19:00:52.5729490Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testAcknowledgementsMustMatchEveryOperationAndSpecificETags]' started.
+2026-12-11T19:00:52.5757810Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testAcknowledgementsMustMatchEveryOperationAndSpecificETags]' passed (1.014 seconds).
+2026-12-11T19:00:52.5781860Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testAliasedTaskUpdateKeepsOriginalIdentityAndParentAcrossReimport]' started.
+2026-12-11T19:00:52.5786850Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testAliasedTaskUpdateKeepsOriginalIdentityAndParentAcrossReimport]' passed (0.040 seconds).
+2026-12-11T19:00:52.5813800Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testBaselineIgnoresTransportBookMetadataButDetectsRawAndVisibleChanges]' started.
+2026-12-11T19:00:52.5816550Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testBaselineIgnoresTransportBookMetadataButDetectsRawAndVisibleChanges]' passed (0.008 seconds).
+2026-12-11T19:00:52.5843390Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testCanonicalNativeAndReleasedLinuxFingerprintVectors]' started.
+2026-12-11T19:00:52.5871550Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testCanonicalNativeAndReleasedLinuxFingerprintVectors]' passed (0.009 seconds).
+2026-12-11T19:00:52.5884490Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testClearingAccentUnderExistingWrapperCannotCommitInheritedColor]' started.
+2026-12-11T19:00:52.5900760Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testClearingAccentUnderExistingWrapperCannotCommitInheritedColor]' passed (0.017 seconds).
+2026-12-11T19:00:52.5927420Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testColorOnlyUIEditWritesAndSurvivesRepeatedReimportForEventsAndTasks]' started.
+2026-12-11T19:00:52.5930650Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testColorOnlyUIEditWritesAndSurvivesRepeatedReimportForEventsAndTasks]' passed (0.111 seconds).
+2026-12-11T19:00:52.5958880Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testConcurrentEditsPreserveDeterministicConflictCopyAndRemoteOriginal]' started.
+2026-12-11T19:00:52.5969120Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testConcurrentEditsPreserveDeterministicConflictCopyAndRemoteOriginal]' passed (0.019 seconds).
+2026-12-11T19:00:52.5992850Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testDefaultNormalizationDoesNotFabricateChangesAndCanonicalJSONUsesLiteralKeyOrder]' started.
+2026-12-11T19:00:52.6017140Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testDefaultNormalizationDoesNotFabricateChangesAndCanonicalJSONUsesLiteralKeyOrder]' passed (0.006 seconds).
+2026-12-11T19:00:52.6044360Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testExplicitEncoderTimestampIsRepeatableAndOnlyGeneratedStampChanges]' started.
+2026-12-11T19:00:52.6074890Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testExplicitEncoderTimestampIsRepeatableAndOnlyGeneratedStampChanges]' passed (0.009 seconds).
+2026-12-11T19:00:52.6093330Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testExplicitVersionBoundDeletionPatchesSiblingInsteadOfDeletingWholeResource]' started.
+2026-12-11T19:00:52.6109730Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testExplicitVersionBoundDeletionPatchesSiblingInsteadOfDeletingWholeResource]' passed (0.028 seconds).
+2026-12-11T19:00:52.6123940Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFirstRunAndRestoreAreAdditiveAndPreserveExplicitDeletionIntents]' started.
+2026-12-11T19:00:52.6139900Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFirstRunAndRestoreAreAdditiveAndPreserveExplicitDeletionIntents]' passed (0.017 seconds).
+2026-12-11T19:00:52.6143770Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFirstRunAndRestoreUploadSelectedLocalOnlyRecordsConditionally]' started.
+2026-12-11T19:00:52.6157900Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFirstRunAndRestoreUploadSelectedLocalOnlyRecordsConditionally]' passed (0.038 seconds).
+2026-12-11T19:00:52.6167670Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFreshRemoteEditReplacesKnownFieldsAndKeepsUnknownLocalMetadata]' started.
+2026-12-11T19:00:52.6173070Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testFreshRemoteEditReplacesKnownFieldsAndKeepsUnknownLocalMetadata]' passed (0.016 seconds).
+2026-12-11T19:00:52.6202520Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLastComponentDeletionUsesDeleteAndExplicitAnniversaryDeletionIsSupported]' started.
+2026-12-11T19:00:52.6207460Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLastComponentDeletionUsesDeleteAndExplicitAnniversaryDeletionIsSupported]' passed (0.009 seconds).
+2026-12-11T19:00:52.6222720Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLegacyAbsentResourceKeepsLocalColorAndEvidenceWithoutMutation]' started.
+2026-12-11T19:00:52.6226740Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLegacyAbsentResourceKeepsLocalColorAndEvidenceWithoutMutation]' passed (0.076 seconds).
+2026-12-11T19:00:52.6230430Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLegacyHashCannotSilentlyAdoptOverUntrackedLocalColor]' started.
+2026-12-11T19:00:52.6233800Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLegacyHashCannotSilentlyAdoptOverUntrackedLocalColor]' passed (0.020 seconds).
+2026-12-11T19:00:52.6237690Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLocalEditPatchesOnlyItsComponentAndAllSiblingETagsAdvanceAfterAck]' started.
+2026-12-11T19:00:52.6241240Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testLocalEditPatchesOnlyItsComponentAndAllSiblingETagsAdvanceAfterAck]' passed (0.028 seconds).
+2026-12-11T19:00:52.6244280Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testMissingRemoteWithDirtyLocalPlansConditionalCreateUsingFrozenBody]' started.
+2026-12-11T19:00:52.6247560Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testMissingRemoteWithDirtyLocalPlansConditionalCreateUsingFrozenBody]' passed (0.012 seconds).
+2026-12-11T19:00:52.6251010Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testNativeColorHashKeepsParameterizedAndNestedSourceProperties]' started.
+2026-12-11T19:00:52.6254050Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testNativeColorHashKeepsParameterizedAndNestedSourceProperties]' passed (0.009 seconds).
+2026-12-11T19:00:52.6257200Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOtherProviderDeletionIntentAndOpaquePayloadAreNotConsumed]' started.
+2026-12-11T19:00:52.6259260Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOtherProviderDeletionIntentAndOpaquePayloadAreNotConsumed]' passed (0.006 seconds).
+2026-12-11T19:00:52.6289880Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOversizedBaselineRejectedBeforePlanning]' started.
+2026-12-11T19:00:52.6325440Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOversizedBaselineRejectedBeforePlanning]' passed (0.022 seconds).
+2026-12-11T19:00:52.6352630Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testPlannerCancellationNeverReturnsPartialCandidate]' started.
+2026-12-11T19:00:52.6365940Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testPlannerCancellationNeverReturnsPartialCandidate]' passed (0.005 seconds).
+2026-12-11T19:00:52.6381620Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testProviderReclassificationPreservesOldTypedRecordAsConflictAndImportsActualType]' started.
+2026-12-11T19:00:52.6408760Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testProviderReclassificationPreservesOldTypedRecordAsConflictAndImportsActualType]' passed (0.013 seconds).
+2026-12-11T19:00:52.6411430Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testSourceScopedRemoteDeletionKeepsOtherProviderBindingAndUnknownFields]' started.
+2026-12-11T19:00:52.6438020Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testSourceScopedRemoteDeletionKeepsOtherProviderBindingAndUnknownFields]' passed (0.008 seconds).
+2026-12-11T19:00:52.6442140Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testTaskAndMarkedAnniversaryLocalEditsShareOneVersionBoundResourcePatch]' started.
+2026-12-11T19:00:52.7446400Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testTaskAndMarkedAnniversaryLocalEditsShareOneVersionBoundResourcePatch]' passed (0.046 seconds).
+2026-12-11T19:00:52.7783200Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testTwoEditsAfterRemovingProviderStandardColorDoNotConflict]' started.
+2026-12-11T19:00:52.8114700Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testTwoEditsAfterRemovingProviderStandardColorDoNotConflict]' passed (0.073 seconds).
+2026-12-11T19:00:52.8147560Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testUnsupportedTaskCapabilityPreservesTasksAndPriorTaskCursorEntries]' started.
+2026-12-11T19:00:52.8169360Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testUnsupportedTaskCapabilityPreservesTasksAndPriorTaskCursorEntries]' passed (0.009 seconds).
+2026-12-11T19:00:52.8203100Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testUnsupportedTasksDoNotCarryOldRestoreDeleteAuthorityIntoNewEpoch]' started.
+2026-12-11T19:00:52.8248970Z Test Case '-[BetaCoreTests.DAVSyncPlannerTests testUnsupportedTasksDoNotCarryOldRestoreDeleteAuthorityIntoNewEpoch]' passed (0.009 seconds).
+2026-12-11T19:00:52.8277940Z Test Suite 'DAVSyncPlannerTests' passed at 2026-12-11 20:00:52.480.
+2026-12-11T19:00:52.8284770Z 	 Executed 28 tests, with 0 failures (0 unexpected) in 1.674 (1.677) seconds
+2026-12-11T19:00:52.8310870Z Test Suite 'Magnolie-Organizer-macOS-BetaPackageTests.xctest' passed at 2026-12-11 20:00:52.480.
+2026-12-11T19:00:52.8340410Z 	 Executed 28 tests, with 0 failures (0 unexpected) in 1.674 (1.677) seconds
+2026-12-11T19:00:52.8380930Z Test Suite 'Selected tests' passed at 2026-12-11 20:00:52.480.
+2026-12-11T19:00:52.8422070Z 	 Executed 28 tests, with 0 failures (0 unexpected) in 1.674 (1.682) seconds
+2026-12-11T19:00:52.8588810Z ##[group]Run git diff --exit-code && git diff --cached --exit-code
+2026-12-11T19:00:52.8589950Z [36;1mgit diff --exit-code && git diff --cached --exit-code[0m
+
+Compilerwarnungsauszug:
+2026-12-11T18:59:21.4957340Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVCredentialStore.swift:93:68: warning: 'kSecUseAuthenticationUIAllow' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+2026-12-11T18:59:21.5264620Z     |                                                                    `- warning: 'kSecUseAuthenticationUIAllow' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+2026-12-11T18:59:21.6554400Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVCredentialStore.swift:93:99: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+2026-12-11T18:59:21.9907340Z     |                                                                                                   `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+2026-12-11T18:59:22.4918330Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVSyncJournalKey.swift:39:89: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+2026-12-11T18:59:22.8515110Z    |                                                                                         `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+2026-12-11T18:59:23.0456370Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/NativeSystemRecordReader.swift:34:54: warning: expression implicitly coerced from 'String?' to 'Any'
+2026-12-11T18:59:23.2253760Z     |                                                      `- warning: expression implicitly coerced from 'String?' to 'Any'
