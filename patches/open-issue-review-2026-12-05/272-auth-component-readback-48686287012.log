@@ -1,0 +1,34 @@
+Original CI https://github.com/maik3531/Magnolie-Organizer/actions/runs/48686287012/job/149649828794
+completed/success; Guard 48686287008 2/2.
+Auswahl unveränderter relevanter Logzeilen (kein vollständiges Joblog):
+2026-12-11T00:59:02.8149626Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +d153bcc2018274d1a95d7291df72ed3eeb447177:refs/remotes/origin/review/272-negative-wire-start-20261209
+2026-12-11T00:59:09.3781024Z  * [new ref]         d153bcc2018274d1a95d7291df72ed3eeb447177 -> origin/review/272-negative-wire-start-20261209
+2026-12-11T00:59:11.2023646Z d153bcc2018274d1a95d7291df72ed3eeb447177
+2026-12-11T00:59:40.0196897Z [36;1mgit -c core.autocrlf=false -c core.eol=lf apply --check $patch[0m
+2026-12-11T00:59:40.0197704Z [36;1mgit -c core.autocrlf=false -c core.eol=lf apply $patch[0m
+2026-12-11T00:59:40.0198382Z [36;1mgit -c core.autocrlf=false -c core.eol=lf apply --reverse --check $patch[0m
+2026-12-11T01:00:33.6386766Z     0 Warning(s)
+2026-12-11T01:00:33.6386953Z     0 Error(s)
+2026-12-11T01:00:58.5403585Z     0 Warning(s)
+2026-12-11T01:00:58.5403800Z     0 Error(s)
+2026-12-11T01:01:05.3689288Z [36;1mif (@($log | Where-Object { $_ -match '"authComponentPhase":' }).Count -ne 4) { throw 'Four authenticated readback phases required' }[0m
+2026-12-11T01:01:05.3689941Z [36;1mif (@($log | Where-Object { $_ -match '"componentPhase":' }).Count -ne 4) { throw 'Four independent readback phases required' }[0m
+2026-12-11T01:01:05.3690638Z [36;1mgit -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/AUTH-COMPONENT-READBACK.patch'[0m
+2026-12-11T01:01:05.3691443Z [36;1mgit diff --exit-code[0m
+2026-12-11T01:01:21.6743562Z {"fileUsersPhase":"control-unlocked-before","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-11T01:01:21.6744544Z {"fileUsersPhase":"control-locked-by-child","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-11T01:01:21.6745406Z {"fileUsersPhase":"control-wrong-process","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":false}
+2026-12-11T01:01:21.6746288Z {"fileUsersPhase":"control-unlocked-after","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-11T01:01:21.6747053Z {"fileUsersPhase":"cold","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-11T01:01:21.6752585Z {"authComponentPhase":"cold","ordinaryRejected":true,"correctAccepted":true,"wrongAddonRejected":true,"wrongRuntimeRejected":true}
+2026-12-11T01:01:21.6754021Z {"componentPhase":"cold","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-11T01:01:21.6762522Z {"fileUsersPhase":"reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-11T01:01:21.6766293Z {"authComponentPhase":"reconnect","ordinaryRejected":true,"correctAccepted":true,"wrongAddonRejected":true,"wrongRuntimeRejected":true}
+2026-12-11T01:01:21.6767634Z {"componentPhase":"reconnect","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-11T01:01:21.6768722Z {"fileUsersPhase":"stopped","status":"ok","error":0,"count":0,"expectedPidAndCreationMatch":null}
+2026-12-11T01:01:21.6769330Z {"fileUsersPhase":"warm","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-11T01:01:21.6773001Z {"authComponentPhase":"warm","ordinaryRejected":true,"correctAccepted":true,"wrongAddonRejected":true,"wrongRuntimeRejected":true}
+2026-12-11T01:01:21.6774203Z {"componentPhase":"warm","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
+2026-12-11T01:01:21.6779692Z {"fileUsersPhase":"warm-reconnect","status":"ok","error":0,"count":1,"expectedPidAndCreationMatch":true}
+2026-12-11T01:01:21.6783783Z {"authComponentPhase":"warm-reconnect","ordinaryRejected":true,"correctAccepted":true,"wrongAddonRejected":true,"wrongRuntimeRejected":true}
+2026-12-11T01:01:21.6784946Z {"componentPhase":"warm-reconnect","correlated":true,"runtimeVersion":"158.0.1","runtimeBuildId":"20261019221403","addonVersions":["5.3.8.4","5.3.11.2","1.2.6"],"allActive":true,"diskXpisMatch":true,"wrongIdRejected":true,"wrongVersionRejected":true,"fixtureOwnerBeforeAfter":true}
