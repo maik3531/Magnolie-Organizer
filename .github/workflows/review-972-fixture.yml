@@ -1,0 +1,37 @@
+name: Review 972 isolated DAV fixture
+on:
+  push:
+    branches: [review/972-empty-dav-fixture-20261211]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest cryptography pillow
+      - name: Baseline failure, patched fixture and negative control
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py)" = 55ad26bd27a508620231b81de4ffce67b53809d4
+          test "$(git hash-object magnolie-organizer/bin/magnolie_contact_source_dav.py)" = 2e0deac57f55ad3d2bc23357fe285a02a9b67594
+          test "$(git hash-object magnolie-organizer/bin/magnolie_nextcloud.py)" = 2313f17cdfc955a636e57d89053b1261c5f653d0
+          if python -m pytest -q magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py::test_empty_native_approval_scope_does_not_touch_credentials_or_book > /tmp/972-baseline.log 2>&1; then
+            cat /tmp/972-baseline.log
+            exit 1
+          fi
+          cat /tmp/972-baseline.log
+          grep -F 'TypeError: contact_source_native_account_required' /tmp/972-baseline.log
+          git apply --check patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch
+          git apply patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch
+          python -m pytest -q magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py::test_empty_native_approval_scope_does_not_touch_credentials_or_book magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py::test_native_approval_scope_rejects_non_native_account_double
+          python -m pytest -q magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py
+          git apply --reverse --check patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch
+          git apply --reverse patches/codereview-972-empty-dav-fixture-2026-12-11/972-fixture.patch
+          git diff --exit-code
+          echo '972 BASELINE / EMPTY SCOPE / NATIVE TYPE GUARD PASS'
