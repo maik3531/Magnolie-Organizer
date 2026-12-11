@@ -2,6 +2,8 @@ package io.gitlab.maik3531.magnolienotes.telefon
 
 import android.os.Build
 import io.gitlab.maik3531.magnolienotes.BuildConfig
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
@@ -70,9 +72,26 @@ data class TelefonPeer(
     val contacts_write_enabled: Boolean = contact_groups_write_enabled,
     // Local protected relationship generation, never wire consent or OS READ.
     // Legacy records stay empty; loading them must not create/revive file grants.
-    val file_pairing_epoch: String = ""
+    val file_pairing_epoch: String = "",
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val pending_finish_clock: TelefonPairFinishClock? = null,
 ) {
     init { require(file_pairing_epoch.isEmpty() || Regex("[0-9a-f]{64}").matches(file_pairing_epoch)) }
+
+    internal fun pendingFinishCurrent(boot: String, elapsed: Long, wall: Long): Boolean =
+        state == "paired_unverified" && (pending_finish_clock?.let {
+            it.boot == boot && elapsed >= it.started_ms && elapsed - it.started_ms < TelefonPairFinishClock.WINDOW_MS
+        } ?: (wall < pending_finish_expires_ms))
+
+    internal fun completePairing(): TelefonPeer =
+        copy(state = "paired", pending_finish = "", pending_finish_expires_ms = 0, pending_finish_clock = null)
+}
+
+@Serializable
+data class TelefonPairFinishClock(val boot: String, val started_ms: Long) {
+    init { require(boot.isNotBlank() && started_ms >= 0) }
+    internal companion object { const val WINDOW_MS = 600_000L }
 }
 
 @Serializable

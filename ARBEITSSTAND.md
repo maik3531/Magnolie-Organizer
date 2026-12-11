@@ -21,6 +21,12 @@ von Wanduhränderungen. Die Bluetooth-Wiederaufnahme nutzt dieselbe Frist.
 Unvollständige Versuche aus einem anderen Systemstart werden verworfen. Ein
 bereits gekoppeltes Gerät bleibt davon unberührt.
 
+Notes hält die Frist für einen bestätigten, noch unvollständigen
+Paarungsabschluss auf der monotonen Uhr desselben Systemstarts. Ohne
+Systemstartnachweis bleibt sie auf denselben Prozess begrenzt. Zwei
+Release-Unitfälle, eine gekoppelte Bluetooth-Wiederaufnahme und der
+WLAN-Loopback-Fall bestanden; installierte Geräte bleiben separat zu prüfen.
+
 Die Linux-Steuerung für Notes → Organizer berechnet die lokale Restfrist
 einer zulässigen Bildschirmprobe am Empfangszeitpunkt. Ein Wanduhrsprung
 zwischen Prüfung und Fristberechnung ändert das Zeitfenster nicht. 17
