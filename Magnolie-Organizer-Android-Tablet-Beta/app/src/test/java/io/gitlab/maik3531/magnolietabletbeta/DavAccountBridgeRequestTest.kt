@@ -1,6 +1,7 @@
 package io.gitlab.maik3531.magnolietabletbeta
 
 import org.json.JSONObject
+import org.json.JSONArray
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -54,6 +55,30 @@ class DavAccountBridgeRequestTest {
         rejected(request("eds_status").put("revision", false))
         rejected(save().put("kontoArt", "icloud-private-credentials"))
         rejected(save().put("anwendungskennwort", "x".repeat(16385)))
+    }
+
+    @Test fun fileFolderCheckAcceptsComponentsButNoEndpointCredentialsOrLocalGrant() {
+        val command = DavAccountBridgeRequest.CHECK_FILE_FOLDER
+        fun folder() = request(command).put("expectedRevision", revision).put("requestId", "folder-query")
+            .put("remote", JSONArray(listOf("Photos", "2026")))
+        val parsed = DavAccountBridgeRequest.parse(folder())
+        assertTrue(parsed.discovery)
+        assertEquals("davOriginaleOrdnerPruefung", parsed.callback)
+        assertEquals(revision, parsed.expectedRevision)
+        assertEquals(listOf("Photos", "2026"), parsed.remoteFolder)
+        assertNull(parsed.configuration)
+        assertEquals(emptyList<String>(), DavAccountBridgeRequest.parse(folder().put("remote", JSONArray())).remoteFolder)
+        rejected(folder().also { it.remove("requestId") })
+        rejected(folder().also { it.remove("expectedRevision") })
+        rejected(folder().put("remote", "/Photos"))
+        rejected(folder().put("remote", JSONArray(listOf(1))))
+        rejected(folder().put("remote", JSONArray(List(33) { "x" })))
+        for (field in listOf("url", "anwendungskennwort", "local", "delete"))
+            rejected(folder().put(field, "app cannot take this from the web message"))
+        val failure = DavAccountBridgeRequest.failure(command, parsed.requestId, null, "conflict")
+        assertFalse(failure.getBoolean("ok"))
+        assertFalse(failure.getBoolean("verifiedCollection"))
+        assertFalse(failure.has("persisted"))
     }
     @Test fun unavailableServiceNeverInventsProviderSnapshotOrRevision() {
         for (cmd in DavAccountBridgeRequest.commands) {

@@ -388,10 +388,17 @@ class MainActivity : Activity() {
                         if (!accountCurrent(epoch,session) || accountCancellation !== cancellation) return@accountDiscovery
                         try {
                             cancellation!!.check()
-                            val result = service.discover(requireNotNull(request.expectedRevision),cancellation)
-                            val payload = if (command == "baum_dav_pruefen")
-                                JSONObject(result.connectionTestPayload(requireNotNull(request.requestId)))
-                            else JSONObject(result.status.payload(request.requestId))
+                            val revision = requireNotNull(request.expectedRevision)
+                            val payload = if (command == DavAccountBridgeRequest.CHECK_FILE_FOLDER) {
+                                service.verifyOriginalsFolder(revision, requireNotNull(request.remoteFolder), cancellation)
+                                JSONObject().put("requestId", request.requestId).put("revision", revision)
+                                    .put("ok", true).put("verifiedCollection", true)
+                            } else {
+                                val result = service.discover(revision, cancellation)
+                                if (command == "baum_dav_pruefen")
+                                    JSONObject(result.connectionTestPayload(requireNotNull(request.requestId)))
+                                else JSONObject(result.status.payload(request.requestId))
+                            }
                             accountReply(request.callback,payload,epoch,session,cancellation)
                         } catch (error: Exception) { accountFailure(command,request.requestId,error,epoch,session,cancellation) }
                     }

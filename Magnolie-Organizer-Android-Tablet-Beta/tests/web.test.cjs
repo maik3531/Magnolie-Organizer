@@ -276,6 +276,29 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     !JSON.stringify(disk).includes('synthetic-dav-user') && !JSON.stringify(disk).includes('public-synthetic-app-password') &&
     !JSON.stringify(disk).includes('dav.example.test'),
     'account save and saved callback never insert credentials or account configuration into Organizer JSON');
+  const folderControls=w.document.getElementById('dav-file-folder-check');
+  const folderPath=folderControls.querySelector('input'), folderButton=folderControls.querySelector('button');
+  const folderResult=folderControls.querySelector('[role=status]');
+  const setFolder=path=>{folderPath.value=path;folderPath.dispatchEvent(new w.Event('input',{bubbles:true}));};
+  setFolder('/Photos/Köln');
+  folderButton.click();
+  const firstFolder=messages.filter(m=>m.cmd==='dav_originale_ordner_pruefen').at(-1);
+  setFolder('/Videos');
+  folderButton.click();
+  const checkedFolder=messages.filter(m=>m.cmd==='dav_originale_ordner_pruefen').at(-1);
+  ok(firstFolder.expectedRevision===account.revision && JSON.stringify(firstFolder.remote)==='["Photos","Köln"]' &&
+    checkedFolder.requestId!==firstFolder.requestId && JSON.stringify(checkedFolder.remote)==='["Videos"]' &&
+    !Object.hasOwn(checkedFolder,'url') && !Object.hasOwn(checkedFolder,'anwendungskennwort') && folderButton.disabled,
+    'file DAV account sends the selected components and saved revision without endpoint, credentials or grants');
+  w.Tablet.receive({callback:'davOriginaleOrdnerPruefung',payload:{requestId:firstFolder.requestId,
+    revision:account.revision,ok:true,verifiedCollection:true}});
+  assert.equal(folderResult.textContent,'');
+  assert.ok(folderButton.disabled);
+  w.Tablet.receive({callback:'davOriginaleOrdnerPruefung',payload:{requestId:checkedFolder.requestId,
+    revision:account.revision,ok:true,verifiedCollection:true}});
+  ok(folderResult.textContent==='Server folder verified.' && !folderButton.disabled &&
+    accountChanges===1 && JSON.stringify(disk)===accountProfile,
+    'only the current folder check is displayed and no account or record is saved');
   account={...account,revision:(++accountCounter).toString(16).padStart(64,'0')};
   const staleRevision=accountSave.expectedRevision;
   namedButton('Save').click(); await wait();await wait();

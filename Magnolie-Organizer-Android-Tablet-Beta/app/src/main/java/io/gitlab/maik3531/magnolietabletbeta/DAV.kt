@@ -189,23 +189,31 @@ class DavClient(
         return DavXml.rows(response.body, strict = false) to finalUri
     }
 
-    internal fun verifyFileRoot(cancellation: DavCancellation) {
+    internal fun verifyFileCollection(components: List<String>, cancellation: DavCancellation): URI {
+        if (components.size > 32 || components.any { name ->
+                name.isEmpty() || name.length > 4096 || name == "." || name == ".." || name.startsWith(".magnolie-upload-") ||
+                    name.any { it == '/' || it == '\\' || it < ' ' || it == '\u007f' } ||
+                    name.toByteArray(Charsets.UTF_8).toString(Charsets.UTF_8) != name
+            }) throw DavException("invalid_file_folder")
+        val relative = components.joinToString("/") { encodeSegment(it) }
+        if (relative.length > 4096) throw DavException("invalid_file_folder")
         val path = if (accountType == DavAccountType.NEXTCLOUD) {
             if (username in setOf(".", "..") || username.any { it == '/' || it == '\\' })
                 throw DavException("invalid_configuration")
             "/remote.php/dav/files/${encodeSegment(username)}/"
         } else "/"
-        val root = sameOrigin(server.toASCIIString() + path)
+        val folder = sameOrigin(server.toASCIIString() + path + if (relative.isEmpty()) "" else "$relative/")
         val body = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
-        val (response, _) = request("PROPFIND", root, body.toByteArray(Charsets.UTF_8),
+        val (response, _) = request("PROPFIND", folder, body.toByteArray(Charsets.UTF_8),
             mapOf("Depth" to "0", "Content-Type" to "application/xml; charset=utf-8"),
             expected = setOf(207), cancellation = cancellation, allowRedirect = false)
         val row = DavXml.rows(response.body, strict = true, exactFileRoot = true).single()
-        val href = sameOrigin(row.href, root).toASCIIString()
+        val href = sameOrigin(row.href, folder).toASCIIString()
         val type = row.properties["$DAV|resourcetype"]
-        if (href !in setOf(root.toASCIIString(), root.toASCIIString().removeSuffix("/")) ||
+        if (href !in setOf(folder.toASCIIString(), folder.toASCIIString().removeSuffix("/")) ||
             type?.children?.singleOrNull()?.key != "$DAV|collection")
             throw DavException("invalid_response")
+        return folder
     }
 
     fun home(kind: DavKind, cancellation: DavCancellation = DavCancellation()): URI {

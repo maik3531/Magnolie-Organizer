@@ -138,6 +138,75 @@ class DavAccountServiceTest {
         assertFalse(service.status().connectivityChecked)
     }
 
+    @Test fun selectedOriginalsFolderUsesTheSavedFilesRootAndNoDiscoveryOrWrite() {
+        val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        for ((type, base) in listOf(
+            DavAccountType.NEXTCLOUD to "/cloud/remote.php/dav/files/file%20owner/",
+            DavAccountType.GENERIC_DAV to "/cloud/"
+        )) {
+            val store = AccountConfigurationMemory().apply {
+                value = DavAccountConfiguration(type, true, server = "https://cloud.example/cloud", user = "file owner")
+            }
+            val credentials = AccountCredentialMemory().apply { items[store.value!!.identity.storageKey] = "fixture-secret" }
+            val path = base + "K%C3%B6ln%20%25/Camera/"
+            val transport = AccountTransportScript(xml(row(path.removeSuffix("/"), collection)))
+            val service = DavAccountService(store, credentials, transport)
+            val revision = service.status().revision!!
+            val selected = service.verifyOriginalsFolder(revision, listOf("Köln %", "Camera"), DavCancellation())
+            assertEquals("https://cloud.example$path", selected.toASCIIString())
+            val request = transport.requests.single()
+            assertEquals(selected, request.uri)
+            assertEquals("PROPFIND", request.method)
+            assertEquals("0", request.headers["Depth"])
+            assertNotNull(request.headers["Authorization"])
+            assertEquals(revision, service.status().revision)
+            assertFalse(service.status().connectivityChecked)
+        }
+    }
+
+    @Test fun folderSelectionRejectsEscapesRedirectsAliasesAndCredentialChanges() {
+        val config = DavAccountConfiguration(DavAccountType.GENERIC_DAV, true, server = "https://cloud.example/cloud", user = "person")
+        val store = AccountConfigurationMemory().apply { value = config }
+        val credentials = AccountCredentialMemory().apply { items[config.identity.storageKey] = "fixture-secret" }
+        val collection = "<d:resourcetype><d:collection/></d:resourcetype>"
+        val selected = listOf("Camera")
+        val transport = AccountTransportScript()
+        val service = DavAccountService(store, credentials, transport)
+        for (invalid in listOf(
+            listOf("."), listOf(".."), listOf(""), listOf("a/b"), listOf("a\\b"),
+            listOf(".magnolie-upload-abcd"), listOf("\u007f"), listOf("\ud800"), List(33) { "a" }, listOf("ä".repeat(700))
+        )) {
+            val error = assertThrows(DavException::class.java) {
+                service.verifyOriginalsFolder(service.status().revision!!, invalid, DavCancellation())
+            }
+            assertEquals("invalid_file_folder", error.code)
+        }
+        assertTrue(transport.requests.isEmpty())
+        val matching = row("/cloud/Camera/", collection)
+        for (wrong in listOf(
+            BoundedHttpResponse(307, mapOf("location" to "/cloud/Camera/")),
+            xml(row("/cloud/", collection)), xml(row("/cloud/camera/", collection)),
+            xml(row("https://other.example/cloud/Camera/", collection)),
+            xml(row("/cloud/Camera/", "<d:resourcetype><c:calendar/></d:resourcetype>")),
+            xml(matching + row("/cloud/Camera/child/", collection))
+        )) {
+            val script = AccountTransportScript(wrong)
+            val check = DavAccountService(store, credentials, script)
+            assertThrows(DavException::class.java) {
+                check.verifyOriginalsFolder(check.status().revision!!, selected, DavCancellation())
+            }
+            assertEquals(1, script.requests.size)
+        }
+        val changed = DavAccountService(store, credentials, BoundedHttpTransport { _, _ ->
+            credentials.items[config.identity.storageKey] = "replaced-secret"
+            xml(matching)
+        })
+        val previous = changed.status().revision!!
+        expect("conflict") { changed.verifyOriginalsFolder(previous, selected, DavCancellation()) }
+        assertNotEquals(previous, changed.status().revision)
+        assertFalse(changed.status().connectivityChecked)
+    }
+
     private fun directory(action: (File) -> Unit) {
         val dir = Files.createTempDirectory("dav-account-test").toFile()
         try { action(dir) } finally { dir.deleteRecursively() }
