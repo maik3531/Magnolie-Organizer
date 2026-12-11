@@ -180,6 +180,7 @@ install -m 0644 "$WURZEL/bin/magnolie_desktop_screen_encode.py" "$APPDIR/usr/bin
 install -m 0644 "$WURZEL/bin/magnolie_desktop_screen_observer.py" "$APPDIR/usr/bin/magnolie_desktop_screen_observer.py"
 install -m 0644 "$WURZEL/bin/magnolie_desktop_screen_output.py" "$APPDIR/usr/bin/magnolie_desktop_screen_output.py"
 install -m 0644 "$WURZEL/bin/magnolie_desktop_screen_portal.py" "$APPDIR/usr/bin/magnolie_desktop_screen_portal.py"
+install -m 0644 "$WURZEL/bin/magnolie_desktop_screen_preflight.py" "$APPDIR/usr/bin/magnolie_desktop_screen_preflight.py"
 install -m 0644 "$WURZEL/bin/magnolie_desktop_screen_run.py" "$APPDIR/usr/bin/magnolie_desktop_screen_run.py"
 install -m 0644 "$WURZEL/bin/magnolie_desktop_screen_send.py" "$APPDIR/usr/bin/magnolie_desktop_screen_send.py"
 install -m 0644 "$WURZEL/bin/magnolie_contact_notes_session.py" "$APPDIR/usr/bin/magnolie_contact_notes_session.py"
