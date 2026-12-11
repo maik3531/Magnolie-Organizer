@@ -57,10 +57,20 @@ internal class DavGenericUploadStage(
 
     fun verify(original: Original, cancellation: DavCancellation): String = verify(reader(uri), original, cancellation)
 
+    /** An occupied final name can only be read here. Absence is an exact HEAD 404. */
+    fun matchExisting(name: String, original: Original, cancellation: DavCancellation, occupied: () -> Unit): String? {
+        val target = reader(destination(name))
+        val version = try { target.head(cancellation, occupied) } catch (error: DavException) {
+            if (error.code == "dav_original_head_rejected" && error.status == 404) return null
+            throw error
+        }
+        return verify(target, original, cancellation, version)
+    }
+
     fun publishNew(name: String, original: Original, stagedETag: String, cancellation: DavCancellation,
-                   moveAcknowledged: (String?) -> Unit = {}, beforeMove: () -> Unit): String {
+                   occupied: () -> Unit = {}, moveAcknowledged: (String?) -> Unit = {}, beforeMove: () -> Unit): String {
         val destination = destination(name)
-        if (!missing(reader(destination), cancellation)) throw DavException("dav_original_target_exists", 412)
+        if (!missing(reader(destination), cancellation, occupied)) throw DavException("dav_original_target_exists", 412)
         if (verify(original, cancellation) != stagedETag) throw DavException("dav_original_changed")
         cancellation.check()
         requireCurrent()
@@ -90,15 +100,15 @@ internal class DavGenericUploadStage(
 
     private fun reader(target: URI) = DavOriginalDownload(target, authorization, transport, requireCurrent, null)
 
-    private fun missing(reader: DavOriginalDownload, cancellation: DavCancellation): Boolean = try {
-        reader.head(cancellation)
+    private fun missing(reader: DavOriginalDownload, cancellation: DavCancellation, occupied: () -> Unit = {}): Boolean = try {
+        reader.head(cancellation, occupied)
         false
     } catch (error: DavException) {
         if (error.code == "dav_original_head_rejected" && error.status == 404) true else throw error
     }
 
-    private fun verify(reader: DavOriginalDownload, original: Original, cancellation: DavCancellation): String {
-        val version = reader.head(cancellation)
+    private fun verify(reader: DavOriginalDownload, original: Original, cancellation: DavCancellation,
+                       version: DavOriginalDownload.Version = reader.head(cancellation)): String {
         if (version.size != original.size) throw DavException("dav_original_size_changed")
         val etag = version.strongETag ?: throw DavException(
             if (version.weakETag) "dav_original_etag_pending" else "dav_original_etag_unavailable")

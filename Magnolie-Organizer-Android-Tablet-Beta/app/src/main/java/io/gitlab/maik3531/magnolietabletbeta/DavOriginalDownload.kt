@@ -17,9 +17,10 @@ internal class DavOriginalDownload(
     class Version internal constructor(internal val source: DavOriginalDownload, val size: Long, val strongETag: String?,
                                        val weakETag: Boolean)
 
-    fun head(cancellation: DavCancellation): Version =
+    fun head(cancellation: DavCancellation, observed: () -> Unit = {}): Version =
         transport.originalResponse(uri, "HEAD", mapOf("Authorization" to authorization), cancellation, requireCurrent) { response ->
             if (response.code != 200) throw DavException("dav_original_head_rejected", response.code)
+            observed()
             identity(response)
             val length = response.headers.values("Content-Length").singleOrNull()
                 ?.takeIf { it.matches(Regex("[0-9]{1,19}")) }?.toLongOrNull()?.takeIf { it > 0 }

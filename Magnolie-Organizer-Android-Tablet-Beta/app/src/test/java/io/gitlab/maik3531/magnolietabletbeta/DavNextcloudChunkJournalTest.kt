@@ -165,10 +165,11 @@ class DavNextcloudChunkJournalTest {
             assertEquals(0, tls.server.requestCount)
             val upload = client.nextcloudOriginalUpload(listOf("Videos"), id, bytes.size.toLong()) {}
             fun resume() = publish { currentId -> assertEquals(id, currentId); upload }
+            tls.server.enqueue(MockResponse().setResponseCode(404)) // final name before staging
             tls.offerAssembly(upload, MockResponse().setResponseCode(201))
             tls.server.enqueue(MockResponse().setResponseCode(503))
             assertThrows(DavException::class.java) { resume() }
-            assertEquals(10, tls.server.requestCount)
+            assertEquals(11, tls.server.requestCount)
 
             val stageTag = "\"stage\""
             val finalTag = "\"final\""
@@ -182,7 +183,7 @@ class DavNextcloudChunkJournalTest {
             assertEquals(id, result.uploadId)
             assertEquals(finalTag, result.etag)
             assertTrue(result.acknowledged)
-            val requests = List(19) { requireNotNull(tls.server.takeRequest(2, TimeUnit.SECONDS)) }
+            val requests = List(20) { requireNotNull(tls.server.takeRequest(2, TimeUnit.SECONDS)) }
             assertEquals(1, requests.count { it.method == "PUT" })
             assertEquals(1, requests.count { it.method == "MKCOL" })
             val moves = requests.filter { it.method == "MOVE" }
