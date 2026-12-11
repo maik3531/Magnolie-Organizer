@@ -1,0 +1,41 @@
+name: Review macOS native file WebDAV folder selection (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-local-folder-canonical-fixture]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-account:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact product source and CI-only difference
+        run: |
+          set -euo pipefail
+          expected=04f025f1669e1a5d17bc571317ee3f30844fed98
+          git merge-base --is-ancestor "$expected" HEAD
+          test "$(git diff --name-only "$expected" HEAD)" = .github/workflows/review-973-macos-dav-local-folder.yml
+      - name: Verify macOS typed local file-folder selection
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.7"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          swift --version
+          log="$RUNNER_TEMP/973-dav-local-folder.log"
+          swift test -c release --jobs 2 --filter DAVAccountServiceTests 2>&1 | tee "$log"
+          grep -E '^Test Case .*testNativeFileFolderPickerFollowsVerifiedRemoteSelectionOnce.*passed' "$log"
+          grep -E '^Test Case .*testNativeFileFolderPickerRejectsChangesDuringSelection.*passed' "$log"
+          grep -E '^Test Case .*testNativeFileFolderWitnessRejectsAliasesReplacementAndWrongRights.*passed' "$log"
