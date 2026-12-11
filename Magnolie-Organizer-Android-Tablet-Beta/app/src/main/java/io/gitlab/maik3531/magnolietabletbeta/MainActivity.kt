@@ -435,7 +435,7 @@ class MainActivity : Activity() {
                 if (before.revision != folder.revision) throw DavAccountException("conflict")
                 val trees = AndroidDavOriginalsTrees(contentResolver)
                 val direction = requireNotNull(request.direction)
-                val saved = trees.persist(data, direction, before.configuration?.originals.orEmpty()) { tree, owned, current ->
+                val saved = trees.persist(data, direction, before.configuration?.originals.orEmpty(), cancellation) { tree, owned, current ->
                     requireSelection()
                     service.saveOriginalsFolder(folder, direction, tree, request.applyDeletions, owned) {
                         requireSelection()
