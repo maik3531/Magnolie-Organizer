@@ -33,6 +33,7 @@ for (const test of ["cycle-calendar.js", "cycle-forecast.js", "welcome-first-sav
    "../../magnolie-organizer/pruefungen/waste-holiday-authority.cjs",
    "../../magnolie-organizer/pruefungen/school-holiday-sources-ui.cjs",
    "../../magnolie-organizer/pruefungen/appointment-replacement.cjs",
+   "../../magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs",
     "../../magnolie-organizer/pruefungen/media-trash-ui.cjs",
     "../../magnolie-organizer/pruefungen/task-context-sort-ui.cjs",
    "contact-group-write.js",

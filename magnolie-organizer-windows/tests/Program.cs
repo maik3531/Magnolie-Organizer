@@ -366,6 +366,7 @@ runner.Add("ODT Brief / MIME / Paket / Dateiendung", ContractGroupTests.OdtAsync
 runner.Add("Windows Contacts / Graph / OAuth / Token", WindowsContactGraphTests.RunAsync);
 runner.Add("Microsoft device-code sign-in / persistence / cancellation", GraphDeviceSignInTests.RunAsync);
 runner.Add("Reminder / Serien", ContractGroupTests.RemindersAsync);
+runner.Add("Reminder / Legacy exact clock exclusions / native export and restore", LegacyTimeExceptionTests.RunAsync);
 runner.Add("Cycle calendar / explicit markers and optional forecasts", CycleCalendarTests.RunAsync);
 runner.Add("Reminder / Neustart / Kennwort / DST", ReminderPersistenceTests.RunAsync);
 runner.Add("Reminder / School holiday sources / native ICS / restart", SchoolHolidayReminderSourceTests.RunAsync);

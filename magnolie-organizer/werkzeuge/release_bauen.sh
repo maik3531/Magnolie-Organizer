@@ -190,6 +190,7 @@ python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_personal_sync
     pruefungen/test_release_packaging.py pruefungen/test_release_authorization.py pruefungen/test_notes_provenance.py pruefungen/test_feature_packaging.py \
     pruefungen/test_native_import_regressions.py pruefungen/test_school_holiday_sources.py
 TZ=Europe/Berlin python3 -m pytest -q pruefungen/test_recurrence.py \
+    pruefungen/test_legacy_time_exceptions.py \
     pruefungen/test_recurrence_oracle.py pruefungen/test_recurrence_integration.py \
     pruefungen/test_recurrence_timezones.py pruefungen/test_runtime_packaging.py
   MAGNOLIE_VOLLPRUEFUNG=1 python3 -m pytest -q pruefungen/test_crash_reports.py pruefungen/test_setup_phone_failure.py pruefungen/test_weather_fallback.py

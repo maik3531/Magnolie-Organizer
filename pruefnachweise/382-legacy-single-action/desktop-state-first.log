@@ -1,0 +1,12 @@
+magnolie-organizer-windows/app/web: 61 desktop state regressions passed
+Error: magnolie-organizer: search ASCII fast path preserves Turkish I and non-ASCII folding: ENOENT: no such file or directory, open '[repository]/magnolie-organizer/web/i18n/tr.js'
+    at Object.readFileSync (node:fs:487:20)
+    at [repository]/magnolie-organizer-windows/tests/desktop-state-regressions.js:297:17
+    at test ([repository]/magnolie-organizer-windows/tests/desktop-state-regressions.js:58:27)
+    at async run ([repository]/magnolie-organizer-windows/tests/desktop-state-regressions.js:292:3)
+    at async [repository]/magnolie-organizer-windows/tests/desktop-state-regressions.js:1044:42 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '[repository]/magnolie-organizer/web/i18n/tr.js'
+}

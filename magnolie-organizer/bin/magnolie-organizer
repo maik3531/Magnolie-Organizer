@@ -3728,7 +3728,16 @@ def ics_lesen(text, quellenname="", quellen_id="", jahrestage_als_termine=False)
     return ergebnis
 
 
+def _strukturierte_terminuhrzeit(wert):
+    """Strict legacy wall clock; minute and second precision name one instant."""
+    if not isinstance(wert, str) or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?", wert):
+        return None
+    return datetime.strptime(wert, "%H:%M:%S" if len(wert) == 8 else "%H:%M").time()
+
+
 def _vevent_zeilen(t):
+    quellfelder = {name for name, _params, _wert in ics_properties(t.get("icsRoundtrip"))}
+    legacy = not quellfelder.intersection({"DTSTART", "DUE", "RRULE", "RDATE", "EXRULE", "RECURRENCE-ID", "STATUS"})
     uid_wert = str(t.get("icsSerienUid") or t.get("uid") or _neue_uid()).strip()
     z = ["BEGIN:VEVENT",
          "UID:" + uid_wert,
@@ -3746,28 +3755,30 @@ def _vevent_zeilen(t):
     end_datum = t.get("endDatum") or t.get("datum") or ""
     _kalender_strptime(end_datum, "%Y-%m-%d")
     zeit = t.get("zeit") or ""
+    uhrzeit = _strukturierte_terminuhrzeit(zeit)
     if zeit:
-        _kalender_strptime(zeit, "%H:%M")
+        if uhrzeit is None:
+            raise ValueError("Invalid calendar time.")
+        kompakt_zeit = uhrzeit.strftime("%H%M%S")
         tzid = _zeitzonenname()
         parameter = ";TZID=" + tzid if tzid else ""
-        z.append("DTSTART%s:%sT%s00" % (
-            parameter, kompakt, zeit.replace(":", "")))
+        z.append("DTSTART%s:%sT%s" % (parameter, kompakt, kompakt_zeit))
         if t.get("icsEndeFehlt"):
             pass
         elif t.get("icsNullDauer"):
-            z.append("DTEND%s:%sT%s00" % (
-                parameter, kompakt, zeit.replace(":", "")))
+            z.append("DTEND%s:%sT%s" % (parameter, kompakt, kompakt_zeit))
         elif t.get("endZeit"):
-            _kalender_strptime(t["endZeit"], "%H:%M")
-            z.append("DTEND%s:%sT%s00" % (
+            end_uhrzeit = _strukturierte_terminuhrzeit(t["endZeit"])
+            if end_uhrzeit is None:
+                raise ValueError("Invalid calendar time.")
+            z.append("DTEND%s:%sT%s" % (
                 parameter, end_datum.replace("-", ""),
-                t["endZeit"].replace(":", "")))
+                end_uhrzeit.strftime("%H%M%S")))
         else:
-            ende = (_kalender_strptime(end_datum + " " + zeit,
-                                      "%Y-%m-%d %H:%M") +
+            ende = (datetime.combine(_kalender_strptime(end_datum, "%Y-%m-%d"), uhrzeit) +
                     timedelta(minutes=30))
             z.append("DTEND%s:%s" % (
-                parameter, ende.strftime("%Y%m%dT%H%M00")))
+                parameter, ende.strftime("%Y%m%dT%H%M%S")))
     else:
         z.append("DTSTART;VALUE=DATE:" + kompakt)
         exklusiv = (_kalender_strptime(end_datum, "%Y-%m-%d") +
@@ -3796,15 +3807,20 @@ def _vevent_zeilen(t):
                     regel += ";BYDAY=%s;BYSETPOS=%d" % (wochentag, ordinal)
                 else:
                     regel += ";BYDAY=%d%s" % (ordinal, wochentag)
+            elif legacy and int(datum[-2:]) > 28:
+                # Legacy monthly dates clamp to the final day of short months.
+                regel += ";BYMONTHDAY=" + ",".join(str(day) for day in range(28, int(datum[-2:]) + 1)) + ";BYSETPOS=-1"
+        elif frequenz == "YEARLY" and legacy and datum[5:] == "02-29":
+            regel += ";BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1"
         bis = wiederholung.get("bis") or ""
         if bis:
             datetime.strptime(bis, "%Y-%m-%d")
             if zeit and tzid:
-                ende = datetime.strptime(bis + " " + zeit, "%Y-%m-%d %H:%M")
+                ende = datetime.combine(datetime.strptime(bis, "%Y-%m-%d"), uhrzeit)
                 ende = ende.replace(tzinfo=_organizer_zeitzone()).astimezone(timezone.utc)
                 bis_wert = ende.strftime("%Y%m%dT%H%M%SZ")
             elif zeit:
-                bis_wert = bis.replace("-", "") + "T" + zeit.replace(":", "") + "00"
+                bis_wert = bis.replace("-", "") + "T" + kompakt_zeit
             else:
                 bis_wert = bis.replace("-", "")
             regel += ";UNTIL=" + bis_wert
@@ -3815,7 +3831,7 @@ def _vevent_zeilen(t):
         if daten:
             if zeit:
                 z.append("RDATE:" + ",".join(
-                    wert.replace("-", "") + "T" + zeit.replace(":", "") + "00"
+                    wert.replace("-", "") + "T" + kompakt_zeit
                     for wert in daten))
             else:
                 z.append("RDATE;VALUE=DATE:" + ",".join(
@@ -3844,10 +3860,60 @@ def _vevent_zeilen(t):
         if ausnahmen:
             if zeit:
                 z.append("EXDATE%s:%s" % (parameter, ",".join(
-                    wert + "T" + zeit.replace(":", "") + "00"
+                    wert + "T" + kompakt_zeit
                     for wert in sorted(set(ausnahmen)))))
             else:
                 z.append("EXDATE;VALUE=DATE:" + ",".join(sorted(set(ausnahmen))))
+    # Legacy books may hold only structured RDATE/EXDATE values. Preserve the
+    # exact clock in the native export as well as in reminders and the web view.
+    # Raw source properties retain their existing authoritative roundtrip path.
+    if legacy:
+        zusaetze = set()
+        zeit_tage = set()
+        for wert in t.get("icsZusatzTermine") or []:
+            if not isinstance(wert, dict) or not _ist_iso(wert.get("datum")):
+                continue
+            rohe_zeit = wert.get("zeit", "")
+            if rohe_zeit is None:
+                rohe_zeit = ""
+            if not isinstance(rohe_zeit, str):
+                continue
+            zusatz_zeit = _strukturierte_terminuhrzeit(rohe_zeit) if rohe_zeit else uhrzeit
+            if rohe_zeit and zusatz_zeit is None:
+                continue
+            zeit_tage.add(wert["datum"])
+            zusaetze.add((wert["datum"], zusatz_zeit.strftime("%H%M%S") if zeit else ""))
+        for wert in t.get("icsZusatzDaten") or []:
+            if _ist_iso(wert) and wert not in zeit_tage:
+                zusaetze.add((wert, kompakt_zeit if zeit else ""))
+        # A custom date list is a compatibility projection of its timed RDATEs.
+        if wiederholung_art(wiederholung.get("art")) == "custom" and zeit_tage:
+            z[:] = [line for line in z if not line.startswith("RDATE")]
+            for wert in wiederholung.get("daten") or []:
+                if _ist_iso(wert) and wert not in zeit_tage:
+                    zusaetze.add((wert, kompakt_zeit if zeit else ""))
+        zusaetze.discard((datum, kompakt_zeit if zeit else ""))
+        for zusatz_datum, zusatz_zeit in sorted(zusaetze):
+            z.append(("RDATE%s:%sT%s" % (parameter, zusatz_datum.replace("-", ""), zusatz_zeit))
+                     if zusatz_zeit else "RDATE;VALUE=DATE:" + zusatz_datum.replace("-", ""))
+        ausnahme_werte = set()
+        for wert in t.get("icsAusnahmeTermine") or []:
+            if not isinstance(wert, dict) or not _ist_iso(wert.get("datum")):
+                continue
+            ausnahme_zeit = _strukturierte_terminuhrzeit(wert.get("zeit"))
+            if ausnahme_zeit and zeit:
+                ausnahme_werte.add((wert["datum"], ausnahme_zeit.strftime("%H%M%S")))
+        for wert in t.get("icsAusnahmen") or []:
+            if not _ist_iso(wert):
+                continue
+            # A date exclusion excludes every explicit clock on that date.
+            ausnahme_werte.add((wert, kompakt_zeit if zeit else ""))
+            ausnahme_werte.update(value for value in zusaetze if value[0] == wert)
+        for ausnahme_datum, ausnahme_zeit in sorted(ausnahme_werte):
+            line = ("EXDATE%s:%sT%s" % (parameter, ausnahme_datum.replace("-", ""), ausnahme_zeit)
+                    if ausnahme_zeit else "EXDATE;VALUE=DATE:" + ausnahme_datum.replace("-", ""))
+            if line not in z:
+                z.append(line)
     z.append("SUMMARY:" + _ical_escape(t.get("titel")))
     if t.get("notiz"):
         z.append("DESCRIPTION:" + _ical_escape(t["notiz"]))
@@ -9005,11 +9071,115 @@ def _ics_serien_abstimmen(termine):
     return result
 
 
+def _legacy_zeitvorkommen(termin, ab, ende, ohne_zusatz=False, ueberlappung=False, suche=None):
+    """Project structured legacy clocks without changing native date recurrence.
+
+    Source iCalendar entries use expand_calendar. This path preserves the legacy
+    month-end/leap-day rules and old regular reminder identities while assigning
+    independent identities to additional clocks on the same day.
+    """
+    if not (termin.get("icsZusatzTermine") or termin.get("icsAusnahmeTermine")):
+        return None
+    start = _termin_zeitpunkt(termin, 0)
+    if start is None:
+        return []
+    zone = _organizer_zeitzone()
+    lower = _erinnerungs_instant(ab)
+    upper = _erinnerungs_instant(ende)
+    if lower > upper:
+        return []
+    end = _termin_endzeitpunkt(termin, 0) or start
+    if end < start:
+        end += timedelta(days=1)
+    duration = _erinnerungs_instant(end) - _erinnerungs_instant(start)
+    all_day = not termin.get("zeit")
+    excluded = set(termin.get("icsAusnahmen") or [])
+    exact = {(value["datum"], clock) for value in termin.get("icsAusnahmeTermine") or []
+             if isinstance(value, dict) and _ist_iso(value.get("datum"))
+             and (clock := _strukturierte_terminuhrzeit(value.get("zeit"))) is not None}
+    extras = {}
+    if not ohne_zusatz:
+        for value in termin.get("icsZusatzTermine") or []:
+            if not isinstance(value, dict) or not _ist_iso(value.get("datum")):
+                continue
+            raw_clock = value.get("zeit", "")
+            if raw_clock is None:
+                raw_clock = ""
+            if not isinstance(raw_clock, str):
+                continue
+            clock = _strukturierte_terminuhrzeit(raw_clock) if raw_clock else start.time()
+            if clock is not None:
+                extras[(value["datum"], start.time() if all_day else clock)] = not all_day
+        timed_days = {date for date, _clock in extras}
+        for date in termin.get("icsZusatzDaten") or []:
+            if _ist_iso(date) and date not in timed_days:
+                extras[(date, start.time())] = False
+    else:
+        timed_days = set()
+    regular = dict(termin, icsZusatzDaten=[], icsZusatzTermine=[], icsAusnahmeTermine=[])
+    if wiederholung_art((termin.get("wiederholung") or {}).get("art")) == "custom" and timed_days:
+        regular["wiederholung"] = dict(termin["wiederholung"], daten=[date
+            for date in termin["wiederholung"].get("daten") or [] if date not in timed_days])
+    values = {}
+    if suche is not None:
+        suche["next"] = None
+
+    def add(day, clock, shifted=False):
+        date = day.strftime("%Y-%m-%d")
+        if date in excluded or not all_day and (date, clock) in exact:
+            return False
+        mal = dict(termin) if date == termin.get("datum") and clock == start.time() else _serieninstanz(termin, day)
+        if shifted and clock != start.time():
+            begin = datetime.combine(day, clock)
+            finish = (_erinnerungs_instant(begin) + max(timedelta(0), duration)).astimezone(zone).replace(tzinfo=None)
+            mal["zeit"] = clock.strftime("%H:%M:%S" if clock.second else "%H:%M")
+            mal["endDatum"] = finish.strftime("%Y-%m-%d") if finish.date() > day.date() else ""
+            mal["endZeit"] = finish.strftime("%H:%M:%S" if finish.second else "%H:%M") if termin.get("endZeit") else ""
+            mal["id"] = _termin_erinnerungskennung(termin) + "@" + date + "T" + clock.isoformat()
+        begin = _termin_zeitpunkt(mal, 0)
+        finish = _termin_endzeitpunkt(mal, 0) or begin
+        if all_day:
+            finish += timedelta(days=1)
+        begin_utc, finish_utc = _erinnerungs_instant(begin), _erinnerungs_instant(finish)
+        if begin_utc > upper:
+            if suche is not None and (suche["next"] is None or begin < suche["next"]):
+                suche["next"] = begin
+            return True
+        if begin_utc >= lower or ueberlappung and finish_utc >= lower:
+            values[(date, clock)] = mal
+            if len(values) > 100000:
+                from magnolie_recurrence import RecurrenceLimitError
+                raise RecurrenceLimitError('Calendar recurrence output limit exceeded.', resource='output')
+        return False
+
+    first_day = lower.astimezone(zone).replace(tzinfo=None, hour=0, minute=0, second=0, microsecond=0)
+    if ueberlappung:
+        first_day -= timedelta(days=max(0, (end.date() - start.date()).days) + 2)
+    last_day = (datetime(9998, 12, 31) if suche is not None else
+                upper.astimezone(zone).replace(tzinfo=None, hour=0, minute=0, second=0, microsecond=0))
+    day = start.replace(hour=0, minute=0, second=0, microsecond=0)
+    if day < first_day:
+        day = _naechster_serientag(regular, first_day, last_day)
+    queries = 0
+    while day is not None and day <= last_day:
+        queries += 1
+        if queries > 100001:
+            from magnolie_recurrence import RecurrenceLimitError
+            raise RecurrenceLimitError('Calendar recurrence work limit exceeded.')
+        if add(day, start.time()):
+            break
+        day = _naechster_serientag(regular, day + timedelta(days=1), last_day)
+    for (date, clock), shifted in extras.items():
+        add(datetime.strptime(date, "%Y-%m-%d"), clock, shifted)
+    return [values[key] for key in sorted(values)]
+
+
 def _ics_vorkommen(termin, ab, ende, ohne_zusatz=False, aufgabe=False, ueberlappung=False, suche=None):
     values = expand_calendar(termin, ab, ende, _organizer_zeitzone(),
                              task=aufgabe, additions=not ohne_zusatz, overlap=ueberlappung, with_properties=True, seek=suche)
     if values is None:
-        return None
+        return None if aufgabe else _legacy_zeitvorkommen(termin, ab, ende,
+            ohne_zusatz=ohne_zusatz, ueberlappung=ueberlappung, suche=suche)
     result = []
     for start, finish, ganztag, identity, inherited in values:
         mal = dict(termin)

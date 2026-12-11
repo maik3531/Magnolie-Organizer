@@ -1,0 +1,117 @@
+{
+  "issue": 382,
+  "date": "2026-12-11",
+  "source_base": "5e26fde491e6b5efdcd1f961379e42376b857628",
+  "integration_base": "b3433b56b92e27cc1161ee774f5dcea50110aadc",
+  "source_sha256": {
+    "magnolie-organizer/web/anwendung.js": "33738c6b4361da91d3630aebe3f6acc47b81280761441895d6b5c91add4c1d32",
+    "magnolie-organizer-windows/app/web/anwendung.js": "3e67fd3ffb264260ed43e848d0555828dd1a18d96a4a2d40cde7b1748066a418",
+    "magnolie-organizer/bin/magnolie-organizer": "a87cefaba60db54d35559af30f0fb4e60f178d8000e1e3af0b1c41d6f0600263",
+    "magnolie-organizer-windows/CalendarRecurrence.cs": "f8a16861b81991244da4c1eab2bc5ceee0f51e8daa608dcb96b2fcac2ea154e9",
+    "magnolie-organizer-windows/ExchangeCodec.cs": "f77bdd56a8a8215244d4bea9cdcaaae72b603ab7106d69e8341394debc54af26",
+    "magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs": "0fe947dca3fc9ffe3f37e37d8ee14e31d0aa2abe9960c48d22843d5279bbefcc",
+    "magnolie-organizer/pruefungen/test_legacy_time_exceptions.py": "f45de484d6699eaf6fbccf3d12c2130b51dbaf05cc197155084e5d347f4c3aac",
+    "magnolie-organizer-windows/tests/LegacyTimeExceptionTests.cs": "c40fa776b4ba8bf014c80217e8f976e5db09f518e9102d8793a3daf5a92f9cfe",
+    "magnolie-organizer-windows/tests/Program.cs": "364dba21d499a6af0d357450989b90235416fe7e90a60a663cb2e99e8230c56b",
+    "magnolie-organizer-windows/tests/run.js": "43d9e25e1e5b193a16c0faf60f617150218b11d77852b751ae3bb8e6168a7d87",
+    "magnolie-organizer/werkzeuge/release_bauen.sh": "1411ceb80b624b2dfba3aca09ef0701227733e515275c9b69f31625290e33b2d"
+  },
+  "tests": {
+    "legacy_ui": {
+      "passed": 96,
+      "total": 96,
+      "evidence": "desktop-ui.json",
+      "exit_code": 0
+    },
+    "legacy_ui_initial_subset_before_implementation": {
+      "passed": 14,
+      "total": 66,
+      "evidence": "desktop-ui-baseline.json"
+    },
+    "existing_occurrence_ui": {
+      "passed": 26,
+      "total": 26,
+      "exit_code": 0,
+      "evidence": "Executed command stdout; appointment-occurrence-delete.cjs"
+    },
+    "existing_replacement_ui": {
+      "passed": 28,
+      "total": 28,
+      "exit_code": 0,
+      "evidence": "Executed command stdout; appointment-replacement.cjs"
+    },
+    "desktop_state": {
+      "Windows": 61,
+      "Linux": 57,
+      "evidence": [
+        "desktop-state-first.log",
+        "desktop-state-linux-final.log"
+      ],
+      "note": "Windows completed in first run. Linux first required generated tr.js, then passed all 57 in its final run."
+    },
+    "python": {
+      "passed": 184,
+      "total": 184,
+      "new": 25,
+      "existing": 159,
+      "exit_code": 0,
+      "evidence": "native-python.log"
+    },
+    "dotnet_reminders": {
+      "passed_groups": 7,
+      "total_groups": 7,
+      "exit_code": 0,
+      "evidence": "native-dotnet-reminders.log"
+    },
+    "dotnet_exchange": {
+      "passed_groups": 1,
+      "total_groups": 1,
+      "exit_code": 0,
+      "evidence": "native-dotnet-exchange.log"
+    },
+    "own_zone_duration": {
+      "host_UTC": "4/4",
+      "host_Europe_Berlin": "4/4",
+      "evidence": [
+        "duration-host-utc.json",
+        "duration-host-berlin.json"
+      ]
+    },
+    "syntax_and_whitespace": {
+      "javascript": true,
+      "release_shell": true,
+      "git_diff_check": true
+    }
+  },
+  "runtimes": {
+    "node": "24.24.0",
+    "python": "3.12.16",
+    "dotnet_sdk": "8.0.428",
+    "host": "Linux"
+  },
+  "independent_review": "No remaining concrete blockers after review corrections.",
+  "log_normalization": "Only local absolute workspace/runtime paths shortened; test output otherwise unchanged.",
+  "original_log_sha256": {
+    "desktop-ui.json": "06a55cea90cb6e0732e79e956163252511f1d871f2ae771d570e9ac1ef83b4c4",
+    "desktop-ui-baseline.json": "a2bef3258af37397a82fdfbbad68711c0825dd3f78536d75bc34df7d315c2919",
+    "duration-host-utc.json": "8912e7235cf62ef1a9369f8fb0c8383749b3d2612f5427cda308ea61a944b356",
+    "duration-host-berlin.json": "8912e7235cf62ef1a9369f8fb0c8383749b3d2612f5427cda308ea61a944b356",
+    "native-python.log": "9aea8bedfe7ceef9e9e8955a1eef48b6d2220ab79466503b638cb232fbecf7ae",
+    "native-dotnet-reminders.log": "559174aee50a02cbcc9884afc8a563d8fbca359bf68967f5fa8149d899daa102",
+    "native-dotnet-exchange.log": "d183d28d2bba3f2f29143e69c06b72b597c4b2ccae4121b70f6990eb19c2d48a",
+    "desktop-state-first.log": "5e9ad5d48ab43388b8b65e449afc5b906248d64fa870399f29684ffcee45ddde",
+    "desktop-state-linux-final.log": "7bed8e1369c13415e686ce2e7acc96aa3db7694b8aace79ad11bea26fff48521"
+  },
+  "acceptance": {
+    "installed_Linux_package": false,
+    "installed_Windows_package": false,
+    "live_provider": false,
+    "macOS": false,
+    "Android_tablet": false
+  },
+  "limits": [
+    "New precise Legacy restore holds after provider mapping/ETag changes.",
+    "Ambiguous local times, mixed raw temporal data and complex legacy sources do not gain a new single action.",
+    "Original unknown provider and installed package acceptance remain open in issue 382."
+  ]
+}

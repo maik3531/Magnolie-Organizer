@@ -1206,9 +1206,12 @@ internal static partial class ExchangeCodec
             : Array.Empty<string>();
         var rawRdates = IcsDates(raw, "RDATE");
         var rawExdates = IcsDates(raw, "EXDATE");
+        var legacy = !raw.Any(line => PropertyName(line) is "DTSTART" or "DUE" or "RRULE" or "RDATE" or "EXRULE" or "RECURRENCE-ID" or "STATUS");
         var exceptions = StructuredDates(item, "icsAusnahmen");
         var additions = StructuredDates(item, "icsZusatzDaten");
         var timedAdditions = StructuredOccurrences(item);
+        additions.UnionWith(timedAdditions.Where(value => value.Time.Length == 0).Select(value => value.Date));
+        timedAdditions.RemoveWhere(value => value.Time.Length == 0);
         additions.ExceptWith(exceptions);
         additions.ExceptWith(rawExdates);
         additions.ExceptWith(rawRdates);
@@ -1240,15 +1243,22 @@ internal static partial class ExchangeCodec
                 Regex.IsMatch(J(recurrence, "wochentag"), "^(MO|TU|WE|TH|FR|SA|SU)$"))
             {
                 var until = J(recurrence, "bis") is { Length: > 0 } value ? $";UNTIL={value.Replace("-", "")}" + (time.Length == 0 ? "" : "T235959") : "";
+                var interval = Math.Clamp(JInt(recurrence, "intervall"), 1, 3660);
+                var intervalRule = interval > 1 ? $";INTERVAL={interval}" : "";
                 lines.Add(J(recurrence, "rruleForm") == "bysetpos"
-                    ? $"RRULE:FREQ=MONTHLY;BYDAY={J(recurrence, "wochentag")};BYSETPOS={JInt(recurrence, "ordinal")}{until}"
-                    : $"RRULE:FREQ=MONTHLY;BYDAY={JInt(recurrence, "ordinal")}{J(recurrence, "wochentag")}{until}");
+                    ? $"RRULE:FREQ=MONTHLY{intervalRule};BYDAY={J(recurrence, "wochentag")};BYSETPOS={JInt(recurrence, "ordinal")}{until}"
+                    : $"RRULE:FREQ=MONTHLY{intervalRule};BYDAY={JInt(recurrence, "ordinal")}{J(recurrence, "wochentag")}{until}");
             }
             else if (kind is "DAILY" or "WEEKLY" or "MONTHLY" or "YEARLY")
             {
                 var interval = Math.Clamp(JInt(recurrence, "intervall"), 1, 3660);
+                var legacyShape = legacy && kind == "MONTHLY" && date.Day > 28
+                    ? ";BYMONTHDAY=" + string.Join(',', Enumerable.Range(28, date.Day - 27)) + ";BYSETPOS=-1"
+                    : legacy && kind == "YEARLY" && date.Month == 2 && date.Day == 29
+                        ? ";BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1" : "";
                 lines.Add("RRULE:FREQ=" + kind +
                     (interval > 1 ? $";INTERVAL={interval}" : "") +
+                    legacyShape +
                     (J(recurrence, "bis") is { Length: > 0 } until ? $";UNTIL={until.Replace("-", "")}" + (time.Length == 0 ? "" : "T235959") : ""));
             }
             else if (kind == "CUSTOM" && recurrence.TryGetProperty("daten", out var dates) &&
@@ -1267,14 +1277,17 @@ internal static partial class ExchangeCodec
         foreach (var rawDate in rawRdates) timedAdditions.RemoveWhere(value => value.Date == rawDate);
         if (timedAdditions.Count > 0)
             lines.Add("RDATE:" + string.Join(',', timedAdditions.Select(value =>
-                value.Date.ToString("yyyyMMdd") + (value.Time.Length > 0 ? "T" + value.Time.Replace(":", "") + "00" : ""))));
+                value.Date.ToString("yyyyMMdd") + (value.Time.Length > 0 ? "T" + RequiredTime(value.Date, value.Time).ToString("HHmmss", CultureInfo.InvariantCulture) : ""))));
         if (additions.Count > 0) lines.Add(RecurrenceDateLine("RDATE", additions, time));
         exceptions.ExceptWith(rawExdates);
         if (exceptions.Count > 0) lines.Add(RecurrenceDateLine("EXDATE", exceptions, time));
-        if (item.TryGetProperty("icsAusnahmeTermine", out var timedExceptions) && timedExceptions.ValueKind == JsonValueKind.Array)
+        if (legacy)
+            foreach (var value in timedAdditions.Where(value => exceptions.Contains(value.Date)))
+                lines.Add($"EXDATE:{value.Date:yyyyMMdd'T'}{RequiredTime(value.Date, value.Time):HHmmss}");
+        if (time.Length > 0 && item.TryGetProperty("icsAusnahmeTermine", out var timedExceptions) && timedExceptions.ValueKind == JsonValueKind.Array)
             foreach (var value in timedExceptions.EnumerateArray())
                 if (DateOnly.TryParseExact(J(value, "datum"), "yyyy-MM-dd", out var excludedDate) &&
-                    TimeOnly.TryParseExact(J(value, "zeit"), "HH:mm", out var excludedTime) && !rawExdates.Contains(excludedDate))
+                    CalendarRecurrence.TryStructuredClock(J(value, "zeit"), out var excludedTime) && !rawExdates.Contains(excludedDate))
                     lines.Add($"EXDATE:{excludedDate:yyyyMMdd'T'}{excludedTime:HHmmss}");
         ApplyIcsRoundtrip(lines, item);
         lines.Add("END:VEVENT"); return lines;
@@ -1730,9 +1743,15 @@ internal static partial class ExchangeCodec
         var result = new SortedSet<(DateOnly, string)>();
         if (!item.TryGetProperty("icsZusatzTermine", out var values) || values.ValueKind != JsonValueKind.Array) return result;
         foreach (var value in values.EnumerateArray())
-            if (value.ValueKind == JsonValueKind.Object && DateOnly.TryParseExact(J(value, "datum"), "yyyy-MM-dd", out var date) &&
-                J(value, "zeit").Length > 0 && TimeOnly.TryParseExact(J(value, "zeit"), "HH:mm", out _))
-                result.Add((date, J(value, "zeit")));
+        {
+            if (value.ValueKind != JsonValueKind.Object || !DateOnly.TryParseExact(J(value, "datum"), "yyyy-MM-dd", out var date)) continue;
+            if (value.TryGetProperty("zeit", out var rawValue) && rawValue.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)) continue;
+            var rawTime = J(value, "zeit");
+            var clockText = rawTime.Length == 0 ? J(item, "zeit") : rawTime;
+            if (clockText.Length == 0) { result.Add((date, "")); continue; }
+            if (CalendarRecurrence.TryStructuredClock(clockText, out var clock))
+                result.Add((date, J(item, "zeit").Length == 0 ? "" : clock.ToString(clock.Second == 0 ? "HH:mm" : "HH:mm:ss", CultureInfo.InvariantCulture)));
+        }
         return result;
     }
 
@@ -1752,7 +1771,7 @@ internal static partial class ExchangeCodec
 
     private static string RecurrenceDateLine(string name, IEnumerable<DateOnly> dates, string time) =>
         (time.Length > 0 ? name + ":" : name + ";VALUE=DATE:") + string.Join(',', dates.Select(value =>
-            value.ToString("yyyyMMdd") + (time.Length > 0 ? "T" + time.Replace(":", "") + "00" : "")));
+            value.ToString("yyyyMMdd") + (time.Length > 0 ? "T" + RequiredTime(value, time).ToString("HHmmss", CultureInfo.InvariantCulture) : "")));
 
     private static int CountRejectedIcsRoundtrip(JsonElement item)
     {
@@ -2455,7 +2474,7 @@ internal static partial class ExchangeCodec
     private static long JLong(JsonElement item, string name) => item.TryGetProperty(name, out var value) && value.TryGetInt64(out var number) ? number : 0;
     private static bool JBool(JsonElement item, string name) => item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
     private static DateOnly RequiredDate(string value) => DateOnly.TryParseExact(value, "yyyy-MM-dd", out var date) ? date : throw new InvalidDataException();
-    private static DateTime RequiredTime(DateOnly date, string value) => TimeOnly.TryParseExact(value, "HH:mm", out var time) ? date.ToDateTime(time) : throw new InvalidDataException();
+    private static DateTime RequiredTime(DateOnly date, string value) => CalendarRecurrence.TryStructuredClock(value, out var time) ? date.ToDateTime(time) : throw new InvalidDataException();
     private static string Uid(JsonElement item) => J(item, "uid") is { Length: > 0 } uid ? uid : Guid.NewGuid().ToString("N") + "@magnolie";
     private static string V(string value) => value.Replace("\\", "\\\\").Replace("\r\n", "\\n").Replace("\n", "\\n").Replace(";", "\\;").Replace(",", "\\,");
     private static string FoldUtf8(string line)

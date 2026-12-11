@@ -16,6 +16,8 @@ eines Tages werden bei iCalendar nicht gemeinsam ausgeschlossen.
 Der Papierkorbeintrag hat weiterhin `art: appointment`, archiviert den bisherigen
 Master und nennt dessen ID in `parent_id`. `appointment_occurrence` enthält nur
 das hinzugefügte Feld (`icsAusnahmen` oder `icsRoundtrip`) und seinen exakten Wert.
+Die unter #382 ergänzte genaue Legacy-Aktion verwendet außerdem
+`icsAusnahmeTermine` und bindet ihren Beleg an die eigene Kalenderzeitzone.
 Die Normalisierung erhält diesen Beleg. Wiederherstellen entfernt ausschließlich
 diese Ausnahme, erhält andere Ausnahmen und zwischenzeitliche Titeländerungen
 und erzeugt keinen zweiten Serienmaster. Fehlender Beleg, verschwundener oder
@@ -26,9 +28,11 @@ Entfernen dieses Papierkorbeintrags entfernt nicht die aktuelle Serienausnahme.
 Bei deaktiviertem Papierkorb bleibt die ausdrückliche Bestätigung
 „Papierkorb deaktiviert: Die ausgewählten Einträge endgültig löschen?“ erhalten.
 Die Einzelaktion erweitert weder bestehende Feldgrenzen noch Read-only-Rechte.
-Eine alte strukturierte Serie mit mehreren individuellen Uhrzeiten wird nicht
-durch eine ungenaue Datums-Ausnahme verändert; ohne echte projizierte
-iCalendar-Instanzidentität wird ebenfalls keine Einzelaktion angeboten.
+Eine alte strukturierte Serie mit mehreren individuellen Uhrzeiten wird nur
+mit einer belegten Projektion und einer genauen Datum-/Uhrzeitausnahme verändert;
+der [ergänzte Vertrag und Prüfnachweis für #382](calendar-legacy-single-action-382.md)
+beschreibt die Bedingungen. Ohne echte projizierte iCalendar-Instanzidentität
+wird ebenfalls keine Einzelaktion angeboten.
 
 Nachweis: 26 duale Desktop-Quellhostfälle einschließlich Abbruch, erster Instanz,
 DATE/UTC/TZID/floating, fremder floating-Anzeigezone, zweier Uhrzeiten pro Tag,

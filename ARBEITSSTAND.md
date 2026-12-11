@@ -1,5 +1,29 @@
 # Aktueller Arbeitsstand
 
+## Kalender – genaue Einzelaktion für alte Mehrfach-Uhrzeiten (#382)
+
+Linux- und Windows-Desktop können ein belegtes strukturiertes Serienvorkommen
+über Startdatum und Uhrzeit einzeln entfernen und aus dem Papierkorb gezielt
+zurücknehmen. Andere Uhrzeiten und spätere Vorkommen bleiben erhalten; optionale
+Ersatztermine behalten ihre eigene Identität. Der bisher separate Projektionspatch
+ist integriert. Übernacht-Zusätze bleiben am Folgetag auswählbar, und die
+Zusatzdauer folgt der eigenen Kalenderzeitzone.
+
+Die native Erinnerungs-/Exportanbindung berücksichtigt die genauen Ausnahmen.
+Monatsende, Schaltjahr, ordinale Intervalle, leere Zusatzzeiten und Ganztag wurden
+mit tatsächlichem ICS-Export und Wiedereinlesen geprüft. Bestanden sind 96 neue
+duale Bedienfälle, 26 bestehende Lösch- und 28 Ersatzfälle, 118 Desktop-
+Zustandsregressionen, 184 Python-Tests sowie sieben kompilierte C#-Remindergruppen
+und die bestehende Exchange-Gruppe. Details, Quellbasis, Prüfsummen und die
+wiederholbaren Kommandos stehen im
+[Quell- und Prüfnachweis](contracts/calendar-legacy-single-action-382.md).
+
+Vorbereitet auf `work/382-legacy-single-action`; GitHub-Sicherung und Quellübernahme
+stehen aus. Dies ist ein benannter Integrationsstand neben main. Geänderte Provider-Mappingmetadaten halten
+den neuen präzisen Restore konservativ an. Die konkrete native Gegenstelle des
+Ursprungsfalls und die installierte Paket-/Providerabnahme bleiben unter #382 offen.
+Kein Release und keine Änderung persönlicher Kalender.
+
 ## macOS – Datei-WebDAV-Kontoprüfung (#973)
 
 Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,

@@ -290,6 +290,7 @@ internal static class CalendarRecurrence
     internal static IReadOnlyList<CalendarOccurrence> Expand(JsonElement item, DateTime lower, DateTime upper, SourceZone target, bool task = false, bool overlap = false)
     {
         var properties = Properties(item);
+        var sourceSchedule = properties.Any(property => property.Name is "DTSTART" or "DUE" or "RRULE" or "RDATE" or "EXRULE" or "RECURRENCE-ID" or "STATUS");
         var zones = CalendarZones(item);
         Stamp Parse(Property property) => ParseStamp(property, zones);
         if (properties.Any(value => value.Name == "RECURRENCE-ID" && value.Parameter("RANGE") is not ("" or "THISANDFUTURE")))
@@ -305,8 +306,8 @@ internal static class CalendarRecurrence
             var date = Text(item, dateField); var time = Text(item, timeField);
             if (date.Length == 0 && task) { date = Text(item, "faellig"); time = Text(item, "faelligZeit"); }
             if (!DateTime.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)) return [];
-            if (time.Length > 0 && !TimeOnly.TryParseExact(time, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) return [];
-            first = new Stamp(day.Add(time.Length == 0 ? TimeSpan.Zero : TimeOnly.ParseExact(time, "HH:mm", CultureInfo.InvariantCulture).ToTimeSpan()), time.Length == 0, null);
+            if (time.Length > 0 && !TryStructuredClock(time, out _)) return [];
+            first = new Stamp(day.Add(TryStructuredClock(time, out var clock) ? clock.ToTimeSpan() : TimeSpan.Zero), time.Length == 0, null);
         }
         var sourceZone = first.Zone ?? target;
         var endProperty = properties.FirstOrDefault(property => property.Name == (task ? "DUE" : "DTEND"));
@@ -322,7 +323,7 @@ internal static class CalendarRecurrence
         {
             var endDate = Text(item, task ? "faellig" : "endDatum"); var endTime = Text(item, task ? "faelligZeit" : "endZeit");
             var end = DateTime.TryParseExact(endDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : first.Wall.Date;
-            end = end.Add(TimeOnly.TryParseExact(endTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time) ? time.ToTimeSpan() : first.Wall.TimeOfDay);
+            end = end.Add(TryStructuredClock(endTime, out var time) ? time.ToTimeSpan() : first.Wall.TimeOfDay);
             if (first.AllDay && !task) end = end.AddDays(1);
             duration = end >= first.Wall ? end - first.Wall : TimeSpan.Zero;
         }
@@ -389,7 +390,15 @@ internal static class CalendarRecurrence
             foreach (var property in rules)
                 foreach (var occurrence in new Rule(property.Value, first with { Zone = first.Zone ?? target }).Between(sourceLower, sourceUpper)) Add(first with { Wall = occurrence }, duration, durationProperty.Value);
             if (rules.Length == 0 && item.TryGetProperty("wiederholung", out var recurrence) && recurrence.ValueKind == JsonValueKind.Object)
-                foreach (var occurrence in Native(recurrence, first.Wall, sourceLower, sourceUpper)) Add(first with { Wall = occurrence }, duration, durationProperty.Value);
+            {
+                var customTimedDates = !sourceSchedule && Text(recurrence, "art") == "custom" &&
+                    item.TryGetProperty("icsZusatzTermine", out var customTimes) && customTimes.ValueKind == JsonValueKind.Array
+                    ? customTimes.EnumerateArray().Where(value => TryStructuredClock(Text(value, "zeit"), out _))
+                        .Select(value => Text(value, "datum")).ToHashSet(StringComparer.Ordinal) : new HashSet<string>(StringComparer.Ordinal);
+                foreach (var occurrence in Native(recurrence, first.Wall, sourceLower, sourceUpper))
+                    if (!customTimedDates.Contains(occurrence.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)))
+                        Add(first with { Wall = occurrence }, duration, durationProperty.Value);
+            }
         }
         var rawAdditionDates = new HashSet<string>(StringComparer.Ordinal);
         foreach (var property in properties.Where(property => property.Name == "RDATE"))
@@ -412,7 +421,7 @@ internal static class CalendarRecurrence
             {
                 var date = Text(value, "datum"); if (rawAdditionDates.Contains(date)) continue;
                 if (!DateTime.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)) continue;
-                var time = TimeOnly.TryParseExact(Text(value, "zeit"), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedTime) ? parsedTime.ToTimeSpan() : first.Wall.TimeOfDay;
+                var time = !first.AllDay && TryStructuredClock(Text(value, "zeit"), out var parsedTime) ? parsedTime.ToTimeSpan() : first.Wall.TimeOfDay;
                 Add(new Stamp(day.Add(time), first.AllDay, null), duration, durationProperty.Value); timedAdditionDates.Add(date);
             }
         if (item.TryGetProperty("icsZusatzDaten", out var dates) && dates.ValueKind == JsonValueKind.Array)
@@ -430,13 +439,13 @@ internal static class CalendarRecurrence
                 else foreach (var key in occurrences.Where(pair => pair.Value.Start.Date == stamp.Wall.Date).Select(pair => pair.Key).ToArray()) occurrences.Remove(key);
             }
         var rawPreciseDates = new HashSet<string>(preciseDates, StringComparer.Ordinal);
-        if (item.TryGetProperty("icsAusnahmeTermine", out var excludedTimes) && excludedTimes.ValueKind == JsonValueKind.Array)
+        if (!first.AllDay && item.TryGetProperty("icsAusnahmeTermine", out var excludedTimes) && excludedTimes.ValueKind == JsonValueKind.Array)
             foreach (var value in excludedTimes.EnumerateArray())
-                if (!rawPreciseDates.Contains(Text(value, "datum")) && DateTime.TryParseExact(Text(value, "datum") + " " + Text(value, "zeit"), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var stamp))
+                if (!rawPreciseDates.Contains(Text(value, "datum")) && DateTime.TryParseExact(Text(value, "datum") + " " + Text(value, "zeit"), ["yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var stamp))
                 { occurrences.Remove(ToUtc(stamp, target)); preciseDates.Add(Text(value, "datum")); }
         if (item.TryGetProperty("icsAusnahmen", out var excluded) && excluded.ValueKind == JsonValueKind.Array)
             foreach (var value in excluded.EnumerateArray())
-                if (value.ValueKind == JsonValueKind.String && !preciseDates.Contains(value.GetString()!))
+                if (value.ValueKind == JsonValueKind.String && (!sourceSchedule || !preciseDates.Contains(value.GetString()!)))
                     foreach (var key in occurrences.Where(pair => pair.Value.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) == value.GetString()).Select(pair => pair.Key).ToArray()) occurrences.Remove(key);
         foreach (var property in properties.Where(property => property.Name == "EXRULE"))
         {
@@ -694,6 +703,9 @@ internal static class CalendarRecurrence
         }
     }
     private static long Gcd(long left, long right) { while (right != 0) (left, right) = (right, left % right); return left; }
+    internal static bool TryStructuredClock(string value, out TimeOnly clock) =>
+        TimeOnly.TryParseExact(value, ["HH:mm", "HH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out clock);
+
     private static string Text(JsonElement item, string name) => item.ValueKind == JsonValueKind.Object && item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
     private static int Number(JsonElement item, string name, int fallback) => item.TryGetProperty(name, out var value) && value.TryGetInt32(out var number) ? number : fallback;
 }

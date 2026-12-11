@@ -1,0 +1,490 @@
+{
+  "issue": 382,
+  "runtime": "Node v24.24.0",
+  "sourceHost": "JSDOM; actual desktop sources",
+  "nativeProviderAcceptance": false,
+  "passed": 96,
+  "total": 96,
+  "results": [
+    {
+      "platform": "Windows",
+      "name": "existing precise exceptions filter base and extra starts",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "delete exact 2026-12-01 09:00 and restore",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "delete exact 2026-12-01 15:00 and restore",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "delete exact 2026-12-08 09:00 and restore",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "delete exact 2026-12-08 15:00 and restore",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "custom additional start without weekly recurrence",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "cancel preserves the complete book",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "stale editor refuses mutation before archive and replacement",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "projection from before a master change cannot acquire a fresh action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "projection from a previously opened book cannot affect an identical new book",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "own timezone change between projection and opening holds the action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "own timezone change during confirmation refuses mutation",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "read-only master exposes no delete action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "complex legacy representation holds the precise single action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "unprojected master cannot acquire exact single action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "serialized or forged occurrence cannot acquire projection identity",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "old projected selection cannot delete twice",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "archive roundtrip preserves the exact receipt and restores after reload",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "restore keeps other precise and date exceptions",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "existing date-only receipt still restores after a provider ETag update",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "new precise receipt holds after changed provider mapping metadata",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds own timezone change and resumes in the original zone",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master rule",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master readonly",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master source",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master zone",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master missing",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "missing receipt cannot restore a whole series",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "forged receipt cannot remove a pre-existing exclusion",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "equivalent second spelling restores exactly one exclusion",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "duplicate equal exclusions make restore ambiguous",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "restore does not remove a different second",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "mixed raw EXDATE:20261208T150000 does not grant a structured single action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "mixed raw EXDATE;VALUE=DATE:20261208 does not grant a structured single action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "mixed raw EXDATE;TZID=Europe/Berlin:20261208T150000 does not grant a structured single action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "non-temporal raw metadata retains the exact single action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "Berlin daylight-saving gap holds ambiguous clock but permits a valid neighbor",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "Berlin daylight-saving fold holds ambiguous clock but permits a valid neighbor",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "multiday selection excludes its original start rather than the clicked day",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "midnight additional occurrence is selectable the next day without daytime ghosts",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "Berlin additional duration uses own zone: two-hour source before DST",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "Berlin additional duration uses own zone: one-hour source across DST",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "replacement preserves duration and restores together with its exception",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "replacement restore holds edited replacement",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "replacement restore holds provider replacement",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "invalid replacement fails before mutation",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "exception capacity refuses new deletion without losing an existing value",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "disabled recycle bin keeps the exact action and explicit permanent confirmation",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "existing precise exceptions filter base and extra starts",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "delete exact 2026-12-01 09:00 and restore",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "delete exact 2026-12-01 15:00 and restore",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "delete exact 2026-12-08 09:00 and restore",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "delete exact 2026-12-08 15:00 and restore",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "custom additional start without weekly recurrence",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "cancel preserves the complete book",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "stale editor refuses mutation before archive and replacement",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "projection from before a master change cannot acquire a fresh action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "projection from a previously opened book cannot affect an identical new book",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "own timezone change between projection and opening holds the action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "own timezone change during confirmation refuses mutation",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "read-only master exposes no delete action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "complex legacy representation holds the precise single action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "unprojected master cannot acquire exact single action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "serialized or forged occurrence cannot acquire projection identity",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "old projected selection cannot delete twice",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "archive roundtrip preserves the exact receipt and restores after reload",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "restore keeps other precise and date exceptions",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "existing date-only receipt still restores after a provider ETag update",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "new precise receipt holds after changed provider mapping metadata",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds own timezone change and resumes in the original zone",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master rule",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master readonly",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master source",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master zone",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master missing",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "missing receipt cannot restore a whole series",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "forged receipt cannot remove a pre-existing exclusion",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "equivalent second spelling restores exactly one exclusion",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "duplicate equal exclusions make restore ambiguous",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "restore does not remove a different second",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "mixed raw EXDATE:20261208T150000 does not grant a structured single action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "mixed raw EXDATE;VALUE=DATE:20261208 does not grant a structured single action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "mixed raw EXDATE;TZID=Europe/Berlin:20261208T150000 does not grant a structured single action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "non-temporal raw metadata retains the exact single action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "Berlin daylight-saving gap holds ambiguous clock but permits a valid neighbor",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "Berlin daylight-saving fold holds ambiguous clock but permits a valid neighbor",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "multiday selection excludes its original start rather than the clicked day",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "midnight additional occurrence is selectable the next day without daytime ghosts",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "Berlin additional duration uses own zone: two-hour source before DST",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "Berlin additional duration uses own zone: one-hour source across DST",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "replacement preserves duration and restores together with its exception",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "replacement restore holds edited replacement",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "replacement restore holds provider replacement",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "invalid replacement fails before mutation",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "exception capacity refuses new deletion without losing an existing value",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "disabled recycle bin keeps the exact action and explicit permanent confirmation",
+      "passed": true
+    }
+  ]
+}

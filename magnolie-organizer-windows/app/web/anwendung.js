@@ -6334,14 +6334,17 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     if (stueck.art === "appointment" && (stueck.parent_id || stueck.appointment_occurrence)) {
       const master = DATEN.termine.find(item => item.id === stueck.parent_id);
       const exclusion = stueck.appointment_occurrence;
-      if (!master || !exclusion || typeof exclusion !== "object" || master.icsReadOnly || terminSerienForm(master) !== terminSerienForm(stueck.eintrag) ||
-          !["icsRoundtrip", "icsAusnahmen"].includes(exclusion.field) || typeof exclusion.value !== "string" ||
-          (exclusion.field === "icsRoundtrip" ? !/^EXDATE[;:]/i.test(exclusion.value) : !gueltigesISO(exclusion.value)) ||
-          !(master[exclusion.field] || []).includes(exclusion.value)) return false;
+      const genau = exclusion?.field === "icsAusnahmeTermine";
+      if (!master || !stueck.eintrag || master.id !== stueck.eintrag.id || master.icsReadOnly ||
+          !terminAusnahmeGueltig(exclusion) || terminSerienForm(master, genau) !== terminSerienForm(stueck.eintrag, genau) ||
+          terminAusnahmeAnzahl(master, exclusion) !== 1 || terminAusnahmeAnzahl(stueck.eintrag, exclusion) !== 0) return false;
+      if (genau &&
+          (!legacyTerminZeitVorkommen(stueck.eintrag, exclusion.value) ||
+           !DATEN.papierkorb.some(item => item.id === stueck.id && kanonischerEntwurf(item) === kanonischerEntwurf(stueck)))) return false;
       const replacement = exclusion.replacement && DATEN.termine.find(item => item.id === exclusion.replacement.id);
       if (exclusion.replacement && (!replacement || replacement.icsReadOnly || replacement.sync || replacement.syncKalenderUid ||
           kanonischerEntwurf(replacement) !== kanonischerEntwurf(exclusion.replacement))) return false;
-      master[exclusion.field] = master[exclusion.field].filter(value => value !== exclusion.value);
+      master[exclusion.field] = master[exclusion.field].filter(value => !terminAusnahmeGleich(exclusion, value));
       if (replacement) DATEN.termine = DATEN.termine.filter(item => item !== replacement);
       master.geaendert = Date.now();
       DATEN.papierkorb = DATEN.papierkorb.filter(item => item.id !== stueck.id);
@@ -11075,16 +11078,22 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     return zusaetze.map((zusatz) => {
       if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(zusatz.zeit) ||
         !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t.zeit) || zusatz.zeit === t.zeit) return {};
-    const startAlt = new Date(`${t.datum}T${t.zeit}:00`);
-    const endeZeit = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t.endZeit) ? t.endZeit : t.zeit;
-    let endeAlt = new Date(`${gueltigesISO(t.endDatum) ? t.endDatum : t.datum}T${endeZeit}:00`);
-    if (endeAlt < startAlt) endeAlt = new Date(endeAlt.getTime() + 86400000);
-    const neu = new Date(`${iso}T${zusatz.zeit}:00`);
-    const ende = new Date(neu.getTime() + Math.max(0, endeAlt - startAlt));
-    const endIso = isoVon(ende);
+      // Use the organizer's calendar zone, not the WebView host's local zone.
+      const zeitpunkt = (date, time) => +organizerZeitpunkt(...date.split("-").map(Number), ...time.split(":").map(Number));
+      const startAlt = zeitpunkt(t.datum, t.zeit);
+      const endeZeit = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t.endZeit) ? t.endZeit : t.zeit;
+      const endeDatum = gueltigesISO(t.endDatum) ? t.endDatum : t.datum;
+      let endeAlt = zeitpunkt(endeDatum, endeZeit);
+      if (endeAlt < startAlt) {
+        const tag = ausISO(endeDatum); tag.setDate(tag.getDate() + 1);
+        endeAlt = zeitpunkt(isoVon(tag), endeZeit);
+      }
+      const neu = zeitpunkt(iso, zusatz.zeit);
+      const ende = organizerDatumzeitTeile(new Date(neu + Math.max(0, endeAlt - startAlt)));
+      const endIso = String(ende.jahr).padStart(4, "0") + "-" + pad2(ende.monat) + "-" + pad2(ende.tag);
       return { zeit: zusatz.zeit,
         endZeit: /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t.endZeit)
-          ? `${pad2(ende.getHours())}:${pad2(ende.getMinutes())}` : "",
+          ? `${pad2(ende.stunde)}:${pad2(ende.minute)}` : "",
         endDatum: endIso > iso ? endIso : "" };
     });
   }
@@ -11331,6 +11340,36 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       vergleicheText(a.titel, b.titel);
   }
 
+  // Legacy timed exclusions refer to an exact start date and clock, not the whole day.
+  function terminZeitIdentitaet(zeit) {
+    return typeof zeit === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(zeit)
+      ? zeit.length === 5 ? zeit + ":00" : zeit : "";
+  }
+
+  function legacyTerminZeitAusgeschlossen(t, datum, zeit) {
+    const clock = terminZeitIdentitaet(zeit);
+    if (!clock || !Array.isArray(t.icsAusnahmeTermine)) return false;
+    return t.icsAusnahmeTermine.some(v => v && v.datum === datum &&
+      terminZeitIdentitaet(v.zeit) === clock);
+  }
+
+  // Only an actual projection may grant the precise legacy action. This proof
+  // never becomes book data and cannot survive serialization or a book switch.
+  const legacyTerminProjektionen = new WeakMap();
+  function legacyTerminProjektionsBeleg(t) {
+    return (t.icsZusatzTermine || []).length
+      ? { master: t, stand: kanonischerEntwurf(t), zone: organizerZeitzone() } : null;
+  }
+  function legacyTerminProjektion(t, werte, beleg = legacyTerminProjektionsBeleg(t)) {
+    const vorkommen = Object.assign({}, t, werte, { folge: true });
+    if (beleg) legacyTerminProjektionen.set(vorkommen, {
+      ...beleg,
+      datum: vorkommen.datum, zeit: vorkommen.zeit,
+      endDatum: vorkommen.endDatum, endZeit: vorkommen.endZeit
+    });
+    return vorkommen;
+  }
+
   function terminVerzeichnis() {
     if (!terminIndexVeraltet && _terminVerzeichnis) {
       if (_terminVerzeichnis.icsIncomplete) icsRuntime.incomplete = (icsRuntime.incomplete || 0) + 1;
@@ -11343,16 +11382,18 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     // One base-index job avoids exhausting the global queue with imported history.
     const singles = sources.filter(t => icsQuelle(t) && !istWiederkehrend(t));
     const projected = singles.length ? icsRuntime("base", singles, [-Infinity, Infinity]) || [] : [];
-    for (const t of sources.filter(t => !icsQuelle(t)).concat(projected)) {
+    for (const t of sources.filter(t => !icsQuelle(t) &&
+      !legacyTerminZeitAusgeschlossen(t, t.datum, t.zeit)).concat(projected)) {
       const bis = gueltigesISO(t.endDatum) && t.endDatum > t.datum
         ? t.endDatum : t.datum;
       const tag = ausISO(t.datum);
+      const basis = !icsQuelle(t) && (t.icsZusatzTermine || []).length ? legacyTerminProjektion(t, {}) : t;
       for (let iso = t.datum, anzahl = 0; iso <= bis && anzahl < 36600;
         iso = isoVon(new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() + ++anzahl))) {
         if (Array.isArray(t.icsAusnahmen) && t.icsAusnahmen.includes(t.datum)) continue;
         let liste = verz.get(iso);
         if (!liste) { liste = []; verz.set(iso, liste); }
-        liste.push(t);
+        liste.push(basis);
       }
     }
     for (const liste of verz.values()) {
@@ -11385,7 +11426,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         }
         const dauer = gueltigesISO(t.endDatum) && t.endDatum > t.datum
           ? Math.round((ausISO(t.endDatum) - ausISO(t.datum)) / 86400000) : 0;
-        for (let versatz = 0; versatz <= dauer; versatz++) {
+        let beleg;
+        const projiziere = werte => legacyTerminProjektion(t, werte, beleg ??= legacyTerminProjektionsBeleg(t));
+        // A later additional clock may extend an otherwise same-day event past midnight.
+        const rueckblick = dauer + ((t.icsZusatzTermine || []).length ? 1 : 0);
+        for (let versatz = 0; versatz <= rueckblick; versatz++) {
           const tag = ausISO(iso);
           const startIso = isoVon(new Date(tag.getFullYear(), tag.getMonth(),
             tag.getDate() - versatz));
@@ -11397,14 +11442,16 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
           const ende = ausISO(startIso);
           const endDatum = dauer ? isoVon(new Date(ende.getFullYear(), ende.getMonth(),
             ende.getDate() + dauer)) : "";
-          if (regulaer) liste.push(Object.assign({}, t, { datum: startIso,
-            endDatum: endDatum, folge: true }));
+          const vorher = liste.length;
+          if (regulaer && (endDatum || startIso) >= iso && !legacyTerminZeitAusgeschlossen(t, startIso, t.zeit))
+            liste.push(projiziere({ datum: startIso, endDatum: endDatum }));
           for (const verschiebung of zusaetze) {
-            if (regulaer && !Object.keys(verschiebung).length) continue;
-            liste.push(Object.assign({}, t, { datum: startIso, endDatum: endDatum,
-              folge: true }, verschiebung));
+            if ((regulaer || startIso === t.datum) && !Object.keys(verschiebung).length) continue;
+            if (legacyTerminZeitAusgeschlossen(t, startIso, verschiebung.zeit || t.zeit)) continue;
+            const werte = { datum: startIso, endDatum: endDatum, ...verschiebung };
+            if ((werte.endDatum || startIso) >= iso) liste.push(projiziere(werte));
           }
-          break;
+          if (liste.length !== vorher) break;
         }
       }
       liste.sort(sortiereTermineNachZeit);
@@ -17838,18 +17885,74 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return true;
   }
 
-  function terminSerienForm(termin) {
+  function terminSerienForm(termin, genau = false) {
     return kanonischerEntwurf([termin.uid, termin.syncKalenderUid, termin.icsSerienUid, termin.icsQuelleId,
       termin.datum, termin.endDatum, termin.zeit, termin.endZeit, termin.wiederholung,
       (termin.icsRoundtrip || []).filter(line => /^(DTSTART|DTEND|DURATION|RRULE|RDATE|EXRULE|RECURRENCE-ID)[;:]/i.test(line)),
-      termin.icsZusatzDaten || [], termin.icsZusatzTermine || [], termin.icsRangeOverrides || []]);
+      termin.icsZusatzDaten || [], termin.icsZusatzTermine || [], termin.icsRangeOverrides || [],
+      // New precise legacy receipts cannot yet prove a changed provider binding.
+      // Preserve the established restore contract for date-only/ICS receipts.
+      genau ? [termin.id, termin.icsImportUid, termin.kalenderQuelle?.id || "", termin.sync,
+        termin.providerMetadaten || {}, termin.syncQuellen || {},
+        termin.icsAnzeigeZeitzone || "", termin.icsTimezones || []] : []]);
+  }
+
+  function terminAusnahmeGueltig(exclusion) {
+    if (!exclusion || typeof exclusion !== "object") return false;
+    if (exclusion.field === "icsAusnahmeTermine") {
+      const value = exclusion.value;
+      return !!value && typeof value === "object" && !Array.isArray(value) &&
+        Object.keys(value).length === 2 && gueltigesISO(value.datum) && !!terminZeitIdentitaet(value.zeit) &&
+        exclusion.zone === organizerZeitzone();
+    }
+    return typeof exclusion.value === "string" && (exclusion.field === "icsAusnahmen"
+      ? gueltigesISO(exclusion.value) : exclusion.field === "icsRoundtrip" && /^EXDATE[;:]/i.test(exclusion.value));
+  }
+
+  function terminAusnahmeGleich(exclusion, value) {
+    return exclusion.field === "icsAusnahmeTermine"
+      ? !!value && value.datum === exclusion.value.datum &&
+        terminZeitIdentitaet(value.zeit) === terminZeitIdentitaet(exclusion.value.zeit)
+      : value === exclusion.value;
+  }
+
+  function terminAusnahmeAnzahl(termin, exclusion) {
+    const values = termin[exclusion.field];
+    if (values !== undefined && !Array.isArray(values)) return -1;
+    return (values || []).filter(value => terminAusnahmeGleich(exclusion, value)).length;
+  }
+
+  function legacyTerminZeitVorkommen(termin, value) {
+    if (termin.icsKomplex || !terminZeitIdentitaet(termin.zeit) || !gueltigesISO(value.datum) ||
+        !terminZeitIdentitaet(value.zeit) || (termin.icsAusnahmen || []).includes(value.datum) ||
+        (termin.icsRangeOverrides || []).length ||
+        (termin.icsRoundtrip || []).some(line => /^(DTSTART|DTEND|DUE|DURATION|RRULE|RDATE|EXRULE|EXDATE|RECURRENCE-ID|STATUS)[;:]/i.test(line))) return false;
+    const additions = rdateZeitverschiebungen(termin, value.datum);
+    const regular = value.datum === termin.datum || wiederholungTrifft(termin, value.datum, true) &&
+      !((termin.wiederholung || {}).art === "custom" && additions.length);
+    return regular && terminZeitIdentitaet(termin.zeit) === terminZeitIdentitaet(value.zeit) ||
+      additions.some(shift => terminZeitIdentitaet(shift.zeit || termin.zeit) === terminZeitIdentitaet(value.zeit));
+  }
+
+  function terminVorkommenName(termin, vorkommen) {
+    return fmtPunkt(vorkommen.datum) + (vorkommen.zeit ? " " + zeitText(vorkommen.datum, vorkommen.zeit) : "") + " – " + termin.titel;
   }
 
   function terminVorkommenAusnahme(termin, vorkommen) {
     if (!termin || termin.icsReadOnly || !istWiederkehrend(termin) || !vorkommen || vorkommen.id !== termin.id) return null;
     if (!icsQuelle(termin)) {
-      // A date-only legacy exclusion cannot identify one of several clock times.
-      if ((termin.icsZusatzTermine || []).length || !gueltigesISO(vorkommen.datum)) return null;
+      if (!gueltigesISO(vorkommen.datum)) return null;
+      if ((termin.icsZusatzTermine || []).length) {
+        const proof = legacyTerminProjektionen.get(vorkommen);
+        if (!proof || proof.master !== termin || proof.stand !== kanonischerEntwurf(termin) ||
+            proof.zone !== organizerZeitzone() ||
+            ["datum", "zeit", "endDatum", "endZeit"].some(field => proof[field] !== vorkommen[field]) ||
+            !legacyTerminZeitVorkommen(termin, vorkommen)) return null;
+        // A wall clock alone cannot select one side of a daylight-saving fold.
+        try { eindeutigerOrtszeitpunkt(proof.datum, proof.zeit, proof.zone); } catch (_) { return null; }
+        const exclusion = { field: "icsAusnahmeTermine", value: { datum: proof.datum, zeit: proof.zeit }, zone: proof.zone };
+        return terminAusnahmeAnzahl(termin, exclusion) === 0 ? exclusion : null;
+      }
       return { field: "icsAusnahmen", value: vorkommen.datum };
     }
     if (!Number.isFinite(vorkommen.icsOccurrence)) return null;
@@ -17915,15 +18018,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function loescheTerminVorkommen(termin, vorkommen, erwarteterStand, ersatz = null) {
     if (!DATEN.termine.includes(termin) || kanonischerEntwurf(termin) !== erwarteterStand) return false;
     const exclusion = terminVorkommenAusnahme(termin, vorkommen);
-    if (!exclusion || (termin[exclusion.field] || []).includes(exclusion.value)) return false;
+    if (!terminAusnahmeGueltig(exclusion) || terminAusnahmeAnzahl(termin, exclusion) !== 0) return false;
     if ((termin[exclusion.field] || []).length >= (exclusion.field === "icsRoundtrip" ? 512 : 256)) return false;
     // Build/validate the complete replacement before changing the original.
     const replacement = bereiteTerminErsatz(termin, vorkommen, ersatz);
-    const trash = inDenPapierkorb("termin", termin, fmtPunkt(vorkommen.datum) + " – " + termin.titel, termin.id);
-    if (trash) trash.appointment_occurrence = { ...exclusion, ...(replacement ? { replacement: kopie(replacement) } : {}) };
+    const trash = inDenPapierkorb("termin", termin, terminVorkommenName(termin, vorkommen), termin.id);
+    if (trash) trash.appointment_occurrence = { ...kopie(exclusion), ...(replacement ? { replacement: kopie(replacement) } : {}) };
     const values = (termin[exclusion.field] || []).slice();
     const end = exclusion.field === "icsRoundtrip" ? values.findIndex(line => /^END:VEVENT\s*$/i.test(line)) : -1;
-    values.splice(end < 0 ? values.length : end, 0, exclusion.value);
+    values.splice(end < 0 ? values.length : end, 0, kopie(exclusion.value));
     termin[exclusion.field] = values;
     termin.geaendert = Date.now();
     if (replacement) DATEN.termine.push(replacement);
@@ -17946,7 +18049,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     /* Ein errechnetes Mal einer Wiederholung führt zum Ursprungstermin –
        geändert wird immer die ganze Reihe. */
     const folge = !!(termin && termin.folge);
+    const legacyProjection = termin && legacyTerminProjektionen.get(termin);
     const vorkommen = termin ? kopie(termin) : null;
+    if (legacyProjection) legacyTerminProjektionen.set(vorkommen, legacyProjection);
     termin = urTermin(termin);
     const serienStand = termin ? kanonischerEntwurf(termin) : "";
     const neu = !termin;
@@ -18845,7 +18950,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (terminVorkommenAusnahme(termin, vorkommen)) {
         const einzel = knopf(_("Delete this occurrence"), "gefahr", () => {
           const confirmation = DATEN.einstellungen.papierkorb.an
-            ? uebersetzt("Delete appointment “%(title)s”?", { title: fmtPunkt(vorkommen.datum) + " – " + termin.titel })
+            ? uebersetzt("Delete appointment “%(title)s”?", { title: terminVorkommenName(termin, vorkommen) })
             : _("Recycle bin disabled: Delete the selected items permanently?");
           const answer = frage(confirmation,
             _("Delete this occurrence"), null, _("Later occurrences remain unchanged."));
