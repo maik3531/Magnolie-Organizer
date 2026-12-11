@@ -1,0 +1,304 @@
+# CI 48808468727 / Job 150065209990: unveränderter relevanter Logauszug
+12-11T15:00:55.0754222Z [36;1mfailures = {c.attrib['name'] for c in cases if c.find('failure') is not None}[0m
+2026-12-11T15:00:55.0754811Z [36;1massert failures == {f'test_integrated_eds_write_ack[False-{op}]' for op in ('create','modify','delete','anniversary')}, failures[0m
+2026-12-11T15:00:55.0755492Z [36;1massert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)[0m
+2026-12-11T15:00:55.0755908Z [36;1mprint('156 EXACT NEGATIVE CASES RED')[0m
+2026-12-11T15:00:55.0756235Z [36;1mPY[0m
+2026-12-11T15:00:55.0784728Z shell: /usr/bin/bash -e {0}
+2026-12-11T15:00:55.0785032Z env:
+2026-12-11T15:00:55.0785270Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-11T15:00:55.0785537Z ##[endgroup]
+2026-12-11T15:00:56.9428827Z ..F.FFFF                                                                 [100%]
+2026-12-11T15:00:56.9429557Z =================================== FAILURES ===================================
+2026-12-11T15:00:56.9430139Z __________________ test_integrated_eds_write_ack[True-delete] __________________
+2026-12-11T15:00:56.9430757Z 
+2026-12-11T15:00:56.9432838Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0475c4b8f0>
+2026-12-11T15:00:56.9433793Z operation = 'delete', ack = True
+2026-12-11T15:00:56.9434019Z 
+2026-12-11T15:00:56.9434350Z     @pytest.mark.parametrize("operation", ["create", "modify", "delete", "anniversary"])
+2026-12-11T15:00:56.9435021Z     @pytest.mark.parametrize("ack", [True, False])
+2026-12-11T15:00:56.9435533Z     def test_integrated_eds_write_ack(monkeypatch, operation, ack):
+2026-12-11T15:00:56.9435983Z         now = 1_800_000_000_000
+2026-12-11T15:00:56.9436359Z         cursor = 100
+2026-12-11T15:00:56.9436664Z         calls = []
+2026-12-11T15:00:56.9437006Z         class Client:
+2026-12-11T15:00:56.9437373Z             def is_readonly(self): return False
+2026-12-11T15:00:56.9437813Z             def create_object_sync(self, *args):
+2026-12-11T15:00:56.9438275Z                 calls.append("create")
+2026-12-11T15:00:56.9438692Z                 return ack, "server-uid" if ack else ""
+2026-12-11T15:00:56.9439078Z             def modify_object_sync(self, *args):
+2026-12-11T15:00:56.9439441Z                 calls.append("modify")
+2026-12-11T15:00:56.9440022Z                 return ack
+2026-12-11T15:00:56.9440389Z             def remove_object_sync(self, *args):
+2026-12-11T15:00:56.9441006Z                 calls.append("delete")
+2026-12-11T15:00:56.9441385Z                 return ack
+2026-12-11T15:00:56.9441693Z         client = Client()
+2026-12-11T15:00:56.9442133Z         remote = {"uid": "meeting", "datum": "2026-09-01", "zeit": "10:00",
+2026-12-11T15:00:56.9442613Z                   "titel": "Remote", "geaendert": 100}
+2026-12-11T15:00:56.9443017Z         wire = m.vevent_text(remote)
+2026-12-11T15:00:56.9443441Z         remote_time = m.ics_lesen(wire)["termine"][0]["geaendert"]
+2026-12-11T15:00:56.9444346Z         local, tombstones, anniversaries = [], [], []
+2026-12-11T15:00:56.9444794Z         if operation == "create":
+2026-12-11T15:00:56.9445251Z             local = [dict(remote, uid="new-local", sync=False,
+2026-12-11T15:00:56.9445764Z                           syncKalenderUid="google-calendar", geaendert=now-1000)]
+2026-12-11T15:00:56.9446209Z         elif operation == "modify":
+2026-12-11T15:00:56.9446817Z             local = [dict(remote, titel="Local", geaendert=remote_time+100000,
+2026-12-11T15:00:56.9447402Z                           sync=True, syncKalenderUid="google-calendar")]
+2026-12-11T15:00:56.9447833Z         elif operation == "delete":
+2026-12-11T15:00:56.9448272Z             # An expired grace-period marker still has to survive a failed delete.
+2026-12-11T15:00:56.9448906Z             tombstones = [{"uid": "meeting", "zeit": now-m.GRABSTEIN_SCHONFRIST_MS-1000,
+2026-12-11T15:00:56.9449444Z                            "syncKalenderUid": "google-calendar"}]
+2026-12-11T15:00:56.9449929Z >           assert tombstones[0]["zeit"] >= remote_time
+2026-12-11T15:00:56.9450331Z E           assert 1792223999000 >= 1797001256000
+2026-12-11T15:00:56.9451944Z 
+2026-12-11T15:00:56.9453588Z magnolie-organizer/pruefungen/test_eds_write_ack_156.py:39: AssertionError
+2026-12-11T15:00:56.9454315Z _________________ test_integrated_eds_write_ack[False-create] __________________
+2026-12-11T15:00:56.9454675Z 
+2026-12-11T15:00:56.9454917Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0475bf1940>
+2026-12-11T15:00:56.9455479Z operation = 'create', ack = False
+2026-12-11T15:00:56.9455716Z 
+2026-12-11T15:00:56.9456026Z     @pytest.mark.parametrize("operation", ["create", "modify", "delete", "anniversary"])
+2026-12-11T15:00:56.9456594Z     @pytest.mark.parametrize("ack", [True, False])
+2026-12-11T15:00:56.9457094Z     def test_integrated_eds_write_ack(monkeypatch, operation, ack):
+2026-12-11T15:00:56.9457538Z         now = 1_800_000_000_000
+2026-12-11T15:00:56.9457950Z         cursor = 100
+2026-12-11T15:00:56.9458279Z         calls = []
+2026-12-11T15:00:56.9458591Z         class Client:
+2026-12-11T15:00:56.9458974Z             def is_readonly(self): return False
+2026-12-11T15:00:56.9459401Z             def create_object_sync(self, *args):
+2026-12-11T15:00:56.9459837Z                 calls.append("create")
+2026-12-11T15:00:56.9460241Z                 return ack, "server-uid" if ack else ""
+2026-12-11T15:00:56.9460790Z             def modify_object_sync(self, *args):
+2026-12-11T15:00:56.9461160Z                 calls.append("modify")
+2026-12-11T15:00:56.9461416Z                 return ack
+2026-12-11T15:00:56.9461678Z             def remove_object_sync(self, *args):
+2026-12-11T15:00:56.9461957Z                 calls.append("delete")
+2026-12-11T15:00:56.9462210Z                 return ack
+2026-12-11T15:00:56.9462456Z         client = Client()
+2026-12-11T15:00:56.9462772Z         remote = {"uid": "meeting", "datum": "2026-09-01", "zeit": "10:00",
+2026-12-11T15:00:56.9463119Z                   "titel": "Remote", "geaendert": 100}
+2026-12-11T15:00:56.9463402Z         wire = m.vevent_text(remote)
+2026-12-11T15:00:56.9463704Z         remote_time = m.ics_lesen(wire)["termine"][0]["geaendert"]
+2026-12-11T15:00:56.9464042Z         local, tombstones, anniversaries = [], [], []
+2026-12-11T15:00:56.9464319Z         if operation == "create":
+2026-12-11T15:00:56.9464731Z             local = [dict(remote, uid="new-local", sync=False,
+2026-12-11T15:00:56.9465114Z                           syncKalenderUid="google-calendar", geaendert=now-1000)]
+2026-12-11T15:00:56.9465468Z         elif operation == "modify":
+2026-12-11T15:00:56.9465787Z             local = [dict(remote, titel="Local", geaendert=remote_time+100000,
+2026-12-11T15:00:56.9466165Z                           sync=True, syncKalenderUid="google-calendar")]
+2026-12-11T15:00:56.9466455Z         elif operation == "delete":
+2026-12-11T15:00:56.9466801Z             # An expired grace-period marker still has to survive a failed delete.
+2026-12-11T15:00:56.9467225Z             tombstones = [{"uid": "meeting", "zeit": now-m.GRABSTEIN_SCHONFRIST_MS-1000,
+2026-12-11T15:00:56.9467591Z                            "syncKalenderUid": "google-calendar"}]
+2026-12-11T15:00:56.9467910Z             assert tombstones[0]["zeit"] >= remote_time
+2026-12-11T15:00:56.9468205Z         else:
+2026-12-11T15:00:56.9468501Z             anniversaries = [{"uid": "birthday-local", "name": "Alex",
+2026-12-11T15:00:56.9468921Z                               "datum": "--05-17", "typ": "birthday"}]
+2026-12-11T15:00:56.9469239Z         monkeypatch.setattr(m, "jetzt_ms", lambda: now)
+2026-12-11T15:00:56.9469583Z         monkeypatch.setattr(m, "eds_laden", lambda: True)
+2026-12-11T15:00:56.9469905Z         monkeypatch.setattr(m, "eds_registry", Registry)
+2026-12-11T15:00:56.9470259Z         monkeypatch.setattr(m, "eds_kalender_client", lambda *_: client)
+2026-12-11T15:00:56.9470943Z         monkeypatch.setattr(m, "eds_events_lesen", lambda _: [wire] if operation in ("modify", "delete") else [])
+2026-12-11T15:00:56.9471448Z         monkeypatch.setattr(m, "_icomp_aus_text", lambda text: text)
+2026-12-11T15:00:56.9471830Z         monkeypatch.setitem(m._EDS, "ECal", SimpleNamespace(
+2026-12-11T15:00:56.9472228Z             OperationFlags=SimpleNamespace(NONE=0), ObjModType=SimpleNamespace(ALL=0)))
+2026-12-11T15:00:56.9472681Z         # This fixture does not test the independent birthday-duplicate cleanup.
+2026-12-11T15:00:56.9473086Z         monkeypatch.setattr(m, "eds_geburtstagsdubletten_bereinigen",
+2026-12-11T15:00:56.9473423Z                             lambda *_: {"removed": 0, "recovered": 0})
+2026-12-11T15:00:56.9473829Z         probe = Probe()
+2026-12-11T15:00:56.9474116Z         m.Fenster._sync_ausfuehren(probe, {
+2026-12-11T15:00:56.9474511Z             "wahl": {"kalenderUid": "google-calendar", "kalenderUids": ["google-calendar"]},
+2026-12-11T15:00:56.9474947Z             "daten": {"termine": local, "kontakte": [], "jahrestage": anniversaries,
+2026-12-11T15:00:56.9475321Z                       "geloescht": {"termine": tombstones, "kontakte": []},
+2026-12-11T15:00:56.9475787Z                       "letzterSync": cursor, "letzteSyncs": {"kalender": {"google-calendar": cursor}}}})
+2026-12-11T15:00:56.9476166Z         result = probe.nutzlast
+2026-12-11T15:00:56.9476504Z         assert calls == ["create" if operation == "anniversary" else operation]
+2026-12-11T15:00:56.9476852Z >       assert result["ok"] is ack
+2026-12-11T15:00:56.9477122Z E       assert True is False
+2026-12-11T15:00:56.9477269Z 
+2026-12-11T15:00:56.9477499Z magnolie-organizer/pruefungen/test_eds_write_ack_156.py:62: AssertionError
+2026-12-11T15:00:56.9477916Z _________________ test_integrated_eds_write_ack[False-modify] __________________
+2026-12-11T15:00:56.9478135Z 
+2026-12-11T15:00:56.9478379Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0475bf2780>
+2026-12-11T15:00:56.9478729Z operation = 'modify', ack = False
+2026-12-11T15:00:56.9478896Z 
+2026-12-11T15:00:56.9479082Z     @pytest.mark.parametrize("operation", ["create", "modify", "delete", "anniversary"])
+2026-12-11T15:00:56.9479500Z     @pytest.mark.parametrize("ack", [True, False])
+2026-12-11T15:00:56.9479865Z     def test_integrated_eds_write_ack(monkeypatch, operation, ack):
+2026-12-11T15:00:56.9480188Z         now = 1_800_000_000_000
+2026-12-11T15:00:56.9480431Z         cursor = 100
+2026-12-11T15:00:56.9482012Z         calls = []
+2026-12-11T15:00:56.9482371Z         class Client:
+2026-12-11T15:00:56.9482707Z             def is_readonly(self): return False
+2026-12-11T15:00:56.9483097Z             def create_object_sync(self, *args):
+2026-12-11T15:00:56.9483501Z                 calls.append("create")
+2026-12-11T15:00:56.9483908Z                 return ack, "server-uid" if ack else ""
+2026-12-11T15:00:56.9484401Z             def modify_object_sync(self, *args):
+2026-12-11T15:00:56.9484713Z                 calls.append("modify")
+2026-12-11T15:00:56.9484960Z                 return ack
+2026-12-11T15:00:56.9485228Z             def remove_object_sync(self, *args):
+2026-12-11T15:00:56.9485507Z                 calls.append("delete")
+2026-12-11T15:00:56.9485754Z                 return ack
+2026-12-11T15:00:56.9485986Z         client = Client()
+2026-12-11T15:00:56.9486275Z         remote = {"uid": "meeting", "datum": "2026-09-01", "zeit": "10:00",
+2026-12-11T15:00:56.9486620Z                   "titel": "Remote", "geaendert": 100}
+2026-12-11T15:00:56.9486940Z         wire = m.vevent_text(remote)
+2026-12-11T15:00:56.9487335Z         remote_time = m.ics_lesen(wire)["termine"][0]["geaendert"]
+2026-12-11T15:00:56.9487675Z         local, tombstones, anniversaries = [], [], []
+2026-12-11T15:00:56.9487953Z         if operation == "create":
+2026-12-11T15:00:56.9488251Z             local = [dict(remote, uid="new-local", sync=False,
+2026-12-11T15:00:56.9488618Z                           syncKalenderUid="google-calendar", geaendert=now-1000)]
+2026-12-11T15:00:56.9488980Z         elif operation == "modify":
+2026-12-11T15:00:56.9489314Z             local = [dict(remote, titel="Local", geaendert=remote_time+100000,
+2026-12-11T15:00:56.9489705Z                           sync=True, syncKalenderUid="google-calendar")]
+2026-12-11T15:00:56.9490019Z         elif operation == "delete":
+2026-12-11T15:00:56.9490361Z             # An expired grace-period marker still has to survive a failed delete.
+2026-12-11T15:00:56.9490940Z             tombstones = [{"uid": "meeting", "zeit": now-m.GRABSTEIN_SCHONFRIST_MS-1000,
+2026-12-11T15:00:56.9491345Z                            "syncKalenderUid": "google-calendar"}]
+2026-12-11T15:00:56.9491664Z             assert tombstones[0]["zeit"] >= remote_time
+2026-12-11T15:00:56.9491931Z         else:
+2026-12-11T15:00:56.9492222Z             anniversaries = [{"uid": "birthday-local", "name": "Alex",
+2026-12-11T15:00:56.9492571Z                               "datum": "--05-17", "typ": "birthday"}]
+2026-12-11T15:00:56.9492905Z         monkeypatch.setattr(m, "jetzt_ms", lambda: now)
+2026-12-11T15:00:56.9493221Z         monkeypatch.setattr(m, "eds_laden", lambda: True)
+2026-12-11T15:00:56.9493551Z         monkeypatch.setattr(m, "eds_registry", Registry)
+2026-12-11T15:00:56.9493923Z         monkeypatch.setattr(m, "eds_kalender_client", lambda *_: client)
+2026-12-11T15:00:56.9494391Z         monkeypatch.setattr(m, "eds_events_lesen", lambda _: [wire] if operation in ("modify", "delete") else [])
+2026-12-11T15:00:56.9494860Z         monkeypatch.setattr(m, "_icomp_aus_text", lambda text: text)
+2026-12-11T15:00:56.9495219Z         monkeypatch.setitem(m._EDS, "ECal", SimpleNamespace(
+2026-12-11T15:00:56.9495649Z             OperationFlags=SimpleNamespace(NONE=0), ObjModType=SimpleNamespace(ALL=0)))
+2026-12-11T15:00:56.9496115Z         # This fixture does not test the independent birthday-duplicate cleanup.
+2026-12-11T15:00:56.9496517Z         monkeypatch.setattr(m, "eds_geburtstagsdubletten_bereinigen",
+2026-12-11T15:00:56.9496876Z                             lambda *_: {"removed": 0, "recovered": 0})
+2026-12-11T15:00:56.9497165Z         probe = Probe()
+2026-12-11T15:00:56.9497396Z         m.Fenster._sync_ausfuehren(probe, {
+2026-12-11T15:00:56.9497797Z             "wahl": {"kalenderUid": "google-calendar", "kalenderUids": ["google-calendar"]},
+2026-12-11T15:00:56.9498217Z             "daten": {"termine": local, "kontakte": [], "jahrestage": anniversaries,
+2026-12-11T15:00:56.9498626Z                       "geloescht": {"termine": tombstones, "kontakte": []},
+2026-12-11T15:00:56.9499153Z                       "letzterSync": cursor, "letzteSyncs": {"kalender": {"google-calendar": cursor}}}})
+2026-12-11T15:00:56.9499508Z         result = probe.nutzlast
+2026-12-11T15:00:56.9499866Z         assert calls == ["create" if operation == "anniversary" else operation]
+2026-12-11T15:00:56.9500192Z >       assert result["ok"] is ack
+2026-12-11T15:00:56.9500439Z E       assert True is False
+2026-12-11T15:00:56.9500755Z 
+2026-12-11T15:00:56.9500930Z magnolie-organizer/pruefungen/test_eds_write_ack_156.py:62: AssertionError
+2026-12-11T15:00:56.9501383Z _________________ test_integrated_eds_write_ack[False-delete] __________________
+2026-12-11T15:00:56.9501620Z 
+2026-12-11T15:00:56.9501819Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0475bf19a0>
+2026-12-11T15:00:56.9502160Z operation = 'delete', ack = False
+2026-12-11T15:00:56.9502300Z 
+2026-12-11T15:00:56.9502513Z     @pytest.mark.parametrize("operation", ["create", "modify", "delete", "anniversary"])
+2026-12-11T15:00:56.9502907Z     @pytest.mark.parametrize("ack", [True, False])
+2026-12-11T15:00:56.9503326Z     def test_integrated_eds_write_ack(monkeypatch, operation, ack):
+2026-12-11T15:00:56.9503652Z         now = 1_800_000_000_000
+2026-12-11T15:00:56.9503914Z         cursor = 100
+2026-12-11T15:00:56.9504130Z         calls = []
+2026-12-11T15:00:56.9504346Z         class Client:
+2026-12-11T15:00:56.9504599Z             def is_readonly(self): return False
+2026-12-11T15:00:56.9504890Z             def create_object_sync(self, *args):
+2026-12-11T15:00:56.9505162Z                 calls.append("create")
+2026-12-11T15:00:56.9505428Z                 return ack, "server-uid" if ack else ""
+2026-12-11T15:00:56.9505732Z             def modify_object_sync(self, *args):
+2026-12-11T15:00:56.9506018Z                 calls.append("modify")
+2026-12-11T15:00:56.9506298Z                 return ack
+2026-12-11T15:00:56.9506540Z             def remove_object_sync(self, *args):
+2026-12-11T15:00:56.9506798Z                 calls.append("delete")
+2026-12-11T15:00:56.9507064Z                 return ack
+2026-12-11T15:00:56.9507303Z         client = Client()
+2026-12-11T15:00:56.9507593Z         remote = {"uid": "meeting", "datum": "2026-09-01", "zeit": "10:00",
+2026-12-11T15:00:56.9507925Z                   "titel": "Remote", "geaendert": 100}
+2026-12-11T15:00:56.9508289Z         wire = m.vevent_text(remote)
+2026-12-11T15:00:56.9508612Z         remote_time = m.ics_lesen(wire)["termine"][0]["geaendert"]
+2026-12-11T15:00:56.9508954Z         local, tombstones, anniversaries = [], [], []
+2026-12-11T15:00:56.9509305Z         if operation == "create":
+2026-12-11T15:00:56.9509651Z             local = [dict(remote, uid="new-local", sync=False,
+2026-12-11T15:00:56.9510012Z                           syncKalenderUid="google-calendar", geaendert=now-1000)]
+2026-12-11T15:00:56.9510344Z         elif operation == "modify":
+2026-12-11T15:00:56.9511156Z             local = [dict(remote, titel="Local", geaendert=remote_time+100000,
+2026-12-11T15:00:56.9511753Z                           sync=True, syncKalenderUid="google-calendar")]
+2026-12-11T15:00:56.9512152Z         elif operation == "delete":
+2026-12-11T15:00:56.9512541Z             # An expired grace-period marker still has to survive a failed delete.
+2026-12-11T15:00:56.9513050Z             tombstones = [{"uid": "meeting", "zeit": now-m.GRABSTEIN_SCHONFRIST_MS-1000,
+2026-12-11T15:00:56.9513534Z                            "syncKalenderUid": "google-calendar"}]
+2026-12-11T15:00:56.9514001Z >           assert tombstones[0]["zeit"] >= remote_time
+2026-12-11T15:00:56.9514419Z E           assert 1792223999000 >= 1797001256000
+2026-12-11T15:00:56.9514666Z 
+2026-12-11T15:00:56.9514931Z magnolie-organizer/pruefungen/test_eds_write_ack_156.py:39: AssertionError
+2026-12-11T15:00:56.9515472Z _______________ test_integrated_eds_write_ack[False-anniversary] _______________
+2026-12-11T15:00:56.9515793Z 
+2026-12-11T15:00:56.9516034Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0475bf2210>
+2026-12-11T15:00:56.9516590Z operation = 'anniversary', ack = False
+2026-12-11T15:00:56.9516831Z 
+2026-12-11T15:00:56.9517064Z     @pytest.mark.parametrize("operation", ["create", "modify", "delete", "anniversary"])
+2026-12-11T15:00:56.9517574Z     @pytest.mark.parametrize("ack", [True, False])
+2026-12-11T15:00:56.9517931Z     def test_integrated_eds_write_ack(monkeypatch, operation, ack):
+2026-12-11T15:00:56.9518292Z         now = 1_800_000_000_000
+2026-12-11T15:00:56.9518584Z         cursor = 100
+2026-12-11T15:00:56.9518882Z         calls = []
+2026-12-11T15:00:56.9519142Z         class Client:
+2026-12-11T15:00:56.9519432Z             def is_readonly(self): return False
+2026-12-11T15:00:56.9519803Z             def create_object_sync(self, *args):
+2026-12-11T15:00:56.9520128Z                 calls.append("create")
+2026-12-11T15:00:56.9520475Z                 return ack, "server-uid" if ack else ""
+2026-12-11T15:00:56.9521002Z             def modify_object_sync(self, *args):
+2026-12-11T15:00:56.9521324Z                 calls.append("modify")
+2026-12-11T15:00:56.9521721Z                 return ack
+2026-12-11T15:00:56.9522188Z             def remove_object_sync(self, *args):
+2026-12-11T15:00:56.9522551Z                 calls.append("delete")
+2026-12-11T15:00:56.9522862Z                 return ack
+2026-12-11T15:00:56.9523153Z         client = Client()
+2026-12-11T15:00:56.9523524Z         remote = {"uid": "meeting", "datum": "2026-09-01", "zeit": "10:00",
+2026-12-11T15:00:56.9523943Z                   "titel": "Remote", "geaendert": 100}
+2026-12-11T15:00:56.9524295Z         wire = m.vevent_text(remote)
+2026-12-11T15:00:56.9524687Z         remote_time = m.ics_lesen(wire)["termine"][0]["geaendert"]
+2026-12-11T15:00:56.9525135Z         local, tombstones, anniversaries = [], [], []
+2026-12-11T15:00:56.9525536Z         if operation == "create":
+2026-12-11T15:00:56.9525885Z             local = [dict(remote, uid="new-local", sync=False,
+2026-12-11T15:00:56.9526303Z                           syncKalenderUid="google-calendar", geaendert=now-1000)]
+2026-12-11T15:00:56.9526695Z         elif operation == "modify":
+2026-12-11T15:00:56.9527104Z             local = [dict(remote, titel="Local", geaendert=remote_time+100000,
+2026-12-11T15:00:56.9527578Z                           sync=True, syncKalenderUid="google-calendar")]
+2026-12-11T15:00:56.9527983Z         elif operation == "delete":
+2026-12-11T15:00:56.9528427Z             # An expired grace-period marker still has to survive a failed delete.
+2026-12-11T15:00:56.9528932Z             tombstones = [{"uid": "meeting", "zeit": now-m.GRABSTEIN_SCHONFRIST_MS-1000,
+2026-12-11T15:00:56.9529441Z                            "syncKalenderUid": "google-calendar"}]
+2026-12-11T15:00:56.9529823Z             assert tombstones[0]["zeit"] >= remote_time
+2026-12-11T15:00:56.9530155Z         else:
+2026-12-11T15:00:56.9530462Z             anniversaries = [{"uid": "birthday-local", "name": "Alex",
+2026-12-11T15:00:56.9531111Z                               "datum": "--05-17", "typ": "birthday"}]
+2026-12-11T15:00:56.9531505Z         monkeypatch.setattr(m, "jetzt_ms", lambda: now)
+2026-12-11T15:00:56.9531951Z         monkeypatch.setattr(m, "eds_laden", lambda: True)
+2026-12-11T15:00:56.9532361Z         monkeypatch.setattr(m, "eds_registry", Registry)
+2026-12-11T15:00:56.9532788Z         monkeypatch.setattr(m, "eds_kalender_client", lambda *_: client)
+2026-12-11T15:00:56.9533395Z         monkeypatch.setattr(m, "eds_events_lesen", lambda _: [wire] if operation in ("modify", "delete") else [])
+2026-12-11T15:00:56.9533959Z         monkeypatch.setattr(m, "_icomp_aus_text", lambda text: text)
+2026-12-11T15:00:56.9534407Z         monkeypatch.setitem(m._EDS, "ECal", SimpleNamespace(
+2026-12-11T15:00:56.9534908Z             OperationFlags=SimpleNamespace(NONE=0), ObjModType=SimpleNamespace(ALL=0)))
+2026-12-11T15:00:56.9535519Z         # This fixture does not test the independent birthday-duplicate cleanup.
+2026-12-11T15:00:56.9536027Z         monkeypatch.setattr(m, "eds_geburtstagsdubletten_bereinigen",
+2026-12-11T15:00:56.9536601Z                             lambda *_: {"removed": 0, "recovered": 0})
+2026-12-11T15:00:56.9536972Z         probe = Probe()
+2026-12-11T15:00:56.9537258Z         m.Fenster._sync_ausfuehren(probe, {
+2026-12-11T15:00:56.9537938Z             "wahl": {"kalenderUid": "google-calendar", "kalenderUids": ["google-calendar"]},
+2026-12-11T15:00:56.9538545Z             "daten": {"termine": local, "kontakte": [], "jahrestage": anniversaries,
+2026-12-11T15:00:56.9539011Z                       "geloescht": {"termine": tombstones, "kontakte": []},
+2026-12-11T15:00:56.9539566Z                       "letzterSync": cursor, "letzteSyncs": {"kalender": {"google-calendar": cursor}}}})
+2026-12-11T15:00:56.9540011Z         result = probe.nutzlast
+2026-12-11T15:00:56.9540373Z         assert calls == ["create" if operation == "anniversary" else operation]
+2026-12-11T15:00:56.9541079Z >       assert result["ok"] is ack
+2026-12-11T15:00:56.9541394Z E       assert True is False
+2026-12-11T15:00:56.9541567Z 
+2026-12-11T15:00:56.9541797Z magnolie-organizer/pruefungen/test_eds_write_ack_156.py:62: AssertionError
+2026-12-11T15:00:56.9542362Z --------------------- generated xml file: /tmp/156-red.xml ---------------------
+2026-12-11T15:00:56.9542817Z =========================== short test summary info ============================
+2026-12-11T15:00:56.9549449Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[True-delete] - assert 1792223999000 >= 1797001256000
+2026-12-11T15:00:56.9550464Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[False-create] - assert True is False
+2026-12-11T15:00:56.9551638Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[False-modify] - assert True is False
+2026-12-11T15:00:56.9552606Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[False-delete] - assert 1792223999000 >= 1797001256000
+2026-12-11T15:00:56.9553531Z FAILED magnolie-organizer/pruefungen/test_eds_write_ack_156.py::test_integrated_eds_write_ack[False-anniversary] - assert True is False
+2026-12-11T15:00:56.9554419Z 5 failed, 3 passed in 1.68s
+2026-12-11T15:00:57.1979805Z Traceback (most recent call last):
+2026-12-11T15:00:57.1980163Z   File "<stdin>", line 5, in <module>
+2026-12-11T15:00:57.1981197Z AssertionError: {'test_integrated_eds_write_ack[False-anniversary]', 'test_integrated_eds_write_ack[False-delete]', 'test_integrated_eds_write_ack[False-modify]', 'test_integrated_eds_write_ack[True-delete]', 'test_integrated_eds_write_ack[False-create]'}
+2026-12-11T15:00:57.2117736Z ##[error]Process completed with exit code 1.
+2026

@@ -95,20 +95,16 @@
       991
     ],
     "latest_main_delta": {
-      "from": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
+      "from": "04b09f62cb556c8d9bf653990191798d824a8938",
       "to": "04b09f62cb556c8d9bf653990191798d824a8938",
-      "commits": 4,
+      "commits": 0,
       "metadata_changed": [
-        992,
-        973,
-        934,
-        156
+        156,
+        934
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
-      "merged_prs": [
-        995
-      ],
+      "merged_prs": [],
       "new_open_prs": []
     }
   },
@@ -277,22 +273,22 @@
       "number": 156,
       "title": "Native Online-Konten: Providerfähigkeiten und Google-Rückabgleich tatsächlich prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/156",
-      "updated": "2026-12-11T15:00:08Z",
-      "comments": 5,
+      "updated": "2026-12-11T15:54:54Z",
+      "comments": 6,
       "priority": "P1",
-      "status": "Patch textanwendbar, erster CI-Lauf vor Tests am Whitespacegate der Patchdatei gescheitert; Reviewworkflow korrigiert, neuer Lauf offen.",
-      "next": "CI 48808468727 auswerten, tatsächliche Git-Anwendung, Rot/Grün und bestehende Regressionen; keine Wiederholung ohne neuen Befund.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7624504574",
+      "status": "Integrierte Originalregression: 3 negative Schreibquittungen falsch ok=true (Create/Modify/Anniversary); beide Delete-Fixtures zeitabhängig und vor Produktpfad gescheitert. Deterministische Fixture korrigiert, neuer CI-Lauf offen.",
+      "next": "CI 48818864195 auswerten: 4 exakt negative Originalfälle rot, 4 Positivkontrollen grün; danach Patchanwendung und integrierte Regressionen, Rücknahme. Bei Abweichung Ursache isolieren.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7626300754",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein zusätzlich anzuwendender Patch und kein neuer bestätigter Adapterfehler im Issue.",
         "remaining": "Konkrete installierte Anbieterquellen, Rechte, Save/Sync/Provider-Rücklesen; ursprünglicher Google-Rücksyncbericht bleibt unbestätigt."
       },
-      "review_level": "3 eindeutige Hunks auf vollständigem main-Blob c2dbf38e vorwärts/rückwärts textgeprüft; 3 Lieferblobs rückgelesen; keine neue Laufzeitprüfung bestätigt.",
+      "review_level": "CI 48808468727 tatsächlich gelesen: 3 passed/5 failed, davon 3 belegte Originalfehler und 2 Fixturefehler; vorheriger Guard 2/2; korrigierter Testblob exakt rückgelesen; kein Grünlauf.",
       "ownership": "Eigene Teilreservierung 7624379628 bis CI-Auswertung aktiv.",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/4a03cf20152503bcfb357de94e313663696840cc/patches/open-issue-review-2026-12-05/eds-calendar-write-156.patch",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7624379628",
-      "review_candidate": "https://github.com/maik3531/Magnolie-Organizer/commit/95df8d60b7c0a1ca7892c5eb55bec945dbd18236",
+      "review_candidate": "https://github.com/maik3531/Magnolie-Organizer/commit/1af6689a81988ec9b04601792670837e2046dcfd",
       "review_date": "2026-12-11",
       "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
@@ -2004,21 +2000,21 @@
       "number": 934,
       "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
-      "updated": "2026-12-11T14:50:36Z",
-      "comments": 68,
+      "updated": "2026-12-11T15:50:13Z",
+      "comments": 80,
       "priority": "P1",
-      "status": "Teilweise behoben; Windows-Archivnachweis CoreTests 601/601, Web 155/157 (#161); Notes Release-Unit 3/3 laut Codex; neue Folgebefunde #991/#992 reserviert.",
-      "next": "Codex-Folgebefunde getrennt verfolgen; installierte Abnahme und verbleibende Zeit-/Capability-Verträge.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618399541 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618586063 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618614006 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620239981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620271202 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7624234554",
-      "review_level": "Fremdnachweise aus Fachkommentaren, nicht selbst ausgeführt; zwei neue getrennte Webcam-Capability-Befunde.",
-      "ownership": "Codex aktiv: allgemeiner Gerätestatus und getrennte Kennungsfreigabe bei ±1h.",
+      "status": "Teilweise behoben; neue private Codex-Laufzeitgrenze 128 V2-Statusnachweise reproduziert, laut Codex privat behoben (81 Linux, 24 Notes, 280 gekoppelte Linux/Notes, 140 Windows-Statusabfragen); öffentliche Integration und native Abnahme offen.",
+      "next": "Private V2-Folgeschutz-Erweiterung und public-main-Übernahme durch Codex verfolgen; #931 Preflight nicht gleichsetzen, keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618399541 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618586063 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618614006 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620239981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620271202 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7624234554 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7625590141 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7626136916",
+      "review_level": "Fremdnachweise aus Fachkommentaren, nicht selbst ausgeführt; keine öffentliche Quellübernahme des privaten V2-Pfads belegt.",
+      "ownership": "Codex privater V2-Statusnachweis-/Gerätestatusumfang; keine konkurrierende Arbeit.",
       "history": {
         "category": "new_active_codex",
         "patch": "Kein eigener Patch; #931 zuerst.",
         "remaining": "Geräteuhr-/Zeitzonen-/Zeitwechselmatrix über tatsächliche Schnittstellen und Plattformen."
       },
       "review_report": "983-pairing-parity-2026-12-11.md",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7624234554",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7626136916",
       "review_date": "2026-12-11",
       "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
