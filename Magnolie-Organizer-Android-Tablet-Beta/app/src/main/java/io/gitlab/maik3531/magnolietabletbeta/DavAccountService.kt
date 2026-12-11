@@ -326,10 +326,23 @@ class DavAccountService(
         }
         val client = DavClient(config.server, config.user, before.secret!!, config.accountType, bounded)
         var calendars = emptyList<DavCollection>(); var books = emptyList<DavCollection>(); var code = "none"
+        var unavailable: DavException? = null
+        fun collections(kind: DavKind): List<DavCollection> = try {
+            client.collections(kind, cancellation)
+        } catch (error: DavException) {
+            if (error.code != "dav_home_missing" && error.status !in setOf(404, 405)) throw error
+            unavailable = unavailable ?: error
+            emptyList()
+        }
         try {
-            calendars = client.collections(DavKind.CALENDAR, cancellation)
+            calendars = collections(DavKind.CALENDAR)
             requireCurrent()
-            books = client.collections(DavKind.ADDRESSBOOK, cancellation)
+            books = collections(DavKind.ADDRESSBOOK)
+            requireCurrent()
+            unavailable?.let { failure ->
+                if (calendars.isEmpty() && books.isEmpty()) client.verifyFileRoot(cancellation)
+                else code = errorCode(failure)
+            }
             requireCurrent()
         } catch (error: CancellationException) { throw error }
         catch (error: Exception) { code = errorCode(error) }

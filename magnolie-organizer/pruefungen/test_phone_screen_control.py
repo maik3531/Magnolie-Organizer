@@ -1,6 +1,7 @@
 import socket
 import sys
 import threading
+import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
@@ -118,7 +119,9 @@ def test_native_channel_guard_rejects_before_wire_and_live_write_is_encrypted():
             binding.body_from(object(), strict_json(value))
 
 
-def test_original_phone_dispatch_uses_only_current_advertised_probe_and_ephemeral_ack(tmp_path):
+@pytest.mark.parametrize(('sender_offset', 'wall_jump'), [(0, 0), (0, 3600), (0, -3600), (30, 0)])
+def test_original_phone_dispatch_uses_only_current_advertised_probe_and_ephemeral_ack(tmp_path, monkeypatch,
+                                                                                      sender_offset, wall_jump):
     a, b = socket.socketpair()
     with a, b:
         a.settimeout(.25)
@@ -132,8 +135,9 @@ def test_original_phone_dispatch_uses_only_current_advertised_probe_and_ephemera
         service.connections, service.connection_transports = {'phone': channel}, {'phone': 'wifi'}
         service._screen_dispatch = PhoneScreenDesktopDispatch(service)
         now = now_ms()
-        msg = dict(type='message', v=1, message_id=str(uuid.uuid4()), kind=REQUEST, created_ms=now,
-                   expires_ms=now + 60_000, body=PROBE)
+        created = now + sender_offset * 1000
+        msg = dict(type='message', v=1, message_id=str(uuid.uuid4()), kind=REQUEST, created_ms=created,
+                   expires_ms=created + 60_000, body=PROBE)
 
         def ack(sequence):
             frame = receive_frame(b, 8192)
@@ -147,7 +151,12 @@ def test_original_phone_dispatch_uses_only_current_advertised_probe_and_ephemera
         assert ack(0)['status'] == 'rejected'
         assert not service.native_screen_available('phone')
         channel.last_capabilities = {'items': {'device_status': {'available': True, 'versions': [1, 26]}}}
-        service._payload(peer, channel, msg)
+        walls = iter((now, now + wall_jump * 1000))
+        with monkeypatch.context() as clock:
+            clock.setattr('magnolie_telefon.now_ms', lambda: next(walls))
+            before_probe = time.monotonic()
+            service._payload(peer, channel, msg)
+            after_probe = time.monotonic()
         assert ack(1)['status'] == 'accepted'
         assert service.native_screen_available('phone')
         service._payload(peer, channel, msg)
@@ -159,7 +168,7 @@ def test_original_phone_dispatch_uses_only_current_advertised_probe_and_ephemera
 
         def native_start(original, probe, *shape, require_original, track, deadline):
             assert original is channel and probe == PROBE and shape == (720, 1600, 160)
-            assert deadline > 0
+            assert before_probe + 60 <= deadline <= after_probe + 60
             require_original()
             track(outgoing)
             called.append(True)

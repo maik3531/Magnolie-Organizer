@@ -382,13 +382,18 @@ class PhoneScreenDesktopDispatch:
         from magnolie_telefon import now_ms
         status, error = 'rejected', 'not_granted'
         try:
-            body = validate_message(message)
+            received_at = time.monotonic()
+            received_wall = now_ms()
+            body = validate_message(message, received_wall)
             if message['kind'] != REQUEST:
                 raise ValueError('screen_original_phone_request_required')
             if body['op'] == 'probe':
                 require = self._guard(peer, channel)
                 require()
-                deadline = time.monotonic() + (message['expires_ms'] - now_ms()) / 1000
+                # Translate the legacy expiry once, at receipt. A sender
+                # ahead of this clock cannot enlarge its advertised lifetime.
+                remaining_ms = message['expires_ms'] - max(received_wall, message['created_ms'])
+                deadline = received_at + remaining_ms / 1000
                 with self._lock:
                     history = self._probes.setdefault(channel, deque(maxlen=16))
                     if any(item[0]['request_id'] == body['request_id'] or item[0]['nonce'] == body['nonce'] for item in history):

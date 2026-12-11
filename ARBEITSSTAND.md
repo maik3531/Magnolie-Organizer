@@ -26,6 +26,50 @@ nativen Paket-, Buchschreiber- und Rasterabnahme. #954 bleibt offen; #458 ist
 ein gesonderter Rasterbefund. Nächster Schritt ist die Übernahme des geprüften
 Vorschlags nach `main`, anschließend native Abnahme. Keine Paketveröffentlichung.
 
+## Linux – bereits empfangener Gerätestatus (#934)
+
+Der native Statuspfad hält ab Annahme der korrelierten Antwort dieselbe lokal
+monotone Restfrist bis zum Abruf. Die UTC-Angaben im Bericht bleiben erhalten.
+Die Hostprobe prüft Sprünge von −1 h und +1 h zwischen Antwort und Weitergabe
+für allgemeinen Status und die Zeitzone des eigenen Telefons. Die Prüfung
+betrifft diese Übergabe; Uhrabweichungen beim Anfrage-/Antwortaustausch und
+die Abnahme installierter Pakete stehen getrennt aus.
+
+Die Zeitzonenerkennung in Linux übernimmt die korrelierte native Antwort des
+eigenen Telefons innerhalb der lokalen Erkennungsfrist auch bei ±1 Stunde
+Uhrabweichung. Die gemeldete IANA-Zone und ihre Zeitangabe bleiben erhalten;
+die Vorschau ändert vor der Buchverankerung keine Einstellungen. Andere
+Quellen behalten ihre bisherige Frischeprüfung.
+
+Nach bestätigtem Paarungsdialog bleibt die zehnminütige Frist für `pair_finish`
+auch beim Neustart des Linux-Dienstes innerhalb desselben Systemstarts unabhängig
+von Wanduhränderungen. Die Bluetooth-Wiederaufnahme nutzt dieselbe Frist.
+Unvollständige Versuche aus einem anderen Systemstart werden verworfen. Ein
+bereits gekoppeltes Gerät bleibt davon unberührt.
+
+Die Linux-Steuerung für Notes → Organizer berechnet die lokale Restfrist
+einer zulässigen Bildschirmprobe am Empfangszeitpunkt. Ein Wanduhrsprung
+zwischen Prüfung und Fristberechnung ändert das Zeitfenster nicht. 17
+Hostfälle prüfen die Steuerung einschließlich dieses Fristrands. Abweichende
+Uhren bereits beim Austausch und die sichtbare Paketabnahme bleiben offen.
+
+## Linux – gespeicherter Paarungsinitialzustand (#983)
+
+Nach bestätigtem Paarungsdialog lässt sich das lokale Gegenstellenprofil auch
+vor der ersten Grant-Nachricht wieder laden. Revision null ist ausschließlich
+als vollständig verweigernder lokaler Ausgangszustand lesbar. Das Protokoll
+verlangt weiter eine positive Revision; der Ausgangszustand erteilt keine
+Rechte.
+
+## Windows-Quellarchiv – MCP-Synchronisationsprüfung (#948)
+
+Nach dem SaveACK wartet der Test mit einer lokalen Frist auf den tatsächlichen
+Phasenwechsel. Eine gezielt verzögerte Web-Crypto-Prüfsumme reproduzierte den
+fehlenden Commit im alten Test. Die korrigierte Prüfung bestand mit derselben
+Verzögerung in `app/web` und `shared/magnolie-organizer/web`, einschließlich
+Commit-Bestätigung und Negativfällen, auf den betroffenen und aktuellen Quellen.
+Der Nachweis gilt für den Test; der vollständige Windows-Paketlauf ist separat.
+
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
 Der geprüfte Quellenstand und die Nachweise sind in
@@ -75,6 +119,32 @@ Installation und Betriebssystemzustellung bleiben abzunehmen. Der optionale
 Einmalalarm pro Ferienzeitraum bleibt in
 [#161](https://github.com/maik3531/Magnolie-Organizer/issues/161) offen; dafür
 sind eine belegte Periodenidentität und dauerhafte Zustellregeln erforderlich.
+
+## Linux – leere DAV-Kontaktfreigabe im Hosttest (#972)
+
+Der Leerfall verwendet den echten nativen Kontospeicher und prüft, dass weder
+Buch noch Zugangsdaten gelesen oder eine Kontodatei angelegt werden. Eine getrennte
+Negativprobe erhält die Ablehnung fremder Kontotypen. 27 gezielte DAV-Tests
+bestanden ohne installierte Sprachkataloge. Der Produktcode bleibt unverändert.
+
+Die separate Statusprüfung für einen gesperrten Schlüsselbund erwartet unter
+[#976](https://github.com/maik3531/Magnolie-Organizer/issues/976) den Wartetext
+des geladenen Katalogs und den unveränderten Fehlercode. Geprüft mit deutschem
+Katalog und mit englischem Ausgangstext ohne installierten Katalog.
+
+## Linux – gespeichertes Videoziel und aktuelle Verfügbarkeit (#969)
+
+Der Hosttest prüft getrennt, dass ein Ersatzverzeichnis abgewiesen wird, der
+gespeicherte Zielnachweis erhalten bleibt und die aktuelle Verfügbarkeit
+erlischt. Ausschalten bleibt möglich; ein anschließender Zielwechsel verlangt
+weiterhin eine ausdrückliche Zuordnung.
+
+## Linux – Hosttest für den Albumabbruch (#968)
+
+Der Reader im Test steht ausdrücklich vor dem Capability-Austausch. Der Test
+erreicht dadurch wieder den realen Abbruch: Der Worker wartet auf das Ende des
+laufenden Blocks, schließt den Empfang, veröffentlicht nichts und behält die
+reservierte Quota bis zur Wiederaufnahme.
 
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
@@ -154,6 +224,16 @@ sind Upgrade, Wochenkalender, Länder-/Synchronisationseinstellungen und
 regulärer Schluss beim Erst- und Zweitstart nativ geprüft. Die gemeinsame
 Paketveröffentlichung wird separat in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113) verfolgt.
 [Paketabnahme in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810).
+
+## Android-Tablet – Datei-WebDAV-Kontoprüfung (#973)
+
+Die vorhandene Kontoprüfung kann bei fehlendem CalDAV/CardDAV einen reinen
+Datei-WebDAV-Ordner erkennen. Sie verlangt eine genaue HTTPS-Ordnerantwort ohne
+Weiterleitung und mit unveränderter Kontorevision. Die Tablet-Hosttests prüfen
+den Nextcloud-Dateiroot und den konfigurierten generischen Ordner, falsche
+Antworten und vorhandene Kalender-/Kontakte-Pfade. Die Kontoprüfung erteilt
+keine Medienfreigabe. Auswahl, Originaltransfer und installierte Abnahme
+bleiben offen.
 
 ## Desktop-Kalender – #903
 
