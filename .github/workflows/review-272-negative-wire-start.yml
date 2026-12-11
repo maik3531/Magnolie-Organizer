@@ -1,4 +1,4 @@
-name: Review 272 cumulative schedule and readback
+name: Review 272 account generation build identity
 on:
   push:
     branches: ['review/272-negative-wire-start-20261209']
@@ -7,7 +7,7 @@ permissions:
 jobs:
   native:
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -16,71 +16,69 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '8.0.408'
-      - name: Verify and apply optional and schedule patches
+      - name: Apply source-bound isolated patch
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD^).Trim() -ne 'd153bcc2018274d1a95d7291df72ed3eeb447177') { throw 'Unexpected base' }
-          $paths = @('magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs','magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs','magnolie-organizer-windows/ManagedInternetAccounts.cs','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs','magnolie-organizer-windows/ThunderbirdBridge.cs','magnolie-organizer-windows/ManagedAccountStartPeer.cs','patches/review-272-negative-wire-start-20261209/OPTIONAL-STAGING.patch','patches/review-272-negative-wire-start-20261209/PERSISTENT-SCHEDULE.patch')
+          if ((git rev-parse HEAD^).Trim() -ne 'c92177c1ee1fb095430e14a85a79ec5baefa4ef3') { throw 'Unexpected base' }
+          $paths = @('magnolie-organizer-windows/werkzeuge/account_runtime.py','magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj','magnolie-organizer-windows/build/Build.ps1','magnolie-organizer-windows/build/Release.Common.ps1','magnolie-organizer-windows/tests/test_account_runtime.py','patches/review-272-negative-wire-start-20261209/GENERATION-BUILD.patch')
           foreach ($p in $paths) {
             py -3.12 -c "import pathlib,subprocess; p='$p'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
             if ($LASTEXITCODE -ne 0) { throw 'Exact blob materialization failed' }
           }
-          if ((git hash-object --no-filters $paths[7]).Trim() -ne '68a71af8bea8906a5b76a6c2e9f522a90e4b6021') { throw 'Product patch blob mismatch' }
-          if ((git hash-object --no-filters $paths[8]).Trim() -ne 'a5ea380d3c1acb2a4eafe4d6f49fe94f1957a0bd') { throw 'Schedule patch blob mismatch' }
-          $processPatch = 'patches/review-272-negative-wire-start-20261209/PROCESS-SCHEDULE.patch'
-          py -3.12 -c "import pathlib,subprocess; p='$processPatch'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
-          if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $processPatch).Trim() -ne '114a7d51b5e0879e88d67db59aae30700651f52a') { throw 'Process patch blob mismatch' }
-          $readbackPatch = 'patches/review-272-negative-wire-start-20261209/AUTH-COMPONENT-READBACK.patch'
-          py -3.12 -c "import pathlib,subprocess; p='$readbackPatch'; pathlib.Path(p).write_bytes(subprocess.check_output(['git','show','HEAD:'+p]))"
-          if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters $readbackPatch).Trim() -ne 'b67104ec6c20270e30c58d6206a60b1cd503a800') { throw 'Readback patch blob mismatch' }
-          foreach ($p in @($paths[7],$paths[8],$processPatch,$readbackPatch)) {
-            git -c core.autocrlf=false -c core.eol=lf apply --check $p
-            if ($LASTEXITCODE -ne 0) { throw 'Patch check failed' }
-            git -c core.autocrlf=false -c core.eol=lf apply $p
-            if ($LASTEXITCODE -ne 0) { throw 'Patch apply failed' }
-            git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $p
-            if ($LASTEXITCODE -ne 0) { throw 'Reverse check failed' }
-          }
-      - name: Build exact source and tests without release
+          $patch = $paths[-1]
+          git -c core.autocrlf=false -c core.eol=lf apply --check $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Patch check failed' }
+          git -c core.autocrlf=false -c core.eol=lf apply $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Patch apply failed' }
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse --check $patch
+          if ($LASTEXITCODE -ne 0) { throw 'Reverse check failed' }
+      - name: Provider generator fixtures
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          py -3.12 -m pip install pytest
+          if ($LASTEXITCODE -ne 0) { throw 'pytest setup failed' }
+          py -3.12 -B -m pytest -q -p no:cacheprovider tests/test_account_runtime.py
+          if ($LASTEXITCODE -ne 0) { throw 'Provider generation regression failed' }
+      - name: Prepare real pinned components and compile embedded identity
         shell: pwsh
         working-directory: magnolie-organizer-windows
         run: |
           $ErrorActionPreference = 'Stop'
-          dotnet build MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-product"
+          $runtime = Join-Path $env:RUNNER_TEMP 'generation-runtime'
+          $expected = Join-Path $env:RUNNER_TEMP 'account-generation.json'
+          $out = Join-Path $env:RUNNER_TEMP 'generation-product'
+          py -3.12 werkzeuge/account_runtime.py --output $runtime --cache "$env:RUNNER_TEMP\generation-downloads" --seven-zip 'C:\Program Files\7-Zip\7z.exe' --generation-output $expected
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned generation preparation failed' }
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release -p:RestoreLockedMode=true "-p:MagnolieAccountGenerationFile=$expected" -o $out
           if ($LASTEXITCODE -ne 0) { throw 'Product compilation failed' }
-          dotnet build tests/CoreTests.csproj -c Release -p:RestoreLockedMode=true -o "$env:RUNNER_TEMP\owner-tests"
-          if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
-          Copy-Item -Recurse -LiteralPath 'app\thunderbird' -Destination "$env:RUNNER_TEMP\owner-tests\thunderbird"
-      - name: Persistent schedule and separate process regressions in same build
+          . ./build/Release.Common.ps1
+          $assembly = Join-Path $out 'Magnolie Organizer.dll'
+          Assert-AccountGenerationResource $assembly $expected
+          py -3.12 werkzeuge/account_runtime.py --output $runtime --verify-generation $expected --bridge-source (Join-Path $out 'thunderbird')
+          if ($LASTEXITCODE -ne 0) { throw 'Published bridge generation mismatch' }
+          Get-Content -LiteralPath $expected
+          Get-FileHash -LiteralPath $expected -Algorithm SHA256 | Format-List
+          $bad = Join-Path $env:RUNNER_TEMP 'wrong-generation.json'
+          [IO.File]::WriteAllBytes($bad, [IO.File]::ReadAllBytes($expected))
+          $bytes = [IO.File]::ReadAllBytes($bad)
+          $bytes[0] = 32
+          [IO.File]::WriteAllBytes($bad, $bytes)
+          $rejected = $false
+          try { Assert-AccountGenerationResource $assembly $bad } catch { $rejected = $true }
+          if (-not $rejected) { throw 'Altered expected resource accepted' }
+          $xpi = Join-Path $runtime 'magnolie-extensions/tbsync@jobisoft.de.xpi'
+          $stream = [IO.File]::Open($xpi, [IO.FileMode]::Append)
+          try { $stream.WriteByte(0) } finally { $stream.Dispose() }
+          py -3.12 werkzeuge/account_runtime.py --output $runtime --verify-generation $expected --bridge-source (Join-Path $out 'thunderbird')
+          if ($LASTEXITCODE -eq 0) { throw 'Same-version changed XPI accepted' }
+          $global:LASTEXITCODE = 0
+          Write-Host '272 GENERATION INPUT / EMBEDDED READBACK / NEGATIVE CONTROLS PASS'
+      - name: Reverse isolated patch
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-update-schedule-272
-          if ($LASTEXITCODE -ne 0) { throw 'Schedule regression failed' }
-          dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-update-process-272
-          if ($LASTEXITCODE -ne 0) { throw 'Separate process regression failed' }
-      - name: Extract pinned runtime, no installation
-        shell: pwsh
-        working-directory: magnolie-organizer-windows
-        run: |
-          $ErrorActionPreference = 'Stop'
-          py -3.12 werkzeuge/account_runtime.py --output "$env:RUNNER_TEMP\owner-runtime" --cache "$env:RUNNER_TEMP\owner-downloads" --seven-zip 'C:\Program Files\7-Zip\7z.exe'
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned runtime preparation failed' }
-      - name: Verify native component response and negative controls
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $profile = Join-Path $env:RUNNER_TEMP ('fresh-272-' + [guid]::NewGuid().ToString('N'))
-          $log = @(dotnet "$env:RUNNER_TEMP\owner-tests\CoreTests.dll" --managed-account-owner-observation "$env:RUNNER_TEMP\owner-runtime" $profile "$env:RUNNER_TEMP\owner-product\Magnolie Organizer.exe")
-          $log | Write-Output
-          if ($LASTEXITCODE -ne 0 -or ($log -notcontains '272 REAL RUNTIME OBSERVATION COMPLETE: 4 new phases; inspect ownerCandidate fields, not an authorization proof.')) { throw 'Native observation incomplete' }
-          if (@($log | Where-Object { $_ -match '"authComponentPhase":' }).Count -ne 4) { throw 'Four authenticated readback phases required' }
-          if (@($log | Where-Object { $_ -match '"componentPhase":' }).Count -ne 4) { throw 'Four independent readback phases required' }
-          foreach ($p in @('AUTH-COMPONENT-READBACK.patch','PROCESS-SCHEDULE.patch','PERSISTENT-SCHEDULE.patch','OPTIONAL-STAGING.patch')) {
-            git -c core.autocrlf=false -c core.eol=lf apply --reverse "patches/review-272-negative-wire-start-20261209/$p"
-            if ($LASTEXITCODE -ne 0) { throw 'Post-probe reverse failed' }
-          }
-          if ((Test-Path 'magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs') -or (Test-Path 'magnolie-organizer-windows/tests/ManagedAccountScheduleProcess272.cs')) { throw 'Temporary test sources remain' }
+          git -c core.autocrlf=false -c core.eol=lf apply --reverse 'patches/review-272-negative-wire-start-20261209/GENERATION-BUILD.patch'
+          if ($LASTEXITCODE -ne 0) { throw 'Reverse failed' }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tracked inputs changed during tests' }

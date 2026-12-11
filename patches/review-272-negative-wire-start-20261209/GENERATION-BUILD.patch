@@ -1,0 +1,280 @@
+diff --git a/magnolie-organizer-windows/werkzeuge/account_runtime.py b/magnolie-organizer-windows/werkzeuge/account_runtime.py
+--- a/magnolie-organizer-windows/werkzeuge/account_runtime.py
++++ b/magnolie-organizer-windows/werkzeuge/account_runtime.py
+@@ -4,11 +4,13 @@
+ This is a build-time operation. End users need neither an installer for the
+ helper nor a separately configured Thunderbird profile.
+ """
+-import argparse
+-import hashlib
++import argparse
++import configparser
++import hashlib
+ import json
+-import os
+-from pathlib import Path
++import os
++from pathlib import Path
++import re
+ import shutil
+ import subprocess
+ import tempfile
+@@ -182,15 +184,80 @@
+     print("Prepared application-local account runtime: " + str(output))
+ 
+ 
+-def main():
++def generation_evidence(output, bridge_source):
++    """Describe the exact integrated inputs, not the upstream download hashes alone.
++
++    This is a build-stage identity record. Only embedding it in a verified
++    publisher-signed assembly can make it an authenticated runtime expectation.
++    """
++    ini = configparser.ConfigParser(interpolation=None)
++    with (output / "application.ini").open(encoding="utf-8") as stream:
++        ini.read_file(stream)
++    app = ini["App"]
++    version, build = app["Version"], app["BuildID"]
++    if (app["ID"] != "{3550f703-e582-4d05-9a08-453d09bdfdc6}" or
++            app["Name"] != "Thunderbird" or version != COMPONENTS["thunderbird"]["version"] or
++            re.fullmatch(r"[0-9]{14}", build) is None):
++        raise ValueError("Unexpected packaged Thunderbird identity")
++
++    providers = []
++    for name, suffix in (("tbsync", ".4"), ("eas", ".2")):
++        spec = COMPONENTS[name]
++        path = output / "magnolie-extensions" / (spec["id"] + ".xpi")
++        if not path.is_file() or path.is_symlink():
++            raise ValueError("Missing integrated provider")
++        with zipfile.ZipFile(path) as archive:
++            if archive.namelist().count("manifest.json") != 1:
++                raise ValueError("Ambiguous integrated provider manifest")
++            manifest = json.loads(archive.read("manifest.json"))
++        gecko = manifest["browser_specific_settings"]["gecko"]
++        if (gecko["id"] != spec["id"] or manifest["version"] != spec["version"] + suffix or
++                gecko.get("strict_min_version") != "153.0" or
++                gecko.get("strict_max_version") != "158.*" or "update_url" in gecko):
++            raise ValueError("Unexpected integrated provider identity or compatibility")
++        providers.append({"id": spec["id"], "version": manifest["version"],
++                          "sha256": digest(path), "upstream_sha256": spec["sha256"]})
++    bridge_files = {}
++    for filename in ("manifest.json", "background.js", "api.js", "schema.json"):
++        path = bridge_source / filename
++        if not path.is_file() or path.is_symlink():
++            raise ValueError("Missing bridge source")
++        bridge_files[filename] = digest(path)
++    bridge = json.loads((bridge_source / "manifest.json").read_bytes())
++    if (bridge["browser_specific_settings"]["gecko"]["id"] != "magnolie-bridge@magnolie-organizer.org" or
++            re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){1,3}", bridge["version"]) is None):
++        raise ValueError("Unexpected bridge source identity")
++    record = {"schema": 1, "runtime": {"version": version, "build_id": build,
++               "upstream_sha256": COMPONENTS["thunderbird"]["sha256"]},
++              "providers": providers, "bridge": {"id": "magnolie-bridge@magnolie-organizer.org",
++               "version": bridge["version"], "files": bridge_files}}
++    return (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
++
++
++def verify_generation(output, bridge_source, expected):
++    if expected.read_bytes() != generation_evidence(output, bridge_source):
++        raise ValueError("Published account generation differs from the prepared source")
++
++
++def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--output", type=Path, required=True)
+     parser.add_argument("--cache", type=Path, default=Path.home() / ".local/share/magnolie-release-tools/account-runtime")
+-    parser.add_argument("--seven-zip", default=os.environ.get("MAGNOLIE_7Z") or shutil.which("7z") or shutil.which("7zz"))
+-    args = parser.parse_args()
+-    if not args.seven_zip:
+-        raise SystemExit("The release builder requires 7-Zip (MAGNOLIE_7Z). End users do not.")
+-    prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
++    parser.add_argument("--seven-zip", default=os.environ.get("MAGNOLIE_7Z") or shutil.which("7z") or shutil.which("7zz"))
++    generation = parser.add_mutually_exclusive_group()
++    generation.add_argument("--generation-output", type=Path)
++    generation.add_argument("--verify-generation", type=Path)
++    parser.add_argument("--bridge-source", type=Path, default=Path(__file__).resolve().parents[1] / "app/thunderbird")
++    args = parser.parse_args()
++    if args.verify_generation:
++        verify_generation(args.output.resolve(), args.bridge_source.resolve(), args.verify_generation)
++        return
++    if not args.seven_zip:
++        raise SystemExit("The release builder requires 7-Zip (MAGNOLIE_7Z). End users do not.")
++    prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
++    if args.generation_output:
++        with args.generation_output.open("xb") as stream:
++            stream.write(generation_evidence(args.output.resolve(), args.bridge_source.resolve()))
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj b/magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj
+--- a/magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj
++++ b/magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj
+@@ -59,7 +59,9 @@
+   </Target>
+ 
+   <ItemGroup>
+-    <EmbeddedResource Include="app\filesystem-runtime.json" LogicalName="Magnolie.FilesystemPrerequisites.json" />
++    <EmbeddedResource Include="app\filesystem-runtime.json" LogicalName="Magnolie.FilesystemPrerequisites.json" />
++    <EmbeddedResource Include="$(MagnolieAccountGenerationFile)" LogicalName="Magnolie.AccountGeneration.json"
++                      Condition="'$(MagnolieAccountGenerationFile)' != ''" />
+     <Content Include="app\thunderbird\*">
+       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+       <Link>thunderbird\%(Filename)%(Extension)</Link>
+diff --git a/magnolie-organizer-windows/build/Build.ps1 b/magnolie-organizer-windows/build/Build.ps1
+--- a/magnolie-organizer-windows/build/Build.ps1
++++ b/magnolie-organizer-windows/build/Build.ps1
+@@ -179,7 +179,15 @@
+             $env:MAGNOLIE_RELEASE_BUILD_TEST = $previousReleaseBuildTest
+         }
+         Invoke-NativeCommand "bun" @("run", "test")
+-        $publishArguments = @("publish", "MagnolieOrganizer.Windows.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "--no-restore", "-p:Version=$version", "-o", $publish)
++        # The account runtime must be built from pinned inputs BEFORE the
++        # managed assembly is built, so the exact integrated bytes can be bound
++        # into the same assembly that the official signing gate authenticates.
++        $preparedAccountRuntime = Join-Path $stage 'prepared-account-runtime'
++        $accountGeneration = Join-Path $stage 'account-generation.json'
++        Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/account_runtime.py"),
++            "--output", $preparedAccountRuntime, "--generation-output", $accountGeneration)
++        $publishArguments = @("publish", "MagnolieOrganizer.Windows.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "--no-restore", "-p:Version=$version", "-o", $publish,
++            "-p:MagnolieAccountGenerationFile=$accountGeneration")
+         $preparedPhoneInputs = $null
+         if ($official) {
+             $phoneInputs = @{}
+@@ -231,7 +239,13 @@
+             $null = Assert-PreparedPhonePayloadResources -AssemblyPath (Join-Path $publish 'Magnolie Organizer.dll') `
+                 -PublishRoot $publish -Prepared $preparedPhoneInputs
+         }
+-        Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/account_runtime.py"), "--output", (Join-Path $publish "account-runtime"))
++        $publishedAccountRuntime = Join-Path $publish 'account-runtime'
++        if (Test-Path -LiteralPath $publishedAccountRuntime) { throw 'Unexpected account runtime in publication stage.' }
++        Move-Item -LiteralPath $preparedAccountRuntime -Destination $publishedAccountRuntime
++        Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/account_runtime.py"),
++            "--output", $publishedAccountRuntime, "--verify-generation", $accountGeneration,
++            "--bridge-source", (Join-Path $publish 'thunderbird'))
++        Assert-AccountGenerationResource (Join-Path $publish 'Magnolie Organizer.dll') $accountGeneration
+         Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/filesystem_runtime.py"), "--output", (Join-Path $publish "filesystem-runtime"))
+         Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/PortHandbook.js"), $handbookWeb, $version, $installerName, (Join-Path $publish "handbuch"))
+         Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--publish", $buildRoot, $publish)
+@@ -262,7 +276,8 @@
+         }
+         $null = Assert-PreparedPhonePayloadResources -AssemblyPath (Join-Path $publish 'Magnolie Organizer.dll') `
+             -PublishRoot $publish -Prepared $preparedPhoneInputs
+-        & (Join-Path $PSScriptRoot 'Verify-AuthenticodePayload.ps1') -Root $publish `
++        Assert-AccountGenerationResource (Join-Path $publish 'Magnolie Organizer.dll') $accountGeneration
++        & (Join-Path $PSScriptRoot 'Verify-AuthenticodePayload.ps1') -Root $publish `
+             -Publisher $script:signingConfiguration['MAGNOLIE_SIGN_PUBLISHER'] `
+             -SignTool $script:signingConfiguration['MAGNOLIE_SIGNTOOL'] `
+             -Report (Join-Path $publicationStage 'payload-signatures.json')
+diff --git a/magnolie-organizer-windows/build/Release.Common.ps1 b/magnolie-organizer-windows/build/Release.Common.ps1
+--- a/magnolie-organizer-windows/build/Release.Common.ps1
++++ b/magnolie-organizer-windows/build/Release.Common.ps1
+@@ -1,7 +1,40 @@
+ $ErrorActionPreference = "Stop"
+ Set-StrictMode -Version Latest
+ 
+-function Get-ReleaseVersion([string] $Root) {
++# Identity/readback only. The existing official signing gate supplies the
++# publisher authentication; this check does not sign or execute an assembly.
++function Assert-AccountGenerationResource([string] $AssemblyPath, [string] $GenerationPath) {
++    $expected = [IO.File]::ReadAllBytes($GenerationPath)
++    if ($expected.Length -lt 1 -or $expected.Length -gt 16384) { throw 'Invalid account generation descriptor size.' }
++    $stream = [IO.File]::OpenRead($AssemblyPath)
++    $pe = $null
++    try {
++        $pe = [System.Reflection.PortableExecutable.PEReader]::new($stream)
++        if (-not $pe.HasMetadata) { throw 'Missing managed account generation metadata.' }
++        $metadata = [System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
++        $directory = $pe.PEHeaders.CorHeader.ResourcesDirectory
++        $count = 0
++        foreach ($handle in $metadata.ManifestResources) {
++            $resource = $metadata.GetManifestResource($handle)
++            if ($metadata.GetString($resource.Name) -cne 'Magnolie.AccountGeneration.json') { continue }
++            $count++
++            if (-not $resource.Implementation.IsNil -or $resource.Offset -gt [int]::MaxValue -or
++                [long]$resource.Offset + 4 -gt $directory.Size) { throw 'Invalid account generation resource location.' }
++            $block = $pe.GetSectionData($directory.RelativeVirtualAddress)
++            $reader = $block.GetReader([int]$resource.Offset, $directory.Size - [int]$resource.Offset)
++            $length = $reader.ReadUInt32()
++            if ($length -ne $expected.Length -or $length -gt $reader.RemainingBytes) { throw 'Invalid account generation resource length.' }
++            $actual = $reader.ReadBytes([int]$length)
++            if (-not [Linq.Enumerable]::SequenceEqual([byte[]]$expected, [byte[]]$actual)) { throw 'Account generation resource differs from the prepared input.' }
++        }
++        if ($count -ne 1) { throw 'Missing or duplicate account generation resource.' }
++    } finally {
++        if ($null -ne $pe) { $pe.Dispose() }
++        $stream.Dispose()
++    }
++}
++
++function Get-ReleaseVersion([string] $Root) {
+     [xml]$props = Get-Content -LiteralPath (Join-Path $Root "Directory.Build.props") -Raw
+     $value = [string]$props.Project.PropertyGroup.Version
+     if ($value -notmatch '^\d+\.\d+\.\d+$') { throw "Directory.Build.props enthält keine gültige Version." }
+diff --git a/magnolie-organizer-windows/tests/test_account_runtime.py b/magnolie-organizer-windows/tests/test_account_runtime.py
+--- a/magnolie-organizer-windows/tests/test_account_runtime.py
++++ b/magnolie-organizer-windows/tests/test_account_runtime.py
+@@ -3,7 +3,9 @@
+ import io
+ import json
+ from pathlib import Path
+-import zipfile
++import zipfile
++
++import pytest
+ 
+ 
+ def load_tool():
+@@ -49,9 +51,50 @@
+             assert manifest["version"] == ("5.0.0.4" if name == "tbsync" else "5.0.0.2")
+             assert manifest["browser_specific_settings"]["gecko"]["strict_max_version"] == "158.*"
+             assert "MAGNOLIE-CHANGES.txt" in archive.namelist()
+-    tool.prepare_extensions(output, cache)
+-    for name, spec in specifications.items():
+-        assert (output / "magnolie-extensions" / (spec["id"] + ".xpi")).read_bytes() == first[name]
++    tool.prepare_extensions(output, cache)
++    for name, spec in specifications.items():
++        assert (output / "magnolie-extensions" / (spec["id"] + ".xpi")).read_bytes() == first[name]
++
++    # The upstream pin is deliberately different from the generated archive.
++    (output / "application.ini").write_text(
++        "[App]\nName=Thunderbird\nID={3550f703-e582-4d05-9a08-453d09bdfdc6}\n"
++        "Version=" + tool.COMPONENTS["thunderbird"]["version"] + "\nBuildID=20261019221403\n",
++        encoding="utf-8")
++    bridge_source = Path(tool.__file__).resolve().parents[1] / "app/thunderbird"
++    evidence = tool.generation_evidence(output, bridge_source)
++    descriptor = tmp_path / "generation.json"
++    descriptor.write_bytes(evidence)
++    data = json.loads(evidence)
++    assert data["runtime"]["build_id"] == "20261019221403"
++    assert len(data["providers"]) == 2 and len(data["bridge"]["files"]) == 4
++    for name, item in zip(("tbsync", "eas"), data["providers"]):
++        assert item["sha256"] == hashlib.sha256(first[name]).hexdigest()
++        assert item["sha256"] != item["upstream_sha256"] == specifications[name]["sha256"]
++    tool.verify_generation(output, bridge_source, descriptor)
++    # A same-version XPI with different bytes must not match the recorded input.
++    target = output / "magnolie-extensions" / (specifications["tbsync"]["id"] + ".xpi")
++    with zipfile.ZipFile(target, "a") as archive:
++        archive.writestr("same-version-change.txt", b"changed")
++    changed = json.loads(tool.generation_evidence(output, bridge_source))
++    assert changed["providers"][0]["version"] == data["providers"][0]["version"]
++    assert changed["providers"][0]["sha256"] != data["providers"][0]["sha256"]
++    with pytest.raises(ValueError, match="differs"):
++        tool.verify_generation(output, bridge_source, descriptor)
++    target.write_bytes(first["tbsync"])
++    tool.verify_generation(output, bridge_source, descriptor)
++    # The generated bridge is built at runtime; bind its four original files.
++    other_bridge = tmp_path / "bridge"
++    other_bridge.mkdir()
++    for filename in data["bridge"]["files"]:
++        (other_bridge / filename).write_bytes((bridge_source / filename).read_bytes())
++    (other_bridge / "api.js").write_bytes((other_bridge / "api.js").read_bytes() + b"\n// changed\n")
++    with pytest.raises(ValueError, match="differs"):
++        tool.verify_generation(output, other_bridge, descriptor)
++    # Runtime identity is likewise part of the descriptor, not just version.
++    ini = output / "application.ini"
++    ini.write_text(ini.read_text(encoding="utf-8").replace("20261019221403", "20261019221404"), encoding="utf-8")
++    with pytest.raises(ValueError, match="differs"):
++        tool.verify_generation(output, bridge_source, descriptor)
+ 
+ 
+ def test_download_rejects_changed_bytes_and_cleans_partial_file(tmp_path, monkeypatch):
