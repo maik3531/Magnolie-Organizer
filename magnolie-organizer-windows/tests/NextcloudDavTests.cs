@@ -71,6 +71,78 @@ internal static class NextcloudDavTests
         finally { root.Delete(true); }
     }
 
+    internal static async Task SelectedFileCollectionAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-folder-");
+        try
+        {
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), new Protector());
+            using (BridgeDispatcherContract.Parse("""
+                {"cmd":"dav_originale_ordner_pruefen","requestId":"one","expectedRevision":"saved","remote":["Photos","Köln"]}
+                """)) { }
+            TestAssert.Throws<InvalidDataException>(() => BridgeDispatcherContract.Parse("""
+                {"cmd":"dav_originale_ordner_pruefen","requestId":"one","expectedRevision":"saved","remote":[],"url":"https://elsewhere.test"}
+                """), "The selected-folder bridge admitted a supplied endpoint.");
+            foreach (var provider in new[] { "nextcloud", "generic-dav" })
+            {
+                var account = new NextcloudMailboxSettings(true, false, "https://cloud.example/nested", "fixture name")
+                    { AccountType = provider };
+                settings.SaveConfiguration(account, "synthetic-only", false);
+                var revision = settings.ReadSnapshot().Revision;
+                var folder = (provider == "nextcloud" ? "/nested/remote.php/dav/files/fixture%20name/" : "/nested/") +
+                    "Photos/K%C3%B6ln%20%231/";
+                var authorization = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("fixture name:synthetic-only"));
+                foreach (var scenario in new[] { "folder", "absolute", "parent", "alias", "empty", "wrong_origin", "redirect", "changed_account" })
+                {
+                    var requests = 0;
+                    using var http = new HttpClient(new Handler(request =>
+                    {
+                        requests++;
+                        TestAssert.That(request.RequestUri!.AbsoluteUri == "https://cloud.example" + folder &&
+                            request.Method.Method == "PROPFIND" && request.Headers.GetValues("Depth").Single() == "0" &&
+                            request.Headers.Authorization?.ToString() == authorization,
+                            "A folder request used a different target, credential or method.");
+                        if (scenario == "redirect")
+                            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.TemporaryRedirect)
+                                { Headers = { Location = new Uri("https://elsewhere.example/files/") } });
+                        if (scenario == "changed_account") settings.Save(account);
+                        var href = scenario switch
+                        {
+                            "absolute" => "https://cloud.example" + folder[..^1],
+                            "parent" => folder[..folder.LastIndexOf("K%C3", StringComparison.Ordinal)],
+                            "alias" => folder + "child/../",
+                            "empty" => "",
+                            "wrong_origin" => "https://elsewhere.example" + folder,
+                            _ => folder
+                        };
+                        return Task.FromResult(Xml($"""
+                            <d:multistatus xmlns:d="DAV:"><d:response><d:href>{href}</d:href>
+                              <d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>
+                              <d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>
+                            """));
+                    }));
+                    using var client = new NextcloudDavClient(settings, http);
+                    foreach (var invalid in new[] { ".", "..", "", "sub/child", "sub\\child", ".magnolie-upload-x",
+                        "bad\u0000name", new string('ä', 800) })
+                    {
+                        var rejected = await client.TestFileCollectionAsync(revision, [invalid], default);
+                        TestAssert.That(!rejected.Ok && rejected.Code == "invalid_file_folder", $"{invalid.Length}: invalid folder accepted.");
+                    }
+                    var stale = await client.TestFileCollectionAsync("old", ["Photos"], default);
+                    TestAssert.That(!stale.Ok && stale.Code == "conflict" && requests == 0, "A stale account reached the network.");
+                    var checkedFolder = await client.TestFileCollectionAsync(revision, ["Photos", "Köln #1"], default);
+                    var verified = scenario is "folder" or "absolute";
+                    TestAssert.That(requests == 1 && checkedFolder.Reachable == verified && checkedFolder.Ok == verified,
+                        $"{provider}/{scenario}: the response did not follow the exact folder proof.");
+                    if (scenario == "changed_account")
+                        TestAssert.That(checkedFolder.Code == "conflict", "A modified account kept its folder proof.");
+                }
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
     internal static async Task WildcardVersionBindingAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "magnolie-dav-wildcard-" + Guid.NewGuid().ToString("N"));

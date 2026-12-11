@@ -30563,6 +30563,51 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     ab.append(status);
 
+    if (briefkastenStand.davAktiv === true && briefkastenStand.kennwortVorhanden &&
+        /^[a-f0-9]{64}$/.test(briefkastenStand.revision || "")) {
+      const revision = briefkastenStand.revision;
+      const folder = eingabe("text", "");
+      folder.id = "dav-file-folder-path";
+      folder.maxLength = 4098;
+      folder.placeholder = "/Photos/Family";
+      const result = el("p", "sync-status");
+      result.setAttribute("role", "status");
+      let pending = null;
+      const canCheck = () => !nextcloudEntwurfGeaendert && !kennwortFeld.value &&
+        briefkastenStand?.revision === revision;
+      const check = knopf(_("Check now"), "klein", async () => {
+        if (pending || !canCheck()) return;
+        const path = folder.value;
+        const remote = path === "" || path === "/" ? [] : path.replace(/^\/|\/$/g, "").split("/");
+        const operation = new AbortController();
+        pending = operation;
+        check.disabled = true;
+        result.textContent = _("Testing…");
+        let verified = false;
+        try {
+          const response = await mcpNativeAufruf("dav_originale_ordner_pruefen", { expectedRevision: revision, remote },
+            "davOriginaleOrdnerPruefung", operation.signal);
+          verified = response?.verifiedCollection === true && response.ok === true && response.revision === revision;
+        } catch { }
+        if (pending !== operation) return;
+        pending = null;
+        if (!ab.isConnected || !canCheck()) return;
+        result.textContent = verified ? _("Ready.") : _("Unavailable");
+        check.disabled = false;
+      });
+      check.id = "dav-file-folder-check";
+      const reset = () => {
+        pending?.abort();
+        pending = null;
+        result.textContent = "";
+        check.disabled = !canCheck();
+      };
+      check.disabled = !canCheck();
+      ab.addEventListener("input", reset);
+      ab.addEventListener("change", reset);
+      ab.append(formZeile("WebDAV /…", folder), check, result);
+    }
+
     wurzel.append(ab);
   }
 
@@ -37417,6 +37462,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
     },
     baumDavPruefung(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "baumDavPruefung"); },
+    davOriginaleOrdnerPruefung(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "davOriginaleOrdnerPruefung"); },
     baumMailboxSchreibpruefung(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "baumMailboxSchreibpruefung"); },
     graphKontoStand(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "graphKontoStand"); },
     graphAnmeldeVorgang(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "graphAnmeldeVorgang"); },
