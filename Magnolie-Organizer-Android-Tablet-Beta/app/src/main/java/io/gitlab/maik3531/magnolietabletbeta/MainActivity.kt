@@ -277,6 +277,8 @@ class MainActivity : Activity() {
         })
         startupMark(StartupPhase.LOAD_URL)
         web.loadUrl(START)
+        val app = applicationContext
+        AndroidStore.io.execute { AndroidDavUploadJobs.restore(app) }
     }
 
     @Suppress("DEPRECATION")
@@ -442,6 +444,7 @@ class MainActivity : Activity() {
                         current()
                     }
                 }
+                AndroidDavUploadJobs.reconcile(applicationContext, saved)
                 trees.releaseRemoved(before.configuration?.originals.orEmpty(), saved.configuration?.originals.orEmpty())
                 payload = JSONObject().put("requestId", request.requestId).put("ok", true).put("status", davAccountPayload(saved))
             } catch (_: java.util.concurrent.CancellationException) {
@@ -512,12 +515,14 @@ class MainActivity : Activity() {
                             val before = service.status().configuration?.originals.orEmpty()
                             val saved = service.save(requireNotNull(request.expectedRevision), requireNotNull(request.configuration),
                                 request.applicationPassword, request.clearPassword)
+                            AndroidDavUploadJobs.reconcile(applicationContext, saved)
                             AndroidDavOriginalsTrees(contentResolver).releaseRemoved(before, saved.configuration?.originals.orEmpty())
                             davAccountPayload(saved, request.requestId, true)
                         }
                         DavAccountBridgeRequest.FILE_GRANT -> {
                             val before = service.status().configuration?.originals.orEmpty()
                             val saved = service.revokeOriginalsFolder(requireNotNull(request.expectedRevision), requireNotNull(request.direction))
+                            AndroidDavUploadJobs.reconcile(applicationContext, saved)
                             AndroidDavOriginalsTrees(contentResolver).releaseRemoved(before, saved.configuration?.originals.orEmpty())
                             JSONObject().put("requestId", request.requestId).put("ok", true).put("status", davAccountPayload(saved))
                         }

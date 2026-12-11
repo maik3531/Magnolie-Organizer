@@ -436,9 +436,10 @@ class DavAccountService(
 
     internal class UploadSelection(val grant: DavOriginalsFolderGrant, val type: DavAccountType, val requireCurrent: () -> Unit)
 
-    internal fun uploadSelection(direction: DavOriginalsDirection, hasPermission: (DavOriginalsFolderGrant) -> Boolean): UploadSelection {
+    internal fun uploadSelection(direction: DavOriginalsDirection, expectedGrantId: String? = null,
+                                 hasPermission: (DavOriginalsFolderGrant) -> Boolean): UploadSelection {
         if (direction.requiredRights != TREE_READ) throw DavAccountException("invalid_originals_grant")
-        val access = originalsAccess(direction, null, hasPermission)
+        val access = originalsAccess(direction, null, hasPermission, expectedGrantId)
         return UploadSelection(access.grant, access.client.accountType, access.requireCurrent)
     }
 

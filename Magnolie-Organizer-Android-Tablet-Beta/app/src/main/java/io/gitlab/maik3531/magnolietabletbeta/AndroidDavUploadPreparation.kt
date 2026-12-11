@@ -10,24 +10,26 @@ import javax.crypto.SecretKey
 
 /** Reads the native source in the background, then journals the stage and conditional MOVE. */
 internal object AndroidDavUploadPreparation {
-    fun runOnce(context: Context, direction: DavOriginalsDirection, cancellation: DavCancellation): DavUploadPassResult {
-        val candidates = listCandidates(context, direction, cancellation)
+    fun runOnce(context: Context, direction: DavOriginalsDirection, grantId: String,
+                cancellation: DavCancellation): DavUploadPassResult {
+        val candidates = listCandidates(context, direction, grantId, cancellation)
         return runDavUploadPass(candidates, cancellation) { candidate -> publish(context, candidate, cancellation) }
     }
 
-    class Candidate internal constructor(
+    private class Candidate(
         val direction: DavOriginalsDirection,
-        internal val selection: DavAccountService.UploadSelection,
-        internal val folder: AndroidDavOriginalsTrees.DirectoryWitness,
-        internal val file: AndroidDavOriginalsDocuments.UploadCandidate,
+        val selection: DavAccountService.UploadSelection,
+        val folder: AndroidDavOriginalsTrees.DirectoryWitness,
+        val file: AndroidDavOriginalsDocuments.UploadCandidate,
     ) {
         val name get() = file.name
     }
 
-    fun listCandidates(context: Context, direction: DavOriginalsDirection, cancellation: DavCancellation): List<Candidate> {
+    private fun listCandidates(context: Context, direction: DavOriginalsDirection, grantId: String,
+                               cancellation: DavCancellation): List<Candidate> {
         val trees = AndroidDavOriginalsTrees(context.contentResolver)
         cancellation.check()
-        val selection = AndroidDavAccounts.service(context).uploadSelection(direction) { grant ->
+        val selection = AndroidDavAccounts.service(context).uploadSelection(direction, grantId) { grant ->
             trees.hasPermission(direction, grant)
         }
         val folder = trees.directoryWitness(direction, selection.grant, cancellation)
@@ -37,7 +39,7 @@ internal object AndroidDavUploadPreparation {
         return files.map { Candidate(direction, selection, folder, it) }
     }
 
-    fun publish(context: Context, candidate: Candidate, cancellation: DavCancellation): DavUploadJournal.Publication {
+    private fun publish(context: Context, candidate: Candidate, cancellation: DavCancellation): DavUploadJournal.Publication {
         cancellation.check()
         candidate.selection.requireCurrent()
         val trees = AndroidDavOriginalsTrees(context.contentResolver)

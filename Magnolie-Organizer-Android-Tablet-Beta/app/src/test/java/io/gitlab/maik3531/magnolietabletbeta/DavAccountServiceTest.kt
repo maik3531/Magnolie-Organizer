@@ -374,6 +374,7 @@ class DavAccountServiceTest {
         val replacement = service.captureOriginalsFolder(revoked.revision!!, remote, DavCancellation())
         service.saveOriginalsFolder(replacement, direction, tree, false) { true }
         expect("conflict") { candidateSelection.requireCurrent() }
+        expect("conflict") { service.uploadSelection(direction, candidateSelection.grant.id) { true } }
         expect("conflict") {
             service.nextcloudOriginalsUpload(direction, "movie.mp4", DavCancellation(), candidateSelection.grant.id) { true }
         }
