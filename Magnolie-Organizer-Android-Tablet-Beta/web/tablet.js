@@ -1111,7 +1111,8 @@
           !document.body.classList.contains('tablet-portrait') ||
           !['ArrowLeft','ArrowRight'].includes(event.key)) return;
       event.preventDefault();
-      pages.scrollBy(event.key === 'ArrowRight' ? pages.clientWidth : -pages.clientWidth, 0);
+      pages.focus({preventScroll:true});
+      pages.scrollBy({left: event.key === 'ArrowRight' ? pages.clientWidth : -pages.clientWidth, behavior:'instant'});
     });
     let activeTab;
     const keepActiveTabVisible = () => {
