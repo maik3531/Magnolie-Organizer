@@ -187,7 +187,8 @@ private final class BoundedHTTPOperation: NSObject, URLSessionDataDelegate, DAVR
         guard let http = response as? HTTPURLResponse else {
             completionHandler(.cancel); finish(.failure(DAVError.invalidResponse)); return
         }
-        guard response.expectedContentLength <= Int64(input.maximumResponseBytes) else {
+        // A HEAD Content-Length describes the representation, not a received body.
+        guard input.method == "HEAD" || response.expectedContentLength <= Int64(input.maximumResponseBytes) else {
             completionHandler(.cancel); finish(.failure(DAVError.responseTooLarge)); return
         }
         self.response = http
@@ -195,6 +196,7 @@ private final class BoundedHTTPOperation: NSObject, URLSessionDataDelegate, DAVR
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard input.method != "HEAD" || data.isEmpty else { finish(.failure(DAVError.invalidResponse)); return }
         guard data.count <= input.maximumResponseBytes - self.data.count else {
             finish(.failure(DAVError.responseTooLarge)); return
         }
@@ -413,14 +415,17 @@ public final class DAVClient {
     private static let photoOriginals: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "bmp", "tif", "tiff", "dng"]
     private static let videoOriginals: Set<String> = ["mp4", "mov", "mkv", "webm", "avi", "m4v", "mpeg", "mpg", "ogv", "wmv", "ts"]
 
-    // This view provides read candidates only. A missing or filtered row carries no deletion authority.
-    func listFileDownloadOriginals(_ components: [String], direction: DAVFileFolderDirection) async throws -> [DAVFileDownloadOriginal] {
-        let extensions: Set<String>
+    private static func fileDownloadExtensions(_ direction: DAVFileFolderDirection) throws -> Set<String> {
         switch direction {
-        case .photoDownload: extensions = Self.photoOriginals
-        case .videoDownload: extensions = Self.videoOriginals
+        case .photoDownload: return photoOriginals
+        case .videoDownload: return videoOriginals
         default: throw DAVError.resourceScopeRejected
         }
+    }
+
+    // This view provides read candidates only. A missing or filtered row carries no deletion authority.
+    func listFileDownloadOriginals(_ components: [String], direction: DAVFileFolderDirection) async throws -> [DAVFileDownloadOriginal] {
+        let extensions = try Self.fileDownloadExtensions(direction)
         let (target, requestedPath) = try fileCollectionTarget(components)
         let query = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:getetag/></d:prop></d:propfind>"
         let (response, _) = try await request("PROPFIND", url: target, body: Data(query.utf8),
@@ -463,6 +468,38 @@ public final class DAVClient {
         }
         guard sawFolder else { throw DAVError.invalidResponse }
         return originals
+    }
+
+    // A server-side version check only. Local prefix integrity and the actual
+    // GET response still need their own proofs before any bytes may be appended.
+    func confirmFileDownloadVersion(_ original: DAVFileDownloadOriginal, under components: [String],
+                                    direction: DAVFileFolderDirection) async throws {
+        let extensions = try Self.fileDownloadExtensions(direction)
+        guard original.size > 0 else { throw DAVError.invalidResponse }
+        guard let tag = Self.strongFileTag(original.strongETag) else { throw DAVError.missingETag }
+        let (_, folderPath) = try fileCollectionTarget(components)
+        let rawHref = original.href.absoluteString
+        let rawPath = try Self.recoveryPath(rawHref)
+        let href = try sameOriginURL(rawHref)
+        let member = original.name
+        guard !member.isEmpty, !member.contains("/"), !member.contains("\\"),
+              !member.lowercased().hasPrefix(".magnolie-"),
+              extensions.contains((member as NSString).pathExtension.lowercased()),
+              rawPath == folderPath + Data(member.utf8), try Self.recoveryPath(href.absoluteString) == rawPath else {
+            throw DAVError.resourceScopeRejected
+        }
+        let (response, _) = try await request("HEAD", url: href, headers: ["Accept-Encoding": "identity", "If-Match": tag],
+                                              limit: 1, expected: [200], allowRedirect: false)
+        guard response.body.isEmpty, response.headers["content-range"] == nil,
+              let length = response.headers["content-length"], !length.isEmpty,
+              length.utf8.allSatisfy({ (48...57).contains($0) }), Int64(length) == original.size else {
+            throw DAVError.invalidResponse
+        }
+        if let encoding = response.headers["content-encoding"], encoding.lowercased() != "identity" {
+            throw DAVError.unexpectedContentEncoding
+        }
+        guard let current = Self.strongFileTag(response.headers["etag"]) else { throw DAVError.missingETag }
+        guard Data(current.utf8) == Data(tag.utf8) else { throw DAVError.invalidResponse }
     }
 
     private static func strongFileTag(_ tag: String?) -> String? {
