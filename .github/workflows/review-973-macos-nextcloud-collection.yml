@@ -1,0 +1,47 @@
+name: Review native macOS Nextcloud upload chunks (#973)
+
+on:
+  push:
+    branches: [review/973-macos-nextcloud-collection]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-account:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact macOS product tree and CI-only difference
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^:Magnolie-Organizer-macOS-Beta)" = e7e448fc21ca30f2ea8145802809b992dbbbfb35
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-973-macos-nextcloud-collection.yml
+      - name: Test upload addressing, one-time collection creation and part recovery
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.7"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          swift --version
+          log="$RUNNER_TEMP/973-macos-nextcloud-collection.log"
+          swift test -c release --jobs 2 --filter 'DAV(Tests|FileOriginalStreamTests|ResourceReadTests|Account(Service|Lease)Tests|CredentialStoreTests|BookAdmissionTests)' 2>&1 | tee "$log"
+          grep -q -E '^Test Case .*testNextcloudOriginalUploadBindsExactCollectionStageAnd64BitChunks.* passed' "$log"
+          grep -q -E '^Test Case .*testNextcloudChunkListingOnlyAdmitsMissingPartsFromRetainedReceipts.* passed' "$log"
+          grep -q -E '^Test Case .*testNativeNextcloudCollectionRequiresCreationAcknowledgementWithoutRepeatingMKCOL.* passed' "$log"
+          grep -q -E '^Test Case .*testNativeNextcloudPartsRecoverReadbackAndOnlySendProvenMissingBytes.* passed' "$log"
+          grep -q -F 'Executed 135 tests, with 0 failures' "$log"
+          if [[ ! -x ".build/release/Magnolie Organizer macOS Beta" ]]; then
+            swift build -c release --jobs 2 --product 'Magnolie Organizer macOS Beta'
+          fi
+          test -x ".build/release/Magnolie Organizer macOS Beta"
+          echo 'macOS Nextcloud chunk AppKit bridge linked'
