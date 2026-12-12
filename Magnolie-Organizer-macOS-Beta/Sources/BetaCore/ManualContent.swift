@@ -50,6 +50,8 @@ import WebKit
         self.content = content; self.external = external
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
+        do { try ProtectedCoffeeQR.install(in: configuration.userContentController, entry: content.entry()) }
+        catch { NSLog("Bundled handbook QR unavailable: %@", error.localizedDescription) }
         configuration.userContentController.addUserScript(WKUserScript(source: """
             document.addEventListener('click', event => {
               const link = event.target.closest?.('a[href]');
