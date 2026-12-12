@@ -442,6 +442,7 @@ public actor DAVAccountService {
 
     func runFileDownloadPass(expectedRevision: String, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileDownloadNameStore = DAVFileDownloadNameStore(),
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()
     ) async throws -> [DAVFileFolderDirection: FilePassResult] {
@@ -452,7 +453,7 @@ public actor DAVAccountService {
             }, transfer: { original, direction, editor in
                 try await runFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
                     expectedFolderRevision: editor, bookSession: bookSession, folders: folders,
-                    profileDirectory: profileDirectory, keys: keys, stream: stream)
+                     profileDirectory: profileDirectory, names: names, keys: keys, stream: stream)
             })
     }
 
@@ -637,6 +638,7 @@ public actor DAVAccountService {
     func runFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileDownloadNameStore = DAVFileDownloadNameStore(),
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalJobResult {
         let lookup = try await lookupFileDownloadStage(original, direction: direction, expectedRevision: expectedRevision,
@@ -690,7 +692,7 @@ public actor DAVAccountService {
         }
         let result = try await publishFileDownloadTarget(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            stageID: stageID, keys: keys)
+            stageID: stageID, names: names, keys: keys)
         return result == .published ? .published : .occupied
     }
 
@@ -758,6 +760,7 @@ public actor DAVAccountService {
     func publishFileDownloadTarget(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        names: DAVFileDownloadNameStore? = nil,
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileOriginalPublication {
         try requireFileTransferProfile(profileDirectory)
         let profile = configurationStore.revisionNamespace
@@ -766,7 +769,14 @@ public actor DAVAccountService {
             _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
             let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
             let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
-            return try await stage.publishTarget(in: folder.local, name: original.name, requireCurrent: requireCurrent)
+            let result = try await stage.publishTarget(in: folder.local, name: original.name, requireCurrent: requireCurrent)
+            if result == .published, let names {
+                try await requireCurrent()
+                let name = DAVFileDownloadNameStore.Name(profile: profile, directory: profileDirectory, grantID: folder.grantID,
+                    direction: direction, leaf: original.name)
+                try names.recordFirst(stage.confirmedDownload(original, direction: direction), name: name)
+            }
+            return result
         }
     }
 
