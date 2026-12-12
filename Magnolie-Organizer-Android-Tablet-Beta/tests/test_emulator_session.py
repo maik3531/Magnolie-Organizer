@@ -421,7 +421,7 @@ class LifecycleTest(unittest.TestCase):
         with patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
             for stage in session.STAGES: session.run_test(session.Owner(),{},stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
-                         ['basics','restart','layout','time','navigation','calendar-files','calendar-watermarks','domains','timezone-interop',
+                         ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-watermarks','domains','timezone-interop',
                           'calendar-occurrence-save','calendar-occurrence-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month'])
@@ -439,6 +439,102 @@ class LifecycleTest(unittest.TestCase):
                     owner = session.Owner()
                     session.run_test(owner, {'expectedSourceHash':'current'}, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
+
+    @contextlib.contextmanager
+    def files_suite_session(self, result_for_stage):
+        """Use the real suite loop and receipt parser; replace SDK processes only."""
+        spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        with tempfile.TemporaryDirectory() as temporary, contextlib.ExitStack() as stack:
+            run = Path(temporary)
+            (run / 'evidence').mkdir()
+            state = run / 'state.json'
+            state.write_text(json.dumps(dict(run=str(run), avd='synthetic-only', serial='emulator-5580',
+                                            adbPort=5039, requestedApi=34, image='google_apis')))
+            opts = session.parser().parse_args(['run', '--state', str(state), '--runtime', '600'])
+            opts.test = native.SUITES['files']
+            owner = session.Owner(runtime=600, state={'expectedSourceHash':'current'})
+            calls = []
+
+            def adb(_owner, _state, args, timeout=30):
+                if args[:3] == ['shell', 'am', 'instrument']:
+                    stage = args[args.index('stage')+1]
+                    calls.append((stage, timeout))
+                    result = result_for_stage(stage)
+                    if isinstance(result, Exception):
+                        raise result
+                    return result
+                return {('shell','getprop','sys.boot_completed'):'1',
+                        ('shell','getprop','ro.build.version.sdk'):'34',
+                        ('shell','getprop','ro.product.cpu.abi'):'x86_64'}.get(tuple(args), '')
+
+            for name in ('idle', 'require_available_port'):
+                stack.enter_context(patch.object(session, name))
+            stack.enter_context(patch.object(session, 'kvm_access_facts', return_value={}))
+            stack.enter_context(patch.object(session, 'owns_adb_socket', return_value=True))
+            stack.enter_context(patch.object(session, 'identity', return_value={'pid':7654321, 'start':'synthetic'}))
+            stack.enter_context(patch.object(session, 'adb', side_effect=adb))
+            stack.enter_context(patch.object(owner, 'spawn', side_effect=[
+                unittest.mock.Mock(pid=7654321, poll=unittest.mock.Mock(return_value=None)),
+                unittest.mock.Mock(pid=7654322, poll=unittest.mock.Mock(return_value=None))]))
+            stack.enter_context(patch.object(session.subprocess, 'Popen', side_effect=AssertionError('No SDK process in host test')))
+            cold = stack.enter_context(patch.object(session, 'prepare_test_process'))
+            yield owner, opts, calls, cold
+
+    @staticmethod
+    def native_receipt(stage, **changes):
+        proof = dict(stage=stage, passed=True, sourceHash='current')
+        proof.update(changes)
+        return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
+
+    def test_files_suite_runs_both_cold_stages_with_individual_native_receipts(self):
+        with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold):
+            self.assertEqual(session.run_session(owner, opts), 0)
+            expected = ['calendar-files', 'calendar-detached-files']
+            self.assertEqual(calls, [(stage, 120) for stage in expected])
+            self.assertEqual([call.args[2] for call in cold.call_args_list], expected)
+            self.assertEqual([event['test'] for event in owner.state['events']
+                              if event['phase'] == 'test-passed'], expected)
+            self.assertEqual(owner.state['runtimeSeconds'], 600)
+
+    def test_files_suite_requires_detached_receipt_after_original_file_stage_success(self):
+        rejected = [
+            '',
+            self.native_receipt('calendar-files'),
+            self.native_receipt('calendar-detached-files', passed=False),
+            self.native_receipt('calendar-detached-files', sourceHash='stale'),
+            self.native_receipt('calendar-detached-files').replace('INSTRUMENTATION_CODE: -1', 'INSTRUMENTATION_CODE: 0'),
+        ]
+        for result in rejected:
+            with self.subTest(result=result), self.files_suite_session(
+                    lambda stage: self.native_receipt(stage) if stage == 'calendar-files' else result
+                    ) as (owner, opts, calls, cold):
+                with self.assertRaises(RuntimeError):
+                    session.run_session(owner, opts)
+                self.assertEqual(calls, [('calendar-files', 120), ('calendar-detached-files', 120)])
+                self.assertEqual([event['test'] for event in owner.state['events']
+                                  if event['phase'] == 'test-passed'], ['calendar-files'])
+
+    def test_files_suite_missing_first_receipt_does_not_continue(self):
+        with self.files_suite_session(lambda _stage: '') as (owner, opts, calls, cold):
+            with self.assertRaises(RuntimeError):
+                session.run_session(owner, opts)
+            self.assertEqual(calls, [('calendar-files', 120)])
+            self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
+
+    def test_files_suite_detached_timeout_does_not_become_success(self):
+        failure = session.Deadline('detached file stage timeout')
+        failure.output = 'INSTRUMENTATION_STATUS: stream=START calendar-detached-files\n'
+        with self.files_suite_session(
+                lambda stage: self.native_receipt(stage) if stage == 'calendar-files' else failure
+                ) as (owner, opts, calls, cold):
+            with self.assertRaises(session.Deadline) as raised:
+                session.run_session(owner, opts)
+            self.assertIs(raised.exception, failure)
+            self.assertEqual(calls, [('calendar-files', 120), ('calendar-detached-files', 120)])
+            self.assertEqual([event['test'] for event in owner.state['events']
+                              if event['phase'] == 'test-passed'], ['calendar-files'])
 
     def test_timeout_preserves_partial_tempfile_output_and_original_exception(self):
         for failure in (session.Deadline('original deadline'), session.Stopped('original stop')):
@@ -532,6 +628,8 @@ class LifecycleTest(unittest.TestCase):
         private = '11-08 12:00:00.001 111 222 I TabletNativeTest: PRIVATE_RECORD synthetic private text'
         self.assertEqual(native.technical_failure_log(receipt+'\n'+private), receipt)
         self.assertEqual(native.technical_failure_log(receipt.replace('TabletNativeTest', 'OtherApp')), '')
+        detached_start = '11-08 12:00:00.002 111 222 I TabletNativeTest: START calendar-detached-files'
+        self.assertEqual(native.technical_failure_log(detached_start+'\n'+private), detached_start)
         self.assertLessEqual(len(native.technical_failure_log((receipt+'\n')*500)), 16000)
         self.assertLessEqual(len(native.technical_failure_log((receipt+'\n')*500).splitlines()), 160)
 
