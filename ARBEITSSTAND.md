@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## macOS – Bestätigtes Download-Ziel bei späterem Vorgängeredit behalten (#1064)
+
+Vor der Bestätigung liest die App die neue Datei und den zurückgehaltenen
+Vorgänger vollständig zurück. Ist der Austausch bestätigt, prüft die
+Wiederöffnung die aktuelle Zieldatei. Änderungen, die später über einen
+bereits geöffneten Dateideskriptor am alten Inode eintreffen, bleiben in
+der Vorgängerdatei erhalten und lösen keinen weiteren Austausch aus.
+
+[142 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48974140894/job/150631521141)
+sind grün. Die Prüfung an echter Nextcloud und generischem WebDAV sowie
+mit installierter macOS-App läuft separat unter [#1069](https://github.com/maik3531/Magnolie-Organizer/issues/1069).
+
 ## macOS – Konflikt und Unterbrechung beim Download-Austausch prüfen (#1064)
 
 Der native Test setzt eine unabhängige Datei nach dem letzten
@@ -9,8 +21,7 @@ Nach einer Unterbrechung direkt nach dem Austausch prüft die Wiederöffnung
 die vorhandenen End- und Vorgängerdateien ohne zweiten Austausch.
 
 [142 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48973368271/job/150629069319)
-sind grün. Echtserver, installierte Abnahme und nachträgliche Edits am
-bereits bestätigten Vorgänger bleiben getrennt offen.
+sind grün. Echtserver und installierte Abnahme bleiben getrennt offen.
 
 ## macOS – Bestätigte eigene WebDAV-Downloads aktualisieren (#1064)
 
