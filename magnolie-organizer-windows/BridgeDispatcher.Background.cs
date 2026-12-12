@@ -133,6 +133,7 @@ internal sealed partial class BridgeDispatcher
     {
         await RetryRestoreRepairAsync().ConfigureAwait(false);
         if (restoreInProgress) return;
+        StartSavedDavUploads();
         try { await baum.ResumeAsync().ConfigureAwait(false); }
         catch (Exception error) { if (!disposed) await ReportErrorAsync("baum_stand", error.Message); }
         try { _ = kdeConnectSms; }
@@ -197,6 +198,7 @@ internal sealed partial class BridgeDispatcher
             restoreToken = null;
         }
         _ = QueueBackground(() => telefon.ResumeAsync());
+        StartSavedDavUploads();
         return "";
     }
 
@@ -210,6 +212,7 @@ internal sealed partial class BridgeDispatcher
             // The persistent barrier itself may be unreadable. Fail closed before
             // parsing it; otherwise a repair exception could leave Save enabled.
             restoreInProgress = true;
+            actorBookOwner.Invalidate();
             var pending = telefon.PendingRestore;
             if (pending is null) { restoreInProgress = false; return; }
             restoreToken = pending["token"]?.GetValue<string>() ?? throw new InvalidDataException();

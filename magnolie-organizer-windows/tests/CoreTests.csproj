@@ -145,6 +145,7 @@
     <Compile Include="..\DeviceFileDestinationAdmissionUi.cs" Link="DeviceFileDestinationAdmissionUi.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.cs" Link="DeviceFileNativeDirectory.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.Files.cs" Link="DeviceFileNativeDirectory.Files.cs" />
+    <Compile Include="..\DeviceFileNativeDirectory.Entries.cs" Link="DeviceFileNativeDirectory.Entries.cs" />
     <Compile Include="..\DavFileFolderStore.cs" Link="DavFileFolderStore.cs" />
     <Compile Include="..\DavFileDownloadStage.cs" Link="DavFileDownloadStage.cs" />
     <Compile Include="..\DavGenericUploadJournal.cs" Link="DavGenericUploadJournal.cs" />
@@ -296,6 +297,7 @@
     <Compile Include="..\NextcloudDav.Upload.cs" Link="NextcloudDav.Upload.cs" />
     <Compile Include="..\NextcloudDav.UploadPass.cs" Link="NextcloudDav.UploadPass.cs" />
     <Compile Include="..\NextcloudDav.BookUpload.cs" Link="NextcloudDav.BookUpload.cs" />
+    <Compile Include="..\DavBookUploadSchedule.cs" Link="DavBookUploadSchedule.cs" />
     <Compile Include="..\CalendarBirthdayCleanup.cs" Link="CalendarBirthdayCleanup.cs" />
     <Compile Include="..\ThunderbirdBridge.cs" Link="ThunderbirdBridge.cs" />
     <Compile Include="..\ManagedInternetAccounts.cs" Link="ManagedInternetAccounts.cs" />

@@ -29,7 +29,12 @@ internal sealed partial class BridgeDispatcher : IDisposable
     private bool currentPlainTextAvailable
     {
         get => Volatile.Read(ref plainTextAvailable);
-        set { actorBookOwner.SetReady(value); Volatile.Write(ref plainTextAvailable, value); }
+        set
+        {
+            actorBookOwner.SetReady(value);
+            Volatile.Write(ref plainTextAvailable, value);
+            if (value) StartSavedDavUploads();
+        }
     }
     internal string? NativeActorBookSource() => actorBookOwner.Current(Path.GetFullPath(paths.Data),
         currentPlainTextAvailable && !restoreInProgress && !disposed);

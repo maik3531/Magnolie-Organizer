@@ -1,7 +1,4 @@
-using System.ComponentModel;
-using System.Runtime.InteropServices;
-using System.Text;
-using Microsoft.Win32.SafeHandles;
+using System.Security.Cryptography;
 
 namespace MagnolieOrganizer.Windows;
 
@@ -10,25 +7,6 @@ internal sealed partial class DeviceFileNativeDirectory
     internal sealed record CollectionDirectory(string Name, Identity Identity, ulong CreationFileTime);
     internal sealed record CollectionMember(IReadOnlyList<CollectionDirectory> Parents, string Name, Identity Identity, long Size, ulong CreationFileTime);
     internal sealed record CollectionInventory(IReadOnlyList<CollectionMember> Members, bool NeedsReview);
-    private sealed record CollectionChild(string Name, Identity Identity, long Size, uint Attributes, ulong CreationFileTime);
-
-    // Read-only native content position, not a publication or transfer grant.
-    // Access time is deliberately excluded: our own reads may update it.
-    internal sealed record CollectionSignature(Identity Identity, long Size, long Creation, long LastWrite, long Change, uint Attributes);
-    [StructLayout(LayoutKind.Sequential)]
-    private struct CollectionBasicInformation
-    {
-        internal long Creation, LastAccess, LastWrite, Change;
-        internal uint Attributes;
-    }
-    private static CollectionSignature ReadCollectionSignature(SafeFileHandle file, long maximumBytes = DeviceFileManifest.MaxFileBytes)
-    {
-        var observed = DeviceFileNativeStagedFile.ReadFile(file, maximumBytes);
-        if (!GetCollectionBasicInformation(file, 0, out var basic, (uint)Marshal.SizeOf<CollectionBasicInformation>()))
-            throw new IOException("media_collection_signature_unavailable", new Win32Exception(Marshal.GetLastWin32Error()));
-        return new(observed.Identity, observed.Size, basic.Creation, basic.LastWrite, basic.Change, basic.Attributes);
-    }
-
     internal ulong CurrentCollectionCreationFileTime()
     {
         _ = CurrentCollectionSourceIdentity();
@@ -40,20 +18,6 @@ internal sealed partial class DeviceFileNativeDirectory
     {
         _ = CurrentReceiveIdentity();
         return WithHandle(ReadCollectionCreation);
-    }
-
-    internal Identity CurrentCollectionSourceIdentity()
-    {
-        if (receiveAccess) throw DeviceFileControl.Error("media_collection_readonly_source_required");
-        RequireCollectionDirectory(NativePath, VolumePath);
-        return CurrentIdentity();
-    }
-
-    internal static void RequireCollectionDirectory(string path, string volumePath)
-    {
-        NativeMediaBackupExclusions.RequireMediaDirectory(path, volumePath);
-        if (path.Split('\\').Concat(volumePath.Split('\\')).Any(item => item.StartsWith(".magnolie-", StringComparison.OrdinalIgnoreCase)))
-            throw DeviceFileControl.Error("media_collection_private_storage_excluded");
     }
 
     internal sealed class CollectionSource : IDisposable
@@ -206,61 +170,45 @@ internal sealed partial class DeviceFileNativeDirectory
         return children.Select(child => new MetadataMember(child.Name, child.Identity, child.Size, child.CreationFileTime)).ToArray();
     }
 
-    private IReadOnlyList<CollectionChild> CollectionChildren(Action current, int maximumEntries = 4096,
-        Func<CollectionChild, bool>? include = null)
-        => WithHandle(parent =>
+    // Explicit original mapping identity only. This does not select arbitrary
+    // collection members or confer a phone SEND grant. The composition owner
+    // supplies its live saved-book/intent/local-consent guard on every read.
+    internal ManagedSource OpenManagedSource(string nativeName, Identity expected, Action requireNative, ulong? expectedCreation = null)
+    {
+        var name = ReceiveLeaf(nativeName);
+        return WithHandle(parent =>
         {
-            const int capacity = 65536;
-            var bytes = new byte[capacity]; var buffer = Marshal.AllocHGlobal(capacity);
-            var result = new List<CollectionChild>(); var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            try
-            {
-                var restart = true;
-                while (true)
-                {
-                    current(); Array.Clear(bytes); Marshal.Copy(bytes, 0, buffer, bytes.Length);
-                    // FILE_ID_EXTD_DIR_INFO, fixed header88, full128-bit file ID.
-                    // A directory handle's enumeration cursor is protected by gate.
-                    if (!GetCollectionInformation(parent, restart ? 20 : 19, buffer, capacity))
-                    {
-                        var error = Marshal.GetLastWin32Error();
-                        if (error == 18) break; // ERROR_NO_MORE_FILES, not absence/deletion proof.
-                        throw new IOException("media_collection_enumeration_failed", new Win32Exception(error));
-                    }
-                    restart = false; Marshal.Copy(buffer, bytes, 0, bytes.Length);
-                    for (var offset = 0; ;)
-                    {
-                        current();
-                        if (offset > capacity - 88) throw DeviceFileControl.Error("media_collection_directory_record_invalid");
-                        var next = BitConverter.ToUInt32(bytes, offset); var length = BitConverter.ToUInt32(bytes, offset + 60);
-                        if (length is < 2 or > 510 || length % 2 != 0 || length > capacity - offset - 88 ||
-                            next != 0 && (next % 8 != 0 || next < 88 + length || next > capacity - offset - 88))
-                            throw DeviceFileControl.Error("media_collection_directory_record_invalid");
-                        var name = Encoding.Unicode.GetString(bytes, offset + 88, (int)length);
-                        if (name is not ("." or ".."))
-                        {
-                            _ = ReceiveLeaf(name);
-                            if (!names.Add(name) || result.Count >= maximumEntries) throw DeviceFileControl.Error("media_collection_inventory_bound");
-                            var id = new Identity(OriginalIdentity.VolumeSerial, BitConverter.ToUInt64(bytes, offset + 72), BitConverter.ToUInt64(bytes, offset + 80));
-                            if (id.FileIdLow == 0 && id.FileIdHigh == 0) throw DeviceFileControl.Error("media_collection_identity_required");
-                            var child = new CollectionChild(name, id, BitConverter.ToInt64(bytes, offset + 40),
-                                BitConverter.ToUInt32(bytes, offset + 56), BitConverter.ToUInt64(bytes, offset + 8));
-                            if (include is null || include(child)) result.Add(child);
-                        }
-                        if (next == 0) break;
-                        offset += (int)next;
-                    }
-                }
-                current(); return result;
-            }
-            finally { Array.Clear(bytes); Marshal.Copy(bytes, 0, buffer, bytes.Length); Marshal.FreeHGlobal(buffer); }
+            requireNative();
+            var source = new ManagedSource(this,
+                OpenRelative(parent, name, 0x80100080, ShareRead, OpenOnly, FileSynchronousNoReparse), expected, requireNative,
+                DeviceFileManifest.MaxFileBytes, DeviceFileManifest.ChunkBytes, expectedCreation);
+            try { source.Require(); return source; }
+            catch { source.Dispose(); throw; }
         });
+    }
 
-    [DllImport("kernel32.dll", EntryPoint = "GetFileInformationByHandleEx", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetCollectionInformation(SafeFileHandle file, int infoClass, IntPtr information, int length);
-
-    [DllImport("kernel32.dll", EntryPoint = "GetFileInformationByHandleEx", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetCollectionBasicInformation(SafeFileHandle file, int infoClass, out CollectionBasicInformation information, uint length);
+    internal sealed partial class ManagedSource
+    {
+        internal bool MatchesPhotoMetadata()
+        {
+            lock (sourceGate)
+            {
+                Require();
+                var prefix = new byte[(int)Math.Min(Size, PhotoCaptureMetadata.MaximumBytes)];
+                try
+                {
+                    for (var offset = 0; offset < prefix.Length;)
+                    {
+                        var chunk = ReadExact(offset, Math.Min(DeviceFileManifest.ChunkBytes, prefix.Length - offset));
+                        try { chunk.CopyTo(prefix, offset); offset += chunk.Length; }
+                        finally { CryptographicOperations.ZeroMemory(chunk); }
+                    }
+                    Require();
+                    var selected = PhotoCaptureMetadata.Matches(prefix);
+                    Require(); return selected; // Exclusion is never deletion evidence.
+                }
+                finally { CryptographicOperations.ZeroMemory(prefix); }
+            }
+        }
+    }
 }

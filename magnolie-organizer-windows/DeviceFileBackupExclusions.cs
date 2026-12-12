@@ -17,7 +17,7 @@ internal static class NativeMediaBackupExclusions
     internal static void RequireMediaDirectory(string nativeDirectory, string? canonicalVolumePath = null)
     {
         if (ContainsBackupDirectory(nativeDirectory) || canonicalVolumePath is not null && HasBackupComponent(canonicalVolumePath))
-            throw DeviceFileControl.Error("media_backup_subtree_excluded");
+            throw new InvalidDataException("media_backup_subtree_excluded");
     }
 
     internal static void RequireMediaDirectory(DeviceFileNativeDirectory nativeDirectory)

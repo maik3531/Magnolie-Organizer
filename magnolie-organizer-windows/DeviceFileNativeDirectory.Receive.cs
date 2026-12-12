@@ -299,9 +299,8 @@ internal sealed partial class DeviceFileNativeDirectory
 
         internal static Observation ReadFile(SafeFileHandle file, long maximumBytes = DeviceFileManifest.MaxFileBytes)
         {
-            var (identity, size) = ReadPlainFile(file);
-            if (size > (ulong)maximumBytes) throw DeviceFileControl.Error("file_destination_file_size_invalid");
-            return new(identity, (long)size);
+            var (identity, size) = ReadBoundPlainFile(file, maximumBytes);
+            return new(identity, size);
         }
 
         public void Dispose()

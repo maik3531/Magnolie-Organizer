@@ -401,6 +401,7 @@ runner.Add("DAV file-only accounts / explicit generic DELETE and independent abs
 runner.Add("DAV file-only accounts / protected Nextcloud collection and part receipts", NextcloudDavTests.NextcloudUploadJournalAsync);
 runner.Add("DAV file-only accounts / native Nextcloud transfer of missing parts only", NextcloudDavTests.NextcloudUploadPartTransportAsync);
 runner.Add("DAV file-only accounts / typed upload pass under actual book lifetime", NextcloudDavTests.OpenBookUploadPassAsync);
+runner.Add("DAV file-only accounts / book upload schedule waits after completed passes", NextcloudDavTests.BookUploadScheduleAsync);
 runner.Add("Nextcloud CalDAV / CardDAV / Discovery / ETag / Sicherheit", NextcloudDavTests.RunAsync);
 runner.Add("Calendar birthday cleanup", CalendarBirthdayCleanupTests.RunAsync);
 runner.Add("Nextcloud ICS birthdays", NextcloudIcsBirthdayTests.RunAsync);

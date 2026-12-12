@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace MagnolieOrganizer.Windows;
@@ -10,6 +11,66 @@ internal sealed partial class BridgeDispatcher
         ["video_upload"] = DavFileDirection.VideoUpload, ["video_download"] = DavFileDirection.VideoDownload
     };
     private object? davFileChooser;
+    private NativeBookLifetime? davUploadBook;
+    private Task? davUploadTail;
+
+    private bool DavUploadFenced()
+    {
+        var fence = Path.Combine(paths.Telefon, "restore-fence.json");
+        return restoreInProgress || Path.Exists(fence) || Path.Exists(AtomicStore.BackupPath(fence));
+    }
+
+    private void StartSavedDavUploads()
+    {
+        lock (serviceGate)
+        {
+            if (disposed || !currentPlainTextAvailable || DavUploadFenced()) return;
+            var book = actorBookOwner.CaptureLifetime(Path.GetFullPath(paths.Data), nativeAvailable: true);
+            if (book is null || (davUploadBook == book && davUploadTail is { IsCompleted: false })) return;
+            var restore = restoreLifetime.Token;
+            davUploadBook = book;
+            davUploadTail = QueueBackground(() => RunSavedDavUploadsAsync(book, restore), predecessor: davUploadTail);
+        }
+    }
+
+    private async Task RunSavedDavUploadsAsync(NativeBookLifetime book, CancellationToken restore)
+    {
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(book.Cancellation, backgroundLifetime.Token, restore);
+        try { await DavBookUploadSchedule.RunAsync(token => RunDavUploadCycleAsync(book, token), lifetime.Token).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+    }
+
+    private async Task RunDavUploadCycleAsync(NativeBookLifetime book, CancellationToken token)
+    {
+        if (DavUploadFenced()) return;
+        var settings = NextcloudSettings;
+        var folders = new DavFileFolderStore(settings, Path.Combine(paths.Root, "dav-file-folders"));
+        var privateRoot = Path.Combine(paths.Root, "dav-original-uploads");
+        var protector = new DpapiCurrentUserProtector();
+        using var client = new NextcloudDavClient(settings);
+        foreach (var direction in new[] { DavFileDirection.PhotoUpload, DavFileDirection.VideoUpload })
+        {
+            token.ThrowIfCancellationRequested();
+            if (DavUploadFenced()) return;
+            try
+            {
+                var snapshot = settings.ReadSnapshot();
+                if (snapshot.Settings is not { DavActive: true } || !snapshot.CredentialPresent) return;
+                if (folders.Read(direction, snapshot.Revision) is null) continue;
+                token.ThrowIfCancellationRequested();
+                AtomicStore.RejectReparseDirectories(paths.Root);
+                Directory.CreateDirectory(privateRoot);
+                AtomicStore.RejectReparseDirectories(privateRoot);
+                await client.RunSavedBookUploadPassAsync(folders, book, direction, privateRoot, protector, token).ConfigureAwait(false);
+            }
+            catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException or
+                CryptographicException or JsonException or FormatException or InvalidOperationException)
+            {
+                // A stale or inaccessible slot does not stop the other saved direction.
+                token.ThrowIfCancellationRequested();
+            }
+        }
+    }
 
     private async Task DavFileGrantAsync(JsonElement message)
     {

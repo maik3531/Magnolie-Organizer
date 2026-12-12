@@ -1486,6 +1486,42 @@ internal static class NextcloudDavTests
         finally { root.Delete(true); }
     }
 
+    internal static async Task BookUploadScheduleAsync()
+    {
+        var owner = new NativeBookOwnerScope();
+        owner.SetReady(true);
+        var book = owner.CaptureLifetime("native", true)!;
+        var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var firstFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var waitFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var passes = 0;
+        var delays = 0;
+        var task = DavBookUploadSchedule.RunAsync(async token =>
+        {
+            if (++passes == 1)
+            {
+                firstStarted.SetResult();
+                await firstFinished.Task.WaitAsync(token);
+            }
+            else owner.Invalidate();
+        }, book.Cancellation, async (interval, token) =>
+        {
+            TestAssert.That(interval == TimeSpan.FromMinutes(5) && ++delays == 1, "The scheduler changed or duplicated its retry interval.");
+            waiting.SetResult();
+            await waitFinished.Task.WaitAsync(token);
+        });
+        await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        TestAssert.That(delays == 0 && passes == 1, "The scheduler counted time while the first pass was still active.");
+        firstFinished.SetResult();
+        await waiting.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        TestAssert.That(delays == 1 && passes == 1, "The next pass started without waiting.");
+        waitFinished.SetResult();
+        await TestAssert.ThrowsAsync<OperationCanceledException>(() => task.WaitAsync(TimeSpan.FromSeconds(5)),
+            "The scheduler outlived its native book.");
+        TestAssert.That(delays == 1 && passes == 2, "Book cancellation allowed another timer or pass.");
+    }
+
     internal static async Task ProtectedDownloadStreamingAsync()
     {
         var root = Directory.CreateTempSubdirectory("magnolie-file-dav-protected-stream-");
