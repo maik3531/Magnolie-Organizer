@@ -2,7 +2,13 @@
 
 ## Anlass und Umfang
 
-Basis ist `1e015f5cb9d02a2902d8873c2d406e9e813ad2e9`.
+Ausgangsbasis war `1e015f5cb9d02a2902d8873c2d406e9e813ad2e9`.
+Die zwischenzeitlichen Main-Änderungen bis einschließlich
+`dad55cdf78a369d99f790f2482c01182a6088417` sind erhalten. Der abschließend
+nativ geprüfte Integrationsstand ist
+`0e6e068c57ec4651088fa2a8290a7ada8966afc1`
+(Tree `13f44ace51b1693ba6c04c5c963dd093566d162c`).
+
 Der bisherige kumulative Regionalpatch aus `21aacd4d` verankert lokale
 Termin-/Aufgabenzeiten vor dem Zonenwechsel und sperrt einen zweiten
 Regionalauftrag über Formularwechsel hinweg. Seine Antwort war jedoch nicht
@@ -95,8 +101,42 @@ oder Skips sowie den richtigen Commit, Darwin und die erwartete Architektur.
 Build und Ausführung sind getrennt. Protokolle, Quellbindung und
 Projektionsmanifeste werden als Actions-Artefakt aufbewahrt.
 
-**Stand vor dem ersten nativen Lauf:** Tests und Workflow sind implementiert;
-native Ergebnisse werden erst nach Auswertung der Originalprotokolle ergänzt.
+## Ausgewertete native Ergebnisse vom 12. Dezember 2026
+
+Der [abschließende Integrationslauf 48958525368](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958525368)
+prüfte den oben genannten Commit einschließlich der zwischenzeitlich
+übernommenen Archiv-/Verschlüsselungsänderung. Beide Original-Jobprotokolle
+wurden ausgewertet; die neun erwarteten Testnamen sind einzeln als bestanden
+enthalten.
+
+| Umgebung | Swift-Fälle | WKWebView-Fälle | Fehler / Skips | Build | XCTest-Zeit |
+| --- | ---: | ---: | --- | ---: | ---: |
+| [Apple Silicon, ARM64](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958525368/job/150583191551), macOS 15.8.3 / 24H241 | 7 bestanden | 2 bestanden | 0 / 0 | 59,79 s | 3,074 s |
+| [Intel, x86_64](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958525368/job/150583191957), macOS 15.8.3 / 24H241 | 7 bestanden | 2 bestanden | 0 / 0 | 205,56 s | 6,789 s |
+
+Beide Ergebnisprüfer und die anschließende Kontrolle der Projektion sowie
+der Quellbindung über 4.278 erfasste Dateien sind erfolgreich. Die erneute
+Hostprüfung nach dem Main-Nachzug besteht ebenfalls: 84 Antwortchecks,
+86 bestehende Checks und die Vorlagendriftprüfung. Der
+[vorherige Lauf 48958101276](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958101276)
+auf `cd33560d8184e45eaf227f3cb38e47ea6489a1b5` bestand bereits auf beiden
+Architekturen; wegen der geänderten Verschlüsselungsquelle wurde danach der
+zusammengeführte Stand gezielt erneut geprüft.
+
+Die vollständigen Nachweise sind in den Actions-Artefakten gespeichert:
+
+- [ARM64, Artefakt 16610437380](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958525368/artifacts/16610437380),
+  SHA-256 `99faa5153ac0fbd774d46d3303a4e0ea9bcbf74d1adeebe847c9fd7af34a413b`.
+- [Intel, Artefakt 16609359827](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958525368/artifacts/16609359827),
+  SHA-256 `70a623ae3c2f9a18b2118a310849c46f07a95191201276842ab752d5a727c6ec`.
+
+Die Artefakte enthalten Umgebung, Quell- und Projektionsmanifeste,
+Build-/Testprotokolle und den maschinenlesbaren Ergebnisnachweis. Ihre
+Aufbewahrungsfrist endet am 26. Dezember 2026. Die abschließende
+Dokumentationsfortschreibung verändert ausschließlich diesen Bericht und
+`ARBEITSSTAND.md`; Produktquellen, Tests und Workflow bleiben bytegleich zum
+nativ geprüften Commit. Die Änderung gehört zu
+[PR #1054](https://github.com/maik3531/Magnolie-Organizer/pull/1054).
 
 ## Grenzen
 

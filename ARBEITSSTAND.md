@@ -11,12 +11,24 @@ keinen bereits nativen Regionalcommit überschreibt. Nach dem ACK werden
 zwischenzeitliche Änderungen mit den bestätigten Regionalwerten gespeichert.
 
 84 gezielte Antwortprüfungen und 86 bestehende Hostprüfungen sowie die
-Vorlagendriftprüfung bestehen. Sie reproduzierten zuvor die unkorrelierte
-Sperrfreigabe und das Zurückschreiben der alten Zone. Sieben Swift-Fälle und
-zwei echte WKWebView-/AtomicStore-Fälle samt fokussiertem Intel-/ARM-Workflow
-sind ergänzt; der native Lauf steht vor der Ausführung. Prüfvertrag und
-Grenzen stehen in [der Antwortprüfung](contracts/macos-regional-response-258.md).
-Installierte Paketabnahme und der übrige Umfang von #258 bleiben offen.
+Vorlagendriftprüfung bestehen auch nach dem Main-Nachzug bis `dad55cdf`.
+Sie reproduzierten zuvor die unkorrelierte Sperrfreigabe und das
+Zurückschreiben der alten Zone.
+
+Der [native Integrationslauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958525368)
+auf `0e6e068c57ec4651088fa2a8290a7ada8966afc1` besteht unter macOS 15.8.3
+auf Intel und ARM jeweils sieben Swift-Fälle und zwei echte
+WKWebView-/AtomicStore-Fälle, ohne Fehler oder Skips. Auch Ergebnisgate,
+Projektionsnachprüfung und Bindung an die unveränderten Quellbytes bestehen.
+Die inzwischen übernommene Archiv-/Verschlüsselungsänderung ist darin enthalten.
+
+[PR #1054](https://github.com/maik3531/Magnolie-Organizer/pull/1054) enthält
+den vollständigen bisherigen Regionalpatch samt Antwortprüfung. Der letzte
+Nachtrag ändert nur Arbeitsstand und Prüfbericht; Programm, Tests und
+Workflow entsprechen dem nativ geprüften Commit. Prüfvertrag, Originalprotokolle
+und Grenzen stehen in [der Antwortprüfung](contracts/macos-regional-response-258.md).
+Die angeforderte native Antwortprüfung ist abgeschlossen. Als gesonderte
+Schritte bleiben installierte Paketabnahme und der übrige Umfang von #258 offen.
 
 ## macOS – Integration der 14 Archivpatches (#785)
 
