@@ -11092,3 +11092,32 @@ msgstr "نطاق التقويم"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "اختر منطقة أو نطاق تقويم لتطبيق العطلات الإقليمية."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "تقاويم العطلات المدرسية المستوردة"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "اختر فقط التقاويم التي تحتوي على العطلات المدرسية وحدها. تُعطَّل جميع التذكيرات من هذه التقاويم، وتبقى إدخالاتها ظاهرة. لا تختر التقاويم ذات المحتوى المختلط."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "لا تتوفر مصادر لتقاويم مستوردة حتى الآن."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "عدد مصادر تقاويم العطلات المدرسية كبير جدًا."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "ملف تقويم العطلات المدرسية (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "لا يمكن تحديد مصدر تقويم العطلات المدرسية بشكل لا لبس فيه."

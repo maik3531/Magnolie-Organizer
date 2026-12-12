@@ -276,13 +276,90 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     !JSON.stringify(disk).includes('synthetic-dav-user') && !JSON.stringify(disk).includes('public-synthetic-app-password') &&
     !JSON.stringify(disk).includes('dav.example.test'),
     'account save and saved callback never insert credentials or account configuration into Organizer JSON');
-  account={...account,revision:(++accountCounter).toString(16).padStart(64,'0')};
+  const folderControls=w.document.getElementById('dav-file-folder-check');
+  const folderPath=folderControls.querySelector('input'), folderButton=folderControls.querySelector('button');
+  const folderResult=folderControls.querySelector('[role=status]');
+  const setFolder=path=>{folderPath.value=path;folderPath.dispatchEvent(new w.Event('input',{bubbles:true}));};
+  setFolder('/Photos/Köln');
+  folderButton.click();
+  const firstFolder=messages.filter(m=>m.cmd==='dav_originale_ordner_pruefen').at(-1);
+  setFolder('/Videos');
+  folderButton.click();
+  const checkedFolder=messages.filter(m=>m.cmd==='dav_originale_ordner_pruefen').at(-1);
+  ok(firstFolder.expectedRevision===account.revision && JSON.stringify(firstFolder.remote)==='["Photos","Köln"]' &&
+    checkedFolder.requestId!==firstFolder.requestId && JSON.stringify(checkedFolder.remote)==='["Videos"]' &&
+    !Object.hasOwn(checkedFolder,'url') && !Object.hasOwn(checkedFolder,'anwendungskennwort') && folderButton.disabled,
+    'file DAV account sends the selected components and saved revision without endpoint, credentials or grants');
+  w.Tablet.receive({callback:'davOriginaleOrdnerPruefung',payload:{requestId:firstFolder.requestId,
+    revision:account.revision,ok:true,verifiedCollection:true}});
+  assert.equal(folderResult.textContent,'');
+  assert.ok(folderButton.disabled);
+  w.Tablet.receive({callback:'davOriginaleOrdnerPruefung',payload:{requestId:checkedFolder.requestId,
+    revision:account.revision,ok:true,verifiedCollection:true}});
+  ok(folderResult.textContent==='Server folder verified.' && !folderButton.disabled &&
+    accountChanges===1 && JSON.stringify(disk)===accountProfile,
+    'only the current folder check is displayed and no account or record is saved');
+  const permissions=w.document.getElementById('dav-file-folder-grants');
+  const photos=permissions.querySelector('[data-lane="photo_upload"]');
+  photos.querySelector('input[type=text]').value='/Photos';
+  photos.querySelector('input[type=checkbox]').checked=true;
+  const serverField=w.document.getElementById('briefkasten-url');
+  const savedServer=serverField.value;
+  serverField.value='https://draft-elsewhere.example/';
+  const beforeDraft=messages.length;
+  photos.querySelector('button').click();
+  assert.equal(messages.length,beforeDraft,'an unsaved DAV endpoint must not open the chooser for the old account');
+  serverField.value=savedServer;
+  photos.querySelector('button').click();
+  const pick=messages.filter(m=>m.cmd==='dav_originale_freigabe').at(-1);
+  const pickCount=messages.filter(m=>m.cmd==='dav_originale_freigabe').length;
+  photos.querySelector('button').click();
+  ok(permissions.querySelectorAll('[data-lane]').length===4 && pick.lane==='photo_upload' && pick.action==='select' &&
+    pick.delete===true && JSON.stringify(pick.remote)==='["Photos"]' && !Object.hasOwn(pick,'tree') &&
+    messages.filter(m=>m.cmd==='dav_originale_freigabe').length===pickCount,
+    'one native folder chooser request binds the explicitly selected DAV direction without granting a web-supplied tree');
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:'old-folder',ok:true,status:account}});
+  assert.ok(permissions.disabled);
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:pick.requestId,cancelled:true}});
+  ok(!permissions.disabled && !permissions.querySelector('[data-lane="photo_upload"] p').textContent &&
+     accountChanges===1 && JSON.stringify(disk)===accountProfile,
+    'cancelling the correlated chooser leaves existing data and directions unchanged');
+  account={...account,revision:(++accountCounter).toString(16).padStart(64,'0'),
+    originals:{photo_upload:{remote:['Photos'],delete:true,permissionCurrent:true}}};
   const staleRevision=accountSave.expectedRevision;
   namedButton('Save').click(); await wait();await wait();
   const staleSave=messages.filter(m=>m.cmd==='baum_briefkasten_speichern').at(-1);
   ok(staleSave.expectedRevision!==account.revision && staleSave.expectedRevision!==staleRevision && accountChanges===1 &&
     w.document.getElementById('nextcloud-status').textContent.includes('Account changed'),
     'stale GUI revision is not silently replaced and native conflict cannot change account or book');
+  const afterRejectedSave=w.document.querySelector('#dav-file-folder-grants [data-lane="photo_upload"]');
+  ok(afterRejectedSave.querySelector('p').textContent==='Folder selected' &&
+    [...afterRejectedSave.querySelectorAll('button')].some(control=>control.textContent==='Revoke' && !control.disabled),
+    'a rejected account save leaves the existing grant visible and revocable');
+  w.Tablet.receive({callback:'baumBriefkastenStatus',payload:account});await wait();
+  const selectedPermissions=w.document.getElementById('dav-file-folder-grants');
+  selectedPermissions.querySelector('[data-lane="photo_upload"] button').click();
+  const repeatedPick=messages.filter(m=>m.cmd==='dav_originale_freigabe').at(-1);
+  assert.ok(selectedPermissions.disabled);
+  w.Tablet.receive({callback:'davOriginaleFreigabe',payload:{requestId:repeatedPick.requestId,ok:true,status:account}});
+  ok(!selectedPermissions.disabled && selectedPermissions.querySelector('[data-lane="photo_upload"] p').textContent==='Folder selected',
+     'unchanged successful folder selection re-enables all direction controls and retains the grant');
+  const withScheduledUploads={...account,uploadJobsAvailable:true,originals:{
+    ...account.originals,
+    photo_upload:{...account.originals.photo_upload,uploadScheduled:true},
+    video_upload:{remote:['Videos'],delete:false,permissionCurrent:false,uploadScheduled:true},
+    photo_download:{remote:['Photos'],delete:false,permissionCurrent:true,uploadScheduled:true}
+  }};
+  w.Tablet.receive({callback:'baumBriefkastenStatus',payload:withScheduledUploads});await wait();
+  const jobs=w.document.getElementById('dav-file-folder-grants');
+  ok(jobs.querySelector(':scope > p').textContent.startsWith('Download from the DAV folder:') &&
+     jobs.querySelector('[data-lane="photo_upload"] [role=status]')?.textContent==='Scheduled' &&
+     !jobs.querySelector('[data-lane="video_upload"] [role=status]') &&
+     !jobs.querySelector('[data-lane="photo_download"] [role=status]'),
+     'a confirmed native job is shown only in the permitted upload direction; downloads retain their availability notice');
+  w.Tablet.receive({callback:'baumBriefkastenStatus',payload:account});await wait();
+  ok(!w.document.querySelector('#dav-file-folder-grants [data-lane="photo_upload"] [role=status]'),
+     'an older native response without job evidence does not retain the scheduled label');
   discoveryError='Synthetic DAV discovery is unavailable';
   namedButton('Test connection').click();await wait();await wait();
   const connection=messages.filter(m=>m.cmd==='baum_briefkasten_pruefen').at(-1);
@@ -543,6 +620,36 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     }) && new Set(book.aufgaben.filter(item=>['source-A','source-B'].includes(item.icsQuelleId)).map(item=>item.uid)).size===4;
   }
   ok(taskGraphPreserved(disk),'common ICS merge preserves two source-qualified task graphs sharing external parent and child UIDs');
+  async function schoolCalendarPicker() {
+    const count=messages.filter(m=>m.cmd==='tablet_import').length;
+    T.starteSchulferienImport(); await wait(); await wait();
+    const requests=messages.filter(m=>m.cmd==='tablet_import');
+    assert.equal(requests.length,count+1,'explicit school-calendar action reaches the existing SAF path');
+    assert.equal(requests.at(-1).format,'ics');
+    return requests.at(-1);
+  }
+  const schoolPayload={termine:[{uid:'school-picked-161',datum:'2030-05-10',endDatum:'2030-05-15',
+    titel:'Reformationsfest',icsQuelleId:'ics:school-picked-161',icsQuelleName:'Selected holiday source',
+    standardErinnerung:true,icsRoundtrip:['BEGIN:VALARM','ACTION:DISPLAY','TRIGGER;VALUE=DATE-TIME:20300510T080000Z','END:VALARM']}],
+    aufgaben:[],jahrestage:[],schulferienToken:'untrusted-payload-token',
+    icsImportMetadata:{version:1,sourceSHA256:'d'.repeat(64),calendarProperties:['VERSION:2.0']}};
+  picker=await schoolCalendarPicker();
+  w.Tablet.receive(calendarReply(picker,schoolPayload)); await wait(); await wait();
+  const schoolSave=messages.findLast(message=>message.cmd==='speichern' && JSON.parse(message.text).termine.some(item=>item.uid==='school-picked-161'));
+  const savedSchool=JSON.parse(schoolSave.text), schoolRecord=savedSchool.termine.find(item=>item.uid==='school-picked-161');
+  ok(!!schoolRecord && savedSchool.einstellungen.erinnerung.schulferienQuellen.some(rule=>rule.feld==='icsQuelleId' && rule.id==='ics:school-picked-161') &&
+    !schoolSave.alarms.some(alarm=>alarm.id.includes(':'+schoolRecord.id+':')),
+    'explicit first school-calendar import binds its local intention and source rule before the first saved Android alarm projection');
+  const afterSchool=JSON.stringify(disk);
+  w.Tablet.receive(calendarReply(picker,{...schoolPayload,termine:[{...schoolPayload.termine[0],uid:'replayed-school'}]})); await wait();
+  ok(JSON.stringify(disk)===afterSchool,'consumed native picker cannot replay the school-calendar selection');
+  const cancelledSchool=await schoolCalendarPicker();
+  w.Tablet.receive({callback:'cancelled',payload:{requestId:cancelledSchool.requestId}}); await wait();
+  const failedSchool=await schoolCalendarPicker();
+  w.Tablet.receive(calendarReply(failedSchool,null,{fehler:'Synthetic selected-file failure'})); await wait();
+  const finalSchool=await schoolCalendarPicker();
+  w.Tablet.receive({callback:'cancelled',payload:{requestId:finalSchool.requestId}}); await wait();
+  ok(JSON.stringify(disk)===afterSchool,'cancellation and decoder failure release only the pending school import and allow retry without extra classification');
   const cancelledPicker=await calendarPicker();
   w.Tablet.receive({callback:'cancelled',payload:{requestId:cancelledPicker.requestId}});
   picker=await calendarPicker(); const unchanged=JSON.stringify(disk);

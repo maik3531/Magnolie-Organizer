@@ -1,7 +1,20 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const {verifyAppPermissions} = require('../tools/apk-permissions.cjs');
-const allowed = ['INTERNET','POST_NOTIFICATIONS','RECEIVE_BOOT_COMPLETED','READ_CALENDAR','READ_CONTACTS'];
+const allowed = ['INTERNET','ACCESS_NETWORK_STATE','POST_NOTIFICATIONS','RECEIVE_BOOT_COMPLETED','READ_CALENDAR','READ_CONTACTS'];
+// Refs #947/#973: a stale synthetic badging fixture must not hide a changed
+// product manifest. The exact compiled APK audit remains independently required.
+const sourceManifest = fs.readFileSync(path.join(__dirname,'../app/src/main/AndroidManifest.xml'),'utf8');
+const sourcePermissions = [...sourceManifest.matchAll(/<uses-permission(?:-[\w-]+)?\b[^>]*>/g)].map(([tag]) => {
+  assert.match(tag,/^<uses-permission\s/,'Unexpected source permission declaration kind');
+  const names = [...tag.matchAll(/\bandroid:name\s*=\s*"([^"]+)"/g)];
+  assert.equal(names.length,1,'Source permission must have exactly one name');
+  return names[0][1];
+});
+assert.deepEqual(sourcePermissions.sort(),allowed.map(name=>'android.permission.'+name).sort(),
+  'Permission fixture differs from the current product manifest');
 const receiver='io.gitlab.maik3531.magnolieorganizer.tablet.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION';
 // aapt xmltree representation of the exact declaration in the checksum-verified
 // official AndroidX core1.13.1 AAR, after applicationId placeholder merging.
@@ -26,7 +39,7 @@ for (const missing of allowed) {
   assert.throws(()=>verifyAppPermissions(allowed.filter(name=>name!==missing).map(row).join('\n')+`\nuses-permission: name='${receiver}'`,xml),/Missing/);
   rejected++;
 }
-for (const ambiguous of [row('READ_CONTACTS'),
+for (const ambiguous of [row('READ_CONTACTS'),row('ACCESS_NETWORK_STATE'),
   "uses-permission-sdk-23: name='android.permission.WRITE_CONTACTS'",
   "uses-permission: name='android.permission.READ_CONTACTS' maxSdkVersion='25'",
   "uses-implied-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' reason='legacy'",
@@ -40,4 +53,4 @@ for(const invalid of [xml.replace('0x2','0x0'),xml.replace('0x2','0x1'),xml.repl
   assert.throws(()=>verifyAppPermissions(good,invalid),/signature/); rejected++;
 }
 assert.throws(()=>verifyAppPermissions(good.replace(`uses-permission: name='${receiver}'`,''),xml),/Missing/);rejected++;
-console.log(`1 exact read-only APK permission contract and ${rejected} negative cases passed`);
+console.log(`1 exact APK permission contract bound to the source manifest and ${rejected} negative cases passed`);

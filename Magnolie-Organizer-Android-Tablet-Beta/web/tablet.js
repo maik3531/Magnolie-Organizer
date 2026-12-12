@@ -6,7 +6,7 @@
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
     'feiertage','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
-    'baum_briefkasten_pruefen','baum_dav_pruefen','eds_status','android_systemzugriff']);
+    'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
     'baumBriefkastenPruefung','baumDavPruefung','edsStatus']);
   for (const command of davCommands) supported.add(command);
@@ -25,6 +25,173 @@
     if (el) el.textContent = text;
   }
   const davNotice = 'Account setup and read-only discovery. Calendar/contact synchronization is not implemented.';
+  let davFolder = null;
+  let davGrant = null;
+  const davRemoteComponents = path => path === '/' ? [] : path.replace(/^\/|\/$/g,'').split('/');
+  function savedDavAccountVisible(form, account) {
+    const text = selector => form.querySelector(selector)?.value?.trim() || '';
+    return form.querySelector('#nextcloud-dav-an')?.checked === account.davAktiv &&
+      text('#dav-konto-art') === account.kontoArt &&
+      text('#briefkasten-url').replace(/\/+$/,'') === (account.url || '').replace(/\/+$/,'') &&
+      text('#briefkasten-benutzer') === account.benutzer &&
+      !(form.querySelector('#briefkasten-kennwort')?.value);
+  }
+  function renderDavFileFolder(form, account) {
+    form.querySelector('#dav-file-folder-check')?.remove();
+    if (!account?.davAktiv || !account.kennwortVorhanden || !/^[0-9a-f]{64}$/.test(account.revision || '')) {
+      davFolder = null;
+      return;
+    }
+    if (davFolder?.revision !== account.revision)
+      davFolder = { revision: account.revision, path: '/', request: null, message: '' };
+    const state = davFolder;
+    const group = document.createElement('fieldset');
+    group.id = 'dav-file-folder-check';
+    const title = document.createElement('legend');
+    title.textContent = tr('File WebDAV');
+    const label = document.createElement('label');
+    label.textContent = tr('Server folder');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = state.path;
+    input.maxLength = 4096;
+    const result = document.createElement('p');
+    result.setAttribute('role','status');
+    result.textContent = state.message;
+    const check = document.createElement('button');
+    check.type = 'button';
+    check.textContent = tr('Test connection');
+    input.addEventListener('input',()=>{
+      state.path = input.value;
+      state.message = result.textContent = '';
+      state.request = null;
+      check.disabled = false;
+    });
+    check.disabled = !!state.request;
+    check.addEventListener('click',()=>{
+      if (!loaded || blocked || replacement || state !== davFolder || state.request) return;
+      const path = input.value;
+      if (!savedDavAccountVisible(form,account)) {
+        state.message = result.textContent = tr('Save the DAV account changes first.');
+        return;
+      }
+      if (!path) {
+        state.message = result.textContent = tr('Enter the server folder, or / for the account root.');
+        return;
+      }
+      const requestId = crypto.randomUUID();
+      state.path = path;
+      state.request = requestId;
+      state.message = result.textContent = '';
+      check.disabled = true;
+      send({cmd:'dav_originale_ordner_pruefen',requestId,expectedRevision:state.revision,
+        remote:davRemoteComponents(path)});
+      setTimeout(()=>{
+        if (state !== davFolder || state.request !== requestId) return;
+        finishDavFileFolder({requestId,ok:false});
+      },65000);
+    });
+    label.append(input);
+    group.append(title,label,check,result);
+    form.append(group);
+  }
+  function finishDavFileFolder(payload) {
+    if (!loaded || blocked || replacement || !davFolder?.request || payload?.requestId !== davFolder.request) return;
+    const verified = payload.ok === true && payload.verifiedCollection === true && payload.revision === davFolder.revision;
+    davFolder.request = null;
+    davFolder.message = verified ? tr('Server folder verified.') : tr('The DAV account operation failed.');
+    const group = document.getElementById('dav-file-folder-check');
+    if (group) {
+      group.querySelector('button').disabled = false;
+      group.querySelector('[role=status]').textContent = davFolder.message;
+    }
+  }
+  function renderDavOriginalsGrants(form, account) {
+    form.querySelector('#dav-file-folder-grants')?.remove();
+    if (!account?.davAktiv || !account.kennwortVorhanden || !/^[0-9a-f]{64}$/.test(account.revision || '')) {
+      davGrant = null;
+      return;
+    }
+    if (davGrant?.revision !== account.revision)
+      davGrant = { revision: account.revision, requestId: null, account };
+    const state = davGrant;
+    state.account = account;
+    const group = document.createElement('fieldset');
+    group.id = 'dav-file-folder-grants';
+    const title = document.createElement('legend');
+    title.textContent = tr('Photo and video originals');
+    const notice = document.createElement('p');
+    const uploadsAvailable = account.uploadJobsAvailable === true;
+    const unavailable = tr('Folder permissions can be set up here. Original file transfer is not available yet.');
+    notice.textContent = uploadsAvailable ? `${tr('Download from the DAV folder')}: ${unavailable}` : unavailable;
+    const result = document.createElement('p');
+    result.setAttribute('role','status');
+    group.append(title,notice,result);
+    for (const [lane, media, direction] of [
+      ['photo_upload','Photos','Upload to the DAV folder'], ['photo_download','Photos','Download from the DAV folder'],
+      ['video_upload','Videos','Upload to the DAV folder'], ['video_download','Videos','Download from the DAV folder']]) {
+      const saved = account.originals?.[lane];
+      const row = document.createElement('fieldset');
+      row.dataset.lane = lane;
+      const heading = document.createElement('legend');
+      heading.textContent = `${tr(media)}: ${tr(direction)}`;
+      const folderLabel = document.createElement('label');
+      folderLabel.textContent = tr('Server folder');
+      const folder = document.createElement('input');
+      folder.type = 'text';
+      folder.maxLength = 4096;
+      folder.value = saved?.remote?.join('/') || '/';
+      folderLabel.append(folder);
+      const deletionsLabel = document.createElement('label');
+      const deletions = document.createElement('input');
+      deletions.type = 'checkbox';
+      deletions.checked = saved?.delete === true;
+      deletionsLabel.append(deletions,document.createTextNode(tr('Apply deletions in this direction')));
+      const permission = document.createElement('p');
+      if (saved) permission.textContent = saved.permissionCurrent ? tr('Folder selected') : tr('Folder access is unavailable.');
+      const uploadState = document.createElement('p');
+      uploadState.setAttribute('role','status');
+      if (uploadsAvailable && lane.endsWith('_upload') && saved?.permissionCurrent === true && saved.uploadScheduled === true)
+        uploadState.textContent = tr('Scheduled');
+      const doAction = action => {
+        if (!loaded || blocked || replacement || state !== davGrant || state.requestId) return;
+        if (action === 'select' && !savedDavAccountVisible(form, account)) {
+          result.textContent = tr('Save the DAV account changes first.');
+          return;
+        }
+        if (action === 'select' && !folder.value) {
+          result.textContent = tr('Enter the server folder, or / for the account root.');
+          return;
+        }
+        state.requestId = crypto.randomUUID();
+        result.textContent = '';
+        group.disabled = true;
+        send({cmd:'dav_originale_freigabe',requestId:state.requestId,expectedRevision:state.revision,lane,action,
+          ...(action === 'select' ? {remote:davRemoteComponents(folder.value),delete:deletions.checked} : {})});
+      };
+      row.append(heading,folderLabel,deletionsLabel,permission,button(tr('Choose folder …'),()=>doAction('select')));
+      if (uploadState.textContent) row.append(uploadState);
+      if (saved) row.append(button(tr('Revoke'),()=>doAction('revoke')));
+      group.append(row);
+    }
+    group.disabled = !!state.requestId;
+    form.append(group);
+  }
+  function finishDavOriginalsGrant(payload) {
+    if (!loaded || blocked || replacement || !davGrant?.requestId || payload?.requestId !== davGrant.requestId) return;
+    davGrant.requestId = null;
+    const group = document.getElementById('dav-file-folder-grants');
+    if (group) group.disabled = false;
+    if (payload.ok === true && payload.status) {
+      window.App.baumBriefkastenStatus(payload.status);
+      return;
+    }
+    if (group) {
+      group.querySelector('[role=status]').textContent = payload.cancelled ? tr('Cancel') : tr('The DAV account operation failed.');
+    }
+    if (payload.fehlerCode === 'conflict' || payload.fehlerCode === 'file_tree_release_failed')
+      send({cmd:'baum_briefkasten_status'});
+  }
   let systemPermissions = {}, systemPending = null, systemSnapshot = {}, pendingSystemImport = null;
   let systemFocusReturn = '', systemNotice = '';
   const systemSelection = {contacts:'',events:''};
@@ -228,6 +395,8 @@
         });
         form.append(refresh);
       }
+      renderDavFileFolder(form,account);
+      renderDavOriginalsGrants(form,account);
     }
   });
   function native(message) {
@@ -240,6 +409,7 @@
     const T = window.OrganizerTest, data = T.daten(), result = new Map();
     const settings = data.einstellungen.erinnerung;
     if (!settings.an) return [];
+    const schoolHolidaySource = T.schulferienQuellenPruefer(data);
     const add = (item, time, section, custom, mode = '', title = item.titel) => {
       if (!Number.isFinite(time) || time <= 0) return;
       const source = item.icsQuelleId || item.syncKalenderUid || item.kalenderQuelle?.id || '';
@@ -270,6 +440,9 @@
       (x.wiederholung?.art && !['none','keine'].includes(x.wiederholung.art));
     const absolute = window.MagnolieTabletActions.absoluteAlarms;
     for (const item of data.termine.concat(T.customTermineFuerErinnerung())) {
+      // The book's explicit source choice also covers imported absolute alarms.
+      // Filter the projection only; retain every original calendar record.
+      if (schoolHolidaySource(item)) continue;
       for (const {at,titel} of absolute(item,false)) add(item,at,'kalender',item.id.startsWith('custom:'),'absolute',titel);
       if (recurring(item)) continue;
       const time = +T.terminZeitpunkt(item);
@@ -360,8 +533,10 @@
       exportCalendar(message.art); return;
     }
     if (message.cmd === 'import') {
-      if (message.art !== 'ics' || Object.keys(message).some(key=>!['cmd','art'].includes(key))) throw Error(beta(0));
-      action('tablet_import','ics'); return;
+      if (message.art !== 'ics' || Object.keys(message).some(key=>!['cmd','art','schulferienToken'].includes(key)) ||
+          message.schulferienToken !== undefined && (typeof message.schulferienToken !== 'string' ||
+            !message.schulferienToken || message.schulferienToken.length>1024 || /[\x00-\x1f\x7f]/.test(message.schulferienToken))) throw Error(beta(0));
+      action('tablet_import','ics',message.schulferienToken || ''); return;
     }
     if (davCommands.has(message.cmd) && (!loaded || blocked || replacement)) throw Error(tr('Warning: The data could not be saved.'));
     if (!supported.has(message.cmd)) {
@@ -377,23 +552,37 @@
     native(message);
   }
   window.webkit = {messageHandlers:{bridge:{postMessage: text => send(JSON.parse(text))}}};
-  function action(cmd, format = 'json') {
-    if (!loaded || blocked || replacement || pendingAction || pendingCalendar || pendingCalendarExport || pendingSystemImport) return;
+  function releaseSchoolImport(candidate) {
+    if (candidate?.schoolHolidayToken) window.App.importErgebnis({art:'ics',abgebrochen:true,
+      schulferienToken:candidate.schoolHolidayToken});
+  }
+  function action(cmd, format = 'json', schoolHolidayToken = '') {
+    if (typeof schoolHolidayToken !== 'string' || schoolHolidayToken.length>1024 || /[\x00-\x1f\x7f]/.test(schoolHolidayToken) ||
+        schoolHolidayToken && (cmd !== 'tablet_import' || format !== 'ics')) throw Error(beta(0));
+    if (!loaded || blocked || replacement || pendingAction || pendingCalendar || pendingCalendarExport || pendingSystemImport) {
+      releaseSchoolImport({schoolHolidayToken}); return;
+    }
     if (cmd === 'tablet_import' && !['json','ics'].includes(format)) throw Error(beta(0));
     if (cmd === 'tablet_export_ics' && !['ics-termine','ics-aufgaben','ics-jahrestage'].includes(format)) throw Error(beta(0));
     // Reuse the desktop editor guard and its durable-save queue before opening SAF.
     pendingAction = cmd;
+    let calendar;
     window.MagnolieTabletActions.afterSave(() => {
       pendingAction = null;
       if (cmd === 'tablet_import') {
         const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
-        if (format === 'ics') pendingCalendar = {requestId};
+        if (format === 'ics') pendingCalendar = calendar = {requestId,schoolHolidayToken};
         native({cmd,format,requestId});
       } else if (cmd === 'tablet_export_ics') {
         const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
         pendingCalendarExport={requestId}; native({cmd,art:format,requestId});
       } else native({cmd});
-    }).then(ok => { if (!ok) pendingAction = null; });
+    }).then(ok => { if (!ok) { pendingAction = null; releaseSchoolImport({schoolHolidayToken}); } })
+      .catch(() => {
+        pendingAction = null;
+        if (calendar && pendingCalendar === calendar) pendingCalendar = null;
+        releaseSchoolImport({schoolHolidayToken}); status(tr('Import failed.'));
+      });
   }
   function exportCalendar(kind) { action('tablet_export_ics',kind); }
   function calendarMetadata(data, payload, commit) {
@@ -421,13 +610,17 @@
     const finish = () => {
       if (pendingCalendar !== candidate) return;
       pendingCalendar = null;
+      releaseSchoolImport(candidate);
       if (Number.isSafeInteger(payload.pickerToken)) native({cmd:'tablet_calendar_import_done',
         requestId:payload.requestId,pickerToken:payload.pickerToken});
     };
-    if (payload.fehler) { pendingCalendar=null; status(tr('Import failed.')); return; }
+    if (payload.fehler) { pendingCalendar=null; releaseSchoolImport(candidate); status(tr('Import failed.')); return; }
     try {
-      const incoming = payload.data, data = window.OrganizerTest.daten();
-      if (!incoming || !incoming.icsImportMetadata || !['termine','aufgaben','jahrestage'].every(key=>Array.isArray(incoming[key]))) throw Error(tr('Import failed.'));
+      const source = payload.data, data = window.OrganizerTest.daten();
+      if (!source || !source.icsImportMetadata || !['termine','aufgaben','jahrestage'].every(key=>Array.isArray(source[key]))) throw Error(tr('Import failed.'));
+      const incoming = {...source};
+      delete incoming.schulferienToken;
+      if (candidate.schoolHolidayToken) { incoming.art='ics'; incoming.schulferienToken=candidate.schoolHolidayToken; }
       const bytes = text => new TextEncoder().encode(text).length;
       const size = bytes(JSON.stringify(incoming));
       if (size > 8*1024*1024 || ['termine','aufgaben','jahrestage'].reduce((sum,key)=>sum+incoming[key].length,0)>5000 || size + bytes(JSON.stringify(data)) > 16*1024*1024) throw Error(tr('Import failed.'));
@@ -535,6 +728,8 @@
         return;
       }
       switch (message.callback) {
+        case 'davOriginaleOrdnerPruefung': finishDavFileFolder(p); break;
+        case 'davOriginaleFreigabe': finishDavOriginalsGrant(p); break;
         case 'init': initialize(p); break;
         case 'ready':
           if (blocked || p.session !== session || p.revision !== revision) break;
@@ -576,6 +771,7 @@
           }
           if (blocked || replacement && p.token !== replacement.token) break;
           if (pendingCalendar && pendingCalendar.requestId !== p.requestId) break;
+          releaseSchoolImport(pendingCalendar);
           pendingCalendar=null;
           replacement=null; pendingAction=null; status(tr('Cancel')); break;
         case 'feiertageErgebnis': if (loaded && !blocked && !replacement) window.App.feiertageErgebnis(p); break;

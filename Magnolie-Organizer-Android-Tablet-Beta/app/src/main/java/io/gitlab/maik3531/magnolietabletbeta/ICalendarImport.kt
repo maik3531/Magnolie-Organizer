@@ -565,7 +565,7 @@ object ICalendarImport {
         val explicit = anniversaryType(component.value("X-MAGNOLIE-TYPE-ID"))
         val legacy = component.value("X-MAGNOLIE-TYP").ifEmpty { component.value("X-MAGNOLIE-JAHRESTAG-TYP") }
         val type = explicit.ifEmpty { anniversaryType(legacy).ifEmpty { legacy } }
-        val yearly = !rules.containsKey("RRULE") || !complex && recurrenceNames == listOf("RRULE") && upper(component.value("RRULE")) in setOf("FREQ=YEARLY", "FREQ=YEARLY;INTERVAL=1") || repetition?.get("art") == "yearly" && repetition["bis"] == ""
+        val yearly = !complex && (recurrenceNames.isEmpty() || recurrenceNames == listOf("RRULE") && (upper(component.value("RRULE")) in setOf("FREQ=YEARLY", "FREQ=YEARLY;INTERVAL=1") || repetition?.get("art") == "yearly" && repetition["bis"] == ""))
         if (type.isNotEmpty() && yearly && endDate.isEmpty() && (time.isEmpty() || time == "00:00" && endTime == "23:59")) {
             var sourceDate = date; val yearless = component.value("X-MAGNOLIE-DATE")
             if (yearless.isNotEmpty()) {

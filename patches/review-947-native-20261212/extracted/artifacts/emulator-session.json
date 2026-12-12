@@ -1,0 +1,2579 @@
+{
+  "owner": {
+    "pid": 7528,
+    "start": "41485",
+    "uid": 1001,
+    "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+  },
+  "ownerPid": 7528,
+  "startedUtc": "2026-12-12T12:49:13+00:00",
+  "runtimeSeconds": 600,
+  "children": [
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7529,
+        "start": "41491",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7529,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7600,
+        "start": "41519",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7600,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7627,
+        "start": "41526",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7627,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7630,
+        "start": "41529",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7630,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7639,
+        "start": "41552",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7639,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7641,
+        "start": "41554",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7641,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7643,
+        "start": "41556",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7643,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7644,
+        "start": "41557",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7644,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7696,
+        "start": "41695",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7696,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7698,
+        "start": "41697",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7698,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7700,
+        "start": "41699",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7700,
+      "exit": 0
+    },
+    {
+      "label": "adb5039",
+      "identity": {
+        "pid": 7701,
+        "start": "41701",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7701,
+      "exit": -15
+    },
+    {
+      "label": "emulator",
+      "identity": {
+        "pid": 7708,
+        "start": "41746",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7708,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7709,
+        "start": "41747",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7709,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7790,
+        "start": "41854",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7790,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7804,
+        "start": "41955",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7804,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7806,
+        "start": "42056",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7806,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7808,
+        "start": "42157",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7808,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7809,
+        "start": "42258",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7809,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7810,
+        "start": "42359",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7810,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7813,
+        "start": "42459",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7813,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7814,
+        "start": "42560",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7814,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7820,
+        "start": "42661",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7820,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7821,
+        "start": "42763",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7821,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7822,
+        "start": "42864",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7822,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7826,
+        "start": "42966",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7826,
+      "exit": 1
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7833,
+        "start": "43068",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7833,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7835,
+        "start": "43180",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7835,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7837,
+        "start": "43289",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7837,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7839,
+        "start": "43394",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7839,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7841,
+        "start": "43499",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7841,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7844,
+        "start": "43602",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7844,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7846,
+        "start": "43707",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7846,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7850,
+        "start": "43809",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7850,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7852,
+        "start": "43912",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7852,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7854,
+        "start": "44030",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7854,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7856,
+        "start": "44135",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7856,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7858,
+        "start": "44239",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7858,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7860,
+        "start": "44344",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7860,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7862,
+        "start": "44449",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7862,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7864,
+        "start": "44554",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7864,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7866,
+        "start": "44657",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7866,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7869,
+        "start": "44760",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7869,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7872,
+        "start": "44865",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7872,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7877,
+        "start": "44968",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7877,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7881,
+        "start": "45073",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7881,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7883,
+        "start": "45187",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7883,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7885,
+        "start": "45293",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7885,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7887,
+        "start": "45308",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7887,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7932,
+        "start": "48548",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7932,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7934,
+        "start": "48567",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7934,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7939,
+        "start": "48611",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7939,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7941,
+        "start": "48630",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7941,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7943,
+        "start": "48657",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7943,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7945,
+        "start": "48684",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7945,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7950,
+        "start": "48706",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7950,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7952,
+        "start": "48727",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7952,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7954,
+        "start": "48749",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7954,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7960,
+        "start": "48968",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7960,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7963,
+        "start": "49043",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7963,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7965,
+        "start": "49052",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7965,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7967,
+        "start": "49068",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7967,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7991,
+        "start": "49997",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7991,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7993,
+        "start": "50016",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7993,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7997,
+        "start": "50053",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7997,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7999,
+        "start": "50087",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7999,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8001,
+        "start": "50103",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8001,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8003,
+        "start": "50128",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8003,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8007,
+        "start": "50138",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8007,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8122,
+        "start": "59298",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8122,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8124,
+        "start": "59350",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8124,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8127,
+        "start": "59403",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8127,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8129,
+        "start": "59438",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8129,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8167,
+        "start": "69199",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8167,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8170,
+        "start": "69238",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8170,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8173,
+        "start": "69256",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8173,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8175,
+        "start": "69280",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8175,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8197,
+        "start": "76369",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8197,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8199,
+        "start": "76401",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8199,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8201,
+        "start": "76453",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8201,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8203,
+        "start": "76479",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8203,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8220,
+        "start": "84642",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8220,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8222,
+        "start": "84776",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8222,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 8224,
+        "start": "84796",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 8224,
+      "exit": 0
+    }
+  ],
+  "events": [
+    {
+      "utc": "2026-12-12T12:50:25+00:00",
+      "elapsed": 72.499,
+      "phase": "child-exited",
+      "pid": 7952,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:25+00:00",
+      "elapsed": 72.505,
+      "phase": "child-reaped",
+      "pid": 7952,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:25+00:00",
+      "elapsed": 72.514,
+      "phase": "actual-runtime",
+      "runtimeApi": 34,
+      "runtimeAbi": "x86_64",
+      "webviewRuntime": "Current WebView Update Service state\n  Multiprocess enabled: true\n  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)\n  Minimum targetSdkVersion: 33\n  Minimum WebView version code: 567263637\n  Number of relros started: 1\n  Number of relros finished: 1\n  WebView package dirty: false\n  Any WebView package installed: true\n  Preferred WebView package (name, version): (com.google.android.webview, 113.0.5672.136)\n  WebView packages:\n    Valid package com.google.android.webview (versionName: 113.0.5672.136, versionCode: 567263637, targetSdkVersion: 34) is  installed/enabled for all users\n    com.google.android.webview.beta is NOT installed.\n    com.google.android.webview.dev is NOT installed.\n    com.google.android.webview.canary is NOT installed.\n    com.google.android.webview.debug is NOT installed.\n    com.android.webview is NOT installed.\n"
+    },
+    {
+      "utc": "2026-12-12T12:50:26+00:00",
+      "elapsed": 72.587,
+      "phase": "command-started",
+      "pid": 7954
+    },
+    {
+      "utc": "2026-12-12T12:50:28+00:00",
+      "elapsed": 74.763,
+      "phase": "child-exited",
+      "pid": 7954,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:28+00:00",
+      "elapsed": 74.766,
+      "phase": "child-reaped",
+      "pid": 7954,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:28+00:00",
+      "elapsed": 74.778,
+      "phase": "command-started",
+      "pid": 7960
+    },
+    {
+      "utc": "2026-12-12T12:50:28+00:00",
+      "elapsed": 75.5,
+      "phase": "child-exited",
+      "pid": 7960,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:28+00:00",
+      "elapsed": 75.505,
+      "phase": "child-reaped",
+      "pid": 7960,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:28+00:00",
+      "elapsed": 75.513,
+      "phase": "candidate-installed",
+      "apk": "Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-debug.apk",
+      "sha256": "f97a77d58dc0765399bfbaeae3454c131d286f20d1705545d1ade9e7126f4dea"
+    },
+    {
+      "utc": "2026-12-12T12:50:29+00:00",
+      "elapsed": 75.525,
+      "phase": "command-started",
+      "pid": 7963
+    },
+    {
+      "utc": "2026-12-12T12:50:29+00:00",
+      "elapsed": 75.598,
+      "phase": "child-exited",
+      "pid": 7963,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:29+00:00",
+      "elapsed": 75.605,
+      "phase": "child-reaped",
+      "pid": 7963,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:29+00:00",
+      "elapsed": 75.617,
+      "phase": "command-started",
+      "pid": 7965
+    },
+    {
+      "utc": "2026-12-12T12:50:29+00:00",
+      "elapsed": 75.737,
+      "phase": "child-exited",
+      "pid": 7965,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:29+00:00",
+      "elapsed": 75.748,
+      "phase": "child-reaped",
+      "pid": 7965,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:29+00:00",
+      "elapsed": 75.759,
+      "phase": "file-boot-readiness",
+      "checkpoint": "before-native-tests",
+      "remainingBootSeconds": 106.805
+    },
+    {
+      "utc": "2026-12-12T12:50:29+00:00",
+      "elapsed": 75.774,
+      "phase": "command-started",
+      "pid": 7967
+    },
+    {
+      "utc": "2026-12-12T12:50:38+00:00",
+      "elapsed": 85.013,
+      "phase": "child-exited",
+      "pid": 7967,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:38+00:00",
+      "elapsed": 85.053,
+      "phase": "child-reaped",
+      "pid": 7967,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:38+00:00",
+      "elapsed": 85.064,
+      "phase": "command-started",
+      "pid": 7991
+    },
+    {
+      "utc": "2026-12-12T12:50:38+00:00",
+      "elapsed": 85.198,
+      "phase": "child-exited",
+      "pid": 7991,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:38+00:00",
+      "elapsed": 85.207,
+      "phase": "child-reaped",
+      "pid": 7991,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:38+00:00",
+      "elapsed": 85.253,
+      "phase": "command-started",
+      "pid": 7993
+    },
+    {
+      "utc": "2026-12-12T12:50:38+00:00",
+      "elapsed": 85.348,
+      "phase": "child-exited",
+      "pid": 7993,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:38+00:00",
+      "elapsed": 85.356,
+      "phase": "child-reaped",
+      "pid": 7993,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 85.621,
+      "phase": "command-started",
+      "pid": 7997
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 85.749,
+      "phase": "child-exited",
+      "pid": 7997,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 85.848,
+      "phase": "child-reaped",
+      "pid": 7997,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 85.9,
+      "phase": "file-boot-ready",
+      "checkpoint": "before-native-tests",
+      "homeComponent": "com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity",
+      "inputWindow": "2e4e9ab com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity",
+      "remainingBootSeconds": 96.664
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 85.962,
+      "phase": "command-started",
+      "pid": 7999
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.098,
+      "phase": "child-exited",
+      "pid": 7999,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.107,
+      "phase": "child-reaped",
+      "pid": 7999,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.116,
+      "phase": "stage-process-stop",
+      "test": "calendar-files",
+      "targetPidsBefore": []
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.126,
+      "phase": "command-started",
+      "pid": 8001
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.353,
+      "phase": "child-exited",
+      "pid": 8001,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.358,
+      "phase": "child-reaped",
+      "pid": 8001,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.371,
+      "phase": "command-started",
+      "pid": 8003
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.44,
+      "phase": "child-exited",
+      "pid": 8003,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.446,
+      "phase": "child-reaped",
+      "pid": 8003,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.454,
+      "phase": "stage-process-stopped",
+      "test": "calendar-files",
+      "targetPidsAfter": []
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.458,
+      "phase": "test",
+      "test": "calendar-files",
+      "testTimeoutSeconds": 120.0
+    },
+    {
+      "utc": "2026-12-12T12:50:39+00:00",
+      "elapsed": 86.472,
+      "phase": "command-started",
+      "pid": 8007
+    },
+    {
+      "utc": "2026-12-12T12:51:10+00:00",
+      "elapsed": 116.604,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 4490244096,
+      "memoryPeakBytes": 4490838016,
+      "cpuStat": {
+        "usage_usec": 213581291,
+        "user_usec": 194517192,
+        "system_usec": 19064098,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1164,
+        "nr_throttled": 776,
+        "throttled_usec": 51542820,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=74.25 avg60=48.21 avg300=15.76 total=54017832\nfull avg10=27.59 avg60=16.35 avg300=5.12 total=17577415",
+      "hostCpuPressure": "some avg10=73.32 avg60=50.04 avg300=24.69 total=121424792\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:51:40+00:00",
+      "elapsed": 146.711,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 4588478464,
+      "memoryPeakBytes": 4588838912,
+      "cpuStat": {
+        "usage_usec": 273699767,
+        "user_usec": 248557381,
+        "system_usec": 25142386,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1465,
+        "nr_throttled": 1057,
+        "throttled_usec": 74251687,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=72.09 avg60=56.90 avg300=21.08 total=75324271\nfull avg10=24.81 avg60=19.68 avg300=7.06 total=25228934",
+      "hostCpuPressure": "some avg10=70.81 avg60=57.75 avg300=29.09 total=142546735\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:52:10+00:00",
+      "elapsed": 176.802,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 4829798400,
+      "memoryPeakBytes": 4829798400,
+      "cpuStat": {
+        "usage_usec": 333826102,
+        "user_usec": 302632780,
+        "system_usec": 31193321,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1766,
+        "nr_throttled": 1323,
+        "throttled_usec": 95642801,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=69.83 avg60=61.41 avg300=25.71 total=95822237\nfull avg10=25.97 avg60=21.37 avg300=8.68 total=32425942",
+      "hostCpuPressure": "some avg10=70.28 avg60=62.09 avg300=32.98 total=163017797\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:52:11+00:00",
+      "elapsed": 178.013,
+      "phase": "child-exited",
+      "pid": 8007,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:52:11+00:00",
+      "elapsed": 178.054,
+      "phase": "child-reaped",
+      "pid": 8007,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:52:11+00:00",
+      "elapsed": 178.064,
+      "phase": "test-passed",
+      "test": "calendar-files",
+      "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879"
+    },
+    {
+      "utc": "2026-12-12T12:52:11+00:00",
+      "elapsed": 178.082,
+      "phase": "command-started",
+      "pid": 8122
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 178.564,
+      "phase": "child-exited",
+      "pid": 8122,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 178.574,
+      "phase": "child-reaped",
+      "pid": 8122,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 178.585,
+      "phase": "stage-process-stop",
+      "test": "calendar-detached-files",
+      "targetPidsBefore": []
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 178.596,
+      "phase": "command-started",
+      "pid": 8124
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 179.101,
+      "phase": "child-exited",
+      "pid": 8124,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 179.108,
+      "phase": "child-reaped",
+      "pid": 8124,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 179.119,
+      "phase": "command-started",
+      "pid": 8127
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 179.401,
+      "phase": "child-exited",
+      "pid": 8127,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 179.411,
+      "phase": "child-reaped",
+      "pid": 8127,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 179.456,
+      "phase": "stage-process-stopped",
+      "test": "calendar-detached-files",
+      "targetPidsAfter": []
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 179.463,
+      "phase": "test",
+      "test": "calendar-detached-files",
+      "testTimeoutSeconds": 120.0
+    },
+    {
+      "utc": "2026-12-12T12:52:12+00:00",
+      "elapsed": 179.479,
+      "phase": "command-started",
+      "pid": 8129
+    },
+    {
+      "utc": "2026-12-12T12:52:43+00:00",
+      "elapsed": 209.614,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 4947918848,
+      "memoryPeakBytes": 4948242432,
+      "cpuStat": {
+        "usage_usec": 399398523,
+        "user_usec": 363338613,
+        "system_usec": 36059909,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 2094,
+        "nr_throttled": 1628,
+        "throttled_usec": 121594857,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=77.14 avg60=66.01 avg300=30.47 total=119470990\nfull avg10=28.44 avg60=23.48 avg300=10.49 total=41151361",
+      "hostCpuPressure": "some avg10=75.93 avg60=66.35 avg300=37.16 total=186573530\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:53:13+00:00",
+      "elapsed": 239.804,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 5025771520,
+      "memoryPeakBytes": 5025771520,
+      "cpuStat": {
+        "usage_usec": 459556855,
+        "user_usec": 417831205,
+        "system_usec": 41725650,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 2396,
+        "nr_throttled": 1884,
+        "throttled_usec": 142180648,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=68.13 avg60=67.08 avg300=34.25 total=140531762\nfull avg10=22.61 avg60=22.97 avg300=11.66 total=48118509",
+      "hostCpuPressure": "some avg10=68.98 avg60=67.39 avg300=40.30 total=207615949\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:53:43+00:00",
+      "elapsed": 269.999,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 5066756096,
+      "memoryPeakBytes": 5066760192,
+      "cpuStat": {
+        "usage_usec": 519903771,
+        "user_usec": 473681611,
+        "system_usec": 46222160,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 2698,
+        "nr_throttled": 2181,
+        "throttled_usec": 168990420,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=79.27 avg60=71.03 avg300=38.40 total=163881000\nfull avg10=29.43 avg60=25.46 avg300=13.38 total=57106937",
+      "hostCpuPressure": "some avg10=79.25 avg60=71.11 avg300=43.82 total=230786578\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:53:50+00:00",
+      "elapsed": 277.057,
+      "phase": "child-exited",
+      "pid": 8129,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:53:50+00:00",
+      "elapsed": 277.065,
+      "phase": "child-reaped",
+      "pid": 8129,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:53:50+00:00",
+      "elapsed": 277.071,
+      "phase": "test-passed",
+      "test": "calendar-detached-files",
+      "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd"
+    },
+    {
+      "utc": "2026-12-12T12:53:50+00:00",
+      "elapsed": 277.085,
+      "phase": "command-started",
+      "pid": 8167
+    },
+    {
+      "utc": "2026-12-12T12:53:50+00:00",
+      "elapsed": 277.414,
+      "phase": "child-exited",
+      "pid": 8167,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:53:50+00:00",
+      "elapsed": 277.45,
+      "phase": "child-reaped",
+      "pid": 8167,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:53:50+00:00",
+      "elapsed": 277.46,
+      "phase": "stage-process-stop",
+      "test": "calendar-detached-files-repeat",
+      "targetPidsBefore": []
+    },
+    {
+      "utc": "2026-12-12T12:53:50+00:00",
+      "elapsed": 277.471,
+      "phase": "command-started",
+      "pid": 8170
+    },
+    {
+      "utc": "2026-12-12T12:53:51+00:00",
+      "elapsed": 277.599,
+      "phase": "child-exited",
+      "pid": 8170,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:53:51+00:00",
+      "elapsed": 277.62,
+      "phase": "child-reaped",
+      "pid": 8170,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:53:51+00:00",
+      "elapsed": 277.654,
+      "phase": "command-started",
+      "pid": 8173
+    },
+    {
+      "utc": "2026-12-12T12:53:51+00:00",
+      "elapsed": 277.803,
+      "phase": "child-exited",
+      "pid": 8173,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:53:51+00:00",
+      "elapsed": 277.854,
+      "phase": "child-reaped",
+      "pid": 8173,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:53:51+00:00",
+      "elapsed": 277.867,
+      "phase": "stage-process-stopped",
+      "test": "calendar-detached-files-repeat",
+      "targetPidsAfter": []
+    },
+    {
+      "utc": "2026-12-12T12:53:51+00:00",
+      "elapsed": 277.881,
+      "phase": "test",
+      "test": "calendar-detached-files-repeat",
+      "testTimeoutSeconds": 120.0
+    },
+    {
+      "utc": "2026-12-12T12:53:51+00:00",
+      "elapsed": 277.896,
+      "phase": "command-started",
+      "pid": 8175
+    },
+    {
+      "utc": "2026-12-12T12:54:21+00:00",
+      "elapsed": 308.056,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 5105610752,
+      "memoryPeakBytes": 5105610752,
+      "cpuStat": {
+        "usage_usec": 594406229,
+        "user_usec": 542833912,
+        "system_usec": 51572316,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 3079,
+        "nr_throttled": 2544,
+        "throttled_usec": 200968421,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=71.45 avg60=72.40 avg300=42.78 total=192183181\nfull avg10=27.53 avg60=26.55 avg300=15.14 total=67845037",
+      "hostCpuPressure": "some avg10=71.12 avg60=71.99 avg300=47.41 total=258872991\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:54:51+00:00",
+      "elapsed": 338.264,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 5189865472,
+      "memoryPeakBytes": 5189959680,
+      "cpuStat": {
+        "usage_usec": 654567735,
+        "user_usec": 598638203,
+        "system_usec": 55929532,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 3381,
+        "nr_throttled": 2841,
+        "throttled_usec": 226655515,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=80.54 avg60=74.63 avg300=46.37 total=215764154\nfull avg10=28.85 avg60=27.19 avg300=16.48 total=76467935",
+      "hostCpuPressure": "some avg10=79.48 avg60=73.99 avg300=50.27 total=282269532\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:55:02+00:00",
+      "elapsed": 348.751,
+      "phase": "child-exited",
+      "pid": 8175,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:55:02+00:00",
+      "elapsed": 348.764,
+      "phase": "child-reaped",
+      "pid": 8175,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:55:02+00:00",
+      "elapsed": 348.773,
+      "phase": "test-passed",
+      "test": "calendar-detached-files-repeat",
+      "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd"
+    },
+    {
+      "utc": "2026-12-12T12:55:02+00:00",
+      "elapsed": 348.79,
+      "phase": "command-started",
+      "pid": 8197
+    },
+    {
+      "utc": "2026-12-12T12:55:02+00:00",
+      "elapsed": 349.081,
+      "phase": "child-exited",
+      "pid": 8197,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:55:02+00:00",
+      "elapsed": 349.086,
+      "phase": "child-reaped",
+      "pid": 8197,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:55:02+00:00",
+      "elapsed": 349.094,
+      "phase": "stage-process-stop",
+      "test": "calendar-detached-files-reimport",
+      "targetPidsBefore": []
+    },
+    {
+      "utc": "2026-12-12T12:55:02+00:00",
+      "elapsed": 349.103,
+      "phase": "command-started",
+      "pid": 8199
+    },
+    {
+      "utc": "2026-12-12T12:55:03+00:00",
+      "elapsed": 349.601,
+      "phase": "child-exited",
+      "pid": 8199,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:55:03+00:00",
+      "elapsed": 349.607,
+      "phase": "child-reaped",
+      "pid": 8199,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:55:03+00:00",
+      "elapsed": 349.622,
+      "phase": "command-started",
+      "pid": 8201
+    },
+    {
+      "utc": "2026-12-12T12:55:03+00:00",
+      "elapsed": 349.849,
+      "phase": "child-exited",
+      "pid": 8201,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:55:03+00:00",
+      "elapsed": 349.857,
+      "phase": "child-reaped",
+      "pid": 8201,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:55:03+00:00",
+      "elapsed": 349.867,
+      "phase": "stage-process-stopped",
+      "test": "calendar-detached-files-reimport",
+      "targetPidsAfter": []
+    },
+    {
+      "utc": "2026-12-12T12:55:03+00:00",
+      "elapsed": 349.876,
+      "phase": "test",
+      "test": "calendar-detached-files-reimport",
+      "testTimeoutSeconds": 120.0
+    },
+    {
+      "utc": "2026-12-12T12:55:03+00:00",
+      "elapsed": 349.889,
+      "phase": "command-started",
+      "pid": 8203
+    },
+    {
+      "utc": "2026-12-12T12:55:33+00:00",
+      "elapsed": 380.007,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 5190434816,
+      "memoryPeakBytes": 5190438912,
+      "cpuStat": {
+        "usage_usec": 736711158,
+        "user_usec": 674391039,
+        "system_usec": 62320119,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 3798,
+        "nr_throttled": 3241,
+        "throttled_usec": 261785933,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=71.59 avg60=73.81 avg300=49.84 total=246776038\nfull avg10=27.97 avg60=27.44 avg300=17.92 total=88259617",
+      "hostCpuPressure": "some avg10=72.26 avg60=73.44 avg300=53.37 total=313028959\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:56:03+00:00",
+      "elapsed": 410.201,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 5190848512,
+      "memoryPeakBytes": 5190893568,
+      "cpuStat": {
+        "usage_usec": 797032590,
+        "user_usec": 730222437,
+        "system_usec": 66810152,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 4100,
+        "nr_throttled": 3539,
+        "throttled_usec": 288925623,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=79.96 avg60=76.87 avg300=53.12 total=271497633\nfull avg10=28.99 avg60=28.25 avg300=19.12 total=97347851",
+      "hostCpuPressure": "some avg10=78.69 avg60=76.08 avg300=56.01 total=337513638\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:56:24+00:00",
+      "elapsed": 431.478,
+      "phase": "child-exited",
+      "pid": 8203,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:24+00:00",
+      "elapsed": 431.491,
+      "phase": "child-reaped",
+      "pid": 8203,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:24+00:00",
+      "elapsed": 431.499,
+      "phase": "test-passed",
+      "test": "calendar-detached-files-reimport",
+      "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd"
+    },
+    {
+      "utc": "2026-12-12T12:56:24+00:00",
+      "elapsed": 431.51,
+      "phase": "command-started",
+      "pid": 8220
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 432.801,
+      "phase": "child-exited",
+      "pid": 8220,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 432.809,
+      "phase": "child-reaped",
+      "pid": 8220,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 432.86,
+      "phase": "command-started",
+      "pid": 8222
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.001,
+      "phase": "child-exited",
+      "pid": 8222,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.011,
+      "phase": "child-reaped",
+      "pid": 8222,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.06,
+      "phase": "command-started",
+      "pid": 8224
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.417,
+      "phase": "child-exited",
+      "pid": 8224,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.422,
+      "phase": "child-reaped",
+      "pid": 8224,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.426,
+      "phase": "child-reaped",
+      "pid": 8224,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.43,
+      "phase": "child-reaped",
+      "pid": 8222,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.433,
+      "phase": "child-reaped",
+      "pid": 8220,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.437,
+      "phase": "child-reaped",
+      "pid": 8203,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.441,
+      "phase": "child-reaped",
+      "pid": 8201,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.444,
+      "phase": "child-reaped",
+      "pid": 8199,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.448,
+      "phase": "child-reaped",
+      "pid": 8197,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.452,
+      "phase": "child-reaped",
+      "pid": 8175,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.455,
+      "phase": "child-reaped",
+      "pid": 8173,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.459,
+      "phase": "child-reaped",
+      "pid": 8170,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.463,
+      "phase": "child-reaped",
+      "pid": 8167,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.466,
+      "phase": "child-reaped",
+      "pid": 8129,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.47,
+      "phase": "child-reaped",
+      "pid": 8127,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.474,
+      "phase": "child-reaped",
+      "pid": 8124,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.477,
+      "phase": "child-reaped",
+      "pid": 8122,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.481,
+      "phase": "child-reaped",
+      "pid": 8007,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.485,
+      "phase": "child-reaped",
+      "pid": 8003,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.488,
+      "phase": "child-reaped",
+      "pid": 8001,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.492,
+      "phase": "child-reaped",
+      "pid": 7999,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.496,
+      "phase": "child-reaped",
+      "pid": 7997,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.499,
+      "phase": "child-reaped",
+      "pid": 7993,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.503,
+      "phase": "child-reaped",
+      "pid": 7991,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.506,
+      "phase": "child-reaped",
+      "pid": 7967,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.51,
+      "phase": "child-reaped",
+      "pid": 7965,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.514,
+      "phase": "child-reaped",
+      "pid": 7963,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.517,
+      "phase": "child-reaped",
+      "pid": 7960,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:26+00:00",
+      "elapsed": 433.521,
+      "phase": "child-reaped",
+      "pid": 7954,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.526,
+      "phase": "child-reaped",
+      "pid": 7952,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.53,
+      "phase": "child-reaped",
+      "pid": 7950,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.533,
+      "phase": "child-reaped",
+      "pid": 7945,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.537,
+      "phase": "child-reaped",
+      "pid": 7943,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.541,
+      "phase": "child-reaped",
+      "pid": 7941,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.544,
+      "phase": "child-reaped",
+      "pid": 7939,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.548,
+      "phase": "child-reaped",
+      "pid": 7934,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.552,
+      "phase": "child-reaped",
+      "pid": 7932,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.555,
+      "phase": "child-reaped",
+      "pid": 7887,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.559,
+      "phase": "child-reaped",
+      "pid": 7885,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.563,
+      "phase": "child-reaped",
+      "pid": 7883,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.567,
+      "phase": "child-reaped",
+      "pid": 7881,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.57,
+      "phase": "child-reaped",
+      "pid": 7877,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.574,
+      "phase": "child-reaped",
+      "pid": 7872,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.578,
+      "phase": "child-reaped",
+      "pid": 7869,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.582,
+      "phase": "child-reaped",
+      "pid": 7866,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.586,
+      "phase": "child-reaped",
+      "pid": 7864,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.589,
+      "phase": "child-reaped",
+      "pid": 7862,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.593,
+      "phase": "child-reaped",
+      "pid": 7860,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.597,
+      "phase": "child-reaped",
+      "pid": 7858,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.601,
+      "phase": "child-reaped",
+      "pid": 7856,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.604,
+      "phase": "child-reaped",
+      "pid": 7854,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.608,
+      "phase": "child-reaped",
+      "pid": 7852,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.612,
+      "phase": "child-reaped",
+      "pid": 7850,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.615,
+      "phase": "child-reaped",
+      "pid": 7846,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.619,
+      "phase": "child-reaped",
+      "pid": 7844,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.623,
+      "phase": "child-reaped",
+      "pid": 7841,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.626,
+      "phase": "child-reaped",
+      "pid": 7839,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.63,
+      "phase": "child-reaped",
+      "pid": 7837,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.635,
+      "phase": "child-reaped",
+      "pid": 7835,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.639,
+      "phase": "child-reaped",
+      "pid": 7833,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.643,
+      "phase": "child-reaped",
+      "pid": 7826,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.647,
+      "phase": "child-reaped",
+      "pid": 7822,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.65,
+      "phase": "child-reaped",
+      "pid": 7821,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.654,
+      "phase": "child-reaped",
+      "pid": 7820,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.658,
+      "phase": "child-reaped",
+      "pid": 7814,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.662,
+      "phase": "child-reaped",
+      "pid": 7813,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.665,
+      "phase": "child-reaped",
+      "pid": 7810,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.669,
+      "phase": "child-reaped",
+      "pid": 7809,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.673,
+      "phase": "child-reaped",
+      "pid": 7808,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.677,
+      "phase": "child-reaped",
+      "pid": 7806,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.681,
+      "phase": "child-reaped",
+      "pid": 7804,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.684,
+      "phase": "child-reaped",
+      "pid": 7790,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.688,
+      "phase": "child-reaped",
+      "pid": 7709,
+      "actualExit": 1
+    },
+    {
+      "utc": "2026-12-12T12:56:27+00:00",
+      "elapsed": 433.692,
+      "phase": "cleanup",
+      "pid": 7708,
+      "signal": "SIGTERM",
+      "identityMatched": true
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.413,
+      "phase": "child-reaped",
+      "pid": 7708,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.418,
+      "phase": "cleanup",
+      "pid": 7701,
+      "signal": "SIGTERM",
+      "identityMatched": true
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.421,
+      "phase": "child-reaped",
+      "pid": 7701,
+      "actualExit": -15
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.425,
+      "phase": "child-reaped",
+      "pid": 7700,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.429,
+      "phase": "child-reaped",
+      "pid": 7698,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.432,
+      "phase": "child-reaped",
+      "pid": 7696,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.436,
+      "phase": "child-reaped",
+      "pid": 7644,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.44,
+      "phase": "child-reaped",
+      "pid": 7643,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.443,
+      "phase": "child-reaped",
+      "pid": 7641,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.447,
+      "phase": "child-reaped",
+      "pid": 7639,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.451,
+      "phase": "child-reaped",
+      "pid": 7630,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.455,
+      "phase": "child-reaped",
+      "pid": 7627,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.458,
+      "phase": "child-reaped",
+      "pid": 7600,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.462,
+      "phase": "child-reaped",
+      "pid": 7529,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:56:28+00:00",
+      "elapsed": 435.465,
+      "phase": "finished",
+      "exitCode": 0,
+      "suite": "files"
+    }
+  ],
+  "phase": "finished",
+  "updatedUtc": "2026-12-12T12:56:28+00:00",
+  "elapsedSeconds": 435.465,
+  "progress": true,
+  "memoryCurrentBytes": 5190848512,
+  "memoryPeakBytes": 5190893568,
+  "cpuStat": {
+    "usage_usec": 797032590,
+    "user_usec": 730222437,
+    "system_usec": 66810152,
+    "nice_usec": 0,
+    "core_sched.force_idle_usec": 0,
+    "nr_periods": 4100,
+    "nr_throttled": 3539,
+    "throttled_usec": 288925623,
+    "nr_bursts": 0,
+    "burst_usec": 0
+  },
+  "cpuPressure": "some avg10=79.96 avg60=76.87 avg300=53.12 total=271497633\nfull avg10=28.99 avg60=28.25 avg300=19.12 total=97347851",
+  "hostCpuPressure": "some avg10=78.69 avg60=76.08 avg300=56.01 total=337513638\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+  "pid": 7529,
+  "actualExit": 0,
+  "run": "/home/runner/.local/share/magnolie-testing/tablet-beta/20261212T124914",
+  "avd": "Magnolie_Tablet_Beta_20261212T124914",
+  "serial": "emulator-5580",
+  "adbPort": 5039,
+  "requestedApi": 34,
+  "systemImage": "system-images;android-34;google_apis;x86_64",
+  "image": "google_apis",
+  "compileApi": 35,
+  "guestRamMiB": 2048,
+  "cores": 2,
+  "sdkVersions": {
+    "systemImage": {
+      "sourceProperties": "Pkg.Desc=System Image x86_64 with Google APIs.\nPkg.Revision=14\nPkg.Dependencies=emulator#34.2.16\nAndroidVersion.ApiLevel=34\nAndroidVersion.ExtensionLevel=7\nAndroidVersion.IsBaseSdk=true\nSystemImage.Abi=x86_64\nSystemImage.TagId=google_apis\nSystemImage.TagDisplay=Google APIs\nSystemImage.GpuSupport=true\nAddon.VendorId=google\nAddon.VendorDisplay=Google Inc.\n\n",
+      "sha256": "bd7597e0dfa855335194fbafaf63bde93aa86bc3b56cea73cd54635715e77abc",
+      "sdkPackage": "system-images;android-34;google_apis;x86_64",
+      "diagnosticComparison": false
+    },
+    "emulator": {
+      "sourceProperties": "Pkg.UserSrc=false\nPkg.Revision=37.3.10\nPkg.Path=emulator\nPkg.Desc=Android Emulator\nPkg.BuildId=16970787",
+      "sha256": "399a3ad857aa3ba1d2983745f82d6c438221481c220c3bba0aec577adb313a03"
+    },
+    "platformTools": {
+      "sourceProperties": "Pkg.UserSrc=false\nPkg.Revision=37.0.3\n",
+      "sha256": "360a713f5700c3a1b2d5bbb8ed01c6d1ade768c3f7971df668b7234c057561a9"
+    },
+    "commandLineTools": {
+      "sourceProperties": "Pkg.Revision=12.0\nPkg.Path=cmdline-tools;12.0\nPkg.Desc=Android SDK Command-line Tools\n",
+      "sha256": "d4eb560d17731d9919dbb91bfecb2d90418cb60c21e07b6c02302a682fbb760e"
+    }
+  },
+  "suite": "files",
+  "cpuAffinity": [
+    0,
+    2
+  ],
+  "expectedSourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd",
+  "locks": [
+    "/home/runner/work/Magnolie-Organizer/Test-VMs-20260912/sole-vm.lock",
+    "/home/runner/.local/share/magnolie-testing/vms/rebuild-20260912/sole-vm.lock",
+    "/tmp/opencode/android-build.lock",
+    "/tmp/opencode/native-layout.lock",
+    "/tmp/opencode/magnolie-global-heavy.lock"
+  ],
+  "bootSeconds": 180.0,
+  "testSeconds": 120.0,
+  "permission": "main-slot-granted",
+  "adbIdentity": {
+    "pid": 7701,
+    "start": "41701",
+    "uid": 1001,
+    "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+  },
+  "processUid": 1001,
+  "processGid": 1001,
+  "exists": true,
+  "character": true,
+  "readable": true,
+  "writable": true,
+  "uid": 0,
+  "gid": 993,
+  "mode": 432,
+  "emulatorPid": 7708,
+  "emulatorIdentity": {
+    "pid": 7708,
+    "start": "41746",
+    "uid": 1001,
+    "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+  },
+  "checkpoint": "before-native-tests",
+  "remainingBootSeconds": 96.664,
+  "homeComponent": "com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity",
+  "inputWindow": "2e4e9ab com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity",
+  "booted": true,
+  "runtimeApi": 34,
+  "runtimeAbi": "x86_64",
+  "webviewRuntime": "Current WebView Update Service state\n  Multiprocess enabled: true\n  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)\n  Minimum targetSdkVersion: 33\n  Minimum WebView version code: 567263637\n  Number of relros started: 1\n  Number of relros finished: 1\n  WebView package dirty: false\n  Any WebView package installed: true\n  Preferred WebView package (name, version): (com.google.android.webview, 113.0.5672.136)\n  WebView packages:\n    Valid package com.google.android.webview (versionName: 113.0.5672.136, versionCode: 567263637, targetSdkVersion: 34) is  installed/enabled for all users\n    com.google.android.webview.beta is NOT installed.\n    com.google.android.webview.dev is NOT installed.\n    com.google.android.webview.canary is NOT installed.\n    com.google.android.webview.debug is NOT installed.\n    com.android.webview is NOT installed.\n",
+  "apk": "Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-debug.apk",
+  "sha256": "f97a77d58dc0765399bfbaeae3454c131d286f20d1705545d1ade9e7126f4dea",
+  "test": "calendar-detached-files-reimport",
+  "targetPidsBefore": [],
+  "targetPidsAfter": [],
+  "testTimeoutSeconds": 120.0,
+  "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "signal": "SIGTERM",
+  "identityMatched": true,
+  "exitCode": 0
+}

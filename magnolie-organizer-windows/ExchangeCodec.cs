@@ -220,12 +220,10 @@ internal static partial class ExchangeCodec
         var timezoneBlocks = Regex.Matches(unfoldedText, @"(?ims)^BEGIN:VTIMEZONE\s*\n.*?^END:VTIMEZONE\s*$")
             .Select(match => match.Value.TrimEnd().Split('\n')).ToArray();
         var zones = CalendarRecurrence.CalendarZones(timezoneBlocks);
-        // A detached instance needs its VEVENT master, even when the master
-        // carries a provider birthday marker.
+        // A detached instance needs its VEVENT master, including ordinary
+        // Magnolie type markers without any provider-specific properties.
         var detachedUids = new HashSet<string>(StringComparer.Ordinal);
-        if ((unfoldedText.Contains(NextcloudBirthdayType, StringComparison.OrdinalIgnoreCase) ||
-             unfoldedText.Contains("BYMONTHDAY=-1", StringComparison.OrdinalIgnoreCase)) &&
-            unfoldedText.Contains("RECURRENCE-ID", StringComparison.OrdinalIgnoreCase))
+        if (unfoldedText.Contains("RECURRENCE-ID", StringComparison.OrdinalIgnoreCase))
         {
             foreach (Match block in EventBlock().Matches(unfoldedText))
             {

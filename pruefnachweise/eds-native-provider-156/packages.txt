@@ -1,0 +1,10 @@
+evolution-data-server	3.52.3-0ubuntu1.2
+gir1.2-ebook-1.2:amd64	3.52.3-0ubuntu1.2
+gir1.2-ecal-2.0:amd64	3.52.3-0ubuntu1.2
+gir1.2-edataserver-1.2:amd64	3.52.3-0ubuntu1.2
+gir1.2-gtk-3.0:amd64	3.24.41-4ubuntu1.3
+gir1.2-ical-3.0:amd64	3.0.17-1.1build3
+python3	3.12.3-0ubuntu2.1
+python3-cryptography	41.0.7-4ubuntu0.4
+python3-gi	3.48.2-1
+python3-pytest	7.4.4-1

@@ -21,6 +21,33 @@ public enum NativeBookRestore {
         guard try store.restoreSnapshotBytes() == bytes else { throw BetaError("Encrypted profile changed during authentication.") }
         return AuthenticatedOrigin(plain: plain, encryption: encryption, ciphertext: bytes, owner: store)
     }
+    /// Proof for the initial presentation of an existing local book. It has no
+    /// restore epoch and can only open the native file-folder session.
+    public struct InitialFileBook {
+        public let presentationID: UUID
+        fileprivate let store: AtomicStore
+        fileprivate let bytes: Data
+        fileprivate init(store: AtomicStore, bytes: Data, presentationID: UUID) {
+            self.presentationID = presentationID
+            self.store = store
+            self.bytes = bytes
+        }
+    }
+    @MainActor public static func prepareInitialFileBook(store: AtomicStore, loadedPlain: String, encryption: Encryption?,
+                                                        presentationID: UUID) throws -> InitialFileBook {
+        _ = try Document.plain(loadedPlain)
+        guard let bytes = try store.restoreSnapshotBytes(), let saved = String(data: bytes, encoding: .utf8) else {
+            throw DAVAccountLeaseError.bindingChanged
+        }
+        let actual = try encryption?.openSnapshot(saved) ?? saved
+        guard Data(actual.utf8) == Data(loadedPlain.utf8) else { throw DAVAccountLeaseError.bindingChanged }
+        return InitialFileBook(store: store, bytes: bytes, presentationID: presentationID)
+    }
+    internal static func verifyInitialFileBook(_ book: InitialFileBook, presentationID: UUID, directory: URL) throws {
+        guard presentationID == book.presentationID,
+              OpaqueUTF8Identity(book.store.file.deletingLastPathComponent().path) == OpaqueUTF8Identity(directory.path),
+              try book.store.restoreSnapshotBytes() == book.bytes else { throw DAVAccountLeaseError.bindingChanged }
+    }
     public final class Prepared {
         public let operationID: String, plain: String, epoch: UUID
         public let encryption: Encryption?

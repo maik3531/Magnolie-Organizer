@@ -1,0 +1,21 @@
+[
+  {
+    "id": 16618046531,
+    "name": "Android-Tablet-2.0.30Beta-component-only-files-and-proof",
+    "size_in_bytes": 15736385,
+    "url": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/16618046531",
+    "archive_download_url": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/16618046531/zip",
+    "expired": false,
+    "created_at": "2026-12-12T12:56:31Z",
+    "expires_at": "2026-12-26T12:56:29Z",
+    "updated_at": "2026-12-12T12:56:31Z",
+    "digest": "sha256:4fcdaf2691e54ff896afd62d05d57715f40fd601e75a11d475c7f97f835b73eb",
+    "workflow_run": {
+      "id": 48975549340,
+      "repository_id": 1332679672,
+      "head_repository_id": 1332679672,
+      "head_branch": "work/issue-947-native-saf-files",
+      "head_sha": "b6e3f5addac7287e513f1d3b3602e7e1ab06796e"
+    }
+  }
+]

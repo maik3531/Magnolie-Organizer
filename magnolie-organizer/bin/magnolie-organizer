@@ -74,6 +74,13 @@ def kurzoptionen_normalisieren(argumente):
 
 if __name__ == "__main__":
     sys.argv[1:] = kurzoptionen_normalisieren(sys.argv[1:])
+    if any(argument == "--desktop-screen-preflight" or
+           argument.startswith("--desktop-screen-preflight=") for argument in sys.argv[1:]):
+        # Diagnose before graphics overrides, crash reporting, profiles or GTK.
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from magnolie_desktop_screen_preflight import main as desktop_screen_preflight_main
+        sys.exit(desktop_screen_preflight_main(sys.argv[1:]))
 
 
 def _grafik_kompatibilitaet_einrichten():
@@ -696,6 +703,8 @@ def zeitzone_automatisch_aktualisieren(phone=None, erwartet=None, pfad=None, hol
                     "time_zone": vorher["timeZone"], "source": "manual", "checked_at_ms": now, "fallback": False}
         ende = time.monotonic() + 20
         def pruefen():
+            if time.monotonic() >= ende:
+                raise TimeoutError("time_zone_timeout")
             if not erlaubt():
                 raise PermissionError("locked")
             if regional_einstellungen_geprueft_lesen(pfad) != vorher:
@@ -710,12 +719,12 @@ def zeitzone_automatisch_aktualisieren(phone=None, erwartet=None, pfad=None, hol
             pruefen()
             return funktion()
         quellen = {
-            "phone": lambda: lesen(lambda: phone.read_own_time_zone() if phone is not None else None),
             "gps": lambda: zonen.from_coordinates(lesen(gps_lader or zonen.geoclue_location), laden, now),
             "ip": lambda: zonen.from_ip(laden),
             "system": lambda: lesen(lambda: zonen.system_zone() or "system"),
         }
-        beobachtet = zonen.detect(vorher, quellen, now)
+        aktuell_telefon = None if phone is None else lambda: lesen(phone.read_own_time_zone)
+        beobachtet = zonen.detect(vorher, quellen, now, read_current_phone=aktuell_telefon)
         pruefen()
         geschrieben = vorher
         geaendert = (vorher["timeZone"] != beobachtet["zone"] or vorher["timeZoneDetectedSource"] != beobachtet["source"] or
@@ -3398,9 +3407,12 @@ def _ics_komponente(art, props, ergebnis, komplexe_serie=False,
                             _ics_letzter_februartag(rrule, datum)) and
                             not komplexe_serie and
                             wiederholungsteile == ["RRULE"])
-    jahrestag_regel = (not rrule or einfache_jahresregel or
-                       (wiederholung and wiederholung["art"] == "yearly" and
-                        not wiederholung["bis"]))
+    jahrestag_regel = (not komplexe_serie and
+                       (not wiederholungsteile or
+                        wiederholungsteile == ["RRULE"] and
+                        (einfache_jahresregel or
+                         (wiederholung and wiederholung["art"] == "yearly" and
+                          not wiederholung["bis"]))))
     ganztag_jahrestag = (not zeit or (zeit == "00:00" and end_zeit == "23:59"))
     provider_datum = (_nextcloud_geburtstagsdatum(props) if not komplexe_serie and
                       (not typ_feld or typ_kategorie == "birthday") else "")
@@ -8278,6 +8290,73 @@ def gruppen_ausschluss_pruefer(daten, bereich="notifications", art="anniversary"
     return excluded_item
 
 
+def schulferien_quelle(termin):
+    """Use the stored source identity, never an event title/category/flag."""
+    if not isinstance(termin, dict):
+        return None
+    kalender = termin.get("kalenderQuelle")
+    kalender = kalender if isinstance(kalender, dict) else {}
+    for feld, kennung in (("icsQuelleId", termin.get("icsQuelleId")),
+                         ("syncKalenderUid", termin.get("syncKalenderUid")),
+                         ("kalenderQuelle.id", kalender.get("id"))):
+        if kennung is None or kennung == "":
+            continue
+        # A malformed stronger identity does not authorize an alias fallback.
+        if not schulferien_quellen_id_gueltig(kennung):
+            return None
+        return {"feld": feld, "id": kennung}
+    return None
+
+
+def schulferien_quellen_id_gueltig(kennung):
+    return (isinstance(kennung, str) and bool(kennung)
+            and len(kennung.encode("utf-16-le", errors="surrogatepass")) <= 4096
+            and not re.search(r"[\x00-\x1f\x7f]", kennung))
+
+
+def saubere_schulferien_quellen(roh):
+    aus, gesehen = [], set()
+    for quelle in (roh[:256] if isinstance(roh, list) else []):
+        if (not isinstance(quelle, dict)
+                or quelle.get("feld") not in ("icsQuelleId", "syncKalenderUid", "kalenderQuelle.id")
+                or not schulferien_quellen_id_gueltig(quelle.get("id"))):
+            continue
+        key = (quelle["feld"], quelle["id"])
+        if key not in gesehen:
+            gesehen.add(key)
+            aus.append({"feld": key[0], "id": key[1]})
+    return aus
+
+
+def schulferien_quellen_pruefer(daten):
+    einstellungen = daten.get("einstellungen") if isinstance(daten, dict) else None
+    erinnerung = einstellungen.get("erinnerung") if isinstance(einstellungen, dict) else None
+    roh = erinnerung.get("schulferienQuellen") if isinstance(erinnerung, dict) else None
+    quellen = {(q["feld"], q["id"]) for q in saubere_schulferien_quellen(roh)}
+    if not quellen:
+        return lambda _termin: False
+
+    def ausgeschlossen(termin):
+        quelle = schulferien_quelle(termin)
+        return quelle is not None and (quelle["feld"], quelle["id"]) in quellen
+    return ausgeschlossen
+
+
+def _ohne_schulferien_erinnerungen(daten):
+    if not isinstance(daten, dict):
+        return daten
+    einstellungen = daten.get("einstellungen")
+    erinnerung = einstellungen.get("erinnerung") if isinstance(einstellungen, dict) else None
+    if not isinstance(erinnerung, dict) or not erinnerung.get("schulferienQuellen"):
+        return daten
+    ausgeschlossen = schulferien_quellen_pruefer(daten)
+    # Filter before expanding recurrences or reading absolute alarm triggers.
+    # Do not change the original calendar or carry the source registry into
+    # the reduced, potentially unencrypted reminder projection.
+    return dict(daten, termine=[t for t in (daten.get("termine") or [])
+                               if not ausgeschlossen(t)])
+
+
 def erinnerungsdaten_auswaehlen(daten):
     """Wählt ausschließlich Inhalte aus, die der Wecker benötigt.
 
@@ -8285,6 +8364,7 @@ def erinnerungsdaten_auswaehlen(daten):
     Zustimmung hinein. Personen, Adressen und Notizen landen nie darin."""
     if not isinstance(daten, dict):
         return None
+    daten = _ohne_schulferien_erinnerungen(daten)
     einstellungen = daten.get("einstellungen")
     if not isinstance(einstellungen, dict):
         einstellungen = {}
@@ -9024,6 +9104,7 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
     """Sucht Termine, an die zu erinnern ist. Liefert fällige und verpasste
     Termine sowie den fortgeschriebenen Zustand."""
     from datetime import timedelta
+    daten = _ohne_schulferien_erinnerungen(daten)
     if jetzt.tzinfo is not None:
         jetzt = jetzt.astimezone(_organizer_zeitzone()).replace(tzinfo=None)
     gemeldet = dict((zustand or {}).get("gemeldet") or {})
@@ -9163,7 +9244,7 @@ def naechster_weckzeitpunkt(daten, jetzt, vorlauf=15, fehler=None, als_instant=F
     jetzt_utc = _erinnerungs_instant(jetzt)
     if jetzt.tzinfo is not None:
         jetzt = jetzt.astimezone(_organizer_zeitzone()).replace(tzinfo=None)
-    daten = daten or {}
+    daten = _ohne_schulferien_erinnerungen(daten or {})
     ausgeschlossen = gruppen_ausschluss_pruefer(daten, art="appointment")
     original = [termin for termin in daten.get("termine") or []
                 if isinstance(termin, dict) and not ausgeschlossen(termin) and _termin_zeitpunkt(termin)]
@@ -20593,9 +20674,27 @@ def _akonadi_ical_text(text):
         "\r\nEND:VCALENDAR\r\n"
 
 
+def _eds_kalender_schreibrecht(client):
+    """Prüft Inhaltsrechte vor jedem ECal-Schreibaufruf, nicht Quellrechte.
+
+    Der lokale EDS-Provider kann trotz Readonly einen Cache-Schreibauftrag
+    quittieren und erst die spätere Dateispeicherung unterlassen (#156).
+    """
+    try:
+        nur_lesen = client.is_readonly()
+    except Exception as fehler:
+        raise RuntimeError(_(
+            "The calendar backend reported an incomplete result.")) from fehler
+    if nur_lesen is True:
+        raise PermissionError(_nur_lesen_text())
+    if nur_lesen is not False:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
+
+
 def eds_event_anlegen(client, text):
     if isinstance(client, AkonadiClient):
         return client.create(_akonadi_ical_text(text))
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     comp = _icomp_aus_text(text)
     if comp is None:
@@ -20605,7 +20704,11 @@ def eds_event_anlegen(client, text):
     except TypeError:
         ergebnis = client.create_object_sync(comp, None)
     if isinstance(ergebnis, tuple):
-        return ergebnis[-1] if ergebnis[0] else None
+        if len(ergebnis) != 2 or ergebnis[0] is not True:
+            raise RuntimeError(_("The calendar backend reported an incomplete result."))
+        ergebnis = ergebnis[1]
+    if not isinstance(ergebnis, str) or not ergebnis.strip():
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
     return ergebnis
 
 
@@ -20613,27 +20716,33 @@ def eds_event_aendern(client, text):
     if isinstance(client, AkonadiClient):
         client.modify_content(_akonadi_ical_text(text))
         return
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     comp = _icomp_aus_text(text)
     if comp is None:
         raise RuntimeError(_("Appointment could not be read"))
     try:
-        client.modify_object_sync(comp, ECal.ObjModType.ALL,
-                                  ECal.OperationFlags.NONE, None)
+        ergebnis = client.modify_object_sync(comp, ECal.ObjModType.ALL,
+                                            ECal.OperationFlags.NONE, None)
     except TypeError:
-        client.modify_object_sync(comp, ECal.ObjModType.ALL, None)
+        ergebnis = client.modify_object_sync(comp, ECal.ObjModType.ALL, None)
+    if ergebnis is not True:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
 
 
 def eds_event_loeschen(client, uid_wert):
     if isinstance(client, AkonadiClient):
         client.delete(uid_wert)
         return
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     try:
-        client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL,
-                                  ECal.OperationFlags.NONE, None)
+        ergebnis = client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL,
+                                            ECal.OperationFlags.NONE, None)
     except TypeError:
-        client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL, None)
+        ergebnis = client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL, None)
+    if ergebnis is not True:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
 
 
 def eds_event_text_lesen(client, uid_wert):
@@ -20651,6 +20760,7 @@ def eds_event_text_lesen(client, uid_wert):
 
 def eds_event_loeschen_abgesichert(client, uid_wert):
     _eds_client_online(client)
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     if not hasattr(ECal.OperationFlags, "CONFLICT_FAIL"):
         raise ValueError("EDS conflict-failing removal is unavailable")
@@ -24750,6 +24860,8 @@ class Fenster(_FENSTER_BASIS):
         def melden(nutzlast):
             if art == "muell":
                 nutzlast["muellToken"] = str(nachricht.get("muellToken") or "")[:128]
+            if art == "ics" and nachricht.get("schulferienToken"):
+                nutzlast["schulferienToken"] = str(nachricht["schulferienToken"])[:128]
             if request_id:
                 nutzlast.update(dateinachweis, requestId=request_id)
                 nutzlast.setdefault("ok", not nutzlast.get("fehler") and not nutzlast.get("abgebrochen"))
@@ -33049,6 +33161,9 @@ def haupt():
         wayland_hilfe = ("EXPERIMENTELL: Magnolie-Meldeblatt nativ unter Wayland testen"
                          if deutsch else
                          "EXPERIMENTAL: test the Magnolie sheet on native Wayland")
+        screen_preflight_hilfe = ("ScreenCast-Portal passiv prüfen; keine Bildschirmaufnahme"
+                                  if deutsch else
+                                  "Check ScreenCast portal capabilities without capturing the screen")
         sprache_argument = "SPRACHE" if deutsch else "LANGUAGE"
         datei_argument = "DATEI" if deutsch else "FILE"
         zeilen = [
@@ -33067,6 +33182,8 @@ def haupt():
             "                                  " + _("Log file: ~/.local/state/magnolie-organizer/debug.log"),
             "  magnolie-organizer --wayland-magnolie-probe",
             "                                  " + wayland_hilfe,
+            "  magnolie-organizer --desktop-screen-preflight [--json] [--mode monitor|window]",
+            "                                  " + screen_preflight_hilfe,
             "  magnolie-organizer -l " + sprache_argument + " / " + sprache_option,
             "                                  " + _("Use a supported language code or system for this invocation"),
             "  magnolie-organizer -P [" + datei_argument + "] / " + pot_option,

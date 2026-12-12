@@ -70,7 +70,7 @@ public struct Encryption {
         ])
     }
 
-    public static func unlock(_ text: String, password: String) throws -> (String, Encryption) {
+    private static func authenticatedPayload(_ text: String, password: String) throws -> (Data, [String: Any], SymmetricKey?) {
         let root = try Document.object(text)
         guard root["magnolie"] as? String == marker,
               let version = root["fassung"] as? NSNumber, CFGetTypeID(version) != CFBooleanGetTypeID(),
@@ -81,15 +81,10 @@ public struct Encryption {
         let salt = try bytes(root, "salz", count: 16)
         let kek = try derive(password, salt, rounds.intValue)
         let plain: Data
-        let session: Encryption
+        let dataKey: SymmetricKey?
         if version.doubleValue == 1, root["verfahren"] as? String == "AES-256-GCM/PBKDF2-SHA256" {
             plain = try open(bytes(root, "daten"), kek, bytes(root, "nonce", count: 12), Data(marker.utf8))
-            var next = try create(password: password)
-            // Retain extensions when upgrading a shipped v1 envelope on the next explicit save.
-            for (name, value) in root where next.envelope[name] == nil && !["daten", "nonce"].contains(name) {
-                next.envelope[name] = value
-            }
-            session = next
+            dataKey = nil
         } else if version.doubleValue == 2, root["verfahren"] as? String == algorithm {
             let id = try bytes(root, "dekKennung", count: 16)
             var dek = try open(bytes(root, "dekDaten", count: 48), kek,
@@ -98,11 +93,39 @@ public struct Encryption {
             guard dek.count == 32 else { throw BetaError("Invalid data key.") }
             let key = SymmetricKey(data: dek)
             plain = try open(bytes(root, "daten"), key, bytes(root, "datenNonce", count: 12), aad("inhalt", id))
-            session = Encryption(key: key, envelope: root)
+            dataKey = key
         } else { throw BetaError("Unsupported encrypted envelope version.") }
+        return (plain, root, dataKey)
+    }
+
+    public static func unlock(_ text: String, password: String) throws -> (String, Encryption) {
+        let (plain, root, dataKey) = try authenticatedPayload(text, password: password)
+        let session: Encryption
+        if let dataKey = dataKey {
+            session = Encryption(key: dataKey, envelope: root)
+        } else {
+            var next = try create(password: password)
+            // Retain extensions when upgrading a shipped v1 envelope on the next explicit save.
+            for (name, value) in root where next.envelope[name] == nil && !["daten", "nonce"].contains(name) {
+                next.envelope[name] = value
+            }
+            session = next
+        }
         guard let result = String(data: plain, encoding: .utf8) else { throw BetaError("Invalid decrypted UTF-8.") }
         _ = try Document.plain(result)
         return (result, session)
+    }
+
+    /// Authenticate an encrypted complete archive, not an unlocked book. No reusable
+    /// encryption session is returned, and V1 is not upgraded. The original payload
+    /// bytes must still pass the separate archive schema/hash/restore checks.
+    public static func openArchivePayload(_ text: String, password: String) throws -> Data {
+        let (plain, _, _) = try authenticatedPayload(text, password: password)
+        guard let result = String(data: plain, encoding: .utf8),
+              try Document.object(result)["magnolie"] as? String == "magnolie-gesamtarchiv" else {
+            throw BetaError("Expected a complete archive payload.")
+        }
+        return plain
     }
 
     /// Independently authenticate actual V2 disk ciphertext using the already-unlocked session.

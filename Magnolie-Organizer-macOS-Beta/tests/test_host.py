@@ -485,6 +485,19 @@ class ProjectionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             print(result.stdout.strip())
 
+    def test_dav_file_folders_in_existing_account_settings(self):
+        runtime = self.javascript()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-dav-folders-") as temp:
+            target = Path(canonical_temporary_root(temp)) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/dav_file_folders.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
     def test_device_page_existing_import_capabilities(self):
         runtime = self.javascript()
         for anchor in ['  function baueSeiteBaum(wurzel) {',
@@ -733,10 +746,12 @@ class ProjectionTests(unittest.TestCase):
             args = [runtime]
             if Path(runtime).name == "deno":
                 args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
-            result = subprocess.run(args + ["tests/recovery_regressions.mjs", str(target)], cwd=BETA,
-                                    capture_output=True, text=True, timeout=120)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            print(result.stdout.strip())
+            for script in ["tests/recovery_regressions.mjs", "tests/regional_response.mjs"]:
+                with self.subTest(script=script):
+                    result = subprocess.run(args + [script, str(target)], cwd=BETA,
+                                            capture_output=True, text=True, timeout=120)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    print(result.stdout.strip())
 
 
 class CryptoContractTests(unittest.TestCase):

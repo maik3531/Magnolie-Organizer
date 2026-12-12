@@ -11017,3 +11017,32 @@ msgstr "Rozsah platnosti kalendáře"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Pro použití regionálních svátků vyberte region nebo rozsah platnosti kalendáře."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Importované kalendáře školních prázdnin"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "Vyberte pouze kalendáře obsahující výhradně školní prázdniny. Všechny připomínky z těchto kalendářů jsou vypnuté; jejich záznamy zůstávají viditelné. Kalendáře se smíšeným obsahem nevybírejte."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Zatím nejsou k dispozici žádné zdroje importovaných kalendářů."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Příliš mnoho zdrojů kalendářů školních prázdnin."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Soubor kalendáře školních prázdnin (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Zdroj kalendáře školních prázdnin nelze jednoznačně určit."

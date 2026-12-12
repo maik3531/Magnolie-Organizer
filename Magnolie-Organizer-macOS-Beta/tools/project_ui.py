@@ -138,11 +138,12 @@ def apply_occurrence_identity(source, snapshot):
     marker = "/*PORT_OCCURRENCE_HELPER*/"
     if (patch.get("schema") != 1 or digest(patch["before"].encode()) != patch["sha256"] or
             digest(patch["mainBefore"].encode()) != patch["mainSHA256"] or
-            patch["after"].count(marker) != 1):
+            patch["after"].count(marker) != 1 or patch["mainAfter"].count(marker) != 1):
         raise ValueError("Occurrence identity patch manifest changed")
     after = patch["after"].replace(marker, snapshot["port-adapters/occurrence-identity.js"].decode())
     if patch["mainBefore"] in source:
-        return replace_once(source, patch["mainBefore"], after + "/*PORT_OCCURRENCE_MAIN_SOURCE*/\n")
+        main_after = patch["mainAfter"].replace(marker, snapshot["port-adapters/occurrence-identity.js"].decode())
+        return replace_once(source, patch["mainBefore"], main_after + "/*PORT_OCCURRENCE_MAIN_SOURCE*/\n")
     return replace_once(source, patch["before"], after)
 
 
@@ -387,6 +388,7 @@ def project(snapshot, target):
     impReihe.append(
       archivImport,
       knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
+      knopf(_("School holiday calendar file (.ics/.vcs/.lcs) …"), "", starteSchulferienImport),
       knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
     if (registerAktiv("adressen")) impReihe.append(
       knopf("Evolution", "", () => starteImport("lokal", false, "evolution")),
@@ -411,6 +413,7 @@ def project(snapshot, target):
     impReihe.append(
       archivImport,
       knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
+      knopf(_("School holiday calendar file (.ics/.vcs/.lcs) …"), "", starteSchulferienImport),
       knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
     if (registerAktiv("adressen")) impReihe.append(
       knopf(_("Claws Mail XML (.xml) …"), "", () => starteImport("claws")),
@@ -611,7 +614,7 @@ def project(snapshot, target):
     text = replace_once(text, '  function baueNextcloudKonto(wurzel) {',
                         '  function baueNextcloudKonto(wurzel) {\n'
                         '    baueNextcloudKontoDesktop(wurzel);\n'
-                        '    window.MacBeta.accountControls(briefkastenStand, () => Bruecke.sende({ cmd: "baum_briefkasten_status" }));\n'
+                         '    window.MacBeta.accountControls(briefkastenStand, () => Bruecke.sende({ cmd: "baum_briefkasten_status" }), request => Bruecke.sende(request));\n'
                         '  }\n  function baueNextcloudKontoDesktop(wurzel) {')
     # Native time-zone management/refresh is not implemented by the Beta.
     # Keep imported preferences intact without sending unsupported MCP requests.
@@ -643,17 +646,135 @@ def project(snapshot, target):
     matching = [value for value in regional_candidates if value in text]
     if len(matching) != 1:
         raise ValueError("Canonical UI anchor changed; review the regional projection.")
-    text = replace_once(text, matching[0], '''    const speichern = knopf(_("Save"), "", () => {
-      if (!Bruecke.vorhanden || speichern.disabled) return;
-      speichern.disabled = true;
+    # Reserve the regional operation across modal rebuilds and the native ACK.
+    text = replace_once(text, "  function baueSeiteRegional(wurzel) {", '''  let macRegionalPending = null;
+  function macRegionalWaitForReply(beenden = false, saveRequested = false) {
+    const operation = macRegionalPending;
+    if (!operation?.sent) return false;
+    operation.resumeSave ||= saveRequested || beenden || beendenGewuenscht ||
+      wartenderSpeicherText !== null || wartendeSpeicherAktionen.length > 0 || speicherTimer !== null;
+    if (beenden) beendenGewuenscht = true;
+    clearTimeout(speicherTimer); speicherTimer = null;
+    setzeSpeicherStatus(_("Saving …"), false);
+    return true;
+  }
+  function macRegionalRelease(operation) {
+    if (macRegionalPending !== operation) return;
+    macRegionalPending = null;
+    const button = document.getElementById("regional-speichern");
+    if (button) button.disabled = !Bruecke.vorhanden || gesperrt;
+  }
+  function baueSeiteRegional(wurzel) {
+    if (macRegionalPending && !macRegionalPending.sent &&
+        (macRegionalPending.book !== DATEN || gesperrt)) macRegionalRelease(macRegionalPending);''')
+    # A missing regional receipt also fences ordinary saves and close-ready:
+    # Swift may already have committed a zone the renderer has not learned yet.
+    # Keep edits in the current model, then serialize them again after the reply.
+    text = replace_once(text, "  function speichereJetzt(beenden = false) {", '''  function speichereJetzt(beenden = false) {
+    if (macRegionalWaitForReply(beenden, true)) {
+      if (initialisiert && antwortErhalten && !gesperrt && DATEN === macRegionalPending.book) {
+        try { sichereNotizSnapshot(); }
+        catch (error) { speicherFehlgeschlagen(String(error || "")); }
+        clearTimeout(speicherTimer); speicherTimer = null;
+      }
+      return;
+    }''')
+    text = replace_once(text, "  function pumpeSpeichern() {", '''  function pumpeSpeichern() {
+    if (macRegionalWaitForReply()) return;''')
+    text = replace_once(text, '''        if (laufenderSpeicher || wartenderSpeicherText !== null || speicherTimer !== null) {
+          wartendeSpeicherAktionen.unshift(...aktionen.slice(index));''',
+                        '''        if (macRegionalPending?.sent || laufenderSpeicher || wartenderSpeicherText !== null || speicherTimer !== null) {
+          wartendeSpeicherAktionen.unshift(...aktionen.slice(index));''')
+    text = replace_once(text, '''    if (beendenGewuenscht && Bruecke.vorhanden && !laufenderSpeicher && wartenderSpeicherText === null) {
+      Bruecke.sende({ cmd: "beenden_bereit" });''',
+                        '''    if (macRegionalWaitForReply()) return;
+    if (beendenGewuenscht && Bruecke.vorhanden && !laufenderSpeicher && wartenderSpeicherText === null) {
+      Bruecke.sende({ cmd: "beenden_bereit" });''')
+    text = replace_once(text, matching[0], '''    const speichern = knopf(_("Save"), "", async () => {
+      if (!Bruecke.vorhanden || speichern.disabled || macRegionalPending || gesperrt) return;
       const regional = { language: sprache.value, formatLocale: format.value.trim(),
         hourCycle: stunden.value, firstDayOfWeek: wochenanfang.value, weekRule: "iso",
         temperatureUnit: temperatur.value, timeZone: zone.value.trim(),
         homeCountry: isoLand(heimatland.value, "DE") };
-      nachDauerhaftemSpeichern(() => {
-        if (!Bruecke.sende({ cmd: "regional_einstellungen", regional })) speichern.disabled = false;
-      }, () => { speichern.disabled = false; });
+      const operation = { book: DATEN, sent: false, requestId: crypto.randomUUID(), regional };
+      macRegionalPending = operation;
+      speichern.disabled = true;
+      const failure = () => {
+        if (macRegionalPending !== operation || operation.sent) return;
+        macRegionalRelease(operation);
+        zettel(_("The regional settings could not be saved."));
+      };
+      const dispatch = () => {
+        if (macRegionalPending !== operation) return;
+        if (DATEN !== operation.book || gesperrt) {
+          macRegionalRelease(operation);
+          return;
+        }
+        operation.sent = true;
+        try {
+          if (!Bruecke.sende({ cmd: "regional_einstellungen", requestId: operation.requestId, regional })) {
+            operation.sent = false;
+            failure();
+          }
+        } catch {
+          operation.sent = false;
+          failure();
+        }
+      };
+      if (regional.timeZone !== DATEN.einstellungen.regional.timeZone) {
+        try {
+          await mitGeschlossenenEinstellungen(async () => {
+            await sichereZeitzonenVerankerung(new AbortController().signal);
+            dispatch();
+          });
+        } catch { failure(); }
+        return;
+      }
+      nachDauerhaftemSpeichern(dispatch, failure);
     });''')
+    text = replace_once(text, '''    speichern.id = "regional-speichern";
+    if (!Bruecke.vorhanden) speichern.disabled = true;''',
+                        '''    speichern.id = "regional-speichern";
+    if (!Bruecke.vorhanden || macRegionalPending || gesperrt) speichern.disabled = true;''')
+    text = replace_once(text, '''    regionalErgebnis(nutzlast) {
+      if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "regionalErgebnis"); return; }
+      nutzlast = nutzlast || {};
+      if (!nutzlast.ok) { zettel(nutzlast.fehler || _("The regional settings could not be saved.")); return; }
+      wendeRegionaleEinstellungenDatenAn(nutzlast.regional || {});
+      planeSpeichern();
+      zeichneAlles();
+      if (einstSeite === "regional") baueEinstellungen();
+      zettel(_("Regional settings saved. Restart the Organizer to apply them completely."));
+    },''', '''    regionalErgebnis(nutzlast) {
+      const operation = macRegionalPending;
+      if (!operation || !operation.sent || !nutzlast ||
+          nutzlast.requestId !== operation.requestId ||
+          (nutzlast.ok !== true && nutzlast.ok !== false) ||
+          (nutzlast.cmd !== undefined && nutzlast.cmd !== "regional_einstellungen")) return false;
+      // Success must confirm the complete requested value set. An incomplete,
+      // stale or malformed answer cannot release an unconfirmed native write.
+      if (nutzlast.ok === true) {
+        const values = nutzlast.regional;
+        if (!values || typeof values !== "object" || Array.isArray(values) ||
+            Object.keys(values).length !== Object.keys(operation.regional).length ||
+            Object.entries(operation.regional).some(([key, value]) =>
+              !Object.prototype.hasOwnProperty.call(values, key) || values[key] !== value)) return false;
+      }
+      macRegionalRelease(operation);
+      if (DATEN !== operation.book || gesperrt) return false;
+      if (nutzlast.ok === false) {
+        zettel(nutzlast.fehler || _("The regional settings could not be saved."));
+        if (operation.resumeSave) speichereJetzt();
+        return true;
+      }
+      sichereNotizSnapshot();
+      wendeRegionaleEinstellungenDatenAn(nutzlast.regional);
+      if (operation.resumeSave) speichereJetzt(); else planeSpeichern();
+      zeichneAlles();
+      if (einstSeite === "regional") baueEinstellungen();
+      zettel(_("Regional settings saved. Restart the Organizer to apply them completely."));
+      return true;
+    },''')
     text = replace_once(text, '    { id: "ort", name: msgid("Country & holidays") },',
                         '    { id: "regional", name: msgid("Language and regional display") },\n'
                         '    { id: "ort", name: msgid("Country & holidays") },')
@@ -696,13 +817,20 @@ def project(snapshot, target):
     text = replace_once(text, "            App.importErgebnis(eingang, termineNormalisiert, pruefung); resolve();",
                         "            try { Promise.resolve(App.importErgebnis(eingang, termineNormalisiert, pruefung)).then(resolve, reject); }\n"
                         "            catch (error) { reject(error); }")
-    text = replace_once(text, "          }, () => { setupImportBeenden(); resolve(); }));",
+    text = replace_once(text, "          }, () => { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); resolve(); }));",
                         "          }, error => {\n"
+                        "            schulferienImportAnfragen.delete(nutzlast.schulferienToken);\n"
                         "            setupImportBeenden();\n"
                         "            if (macOSBetaFileImport?.committing) reject(error); else resolve();\n"
                         "          }));")
-    apply_file = "      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);"
+    apply_file = "      let ergebnis;\n      if (ferienRegeln) {"
+    if apply_file not in text:
+        apply_file = "      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);"
     text = replace_once(text, apply_file, "      macOSBetaFileImportWillApply();\n" + apply_file)
+    school_draft = '''        ergebnis = mitBaumKontaktEntwurf(entwurf,
+          () => wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung));'''
+    text = replace_once(text, school_draft, '''        ergebnis = macOSBetaCalendarImportDraft(entwurf, nutzlast,
+          () => wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung));''')
     text = replace_once(text, "      zettel(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {",
                         "      macOSBetaFileImportNotice(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {")
     calendar_import = snapshot[str((BETA / "Projection/system-calendar-import.js").relative_to(REPO))].decode()
@@ -799,7 +927,8 @@ def project(snapshot, target):
         meldeErinnerung(aufgabe ? _("Task reminder") : _("Appointment reminder"), titel);
       }
     };''')
-    reminder = replace_once(reminder, "      const zeitpunkt = terminZeitpunkt(t);",
+    reminder = replace_once(reminder, "      if (schulferienAusgeschlossen(t)) continue;\n      const zeitpunkt = terminZeitpunkt(t);",
+                            "      if (schulferienAusgeschlossen(t)) continue;\n"
                             "      absoluteMeldungen(t, false);\n      const zeitpunkt = terminZeitpunkt(t);")
     reminder = replace_once(reminder, "      if (!tage || t.standardErinnerung !== false) {",
                             "      if (t.nativeCalendarImport?.version === 1 ? t.standardErinnerung !== false : !tage || t.standardErinnerung !== false) {")
@@ -838,17 +967,27 @@ def project(snapshot, target):
     # No automatic deletion of tombstones/trash in a port without a recovery journal.
     text = replace_once(text, "      raeumeTombstonesAuf();\n      const papierkorbBereinigt = raeumePapierkorbAuf();",
                         "      const papierkorbBereinigt = false;")
-    merge_calls = [
-        '      const { teile, doppelt, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);',
-        '      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);']
-    merge_call = next((call for call in merge_calls if call + '\n      if (changed) {' in text), None)
-    if merge_call is None:
-        raise ValueError("Canonical calendar merge anchor changed")
-    text = replace_once(text, merge_call + '\n      if (changed) {',
-                        '      const calendarMetadata = window.MacBeta.calendarMetadata(DATEN, nutzlast, false);\n' +
-                        merge_call + '\n' +
-                        '      if (calendarMetadata) window.MacBeta.calendarMetadata(DATEN, nutzlast, true);\n'
-                        '      if (changed || calendarMetadata) {')
+    school_merge = '      const { teile, doppelt, counts, changed } = ergebnis;\n      if (changed || ferienRegeln) {'
+    if school_merge in text:
+        before_rules = '      let ergebnis;\n      if (ferienRegeln) {'
+        text = replace_once(text, before_rules,
+                            '      const calendarMetadata = window.MacBeta.calendarMetadata(DATEN, nutzlast, false);\n' + before_rules)
+        text = replace_once(text, school_merge,
+                            '      const { teile, doppelt, counts, changed } = ergebnis;\n'
+                            '      if (calendarMetadata) window.MacBeta.calendarMetadata(DATEN, nutzlast, true);\n'
+                            '      if (changed || ferienRegeln || calendarMetadata) {')
+    else:
+        merge_calls = [
+            '      const { teile, doppelt, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);',
+            '      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);']
+        merge_call = next((call for call in merge_calls if call + '\n      if (changed) {' in text), None)
+        if merge_call is None:
+            raise ValueError("Canonical calendar merge anchor changed")
+        text = replace_once(text, merge_call + '\n      if (changed) {',
+                            '      const calendarMetadata = window.MacBeta.calendarMetadata(DATEN, nutzlast, false);\n' +
+                            merge_call + '\n' +
+                            '      if (calendarMetadata) window.MacBeta.calendarMetadata(DATEN, nutzlast, true);\n'
+                            '      if (changed || calendarMetadata) {')
     # Reuse canonical offline phone metadata; never guess native country prefixes.
     text = replace_once(text, '  function oeffneSozial(eintrag) {\n    if (!Bruecke.vorhanden) return nurImProgramm();',
                         '  function oeffneSozial(eintrag) {\n    if (!Bruecke.vorhanden) return nurImProgramm();\n'

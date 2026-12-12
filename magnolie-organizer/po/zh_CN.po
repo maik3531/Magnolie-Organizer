@@ -10512,3 +10512,32 @@ msgstr "日历适用范围"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "请选择地区或日历适用范围，以应用地区节假日。"
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "已导入的学校假期日历"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "请仅选择只包含学校假期的日历。这些日历的所有提醒均已禁用，但条目仍然可见。请勿选择包含混合内容的日历。"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "尚无可用的已导入日历来源。"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "学校假期日历来源过多。"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "学校假期日历文件 (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "无法明确识别学校假期日历的来源。"

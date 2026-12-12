@@ -1,0 +1,4014 @@
+{
+  "schemaVersion": 1,
+  "issue": 161,
+  "description": "Synthetic input/output examples for explicit school-holiday calendar source selection. No real account identifiers, personal data or provider-authority inference.",
+  "contract": {
+    "setting": "einstellungen.erinnerung.schulferienQuellen",
+    "sourceFieldsInOrder": [
+      "icsQuelleId",
+      "syncKalenderUid",
+      "kalenderQuelle.id"
+    ],
+    "selection": "Skip missing values, null and the empty string. The first other value must be a valid string; an invalid first value blocks lower-priority aliases.",
+    "id": "1..2048 UTF-16 code units; no U+0000..U+001F or U+007F. Preserve whitespace, case and Unicode composition exactly.",
+    "rules": "Only the first 256 raw array entries are considered. Keep valid {feld,id} pairs, remove exact duplicates preserving first occurrence, and discard other fields.",
+    "meaning": "A matching explicit rule silences appointments from that selected pure school-holiday source. Titles, categories, provider labels and untrusted event flags do not create a rule.",
+    "nonGoals": [
+      "Automatic classification of unknown or mixed calendars",
+      "Period grouping",
+      "Once-per-period delivery",
+      "Native notification delivery"
+    ]
+  },
+  "sourceCases": [
+    {
+      "name": "missing identity",
+      "item": {},
+      "expectedSource": null
+    },
+    {
+      "name": "null item",
+      "item": null,
+      "expectedSource": null
+    },
+    {
+      "name": "array item",
+      "item": [],
+      "expectedSource": null
+    },
+    {
+      "name": "ICS identity",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "ics:school-calendar"
+      }
+    },
+    {
+      "name": "sync identity without ICS identity",
+      "item": {
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": {
+        "feld": "syncKalenderUid",
+        "id": "system-calendar"
+      }
+    },
+    {
+      "name": "calendar identity without earlier fields",
+      "item": {
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": {
+        "feld": "kalenderQuelle.id",
+        "id": "calendar-source"
+      }
+    },
+    {
+      "name": "empty earlier fields allow calendar identity",
+      "item": {
+        "icsQuelleId": "",
+        "syncKalenderUid": "",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": {
+        "feld": "kalenderQuelle.id",
+        "id": "calendar-source"
+      }
+    },
+    {
+      "name": "null earlier fields allow sync identity",
+      "item": {
+        "icsQuelleId": null,
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": {
+        "feld": "syncKalenderUid",
+        "id": "system-calendar"
+      }
+    },
+    {
+      "name": "ICS takes precedence over conflicting valid identities",
+      "item": {
+        "icsQuelleId": "ics:school-calendar",
+        "syncKalenderUid": "system-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "ics:school-calendar"
+      }
+    },
+    {
+      "name": "sync takes precedence over calendar identity",
+      "item": {
+        "icsQuelleId": "",
+        "syncKalenderUid": "system-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": {
+        "feld": "syncKalenderUid",
+        "id": "system-calendar"
+      }
+    },
+    {
+      "name": "invalid first identity type number blocks fallback",
+      "item": {
+        "icsQuelleId": 9,
+        "syncKalenderUid": "system-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "invalid first identity type zero blocks fallback",
+      "item": {
+        "icsQuelleId": 0,
+        "syncKalenderUid": "system-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "invalid first identity type false blocks fallback",
+      "item": {
+        "icsQuelleId": false,
+        "syncKalenderUid": "system-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "invalid first identity type true blocks fallback",
+      "item": {
+        "icsQuelleId": true,
+        "syncKalenderUid": "system-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "invalid first identity type array blocks fallback",
+      "item": {
+        "icsQuelleId": [],
+        "syncKalenderUid": "system-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "invalid first identity type object blocks fallback",
+      "item": {
+        "icsQuelleId": {
+          "id": "ics:school-calendar"
+        },
+        "syncKalenderUid": "system-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "invalid sync identity type blocks calendar fallback",
+      "item": {
+        "syncKalenderUid": false,
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "C0 newline in first identity blocks fallback",
+      "item": {
+        "icsQuelleId": "ics:school\ncalendar",
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "C0 tab in first identity blocks fallback",
+      "item": {
+        "icsQuelleId": "\tics:school-calendar",
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "C0 NUL in first identity blocks fallback",
+      "item": {
+        "icsQuelleId": "ics:school\u0000calendar",
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "C0 unit separator blocks fallback",
+      "item": {
+        "icsQuelleId": "ics:school\u001fcalendar",
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "DEL in first identity blocks fallback",
+      "item": {
+        "icsQuelleId": "ics:schoolcalendar",
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "C1 character remains exact",
+      "item": {
+        "icsQuelleId": "ics:schoolcalendar"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "ics:schoolcalendar"
+      }
+    },
+    {
+      "name": "surrounding spaces remain part of identity",
+      "item": {
+        "icsQuelleId": " ics:school-calendar "
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": " ics:school-calendar "
+      }
+    },
+    {
+      "name": "spaces-only identity is a nonempty exact string",
+      "item": {
+        "icsQuelleId": "  "
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "  "
+      }
+    },
+    {
+      "name": "string zero is valid",
+      "item": {
+        "icsQuelleId": "0"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "0"
+      }
+    },
+    {
+      "name": "composed Unicode identity stays composed",
+      "item": {
+        "icsQuelleId": "ics:Férien"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "ics:Férien"
+      }
+    },
+    {
+      "name": "decomposed Unicode identity stays decomposed",
+      "item": {
+        "icsQuelleId": "ics:Férien"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "ics:Férien"
+      }
+    },
+    {
+      "name": "punctuation is not a delimiter for identity",
+      "item": {
+        "icsQuelleId": "ics:[\"a\", \"b\"]|region:DE-BW"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "ics:[\"a\", \"b\"]|region:DE-BW"
+      }
+    },
+    {
+      "name": "zero width Unicode character remains exact",
+      "item": {
+        "icsQuelleId": "ics:school​calendar"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "ics:school​calendar"
+      }
+    },
+    {
+      "name": "ASCII identity at 2048 UTF-16 units",
+      "item": {
+        "icsQuelleId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "ASCII identity above 2048 UTF-16 units blocks fallback",
+      "item": {
+        "icsQuelleId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "astral identity at 2048 UTF-16 units",
+      "item": {
+        "icsQuelleId": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+      }
+    },
+    {
+      "name": "astral identity above 2048 UTF-16 units blocks fallback",
+      "item": {
+        "icsQuelleId": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱",
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "mixed BMP and astral identity at limit",
+      "item": {
+        "icsQuelleId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🌱"
+      },
+      "expectedSource": {
+        "feld": "icsQuelleId",
+        "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🌱"
+      }
+    },
+    {
+      "name": "mixed BMP and astral identity above limit blocks fallback",
+      "item": {
+        "icsQuelleId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🌱",
+        "syncKalenderUid": "system-calendar"
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "null calendar source has no identity",
+      "item": {
+        "kalenderQuelle": null
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "calendar label has no identity",
+      "item": {
+        "kalenderQuelle": {
+          "name": "School holidays",
+          "anbieter": "OpenHolidays"
+        }
+      },
+      "expectedSource": null
+    },
+    {
+      "name": "calendar source string is not an identity object",
+      "item": {
+        "kalenderQuelle": "calendar-source"
+      },
+      "expectedSource": null
+    }
+  ],
+  "matchCases": [
+    {
+      "name": "explicit ICS calendar match",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "explicit system calendar match",
+      "item": {
+        "syncKalenderUid": "system-calendar"
+      },
+      "rules": [
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "explicit fallback calendar match",
+      "item": {
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "rules": [
+        {
+          "feld": "kalenderQuelle.id",
+          "id": "calendar-source"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "same title in private calendar keeps reminders",
+      "item": {
+        "icsQuelleId": "ics:private",
+        "titel": "Sommerferien",
+        "kategorien": "School"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "unknown mixed calendar is not classified from category",
+      "item": {
+        "icsQuelleId": "ics:mixed",
+        "kategorien": "School",
+        "icsRoundtrip": [
+          "CATEGORIES:School"
+        ]
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "title and provider label alone do not classify",
+      "item": {
+        "titel": "Sommerferien",
+        "kalenderQuelle": {
+          "name": "School holidays",
+          "anbieter": "OpenHolidays"
+        }
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "explicit calendar policy does not depend on title or event time",
+      "item": {
+        "icsQuelleId": "ics:school-calendar",
+        "titel": "Provider information",
+        "datum": "2027-01-05",
+        "zeit": "12:00"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "same identity text in another field is distinct",
+      "item": {
+        "icsQuelleId": "shared-id"
+      },
+      "rules": [
+        {
+          "feld": "syncKalenderUid",
+          "id": "shared-id"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "lower priority sync alias cannot match",
+      "item": {
+        "icsQuelleId": "ics:private",
+        "syncKalenderUid": "system-calendar"
+      },
+      "rules": [
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "lower priority calendar alias cannot match",
+      "item": {
+        "syncKalenderUid": "private-calendar",
+        "kalenderQuelle": {
+          "id": "calendar-source"
+        }
+      },
+      "rules": [
+        {
+          "feld": "kalenderQuelle.id",
+          "id": "calendar-source"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "same text in lower priority field still cannot match",
+      "item": {
+        "icsQuelleId": "shared-id",
+        "syncKalenderUid": "shared-id"
+      },
+      "rules": [
+        {
+          "feld": "syncKalenderUid",
+          "id": "shared-id"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "matching first identity wins despite other values",
+      "item": {
+        "icsQuelleId": "ics:school-calendar",
+        "syncKalenderUid": "private-calendar",
+        "kalenderQuelle": {
+          "id": "another-calendar"
+        }
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "invalid high priority type cannot use matching fallback",
+      "item": {
+        "icsQuelleId": false,
+        "syncKalenderUid": "system-calendar"
+      },
+      "rules": [
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "oversize high priority identity cannot use matching fallback",
+      "item": {
+        "icsQuelleId": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱",
+        "syncKalenderUid": "system-calendar"
+      },
+      "rules": [
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "control-bearing high priority identity cannot use matching fallback",
+      "item": {
+        "icsQuelleId": "invalid\nsource",
+        "syncKalenderUid": "system-calendar"
+      },
+      "rules": [
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "whitespace is not trimmed when matching",
+      "item": {
+        "icsQuelleId": " ics:school-calendar "
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "exact whitespace identity can match",
+      "item": {
+        "icsQuelleId": "  "
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "  "
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "case is not folded",
+      "item": {
+        "icsQuelleId": "ICS:school-calendar"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "canonically equivalent Unicode identities remain separate",
+      "item": {
+        "icsQuelleId": "ics:Férien"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:Férien"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "exact decomposed Unicode identity matches",
+      "item": {
+        "icsQuelleId": "ics:Férien"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:Férien"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "separate region source remains independent",
+      "item": {
+        "icsQuelleId": "ics:school:DE-BY"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school:DE-BW"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "source prefix is not a match",
+      "item": {
+        "icsQuelleId": "ics:school-calendar:other"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "historical syncQuellen alias is not current identity",
+      "item": {
+        "icsQuelleId": "ics:private",
+        "syncQuellen": {
+          "ics:school-calendar": {
+            "id": "event-1"
+          }
+        }
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "untrusted per-event flag is not an explicit rule",
+      "item": {
+        "icsQuelleId": "ics:school-calendar",
+        "schoolHoliday": true,
+        "kalenderQuelle": {
+          "art": "school-holiday"
+        }
+      },
+      "rules": [],
+      "expectedMatch": false
+    },
+    {
+      "name": "untrusted per-event embedded rules are not settings",
+      "item": {
+        "icsQuelleId": "ics:school-calendar",
+        "schulferienQuellen": [
+          {
+            "feld": "icsQuelleId",
+            "id": "ics:school-calendar"
+          }
+        ]
+      },
+      "rules": [],
+      "expectedMatch": false
+    },
+    {
+      "name": "duplicate rules do not change decision",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "unknown rule field is invalid",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": [
+        {
+          "feld": "sourceId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "rule field name is exact",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": [
+        {
+          "feld": "icsquelleid",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "nonstring rule ID is invalid",
+      "item": {
+        "icsQuelleId": "9"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": 9
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "missing rule ID is invalid",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "nonarray rules are ignored",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": {
+        "feld": "icsQuelleId",
+        "id": "ics:school-calendar"
+      },
+      "expectedMatch": false
+    },
+    {
+      "name": "null rules are ignored",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": null,
+      "expectedMatch": false
+    },
+    {
+      "name": "rule at raw position 256 is considered",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "rule at raw position 257 is ignored",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "duplicates before position 257 do not extend scan window",
+      "item": {
+        "icsQuelleId": "ics:school-calendar"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "unrelated"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ],
+      "expectedMatch": false
+    },
+    {
+      "name": "astral rule at UTF-16 limit matches",
+      "item": {
+        "icsQuelleId": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+        }
+      ],
+      "expectedMatch": true
+    },
+    {
+      "name": "astral rule above UTF-16 limit is invalid",
+      "item": {
+        "icsQuelleId": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+      },
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+        }
+      ],
+      "expectedMatch": false
+    }
+  ],
+  "normalizationCases": [
+    {
+      "name": "missing rules represented by null",
+      "rules": null,
+      "expectedRules": []
+    },
+    {
+      "name": "object is not a rule list",
+      "rules": {
+        "feld": "icsQuelleId",
+        "id": "ics:school-calendar"
+      },
+      "expectedRules": []
+    },
+    {
+      "name": "empty list",
+      "rules": [],
+      "expectedRules": []
+    },
+    {
+      "name": "exact duplicate removal preserves order",
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "kalenderQuelle.id",
+          "id": "calendar-source"
+        },
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        }
+      ],
+      "expectedRules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        },
+        {
+          "feld": "kalenderQuelle.id",
+          "id": "calendar-source"
+        }
+      ]
+    },
+    {
+      "name": "same ID text under distinct fields is not duplicate",
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "same"
+        },
+        {
+          "feld": "syncKalenderUid",
+          "id": "same"
+        }
+      ],
+      "expectedRules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "same"
+        },
+        {
+          "feld": "syncKalenderUid",
+          "id": "same"
+        }
+      ]
+    },
+    {
+      "name": "unknown fields and invalid types are dropped",
+      "rules": [
+        null,
+        [],
+        false,
+        {
+          "id": "x"
+        },
+        {
+          "feld": "icsQuelleId"
+        },
+        {
+          "feld": "unknown",
+          "id": "x"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": ""
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": null
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": 1
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": false
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": []
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": {}
+        }
+      ],
+      "expectedRules": []
+    },
+    {
+      "name": "rule metadata is not copied into normalized policy",
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar",
+          "name": "Synthetic source",
+          "confirmed": true,
+          "art": "school-holiday"
+        }
+      ],
+      "expectedRules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ]
+    },
+    {
+      "name": "C0 and DEL rule IDs are invalid",
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "a\u0000b"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "a\tb"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "a\nb"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "a\u001fb"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ab"
+        }
+      ],
+      "expectedRules": []
+    },
+    {
+      "name": "no trimming case folding or Unicode normalization",
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "id"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": " id "
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ID"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "Férien"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "Férien"
+        }
+      ],
+      "expectedRules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "id"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": " id "
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ID"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "Férien"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "Férien"
+        }
+      ]
+    },
+    {
+      "name": "ASCII ID length boundary",
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "expectedRules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "astral ID uses UTF-16 units",
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+        }
+      ],
+      "expectedRules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱🌱"
+        }
+      ]
+    },
+    {
+      "name": "first 256 raw entries only",
+      "rules": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        }
+      ],
+      "expectedRules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ]
+    },
+    {
+      "name": "duplicate entries do not extend raw input limit",
+      "rules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        },
+        {
+          "feld": "syncKalenderUid",
+          "id": "system-calendar"
+        }
+      ],
+      "expectedRules": [
+        {
+          "feld": "icsQuelleId",
+          "id": "ics:school-calendar"
+        }
+      ]
+    }
+  ]
+}

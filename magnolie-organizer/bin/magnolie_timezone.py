@@ -73,8 +73,8 @@ def system_zone():
     return None
 
 
-def detect(settings, sources, now=None):
-    """Never invokes a sensor/network/phone source unless automatic mode is enabled."""
+def detect(settings, sources, now=None, *, read_current_phone=None):
+    """Only automatic mode reads sources. The native phone reader returns a live, correlated observation."""
     now = int(time.time() * 1000) if now is None else now
     mode = settings.get('timeZoneManagement', 'off')
     manual = zone_id(settings.get('timeZoneManual', settings.get('timeZone', 'system')), system=True)
@@ -86,13 +86,22 @@ def detect(settings, sources, now=None):
     preference = settings.get('timeZoneDetection', 'auto')
     order = ('phone', 'gps', 'ip', 'system') if preference == 'auto' else (preference,)
     for name in order:
-        if name not in ('phone', 'gps', 'ip', 'system') or not callable(sources.get(name)):
+        current_phone = name == 'phone' and read_current_phone is not None
+        read = read_current_phone if current_phone else sources.get(name)
+        if name not in ('phone', 'gps', 'ip', 'system') or not callable(read):
             continue
         try:
-            value = sources[name]()
-            captured = value.get('captured_ms', now) if isinstance(value, dict) else now
-            if type(captured) is not int or not now - 300000 <= captured <= now + 30000:
-                continue
+            value = read()
+            if current_phone:
+                # The native reader already checked freshness, reader and rights.
+                # The phone's capture time is metadata, not our deadline.
+                captured = value.get('captured_ms') if isinstance(value, dict) else None
+                if type(captured) is not int or not 0 <= captured <= 253402300799999:
+                    continue
+            else:
+                captured = value.get('captured_ms', now) if isinstance(value, dict) else now
+                if type(captured) is not int or not now - 300000 <= captured <= now + 30000:
+                    continue
             zone = zone_id(value.get('zone') if isinstance(value, dict) else value, system=name == 'system')
             if zone:
                 return {'zone': zone, 'source': name, 'captured_ms': captured, 'fallback': False, 'automatic': True}

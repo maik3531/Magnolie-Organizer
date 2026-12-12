@@ -128,10 +128,23 @@ def test_automatic_native_dav_scope_and_original_read_never_use_interactive_cred
     finally: factory.close()
 
 
-def test_empty_native_approval_scope_does_not_touch_credentials_or_book():
+def test_empty_native_approval_scope_does_not_touch_credentials_or_book(tmp_path, monkeypatch):
     def forbidden(*args, **kwargs): pytest.fail('Empty default scope read credentials/book')
-    scope = NativeDavApprovalScope(forbidden, SimpleNamespace(read_snapshot=forbidden))
+    config = tmp_path / 'unused-account.json'
+    store = nc.NextcloudSettingsStore(str(config), SimpleNamespace(
+        lookup=forbidden, lookup_noninteractive=forbidden))
+    monkeypatch.setattr(store, 'load', forbidden)
+    monkeypatch.setattr(store, 'read_snapshot', forbidden)
+    monkeypatch.setattr(store, '_lookup_credential', forbidden)
+    scope = NativeDavApprovalScope(forbidden, store)
     assert scope.capture() == ()
+    assert not config.exists()
+
+
+def test_native_approval_scope_rejects_non_native_account_double():
+    def forbidden(*args, **kwargs): pytest.fail('Rejected double read credentials/book')
+    with pytest.raises(TypeError, match='contact_source_native_account_required'):
+        NativeDavApprovalScope(forbidden, SimpleNamespace(read_snapshot=forbidden))
 
 
 def test_unavailable_native_saved_book_revokes_before_any_credential_read(tmp_path, monkeypatch):
@@ -158,8 +171,10 @@ def test_native_read_only_account_status_is_quiet_and_reports_waiting_not_passwo
     monkeypatch.setattr(native, 'nextcloud_speicher', lambda: store)
     result = native.nextcloud_status(discover=False)
     if locked:
-        assert result['fehlerCode'] == 'secret_service_locked' and 'Waiting for account access' in result['fehler']
-        assert 'not stored' not in result['fehler']
+        assert result['zustand'] == 'fehler'
+        assert result['fehlerCode'] == 'secret_service_locked'
+        assert result['fehler'] == native._(
+            'Waiting for account access. Unlock the system keyring when convenient.')
     else:
         assert result['zustand'] == 'bereit' and result['kennwortVorhanden'] is True
 

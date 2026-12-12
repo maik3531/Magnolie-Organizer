@@ -5,8 +5,8 @@ This is a command inventory, **not a passed-feature count or a native validation
 Static literal calls are compared with the Windows typed contract. Computed command names
 and native-only menu actions need the separate feature matrix; absence here is not support.
 
-Frontend SHA-256: `8166790025d0ba8bf4495b73346ba42cbb6eac8dd98c918eea40ec696ef69b63`
-Windows contract SHA-256: `7d1245d48d7b378832cadf2291ee5eb23d59339d0a0fad87f77754ab97a07c51`
+Frontend SHA-256: `2dc6226f690c822d6bd6f533d08cd7e7c71c28ed0deb0306b785165b8808a1a7`
+Windows contract SHA-256: `e8d6c19d409e5e5a6ab86950ee9e08985d6ab55bc9030222f61d9494e67e7803`
 
 | Command | Shared frontend literal | Windows contract | macOS Beta scope |
 | --- | --- | --- | --- |
@@ -48,6 +48,8 @@ Windows contract SHA-256: `7d1245d48d7b378832cadf2291ee5eb23d59339d0a0fad87f7775
 | `cloud_sicherung_status` | yes | yes | UNSUPPORTED: negative Beta response |
 | `cloud_sicherung_test` | yes | yes | UNSUPPORTED: negative Beta response |
 | `contributor_pruefen` | yes | yes | UNSUPPORTED: negative Beta response |
+| `dav_originale_freigabe` | — | — | source: confirm server folder, choose one local directory with AppKit, or revoke its typed grant; installed dialog and transfer acceptance pending |
+| `dav_originale_freigaben_status` | — | — | source: read four current file WebDAV grants from Keychain without creating rights |
 | `debug_startphase` | yes | — | UNSUPPORTED: negative Beta response |
 | `drucken` | yes | yes | source: isolated JS-free print renderer and AppKit system print/PDF dialog; native acceptance pending |
 | `eds_status` | yes | yes | partial: passive native EventKit/Contacts discovery and field-sync capabilities; discovery itself grants no write authority |
@@ -198,6 +200,9 @@ Windows contract SHA-256: `7d1245d48d7b378832cadf2291ee5eb23d59339d0a0fad87f7775
 | `telefon_pairing_abbrechen` | yes | yes | UNSUPPORTED: negative Beta response |
 | `telefon_pairing_bestaetigen` | yes | yes | UNSUPPORTED: negative Beta response |
 | `telefon_pairing_oeffnen` | yes | yes | UNSUPPORTED: negative Beta response |
+| `telefon_personal_connection_prepare` | yes | yes | UNSUPPORTED: negative Beta response |
+| `telefon_personal_connection_reply` | yes | yes | UNSUPPORTED: negative Beta response |
+| `telefon_personal_connection_start` | yes | yes | UNSUPPORTED: negative Beta response |
 | `telefon_personal_sync_commit` | yes | yes | UNSUPPORTED: negative Beta response |
 | `telefon_sammlungsordner` | yes | — | UNSUPPORTED: negative Beta response |
 | `telefon_sms_benachrichtigen` | yes | yes | UNSUPPORTED: negative Beta response |
@@ -209,6 +214,9 @@ Windows contract SHA-256: `7d1245d48d7b378832cadf2291ee5eb23d59339d0a0fad87f7775
 | `telefon_videoziel_waehlen` | yes | — | UNSUPPORTED: negative Beta response |
 | `telefon_waehlen` | yes | yes | UNSUPPORTED: negative Beta response |
 | `telefon_webcam_aktion` | yes | — | UNSUPPORTED: negative Beta response |
+| `telefon_webcam_stand` | — | yes | UNSUPPORTED: negative Beta response |
+| `telefon_webcam_start` | — | yes | UNSUPPORTED: negative Beta response |
+| `telefon_webcam_stop` | — | yes | UNSUPPORTED: negative Beta response |
 | `thunderbird_einrichten` | — | yes | UNSUPPORTED: negative Beta response |
 | `tray_darstellung_test` | yes | yes | UNSUPPORTED: negative Beta response |
 | `tray_darstellung_test_ende` | yes | yes | UNSUPPORTED: negative Beta response |

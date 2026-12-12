@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:16.050Z" hostname="runnervmdxvd2" time="1.284">
+  <properties/>
+  <testcase name="publishedPythonOracleCasesHaveMatchingSemanticRecordsAndSourceProperties" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.017"/>
+  <testcase name="projectedOutputLimitsComponentCountAndCancellationAreAtomic" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.87"/>
+  <testcase name="dealiasedTaskUIDsRemainDistinctAcrossSourcesAndRejectSameSourceDuplicates" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.003"/>
+  <testcase name="unfoldingAndCalendarMetadataPreserveUnknownParametersAndNestedAlarms" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.0"/>
+  <testcase name="manySmallFoldsAccumulateWithoutLosingCharacters" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.02"/>
+  <testcase name="markedDetachedAnniversariesSurviveFileExportAndReimport" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.091"/>
+  <testcase name="absoluteTaskAlarmRetainsExplicitClassification" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.001"/>
+  <testcase name="aBadLaterComponentNeverReturnsAPrefixOrTreatsDuplicatesAsSuccess" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.22"/>
+  <testcase name="customFixedZonesResolveRFCOffsetsIncludingBeyondJavaZoneOffsetLimit" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.01"/>
+  <testcase name="durationUsesCalendarDaysAcrossDSTAndExactHoursSeparately" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.01"/>
+  <testcase name="customSeasonalZoneRejectsGapsChoosesFirstFoldAndKeepsUnboundedFuture" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.014"/>
+  <testcase name="CRLFLFAndMixedTerminatorsAndBOMHaveIdenticalRecordsWithoutBareCRAcceptance" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.006"/>
+  <testcase name="markedAnniversaryDoesNotOverrideRecurrenceDates" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.009"/>
+  <testcase name="rangeExceptionsRetainSourceBodiesAndMasterExclusionsWithoutExpandingEvents" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.002"/>
+  <testcase name="qualifiedTaskParentsAndStrictIdentityStayBoundToTheirOriginalSource" classname="io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

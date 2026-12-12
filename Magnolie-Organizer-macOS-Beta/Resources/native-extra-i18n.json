@@ -1,20 +1,24 @@
 {
   "ar": {
+    "Apply deletions in this direction": "تطبيق عمليات الحذف في هذا الاتجاه",
     "Undo": "تراجع",
     "Redo": "إعادة",
     "Clipboard write failed.": "تعذّرت الكتابة إلى الحافظة."
   },
   "be": {
+    "Apply deletions in this direction": "Ужываць выдаленні ў гэтым кірунку",
     "Undo": "Адмяніць",
     "Redo": "Паўтарыць",
     "Clipboard write failed.": "Не ўдалося запісаць у буфер абмену."
   },
   "cs": {
+    "Apply deletions in this direction": "Přenášet smazání v tomto směru",
     "Undo": "Zpět",
     "Redo": "Znovu",
     "Clipboard write failed.": "Zápis do schránky se nezdařil."
   },
   "da": {
+    "Apply deletions in this direction": "Overfør sletninger i denne retning",
     "Undo": "Fortryd",
     "Redo": "Gentag",
     "Clipboard write failed.": "Kunne ikke skrive til udklipsholderen."
@@ -23,6 +27,17 @@
     "Undo": "Rückgängig",
     "Redo": "Wiederholen",
     "Clipboard write failed.": "Schreiben in die Zwischenablage fehlgeschlagen.",
+    "Photo and video originals": "Foto- und Videooriginale",
+    "Upload to the DAV folder": "In den WebDAV-Ordner hochladen",
+    "Download from the DAV folder": "Aus dem WebDAV-Ordner herunterladen",
+    "Server folder": "Serverordner",
+    "Folder selected": "Ordner ausgewählt",
+    "Apply deletions in this direction": "Löschungen in dieser Richtung übernehmen",
+    "Folder access is unavailable.": "Der Ordnerzugriff ist nicht verfügbar.",
+    "Folder permissions can be set up here. Original file transfer is not available yet.": "Hier können Sie Ordner freigeben. Die Übertragung von Originaldateien ist noch nicht verfügbar.",
+    "Save the DAV account changes first.": "Speichern Sie zuerst die Änderungen am WebDAV-Konto.",
+    "Enter the server folder, or / for the account root.": "Geben Sie einen Serverordner ein, oder / für den Hauptordner des Kontos.",
+    "The DAV account operation failed.": "Die Aktion für das WebDAV-Konto ist fehlgeschlagen.",
     "This macOS version cannot safely preserve distinct Unicode JSON keys. The original file was not changed.": "Diese macOS-Ausgabe kann unterschiedliche Unicode-JSON-Schlüssel noch nicht sicher erhalten. Die Originaldatei wurde nicht geändert.",
     "iPhone screen mirroring": "iPhone-Bildschirm anzeigen",
     "iPhone pairing PIN": "PIN für die iPhone-Kopplung",
@@ -509,71 +524,85 @@
     "The saved book does not confirm this system synchronization; its journal was retained.": "Das gespeicherte Buch bestätigt diese Systemsynchronisation nicht; ihr Journal bleibt erhalten."
   },
   "es": {
+    "Apply deletions in this direction": "Propagar las eliminaciones en esta dirección",
     "Undo": "Deshacer",
     "Redo": "Rehacer",
     "Clipboard write failed.": "No se pudo escribir en el portapapeles."
   },
   "fr": {
+    "Apply deletions in this direction": "Répercuter les suppressions dans ce sens",
     "Undo": "Annuler",
     "Redo": "Rétablir",
     "Clipboard write failed.": "L’écriture dans le presse-papiers a échoué."
   },
   "hi": {
+    "Apply deletions in this direction": "इस दिशा में फ़ाइलों का हटाना भी सिंक करें",
     "Undo": "पूर्ववत करें",
     "Redo": "फिर से करें",
     "Clipboard write failed.": "क्लिपबोर्ड में लिखना विफल रहा।"
   },
   "hsb": {
+    "Apply deletions in this direction": "Zhašenja w tutym směru přewzać",
     "Undo": "Cofnyć",
     "Redo": "Wospjetować",
     "Clipboard write failed.": "Pisanje do mjezyskłada njeje so poradźiło."
   },
   "it": {
+    "Apply deletions in this direction": "Propaga le eliminazioni in questa direzione",
     "Undo": "Annulla",
     "Redo": "Ripristina",
     "Clipboard write failed.": "Scrittura negli appunti non riuscita."
   },
   "ja": {
+    "Apply deletions in this direction": "この方向に削除を反映する",
     "Undo": "取り消す",
     "Redo": "やり直す",
     "Clipboard write failed.": "クリップボードへの書き込みに失敗しました。"
   },
   "nb": {
+    "Apply deletions in this direction": "Overfør slettinger i denne retningen",
     "Undo": "Angre",
     "Redo": "Gjør om",
     "Clipboard write failed.": "Kunne ikke skrive til utklippstavlen."
   },
   "nl": {
+    "Apply deletions in this direction": "Verwijderingen in deze richting doorvoeren",
     "Undo": "Ongedaan maken",
     "Redo": "Opnieuw",
     "Clipboard write failed.": "Schrijven naar het klembord is mislukt."
   },
   "pl": {
+    "Apply deletions in this direction": "Przenoś usunięcia w tym kierunku",
     "Undo": "Cofnij",
     "Redo": "Ponów",
     "Clipboard write failed.": "Nie udało się zapisać do schowka."
   },
   "pt": {
+    "Apply deletions in this direction": "Propagar as eliminações nesta direção",
     "Undo": "Desfazer",
     "Redo": "Refazer",
     "Clipboard write failed.": "Falha ao escrever na área de transferência."
   },
   "ru": {
+    "Apply deletions in this direction": "Применять удаления в этом направлении",
     "Undo": "Отменить",
     "Redo": "Повторить",
     "Clipboard write failed.": "Не удалось записать в буфер обмена."
   },
   "tr": {
+    "Apply deletions in this direction": "Silme işlemlerini bu yönde uygula",
     "Undo": "Geri al",
     "Redo": "Yinele",
     "Clipboard write failed.": "Panoya yazılamadı."
   },
   "uk": {
+    "Apply deletions in this direction": "Застосовувати видалення в цьому напрямку",
     "Undo": "Скасувати",
     "Redo": "Повторити",
     "Clipboard write failed.": "Не вдалося записати до буфера обміну."
   },
   "zh-cn": {
+    "Apply deletions in this direction": "在此方向同步删除操作",
     "Undo": "撤销",
     "Redo": "重做",
     "Clipboard write failed.": "写入剪贴板失败。"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:46:48.794Z" hostname="runnervmdxvd2" time="0.053">
+  <properties/>
+  <testcase name="sharedCommandCannotEnableUnrelatedSocialPhoneMailOrProcessHandlers" classname="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" time="0.027"/>
+  <testcase name="unsavedUriAndMixedLocalOnlyBindingsDoNotBorrowOtherAttachmentsAuthority" classname="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" time="0.005"/>
+  <testcase name="failedHandoffIsNotReportedAsOpenedOrDownloaded" classname="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" time="0.001"/>
+  <testcase name="localOnlyUnknownAndDavAttachmentsRemainBlockedEvenWithHttps" classname="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" time="0.002"/>
+  <testcase name="schemesCredentialsInvalidPortsAndControlsCannotReachAndroid" classname="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" time="0.008"/>
+  <testcase name="exactSavedHttpsAttachmentPreservesAllEscapesQueryAndFragment" classname="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" time="0.0"/>
+  <testcase name="overlongUrlsAndUnboundedRequestIdentifiersAreRejected" classname="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" time="0.001"/>
+  <testcase name="ExplicitLocalHttpsAndPunycodeHostsNeedNoNetworkProbe" classname="io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

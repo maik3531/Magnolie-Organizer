@@ -1,0 +1,37 @@
+{
+  "stage": "calendar-detached-files-reimport",
+  "checks": [
+    {
+      "name": "actual second native export is reimported into an empty calendar book",
+      "detail": {
+        "variants": 6,
+        "appointments": 18,
+        "anniversaries": 0,
+        "file": "947-16b79c0f-round-2.ics",
+        "sourceSHA256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2"
+      }
+    },
+    {
+      "name": "detached instance identities and exceptions survive native book reopening",
+      "detail": true
+    },
+    {
+      "name": "original synthetic records restored with fresh sync authority and detached SAF documents removed",
+      "detail": {
+        "elapsedMs": 79505
+      }
+    }
+  ],
+  "passed": true,
+  "injector": "async",
+  "sdk": 34,
+  "model": "sdk_gphone64_x86_64",
+  "brand": "google",
+  "applicationId": "io.gitlab.maik3531.magnolieorganizer.tablet.beta",
+  "applicationLabel": "Magnolie Organizer Android Tablet Beta 2.0.30Beta",
+  "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "webview": "113.0.5672.136",
+  "startup": null,
+  "error": null,
+  "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd"
+}

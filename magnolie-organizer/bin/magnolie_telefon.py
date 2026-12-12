@@ -10,6 +10,7 @@ import importlib
 import secrets
 import io
 import json
+import math
 import os
 import re
 import socket
@@ -50,6 +51,7 @@ SECURE_FRAME_MAX = 1048576
 APPLICATION_MAX = 262144
 CONTROL_FIELDS = {"p", "type"}
 PAIR_COMMIT_MS = 10 * 60 * 1000
+IDENTIFIER_WINDOW_MS = 60_000
 CLOCK_SKEW_MS = 5 * 60 * 1000
 DAY_MS = 24 * 60 * 60 * 1000
 EVENT_RETENTION_MS = 7 * DAY_MS
@@ -252,6 +254,23 @@ def valid_uuid(value, version=None):
         return False
 
 
+def _pair_commit_clock():
+    # CLOCK_BOOTTIME includes suspend and survives a service restart. The
+    # kernel boot ID prevents reusing its values after a reboot.
+    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as source:
+        boot = source.read().strip()
+    return {"boot": boot, "started_ms": time.clock_gettime_ns(time.CLOCK_BOOTTIME) // 1_000_000}
+
+
+def _pair_commit_current(peer):
+    saved = peer.get("pending_clock")
+    if saved is None:
+        return peer.get("pending_expires_ms", 0) > now_ms()
+    current = _pair_commit_clock()
+    return (saved["boot"] == current["boot"]
+            and 0 <= current["started_ms"] - saved["started_ms"] < PAIR_COMMIT_MS)
+
+
 def hkdf(ikm, salt, info, length):
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -414,7 +433,6 @@ class PhoneStore:
             raise RuntimeError("Telefon-Gegenstellenliste ist beschaedigt.")
         if not isinstance(peers["items"], list) or len(peers["items"]) > 8:
             raise RuntimeError("Telefon-Gegenstellenliste ist beschaedigt.")
-        now = now_ms()
         result = []
         migrated = False
         for peer in peers["items"]:
@@ -460,7 +478,7 @@ class PhoneStore:
                     items["incoming_call_state"]["versions"] = [2]
                     migrated = True
             self._validate_peer(peer)
-            if peer["state"] != "pair_commit_pending" or peer["pending_expires_ms"] > now:
+            if peer["state"] != "pair_commit_pending" or _pair_commit_current(peer):
                 result.append(peer)
         if migrated or len(result) != len(peers["items"]):
             self.peers = result
@@ -534,6 +552,13 @@ class PhoneStore:
                 time_sync_contract.validate_settings(policy)
         pending = {"pending_transcript", "pending_phone_finish_proof",
                    "pending_desktop_finish_proof", "pending_expires_ms"}
+        if isinstance(peer, dict) and "pending_clock" in peer:
+            pending.add("pending_clock")
+            clock = peer["pending_clock"]
+            if (not isinstance(clock, dict) or set(clock) != {"boot", "started_ms"}
+                    or not valid_uuid(clock["boot"])
+                    or type(clock["started_ms"]) is not int or clock["started_ms"] < 0):
+                raise RuntimeError("Telefon-Gegenstellenliste ist beschaedigt.")
         if (not isinstance(peer, dict) or peer.get("state") not in {
                 "paired", "pair_commit_pending"}
                 or set(peer) != common | (pending if peer.get("state") ==
@@ -559,7 +584,7 @@ class PhoneStore:
                 or not isinstance(personal["last_report"], dict)):
             raise RuntimeError("Telefon-Gegenstellenliste ist beschaedigt.")
         unb64(peer["static_public"], 32)
-        validate_grants(peer["grants"])
+        validate_grants(peer["grants"], allow_initial=True)
         validate_grants(peer["local_grants"])
         if peer["capabilities"]:
             try:
@@ -3628,12 +3653,16 @@ class PhoneService:
                 not valid_uuid(payload.get('message_id'), 4) or
                 not valid_timestamp(payload.get('created_ms')) or not valid_timestamp(payload.get('expires_ms')) or
                 not 0 < payload['expires_ms'] - payload['created_ms'] <= 60_000 or
-                payload['created_ms'] > received + CLOCK_SKEW_MS or payload['expires_ms'] <= received or
                 len(canonical(payload)) > 4096):
             raise ValueError('invalid ephemeral webcam control')
         owner = getattr(self, '_native_webcam_owner', None)
         status, error = 'rejected', 'not_granted'
-        if (getattr(self, '_native_camera_built', False) and owner is not None and owner.belongs(peer, channel)):
+        # A legacy clock disagreement rejects this control, not the paired reader.
+        if payload['expires_ms'] <= received:
+            error = 'expired'
+        elif payload['created_ms'] > received + CLOCK_SKEW_MS:
+            error = 'invalid_schema'
+        elif getattr(self, '_native_camera_built', False) and owner is not None and owner.belongs(peer, channel):
             try:
                 owner.submit(payload['kind'], payload['body'])
                 status, error = 'accepted', 'none'
@@ -5629,7 +5658,7 @@ class PhoneService:
         now = time.monotonic()
         self.mcp_status_retired = {key: deadline for key, deadline in self.mcp_status_retired.items() if deadline > now}
         for key, result in list(self.mcp_status_results.items()):
-            if result["deadline"] <= now or result["expires_ms"] <= now_ms():
+            if result["deadline"] <= now:
                 self.mcp_status_results.pop(key, None)
 
     def read_device_status(self, peer_id, expected_fingerprint, include_identifiers=False, request_id=None, expected_revision=None, cancelled=None, time_zone=False):
@@ -5672,8 +5701,9 @@ class PhoneService:
                 result = entry["result"]
                 if not result:
                     raise ValueError("invalid_status_result")
-                self.mcp_status_results[request_id] = {**entry, "report": result["report"], "received_ms": result["received_ms"],
-                    "expires_ms": result["expires_ms"], "deadline": time.monotonic() + min(60000, max(0, result["expires_ms"] - now_ms())) / 1000}
+                if time.monotonic() >= result["deadline"]:
+                    raise PermissionError("device_status_expired")
+                self.mcp_status_results[request_id] = {**entry, **result}
                 return request_id
         finally:
             with self.lock:
@@ -5752,15 +5782,20 @@ class PhoneService:
                         (entry["peer"], entry["key"], entry["channel"]) != (peer["device_id"], peer["static_public"], channel)):
                     raise PermissionError
                 error = "expired"
+                received_at = time.monotonic()
                 now = now_ms()
-                if (time.monotonic() >= entry["deadline"] or payload["expires_ms"] <= now or
+                if (received_at >= entry["deadline"] or payload["expires_ms"] <= now or
                         payload["expires_ms"] - payload["created_ms"] > (60000 if entry["include"] else 300000)):
                     raise PermissionError
                 version = report.get("version", 3 if "app_version" in report else 2 if "sdk_int" in report else 1)
                 error = "invalid_schema"
                 if version != entry["version"] or not entry["include"] and "identifiers" in report:
                     raise PermissionError
-                entry["result"] = {"report": copy.deepcopy(report), "received_ms": now, "expires_ms": min(payload["expires_ms"], now + 60000)}
+                expires = min(payload["expires_ms"], now + 60000)
+                # The V1 envelope must be live at receipt. After that, handoff
+                # and consumption share the same local, non-renewable deadline.
+                entry["result"] = {"report": copy.deepcopy(report), "received_ms": now, "expires_ms": expires,
+                    "deadline": received_at + (expires - now) / 1000}
                 entry["event"].set()
                 channel.send({"type": "ack", "message_id": payload["message_id"], "status": "accepted", "error": "none"})
                 return True
@@ -5808,10 +5843,12 @@ class PhoneService:
                 self._purge_identifiers(peer_id)
                 body = device_status_request_body(request_id, versions, include_identifiers, identifier_mode=True)
                 created = now_ms()
-                self.identifier_requests[peer_id] = (request_id, channel, peer["static_public"], time.monotonic() + 60, include_identifiers)
+                self.identifier_requests[peer_id] = (request_id, channel, peer["static_public"],
+                    time.monotonic() + IDENTIFIER_WINDOW_MS / 1000, include_identifiers)
                 try:
                     channel.send({"type": "message", "v": 1, "message_id": str(uuid.uuid4()),
-                        "kind": "device_status.request", "created_ms": created, "expires_ms": created + 60000, "body": body})
+                        "kind": "device_status.request", "created_ms": created,
+                        "expires_ms": created + IDENTIFIER_WINDOW_MS, "body": body})
                 except Exception:
                     self._purge_identifiers(peer_id)
                     raise
@@ -5846,13 +5883,13 @@ class PhoneService:
             current = self.transient_identifiers.get(peer_id)
             status = payload.get("status", {})
             if (not peer or not current or peer_id not in self.connections or not self._identifiers_allowed(peer)
-                    or current[1] <= now_ms() or current[5] <= time.monotonic() or current[3] != peer["static_public"]
+                    or current[5] <= time.monotonic() or current[3] != peer["static_public"]
                     or current[4] is not self.connections.get(peer_id)):
                 self.transient_identifiers.pop(peer_id, None)
                 return dict(payload, status=without_device_identifiers(status))
             if current[1] != status.get("identifiers_expires_ms") or current[2] != status.get("request_id"):
                 return dict(payload, status=without_device_identifiers(status))
-            return dict(payload, status=dict(status, identifiers=current[0]))
+            return dict(payload, status=dict(status, identifiers=current[0], identifiers_window_ms=current[6]))
 
     def _receive_identifiers(self, peer, channel, payload):
         with self.lock:
@@ -5867,17 +5904,22 @@ class PhoneService:
                         or self.connections.get(peer_id) is not channel):
                     raise PermissionError
                 error = "expired"
-                if time.monotonic() >= request[3] or now_ms() >= payload["expires_ms"]:
+                received_at, received_ms = time.monotonic(), now_ms()
+                if received_at >= request[3] or received_ms >= payload["expires_ms"]:
                     raise PermissionError
                 error = "invalid_schema"
-                if payload["expires_ms"] - payload["created_ms"] > 60000 or report.get("version") != 4:
+                if payload["expires_ms"] - payload["created_ms"] > IDENTIFIER_WINDOW_MS or report.get("version") != 4:
                     raise PermissionError
                 if not request[4] and any(field["status"] != "not_shared" for field in report["identifiers"].values()):
                     raise PermissionError
                 self.identifier_requests.pop(peer_id, None)
-                expiry = min(payload["expires_ms"], now_ms() + 60000)
+                expiry = min(payload["expires_ms"], received_ms + IDENTIFIER_WINDOW_MS)
+                deadline = min(request[3], received_at + (expiry - received_ms) / 1000)
+                # The UI starts its own monotonic timer before the native
+                # request. Give it a span from that request, never a new TTL.
+                window = IDENTIFIER_WINDOW_MS - math.ceil(1000 * (request[3] - deadline))
                 self.transient_identifiers[peer_id] = (report["identifiers"], expiry, report["request_id"], peer["static_public"], channel,
-                    time.monotonic() + max(0, expiry - now_ms()) / 1000)
+                    deadline, window)
                 self.store.cache_status(peer_id, report)
                 self.callback("device_status", {"device_id": peer_id, "display_name": peer["display_name"],
                     "status": dict(report, identifiers_expires_ms=expiry,
@@ -10005,6 +10047,7 @@ class PhoneService:
                 return
             sock.settimeout(10)
             expires = now_ms() + PAIR_COMMIT_MS
+            pending_clock = _pair_commit_clock()
             peer = {}
             local_preferences = previous.get('personal_sync', {}) if previous else {}
             own = True
@@ -10031,7 +10074,7 @@ class PhoneService:
                              key, b"magnolie-phone-pair-v1/finish\0", "phone", transcript)),
                          "pending_desktop_finish_proof": b64(proof(
                              key, b"magnolie-phone-pair-v1/finish\0", "desktop", transcript)),
-                         "pending_expires_ms": expires})
+                          "pending_expires_ms": expires, "pending_clock": pending_clock})
             with self.lock:
                 if setup and (self.setup_pairing is not setup or time.monotonic() >= self.pairing_until):
                     raise ValueError("setup invitation expired")
@@ -10071,27 +10114,30 @@ class PhoneService:
     def _finish_pending(self, sock, finish):
         candidates = [peer for peer in self.store.peers
                       if peer.get("state") == "pair_commit_pending"
-                      and peer.get("pending_expires_ms", 0) > now_ms()
                       and finish.get("transcript") == peer.get("pending_transcript")]
         if len(candidates) != 1:
             raise ValueError("unknown pending finish")
         self._commit_pending(sock, candidates[0], finish)
 
     def _commit_pending(self, sock, peer, finish):
-        expected = {"p": PROTOCOL, "type": "pair_finish", "side": "phone",
-                    "transcript": peer["pending_transcript"],
-                    "proof": peer["pending_phone_finish_proof"]}
-        if finish != expected or peer["pending_expires_ms"] <= now_ms():
-            raise ValueError("invalid phone finish")
-        response = {"p": PROTOCOL, "type": "pair_finish", "side": "desktop",
-                    "transcript": peer["pending_transcript"],
-                    "proof": peer["pending_desktop_finish_proof"]}
-        for name in ("pending_transcript", "pending_phone_finish_proof",
-                     "pending_desktop_finish_proof", "pending_expires_ms"):
-            peer.pop(name, None)
-        peer["state"] = "paired"
-        peer["last_contact_ms"] = now_ms()
-        self.store.save_peers()
+        with self.lock:
+            if (self.store.peer(peer["device_id"]) is not peer
+                    or peer["state"] != "pair_commit_pending" or not _pair_commit_current(peer)):
+                raise ValueError("invalid phone finish")
+            expected = {"p": PROTOCOL, "type": "pair_finish", "side": "phone",
+                        "transcript": peer["pending_transcript"],
+                        "proof": peer["pending_phone_finish_proof"]}
+            if finish != expected:
+                raise ValueError("invalid phone finish")
+            response = {"p": PROTOCOL, "type": "pair_finish", "side": "desktop",
+                        "transcript": peer["pending_transcript"],
+                        "proof": peer["pending_desktop_finish_proof"]}
+            for name in ("pending_transcript", "pending_phone_finish_proof",
+                         "pending_desktop_finish_proof", "pending_expires_ms", "pending_clock"):
+                peer.pop(name, None)
+            peer["state"] = "paired"
+            peer["last_contact_ms"] = now_ms()
+            self.store.save_peers()
         send_frame(sock, response)
 
     def _session(self, sock, start, transport="wifi", expected_peer=None):
@@ -10339,7 +10385,7 @@ class PhoneService:
         now = time.monotonic() if now is None else now
         for peer in list(self.store.peers):
             peer_id = peer["device_id"]
-            if peer.get("state") == "pair_commit_pending" and peer.get("pending_expires_ms", 0) <= now_ms():
+            if peer.get("state") == "pair_commit_pending" and not _pair_commit_current(peer):
                 continue
             config = peer.get("bluetooth", {})
             transport = self.connection_transports.get(peer_id)
@@ -11743,11 +11789,14 @@ def validate_capabilities(body):
     return body
 
 
-def validate_grants(body):
+def validate_grants(body, *, allow_initial=False):
     if (not isinstance(body, dict) or set(body) != {"revision", "grants"}
-            or not _validate_revision(body["revision"])
             or not isinstance(body["grants"], dict)
             or set(body["grants"]) != GRANT_NAMES
             or any(not isinstance(value, bool) for value in body["grants"].values())):
+        raise ValueError("invalid grants")
+    if not _validate_revision(body["revision"]) and not (
+            allow_initial and type(body["revision"]) is int and body["revision"] == 0
+            and not any(body["grants"].values())):
         raise ValueError("invalid grants")
     return body

@@ -1,0 +1,183 @@
+{
+  "issue": 947,
+  "runId": 48975549340,
+  "commit": "b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+  "reviewer": "roundtrip_review",
+  "scope": "Independent read-only review of existing actual native file artifacts; no new application execution, product test run or source change.",
+  "fileChainReview": "pass",
+  "projectionSourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd",
+  "fixtureToken": "16b79c0f",
+  "actualImports": 3,
+  "actualExports": 2,
+  "fileArtifacts": [
+    {
+      "file": "native-947-16b79c0f.ics",
+      "bytes": 7014,
+      "sha256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540",
+      "events": 19,
+      "seriesUIDs": 7,
+      "recurrenceIDs": 12,
+      "rules": 7,
+      "exclusions": 0
+    },
+    {
+      "file": "947-16b79c0f-round-1.ics",
+      "bytes": 7271,
+      "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+      "events": 18,
+      "seriesUIDs": 6,
+      "recurrenceIDs": 12,
+      "rules": 6,
+      "exclusions": 12
+    },
+    {
+      "file": "947-16b79c0f-round-2.ics",
+      "bytes": 7271,
+      "sha256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+      "events": 18,
+      "seriesUIDs": 6,
+      "recurrenceIDs": 12,
+      "rules": 6,
+      "exclusions": 12
+    }
+  ],
+  "wireReview": {
+    "allSixMarkerAndOrderVariants": true,
+    "exactMasterMovedCancelledDates": true,
+    "independentAnnualInputOnly": true,
+    "fixedInstanceUIDs": true,
+    "utf8CrlfAndExportLineFolding": true,
+    "unicodeAlarmAndOpaqueParametersPreserved": true,
+    "export1Export2OnlyDifference": "18 DTSTAMP values"
+  },
+  "genericProofs": [
+    {
+      "stage": "calendar-files",
+      "sha256": "35b1adf1b8d938bae61be685d38e22b995e57375a6feed660acaa367dad2c642",
+      "passed": true,
+      "error": null,
+      "checks": 4,
+      "sourceHashMatches": true,
+      "fileRunTokenMatches": null
+    },
+    {
+      "stage": "calendar-detached-files",
+      "sha256": "20b09f82391022593e881322269cf09d654296f1dc09d12b135acd94666f9dd5",
+      "passed": true,
+      "error": null,
+      "checks": 3,
+      "sourceHashMatches": true,
+      "fileRunTokenMatches": true
+    },
+    {
+      "stage": "calendar-detached-files-repeat",
+      "sha256": "c2b5ba2fa093fbc26289deb25e74ee8390ac2ded52c79962fcfe2912ab53d37d",
+      "passed": true,
+      "error": null,
+      "checks": 3,
+      "sourceHashMatches": true,
+      "fileRunTokenMatches": true
+    },
+    {
+      "stage": "calendar-detached-files-reimport",
+      "sha256": "9343effd1f1f5e37dc44556b90197f2fa6589d9936ed9e2ff5bfce446ba57203",
+      "passed": true,
+      "error": null,
+      "checks": 3,
+      "sourceHashMatches": true,
+      "fileRunTokenMatches": true
+    }
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "stage": "calendar-detached-files",
+      "receiptSHA256": "512ee99071b7dcd4b091223a3ae3077d823464dce797fad8642c41fc71c2bea7",
+      "restoreComparisonSHA256": "1fd2593c15636154185a90d6a83c08b14cb89c92a41e946edfad6d22198f33e0",
+      "observationSHA256": "d7c8d268f6d7300c74a7168b06352fbc8e919c8bb64e891fff824c2825c3409b",
+      "completed": true,
+      "emptyCalendarBaselineConfirmed": true,
+      "originalBookRecordsRestored": true,
+      "restoreCreatedFreshSyncAuthority": true,
+      "syntheticDocumentsRemoved": true,
+      "elapsedMs": 94001,
+      "restoreExpectedEqualsActual": true,
+      "originalToActualChange": {
+        "taskDefaultsAdded": 13,
+        "annualDefaultsAdded": 2,
+        "existingFieldsChanged": 0
+      },
+      "previousActualEqualsOriginal": null,
+      "diagnosticErrors": [],
+      "droppedChanges": 0,
+      "nativeRequestAuthorityMatches": true,
+      "finalNativeIdleAndSourceReceiptPresent": true,
+      "finalNativeRevisionChanged": true
+    },
+    {
+      "phase": 2,
+      "stage": "calendar-detached-files-repeat",
+      "receiptSHA256": "5b9fd8634661dfd9750b71737f21ff0c2847bfe040075180a34f30bc8f24ffcd",
+      "restoreComparisonSHA256": "abf878c80fb1d268ef902ed8f46ac891eda36fb3c692f8ea29bd9a12d6b2f7ba",
+      "observationSHA256": "65089b938237c63bf46656b181f20850bd02e91a0217944db2fb7ddcf80e9f78",
+      "completed": true,
+      "emptyCalendarBaselineConfirmed": true,
+      "originalBookRecordsRestored": true,
+      "restoreCreatedFreshSyncAuthority": true,
+      "syntheticDocumentsRemoved": true,
+      "elapsedMs": 68210,
+      "restoreExpectedEqualsActual": true,
+      "originalToActualChange": {
+        "allFieldsUnchanged": true
+      },
+      "previousActualEqualsOriginal": true,
+      "diagnosticErrors": [],
+      "droppedChanges": 0,
+      "nativeRequestAuthorityMatches": true,
+      "finalNativeIdleAndSourceReceiptPresent": true,
+      "finalNativeRevisionChanged": true
+    },
+    {
+      "phase": 3,
+      "stage": "calendar-detached-files-reimport",
+      "receiptSHA256": "678a49bebda54378c8ede169a65d378500636e464d55bb4ffc16a04df3802538",
+      "restoreComparisonSHA256": "26b1566bf5e7782215970ea015ec9c11a3370635014e431f10415d429a625029",
+      "observationSHA256": "964ac63b07bb9b0d4199b8434981ff790e984ca0ef06294e49a248f653561c56",
+      "completed": true,
+      "emptyCalendarBaselineConfirmed": true,
+      "originalBookRecordsRestored": true,
+      "restoreCreatedFreshSyncAuthority": true,
+      "syntheticDocumentsRemoved": true,
+      "elapsedMs": 79505,
+      "restoreExpectedEqualsActual": true,
+      "originalToActualChange": {
+        "allFieldsUnchanged": true
+      },
+      "previousActualEqualsOriginal": true,
+      "diagnosticErrors": [],
+      "droppedChanges": 0,
+      "nativeRequestAuthorityMatches": true,
+      "finalNativeIdleAndSourceReceiptPresent": true,
+      "finalNativeRevisionChanged": true
+    }
+  ],
+  "observationCaveat": {
+    "genericStatus": "Failed",
+    "presentBeforeEachPicker": true,
+    "constantAcrossAll19SavedSnapshots": true,
+    "importSpecificFailureOrSaveWarningObserved": false,
+    "nativeAlertsObserved": false,
+    "failureArtifactsObserved": false,
+    "concreteGenericStatusOriginProven": false,
+    "claimOfEntireSurfaceErrorFree": false,
+    "note": "The existing generic status is retained as a separate observation; it is not erased or reclassified as an import success message. Explicit import gates, actual file hashes, native saved-book checks and restores completed."
+  },
+  "evidenceDirectory": "/workspace/scratch/614decf65211/947-run10-evidence/extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy",
+  "functionalRunsExecutedForThisReview": 0,
+  "sourceFilesChanged": 0,
+  "limits": [
+    "Synthetic DocumentsProvider in the existing API34 emulator suite.",
+    "No physical-device, external-provider, signed production package or whole-product native acceptance claim."
+  ]
+}

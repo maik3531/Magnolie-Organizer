@@ -4,6 +4,7 @@ import Security
 
 private final class MemoryDAVKeychain: DAVKeychainOperations {
     var items: [String: Data] = [:]
+    var generations: [String: Data] = [:]
     var queries: [[String: Any]] = []
     var failure: OSStatus?
     var corruptReadback = false
@@ -16,12 +17,20 @@ private final class MemoryDAVKeychain: DAVKeychainOperations {
         guard let bytes = items[key(query)] else { return (errSecItemNotFound, nil) }
         return (errSecSuccess, corruptReadback ? Data("different".utf8) : bytes)
     }
+    func copyWithAttributes(_ query: [String: Any]) -> (OSStatus, [String: Any]?) {
+        let (status, data) = copy(query)
+        guard let data else { return (status, nil) }
+        var attributes: [String: Any] = [kSecValueData as String: data]
+        attributes[kSecAttrGeneric as String] = generations[key(query)]
+        return (status, attributes)
+    }
     func add(_ attributes: [String: Any]) -> OSStatus {
         queries.append(attributes)
         if let failure { return failure }
         let key = key(attributes)
         guard items[key] == nil else { return errSecDuplicateItem }
         items[key] = attributes[kSecValueData as String] as? Data
+        generations[key] = attributes[kSecAttrGeneric as String] as? Data
         return errSecSuccess
     }
     func update(_ query: [String: Any], attributes: [String: Any]) -> OSStatus {
@@ -30,12 +39,15 @@ private final class MemoryDAVKeychain: DAVKeychainOperations {
         let key = key(query)
         guard items[key] != nil else { return errSecItemNotFound }
         items[key] = attributes[kSecValueData as String] as? Data
+        generations[key] = attributes[kSecAttrGeneric as String] as? Data
         return errSecSuccess
     }
     func delete(_ query: [String: Any]) -> OSStatus {
         queries.append(query)
         if let failure { return failure }
-        return items.removeValue(forKey: key(query)) == nil ? errSecItemNotFound : errSecSuccess
+        let key = key(query)
+        generations.removeValue(forKey: key)
+        return items.removeValue(forKey: key) == nil ? errSecItemNotFound : errSecSuccess
     }
 }
 
@@ -105,13 +117,28 @@ final class DAVCredentialStoreTests: XCTestCase {
         XCTAssertEqual(status, errSecSuccess)
         guard status == errSecSuccess, let keychain else { throw DAVCredentialError.keychain(status) }
         defer { SecKeychainDelete(keychain) }
-        let store = KeychainDAVCredentialStore(operations: SystemDAVKeychainOperations(keychain: keychain), service: "test." + UUID().uuidString)
+        let operations = SystemDAVKeychainOperations(keychain: keychain)
+        let service = "test." + UUID().uuidString
+        let store = KeychainDAVCredentialStore(operations: operations, service: service)
         let account = try identity()
         XCTAssertNil(try store.read(for: account))
-        try store.write("fixture-native-keychain-secret", for: account)
+        var legacy: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service, kSecAttrAccount as String: account.storageKey,
+            kSecAttrSynchronizable as String: false, kSecValueData as String: Data("fixture-native-keychain-secret".utf8)]
+        XCTAssertEqual(operations.add(legacy), errSecSuccess)
+        XCTAssertNil(try store.readVersioned(for: account)?.generation)
         XCTAssertEqual(try store.read(for: account), "fixture-native-keychain-secret")
         try store.write("fixture-updated-keychain-secret", for: account)
-        XCTAssertEqual(try store.read(for: account), "fixture-updated-keychain-secret")
+        let first = try XCTUnwrap(store.readVersioned(for: account)?.generation)
+        legacy.removeValue(forKey: kSecValueData as String)
+        legacy[kSecReturnData as String] = true
+        let (result, bytes) = operations.copy(legacy)
+        XCTAssertEqual(result, errSecSuccess)
+        XCTAssertEqual(bytes, Data("fixture-updated-keychain-secret".utf8))
+        try store.write("fixture-native-keychain-secret", for: account)
+        let reopened = KeychainDAVCredentialStore(operations: operations, service: service)
+        XCTAssertNotEqual(try XCTUnwrap(reopened.readVersioned(for: account)?.generation), first)
+        XCTAssertEqual(try reopened.read(for: account), "fixture-native-keychain-secret")
         XCTAssertTrue(try store.delete(for: account)); XCTAssertNil(try store.read(for: account))
     }
 }

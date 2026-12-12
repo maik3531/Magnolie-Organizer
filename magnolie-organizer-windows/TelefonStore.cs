@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Data.Sqlite;
+using Microsoft.Win32;
 
 namespace MagnolieOrganizer.Windows;
 
@@ -15,9 +17,12 @@ internal sealed partial class TelefonStore
     private readonly WindowsPaths paths;
     private readonly AtomicStore files;
     private readonly Action<string>? restoreCheckpoint;
+    private readonly Func<TelefonPairFinishClock> pairFinishClock;
     private readonly byte[] storageKey;
-    private readonly Dictionary<string, (string Request, string Key, long Expires, bool Include, long Deadline)> identifierRequests = new();
-    private readonly Dictionary<string, (JsonObject Value, string Request, string Key, long Expires, long Deadline)> transientIdentifiers = new();
+    private const long IdentifierWindowMs = 60_000;
+    private readonly Func<long> identifierTicks;
+    private readonly Dictionary<string, (string Request, string Key, bool Include, long Deadline)> identifierRequests = new();
+    private readonly Dictionary<string, (JsonObject Value, string Request, string Key, long Expires, long Deadline, long Window)> transientIdentifiers = new();
     private string RestoreFencePath => Path.Combine(paths.Telefon, "restore-fence.json");
     internal bool RestoreFenced => Path.Exists(RestoreFencePath) || Path.Exists(AtomicStore.BackupPath(RestoreFencePath));
     internal JsonObject? PendingRestore => RestoreFenced
@@ -124,11 +129,14 @@ internal sealed partial class TelefonStore
     }
 
     internal TelefonStore(WindowsPaths paths, byte[]? testStorageKey = null,
-        AtomicStore? fileStore = null, Action<string>? restoreCheckpoint = null)
+        AtomicStore? fileStore = null, Action<string>? restoreCheckpoint = null,
+        Func<TelefonPairFinishClock>? pairFinishClock = null, Func<long>? identifierTicks = null)
     {
         this.paths = paths;
         files = fileStore ?? new AtomicStore();
         this.restoreCheckpoint = restoreCheckpoint;
+        this.pairFinishClock = pairFinishClock ?? TelefonPairFinishClock.Capture;
+        this.identifierTicks = identifierTicks ?? (() => Environment.TickCount64);
         Directory.CreateDirectory(paths.Telefon);
         storageKey = testStorageKey?.ToArray() ?? LoadStorageKey();
         if (storageKey.Length != 32) throw new CryptographicException("Ungültiger Telefon-Speicherschlüssel.");
@@ -586,16 +594,22 @@ internal sealed partial class TelefonStore
         }
     }
 
-    internal void SavePending(TelefonPeer peer, byte[] transcript, byte[] phoneProof, byte[] desktopProof, long expiresMs)
+    internal void SaveConfirmedPairingPending(TelefonPeer peer, byte[] transcript, byte[] phoneProof, byte[] desktopProof, long now) =>
+        SavePending(peer, transcript, phoneProof, desktopProof, now + TelefonPairFinishClock.WindowMs, pairFinishClock());
+
+    internal void SavePending(TelefonPeer peer, byte[] transcript, byte[] phoneProof, byte[] desktopProof, long expiresMs,
+        TelefonPairFinishClock? clock = null)
     {
         if (transcript.Length != 32 || phoneProof.Length != 32 || desktopProof.Length != 32) throw new InvalidDataException();
         var pending = peer with { State = "pair_commit_pending", PendingTranscript = transcript.ToArray(),
             PendingPhoneProof = phoneProof.ToArray(), PendingDesktopProof = desktopProof.ToArray(), PendingExpiresMs = expiresMs,
-            FilePairingEpoch = NativeFilePairingIdentity.Epoch(transcript) };
-        var existing = LoadPeers();
-        if (existing.Any(value => value.Id != peer.Id)) throw new InvalidOperationException("binding_conflict");
-        var peers = existing.Where(value => value.Id != peer.Id).Append(pending).ToArray();
-        SavePeers(peers);
+            FilePairingEpoch = NativeFilePairingIdentity.Epoch(transcript), PendingClock = clock };
+        lock (gate)
+        {
+            var existing = LoadPeers();
+            if (existing.Any(value => value.Id != peer.Id)) throw new InvalidOperationException("binding_conflict");
+            SavePeers(existing.Where(value => value.Id != peer.Id).Append(pending));
+        }
     }
 
     internal bool TryFinishPending(string peerId, byte[] transcript, byte[] phoneProof, long now, out TelefonPeer peer, out JsonObject finish)
@@ -606,7 +620,7 @@ internal sealed partial class TelefonStore
             var index = peers.FindIndex(value => value.Id == peerId);
             if (index < 0) { peer = null!; finish = null!; return false; }
             var pending = peers[index];
-            if (pending.State is not ("pair_commit_pending" or "paired") || pending.PendingExpiresMs < now || pending.PendingTranscript is null ||
+            if (pending.State is not ("pair_commit_pending" or "paired") || !PairFinishCurrent(pending, now, pairFinishClock()) || pending.PendingTranscript is null ||
                 pending.PendingPhoneProof is null || pending.PendingDesktopProof is null ||
                 !CryptographicOperations.FixedTimeEquals(pending.PendingTranscript, transcript) ||
                 !CryptographicOperations.FixedTimeEquals(pending.PendingPhoneProof, phoneProof))
@@ -622,12 +636,16 @@ internal sealed partial class TelefonStore
 
     internal bool TryFinishPending(byte[] transcript, byte[] phoneProof, long now, out TelefonPeer peer, out JsonObject finish)
     {
+        var clock = pairFinishClock();
         var candidate = LoadPeers().SingleOrDefault(value => value.State is ("pair_commit_pending" or "paired") && value.PendingTranscript is not null &&
-            value.PendingPhoneProof is not null && value.PendingExpiresMs >= now && CryptographicOperations.FixedTimeEquals(value.PendingTranscript, transcript) &&
+            value.PendingPhoneProof is not null && PairFinishCurrent(value, now, clock) && CryptographicOperations.FixedTimeEquals(value.PendingTranscript, transcript) &&
             CryptographicOperations.FixedTimeEquals(value.PendingPhoneProof, phoneProof));
         if (candidate is null) { peer = null!; finish = null!; return false; }
         return TryFinishPending(candidate.Id, transcript, phoneProof, now, out peer, out finish);
     }
+
+    private static bool PairFinishCurrent(TelefonPeer peer, long wall, TelefonPairFinishClock clock) =>
+        peer.PendingClock is { } saved ? saved.Includes(clock) : peer.PendingExpiresMs >= wall;
 
     internal void UpdatePeerProtocol(string peerId, long capabilityRevision, JsonObject? capabilities, long grantRevision, JsonObject? grants)
     {
@@ -693,14 +711,15 @@ internal sealed partial class TelefonStore
             current.Capabilities["device_status"]?["versions"] is JsonArray versions && versions.Any(v => TelefonProtocolContract.Integer(v) == 4);
     }
 
-    internal bool SendIdentifierRequest(TelefonPeer peer, JsonObject body, long now, Action send)
+    internal bool SendIdentifierRequest(TelefonPeer peer, JsonObject body, Action send)
     {
         lock (gate)
         {
             TelefonDeviceStatusContract.ValidateRequest(body);
             PurgeIdentifiers(peer.Id);
             if (!IdentifiersAllowed(peer)) return false;
-            identifierRequests[peer.Id] = (body["request_id"]!.GetValue<string>(), Convert.ToBase64String(peer.PublicKey), now + 60_000, body["include_identifiers"]!.GetValue<bool>(), Environment.TickCount64 + 60_000);
+            identifierRequests[peer.Id] = (body["request_id"]!.GetValue<string>(), Convert.ToBase64String(peer.PublicKey),
+                body["include_identifiers"]!.GetValue<bool>(), identifierTicks() + IdentifierWindowMs);
             try { send(); return true; } catch { PurgeIdentifiers(peer.Id); throw; }
         }
     }
@@ -714,12 +733,15 @@ internal sealed partial class TelefonStore
             if (!identifierRequests.TryGetValue(peer.Id, out var request) ||
                 request.Request != body["request_id"]!.GetValue<string>() || request.Key != Convert.ToBase64String(peer.PublicKey))
                 return false;
-            if (!IdentifiersAllowed(peer) ||
-                request.Expires <= now || request.Deadline <= Environment.TickCount64 || expires <= now || !request.Include && body["identifiers"]!.AsObject().Any(p => p.Value!["status"]!.GetValue<string>() != "not_shared"))
+            var receivedAt = identifierTicks();
+            if (!IdentifiersAllowed(peer) || request.Deadline <= receivedAt || expires <= now ||
+                !request.Include && body["identifiers"]!.AsObject().Any(p => p.Value!["status"]!.GetValue<string>() != "not_shared"))
             { PurgeIdentifiers(peer.Id); return false; }
             identifierRequests.Remove(peer.Id);
+            var deadline = Math.Min(request.Deadline, receivedAt + Math.Min(IdentifierWindowMs, expires - now));
+            // The browser applies this span to its original request, not to dispatch.
             transientIdentifiers[peer.Id] = (body["identifiers"]!.DeepClone().AsObject(), request.Request, request.Key,
-                Math.Min(expires, now + 60_000), Environment.TickCount64 + Math.Min(60_000, expires - now));
+                Math.Min(expires, now + IdentifierWindowMs), deadline, IdentifierWindowMs - (request.Deadline - deadline));
             return true;
         }
     }
@@ -731,10 +753,11 @@ internal sealed partial class TelefonStore
             var clean = TelefonDeviceStatusContract.WithoutIdentifiers(status);
             if (!IdentifiersAllowed(peer) || !transientIdentifiers.TryGetValue(peer.Id, out var entry) ||
                 entry.Request != status["request_id"]?.GetValue<string>() || entry.Key != Convert.ToBase64String(peer.PublicKey) ||
-                entry.Expires <= DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() || entry.Deadline <= Environment.TickCount64)
+                entry.Deadline <= identifierTicks())
                 return clean;
             clean["identifiers"] = entry.Value.DeepClone();
             clean["identifiers_expires_ms"] = entry.Expires;
+            clean["identifiers_window_ms"] = entry.Window;
             clean["identifiers_peer_fingerprint"] = TelefonCrypto.Fingerprint(peer.PublicKey);
             return clean;
         }
@@ -1209,11 +1232,14 @@ internal sealed partial class TelefonStore
     {
         lock (gate)
         {
-            foreach (var id in identifierRequests.Where(p => p.Value.Expires <= now || p.Value.Deadline <= Environment.TickCount64).Select(p => p.Key).ToArray()) identifierRequests.Remove(id);
-            foreach (var id in transientIdentifiers.Where(p => p.Value.Expires <= now || p.Value.Deadline <= Environment.TickCount64).Select(p => p.Key).ToArray()) transientIdentifiers.Remove(id);
-            var peers = LoadPeers(); var retained = peers.Where(peer => peer.State != "pair_commit_pending" || peer.PendingExpiresMs >= now)
-                .Select(peer => peer.State == "paired" && peer.PendingTranscript is not null && peer.PendingExpiresMs < now
-                    ? peer with { PendingTranscript = null, PendingPhoneProof = null, PendingDesktopProof = null, PendingExpiresMs = 0 } : peer).ToArray();
+            var identifierTick = identifierTicks();
+            foreach (var id in identifierRequests.Where(p => p.Value.Deadline <= identifierTick).Select(p => p.Key).ToArray()) identifierRequests.Remove(id);
+            foreach (var id in transientIdentifiers.Where(p => p.Value.Deadline <= identifierTick).Select(p => p.Key).ToArray()) transientIdentifiers.Remove(id);
+            var peers = LoadPeers();
+            var clock = pairFinishClock();
+            var retained = peers.Where(peer => peer.State != "pair_commit_pending" || PairFinishCurrent(peer, now, clock))
+                .Select(peer => peer.State == "paired" && peer.PendingTranscript is not null && !PairFinishCurrent(peer, now, clock)
+                    ? peer with { PendingTranscript = null, PendingPhoneProof = null, PendingDesktopProof = null, PendingExpiresMs = 0, PendingClock = null } : peer).ToArray();
             if (!retained.SequenceEqual(peers)) SavePeers(retained);
             using var connection = OpenDatabase(); connection.Open(); using var transaction = connection.BeginTransaction();
             Execute(connection, transaction, "DELETE FROM outbox WHERE expires_ms<$now", now);
@@ -1390,10 +1416,21 @@ internal sealed partial class TelefonStore
             if (value["file_pairing_epoch"] is not JsonValue field || !field.TryGetValue<string>(out filePairingEpoch) ||
                 !NativeFilePairingIdentity.Hash(filePairingEpoch)) throw new InvalidDataException("Invalid native file pairing epoch.");
         }
+        TelefonPairFinishClock? pendingClock = null;
+        if (value.ContainsKey("pending_clock"))
+        {
+            if (value["pending_clock"] is not JsonObject record)
+                throw new InvalidDataException("Invalid stored pairing clock.");
+            TelefonProtocolContract.ExactObject(record, "boot", "started_ms");
+            if (record["boot"] is not JsonValue id || !id.TryGetValue<string>(out var boot) || boot.Length is < 1 or > 64 ||
+                !TelefonProtocolContract.TryInteger(record["started_ms"], out var tick) || tick < 0)
+                throw new InvalidDataException("Invalid stored pairing clock.");
+            pendingClock = new(boot, tick);
+        }
         return new TelefonPeer(value["device_id"]!.GetValue<string>(), value["display_name"]!.GetValue<string>(), ReadBase64(value, "static_public", 32), state,
             value["last_seen_ms"]?.GetValue<long>() ?? 0, value["capability_revision"]?.GetValue<long>() ?? 0, capabilities.DeepClone().AsObject(),
             value["grant_revision"]?.GetValue<long>() ?? 0, grants.DeepClone().AsObject(), OptionalBase64(value, "pending_transcript"), OptionalBase64(value, "pending_phone_proof"),
-            OptionalBase64(value, "pending_desktop_proof"), value["pending_expires_ms"]?.GetValue<long>() ?? 0, bluetoothAddress, filePairingEpoch);
+            OptionalBase64(value, "pending_desktop_proof"), value["pending_expires_ms"]?.GetValue<long>() ?? 0, bluetoothAddress, filePairingEpoch, pendingClock);
     }
 
     private static JsonObject WritePeer(TelefonPeer peer)
@@ -1413,6 +1450,8 @@ internal sealed partial class TelefonStore
             if (!NativeFilePairingIdentity.Hash(peer.FilePairingEpoch)) throw new InvalidDataException("Invalid native file pairing epoch.");
             value["file_pairing_epoch"] = peer.FilePairingEpoch;
         }
+        if (peer.PendingClock is { } clock)
+            value["pending_clock"] = new JsonObject { ["boot"] = clock.Boot, ["started_ms"] = clock.Tick };
         return value;
     }
 
@@ -1462,11 +1501,42 @@ internal sealed partial class TelefonStore
     { if (value[name] is null) return null; return ReadBase64(value, name, 32); }
 }
 
+internal readonly record struct TelefonPairFinishClock(string Boot, long Tick)
+{
+    internal const long WindowMs = 600_000;
+    private static readonly Lazy<string> BootWitness = new(ReadBootWitness);
+
+    internal static TelefonPairFinishClock Capture() => new(BootWitness.Value, Environment.TickCount64);
+
+    internal bool Includes(TelefonPairFinishClock observation) =>
+        Boot == observation.Boot && observation.Tick >= Tick && observation.Tick - Tick < WindowMs;
+
+    private static string ReadBootWitness()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            try
+            {
+                // Windows documents BootId as a counter of successful boots.
+                // Neither the counter nor TickCount64 uses UTC adjustments.
+                const string key = @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters";
+                if (Registry.GetValue(key, "BootId", null) is int counter && counter > 0)
+                    return "boot:" + counter.ToString(CultureInfo.InvariantCulture);
+            }
+            catch (Exception error) when (error is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+            {
+                // A missing or unreadable boot witness permits the current process only.
+            }
+        }
+        return "process:" + Guid.NewGuid().ToString("N");
+    }
+}
+
 internal sealed record TelefonIdentity(string Id, string Name, byte[] PublicKey, byte[] PrivateKey);
 internal sealed record TelefonPeer(string Id, string Name, byte[] PublicKey, string State = "paired", long LastSeenMs = 0,
     long CapabilityRevision = 0, JsonObject? StoredCapabilities = null, long GrantRevision = 0, JsonObject? StoredGrants = null,
     byte[]? PendingTranscript = null, byte[]? PendingPhoneProof = null, byte[]? PendingDesktopProof = null, long PendingExpiresMs = 0, string BluetoothAddress = "",
-    string? FilePairingEpoch = null)
+    string? FilePairingEpoch = null, TelefonPairFinishClock? PendingClock = null)
 {
     internal JsonObject Capabilities { get; init; } = StoredCapabilities ?? new JsonObject();
     internal JsonObject Grants { get; init; } = StoredGrants ?? TelefonProtocolContract.DesktopGrants();

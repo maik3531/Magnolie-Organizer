@@ -8,6 +8,7 @@ public struct BetaError: LocalizedError {
 
 public enum Command: String, CaseIterable {
     case baum_briefkasten_status, baum_briefkasten_speichern, baum_briefkasten_pruefen, baum_dav_pruefen
+    case dav_originale_freigaben_status, dav_originale_freigabe
     case drucken
     case mail, karte, sozial
     case notiz_dateien_importieren
@@ -67,6 +68,13 @@ public struct Request {
             optional = ["requestId"]
         case .baum_dav_pruefen:
             schema.merge(["expectedRevision": "string", "requestId": "string"]) { _, b in b }
+        case .dav_originale_freigaben_status:
+            schema.merge(["expectedRevision": "string", "requestId": "string"]) { _, b in b }
+        case .dav_originale_freigabe:
+            schema.merge(["expectedRevision": "string", "requestId": "string", "lane": "string", "action": "string",
+                          "expectedFolderRevision": "folderRevision"]) { _, b in b }
+            if fields["action"] as? String == "select" { schema["remote"] = "array" }
+            if fields["action"] as? String == "deletions" { schema["applyDeletions"] = "bool" }
         case .baum_briefkasten_pruefen:
             schema.merge(["expectedRevision": "string", "requestId": "string"]) { _, b in b }
             optional = ["requestId"]
@@ -77,7 +85,8 @@ public struct Request {
         case .macos_system_sync:
             schema.merge(["requestId": "string", "sourceUID": "string", "kind": "string", "action": "string",
                           "start": "string", "end": "string", "timeZone": "string"]) { _, b in b }
-        case .regional_einstellungen: schema["regional"] = "object"
+        case .regional_einstellungen:
+            schema.merge(["regional": "object", "requestId": "string"]) { _, b in b }
         case .mail:
             schema.merge(["email": "string", "name": "string"]) { _, b in b }
         case .karte:
@@ -90,8 +99,8 @@ public struct Request {
             schema.merge(["html": "string", "requestId": "string"]) { _, b in b }
             optional = ["requestId"]
         case .import:
-            schema.merge(["art": "string", "muellToken": "string"]) { _, b in b }
-            optional = ["muellToken"]
+            schema.merge(["art": "string", "muellToken": "string", "schulferienToken": "string"]) { _, b in b }
+            optional = ["muellToken", "schulferienToken"]
         case .export: schema.merge(["art": "string", "daten": "array"]) { _, b in b }
         case .erinnerung_zeigen:
             for key in ["kopf", "rumpf", "art", "stil"] { schema[key] = "string" }
@@ -117,6 +126,8 @@ public struct Request {
             case "array": valid = value is [Any]
             case "object": valid = value is [String: Any]
             case "null": valid = value is NSNull
+            case "folderRevision":
+                valid = value is NSNull || (value as? String).map { UUID(uuidString: $0)?.uuidString == $0 } == true
             case "bool": valid = boolean
             case "integer": valid = integer
             case "years":
@@ -132,12 +143,27 @@ public struct Request {
         if let id = fields["requestId"] as? String {
             guard !id.isEmpty, id.utf8.count <= 1024 else { throw BetaError("Invalid request identifier.") }
         }
+        if command == .dav_originale_freigabe {
+            guard DAVFileFolderDirection(rawValue: self.text("lane")) != nil else { throw BetaError("Invalid WebDAV folder direction.") }
+            switch self.text("action") {
+            case "select":
+                guard let remote = fields["remote"] as? [String] else { throw BetaError("Invalid WebDAV server folder.") }
+                _ = try DAVClient.encodedFileFolder(remote)
+            case "revoke", "deletions":
+                guard fields["expectedFolderRevision"] is String else { throw BetaError("Invalid WebDAV folder revision.") }
+            default:
+                throw BetaError("Invalid WebDAV folder action.")
+            }
+        }
         if command == .macos_systemzugriff {
             guard SystemSourcePolicy.Kind(rawValue: fields["art"] as? String ?? "") != nil else { throw BetaError("Invalid macOS source kind.") }
         }
         if command == .import {
             guard FileImportProtocol.formats.contains(self.text("art")),
-                  (self.text("art") == "muell" ? (!self.text("muellToken").isEmpty && self.text("muellToken").utf8.count <= 1024) : fields["muellToken"] == nil) else {
+                  (self.text("art") == "muell" ? (!self.text("muellToken").isEmpty && self.text("muellToken").utf8.count <= 1024) : fields["muellToken"] == nil),
+                  fields["schulferienToken"] == nil || self.text("art") == "ics" &&
+                    !self.text("schulferienToken").isEmpty && self.text("schulferienToken").utf8.count <= 1024 &&
+                    !self.text("schulferienToken").unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) else {
                 throw BetaError("Invalid file import format or operation token.")
             }
         }

@@ -25,6 +25,819 @@ Native mDNS-/Geräte-/Lastprüfungen sind damit nicht abgenommen; die tatsächli
 IPP-/PDF-Abnahme wird in [#322](https://github.com/maik3531/Magnolie-Organizer/issues/322)
 weitergeführt.
 
+## Tablet – geschützter Zielname nach lesendem WebDAV-Treffer (#1122, #973)
+
+Der Quellstand `ebbcacbe87ce60fb8f67da4a0800a79a00c2278d` hält eine
+vollständig bytegeprüfte Übereinstimmung getrennt von einer Veröffentlichung
+fest. Fehlt der zuvor vorgefundene Name später, bleibt er auch nach einem
+Serverversionswechsel oder erneuter Öffnung im selben Konto und unter
+derselben Freigabe gehalten. Ein fehlender Beleg nach gespeicherter Absicht
+ist ebenfalls ein Konflikt.
+
+Vier gezielte Offline-Android-Debug-JVM-Fälle bestanden, einschließlich
+TLS-Versionswechsel, Wiederöffnung, getrennt geprüfter Freigabe und
+fehlendem geschützten Beleg. Native SAF-Veröffentlichung und Jobs bleiben
+separat unter [#973](https://github.com/maik3531/Magnolie-Organizer/issues/973).
+
+## Tablet – geschützter Durchlauf für WebDAV-Downloads (#1120, #973)
+
+Der Quellstand `a6a2f3502fa78341ecff33630376b88791c8bd16` verwendet
+je Durchlauf nur die aktuelle gespeicherte Foto- oder Video-Downloadfreigabe.
+Aus einem typisierten DAV-Inventar liest er die Originale in die verschlüsselte
+Vorbereitung, prüft den vollständigen SHA-256 und untersucht den gewählten
+Ordner lesend. Ein einzelner Dateikonflikt hält die anderen nur dann nicht
+auf, wenn Freigabe und Ordneridentität weiterhin gültig sind.
+
+Der Offline-Android-Debug-Lauf bestand 74 JVM-Fälle aus den drei betroffenen
+DAV-, Konto- und Staging-Suiten. Der neue TLS-Fall prüft eine verschwundene
+Datei, die vollständigen Bytes des nächsten Originals und das Ende des
+Zugriffs nach Widerruf. Native SAF-Veröffentlichung, Jobeinbindung und
+installierte Abnahme bleiben unter [#973](https://github.com/maik3531/Magnolie-Organizer/issues/973) offen.
+
+## Tablet – native ICS-Dateiprüfung abgeschlossen (#947)
+
+Der kumulative #947-Schutz für komplexe Jahrestage und abgetrennte
+Serieninstanzen ist mit dem aktuellen Main-Stand `721f8915e4d7a1b129694dba5cd081fdfed4d9e8`
+zusammengeführt. Der reguläre [native Dateilauf 48975549340](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340)
+auf `b6e3f5addac7287e513f1d3b3602e7e1ab06796e` ist vollständig bestanden:
+449 JVM-Fälle (434 bestehende plus 15 neue), 24 Quellbelegtests,
+77 Runnertests, 219 Webprüfungen und vier kalte native Dateistufen
+mit insgesamt 13 Fachchecks. App- und Instrumentierungs-APK wurden gebaut
+und auf Android API 34 mit dem synthetischen DocumentsProvider ausgeführt.
+
+Die drei neuen Stufen bestätigen sechs Marker-/Reihenfolgevarianten,
+drei echte ICS-Imports, zwei tatsächliche ICS-Exports und das erneut
+geladene native Buch. Beide Exporte enthalten 18 Events in sechs Serien,
+zwölf RECURRENCE-IDs und zwölf EXDATEs. Die jeweils tatsächlich geschriebenen
+Dateibytes werden im nächsten Import verwendet; die gesamte Vorgängerkette
+ist an Quellhash und frischen Lauftoken gebunden. Vor jeder Phase sind die
+leeren Kalenderbestände live und auf Disk bestätigt. Alle drei Original-
+Restores über JSON-SAF und die Entfernung der eigenen Providerdateien
+bestehen. Der strikte Vergleich erlaubt in Phase 1 ausschließlich die
+13 fehlenden Aufgaben- und zwei Jahrestagsdefaults der Legacy-Kontrolle;
+in Phase 2 und 3 sind Original, Erwartung und tatsächliche Sammlungen gleich.
+
+Die Grenzen bleiben 180 Sekunden Boot, 120 Sekunden je Stufe und
+600 Sekunden Gesamtlauf. Der native Owner endet einschließlich Cleanup
+nach 435,465 Sekunden mit Exit 0; alle 84 Kindprozesse sind beendet.
+639 Quellmanifest-Eingaben und die 606 Projektions-Eingaben sind an den
+geprüften Stand gebunden. Die abschließende Übernahme ergänzt nur Arbeitsstand
+und Belege außerhalb dieser Eingaben. Frühere Fehlversuche bleiben im Bericht
+mit ihrem tatsächlichen Ergebnis dokumentiert.
+
+Die allgemeine Statusanzeige enthält bereits vor allen drei Imports den
+Text „Failed“. Die Dateikette und gespeicherten Daten bestehen unabhängig
+davon; die Ursache dieses vorbestehenden Status ist nicht nachgewiesen und
+wird separat in [#1075](https://github.com/maik3531/Magnolie-Organizer/issues/1075)
+verfolgt. Dieser Komponentenlauf ist keine vollständige Tablet-/GUI-Abnahme
+und keine Freigabe signierter Produktionspakete oder externer Provider.
+
+[Prüfbericht und Originalbelege](patches/review-947-native-20261212/README.md) ·
+[Prüfvertrag](contracts/android-tablet-ics-native-947.md).
+
+## macOS – Bestätigtes Download-Ziel bei späterem Vorgängeredit behalten (#1064)
+
+Vor der Bestätigung liest die App die neue Datei und den zurückgehaltenen
+Vorgänger vollständig zurück. Ist der Austausch bestätigt, prüft die
+Wiederöffnung die aktuelle Zieldatei. Änderungen, die später über einen
+bereits geöffneten Dateideskriptor am alten Inode eintreffen, bleiben in
+der Vorgängerdatei erhalten und lösen keinen weiteren Austausch aus.
+
+[142 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48974140894/job/150631521141)
+sind grün. Die Prüfung an echter Nextcloud und generischem WebDAV sowie
+mit installierter macOS-App läuft separat unter [#1069](https://github.com/maik3531/Magnolie-Organizer/issues/1069).
+
+## macOS – Konflikt und Unterbrechung beim Download-Austausch prüfen (#1064)
+
+Der native Test setzt eine unabhängige Datei nach dem letzten
+Namensvergleich ein. Beide Bytefolgen bleiben erhalten, die fremde Datei
+kehrt unter ihren Endnamen zurück, und der Versuch wird nicht wiederholt.
+Nach einer Unterbrechung direkt nach dem Austausch prüft die Wiederöffnung
+die vorhandenen End- und Vorgängerdateien ohne zweiten Austausch.
+
+[142 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48973368271/job/150629069319)
+sind grün. Echtserver und installierte Abnahme bleiben getrennt offen.
+
+## macOS – Bestätigte eigene WebDAV-Downloads aktualisieren (#1064)
+
+Eine neue Serverversion ersetzt nur einen eigenen, lokal unveränderten
+Vorgänger. Der native Austausch hält die vorherigen Bytes privat zurück.
+Erst der vollständige Readback beider Dateien bestätigt den Nachfolger.
+Lokal eigenständig geänderte Dateien bleiben stehen; ein verschwundener
+eigener Name wird auch für eine neue Serverversion nicht neu angelegt.
+
+[141 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48972400421/job/150625972781)
+sind grün. Getestet wurden ein einseitiges Update, unabhängige lokale
+Änderungen, die zurückgehaltenen Vorgängerbytes und lesendes Wiederöffnen.
+Gezielt erzwungene Konkurrenz direkt vor dem Austausch, echte Server
+und installierte Abnahme bleiben offen.
+
+## macOS – Bestätigte eigene WebDAV-Downloads belegen (#1064)
+
+Nach bestätigter nativer Publikation und vollständigem Rücklesen hält die
+App den ersten eigenen Download als möglichen Vorgänger im Schlüsselbund
+fest. Der Beleg gehört zum Profil, zur Ordnerfreigabe, zur Richtung und
+zum exakten Namen. Bereits vorhandene bytegleiche Fremddateien erhalten
+keinen solchen Beleg.
+
+[141 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48971230115/job/150622289760)
+sind grün. Getestet wurden eigene und fremde Ziele, abgebrochene
+Übertragungen sowie die Trennung nach Ordnerfreigabe. Der Austausch
+eigener Vorgängerversionen, echte Server und installierte Abnahme
+bleiben offen.
+
+## macOS – Bestätigte Nextcloud-Originale löschen und wiedereinstellen (#973)
+
+Der ausdrückliche native Löschauftrag benötigt eine gespeicherte Freigabe,
+die nachgewiesene lokale Abwesenheit und den starken eigenen
+Versionsbeleg. Er sendet einmalig ein bedingtes DELETE. Erst dessen
+204-Antwort und ein getrenntes HEAD 404 erlauben später einen Upload zum
+wieder freien Endnamen mit neuer Stage-Kennung.
+
+[140 unveränderte Intel-Prüfungen](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48969258090/job/150616063372)
+und [der korrigierte Lösch-/Wiederaufnahmefall mit AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48970367441/job/150619550657)
+sind grün. Getestet wurden unter anderem der Verlust der DELETE-Antwort,
+eine veraltete Ordnerrevision und die erneute Anlage mit frischer Kennung.
+Der echte TLS-Test wurde kompiliert und bewusst übersprungen.
+Echte Server und installierte Abnahme bleiben offen.
+
+## macOS – Bestätigte Nextcloud-Originale bedingt ersetzen (#973)
+
+Eine bearbeitete Datei erhält nur bei einem eigenen bestätigten
+Vorgänger eine getrennte ausstehende Version. Der Durchlauf prüft den
+Vorgänger vollständig und bindet den einmaligen MOVE an die starken
+ETags von Stage und Vorgänger. Erst der passende 204-ACK und der
+vollständige Readback machen die neue Version zur aktuellen. Nach einer
+späten 412 wird der Schreibvorgang nicht wiederholt.
+
+[140 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48968417553/job/150613419628)
+sind grün. Getestet wurden beide ETag-Bedingungen, abweichende
+Vorgängerbytes, 204, verspätete 412 und lesendes Wiederöffnen. Löschen,
+Wiedereinstellen, echte TLS-Server und installierte Abnahme bleiben offen.
+
+## macOS – Vorhandene Nextcloud-Originale lesend abgleichen (#973)
+
+Bei einem bereits belegten Endnamen kann der Durchlauf ein Original erst
+nach vollständiger Byteprüfung als gleich erkennen. Der gespeicherte
+Abgleich bleibt lesend und verleiht keine Rechte zum Überschreiben oder
+Löschen. Verschwindet der passende Endname, wird er nicht neu angelegt.
+
+[138 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48967463836/job/150610420115)
+sind grün. Getestet wurden fremde, gleiche und nachträglich verschwundene
+Originale neben einem unabhängigen Upload. Bedingte Ersetzung, echte
+Nextcloud-TLS-Strecke und installierte Abnahme bleiben offen.
+
+## macOS – Gespeicherte Nextcloud-Uploadfreigaben im Dateidurchlauf (#973)
+
+Der native Durchlauf nutzt für Nextcloud die im aktiven Buch gespeicherten
+Foto- und Video-Uploadfreigaben. Ein belegter Konflikt hält das betroffene
+Original zurück; andere freigegebene Originale laufen weiter. Bei der
+Wiederöffnung bestätigter Originale wird nur rückgelesen.
+
+[138 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48966319286/job/150606790177)
+sind grün. Getrennte Prüfungen für Nextcloud und generisches WebDAV decken
+Konflikte neben einer zulässigen Übertragung ab. Gleichheitsabgleich
+bereits belegter Nextcloud-Namen, echte TLS-Server und installierte
+Abnahme bleiben offen.
+
+## macOS – Neue Nextcloud-Originalnamen abschließend prüfen (#973)
+
+Nach bestätigter Zusammenfügung und einer erneuten Prüfung des lokalen
+Originals verschiebt der Upload die geprüfte `.stage` einmalig und
+bedingt zum freien Endnamen. Ein unabhängiger vollständiger GET prüft den
+SHA des Endziels. Nur ein tatsächlich empfangener MOVE-ACK mit passendem
+starkem ETag zeichnet eine eigene Version für spätere Änderungen auf.
+Nach einer verlorenen Antwort ist der Abgleich rein lesend.
+
+[137 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48965618713/job/150604615331)
+sind grün. Getestet wurden Antwortverlust ohne zweiten End-MOVE und
+abweichende Endbytes bei unverändertem ETag. Automatischer Durchlauf,
+echte Nextcloud-TLS-Strecke und installierte Abnahme bleiben offen.
+
+## macOS – Bestätigte Nextcloud-Teile im Zwischenziel prüfen (#973)
+
+Nach vollständigem Teilabgleich fügt die App die bestätigten Originalteile
+in einer privaten `.stage` zusammen. Der native Zwischenstand wird nur nach
+einem bestätigten MOVE und unabhängigem Voll-Lesevergleich zum nächsten
+Schritt zugelassen. Nach einer verlorenen Antwort ist nur der Lesevergleich
+möglich; der MOVE wird nicht wiederholt.
+
+[136 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48964743638/job/150601846679)
+sind grün. Getestet wurden die erneute Leseprüfung nach Antwortverlust sowie
+die Ablehnung abweichender Bytes bei gleicher Länge und gleichem ETag.
+Die Endveröffentlichung, echte Nextcloud-TLS-Strecke und installierte Abnahme
+bleiben offen.
+
+## macOS – Fortsetzbare Nextcloud-Teile für WebDAV-Originale (#973)
+
+Der native Teil-Upload bindet die Sammlung an das gespeicherte Nextcloud-Konto,
+den freigegebenen Dateiordner und das geprüfte Original. Nach einem Abbruch
+werden nur nachweislich fehlende 8-MiB-Teile erneut gesendet. Sichtbare Teile
+ohne passende gespeicherte PUT-Quittung und unabhängige ETag-Bestätigung
+halten den betreffenden Upload zurück.
+
+[135 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48963913936/job/150599230159)
+sind grün. Getestet wurden unter anderem 64-Bit-Teilgrenzen über 4 GiB,
+der Verlust einer MKCOL-Antwort und die Wiederaufnahme nach fehlendem
+Teil-Readback. Zusammenfügung, Endveröffentlichung, echte Nextcloud-TLS-Strecke
+und installierte Abnahme bleiben offen.
+
+## macOS – Gespeicherte WebDAV-Dateiordner im laufenden Buch (#973)
+
+Die macOS-App nutzt gespeicherte Dateiordner-Freigaben des aktuellen Buchs
+für die unterstützten Original-Durchläufe. Der nächste automatische Versuch
+ist frühestens fünf monotone Minuten nach Ende des letzten Durchlaufs fällig.
+Bei Suspendierung, Restore oder Verlust des Buchkontexts endet die bisherige
+Zulassung. Eine verspätete Ordnerantwort kann dann keine Datei mehr anlegen.
+
+[131 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48963101623/job/150596628857)
+sind grün, einschließlich Suspendierung während einer laufenden Ordnerabfrage.
+Die installierte Zeitsteuerung und die Abnahme gegen echte Server bleiben offen.
+
+## macOS – Native WebDAV-Dateifreigaben nach dem Buchstart (#1052)
+
+Nach normalem Öffnen oder Entsperren bestätigt die aktive Oberfläche die
+Kennung ihrer Initialisierung. Die native Dateiordner-Zulassung prüft die
+gespeicherten Profilbytes und öffnet nur für dieses Konto-/Profilverzeichnis.
+Ein noch nicht gespeichertes Buch bleibt bis zum ersten bestätigten Speichern
+geschlossen. Die Zulassung umfasst nur WebDAV-Dateiordner.
+
+Vier gezielte Hostprüfungen der erzeugten Oberfläche und
+[130 native Intel-DAV-Tests mit AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48961929418/job/150592895133)
+bestanden. Darunter sind falsche Initialisierungskennungen, veränderte
+Profilbytes, verschlüsseltes Buch und abgelehnte DAV-Leases außerhalb
+der Dateiordner. Installierte AppKit-Abnahme und Zeitsteuerung bleiben offen.
+
+## macOS – native Regionalantwortprüfung (#258)
+
+Der Arbeitszweig `work/258-native-regional-response` ergänzt auf Basis
+`1e015f5c` den bisherigen kumulativen Regionalpatch um eine verpflichtende
+Anfragekennung, native Erfolgs-/Fehlerantworten aus dem produktiven
+Speicherdienst und strikte Zuordnung im Formular. Ohne passenden ACK warten
+auch normale Folgespeicherungen und das Beenden, damit eine alte UI-Zone
+keinen bereits nativen Regionalcommit überschreibt. Nach dem ACK werden
+zwischenzeitliche Änderungen mit den bestätigten Regionalwerten gespeichert.
+
+84 gezielte Antwortprüfungen und 86 bestehende Hostprüfungen sowie die
+Vorlagendriftprüfung bestehen auch nach dem Main-Nachzug bis `dad55cdf`.
+Sie reproduzierten zuvor die unkorrelierte Sperrfreigabe und das
+Zurückschreiben der alten Zone.
+
+Der [native Integrationslauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958525368)
+auf `0e6e068c57ec4651088fa2a8290a7ada8966afc1` besteht unter macOS 15.8.3
+auf Intel und ARM jeweils sieben Swift-Fälle und zwei echte
+WKWebView-/AtomicStore-Fälle, ohne Fehler oder Skips. Auch Ergebnisgate,
+Projektionsnachprüfung und Bindung an die unveränderten Quellbytes bestehen.
+Die inzwischen übernommene Archiv-/Verschlüsselungsänderung ist darin enthalten.
+
+[PR #1054](https://github.com/maik3531/Magnolie-Organizer/pull/1054) enthält
+den vollständigen bisherigen Regionalpatch samt Antwortprüfung. Der letzte
+Nachtrag ändert nur Arbeitsstand und Prüfbericht; Programm, Tests und
+Workflow entsprechen dem nativ geprüften Commit. Prüfvertrag, Originalprotokolle
+und Grenzen stehen in [der Antwortprüfung](contracts/macos-regional-response-258.md).
+Die angeforderte native Antwortprüfung ist abgeschlossen. Als gesonderte
+Schritte bleiben installierte Paketabnahme und der übrige Umfang von #258 offen.
+
+## macOS – Integration der 14 Archivpatches (#785)
+
+Die vollständige Archivserie aus `14610a2b5b97ab6925e22272265f4e9533f01b31`
+ist unverändert in den Produktquellen übernommen. Alle 14 Originalblobs,
+Anwendung, vollständige Rücknahme und erneute Anwendung auf der Prüfbasis
+`1e015f5cb9d02a2902d8873c2d406e9e813ad2e9` sind bestätigt.
+
+[Intel und ARM](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48957476146)
+bestehen jeweils 25 Archiv- und 48 angrenzende Tests, ohne Fehler oder Skips;
+ein gemeinsamer Fall ergibt 72 unterschiedliche Tests je Architektur.
+Der [Hostlauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48957195555)
+besteht 22 Archiv-, 20 Helper-/Projektionsfälle und drei echte Stdio-Archivprüfungen.
+Die ursprünglichen 26 Archivtreffer enthielten eine zusätzliche Prüflaufdiagnose.
+
+Die zwischenzeitlichen drei Main-Commits bis `a03c9413` sind erhalten.
+Nur die beiden Arbeitsstand-Einträge benötigten eine Zusammenführung; die
+Archivpfade und verwendeten Restore-Schnittstellen blieben unverändert.
+Prüfquellen, Nachzug und die Grenzen dieser Übertragung sind in der
+[Integrationsdokumentation](contracts/macos-archive-main-785.md) festgehalten.
+
+Produktiver Archiv-Restore, Recovery-/Epoch-/SaveACK-Anbindung, lokale
+Quellenautorität und installierte Abnahme bleiben in #785 offen.
+Nächster Schritt ist der vollständige native Restore-Anschluss; die
+Quellübernahme aktiviert die bisher nicht verfügbare Archivaktion nicht.
+
+## macOS – Nativer WebDAV-Upload-Durchlauf (#973)
+
+Der serielle Durchlauf verwendet gespeicherte Foto- und Video-Sendefreigaben
+des generischen DAV-Kontos und den geschützten Einzelauftrag. Ein Konflikt hält
+das betroffene Original zurück. Andere Originalsendeaufträge bleiben möglich.
+
+[120 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48956440176)
+bestanden auf `a3b70d7e`: Fremdes gleich langes Foto gehalten, danach ein
+Foto mit genau einem PUT/MOVE veröffentlicht und ein bytegleiches Video nur
+gelesen. Der getrennte Download-Durchlauf bestand ebenfalls. Normaler
+App-Start ([#1052](https://github.com/maik3531/Magnolie-Organizer/issues/1052)),
+Terminierung, Nextcloud-Upload und installierte Abnahme bleiben offen.
+
+## macOS – Auftragswahl beim WebDAV-Upload (#973)
+
+Der native Einzelauftrag liest seine geschützte Historie. Eine Aktualisierung
+braucht eine passende Vorgängerquittung mit starkem ETag. Eine erneute Anlage
+braucht eine bestätigte eigene Löschung und die weiterhin aktive Löschfreigabe.
+Bytegleichheit, ein späterer fremder ETag und ein verlorenes DELETE-ACK
+verleihen diese Berechtigungen nicht.
+
+[119 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48955422234/job/150572158927)
+bestanden auf `c04038bf`, einschließlich der Auftragswahl bei bestätigtem,
+fehlendem oder abweichendem MOVE-ETag und nach bestätigter oder unbeantworteter
+Löschung. Zeitsteuerung, echter Server und Paketabnahme bleiben offen.
+
+## macOS – Nativer WebDAV-Download-Durchlauf (#973)
+
+Der serielle Durchlauf liest die gespeicherten Foto- und Video-Empfangsfreigaben
+des aktuellen Buchs und Kontos. Ein Konflikt oder Lesefehler hält das betroffene
+Original zurück. Weitere Originale bleiben bearbeitbar. Der Durchlauf verwendet
+die vorhandene geschützte Download-Wiederaufnahme und Zielprüfung.
+
+[119 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48954596151)
+bestanden auf `a655e8f3`. Nach einem belegten Namen und einem GET-Timeout
+wurden ein weiteres Bild und ein Video bytegleich gespeichert; die fremde
+Datei blieb unverändert. Zeitsteuerung, Serverlauf und Paketabnahme sind offen.
+
+## macOS – Bytegleiches vorhandenes WebDAV-Uploadziel (#973)
+
+Der native Neuauftrag kann bei einem bereits belegten Namen die Bytes des
+lokalen Originals mit einem bedingten Voll-GET am endgültigen Ziel vergleichen.
+Gleichheit wird im Zwischenstand festgehalten. Sie verleiht keine Berechtigung
+zum Schreiben, Ersetzen oder Löschen. Wird ein so geprüftes Ziel später
+entfernt, legt derselbe Auftrag es nicht automatisch neu an.
+
+[118 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48953741335/job/150566768963)
+bestanden auf `73a5f75c`; der neue Test prüfte denselben Namen zweimal
+lesend, die spätere Abwesenheit und die verweigerte Schreibreservierung.
+Native Terminierung, reale Server und Paketabnahme bleiben offen.
+
+## macOS – Wiederaufnahme eines WebDAV-Downloads (#973)
+
+Der native Einzelauftrag setzt ein geprüftes Präfix nur nach starkem
+HEAD/206 fort. Der letzte Block zählt erst nach bestätigtem Streamende.
+Bei einem vollständigen Zwischenstand ohne starken ETag prüft ein
+erneuter Voll-GET die aktuellen Bytes vor der Übernahme.
+Ein bereits bytegleiches Ziel bleibt ein Gleichheitsbefund; dieser
+erlaubt keine automatische Wiederanlage nach manueller Entfernung.
+
+[117 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48952925601)
+bestanden auf `1404c7fb`, einschließlich Abbruch am letzten vollen Block,
+Voll-GET bei gleich langen, geänderten Bytes und geschütztem Gleichheitsbefund.
+Native Terminierung, echte Server und Paketabnahme bleiben offen.
+
+## macOS – Beständige Zwischenstände für WebDAV-Downloads (#973)
+
+Die Download-Kennung bindet Profil, Ordnerfreigabe, Richtung, Originalpfad,
+Länge und starken ETag, sofern vorhanden. Die Abfrage bleibt lesend. Bei der
+ersten Anlage muss vor dem GET die atomare Keychain-Reservierung gelingen.
+Fehlt das Verzeichnis einer bereits reservierten Kennung, erstellt eine alte
+Abfrage weder einen neuen Zwischenstand noch einen GET. Eine Antwort mit
+abweichendem ETag hinterlässt keine Dateiblöcke.
+
+[117 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48952164515/job/150561708236)
+bestanden auf `725314be`, einschließlich unveränderter Präfixbytes bei
+exaktem HEAD/206, falschem ETag und veralteter Reservierungsabfrage.
+Automatischer Auftrag, echter Serverlauf und Paketabnahme bleiben offen.
+
+## macOS – Wiederaufnahme eines WebDAV-Uploads (#973)
+
+Der native Einzelauftrag verwendet die bereits geschützte Zwischenablage
+eines Originals. Ist der PUT bereits begonnen, prüft er die Bytes derselben
+Server-Zwischendatei. Nach begonnenem MOVE liest er das endgültige Ziel zurück.
+Ein verlorener MOVE mit gleicher Datei am Ziel ergibt einen Gleichheitsbefund
+ohne Besitzquittung.
+
+[117 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48950164780/job/150555199729)
+bestanden auf `240b9df9`. Der neue Test verlor nacheinander PUT- und
+MOVE-Antwort und bestätigte je einen Schreibversuch sowie die passenden
+bedingten Leseprüfungen. Terminierung, realer Serverlauf und Paketabnahme
+bleiben offen.
+
+## macOS – Löschfreigabe in den WebDAV-Ordner-Einstellungen (#973)
+
+Die bestehenden Kontoeinstellungen zeigen je Foto-/Videorichtung eine eigene,
+standardmäßig ausgeschaltete Löschfreigabe. Die Umschaltung ist an das aktuelle
+Buch, Konto, die Seite und die gespeicherte Ordnerfreigabe gebunden. Eine alte
+Antwort ändert die aktuelle Auswahl nicht. Das Ausschalten bleibt möglich,
+wenn der lokale Ordner gerade nicht erreichbar ist.
+
+Zwei Hosttests der erzeugten Einstellungsseite und
+[116 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48949177115/job/150552043756)
+bestanden auf dem Produktstand `fbe0076e1`; die AppKit-Brücke wurde gelinkt.
+Die Umschaltung startet keine Synchronisierung. Automatische Ausführung,
+Serverprüfung der Löschaktualisierung und installierte Abnahme bleiben offen.
+
+## Kalender – native EDS-Providerprüfungen (#156)
+
+Auf Basis `5e26fde4` sind die drei bereits geprüften ECal-Schreibquittungs-
+korrekturen und die acht integrierten Quittungstests übernommen. Die bisherigen
+72 Kalender-/Adressbuchregressionen bestehen erneut. Ergänzt sind eine
+rein lesende Inventur tatsächlicher Systemquellen und ein isolierter nativer
+Prüflauf mit 18 festen Prüfgruppen für echte lokale EDS-Quellen, Schreibschutz,
+regulären Sync, Quellenisolierung, Dateirücklesen und vollständiges Aufräumen.
+Der native Diagnoselauf bestätigte, dass EDS 3.52 trotz Readonly einen
+Cache-Schreibauftrag quittieren kann, ohne die Datei zu ändern. Vier
+ECal-Schreibwege prüfen deshalb jetzt die nativen Inhaltsrechte vor dem
+Aufruf. Auf `77bbd78c` bestehen 158 Hostfälle ohne Fehler/Skips und alle
+18 nativen EDS-Prüfgruppen einschließlich unveränderter Readonly-Baselines,
+Cursor-/Löschmarkenerhalt und bestätigtem Quellen-/Prozess-Cleanup.
+Der [native CI-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48870804067)
+und seine Originalbelege sind im Prüfvertrag gebunden. Die Hostumgebung hat
+weder EDS-Bindings noch einen startbaren privaten D-Bus; die nativen Belege
+stammen aus dem isolierten Linux-CI-Lauf.
+Echte Internetanbieter, unabhängiger Server-Rückabgleich und installierte
+Pakete bleiben separat abzunehmen. Aufbau und Grenzen stehen im
+[Prüfvertrag](contracts/eds-native-provider-156.md).
+
+## Linux – passive Desktop-Vorprüfung für ScreenCast (#915)
+
+Auf Basis `5e26fde491e6b5efdcd1f961379e42376b857628` ergänzt der Zweig
+`work/915-desktop-preflight` den ausdrücklichen Aufruf
+`magnolie-organizer --desktop-screen-preflight [--json] [--mode monitor|window]`.
+Der Launcher prüft vor Profil-/GTK-Initialisierung das tatsächlich angebotene
+ScreenCast-Interface. Fehlender Bus, fehlendes Portal/Interface, Version,
+Quellmodus, Abfragefehler und Ownerwechsel werden getrennt gemeldet.
+Screenshot oder ein Desktopname begründen keine ScreenCast-Unterstützung.
+
+Lokal bestanden 20 Portaltests und sieben CLI-Subprozessfälle. Anschließend
+bestand [CI-Lauf 48869269472](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48869269472)
+auf Quelle `2731cd224d30d2b500bfed80e083be99498e30e4` alle **37 Tests ohne
+Skips**, einschließlich zehn Fällen auf einem echten isolierten D-Bus.
+Die vier Linux-Paketlisten enthalten das neue Modul. [PR #1008](https://github.com/maik3531/Magnolie-Organizer/pull/1008)
+sichert die Quelle; [Aufruf, Prüfumfang und Grenzen](magnolie-organizer/pruefungen/desktop-screen-preflight-915.md)
+sind dokumentiert. Die private Sender-UI wird nicht aktiviert. Echte
+Desktop-/Notes-Portalwahl, sichtbare Übertragung, STOP/Drain und der
+KWin-Zusatzmonitor bleiben in #915 offen; keine Paketfreigabe.
+
+## Notes – lesende Webcam-Paketprüfung (#994)
+
+Der [Paketprüfer](tools/notes_webcam_package_check.py) bindet vorhandene
+Notes-Artefakte an die kanonische Bauprovenienz, das Produktionszertifikat
+und die beiden Webcam-Regressionen von #993. Linux, Windows Direct und
+Windows Store benötigen getrennte Paket- und Laufbelege. Der Prüfer liest
+tatsächliche Original-/Readback-Dateien und korreliert Angebot, Annahme,
+SAVED sowie vorhandene Notes-Quell-END-Nachrichten mit den Produktparsern.
+Geänderte Pakete, unvollständige Dateien und fremde Auftragsbelege werden
+abgewiesen; die CI prüft dieses Verhalten mit synthetischen Negativfällen.
+Die 52 gezielten Prüfertests sind bestanden. Die externen SDK-Antworten
+werden darin simuliert; ein neuer signierter Paketlauf ist damit nicht belegt.
+
+Die [Abnahmeanleitung](docs/NOTES-WEBCAM-PAKETPRUEFUNG-994.md) hält die
+noch erforderliche native Erfassung fest. Die vorhandenen Diagnosen belegen
+die ursprüngliche Intent-/Reader-Identität vor und nach Webcam-ACK sowie
+Duplikat und echten Widerruf nicht vollständig. Auch bei konsistenten
+Offline-Belegen bleibt die native Paketabnahme deshalb blockiert (Exit 3).
+#994 bleibt offen. Der nächste Schritt ist die native Erfassung auf einem
+ausdrücklich dafür freigegebenen, passenden Paketstand; Quellprüfung,
+Paketinstallation und Veröffentlichung bleiben getrennt.
+
+## macOS – Datei-WebDAV-Konto und Serverordner (#973)
+
+Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,
+wenn CalDAV und CardDAV fehlen. Die Prüfung unterscheidet den Nextcloud-
+Dateiroot und den generischen WebDAV-Ordner, folgt keiner Weiterleitung und
+verwirft Antworten für eine überholte Kontorevision. Ein konkret gewählter
+Serverordner wird mit `PROPFIND` und `Depth: 0` am selben gespeicherten
+Konto bestätigt. Die Prüfung deckt beide Providertypen, abweichende
+Pfadbytes und einen Kontowechsel während der Antwort ab.
+In den bestehenden Kontoeinstellungen öffnet die App den nativen Ordnerdialog
+einmal nach erfolgreicher Serverprüfung. Ein Konto-, Dokument- oder Seitenwechsel
+verwirft das Auswahlergebnis. Der geöffnete Ordner wird ohne Symlink-Verfolgung
+geprüft: Upload benötigt Lese- und Durchgangsrecht, Download zusätzlich Schreibrecht.
+Für Fotos und Videos speichert der Quellstand je eine getrennte Upload- und
+Downloadfreigabe in der Keychain. Lesen erzeugt keine Freigabe. Ein Widerruf
+verwirft ältere Auswahlergebnisse, und ein Kennwortwechsel bindet neue
+Freigaben an einen neuen Keychain-Stand. Auch beim Wechsel A→B→A bleibt
+eine alte Freigabe inaktiv.
+[53 Tests auf Intel-macOS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48904999695/job/150405500431)
+sind bestanden und die AppKit-Brücke wurde gelinkt. Der gezielte Webtest
+prüft die vier Richtungen in den erzeugten Kontoeinstellungen. Im gesteuerten
+Auswahltest verhindert ein Widerruf während der Serverprüfung einen weiteren
+Dialogaufruf. Der sichtbare Dialog im installierten Paket und die
+Originaltransfers bleiben offen.
+
+Mit einer aktuellen Downloadfreigabe kann der Quellstand die unmittelbaren
+Foto- oder Videodateien im gewählten Serverordner auflisten. Buch, Konto,
+Freigabe und lokaler Ordner werden rund um die Antwort geprüft. Mehrdeutige
+oder fremde Pfade werden abgewiesen. Fehlende Einträge erteilen keine
+Löschrechte; schwache oder fehlende ETags reichen für eine Fortsetzung nicht.
+Ein bedingtes HTTPS-HEAD kann die Serverversion für eine spätere Fortsetzung
+bestätigen: dieselbe unmittelbare Datei, dieselbe vollständige Länge und
+dasselbe starke ETag. Beim Widerruf während der Anfrage wird der Nachweis
+verworfen. Der vollständige Abruf liest nach der Antwortprüfung in begrenzten
+Blöcken. Die Freigabe wird auch zwischen den Blöcken geprüft. Erst ein
+vollständiges Ende mit der erwarteten Bytezahl liefert einen SHA-256-Nachweis.
+Ein privater Zwischenstand speichert vollständige Blöcke verschlüsselt und
+bestätigt den fertigen Abruf erst nach einem unabhängigen SHA-256-Rücklesen.
+Unbestätigte Blöcke zählen beim Wiederöffnen nicht als Fortschritt.
+Ein nachgewiesenes Präfix wird erst nach frischem HEAD und passender
+HTTP-206-Teilantwort fortgeschrieben. Ein Voll-200, anderer ETag oder
+beschädigter Präfixblock gibt den Zwischenstand nicht zum Schreiben frei.
+Die lesende Zielprüfung unterscheidet einen freien Namen, eine bytegleiche
+vorhandene Datei und ein belegtes Ziel. Ein Treffer erzeugt keine Rechte an
+der vorhandenen Datei. Symlinks und während der Prüfung ersetzte Dateien
+gelten nicht als Treffer.
+Für die Zielvorbereitung speichert der Quellstand zuerst einen geschützten
+Eintrag und legt dann eine private Datei exklusiv im freigegebenen Ordner
+an. Die vorbereitete Datei wird vollständig rückgelesen; der Endname
+bleibt frei. Nach einer Unterbrechung wird die Anlage nicht wiederholt.
+Ein protokollierter Versuch übernimmt die verifizierte Datei atomar unter
+dem Endnamen, ohne eine vorhandene Datei zu ersetzen. Nach einer
+Unterbrechung wird nur die endgültige Datei anhand ihrer nativen Identität
+und des vollständigen SHA-256 geprüft.
+Fehlt ein starkes ETag, beginnt ein unterbrochener Abruf mit einem
+vollständigen GET bei Byte null. Der geschützte Zwischenstand trennt alte
+und neue Blöcke; eine unterbrochene Bereinigung meldet null Fortschritt
+und gibt den Writer erst nach Abschluss wieder frei.
+[107 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48917571944/job/150448305979)
+sind bestanden, darunter Voll-GET mit geänderten Bytes gleicher Länge,
+Ablehnung alter verschlüsselter Blöcke und Wiederöffnen nach Abbruch.
+Am [Apache-WebDAV-Testserver über TLS 1.2](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48918595448/job/150451786277)
+stimmten beide Originale mit je 8.388.731 Byte am Ziel bytegenau überein.
+Mit starkem ETag wurde ab Byte 1.048.576 per HTTP 206 fortgesetzt. Ohne
+ETag wurde das gleich große geänderte Original vollständig per HTTP 200
+abgerufen. XCTest und Serverprotokoll bestätigten die Übertragungen vor
+dem Zeitlimit beim Abbau der Testumgebung. Die installierte Abnahme und
+der separate macOS-Test mit Nextcloud Docker/TLS bleiben offen.
+
+Für die Uploadrichtung werden direkte Originale im nativen Foto- oder
+Videoordner getrennt erfasst und blockweise gelesen. Die Prüfung bindet
+die konkrete Datei und die aktuelle Freigabe. Ein neuer Inhalt bei
+unverändertem Namen, Inode, Umfang und mtime erfordert eine neue Erfassung;
+ein Widerruf unterbricht das Lesen. Ein separater, verschlüsselter
+Upload-Zwischenstand bindet Quelle, Freigabe und Sammlung. Der Upload-Stand
+wird erst nach vollständigem Rücklesen bestätigt; Downloadblöcke lassen sich
+darin nicht als Uploadblöcke verwenden. Für generisches WebDAV speichert
+der Zwischenstand nach einem exakten HEAD 404 die Kennung und Bindung der
+privaten `.part`-Adresse. Beim Wiederöffnen bleibt dieselbe Kennung erhalten.
+Vor der Übergabe an den Transport prüft der Quellstand den Endnamen
+erneut und hält den Beginn des bedingten PUT dauerhaft fest. Ein
+fehlender ACK öffnet denselben Body nicht erneut; ein beschädigter
+letzter Block wird zurückgehalten. Nach unterbrochener Bestätigung prüft
+der Quellstand nur die gebundene `.part`-Datei. Ein starker ETag und der
+vollständige Vergleich per bedingtem GET belegen deren Inhalt; ein
+HEAD 404 bleibt eine Abwesenheitsbeobachtung. Der [native Apache-TLS-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48930152973/job/150490159356)
+bestätigt genau einen bedingten PUT und bytegleiches Rücklesen von 8.388.731
+Byte. Der URLSession-Fortschrittszähler dient der Inaktivitätsprüfung;
+die Dateibytes werden unabhängig vom HTTP-201-Beleg geprüft.
+Die [Endübernahme über Apache TLS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48932200845/job/150496937454)
+legt das Original einmal mit `Overwrite: F` unter dem Endnamen an und
+bestätigt alle 8.388.731 Byte beim Rücklesen. Ein erst nach dem letzten
+HEAD belegtes Ziel blieb bei HTTP 412 unverändert. Ohne ETag im MOVE-ACK
+entstehen keine Rechte zum späteren Ersetzen oder Löschen. Alle 112
+Intel-XCTest-Fälle sind bestanden. Die installierte Abnahme bleibt offen.
+
+Die [dauerhafte Upload-Reservierung](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48933321213/job/150500613140)
+ordnet einem freigegebenen Dateinamen einen verschlüsselten Zwischenstand zu.
+Beim Wiederöffnen bleibt dessen Kennung erhalten. Fehlt der Zwischenstand
+oder wurde die Quelle geändert, bleibt der Vorgang ohne Serverzugriff
+zurückgestellt. Ein anderer Dateiname bleibt unabhängig. Der native
+Schlüsselbundtest und die übrigen 111 Intel-XCTest-Fälle sind bestanden.
+
+Die [generischen Serveroperationen](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48934264356/job/150503666858)
+öffnen nur den für den Namen gespeicherten Zwischenstand. Ein separat
+gespeichertes Original mit denselben Bytes führte ohne Namensreservierung zu
+keinem DAV-Request. Die registrierte Stage wurde nach verlorener MOVE-Antwort
+über den Endnamen zurückgelesen, ohne den MOVE zu wiederholen. Alle 112
+Intel-XCTest-Fälle sind bestanden.
+
+Der [Vorgängerbeleg im nativen Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48935223149/job/150506804121)
+entsteht erst, wenn der starke ETag aus der MOVE-Antwort zum vollständigen
+Rücklesen der Enddatei passt. Der Beleg hält Ziel, Zwischenstand, Länge
+und SHA-256 fest; ein fehlender oder abweichender ETag erzeugt keinen
+Beleg. Der native Test und die übrigen 112 Intel-XCTest-Fälle sind
+bestanden. Das tatsächliche Ersetzen und Löschen bleiben separat.
+
+Für eine geänderte lokale Datei reserviert der [native Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48936235886/job/150510122385)
+bei bestätigtem Vorgänger genau einen separaten Zwischenstand. Dessen
+Kennung bleibt beim Wiederöffnen erhalten; eine weitere Änderung wartet.
+Der Vorgängerbeleg bleibt unverändert. Ohne passenden Beleg entsteht kein
+zweiter Zwischenstand. Alle 113 Intel-XCTest-Fälle sind bestanden.
+
+Der [PUT der ausstehenden Version](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48936948930/job/150512449414)
+prüft vor dem Senden den quittierten ETag und die Länge des Vorgängers
+am Endnamen. Bei einem fremden ETag startet kein PUT. Bei verlorener
+Antwort wird nur die exakt reservierte private `.part` rückgelesen.
+Der [Update-MOVE im nativen Intel-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48938182125/job/150516482677)
+prüft Quelle, `.part` und Vorgänger vollständig und bindet beide DAV-Pfade
+an ihre starken ETags. Das Testtransport-Fixture bestätigt den einmaligen
+MOVE mit HTTP 204, gefolgt von vollständigem End-Rücklesen. Beim
+Wiederöffnen wird der MOVE nicht wiederholt. Alle 114 Intel-XCTest-Fälle
+sind bestanden; ein echter Serverlauf mit starkem MOVE-ACK und die
+installierte Abnahme bleiben offen.
+
+Der [native Vorgängerwechsel](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48939164346/job/150519691435)
+setzt den aktuellen Schlüsselbund-Eintrag erst nach passendem starkem
+MOVE-ACK und vollständigem Rücklesen auf die neue Version. Der nächste
+Upload verwendet deren ETag. Der Intel-Test bestätigte zwei aufeinanderfolgende
+Wechsel, unveränderte alte Belege und reines Rücklesen beim Wiederöffnen.
+
+Die [separate native Löschfreigabe](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48940251104/job/150523205171)
+ist für jeden freigegebenen Ordner und jede Richtung zunächst aus. Die
+Änderung behält die Freigabe-ID und weist veraltete Einstellungsstände
+zurück. Ein anderer Ordner übernimmt die Zustimmung nicht; Ausschalten
+ist auch bei nicht verfügbarem Ordner möglich. Alle 114 Intel-XCTest-Fälle
+sind bestanden. Die Bedienoberfläche und die eigentliche Löschung folgen
+separat.
+
+Der [native Abwesenheitstest](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48941178285/job/150526262063)
+prüft im freigegebenen Ordner sowohl den ursprünglichen Namen als auch
+die Dateiidentität. Eine umbenannte Originaldatei oder eine andere Datei
+am ursprünglichen Namen verhindert den Abwesenheitsnachweis. Alte
+MOVE-Belege erhalten nachträglich keinen lokalen Dateizeugen. Alle 115
+Intel-XCTest-Fälle sind bestanden.
+
+Das [Löschjournal im nativen Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48941973263/job/150528851182)
+reserviert einen Versuch exklusiv gegenüber einem ausstehenden Update.
+Eine Wiederöffnung erlaubt keinen zweiten Versuch. Eine bestätigte
+Antwort mit anschließender Abwesenheit und eine unbekannte Antwort mit
+beobachteter Abwesenheit bleiben getrennt.
+
+Der [bedingte DELETE im nativen Intel-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48942924133/job/150531935347)
+prüft Freigabe, vollständige lokale Abwesenheit und den aktuellen
+Voll-SHA-Beleg, bevor es genau einen DELETE mit `If-Match` sendet. Der
+Testtransport bestätigte `204` und den getrennten `HEAD 404`. Bei verlorener
+Antwort wurde nur der Endname geprüft und keine Löschung als quittiert
+gewertet.
+
+Die [erneute Anlage im nativen Intel-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48943794205/job/150534733642)
+benötigt eine bestätigte eigene Löschung und einen freien Endnamen.
+Sie verwendet eine frische Kennung und `Overwrite: F`. Nach verlorener
+Löschantwort wird keine neue Stage angelegt, und ein alter Löschauftrag
+greift nicht auf die neue Version über. Alle 116 Intel-XCTest-Fälle
+sind bestanden. Echter Serverlauf, Bedienoberfläche und installierte
+Abnahme bleiben offen.
+
+## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
+
+Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
+authentifizierten WLAN-Verbindung eine schon vereinbarte Medienfreigabe und
+deren laufenden Auftrag aufrecht. Der verschlüsselte Release-Test bestätigt
+dies vor und nach der Quittung, beim Webcam-Stop und nach Wiederholung einer
+alten Meldung. Ein tatsächlicher Rechteentzug wirkt weiterhin vor der Quittung.
+Die installierte Abnahme mit Linux und Windows bleibt offen.
+
+## Windows – Datei-WebDAV-Kontoprüfung (#973)
+
+Die bestehende Kontoprüfung kann einen reinen Datei-WebDAV-Endpunkt erkennen,
+wenn CalDAV und CardDAV dort fehlen. Der Nextcloud-Dateiroot und der
+konfigurierte generische Dateiordner werden getrennt geprüft. Die Hostprüfung
+bestätigt die genaue HTTPS-Ordnerantwort und verwirft unter anderem falsche
+Ressourcen, Weiterleitungen und Ergebnisse einer überholten Kontorevision.
+Native Ordnerfreigaben, Originaltransfer und installierte Abnahme bleiben offen.
+
+## Linux und Windows – Übergabe des nativen Gerätestatus (#934)
+
+Windows hält die lokal monotone Frist des bereits angenommenen Gerätestatus
+auch bei einem Wanduhrsprung ein. Die Zeitzonenauswahl kann eine aktuelle, mit
+dem eigenen Telefon korrelierte native Antwort innerhalb der lokalen Frist
+übernehmen. Linux- und Windows-Webansicht prüfen die Antwortzuordnung und das
+zulässige Zeitintervall; die native Brücke prüft den Ablauf beim Abgeben der
+Antwort. Gemeldete UTC-Werte bleiben erhalten. Der Austausch mit abweichender
+Telefonuhr und die installierte Abnahme bleiben getrennte Prüfpunkte.
+
+Die Kennungsanzeige in Linux und Windows bleibt an die ursprüngliche lokale
+Anfragefrist gebunden. Ein Wanduhrsprung blendet gültige Kennungen weder vorzeitig
+aus noch verlängert er ihre Anzeige. Windows nutzt für neue bestätigte
+Paarungsabschlüsse die lokale Zehn-Minuten-Frist des ursprünglichen
+Systemstarts. Ist der Systemstart nicht feststellbar, ist die Wiederaufnahme
+auf denselben Prozess begrenzt. Der Ablauf eines Abschlussbelegs hebt eine
+bereits bestätigte Paarung nicht auf.
+
+## Linux – bereits empfangener Gerätestatus (#934)
+
+Der native Statuspfad hält ab Annahme der korrelierten Antwort dieselbe lokal
+monotone Restfrist bis zum Abruf. Die UTC-Angaben im Bericht bleiben erhalten.
+Die Hostprobe prüft Sprünge von −1 h und +1 h zwischen Antwort und Weitergabe
+für allgemeinen Status und die Zeitzone des eigenen Telefons. Die Prüfung
+betrifft diese Übergabe; Uhrabweichungen beim Anfrage-/Antwortaustausch und
+die Abnahme installierter Pakete stehen getrennt aus.
+
+Die Zeitzonenerkennung in Linux übernimmt die korrelierte native Antwort des
+eigenen Telefons innerhalb der lokalen Erkennungsfrist auch bei ±1 Stunde
+Uhrabweichung. Die gemeldete IANA-Zone und ihre Zeitangabe bleiben erhalten;
+die Vorschau ändert vor der Buchverankerung keine Einstellungen. Andere
+Quellen behalten ihre bisherige Frischeprüfung.
+
+Nach bestätigtem Paarungsdialog bleibt die zehnminütige Frist für `pair_finish`
+auch beim Neustart des Linux-Dienstes innerhalb desselben Systemstarts unabhängig
+von Wanduhränderungen. Die Bluetooth-Wiederaufnahme nutzt dieselbe Frist.
+Unvollständige Versuche aus einem anderen Systemstart werden verworfen. Ein
+bereits gekoppeltes Gerät bleibt davon unberührt.
+
+Notes hält die Frist für einen bestätigten, noch unvollständigen
+Paarungsabschluss auf der monotonen Uhr desselben Systemstarts. Ohne
+Systemstartnachweis bleibt sie auf denselben Prozess begrenzt. Zwei
+Release-Unitfälle, eine gekoppelte Bluetooth-Wiederaufnahme und der
+WLAN-Loopback-Fall bestanden; installierte Geräte bleiben separat zu prüfen.
+
+Die Linux-Steuerung für Notes → Organizer berechnet die lokale Restfrist
+einer zulässigen Bildschirmprobe am Empfangszeitpunkt. Ein Wanduhrsprung
+zwischen Prüfung und Fristberechnung ändert das Zeitfenster nicht. 17
+Hostfälle prüfen die Steuerung einschließlich dieses Fristrands. Abweichende
+Uhren bereits beim Austausch und die sichtbare Paketabnahme bleiben offen.
+
+Eine zu alte oder vorausdatierte Webcam-Steuernachricht wird auf Linux
+einzeln abgelehnt. Die authentifizierte Verbindung bleibt für andere Dienste
+verfügbar. Der verschlüsselte Hosttest weist dies bei ±1 Stunde nach; der
+uhrunabhängige Webcam-Austausch und die Geräteabnahme bleiben offen.
+
+## Linux – gespeicherter Paarungsinitialzustand (#983)
+
+Nach bestätigtem Paarungsdialog lässt sich das lokale Gegenstellenprofil auch
+vor der ersten Grant-Nachricht wieder laden. Revision null ist ausschließlich
+als vollständig verweigernder lokaler Ausgangszustand lesbar. Das Protokoll
+verlangt weiter eine positive Revision; der Ausgangszustand erteilt keine
+Rechte.
+
+## Windows-Quellarchiv – MCP-Synchronisationsprüfung (#948)
+
+Nach dem SaveACK wartet der Test mit einer lokalen Frist auf den tatsächlichen
+Phasenwechsel. Eine gezielt verzögerte Web-Crypto-Prüfsumme reproduzierte den
+fehlenden Commit im alten Test. Die korrigierte Prüfung bestand mit derselben
+Verzögerung in `app/web` und `shared/magnolie-organizer/web`, einschließlich
+Commit-Bestätigung und Negativfällen, auf den betroffenen und aktuellen Quellen.
+Der Nachweis gilt für den Test; der vollständige Windows-Paketlauf ist separat.
+
+## Thunderbird – Alarmübernahme geprüft (#75)
+
+Der geprüfte Quellenstand und die Nachweise sind in
+[PR #962](https://github.com/maik3531/Magnolie-Organizer/pull/962)
+zusammengefasst.
+
+Die im Windows-Kontenbau vorgesehene Thunderbird-Version 158.0.1 bietet über
+ihre vorhandenen Alarmbeobachter keine selektive, flüchtige Übergabe vor der
+Standardanzeige. Der native Lauf in einer getrennten Linux-Prüflaufzeit
+bestand neun Vertragsszenarien: Rückgabewerte, offene Promises und Exceptions
+verhindern die synchrone Annahme durch den Originalmonitor nicht. Erledigen
+und Schlummern ändern dagegen den gespeicherten Erinnerungszustand. Die
+Originalmodule stimmen bytegenau mit dem offiziellen Release-Quellstand
+überein; die getesteten Laufzeitkopien blieben unverändert.
+
+Die [wiederholbare native Probe](tools/thunderbird-alarm-probe/README.md) und
+der [Befund mit Prüfnachweis](contracts/thunderbird-alarm-handoff-75.md)
+sind gesichert. Geprüft wurde die Monitorannahme, nicht die sichtbare
+Betriebssystemzustellung oder ein installiertes Windows-Paket. Die aktuelle
+Magnolie-Brücke bietet außerdem nur Anfrage/Antwort; die Zuordnung zwischen
+lokaler Importquelle und lebendem Thunderbird-Profil ist für eine
+Alarmübernahme noch nicht belegt. #75 bleibt offen. Eine Unterdrückungsoption
+oder ein Eingriff in persönliche Kalender wurde nicht umgesetzt.
+
+## Schulferien – importierte Quellen ohne tägliche Alarme (#161)
+
+Der Quellenpatch bindet die stumme Ferienregel an die ausdrücklich gewählte
+Kalenderquelle. Der neue Schulferien-Dateiimport übernimmt Termine und
+Quellenentscheidung gemeinsam vor dem ersten Speichern. Bereits importierte
+reine Ferienkalender können unter Erinnerungen ausgewählt werden. Titel,
+Kategorien und gleich aussehende Kennungen anderer Quellen erteilen keine
+Stummschaltung. Die ursprünglichen Termine und Alarme bleiben gespeichert;
+auch private gleichnamige Termine erinnern weiter.
+
+Der Linux-Gegenlauf am unveränderten Stand `e002438e` lieferte Ferien- und
+Privatalarm; der korrigierte Stand nur den Privatalarm. Bestanden sind 159
+Linux-Prüfungen, sechs Windows-Reminder-Testgruppen und der Windows-Quellbau
+ohne Warnungen oder Fehler. Die neue Desktop-UI-Prüfung besteht mit 22
+Szenarien und 468 Assertions, auch im isolierten Windows-Quellenlayout.
+Die abschließenden macOS-/Tablet-Projektions-, Import-, Alias- und
+Alarmprüfungen sowie die 19 kompilierten Übersetzungen sind im
+[Quell- und Prüfnachweis](contracts/school-holiday-reminder-sources-161.md)
+dokumentiert. Der unabhängige Abschlussreview hat keine offenen Blocker.
+
+Dies ist ein geprüfter Quellenstand ohne Paketveröffentlichung. Native
+Installation und Betriebssystemzustellung bleiben abzunehmen. Der optionale
+Einmalalarm pro Ferienzeitraum bleibt in
+[#161](https://github.com/maik3531/Magnolie-Organizer/issues/161) offen; dafür
+sind eine belegte Periodenidentität und dauerhafte Zustellregeln erforderlich.
+
+## Linux – leere DAV-Kontaktfreigabe im Hosttest (#972)
+
+Der Leerfall verwendet den echten nativen Kontospeicher und prüft, dass weder
+Buch noch Zugangsdaten gelesen oder eine Kontodatei angelegt werden. Eine getrennte
+Negativprobe erhält die Ablehnung fremder Kontotypen. 27 gezielte DAV-Tests
+bestanden ohne installierte Sprachkataloge. Der Produktcode bleibt unverändert.
+
+Die separate Statusprüfung für einen gesperrten Schlüsselbund erwartet unter
+[#976](https://github.com/maik3531/Magnolie-Organizer/issues/976) den Wartetext
+des geladenen Katalogs und den unveränderten Fehlercode. Geprüft mit deutschem
+Katalog und mit englischem Ausgangstext ohne installierten Katalog.
+
+## Linux – gespeichertes Videoziel und aktuelle Verfügbarkeit (#969)
+
+Der Hosttest prüft getrennt, dass ein Ersatzverzeichnis abgewiesen wird, der
+gespeicherte Zielnachweis erhalten bleibt und die aktuelle Verfügbarkeit
+erlischt. Ausschalten bleibt möglich; ein anschließender Zielwechsel verlangt
+weiterhin eine ausdrückliche Zuordnung.
+
+## Linux – Hosttest für den Albumabbruch (#968)
+
+Der Reader im Test steht ausdrücklich vor dem Capability-Austausch. Der Test
+erreicht dadurch wieder den realen Abbruch: Der Worker wartet auf das Ende des
+laufenden Blocks, schließt den Empfang, veröffentlicht nichts und behält die
+reservierte Quota bis zur Wiederaufnahme.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
@@ -103,6 +916,26 @@ sind Upgrade, Wochenkalender, Länder-/Synchronisationseinstellungen und
 regulärer Schluss beim Erst- und Zweitstart nativ geprüft. Die gemeinsame
 Paketveröffentlichung wird separat in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113) verfolgt.
 [Paketabnahme in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810).
+
+## Android-Tablet – Datei-WebDAV-Konto und Ordnerfreigaben (#973)
+
+Die vorhandene Kontoprüfung kann bei fehlendem CalDAV/CardDAV einen reinen
+Datei-WebDAV-Ordner erkennen. Sie verlangt eine genaue HTTPS-Ordnerantwort ohne
+Weiterleitung und mit unveränderter Kontorevision. Die Tablet-Hosttests prüfen
+den Nextcloud-Dateiroot und den konfigurierten generischen Ordner, falsche
+Antworten und vorhandene Kalender-/Kontakte-Pfade. In den Kontoeinstellungen
+lässt sich außerdem ein konkreter Serverordner lesend prüfen. Für diesen
+Test gelten dieselbe Kontorevision, die vorhandenen Zugangsdaten und die
+genaue HTTPS-Ordnerantwort. Geprüft sind 51 Tablet-JVM- und 213 Webchecks.
+Für jede Kombination aus Foto oder Video und Upload oder Download lässt sich
+ein eigener lokaler Ordner freigeben. Die App öffnet den Android-Ordnerdialog
+nach der Serverordnerprüfung und speichert die Auswahl nur mit dauerhaftem
+Leserecht, bei Downloads zusätzlich mit Schreibrecht. Beim Widerruf einer
+Richtung bleiben gemeinsam genutzte Rechte für die übrigen Richtungen erhalten.
+Geprüft sind Android-Kompilierung, die projizierte Weboberfläche und die
+Android-JVM-Fälle zu Konto, Ordnerdialog und Rechteverwaltung.
+Die Abnahme mit einem echten Android-Dokumentanbieter, Originaltransfers und
+deren Löschabgleich stehen aus. [Prüfstand in #973](https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7627185296).
 
 ## Desktop-Kalender – #903
 

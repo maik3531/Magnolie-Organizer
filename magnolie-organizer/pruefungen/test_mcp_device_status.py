@@ -156,6 +156,50 @@ def timezone_report(request, zone="Asia/Tokyo"):
     return packet
 
 
+@pytest.mark.parametrize("wall_jump", [-3_600_000, 3_600_000])
+@pytest.mark.parametrize("time_zone", [False, True])
+def test_accepted_status_keeps_original_local_expiry_after_clock_jump(owned, monkeypatch, wall_jump, time_zone):
+    service, peer, channel, events = owned
+    if time_zone:
+        timezone_peer(owned)
+    wall = phone.now_ms()
+    elapsed = time.monotonic()
+    captured = wall
+    received_at = elapsed
+    monkeypatch.setattr(phone, "now_ms", lambda: wall)
+    fake_time = SimpleNamespace(**vars(time))
+    fake_time.monotonic = lambda: elapsed
+    monkeypatch.setattr(phone, "time", fake_time)
+
+    original_send = channel.send
+    def send(frame):
+        nonlocal wall, elapsed
+        original_send(frame)
+        if frame.get("type") == "ack" and frame.get("status") == "accepted":
+            # The reader holds the service lock; the waiting request has not
+            # yet moved the accepted reply into its one-use result table.
+            wall += wall_jump
+            elapsed += 0.5
+    monkeypatch.setattr(channel, "send", send)
+    request, worker, outcome = start_read(owned, time_zone=time_zone)
+    reply = timezone_report(request) if time_zone else report(request)
+    reply["expires_ms"] = captured + 2_000
+    service._payload(peer, channel, reply)
+    worker.join(3)
+    assert not worker.is_alive() and "token" in outcome, outcome
+
+    elapsed = received_at + 1.75
+    result = service.current_mcp_device_status(request, consume=False)
+    assert result["received_ms"] == captured
+    assert result["expires_ms"] == captured + 2_000
+    assert result["report"]["captured_ms"] == captured and not events
+    if time_zone:
+        assert result["report"]["time_zone"] == "Asia/Tokyo"
+    elapsed = received_at + 2
+    with pytest.raises(PermissionError, match="device_status_expired"):
+        service.current_mcp_device_status(request)
+
+
 @pytest.mark.parametrize("transport", ["wifi", "bluetooth"])
 def test_own_timezone_read_is_correlated_readonly_and_has_actual_transport(owned, transport):
     service, peer, channel = timezone_peer(owned, transport)

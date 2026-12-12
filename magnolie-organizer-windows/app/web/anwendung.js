@@ -336,7 +336,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
           rechtschreibung: true, linien: true, radRichtung: "up-earlier" },
         ansicht: "week",
         erinnerung: { an: true, vorlauf: 15, art: "both", verpasste: true,
-          wecken: false, stil: "magnolie",
+          wecken: false, stil: "magnolie", schulferienQuellen: [],
           jahrestage: { an: true, tage: 1, amTag: true, stunde: 8, autoAusblenden: false },
           protokoll: false, protokollVoreinstellung: 1 },
         adressen: { absender: "", karten: "google", land: "Deutschland", landCode: "DE",
@@ -2304,6 +2304,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   const geraeteKennungen = new Map();
+  const geraeteKennungenFristMs = 60000;
   const geraeteKennungenAnfragen = new Map();
   const telefonStandardAnfragen = new Map();
   const personalSyncBetriebWartend = new Map();
@@ -2400,7 +2401,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       peer.capabilities?.items?.device_status?.versions?.includes(4) &&
       peer.grants?.grants?.device_status && peer.local_grants?.grants?.device_status;
     if (!allowed) geraeteKennungenAnfragen.delete(offenesGeraet);
-    if (entry && (!allowed || entry.deadline <= performance.now() || entry.expires <= Date.now() || entry.revision !== peer.capabilities?.revision || entry.fingerprint !== peer.fingerprint)) geraeteKennungen.delete(offenesGeraet);
+    if (entry && (!allowed || entry.deadline <= performance.now() || entry.revision !== peer.capabilities?.revision || entry.fingerprint !== peer.fingerprint)) geraeteKennungen.delete(offenesGeraet);
     for (const name of ["phone_number", "serial", "imei"]) {
       const field = dialog?.querySelector('[data-identifier="' + name + '"]');
       if (!field) continue;
@@ -2422,14 +2423,16 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     const peer = (telefonStand?.peers || []).find(p => p.device_id === offenesGeraet);
     const request = geraeteKennungenAnfragen.get(offenesGeraet);
     const requestDeadline = request?.deadline;
-    if (status.identifiers && request?.id === status.request_id && requestDeadline > performance.now() && peer?.own_device && peer.remote_own_device &&
+    const now = performance.now(), windowMs = status.identifiers_window_ms;
+    if (status.identifiers && status.request_id === request?.id && requestDeadline > now && peer?.own_device && peer.remote_own_device &&
       typeof peer.fingerprint === "string" && status.identifiers_peer_fingerprint === peer.fingerprint) {
       geraeteKennungenAnfragen.delete(offenesGeraet);
-      const expires = Math.min(Number(status.identifiers_expires_ms) || 0, Date.now() + 60000);
-      if (expires > Date.now()) {
-        const deadline = Math.min(requestDeadline, performance.now() + expires - Date.now());
-        geraeteKennungen.set(offenesGeraet, { values: status.identifiers, expires, deadline, revision: peer.capabilities?.revision, fingerprint: peer.fingerprint });
-        setTimeout(zeichneGeraeteKennungen, Math.max(0, deadline - performance.now()) + 1);
+      if (Number.isInteger(windowMs) && windowMs > 0 && windowMs <= geraeteKennungenFristMs) {
+        const deadline = requestDeadline - geraeteKennungenFristMs + windowMs;
+        if (deadline > now) {
+          geraeteKennungen.set(offenesGeraet, { values: status.identifiers, deadline, revision: peer.capabilities?.revision, fingerprint: peer.fingerprint });
+          setTimeout(zeichneGeraeteKennungen, deadline - now + 1);
+        }
       }
     }
     zeichneGeraeteKennungen();
@@ -2494,7 +2497,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     offenesGeraet = kennung;
     geraeteKennungen.clear(); geraeteKennungenAnfragen.clear();
     const requestId = anrufClientRef();
-    geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + 60000 });
+    geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + geraeteKennungenFristMs });
     const schleier = el("div", "eingabe-schleier geraet-schleier");
     schleier.id = "geraet-schleier";
     const dialog = el("div", "eingabe-dialog geraet-dialog");
@@ -2538,7 +2541,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     };
     const aktualisieren = knopf(_("Refresh"), "hauptknopf", () => {
       const requestId = anrufClientRef();
-      geraeteKennungen.delete(kennung); geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + 60000 }); zeichneGeraeteKennungen();
+      geraeteKennungen.delete(kennung); geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + geraeteKennungenFristMs }); zeichneGeraeteKennungen();
       Bruecke.sende({ cmd: "telefon_status_anfordern", kennung: kennung, requestId: requestId });
       Bruecke.sende({ cmd: "telefon_stand" });
     });
@@ -7090,7 +7093,9 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
 
   function termineStarkIdentisch(links, rechts) {
     if (terminIdentitaet(links) !== terminIdentitaet(rechts)) return false;
-    const quelle = (t) => String(t.icsQuelleId || t.syncKalenderUid || (t.kalenderQuelle || {}).id || "");
+    if ([links, rechts].some(t => !schulferienQuelle(t) && [t.icsQuelleId, t.syncKalenderUid, t.kalenderQuelle?.id]
+      .some(id => id !== undefined && id !== null && id !== ""))) return false;
+    const quelle = (t) => JSON.stringify(schulferienQuelle(t));
     if (quelle(links) !== quelle(rechts)) return false;
     const rid = t => (Array.isArray(t.icsRoundtrip) ? t.icsRoundtrip : [])
       .filter(x => typeof x === "string" && /^RECURRENCE-ID[;:]/i.test(x));
@@ -7274,11 +7279,17 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     return aus;
   }
 
+  function kalenderQuellenKennung(wert) {
+    return wert === undefined || wert === null ? "" : typeof wert === "object" ? kopie(wert) : wert;
+  }
+
   function saubereKalenderQuelle(roh) {
     roh = roh && typeof roh === "object" ? roh : {};
     const farbe = /^#[0-9a-f]{6}$/i.test(String(roh.farbe || ""))
       ? String(roh.farbe).toLowerCase() : "";
-    return { id: terminText(roh.id, 200).trim(), name: terminText(roh.name, 200).trim(),
+    // IDs are opaque. Invalid types remain invalid rather than becoming the
+    // string identity of another source after a restore/import roundtrip.
+    return { id: kalenderQuellenKennung(roh.id), name: terminText(roh.name, 200).trim(),
       gruppe: terminText(roh.gruppe, 200).trim(), farbe: farbe,
       anbieter: terminText(roh.anbieter, 100).trim() };
   }
@@ -8542,9 +8553,9 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       syncKonflikte: Array.isArray(t.syncKonflikte)
         ? kopie(t.syncKonflikte.slice(-16)) : [],
       icsReadOnly: !!t.icsReadOnly, icsReadOnlyGrund: S(t.icsReadOnlyGrund),
-      icsQuelleName: S(t.icsQuelleName), icsQuelleId: S(t.icsQuelleId),
+      icsQuelleName: S(t.icsQuelleName), icsQuelleId: kalenderQuellenKennung(t.icsQuelleId),
       aufgaben: Array.isArray(t.aufgaben) ? t.aufgaben.map(S).filter(Boolean) : [],
-        kontaktId: S(t.kontaktId), syncKalenderUid: S(t.syncKalenderUid),
+        kontaktId: S(t.kontaktId), syncKalenderUid: kalenderQuellenKennung(t.syncKalenderUid),
         geaendert: N(t.geaendert), sync: !!t.sync, syncQuellen: Q(t.syncQuellen) };
       if (typeof normalisierterTermin.icsCalendarColor !== "string") delete normalisierterTermin.icsCalendarColor;
       normalisierterTermin.providerMetadaten = providerMetadaten;
@@ -9131,6 +9142,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     zw.verpasste = er.verpasste === undefined ? true : !!er.verpasste;
     zw.wecken = !!er.wecken;
     zw.stil = er.stil === "system" ? "system" : "magnolie";
+    zw.schulferienQuellen = saubereSchulferienQuellen(er.schulferienQuellen);
     const jt = (er.jahrestage && typeof er.jahrestage === "object")
       ? er.jahrestage : {};
     zw.jahrestage.an = jt.an === undefined ? true : !!jt.an;
@@ -27916,6 +27928,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     impReihe.append(
       archivImport,
       knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
+      knopf(_("School holiday calendar file (.ics/.vcs/.lcs) …"), "", starteSchulferienImport),
       knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
     if (registerAktiv("adressen")) impReihe.append(
       knopf("Thunderbird", "", () => starteImport("thunderbird")),
@@ -32808,6 +32821,84 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     wurzel.append(ab);
   }
 
+  // A local choice binds a whole, explicitly selected school-holiday calendar.
+  // Imported titles, categories and provider-controlled flags never set it.
+  function schulferienQuellenIdGueltig(id) {
+    return typeof id === "string" && id.length > 0 && id.length <= 2048 && !/[\x00-\x1f\x7f]/.test(id);
+  }
+
+  function schulferienQuelle(termin) {
+    if (!termin || typeof termin !== "object") return null;
+    for (const [feld, id] of [["icsQuelleId", termin.icsQuelleId],
+      ["syncKalenderUid", termin.syncKalenderUid], ["kalenderQuelle.id", termin.kalenderQuelle?.id]]) {
+      if (id === undefined || id === null || id === "") continue;
+      // An invalid stronger identity must not fall through to an unrelated alias.
+      return schulferienQuellenIdGueltig(id) ? { feld, id } : null;
+    }
+    return null;
+  }
+
+  function saubereSchulferienQuellen(roh) {
+    const aus = [], gesehen = new Set();
+    for (const quelle of (Array.isArray(roh) ? roh : []).slice(0, 256)) {
+      if (!quelle || !["icsQuelleId", "syncKalenderUid", "kalenderQuelle.id"].includes(quelle.feld) ||
+        !schulferienQuellenIdGueltig(quelle.id)) continue;
+      const key = JSON.stringify([quelle.feld, quelle.id]);
+      if (!gesehen.has(key)) { gesehen.add(key); aus.push({ feld: quelle.feld, id: quelle.id }); }
+    }
+    return aus;
+  }
+
+  function schulferienQuellenPruefer(daten = DATEN) {
+    const quellen = new Set(saubereSchulferienQuellen(daten?.einstellungen?.erinnerung?.schulferienQuellen)
+      .map(quelle => JSON.stringify([quelle.feld, quelle.id])));
+    if (!quellen.size) return () => false;
+    return termin => {
+      const quelle = schulferienQuelle(termin);
+      return !!quelle && quellen.has(JSON.stringify([quelle.feld, quelle.id]));
+    };
+  }
+
+  function baueSchulferienQuellenAuswahl(wurzel) {
+    const auswahl = el("fieldset", "gruppen-ausschluss-auswahl");
+    auswahl.id = "erinnerung-schulferien-quellen";
+    auswahl.append(el("legend", null, _("Imported school holiday calendars")), el("p", "einst-hinweis",
+      _("Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected.")));
+    const quellen = new Map(), ausgeschlossen = schulferienQuellenPruefer();
+    for (const termin of DATEN.termine) {
+      const quelle = schulferienQuelle(termin); if (!quelle) continue;
+      const key = JSON.stringify([quelle.feld, quelle.id]);
+      if (!quellen.has(key)) quellen.set(key, { quelle, name: [termin.kalenderQuelle?.gruppe,
+        termin.icsQuelleName || termin.kalenderQuelle?.name, termin.kalenderQuelle?.anbieter].filter(Boolean).join(" · ") || quelle.id,
+        selected: ausgeschlossen(termin) });
+    }
+    for (const quelle of saubereSchulferienQuellen(DATEN.einstellungen.erinnerung.schulferienQuellen)) {
+      const key = JSON.stringify([quelle.feld, quelle.id]);
+      if (!quellen.has(key)) quellen.set(key, { quelle, name: quelle.id, selected: true });
+    }
+    if (!quellen.size) auswahl.append(el("p", "einst-hinweis", _("No imported calendar sources are available yet.")));
+    const book = DATEN;
+    for (const [key, { quelle, name, selected }] of quellen) {
+      const hak = eingabe("checkbox", ""); hak.checked = selected;
+      hak.dataset.schulferienQuelle = key;
+      const label = el("label", "hak"); label.title = quelle.id;
+      label.append(hak, document.createTextNode(" " + name));
+      hak.addEventListener("change", () => {
+        if (DATEN !== book || gesperrt) return;
+        const regeln = saubereSchulferienQuellen(DATEN.einstellungen.erinnerung.schulferienQuellen)
+          .filter(value => value.feld !== quelle.feld || value.id !== quelle.id);
+        if (hak.checked) {
+          if (regeln.length >= 256) { hak.checked = false; zettel(_("Too many school holiday calendar sources.")); return; }
+          regeln.push(quelle);
+        }
+        DATEN.einstellungen.erinnerung.schulferienQuellen = regeln;
+        planeSpeichern(); speichereJetzt(); pruefeErinnerungen(true);
+      });
+      auswahl.append(label);
+    }
+    wurzel.append(auswahl);
+  }
+
   function baueSeiteErinnerung(wurzel) {
     const gruppenRegeln = knopf(_("Exclude contact groups"), "", oeffneGruppenAusschluss);
     gruppenRegeln.style.marginBlock = "5mm";
@@ -33005,6 +33096,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           "version.")));
     }
     wurzel.append(ab);
+    baueSchulferienQuellenAuswahl(wurzel);
+  }
+
+  function erinnerungsdienstOptionen({ an, vorlauf, wecken }) {
+    const ausgeschlossen = schulferienQuellenPruefer();
+    return { an, vorlauf, wecken,
+      termine: an && wecken ? DATEN.termine.filter(t => !ausgeschlossen(t)).concat(customTermineFuerErinnerung()) : [] };
   }
 
   /* Meldet eine Erinnerung im gewählten Gewand: entweder als Meldung des
@@ -33110,7 +33208,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        sonst käme jede Erinnerung doppelt. */
     if (Bruecke.vorhanden) return;
     const jetztWert = new Date();
+    const schulferienAusgeschlossen = schulferienQuellenPruefer();
     for (const t of DATEN.termine.concat(customTermineFuerErinnerung())) {
+      if (schulferienAusgeschlossen(t)) continue;
       const zeitpunkt = terminZeitpunkt(t);
       if (!zeitpunkt) continue;
       const meldungen = new Map();
@@ -34044,6 +34144,46 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
   }
 
+  const schulferienImportAnfragen = new Map();
+
+  function starteSchulferienImport() {
+    if (!Bruecke.vorhanden) { zettel(_("Import is available only in the installed application.")); return; }
+    for (const [token, anfrage] of schulferienImportAnfragen) if (anfrage.book !== DATEN) schulferienImportAnfragen.delete(token);
+    if (gesperrt || schulferienImportAnfragen.size) return;
+    const token = crypto.randomUUID();
+    schulferienImportAnfragen.set(token, { book: DATEN, quellen: null });
+    if (!Bruecke.sende({ cmd: "import", art: "ics", schulferienToken: token })) schulferienImportAnfragen.delete(token);
+  }
+
+  function pruefeSchulferienImport(nutzlast) {
+    const token = nutzlast?.schulferienToken;
+    if (!token) return null;
+    const anfrage = schulferienImportAnfragen.get(token);
+    if (!anfrage || anfrage.book !== DATEN || gesperrt || nutzlast.art !== "ics") throw new Error(_("Conflict"));
+    if (nutzlast.abgebrochen || nutzlast.fehler) return anfrage;
+    // Check the actual parser identities before normalization can coerce data.
+    if (!Array.isArray(nutzlast.termine) || !nutzlast.termine.length ||
+      nutzlast.termine.some(t => !schulferienQuelle(t)))
+      throw new Error(_("The school holiday calendar has no unambiguous source identity."));
+    const keys = new Set((nutzlast.termine || []).map(t => { const q = schulferienQuelle(t); return JSON.stringify([q.feld, q.id]); }));
+    if (keys.size > 256) throw new Error(_("Too many school holiday calendar sources."));
+    if (anfrage.quellen) {
+      if (keys.size !== anfrage.quellen.size || [...keys].some(key => !anfrage.quellen.has(key))) throw new Error(_("Conflict"));
+    } else anfrage.quellen = keys;
+    return anfrage;
+  }
+
+  function schulferienImportRegeln(nutzlast) {
+    if (!pruefeSchulferienImport(nutzlast)) return null;
+    const regeln = new Map(saubereSchulferienQuellen(DATEN.einstellungen.erinnerung.schulferienQuellen)
+      .map(q => [JSON.stringify([q.feld, q.id]), q]));
+    for (const t of nutzlast.termine) {
+      const q = schulferienQuelle(t); regeln.set(JSON.stringify([q.feld, q.id]), q);
+    }
+    if (regeln.size > 256) throw new Error(_("Too many school holiday calendar sources."));
+    return [...regeln.values()];
+  }
+
   function starteImport(art, nurKontakte = false) {
     if (!Bruecke.vorhanden) {
       zettel(_("Import is available only in the installed application."));
@@ -34531,8 +34671,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function mergeTermine(liste, normalisiert = false, aliasPlan = null) {
     const z = { neu: 0, doppelt: 0 };
     const importKennung = (eintrag, wert) => {
-      const quelle = String(eintrag.icsQuelleId || "");
-      return quelle ? quelle + "\u0000" + wert : wert;
+      const quelle = schulferienQuelle(eintrag);
+      return JSON.stringify([quelle, quelle ? null : [kalenderQuellenKennung(eintrag.icsQuelleId),
+        kalenderQuellenKennung(eintrag.syncKalenderUid), kalenderQuellenKennung(eintrag.kalenderQuelle?.id)], wert]);
     };
     const uids = new Map(DATEN.termine.filter((t) => t.uid)
       .map((t) => [importKennung(t, t.uid), t]));
@@ -34597,11 +34738,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         icsReadOnlyGrund: String(t.icsReadOnlyGrund || ""),
         icsEndeFehlt: !!t.icsEndeFehlt, icsNullDauer: !!t.icsNullDauer,
         icsQuelleName: String(t.icsQuelleName || ""),
-        icsQuelleId: String(t.icsQuelleId || ""),
+        icsQuelleId: kalenderQuellenKennung(t.icsQuelleId),
         icsSequence: Number(t.icsSequence) || 0,
         icsAenderungszeitFehlt: !!t.icsAenderungszeitFehlt,
         syncKonflikte: Array.isArray(t.syncKonflikte) ? kopie(t.syncKonflikte) : [],
-        syncKalenderUid: String(t.syncKalenderUid || ""),
+        syncKalenderUid: kalenderQuellenKennung(t.syncKalenderUid),
         syncQuellen: t.syncQuellen && typeof t.syncQuellen === "object"
           ? kopie(t.syncQuellen) : {},
         geaendert: Number(t.geaendert) || Date.now(), sync: false });
@@ -36039,6 +36180,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       kontaktDateiPruefungSchliessen?.();
       kontaktKartenAuswahlSchliessen?.();
       muellImportLauf?.schliessen?.(); muellImportLauf = null;
+      schulferienImportAnfragen.clear();
       kdeKontaktLauf?.abbrechen?.();
       zeichenblattAuswahlSchliessen?.();
       beendeZeicheneingabe();
@@ -37570,15 +37712,23 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     },
     importErgebnis(nutzlast, termineNormalisiert = false, kontaktPruefung = null) {
       if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "importErgebnis"); return; }
-      if (nutzlast.art === "muell") return muellImportErgebnis(nutzlast);
       nutzlast = nutzlast || {};
+      if (nutzlast.art === "muell") return muellImportErgebnis(nutzlast);
+      // Native transaction cleanup can repeat after the successful commit.
+      if (nutzlast.schulferienToken && nutzlast.abgebrochen === true && !schulferienImportAnfragen.has(nutzlast.schulferienToken)) return;
+      try { pruefeSchulferienImport(nutzlast); }
+      catch (error) {
+        schulferienImportAnfragen.delete(nutzlast.schulferienToken);
+        zettel(String(error.message || error)); return;
+      }
       const setupImportBeenden = () => {
         if (!setupImportLaeuft) return;
         setupImportLaeuft = false;
         setTimeout(starteNaechstenSetupImport, 0);
       };
-      if (nutzlast.abgebrochen) { setupImportBeenden(); return; }
+      if (nutzlast.abgebrochen) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
       if (nutzlast.fehler) {
+        schulferienImportAnfragen.delete(nutzlast.schulferienToken);
         zettel(uebersetzt("Import failed: %(error)s", { error: nutzlast.fehler }));
         setupImportBeenden();
         return;
@@ -37588,14 +37738,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return (async () => {
           const termine = [];
           for (let offset = 0; offset < nutzlast.termine.length; offset += 500) {
-            if (DATEN !== bestand || gesperrt) { setupImportBeenden(); return; }
+            if (DATEN !== bestand || gesperrt) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
             termine.push(...normalisiereTermine(nutzlast.termine.slice(offset, offset + 500), false));
             await new Promise(resolve => setTimeout(resolve, 0));
           }
           // Commit against the current collection, never a stale pre-yield copy.
-          if (DATEN !== bestand || gesperrt) { setupImportBeenden(); return; }
+          if (DATEN !== bestand || gesperrt) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
           App.importErgebnis({ ...nutzlast, termine: termine }, true);
-        })().catch(fehler => App.importErgebnis({ fehler: String(fehler.message || fehler) }));
+        })().catch(fehler => App.importErgebnis({ art: nutzlast.art, schulferienToken: nutzlast.schulferienToken,
+          fehler: String(fehler.message || fehler) }));
       }
       if (!alteAndroidTerminPlaene.has(nutzlast) && alteAndroidTerminKandidaten(nutzlast).length) {
         const bestand = DATEN, vorher = JSON.stringify(DATEN);
@@ -37603,20 +37754,44 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return bereiteAlteAndroidTerminAliase(eingang).then(() => {
           if (DATEN !== bestand || gesperrt || JSON.stringify(DATEN) !== vorher) throw alterAndroidTerminKonflikt();
           return App.importErgebnis(eingang, true, kontaktPruefung);
-        }).catch(error => App.importErgebnis({ fehler: String(error.message || error) }));
+        }).catch(error => App.importErgebnis({ art: nutzlast.art, schulferienToken: nutzlast.schulferienToken,
+          fehler: String(error.message || error) }));
       }
       if (!kontaktPruefung && Array.isArray(nutzlast.kontakte) && nutzlast.kontakte.length) {
         const eingang = kopie(nutzlast);
         return pruefeKontaktDateiImport(eingang.kontakte, String(eingang.kontaktQuelle || "")).then(pruefung => {
-          if (!pruefung) { setupImportBeenden(); return; }
+          if (!pruefung) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
           return new Promise(resolve => mitMutationsSnapshot("pre-contact-import", () => {
-            if (!pruefung.gueltig()) { setupImportBeenden(); zettel(_("Conflict")); resolve(); return; }
+            if (!pruefung.gueltig()) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); zettel(_("Conflict")); resolve(); return; }
             App.importErgebnis(eingang, termineNormalisiert, pruefung); resolve();
-          }, () => { setupImportBeenden(); resolve(); }));
+          }, () => { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); resolve(); }));
         });
       }
-      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);
-      if (changed) {
+      let ferienRegeln;
+      try {
+        if (nutzlast.schulferienToken && !termineNormalisiert) {
+          nutzlast = { ...nutzlast, termine: normalisiereTermine(nutzlast.termine, false) }; termineNormalisiert = true;
+        }
+        ferienRegeln = schulferienImportRegeln(nutzlast);
+      } catch (error) {
+        schulferienImportAnfragen.delete(nutzlast.schulferienToken); zettel(String(error.message || error)); setupImportBeenden(); return;
+      }
+      // Classification and imported rows enter the same saved book generation.
+      // A token is single-use and is never taken from calendar file contents.
+      schulferienImportAnfragen.delete(nutzlast.schulferienToken);
+      let ergebnis;
+      if (ferienRegeln) {
+        const felder = ["termine", "aufgaben", "notizen", "kontakte", "jahrestage", "kontaktImportAblehnungen"];
+        const entwurf = { ...DATEN, einstellungen: { ...DATEN.einstellungen,
+          erinnerung: { ...DATEN.einstellungen.erinnerung, schulferienQuellen: ferienRegeln } } };
+        for (const feld of felder) entwurf[feld] = kopie(DATEN[feld]);
+        ergebnis = mitBaumKontaktEntwurf(entwurf,
+          () => wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung));
+        for (const feld of felder) DATEN[feld] = entwurf[feld];
+        DATEN.einstellungen.erinnerung.schulferienQuellen = ferienRegeln;
+      } else ergebnis = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);
+      const { teile, doppelt, counts, changed } = ergebnis;
+      if (changed || ferienRegeln) {
         planeSpeichern();
         zeichneAlles();
       }
@@ -40087,7 +40262,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           const data = value.deviceStatus;
           if (!data || !Number.isInteger(data.protocol_version) || data.protocol_version < 1 || data.protocol_version > 4) throw new MagnolieMcp.ToolError("invalid_result", "Native device-status version was incomplete");
           try { MagnolieMcp.validate(data, mcpGeraeteStatusSchema(true, data.protocol_version)); } catch { throw new MagnolieMcp.ToolError("invalid_result", "Native device-status report was incomplete"); }
-          if (data.peer_id !== args.peer_id || data.fingerprint.toUpperCase() !== args.fingerprint.toUpperCase() || data.report.request_id !== query || data.include_identifiers !== request.includeIdentifiers || (data.protocol_version === 4) !== request.includeIdentifiers || data.expires_ms <= Date.now() || data.expires_ms < data.received_ms || data.expires_ms - data.received_ms > 60000) throw new MagnolieMcp.ToolError("source_changed", "Native status did not match the selected peer/request/temporary scope");
+          // The native bridge rechecks the local deadline at dispatch. UTC
+          // values describe the result and must not be aged by the web clock.
+          const lifetime = data.expires_ms - data.received_ms;
+          if (data.peer_id !== args.peer_id || data.fingerprint.toUpperCase() !== args.fingerprint.toUpperCase() ||
+              data.report.request_id !== query || data.include_identifiers !== request.includeIdentifiers ||
+              (data.protocol_version === 4) !== request.includeIdentifiers || lifetime <= 0 || lifetime > 60000)
+            throw new MagnolieMcp.ToolError("source_changed", "Native status did not match the selected peer/request/temporary scope");
           const status = kopie(data.report), identifiers = status.identifiers || null; delete status.identifiers; delete status.version; delete status.request_id;
           if (identifiers && Object.values(identifiers).some(field => field.status === "available" ? !field.value.length : field.value !== "")) throw new MagnolieMcp.ToolError("invalid_result", "Identifier availability/value fields were inconsistent");
           for (const [available, total] of [["storage_available_bytes", "storage_total_bytes"], ["memory_available_bytes", "memory_total_bytes"]]) if (status[available] >= 0 && status[total] >= 0 && status[available] > status[total]) throw new MagnolieMcp.ToolError("invalid_result", "Native status resource values were inconsistent");
@@ -44374,6 +44555,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     saeubereHtml: saeubereHtml,
     zeigeWerkzeugleiste: zeigeWerkzeugleiste,
     pruefeErinnerungen: () => pruefeErinnerungen(false),
+    schulferienQuelle,
+    saubereSchulferienQuellen,
+    schulferienQuellenPruefer,
+    baueSchulferienQuellenAuswahl,
+    erinnerungsdienstOptionen,
+    starteSchulferienImport,
     meldeErinnerung: meldeErinnerung,
     terminZeitpunkt: terminZeitpunkt,
     organizerDatumzeitTeile: organizerDatumzeitTeile,

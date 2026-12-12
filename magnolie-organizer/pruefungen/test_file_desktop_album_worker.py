@@ -184,6 +184,7 @@ def test_actual_album_worker_saves_two_batches_then_repeat_preserves_pc_edit_wit
 def test_album_worker_cancel_waits_for_real_chunk_drain_and_close_without_publishing_or_freeing_quota(receiving, monkeypatch):
     connection = receiving[3]; batches = prepared(receiving); activity = []
     service = receiving[0]; native_activity = []
+    monkeypatch.setattr(receiving[2], 'last_capabilities', None)
     def native_event(kind, payload):
         if kind == 'media_activity':
             assert not service.lock._is_owned()

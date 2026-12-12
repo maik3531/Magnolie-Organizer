@@ -10913,3 +10913,32 @@ msgstr "カレンダーの適用範囲"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "地域の祝日を適用するには、地域またはカレンダーの適用範囲を選択してください。"
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "インポートした学校休暇カレンダー"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+msgstr "学校休暇だけが含まれるカレンダーを選択してください。これらのカレンダーのリマインダーはすべて無効になりますが、予定は引き続き表示されます。他の内容も含まれるカレンダーは選択しないでください。"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "インポートしたカレンダーの取得元はまだありません。"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "学校休暇カレンダーの取得元が多すぎます。"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "学校休暇カレンダーファイル (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "学校休暇カレンダーの取得元を一意に特定できません。"

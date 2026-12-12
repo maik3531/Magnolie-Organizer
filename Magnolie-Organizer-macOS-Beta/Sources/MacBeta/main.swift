@@ -43,10 +43,14 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var restoring: Bool { restoreState != .idle }
     private var authenticatedOrigin: NativeBookRestore.AuthenticatedOrigin?
     private var documentGeneration = UUID()
+    private var presentedFileBookGeneration: UUID?
     private var catalog: [String: String] = [:]
     private let systemAccounts = SystemAccounts()
     private var calendarDatabase: NormativeTimeZoneDatabase?
     private var davAccounts: DAVAccountService!
+    private let davFileFolders = DAVFileFolderGrantStore()
+    private var davFolderSelecting = false
+    private var davFileCycle: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
@@ -192,6 +196,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private func invalidateRestoreUI() {
         airPlay?.suspend()
         davAccounts?.invalidateBookAdmission()
+        davFileCycle?.cancel()
         if restoreState != .activeIO { restoreState = .blockedRestartRequired }
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -220,25 +225,39 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             if let id = fields["id"] as? NSNumber { result["id"] = id }
             if let token = fields["token"] as? String { result["token"] = token }
             if let requestID = fields["requestId"] as? String, requestID.utf8.count <= 1024 { result["requestId"] = requestID }
+            if command == "import", fields["art"] as? String == "ics",
+               let token = fields["schulferienToken"] as? String, !token.isEmpty, token.utf8.count <= 1024,
+               !token.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) {
+                result["art"] = "ics"; result["schulferienToken"] = token
+            }
             if command == "entsperren" {
                 failureCount += 1
                 if failureCount >= 3 { unlockAfter = Date().addingTimeInterval(300); failureCount = 0 }
                 result["wartet"] = max(0, Int(ceil(unlockAfter.timeIntervalSinceNow)))
             }
-            if ["baum_briefkasten_status", "baum_briefkasten_speichern", "baum_briefkasten_pruefen", "baum_dav_pruefen"].contains(command), plain != nil {
+            if let regionalFailure = RegionalSettingsTransaction.failure(requestFields: fields, message: message) {
+                send("failure", regionalFailure)
+            } else if ["dav_originale_freigaben_status", "dav_originale_freigabe"].contains(command), plain != nil, !restoring {
+                var payload: [String: Any] = ["ok": false, "errorCode": "invalid_request"]
+                payload["requestId"] = result["requestId"]
+                send("davOriginaleErgebnis", payload)
+            } else if ["baum_briefkasten_status", "baum_briefkasten_speichern", "baum_briefkasten_pruefen", "baum_dav_pruefen"].contains(command), plain != nil {
                 accountFailure(command: command, code: "invalid_request", message: message, requestID: result["requestId"] as? String)
             } else { send("failure", result) }
         }
     }
-    private func send(_ method: String, _ payload: Any = [:]) {
+    private func send(_ method: String, _ payload: Any = [:], onReceive: ((Any) -> Void)? = nil) {
         let generation = documentGeneration
-        web.callAsyncJavaScript("window.MacBeta.receive(method, payload)",
-                                arguments: ["method": method, "payload": payload], in: nil, in: .page) { result in
+        let script = onReceive == nil ? "window.MacBeta.receive(method, payload)" : "return window.MacBeta.receive(method, payload)"
+        web.callAsyncJavaScript(script,
+                                 arguments: ["method": method, "payload": payload], in: nil, in: .page) { result in
+            guard self.documentGeneration == generation else { return }
             if case .failure = result {
-                guard self.documentGeneration == generation else { return }
                 self.invalidateRestoreUI()
                 self.plain = nil; self.ordinarySaveEpochPolicy = nil; self.encryption = nil; self.authenticatedOrigin = nil; self.documentGeneration = UUID()
                 self.alert("UI response failed. Further saves are blocked; restart and inspect the retained file.")
+            } else if case .success(let value) = result {
+                onReceive?(value)
             }
         }
     }
@@ -257,19 +276,177 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             self.send(self.accountCallback(command), payload)
         }
     }
+
+    @MainActor private func fileFolderRequest(_ request: Request) throws {
+        guard plain != nil, !restoring, !closePending, !systemSyncBusy else { throw DAVAccountError.conflict }
+        let bookSession = try davAccounts.captureFileBookSession()
+        let generation = documentGeneration
+        let revision = request.text("expectedRevision")
+        let requestID = request.text("requestId")
+        let selecting = request.text("action") == "select"
+        if selecting {
+            guard !davFolderSelecting else { throw DAVAccountError.conflict }
+            davFolderSelecting = true
+        }
+        Task { @MainActor in
+            defer { if selecting { self.davFolderSelecting = false } }
+            var result: [String: Any] = ["requestId": requestID, "revision": revision]
+            do {
+                if request.command == .dav_originale_freigaben_status {
+                    let statuses = try await self.davAccounts.fileFolderStatuses(expectedRevision: revision, bookSession: bookSession,
+                                                                                folders: self.davFileFolders)
+                    result["folders"] = Dictionary(uniqueKeysWithValues: statuses.map { ($0.key.rawValue, self.fileFolderPayload($0.value)) })
+                } else {
+                    let direction = DAVFileFolderDirection(rawValue: request.text("lane"))!
+                    let editor = UUID(uuidString: request.text("expectedFolderRevision"))
+                    let status: DAVFileFolderGrantStatus?
+                    if selecting {
+                        status = try await self.davAccounts.chooseAndSaveFileFolder(request.fields["remote"] as! [String], direction: direction,
+                            expectedRevision: revision, expectedFolderRevision: editor, bookSession: bookSession, folders: self.davFileFolders,
+                            select: { [weak self] in
+                                guard let self else { throw DAVAccountError.conflict }
+                                return try await self.chooseFileFolder(generation: generation, revision: revision, requestID: requestID)
+                            })
+                    } else if request.text("action") == "deletions" {
+                        let enabled = request.fields["applyDeletions"] as! Bool
+                        try await self.requireFileFolderDeletionEditor(generation: generation, revision: revision,
+                            requestID: requestID, direction: direction, editor: editor!, enabled: enabled)
+                        status = try await self.davAccounts.setFileFolderApplyDeletions(enabled, direction: direction,
+                            expectedRevision: revision, expectedFolderRevision: editor!, bookSession: bookSession, folders: self.davFileFolders)
+                    } else {
+                        status = try await self.davAccounts.revokeFileFolder(direction, expectedRevision: revision, expectedFolderRevision: editor!,
+                            bookSession: bookSession, folders: self.davFileFolders)
+                    }
+                    result["lane"] = direction.rawValue
+                    if let status { result["folder"] = self.fileFolderPayload(status) }
+                    else { result["cancelled"] = true }
+                }
+                result["ok"] = true
+            } catch {
+                result["ok"] = false
+                result["errorCode"] = (error as? DAVFileFolderGrantError) == .staleEditor ? "conflict" : DAVAccountService.code(error)
+            }
+            guard self.fileFolderDocumentIsCurrent(generation) else { return }
+            self.send("davOriginaleErgebnis", result)
+        }
+    }
+
+    @MainActor private func fileFolderDocumentIsCurrent(_ generation: UUID) -> Bool {
+        self.documentGeneration == generation && plain != nil && !restoring && !closePending && !systemSyncBusy
+    }
+
+    @MainActor private func chooseFileFolder(generation: UUID, revision: String, requestID: String) async throws -> URL? {
+        try await requireFileFolderPicker(generation: generation, revision: revision, requestID: requestID)
+        guard window.attachedSheet == nil else { throw DAVAccountError.conflict }
+        let panel = NSOpenPanel()
+        panel.title = tr("Choose folder …")
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.resolvesAliases = false
+        let selected: URL? = await withCheckedContinuation { continuation in
+            panel.beginSheetModal(for: window) { response in
+                continuation.resume(returning: response == .OK ? panel.url : nil)
+            }
+        }
+        try await requireFileFolderPicker(generation: generation, revision: revision, requestID: requestID)
+        return selected
+    }
+
+    @MainActor private func requireFileFolderPicker(generation: UUID, revision: String, requestID: String) async throws {
+        guard fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
+        let current: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript("return window.MacBeta.fileFolderPickerCurrent(requestID, revision)",
+                arguments: ["requestID": requestID, "revision": revision], in: nil, in: .page) { (result: Result<Any, Error>) in
+                    continuation.resume(with: result)
+                }
+        }
+        guard current as? Bool == true, fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
+    }
+
+    private func fileFolderPayload(_ status: DAVFileFolderGrantStatus) -> [String: Any] {
+        ["revision": status.revision?.uuidString as Any? ?? NSNull(), "configured": status.configured,
+         "available": status.folderAvailable, "remote": status.remoteComponents as Any? ?? NSNull(),
+         "applyDeletions": status.applyDeletions]
+    }
+
+    @MainActor private func requireFileFolderDeletionEditor(generation: UUID, revision: String, requestID: String,
+        direction: DAVFileFolderDirection, editor: UUID, enabled: Bool) async throws {
+        guard fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
+        let current: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript("return window.MacBeta.fileFolderDeletionCurrent(requestID, revision, lane, editor, enabled)",
+                arguments: ["requestID": requestID, "revision": revision, "lane": direction.rawValue, "editor": editor.uuidString, "enabled": enabled],
+                in: nil, in: .page) { (result: Result<Any, Error>) in continuation.resume(with: result) }
+        }
+        guard current as? Bool == true, fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
+    }
     private func initialize(_ text: String?, new: Bool = false, locked: Bool = false) throws {
         documentGeneration = UUID()
+        presentedFileBookGeneration = nil
+        let generation = documentGeneration
         let data: Any = try text.map { try Document.plain($0) } ?? [:]
         let preferences = regional(text)
-        let manualVersion = Bundle.main.resourceURL.flatMap {
+        let manualVersion: String? = Bundle.main.resourceURL.flatMap {
             try? ManualContent(root: $0.appendingPathComponent("UI/manual")).version
         }
+        let regionalPayload: [String: Any] = preferences.isEmpty ? ["language": "system"] : preferences
         localize(preferences)
-        send("init", ["daten": data, "neu": new, "echterErststart": new, "gesperrt": locked,
-                      "regional": preferences.isEmpty ? ["language": "system"] : preferences,
-                      "kennwort": encryption != nil, "datenPfad": store.file.path,
-                      "trayVerfuegbar": false, "handbuchInstalliert": manualVersion != nil,
-                      "handbuchVersion": manualVersion ?? "", "contributorAktiv": false])
+        var payload: [String: Any] = [
+            "neu": new, "echterErststart": new, "gesperrt": locked,
+            "kennwort": encryption != nil, "trayVerfuegbar": false,
+            "handbuchInstalliert": manualVersion != nil, "contributorAktiv": false
+        ]
+        payload["daten"] = data
+        payload["regional"] = regionalPayload
+        payload["datenPfad"] = store.file.path
+        payload["handbuchVersion"] = manualVersion ?? ""
+        guard !locked else { send("init", payload); return }
+        payload["davFileBookPresentation"] = generation.uuidString
+        send("init", payload) { [weak self] value in
+            Task { @MainActor in
+                guard let self, value as? String == generation.uuidString, self.fileFolderDocumentIsCurrent(generation) else { return }
+                self.presentedFileBookGeneration = generation
+                self.admitPresentedFileBook()
+            }
+        }
+    }
+
+    @MainActor private func admitPresentedFileBook() {
+        guard let presentation = presentedFileBookGeneration, fileFolderDocumentIsCurrent(presentation), let plain else { return }
+        do {
+            let book = try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: plain, encryption: encryption,
+                presentationID: presentation)
+            try davAccounts.completeInitialFileBook(book, presentationID: presentation)
+            presentedFileBookGeneration = nil
+            startDAVFileCycle()
+        } catch {
+            // A new book can be presented before its first confirmed native save.
+            // File-folder access remains closed until there is durable evidence.
+        }
+    }
+
+    @MainActor private func startDAVFileCycle() {
+        let generation = documentGeneration
+        guard davFileCycle == nil, !closeApproved, fileFolderDocumentIsCurrent(generation),
+              let accounts = davAccounts, let book = try? accounts.captureFileBookSession() else { return }
+        let directory = store.file.deletingLastPathComponent()
+        let folders = davFileFolders
+        davFileCycle = Task { @MainActor [weak self] in
+            // Keep the task occupied until the current pass actually unwinds.
+            defer {
+                self?.davFileCycle = nil
+                if Task.isCancelled { self?.startDAVFileCycle() }
+            }
+            while !Task.isCancelled, self?.fileFolderDocumentIsCurrent(generation) == true {
+                do {
+                    try await accounts.syncFileFolders(bookSession: book, folders: folders, profileDirectory: directory)
+                } catch {
+                    // A later wake retries only from persisted, admitted stages.
+                }
+                do { try await Task.sleep(nanoseconds: 300 * 1_000_000_000) }
+                catch { return }
+            }
+        }
     }
     @objc private func startNoteFileImport() {
         web.evaluateJavaScript("window.App?.macOSBetaStartNoteImport()")
@@ -296,6 +473,15 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         }
         let generation = documentGeneration, format = request.text("art")
         Task { @MainActor in
+            // Release explicit source intent even when the host declines before
+            // prepare (busy, locked, changed document). Successful cleanup is
+            // idempotent; the callback cannot classify or import any records.
+            defer {
+                if self.documentGeneration == generation, format == "ics",
+                   let token = request.fields["schulferienToken"] as? String {
+                    self.send("importErgebnis", ["art": "ics", "abgebrochen": true, "schulferienToken": token])
+                }
+            }
             let current = { [weak self] in
                 guard let self else { return false }
                 return self.plain != nil && !self.restoring && !self.closePending && !self.systemSyncBusy && self.documentGeneration == generation
@@ -318,7 +504,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                     return ["language": language, "timeZone": zone, "homeCountry": country]
                 }, prepare: {
                     guard current() else { throw BetaError("The document changed. Start the file import again.") }
-                    return try await self.fileImportUI("return await window.App.macOSBetaPrepareFileImport(format);", arguments: ["format": format])
+                    return try await self.fileImportUI("return await window.App.macOSBetaPrepareFileImport(format, schulferienToken);",
+                        arguments: ["format": format, "schulferienToken": request.fields["schulferienToken"] as? String ?? ""])
                 }, commit: { payload, token in
                     guard current() else { throw BetaError("The document changed. Start the file import again.") }
                     return try await self.fileImportUI("return await window.App.macOSBetaCommitFileImport(payload, token);", arguments: ["payload": payload, "token": token])
@@ -609,6 +796,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         let generation = documentGeneration
         // Close native mutation admission synchronously, before queuing any work.
         systemSyncBusy = true; systemSyncRequestID = request.text("requestId")
+        davFileCycle?.cancel()
         Task { @MainActor in
             let current = { [weak self] in
                 guard let self else { return false }
@@ -634,6 +822,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             self.systemSyncBusy = false; self.systemSyncCandidate = nil; self.systemSyncRequestID = nil
             guard self.documentGeneration == generation, self.plain != nil, !self.restoring else { return }
             self.send("macOSBetaSystemSyncFinished", result)
+            self.startDAVFileCycle()
         }
     }
     @MainActor private func systemSyncUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
@@ -718,6 +907,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             let output = try encryption?.encrypt(text) ?? text
             try store.commit(output, preservingCurrent: needsRecovery)
             self.plain = text; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
+            admitPresentedFileBook()
             send("gespeichert", ["id": request.fields["id"]!, "ok": true])
         case .kennwort_setzen:
             guard let plain, encryption == nil, envelope == nil,
@@ -741,7 +931,10 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             guard closePending else { throw BetaError("Unexpected close acknowledgement.") }
             closeApproved = true; closePending = false; NSApp.reply(toApplicationShouldTerminate: true)
         case .beenden_abgebrochen:
-            if closePending { closePending = false; NSApp.reply(toApplicationShouldTerminate: false) }
+            if closePending {
+                closePending = false; NSApp.reply(toApplicationShouldTerminate: false)
+                startDAVFileCycle()
+            }
         case .ablage_kopieren:
             guard plain != nil else { throw BetaError("Unlock first.") }
             NSPasteboard.general.clearContents()
@@ -792,6 +985,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             guard plain != nil, let selection else { throw BetaError("This backup cannot be used.") }
             // The native latch closes synchronously, before Task enqueue or any await.
             let transition = try davAccounts.suspendBookAdmission()
+            davFileCycle?.cancel()
             airPlay?.suspend()
             restoreState = .activeIO; documentGeneration = UUID()
             let generation = documentGeneration, path = request.text("pfad"), password = request.text("kennwort")
@@ -826,6 +1020,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                         self.invalidateRestoreUI(); throw BetaError("Restore UI session changed during editor release.")
                     }
                     self.restoreState = .idle
+                    self.startDAVFileCycle()
                 } catch {
                     self.davAccounts.invalidateBookAdmission()
                     self.restoreState = .blockedRestartRequired
@@ -871,6 +1066,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                         message: self.tr("The DAV account operation failed."), requestID: requestID)
                 }
             }
+        case .dav_originale_freigaben_status, .dav_originale_freigabe:
+            try fileFolderRequest(request)
         case .eds_status, .macos_systemzugriff:
             guard plain != nil else { throw BetaError("Unlock first.") }
             let generation = documentGeneration
@@ -939,12 +1136,11 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             }
         case .regional_einstellungen:
             guard let plain else { throw BetaError("Unlock first.") }
-            let settings = try RegionalSettings.validate(request.fields["regional"] as! [String: Any])
-            let next = try RegionalSettings.merging(settings, into: plain)
-            let output = try encryption?.encrypt(next) ?? next
-            try store.commit(output)
-            self.plain = next; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
-            send("regionalErgebnis", ["ok": true, "regional": settings])
+            let committed = try RegionalSettingsTransaction.commit(request: request, plain: plain,
+                                                                   store: store, encryption: encryption)
+            self.plain = committed.plain; authenticatedOrigin = nil
+            envelope = encryption == nil ? nil : committed.storedText
+            send("regionalErgebnis", committed.response)
         case .import:
             try importFile(request)
         case .mail, .karte, .sozial:
@@ -1018,16 +1214,24 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         if closeApproved || web == nil { return .terminateNow }
         if closePending { return .terminateCancel }
         airPlay?.stop()
-        closePending = true; send("vorBeenden")
+        closePending = true
+        davFileCycle?.cancel()
+        send("vorBeenden")
         DispatchQueue.main.asyncAfter(deadline: .now() + 35) {
             if self.closePending {
                 self.closePending = false; NSApp.reply(toApplicationShouldTerminate: false)
                 self.alert("Close was not acknowledged. The app remains open to protect unsaved changes.")
+                self.startDAVFileCycle()
             }
         }
         return .terminateLater
     }
-    func applicationWillTerminate(_ notification: Notification) { airPlay?.suspend() }
+    func applicationWillTerminate(_ notification: Notification) {
+        closeApproved = true
+        davAccounts?.invalidateBookAdmission()
+        davFileCycle?.cancel()
+        airPlay?.suspend()
+    }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .sound])

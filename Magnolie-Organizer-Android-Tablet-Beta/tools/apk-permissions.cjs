@@ -1,11 +1,13 @@
 'use strict';
 
-// Existing HTTPS/reminders plus explicit read-only source discovery. AndroidX
+// Existing HTTPS/reminders, native DAV job connectivity (#973), and explicit
+// read-only source discovery. AndroidX
 // core:1.13.1 adds precisely this signature-only receiver permission (official
 // AAR SHA256 2c27de199535675005553066597a4b20fa1eea7c228ab4ef6b32b5fe39ca1f59).
 const RECEIVER = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION';
 const REQUIRED = Object.freeze([
   'android.permission.INTERNET',
+  'android.permission.ACCESS_NETWORK_STATE',
   'android.permission.POST_NOTIFICATIONS',
   'android.permission.RECEIVE_BOOT_COMPLETED',
   'android.permission.READ_CALENDAR',

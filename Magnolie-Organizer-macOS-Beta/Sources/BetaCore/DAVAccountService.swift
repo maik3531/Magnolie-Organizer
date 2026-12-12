@@ -177,6 +177,7 @@ public actor DAVAccountService {
     private let configurationStore: any DAVAccountConfigurationStore
     private let credentials: any DAVCredentialStore
     private let transport: any BoundedHTTPTransport
+    nonisolated private let fileBookDirectory: URL?
     private let revisionKey = SymmetricKey(size: .bits256)
     private var epoch: UInt64 = 0
     private var poisoned = false
@@ -186,6 +187,9 @@ public actor DAVAccountService {
     private let leaseClock: () -> TimeInterval
     private let readClock: DAVReadClock?
     private var activeReads: [UUID: UUID] = [:]
+    private var activeFileDeletions = Set<UUID>()
+    private var activeFilePass = false
+    private var activeFileCycle = false
     private var leaseGeneration: UInt64 = 0
     private var discoveryGeneration: UInt64 = 0
     private struct ActiveLease {
@@ -197,33 +201,44 @@ public actor DAVAccountService {
     private var leases: [UUID: ActiveLease] = [:]
     private struct Snapshot {
         let configuration: DAVAccountConfiguration?
-        let secret: String?
+        let credential: DAVStoredCredential?
         let revision: String
+        var secret: String? { credential?.secret }
     }
     public init(configuration: any DAVAccountConfigurationStore,
                 credentials: any DAVCredentialStore = KeychainDAVCredentialStore(),
                 transport: any BoundedHTTPTransport = URLSessionBoundedTransport(),
                 monotonicTime: (() -> TimeInterval)? = nil) {
         self.configurationStore = configuration; self.credentials = credentials; self.transport = transport
+        self.fileBookDirectory = (configuration as? DAVAccountFileStore)?.file.deletingLastPathComponent()
         if let monotonicTime { self.leaseClock = monotonicTime; self.readClock = nil }
         else { self.leaseClock = { DAVReadClock.system.now() }; self.readClock = .system }
     }
     internal init(configuration: any DAVAccountConfigurationStore, credentials: any DAVCredentialStore,
-                  transport: any BoundedHTTPTransport, readClock: DAVReadClock) {
+                   transport: any BoundedHTTPTransport, readClock: DAVReadClock) {
         self.configurationStore = configuration; self.credentials = credentials; self.transport = transport
+        self.fileBookDirectory = (configuration as? DAVAccountFileStore)?.file.deletingLastPathComponent()
         self.leaseClock = { readClock.now() }; self.readClock = readClock
     }
     deinit { for active in leases.values { active.gate?.revoke() } }
     private func snapshot() throws -> Snapshot {
         guard !poisoned else { throw DAVAccountError.verificationFailed }
         let configuration = try configurationStore.read()
-        let secret = try configuration.map { try credentials.read(for: $0.identity) } ?? nil
+        let credential = try configuration.flatMap { configuration -> DAVStoredCredential? in
+            let identity = try configuration.identity
+            if let versioned = credentials as? any DAVVersionedCredentialStore {
+                return try versioned.readVersioned(for: identity)
+            }
+            return try credentials.read(for: identity).map { DAVStoredCredential(secret: $0, generation: nil) }
+        }
         let material: [String: Any] = ["store": configurationStore.revisionNamespace,
             "settings": configuration?.dictionary as Any? ?? NSNull(),
-            "credential": secret as Any? ?? NSNull(), "epoch": String(epoch)]
+            "credential": credential?.secret as Any? ?? NSNull(),
+            "credentialGeneration": credential?.generation?.uuidString as Any? ?? NSNull(),
+            "epoch": String(epoch)]
         let data = try JSONSerialization.data(withJSONObject: material, options: [.sortedKeys])
         let revision = HMAC<SHA256>.authenticationCode(for: data, using: revisionKey).map { String(format: "%02x", $0) }.joined()
-        return Snapshot(configuration: configuration, secret: secret, revision: revision)
+        return Snapshot(configuration: configuration, credential: credential, revision: revision)
     }
     private func status(_ snapshot: Snapshot, calendars: [DAVCollection] = [], books: [DAVCollection] = [],
                         checked: Bool = false, error: String = "none") -> DAVAccountStatus {
@@ -317,9 +332,1034 @@ public actor DAVAccountService {
         }
     }
     private func restore(_ secret: String?, for identity: DAVCredentialIdentity) throws {
-        if let secret { try credentials.write(secret, for: identity) }
+        if let secret {
+            let current = try credentials.read(for: identity)
+            if current.map({ Data($0.utf8) }) != Data(secret.utf8) { try credentials.write(secret, for: identity) }
+        }
         else { try credentials.delete(for: identity) }
     }
+
+    // Account-relative collection admission for native file-folder setup.
+    // This verifies the server only; it does not select or persist a local folder.
+    func verifyFileCollection(_ components: [String], expectedRevision: String) async throws {
+        let before = try snapshot()
+        guard before.revision == expectedRevision else { throw DAVAccountError.conflict }
+        guard let configuration = before.configuration, configuration.davAktiv else { throw DAVAccountError.notActive }
+        guard let secret = before.secret, !secret.isEmpty else { throw DAVAccountError.missingPassword }
+        let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: secret,
+            accountType: configuration.kontoArt, transport: transport)
+        try await client.verifyFileCollection(components)
+        try Task.checkCancellation()
+        guard try snapshot().revision == expectedRevision else { throw DAVAccountError.conflict }
+    }
+
+    public func prepareFileFolderSelection(_ components: [String], direction: DAVFileFolderDirection,
+        expectedRevision: String, bookSession: DAVBookSessionTicket,
+        select: @MainActor @Sendable () async throws -> URL?) async throws -> DAVFileFolderSelection? {
+        try await prepareFileFolderSelection(components, direction: direction, expectedRevision: expectedRevision,
+            bookSession: bookSession, validateEditor: {}, select: select)
+    }
+
+    private func prepareFileFolderSelection(_ components: [String], direction: DAVFileFolderDirection,
+        expectedRevision: String, bookSession: DAVBookSessionTicket, validateEditor: () throws -> Void,
+        select: @MainActor @Sendable () async throws -> URL?) async throws -> DAVFileFolderSelection? {
+        try bookAdmission.validate(bookSession, fileFolders: true)
+        try await verifyFileCollection(components, expectedRevision: expectedRevision)
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        try validateEditor()
+
+        let selected = try await select()
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        guard let selected else { return nil }
+        let local = try DAVFileLocalFolder(selectedURL: selected, direction: direction)
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return DAVFileFolderSelection(direction: direction, remoteComponents: components, localFolder: local,
+            accountRevision: expectedRevision, bookSession: bookSession)
+    }
+
+    private func validateFileFolderSelection(expectedRevision: String, bookSession: DAVBookSessionTicket) throws {
+        try Task.checkCancellation()
+        try bookAdmission.validate(bookSession, fileFolders: true)
+        guard try snapshot().revision == expectedRevision else { throw DAVAccountError.conflict }
+    }
+
+    private func fileFolderAccount(_ snapshot: Snapshot) throws -> DAVFileFolderAccount? {
+        guard let configuration = snapshot.configuration, configuration.davAktiv,
+              credentials is any DAVVersionedCredentialStore, let credential = snapshot.credential else { return nil }
+        return DAVFileFolderAccount(identity: try configuration.identity.storageKey, credential: credential)
+    }
+
+    public func fileFolderStatus(_ direction: DAVFileFolderDirection, folders: DAVFileFolderGrantStore,
+                                 bookSession: DAVBookSessionTicket) throws -> DAVFileFolderGrantStatus {
+        try bookAdmission.validate(bookSession, fileFolders: true)
+        let before = try snapshot()
+        let status = try folders.status(namespace: configurationStore.revisionNamespace, direction: direction,
+                                        account: fileFolderAccount(before))
+        try validateFileFolderSelection(expectedRevision: before.revision, bookSession: bookSession)
+        return status
+    }
+
+    public func fileFolderStatuses(expectedRevision: String, bookSession: DAVBookSessionTicket,
+                                   folders: DAVFileFolderGrantStore) throws -> [DAVFileFolderDirection: DAVFileFolderGrantStatus] {
+        try bookAdmission.validate(bookSession, fileFolders: true)
+        let before = try snapshot()
+        guard before.revision == expectedRevision, let account = try fileFolderAccount(before) else { throw DAVAccountError.conflict }
+        var result: [DAVFileFolderDirection: DAVFileFolderGrantStatus] = [:]
+        for direction in DAVFileFolderDirection.allCases {
+            // A damaged or locked item holds only its own direction.
+            result[direction] = try? folders.status(namespace: configurationStore.revisionNamespace,
+                                                    direction: direction, account: account)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
+    }
+
+    struct FilePassResult: Equatable, Sendable {
+        var published = 0
+        var matched = 0
+        var occupied = 0
+        var held = 0
+        var folderUnavailable = false
+    }
+
+    /// Host-only entry: a captured native book session and saved grants supply
+    /// all transfer authority; timer invocations carry no server paths or credentials.
+    public func syncFileFolders(bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
+                                profileDirectory: URL) async throws {
+        try Task.checkCancellation()
+        try bookAdmission.validate(bookSession, fileFolders: true)
+        try requireFileTransferProfile(profileDirectory)
+        guard !activeFileCycle else { throw DAVFileOriginalStageError.busy }
+        let current = try snapshot()
+        guard current.configuration != nil, try fileFolderAccount(current) != nil else { return }
+        activeFileCycle = true
+        defer { activeFileCycle = false }
+        _ = try await runFileDownloadPass(expectedRevision: current.revision, bookSession: bookSession,
+            folders: folders, profileDirectory: profileDirectory)
+        _ = try await runFileUploadPass(expectedRevision: current.revision, bookSession: bookSession,
+            folders: folders, profileDirectory: profileDirectory)
+    }
+
+    func runFileDownloadPass(expectedRevision: String, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileDownloadNameStore = DAVFileDownloadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()
+    ) async throws -> [DAVFileFolderDirection: FilePassResult] {
+        try await runFileFolderPass(upload: false, expectedRevision: expectedRevision, bookSession: bookSession,
+            folders: folders, profileDirectory: profileDirectory, list: { direction, editor in
+                try await listFileDownloadOriginals(direction, expectedRevision: expectedRevision, expectedFolderRevision: editor,
+                    bookSession: bookSession, folders: folders)
+            }, transfer: { original, direction, editor in
+                try await runFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                    expectedFolderRevision: editor, bookSession: bookSession, folders: folders,
+                     profileDirectory: profileDirectory, names: names, keys: keys, stream: stream)
+            })
+    }
+
+    func runFileUploadPass(expectedRevision: String, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()
+    ) async throws -> [DAVFileFolderDirection: FilePassResult] {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        guard let provider = try snapshot().configuration?.kontoArt else { throw DAVError.resourceScopeRejected }
+        return try await runFileFolderPass(upload: true, expectedRevision: expectedRevision, bookSession: bookSession,
+            folders: folders, profileDirectory: profileDirectory, list: { direction, editor in
+                try await listFileUploadOriginals(direction, expectedRevision: expectedRevision, expectedFolderRevision: editor,
+                    bookSession: bookSession, folders: folders)
+            }, transfer: { original, direction, editor in
+                if provider == .nextcloud {
+                    return try await publishNextcloudFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                        expectedFolderRevision: editor, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                        names: names, keys: keys, writer: writer, stream: stream)
+                }
+                switch try await runGenericFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                    expectedFolderRevision: editor, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                    names: names, keys: keys, writer: writer, stream: stream) {
+                case .matched: return .matched
+                case .published: return .published
+                }
+            })
+    }
+
+    private func runFileFolderPass<Original>(upload: Bool, expectedRevision: String, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        list: (DAVFileFolderDirection, UUID) async throws -> [Original],
+        transfer: (Original, DAVFileFolderDirection, UUID) async throws -> DAVFileOriginalJobResult
+    ) async throws -> [DAVFileFolderDirection: FilePassResult] {
+        try requireFileTransferProfile(profileDirectory)
+        guard !activeFilePass else { throw DAVFileOriginalStageError.busy }
+        let statuses = try fileFolderStatuses(expectedRevision: expectedRevision, bookSession: bookSession, folders: folders)
+        activeFilePass = true
+        defer { activeFilePass = false }
+
+        var results: [DAVFileFolderDirection: FilePassResult] = [:]
+        for direction in DAVFileFolderDirection.allCases where direction.isUpload == upload {
+            guard let status = statuses[direction], status.configured, let editor = status.revision else { continue }
+            var result = FilePassResult()
+            let originals: [Original]
+            do {
+                guard status.folderAvailable else { throw DAVFileFolderError.unsafeDirectory }
+                originals = try await list(direction, editor)
+            } catch {
+                // A failed folder is independent; a revoked book or account ends the pass.
+                try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+                result.folderUnavailable = true
+                results[direction] = result
+                continue
+            }
+            for original in originals {
+                try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+                do {
+                    switch try await transfer(original, direction, editor) {
+                    case .published: result.published += 1
+                    case .matched: result.matched += 1
+                    case .occupied: result.occupied += 1
+                    }
+                } catch {
+                    try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+                    result.held += 1
+                }
+            }
+            results[direction] = result
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return results
+    }
+
+    func listFileDownloadOriginals(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+                                   bookSession: DAVBookSessionTicket,
+                                   folders: DAVFileFolderGrantStore) async throws -> [DAVFileDownloadOriginal] {
+        try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, _ in
+            try await client.listFileDownloadOriginals(folder.remote, direction: direction)
+        }
+    }
+
+    func confirmFileDownloadVersion(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+                                    expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+                                    folders: DAVFileFolderGrantStore) async throws {
+        try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, _ in
+            try await client.confirmFileDownloadVersion(original, under: folder.remote, direction: direction)
+        }
+    }
+
+    func readFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport(),
+        receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
+        try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
+            try await client.readFileDownloadOriginal(original, under: folder.remote, direction: direction,
+                stream: stream, requireCurrent: requireCurrent, receive: receive)
+        }
+    }
+
+    func lookupFileDownloadStage(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileDownloadStageLookup {
+        try requireFileTransferProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, _ in
+            _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            return try DAVFileOriginalStage.lookupDownload(profileDirectory: profileDirectory, scope: scope, keys: keys)
+        }
+    }
+
+    func stageFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        restartUnversioned: Bool = false,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalRead {
+        try await writeFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            stageID: stageID, mode: restartUnversioned ? .restartUnversioned : .create, keys: keys, stream: stream)
+    }
+
+    private enum FileDownloadWriteMode: Equatable {
+        case create, restartUnversioned, emptyReserved
+    }
+
+    private func writeFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID, mode: FileDownloadWriteMode,
+        keys: any DAVSyncJournalKeyStore, stream: any DAVFileOriginalTransport) async throws -> DAVFileOriginalRead {
+        try requireFileTransferProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            var stage: DAVFileOriginalStage?
+            if mode != .create {
+                _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+                let reopened = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+                switch mode {
+                case .restartUnversioned: try await reopened.restartUnversioned(requireCurrent: requireCurrent)
+                case .emptyReserved: try reopened.enableEmptyDownload()
+                case .create: break
+                }
+                stage = reopened
+            }
+            func openStage() throws -> DAVFileOriginalStage {
+                if let stage { return stage }
+                let opened = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: true, keys: keys)
+                stage = opened
+                return opened
+            }
+            if stage == nil, DAVFileOriginalStage.isStableDownloadID(stageID) {
+                _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+                guard original.strongETag == nil || DAVClient.strongFileTag(original.strongETag) != nil else {
+                    throw DAVError.missingETag
+                }
+                try await requireCurrent()
+                // Reserve the empty stage before GET. Only the admitted response
+                // can feed its body into the existing writer.
+                _ = try openStage()
+            }
+            let receipt = try await client.readFileDownloadOriginal(original, under: folder.remote, direction: direction,
+                stream: stream, requireCurrent: requireCurrent) { data in
+                try openStage().append(data)
+            }
+            try await requireCurrent()
+            let completed = try openStage()
+            try await completed.complete(receipt, requireCurrent: requireCurrent)
+            return receipt
+        }
+    }
+
+    func runFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileDownloadNameStore = DAVFileDownloadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalJobResult {
+        let lookup = try await lookupFileDownloadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory, keys: keys)
+        let stageID = lookup.id
+        let state: DAVFileDownloadStageState?
+        if lookup.reserved {
+            let profile = configurationStore.revisionNamespace
+            state = try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
+                let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+                let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+                let state = try stage.downloadJobState()
+                if original.strongETag == nil, state == .verified || state == .targetPrepared {
+                    // A matching URI and length do not identify unversioned bytes.
+                    let verified = try await stage.verifiedOriginal(requireCurrent: requireCurrent)
+                    let current = try await client.readFileDownloadOriginal(original, under: folder.remote, direction: direction,
+                        stream: stream, requireCurrent: requireCurrent, receive: { _ in })
+                    guard current == verified else { throw DAVFileOriginalStageError.digestMismatch }
+                }
+                return state
+            }
+        } else {
+            state = nil
+        }
+
+        switch state {
+        case .some(.receiving) where original.strongETag != nil:
+            _ = try await continueFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: stageID, keys: keys, stream: stream)
+        case .some(.empty), .some(.receiving), .none:
+            let mode: FileDownloadWriteMode
+            if !lookup.reserved { mode = .create }
+            else if original.strongETag == nil { mode = .restartUnversioned }
+            else { mode = .emptyReserved }
+            _ = try await writeFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: stageID, mode: mode, keys: keys, stream: stream)
+        case .some(.verified), .some(.targetPrepared):
+            break
+        }
+        if state != .targetPrepared {
+            switch try await prepareFileDownloadTarget(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: stageID, rememberMatching: true, names: names, keys: keys) {
+            case .matched: return .matched
+            case .occupied: return .occupied
+            case .prepared: break
+            }
+        }
+        let result = try await publishFileDownloadTarget(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            stageID: stageID, names: names, keys: keys)
+        return result == .published ? .published : .occupied
+    }
+
+    func continueFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalRead {
+        guard original.strongETag != nil else { throw DAVError.missingETag }
+        try requireFileTransferProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+            let prefix = try await stage.prepareContinuation(requireCurrent: requireCurrent)
+            try await client.confirmFileDownloadVersion(original, under: folder.remote, direction: direction)
+            var admittedWriter = false
+            let receipt = try await client.readFileDownloadOriginal(original, under: folder.remote, direction: direction,
+                continuation: prefix, stream: stream, requireCurrent: requireCurrent) { data in
+                // This callback runs only after a fully admitted 206 response.
+                if !admittedWriter {
+                    try stage.enableContinuation(prefix)
+                    admittedWriter = true
+                }
+                try stage.append(data)
+            }
+            try await stage.complete(receipt, requireCurrent: requireCurrent)
+            return receipt
+        }
+    }
+
+    func inspectFileDownloadTarget(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileOriginalTarget {
+        try requireFileTransferProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
+            _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+            let receipt = try await stage.verifiedOriginal(requireCurrent: requireCurrent)
+            return try await folder.local.inspectOriginalTarget(original.name, verified: receipt, requireCurrent: requireCurrent)
+        }
+    }
+
+    func prepareFileDownloadTarget(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID, rememberMatching: Bool = false,
+        names: DAVFileDownloadNameStore? = nil,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileOriginalPreparation {
+        try requireFileTransferProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
+            _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+            let name = DAVFileDownloadNameStore.Name(profile: profile, directory: profileDirectory, grantID: folder.grantID,
+                direction: direction, leaf: original.name)
+            let previous = try names?.acknowledged(name: name)
+            if let previous, OpaqueUTF8Identity(previous.href) != OpaqueUTF8Identity(original.href.absoluteString) {
+                return .occupied
+            }
+            return try await stage.prepareTarget(in: folder.local, name: original.name, rememberMatching: rememberMatching,
+                predecessor: previous, requireCurrent: requireCurrent)
+        }
+    }
+
+    func publishFileDownloadTarget(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        names: DAVFileDownloadNameStore? = nil,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileOriginalPublication {
+        try requireFileTransferProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
+            _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+            let name = DAVFileDownloadNameStore.Name(profile: profile, directory: profileDirectory, grantID: folder.grantID,
+                direction: direction, leaf: original.name)
+            let predecessor = try stage.downloadReplacementPredecessor()
+            if predecessor == nil, let previous = try names?.acknowledged(name: name), previous.stageID != stageID {
+                return .occupied
+            }
+            if let predecessor, OpaqueUTF8Identity(predecessor.href) != OpaqueUTF8Identity(original.href.absoluteString) {
+                throw DAVError.resourceScopeRejected
+            }
+            let result = try await stage.publishTarget(in: folder.local, name: original.name,
+                requireCurrentPredecessor: { expected in
+                    guard let current = try names?.acknowledged(name: name) else { throw DAVFileOriginalStageError.held }
+                    if current == expected { return }
+                    guard current.stageID == stageID, try current == stage.confirmedDownload(original, direction: direction) else {
+                        throw DAVFileOriginalStageError.held
+                    }
+                }, requireCurrent: requireCurrent)
+            if result == .published, let names {
+                try await requireCurrent()
+                let proof = try stage.confirmedDownload(original, direction: direction)
+                if let predecessor {
+                    try names.promote(proof, replacing: predecessor, name: name)
+                } else {
+                    try names.recordFirst(proof, name: name)
+                }
+            }
+            return result
+        }
+    }
+
+    private func requireFileTransferProfile(_ profileDirectory: URL) throws {
+        if let native = configurationStore as? DAVAccountFileStore,
+           OpaqueUTF8Identity(native.file.deletingLastPathComponent().path) != OpaqueUTF8Identity(profileDirectory.standardizedFileURL.path) {
+            throw DAVFileOriginalStageError.unsafeStorage
+        }
+    }
+
+    func listFileUploadOriginals(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+                                 bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) async throws -> [DAVFileUploadOriginal] {
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                                                bookSession: bookSession, folders: folders)
+        return try await selection.originals(requireCurrent: {
+            _ = try await self.fileFolderContext(selection.authority, folders: folders)
+        })
+    }
+
+    func readFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                                                bookSession: bookSession, folders: folders)
+        return try await selection.read(original, requireCurrent: {
+            _ = try await self.fileFolderContext(selection.authority, folders: folders)
+        }, receive: receive)
+    }
+
+    func stageFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileOriginalRead {
+        try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            resolveStage: { _ in stageID }, create: true, keys: keys) { stage, selection, requireCurrent in
+            let receipt = try await selection.read(original, requireCurrent: requireCurrent) { data in
+                try stage.append(data)
+            }
+            try await stage.complete(receipt, requireCurrent: requireCurrent)
+            return receipt
+        }
+    }
+
+    func verifyStagedFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileOriginalRead {
+        try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            resolveStage: { _ in stageID }, create: false, keys: keys) { stage, _, requireCurrent in
+            try await stage.verifiedOriginal(requireCurrent: requireCurrent)
+        }
+    }
+
+    func stageNamedFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileNamedUploadStage {
+        try requireFileTransferProfile(profileDirectory)
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                                                bookSession: bookSession, folders: folders)
+        if mode == .recreate {
+            let (_, _, folder) = try fileFolderContext(selection.authority, folders: folders)
+            guard folder.applyDeletions else { throw DAVError.resourceScopeRejected }
+        }
+        let reserved = try names.reservation(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+                                             selection: selection, original: original, allowCreate: true, mode: mode)
+        let receipt: DAVFileOriginalRead
+        if reserved.newlyReserved {
+            receipt = try await stageFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: reserved.id, keys: keys)
+        } else {
+            receipt = try await verifyStagedFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: reserved.id, keys: keys)
+        }
+        return DAVFileNamedUploadStage(id: reserved.id, receipt: receipt)
+    }
+
+    func prepareNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVNextcloudFileUploadIntent {
+        try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys) { stage, _, client, intent, requireCurrent in
+                try await stage.prepareNextcloudUpload(intent, client: client, requireCurrent: requireCurrent)
+                return intent
+            }
+    }
+
+    func sendNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport()) async throws -> [Int: DAVNextcloudChunkReceipt] {
+        try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys) { stage, _, client, intent, requireCurrent in
+                try await stage.prepareNextcloudUpload(intent, client: client, requireCurrent: requireCurrent)
+                return try await stage.sendNextcloudParts(intent, client: client, writer: writer, requireCurrent: requireCurrent)
+            }
+    }
+
+    func assembleNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVNextcloudAssemblyResult {
+        try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys) { stage, _, client, intent, requireCurrent in
+                try await stage.prepareNextcloudUpload(intent, client: client, requireCurrent: requireCurrent)
+                return try await stage.assembleNextcloudParts(intent, client: client, writer: writer, stream: stream, requireCurrent: requireCurrent)
+            }
+    }
+
+    func publishNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalJobResult {
+        try requireFileTransferProfile(profileDirectory)
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders)
+        let (_, _, folder) = try fileFolderContext(selection.authority, folders: folders)
+        let mode = try names.automaticMode(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+            selection: selection, original: original, applyDeletions: folder.applyDeletions)
+        return try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys, mode: mode) { stage, selection, client, intent, requireCurrent in
+                func currentReservation() throws -> DAVFileUploadNameStore.Reservation {
+                    let current = try names.reservation(profile: self.configurationStore.revisionNamespace, directory: profileDirectory,
+                        selection: selection, original: original, allowCreate: false, mode: mode)
+                    guard current.id == stage.id, mode == .newName || current.predecessor != nil else {
+                        throw DAVFileOriginalStageError.held
+                    }
+                    return current
+                }
+                let admitted = try currentReservation()
+                return try await stage.publishNextcloudOriginal(intent, client: client, writer: writer, stream: stream,
+                    replacing: mode == .replace ? admitted.predecessor : nil, allowExistingMatch: mode == .newName,
+                    localOriginal: original.deletionWitness, requireCurrent: requireCurrent, verifySource: { receipt in
+                        let source = try await selection.read(original, requireCurrent: requireCurrent, receive: { _ in })
+                        guard source == receipt else { throw DAVFileOriginalStageError.digestMismatch }
+                    }, requireReservedName: {
+                        guard try currentReservation().predecessor == admitted.predecessor else { throw DAVFileOriginalStageError.held }
+                    }, recordAcknowledged: { proof in
+                        _ = try self.fileFolderContext(selection.authority, folders: folders)
+                        let current = try currentReservation()
+                        guard current.predecessor == admitted.predecessor else { throw DAVFileOriginalStageError.held }
+                        try names.recordAcknowledged(proof, matching: current)
+                        if mode != .newName { try names.promoteAcknowledgedUpload(proof, matching: current, mode: mode) }
+                    })
+            }
+    }
+
+    private func withNextcloudFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, names: DAVFileUploadNameStore, keys: any DAVSyncJournalKeyStore,
+        mode: DAVFileUploadMode = .newName,
+        operation: (DAVFileOriginalStage, DAVFileUploadSelection, DAVClient, DAVNextcloudFileUploadIntent,
+                    @escaping @Sendable () async throws -> Void) async throws -> Result
+    ) async throws -> Result {
+        try requireFileTransferProfile(profileDirectory)
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+            folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, _, folder) = try fileFolderContext(authority, folders: folders)
+        guard direction.isUpload, configuration.kontoArt == .nextcloud, mode != .recreate || folder.applyDeletions, original.bytes > 0,
+              original.bytes <= DAVNextcloudFileUploadIntent.maximumBytes else {
+            throw DAVError.resourceScopeRejected
+        }
+        let named = try await stageNamedFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders,
+            profileDirectory: profileDirectory, mode: mode, names: names, keys: keys)
+        return try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            resolveStage: { selection in
+                let current = try names.reservation(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+                    selection: selection, original: original, allowCreate: false, mode: mode)
+                guard current.id == named.id else { throw DAVFileOriginalStageError.held }
+                return current.id
+            }, create: false, keys: keys) { stage, selection, requireCurrent in
+                let (configuration, account, _) = try self.fileFolderContext(selection.authority, folders: folders)
+                let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
+                    accountType: configuration.kontoArt, transport: self.transport)
+                let intent = try client.nextcloudFileUploadIntent(name: original.name, under: selection.remote,
+                    direction: direction, id: stage.id, bytes: original.bytes)
+                return try await operation(stage, selection, client, intent, requireCurrent)
+        }
+    }
+
+    func prepareGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVGenericFileUploadIntent {
+        try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys, mode: mode) { stage, _, _, requireCurrent, makeIntent, requireAvailable in
+            try await stage.prepareGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, requireAvailable: requireAvailable)
+        }
+    }
+
+    func sendGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport()) async throws {
+        try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys, mode: mode) { stage, _, client, requireCurrent, makeIntent, requireAvailable in
+            try await stage.sendGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, requireAvailable: requireAvailable) { intent, count, body in
+                try await writer.put(client.genericFileUploadRequest(intent, bytes: count), body: body)
+            }
+        }
+    }
+
+    func inspectStartedGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadObservation {
+        try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys, mode: mode) { stage, _, client, requireCurrent, makeIntent, _ in
+            try await stage.inspectStartedGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent) { intent, receipt in
+                try await client.inspectGenericFileUploadStage(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
+            }
+        }
+    }
+
+    func runGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode explicitMode: DAVFileUploadMode? = nil,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadPublication {
+        // Check the saved provider before any local upload reservation.
+        try requireFileTransferProfile(profileDirectory)
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+            folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, _, folder) = try fileFolderContext(authority, folders: folders)
+        guard direction.isUpload, configuration.kontoArt == .genericDAV else { throw DAVError.resourceScopeRejected }
+        let selection = DAVFileUploadSelection(folder: folder.local, grantID: folder.grantID, authority: authority, remote: folder.remote)
+        let mode = try explicitMode ?? names.automaticMode(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+            selection: selection, original: original, applyDeletions: folder.applyDeletions)
+        _ = try await stageNamedFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            mode: mode, names: names, keys: keys)
+        return try await publishGenericFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            mode: mode, names: names, keys: keys, stream: stream, prepareAndSendWith: writer)
+    }
+
+    func publishGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport(),
+        prepareAndSendWith writer: (any DAVGenericFileUploadTransport)? = nil) async throws -> DAVGenericFileUploadPublication {
+        try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys, mode: mode) { stage, selection, client, requireCurrent, makeIntent, requireAvailable in
+            func currentReservation() throws -> DAVFileUploadNameStore.Reservation {
+                let reserved = try names.reservation(profile: self.configurationStore.revisionNamespace, directory: profileDirectory,
+                    selection: selection, original: original, allowCreate: false, mode: mode)
+                guard reserved.id == stage.id, mode == .newName || reserved.predecessor != nil else { throw DAVFileOriginalStageError.held }
+                return reserved
+            }
+            let selected = try currentReservation()
+            func matchExistingFinal() async throws -> DAVGenericFileUploadPublication {
+                try await stage.matchGenericUploadFinal(requireCurrent: requireCurrent, makeIntent: makeIntent) { intent, receipt in
+                    let current = try await selection.read(original, requireCurrent: requireCurrent, receive: { _ in })
+                    guard current == receipt else { throw DAVFileOriginalStageError.digestMismatch }
+                    return try await client.inspectGenericFileUploadFinal(intent, original: receipt, stream: stream,
+                                                                          requireCurrent: requireCurrent)
+                }
+            }
+            if writer != nil, mode == .newName, stage.hasGenericUploadMatch {
+                return try await matchExistingFinal()
+            }
+            if let writer, try stage.needsGenericUploadSend() {
+                do {
+                    _ = try await stage.prepareGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
+                                                              requireAvailable: requireAvailable)
+                } catch DAVError.conflict(status: 412) where mode == .newName {
+                    return try await matchExistingFinal()
+                }
+                try await stage.sendGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
+                                                   requireAvailable: requireAvailable) { intent, count, body in
+                    try await writer.put(client.genericFileUploadRequest(intent, bytes: count), body: body)
+                }
+            }
+            return try await stage.publishGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
+                localOriginal: original.deletionWitness, verifySourceAndStage: { intent, receipt in
+                let current = try await self.readFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                    expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, receive: { _ in })
+                guard current == receipt else { throw DAVFileOriginalStageError.digestMismatch }
+                let observation = try await client.inspectGenericFileUploadStage(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
+                guard case .verified(let stageTag) = observation else { throw DAVFileOriginalStageError.held }
+                if mode == .replace { try DAVClient.requireTaggedFileUploadETag(stageTag) }
+                return stageTag
+            }, requireAvailable: { intent in
+                if mode == .replace, let predecessor = selected.predecessor {
+                    try DAVClient.requireTaggedFileUploadETag(predecessor.strongETag)
+                    try await client.verifyGenericFileUploadPredecessor(predecessor, for: intent, stream: stream, requireCurrent: requireCurrent)
+                } else {
+                    try await requireAvailable(intent)
+                }
+            }, move: { intent, stageTag in
+                try await requireCurrent()
+                guard try currentReservation().predecessor == selected.predecessor else { throw DAVFileOriginalStageError.held }
+                return try await client.moveGenericFileUploadStage(intent, stageTag: stageTag,
+                    replacing: mode == .replace ? selected.predecessor : nil)
+            }, inspectFinal: { intent, receipt in
+                try await client.inspectGenericFileUploadFinal(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
+            }, recordAcknowledged: { proof in
+                _ = try self.fileFolderContext(selection.authority, folders: folders)
+                let reserved = try currentReservation()
+                guard reserved.predecessor == selected.predecessor else { throw DAVFileOriginalStageError.held }
+                try names.recordAcknowledged(proof, matching: reserved)
+                if mode != .newName { try names.promoteAcknowledgedUpload(proof, matching: reserved, mode: mode) }
+            })
+        }
+    }
+
+    func deletePublishedGenericFileUploadOriginal(named name: String, expectedStageID: UUID, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileUploadNameStore.DeletionPhase {
+        try await deletePublishedFileUploadOriginal(named: name, expectedStageID: expectedStageID, direction: direction,
+            expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision, bookSession: bookSession,
+            folders: folders, profileDirectory: profileDirectory, provider: .genericDAV, names: names, stream: stream)
+    }
+
+    func deletePublishedNextcloudFileUploadOriginal(named name: String, expectedStageID: UUID, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileUploadNameStore.DeletionPhase {
+        try await deletePublishedFileUploadOriginal(named: name, expectedStageID: expectedStageID, direction: direction,
+            expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision, bookSession: bookSession,
+            folders: folders, profileDirectory: profileDirectory, provider: .nextcloud, names: names, stream: stream)
+    }
+
+    private func deletePublishedFileUploadOriginal(named name: String, expectedStageID: UUID, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, provider: DAVAccountType,
+        names: DAVFileUploadNameStore, stream: any DAVFileOriginalTransport) async throws -> DAVFileUploadNameStore.DeletionPhase {
+        try requireFileTransferProfile(profileDirectory)
+        guard direction.isUpload else { throw DAVError.resourceScopeRejected }
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+            folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, account, folder) = try fileFolderContext(authority, folders: folders)
+        guard configuration.kontoArt == provider, folder.applyDeletions else { throw DAVError.resourceScopeRejected }
+        let selection = DAVFileUploadSelection(folder: folder.local, grantID: folder.grantID, authority: authority, remote: folder.remote)
+        let profile = configurationStore.revisionNamespace
+        func currentDeletion() throws -> DAVFileUploadNameStore.Deletion {
+            let (_, _, current) = try fileFolderContext(authority, folders: folders)
+            guard current.applyDeletions, current.grantID == folder.grantID else { throw DAVError.resourceScopeRejected }
+            return try names.deletion(profile: profile, directory: profileDirectory, selection: selection, name: name)
+        }
+        let deletion = try currentDeletion()
+        let proof = deletion.proof
+        guard proof.stageID == expectedStageID else { throw DAVFileOriginalStageError.held }
+        guard let witness = proof.localOriginal else { throw DAVFileOriginalStageError.held }
+        guard activeFileDeletions.insert(proof.stageID).inserted else { throw DAVFileOriginalStageError.busy }
+        defer { activeFileDeletions.remove(proof.stageID) }
+        func requireCurrent() throws {
+            try Task.checkCancellation()
+            guard try currentDeletion().proof == proof else { throw DAVFileOriginalStageError.held }
+        }
+        let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
+                                    accountType: configuration.kontoArt, transport: transport)
+        // Only the canonical final member selected by the native grant is used.
+        let intent = try client.publishedFileDeletionIntent(proof, name: name, under: folder.remote, direction: direction)
+        if deletion.phase == nil {
+            try await selection.requireOriginalMissing(witness, requireCurrent: requireCurrent)
+            try await client.verifyPublishedFileBeforeDeletion(intent, stream: stream, requireCurrent: requireCurrent)
+            try requireCurrent()
+            let begin = try names.beginDeletion(deletion)
+            if begin.newlyStarted {
+                try await selection.requireOriginalMissing(witness, requireCurrent: requireCurrent)
+                let active = try currentDeletion()
+                guard active.proof == proof, active.phase == .attempting else { throw DAVFileOriginalStageError.held }
+                try await client.deletePublishedFile(intent)
+                try requireCurrent()
+                _ = try names.acknowledgeDeletion(begin.operation)
+            }
+        }
+        try requireCurrent()
+        try await client.requirePublishedFileAbsent(intent, requireCurrent: requireCurrent)
+        try requireCurrent()
+        let observed = try names.observeDeletionAbsence(try currentDeletion())
+        guard let phase = observed.phase else { throw DAVSyncJournalError.invalidTransition }
+        return phase
+    }
+
+    private func withGenericFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
+        profileDirectory: URL, names: DAVFileUploadNameStore, keys: any DAVSyncJournalKeyStore, mode: DAVFileUploadMode = .newName,
+        operation: (DAVFileOriginalStage, DAVFileUploadSelection, DAVClient, @escaping @Sendable () async throws -> Void, (UUID) throws -> DAVGenericFileUploadIntent,
+                    (DAVGenericFileUploadIntent) async throws -> Void) async throws -> Result
+    ) async throws -> Result {
+        func lookup(_ selection: DAVFileUploadSelection) throws -> DAVFileUploadNameStore.Reservation {
+            try names.reservation(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+                                  selection: selection, original: original, allowCreate: false, mode: mode)
+        }
+        return try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            resolveStage: { selection in
+                try lookup(selection).id
+            }, create: false, keys: keys) { stage, selection, requireCurrent in
+            let (configuration, account, folder) = try self.fileFolderContext(selection.authority, folders: folders)
+            guard configuration.kontoArt == .genericDAV, mode != .recreate || folder.applyDeletions else { throw DAVError.resourceScopeRejected }
+            let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
+                                       accountType: configuration.kontoArt, transport: self.transport)
+            return try await operation(stage, selection, client, requireCurrent, { id in
+                try client.genericFileUploadIntent(name: original.name, under: selection.remote, direction: direction, id: id)
+            }, { intent in
+                try await requireCurrent()
+                if mode == .replace {
+                    guard let predecessor = try lookup(selection).predecessor else { throw DAVFileOriginalStageError.held }
+                    try await client.requireGenericFileUploadPredecessor(predecessor, for: intent)
+                } else {
+                    try await client.requireAvailableGenericFileUploadName(intent)
+                }
+            })
+        }
+    }
+
+    private func withFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, resolveStage: (DAVFileUploadSelection) throws -> UUID,
+        create: Bool, keys: any DAVSyncJournalKeyStore,
+        operation: (DAVFileOriginalStage, DAVFileUploadSelection, @escaping @Sendable () async throws -> Void) async throws -> Result
+    ) async throws -> Result {
+        try requireFileTransferProfile(profileDirectory)
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                                                bookSession: bookSession, folders: folders)
+        let requireCurrent: @Sendable () async throws -> Void = {
+            _ = try await self.fileFolderContext(selection.authority, folders: folders)
+            try selection.requireCurrentOriginal(original)
+        }
+        try await requireCurrent()
+        let scope = try DAVFileOriginalStageScope(profile: configurationStore.revisionNamespace, selection: selection, original: original)
+        let stageID = try resolveStage(selection)
+        let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: create, keys: keys)
+        return try await operation(stage, selection, requireCurrent)
+    }
+
+    private func fileUploadSelection(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+                                     bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileUploadSelection {
+        guard direction.isUpload else { throw DAVError.resourceScopeRejected }
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+                                               folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (_, _, folder) = try fileFolderContext(authority, folders: folders)
+        return DAVFileUploadSelection(folder: folder.local, grantID: folder.grantID, authority: authority, remote: folder.remote)
+    }
+
+    private struct FileFolder {
+        let remote: [String]
+        let grantID: UUID
+        let local: DAVFileLocalFolder
+        let applyDeletions: Bool
+    }
+
+    private func withFileDownloadFolder<Result>(_ direction: DAVFileFolderDirection, expectedRevision: String,
+        expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
+        operation: (DAVClient, FileFolder, @Sendable () async throws -> Void) async throws -> Result) async throws -> Result {
+        guard !direction.isUpload else { throw DAVError.resourceScopeRejected }
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+                                               folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, account, folder) = try fileFolderContext(authority, folders: folders)
+        let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
+            accountType: configuration.kontoArt, transport: transport)
+        let result = try await operation(client, folder, { _ = try await self.fileFolderContext(authority, folders: folders) })
+        _ = try fileFolderContext(authority, folders: folders)
+        return result
+    }
+
+    private func fileFolderContext(_ authority: DAVFileFolderAuthority, folders: DAVFileFolderGrantStore)
+        throws -> (DAVAccountConfiguration, DAVFileFolderAccount, FileFolder) {
+        let direction = authority.direction
+        try Task.checkCancellation()
+        try bookAdmission.validate(authority.bookSession, fileFolders: true)
+        let current = try snapshot()
+        guard current.revision == authority.accountRevision, let configuration = current.configuration,
+              let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
+        let status = try folders.status(namespace: configurationStore.revisionNamespace, direction: direction, account: account)
+        guard status.revision == authority.folderRevision, status.configured,
+              let components = status.remoteComponents, let grant = status.grantID, let local = status.localFolder else {
+            throw DAVFileFolderGrantError.staleEditor
+        }
+        guard status.folderAvailable else { throw DAVFileFolderError.directoryChanged }
+        try validateFileFolderSelection(expectedRevision: authority.accountRevision, bookSession: authority.bookSession)
+        return (configuration, account, FileFolder(remote: components, grantID: grant, local: local, applyDeletions: status.applyDeletions))
+    }
+
+    public func chooseAndSaveFileFolder(_ components: [String], direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID?, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, select: @MainActor @Sendable () async throws -> URL?) async throws -> DAVFileFolderGrantStatus? {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let namespace = configurationStore.revisionNamespace
+        let validateEditor = { try folders.requireEditor(namespace: namespace, direction: direction, revision: expectedFolderRevision) }
+        try validateEditor()
+        guard let selection = try await prepareFileFolderSelection(components, direction: direction,
+            expectedRevision: expectedRevision, bookSession: bookSession, validateEditor: validateEditor, select: select) else { return nil }
+
+        let current = try snapshot()
+        guard current.revision == selection.accountRevision,
+              let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
+        let result = try bookAdmission.withCurrent(selection.bookSession, fileFolders: true) {
+            try folders.save(selection, namespace: namespace, account: account, expectedRevision: expectedFolderRevision)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
+    }
+
+    public func setFileFolderApplyDeletions(_ enabled: Bool, direction: DAVFileFolderDirection, expectedRevision: String,
+        expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileFolderGrantStatus {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let current = try snapshot()
+        guard current.revision == expectedRevision, let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
+        let result = try bookAdmission.withCurrent(bookSession, fileFolders: true) {
+            try folders.setApplyDeletions(enabled, namespace: configurationStore.revisionNamespace, direction: direction,
+                                          account: account, expectedRevision: expectedFolderRevision)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
+    }
+
+    public func revokeFileFolder(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+        bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileFolderGrantStatus {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let result = try bookAdmission.withCurrent(bookSession, fileFolders: true) {
+            try folders.revoke(namespace: configurationStore.revisionNamespace, direction: direction, expectedRevision: expectedFolderRevision)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
+    }
+
     public func discover(expectedRevision: String) async throws -> DAVAccountDiscovery {
         let before = try snapshot()
         guard before.revision == expectedRevision else { throw DAVAccountError.conflict }
@@ -333,11 +1373,24 @@ public actor DAVAccountService {
             transport: DAVAccountDeadlineTransport(base: transport, deadline: ProcessInfo.processInfo.systemUptime + 60))
         var calendars: [DAVCollection] = [], books: [DAVCollection] = []
         var code = "none"
+        func collectionsOrUnavailable(_ kind: DAVKind) async throws -> ([DAVCollection], DAVError?) {
+            do { return (try await client.collections(for: kind), nil) }
+            catch let error as DAVError where [.homeMissing, .httpStatus(404), .httpStatus(405)].contains(error) {
+                return ([], error)
+            }
+        }
         do {
-            calendars = try await client.collections(for: .calendar)
+            let calendar = try await collectionsOrUnavailable(.calendar)
+            calendars = calendar.0
             // Check between service discovery calls as well as after the final await.
             guard refreshGeneration == discoveryGeneration, try snapshot().revision == before.revision else { throw DAVAccountError.conflict }
-            books = try await client.collections(for: .addressbook)
+            let addressbook = try await collectionsOrUnavailable(.addressbook)
+            books = addressbook.0
+            guard refreshGeneration == discoveryGeneration, try snapshot().revision == before.revision else { throw DAVAccountError.conflict }
+            if let unavailable = calendar.1 ?? addressbook.1 {
+                if calendars.isEmpty && books.isEmpty { try await client.verifyFileRoot() }
+                else { code = Self.code(unavailable) }
+            }
         } catch is CancellationError { throw CancellationError() }
         catch { code = Self.code(error) }
         guard refreshGeneration == discoveryGeneration, try snapshot().revision == before.revision else { throw DAVAccountError.conflict }
@@ -395,6 +1448,16 @@ public actor DAVAccountService {
     /// Must be called synchronously BEFORE native work is enqueued. Initially closed; account
     /// setup/status/discovery remain available without granting any integrated book admission.
     public nonisolated func captureBookSession() throws -> DAVBookSessionTicket { try bookAdmission.capture() }
+    public nonisolated func captureFileBookSession() throws -> DAVBookSessionTicket { try bookAdmission.capture(fileFolders: true) }
+
+    // AtomicStore is serialized by its native host on the main actor.
+    @MainActor public func completeInitialFileBook(_ book: NativeBookRestore.InitialFileBook, presentationID: UUID) throws {
+        try Task.checkCancellation()
+        guard let fileBookDirectory else { throw DAVAccountLeaseError.bindingChanged }
+        try NativeBookRestore.verifyInitialFileBook(book, presentationID: presentationID, directory: fileBookDirectory)
+        try Task.checkCancellation()
+        try bookAdmission.openInitialFileBook()
+    }
     /// Closes synchronously and revokes starts before any actor await. Caller then awaits the
     /// registry barrier before restore preparation/publication under its existing storage owner.
     public nonisolated func suspendBookAdmission() throws -> DAVBookTransitionTicket { try bookAdmission.suspend() }

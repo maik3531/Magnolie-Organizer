@@ -35,7 +35,8 @@ internal static class TimeZoneManagement
 
     internal static async Task<TimeZoneObservation> DetectAsync(JsonObject settings,
         IReadOnlyDictionary<string, Func<CancellationToken, Task<TimeZoneCandidate?>>> sources,
-        CancellationToken cancellationToken, long? nowMs = null)
+        CancellationToken cancellationToken, long? nowMs = null,
+        Func<CancellationToken, Task<TimeZoneCandidate?>>? readCurrentPhone = null)
     {
         var now = nowMs ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var mode = ContactFields.Text(settings, "timeZoneManagement");
@@ -47,12 +48,22 @@ internal static class TimeZoneManagement
         foreach (var source in order)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (source is not ("phone" or "gps" or "ip" or "system") || !sources.TryGetValue(source, out var load)) continue;
+            if (source is not ("phone" or "gps" or "ip" or "system")) continue;
+            var currentPhone = source == "phone" && readCurrentPhone is not null;
+            var load = currentPhone ? readCurrentPhone : sources.GetValueOrDefault(source);
+            if (load is null) continue;
             try
             {
                 var value = await load(cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
                 var captured = value?.CapturedMs ?? now;
-                if (captured < now - 300000 || captured > now + 30000) continue;
+                if (currentPhone)
+                {
+                    // This callback returns a current reader-bound observation.
+                    // Keep the phone's UTC value as metadata.
+                    if (value?.CapturedMs is not (>= 0 and <= 253402300799999)) continue;
+                }
+                else if (captured < now - 300000 || captured > now + 30000) continue;
                 if (ZoneId(value?.Zone, source == "system") is { } zone) return new(zone, source, captured, false, true);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
@@ -119,14 +130,14 @@ internal static class TimeZoneManagement
                 if (!permitted()) throw new InvalidOperationException("locked");
                 if (!JsonNode.DeepEquals(before, RegionalSettings.ReadVerified(path))) throw new InvalidOperationException("regional_conflict");
             }
+            async Task<TimeZoneCandidate?> ReadCurrentPhone(CancellationToken ct)
+            {
+                Check(); var value = await phone(ct).ConfigureAwait(false);
+                if (value is null || !TelefonProtocolContract.TryInteger(value["captured_ms"], out var captured)) return null;
+                return new(ContactFields.Text(value, "zone"), captured);
+            }
             var sources = new Dictionary<string, Func<CancellationToken, Task<TimeZoneCandidate?>>>
             {
-                ["phone"] = async ct =>
-                {
-                    Check(); var value = await phone(ct).ConfigureAwait(false);
-                    if (value is null || !TelefonProtocolContract.TryInteger(value["captured_ms"], out var captured)) return null;
-                    return new(ContactFields.Text(value, "zone"), captured);
-                },
                 ["gps"] = async ct =>
                 {
                     Check(); var point = await (location ?? WindowsLocationAsync)(ct).ConfigureAwait(false);
@@ -135,7 +146,7 @@ internal static class TimeZoneManagement
                 ["ip"] = ct => FromIpAsync(Fetch, ct),
                 ["system"] = _ => { Check(); return Task.FromResult<TimeZoneCandidate?>(new(SystemZone() ?? "system")); }
             };
-            var observation = await DetectAsync(before, sources, token, now).ConfigureAwait(false);
+            var observation = await DetectAsync(before, sources, token, now, ReadCurrentPhone).ConfigureAwait(false);
             Check();
             var changed = ContactFields.Text(before, "timeZone") != observation.Zone || ContactFields.Text(before, "timeZoneDetectedSource") != observation.Source || ContactFields.Text(before, "timeZoneDetectedAt") == "0";
             var actual = before;

@@ -24,6 +24,7 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
     for(const f of ['normative-timezones.js','beta-i18n.js','tablet.js','i18n.js','i18n-active.js','i18n-start.js','anwendung.js']) w.eval(read(f));
     await tick(); await tick();
     const T=w.OrganizerTest, d=w.document;
+    require('../../port-adapters/tests/school-holiday-sources.cjs')(T, 'tablet');
     T.daten().einstellungen.regional.timeZone='UTC';
     w.MagnolieI18n.setLocale('en'); await T.wechsel('aufgaben');
     const set=(selector,value)=>{const el=d.querySelector(selector); assert.ok(el,selector); el.value=value; el.dispatchEvent(new w.Event('input',{bubbles:true}));};
@@ -167,6 +168,49 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
      assert.deepEqual(savedAlarms.map(a=>a.deliveryKey).sort(),firstOrder.map(a=>a.deliveryKey).sort(),
        'changing the representative source does not change delivery identity');
      cases.push({name:'shared calendar alarm and independent early delivery',alarms:savedAlarms});
+     // Refs #161: only the explicitly selected source is quiet. Imported
+     // titles/categories and secondary aliases never confer that selection.
+     const holidaySourceRules=[
+       {feld:'icsQuelleId',id:'school-feed'},
+       {feld:'syncKalenderUid',id:'school-system'},
+       {feld:'kalenderQuelle.id',id:'school-calendar'},
+     ];
+     data.einstellungen.erinnerung.schulferienQuellen=holidaySourceRules;
+     const holidayDay={datum:'2030-05-10',titel:'Summer holidays',standardErinnerung:true};
+     data.termine=T.normalisiere({termine:[
+       {...holidayDay,id:'holiday-default',icsQuelleId:'school-feed'},
+       {...holidayDay,id:'holiday-individual',datum:'2030-05-11',syncKalenderUid:'school-system',
+         individuelleErinnerungTage:1,standardErinnerung:false},
+       {...holidayDay,id:'holiday-explicit',kalenderQuelle:{id:'school-calendar'},
+         icsRoundtrip:block('TRIGGER;VALUE=DATE-TIME:20300510T103000Z')},
+       {...holidayDay,id:'holiday-end',icsQuelleId:'school-feed',endDatum:'2030-05-17',
+         alarme:[{offsetMinuten:60,related:'END',aktiviert:true,bearbeitbar:true,aktion:'display'}]},
+       {...holidayDay,id:'private-same-title',icsQuelleId:'personal',kategorien:'School'},
+       {...holidayDay,id:'secondary-alias',icsQuelleId:'personal',syncKalenderUid:'school-system'},
+       {...holidayDay,id:'unknown-source'},
+     ]}).termine;
+     const sourceRecords=JSON.stringify(data.termine);
+     const filtered=JSON.parse(JSON.stringify(w.Tablet.alarms()));
+     assert.deepEqual(filtered.map(alarm=>alarm.id.split(':')[1]).sort(),
+       ['private-same-title','secondary-alias','unknown-source'],
+       'selected holiday sources suppress standard, individual, relative END and absolute alarms only');
+     assert.equal(JSON.stringify(data.termine),sourceRecords,'source policy never edits or deletes calendar entries');
+     const normalized=T.normalisiere(JSON.parse(JSON.stringify(data)));
+     assert.deepEqual(JSON.parse(JSON.stringify(normalized.einstellungen.erinnerung.schulferienQuellen)),
+       holidaySourceRules,'source choices survive canonical reload normalization');
+     savedAlarms=null;
+     await new Promise((resolve,reject)=>w.MagnolieTabletActions.persist(resolve,reject));
+     assert.deepEqual(savedAlarms,filtered,'durable save sends only the filtered alarm projection to Android');
+     cases.push({name:'explicit holiday sources before native alarm projection',alarms:savedAlarms});
+     data.einstellungen.erinnerung.schulferienQuellen=[];
+     const restored=JSON.parse(JSON.stringify(w.Tablet.alarms()));
+     assert.ok(restored.some(alarm=>alarm.id.startsWith('kalender:holiday-default:')),'removing source choice restores standard alarm');
+     assert.ok(restored.some(alarm=>alarm.id.startsWith('kalender:holiday-individual:')),'removing source choice restores individual alarm');
+     assert.ok(restored.some(alarm=>alarm.id.startsWith('kalender:holiday-explicit:') && alarm.at===Date.parse('2030-05-10T10:30:00Z')),
+       'removing source choice restores exact imported absolute trigger');
+     assert.ok(restored.some(alarm=>alarm.id.startsWith('kalender:holiday-end:') && alarm.at===Date.parse('2030-05-17T07:00:00Z')),
+       'removing source choice restores relative period-end trigger');
+     assert.equal(JSON.stringify(data.termine),sourceRecords,'re-enabling source reminders leaves source records unchanged');
      data.termine=[];
     T.daten().aufgaben=[];
     const module={id:'custom-a3',type:'tasks',title:'Custom',reminders:false,
