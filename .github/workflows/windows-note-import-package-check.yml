@@ -1,0 +1,136 @@
+name: Windows note import package checker
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'magnolie-organizer-windows/NoteImportPackageCheck*.cs'
+      - 'magnolie-organizer-windows/Program.cs'
+      - 'tools/windows_note_import_package_*.py'
+      - 'tools/test_windows_note_import_package_*.py'
+      - 'tools/windows-note-import-process-probe/**'
+      - '.github/workflows/windows-note-import-package-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'magnolie-organizer-windows/NoteImportPackageCheck*.cs'
+      - 'magnolie-organizer-windows/Program.cs'
+      - 'tools/windows_note_import_package_*.py'
+      - 'tools/test_windows_note_import_package_*.py'
+      - 'tools/windows-note-import-process-probe/**'
+      - '.github/workflows/windows-note-import-package-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  checker-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Reject incomplete synthetic package and save evidence
+        run: |
+          python -B - <<'PY'
+          import sys, unittest
+          sys.path.insert(0, 'tools')
+          suite = unittest.defaultTestLoader.loadTestsFromNames([
+              'test_windows_note_import_package_check',
+              'test_windows_note_import_package_identity',
+              'test_windows_note_import_package_owner',
+              'test_windows_note_import_package_process'])
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          sys.exit(0 if result.wasSuccessful() and not result.skipped else 1)
+          PY
+
+  native-process-owner:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.428'
+      - name: Create an isolated evidence directory
+        shell: pwsh
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP 'note-import-917-evidence'
+          New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
+          "NOTE_IMPORT_917_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          [ordered]@{
+            schema = 'magnolie.note-import-package-check.ci.v1'
+            sourceCommit = $env:GITHUB_SHA
+            runId = $env:GITHUB_RUN_ID
+            runAttempt = $env:GITHUB_RUN_ATTEMPT
+            scope = 'source-build-and-native-process-owner-only'
+            installedPackageAcceptance = 'not-assessed'
+          } | ConvertTo-Json | Set-Content (Join-Path $evidence 'scope.json') -Encoding utf8
+      - name: Compile the current Windows application sources
+        shell: pwsh
+        run: |
+          dotnet restore magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj --locked-mode -p:PublishReadyToRun=false 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:NOTE_IMPORT_917_EVIDENCE 'restore.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Windows source restore failed.' }
+          dotnet build magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj --no-restore -p:PublishReadyToRun=false -c Release 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:NOTE_IMPORT_917_EVIDENCE 'source-build.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Windows source build failed.' }
+      - name: Build the test-only process probe
+        shell: pwsh
+        run: |
+          $probe = Join-Path $env:RUNNER_TEMP 'Note Import 917 Probe'
+          dotnet build tools/windows-note-import-process-probe/ProcessProbe.csproj -c Release -o $probe 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:NOTE_IMPORT_917_EVIDENCE 'probe-build.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Process probe build failed.' }
+          "MAGNOLIE_NOTE_IMPORT_PROCESS_PROBE=$(Join-Path $probe 'Magnolie.NoteImport.ProcessProbe.exe')" |
+            Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Exercise real Windows process handles, private jobs and timeouts
+        shell: pwsh
+        run: |
+          @'
+          import sys, unittest
+          sys.path.insert(0, 'tools')
+          suite = unittest.defaultTestLoader.loadTestsFromName('test_windows_note_import_package_process_native')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          sys.exit(0 if result.wasSuccessful() and result.testsRun == 3 and not result.skipped else 1)
+          '@ | python -B - 2>&1 | Tee-Object -FilePath (Join-Path $env:NOTE_IMPORT_917_EVIDENCE 'native-process.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Native process owner smoke failed or skipped a case.' }
+      - name: Bind checker sources to the recorded CI commit
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, os
+          from pathlib import Path
+          paths = sorted(set(Path('tools').glob('*windows_note_import_package_*.py')) |
+                         set(Path('tools/windows-note-import-process-probe').glob('*.cs*')) |
+                         set(Path('magnolie-organizer-windows').glob('NoteImportPackageCheck*.cs')) |
+                         {Path('magnolie-organizer-windows/Program.cs'),
+                          Path('.github/workflows/windows-note-import-package-check.yml')})
+          result = {'sourceCommit': os.environ['GITHUB_SHA'],
+                    'files': {path.as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in paths},
+                    'installedPackageAcceptance': 'not-assessed'}
+          out = Path(os.environ['NOTE_IMPORT_917_EVIDENCE']) / 'source-hashes.json'
+          out.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { throw 'Source binding failed.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: Windows-note-import-checker-evidence
+          path: ${{ runner.temp }}/note-import-917-evidence/
+          if-no-files-found: error
+      # This job never installs or launches Magnolie.  A green job proves the
+      # process owner and compilation, not a native Lotus import or SaveACK.

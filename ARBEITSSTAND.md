@@ -1,5 +1,28 @@
 # Aktueller Arbeitsstand
 
+## Windows – Paketprüfung des Notizenimports entwickelt (#917)
+
+Der Arbeitszweig `work/917-notes-package-check` ergänzt eine eng begrenzte
+Prüfung der installierten Windows-App. Vier isolierte Testbücher prüfen beide
+CSV-Reihenfolgen, echte Duplikate und bestehende Notiz-IDs. Jede Importphase
+verlangt den eigenen nativen Dateidialog, die echte Parserantwort und einen
+dauerhaften, an Request und Dateibytes gebundenen SaveACK. Nach regulärem
+Fensterschluss liest ein neuer Prozess dieselben Notizen und IDs zurück.
+
+Der externe Owner bindet den vorgesehenen Kandidaten, alle installierten
+Coredateien und die Registrierung. Er startet keine alte EXE ohne belegten
+isolierten Prüfmodus. Eigene Windows-Jobs begrenzen Laufzeit und Kindprozesse.
+Der vorhandene #912-Importpatch bleibt Voraussetzung; er wird weder neu
+implementiert noch durch den Prüfer in ein Paket geschrieben.
+
+88 gezielte synthetische Hosttests und der Windows-Zielbau mit .NET 8.0.428
+ohne Warnungen/Fehler bestehen. Eine getrennte Windows-CI ist für die echte
+Prozessführung mit einem eigenen Konsolenprogramm vorbereitet; dieser Lauf
+ist keine GUI- oder Paketabnahme. Die vollständige installierte Dateidialog-/
+SaveACK-/Neustartmatrix bleibt unter #917 offen. Prüfvertrag, Aufruf und
+Abnahmegrenzen stehen in
+[der Paketprüfung](contracts/windows-note-import-package-check-917.md).
+
 ## Linux – ein Komprimierungsversuch je Sicherungswartung (#392)
 
 Die beiden geprüften Patches aus `9fa38d495ec5cfb6edb1e780422483f114e6c3b9`
