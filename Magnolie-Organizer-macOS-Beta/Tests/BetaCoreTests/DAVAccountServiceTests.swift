@@ -615,6 +615,54 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertNotEqual(statuses[.photoUpload]?.revision, editor)
     }
 
+    func testNativeFileDownloadListingRequiresCurrentGrantBeforeAndAfterDAV() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let photos = accountXML(collection + accountRow("/files/Photos/photo.jpg", "<d:resourcetype/><d:getcontentlength>1</d:getcontentlength>"))
+        let transport = AccountScriptTransport([accountXML(collection), photos, photos])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let picker = AccountFolderPicker(try localFolderFixture())
+        let selected = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(selected?.revision)
+        for direction in [DAVFileFolderDirection.photoDownload, .videoDownload, .photoUpload] {
+            do {
+                _ = try await service.listFileDownloadOriginals(direction, expectedRevision: revision,
+                    expectedFolderRevision: direction == .photoDownload ? UUID() : editor, bookSession: ticket, folders: folders)
+                XCTFail("Unbound or wrong-direction request succeeded: \(direction)")
+            } catch {
+                if direction == .photoUpload { XCTAssertEqual(error as? DAVError, .resourceScopeRejected) }
+                else { XCTAssertEqual(error as? DAVFileFolderGrantError, .staleEditor) }
+            }
+        }
+        let admitted = await transport.requestCount()
+        XCTAssertEqual(admitted, 1)
+        let originals = try await service.listFileDownloadOriginals(.photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        XCTAssertEqual(originals.map(\.name), ["photo.jpg"])
+        await transport.beforeReply(3) {
+            _ = try await service.revokeFileFolder(.photoDownload, expectedRevision: revision, expectedFolderRevision: editor,
+                bookSession: ticket, folders: folders)
+        }
+        do {
+            _ = try await service.listFileDownloadOriginals(.photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+            XCTFail("Revocation during the response still exposed its members")
+        } catch {
+            XCTAssertEqual(error as? DAVFileFolderGrantError, .staleEditor)
+        }
+    }
+
     func testCanonicalConfigurationAndLegacyShapesRejectSecretsAndWrongTypes() throws {
         let configuration = try configuration()
         XCTAssertEqual(try DAVAccountConfiguration(dictionary: configuration.dictionary), configuration)

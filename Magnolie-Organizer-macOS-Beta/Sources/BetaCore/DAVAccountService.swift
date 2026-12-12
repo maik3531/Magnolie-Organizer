@@ -408,6 +408,32 @@ public actor DAVAccountService {
         return result
     }
 
+    func listFileDownloadOriginals(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+                                   bookSession: DAVBookSessionTicket,
+                                   folders: DAVFileFolderGrantStore) async throws -> [DAVFileDownloadOriginal] {
+        guard direction == .photoDownload || direction == .videoDownload else { throw DAVError.resourceScopeRejected }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let current = try snapshot()
+        guard current.revision == expectedRevision, let configuration = current.configuration,
+              let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
+        let namespace = configurationStore.revisionNamespace
+        func requireFolder() throws -> [String] {
+            try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+            let status = try folders.status(namespace: namespace, direction: direction, account: account)
+            guard status.revision == expectedFolderRevision, status.configured,
+                  let components = status.remoteComponents else { throw DAVFileFolderGrantError.staleEditor }
+            guard status.folderAvailable else { throw DAVFileFolderError.directoryChanged }
+            try bookAdmission.validate(bookSession)
+            return components
+        }
+        let components = try requireFolder()
+        let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
+            accountType: configuration.kontoArt, transport: transport)
+        let originals = try await client.listFileDownloadOriginals(components, direction: direction)
+        _ = try requireFolder()
+        return originals
+    }
+
     public func chooseAndSaveFileFolder(_ components: [String], direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID?, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, select: @MainActor @Sendable () async throws -> URL?) async throws -> DAVFileFolderGrantStatus? {

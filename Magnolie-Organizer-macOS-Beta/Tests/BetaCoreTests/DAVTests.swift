@@ -88,6 +88,62 @@ final class DAVTests: XCTestCase {
         XCTAssertEqual(transport.requests[1].url.absoluteString, base + "/")
     }
 
+    func testTypedFileDownloadListingRetainsLargeSizesAndOnlyStrongTags() async throws {
+        for provider in [DAVAccountType.nextcloud, .genericDAV] {
+            let folder = provider == .nextcloud ? "/nextcloud/remote.php/dav/files/person/Bilder/" : "/nextcloud/Bilder/"
+            let collection = "<d:resourcetype>\n<d:collection/>\n</d:resourcetype>"
+            let original = "<d:resourcetype/><d:getcontentlength>4294967297</d:getcontentlength>"
+            let noTag = "<d:propstat><d:prop><d:getetag/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat>"
+            let photos = row(folder, collection) + row(folder + "Unterordner/", collection)
+                + row(folder + "Caf%C3%A9.JPG", original + "<d:getetag>\"photo-1\"</d:getetag>")
+                + row(folder + "second.png", original).replacingOccurrences(of: "</d:response>", with: noTag + "</d:response>")
+                + row(folder + "third.heic", original + "<d:getetag>W/\"weak\"</d:getetag>")
+                + row(folder + "clip.mp4", original) + row(folder + ".magnolie-stage.jpg", original)
+            let transport = DAVScriptTransport([xml(photos), xml(photos)])
+            let account = try client(transport, type: provider)
+            let files = try await account.listFileDownloadOriginals(["Bilder"], direction: .photoDownload)
+            XCTAssertEqual(files.map(\.name), ["Café.JPG", "second.png", "third.heic"])
+            XCTAssertEqual(files.map(\.size), [4_294_967_297, 4_294_967_297, 4_294_967_297])
+            XCTAssertEqual(files.map(\.strongETag), ["\"photo-1\"", nil, nil])
+            XCTAssertEqual(files.first?.href.absoluteString, "https://cloud.example" + folder + "Caf%C3%A9.JPG")
+            let videos = try await account.listFileDownloadOriginals(["Bilder"], direction: .videoDownload)
+            XCTAssertEqual(videos.map(\.name), ["clip.mp4"])
+            XCTAssertTrue(transport.requests.allSatisfy {
+                $0.method == "PROPFIND" && $0.headers["Depth"] == "1" && $0.url.absoluteString == "https://cloud.example" + folder
+            })
+        }
+    }
+
+    func testFileDownloadListingRejectsAmbiguousOrForeignMembership() async throws {
+        let folder = "/nextcloud/Bilder/"
+        let root = row(folder, "<d:resourcetype><d:collection/></d:resourcetype>")
+        let photo = "<d:resourcetype/><d:getcontentlength>7</d:getcontentlength>"
+        let cases: [(String, DAVError)] = [
+            (row(folder + "missing-root.jpg", photo), .invalidResponse),
+            (root + root, .invalidResponse),
+            (root + row("/nextcloud/Andere/photo.jpg", photo), .resourceScopeRejected),
+            (root + row(folder + "sub/photo.jpg", photo), .resourceScopeRejected),
+            (root + row(folder + "sub%2Fphoto.jpg", photo), .resourceScopeRejected),
+            (root + row("https://other.example" + folder + "photo.jpg", photo), .originRejected),
+            (root + row(folder + "Caf%C3%A9.JPG", photo) + row(folder + "Cafe%CC%81.jpg", photo), .resourceScopeRejected),
+            (root + row(folder + "photo.jpg", photo + "<d:getcontentlength>7</d:getcontentlength>"), .invalidResponse),
+            (root + row(folder + "empty.jpg", "<d:resourcetype/>"), .invalidResponse),
+            (root + row(folder + "huge.jpg", "<d:resourcetype/><d:getcontentlength>9223372036854775808</d:getcontentlength>"), .invalidResponse)
+        ]
+        for (body, error) in cases {
+            let transport = DAVScriptTransport([xml(body)])
+            await expect(error) {
+                _ = try await self.client(transport, type: .genericDAV).listFileDownloadOriginals(["Bilder"], direction: .photoDownload)
+            }
+            XCTAssertEqual(transport.requests.count, 1)
+        }
+        let redirect = DAVScriptTransport([BoundedHTTPResponse(status: 307, headers: ["Location": folder + "sub/"])])
+        await expect(.httpStatus(307)) {
+            _ = try await self.client(redirect, type: .genericDAV).listFileDownloadOriginals(["Bilder"], direction: .photoDownload)
+        }
+        XCTAssertEqual(redirect.requests.count, 1)
+    }
+
     func testNextcloudFallbackUsesEncodedUsername() async throws {
         let transport = DAVScriptTransport([BoundedHTTPResponse(status: 404), BoundedHTTPResponse(status: 405)])
         let client = try DAVClient(server: base, username: "a/b ä", password: "fixture", transport: transport)
