@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Tablet – geschützter Durchlauf für WebDAV-Downloads (#1120, #973)
+
+Der Quellstand `a6a2f3502fa78341ecff33630376b88791c8bd16` verwendet
+je Durchlauf nur die aktuelle gespeicherte Foto- oder Video-Downloadfreigabe.
+Aus einem typisierten DAV-Inventar liest er die Originale in die verschlüsselte
+Vorbereitung, prüft den vollständigen SHA-256 und untersucht den gewählten
+Ordner lesend. Ein einzelner Dateikonflikt hält die anderen nur dann nicht
+auf, wenn Freigabe und Ordneridentität weiterhin gültig sind.
+
+Der Offline-Android-Debug-Lauf bestand 74 JVM-Fälle aus den drei betroffenen
+DAV-, Konto- und Staging-Suiten. Der neue TLS-Fall prüft eine verschwundene
+Datei, die vollständigen Bytes des nächsten Originals und das Ende des
+Zugriffs nach Widerruf. Native SAF-Veröffentlichung, Jobeinbindung und
+installierte Abnahme bleiben unter [#973](https://github.com/maik3531/Magnolie-Organizer/issues/973) offen.
+
 ## Tablet – native ICS-Dateiprüfung abgeschlossen (#947)
 
 Der kumulative #947-Schutz für komplexe Jahrestage und abgetrennte
