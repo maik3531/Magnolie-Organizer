@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+  "main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting live am 12.12.2026 gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 veröffentlichte GitHub-Releases und relevante Tag-Refs 12.12.2026 erneut gelesen; v2.0.34/v2.0.31/notes-v1.0.22 aufgelöst. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärprovenienz #810 offen. F-Droid 1.0.21 (21) offiziell live gelesen; Store 2.0.34.0 laut Projektbericht, nicht unabhängig paketverifiziert.",
+    "verification_note": "17 veröffentlichte GitHub-Releases und Tag-Refs 12.12.2026 erneut gelesen; v2.0.34/v2.0.31/notes-v1.0.22 aufgelöst. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärprovenienz #810 offen. F-Droid 1.0.21 offiziell live gelesen; Store 2.0.34.0 laut Projektbericht, nicht unabhängig paketverifiziert.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,26 +31,33 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 116,
+  "open_count": 127,
   "comparison": {
-    "previous_main": "ea69444528f6719a46a562bf3986c003b050f268",
-    "ahead_by": 13,
-    "changed_paths": 6,
+    "previous_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+    "ahead_by": 12,
+    "changed_paths_scope": "#947 Integrations-/Belegdateien",
     "metadata_changed": [
-      973,
-      947,
-      192
+      1071,
+      973
     ],
     "added": [
-      1073,
-      1072,
-      1071,
-      1069
+      1074,
+      1075,
+      1076,
+      1077,
+      1078,
+      1079,
+      1080,
+      1081,
+      1082,
+      1083,
+      1084,
+      1085
     ],
     "removed": [
-      1064
+      947
     ],
-    "note": "Vollständiger Metadatenabgleich beider REST-Seiten; #192 Windows-Archivgate und exakte Textanwendung beider Produktpatches/Testpatch geprüft; #1064 Original-Inteljob gelesen. Übrige fachliche Einzelstände unverändert, nicht erneut vollständig geprüft."
+    "note": "Alle offenen Issue-/PR-Metadaten beider REST-Seiten abgeglichen; fachlicher Einzelstand nur in den bezeichneten Umfängen neu geprüft. Keine vollständige fachliche Einzelprüfung aller offenen Issues in diesem Lauf."
   },
   "issues": [
     {
@@ -2062,32 +2069,6 @@
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7649491464"
     },
     {
-      "number": 947,
-      "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
-      "updated": "2026-12-12T12:43:13Z",
-      "comments": 21,
-      "priority": "P1",
-      "status": "Separater nativer Dateilauf weiter reserviert: laut Fachkommentaren 449 JVM-Tests und Phase 1 inkl. Restore/Cleanup grün, Phase 2 fehlende Quellquittung; Diagnosebuild wegen Syntaxfehler vor nativer Stufe rot; korrigierter Run 48975549340 gestartet.",
-      "next": "Reservierte Diagnoseauswertung abwarten, keine parallele Arbeit. Keine Produktverlustbehauptung aus Fixture.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7651784361",
-      "history": {
-        "category": "patch_rebased_acceptance_open",
-        "patch": "Aktualisierter kumulativer Patch https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch; SHA-256 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126. Ersetzt vorherige Revisionen.",
-        "remaining": "Installierte SAF-/Paketabnahme gesondert bei geeigneter Umgebung; #382/#958 und Codec-Änderungen vor Übernahme abgleichen. Nächste unabhängige P1-Patchlücke.",
-        "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
-      },
-      "review_level": "Fachkommentare gelesen; neue Originalprotokolle nicht geprüft",
-      "ownership": "Separater Lauf aktiv.",
-      "review_date": "2026-12-12",
-      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch",
-      "patch_git_blob": "fba5d109dcf9796ac3ab9c4d69566a15d593002d",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7648998448",
-      "review_candidate": "f582e03db36403ba83a7b86c9f6fc6f73fc3cf7d"
-    },
-    {
       "number": 950,
       "title": "Paketabnahme: automatischer Linux/Notes-Mixed-Archivabschluss nach abgelaufener Zulassungsaktion",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/950",
@@ -2209,17 +2190,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T12:52:40Z",
-      "comments": 222,
+      "updated": "2026-12-12T14:06:04Z",
+      "comments": 229,
       "priority": "P1",
-      "status": "Teilweise behoben: #1064 geschlossen durch Codex, Quellteil #1066/#1067/#1068/#1070 in main. 142/142 Intel-DAV und AppKit-Link im Originaljob 150631521141 bestätigt; echte Server/installierte Mac-Abnahme #1069, Windows #1071–#1073.",
-      "next": "Windows und Mac-Server/Paketrest koordinieren; keine parallele Umsetzung an aktiven Codex-Teilumfängen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1064#issuecomment-7651724062",
-      "review_level": "13 main-Commits/6 Pfade und Original-Inteljob gelesen",
-      "ownership": "Windows-Teilumfänge aktiv durch Codex, weitere vor Bearbeitung prüfen.",
+      "status": "Codex: private Teilprüfungen #1082/#1083 zu explizitem DELETE 204 + separatem HEAD 404 und frischem No-Replace-Wiederauftrag. Nicht öffentlich integriert.",
+      "next": "Native Windows-/TLS-/Paketprüfung und nachgelagerte Teilzustände abwarten; nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7652821475",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7650370638",
       "review_date": "2026-12-12",
-      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2295,17 +2276,17 @@
     {
       "number": 1071,
       "priority": "P1",
-      "status": "Native DPAPI-/NTFS-Downloadprüfung vorbereitet; Start laut Codex wartet auf laufende Windows-Jobs.",
-      "next": "Exakter Windows-Quellbaum, DPAPI/NTFS, native Fälle tatsächlich ausführen; keine doppelte Arbeit.",
-      "review_level": "Issue/Kommentare gelesen, kein eigener Test",
-      "ownership": "Aktiv durch Codex.",
+      "status": "Native DPAPI-/NTFS-Downloadprüfung auf #947-main nachgezogen, acht DAV-Gruppen laut Codex unverändert; wartet auf Prüfwarteschlange.",
+      "next": "Native Tests tatsächlich ausführen lassen; keine konkurrierende Arbeit.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
       "title": "Windows-Datei-WebDAV: vorhandenen Downloadpfad mit nativer DPAPI und NTFS prüfen (Refs #973)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1071",
-      "updated": "2026-12-12T12:41:35Z",
-      "comments": 2,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1071#issuecomment-7651761033",
+      "updated": "2026-12-12T13:16:05Z",
+      "comments": 3,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1071#issuecomment-7652240507",
       "review_date": "2026-12-12",
-      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c"
     },
     {
       "number": 1072,
@@ -2336,6 +2317,186 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1073#issuecomment-7651929051",
       "review_date": "2026-12-12",
       "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
+    },
+    {
+      "number": 1074,
+      "priority": "P1",
+      "status": "Privater .NET8-Gegenversuch: vorhandener Owner ohne geschützten Kopf bleibt gehalten.",
+      "next": "HTTP-/native Windows-/Integrationsprüfung offen; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1074#issuecomment-7652089629",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: generischen PUT-Versuch und Stage-Quittung geschützt festhalten (Refs #1073, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1074",
+      "updated": "2026-12-12T13:05:20Z",
+      "comments": 3
+    },
+    {
+      "number": 1075,
+      "priority": "P2",
+      "status": "Eigener isolierter Debug-Diagnosepatch geliefert: 5/5 Kotlin/JVM-Hostmethoden, 3/3 Dateien mit 7 Git-Diff-Hunks exakt vorwärts/rückwärts geprüft. Kein Produktfix, Ursache des vorbestehenden Failed offen.",
+      "next": "Regulären Android-Debug-Komponentenbau und kalten Start durchführen; erste MagnolieBridge-Fehlerantwort mit MagnolieStartup und Status korrelieren. Erst dann kausalen Produktpatch entwickeln.",
+      "review_level": "Issue, Originalbelege, Produktpfade, Debug-Helfer und Hosttest geprüft; Android-Activity nicht kompiliert.",
+      "ownership": "Eigene Diagnoseteilreservierung abgeschlossen; native Diagnose offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1075#issuecomment-7652888023",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Tablet: Statusfeld enthält schon vor dem ICS-Dateipicker den generischen Text „Failed“",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1075",
+      "updated": "2026-12-12T14:01:19Z",
+      "comments": 3
+    },
+    {
+      "number": 1076,
+      "priority": "P1",
+      "status": "Private .NET8-Test-HTTP-Prüfung: genau ein bedingtes PUT, zusätzliche Serialisierung/GET-Byte abgewiesen, 201/Vollreadback; unbekannte Antwort mit HEAD.",
+      "next": "Native Windows-/echte TLS-/MOVE-Prüfung offen; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1076#issuecomment-7652216820",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: generisches Original einmalig per PUT senden und vollständig rücklesen (Refs #1074, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1076",
+      "updated": "2026-12-12T13:14:30Z",
+      "comments": 2
+    },
+    {
+      "number": 1077,
+      "priority": "P1",
+      "status": "Private Gegenprobe hält gleichlange geänderte Bytes trotz identischer Metadaten vor Serveranfrage.",
+      "next": "Native Dateiregression und TLS/Paket offen; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1077#issuecomment-7652368572",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: verifizierte generische Stage einmalig an freien Endnamen veröffentlichen (Refs #1076, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1077",
+      "updated": "2026-12-12T13:24:54Z",
+      "comments": 3
+    },
+    {
+      "number": 1078,
+      "priority": "P1",
+      "status": "Private Test-HTTP-Prüfung: nach exaktem HEAD 404 frisches vollständiges PUT an andere .part-URI, Rücklesen; geänderte Bytes und alte ID gesperrt.",
+      "next": "Native/TLS-/Paketprüfung offen; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1078#issuecomment-7652500449",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: generisches Original nach belegter Stage-Abwesenheit mit frischer ID neu beginnen (Refs #1076, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1078",
+      "updated": "2026-12-12T13:34:06Z",
+      "comments": 2
+    },
+    {
+      "number": 1079,
+      "priority": "P1",
+      "status": "Private Hostprüfung: gleiche Version/Freigabe findet gleiche GUID ohne externe ID, keine HTTP-Anfrage; fehlender geschützter Kopf/alte IDs gehalten.",
+      "next": "Native Windows-/echte Schutz-/Paketprüfung offen; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1079#issuecomment-7652500458",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: vorhandenen generischen Upload nach Wiederöffnung ohne gemerkte Auftrags-ID finden (Refs #1078, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1079",
+      "updated": "2026-12-12T13:34:06Z",
+      "comments": 2
+    },
+    {
+      "number": 1080,
+      "priority": "P1",
+      "status": "Private Vorgängerbindung: nur starker eigener MOVE-ACK und unabhängiges Vollreadback erlauben frische Stage, ohne HTTP.",
+      "next": "Bedingtes Ersetzen #1081 und native Prüfung; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1080#issuecomment-7652666897",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: eigene bestätigte Vorgängerversion für generisches Update geschützt binden (Refs #1077, #1079, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1080",
+      "updated": "2026-12-12T13:45:49Z",
+      "comments": 2
+    },
+    {
+      "number": 1081,
+      "priority": "P1",
+      "status": "Private .NET8-Test-HTTP-Prüfung: Vorgänger-GET, bedingtes MOVE 204, Vollreadback; fremde Version/412/ACK-Verlust bleiben geschützt.",
+      "next": "Native/TLS-/Paketprüfung offen; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1081#issuecomment-7652666886",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: eigene generische Vorgängerversion genau einmal bedingt ersetzen (Refs #1080, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1081",
+      "updated": "2026-12-12T13:45:49Z",
+      "comments": 2
+    },
+    {
+      "number": 1082,
+      "priority": "P1",
+      "status": "Private .NET8-Test-HTTP-Prüfung: eigene Löschung mit genau DELETE 204 und getrenntem HEAD 404, kein Retry bei 412/verlorener/falscher Antwort.",
+      "next": "Native Reparseprüfung/echte TLS-Server/Paket offen; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1082#issuecomment-7652821285",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: eigene generische Version ausdrücklich löschen und Abwesenheit getrennt bestätigen (Refs #1081, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1082",
+      "updated": "2026-12-12T13:56:36Z",
+      "comments": 2
+    },
+    {
+      "number": 1083,
+      "priority": "P1",
+      "status": "Private Hostprüfung: erst nach bestätigtem 204/404 neue Stage, volles PUT/GET und No-Replace-MOVE; alte ID bleibt gesperrt.",
+      "next": "Native Windows-/TLS-/Paketprüfung offen; Codex.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1083#issuecomment-7652821236",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Datei-WebDAV: nach bestätigter eigener Löschung mit frischer Stage wieder einstellen (Refs #1082, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1083",
+      "updated": "2026-12-12T13:56:36Z",
+      "comments": 2
+    },
+    {
+      "number": 1084,
+      "priority": "P1",
+      "status": "Aktiv durch Codex reserviert: geschützte Nextcloud-Sammlung/Teilzustände, nur belegtes Fehlen erlaubt neuen Teilversand.",
+      "next": "Codex-Ergebnis abwarten, keine Doppelarbeit.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1084#issuecomment-7652885994",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Nextcloud: Upload-Sammlung und verifizierte 8-MiB-Teilquittungen geschützt fortsetzen (Refs #1073, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1084",
+      "updated": "2026-12-12T14:06:03Z",
+      "comments": 2
+    },
+    {
+      "number": 1085,
+      "priority": "P1",
+      "status": "Aktiv durch Codex reserviert: Wiederfinden derselben geschützten Upload-Sammlung samt Teilbelegen ohne externe GUID und ohne HTTP.",
+      "next": "Codex-Ergebnis abwarten; fehlenden MKCOL-ACK nicht ableiten.",
+      "review_level": "Issue und jüngste Kommentare gelesen; private Hostprüfungen laut Codex, kein eigener Lauf.",
+      "ownership": "Codex aktiv oder privat gesichert; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1085#issuecomment-7652936011",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+      "title": "Windows-Nextcloud: laufende Upload-Sammlung ohne extern gemerkte Auftrags-ID wiederfinden (Refs #1084, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1085",
+      "updated": "2026-12-12T14:06:03Z",
+      "comments": 2
     }
   ],
   "closed_followups": [
@@ -3060,6 +3221,38 @@
       "successor": 1069,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1064#issuecomment-7651724062 | https://github.com/maik3531/Magnolie-Organizer/pull/1070",
       "assessment": "Durch Codex geschlossen, Quellumfang in main; 142/142 Intel-DAV und AppKit-Link im Originaljob 150631521141 überprüft; echte Server/installierte Abnahme #1069."
+    },
+    {
+      "previous": {
+        "number": 947,
+        "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
+        "updated": "2026-12-12T12:43:13Z",
+        "comments": 21,
+        "priority": "P1",
+        "status": "Separater nativer Dateilauf weiter reserviert: laut Fachkommentaren 449 JVM-Tests und Phase 1 inkl. Restore/Cleanup grün, Phase 2 fehlende Quellquittung; Diagnosebuild wegen Syntaxfehler vor nativer Stufe rot; korrigierter Run 48975549340 gestartet.",
+        "next": "Reservierte Diagnoseauswertung abwarten, keine parallele Arbeit. Keine Produktverlustbehauptung aus Fixture.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7651784361",
+        "history": {
+          "category": "patch_rebased_acceptance_open",
+          "patch": "Aktualisierter kumulativer Patch https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch; SHA-256 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126. Ersetzt vorherige Revisionen.",
+          "remaining": "Installierte SAF-/Paketabnahme gesondert bei geeigneter Umgebung; #382/#958 und Codec-Änderungen vor Übernahme abgleichen. Nächste unabhängige P1-Patchlücke.",
+          "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
+        },
+        "review_level": "Fachkommentare gelesen; neue Originalprotokolle nicht geprüft",
+        "ownership": "Separater Lauf aktiv.",
+        "review_date": "2026-12-12",
+        "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch",
+        "patch_git_blob": "fba5d109dcf9796ac3ab9c4d69566a15d593002d",
+        "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7648998448",
+        "review_candidate": "f582e03db36403ba83a7b86c9f6fc6f73fc3cf7d"
+      },
+      "closed_at": "2026-12-12T13:14:49Z",
+      "successor": 1075,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7652221773",
+      "assessment": "Durch anderen Lauf geschlossen; nativer API34-Dateikomponentenlauf 48975549340 success. Originaljob und drei ICS-Dateien lesend geprüft. Zwei Exporte nach DTSTAMP-Entfernung exakt gleich; allgemeiner Failed-Status separat #1075, installierte signierte Pakete nicht abgenommen."
     }
   ],
   "open_prs": [
