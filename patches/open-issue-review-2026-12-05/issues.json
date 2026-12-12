@@ -2500,10 +2500,15 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1105",
       "updated": "2026-12-12T14:58:20Z",
       "comments": 1,
-      "priority": "ungeprüft",
-      "status": "Neu im Metadatenabruf, fachliche Bewertung offen",
-      "next": "Fachtext, Kommentare, Reservierungen und Quellstand prüfen",
-      "ownership": "Ungeprüft, keine Implementierung"
+      "priority": "P1",
+      "status": "Neuer eigenständiger Codex-Teilumfang zu #973: lesende native Kandidatenentdeckung im explizit gespeicherten Ordner mit getypter Grant-/Identitätsbindung; Umsetzung/Nachweis offen.",
+      "next": "Aktive Codex-Reservierung respektieren. Später tatsächliche native Directory-Enumeration, Reparse-/Fremdordner-/Widerrufsgrenzen und Wiederöffnung mit exakter Identität prüfen; Inventar nicht als Lösch-/Schreibautorität behandeln.",
+      "ownership": "In Bearbeitung durch Codex; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1105#issuecomment-7653723868",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1105#issuecomment-7653723868",
+      "review_level": "Fachtext und Reservierung gelesen; keine eigene Quellprüfung oder Implementierung",
+      "review_date": "2026-12-12",
+      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c"
     }
   ],
   "closed_followups": [
