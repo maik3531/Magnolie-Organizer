@@ -69,6 +69,14 @@ internal struct DAVFileDownloadStageLookup: Equatable, Sendable {
     let reserved: Bool
 }
 
+internal enum DAVFileDownloadStageState: Equatable, Sendable {
+    case empty, receiving, verified, targetPrepared
+}
+
+internal enum DAVFileDownloadJobResult: Equatable, Sendable {
+    case matched, occupied, published
+}
+
 internal struct DAVFileOriginalTargetReservation {
     let intent: DAVFileOriginalTargetIntent
     fileprivate init(intent: DAVFileOriginalTargetIntent) { self.intent = intent }
@@ -191,9 +199,15 @@ internal final class DAVFileOriginalStage {
         var bytes: Int64 = 0
         var sha256: String?
         var target: DAVFileOriginalTargetIntent?
+        var matchedTarget: MatchedTarget?
         var generation: UUID?
         var retired: RetiredBlocks?
         var genericUpload: GenericUploadReservation?
+    }
+
+    private struct MatchedTarget: Codable {
+        let folder: DAVFileLocalFolder
+        let name: String
     }
 
     private let scope: DAVFileOriginalStageScope
@@ -370,6 +384,7 @@ internal final class DAVFileOriginalStage {
         }
         guard (0...scope.size).contains(decoded.bytes),
               decoded.target == nil || (scope.purpose == .download && decoded.sha256 != nil),
+              decoded.matchedTarget == nil || (scope.purpose == .download && decoded.sha256 != nil && decoded.target == nil),
               decoded.genericUpload == nil || (scope.purpose == .upload && decoded.sha256 != nil
                                                 && decoded.genericUpload?.binding.count == 32) else {
             throw DAVFileOriginalStageError.corrupt
@@ -474,6 +489,12 @@ internal final class DAVFileOriginalStage {
         try checkLease()
         tail.append(bytes)
         guard tail.count >= Self.blockBytes else { return }
+        if scope.purpose == .download, Self.isStableDownloadID(id),
+           Int64(Self.blockBytes) == scope.size - head.bytes {
+            // Until EOF is admitted, the last block remains outstanding even
+            // when the original ends exactly on a block boundary.
+            return
+        }
         do {
             try writeBlock(Data(tail.prefix(Self.blockBytes)), offset: head.bytes)
             var next = head
@@ -594,6 +615,22 @@ internal final class DAVFileOriginalStage {
         let result = try await durablePrefix(requireCurrent: requireCurrent)
         guard result.sha256 == expectedDigest else { throw DAVFileOriginalStageError.digestMismatch }
         return DAVFileOriginalRead(bytes: result.bytes, sha256: result.sha256)
+    }
+
+    func downloadJobState() throws -> DAVFileDownloadStageState {
+        try requireCurrentHead()
+        guard scope.purpose == .download else { throw DAVFileOriginalStageError.held }
+        if head.sha256 == nil { return head.bytes == 0 ? .empty : .receiving }
+        guard let target = head.target else { return .verified }
+        guard target.file != nil else { throw DAVFileOriginalStageError.held }
+        return .targetPrepared
+    }
+
+    func enableEmptyDownload() throws {
+        guard try downloadJobState() == .empty, scope.hasTag, !writerEnabled else { throw DAVFileOriginalStageError.held }
+        // No discarded bytes or new durable rights: the caller still needs
+        // the actual full conditional response before any append.
+        writerEnabled = true
     }
 
     // The HEAD proves absence at one instant. This record only reserves a
@@ -764,18 +801,37 @@ internal final class DAVFileOriginalStage {
         try requireCurrentHead()
     }
 
-    func prepareTarget(in folder: DAVFileLocalFolder, name: String,
+    func prepareTarget(in folder: DAVFileLocalFolder, name: String, rememberMatching: Bool = false,
                        requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPreparation {
         guard scope.purpose == .download, head.target == nil else { throw DAVFileOriginalStageError.held }
+        let savedMatch = head.matchedTarget
+        if let savedMatch {
+            guard savedMatch.folder == folder, OpaqueUTF8Identity(savedMatch.name) == OpaqueUTF8Identity(name) else {
+                throw DAVFileOriginalStageError.held
+            }
+        }
         let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
         let observed = try await folder.inspectOriginalTarget(name, verified: receipt, requireCurrent: requireCurrent)
+        if savedMatch != nil {
+            try requireCurrentHead()
+            guard observed == .matched else { throw DAVFileOriginalStageError.held }
+            return .matched
+        }
         switch observed {
-        case .matched: return .matched
+        case .matched:
+            if rememberMatching {
+                try await requireCurrent()
+                guard head.target == nil, head.matchedTarget == nil else { throw DAVFileOriginalStageError.held }
+                var matching = head
+                matching.matchedTarget = MatchedTarget(folder: folder, name: name)
+                try persist(matching)
+            }
+            return .matched
         case .occupied: return .occupied
         case .available: break
         }
         try await requireCurrent()
-        guard head.target == nil else { throw DAVFileOriginalStageError.held }
+        guard head.target == nil, head.matchedTarget == nil else { throw DAVFileOriginalStageError.held }
         var next = head
         let intent = DAVFileOriginalTargetIntent(folder: folder, finalName: name)
         next.target = intent
