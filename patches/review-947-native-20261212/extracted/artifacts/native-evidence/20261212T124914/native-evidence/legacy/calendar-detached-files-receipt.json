@@ -1,0 +1,65 @@
+{
+  "issue": 947,
+  "schemaVersion": 2,
+  "variants": 6,
+  "phase": 1,
+  "token": "16b79c0f",
+  "projectionSourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd",
+  "sourceSHA256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540",
+  "rounds": [
+    {
+      "input": {
+        "file": "native-947-16b79c0f.ics",
+        "sha256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540",
+        "appointments": 18,
+        "anniversaries": 1,
+        "ids": {
+          "native-947-16b79c0f-0@example.test": "mxkf0qo7omrqo5",
+          "native-947-16b79c0f-0@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qo7hh5vme",
+          "native-947-16b79c0f-0@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qo84ffhsx",
+          "native-947-16b79c0f-1@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qob258s70",
+          "native-947-16b79c0f-1@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qob510g14",
+          "native-947-16b79c0f-1@example.test": "mxkf0qob01rltf",
+          "native-947-16b79c0f-2@example.test": "mxkf0qobv0ftbw",
+          "native-947-16b79c0f-2@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qobbxrep8",
+          "native-947-16b79c0f-2@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qobuoucuf",
+          "native-947-16b79c0f-3@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qobrkgqde",
+          "native-947-16b79c0f-3@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qob5kyme9",
+          "native-947-16b79c0f-3@example.test": "mxkf0qobyiio1j",
+          "native-947-16b79c0f-4@example.test": "mxkf0qoc6o5oud",
+          "native-947-16b79c0f-4@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qocj0dn1r",
+          "native-947-16b79c0f-4@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qoc1vwxlo",
+          "native-947-16b79c0f-5@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qoc2sv6cw",
+          "native-947-16b79c0f-5@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qocyc2wzx",
+          "native-947-16b79c0f-5@example.test": "mxkf0qoco7eals",
+          "native-947-16b79c0f-annual@example.test": "mxkf0qocdfp4fv"
+        }
+      },
+      "output": {
+        "file": "947-16b79c0f-round-1.ics",
+        "bytes": 7271,
+        "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+        "wire": {
+          "bytes": 7271,
+          "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+          "wireEvents": 18,
+          "wireSeries": 6,
+          "recurrenceIDs": 12,
+          "masterRules": 6,
+          "masterExclusions": 12,
+          "independentWireOracle": true
+        }
+      }
+    }
+  ],
+  "baselineSetup": "native-fixture-before-cold-launch",
+  "transport": "DocumentsUI\/ContentResolver",
+  "completed": true,
+  "emptyCalendarBaselineConfirmed": true,
+  "originalRestoreComparisonFile": "calendar-detached-files-restore-comparison.json",
+  "originalBookRecordsRestored": true,
+  "restoreCreatedFreshSyncAuthority": true,
+  "syntheticDocumentsRemoved": true,
+  "elapsedMs": 94001
+}

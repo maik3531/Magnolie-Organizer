@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.TimeZoneExportTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:19.753Z" hostname="runnervmdxvd2" time="0.473">
+  <properties/>
+  <testcase name="gapsFoldsAndInitialPositiveOffsetAnchorsKeepExactInstants" classname="io.gitlab.maik3531.magnolietabletbeta.TimeZoneExportTest" time="0.022"/>
+  <testcase name="historyAndInfiniteFutureMatchNormativeRulesAcrossTheGregorianCycle" classname="io.gitlab.maik3531.magnolietabletbeta.TimeZoneExportTest" time="0.442"/>
+  <testcase name="completeFixedOffsetRulesRemainLosslessWithoutSeasonalRules" classname="io.gitlab.maik3531.magnolietabletbeta.TimeZoneExportTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

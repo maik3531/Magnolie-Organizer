@@ -12,6 +12,126 @@ final class ICalendarImportTests: XCTestCase {
     }
     private func data(_ body: String) -> Data { Data(("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + body + "END:VCALENDAR\r\n").utf8) }
     private let event = "BEGIN:VEVENT\r\nUID:public\r\nDTSTART:20260328T100000Z\r\nDTEND:20260328T110000Z\r\nSUMMARY:Public item\r\nEND:VEVENT\r\n"
+    func testMarkedAnniversaryDoesNotOverrideRecurrenceDates() throws {
+        let context = try CalendarTestContext.make()
+        for (fields, marked, expected) in [
+            ("", false, false), ("", true, true),
+            ("RRULE:FREQ=YEARLY\r\n", true, true),
+            ("RDATE;VALUE=DATE:20270103\r\n", true, false),
+            ("RRULE:FREQ=YEARLY\r\nRDATE;VALUE=DATE:20270103\r\n", true, false),
+            ("EXDATE;VALUE=DATE:20271205\r\n", true, false),
+            ("EXRULE:FREQ=YEARLY\r\n", true, false),
+            ("RECURRENCE-ID;VALUE=DATE:20261205\r\n", true, false)
+        ] {
+            let body = "BEGIN:VEVENT\r\nUID:issue947\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Fixture\r\nCATEGORIES:ANNIVERSARY\r\n" +
+                (marked ? "X-MAGNOLIE-JAHRESTAG-TYP:birthday\r\n" : "") + fields + "END:VEVENT\r\n"
+            let result = try ICalendarImport.decode(data(body), context: context, displayTimeZone: "UTC")
+            XCTAssertEqual(result.anniversaries.count, expected ? 1 : 0, fields)
+            XCTAssertEqual(result.appointments.count, expected ? 0 : 1, fields)
+            if !expected {
+                let raw = try XCTUnwrap(result.appointments.first?["icsRoundtrip"] as? [String])
+                for line in fields.components(separatedBy: "\r\n") where line.hasPrefix("RDATE") || line.hasPrefix("EXDATE") || line.hasPrefix("EXRULE") || line.hasPrefix("RECURRENCE-ID") {
+                    XCTAssertTrue(raw.contains(line), line)
+                }
+            }
+        }
+    }
+
+    func testMarkedDetachedAnniversariesSurviveFileRoundtrips() throws {
+        let fixture = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics")
+        let source = try String(contentsOf: fixture, encoding: .utf8)
+            .replacingOccurrences(of: "\r\n", with: "\n")
+        let components = source.components(separatedBy: "BEGIN:VEVENT\n")
+        XCTAssertEqual(components.count, 4, "Fixture must contain the master and both detached instances")
+        let events = try components.dropFirst().map { part -> String in
+            let ending = try XCTUnwrap(part.range(of: "END:VEVENT\n"))
+            return "BEGIN:VEVENT\n" + String(part[..<ending.upperBound])
+        }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("issue947-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let context = try CalendarTestContext.make()
+        let wireUID = "issue947-anniversary-series@example.test"
+        let expected = [
+            "": (date: "2026-12-05", end: "20261206", role: "master"),
+            "RECURRENCE-ID;VALUE=DATE:20271205": (date: "2027-12-07", end: "20271208", role: "moved"),
+            "RECURRENCE-ID;VALUE=DATE:20281205": (date: "2028-12-05", end: "20281206", role: "cancelled")
+        ]
+        // A master without EXDATE must still remain an appointment when its
+        // detached siblings appear before it in the file.
+        for marker in ["X-MAGNOLIE-JAHRESTAG-TYP", "X-MAGNOLIE-TYP", "X-MAGNOLIE-TYPE-ID"] {
+            for (order, orderedEvents) in [("master-first", events), ("exceptions-first", Array(events.reversed()))] {
+                let input = (components[0] + orderedEvents.joined() + "END:VCALENDAR\n")
+                    .replacingOccurrences(of: "X-MAGNOLIE-JAHRESTAG-TYP", with: marker)
+                let sourceFile = directory.appendingPathComponent(marker + "-" + order + ".ics")
+                try Data(input.utf8).write(to: sourceFile, options: [.atomic])
+                var imported = try ICalendarImport.decode(Data(contentsOf: sourceFile), context: context, displayTimeZone: "UTC")
+                var identities: [String: String] = [:]
+                for pass in 0...2 {
+                    let label = marker + "/" + order + "/pass-" + String(pass)
+                    XCTAssertEqual(imported.appointments.count, 3, label)
+                    XCTAssertTrue(imported.anniversaries.isEmpty, label + ": no detached anniversary may become an annual entry")
+                    XCTAssertTrue(imported.tasks.isEmpty, label)
+                    XCTAssertEqual(Set(imported.appointments.compactMap { $0["uid"] as? String }).count, 3, label)
+                    var seen: Set<String> = []
+                    for record in imported.appointments {
+                        let raw = try XCTUnwrap(record["icsRoundtrip"] as? [String])
+                        let recurrenceLines = raw.filter { $0.hasPrefix("RECURRENCE-ID;") }
+                        XCTAssertLessThanOrEqual(recurrenceLines.count, 1, label)
+                        let recurrence = recurrenceLines.first ?? ""
+                        XCTAssertTrue(seen.insert(recurrence).inserted, label + ": duplicate component")
+                        let item = try XCTUnwrap(expected[recurrence])
+                        let uid = try XCTUnwrap(record["uid"] as? String)
+                        if pass == 0 { identities[recurrence] = uid }
+                        else { XCTAssertEqual(uid, identities[recurrence], label + ": stable detached identity") }
+                        XCTAssertEqual(record["icsSerienUid"] as? String, wireUID, label)
+                        XCTAssertEqual(record["icsKomplex"] as? Bool, true, label)
+                        XCTAssertEqual(record["datum"] as? String, item.date, label)
+                        XCTAssertEqual(record["zeit"] as? String, "", label)
+                        XCTAssertEqual(record["endDatum"] as? String, "", label)
+                        XCTAssertEqual(record["endZeit"] as? String, "", label)
+                        XCTAssertTrue(raw.contains("DTSTART;VALUE=DATE:" + item.date.replacingOccurrences(of: "-", with: "")), label)
+                        XCTAssertTrue(raw.contains("DTEND;VALUE=DATE:" + item.end), label)
+                        XCTAssertTrue(raw.contains(marker + ":birthday"), label)
+                        XCTAssertTrue(raw.contains("X-ISSUE947-OPAQUE;X-ROLE=" + item.role + ":preserve-" + item.role), label)
+                        if recurrence.isEmpty {
+                            XCTAssertEqual(uid, wireUID, label)
+                            XCTAssertEqual(raw.filter { $0.hasPrefix("RRULE:") }, ["RRULE:FREQ=YEARLY"], label)
+                            XCTAssertEqual(raw.filter { $0.hasPrefix("EXDATE;") }.sorted(), [
+                                "EXDATE;VALUE=DATE:20271205", "EXDATE;VALUE=DATE:20281205"
+                            ], label + ": exclude the original slots, not the moved date")
+                        } else {
+                            XCTAssertTrue(uid.hasPrefix(wireUID + "-magnolie-instanz-"), label)
+                            XCTAssertFalse(raw.contains { $0.hasPrefix("RRULE:") }, label + ": detached instance must not acquire a recurrence rule")
+                        }
+                        XCTAssertEqual(raw.contains("STATUS:CANCELLED"), item.role == "cancelled", label)
+                        if item.role == "moved" {
+                            XCTAssertEqual(record["notiz"] as? String, "Ausnahme für Änne – synthetischer Test", label)
+                            XCTAssertEqual(raw.filter { $0 == "BEGIN:VALARM" }.count, 1, label)
+                            XCTAssertTrue(raw.contains("TRIGGER:-P1D"), label)
+                            XCTAssertTrue(raw.contains("DESCRIPTION:Issue 947 moved reminder"), label)
+                        }
+                    }
+                    XCTAssertEqual(seen, Set(expected.keys), label)
+                    guard pass < 2 else { continue }
+                    let output = try ICalendarExport.encode(imported.appointments, context: context, kind: .appointments, defaultTimeZone: "UTC")
+                    let lines = output.components(separatedBy: "\r\n")
+                    XCTAssertEqual(lines.filter { $0 == "BEGIN:VEVENT" }.count, 3, label)
+                    XCTAssertEqual(lines.filter { $0 == "UID:" + wireUID }.count, 3, label)
+                    XCTAssertEqual(lines.filter { $0.hasPrefix("RECURRENCE-ID;") }.count, 2, label)
+                    XCTAssertEqual(lines.filter { $0 == "RRULE:FREQ=YEARLY" }.count, 1, label)
+                    XCTAssertFalse(output.contains("-magnolie-instanz-"), label + ": local IDs must not replace the series wire UID")
+                    let exportedFile = directory.appendingPathComponent(marker + "-" + order + "-export-" + String(pass) + ".ics")
+                    try Data(output.utf8).write(to: exportedFile, options: [.atomic])
+                    imported = try ICalendarImport.decode(Data(contentsOf: exportedFile), context: context, displayTimeZone: "UTC")
+                }
+            }
+        }
+    }
+
     func testCalendarColorPrefersStandardHeaderAndIgnoresAlarmColor() throws {
         let context = try CalendarTestContext.make()
         let alarm = "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT10M\r\nCOLOR:Coral\r\nEND:VALARM\r\n"

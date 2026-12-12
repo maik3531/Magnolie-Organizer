@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" tests="67" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:04.401Z" hostname="runnervmdxvd2" time="11.295">
+  <properties/>
+  <testcase name="providerScopesUnionAndAllExceptLabelsPreserveSelection" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.034"/>
+  <testcase name="officialCountryCalendarsDispatchWithoutHttpAndCertifyOnlySupportedScopes" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.174"/>
+  <testcase name="foreignAndUnreviewedRegionalProviderCodesFailBeforeHttp" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.0"/>
+  <testcase name="queryBoundsNormalizationAndDeduplication" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.001"/>
+  <testcase name="sourceRecordIdentitySurvivesTranslationAndDistinctRecordsDoNotCollapse" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.015"/>
+  <testcase name="officialCatalogStillHonorsCancellationAndDeadlineBeforePublishing" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.039"/>
+  <testcase name="czechPragueGroupsAndDistrictKeepOfficialSpringDatesAndPublicQueryScopes" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.021"/>
+  <testcase name="officialUsFederalCalendarPreservesObservedDatesAndEmploymentScope" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.033"/>
+  <testcase name="arabicSchoolAuthoritiesAndFutureUaePeriodsKeepExactLimitedScope" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.234"/>
+  <testcase name="austrianProviderRepliesBecomeCanonicalIsoBeforeCoverageChecks" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.021"/>
+  <testcase name="canonicalNamesMergeAndLanguageFallsBackToFirstNonempty" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="yokohamaSchoolRulesKeepChangedSummerAndPublished2028Periods" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.064"/>
+  <testcase name="austrianQueriesTranslateAllNineIsoCodesAndEncodeProviderUnicode" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.011"/>
+  <testcase name="blockedSourceAndOrderedVerifiedAlternativeAreSelectedPerKind" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.008"/>
+  <testcase name="officialTurkishHalfDaysReligiousDatesAndPartialSchoolData" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.056"/>
+  <testcase name="czechPublicAliasesRemainActiveAfterSchoolOptOut" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.001"/>
+  <testcase name="transportErrorsExposeNoRemoteOrSensitiveMessage" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.003"/>
+  <testcase name="unknownAndForeignAustrianReplyCodesNeverCertifyCacheReplacement" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.007"/>
+  <testcase name="regionalProviderOriginalResponsesKeepExactCodesDatesAndSourceGeography" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.045"/>
+  <testcase name="canonicalMessageParsesSingleAndAllRegionsWithAuthority" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.0"/>
+  <testcase name="successfulNonemptyResponsesCertifyOnlyTheirActualRequestedScopes" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.01"/>
+  <testcase name="failedSchoolOrLaterYearReturnsNoPartialResultAndNoPersistentCache" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.003"/>
+  <testcase name="swissPublicOptionalAndHalfDayRowsRemainSeparateWithLocalizedComments" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="deadlineAndCancellationAlsoFenceJsonParsing" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.003"/>
+  <testcase name="wrapperDatesAndDeterministicOrdering" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.001"/>
+  <testcase name="differentProviderCommentsDoNotMergeIdenticalHalfDays" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="unknownAustrianQueryNeverStartsHttp" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.0"/>
+  <testcase name="groupedRowsRetainEveryFallbackRegionAndNationwideBoolean" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.004"/>
+  <testcase name="missingRegionForeignSubregionAndUnpublishedYearNeverFallBackToSchoolHttp" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="officialUnpublishedYearsStayEmptyWithoutHttpOrReplacementScopes" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.245"/>
+  <testcase name="kvsRegionalSchoolCalendarsDoNotInheritCentralOfficeHolidays" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.134"/>
+  <testcase name="austrianOptOutCountryAndSwissQueriesKeepTheirCoverageBoundaries" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.004"/>
+  <testcase name="missingSchoolRegionStillFetchesCountryPublicHolidays" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.001"/>
+  <testcase name="austrianSharedPeriodsKeepAllCanonicalRegionsAndDeduplicateSelections" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="malformedPublicAliasMetadataFailsBeforeHttp" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.021"/>
+  <testcase name="emptyPublicAndSchoolResponsesNeverCertifyCacheReplacement" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.008"/>
+  <testcase name="languageTagVariantsAndUnavailableTranslationsUseSafeFallback" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.0"/>
+  <testcase name="failedSecondPublicRegionDoesNotMutateEarlierSuccessfulScope" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="officialRegionsRejectUnsupportedAndForeignCodes" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.001"/>
+  <testcase name="chineseSchoolLevelsKeepDistinctBreaksAndPublicWorkdayStatus" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.102"/>
+  <testcase name="mixedSourcesDoNotSwallowCancellationTimeoutOrResourceLimits" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.007"/>
+  <testcase name="failedPublicPartKeepsVerifiedSchoolDatesAndRollsBackItsOwnRows" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.006"/>
+  <testcase name="unrelatedYearsOrRegionsNeverCertifyTheRequestedScope" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.009"/>
+  <testcase name="redirectsAndMalformedDataCannotProducePartialRows" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.011"/>
+  <testcase name="czechMissingRegionAndUnpublishedYearsNeverFallBackToSchoolHttp" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.005"/>
+  <testcase name="wrongBridgeTypesAndUnrequestedUrlsAreRejected" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.001"/>
+  <testcase name="providerSchoolCohortsOptionalDaysAndEndMarkersAreNotPromoted" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.005"/>
+  <testcase name="totalDeadlineBoundsLaterRequestAndRejectsItsLateResponse" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="failedOnlineRequestWithoutVerifiedRowsRemainsAnOperationFailure" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.005"/>
+  <testcase name="fixedOriginEndpointLanguageAndInclusiveLeapDates" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.001"/>
+  <testcase name="globalPartialDaysAndInformationalStatusNeverBecomeFullDayLeave" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.146"/>
+  <testcase name="luxembourgBankHolidayAndSchoolBoundaryTypesArePreserved" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="missingSemanticFieldsKeepLegacyDefaultsButExplicitInvalidValuesDenyCoverage" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.023"/>
+  <testcase name="corruptVerifiedSourceFailsClosedAndLegacyPolishGuardRemains" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.003"/>
+  <testcase name="nameFallbackPrefersEnglishThenFirstNonemptyAndSkipsBlankPreferredNames" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.003"/>
+  <testcase name="everyVerifiedPolishRegionUsesOfficialWinterDatesWithoutSchoolHttp" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.022"/>
+  <testcase name="cancellationBeforeAndDuringTransportNeverPublishesData" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="czechUnknownRegionsFailBeforeHttpAndPublicFailureKeepsReviewedSchool" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="globalCatalogEveryCountryAndRegionPreservesScopeAndCertifiedYears" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="9.088"/>
+  <testcase name="officialBritishNationSelectionRejectsCombinedScopesAndKeepsExactRegions" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.303"/>
+  <testcase name="schoolOptOutAndMissingRequiredRegionNeverCertifySchoolScopes" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="officialRussianStatutoryAndTransferredDaysExcludeWorkingSaturday" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.028"/>
+  <testcase name="toleratedMalformedMetadataNeverCertifiesCacheReplacement" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.009"/>
+  <testcase name="allProductLanguagesSelectProviderNamesIndependentlyOfCountry" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.021"/>
+  <testcase name="osloElectionSchoolDayDependsOnSchoolLevel" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.055"/>
+  <testcase name="mixedPolishSourcesKeepExactRegionsProvenanceAndIndependentCoverage" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.002"/>
+  <testcase name="responseByteTotalRowAndDepthLimitsAreEnforced" classname="io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest" time="0.202"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

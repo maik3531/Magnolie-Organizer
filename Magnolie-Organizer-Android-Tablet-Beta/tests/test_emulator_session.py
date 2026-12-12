@@ -415,13 +415,18 @@ class LifecycleTest(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError): session.prepare_test_process(session.Owner(),{},'layout')
 
     def test_cold_start_applies_only_to_ui_stages_not_alarm_or_reboot_stages(self):
+        token = 'a' * 32
         def proof(owner,state,args,timeout):
             stage=args[args.index('stage')+1]
-            return 'INSTRUMENTATION_RESULT: stream='+json.dumps(dict(stage=stage,passed=True))+'\nINSTRUMENTATION_CODE: -1'
+            if stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
+                self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
+                return self.native_receipt(stage, token)
+            self.assertEqual(len(args), 9)
+            return self.native_receipt(stage)
         with patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
-            for stage in session.STAGES: session.run_test(session.Owner(),{},stage,12)
+            for stage in session.STAGES: session.run_test(session.Owner(),{'fileRunToken':token},stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
-                         ['basics','restart','layout','time','navigation','calendar-files','calendar-watermarks','domains','timezone-interop',
+                         ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
                           'calendar-occurrence-save','calendar-occurrence-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month'])
@@ -432,13 +437,428 @@ class LifecycleTest(unittest.TestCase):
         spec.loader.exec_module(native)
         def proof(owner, state, args, timeout):
             stage = args[args.index('stage')+1]
-            return 'INSTRUMENTATION_RESULT: stream='+json.dumps(dict(stage=stage, passed=True, sourceHash='current'))+'\nINSTRUMENTATION_CODE: -1'
+            token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
+            return self.native_receipt(stage, token)
         with patch.object(session, 'prepare_test_process'), patch.object(session, 'adb', side_effect=proof):
             for stages in native.SUITES.values():
                 for stage in stages:
                     owner = session.Owner()
-                    session.run_test(owner, {'expectedSourceHash':'current'}, stage, 120)
+                    session.run_test(owner, {'expectedSourceHash':'current', 'fileRunToken':'a'*32}, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
+
+    @staticmethod
+    def home_input(window='a123 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity'):
+        return ("Input Dispatcher State:\n"
+                "  DispatchEnabled: true\n"
+                "  DispatchFrozen: false\n"
+                "  FocusedDisplayId: 0\n"
+                "  FocusedApplications:\n"
+                "    displayId=0, name='ActivityRecord{synthetic launcher}'\n"
+                "  FocusedWindows:\n"
+                "    displayId=0, name='"+window+"'\n"
+                "  FocusRequests:\n"
+                "    displayId=0, name='"+window+"' result='OK'\n"
+                "  TouchStates: <none>\n")
+
+    @contextlib.contextmanager
+    def files_suite_session(self, result_for_stage, *, device_response=None, api=34, stages=None):
+        """Use the real suite loop and receipt parser; replace SDK processes only."""
+        spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        with tempfile.TemporaryDirectory() as temporary, contextlib.ExitStack() as stack:
+            run = Path(temporary)
+            (run / 'evidence').mkdir()
+            state = run / 'state.json'
+            state.write_text(json.dumps(dict(run=str(run), avd='synthetic-only', serial='emulator-5580',
+                                            adbPort=5039, requestedApi=api, image='google_apis')))
+            opts = session.parser().parse_args(['run', '--state', str(state), '--runtime', '600', '--api', str(api)])
+            opts.test = native.SUITES['files'] if stages is None else stages
+            owner = session.Owner(runtime=600, state={'expectedSourceHash':'current'})
+            calls = []
+
+            def adb(_owner, _state, args, timeout=30):
+                if device_response is not None:
+                    result = device_response(args, timeout)
+                    if isinstance(result, Exception):
+                        raise result
+                    if result is not None:
+                        return result
+                if args[:3] == ['shell', 'am', 'instrument']:
+                    stage = args[args.index('stage')+1]
+                    token = None
+                    if 'fileRunToken' in args:
+                        index = args.index('fileRunToken')
+                        self.assertEqual(args[index-1], '-e')
+                        self.assertEqual(args.count('fileRunToken'), 1)
+                        token = args[index+1]
+                    calls.append((stage, timeout, token))
+                    result = result_for_stage(stage, token)
+                    if isinstance(result, Exception):
+                        raise result
+                    return result
+                return {('shell','getprop','sys.boot_completed'):'1',
+                        ('shell','getprop','ro.build.version.sdk'):str(api),
+                        ('shell','getprop','ro.product.cpu.abi'):'x86_64',
+                        ('shell','am','wait-for-broadcast-idle','--flush-broadcast-loopers'):
+                            'Waiting for 2 loopers to drain...\nLoopers drained!\nAll broadcast queues are idle!\n',
+                        ('shell','cmd','package','resolve-activity','--components','--user','current',
+                         '-a','android.intent.action.MAIN','-c','android.intent.category.HOME'):
+                            'com.google.android.apps.nexuslauncher/.NexusLauncherActivity\n',
+                        ('shell','dumpsys','input'):self.home_input()}.get(tuple(args), '')
+
+            for name in ('idle', 'require_available_port'):
+                stack.enter_context(patch.object(session, name))
+            stack.enter_context(patch.object(session, 'kvm_access_facts', return_value={}))
+            stack.enter_context(patch.object(session, 'owns_adb_socket', return_value=True))
+            stack.enter_context(patch.object(session, 'identity', return_value={'pid':7654321, 'start':'synthetic'}))
+            stack.enter_context(patch.object(session, 'adb', side_effect=adb))
+            stack.enter_context(patch.object(owner, 'spawn', side_effect=[
+                unittest.mock.Mock(pid=7654321, poll=unittest.mock.Mock(return_value=None)),
+                unittest.mock.Mock(pid=7654322, poll=unittest.mock.Mock(return_value=None))]))
+            stack.enter_context(patch.object(session.subprocess, 'Popen', side_effect=AssertionError('No SDK process in host test')))
+            cold = stack.enter_context(patch.object(session, 'prepare_test_process'))
+            yield owner, opts, calls, cold
+
+    def test_api34_file_boot_barriers_surround_unlock_and_install_with_one_budget(self):
+        actions, budgets = [], []
+        broadcast = ('shell', 'am', 'wait-for-broadcast-idle', '--flush-broadcast-loopers')
+        focus = ('shell', 'dumpsys', 'input')
+        unlock = ('shell', 'input', 'keyevent', '82')
+        def device(args, timeout):
+            actions.append(tuple(args))
+            if tuple(args) == broadcast:
+                budgets.append((self.clock.now, timeout))
+        def install(owner, state):
+            actions.append(('installed',))
+            self.clock.sleep(30)
+        with self.files_suite_session(self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+            self.assertEqual(session.run_session(owner, opts, after_boot=install), 0)
+            barriers = [i for i, action in enumerate(actions) if action == broadcast]
+            probes = [i for i, action in enumerate(actions) if action == focus]
+            key, installed = actions.index(unlock), actions.index(('installed',))
+            native = next(i for i, action in enumerate(actions) if action[:3] == ('shell', 'am', 'instrument'))
+            self.assertEqual(len(barriers), 2)
+            self.assertEqual(len(probes), 4)
+            self.assertLess(barriers[0], probes[0])
+            self.assertLess(probes[1], key)
+            self.assertLess(key, installed)
+            self.assertLess(installed, barriers[1])
+            self.assertLess(barriers[1], probes[2])
+            self.assertLess(probes[3], native)
+            self.assertEqual([round(start+timeout, 3) for start, timeout in budgets], [180, 180])
+            self.assertLess(budgets[1][1], budgets[0][1] - 30)
+            self.assertEqual(owner.deadline, 600)
+            self.assertEqual([event['checkpoint'] for event in owner.state['events']
+                              if event['phase'] == 'file-boot-ready'], ['before-unlock', 'before-native-tests'])
+            self.assertEqual(len(list((opts.state.parent/'evidence').glob('boot-*.txt'))), 6)
+            self.assertTrue(all(call[1] == 120 for call in calls))
+
+    def test_other_apis_and_suites_do_not_use_android14_file_boot_commands(self):
+        for api, stages in ((26, ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport']),
+                            (35, ['calendar-files']), (34, ['basics']), (34, ['domains'])):
+            actions = []
+            with self.subTest(api=api, stages=stages), self.files_suite_session(
+                    self.native_receipt, api=api, stages=stages,
+                    device_response=lambda args, timeout: actions.append(tuple(args))) as (owner, opts, calls, cold):
+                self.assertEqual(session.run_session(owner, opts), 0)
+                self.assertFalse(any('wait-for-broadcast-idle' in action or 'resolve-activity' in action
+                                     or action == ('shell', 'dumpsys', 'input') for action in actions))
+                self.assertFalse(any(event['phase'].startswith('file-boot-') for event in owner.state['events']))
+
+    def test_file_boot_rejects_missing_broadcast_marker_and_command_failure(self):
+        for response in ('', 'All broadcast queues are idle! trailing', 'prefix All broadcast queues are idle!',
+                         'All broadcast queues are idle!\nError: late failure\n',
+                         'Error: Unknown option: --flush-broadcast-loopers\n', 'Remote exception: synthetic\n',
+                         subprocess.CalledProcessError(1, ['synthetic'], output='All broadcast queues are idle!\n'),
+                         session.Deadline('broadcast wait timed out')):
+            actions = []
+            def device(args, timeout):
+                actions.append(tuple(args))
+                return response if 'wait-for-broadcast-idle' in args else None
+            with self.subTest(response=response), self.files_suite_session(
+                    self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+                expected = type(response) if isinstance(response, Exception) else RuntimeError
+                with self.assertRaises(expected) as raised:
+                    session.run_session(owner, opts)
+                if isinstance(response, Exception):
+                    self.assertIs(raised.exception, response)
+                self.assertNotIn(('shell', 'input', 'keyevent', '82'), actions)
+                self.assertFalse(any('resolve-activity' in action for action in actions))
+                self.assertEqual(calls, [])
+                cold.assert_not_called()
+                self.assertFalse(owner.state.get('booted'))
+
+    def test_file_boot_requires_exactly_one_resolved_home_component(self):
+        for response in ('', 'No activity found\n', 'com.google.android.apps.nexuslauncher\n',
+                         'priority=0\ncom.google.android.apps.nexuslauncher/.NexusLauncherActivity\n',
+                         'com.example/.Home\ncom.example/.Other\n'):
+            actions = []
+            def device(args, timeout):
+                actions.append(tuple(args))
+                return response if 'resolve-activity' in args else None
+            with self.subTest(response=response), self.files_suite_session(
+                    self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+                with self.assertRaisesRegex(RuntimeError, 'exactly one native HOME'):
+                    session.run_session(owner, opts)
+                self.assertNotIn(('shell', 'dumpsys', 'input'), actions)
+                self.assertNotIn(('shell', 'input', 'keyevent', '82'), actions)
+                self.assertEqual(calls, [])
+
+    def test_home_window_requires_current_dispatchable_exact_focus(self):
+        home = 'com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity'
+        valid = self.home_input()
+        self.assertIsNotNone(session.ready_home_window(valid, home))
+        short = self.home_input('a123 com.google.android.apps.nexuslauncher/.NexusLauncherActivity')
+        self.assertIsNotNone(session.ready_home_window(short, home))
+        self.assertEqual(session.android_component('com.google.android.apps.nexuslauncher/.NexusLauncherActivity'), home)
+        bad = [
+            valid.replace('DispatchEnabled: true', 'DispatchEnabled: false'),
+            valid.replace('DispatchFrozen: false', 'DispatchFrozen: true'),
+            valid.replace('FocusedDisplayId: 0', 'FocusedDisplayId: 1'),
+            valid.replace('  DispatchEnabled: true', '  DispatchEnabled: true\n  DispatchEnabled: true'),
+            valid.replace("result='OK'", "result='NO_WINDOW'"),
+            valid.replace('  FocusedWindows:', '  FocusedWindows: <none>'),
+            valid.replace('  FocusRequests:', '  FocusRequests: <none>'),
+            valid.replace('  FocusedWindows:', '  WindowHistory:'),
+            valid.replace('    displayId=0, name=', '     displayId=0, name='),
+            valid.replace('displayId=0, name=', 'displayId=1, name='),
+            valid.replace("' result='OK'", "-different' result='OK'"),
+            self.home_input('a123 Application Not Responding: com.google.android.apps.nexuslauncher'),
+            self.home_input('a123 com.google.android.apps.nexuslauncher'),
+            self.home_input('a123 com.example/com.example.Home'),
+        ]
+        for header in ('FocusedWindows', 'FocusRequests'):
+            lines = valid.splitlines()
+            index = lines.index('  '+header+':') + 1
+            lines.insert(index, lines[index])
+            bad.append('\n'.join(lines))
+        for output in bad:
+            with self.subTest(output=output):
+                self.assertIsNone(session.ready_home_window(output, home))
+
+    def test_file_boot_focus_needs_two_consecutive_identical_home_windows(self):
+        first = self.home_input()
+        second = first.replace('a123 ', 'b456 ')
+        missing = first.replace('  FocusedWindows:', '  FocusedWindows: <none>')
+        for sequence in ([first, second, second], [first, missing, first, first]):
+            responses = list(sequence)
+            probes_before_unlock = []
+            unlocked = False
+            def device(args, timeout):
+                nonlocal unlocked
+                if args == ['shell', 'input', 'keyevent', '82']:
+                    unlocked = True
+                if args == ['shell', 'dumpsys', 'input'] and not unlocked:
+                    response = responses.pop(0)
+                    probes_before_unlock.append(response)
+                    return response
+            with self.subTest(sequence=sequence), self.files_suite_session(
+                    self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+                self.assertEqual(session.run_session(owner, opts), 0)
+                self.assertEqual(probes_before_unlock, sequence)
+                self.assertEqual(responses, [])
+
+    def test_file_boot_focus_wait_obeys_original_boot_and_owner_deadlines(self):
+        for boot_seconds, owner_seconds in ((2, 600), (180, 0.5)):
+            start = self.clock.now
+            actions, probes = [], []
+            def device(args, timeout):
+                actions.append(tuple(args))
+                if args == ['shell', 'dumpsys', 'input']:
+                    probes.append((self.clock.now, timeout))
+                    return self.home_input().replace('  FocusedWindows:', '  FocusedWindows: <none>')
+            with self.subTest(boot_seconds=boot_seconds, owner_seconds=owner_seconds), self.files_suite_session(
+                    self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+                opts.boot_timeout = boot_seconds
+                owner.deadline = start + owner_seconds
+                with self.assertRaises(session.Deadline):
+                    session.run_session(owner, opts)
+                deadline = start + min(boot_seconds, owner_seconds)
+                self.assertEqual(self.clock.now, deadline)
+                self.assertTrue(probes)
+                self.assertTrue(all(0 < timeout <= 5 and moment+timeout <= deadline for moment, timeout in probes))
+                self.assertNotIn(('shell', 'input', 'keyevent', '82'), actions)
+                self.assertEqual(calls, [])
+                self.assertFalse(owner.state.get('booted'))
+
+    def test_apk_installation_time_cannot_restart_the_boot_deadline(self):
+        barriers = []
+        def device(args, timeout):
+            if 'wait-for-broadcast-idle' in args:
+                barriers.append(timeout)
+        with self.files_suite_session(self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+            def install(owned, state):
+                self.clock.sleep(opts.boot_timeout)
+            with self.assertRaises(session.Deadline):
+                session.run_session(owner, opts, after_boot=install)
+            self.assertEqual(len(barriers), 1)
+            self.assertEqual(calls, [])
+            cold.assert_not_called()
+            self.assertEqual([event['checkpoint'] for event in owner.state['events']
+                              if event['phase'] == 'file-boot-ready'], ['before-unlock'])
+
+    def test_post_install_broadcast_failure_prevents_native_tests(self):
+        barriers = []
+        def device(args, timeout):
+            if 'wait-for-broadcast-idle' in args:
+                barriers.append(timeout)
+                if len(barriers) == 2:
+                    return 'Error: synthetic package broadcast failure\n'
+        with self.files_suite_session(self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+            with self.assertRaisesRegex(RuntimeError, 'final success marker'):
+                session.run_session(owner, opts)
+            self.assertEqual(len(barriers), 2)
+            self.assertEqual(calls, [])
+            cold.assert_not_called()
+            self.assertFalse(any(event['phase'] == 'test' for event in owner.state['events']))
+
+    @staticmethod
+    def native_receipt(stage, token=None, **changes):
+        proof = dict(stage=stage, passed=True, sourceHash='current')
+        if token is not None:
+            proof['fileRunToken'] = token
+        proof.update(changes)
+        return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
+
+    def test_files_suite_runs_four_cold_stages_with_bound_native_receipts(self):
+        with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold):
+            self.assertEqual(session.run_session(owner, opts), 0)
+            expected = ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport']
+            token = owner.state['fileRunToken']
+            self.assertRegex(token, r'^[0-9a-f]{32}$')
+            self.assertEqual(calls, [(expected[0], 120, None), (expected[1], 120, token),
+                                     (expected[2], 120, token), (expected[3], 120, token)])
+            self.assertEqual([call.args[2] for call in cold.call_args_list], expected)
+            self.assertEqual([event['test'] for event in owner.state['events']
+                              if event['phase'] == 'test-passed'], expected)
+            self.assertEqual([event.get('fileRunToken') for event in owner.state['events']
+                              if event['phase'] == 'test-passed'], [None, token, token, token])
+            self.assertEqual(json.loads(opts.state.read_text())['fileRunToken'], token)
+            self.assertEqual(owner.state['runtimeSeconds'], 600)
+
+    def test_files_suite_requires_each_detached_receipt_before_continuing(self):
+        rejected = [
+            ('missing', lambda stage, token: ''),
+            ('wrong stage', lambda stage, token: self.native_receipt('calendar-files', token)),
+            ('failed', lambda stage, token: self.native_receipt(stage, token, passed=False)),
+            ('stale source', lambda stage, token: self.native_receipt(stage, token, sourceHash='stale')),
+            ('wrong exit', lambda stage, token: self.native_receipt(stage, token).replace('INSTRUMENTATION_CODE: -1', 'INSTRUMENTATION_CODE: 0')),
+            ('missing token', lambda stage, token: self.native_receipt(stage)),
+            ('null token', lambda stage, token: self.native_receipt(stage, token, fileRunToken=None)),
+            ('invalid token', lambda stage, token: self.native_receipt(stage, token, fileRunToken='invalid')),
+            ('other run token', lambda stage, token: self.native_receipt(stage, token,
+                fileRunToken=('f' if token[0] != 'f' else 'e') + token[1:])),
+        ]
+        for failed_stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
+            for label, rejected_receipt in rejected:
+                with self.subTest(stage=failed_stage, result=label), self.files_suite_session(
+                        lambda stage, token: rejected_receipt(stage, token) if stage == failed_stage else self.native_receipt(stage, token)
+                        ) as (owner, opts, calls, cold):
+                    expected = opts.test[:opts.test.index(failed_stage)+1]
+                    opts.test = opts.test + ['domains']
+                    with self.assertRaises(RuntimeError):
+                        session.run_session(owner, opts)
+                    self.assertEqual([call[0] for call in calls], expected)
+                    self.assertTrue(all(call[1] == 120 for call in calls))
+                    self.assertEqual([event['test'] for event in owner.state['events']
+                                      if event['phase'] == 'test-passed'], expected[:-1])
+
+    def test_files_suite_missing_first_receipt_does_not_continue(self):
+        with self.files_suite_session(lambda _stage, _token: '') as (owner, opts, calls, cold):
+            with self.assertRaises(RuntimeError):
+                session.run_session(owner, opts)
+            self.assertEqual(calls, [('calendar-files', 120, None)])
+            self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
+
+    def test_files_suite_each_detached_timeout_stops_before_following_stage(self):
+        for failed_stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
+            failure = session.Deadline('detached file stage timeout')
+            failure.output = 'INSTRUMENTATION_STATUS: stream=START '+failed_stage+'\n'
+            with self.subTest(stage=failed_stage), self.files_suite_session(
+                    lambda stage, token: failure if stage == failed_stage else self.native_receipt(stage, token)
+                    ) as (owner, opts, calls, cold):
+                expected = opts.test[:opts.test.index(failed_stage)+1]
+                opts.test = opts.test + ['domains']
+                with self.assertRaises(session.Deadline) as raised:
+                    session.run_session(owner, opts)
+                self.assertIs(raised.exception, failure)
+                self.assertEqual([call[0] for call in calls], expected)
+                self.assertTrue(all(call[1] == 120 for call in calls))
+                self.assertEqual([event['test'] for event in owner.state['events']
+                                  if event['phase'] == 'test-passed'], expected[:-1])
+
+    def test_file_tokens_are_generated_once_per_session_and_never_reused(self):
+        tokens = []
+        with patch.object(session.secrets, 'token_hex', wraps=session.secrets.token_hex) as generated:
+            for _ in range(2):
+                with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold):
+                    owner.state['fileRunToken'] = '0' * 32
+                    prepared = json.loads(opts.state.read_text())
+                    prepared['fileRunToken'] = '0' * 32
+                    opts.state.write_text(json.dumps(prepared))
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                    tokens.append(owner.state['fileRunToken'])
+                    self.assertEqual([call[2] for call in calls], [None, tokens[-1], tokens[-1], tokens[-1]])
+            self.assertEqual([call.args for call in generated.call_args_list], [(16,), (16,)])
+        self.assertEqual(len(set(tokens)), 2)
+        self.assertNotIn('0' * 32, tokens)
+
+    def test_other_file_stage_does_not_create_or_send_a_run_token(self):
+        with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold), \
+             patch.object(session.secrets, 'token_hex') as generated:
+            opts.test = ['calendar-files']
+            self.assertEqual(session.run_session(owner, opts), 0)
+            generated.assert_not_called()
+            self.assertNotIn('fileRunToken', owner.state)
+            self.assertEqual(calls, [('calendar-files', 120, None)])
+
+    def test_detached_stages_reject_missing_or_invalid_tokens_before_side_effects(self):
+        invalid_states = [{}, *({'fileRunToken': value} for value in (
+            None, '', 'a' * 31, 'a' * 33, 'A' * 32, 'g' * 32, 'a' * 32 + '\n', 123, [], {}))]
+        for stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
+            for state in invalid_states:
+                with self.subTest(stage=stage, state=state):
+                    owner = session.Owner()
+                    with patch.object(session, 'prepare_test_process') as cold, \
+                         patch.object(session, 'adb') as adb, patch.object(owner, 'record') as record:
+                        with self.assertRaisesRegex(ValueError, 'fileRunToken'):
+                            session.run_test(owner, state, stage, 120)
+                        cold.assert_not_called()
+                        adb.assert_not_called()
+                        record.assert_not_called()
+
+    def test_session_rejects_an_invalid_generated_token_before_starting(self):
+        for invalid in (None, '', 'invalid'):
+            with self.subTest(token=invalid), self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold), \
+                 patch.object(session.secrets, 'token_hex', return_value=invalid) as generated, \
+                 patch.object(session, 'idle') as idle, patch.object(owner, 'record') as record:
+                with self.assertRaisesRegex(ValueError, 'fileRunToken'):
+                    session.run_session(owner, opts)
+                generated.assert_called_once_with(16)
+                idle.assert_not_called()
+                owner.spawn.assert_not_called()
+                cold.assert_not_called()
+                record.assert_not_called()
+                self.assertEqual(calls, [])
+
+    def test_isolated_file_followup_uses_new_token_and_preserves_predecessor_failure(self):
+        for stage in ('calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
+            with self.subTest(stage=stage), self.files_suite_session(
+                    lambda stage, token: self.native_receipt(stage, token, passed=False, reason='Predecessor receipt missing')
+                    ) as (owner, opts, calls, cold):
+                opts.test = [stage]
+                owner.state['fileRunToken'] = '0' * 32
+                with self.assertRaisesRegex(RuntimeError, 'did not report success'):
+                    session.run_session(owner, opts)
+                token = owner.state['fileRunToken']
+                self.assertRegex(token, r'^[0-9a-f]{32}$')
+                self.assertNotEqual(token, '0' * 32)
+                self.assertEqual(calls, [(stage, 120, token)])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], [stage])
+                self.assertEqual([event['checkpoint'] for event in owner.state['events']
+                                  if event['phase'] == 'file-boot-ready'], ['before-unlock', 'before-native-tests'])
+                self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
 
     def test_timeout_preserves_partial_tempfile_output_and_original_exception(self):
         for failure in (session.Deadline('original deadline'), session.Stopped('original stop')):
@@ -532,6 +952,9 @@ class LifecycleTest(unittest.TestCase):
         private = '11-08 12:00:00.001 111 222 I TabletNativeTest: PRIVATE_RECORD synthetic private text'
         self.assertEqual(native.technical_failure_log(receipt+'\n'+private), receipt)
         self.assertEqual(native.technical_failure_log(receipt.replace('TabletNativeTest', 'OtherApp')), '')
+        for stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
+            detached_start = '11-08 12:00:00.002 111 222 I TabletNativeTest: START '+stage
+            self.assertEqual(native.technical_failure_log(detached_start+'\n'+private), detached_start)
         self.assertLessEqual(len(native.technical_failure_log((receipt+'\n')*500)), 16000)
         self.assertLessEqual(len(native.technical_failure_log((receipt+'\n')*500).splitlines()), 160)
 

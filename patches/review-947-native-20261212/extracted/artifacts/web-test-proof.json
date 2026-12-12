@@ -1,0 +1,6 @@
+{
+  "passed": 219,
+  "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "emulator": false,
+  "scope": "jsdom + shared contract vectors; not Android runtime acceptance"
+}

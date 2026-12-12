@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "counts": {
+    "termine": 1,
+    "aufgaben": 1,
+    "jahrestage": 1
+  },
+  "task": {
+    "uid": "mag-task-714a612a6a54569a@magnolie-organizer",
+    "icsImportUid": "native-files-task-40058e01",
+    "icsQuelleId": "ics:1d28f621cffc62e5c508b28cd9c2408a69794f40991c66fdac211e23b795fef0"
+  },
+  "sourceMetadata": true,
+  "status": "Cancel"
+}

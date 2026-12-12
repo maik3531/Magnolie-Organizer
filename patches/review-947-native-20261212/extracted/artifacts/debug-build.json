@@ -1,0 +1,1077 @@
+{
+  "owner": {
+    "pid": 5951,
+    "start": "7543",
+    "uid": 1001,
+    "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+  },
+  "ownerPid": 5951,
+  "startedUtc": "2026-12-12T12:43:34+00:00",
+  "runtimeSeconds": 870,
+  "children": [
+    {
+      "label": "command",
+      "identity": {
+        "pid": 5952,
+        "start": "7549",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 5952,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 5954,
+        "start": "7551",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 5954,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 5981,
+        "start": "7567",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 5981,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 5984,
+        "start": "7579",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 5984,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 5988,
+        "start": "7766",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 5988,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 5989,
+        "start": "7778",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 5989,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 5996,
+        "start": "7800",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 5996,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 6003,
+        "start": "7804",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 6003,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 6011,
+        "start": "7866",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 6011,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 6018,
+        "start": "7927",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 6018,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 6061,
+        "start": "11212",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 6061,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 6070,
+        "start": "11579",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 6070,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 6083,
+        "start": "13798",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 6083,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 6092,
+        "start": "13911",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 6092,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 6894,
+        "start": "30294",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 6894,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7240,
+        "start": "37728",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7240,
+      "exit": 0
+    },
+    {
+      "label": "command",
+      "identity": {
+        "pid": 7249,
+        "start": "37746",
+        "uid": 1001,
+        "boot": "228e9c8d-0097-4d10-b06d-0143ee88b1f9"
+      },
+      "pid": 7249,
+      "exit": 0
+    }
+  ],
+  "events": [
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.002,
+      "phase": "running",
+      "progress": true,
+      "memoryCurrentBytes": 11325440,
+      "memoryPeakBytes": 11329536,
+      "cpuStat": {
+        "usage_usec": 54596,
+        "user_usec": 39706,
+        "system_usec": 14890,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 0,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+      "hostCpuPressure": "some avg10=2.32 avg60=1.92 avg300=0.72 total=2859753\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.003,
+      "phase": "command-started",
+      "pid": 5952
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.019,
+      "phase": "child-exited",
+      "pid": 5952,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.019,
+      "phase": "child-reaped",
+      "pid": 5952,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.02,
+      "phase": "command-started",
+      "pid": 5954
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.186,
+      "phase": "child-exited",
+      "pid": 5954,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.187,
+      "phase": "child-reaped",
+      "pid": 5954,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.188,
+      "phase": "command-started",
+      "pid": 5981
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.303,
+      "phase": "child-exited",
+      "pid": 5981,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.304,
+      "phase": "child-reaped",
+      "pid": 5981,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.305,
+      "phase": "offline-checks",
+      "jvm": true,
+      "build": true,
+      "memoryMax": "6442450944",
+      "cpuQuota": "200000",
+      "cpuPeriod": "100000",
+      "cpuAffinity": [
+        0,
+        2
+      ],
+      "temporaryResources": "/tmp/opencode/tablet-beta-e1gu967u",
+      "dependencyDownloads": true
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.306,
+      "phase": "check",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "tests/test_emulator_session.py"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:43:34+00:00",
+      "elapsed": 0.307,
+      "phase": "command-started",
+      "pid": 5984
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.172,
+      "phase": "child-exited",
+      "pid": 5984,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.174,
+      "phase": "child-reaped",
+      "pid": 5984,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.174,
+      "phase": "runner-tests-passed",
+      "runnerTests": 77
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.175,
+      "phase": "check",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "tests/test_host_capacity.py"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.177,
+      "phase": "command-started",
+      "pid": 5988
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.292,
+      "phase": "child-exited",
+      "pid": 5988,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.294,
+      "phase": "child-reaped",
+      "pid": 5988,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.295,
+      "phase": "check",
+      "command": [
+        "node",
+        "tests/apk-permissions.test.cjs"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.296,
+      "phase": "command-started",
+      "pid": 5989
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.511,
+      "phase": "child-exited",
+      "pid": 5989,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.512,
+      "phase": "child-reaped",
+      "pid": 5989,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.513,
+      "phase": "check",
+      "command": [
+        "node",
+        "tests/touch-proof.test.cjs"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.514,
+      "phase": "command-started",
+      "pid": 5996
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.546,
+      "phase": "child-exited",
+      "pid": 5996,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.547,
+      "phase": "child-reaped",
+      "pid": 5996,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.548,
+      "phase": "check",
+      "command": [
+        "node",
+        "tests/touch-channel.test.cjs"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:43:36+00:00",
+      "elapsed": 2.55,
+      "phase": "command-started",
+      "pid": 6003
+    },
+    {
+      "utc": "2026-12-12T12:43:37+00:00",
+      "elapsed": 3.165,
+      "phase": "child-exited",
+      "pid": 6003,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:37+00:00",
+      "elapsed": 3.166,
+      "phase": "child-reaped",
+      "pid": 6003,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:37+00:00",
+      "elapsed": 3.167,
+      "phase": "check",
+      "command": [
+        "node",
+        "tools/project-web.cjs"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:43:37+00:00",
+      "elapsed": 3.169,
+      "phase": "command-started",
+      "pid": 6011
+    },
+    {
+      "utc": "2026-12-12T12:43:37+00:00",
+      "elapsed": 3.784,
+      "phase": "child-exited",
+      "pid": 6011,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:37+00:00",
+      "elapsed": 3.785,
+      "phase": "child-reaped",
+      "pid": 6011,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:43:37+00:00",
+      "elapsed": 3.786,
+      "phase": "check",
+      "command": [
+        "node",
+        "tests/web.test.cjs"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:43:37+00:00",
+      "elapsed": 3.788,
+      "phase": "command-started",
+      "pid": 6018
+    },
+    {
+      "utc": "2026-12-12T12:44:07+00:00",
+      "elapsed": 33.811,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 1087803392,
+      "memoryPeakBytes": 1087803392,
+      "cpuStat": {
+        "usage_usec": 33151270,
+        "user_usec": 31386251,
+        "system_usec": 1765019,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 338,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=4.81 avg60=2.33 avg300=0.59 total=2030509\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=53294",
+      "hostCpuPressure": "some avg10=4.56 avg60=3.34 avg300=1.22 total=4762360\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:44:10+00:00",
+      "elapsed": 36.628,
+      "phase": "child-exited",
+      "pid": 6018,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:44:10+00:00",
+      "elapsed": 36.629,
+      "phase": "child-reaped",
+      "pid": 6018,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:44:10+00:00",
+      "elapsed": 36.631,
+      "phase": "check",
+      "command": [
+        "node",
+        "tests/system-import.test.cjs"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:44:10+00:00",
+      "elapsed": 36.633,
+      "phase": "command-started",
+      "pid": 6061
+    },
+    {
+      "utc": "2026-12-12T12:44:14+00:00",
+      "elapsed": 40.3,
+      "phase": "child-exited",
+      "pid": 6061,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:44:14+00:00",
+      "elapsed": 40.302,
+      "phase": "child-reaped",
+      "pid": 6061,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:44:14+00:00",
+      "elapsed": 40.303,
+      "phase": "check",
+      "command": [
+        "node",
+        "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/setup-holidays.js"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:44:14+00:00",
+      "elapsed": 40.305,
+      "phase": "command-started",
+      "pid": 6070
+    },
+    {
+      "utc": "2026-12-12T12:44:36+00:00",
+      "elapsed": 62.491,
+      "phase": "child-exited",
+      "pid": 6070,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:44:36+00:00",
+      "elapsed": 62.492,
+      "phase": "child-reaped",
+      "pid": 6070,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:44:36+00:00",
+      "elapsed": 62.494,
+      "phase": "setup-tests-passed",
+      "setupHolidayCases": 118,
+      "setupLocales": 20
+    },
+    {
+      "utc": "2026-12-12T12:44:36+00:00",
+      "elapsed": 62.495,
+      "phase": "check",
+      "command": [
+        "node",
+        "tests/reminders.test.cjs"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:44:36+00:00",
+      "elapsed": 62.497,
+      "phase": "command-started",
+      "pid": 6083
+    },
+    {
+      "utc": "2026-12-12T12:44:37+00:00",
+      "elapsed": 63.616,
+      "phase": "child-exited",
+      "pid": 6083,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:44:37+00:00",
+      "elapsed": 63.618,
+      "phase": "child-reaped",
+      "pid": 6083,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:44:37+00:00",
+      "elapsed": 63.619,
+      "phase": "offline-jvm",
+      "command": [
+        "bash",
+        "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-notes/gradlew",
+        "-p",
+        "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-Android-Tablet-Beta",
+        "--console=plain",
+        "--no-daemon",
+        "--max-workers=1",
+        "--rerun-tasks",
+        ":app:testDebugUnitTest"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:44:37+00:00",
+      "elapsed": 63.622,
+      "phase": "command-started",
+      "pid": 6092
+    },
+    {
+      "utc": "2026-12-12T12:45:07+00:00",
+      "elapsed": 93.653,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 1348292608,
+      "memoryPeakBytes": 2015600640,
+      "cpuStat": {
+        "usage_usec": 118457454,
+        "user_usec": 111925887,
+        "system_usec": 6531566,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 937,
+        "nr_throttled": 16,
+        "throttled_usec": 11503,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=21.17 avg60=10.38 avg300=2.98 total=10389123\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=100628",
+      "hostCpuPressure": "some avg10=20.16 avg60=10.45 avg300=3.42 total=12838626\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:45:37+00:00",
+      "elapsed": 123.677,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 2125832192,
+      "memoryPeakBytes": 2136141824,
+      "cpuStat": {
+        "usage_usec": 163211042,
+        "user_usec": 154126657,
+        "system_usec": 9084385,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1237,
+        "nr_throttled": 27,
+        "throttled_usec": 19231,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=17.49 avg60=12.13 avg300=4.11 total=14535118\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=133684",
+      "hostCpuPressure": "some avg10=15.78 avg60=11.83 avg300=4.43 total=16888596\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:46:07+00:00",
+      "elapsed": 153.705,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 2560782336,
+      "memoryPeakBytes": 2560782336,
+      "cpuStat": {
+        "usage_usec": 208491683,
+        "user_usec": 198003201,
+        "system_usec": 10488482,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1537,
+        "nr_throttled": 49,
+        "throttled_usec": 35483,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=28.18 avg60=16.22 avg300=5.79 total=21220612\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=168228",
+      "hostCpuPressure": "some avg10=27.23 avg60=16.03 avg300=6.08 total=23420674\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:46:37+00:00",
+      "elapsed": 183.739,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 2848935936,
+      "memoryPeakBytes": 2856378368,
+      "cpuStat": {
+        "usage_usec": 267510811,
+        "user_usec": 256241561,
+        "system_usec": 11269249,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 1838,
+        "nr_throttled": 81,
+        "throttled_usec": 54976,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=34.61 avg60=24.47 avg300=8.88 total=32763164\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=188149",
+      "hostCpuPressure": "some avg10=31.39 avg60=23.67 avg300=9.00 total=34714269\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:47:07+00:00",
+      "elapsed": 213.768,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 3253039104,
+      "memoryPeakBytes": 3305308160,
+      "cpuStat": {
+        "usage_usec": 310990339,
+        "user_usec": 298544464,
+        "system_usec": 12445875,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 2138,
+        "nr_throttled": 99,
+        "throttled_usec": 65854,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=18.01 avg60=23.81 avg300=10.33 total=39725757\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=228627",
+      "hostCpuPressure": "some avg10=16.28 avg60=22.95 avg300=10.37 total=41455751\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:47:21+00:00",
+      "elapsed": 227.448,
+      "phase": "child-exited",
+      "pid": 6092,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:47:21+00:00",
+      "elapsed": 227.45,
+      "phase": "child-reaped",
+      "pid": 6092,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:47:21+00:00",
+      "elapsed": 227.452,
+      "phase": "offline-debug-build",
+      "command": [
+        "bash",
+        "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-notes/gradlew",
+        "-p",
+        "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-Android-Tablet-Beta",
+        "--console=plain",
+        "--no-daemon",
+        "--max-workers=1",
+        ":app:assembleDebug",
+        ":app:assembleDebugAndroidTest"
+      ]
+    },
+    {
+      "utc": "2026-12-12T12:47:21+00:00",
+      "elapsed": 227.455,
+      "phase": "command-started",
+      "pid": 6894
+    },
+    {
+      "utc": "2026-12-12T12:47:51+00:00",
+      "elapsed": 257.487,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 2237845504,
+      "memoryPeakBytes": 3459821568,
+      "cpuStat": {
+        "usage_usec": 392015706,
+        "user_usec": 377147829,
+        "system_usec": 14867876,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 2575,
+        "nr_throttled": 136,
+        "throttled_usec": 91461,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=19.28 avg60=22.39 avg300=11.78 total=48997700\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=283215",
+      "hostCpuPressure": "some avg10=27.07 avg60=25.43 avg300=12.65 total=53242708\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:48:21+00:00",
+      "elapsed": 287.526,
+      "phase": "command-started",
+      "progress": true,
+      "memoryCurrentBytes": 2609000448,
+      "memoryPeakBytes": 3459821568,
+      "cpuStat": {
+        "usage_usec": 450720256,
+        "user_usec": 435047147,
+        "system_usec": 15673109,
+        "nice_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_periods": 2875,
+        "nr_throttled": 161,
+        "throttled_usec": 109187,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "cpuPressure": "some avg10=35.67 avg60=25.57 avg300=13.49 total=58340315\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=299423",
+      "hostCpuPressure": "some avg10=35.58 avg60=27.50 avg300=14.31 total=62401045\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    {
+      "utc": "2026-12-12T12:48:35+00:00",
+      "elapsed": 301.792,
+      "phase": "child-exited",
+      "pid": 6894,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:35+00:00",
+      "elapsed": 301.794,
+      "phase": "child-reaped",
+      "pid": 6894,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:35+00:00",
+      "elapsed": 301.797,
+      "phase": "command-started",
+      "pid": 7240
+    },
+    {
+      "utc": "2026-12-12T12:48:36+00:00",
+      "elapsed": 301.968,
+      "phase": "child-exited",
+      "pid": 7240,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:36+00:00",
+      "elapsed": 301.97,
+      "phase": "child-reaped",
+      "pid": 7240,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:36+00:00",
+      "elapsed": 301.973,
+      "phase": "command-started",
+      "pid": 7249
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.591,
+      "phase": "child-exited",
+      "pid": 7249,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.593,
+      "phase": "child-reaped",
+      "pid": 7249,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.595,
+      "phase": "validated-snapshot",
+      "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "emulator": false,
+      "scope": "debug app/test APKs verified; native acceptance pending"
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.597,
+      "phase": "child-reaped",
+      "pid": 7249,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.599,
+      "phase": "child-reaped",
+      "pid": 7240,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.6,
+      "phase": "child-reaped",
+      "pid": 6894,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.602,
+      "phase": "child-reaped",
+      "pid": 6092,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.604,
+      "phase": "child-reaped",
+      "pid": 6083,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.605,
+      "phase": "child-reaped",
+      "pid": 6070,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.607,
+      "phase": "child-reaped",
+      "pid": 6061,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.61,
+      "phase": "child-reaped",
+      "pid": 6018,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.611,
+      "phase": "child-reaped",
+      "pid": 6011,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.613,
+      "phase": "child-reaped",
+      "pid": 6003,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.615,
+      "phase": "child-reaped",
+      "pid": 5996,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.616,
+      "phase": "child-reaped",
+      "pid": 5989,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.618,
+      "phase": "child-reaped",
+      "pid": 5988,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.62,
+      "phase": "child-reaped",
+      "pid": 5984,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.622,
+      "phase": "child-reaped",
+      "pid": 5981,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.623,
+      "phase": "child-reaped",
+      "pid": 5954,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.625,
+      "phase": "child-reaped",
+      "pid": 5952,
+      "actualExit": 0
+    },
+    {
+      "utc": "2026-12-12T12:48:37+00:00",
+      "elapsed": 303.627,
+      "phase": "finished",
+      "exitCode": 0
+    }
+  ],
+  "phase": "finished",
+  "updatedUtc": "2026-12-12T12:48:37+00:00",
+  "elapsedSeconds": 303.627,
+  "progress": true,
+  "memoryCurrentBytes": 2609000448,
+  "memoryPeakBytes": 3459821568,
+  "cpuStat": {
+    "usage_usec": 450720256,
+    "user_usec": 435047147,
+    "system_usec": 15673109,
+    "nice_usec": 0,
+    "core_sched.force_idle_usec": 0,
+    "nr_periods": 2875,
+    "nr_throttled": 161,
+    "throttled_usec": 109187,
+    "nr_bursts": 0,
+    "burst_usec": 0
+  },
+  "cpuPressure": "some avg10=35.67 avg60=25.57 avg300=13.49 total=58340315\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=299423",
+  "hostCpuPressure": "some avg10=35.58 avg60=27.50 avg300=14.31 total=62401045\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+  "pid": 5952,
+  "actualExit": 0,
+  "jvm": true,
+  "build": true,
+  "memoryMax": "6442450944",
+  "cpuQuota": "200000",
+  "cpuPeriod": "100000",
+  "cpuAffinity": [
+    0,
+    2
+  ],
+  "temporaryResources": "/tmp/opencode/tablet-beta-e1gu967u",
+  "dependencyDownloads": true,
+  "command": [
+    "bash",
+    "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-notes/gradlew",
+    "-p",
+    "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-Android-Tablet-Beta",
+    "--console=plain",
+    "--no-daemon",
+    "--max-workers=1",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest"
+  ],
+  "runnerTests": 77,
+  "setupHolidayCases": 118,
+  "setupLocales": 20,
+  "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "emulator": false,
+  "scope": "debug app/test APKs verified; native acceptance pending",
+  "exitCode": 0
+}

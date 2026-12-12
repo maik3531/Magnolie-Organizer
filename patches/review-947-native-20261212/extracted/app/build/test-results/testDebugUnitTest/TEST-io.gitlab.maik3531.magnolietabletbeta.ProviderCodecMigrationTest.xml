@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:18.557Z" hostname="runnervmdxvd2" time="0.506">
+  <properties/>
+  <testcase name="sourceTimezoneMayUseTheExportersFormerPrivateUtcMarker" classname="io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest" time="0.005"/>
+  <testcase name="daysAreWallDaysHoursElapsedAndDateOnlyNeverResolvesSkippedMidnight" classname="io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest" time="0.001"/>
+  <testcase name="everyApprovedIdentifierHasProvenUnlimitedExportRules" classname="io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest" time="0.478"/>
+  <testcase name="sourceTimezoneMayUseTheImportersFormerPrivateUtcMarker" classname="io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest" time="0.002"/>
+  <testcase name="actualGaza2074ProductionImportAndSavedUIExportUse0930UtcAndRejectOldContradiction" classname="io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest" time="0.006"/>
+  <testcase name="embeddedDefinitionsOverrideKnownAliasesUnsupportedNamesAndUtcSpelling" classname="io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest" time="0.008"/>
+  <testcase name="aliasesRemainSpelledAsRequestedAndFloatingSourceStaysFloating" classname="io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

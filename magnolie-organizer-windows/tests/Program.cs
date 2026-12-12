@@ -380,6 +380,7 @@ runner.Add("DAV credential identity / checked account changes cannot reuse a ret
 runner.Add("Embedded timezone boundary anchors / historical UTC range", RecurrenceIntegrationTests.BoundaryAnchorsAsync);
 runner.Add("ICS unfolding / actual codec / semantic compatibility", CalendarUnfoldingTests.SemanticsAsync);
 runner.Add("ICS unfolding / bounded allocations / valid folded descriptions", CalendarUnfoldingTests.AllocationsAsync);
+runner.Add("ICS anniversary detached / file roundtrip / recurrence identity (#947)", CalendarAnniversaryDetachedTests.RunAsync);
 runner.Add("DAV wildcard ETag / exact version preconditions / no transport", NextcloudDavTests.WildcardVersionBindingAsync);
 runner.Add("DAV file-only accounts / current HTTPS root proof without a media grant", NextcloudDavTests.FileOnlyAccountReachabilityAsync);
 runner.Add("Nextcloud CalDAV / CardDAV / Discovery / ETag / Sicherheit", NextcloudDavTests.RunAsync);

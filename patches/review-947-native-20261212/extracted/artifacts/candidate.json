@@ -1,0 +1,45 @@
+{
+  "name": "Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-debug.apk",
+  "sha256": "f97a77d58dc0765399bfbaeae3454c131d286f20d1705545d1ade9e7126f4dea",
+  "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "testApk": "Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-instrumentation.apk",
+  "testApkSha256": "7e4a11aea3a7403ff34f6768b05bd15909fd422ec529d3f45909c17f1a90f201",
+  "instrumentationTestOnly": true,
+  "applicationId": "io.gitlab.maik3531.magnolieorganizer.tablet.beta",
+  "signing": "debug only",
+  "displayName": "Magnolie Organizer Android Tablet Beta 2.0.30Beta",
+  "versionName": "2.0.30Beta",
+  "versionCode": 20030,
+  "status": "unaccepted beta candidate; not a production release",
+  "stale": false,
+  "emulatorTested": false,
+  "webChecks": 219,
+  "editorReminderCases": 29,
+  "unitTests": 449,
+  "unitReport": "app/build/reports/tests/testDebugUnitTest/index.html",
+  "runnerTests": 77,
+  "setupHolidayCases": 118,
+  "setupLocales": 20,
+  "apkAssetsVerified": true,
+  "apkPermissions": [
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.INTERNET",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.READ_CALENDAR",
+    "android.permission.READ_CONTACTS",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+    "io.gitlab.maik3531.magnolieorganizer.tablet.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "systemSourceIntegration": {
+    "scope": "read-only discovery and explicit local copy",
+    "readPermissions": [
+      "android.permission.READ_CALENDAR",
+      "android.permission.READ_CONTACTS"
+    ],
+    "permissionRequestRequiresUserAction": true,
+    "providerWrites": false,
+    "accountManagerEnumeration": false,
+    "fullSynchronization": false,
+    "nativeRuntimeAccepted": false
+  }
+}

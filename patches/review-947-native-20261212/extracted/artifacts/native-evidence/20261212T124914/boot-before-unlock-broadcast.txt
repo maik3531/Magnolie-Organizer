@@ -1,0 +1,31 @@
+Waiting for 2 loopers to drain...
+Loopers drained!
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s1ms because CONTAINS_FOREGROUND
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s956ms because PERSISTENT
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s578ms because CONTAINS_FOREGROUND
+Test idle failed due to a6be9f0 1021:com.android.networkstack.process/1073 not runnable because EMPTY
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s6ms because PERSISTENT
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s199ms because MAX_PENDING
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m1s269ms because MAX_PENDING
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m2s526ms because MAX_PENDING
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s462ms because PERSISTENT
+Test idle failed due to 548e58a 1740:com.google.android.googlequicksearchbox:search/u0a132 runnable at -2s272ms because NORMAL
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m1s137ms because PERSISTENT
+Test idle failed due to 5d2460c 526:system/1000 not runnable because BLOCKED
+Test idle failed due to 5d2460c 526:system/1000 not runnable because BLOCKED
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s333ms because MAX_PENDING
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m6s185ms because PERSISTENT
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s813ms because PERSISTENT
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s806ms because PERSISTENT
+Test idle failed due to ad173ca 3465:com.android.dynsystem/1000 not runnable because EMPTY
+Test idle failed due to d9eb69 1070:com.android.phone/1001 runnable at -2m10s547ms because PERSISTENT
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s585ms because PERSISTENT
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s290ms because CONTAINS_FOREGROUND
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s4ms because PERSISTENT
+Test idle failed due to 4c649de 1071:com.android.settings/1000 runnable at -1s3ms because CORE_UID
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m0s576ms because MAX_PENDING
+Test idle failed due to 5d2460c 526:system/1000 runnable at -2m1s299ms because MAX_PENDING
+Test idle failed due to 3816253 3946:com.google.android.settings.intelligence/u0a118 runnable at -18s94ms because CONTAINS_MANIFEST
+Test idle failed due to 3816253 ?:com.google.android.settings.intelligence/u0a118 runnable at -19s122ms because CONTAINS_MANIFEST
+Test idle passed
+All broadcast queues are idle!

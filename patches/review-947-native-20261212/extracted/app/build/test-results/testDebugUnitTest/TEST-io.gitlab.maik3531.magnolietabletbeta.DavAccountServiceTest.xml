@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" tests="31" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:46:55.662Z" hostname="runnervmdxvd2" time="0.933">
+  <properties/>
+  <testcase name="fileRootRejectsRedirectsWrongResourcesAndChangedAccounts" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.021"/>
+  <testcase name="externalConfigurationCredentialAndLockedStorageChangesInvalidateCache" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.013"/>
+  <testcase name="failedOldCredentialDeletionRestoresOldConfigurationAndBothCredentialStates" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.004"/>
+  <testcase name="realConfigurationStoreIsPrivateCanonicalAndLeavesOrganizerBytesUntouched" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.022"/>
+  <testcase name="canonicalAndLegacyShapesRejectSecretsWrongTypesAndMailboxMismatch" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.002"/>
+  <testcase name="sixtySecondDeadlineCoversAllDiscoveryRequestsTogether" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.003"/>
+  <testcase name="selectedOriginalsFolderUsesTheSavedFilesRootAndNoDiscoveryOrWrite" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.004"/>
+  <testcase name="permissionLostDuringGrantCommitRollsBackWithoutRevokingAnotherDirection" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.008"/>
+  <testcase name="olderSuccessCannotHideNewerFailureOrPartialStatus" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.029"/>
+  <testcase name="allFourValidLongFolderPathsSurviveAStoreReopen" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.021"/>
+  <testcase name="originalsSelectionsAreIndependentDurableAndInvalidatedByCredentialReplacement" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.058"/>
+  <testcase name="connectionTestAcceptsTheConfiguredFileCollectionWithoutCalendarOrContacts" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.004"/>
+  <testcase name="realDiscoveryHasStableSourceBindingsAndPassiveStatusUsesExactRevisionCache" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.005"/>
+  <testcase name="deletionUsesOnlyTheSavedOptInAndExactFileRootForEitherProvider" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.403"/>
+  <testcase name="clearPasswordRequiresDisabledServicesAndKeepsConfiguration" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.001"/>
+  <testcase name="realEncryptedCredentialAndConfigStoresRollBackAfterRenameDirectorySyncFailure" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.026"/>
+  <testcase name="metadataAndSaveReceiptContainNoSecretAndDoNotClaimConnectivity" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.001"/>
+  <testcase name="failedInitialSetupRestoresAbsentConfigurationAndNoCredential" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.002"/>
+  <testcase name="nextcloudOriginalUploadUsesTheSavedTypedSelectionAndRetiresOnRevocation" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.148"/>
+  <testcase name="olderFailureOrPartialResultCannotOverwriteNewerSuccess" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.023"/>
+  <testcase name="lockedCredentialsAndUnsupportedMailboxCannotPretendToBeSuccessful" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.001"/>
+  <testcase name="olderSuccessCannotOverwriteNewerSameRevisionCapabilities" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.015"/>
+  <testcase name="keyedRevisionsFenceExternalCredentialChangesAndDifferAcrossSessions" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.002"/>
+  <testcase name="failedPartialDiscoveryRemainsHonestInPassiveStatusAndNeverChangesConfiguration" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.002"/>
+  <testcase name="unverifiableRollbackPoisonsFurtherMutationsAndDoesNotPublishRevision" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.004"/>
+  <testcase name="accountChangeDuringNetworkDiscoveryRejectsLateResults" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.001"/>
+  <testcase name="cancelledDiscoveryDoesNotSendRequestsOrPublishConnectivity" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.001"/>
+  <testcase name="activeEndpointChangeRequiresExplicitPasswordAndPreservesPreviousContext" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.002"/>
+  <testcase name="failedCredentialAndConfigurationWritesRollBackCompletePreviousContext" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.006"/>
+  <testcase name="originalReadsAndWritesKeepSeparateDirectionsAndRejectLostRights" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.085"/>
+  <testcase name="folderSelectionRejectsEscapesRedirectsAliasesAndCredentialChanges" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

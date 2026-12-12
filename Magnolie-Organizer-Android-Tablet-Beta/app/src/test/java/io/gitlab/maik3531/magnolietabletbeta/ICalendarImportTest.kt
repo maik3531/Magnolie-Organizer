@@ -57,6 +57,127 @@ class ICalendarImportTest {
         }
     }
 
+    @Test fun markedAnniversaryDoesNotOverrideRecurrenceDates() {
+        for ((fields, marked, expected) in listOf(
+            Triple("", false, false), Triple("", true, true), Triple("RRULE:FREQ=YEARLY\r\n", true, true),
+            Triple("RDATE;VALUE=DATE:20270103\r\n", true, false),
+            Triple("RRULE:FREQ=YEARLY\r\nRDATE;VALUE=DATE:20270103\r\n", true, false),
+            Triple("EXDATE;VALUE=DATE:20271205\r\n", true, false),
+            Triple("EXRULE:FREQ=YEARLY\r\n", true, false),
+            Triple("RECURRENCE-ID;VALUE=DATE:20261205\r\n", true, false)
+        )) {
+            val body = "BEGIN:VEVENT\r\nUID:issue947\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Fixture\r\nCATEGORIES:ANNIVERSARY\r\n" +
+                (if (marked) "X-MAGNOLIE-JAHRESTAG-TYP:birthday\r\n" else "") + fields + "END:VEVENT\r\n"
+            val result = decode(body)
+            assertEquals(fields, if (expected) 1 else 0, result.document.getJSONArray("jahrestage").length())
+            assertEquals(fields, if (expected) 0 else 1, result.appointments.size)
+            if (!expected) {
+                val raw = strings(result.appointments.single().getJSONArray("icsRoundtrip"))
+                for (line in fields.split("\r\n").filter { line ->
+                    listOf("RDATE", "EXDATE", "EXRULE", "RECURRENCE-ID").any { line.startsWith(it) }
+                }) assertTrue(line, line in raw)
+            }
+        }
+    }
+
+    @Test fun markedDetachedAnniversariesSurviveFileExportAndReimport() {
+        val fixture = generateSequence(File(System.getProperty("tablet.root") ?: System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+            .map { File(it, "magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics") }.firstOrNull { it.isFile }
+            ?: throw AssertionError("Missing shared issue 947 detached anniversary fixture")
+        val source = fixture.readText(Charsets.UTF_8).replace("\r\n", "\n")
+        val components = Regex("(?ms)^BEGIN:VEVENT\n.*?^END:VEVENT\n").findAll(source).map { it.value }.toList()
+        assertEquals(3, components.size)
+        // The master deliberately has no EXDATE: its siblings alone must keep
+        // it in appointments before the importer adds their exclusions.
+        assertFalse(components.first().contains("EXDATE"))
+        val wireUID = "issue947-anniversary-series@example.test"
+        val temporary = java.nio.file.Files.createTempDirectory("magnolie-ics-947-").toFile()
+        try {
+            for (marker in listOf("X-MAGNOLIE-JAHRESTAG-TYP", "X-MAGNOLIE-TYP", "X-MAGNOLIE-TYPE-ID")) {
+                for (reverse in listOf(false, true)) {
+                    val label = "$marker/reverse=$reverse"
+                    val ordered = if (reverse) components.reversed() else components
+                    val text = (source.substringBefore("BEGIN:VEVENT\n") + ordered.joinToString("") + "END:VCALENDAR\n")
+                        .replace("X-MAGNOLIE-JAHRESTAG-TYP", marker).replace("\n", "\r\n")
+                    val input = File(temporary, "input.ics").also { it.writeText(text, Charsets.UTF_8) }
+                    fun read(file: File) = ICalendarImport.decode(file.readBytes(), "UTC")
+                    fun assertSeries(result: ICalendarImport.Result) {
+                        assertEquals(label, 0, result.anniversaries.size)
+                        assertEquals(label, 0, result.tasks.size)
+                        assertEquals(label, 3, result.appointments.size)
+                        assertEquals(label, 3, result.appointments.map { it.getString("uid") }.toSet().size)
+                        val byTitle = result.appointments.associateBy { it.getString("titel") }
+                        assertEquals(label, setOf("Issue 947 master", "Issue 947 moved", "Issue 947 cancelled"), byTitle.keys)
+                        for (record in result.appointments) {
+                            assertTrue(label, record.getBoolean("icsKomplex"))
+                            assertEquals(label, wireUID, record.getString("icsSerienUid"))
+                            assertEquals(label, "", record.getString("zeit"))
+                            assertTrue(label, "$marker:birthday" in strings(record.getJSONArray("icsRoundtrip")))
+                        }
+                        val master = byTitle.getValue("Issue 947 master")
+                        val masterRaw = strings(master.getJSONArray("icsRoundtrip"))
+                        assertEquals(label, wireUID, master.getString("uid"))
+                        assertEquals(label, "2026-12-05", master.getString("datum"))
+                        for (line in listOf("RRULE:FREQ=YEARLY", "EXDATE;VALUE=DATE:20271205", "EXDATE;VALUE=DATE:20281205",
+                                "X-ISSUE947-OPAQUE;X-ROLE=master:preserve-master")) {
+                            assertEquals("$label: $line", 1, masterRaw.count { it == line })
+                        }
+                        assertFalse(label, masterRaw.any { it.startsWith("RECURRENCE-ID") })
+                        assertEquals(label, listOf("EXDATE;VALUE=DATE:20271205", "EXDATE;VALUE=DATE:20281205"),
+                            masterRaw.filter { it.startsWith("EXDATE") }.sorted())
+                        val moved = byTitle.getValue("Issue 947 moved")
+                        val movedRaw = strings(moved.getJSONArray("icsRoundtrip"))
+                        assertFalse(label, movedRaw.any { it.startsWith("RRULE") })
+                        assertTrue(label, moved.getString("uid").startsWith("$wireUID-magnolie-instanz-"))
+                        assertEquals(label, "2027-12-07", moved.getString("datum"))
+                        assertEquals(label, "Ausnahme für Änne – synthetischer Test", moved.getString("notiz"))
+                        for (line in listOf("RECURRENCE-ID;VALUE=DATE:20271205", "DTSTART;VALUE=DATE:20271207", "DTEND;VALUE=DATE:20271208",
+                                "X-ISSUE947-OPAQUE;X-ROLE=moved:preserve-moved", "BEGIN:VALARM", "TRIGGER:-P1D", "END:VALARM")) {
+                            assertEquals("$label: $line", 1, movedRaw.count { it == line })
+                        }
+                        val cancelled = byTitle.getValue("Issue 947 cancelled")
+                        val cancelledRaw = strings(cancelled.getJSONArray("icsRoundtrip"))
+                        assertFalse(label, cancelledRaw.any { it.startsWith("RRULE") })
+                        assertTrue(label, cancelled.getString("uid").startsWith("$wireUID-magnolie-instanz-"))
+                        assertEquals(label, "2028-12-05", cancelled.getString("datum"))
+                        for (line in listOf("RECURRENCE-ID;VALUE=DATE:20281205", "STATUS:CANCELLED",
+                                "X-ISSUE947-OPAQUE;X-ROLE=cancelled:preserve-cancelled")) {
+                            assertEquals("$label: $line", 1, cancelledRaw.count { it == line })
+                        }
+                    }
+                    var imported = read(input)
+                    assertSeries(imported)
+                    val expected = imported.appointments.sortedBy { it.getString("uid") }.map(::stable)
+                    val rawByUID = imported.appointments.associate { it.getString("uid") to strings(it.getJSONArray("icsRoundtrip")) }
+                    // A second roundtrip also detects accumulation of synthesized
+                    // EXDATEs and fresh internal identities for the same exception.
+                    repeat(2) { cycle ->
+                        val before = imported.appointments.map { it.toString() }
+                        val output = ICalendarExport.encode(imported.appointments, "ics-termine", "UTC")
+                        assertEquals(label, before, imported.appointments.map { it.toString() })
+                        val file = File(temporary, "roundtrip-$cycle.ics")
+                        CalendarExportRequest.write(file.outputStream(), output)
+                        val lines = file.readText(Charsets.UTF_8).replace("\r\n ", "").replace("\r\n\t", "").split("\r\n")
+                        assertEquals(label, 3, lines.count { it == "BEGIN:VEVENT" })
+                        assertEquals(label, 3, lines.count { it == "UID:$wireUID" })
+                        assertEquals(label, 2, lines.count { it.startsWith("RECURRENCE-ID;") })
+                        assertEquals(label, listOf("RRULE:FREQ=YEARLY"), lines.filter { it.startsWith("RRULE") })
+                        assertFalse(label, lines.any { it.startsWith("UID:") && it.contains("-magnolie-instanz-") })
+                        imported = read(file)
+                        assertSeries(imported)
+                        assertEquals(label, expected, imported.appointments.sortedBy { it.getString("uid") }.map(::stable))
+                        for (record in imported.appointments) {
+                            val raw = strings(record.getJSONArray("icsRoundtrip"))
+                            for (line in rawByUID.getValue(record.getString("uid"))) assertTrue("$label: lost $line", line in raw)
+                        }
+                    }
+                }
+            }
+        } finally {
+            temporary.deleteRecursively()
+        }
+    }
+
     @Test fun unfoldingAndCalendarMetadataPreserveUnknownParametersAndNestedAlarms() {
         val body = "X-PROVIDER-CALENDAR;X-PARAM=opaque:keep\r\nBEGIN:VEVENT\r\nUID:folded\r\nDTSTART;VALUE=DATE:20260328\r\nSUMMARY:Long \\nlabel\r\nDESCRIPTION:First\\nSecond\\, item\r\nX-OPAQUE;X-TOKEN=alpha:part-\r\n two\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n"
         val result = decode(body); val record = result.appointments.single()

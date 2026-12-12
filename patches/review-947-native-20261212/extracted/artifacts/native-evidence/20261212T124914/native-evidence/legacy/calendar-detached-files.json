@@ -1,0 +1,41 @@
+{
+  "stage": "calendar-detached-files",
+  "checks": [
+    {
+      "name": "six detached anniversary variants and an independent annual control reach the native saved book",
+      "detail": {
+        "variants": 6,
+        "appointments": 18,
+        "anniversaries": 1,
+        "file": "native-947-16b79c0f.ics",
+        "sourceSHA256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540"
+      }
+    },
+    {
+      "name": "detached calendar native export 1 preserves the complete wire and saved book",
+      "detail": {
+        "appointments": 18,
+        "wireBytes": 7271,
+        "sourceSHA256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4"
+      }
+    },
+    {
+      "name": "original synthetic records restored with fresh sync authority and detached SAF documents removed",
+      "detail": {
+        "elapsedMs": 94001
+      }
+    }
+  ],
+  "passed": true,
+  "injector": "async",
+  "sdk": 34,
+  "model": "sdk_gphone64_x86_64",
+  "brand": "google",
+  "applicationId": "io.gitlab.maik3531.magnolieorganizer.tablet.beta",
+  "applicationLabel": "Magnolie Organizer Android Tablet Beta 2.0.30Beta",
+  "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "webview": "113.0.5672.136",
+  "startup": null,
+  "error": null,
+  "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd"
+}

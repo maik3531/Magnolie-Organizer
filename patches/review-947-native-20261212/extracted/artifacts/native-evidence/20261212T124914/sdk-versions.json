@@ -1,0 +1,20 @@
+{
+  "systemImage": {
+    "sourceProperties": "Pkg.Desc=System Image x86_64 with Google APIs.\nPkg.Revision=14\nPkg.Dependencies=emulator#34.2.16\nAndroidVersion.ApiLevel=34\nAndroidVersion.ExtensionLevel=7\nAndroidVersion.IsBaseSdk=true\nSystemImage.Abi=x86_64\nSystemImage.TagId=google_apis\nSystemImage.TagDisplay=Google APIs\nSystemImage.GpuSupport=true\nAddon.VendorId=google\nAddon.VendorDisplay=Google Inc.\n\n",
+    "sha256": "bd7597e0dfa855335194fbafaf63bde93aa86bc3b56cea73cd54635715e77abc",
+    "sdkPackage": "system-images;android-34;google_apis;x86_64",
+    "diagnosticComparison": false
+  },
+  "emulator": {
+    "sourceProperties": "Pkg.UserSrc=false\nPkg.Revision=37.3.10\nPkg.Path=emulator\nPkg.Desc=Android Emulator\nPkg.BuildId=16970787",
+    "sha256": "399a3ad857aa3ba1d2983745f82d6c438221481c220c3bba0aec577adb313a03"
+  },
+  "platformTools": {
+    "sourceProperties": "Pkg.UserSrc=false\nPkg.Revision=37.0.3\n",
+    "sha256": "360a713f5700c3a1b2d5bbb8ed01c6d1ade768c3f7971df668b7234c057561a9"
+  },
+  "commandLineTools": {
+    "sourceProperties": "Pkg.Revision=12.0\nPkg.Path=cmdline-tools;12.0\nPkg.Desc=Android SDK Command-line Tools\n",
+    "sha256": "d4eb560d17731d9919dbb91bfecb2d90418cb60c21e07b6c02302a682fbb760e"
+  }
+}

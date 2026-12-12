@@ -1,5 +1,46 @@
 # Aktueller Arbeitsstand
 
+## Tablet – native ICS-Dateiprüfung abgeschlossen (#947)
+
+Der kumulative #947-Schutz für komplexe Jahrestage und abgetrennte
+Serieninstanzen ist mit dem aktuellen Main-Stand `721f8915e4d7a1b129694dba5cd081fdfed4d9e8`
+zusammengeführt. Der reguläre [native Dateilauf 48975549340](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340)
+auf `b6e3f5addac7287e513f1d3b3602e7e1ab06796e` ist vollständig bestanden:
+449 JVM-Fälle (434 bestehende plus 15 neue), 24 Quellbelegtests,
+77 Runnertests, 219 Webprüfungen und vier kalte native Dateistufen
+mit insgesamt 13 Fachchecks. App- und Instrumentierungs-APK wurden gebaut
+und auf Android API 34 mit dem synthetischen DocumentsProvider ausgeführt.
+
+Die drei neuen Stufen bestätigen sechs Marker-/Reihenfolgevarianten,
+drei echte ICS-Imports, zwei tatsächliche ICS-Exports und das erneut
+geladene native Buch. Beide Exporte enthalten 18 Events in sechs Serien,
+zwölf RECURRENCE-IDs und zwölf EXDATEs. Die jeweils tatsächlich geschriebenen
+Dateibytes werden im nächsten Import verwendet; die gesamte Vorgängerkette
+ist an Quellhash und frischen Lauftoken gebunden. Vor jeder Phase sind die
+leeren Kalenderbestände live und auf Disk bestätigt. Alle drei Original-
+Restores über JSON-SAF und die Entfernung der eigenen Providerdateien
+bestehen. Der strikte Vergleich erlaubt in Phase 1 ausschließlich die
+13 fehlenden Aufgaben- und zwei Jahrestagsdefaults der Legacy-Kontrolle;
+in Phase 2 und 3 sind Original, Erwartung und tatsächliche Sammlungen gleich.
+
+Die Grenzen bleiben 180 Sekunden Boot, 120 Sekunden je Stufe und
+600 Sekunden Gesamtlauf. Der native Owner endet einschließlich Cleanup
+nach 435,465 Sekunden mit Exit 0; alle 84 Kindprozesse sind beendet.
+639 Quellmanifest-Eingaben und die 606 Projektions-Eingaben sind an den
+geprüften Stand gebunden. Die abschließende Übernahme ergänzt nur Arbeitsstand
+und Belege außerhalb dieser Eingaben. Frühere Fehlversuche bleiben im Bericht
+mit ihrem tatsächlichen Ergebnis dokumentiert.
+
+Die allgemeine Statusanzeige enthält bereits vor allen drei Imports den
+Text „Failed“. Die Dateikette und gespeicherten Daten bestehen unabhängig
+davon; die Ursache dieses vorbestehenden Status ist nicht nachgewiesen und
+wird separat in [#1075](https://github.com/maik3531/Magnolie-Organizer/issues/1075)
+verfolgt. Dieser Komponentenlauf ist keine vollständige Tablet-/GUI-Abnahme
+und keine Freigabe signierter Produktionspakete oder externer Provider.
+
+[Prüfbericht und Originalbelege](patches/review-947-native-20261212/README.md) ·
+[Prüfvertrag](contracts/android-tablet-ics-native-947.md).
+
 ## macOS – Bestätigtes Download-Ziel bei späterem Vorgängeredit behalten (#1064)
 
 Vor der Bestätigung liest die App die neue Datei und den zurückgehaltenen

@@ -1,0 +1,1336 @@
+{
+  "schemaVersion": 1,
+  "issue": 947,
+  "runId": 48975549340,
+  "jobId": 150636060868,
+  "testedSourceCommit": "b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+  "testedSourceTree": "a2f0f9d9d17889990463bf7063814dcc59b3ed3b",
+  "includedMainCommit": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+  "originalRootLabel": "947-run10-evidence",
+  "pathConvention": "path is relative to this curated directory; originalPath is relative to the original Run-10 evidence directory. Copied relative paths are unchanged.",
+  "originalArtifact": {
+    "id": 16618046531,
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531",
+    "bytes": 15736385,
+    "sha256": "4fcdaf2691e54ff896afd62d05d57715f40fd601e75a11d475c7f97f835b73eb",
+    "zipCopied": false,
+    "totalExtractedFiles": 132,
+    "textFilesCopied": 124,
+    "binaryFilesExcluded": 8
+  },
+  "originalJobLog": {
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/job/150636060868",
+    "path": "job-150636060868.log",
+    "bytes": 421660,
+    "sha256": "022d47c2af8998a7d26e783bde7966d69de1d1d32019fa4f7dbdc64ce2f16087"
+  },
+  "rawFileCount": 131,
+  "rawBytes": 1624980,
+  "rawFiles": [
+    {
+      "path": "artifact-metadata.json",
+      "originalPath": "artifact-metadata.json",
+      "bytes": 843,
+      "sha256": "492592dddb97bb2b157c6234f0e091dd8eac8467ba72ff57549e6d2ae37b4d34",
+      "byteIdenticalToOriginal": true,
+      "category": "github-metadata"
+    },
+    {
+      "path": "commit-metadata.json",
+      "originalPath": "commit-metadata.json",
+      "bytes": 1890,
+      "sha256": "7e2518c3f17299cddab58e122008778c870480176ddd819f77238fdc999b8e2d",
+      "byteIdenticalToOriginal": true,
+      "category": "github-metadata"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.AsyncTouchPairTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.AsyncTouchPairTest.xml",
+      "bytes": 796,
+      "sha256": "77984b5be8a17b368c686f2de5cfb0e73b62866ec5e534e32b8168af6af348fc",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.AsyncTouchPairTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest.xml",
+      "bytes": 1713,
+      "sha256": "da4743c7887d5ed96b969a967f11e28c20078211eced1c1f63c76b267935ebbe",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.AttachmentLaunchPolicyTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.BookRestoreTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.BookRestoreTest.xml",
+      "bytes": 2289,
+      "sha256": "c6d5c864c878239b403ab627be7bfa7362472b5ab5930aae6d2b17724f28929d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.BookRestoreTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.CalendarExportRequestTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.CalendarExportRequestTest.xml",
+      "bytes": 1203,
+      "sha256": "aa7eb71aa2b892de697b4c0d3f995a48badbd88b8255e8ddffa7996727e837e0",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.CalendarExportRequestTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.CalendarIdentityTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.CalendarIdentityTest.xml",
+      "bytes": 1350,
+      "sha256": "77bb3c39050578d69365788e7d4f0f80837505b731525476d9354afa06abd531",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.CalendarIdentityTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DAVTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DAVTest.xml",
+      "bytes": 6211,
+      "sha256": "f21862614cb99cac8c65da1703133e099cc8c9251f60f925ba4b8508f7a76c8d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DAVTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest.xml",
+      "bytes": 2094,
+      "sha256": "36de3ca05ac167c9e6ee0b63aba27d7fe4b41be631b7f2d74d74e347d464f322",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest.xml",
+      "bytes": 5666,
+      "sha256": "5e237a83f9ec4f65220a7dacb165d8c94c2df0309a9697b81b65bf8f776b1301",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavAccountServiceTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavCredentialStoreTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavCredentialStoreTest.xml",
+      "bytes": 1485,
+      "sha256": "4639ad442488338956d54215e823052e0a5ddac9c005743f369be4aca02987d4",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavCredentialStoreTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest.xml",
+      "bytes": 1438,
+      "sha256": "a5ed93cf3a0503c1df34e0b96283bfec4875e01628b2d37145aa575497ffb8bd",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavNextcloudSourceTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavNextcloudSourceTest.xml",
+      "bytes": 680,
+      "sha256": "13e1091c83116d993f6d5d47b4c1f86a2d0616c790917ba340c6f412fa6ee790",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavNextcloudSourceTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavOriginalDownloadStageTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavOriginalDownloadStageTest.xml",
+      "bytes": 879,
+      "sha256": "77a2fbd2ddafa140ecc4e17a602551cefcb48b3e8b17fd0b90132b70b0cd49b4",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavOriginalDownloadStageTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadCandidatesTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadCandidatesTest.xml",
+      "bytes": 685,
+      "sha256": "2419a92ae25719331b17b9d5be87315818d6c2eb69f86fe41e4571528797d7b7",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadCandidatesTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadJobTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadJobTest.xml",
+      "bytes": 820,
+      "sha256": "97d664b99c25333afa083c128a74c129248945c6c7d93b855d39c8aeef757e75",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadJobTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest.xml",
+      "bytes": 3554,
+      "sha256": "b91dce47fb9c1517a5cfb91a52259098fbecae65680dca51d186215a43548cc6",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadPassTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadPassTest.xml",
+      "bytes": 1161,
+      "sha256": "d2c3b7bc33585c2349be0ba2adf57d5822618ec10b69f58aa5348e85ace9e2ab",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DavUploadPassTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DisposableEmulatorPolicyTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DisposableEmulatorPolicyTest.xml",
+      "bytes": 707,
+      "sha256": "8e6482591482f49eb6241f6e74993ab92e6c1ae61ffe6ff0dbd98afbabd26ece",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DisposableEmulatorPolicyTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DocumentRequestsTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DocumentRequestsTest.xml",
+      "bytes": 1460,
+      "sha256": "145bad80ca2ea28440d2a072bb7852be87a5d54d191c460cae23116db297145d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.DocumentRequestsTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.FixtureCleanupTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.FixtureCleanupTest.xml",
+      "bytes": 806,
+      "sha256": "3c69ab073b08ca3d5f11e84192a104280b83be84267dd610f40af3c1cba20ca5",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.FixtureCleanupTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.HardlinkEvidenceTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.HardlinkEvidenceTest.xml",
+      "bytes": 847,
+      "sha256": "b6b1448bbaeac5a42ae4e352676ca854632b9d74cc56bef10b53b0f5e9a211f8",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.HardlinkEvidenceTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest.xml",
+      "bytes": 11209,
+      "sha256": "627bdcf9937e4ab7251768e0d546a10442b5c6cd7771a552b38c0169b4dd60f9",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarExportSystemZoneTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarExportSystemZoneTest.xml",
+      "bytes": 888,
+      "sha256": "65178aced233990272ad67ef653c21392c35b27b753434ad58415c9fa4e0b8c6",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarExportSystemZoneTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarExportTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarExportTest.xml",
+      "bytes": 3278,
+      "sha256": "50c014f28752265261cf4c16ba545bccd53328727b8c0baeb7f70bf727c29e31",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarExportTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest.xml",
+      "bytes": 2852,
+      "sha256": "94cbd2bcf130ef219847315e6d45f03c1304b1b5ea6c6f62bf6ca7a31af19407",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.JsonValueComparisonTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.JsonValueComparisonTest.xml",
+      "bytes": 2211,
+      "sha256": "f8b991f8f9c8c31ba01951d36904afeee0d5150107baa69994efb7ab56a51b54",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.JsonValueComparisonTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeCalendarFileFixtureTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeCalendarFileFixtureTest.xml",
+      "bytes": 532,
+      "sha256": "96654f0144a2475186efb80cfdf3ae4c5669e9cacfeb9449ebc3031ef756c7a3",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeCalendarFileFixtureTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarCheckpointTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarCheckpointTest.xml",
+      "bytes": 1294,
+      "sha256": "be4da10ee8e687a48f3d6a6556e4eb40957a8a49acc922db58513900a21acaef",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarCheckpointTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest.xml",
+      "bytes": 2315,
+      "sha256": "5e2afc93409df02bf8383783fb44d2116b4894a301eac46513cc1ead45edf880",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDocumentProviderStateTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDocumentProviderStateTest.xml",
+      "bytes": 897,
+      "sha256": "d853d389618defc7e499867ed6e21f8c7e03421943f4d99a42ff85e752aa48c5",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDocumentProviderStateTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeGestureBindingTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeGestureBindingTest.xml",
+      "bytes": 1107,
+      "sha256": "f9c786945ce60ad7c0289a58c9f8debfa0995a1ba6ffd6391060db58c2f15a66",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeGestureBindingTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeOsOffsetComparisonTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeOsOffsetComparisonTest.xml",
+      "bytes": 682,
+      "sha256": "161091bdca4b7563d45219c21ca5916131c0792d2df45b5c4a50ccb37155577c",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeOsOffsetComparisonTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeWindowOwnershipPolicyTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeWindowOwnershipPolicyTest.xml",
+      "bytes": 1934,
+      "sha256": "b68623efb658d9f5b3067b77436ec42540f000ba8c3711c7b126e33aee2dfa72",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeWindowOwnershipPolicyTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.OrdinarySaveEpochPolicyTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.OrdinarySaveEpochPolicyTest.xml",
+      "bytes": 1423,
+      "sha256": "6fa46ef4b7194b6195d466bf96420db5842f2628981aa4611f36da38b4d1a3ce",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.OrdinarySaveEpochPolicyTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.Pbkdf2Sha256Test.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.Pbkdf2Sha256Test.xml",
+      "bytes": 807,
+      "sha256": "e7be75d4916992fc325c38b7879794d58d4beceeda25cbf742ea9cc528d5e5b7",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.Pbkdf2Sha256Test.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.PortableCompatibilityTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.PortableCompatibilityTest.xml",
+      "bytes": 698,
+      "sha256": "8c1c1944488437ec55889230e61fd1d7ecfffde4f07e426ea88882dca126f384",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.PortableCompatibilityTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest.xml",
+      "bytes": 1574,
+      "sha256": "73d3b9a0af8f8a935166adb9a2ed9b4f795f874d267c4196a593589a0b7197d9",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ProviderCodecMigrationTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ProviderZoneTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ProviderZoneTest.xml",
+      "bytes": 1111,
+      "sha256": "0bad5fb94f853f5a38445027c963a96f787983fcb03876c0b842da00fe90108a",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ProviderZoneTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ReadinessObservationTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ReadinessObservationTest.xml",
+      "bytes": 1101,
+      "sha256": "4275b1ccc0100d10ae9ab48cc285232dd3b714534a9fde4abd3f61e422cb21ff",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.ReadinessObservationTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SavedBookEpochExpectationTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SavedBookEpochExpectationTest.xml",
+      "bytes": 1058,
+      "sha256": "4e2039a2d381d699a9b68706d8b37fac1f15c1006133dce9c990be1de3197502",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SavedBookEpochExpectationTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.StandardBase64Test.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.StandardBase64Test.xml",
+      "bytes": 1021,
+      "sha256": "4c80c8348bbcc51de542fa7836d5c7786ca8d9ebe6ea701822ccaf29786788d0",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.StandardBase64Test.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.StorageFileOpsTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.StorageFileOpsTest.xml",
+      "bytes": 1484,
+      "sha256": "81d8f565d9257ef7dd453feec9dac0a9433465f30a7651bcfb9b79c7a5e254cb",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.StorageFileOpsTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemImportPolicyTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemImportPolicyTest.xml",
+      "bytes": 5829,
+      "sha256": "004822a12e0005ece2d1599d9e2f59a19ea2effde72e92ef493ca584c4b071f1",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemImportPolicyTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemPermissionGateTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemPermissionGateTest.xml",
+      "bytes": 1040,
+      "sha256": "c7163c0f7ba6d2f75b7452f75052aaf65451709b9cd720832eec7a640e7e1cb7",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemPermissionGateTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemSourcePolicyTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemSourcePolicyTest.xml",
+      "bytes": 1338,
+      "sha256": "19c53367045d13315de15ef260676556c3ffd273d297a2df5c0eb2361f3584cf",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.SystemSourcePolicyTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TimeZoneExportTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TimeZoneExportTest.xml",
+      "bytes": 838,
+      "sha256": "65e29dd9e164fa8688c6429c17f42fce5d9fc16f69f2f2c97fd1911d4f8c47f7",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TimeZoneExportTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TimezoneInteropOracleTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TimezoneInteropOracleTest.xml",
+      "bytes": 615,
+      "sha256": "f30f633d4e364db0206e9f74f2fac5711e01eb483369516764219102f08cb814",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TimezoneInteropOracleTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TzdbBackportTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TzdbBackportTest.xml",
+      "bytes": 1177,
+      "sha256": "27433d0e886412140760100a9a81b9bf7601a35b27c9ec83391e163799127e34",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.TzdbBackportTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultJsonTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultJsonTest.xml",
+      "bytes": 1256,
+      "sha256": "074cc49f7546d96ec48516b0bbd37fd02e3879fd806384fb1b514a159653b4c8",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultJsonTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultRestoreEpochTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultRestoreEpochTest.xml",
+      "bytes": 843,
+      "sha256": "72be29e7904b81f1eb5644f33aa7a309018efd1554d7898eaeab0bfbc67df74c",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultRestoreEpochTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultTest.xml",
+      "bytes": 3182,
+      "sha256": "219029ca1e2c4a993233e68ab3056c56041daa53d4c5bf0f4bd0c01152e85bd7",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.VaultTest.xml"
+    },
+    {
+      "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.WebViewStartupTest.xml",
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.WebViewStartupTest.xml",
+      "bytes": 668,
+      "sha256": "c78e779f25ea750e343d13837acc17702c0cbc44d34794a17a48b3ce6e1836de",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.WebViewStartupTest.xml"
+    },
+    {
+      "path": "extracted/artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-debug.apk.sha256",
+      "originalPath": "extracted/artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-debug.apk.sha256",
+      "bytes": 126,
+      "sha256": "347e4ec196313b85af331f78bf47e7d210f1932e44a16d9b586d2ec31a9393ce",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-debug.apk.sha256"
+    },
+    {
+      "path": "extracted/artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-instrumentation.apk.sha256",
+      "originalPath": "extracted/artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-instrumentation.apk.sha256",
+      "bytes": 136,
+      "sha256": "a67bc5d95c304fb84e24def46d1d9becceb109235b53b69237ba6dc142df0a7d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-instrumentation.apk.sha256"
+    },
+    {
+      "path": "extracted/artifacts/a3-editor-vectors.json",
+      "originalPath": "extracted/artifacts/a3-editor-vectors.json",
+      "bytes": 35757,
+      "sha256": "e5bf8eaafd0b1266299e82aafad21aa9585a4d3022b215c6efdae0ca5ad21b1d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/a3-editor-vectors.json"
+    },
+    {
+      "path": "extracted/artifacts/apk-verification.txt",
+      "originalPath": "extracted/artifacts/apk-verification.txt",
+      "bytes": 8772,
+      "sha256": "1c57f9363f917d81c586d54f6c68ff69fbe4926df8a549aac692f14d0157ec44",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/apk-verification.txt"
+    },
+    {
+      "path": "extracted/artifacts/candidate.json",
+      "originalPath": "extracted/artifacts/candidate.json",
+      "bytes": 1801,
+      "sha256": "4cf602733ca573d60935fe33d314253cec9095301ce448b9d8ea0113dcdeb09c",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/candidate.json"
+    },
+    {
+      "path": "extracted/artifacts/debug-build.json",
+      "originalPath": "extracted/artifacts/debug-build.json",
+      "bytes": 27026,
+      "sha256": "83022e5f62047ace45d31aa1893e81bf2fc8bb5f3b6a04cf66d49ad46daa36c7",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/debug-build.json"
+    },
+    {
+      "path": "extracted/artifacts/emulator-session.json",
+      "originalPath": "extracted/artifacts/emulator-session.json",
+      "bytes": 63547,
+      "sha256": "5af198764e275d414b35f4a51e5bb25fa3992dce1b6e4b129ec55789d93babbd",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/emulator-session.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/android-test-log.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/android-test-log.txt",
+      "bytes": 138108,
+      "sha256": "f2c1ab64378d3f8f33eb3dc4333f57bbdc9898f0bcc3e37d8140e0f55fc4fe48",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/android-test-log.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/app-exit-info.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/app-exit-info.txt",
+      "bytes": 3678,
+      "sha256": "08fe63b1cfdf6647273f5aece249043cba2771ea16d96e44a8f072c2446af5dd",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/app-exit-info.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-broadcast.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-broadcast.txt",
+      "bytes": 476,
+      "sha256": "a2baa916159f910b78ae7690a8807ef882a98045daab26f435f1d8ce61a0335d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/boot-before-native-tests-broadcast.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-home.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-home.txt",
+      "bytes": 61,
+      "sha256": "51cf72a94a99897ea4cc45cd0e578f1e729eb4ea2bea5f9f9a250be0e59c142d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/boot-before-native-tests-home.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-input.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-input.txt",
+      "bytes": 63898,
+      "sha256": "51d9e0c9eeff9f7c20fb04632307a74852cff4fe7b4ab965fd949ba690c66d3c",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/boot-before-native-tests-input.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-broadcast.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-broadcast.txt",
+      "bytes": 2683,
+      "sha256": "cde37145ffc038bb29313e826f351cd101deca017f3f78b794bd0be87512fc60",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/boot-before-unlock-broadcast.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-home.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-home.txt",
+      "bytes": 61,
+      "sha256": "51cf72a94a99897ea4cc45cd0e578f1e729eb4ea2bea5f9f9a250be0e59c142d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/boot-before-unlock-home.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-input.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-input.txt",
+      "bytes": 63615,
+      "sha256": "402827ee4cf7c3bfe0c1fb6254bfc89c4c80afe9e1a3acf46a5caff3483e66d2",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/boot-before-unlock-input.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/device-runtime.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/device-runtime.txt",
+      "bytes": 23143,
+      "sha256": "f664144e90c74700268313846089933629ebc493756bc768905536982f8e7dcf",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/device-runtime.txt"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/947-16b79c0f-round-1.ics",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/947-16b79c0f-round-1.ics",
+      "bytes": 7271,
+      "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/947-16b79c0f-round-1.ics"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/947-16b79c0f-round-2.ics",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/947-16b79c0f-round-2.ics",
+      "bytes": 7271,
+      "sha256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/947-16b79c0f-round-2.ics"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-diagnostics.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-diagnostics.json",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-diagnostics.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-dom.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-dom.json",
+      "bytes": 1050,
+      "sha256": "705798f296455db756e702d5a21fbfa3c2ec4d3f5591035c7118234ca0d7fb74",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-dom.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-fonts.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-fonts.json",
+      "bytes": 875,
+      "sha256": "2cb6074d001ae206dedcccc03f99a1461ee0afb17d90d8563c22cb32073ad56b",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-fonts.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-import-observation.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-import-observation.json",
+      "bytes": 12441,
+      "sha256": "d7c8d268f6d7300c74a7168b06352fbc8e919c8bb64e891fff824c2825c3409b",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-import-observation.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-input-events.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-input-events.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-input-events.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-native-motion.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-native-motion.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-native-motion.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-navigation-proof.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-navigation-proof.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-navigation-proof.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-receipt.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-receipt.json",
+      "bytes": 3165,
+      "sha256": "512ee99071b7dcd4b091223a3ae3077d823464dce797fad8642c41fc71c2bea7",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-receipt.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-diagnostics.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-diagnostics.json",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-diagnostics.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-dom.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-dom.json",
+      "bytes": 1050,
+      "sha256": "838bfc9cf42aa8423379e0bf9c3bb39625286724eede73e56cbb4d006dd53d57",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-dom.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-fonts.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-fonts.json",
+      "bytes": 875,
+      "sha256": "2cb6074d001ae206dedcccc03f99a1461ee0afb17d90d8563c22cb32073ad56b",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-fonts.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-import-observation.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-import-observation.json",
+      "bytes": 11200,
+      "sha256": "964ac63b07bb9b0d4199b8434981ff790e984ca0ef06294e49a248f653561c56",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-import-observation.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-input-events.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-input-events.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-input-events.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-native-motion.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-native-motion.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-native-motion.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-navigation-proof.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-navigation-proof.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-navigation-proof.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-receipt.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-receipt.json",
+      "bytes": 3003,
+      "sha256": "678a49bebda54378c8ede169a65d378500636e464d55bb4ffc16a04df3802538",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-receipt.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-restore-comparison.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-restore-comparison.json",
+      "bytes": 11888,
+      "sha256": "26b1566bf5e7782215970ea015ec9c11a3370635014e431f10415d429a625029",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-restore-comparison.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-rpc-metrics.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-rpc-metrics.json",
+      "bytes": 48,
+      "sha256": "f36ed999d35989a4df3109f412c82a6464aa23ac6287343fb05cfdb39604a08a",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-rpc-metrics.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport.json",
+      "bytes": 1172,
+      "sha256": "9343effd1f1f5e37dc44556b90197f2fa6589d9936ed9e2ff5bfce446ba57203",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-diagnostics.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-diagnostics.json",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-diagnostics.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-dom.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-dom.json",
+      "bytes": 1050,
+      "sha256": "359688fb742ab3428ea6446211323b51a9f629a8a8236e96302f25971aae99b0",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-dom.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-fonts.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-fonts.json",
+      "bytes": 875,
+      "sha256": "2cb6074d001ae206dedcccc03f99a1461ee0afb17d90d8563c22cb32073ad56b",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-fonts.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-import-observation.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-import-observation.json",
+      "bytes": 11202,
+      "sha256": "65089b938237c63bf46656b181f20850bd02e91a0217944db2fb7ddcf80e9f78",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-import-observation.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-input-events.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-input-events.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-input-events.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-native-motion.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-native-motion.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-native-motion.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-navigation-proof.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-navigation-proof.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-navigation-proof.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-receipt.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-receipt.json",
+      "bytes": 3503,
+      "sha256": "5b9fd8634661dfd9750b71737f21ff0c2847bfe040075180a34f30bc8f24ffcd",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-receipt.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-restore-comparison.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-restore-comparison.json",
+      "bytes": 11888,
+      "sha256": "abf878c80fb1d268ef902ed8f46ac891eda36fb3c692f8ea29bd9a12d6b2f7ba",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-restore-comparison.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-rpc-metrics.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-rpc-metrics.json",
+      "bytes": 48,
+      "sha256": "6770a8297c3cf54f735cbf8062d8238344953e3bf302112f92eb55a75fe9ee27",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-rpc-metrics.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat.json",
+      "bytes": 1323,
+      "sha256": "c2b5ba2fa093fbc26289deb25e74ee8390ac2ded52c79962fcfe2912ab53d37d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-restore-comparison.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-restore-comparison.json",
+      "bytes": 11618,
+      "sha256": "1fd2593c15636154185a90d6a83c08b14cb89c92a41e946edfad6d22198f33e0",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-restore-comparison.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-rpc-metrics.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-rpc-metrics.json",
+      "bytes": 48,
+      "sha256": "e58638e7e3fe9767ee0e38373f453eaeb7a9b2af9a1a777c195f904f0d580052",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-rpc-metrics.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files.json",
+      "bytes": 1342,
+      "sha256": "20b09f82391022593e881322269cf09d654296f1dc09d12b135acd94666f9dd5",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-diagnostics.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-diagnostics.json",
+      "bytes": 92,
+      "sha256": "745d5066c306dc0a30d753825bbb55648ca8a9a193bbbf5af6805184cdd013fb",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-diagnostics.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-dom.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-dom.json",
+      "bytes": 588,
+      "sha256": "037efc65abbbe24c8aca786c823e6a73d20d04e9037b87b335056f3b7da44afa",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-dom.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-fonts.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-fonts.json",
+      "bytes": 875,
+      "sha256": "2cb6074d001ae206dedcccc03f99a1461ee0afb17d90d8563c22cb32073ad56b",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-fonts.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-input-events.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-input-events.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-input-events.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-native-motion.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-native-motion.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-native-motion.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-navigation-proof.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-navigation-proof.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-navigation-proof.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-rpc-metrics.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-rpc-metrics.json",
+      "bytes": 49,
+      "sha256": "f9640f810a24a5280e8ea625a4eb56d2f43267568ddd1d397f118744525f6609",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files-rpc-metrics.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files.json",
+      "bytes": 1207,
+      "sha256": "35b1adf1b8d938bae61be685d38e22b995e57375a6feed660acaa367dad2c642",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-merge-observation.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-merge-observation.json",
+      "bytes": 362,
+      "sha256": "606419f21c50165d509427e39010569781486f940a4566bf2a69612b1004be37",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-merge-observation.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/native-947-16b79c0f.ics",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/native-947-16b79c0f.ics",
+      "bytes": 7014,
+      "sha256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/native-947-16b79c0f.ics"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files-reimport.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files-reimport.json",
+      "bytes": 686,
+      "sha256": "0064053ed9ad7ab2cfc16c87797ff612068b2e3970515c4e27d53370325e29af",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files-reimport.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files-repeat.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files-repeat.json",
+      "bytes": 839,
+      "sha256": "44ebd4a849e49f03c13fcf6ac75ab2015485078941b1a9d556a4a88cf7da68ca",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files-repeat.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files.json",
+      "bytes": 865,
+      "sha256": "8e9cde43a0ad62ca1fe3fea3ae84179da332c040153b9b055b384655d1addb33",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-detached-files.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-files.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-files.json",
+      "bytes": 793,
+      "sha256": "d2619db3e0cd5b25bb5c8e250b783527f316cad3778e63db71d8d74953a9a81b",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/native-evidence/legacy/progress-calendar-files.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/owner-final.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/owner-final.json",
+      "bytes": 63547,
+      "sha256": "5af198764e275d414b35f4a51e5bb25fa3992dce1b6e4b129ec55789d93babbd",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/owner-final.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/sdk-versions.json",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/sdk-versions.json",
+      "bytes": 1245,
+      "sha256": "3f09f163350a1ca81ddafb0ddd5a8429ed67b4a60589b5c14c5ab7ac6cd0ffa9",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/sdk-versions.json"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/session-1797079755576849544.log",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/session-1797079755576849544.log",
+      "bytes": 9989,
+      "sha256": "3c2a83382a09908d57fa3a033f9dfa9b54a2fedd7b98a498b8695f5048fb6f4f",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/session-1797079755576849544.log"
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/webview-runtime.txt",
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/webview-runtime.txt",
+      "bytes": 884,
+      "sha256": "a4db1fcf6c6c43a9920d167d38ec1fc0821b92f79aa64afcdff2b742306deac3",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/native-evidence/20261212T124914/webview-runtime.txt"
+    },
+    {
+      "path": "extracted/artifacts/projection.json",
+      "originalPath": "extracted/artifacts/projection.json",
+      "bytes": 96365,
+      "sha256": "91b6eb592973c929178bdd87340efbc8b9ee42faf9a31a5aa33368caa48b19ec",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/projection.json"
+    },
+    {
+      "path": "extracted/artifacts/source-checkout.json",
+      "originalPath": "extracted/artifacts/source-checkout.json",
+      "bytes": 174192,
+      "sha256": "5cd7b7fbe0d5a78945594fb8f143ac228762d66dd90f45d7aebe23e018b32efc",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/source-checkout.json"
+    },
+    {
+      "path": "extracted/artifacts/sources.json",
+      "originalPath": "extracted/artifacts/sources.json",
+      "bytes": 175017,
+      "sha256": "84c82e86bd22b9e833aa4e9602da073eccf572cb3518541d7875e10a35740a4d",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/sources.json"
+    },
+    {
+      "path": "extracted/artifacts/web-test-proof.json",
+      "originalPath": "extracted/artifacts/web-test-proof.json",
+      "bytes": 203,
+      "sha256": "b29687badadb3f4ce1b62064824012b96cbd12c1bf709812b8558f5e2bfc573c",
+      "byteIdenticalToOriginal": true,
+      "category": "raw-ci-artifact",
+      "artifactEntry": "artifacts/web-test-proof.json"
+    },
+    {
+      "path": "job-150636060868.log",
+      "originalPath": "job-150636060868.log",
+      "bytes": 421660,
+      "sha256": "022d47c2af8998a7d26e783bde7966d69de1d1d32019fa4f7dbdc64ce2f16087",
+      "byteIdenticalToOriginal": true,
+      "category": "original-job-log"
+    },
+    {
+      "path": "jobs-final.json",
+      "originalPath": "jobs-final.json",
+      "bytes": 3849,
+      "sha256": "e7eac1f1e3f4c23664e7ea2f81ed416a502a942ed3a3ff3632b6d31fca1a5163",
+      "byteIdenticalToOriginal": true,
+      "category": "github-metadata"
+    },
+    {
+      "path": "jobs-initial.json",
+      "originalPath": "jobs-initial.json",
+      "bytes": 3613,
+      "sha256": "babe585fd8f9592dfe275757dbfdac94fc08d703b671bcadd7409bacfde888dc",
+      "byteIdenticalToOriginal": true,
+      "category": "github-metadata"
+    },
+    {
+      "path": "run-metadata-final.json",
+      "originalPath": "run-metadata-final.json",
+      "bytes": 14543,
+      "sha256": "0cc29b1a1f64c6d2a50b91bdb2d2dad834d21e69c7d28114a7bc759a8d4f4b28",
+      "byteIdenticalToOriginal": true,
+      "category": "github-metadata"
+    },
+    {
+      "path": "run-metadata-initial.json",
+      "originalPath": "run-metadata-initial.json",
+      "bytes": 14540,
+      "sha256": "597e2f2617f99fe1287b8b1206eb5d48fd500c537dc0e48c89c8292951b72ad7",
+      "byteIdenticalToOriginal": true,
+      "category": "github-metadata"
+    }
+  ],
+  "derivedCopyCount": 4,
+  "derivedCopyBytes": 75720,
+  "derivedCopies": [
+    {
+      "path": "evidence-summary.json",
+      "originalPath": "evidence-summary.json",
+      "bytes": 29751,
+      "sha256": "cc4c44cf04d2c3f26fb80b031d8ddb2be830323192d4b814fa4df6fd615db978",
+      "byteIdenticalToOriginal": true,
+      "category": "derived-audit-copy"
+    },
+    {
+      "path": "extracted-files-sha256.json",
+      "originalPath": "extracted-files-sha256.json",
+      "bytes": 30471,
+      "sha256": "7408576da64944c5f15cde41d9d8ed17016741013acb1d5517d3ba6a97923d76",
+      "byteIdenticalToOriginal": true,
+      "category": "derived-audit-copy"
+    },
+    {
+      "path": "independent-roundtrip-review.json",
+      "originalPath": "independent-roundtrip-review.json",
+      "bytes": 6792,
+      "sha256": "51fe8e82d971583bff2c93e87c578a2ac44f41fa7ea45a2de74b6f4f5721b4b3",
+      "byteIdenticalToOriginal": true,
+      "category": "derived-audit-copy"
+    },
+    {
+      "path": "monitoring-status.json",
+      "originalPath": "monitoring-status.json",
+      "bytes": 8706,
+      "sha256": "ece0fa6429722aa8487002b6626fa3388b1d65f7a439f450f3149994ab7cb299",
+      "byteIdenticalToOriginal": true,
+      "category": "derived-audit-copy"
+    }
+  ],
+  "derivedLocalFiles": [
+    {
+      "path": "README.md",
+      "bytes": 22485,
+      "sha256": "0129451e7cc77a32628b62d343579254a9a7d8492559f32b299e7d919be76382",
+      "category": "adapted-report",
+      "derivedFromOriginalPath": "REPORT.md",
+      "originalBytes": 13454,
+      "originalSHA256": "a3a9b7f91288d661e251a4774d78491770dfc15e0eba20df26844bf6fb6d0cd0",
+      "byteIdenticalToOriginal": false,
+      "changes": "Relative links, truthful curated inventory and exclusions, Run 8/9/10 history, Issue 1075 boundary, source-integration and prior-desktop links."
+    }
+  ],
+  "excludedOriginalFiles": [
+    {
+      "originalPath": "947-run10-android-files-proof.zip",
+      "bytes": 15736385,
+      "sha256": "4fcdaf2691e54ff896afd62d05d57715f40fd601e75a11d475c7f97f835b73eb",
+      "presentInCuratedFolder": false,
+      "reason": "Original ZIP retained in Actions",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    },
+    {
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/binary/output-events.bin",
+      "bytes": 94,
+      "sha256": "cf834876d9a1ca278e78691a47a1f5013153f7cc9665e2c9ce6e62fb53c980e9",
+      "presentInCuratedFolder": false,
+      "reason": "Binary artifact excluded from Git evidence",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    },
+    {
+      "originalPath": "extracted/app/build/test-results/testDebugUnitTest/binary/results-generic.bin",
+      "bytes": 75685,
+      "sha256": "e70780f1c71ac45ecc854f15c4c602f2cb428f95574551f080e626a0a240f789",
+      "presentInCuratedFolder": false,
+      "reason": "Binary artifact excluded from Git evidence",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    },
+    {
+      "originalPath": "extracted/artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-debug.apk",
+      "bytes": 13047564,
+      "sha256": "f97a77d58dc0765399bfbaeae3454c131d286f20d1705545d1ade9e7126f4dea",
+      "presentInCuratedFolder": false,
+      "reason": "Binary artifact excluded from Git evidence",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    },
+    {
+      "originalPath": "extracted/artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-instrumentation.apk",
+      "bytes": 347185,
+      "sha256": "7e4a11aea3a7403ff34f6768b05bd15909fd422ec529d3f45909c17f1a90f201",
+      "presentInCuratedFolder": false,
+      "reason": "Binary artifact excluded from Git evidence",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    },
+    {
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport.png",
+      "bytes": 551578,
+      "sha256": "7946185b3c3f8a7010e95b364d4a05468326f67e9d27f60846690dd152de418f",
+      "presentInCuratedFolder": false,
+      "reason": "Binary artifact excluded from Git evidence",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    },
+    {
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat.png",
+      "bytes": 551383,
+      "sha256": "7abd37d4ce52483f2c318e3f2f4f28c50f6fe051d22d1143159d5a701a3e4b68",
+      "presentInCuratedFolder": false,
+      "reason": "Binary artifact excluded from Git evidence",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    },
+    {
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files.png",
+      "bytes": 551571,
+      "sha256": "2594b7b7b1a6fb599aa4efd5f9138201710d9b471666b4625d4b08dda3929e00",
+      "presentInCuratedFolder": false,
+      "reason": "Binary artifact excluded from Git evidence",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    },
+    {
+      "originalPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files.png",
+      "bytes": 566121,
+      "sha256": "f36a0391f7f65e6a7e66f0a448ea464b648d2af627599aadb1161b2c7fc16fb8",
+      "presentInCuratedFolder": false,
+      "reason": "Binary artifact excluded from Git evidence",
+      "sourceURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340/artifacts/16618046531"
+    }
+  ],
+  "separatelyMaintainedPaths": [
+    "integration-binding.json",
+    "prior-desktop/"
+  ],
+  "manifestPath": "curated-files.json",
+  "manifestSelfNotHashed": true,
+  "curationFileCountIncludingManifest": 137,
+  "functionalTestsExecutedForCuration": 0,
+  "newWorkflowDispatches": 0,
+  "scope": "Synthetic CI evidence and source/proof metadata. Original APK, ZIP, PNG and JUnit binary files are not included."
+}
