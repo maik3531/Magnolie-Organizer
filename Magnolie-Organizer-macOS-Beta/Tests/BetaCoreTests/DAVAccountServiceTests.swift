@@ -2975,6 +2975,152 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
+    private actor LiveNextcloudMetadata: BoundedHTTPTransport {
+        private let upstream = URLSessionBoundedTransport()
+        private var completed: [(String, Int)] = []
+
+        func send(_ request: BoundedHTTPRequest) async throws -> BoundedHTTPResponse {
+            let response = try await upstream.send(request)
+            completed.append((request.method, response.status))
+            return response
+        }
+
+        func statuses(for method: String) -> [Int] {
+            completed.filter { $0.0 == method }.map { $0.1 }
+        }
+    }
+
+    private actor LiveNextcloudPartWriter: DAVGenericFileUploadTransport {
+        private let upstream = URLSessionDAVGenericFileUploadTransport()
+        private var interruptBeforeSecondPart = true
+        private var sent: [String] = []
+
+        func put(_ request: URLRequest, body: DAVOriginalUploadBody) async throws -> BoundedHTTPResponse {
+            let part = try XCTUnwrap(request.url?.lastPathComponent)
+            if part == "00002" && interruptBeforeSecondPart {
+                interruptBeforeSecondPart = false
+                throw DAVError.timeout
+            }
+            let response = try await upstream.put(request, body: body)
+            XCTAssertEqual(response.status, 201)
+            sent.append(part)
+            return response
+        }
+
+        func sentParts() -> [String] { sent }
+    }
+
+    func testLiveNextcloudTLSResumesAndReplacesDeletesAndReaddsOriginals() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard env["MAGNOLIE_RUN_NEXTCLOUD_TLS"] == "1" else { throw XCTSkip("No explicitly enabled Nextcloud TLS fixture") }
+        let server = try XCTUnwrap(env["MAGNOLIE_NEXTCLOUD_TEST_BASE"])
+        let user = try XCTUnwrap(env["MAGNOLIE_NEXTCLOUD_TEST_USER"])
+        let password = try XCTUnwrap(env["MAGNOLIE_NEXTCLOUD_TEST_PASSWORD"])
+        let testFolder = try XCTUnwrap(env["MAGNOLIE_NEXTCLOUD_TEST_FOLDER"])
+        let prefix = "magnolie-native-"
+        guard testFolder.hasPrefix(prefix), UUID(uuidString: String(testFolder.dropFirst(prefix.count))) != nil else {
+            throw DAVError.resourceScopeRejected
+        }
+
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let names = DAVFileUploadNameStore(operations: operations, service: "test.names." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: server, benutzer: user)
+        configuration.value = config
+        try credentials.write(password, for: config.identity)
+        let metadata = LiveNextcloudMetadata()
+        let writer = LiveNextcloudPartWriter()
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: metadata)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let source = try localFolderFixture()
+        let profile = try localFolderFixture()
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder([testFolder], direction: .videoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+        let allowed = try await service.setFileFolderApplyDeletions(true, direction: .videoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        let activeEditor = try XCTUnwrap(allowed.revision)
+        let authority = DAVFileFolderAuthority(direction: .videoUpload, accountRevision: revision, folderRevision: activeEditor,
+            bookSession: ticket)
+        let selection = DAVFileUploadSelection(folder: try XCTUnwrap(allowed.localFolder), grantID: try XCTUnwrap(allowed.grantID),
+            authority: authority, remote: [testFolder])
+        let fileName = "original-" + UUID().uuidString.lowercased() + ".mp4"
+        let file = source.appendingPathComponent(fileName)
+        let bytes = Data(repeating: 0x9a, count: Int(DAVNextcloudFileUploadIntent.chunkBytes)) + Data((0..<123).map { UInt8($0) })
+        var edited = bytes
+        edited[edited.count - 1] = 0xff
+
+        func original() async throws -> DAVFileUploadOriginal {
+            let listed = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision,
+                expectedFolderRevision: activeEditor, bookSession: ticket, folders: folders)
+            return try XCTUnwrap(listed.first { $0.name == fileName })
+        }
+        func upload(_ candidate: DAVFileUploadOriginal) async throws -> DAVFileOriginalJobResult {
+            try await service.publishNextcloudFileUploadOriginal(candidate, direction: .videoUpload, expectedRevision: revision,
+                expectedFolderRevision: activeEditor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                names: names, keys: keys, writer: writer)
+        }
+        func acknowledged(_ candidate: DAVFileUploadOriginal, bytes data: Data) throws -> DAVAcknowledgedFileUpload {
+            let reservation = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                selection: selection, original: candidate, allowCreate: false)
+            let evidence = try XCTUnwrap(names.acknowledged(matching: reservation))
+            let sha = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            XCTAssertEqual(evidence.bytes, Int64(data.count))
+            XCTAssertEqual(evidence.sha256, sha)
+            return evidence
+        }
+
+        try AtomicStore.write(bytes, to: file)
+        let first = try await original()
+        do {
+            _ = try await upload(first)
+            XCTFail("The interrupted attempt completed before its second part")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        let interrupted = await writer.sentParts()
+        XCTAssertEqual(interrupted, ["00001"])
+        let resumed = try await upload(first)
+        XCTAssertEqual(resumed, .published)
+        let resumedParts = await writer.sentParts()
+        XCTAssertEqual(resumedParts, ["00001", "00002"])
+        let firstProof = try acknowledged(first, bytes: bytes)
+
+        try AtomicStore.write(edited, to: file)
+        let replacement = try await original()
+        let replaced = try await upload(replacement)
+        XCTAssertEqual(replaced, .published)
+        let replacementProof = try acknowledged(replacement, bytes: edited)
+        XCTAssertNotEqual(replacementProof.stageID, firstProof.stageID)
+
+        try FileManager.default.removeItem(at: file)
+        let deleted = try await service.deletePublishedNextcloudFileUploadOriginal(named: fileName, expectedStageID: replacementProof.stageID,
+            direction: .videoUpload, expectedRevision: revision, expectedFolderRevision: activeEditor, bookSession: ticket, folders: folders,
+            profileDirectory: profile, names: names)
+        XCTAssertEqual(deleted, .confirmed)
+
+        try AtomicStore.write(bytes, to: file)
+        let fresh = try await original()
+        let readded = try await upload(fresh)
+        XCTAssertEqual(readded, .published)
+        let freshProof = try acknowledged(fresh, bytes: bytes)
+        XCTAssertEqual(Set([firstProof.stageID, replacementProof.stageID, freshProof.stageID]).count, 3)
+        let collections = await metadata.statuses(for: "MKCOL")
+        let moves = await metadata.statuses(for: "MOVE")
+        let deletions = await metadata.statuses(for: "DELETE")
+        let parts = await writer.sentParts()
+        XCTAssertEqual(collections, [201, 201, 201])
+        XCTAssertEqual(moves, [201, 201, 201, 204, 201, 201])
+        XCTAssertEqual(deletions, [204])
+        XCTAssertEqual(parts, ["00001", "00002", "00001", "00002", "00001", "00002"])
+        print("Native Nextcloud TLS original: \(freshProof.bytes) bytes, SHA-256 \(freshProof.sha256); resumed only 00002; real MOVE \(moves), DELETE \(deletions)")
+    }
+
     func testNativeGenericUploadJobDoesNotRepeatUnansweredPUTOrMOVE() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
