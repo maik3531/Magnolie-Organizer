@@ -440,6 +440,22 @@ public final class DAVClient {
         guard response.status == 404 else { throw DAVError.conflict(status: 412) }
     }
 
+    func requireGenericFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws {
+        guard accountType == .genericDAV, OpaqueUTF8Identity(previous.finalURL) == OpaqueUTF8Identity(intent.final.absoluteString),
+              try sameOriginURL(intent.final.absoluteString) == intent.final else { throw DAVError.resourceScopeRejected }
+        // A tag which cannot be represented in a tagged DAV If list cannot
+        // authorize a later replacement, even if ordinary HEAD accepts it.
+        guard Self.strongFileTag(previous.strongETag) != nil,
+              previous.strongETag.utf8.allSatisfy({ $0 <= 0x7e && $0 != 0x5b && $0 != 0x5d }) else { throw DAVError.missingETag }
+        let (head, _) = try await request("HEAD", url: intent.final,
+            headers: ["Accept-Encoding": "identity", "If-Match": previous.strongETag],
+            limit: 1, expected: [200, 404], allowRedirect: false)
+        guard head.status == 200, let tag = Self.strongFileTag(head.headers["etag"]),
+              OpaqueUTF8Identity(tag) == OpaqueUTF8Identity(previous.strongETag) else { throw DAVError.conflict(status: 412) }
+        guard head.body.isEmpty else { throw DAVError.invalidResponse }
+        try Self.checkOriginalFileResponse(head, status: 200, length: previous.bytes, range: nil, tag: tag, requireLength: true)
+    }
+
     func genericFileUploadRequest(_ intent: DAVGenericFileUploadIntent, bytes: Int64) throws -> URLRequest {
         guard accountType == .genericDAV, bytes >= 0, try sameOriginURL(intent.stage.absoluteString) == intent.stage else {
             throw DAVError.resourceScopeRejected
