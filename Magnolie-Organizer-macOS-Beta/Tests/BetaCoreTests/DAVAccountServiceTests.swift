@@ -820,6 +820,12 @@ final class DAVAccountServiceTests: XCTestCase {
         let scope = try DAVFileOriginalStageScope(profile: "fixture", grant: grant, direction: .photoDownload, original: original)
         let wrong = try DAVFileOriginalStageScope(profile: "fixture", grant: UUID(), direction: .photoDownload, original: original)
         let profile = try localFolderFixture()
+        let alias = try localFolderFixture().appendingPathComponent("profile-alias", isDirectory: true)
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: profile)
+        XCTAssertThrowsError(try DAVFileOriginalStage(profileDirectory: alias, id: id, scope: scope, create: true, keys: keys)) {
+            XCTAssertEqual($0 as? DAVFileOriginalStageError, .unsafeStorage)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: profile.appendingPathComponent("DAVOriginal-" + id.uuidString).path))
         var writer: DAVFileOriginalStage? = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: true, keys: keys)
         try XCTUnwrap(writer).append(first)
         try XCTUnwrap(writer).append(suffix)

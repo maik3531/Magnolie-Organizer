@@ -58,16 +58,22 @@ internal final class DAVFileOriginalStage {
          keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) throws {
         self.scope = scope
         newWriter = create
-        guard profileDirectory.isFileURL else { throw DAVFileOriginalStageError.unsafeStorage }
-        let profile = profileDirectory.standardizedFileURL
-        let profileFD = open(profile.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
+        // Foundation standardization can turn /private/var into the /var
+        // symlink. Preserve the native path before the kernel checks it.
+        let profilePath = profileDirectory.path
+        guard profileDirectory.isFileURL, profilePath.hasPrefix("/"), !profilePath.contains("\0"), !profilePath.contains("//"),
+              profileDirectory.host.map({ $0.isEmpty || $0.lowercased() == "localhost" }) ?? true,
+              !profilePath.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) else {
+            throw DAVFileOriginalStageError.unsafeStorage
+        }
+        let profileFD = open(profilePath, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
         guard profileFD >= 0 else { throw DAVFileOriginalStageError.unsafeStorage }
         defer { close(profileFD) }
         var profileInfo = stat()
         guard fstat(profileFD, &profileInfo) == 0, Self.privateDirectory(profileInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
 
         let name = "DAVOriginal-" + id.uuidString
-        folder = profile.appendingPathComponent(name, isDirectory: true)
+        folder = profileDirectory.appendingPathComponent(name, isDirectory: true)
         if create {
             guard mkdirat(profileFD, name, mode_t(0o700)) == 0 else { throw DAVFileOriginalStageError.held }
             guard fsync(profileFD) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
@@ -86,7 +92,7 @@ internal final class DAVFileOriginalStage {
         guard fstat(lease, &lockInfo) == 0, Self.privateFile(lockInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
         guard flock(lease, LOCK_EX | LOCK_NB) == 0 else { throw DAVFileOriginalStageError.busy }
         guard !create || fsync(directory) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
-        let stageIdentity = OpaqueUTF8Identity(parts: ["Magnolie-file-DAV-original-stage-v1", profile.path, id.uuidString]).bytes
+        let stageIdentity = OpaqueUTF8Identity(parts: ["Magnolie-file-DAV-original-stage-v1", profilePath, id.uuidString]).bytes
         let namespace = Self.hex(SHA256.hash(data: stageIdentity))
         key = try keys.load(namespace: namespace, allowCreate: create)
         domain = stageIdentity + key.id + Data(SHA256.hash(data: scope.identity))
