@@ -1,4 +1,4 @@
-name: Review 785 archive host integration on current main
+name: Review 785 native archive integration on current main
 
 on:
   push:
@@ -8,65 +8,74 @@ permissions:
   contents: read
 
 concurrency:
-  group: review-785-main-host-${{ github.ref }}
+  group: review-785-main-native-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  python:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           fetch-depth: 2
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.12'
-      - name: Bind integrated source and check its diff
+      - name: Bind integrated source and actual runner architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
+          test "$(uname -m)" = "$EXPECTED_ARCH"
           git rev-parse HEAD
           git rev-parse HEAD:Magnolie-Organizer-macOS-Beta
           git diff --check HEAD^
-      - name: Archive readers against actual desktop closure and fixtures
+          swift --version
+      - name: Native archive tests from integrated product sources
+        working-directory: Magnolie-Organizer-macOS-Beta
         run: |
           set -euo pipefail
-          python3 -B - <<'PY'
-          import importlib.util
+          swift test -j 2 --filter Archive 2>&1 | tee "$RUNNER_TEMP/archive.log"
+          python3 - <<'PY'
+          import os
           import pathlib
-          import unittest
-          root = pathlib.Path('Magnolie-Organizer-macOS-Beta')
-          assert (root / 'tools/project_import_helper.py').is_file()
-          for fixture in (
-              'magnolie-organizer-windows/tests/fixtures/linux-ordinal.magnolie',
-              'magnolie-organizer/pruefungen/fixtures/windows-ordinal.magnolie',
-          ):
-              assert pathlib.Path(fixture).is_file(), fixture
-          suite = unittest.TestSuite()
-          for name in ('test_archive_payload', 'test_archive_exact_book'):
-              spec = importlib.util.spec_from_file_location(name, root / 'tests' / (name + '.py'))
-              module = importlib.util.module_from_spec(spec)
-              spec.loader.exec_module(module)
-              suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
-          assert suite.countTestCases() == 22, suite.countTestCases()
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          assert result.testsRun == 22 and result.wasSuccessful() and not result.skipped
-          print('22 archive reader tests passed; no failures or skips.')
+          import re
+          text = (pathlib.Path(os.environ['RUNNER_TEMP']) / 'archive.log').read_text()
+          tests = re.findall(r"Test Case '-\[([^\]]+)\]' (passed|failed|skipped) \(", text)
+          assert len(tests) == 25 and len({name for name, _ in tests}) == 25, tests
+          assert all(status == 'passed' for _, status in tests), tests
+          assert 'Executed 25 tests, with 0 failures (0 unexpected)' in text
+          print('25 native archive cases passed; no failures or skips. No review-only diagnosis appended.')
           PY
-
-      - name: Prepare explicit helper dependencies
+      - name: Adjacent import, document, recovery and epoch guards
+        working-directory: Magnolie-Organizer-macOS-Beta
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends gettext
-          python3 -m pip install --disable-pip-version-check cryptography==46.0.3
-          python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
-      - name: Existing isolated helper and projection regressions
-        run: |
-          set -euo pipefail
-          python3 -B Magnolie-Organizer-macOS-Beta/tests/test_import_helper.py
-      - name: Both new archive formats through isolated helper stdio
-        run: |
-          set -euo pipefail
-          python3 -B tools/review_785_archive_stdio.py --repo-root "$PWD" --output "$RUNNER_TEMP/archive-stdio.json"
+          # The projected-save UI method needs an independent JS projection fixture.
+          # It is outside this source-integration gate; the other nine DocumentOpaqueIdentity cases run.
+          archive_adjacent_filter='FileImportProtocolTests|NativeBookRestoreTests|OrdinarySaveEpochPolicyTests|DAVBookRestoreTests'
+          archive_adjacent_filter+='|DocumentOpaqueIdentityTests[./]test(FixtureHasDifferentUTF8DespiteSwiftCanonicalEquality|TrueDecodedDuplicateKeysRemainInvalid|DistinctEquivalentKeysRemainBlockedBeforeTheLossyBridge|NoncollidingUnicodeKeysRoundtripWithOriginalUTF8|NoLossDistinguishesFieldReplacementAtEveryDepth|NoLossDistinguishesRecordReplacement|DifferentOpaqueRecordIDsCanCoexistAndReorderWithoutFalseRecovery|LexicalReplacementCreatesExactRecoveryBeforeDiskCommitAndReopen|UnsupportedUnicodePairCannotChangeAnExistingProfile)'
+          archive_adjacent_filter+='|CoreTests[./]test(DesktopEncryptionInteropAndTampering|EncryptedRecoveryRetainsEnvelopeWithoutPlaintextShadow)'
+          swift test --skip-build --filter "$archive_adjacent_filter" \
+            2>&1 | tee "$RUNNER_TEMP/adjacent.log"
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          text = (pathlib.Path(os.environ['RUNNER_TEMP']) / 'adjacent.log').read_text()
+          tests = re.findall(r"Test Case '-\[([^\]]+)\]' (passed|failed|skipped) \(", text)
+          assert len(tests) == 48 and len({name for name, _ in tests}) == 48, tests
+          assert all(status == 'passed' for _, status in tests), tests
+          assert 'Executed 48 tests, with 0 failures (0 unexpected)' in text
+          assert not any('testActualProjectedSaveRemainsGuardedAtNativeBoundary' in name for name, _ in tests)
+          print('48 selected adjacent cases passed; no failures or runtime skips.')
+          print('One DAVBookRestore case overlaps the Archive filter: 72 unique native cases total.')
+          PY
