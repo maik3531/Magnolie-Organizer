@@ -646,17 +646,135 @@ def project(snapshot, target):
     matching = [value for value in regional_candidates if value in text]
     if len(matching) != 1:
         raise ValueError("Canonical UI anchor changed; review the regional projection.")
-    text = replace_once(text, matching[0], '''    const speichern = knopf(_("Save"), "", () => {
-      if (!Bruecke.vorhanden || speichern.disabled) return;
-      speichern.disabled = true;
+    # Reserve the regional operation across modal rebuilds and the native ACK.
+    text = replace_once(text, "  function baueSeiteRegional(wurzel) {", '''  let macRegionalPending = null;
+  function macRegionalWaitForReply(beenden = false, saveRequested = false) {
+    const operation = macRegionalPending;
+    if (!operation?.sent) return false;
+    operation.resumeSave ||= saveRequested || beenden || beendenGewuenscht ||
+      wartenderSpeicherText !== null || wartendeSpeicherAktionen.length > 0 || speicherTimer !== null;
+    if (beenden) beendenGewuenscht = true;
+    clearTimeout(speicherTimer); speicherTimer = null;
+    setzeSpeicherStatus(_("Saving …"), false);
+    return true;
+  }
+  function macRegionalRelease(operation) {
+    if (macRegionalPending !== operation) return;
+    macRegionalPending = null;
+    const button = document.getElementById("regional-speichern");
+    if (button) button.disabled = !Bruecke.vorhanden || gesperrt;
+  }
+  function baueSeiteRegional(wurzel) {
+    if (macRegionalPending && !macRegionalPending.sent &&
+        (macRegionalPending.book !== DATEN || gesperrt)) macRegionalRelease(macRegionalPending);''')
+    # A missing regional receipt also fences ordinary saves and close-ready:
+    # Swift may already have committed a zone the renderer has not learned yet.
+    # Keep edits in the current model, then serialize them again after the reply.
+    text = replace_once(text, "  function speichereJetzt(beenden = false) {", '''  function speichereJetzt(beenden = false) {
+    if (macRegionalWaitForReply(beenden, true)) {
+      if (initialisiert && antwortErhalten && !gesperrt && DATEN === macRegionalPending.book) {
+        try { sichereNotizSnapshot(); }
+        catch (error) { speicherFehlgeschlagen(String(error || "")); }
+        clearTimeout(speicherTimer); speicherTimer = null;
+      }
+      return;
+    }''')
+    text = replace_once(text, "  function pumpeSpeichern() {", '''  function pumpeSpeichern() {
+    if (macRegionalWaitForReply()) return;''')
+    text = replace_once(text, '''        if (laufenderSpeicher || wartenderSpeicherText !== null || speicherTimer !== null) {
+          wartendeSpeicherAktionen.unshift(...aktionen.slice(index));''',
+                        '''        if (macRegionalPending?.sent || laufenderSpeicher || wartenderSpeicherText !== null || speicherTimer !== null) {
+          wartendeSpeicherAktionen.unshift(...aktionen.slice(index));''')
+    text = replace_once(text, '''    if (beendenGewuenscht && Bruecke.vorhanden && !laufenderSpeicher && wartenderSpeicherText === null) {
+      Bruecke.sende({ cmd: "beenden_bereit" });''',
+                        '''    if (macRegionalWaitForReply()) return;
+    if (beendenGewuenscht && Bruecke.vorhanden && !laufenderSpeicher && wartenderSpeicherText === null) {
+      Bruecke.sende({ cmd: "beenden_bereit" });''')
+    text = replace_once(text, matching[0], '''    const speichern = knopf(_("Save"), "", async () => {
+      if (!Bruecke.vorhanden || speichern.disabled || macRegionalPending || gesperrt) return;
       const regional = { language: sprache.value, formatLocale: format.value.trim(),
         hourCycle: stunden.value, firstDayOfWeek: wochenanfang.value, weekRule: "iso",
         temperatureUnit: temperatur.value, timeZone: zone.value.trim(),
         homeCountry: isoLand(heimatland.value, "DE") };
-      nachDauerhaftemSpeichern(() => {
-        if (!Bruecke.sende({ cmd: "regional_einstellungen", regional })) speichern.disabled = false;
-      }, () => { speichern.disabled = false; });
+      const operation = { book: DATEN, sent: false, requestId: crypto.randomUUID(), regional };
+      macRegionalPending = operation;
+      speichern.disabled = true;
+      const failure = () => {
+        if (macRegionalPending !== operation || operation.sent) return;
+        macRegionalRelease(operation);
+        zettel(_("The regional settings could not be saved."));
+      };
+      const dispatch = () => {
+        if (macRegionalPending !== operation) return;
+        if (DATEN !== operation.book || gesperrt) {
+          macRegionalRelease(operation);
+          return;
+        }
+        operation.sent = true;
+        try {
+          if (!Bruecke.sende({ cmd: "regional_einstellungen", requestId: operation.requestId, regional })) {
+            operation.sent = false;
+            failure();
+          }
+        } catch {
+          operation.sent = false;
+          failure();
+        }
+      };
+      if (regional.timeZone !== DATEN.einstellungen.regional.timeZone) {
+        try {
+          await mitGeschlossenenEinstellungen(async () => {
+            await sichereZeitzonenVerankerung(new AbortController().signal);
+            dispatch();
+          });
+        } catch { failure(); }
+        return;
+      }
+      nachDauerhaftemSpeichern(dispatch, failure);
     });''')
+    text = replace_once(text, '''    speichern.id = "regional-speichern";
+    if (!Bruecke.vorhanden) speichern.disabled = true;''',
+                        '''    speichern.id = "regional-speichern";
+    if (!Bruecke.vorhanden || macRegionalPending || gesperrt) speichern.disabled = true;''')
+    text = replace_once(text, '''    regionalErgebnis(nutzlast) {
+      if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "regionalErgebnis"); return; }
+      nutzlast = nutzlast || {};
+      if (!nutzlast.ok) { zettel(nutzlast.fehler || _("The regional settings could not be saved.")); return; }
+      wendeRegionaleEinstellungenDatenAn(nutzlast.regional || {});
+      planeSpeichern();
+      zeichneAlles();
+      if (einstSeite === "regional") baueEinstellungen();
+      zettel(_("Regional settings saved. Restart the Organizer to apply them completely."));
+    },''', '''    regionalErgebnis(nutzlast) {
+      const operation = macRegionalPending;
+      if (!operation || !operation.sent || !nutzlast ||
+          nutzlast.requestId !== operation.requestId ||
+          (nutzlast.ok !== true && nutzlast.ok !== false) ||
+          (nutzlast.cmd !== undefined && nutzlast.cmd !== "regional_einstellungen")) return false;
+      // Success must confirm the complete requested value set. An incomplete,
+      // stale or malformed answer cannot release an unconfirmed native write.
+      if (nutzlast.ok === true) {
+        const values = nutzlast.regional;
+        if (!values || typeof values !== "object" || Array.isArray(values) ||
+            Object.keys(values).length !== Object.keys(operation.regional).length ||
+            Object.entries(operation.regional).some(([key, value]) =>
+              !Object.prototype.hasOwnProperty.call(values, key) || values[key] !== value)) return false;
+      }
+      macRegionalRelease(operation);
+      if (DATEN !== operation.book || gesperrt) return false;
+      if (nutzlast.ok === false) {
+        zettel(nutzlast.fehler || _("The regional settings could not be saved."));
+        if (operation.resumeSave) speichereJetzt();
+        return true;
+      }
+      sichereNotizSnapshot();
+      wendeRegionaleEinstellungenDatenAn(nutzlast.regional);
+      if (operation.resumeSave) speichereJetzt(); else planeSpeichern();
+      zeichneAlles();
+      if (einstSeite === "regional") baueEinstellungen();
+      zettel(_("Regional settings saved. Restart the Organizer to apply them completely."));
+      return true;
+    },''')
     text = replace_once(text, '    { id: "ort", name: msgid("Country & holidays") },',
                         '    { id: "regional", name: msgid("Language and regional display") },\n'
                         '    { id: "ort", name: msgid("Country & holidays") },')
