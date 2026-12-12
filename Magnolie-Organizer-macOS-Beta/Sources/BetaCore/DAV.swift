@@ -494,6 +494,28 @@ public final class DAVClient {
         return request
     }
 
+    func assembleNextcloudUpload(_ intent: DAVNextcloudFileUploadIntent,
+                                 requireCurrent: () async throws -> Void) async throws -> String? {
+        let collection = try requireCurrentNextcloudCollection(intent)
+        let source = try exactFileTarget(collection.absoluteString + ".file").url
+        guard OpaqueUTF8Identity(source.absoluteString) == OpaqueUTF8Identity(intent.assemblySource.absoluteString) else {
+            throw DAVError.resourceScopeRejected
+        }
+        try await requireCurrent()
+        var headers = nextcloudUploadHeaders(intent)
+        headers["Overwrite"] = "F"
+        let (response, _) = try await request("MOVE", url: source, headers: headers, limit: 8192, expected: [201], allowRedirect: false)
+        try await requireCurrent()
+        return Self.strongFileTag(response.headers["etag"])
+    }
+
+    func inspectNextcloudAssembly(_ intent: DAVNextcloudFileUploadIntent, original: DAVFileOriginalRead,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
+        _ = try requireCurrentNextcloudCollection(intent)
+        guard intent.bytes == original.bytes else { throw DAVError.resourceScopeRejected }
+        return try await inspectFileUploadResource(intent.stage, original: original, stream: stream, requireCurrent: requireCurrent)
+    }
+
     private func nextcloudUploadHeaders(_ intent: DAVNextcloudFileUploadIntent) -> [String: String] {
         ["Destination": intent.stage.absoluteString, "OC-Total-Length": String(intent.bytes)]
     }
@@ -646,12 +668,14 @@ public final class DAVClient {
 
     func inspectGenericFileUploadStage(_ intent: DAVGenericFileUploadIntent, original: DAVFileOriginalRead,
         stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
-        try await inspectGenericFileUploadResource(intent.stage, original: original, stream: stream, requireCurrent: requireCurrent)
+        guard accountType == .genericDAV else { throw DAVError.resourceScopeRejected }
+        return try await inspectFileUploadResource(intent.stage, original: original, stream: stream, requireCurrent: requireCurrent)
     }
 
     func inspectGenericFileUploadFinal(_ intent: DAVGenericFileUploadIntent, original: DAVFileOriginalRead,
         stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
-        try await inspectGenericFileUploadResource(intent.final, original: original, stream: stream, requireCurrent: requireCurrent)
+        guard accountType == .genericDAV else { throw DAVError.resourceScopeRejected }
+        return try await inspectFileUploadResource(intent.final, original: original, stream: stream, requireCurrent: requireCurrent)
     }
 
     func moveGenericFileUploadStage(_ intent: DAVGenericFileUploadIntent, stageTag: String,
@@ -680,9 +704,9 @@ public final class DAVClient {
         return Self.strongFileTag(response.headers["etag"])
     }
 
-    private func inspectGenericFileUploadResource(_ href: URL, original: DAVFileOriginalRead,
+    private func inspectFileUploadResource(_ href: URL, original: DAVFileOriginalRead,
         stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
-        guard accountType == .genericDAV, try sameOriginURL(href.absoluteString) == href else { throw DAVError.resourceScopeRejected }
+        guard try sameOriginURL(href.absoluteString) == href else { throw DAVError.resourceScopeRejected }
         try await requireCurrent()
         let (head, _) = try await request("HEAD", url: href, headers: ["Accept-Encoding": "identity"],
                                           limit: 1, expected: [200, 404], allowRedirect: false)
