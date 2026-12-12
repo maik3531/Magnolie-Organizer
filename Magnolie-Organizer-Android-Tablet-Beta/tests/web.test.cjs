@@ -127,7 +127,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     for(const f of ['normative-timezones.js','beta-i18n.js','tablet.js','i18n.js','i18n-active.js','i18n-start.js','mcp-protocol.js',...(fs.existsSync(path.join(web,'appearance.js'))?['appearance.js']:[]),'anwendung.js']) w.eval(read(f));
     await wait(); await wait();
     assert.equal(w.document.title,expectedTitle);
-    ok(w.document.querySelector('#tablet-bar > strong')?.textContent===expectedTitle,'Tablet heading and window title match the selected edition');
+    ok(!w.document.querySelector('#tablet-bar'),'no duplicate Android action bar above the binder');
     return dom;
   }
   let dom=await open(), w=dom.window, T=w.OrganizerTest;
@@ -154,8 +154,19 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     assert.match(w.TabletStrings.en[1], /^Android data can be copied with permission;/);
     assert.match(w.TabletStrings.de[1], /^Android-Daten lassen sich mit Berechtigung übernehmen;/);
   }
+  T.oeffneEinstellungen(); await wait();
+  for (const [tab, labels] of Object.entries({import:['Import JSON','Import ICS'],export:['Export JSON'],erinnerung:['Notifications']})) {
+    w.document.querySelector('#einst-tab-'+tab).click(); await wait();
+    const buttons = [...w.document.querySelectorAll('#einst-seite-'+tab+' button:not(:disabled)')];
+    for (const label of labels) assert.equal(buttons.filter(button=>button.textContent===label).length,1,label);
+  }
+  w.document.querySelector('#einst-tab-ueber').click(); await wait();
+  assert.equal(w.document.querySelector('#tablet-about-title').textContent,expectedTitle);
   ok(w.document.querySelector('#tablet-limits').textContent===w.TabletStrings.en[1],
     'visible Tablet limits and all 20 web/Android translations match the selected edition');
+  w.document.querySelector('#einst-tab-allgemein').click(); await wait();
+  assert.ok(w.document.querySelector('#allgemein-gruppe-tray').hidden);
+  w.document.querySelector('#einstellungen-zu').click();
   ok(!!disk && w.document.querySelector('#buch.offen'),'real binder initializes through JSON bridge and saves');
   ok(w.document.querySelector('#seite-links') && w.document.querySelector('#seite-rechts'),'both canonical binder pages present');
   T.daten().termine.push({id:'calendar-1',datum:'2030-05-10',zeit:'10:00',titel:'Calendar beta',wiederholung:{art:'none'}});

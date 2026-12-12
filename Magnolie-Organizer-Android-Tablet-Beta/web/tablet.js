@@ -14,15 +14,20 @@
   let loaded = false, pendingAction = null, replacement = null, pendingCalendar = null, pendingCalendarExport = null;
   let pendingAttachment = null;
   let session = null, revision = null, blocked = false;
+  let statusTimer;
   const tr = text => window.MagnolieI18n?.gettext(text) || text;
   function beta(index) {
     const lang = window.MagnolieI18n?.locale() || navigator.language;
     const code = /^zh/i.test(lang) ? 'zh_CN' : lang.split('-')[0];
     return (window.TabletStrings[code] || window.TabletStrings.en)[index];
   }
-  function status(text) {
+  function status(text, persistent = blocked) {
     const el = document.getElementById('tablet-status');
-    if (el) el.textContent = text;
+    if (!el) return;
+    clearTimeout(statusTimer);
+    el.parentElement.hidden = !text;
+    el.textContent = text;
+    if (text && !persistent) statusTimer = setTimeout(() => status(''), 8000);
   }
   const davNotice = 'Account setup and read-only discovery. Calendar/contact synchronization is not implemented.';
   let davFolder = null;
@@ -675,7 +680,6 @@
     catch (_) { blockStorage({text:tr('Import failed.'),outcome:'load-validation'}); return; }
     window.App.init({daten:data,neu:false,regional:data.einstellungen.regional,
       trayVerfuegbar:false,handbuchInstalliert:false,datenPfad:'Android / AES-GCM / Keystore'});
-    status(beta(1));
     T.oeffneBuch();
     native({cmd:'tablet_loaded'});
     applyCapabilities();
@@ -714,11 +718,20 @@
     status((payload.text || tr('Warning: The data could not be saved.'))+' ['+payload.outcome+']');
     if (!document.getElementById('tablet-reload')) {
       const reload=button(tr('Open organizer'),()=>location.reload()); reload.id='tablet-reload';
-      document.getElementById('tablet-bar').append(reload);
+      document.getElementById('tablet-feedback').append(reload);
     }
   }
   window.Tablet = {
     alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText,
+    renderAbout(page) {
+      const title = document.createElement('h3');
+      title.id = 'tablet-about-title'; title.textContent = document.title;
+      const limits = document.createElement('p');
+      limits.id = 'tablet-limits'; limits.className = 'einst-hinweis'; limits.textContent = beta(1);
+      const section = document.createElement('section');
+      section.className = 'einst-abschnitt'; section.append(title, limits);
+      page.append(section);
+    },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
       if (typeof message === 'string') message = JSON.parse(message);
@@ -793,7 +806,7 @@
   }
   function applyCapabilities() {
     const syncStart=document.getElementById('sync-jetzt'); if (syncStart) syncStart.disabled=true;
-    for (const id of ['baum','sicherheit','ueber']) {
+    for (const id of ['baum','sicherheit']) {
       const b = document.getElementById('einst-tab-'+id);
       if (id==='baum' && b) b.hidden=true;
       if (b && !b.disabled) { b.disabled = true; b.title = beta(0); b.setAttribute('aria-disabled','true'); }
@@ -831,11 +844,11 @@
     for (const b of document.querySelectorAll('.kontakt-sms,.kontakt-anruf,.post-anschrift,.k-wege button')) {
       b.disabled=true; b.title=beta(0); b.setAttribute('aria-disabled','true');
     }
-    for (const selector of ['#allgemein-gruppe-sicherung','#allgemein-gruppe-tray']) {
-      document.querySelectorAll(selector+' input,'+selector+' button,'+selector+' select').forEach(b=>{
-        b.disabled = true; b.title = beta(0);
-      });
-    }
+    const tray = document.getElementById('allgemein-gruppe-tray');
+    if (tray) tray.hidden = true;
+    document.querySelectorAll('#allgemein-gruppe-sicherung :is(input, button, select)').forEach(b => {
+      b.disabled = true; b.title = beta(0);
+    });
     const davControlIds=new Set(['dav-konto-art','nextcloud-dav-an','briefkasten-url','briefkasten-benutzer','briefkasten-kennwort']);
     for (const b of document.querySelectorAll('button[id],input[id],select[id]')) {
       if (b.closest('#nextcloud-konto') && davControlIds.has(b.id)) continue;
@@ -859,17 +872,10 @@
     }
   }
   document.addEventListener('DOMContentLoaded',()=>{
-    const bar = document.createElement('aside'); bar.id = 'tablet-bar';
-    const title = document.createElement('strong'); title.textContent = document.title;
-    const details = document.createElement('details');
-    const summary = document.createElement('summary'); summary.textContent = tr('About');
-    const info = document.createElement('p'); info.id='tablet-limits'; info.textContent=beta(1);
+    const feedback = document.createElement('aside'); feedback.id = 'tablet-feedback'; feedback.hidden = true;
     const notice = document.createElement('p'); notice.id='tablet-status'; notice.setAttribute('role','status');
-    details.append(summary,info);
-    bar.append(title,button(tr('Import')+' JSON',()=>action('tablet_import')),button(tr('Import')+' ICS',()=>action('tablet_import','ics')),
-      button(tr('Export')+' JSON',()=>action('tablet_export')),
-      button(tr('Notifications'),()=>action('tablet_notifications')),details,notice);
-    document.body.prepend(bar);
+    feedback.append(notice);
+    document.body.append(feedback);
     new MutationObserver(applyCapabilities).observe(document.body,{childList:true,subtree:true});
     document.addEventListener('click',event=>{
       const control=event.target.closest('#regional-speichern');
@@ -885,7 +891,7 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden) window.Tablet.flush();});
     if (!window.TabletNative) {
       document.getElementById('schreibtisch').inert = true;
-      status(tr('Warning: The data could not be saved.'));
+      status(tr('Warning: The data could not be saved.'), true);
     }
   });
 })();

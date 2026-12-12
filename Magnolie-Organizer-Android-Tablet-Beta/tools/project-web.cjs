@@ -148,6 +148,10 @@ if (regionalSource.split(automaticZoneAnchor).length !== 2) throw Error('Desktop
 // Android Beta has no native source-bound detection. Preserve imported settings
 // while refusing to initiate the desktop-only background MCP transaction.
 regionalSource = regionalSource.replace(automaticZoneAnchor, automaticZoneAnchor+' return;');
+const aboutAnchor = '    else if (einstSeite === "ueber") baueSeiteUeber(blatt);';
+if (regionalSource.split(aboutAnchor).length !== 2) throw Error('Canonical About settings anchor changed');
+regionalSource = regionalSource.replace(aboutAnchor,
+  '    else if (einstSeite === "ueber") window.Tablet.renderAbout(blatt);');
 // The actual shared DAV form and source-selection renderer remain authoritative.
 // Prefixes isolate Android account setup/discovery from desktop-only services.
 const davPatch = (name, body) => '/*TABLET_DAV_'+name+'_BEGIN*/'+body+'/*TABLET_DAV_'+name+'_END*/';
