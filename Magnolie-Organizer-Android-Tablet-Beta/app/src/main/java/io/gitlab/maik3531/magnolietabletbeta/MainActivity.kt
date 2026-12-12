@@ -25,6 +25,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewAssetLoader
+import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import androidx.webkit.WebSettingsCompat
@@ -46,6 +47,7 @@ class MainActivity : Activity() {
     private var documentRequests = DocumentRequests()
     @Volatile private var startupUnsupportedWebView: String? = null
     @Volatile private var ready = false
+    private var keyboardVisible = false
     @Volatile private var startupReadyAtElapsed = 0L
     private val startupOriginMs = android.os.SystemClock.elapsedRealtime()
     private enum class StartupPhase { CREATE_BEGIN, WEBVIEW_CREATE_BEGIN, WEBVIEW_CREATE_END,
@@ -261,6 +263,12 @@ class MainActivity : Activity() {
         setContentView(FrameLayout(this).apply {
             setBackgroundColor(bookBackground)
             setOnApplyWindowInsetsListener { frame, insets ->
+                val visible = WindowInsetsCompat.toWindowInsetsCompat(insets, frame)
+                    .isVisible(WindowInsetsCompat.Type.ime())
+                if (keyboardVisible != visible) {
+                    keyboardVisible = visible
+                    if (ready) web.evaluateJavascript("window.Tablet.setKeyboardVisible($visible)", null)
+                }
                 if (Build.VERSION.SDK_INT >= 30) {
                     val handled = WindowInsets.Type.systemBars() or WindowInsets.Type.ime()
                     val occupied = insets.getInsets(handled)
@@ -582,6 +590,7 @@ class MainActivity : Activity() {
                     runOnUiThread { if (epoch == generation) {
                         startupReadyAtElapsed = android.os.SystemClock.elapsedRealtime()
                         ready = true
+                        if (keyboardVisible) web.evaluateJavascript("window.Tablet.setKeyboardVisible(true)", null)
                         startupMark(StartupPhase.NATIVE_READY, epoch)
                     } }
                     respond("ready",JSONObject().put("session",session.id).put("revision",session.revision),epoch)

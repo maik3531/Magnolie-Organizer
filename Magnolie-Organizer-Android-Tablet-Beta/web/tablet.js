@@ -37,6 +37,19 @@
     if (tab.left < bounds.left) strip.scrollBy(tab.left - bounds.left, 0);
     else if (tab.right > bounds.right) strip.scrollBy(tab.right - bounds.right, 0);
   }
+  let keyboardFrame = 0;
+  function layoutKeyboardField() {
+    cancelAnimationFrame(keyboardFrame);
+    keyboardFrame = requestAnimationFrame(() => {
+      const field = document.activeElement;
+      const keyboard = document.body.classList.contains('tablet-keyboard');
+      const wasWriting = document.body.classList.contains('tablet-keyboard-writing');
+      document.body.classList.toggle('tablet-keyboard-writing', keyboard && !!field?.closest('.notiz-editor'));
+      if ((keyboard || wasWriting) && field?.matches('textarea, input:not([type=button],[type=checkbox],[type=radio],[type=range],[type=color]), [contenteditable=true]')) {
+        field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      }
+    });
+  }
   const davNotice = 'Account setup and read-only discovery. Calendar/contact synchronization is not implemented.';
   let davFolder = null;
   let davGrant = null;
@@ -839,6 +852,10 @@
       drawingFocus.back();
       return true;
     },
+    setKeyboardVisible(visible) {
+      document.body.classList.toggle('tablet-keyboard', visible);
+      layoutKeyboardField();
+    },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
       if (typeof message === 'string') message = JSON.parse(message);
@@ -997,7 +1014,13 @@
       revealActiveTab(tabs, '[aria-current="page"]');
     };
     new MutationObserver(keepActiveTabVisible).observe(tabs,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
-    window.addEventListener('resize',()=>revealActiveTab(tabs,'[aria-current="page"]'));
+    window.addEventListener('resize',()=>{
+      revealActiveTab(tabs,'[aria-current="page"]');
+      if (document.body.classList.contains('tablet-keyboard')) layoutKeyboardField();
+    });
+    for (const event of ['focusin','focusout']) document.addEventListener(event,()=>{
+      if (document.body.classList.contains('tablet-keyboard')) layoutKeyboardField();
+    });
     const feedback = document.createElement('aside'); feedback.id = 'tablet-feedback'; feedback.hidden = true;
     const notice = document.createElement('p'); notice.id='tablet-status'; notice.setAttribute('role','status');
     feedback.append(notice);

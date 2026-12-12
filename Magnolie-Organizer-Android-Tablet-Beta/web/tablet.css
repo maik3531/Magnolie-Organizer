@@ -28,13 +28,15 @@ body { display: flex; flex-direction: column; min-width: 0; }
 .kopf-frei:has(> #ansicht-umschalter) { column-gap: 4px; }
 #ansicht-umschalter { flex: 0 0 auto; }
 body :focus-visible { outline: 3px solid #ac5b8c; outline-offset: 2px; }
-/* At initial-scale=1 these CSS pixels provide the WebView touch-target baseline;
-   Android density/textZoom and assistive input still require device acceptance. */
-body :is(button, summary, [role=button]) { min-width: 48px; min-height: 48px; }
-body :is(select, input:not([type=checkbox]):not([type=radio])) { min-height: 48px; }
+/* The surrounding controls are touch-sized; book pages use the shared desktop
+   proportions. The drawing focus view has its own larger tool targets. */
+body :where(#statusleiste, [role=dialog], #tablet-feedback) :is(button, summary, [role=button]) {
+  min-width: 48px; min-height: 48px;
+}
+body :where([role=dialog]) :is(select, input:not([type=checkbox]):not([type=radio])) { min-height: 48px; }
 body :is(button, summary) { touch-action: manipulation; }
 body :is(input, textarea, [contenteditable=true]) { font-size: max(16px,1em); }
-body .hakzeile { min-height: 48px; }
+#einstellungen-blatt .hakzeile { min-height: 48px; }
 .tablet-system-heading {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
 }
@@ -64,9 +66,10 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
 .notiz-editor { overflow-y: auto; }
 .notiz-editor > .schreibrahmen { min-height: 48px; }
 
-/* Preserve the touch size without letting the tool buttons consume the drawing. */
+/* Use compact tools on the book page and full touch targets in drawing focus. */
 .custom-modul-drawing > .tablet-drawing-tools,
 .tablet-drawing-tools {
+  --tablet-drawing-control: 34px;
   position: relative; display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: start; gap: 6px; margin-block: 4px; padding-block: 4px;
@@ -81,7 +84,7 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
 .tablet-drawing-tools .zeichen-breitenwahl input[type="range"] { min-width: 34px; }
 .tablet-drawing-file > summary {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  box-sizing: border-box; cursor: pointer; list-style: none;
+  min-height: var(--tablet-drawing-control); box-sizing: border-box; cursor: pointer; list-style: none;
 }
 .tablet-drawing-file > summary::after { content: "▾"; }
 .tablet-drawing-file[open] > summary::after { content: "▴"; }
@@ -103,7 +106,7 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
 }
 .tablet-drawing-tools .zeichen-zeile .zeichen-symbol,
 .tablet-drawing-tools .zeichen-stifte input[type="color"] {
-  flex: 0 0 48px; width: 48px; height: 48px;
+  flex: 0 0 var(--tablet-drawing-control); width: var(--tablet-drawing-control); height: var(--tablet-drawing-control);
 }
 .tablet-drawing-status:empty { display: none; }
 .tablet-drawing-expand { width: 48px; height: 48px; padding: 0; font-size: 22px; }
@@ -115,7 +118,10 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
 }
 .tablet-drawing-focus-view > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tablet-drawing-focus-view > header h2 { margin: 0; overflow-wrap: anywhere; }
-.tablet-drawing-focus-view .tablet-drawing-tools { grid-template-columns: minmax(0, 1fr) auto; }
+.tablet-drawing-focus-view .tablet-drawing-tools {
+  --tablet-drawing-control: 48px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 .tablet-drawing-focus-view .tablet-drawing-expand { display: none; }
 
 /* Dialog bounds apply in landscape too, including a keyboard-reduced window. */
@@ -152,7 +158,7 @@ body [role=dialog] {
   #register-links[hidden], #register-rechts[hidden] { display: none; }
   #buch #register-links .registerknopf, #buch #register-rechts .registerknopf {
     position: relative; inset: auto; transform: none; flex: 0 0 auto;
-    width: max-content; max-width: 14rem; height: auto; min-height: 48px; padding: 8px 10px;
+    width: max-content; max-width: 14rem; height: auto; min-width: 48px; min-height: 48px; padding: 8px 10px;
     border-radius: 7px; justify-content: center;
   }
   #buch #register-links .registertext, #buch #register-rechts .registertext {
@@ -193,6 +199,22 @@ body [role=dialog] {
   #einstellungen-blatt .einst-reiter .einst-reiter-knopf {
     flex: 0 0 auto; max-width: none; width: auto; white-space: normal;
   }
+}
+/* With the Android keyboard open, the existing note editor gets the available
+   width. Preserve the active node, caret and composition when the book reflows. */
+.tablet-keyboard-writing #schreibtisch { padding: 6px; }
+.tablet-keyboard-writing #buch {
+  width: 100%; height: 100%; min-height: 0; padding: 0;
+}
+.tablet-keyboard-writing #seiten {
+  position: absolute; inset: 5px; width: auto; height: auto;
+}
+.tablet-keyboard-writing #schreibtisch :is(
+  #tablet-register-strip, #statusleiste, #seite-links, .steg, #kopf-rechts, #seite-rechts > .ecke,
+  .notiz-editor > .notiz-ordnung, .notiz-editor > .notiz-einfuegen, .notiz-editor > .notiz-anhaenge
+) { display: none; }
+.tablet-keyboard-writing #seiten > #seite-rechts {
+  flex: 1 1 0; width: 100%; height: 100%; min-height: 0; padding: 8px 12px; border-radius: 6px;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
