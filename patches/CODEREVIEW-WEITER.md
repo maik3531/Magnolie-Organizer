@@ -1,4 +1,14 @@
 
+## 12.12.2026 – #471 Diagnose-Teilpatch; #392/#1044 Codex-Übernahmen
+
+- Main `8c3987bcedffd73957e36e9a89877e3d5f6c247c` (+6 Commits); Release-/Tag-Refs unverändert: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c, F-Droid 1.0.21 live, Store laut Bericht, Mac/Tablet Beta 1.0.1.
+- 113 offene Fachissues / 10 PRs, {"P1":63,"P2":40,"P3":10}. #1044 durch Codex geschlossen. Vollständiger Metadatenabgleich, keine vollständige neue Fach-Einzelprüfung.
+- #471 [Teilpatch](https://github.com/maik3531/Magnolie-Organizer/commit/adb18c290000c81143fe4a9928fd86d3ce375921.patch) auf fe9827cf, 24/24 Kotlin-Hostfälle des Parsers, fünf Dateien exakt rückgelesen. Native Diagnose und Produktkorrektur offen, kein Android-Bau/Runnerlauf. [Fachübergabe](https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7658002332), eigene Reservierung beendet. #1075 API34 4/4, kein Kill im Jobtext, nicht vollständiges Systemlog.
+- #392 [PR #1130](https://github.com/maik3531/Magnolie-Organizer/pull/1130) integriert; Originaljob 121/121, beide Main-Blobs identisch. Windows/GC/Rückweg offen. #1044 [PR #1129](https://github.com/maik3531/Magnolie-Organizer/pull/1129) integriert, 5/5 Hunk- und Rücknahmeprüfung exakt, Main-Testblob identisch, reguläres Archivgate noch offen. #973/#900 Codex nicht doppeln.
+- Abschlussbedingung nicht erfüllt. Nächster Schritt #471 native Diagnose nach freigegebenem alleinigen Slot, Windows-Archivgate auswerten; weitere unabhängige P1-Lücke mit frischem Ownership-/Quellabgleich. Kein eigener main-Merge, Release, Issue-Schließung oder neue Automation.
+
+[Prüfbericht](open-issue-review-2026-12-05/471-392-1044-20261212.md) · [Inventar](open-issue-review-2026-12-05/issues.json).
+
 ## 12.12.2026 – #1075 native Korrekturabnahme abgeschlossen; #955/#956 Quellübernahmen
 
 - Main `304641b138a326bf132756a2a06a7af5f801fc3d` (+4 Commits, Notes-Drucker/F-Droid/Belege); 17 Releases und Tag-Refs neu gelesen. Desktop/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live, Store laut Bericht, Mac/Tablet Beta 1.0.1. Paketprovenienzgrenzen bleiben.

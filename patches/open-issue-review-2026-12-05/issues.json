@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "304641b138a326bf132756a2a06a7af5f801fc3d",
+  "main": "8c3987bcedffd73957e36e9a89877e3d5f6c247c",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting live am 12.12.2026 gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und direkte Tag-Refs v2.0.34/v2.0.31/notes-v1.0.22 frisch gelesen; unverändert. F-Droid 1.0.21 offiziell live, Store laut Projektbericht, Mac/Tablet Beta, Paketprovenienzgrenzen bleiben.",
+    "verification_note": "17 GitHub-Releases und Tag-Refs v2.0.34/v2.0.31/notes-v1.0.22 frisch gelesen; unverändert. F-Droid 1.0.21 öffentlich live; Store laut Projektbericht, Mac/Tablet Beta. Paketprovenienzgrenzen bleiben.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,24 +31,24 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 114,
+  "open_count": 113,
   "comparison": {
-    "previous_main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
-    "ahead_by": 4,
-    "changed_paths_scope": "Notes Drucker und F-Droid-Gate samt Belegen/Arbeitsstand; Tablet-Produktpatchbasis blobidentisch.",
+    "previous_main": "304641b138a326bf132756a2a06a7af5f801fc3d",
+    "ahead_by": 6,
+    "changed_paths_scope": "ARBEITSSTAND.md; magnolie-organizer-windows/tests/mcp-notes-actor-review.js; magnolie-organizer/bin/magnolie_media_backups.py; magnolie-organizer/pruefungen/test_media_backup_maintenance.py",
     "metadata_changed": [
-      1075,
-      891,
-      322
+      973,
+      954,
+      928,
+      924,
+      900,
+      471
     ],
-    "added": [
-      1127
-    ],
+    "added": [],
     "removed": [
-      955,
-      956
+      1044
     ],
-    "note": "Zwei REST-Seiten vollständig als Metadaten abgeglichen; fachliche Einzelstände nur benannte Umfänge, keine vollständige Einzelprüfung."
+    "note": "Vollständiger Metadatenabgleich; nur benannte fachliche Teilprüfungen, keine vollständige erneute Einzelprüfung aller Issues. #917/#912 betroffene Importpfade im Delta unverändert."
   },
   "issues": [
     {
@@ -785,18 +785,18 @@
       "updated": "2026-12-12T12:02:13Z",
       "comments": 18,
       "priority": "P2",
-      "status": "Linux-Ein-Versuch-Teilpatch vollständig integriert geprüft und geliefert, Übernahme offen. Realer Zwei-Katalog-Rotfall 2 statt 1 Versuch; korrigiert 121/121 pytest, Originale und XZ-Restore bytegleich. Windows #952 separat.",
-      "next": "Unveränderten Linux-Produktpatch und neuen Testpatch einmal übernehmen lassen; keine identische Wiederholung. Windows #952, Versionsablauf/GC/Rückweg und Paketabnahme separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7651211144 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48971359405/job/150622709755",
+      "status": "Linux-Ein-Versuch-Teilpatch und Regression durch Codex #1130 in main übernommen. Erneute Integrationsprüfung 121/121 (Originaljob gelesen), beide Blobs auf main identisch. Windows/GC/Rückweg offen.",
+      "next": "Linux-Teilpatch nicht erneut anwenden. Windows #952 und automatische Versionsablauf-/GC-Bereinigung sowie Rückweg/Originalmapping separat nach frischer Zuständigkeit; native Paketabnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1130 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/49012141262/job/150753716696",
       "history": {
         "category": "implementation_remaining",
         "patch": "Vorhandener Produktpatch und neue integrierte Regression vollständig geprüft, direkt im Issue verlinkt; kein erneuter Fix.",
         "remaining": "Versionsablauf/GC, Windows-Wartungsanschluss, Originalmapping/Senderechte für Rückübertragung und vollständige native Dialog-/Paketabnahme."
       },
-      "review_level": "Echte Linux-Katalog-/XZ-/Restoreintegration auf be2c57a4, ein exakter Rotfall, 121 passed in 189.67s, Git-Apply/Rücknahme und Guard 2/2; kein GTK-/installiertes Paket, keine CPU-Ersparnis gemessen.",
-      "ownership": "Eigene Linux-Teilreservierung 7651124959 beendet; Windows #952 unabhängig; #914/#936/#937 nicht doppeln.",
+      "review_level": "Originaljob 121 passed in 406.92s, beide komplette Main-Dateien bytegleich zum geprüften Commit 27525e8e; kein neuer eigener pytest-Lauf. Frühere echte Katalog-/XZ-/Restoreintegration bleibt gebunden.",
+      "ownership": "Codex Linux-Übernahme abgeschlossen; Windows #952 separat.",
       "review_date": "2026-12-12",
-      "review_main": "be2c57a46c7dd53634399aef894be934e1c552e8",
+      "review_main": "8c3987bcedffd73957e36e9a89877e3d5f6c247c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7651124959"
     },
@@ -925,19 +925,22 @@
       "number": 471,
       "title": "Tablet: Android beendet Organizer nach Ausfall des Google-Schriftanbieters",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/471",
-      "updated": "2026-12-06T03:02:01Z",
-      "comments": 2,
+      "updated": "2026-12-12T19:06:14Z",
+      "comments": 4,
       "priority": "P1",
-      "status": "Weiterhin relevant: historisch zweimal nativer API34-Provider-Kill, heutiger Fortbestand und Herkunft der Bindung offen; kein fertiger Produktfix",
-      "next": "Aktuelles gepinntes API34-google_apis-Testpaar mit unveränderten Ressourcen; Font-Provider-Bindungsstatus vor/nach WebView-Erzeugung, sichtbarer Seite und SAF mit PID/Exit korrelieren. API35/AOSP separat. Kein Dienst-Workaround.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7450382799",
+      "status": "Diagnose-Teilpatch geliefert, Hostparser 24/24; aktueller API34-Dateilauf #1075 4/4 ohne Provider-Kill im Jobtext, historischer Fehler nicht widerlegt. Produktursache und native Diagnose offen.",
+      "next": "Freigegebener alleiniger Testslot: API34 google_apis Files-Suite mit --font-provider-diagnostics und exaktem Debugpaar. Drei Snapshots mit Start-/Exit-Belegen korrelieren; native Parser-/Runner-/Permission-/Timeout-Gegenprüfung, erst danach Ursachen-/Produktentscheidung. Kein Dienst-Workaround.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7658002332",
       "history": {
-        "category": "implementation_remaining",
-        "patch": "Im Issue existiert kein fachlich belegter vollständiger Produktfix. Gebündelte Fonts oder erfolgreicher API-35-Lauf beweisen nicht die Beseitigung des API-34-Providerpfads.",
-        "remaining": "Mit gleichem gebundenem API-34-Kandidaten Herkunft/Entstehung der Providerbindung und Umgebungsdruck nachvollziehen; erst dann enger Produktfix oder belastbare Umgebungsabgrenzung."
+        "category": "partial_patch_delivered",
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/adb18c290000c81143fe4a9928fd86d3ce375921.patch",
+        "remaining": "Native Diagnoseausführung und ggf. Produktfix; einzelne Snapshots keine vollständige Zeitachse. Kein bereits nachgewiesener Produktfix."
       },
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "eigener Aktualitätsabgleich beendet; keine Implementierungsreservierung; #922 getrennt, vor Folgearbeit neu lesen"
+      "review_level": "24/24 tatsächlich lokale Kotlin/JVM-Hostfälle; fünf Dateien exakt rückgelesen, 11 Textänderungen reversibel; kein Android-Bau/Runnerlauf. Original #1075 Jobtext 4/4 und 300,6 s; vollständiges Systemlog nicht neu gelesen.",
+      "ownership": "Eigene Diagnose-Teilreservierung 7657872966 beendet; keine laufende native Reservierung.",
+      "review_date": "2026-12-12",
+      "review_main": "fe9827cfaf7e5edfe629505f1cfa7df4c051f169",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 500,
@@ -1672,15 +1675,16 @@
       "number": 900,
       "title": "Windows-Crossprüfung: Shared-Settings-Sender endet beim Kontaktfreigabe-Wechsel mit Exit 134",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/900",
-      "updated": "2026-12-05T05:20:12Z",
-      "comments": 3,
+      "updated": "2026-12-12T18:45:32Z",
+      "comments": 4,
       "priority": "P1",
       "status": "Aktive Codex-Übernahme vermerkt",
       "next": "Keine konkurrierende Arbeit; Ergebnis/Quellintegration abgleichen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/900#issuecomment-7432548148",
       "history": null,
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "ownership": "Aktive Codex-Reservierung zur Übernahme der bestehenden Gegenprobe auf privaten Windows-Medienstand; nicht doppeln.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/900#issuecomment-7657692759"
     },
     {
       "number": 901,
@@ -1877,14 +1881,14 @@
       "number": 924,
       "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
-      "updated": "2026-12-06T09:11:58Z",
-      "comments": 5,
+      "updated": "2026-12-12T18:43:50Z",
+      "comments": 7,
       "priority": "P1",
       "status": "Fehler nativ auf Windows-Quellrunner reproduziert und durch Codex korrigiert; Patch aktuell/anwendbar auf main, noch nicht übernommen",
       "next": "Vor Codex-Übernahme Basis und Reservierung erneut lesen; geprüften 6-Dateien-Patch nicht doppeln. Direct-/Store-Installation und Gesamtmedienabnahme separat; #931 anderer Befund.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7454936849",
       "review_level": "Eigene strikte Textanwendung 11/11 Hunks, 6/6 Kandidatentexte identisch; CI-API Rot/Grün verifiziert, 37/37 Windows und 27/27 Ubuntu laut Codex; kein eigener C#-Lauf",
-      "ownership": "Codex-Patch fertig übergeben; keine eigene parallele Implementierung",
+      "ownership": "Codex private Integration im Windows-Medienstand, laut Kommentar 22/22 Hostgruppen; Standard-/Paketübernahme offen.",
       "review_date": "2026-12-06",
       "review_main": "9655e347355384fc30429ccccb41bded9f43ddbd",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
@@ -1895,20 +1899,21 @@
         "report": "https://github.com/maik3531/Magnolie-Organizer/blob/f946878a87e32666507dfe47a2c979b7dd0e198f/patches/open-issue-review-2026-12-05/MEDIA-DIRECTION-338.md",
         "remaining": "Produktübernahme, installierte Direct-/Store-Abnahme und Gesamtmedienkette.",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/f96d7798053c2a450cdccd38ef83310d6e8741e9/patches/issue-924/windows-media-grants-924.patch"
-      }
+      },
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7657667209"
     },
     {
       "number": 928,
       "title": "Ein Termin oder Anlass, eine Benachrichtigung in allen Organizer-Ausgaben",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/928",
-      "updated": "2026-12-06T20:27:21Z",
-      "comments": 10,
+      "updated": "2026-12-12T18:11:21Z",
+      "comments": 13,
       "priority": "P1",
       "status": "Codex: Mac-/Tablet-/Windows-Quellteilkorrekturen auf main laut Arbeitsstand; Advent-Alias-Entwurf separat, isolierter Linux-D-Bus-Fremdtest 2→1; native Paketabnahme offen",
       "next": "Codex aktiv; #908/#853 abgleichen, finalen C#-/Tablet-Vault-Lauf und Alias-/Paketnachweise abwarten, keine Doppelarbeit.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7461645199",
       "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
-      "ownership": "Aktive Codex-Reservierung im Issue-Text",
+      "ownership": "Gemeinsamer Advent-Prüfdatensatz in Codex-Bearbeitung; laut Kommentar 1/1 gezielter Tablet-Debug-JVM-Test, keine OS-Zustellung.",
       "history": {
         "predecessors": [
           927
@@ -1919,7 +1924,8 @@
           903
         ],
         "commit": "9655e347355384fc30429ccccb41bded9f43ddbd"
-      }
+      },
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7657166559"
     },
     {
       "number": 930,
@@ -2084,8 +2090,8 @@
       "number": 954,
       "title": "Zeichenblatt: Undo nach Blattdrehung entfernt Strich nicht, Redo dupliziert ihn",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/954",
-      "updated": "2026-12-12T07:55:08Z",
-      "comments": 7,
+      "updated": "2026-12-12T18:35:14Z",
+      "comments": 9,
       "priority": "P1",
       "status": "Windows-Original-CI auf 013b9a74: 20/20 Zeichenblatt-Save/Reopen erneut grün, Gesamt 155/158 wegen #161 und neuer separater Actor-Testregression #1044. PR #965 inzwischen erneut mergeable=false. Tablet-Releasevertrag und Guard grün; kein Tablet-Weblauf.",
       "next": "Konfliktstand erst bei nächster sinnvoller Übernahme erneut prüfen, keine stündliche Rebase-Schleife; native Schreiber-/Pixel-/Paketabnahme und #458 getrennt. #1044 separat.",
@@ -2096,12 +2102,12 @@
         "remaining": "Reguläre Windows-CI, Produktübernahme, native Schreib-/Pixel-/Geräteabnahme; #458 separat."
       },
       "review_level": "Original-Windows-CI auf 013b9a74, 20/20 in 6688 ms, 155/158 Programme. GUI-Vorprüfung, Tablet-Vertrag (synthetische Zertifikate, keine APK) und Guard erfolgreich; keine eigene neue Laufzeitausführung für #954.",
-      "ownership": "Eigene Teilreservierung 7646776206 beendet.",
+      "ownership": "Codex kombinierter privater Quellstand gesichert; Draft #965 unverändert; keine Konkurrenz.",
       "review_date": "2026-12-12",
       "review_main": "801a9990d33b3fe77bf482a154ef63be3e4a5947",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "artifact_blob": "00d11bb3c2b858bfc8dc6c76544130ad1641029f",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7647689411"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7657535541"
     },
     {
       "number": 958,
@@ -2142,15 +2148,15 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T16:32:16Z",
-      "comments": 252,
+      "updated": "2026-12-12T18:45:44Z",
+      "comments": 253,
       "priority": "P1",
       "status": "11 Windows-Teilissues durch Codex geschlossen; gemeinsamer nativer x64-/NTFS-Job 150664531734 Originalprotokoll gelesen, Standardintegration #1119 und starker echter generischer Pfad #1102 offen. Tablet #1120/#1122 in main; #1124/#1125 echte TLS-Server laut Fachberichten, SAF-Zeuge synthetisch; No-Replace-Provider-Nachweis noch offen.",
-      "next": "Keine konkurrierende Arbeit; #1119/#1102 und native SAF-Zielpublikation/Jobs nach tatsächlichem Provider-No-Replace-/Readback-Nachweis, installierte Plattformabnahmen separat.",
+      "next": "Bestehende Teilpatches und PR #1131 nicht duplizieren; SAF-Zielprüfung/Publikationssperre, native No-Replace- und Wiederanlaufabnahme nach Codex-Übergabe prüfen. Keine konkurrierende Arbeit; #1119/#1102 und native SAF-Zielpublikation/Jobs nach tatsächlichem Provider-No-Replace-/Readback-Nachweis, installierte Plattformabnahmen separat.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7655627454",
       "review_level": "Original Windows-Job + Codex-Fachberichte, Tablet-main-Compare; keine eigene echte TLS-/SAF-Ausführung.",
-      "ownership": "Codex-Teilaufgaben; keine Doppelarbeit.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7650370638",
+      "ownership": "Codex aktiv SAF-Zielprüfung PR #1131; nicht doppeln.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7657695750",
       "review_date": "2026-12-12",
       "review_main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
@@ -2186,29 +2192,6 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/994",
       "updated": "2026-12-11T13:37:50Z",
       "comments": 0
-    },
-    {
-      "number": 1044,
-      "title": "Windows-Archivgate: Notes-Actor-Kapazitätstest erreicht vier ausstehende native Creates nicht",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1044",
-      "updated": "2026-12-12T08:05:10Z",
-      "comments": 2,
-      "priority": "P1",
-      "status": "Geprüfter Testpatch geliefert; 172/172 Node und 172/172 Bun, je 8 gezielte positive Durchläufe und 2 erwartete rote Kontrollen. Auf aktuellem main gleicher Testblob, Patch noch nicht übernommen. Historischer Kausalnachweis offen.",
-      "next": "Bei Übernahme vollständiges Windows-Archivgate erneut prüfen; historische Ursache nur mit weiteren Originalbelegen behaupten. Keine Produktänderung auf Verdacht.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1044#issuecomment-7647848876",
-      "history": {
-        "category": "patch_delivered",
-        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/29e2e9534b5241cf9f69fb5a5eff362109da6bd6/patches/review-1044-actor-capacity-20261212/1044-capacity-wait.patch",
-        "remaining": "Übernahme und vollständiges Windows-Archivgate; genaue historische Ursache offen; keine physische Telefon-/Paketabnahme."
-      },
-      "review_level": "Originalprotokolle beider Windows-Jobs ausgewertet; kontrollierte 150-ms-Digest-Verzögerung reproduziert 0/4 Creates mit 50 Turns, neue Frist 4/4. Git-Anwendung, Diff-Check, Rücknahme, Guard grün; kein Geräte-/Paketnachweis.",
-      "ownership": "Eigene Teilreservierung beendet.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1044#issuecomment-7647848876",
-      "review_date": "2026-12-12",
-      "review_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "artifact_blob": "cfc383ca9ef78bc32b65fe1197ccf7c154250166"
     },
     {
       "number": 1069,
@@ -3511,9 +3494,38 @@
       "successor": 322,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/956#issuecomment-7656801080",
       "assessment": "Codex Druckerfix #1128 integriert (304641b1), 23/23 reguläre Release-JVM laut Fachbericht; native Drucker-/Paketrest #322. Keine eigene erneute Laufzeitprüfung."
+    },
+    {
+      "previous": {
+        "number": 1044,
+        "title": "Windows-Archivgate: Notes-Actor-Kapazitätstest erreicht vier ausstehende native Creates nicht",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1044",
+        "updated": "2026-12-12T08:05:10Z",
+        "comments": 2,
+        "priority": "P1",
+        "status": "Geprüfter Testpatch geliefert; 172/172 Node und 172/172 Bun, je 8 gezielte positive Durchläufe und 2 erwartete rote Kontrollen. Auf aktuellem main gleicher Testblob, Patch noch nicht übernommen. Historischer Kausalnachweis offen.",
+        "next": "Bei Übernahme vollständiges Windows-Archivgate erneut prüfen; historische Ursache nur mit weiteren Originalbelegen behaupten. Keine Produktänderung auf Verdacht.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1044#issuecomment-7647848876",
+        "history": {
+          "category": "patch_delivered",
+          "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/29e2e9534b5241cf9f69fb5a5eff362109da6bd6/patches/review-1044-actor-capacity-20261212/1044-capacity-wait.patch",
+          "remaining": "Übernahme und vollständiges Windows-Archivgate; genaue historische Ursache offen; keine physische Telefon-/Paketabnahme."
+        },
+        "review_level": "Originalprotokolle beider Windows-Jobs ausgewertet; kontrollierte 150-ms-Digest-Verzögerung reproduziert 0/4 Creates mit 50 Turns, neue Frist 4/4. Git-Anwendung, Diff-Check, Rücknahme, Guard grün; kein Geräte-/Paketnachweis.",
+        "ownership": "Eigene Teilreservierung beendet.",
+        "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1044#issuecomment-7647848876",
+        "review_date": "2026-12-12",
+        "review_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+        "artifact_blob": "cfc383ca9ef78bc32b65fe1197ccf7c154250166"
+      },
+      "closed_at": "2026-12-12T19:04:07Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1129",
+      "assessment": "Durch Codex geschlossen nach unveränderter Testpatchübernahme; 5/5 Patchhunks vorwärts und rückwärts exakt gegen PR-Kandidat verglichen; main-Testblob 90944c7cd30e83e9f3a42ca14e51a891e6ac75d6 bytegleich. Frühere 172/172 Node/Bun je Lauf und Guard belegt. Vollständiges Windows-Archivgate 49012355671 zuletzt in_progress; kein Produktfehlernachweis/keine Paketfreigabe."
     }
   ],
   "open_prs": [
+    1131,
     1010,
     1006,
     966,
