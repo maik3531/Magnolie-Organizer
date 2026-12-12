@@ -118,10 +118,15 @@ Ein protokollierter Versuch übernimmt die verifizierte Datei atomar unter
 dem Endnamen, ohne eine vorhandene Datei zu ersetzen. Nach einer
 Unterbrechung wird nur die endgültige Datei anhand ihrer nativen Identität
 und des vollständigen SHA-256 geprüft.
-[105 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48916359418/job/150444250980)
-sind bestanden, darunter Endübernahme, späte Kollision und Rücklesen nach
-unterbrochener Bestätigung. Übertragung an tatsächlichen WebDAV-Servern
-und installierte Abnahme bleiben offen.
+Fehlt ein starkes ETag, beginnt ein unterbrochener Abruf mit einem
+vollständigen GET bei Byte null. Der geschützte Zwischenstand trennt alte
+und neue Blöcke; eine unterbrochene Bereinigung meldet null Fortschritt
+und gibt den Writer erst nach Abschluss wieder frei.
+[107 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48917571944/job/150448305979)
+sind bestanden, darunter Voll-GET mit geänderten Bytes gleicher Länge,
+Ablehnung alter verschlüsselter Blöcke und Wiederöffnen nach Abbruch.
+Übertragung an tatsächlichen WebDAV-Servern und installierte Abnahme
+bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 

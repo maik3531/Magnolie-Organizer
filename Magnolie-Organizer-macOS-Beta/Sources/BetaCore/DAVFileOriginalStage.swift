@@ -54,11 +54,18 @@ internal final class DAVFileOriginalStage {
         }
     }
 
+    private struct RetiredBlocks: Codable {
+        let generation: UUID?
+        let bytes: Int64
+    }
+
     private struct Head: Codable {
         var format = 1
         var bytes: Int64 = 0
         var sha256: String?
         var target: DAVFileOriginalTargetIntent?
+        var generation: UUID?
+        var retired: RetiredBlocks?
     }
 
     private let scope: DAVFileOriginalStageScope
@@ -174,9 +181,19 @@ internal final class DAVFileOriginalStage {
     private func reopen() throws {
         guard let bytes = try readCiphertext(headURL, maximum: 4096) else { throw DAVFileOriginalStageError.corrupt }
         let decoded = try JSONDecoder().decode(Head.self, from: decrypt(bytes, field: "head"))
-        guard decoded.format == 1, (0...scope.size).contains(decoded.bytes),
+        guard (decoded.format == 1 && decoded.generation == nil && decoded.retired == nil)
+                || (decoded.format == 2 && !scope.hasTag && decoded.generation != nil) else {
+            throw DAVFileOriginalStageError.corrupt
+        }
+        guard (0...scope.size).contains(decoded.bytes),
               decoded.target == nil || decoded.sha256 != nil else {
             throw DAVFileOriginalStageError.corrupt
+        }
+        if let retired = decoded.retired {
+            guard decoded.bytes == 0, decoded.sha256 == nil, decoded.target == nil, retired.generation != decoded.generation,
+                  (0...scope.size).contains(retired.bytes), retired.bytes % Int64(Self.blockBytes) == 0 else {
+                throw DAVFileOriginalStageError.corrupt
+            }
         }
         if let target = decoded.target {
             guard target.hasPrivateName, target.publication == nil || target.file != nil else {
@@ -233,9 +250,14 @@ internal final class DAVFileOriginalStage {
         head = next
     }
 
+    private static func blockField(_ offset: Int64, generation: UUID?) -> String {
+        if let generation { return "generation-\(generation.uuidString)-block-\(offset)" }
+        return "block-\(offset)"
+    }
+
     private func writeBlock(_ data: Data, offset: Int64) throws {
         try requireCurrentHead()
-        let field = "block-\(offset)"
+        let field = Self.blockField(offset, generation: head.generation)
         let ciphertext = try encrypt(data, field: field)
         let name = field + ".enc"
         let fd = openat(directoryFD, name, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode_t(0o600))
@@ -277,7 +299,10 @@ internal final class DAVFileOriginalStage {
             if !tail.isEmpty { try writeBlock(tail, offset: head.bytes) }
             let readback = try await digest(bytes: receipt.bytes, requireCurrent: requireCurrent)
             guard readback == receipt.sha256 else { throw DAVFileOriginalStageError.digestMismatch }
-            try persist(Head(bytes: receipt.bytes, sha256: readback))
+            var completed = head
+            completed.bytes = receipt.bytes
+            completed.sha256 = readback
+            try persist(completed)
             tail.removeAll()
         } catch {
             held = true
@@ -289,6 +314,63 @@ internal final class DAVFileOriginalStage {
         let bytes = head.bytes
         let hash = try await digest(bytes: bytes, requireCurrent: requireCurrent)
         return DAVFileOriginalPrefix(bytes: bytes, sha256: hash)
+    }
+
+    func restartUnversioned(requireCurrent: () async throws -> Void) async throws {
+        try await requireCurrent()
+        guard !scope.hasTag, !writerEnabled, head.sha256 == nil, head.target == nil else {
+            throw DAVFileOriginalStageError.held
+        }
+        do {
+            if head.retired == nil {
+                let retired = RetiredBlocks(generation: head.generation, bytes: head.bytes)
+                // Zero progress and a fresh block domain become durable before
+                // any cleanup. Previously sealed bytes cannot enter the new GET.
+                try persist(Head(format: 2, generation: UUID(), retired: retired))
+            }
+            guard let retired = head.retired else { throw DAVFileOriginalStageError.held }
+            var offset: Int64 = 0
+            while offset <= retired.bytes, offset < scope.size {
+                try await requireCurrent()
+                let count = Int(min(Int64(Self.blockBytes), scope.size - offset))
+                try discardRetiredBlock(offset: offset, count: count, generation: retired.generation)
+                offset += Int64(count)
+            }
+            try await requireCurrent()
+            guard fsync(directoryFD) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+            var empty = head
+            empty.retired = nil
+            try persist(empty)
+            writerEnabled = true
+        } catch {
+            held = true
+            throw error
+        }
+    }
+
+    private func discardRetiredBlock(offset: Int64, count: Int, generation: UUID?) throws {
+        try requireCurrentHead()
+        let field = Self.blockField(offset, generation: generation)
+        let name = field + ".enc"
+        let fd = openat(directoryFD, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        if fd < 0, errno == ENOENT { return }
+        guard fd >= 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+        defer { close(fd) }
+        var opened = stat()
+        guard fstat(fd, &opened) == 0, Self.privateFile(opened), opened.st_size == Int64(count + 28) else {
+            throw DAVFileOriginalStageError.corrupt
+        }
+        let file = FileHandle(fileDescriptor: fd, closeOnDealloc: false)
+        guard let ciphertext = try file.read(upToCount: count + 28), ciphertext.count == count + 28,
+              try file.read(upToCount: 1)?.isEmpty != false, try decrypt(ciphertext, field: field).count == count else {
+            throw DAVFileOriginalStageError.corrupt
+        }
+        try requireCurrentHead()
+        var named = stat()
+        guard fstatat(directoryFD, name, &named, AT_SYMLINK_NOFOLLOW) == 0, Self.privateFile(named), Self.sameFile(opened, named),
+              opened.st_size == named.st_size,
+              opened.st_ctimespec.tv_sec == named.st_ctimespec.tv_sec, opened.st_ctimespec.tv_nsec == named.st_ctimespec.tv_nsec,
+              unlinkat(directoryFD, name, 0) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
     }
 
     // The returned SHA state was formed from exactly the sealed prefix. It
@@ -399,7 +481,7 @@ internal final class DAVFileOriginalStage {
             try Task.checkCancellation()
             try await requireCurrent()
             let count = Int(min(Int64(Self.blockBytes), bytes - offset))
-            let field = "block-\(offset)"
+            let field = Self.blockField(offset, generation: head.generation)
             guard let ciphertext = try readCiphertext(folder.appendingPathComponent(field + ".enc"), maximum: count + 28) else {
                 throw DAVFileOriginalStageError.corrupt
             }

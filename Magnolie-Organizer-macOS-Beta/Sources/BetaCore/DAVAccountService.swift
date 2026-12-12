@@ -440,6 +440,7 @@ public actor DAVAccountService {
     func stageFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        restartUnversioned: Bool = false,
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalRead {
         try requireFileDownloadProfile(profileDirectory)
@@ -448,6 +449,12 @@ public actor DAVAccountService {
             bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
             let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
             var stage: DAVFileOriginalStage?
+            if restartUnversioned {
+                _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+                let reopened = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+                try await reopened.restartUnversioned(requireCurrent: requireCurrent)
+                stage = reopened
+            }
             func openStage() throws -> DAVFileOriginalStage {
                 if let stage { return stage }
                 let opened = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: true, keys: keys)
