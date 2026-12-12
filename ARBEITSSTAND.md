@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Neue Nextcloud-Originalnamen abschließend prüfen (#973)
+
+Nach bestätigter Zusammenfügung und einer erneuten Prüfung des lokalen
+Originals verschiebt der Upload die geprüfte `.stage` einmalig und
+bedingt zum freien Endnamen. Ein unabhängiger vollständiger GET prüft den
+SHA des Endziels. Nur ein tatsächlich empfangener MOVE-ACK mit passendem
+starkem ETag zeichnet eine eigene Version für spätere Änderungen auf.
+Nach einer verlorenen Antwort ist der Abgleich rein lesend.
+
+[137 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48965618713/job/150604615331)
+sind grün. Getestet wurden Antwortverlust ohne zweiten End-MOVE und
+abweichende Endbytes bei unverändertem ETag. Automatischer Durchlauf,
+echte Nextcloud-TLS-Strecke und installierte Abnahme bleiben offen.
+
 ## macOS – Bestätigte Nextcloud-Teile im Zwischenziel prüfen (#973)
 
 Nach vollständigem Teilabgleich fügt die App die bestätigten Originalteile
