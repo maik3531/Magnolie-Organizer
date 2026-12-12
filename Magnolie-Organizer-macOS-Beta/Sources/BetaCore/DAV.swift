@@ -440,6 +440,18 @@ public final class DAVClient {
         guard response.status == 404 else { throw DAVError.conflict(status: 412) }
     }
 
+    func genericFileUploadRequest(_ intent: DAVGenericFileUploadIntent, bytes: Int64) throws -> URLRequest {
+        guard accountType == .genericDAV, bytes >= 0, try sameOriginURL(intent.stage.absoluteString) == intent.stage else {
+            throw DAVError.resourceScopeRejected
+        }
+        var request = URLRequest(url: intent.stage)
+        request.httpMethod = "PUT"
+        request.allHTTPHeaderFields = authenticatedHeaders([
+            "Content-Length": String(bytes), "Content-Type": "application/octet-stream", "If-None-Match": "*"
+        ])
+        return request
+    }
+
     private static func fileDownloadExtensions(_ direction: DAVFileFolderDirection) throws -> Set<String> {
         guard !direction.isUpload else { throw DAVError.resourceScopeRejected }
         return direction.originalExtensions
