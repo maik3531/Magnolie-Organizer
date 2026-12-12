@@ -196,8 +196,14 @@ prüft Quelle, `.part` und Vorgänger vollständig und bindet beide DAV-Pfade
 an ihre starken ETags. Das Testtransport-Fixture bestätigt den einmaligen
 MOVE mit HTTP 204, gefolgt von vollständigem End-Rücklesen. Beim
 Wiederöffnen wird der MOVE nicht wiederholt. Alle 114 Intel-XCTest-Fälle
-sind bestanden; ein echter Serverlauf mit starkem MOVE-ACK, der Wechsel
-des aktuellen Belegs und die installierte Abnahme bleiben offen.
+sind bestanden; ein echter Serverlauf mit starkem MOVE-ACK und die
+installierte Abnahme bleiben offen.
+
+Der [native Vorgängerwechsel](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48939164346/job/150519691435)
+setzt den aktuellen Schlüsselbund-Eintrag erst nach passendem starkem
+MOVE-ACK und vollständigem Rücklesen auf die neue Version. Der nächste
+Upload verwendet deren ETag. Der Intel-Test bestätigte zwei aufeinanderfolgende
+Wechsel, unveränderte alte Belege und reines Rücklesen beim Wiederöffnen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
