@@ -2,7 +2,7 @@
 
 ## Windows – begrenzte Wartebedingung im Notes-Actor-Kapazitätstest (#1044)
 
-Der geprüfte Testpatch wird auf Basis
+Der geprüfte Testpatch ist auf Basis
 `304641b138a326bf132756a2a06a7af5f801fc3d` übernommen. Der Kapazitätstest
 wartet mit einer monotonen Fünf-Sekunden-Grenze und zehn Millisekunden
 Pause auf die tatsächlichen Bridge-Aufrufe. Frühe fehlgeschlagene oder
@@ -21,11 +21,24 @@ lässt sich exakt anwenden und zurücknehmen; Syntax- und Diff-Prüfung
 auf der aktuellen Basis sind bestanden. Der zusätzliche Reviewworkflow
 wird nicht übernommen.
 
-Als nächster Integrationsnachweis folgt der reguläre Windows-Archivlauf
-mit dem angewendeten Testpatch. Die kontrollierte Digest-Verzögerung
-belegt die unzureichende alte Testwartebedingung, nicht die genaue Ursache
-des historischen sporadischen CI-Abbruchs. Native Telefon-/Paketabnahme
-und Veröffentlichung bleiben getrennt.
+Der reguläre [Windows-Archivlauf 49012355671](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49012355671)
+auf `5660b18d6470968b2fc7680e01ae985723596f59` ist gestartet; sein vollständiges
+Ergebnis steht noch aus. GUI-Vorprüfung, Windows-Updateprüfung und
+Release-Speicherschutz sind bestanden. Die Quellübernahme stützt sich auf
+die vorhandenen Windows-Actor-Nachweise mit identischen Eingaben und die
+geprüfte Anwendung des unveränderten Einzelpatches.
+
+Der [vorherige Archivjob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48999684482/job/150713168510)
+bestand 603 C#-Testgruppen und 172 Actor-Fälle, aber nur 155 von 157
+Webprogrammen. Die beiden Katalogprüfungen `localization-completeness.js`
+und `web-smoke.js` scheiterten bereits dort an den fehlenden
+Schulferien-Quelltexten; dieser separate Befund bleibt unter
+[#161](https://github.com/maik3531/Magnolie-Organizer/issues/161) offen.
+Das ist kein vorweggenommenes Ergebnis des neuen Laufs.
+
+Die kontrollierte Digest-Verzögerung belegt die unzureichende alte
+Testwartebedingung, nicht die genaue Ursache des historischen sporadischen
+CI-Abbruchs. Native Telefon-/Paketabnahme und Veröffentlichung bleiben getrennt.
 
 ## Notes – Druckersuche nach vorübergehendem Fehler erneut versuchen (#956)
 
