@@ -43,6 +43,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var restoring: Bool { restoreState != .idle }
     private var authenticatedOrigin: NativeBookRestore.AuthenticatedOrigin?
     private var documentGeneration = UUID()
+    private var presentedFileBookGeneration: UUID?
     private var catalog: [String: String] = [:]
     private let systemAccounts = SystemAccounts()
     private var calendarDatabase: NormativeTimeZoneDatabase?
@@ -243,15 +244,18 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             } else { send("failure", result) }
         }
     }
-    private func send(_ method: String, _ payload: Any = [:]) {
+    private func send(_ method: String, _ payload: Any = [:], onReceive: ((Any) -> Void)? = nil) {
         let generation = documentGeneration
-        web.callAsyncJavaScript("window.MacBeta.receive(method, payload)",
-                                arguments: ["method": method, "payload": payload], in: nil, in: .page) { result in
+        let script = onReceive == nil ? "window.MacBeta.receive(method, payload)" : "return window.MacBeta.receive(method, payload)"
+        web.callAsyncJavaScript(script,
+                                 arguments: ["method": method, "payload": payload], in: nil, in: .page) { result in
+            guard self.documentGeneration == generation else { return }
             if case .failure = result {
-                guard self.documentGeneration == generation else { return }
                 self.invalidateRestoreUI()
                 self.plain = nil; self.ordinarySaveEpochPolicy = nil; self.encryption = nil; self.authenticatedOrigin = nil; self.documentGeneration = UUID()
                 self.alert("UI response failed. Further saves are blocked; restart and inspect the retained file.")
+            } else if case .success(let value) = result {
+                onReceive?(value)
             }
         }
     }
@@ -273,7 +277,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
 
     @MainActor private func fileFolderRequest(_ request: Request) throws {
         guard plain != nil, !restoring, !closePending, !systemSyncBusy else { throw DAVAccountError.conflict }
-        let bookSession = try davAccounts.captureBookSession()
+        let bookSession = try davAccounts.captureFileBookSession()
         let generation = documentGeneration
         let revision = request.text("expectedRevision")
         let requestID = request.text("requestId")
@@ -376,17 +380,46 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     }
     private func initialize(_ text: String?, new: Bool = false, locked: Bool = false) throws {
         documentGeneration = UUID()
+        presentedFileBookGeneration = nil
+        let generation = documentGeneration
         let data: Any = try text.map { try Document.plain($0) } ?? [:]
         let preferences = regional(text)
-        let manualVersion = Bundle.main.resourceURL.flatMap {
+        let manualVersion: String? = Bundle.main.resourceURL.flatMap {
             try? ManualContent(root: $0.appendingPathComponent("UI/manual")).version
         }
+        let regionalPayload: [String: Any] = preferences.isEmpty ? ["language": "system"] : preferences
         localize(preferences)
-        send("init", ["daten": data, "neu": new, "echterErststart": new, "gesperrt": locked,
-                      "regional": preferences.isEmpty ? ["language": "system"] : preferences,
-                      "kennwort": encryption != nil, "datenPfad": store.file.path,
-                      "trayVerfuegbar": false, "handbuchInstalliert": manualVersion != nil,
-                      "handbuchVersion": manualVersion ?? "", "contributorAktiv": false])
+        var payload: [String: Any] = [
+            "neu": new, "echterErststart": new, "gesperrt": locked,
+            "kennwort": encryption != nil, "trayVerfuegbar": false,
+            "handbuchInstalliert": manualVersion != nil, "contributorAktiv": false
+        ]
+        payload["daten"] = data
+        payload["regional"] = regionalPayload
+        payload["datenPfad"] = store.file.path
+        payload["handbuchVersion"] = manualVersion ?? ""
+        guard !locked else { send("init", payload); return }
+        payload["davFileBookPresentation"] = generation.uuidString
+        send("init", payload) { [weak self] value in
+            Task { @MainActor in
+                guard let self, value as? String == generation.uuidString, self.fileFolderDocumentIsCurrent(generation) else { return }
+                self.presentedFileBookGeneration = generation
+                self.admitPresentedFileBook()
+            }
+        }
+    }
+
+    @MainActor private func admitPresentedFileBook() {
+        guard let presentation = presentedFileBookGeneration, fileFolderDocumentIsCurrent(presentation), let plain else { return }
+        do {
+            let book = try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: plain, encryption: encryption,
+                presentationID: presentation)
+            try davAccounts.completeInitialFileBook(book, presentationID: presentation)
+            presentedFileBookGeneration = nil
+        } catch {
+            // A new book can be presented before its first confirmed native save.
+            // File-folder access remains closed until there is durable evidence.
+        }
     }
     @objc private func startNoteFileImport() {
         web.evaluateJavaScript("window.App?.macOSBetaStartNoteImport()")
@@ -845,6 +878,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             let output = try encryption?.encrypt(text) ?? text
             try store.commit(output, preservingCurrent: needsRecovery)
             self.plain = text; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
+            admitPresentedFileBook()
             send("gespeichert", ["id": request.fields["id"]!, "ok": true])
         case .kennwort_setzen:
             guard let plain, encryption == nil, envelope == nil,

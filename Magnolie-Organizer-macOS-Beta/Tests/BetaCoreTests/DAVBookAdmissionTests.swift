@@ -45,6 +45,55 @@ final class DAVBookAdmissionTests: XCTestCase {
         let ticket = try open(admission)
         try admission.validate(ticket)
     }
+    @MainActor func testInitialNativeFileBookAdmitsOnlyFileFoldersForExactSavedPresentation() async throws {
+        let directory = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
+            .appendingPathComponent("dav-initial-file-book-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try AtomicStore(directory: directory)
+        let service = DAVAccountService(configuration: try DAVAccountFileStore(directory: directory))
+        let legacy = try Document.encode(["termine": [], "aufgaben": [], "kontakte": [], "notizen": []])
+        let presentation = UUID()
+        _ = try store.load()
+        XCTAssertThrowsError(try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, encryption: nil,
+            presentationID: presentation))
+        XCTAssertThrowsError(try service.captureFileBookSession())
+
+        try store.commit(legacy)
+        let stale = try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, encryption: nil,
+            presentationID: presentation)
+        XCTAssertThrowsError(try service.completeInitialFileBook(stale, presentationID: UUID())) {
+            XCTAssertEqual($0 as? DAVAccountLeaseError, .bindingChanged)
+        }
+        let encryption = try Encryption.create(password: "fixture-password")
+        let envelope = try encryption.encrypt(legacy)
+        try store.commit(envelope)
+        XCTAssertThrowsError(try service.completeInitialFileBook(stale, presentationID: stale.presentationID)) {
+            XCTAssertEqual($0 as? DAVAccountLeaseError, .bindingChanged)
+        }
+        XCTAssertThrowsError(try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, encryption: nil,
+            presentationID: presentation))
+        let unlocked = try NativeBookRestore.unlockActual(store: store, password: "fixture-password")
+        let presented = try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: unlocked.plain,
+            encryption: unlocked.encryption, presentationID: UUID())
+        try service.completeInitialFileBook(presented, presentationID: presented.presentationID)
+        let ticket = try service.captureFileBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        do {
+            _ = try await service.fileFolderStatuses(expectedRevision: revision, bookSession: ticket, folders: DAVFileFolderGrantStore())
+            XCTFail("No configured account was available")
+        } catch { XCTAssertEqual(error as? DAVAccountError, .conflict) }
+        XCTAssertThrowsError(try service.captureBookSession())
+        do {
+            _ = try await service.pinForSync(expectedRevision: "fixture", orderedCalendarUIDs: [], signer: signer(), bookSession: ticket)
+            XCTFail("The initial file-folder session opened an integrated DAV lease")
+        } catch { XCTAssertEqual(error as? DAVAccountLeaseError, .bookAdmissionClosed) }
+        _ = try service.suspendBookAdmission()
+        XCTAssertThrowsError(try service.captureFileBookSession())
+        XCTAssertThrowsError(try service.completeInitialFileBook(presented, presentationID: presented.presentationID))
+        XCTAssertEqual(try Data(contentsOf: store.file), Data(envelope.utf8))
+    }
+
     func testSuspendImmediatelyInvalidatesCapturedTicketAndNeverResurrectsIt() throws {
         let admission = DAVBookAdmission(), old = try open(admission)
         let transition = try admission.suspend()

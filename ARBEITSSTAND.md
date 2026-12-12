@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Native WebDAV-Dateifreigaben nach dem Buchstart (#1052)
+
+Nach normalem Öffnen oder Entsperren bestätigt die aktive Oberfläche die
+Kennung ihrer Initialisierung. Die native Dateiordner-Zulassung prüft die
+gespeicherten Profilbytes und öffnet nur für dieses Konto-/Profilverzeichnis.
+Ein noch nicht gespeichertes Buch bleibt bis zum ersten bestätigten Speichern
+geschlossen. Die Zulassung umfasst nur WebDAV-Dateiordner.
+
+Vier gezielte Hostprüfungen der erzeugten Oberfläche und
+[130 native Intel-DAV-Tests mit AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48961929418/job/150592895133)
+bestanden. Darunter sind falsche Initialisierungskennungen, veränderte
+Profilbytes, verschlüsseltes Buch und abgelehnte DAV-Leases außerhalb
+der Dateiordner. Installierte AppKit-Abnahme und Zeitsteuerung bleiben offen.
+
 ## macOS – native Regionalantwortprüfung (#258)
 
 Der Arbeitszweig `work/258-native-regional-response` ergänzt auf Basis
