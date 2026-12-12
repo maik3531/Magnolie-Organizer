@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
+  "main": "304641b138a326bf132756a2a06a7af5f801fc3d",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting live am 12.12.2026 gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und direkte Tag-Refs v2.0.34/v2.0.31/notes-v1.0.22 am 12.12.2026 erneut gelesen; unverändert. F-Droid 1.0.21 erneut live, Store laut Projektbericht, Mac/Tablet Beta, Paketprovenienzgrenzen bleiben.",
+    "verification_note": "17 GitHub-Releases und direkte Tag-Refs v2.0.34/v2.0.31/notes-v1.0.22 frisch gelesen; unverändert. F-Droid 1.0.21 offiziell live, Store laut Projektbericht, Mac/Tablet Beta, Paketprovenienzgrenzen bleiben.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,32 +31,24 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 115,
+  "open_count": 114,
   "comparison": {
-    "previous_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
-    "ahead_by": 6,
-    "changed_paths_scope": "6 Pfade: ARBEITSSTAND.md und Tablet-DAV; #917/912 Desktop-Patchpfade nicht betroffen.",
+    "previous_main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
+    "ahead_by": 4,
+    "changed_paths_scope": "Notes Drucker und F-Droid-Gate samt Belegen/Arbeitsstand; Tablet-Produktpatchbasis blobidentisch.",
     "metadata_changed": [
-      956,
-      973,
       1075,
-      1119
+      891,
+      322
     ],
-    "added": [],
+    "added": [
+      1127
+    ],
     "removed": [
-      1072,
-      1073,
-      1074,
-      1076,
-      1077,
-      1078,
-      1079,
-      1080,
-      1081,
-      1082,
-      1083
+      955,
+      956
     ],
-    "note": "Zwei REST-Seiten vollständig als Metadaten abgeglichen, 11 PRs; geschlossene 11 Windows-Fachissues mit Kommentar und Originaljob eingeordnet, neue geschlossene Tablet-Folgeissues erfasst; fachliche Einzelstände nur benannter Umfang, keine vollständige Einzelprüfung."
+    "note": "Zwei REST-Seiten vollständig als Metadaten abgeglichen; fachliche Einzelstände nur benannte Umfänge, keine vollständige Einzelprüfung."
   },
   "issues": [
     {
@@ -623,21 +615,21 @@
       "number": 322,
       "title": "Notes-Monatsdruck: physische WLAN-Drucker- und Handyabnahme nach #320",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/322",
-      "updated": "2026-12-07T21:31:11Z",
-      "comments": 2,
+      "updated": "2026-12-12T17:47:30Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "Monatsdruckfix im Notes-Quellstand vorhanden; neuer NSD-Retry-/Lifecyclefehler in #956 getrennt belegt",
-      "next": "#956 Patchübernahme getrennt; physischer WLAN-Drucker/Handy und PDF-Bedienung am exakt gebundenen Paket offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/322#issuecomment-7496758160",
+      "status": "Monatsdruckfix im Quellstand; #956 Retry/Lost-Found-Fix laut Fachabschluss in main 304641b1; 23/23 Offline-Release-JVM laut Fachbericht.",
+      "next": "Physische WLAN-Drucker-/Handyabnahme, NSD transient und Lost/Found ohne Neustart, keine alte Antwort; IPP/PDF und exakt gebundenes Paket.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/322#issuecomment-7656800821",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein fehlender Quellpatch im Thread. Historischen erfolgreichen Bau nicht mit aktueller Hardwareabnahme verwechseln.",
         "remaining": "Druckersichtbarkeit bei Erreichbarkeit/Verlust, ausgewählter Monat/Name/Tage, Immer-anzeigen/PDF und schmale Bedienung am identifizierten Kandidaten."
       },
-      "review_level": "Aktueller Quellabgleich und gezielte JVM-Fehlerreproduktion, keine Hardwareabnahme",
+      "review_level": "Fachbericht und main-Änderungspfad gelesen, keine eigene native Abnahme.",
       "ownership": "Eigener Prüfumfang beendet; keine private Gerätearbeit übernommen",
-      "review_date": "2026-12-07",
-      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_date": "2026-12-12",
+      "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -1605,21 +1597,21 @@
       "number": 891,
       "title": "Windows-ZIP-CI: Allgemeiner Selbsttest meldet fehlendes deutsches Windows-Wörterbuch",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/891",
-      "updated": "2026-12-07T15:53:57Z",
-      "comments": 8,
+      "updated": "2026-12-12T17:53:15Z",
+      "comments": 10,
       "priority": "P2",
-      "status": "Weiterhin relevant: alter Patch nicht integriert, aktualisierte vollständige Übertragung auf main textuell geprüft; native Wörterbuch-/Selbsttest-Paketabnahme offen",
-      "next": "Integrierten Kandidaten mit ursprünglichen C#-/PowerShell-/Build-/Release- und Lokalisierungsregressionen prüfen; geeigneter autorisierter Windows-Kontext, Exit 0 des echten --self-test am exakten ZIP; #884/#948 getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/891#issuecomment-7487701808",
+      "status": "Codex integrierter Quellenreview auf 304641b1: 12/12 Offline-Regelfälle, Audit, PowerShell-Parser und zwei Host-Builds laut Fachbericht; Patch noch nicht in main.",
+      "next": "Nicht doppeln; reguläres Archivgate nach #161 und echter Exit 0 am signatur-/SHA-gebundenen ZIP mit deutschem Windows-Wörterbuch.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/891#issuecomment-7656888212",
       "history": {
         "category": "patch_rebased_acceptance_open",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/b79786a49b04c0aa423095bb8cd64e5eab8f6889/patches/open-issue-review-2026-12-05/891-dictionary-main.patch",
         "remaining": "Main-Integration und erneute Regression; kein alter Release-/Privatpin-Patch, native Positivabnahme offen."
       },
-      "review_level": "11/11 bestehende Dateien Git-blob-verifiziert und textuell vorwärts/rückwärts exakt; 5/5 neue Dateien Originalblobs; 15/15 Nicht-ARBEITSSTAND-Kandidatenblobs identisch; 10/10 statische Bedingungen; ursprünglicher CI-Log erneut gelesen, keine neue native/C#/PS-Ausführung",
-      "ownership": "Eigener Übertragungsumfang beendet (7487701808); vor Weiterarbeit Issue neu lesen; #884/#948 getrennt",
-      "review_date": "2026-12-07",
-      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_level": "Fachbericht gelesen, nicht selbst ausgeführt.",
+      "ownership": "Codex integrierter Review markiert, geprüfter Kandidat gesichert; vor Arbeit erneut abgleichen.",
+      "review_date": "2026-12-12",
+      "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2112,46 +2104,6 @@
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7647689411"
     },
     {
-      "number": 955,
-      "title": "F-Droid: automatische Updates bei allen künftigen Notes-Releases verbindlich absichern",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/955",
-      "updated": "2026-12-08T03:38:04Z",
-      "comments": 5,
-      "priority": "P2",
-      "status": "Prüfpatch PR #957 aktuell und konfliktfrei, 1/0 gegen main; 2×26 protokollierte lokale Prüfungen, vier CI-Jobs grün. Externe F-Droid-Rezept-/Build-/Upgrade-Lücke bleibt.",
-      "next": "PR #957 zur Übernahme bereit, nicht erneut entwickeln. fdroiddata !60603 korrektes AutoUpdateMode/Tagfilter und wiederverwendbare versionsgebundene Referenz; reproduzierbarer schlüsselfreier APK-Bau, installiertes Upgrade, Katalogaufnahme; Code >22; privater Publisher.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/955#issuecomment-7504905039",
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "Implementierungsreservierung des separaten Prüfpatchs laut Übergabe beendet; kein konkurrierender Patch.",
-      "history": {
-        "category": "implementation_remaining",
-        "patch": "PR #957, fea9f1b1b411b8b1f32b5906428e1a17740b3bca exakt auf main; lokale Logs und GitHub-CI 47979923641/47979923668 rückgelesen.",
-        "remaining": "Upstream-Metadatenkorrektur, echter reproduzierbarer APK-Bau, installiertes Upgrade, Katalog, privater Publisher; kein eigener APK-Updater."
-      }
-    },
-    {
-      "number": 956,
-      "title": "Notes: Druckersuche bleibt nach einmaligem NSD-Auflösungsfehler dauerhaft ohne Drucksymbol",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/956",
-      "updated": "2026-12-12T16:41:14Z",
-      "comments": 4,
-      "priority": "P2",
-      "status": "Vorhandener Retry-/Testpatch PR #960 weiterhin in Integration; neuer Codex-Vermerk: ausschließlich ARBEITSSTAND.md-Konflikt laut Mergeprobe, Produkt-/Testdiff bytegleich, regulärer Offline-Gradle-Test geplant.",
-      "next": "Codex-Übernahme und neue tatsächliche Prüfungen abwarten, keine Doppelarbeit; native mDNS-/Druck-/Geräteabnahme getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/956#issuecomment-7655764540",
-      "review_level": "Fachkommentar gelesen, keine eigene neue Merge-/Gradle-Prüfung.",
-      "ownership": "Aktive Codex-Übernahmereservierung 7655764540.",
-      "review_date": "2026-12-12",
-      "review_main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
-      "review_release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
-      "history": {
-        "category": "patch_delivered_pending_integration",
-        "patch": "https://github.com/maik3531/Magnolie-Organizer/pull/960.patch @ 46f0bcf5993a35bf4dcdfbadde2e2dad6e61b742, enthält bisherigen Retrypatch.",
-        "remaining": "Produktübernahme, übrige Notes-Suite und native NSD-/Geräte-/Lastabnahme."
-      },
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/956#issuecomment-7655764540"
-    },
-    {
       "number": 958,
       "title": "DAV: Mehrfach-ETags dürfen keine Einzelversionsbindung bei PUT/DELETE ersetzen (Folge #443)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/958",
@@ -2276,17 +2228,17 @@
     {
       "number": 1075,
       "priority": "P2",
-      "status": "Ursache der vorbestehenden Failed-Meldung belegt: vier vorzeitige Erinnerungseinrichtungs-Dispatches vor Native-Ready; 3/3 originale Statusbeobachtungen Failed. Isolierter Produkt-/Testpatch geliefert, V8 2/7→7/7, Rücklesen 7/7; native korrigierte Abnahme läuft.",
-      "next": "Job 49000836453/150716960700 und Guard 49000836419 auswerten. 3/3 ohne Failed, mindestens eine native Reminder-Scheduling-Markierung, keine Reminder-Dispatch-Fehler, vollständige ICS-Dateikette und reguläre Suite. Keine parallele Auslösung. Bei Fehlschlag gezielt Ursache belegen.",
-      "review_level": "Originaljob und ZIP-SHA/3 Statusdateien gelesen; vollständiger Produktadapter im V8-Host mit kontrollierten DOM-/Native-Doubles; exakte Rücknahme; kein lokaler Git-Apply, noch kein korrigierter nativer Lauf.",
-      "ownership": "Eigene enge Folge-/Prüfreservierung 7653675205/7655964058 aktiv; keine parallele Arbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1075#issuecomment-7656050095",
+      "status": "Vollständiger isolierter Produkt-/Testpatch geliefert und native API34-Dateikorrektur erfolgreich. 3/3 ohne Failed, 8 Reminder-Scheduling-Markierungen, 0 Dispatch-Rejections; 226 Webchecks, 456 JVM-PASS-Zeilen. Aktuelle Basisdateien unverändert, Patch nicht in main.",
+      "next": "Codex kann den unveränderten Produkt-/Testpatch übernehmen; Diagnose-/CI-Zusätze nicht nötig. Installiertes Paket und Alarmzustellung #680 getrennt; keine Wiederholung ohne neuen Anlass.",
+      "review_level": "Originaljob, Guard und vollständige Blobbindung des Produkt-/Testdiffs geprüft; kein eigener ZIP-Download oder neuer lokaler Git-Apply, keine Produktionspaketabnahme.",
+      "ownership": "Eigene Teilreservierung beendet; vor weiteren Arbeiten neu lesen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1075#issuecomment-7656906417",
       "review_date": "2026-12-12",
-      "review_main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
+      "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d",
       "title": "Tablet: Statusfeld enthält schon vor dem ICS-Dateipicker den generischen Text „Failed“",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1075",
-      "updated": "2026-12-12T17:00:08Z",
-      "comments": 9,
+      "updated": "2026-12-12T17:54:29Z",
+      "comments": 10,
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1075#issuecomment-7655964058",
       "review_candidate": "22ad7daf72b14a45de25b35f1cf9cdb6cbd1d1ae",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/22ad7daf72b14a45de25b35f1cf9cdb6cbd1d1ae.patch",
@@ -2321,6 +2273,21 @@
       "ownership": "Codex-Reservierung; nicht konkurrieren.",
       "review_main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
       "review_date": "2026-12-12"
+    },
+    {
+      "priority": "P2",
+      "status": "Rest #955: Quell-Gate in main, F-Droid 1.0.21 weiterhin offiziell; !60603 Build 22 mit fester Referenz und AutoUpdateMode None laut Fachbericht. Keine automatische Folgeversion belegt.",
+      "next": "Freigegebene versionierte APK-Referenz und passender Quelltag, Gate aktuelle/synthetische Folgeversion, reproduzierbarer Bau, installiertes Upgrade und Katalogaufnahme getrennt belegen; kein öffentlicher Testtag/Release.",
+      "ownership": "Codex-Fachbericht/Upstream-Arbeit beachten; vor Bearbeitung neu lesen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1127#issuecomment-7656813232",
+      "review_level": "Neues Restissue und Fachkommentar gelesen, offizielles Listing frisch; keine eigene Upstream-Änderung.",
+      "number": 1127,
+      "title": "F-Droid: Notes-Katalogaufnahme und automatische Folgeversion getrennt nachweisen (Refs #955)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1127",
+      "updated": "2026-12-12T17:48:19Z",
+      "comments": 1,
+      "review_date": "2026-12-12",
+      "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d"
     }
   ],
   "closed_followups": [
@@ -3492,6 +3459,58 @@
       "successor": 973,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1125#issuecomment-7655596193",
       "assessment": "Durch Codex geschlossen; echte TLS-Prüfung laut Fachbericht (8.388.731 Bytes), synthetischer SAF-Zeuge, keine eigene Serverausführung oder installierte Abnahme."
+    },
+    {
+      "previous": {
+        "number": 955,
+        "title": "F-Droid: automatische Updates bei allen künftigen Notes-Releases verbindlich absichern",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/955",
+        "updated": "2026-12-08T03:38:04Z",
+        "comments": 5,
+        "priority": "P2",
+        "status": "Prüfpatch PR #957 aktuell und konfliktfrei, 1/0 gegen main; 2×26 protokollierte lokale Prüfungen, vier CI-Jobs grün. Externe F-Droid-Rezept-/Build-/Upgrade-Lücke bleibt.",
+        "next": "PR #957 zur Übernahme bereit, nicht erneut entwickeln. fdroiddata !60603 korrektes AutoUpdateMode/Tagfilter und wiederverwendbare versionsgebundene Referenz; reproduzierbarer schlüsselfreier APK-Bau, installiertes Upgrade, Katalogaufnahme; Code >22; privater Publisher.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/955#issuecomment-7504905039",
+        "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+        "ownership": "Implementierungsreservierung des separaten Prüfpatchs laut Übergabe beendet; kein konkurrierender Patch.",
+        "history": {
+          "category": "implementation_remaining",
+          "patch": "PR #957, fea9f1b1b411b8b1f32b5906428e1a17740b3bca exakt auf main; lokale Logs und GitHub-CI 47979923641/47979923668 rückgelesen.",
+          "remaining": "Upstream-Metadatenkorrektur, echter reproduzierbarer APK-Bau, installiertes Upgrade, Katalog, privater Publisher; kein eigener APK-Updater."
+        }
+      },
+      "closed_at": "2026-12-12",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/955#issuecomment-7656755507",
+      "assessment": "Codex Quell-Gate #1126 integriert (e7d88287), 8 grüne Checks und 2×26 frühere Werkzeugtests laut Fachbericht; Upstream/Build/Upgrade in #1127 offen."
+    },
+    {
+      "previous": {
+        "number": 956,
+        "title": "Notes: Druckersuche bleibt nach einmaligem NSD-Auflösungsfehler dauerhaft ohne Drucksymbol",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/956",
+        "updated": "2026-12-12T16:41:14Z",
+        "comments": 4,
+        "priority": "P2",
+        "status": "Vorhandener Retry-/Testpatch PR #960 weiterhin in Integration; neuer Codex-Vermerk: ausschließlich ARBEITSSTAND.md-Konflikt laut Mergeprobe, Produkt-/Testdiff bytegleich, regulärer Offline-Gradle-Test geplant.",
+        "next": "Codex-Übernahme und neue tatsächliche Prüfungen abwarten, keine Doppelarbeit; native mDNS-/Druck-/Geräteabnahme getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/956#issuecomment-7655764540",
+        "review_level": "Fachkommentar gelesen, keine eigene neue Merge-/Gradle-Prüfung.",
+        "ownership": "Aktive Codex-Übernahmereservierung 7655764540.",
+        "review_date": "2026-12-12",
+        "review_main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
+        "review_release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+        "history": {
+          "category": "patch_delivered_pending_integration",
+          "patch": "https://github.com/maik3531/Magnolie-Organizer/pull/960.patch @ 46f0bcf5993a35bf4dcdfbadde2e2dad6e61b742, enthält bisherigen Retrypatch.",
+          "remaining": "Produktübernahme, übrige Notes-Suite und native NSD-/Geräte-/Lastabnahme."
+        },
+        "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/956#issuecomment-7655764540"
+      },
+      "closed_at": "2026-12-12",
+      "successor": 322,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/956#issuecomment-7656801080",
+      "assessment": "Codex Druckerfix #1128 integriert (304641b1), 23/23 reguläre Release-JVM laut Fachbericht; native Drucker-/Paketrest #322. Keine eigene erneute Laufzeitprüfung."
     }
   ],
   "open_prs": [
@@ -3500,9 +3519,7 @@
     966,
     965,
     963,
-    960,
     959,
-    957,
     953,
     952,
     951
