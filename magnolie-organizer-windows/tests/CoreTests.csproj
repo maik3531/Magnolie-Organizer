@@ -295,6 +295,7 @@
     <Compile Include="..\NextcloudDav.NextcloudUpload.cs" Link="NextcloudDav.NextcloudUpload.cs" />
     <Compile Include="..\NextcloudDav.Upload.cs" Link="NextcloudDav.Upload.cs" />
     <Compile Include="..\NextcloudDav.UploadPass.cs" Link="NextcloudDav.UploadPass.cs" />
+    <Compile Include="..\NextcloudDav.BookUpload.cs" Link="NextcloudDav.BookUpload.cs" />
     <Compile Include="..\CalendarBirthdayCleanup.cs" Link="CalendarBirthdayCleanup.cs" />
     <Compile Include="..\ThunderbirdBridge.cs" Link="ThunderbirdBridge.cs" />
     <Compile Include="..\ManagedInternetAccounts.cs" Link="ManagedInternetAccounts.cs" />

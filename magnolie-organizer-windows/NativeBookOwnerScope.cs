@@ -13,6 +13,7 @@ internal sealed class NativeBookOwnerScope
     private string? source;
     private long saveSequence;
     private string savedHash = "";
+    private CancellationTokenSource? lifetime;
 
     internal void SetReady(bool value)
     {
@@ -23,7 +24,20 @@ internal sealed class NativeBookOwnerScope
     { lock (gate) Reset(); }
 
     private void Reset()
-    { source = null; binding = ""; saveSequence = 0; savedHash = ""; }
+    {
+        source = null; binding = ""; saveSequence = 0; savedHash = "";
+        var oldLifetime = lifetime;
+        lifetime = null;
+        if (oldLifetime is not null) _ = CancelLifetimeAsync(oldLifetime);
+    }
+
+    private static async Task CancelLifetimeAsync(CancellationTokenSource oldLifetime)
+    {
+        // Mark canceled immediately, but never run a worker callback under the owner lock.
+        try { await oldLifetime.CancelAsync().ConfigureAwait(false); }
+        catch (AggregateException) { }
+        finally { oldLifetime.Dispose(); }
+    }
 
     // The writer may replace the primary file and still fail before confirming
     // its durability. Invalidate the OLD saved witness before touching storage,
@@ -40,6 +54,15 @@ internal sealed class NativeBookOwnerScope
             if (source is null || binding != nativeBinding)
             { Reset(); binding = nativeBinding; source = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant(); }
             return source;
+        }
+    }
+
+    internal NativeBookLifetime? CaptureLifetime(string nativeBinding, bool nativeAvailable)
+    {
+        lock (gate)
+        {
+            var current = Current(nativeBinding, nativeAvailable);
+            return current is null ? null : new(current, (lifetime ??= new()).Token);
         }
     }
 
@@ -67,6 +90,7 @@ internal sealed class NativeBookOwnerScope
 }
 
 internal sealed record NativeBookSaveState(string BookSource, long Sequence, string Sha256);
+internal sealed record NativeBookLifetime(string BookSource, CancellationToken Cancellation);
 
 // Native-only producer input, not target authority and never a wire response.
 // Capture must be called afresh under the consumer's native ownership gates;

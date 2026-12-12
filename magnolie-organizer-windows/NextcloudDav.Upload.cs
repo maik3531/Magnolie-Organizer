@@ -133,6 +133,26 @@ internal sealed partial class NextcloudDavClient
         return PlanFileUploadOriginal(folders, original, journal.ReadAttemptId(), cancellationToken);
     }
 
+    internal DavFileUploadIntent ReconcileFileUploadOriginal(DavFileFolderStore folders, DavFileUploadOriginal original,
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken)
+    {
+        var proposed = PlanFileUploadOriginal(folders, original, Guid.NewGuid(), cancellationToken);
+        Guid attemptId;
+        if (proposed.Nextcloud is null)
+        {
+            using var journal = OpenGenericUploadJournal(folders, original, proposed.Id, proposed.Stage, privateRoot, protector,
+                cancellationToken, null, DavGenericUploadPreparation.Automatic);
+            attemptId = journal.ReadAttemptId();
+        }
+        else
+        {
+            using var journal = OpenNextcloudUploadJournal(folders, proposed, privateRoot, protector, cancellationToken, null,
+                true, DavNextcloudUploadPreparation.Automatic);
+            attemptId = journal.ReadAttemptId();
+        }
+        return PlanFileUploadOriginal(folders, original, attemptId, cancellationToken);
+    }
+
     internal DavNextcloudUploadJournal OpenNextcloudUploadJournal(DavFileFolderStore folders, DavFileUploadIntent intent,
         string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store = null, bool openExisting = false) =>
         OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, cancellationToken, store, false, openExisting: openExisting);

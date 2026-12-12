@@ -31,7 +31,7 @@ internal sealed record DavGenericUploadPredecessor(Guid AttemptId, string Strong
 
 internal enum DavGenericDeletePhase { Started, Acknowledged, Conflict, Confirmed }
 
-internal enum DavGenericUploadPreparation { Ordinary, Replacement, Readdition }
+internal enum DavGenericUploadPreparation { Ordinary, Replacement, Readdition, Automatic }
 
 internal sealed class DavGenericUploadJournal : IDisposable
 {
@@ -96,7 +96,7 @@ internal sealed class DavGenericUploadJournal : IDisposable
         requireCurrent();
         if (!Directory.Exists(privateRoot)) throw new DirectoryNotFoundException(privateRoot);
         AtomicStore.RejectReparseDirectories(privateRoot);
-        var requireExisting = preparation != DavGenericUploadPreparation.Ordinary || openExisting;
+        var requireExisting = preparation is DavGenericUploadPreparation.Replacement or DavGenericUploadPreparation.Readdition || openExisting;
         if (!requireExisting) Directory.CreateDirectory(directory);
         else if (!Directory.Exists(directory)) throw InvalidHead();
         AtomicStore.RejectReparseDirectories(directory);
@@ -174,7 +174,10 @@ internal sealed class DavGenericUploadJournal : IDisposable
                 else if (scope is null)
                     throw InvalidHead();
                 else if (preparation != DavGenericUploadPreparation.Ordinary && id is Guid requestedNew)
-                    PrepareNewVersion(final, requestedNew, scope, prior, retired, preparation);
+                {
+                    if (preparation != DavGenericUploadPreparation.Automatic || prior != scope || head.Delete is not null)
+                        PrepareNewVersion(final, requestedNew, scope, prior, retired, preparation);
+                }
                 else if (head.Delete is not null)
                     throw InvalidHead();
                 else if (id is not Guid requested)

@@ -39,8 +39,29 @@ internal static class NativeBookOwnerScopeTests
         TestAssert.That(owner.SaveState("profile-b", true)!.Sequence == 0, "Restore inherited an earlier actual-store observation.");
         TestAssert.That(owner.Current("profile-b", false) is null && owner.Current("profile-b", true) != restored,
             "Lost native book availability recovered old source authority.");
+        Lifetimes();
         FreshProducerSnapshot();
         return Task.CompletedTask;
+    }
+
+    private static void Lifetimes()
+    {
+        var owner = new NativeBookOwnerScope();
+        TestAssert.That(owner.CaptureLifetime("profile", true) is null, "A closed book acquired a transfer lifetime.");
+        owner.SetReady(true);
+        var active = owner.CaptureLifetime("profile", true)!;
+        var saved = owner.RecordSaved("profile", true, new string('a', 64));
+        TestAssert.That(saved?.BookSource == active.BookSource && owner.CaptureLifetime("profile", true) == active &&
+            !active.Cancellation.IsCancellationRequested, "An ordinary save rotated the same book's transfer lifetime.");
+        var changed = owner.CaptureLifetime("other", true)!;
+        TestAssert.That(active.Cancellation.IsCancellationRequested && !changed.Cancellation.IsCancellationRequested,
+            "A different book inherited the earlier transfer lifetime.");
+        owner.Invalidate();
+        TestAssert.That(changed.Cancellation.IsCancellationRequested, "Restore did not cancel the old book lifetime.");
+        var restored = owner.CaptureLifetime("other", true)!;
+        owner.SetReady(false);
+        TestAssert.That(restored.Cancellation.IsCancellationRequested && owner.CaptureLifetime("other", true) is null,
+            "A locked book retained transfer authority.");
     }
 
     private static void FreshProducerSnapshot()

@@ -908,13 +908,18 @@ internal static class NextcloudDavTests
             DavFileUploadOriginal Edited(DavFileUploadOriginal original) => original with { Sha256 = new string('b', 64) };
             DavFileUploadIntent Replace(DavFileUploadOriginal original) =>
                 client.PrepareGenericUploadReplacement(folders, original, privateRoot, protector, default);
+            DavFileUploadIntent Reconcile(DavFileUploadOriginal original) =>
+                client.ReconcileFileUploadOriginal(folders, original, privateRoot, protector, default);
             TestAssert.Throws<InvalidDataException>(() => Replace(Edited(lost.Original)), "A matching foreign target became an own predecessor.");
+            TestAssert.That(Reconcile(lost.Original) == lost, "An unchanged read-only match acquired another attempt.");
+            TestAssert.Throws<InvalidDataException>(() => Reconcile(Edited(lost.Original)), "An automatic pass replaced a read-only match.");
             TestAssert.Throws<InvalidDataException>(() => Replace(savedAck.Original), "Unchanged local bytes prepared a replacement.");
             var revised = Edited(savedAck.Original);
-            var replacement = Replace(revised);
+            var replacement = Reconcile(revised);
             TestAssert.That(replacement.Id != savedAck.Id && replacement.Stage != savedAck.Stage &&
                 client.ResumeOrPlanGenericUploadOriginal(folders, revised, privateRoot, protector, default) == replacement,
                 "The pending replacement lost its new stage on reopening.");
+            TestAssert.That(Reconcile(revised) == replacement, "Automatic reconciliation replaced a pending identical update.");
             TestAssert.Throws<InvalidDataException>(() => Replace(revised), "A second pending replacement bypassed the first.");
             TestAssert.Throws<InvalidDataException>(() => Open(savedAck).Dispose(), "The spent predecessor attempt gained new send rights.");
             using (var journal = Open(replacement))
@@ -1070,6 +1075,9 @@ internal static class NextcloudDavTests
 
             File.WriteAllBytes(native, bytes);
             var restored = client.InspectFileUploadOriginal(folders, accountRevision, direction, deletionGrant.Revision, name, default);
+            TestAssert.Throws<InvalidDataException>(() =>
+                client.ReconcileFileUploadOriginal(folders, restored, privateRoot, protector, default),
+                "Automatic reconciliation readded an explicitly deleted generic version.");
             TestAssert.Throws<InvalidDataException>(() =>
                 client.ResumeOrPlanGenericUploadOriginal(folders, restored, privateRoot, protector, default),
                 "A regular scan could replace a confirmed deletion with an upload.");
@@ -1354,7 +1362,7 @@ internal static class NextcloudDavTests
             }));
             using var client = new NextcloudDavClient(settings, http);
             var original = client.InspectFileUploadOriginal(folders, revision, direction, grant.Revision, leaf, default);
-            var intent = client.ResumeOrPlanNextcloudUploadOriginal(folders, original, privateRoot, protector, default);
+            var intent = client.ReconcileFileUploadOriginal(folders, original, privateRoot, protector, default);
             active = intent;
             Task<int> Transfer(DavFileUploadIntent plan) => client.TransferNextcloudUploadPartsAsync(folders, plan, privateRoot, protector, default);
             await TestAssert.ThrowsAsync<HttpRequestException>(() => Transfer(intent), "The injected interruption did not reach the second PUT.");
@@ -1380,10 +1388,10 @@ internal static class NextcloudDavTests
             bytes[0] ^= 0x80;
             File.WriteAllBytes(Path.Combine(localPath, leaf), bytes);
             var changed = client.InspectFileUploadOriginal(folders, revision, direction, grant.Revision, leaf, default);
-            var replacement = client.PrepareNextcloudUploadReplacement(folders, changed, privateRoot, protector, default);
+            var replacement = client.ReconcileFileUploadOriginal(folders, changed, privateRoot, protector, default);
             TestAssert.That(replacement.Id != resumed.Id && replacement.Stage != resumed.Stage &&
                 replacement.Nextcloud!.Collection != resumed.Nextcloud!.Collection &&
-                client.ResumeOrPlanNextcloudUploadOriginal(folders, changed, privateRoot, protector, default) == replacement,
+                client.ReconcileFileUploadOriginal(folders, changed, privateRoot, protector, default) == replacement,
                 "The changed original reused the old resources or failed to reopen its pending collection.");
             using (var journal = client.OpenNextcloudUploadJournal(folders, replacement, privateRoot, protector, default))
             {
@@ -1415,6 +1423,9 @@ internal static class NextcloudDavTests
             File.WriteAllBytes(Path.Combine(localPath, leaf), bytes);
             var restored = client.InspectFileUploadOriginal(folders, revision, direction, deletionGrant.Revision, leaf, default);
             TestAssert.Throws<InvalidDataException>(() =>
+                client.ReconcileFileUploadOriginal(folders, restored, privateRoot, protector, default),
+                "Automatic reconciliation readded an explicitly deleted Nextcloud version.");
+            TestAssert.Throws<InvalidDataException>(() =>
                 client.ResumeOrPlanNextcloudUploadOriginal(folders, restored, privateRoot, protector, default),
                 "A regular scan could replace a confirmed deletion with an upload.");
             var readded = client.PrepareNextcloudUploadReaddition(folders, restored, privateRoot, protector, default);
@@ -1430,6 +1441,47 @@ internal static class NextcloudDavTests
                 new DavNextcloudPublicationStatus(DavNextcloudPublicationPhase.Verified, readdedTag) &&
                 finalMoves == 3 && finalReads == 6 && finalDeletes == 1,
                 "Readdition was not a new no-replace MOVE with independent readback.");
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static async Task OpenBookUploadPassAsync()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-book-upload-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = "generic-dav" },
+                "synthetic-only", false);
+            var revision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var local = Directory.CreateDirectory(Path.Combine(root.FullName, "originals")).FullName;
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "uploads")).FullName;
+            foreach (var name in new[] { "a-holds.mp4", "b-closes.mp4", "c-untouched.mp4" })
+                File.WriteAllBytes(Path.Combine(local, name), [1, 2, 3]);
+            const DavFileDirection direction = DavFileDirection.VideoUpload;
+            var owner = new NativeBookOwnerScope();
+            owner.SetReady(true);
+            var book = owner.CaptureLifetime(root.FullName, true)!;
+            var requests = new List<Uri>();
+            using var http = new HttpClient(new Handler(request =>
+            {
+                TestAssert.That(request.Method == HttpMethod.Put, "A held upload pass touched an unrelated remote operation.");
+                requests.Add(request.RequestUri!);
+                if (requests.Count == 2) owner.Invalidate();
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Conflict) { RequestMessage = request });
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            Task<IReadOnlyList<DavBookUploadResult>> Run() =>
+                client.RunSavedBookUploadPassAsync(folders, book, direction, privateRoot, protector, default);
+            TestAssert.That((await Run()).Count == 0 && requests.Count == 0, "A book ran a file direction without a saved grant.");
+            folders.Save(revision, direction, null, ["Videos"], DavLocalFolder.Select(direction, local));
+            await TestAssert.ThrowsAsync<OperationCanceledException>(() => Run(), "The file pass crossed a native restore fence.");
+            TestAssert.That(requests.Count == 2 && requests.Distinct().Count() == 2 && book.Cancellation.IsCancellationRequested,
+                "One held file blocked another, or a stale book touched a third original.");
         }
         finally { root.Delete(true); }
     }

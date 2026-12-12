@@ -21,7 +21,7 @@ internal enum DavNextcloudPartPhase { Started, Acknowledged, Verified }
 internal enum DavNextcloudAssemblyPhase { Started, Acknowledged, Verified, Matched }
 internal enum DavNextcloudPublicationPhase { Occupied, Started, Acknowledged, Conflict, Matched, Verified }
 internal enum DavNextcloudDeletePhase { Started, Acknowledged, Conflict, Confirmed }
-internal enum DavNextcloudUploadPreparation { Ordinary, Replacement, Readdition }
+internal enum DavNextcloudUploadPreparation { Ordinary, Replacement, Readdition, Automatic }
 
 internal sealed record DavNextcloudPartStatus(DavNextcloudPartPhase Phase, string? SentSha256 = null, string? PutETag = null,
     string? ReadbackETag = null);
@@ -97,7 +97,7 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
         requireCurrent();
         if (!Directory.Exists(privateRoot)) throw new DirectoryNotFoundException(privateRoot);
         AtomicStore.RejectReparseDirectories(privateRoot);
-        var requireExisting = prepareNew || openExisting;
+        var requireExisting = preparation is DavNextcloudUploadPreparation.Replacement or DavNextcloudUploadPreparation.Readdition || openExisting;
         if (requireExisting && !Directory.Exists(directory)) throw InvalidJournal();
         if (!requireExisting) Directory.CreateDirectory(directory);
         AtomicStore.RejectReparseDirectories(directory);
@@ -266,7 +266,8 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     {
         var saved = stored.Scope;
         var readd = preparation == DavNextcloudUploadPreparation.Readdition;
-        if (stored.Delete is null && saved == expected && (readd ? stored.Readdition is not null : stored.Predecessor is not null))
+        if (stored.Delete is null && saved == expected &&
+            (preparation == DavNextcloudUploadPreparation.Automatic || (readd ? stored.Readdition is not null : stored.Predecessor is not null)))
             return stored;
         if (stored.Publication is not { Phase: DavNextcloudPublicationPhase.Verified, AckETag: { } tag } ||
             saved.Id == proposed.Id || stored.Predecessor?.AttemptId == proposed.Id || stored.Readdition?.Version.AttemptId == proposed.Id)
