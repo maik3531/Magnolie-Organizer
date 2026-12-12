@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "801a9990d33b3fe77bf482a154ef63be3e4a5947",
+  "main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -33,18 +33,16 @@
   },
   "open_count": 112,
   "comparison": {
-    "previous_main": "ab2bd189debf3dc87150e83b02addb3b526c85bf",
+    "previous_main": "801a9990d33b3fe77bf482a154ef63be3e4a5947",
     "ahead_by": 3,
-    "changed_paths": 4,
+    "changed_paths": 7,
     "metadata_changed": [
       973,
-      954
-    ],
-    "added": [
       1044
     ],
+    "added": [],
     "removed": [],
-    "note": "REST pages 1/2 fully compared; individual review only where documented; no blanket reclassification."
+    "note": "REST-Seiten 1/2 vollständig abgeglichen; #1044 und #973 fachlich aktualisiert. Andere Einzelprüfungen nur wie zuvor dokumentiert."
   },
   "issues": [
     {
@@ -2198,17 +2196,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T07:50:51Z",
-      "comments": 178,
+      "updated": "2026-12-12T08:02:32Z",
+      "comments": 179,
       "priority": "P1",
-      "status": "PR #1043 sichere erneute Anlage in main; Intel-Originalprotokoll 116/116, 0 Fehler. Weitere getrennte Automatik- und UI-Arbeit durch Codex reserviert.",
-      "next": "Codex reserviert lesenden Upload-Gleichheitsbeleg sowie weitere Automationsteile. Keine Doppelarbeit. Echter Server, UI, installierte Abnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7646858156",
-      "review_level": "Originaljob 150534733642: 116/116 native Intel-XCTest; kein eigener Lauf, tatsächlicher Serverlauf nicht belegt.",
+      "status": "Teilweise behoben: #1043 sichere erneute Anlage, #1045 native Löschfreigabe in main. #1045 Intel-Originalprotokoll 116/116, 0 Fehler; 2/2 Hosttests laut Fachbericht. Codex arbeitet an Upload-Gleichheitsbeleg.",
+      "next": "Keine Doppelarbeit am reservierten Umfang. Automatik, echter Serverlauf und installierte Abnahme bleiben offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7647806157",
+      "review_level": "Originaljob 150552043756: 116/116 Intel-XCTest; kein eigener Testlauf. Hosttests und Mergebaum laut Fachbericht.",
       "ownership": "Codex aktiv.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7647621722",
       "review_date": "2026-12-12",
-      "review_main": "801a9990d33b3fe77bf482a154ef63be3e4a5947",
+      "review_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2247,22 +2245,22 @@
       "number": 1044,
       "title": "Windows-Archivgate: Notes-Actor-Kapazitätstest erreicht vier ausstehende native Creates nicht",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1044",
-      "updated": "2026-12-12T08:00:01Z",
-      "comments": 1,
+      "updated": "2026-12-12T08:05:10Z",
+      "comments": 2,
       "priority": "P1",
-      "status": "Neuer bestätigter Windows-Archivgate-Ausfall (pendingCreates 0 statt 4). Enger Testpatch und isolierter Windows-CI gesichert; Git-Anwendung und gezielte Altbudget-Rot-/Frist-Grün-Schritte auf Node/Bun erfolgreich laut Jobstatus, vollständige Regression läuft. Historische Ursache und Produktbefund nicht nachgewiesen.",
-      "next": "Originalprotokolle der beiden Jobs 150554157798/150554158013 auswerten, kontrollierte Rot-/Grün-Fälle und volle Actor-Regression/Rücknahme prüfen. Falls weitere echte Fehler auftreten, getrennt diagnostizieren. Keine Produktänderung auf Verdacht.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1044#issuecomment-7647766096",
+      "status": "Geprüfter Testpatch geliefert; 172/172 Node und 172/172 Bun, je 8 gezielte positive Durchläufe und 2 erwartete rote Kontrollen. Auf aktuellem main gleicher Testblob, Patch noch nicht übernommen. Historischer Kausalnachweis offen.",
+      "next": "Bei Übernahme vollständiges Windows-Archivgate erneut prüfen; historische Ursache nur mit weiteren Originalbelegen behaupten. Keine Produktänderung auf Verdacht.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1044#issuecomment-7647848876",
       "history": {
-        "category": "patch_in_progress",
+        "category": "patch_delivered",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/29e2e9534b5241cf9f69fb5a5eff362109da6bd6/patches/review-1044-actor-capacity-20261212/1044-capacity-wait.patch",
-        "remaining": "Vollständiger CI-Nachweis, exakte historische Ursache offen; native Telefon-/Paketabnahme nicht Gegenstand."
+        "remaining": "Übernahme und vollständiges Windows-Archivgate; genaue historische Ursache offen; keine physische Telefon-/Paketabnahme."
       },
-      "review_level": "Original Windows-Archivfehler; identischer Testblob auf main; Scope/Baseline-Hash vor Create im Produktcode. Gezielte Schritte beider CI-Jobs success laut Stepstatus; Originalprotokolle und Fullsuite noch nicht ausgewertet.",
-      "ownership": "Eigene Teilreservierung bis CI-Auswertung aktiv.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1044#issuecomment-7647766096",
+      "review_level": "Originalprotokolle beider Windows-Jobs ausgewertet; kontrollierte 150-ms-Digest-Verzögerung reproduziert 0/4 Creates mit 50 Turns, neue Frist 4/4. Git-Anwendung, Diff-Check, Rücknahme, Guard grün; kein Geräte-/Paketnachweis.",
+      "ownership": "Eigene Teilreservierung beendet.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1044#issuecomment-7647848876",
       "review_date": "2026-12-12",
-      "review_main": "801a9990d33b3fe77bf482a154ef63be3e4a5947",
+      "review_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "artifact_blob": "cfc383ca9ef78bc32b65fe1197ccf7c154250166"
     }
@@ -2948,7 +2946,6 @@
     }
   ],
   "open_prs": [
-    1045,
     1010,
     1006,
     966,
