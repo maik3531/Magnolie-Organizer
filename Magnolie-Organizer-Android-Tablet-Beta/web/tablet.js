@@ -805,7 +805,7 @@
       section.append(row);
     },
     bindDrawingFocus({owner, toolbar, surface, status: drawingStatus, editor, title, register, unregister, back}) {
-      const expand = button(tr('Zoom in'), () => {
+      const expand = button('⤢', () => {
         if (drawingFocus || !owner.isConnected || blocked || replacement) return;
         const veil = document.createElement('div'), panel = document.createElement('div');
         veil.className='eingabe-schleier tablet-drawing-focus-shell';
@@ -828,6 +828,8 @@
         register(veil,panel,{vorher:expand,anfang:done,schliessen:close});
       });
       expand.classList.add('tablet-drawing-expand');
+      expand.title = tr('Zoom in');
+      expand.setAttribute('aria-label',`${tr('Drawing sheet')}: ${tr('Zoom in')}`);
       expand.setAttribute('aria-haspopup','dialog');
       toolbar.insertBefore(expand,toolbar.querySelector('.zeichen-aktionen'));
     },

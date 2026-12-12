@@ -106,7 +106,7 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
   flex: 0 0 48px; width: 48px; height: 48px;
 }
 .tablet-drawing-status:empty { display: none; }
-.tablet-drawing-expand { white-space: normal; }
+.tablet-drawing-expand { width: 48px; height: 48px; padding: 0; font-size: 22px; }
 .tablet-drawing-focus-shell { padding: 8px; box-sizing: border-box; }
 .tablet-drawing-focus-view {
   display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0;
