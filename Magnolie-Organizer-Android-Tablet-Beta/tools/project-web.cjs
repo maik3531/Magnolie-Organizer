@@ -151,7 +151,20 @@ regionalSource = regionalSource.replace(automaticZoneAnchor, automaticZoneAnchor
 const aboutAnchor = '    else if (einstSeite === "ueber") baueSeiteUeber(blatt);';
 if (regionalSource.split(aboutAnchor).length !== 2) throw Error('Canonical About settings anchor changed');
 regionalSource = regionalSource.replace(aboutAnchor,
-  '    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/window.Tablet.renderAbout(blatt)/*TABLET_SETTINGS_ABOUT_END*/;');
+  '    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/window.Tablet.renderAbout(blatt, baueKaffeeKasten)/*TABLET_SETTINGS_ABOUT_END*/;');
+const coffeeBlock = regionalSource.match(/^    const kaffee = el\("div", "kaffee-kasten"\);[\s\S]*?(?=^    links\.append\(kaffee\);)/m)?.[0];
+const aboutBuilder = '  function baueSeiteUeber(wurzel) {';
+if (!coffeeBlock || regionalSource.split(aboutBuilder).length !== 2 ||
+    regionalSource.split(coffeeBlock + '    links.append(kaffee);').length !== 2 ||
+    !generated.has('assets/web/kaffee-qr.mga') || generated.has('assets/web/kaffee-qr.png')) {
+  throw Error('Canonical Tablet coffee QR inputs changed');
+}
+regionalSource = regionalSource
+  .replace(coffeeBlock + '    links.append(kaffee);',
+    '/*TABLET_SETTINGS_COFFEE_BLOCK_BEGIN*/    links.append(baueKaffeeKasten());/*TABLET_SETTINGS_COFFEE_BLOCK_END*/')
+  .replace(aboutBuilder,
+    '/*TABLET_SETTINGS_COFFEE_BUILDER_BEGIN*/  function baueKaffeeKasten() {\n'+
+    coffeeBlock+'    return kaffee;\n  }\n\n/*TABLET_SETTINGS_COFFEE_BUILDER_END*/'+aboutBuilder);
 const mapOptions = `      ["auto", _("GNOME Maps, otherwise OpenStreetMap")],
       ["gnome-maps", _("GNOME Maps only")],
       ["openstreetmap", _("OpenStreetMap in the browser")],
@@ -185,6 +198,33 @@ regionalSource = regionalSource.replace(addressPicker,
   .replace(letterSave, '/*TABLET_SETTINGS_LETTER_SAVE_BEGIN*//*TABLET_SETTINGS_LETTER_SAVE_END*/')
   .replace(letterListeners, '/*TABLET_SETTINGS_LETTER_LISTENERS_BEGIN*//*TABLET_SETTINGS_LETTER_LISTENERS_END*/')
   .replace(letterAction, 'if (/*TABLET_SETTINGS_LETTER_ACTION_BEGIN*/false && /*TABLET_SETTINGS_LETTER_ACTION_END*/!eigenesProfil && ea.brief && anschriften.length) {');
+const androidSystem = (name, body) => '/*TABLET_SYSTEM_UI_'+name+'_BEGIN*/'+body+'/*TABLET_SYSTEM_UI_'+name+'_END*/';
+const systemControls = {
+  CONTEXT: ['    document.addEventListener("contextmenu", beiRechtsklick);', ''],
+  LANGUAGE: ['    if (an) feld.setAttribute("lang", rechtschreibSprache());', ''],
+  WEBSITE_CHOICE: ['for (const url of kontaktWebseiten(k)) {',
+    'for (const url of kontaktWebseiten(k).filter(url => url.startsWith("https://"))) {'],
+  WEBSITE_ACTION: ['web.href = url; web.title = url;', `web.href = url; web.title = url;
+      web.addEventListener("click", event => {
+        event.preventDefault();
+        window.Tablet.openContactWebsite(url);
+      });`],
+  MAIL_ACTION: ['      wege.append(bildknopf("post", _("Email"), () => schreibePost(k, ersteEmail),\n' +
+    '        uebersetzt("Write a message to %(address)s", { address: ersteEmail })));',
+    '      const emailButton = bildknopf("post", _("Email"), () => schreibePost(k, ersteEmail),\n' +
+    '        uebersetzt("Write a message to %(address)s", { address: ersteEmail }));\n' +
+    '      emailButton.classList.add("tablet-email-action"); wege.append(emailButton);'],
+  PROFILE_SEND: ['    if (eigenesProfil) wege.append(bildknopf("post", _("Send"), eigenesProfilSenden));', ''],
+  PROFILE_EDITOR: [regionalSource.slice(regionalSource.indexOf('    const exportCard = () => {'),
+    regionalSource.indexOf('    registriereFormEditor(form, store,')), `    const buttons = el("div", "knopfreihe");
+    buttons.append(knopf(_("Save"), "haupt", store));
+    form.append(buttons);
+`]
+};
+for (const [name, [before, after]] of Object.entries(systemControls)) {
+  if (!before || regionalSource.split(before).length !== 2) throw Error('Canonical Tablet system UI anchor changed: '+name);
+  regionalSource = regionalSource.replace(before, androidSystem(name, after));
+}
 const drawingTools = '    aktionen.append(dokumentZeile, zeichnenZeile); werkzeuge.append(einstellungen, aktionen);';
 const drawingPanel = '    ziel.append(werkzeuge, tablet, zeichenflaeche, status, tabletHilfe);';
 const drawingDispose = '  function beendeZeicheneingabe(erhalten = false) {';

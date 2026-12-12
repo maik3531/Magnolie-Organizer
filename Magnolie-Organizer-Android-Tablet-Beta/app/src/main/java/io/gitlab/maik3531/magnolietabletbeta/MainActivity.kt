@@ -218,8 +218,19 @@ class MainActivity : Activity() {
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse =
-                if (allowedOrigin(request.url)) loader.shouldInterceptRequest(request.url) ?: blocked() else blocked()
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
+                if (!allowedOrigin(request.url)) return blocked()
+                if (request.url.toString() == "$ORIGIN/assets/web/kaffee-qr.png") {
+                    if (!ready || request.isForMainFrame || request.method != "GET") return blocked()
+                    return try {
+                        val png = assets.open("web/kaffee-qr.mga").use { ProtectedCoffeeQr.decode(it.readBytes()) }
+                        WebResourceResponse("image/png", null, 200, "OK",
+                            mapOf("Cache-Control" to "no-store", "X-Content-Type-Options" to "nosniff"),
+                            ByteArrayInputStream(png))
+                    } catch (_: Exception) { blocked() }
+                }
+                return loader.shouldInterceptRequest(request.url) ?: blocked()
+            }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                 !request.isForMainFrame || request.url.toString() != START
             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) = handler.cancel()
@@ -723,6 +734,25 @@ class MainActivity : Activity() {
                 val destination = AndroidMapDestination.from(message)
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, destination).addCategory(Intent.CATEGORY_BROWSABLE))
+                } catch (_: ActivityNotFoundException) {
+                    respond("error", getString(R.string.unavailable), epoch)
+                }
+            }
+            "mail", "tablet_contact_website" -> {
+                check(hasWindowFocus())
+                val intent = if (cmd == "mail") {
+                    val email = message.getString("email")
+                    require(email.length <= 254 && android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches())
+                    Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", email, null))
+                } else {
+                    val url = message.getString("url")
+                    require(url.length <= 2048)
+                    val parsed = java.net.URI(url)
+                    require(parsed.scheme == "https" && !parsed.host.isNullOrBlank() && parsed.rawUserInfo == null)
+                    Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+                }
+                try {
+                    startActivity(intent)
                 } catch (_: ActivityNotFoundException) {
                     respond("error", getString(R.string.unavailable), epoch)
                 }
