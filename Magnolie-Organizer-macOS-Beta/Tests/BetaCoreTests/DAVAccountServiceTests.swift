@@ -3671,6 +3671,74 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: fixture.final), fixture.data)
     }
 
+    func testNativeDownloadReplacementPreservesLateConflictAndRecoversLostCompletion() async throws {
+        for loseCompletion in [false, true] {
+            let fixture = try await originalPublicationFixture()
+            let previous: DAVAcknowledgedFileDownload
+            do {
+                let stage = try fixture.reopen()
+                let result = try await stage.publishTarget(in: fixture.folder, name: fixture.original.name, requireCurrent: {})
+                XCTAssertEqual(result, .published)
+                previous = try stage.confirmedDownload(fixture.original, direction: .photoDownload)
+            }
+            let foreign = Data("late independent edit".utf8)
+            let replacement = Data("verified new remote bytes".utf8)
+            let revised = DAVFileDownloadOriginal(name: fixture.original.name, href: fixture.original.href,
+                size: Int64(replacement.count), strongETag: "\"photo-2\"")
+            let scope = try DAVFileOriginalStageScope(profile: "fixture", grant: fixture.grant, direction: .photoDownload, original: revised)
+            let id = UUID()
+            let witness = DAVFileOriginalRead(bytes: revised.size, sha256: Self.originalDigest(replacement))
+            let parent = fixture.final.deletingLastPathComponent()
+            var requestsToExchange = 0
+            let retained: URL
+            do {
+                let stage = try DAVFileOriginalStage(profileDirectory: fixture.profile, id: id, scope: scope, create: true, keys: fixture.keys)
+                try stage.append(replacement)
+                try await stage.complete(witness, requireCurrent: {})
+                let prepared = try await stage.prepareTarget(in: fixture.folder, name: revised.name, predecessor: previous, requireCurrent: {})
+                XCTAssertEqual(prepared, .prepared)
+                let names = try FileManager.default.contentsOfDirectory(atPath: parent.path)
+                retained = parent.appendingPathComponent(try XCTUnwrap(names.first { $0.hasSuffix(".previous") }))
+                do {
+                    _ = try await stage.publishTarget(in: fixture.folder, name: revised.name, requireCurrentPredecessor: {
+                        XCTAssertEqual($0, previous)
+                    }, beforeReplacementExchange: {
+                        requestsToExchange += 1
+                        if !loseCompletion { try AtomicStore.write(foreign, to: fixture.final) }
+                    }, requireCurrent: {
+                        if loseCompletion, try Data(contentsOf: fixture.final) == replacement { throw CancellationError() }
+                    })
+                    XCTFail("An interrupted or conflicting exchange returned publication evidence")
+                } catch is CancellationError {
+                    XCTAssertTrue(loseCompletion)
+                } catch {
+                    XCTAssertFalse(loseCompletion)
+                    XCTAssertEqual(error as? DAVFileOriginalStageError, .held)
+                }
+            }
+            XCTAssertEqual(requestsToExchange, 1)
+            XCTAssertEqual(try Data(contentsOf: fixture.final), loseCompletion ? replacement : foreign)
+            XCTAssertEqual(try Data(contentsOf: retained), loseCompletion ? fixture.data : replacement)
+            let reopened = try DAVFileOriginalStage(profileDirectory: fixture.profile, id: id, scope: scope, create: false, keys: fixture.keys)
+            do {
+                let recovered = try await reopened.publishTarget(in: fixture.folder, name: revised.name, requireCurrentPredecessor: {
+                    XCTAssertEqual($0, previous)
+                }, beforeReplacementExchange: {
+                    XCTFail("A reopened exchange attempted another publication")
+                }, requireCurrent: {})
+                XCTAssertTrue(loseCompletion)
+                XCTAssertEqual(recovered, .published)
+                let proof = try reopened.confirmedDownload(revised, direction: .photoDownload)
+                XCTAssertEqual(proof.sha256, witness.sha256)
+            } catch {
+                XCTAssertFalse(loseCompletion)
+                XCTAssertEqual(error as? DAVFileOriginalStageError, .held)
+            }
+            XCTAssertEqual(try Data(contentsOf: fixture.final), loseCompletion ? replacement : foreign)
+            XCTAssertEqual(try Data(contentsOf: retained), loseCompletion ? fixture.data : replacement)
+        }
+    }
+
     private struct OriginalPublicationFixture {
         let profile: URL
         let id: UUID
@@ -3680,6 +3748,8 @@ final class DAVAccountServiceTests: XCTestCase {
         let pending: URL
         let final: URL
         let data: Data
+        let original: DAVFileDownloadOriginal
+        let grant: UUID
 
         func reopen() throws -> DAVFileOriginalStage {
             try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
@@ -3695,7 +3765,8 @@ final class DAVAccountServiceTests: XCTestCase {
         let data = Data("fixture original bytes".utf8)
         let original = DAVFileDownloadOriginal(name: "photo.jpg", href: URL(string: "https://cloud.example/Photos/photo.jpg")!,
                                                size: Int64(data.count), strongETag: "\"photo-1\"")
-        let scope = try DAVFileOriginalStageScope(profile: "fixture", grant: UUID(), direction: .photoDownload, original: original)
+        let grant = UUID()
+        let scope = try DAVFileOriginalStageScope(profile: "fixture", grant: grant, direction: .photoDownload, original: original)
         let id = UUID()
         let stage = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: true, keys: keys)
         try stage.append(data)
@@ -3707,7 +3778,7 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(names.count, 1)
         return OriginalPublicationFixture(profile: profile, id: id, scope: scope, keys: keys, folder: folder,
             pending: destination.appendingPathComponent(try XCTUnwrap(names.first)),
-            final: destination.appendingPathComponent("photo.jpg"), data: data)
+             final: destination.appendingPathComponent("photo.jpg"), data: data, original: original, grant: grant)
     }
 
     private static func originalDigest(_ bytes: Data) -> String {
