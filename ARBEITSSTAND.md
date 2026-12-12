@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## macOS – Konflikt und Unterbrechung beim Download-Austausch prüfen (#1064)
+
+Der native Test setzt eine unabhängige Datei nach dem letzten
+Namensvergleich ein. Beide Bytefolgen bleiben erhalten, die fremde Datei
+kehrt unter ihren Endnamen zurück, und der Versuch wird nicht wiederholt.
+Nach einer Unterbrechung direkt nach dem Austausch prüft die Wiederöffnung
+die vorhandenen End- und Vorgängerdateien ohne zweiten Austausch.
+
+[142 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48973368271/job/150629069319)
+sind grün. Echtserver, installierte Abnahme und nachträgliche Edits am
+bereits bestätigten Vorgänger bleiben getrennt offen.
+
 ## macOS – Bestätigte eigene WebDAV-Downloads aktualisieren (#1064)
 
 Eine neue Serverversion ersetzt nur einen eigenen, lokal unveränderten
