@@ -316,6 +316,55 @@ final class DAVTests: XCTestCase {
         })
     }
 
+    func testNextcloudReplacementBindsBothTagsAndChecksPredecessorBytes() async throws {
+        let oldTag = "\"prior\""
+        let stageTag = "\"assembled\""
+        let newTag = "\"replacement\""
+        let head = BoundedHTTPResponse(status: 200, headers: ["ETag": oldTag, "Content-Length": "3"])
+        let transport = DAVScriptTransport([head, head, .init(status: 204, headers: ["ETag": newTag]),
+            .init(status: 412), .init(status: 201)])
+        let account = try client(transport)
+        let intent = try account.nextcloudFileUploadIntent(name: "Mai ä.mp4", under: ["Videos"], direction: .videoUpload, id: UUID(), bytes: 7)
+        func storedProof(final: URL, id: UUID) throws -> DAVAcknowledgedFileUpload {
+            let fields: [String: Any] = ["stageID": id.uuidString, "finalURL": final.absoluteString, "strongETag": oldTag,
+                "bytes": 3, "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"]
+            return try JSONDecoder().decode(DAVAcknowledgedFileUpload.self, from: JSONSerialization.data(withJSONObject: fields))
+        }
+        let predecessor = try storedProof(final: intent.final, id: UUID())
+        try await account.verifyNextcloudFileUploadPredecessor(predecessor, for: intent,
+            stream: ScriptedDAVOriginalStream(response: head, blocks: [Data("abc".utf8)]), requireCurrent: {})
+        await expect(.conflict(status: 412)) {
+            try await account.verifyNextcloudFileUploadPredecessor(predecessor, for: intent,
+                stream: ScriptedDAVOriginalStream(response: head, blocks: [Data("abd".utf8)]), requireCurrent: {})
+        }
+        let tag = try await account.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: predecessor, requireCurrent: {})
+        XCTAssertEqual(tag, newTag)
+        await expect(.conflict(status: 412)) {
+            _ = try await account.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: predecessor, requireCurrent: {})
+        }
+        await expect(.httpStatus(201)) {
+            _ = try await account.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: predecessor, requireCurrent: {})
+        }
+        let selfProof = try storedProof(final: intent.final, id: intent.id)
+        let otherName = try storedProof(final: intent.stage, id: UUID())
+        let generic = try client(transport, type: .genericDAV)
+        for invalid in [selfProof, otherName] {
+            await expect(.resourceScopeRejected) {
+                _ = try await account.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: invalid, requireCurrent: {})
+            }
+        }
+        await expect(.resourceScopeRejected) {
+            _ = try await generic.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: predecessor, requireCurrent: {})
+        }
+        XCTAssertEqual(transport.requests.map(\.method), ["HEAD", "HEAD", "MOVE", "MOVE", "MOVE"])
+        XCTAssertTrue(transport.requests.prefix(2).allSatisfy { $0.url == intent.final && $0.headers["If-Match"] == oldTag })
+        let condition = "<\(intent.stage.absoluteString)> ([\(stageTag)]) <\(intent.final.absoluteString)> ([\(oldTag)])"
+        XCTAssertTrue(transport.requests.suffix(3).allSatisfy {
+            $0.url == intent.stage && $0.headers["Destination"] == intent.final.absoluteString &&
+                $0.headers["Overwrite"] == "T" && $0.headers["If-Match"] == stageTag && $0.headers["If"] == condition
+        })
+    }
+
     func testNextcloudFallbackUsesEncodedUsername() async throws {
         let transport = DAVScriptTransport([BoundedHTTPResponse(status: 404), BoundedHTTPResponse(status: 405)])
         let client = try DAVClient(server: base, username: "a/b ä", password: "fixture", transport: transport)
