@@ -1273,16 +1273,28 @@ final class DAVAccountServiceTests: XCTestCase {
             bookSession: ticket, folders: folders)
         let original = try XCTUnwrap(originals.first)
         let profile = try localFolderFixture()
-        let id = UUID()
-        let staged = try await service.stageFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
-            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
-        XCTAssertEqual(staged.sha256, Self.originalDigest(originalBytes))
-        let head = profile.appendingPathComponent("DAVUploadOriginal-\(id.uuidString)/head.enc")
-        let before = try Data(contentsOf: head)
+        let names = DAVFileUploadNameStore(operations: operations, service: "test.names." + UUID().uuidString)
         func prepare() async throws -> DAVGenericFileUploadIntent {
             try await service.prepareGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys)
         }
+        let standaloneID = UUID()
+        let standalone = try await service.stageFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: standaloneID, keys: keys)
+        do {
+            _ = try await prepare()
+            XCTFail("An original staged without a name reservation reached the server")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        let requestsBeforeReservation = await transport.requestCount()
+        XCTAssertEqual(requestsBeforeReservation, 1)
+
+        let staged = try await service.stageNamedFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys)
+        XCTAssertNotEqual(staged.id, standaloneID)
+        XCTAssertEqual(staged.receipt, standalone)
+        XCTAssertEqual(staged.receipt.sha256, Self.originalDigest(originalBytes))
+        let head = profile.appendingPathComponent("DAVUploadOriginal-\(staged.id.uuidString)/head.enc")
+        let before = try Data(contentsOf: head)
         for error in [DAVError.conflict(status: 412), .httpStatus(302)] {
             do {
                 _ = try await prepare()
@@ -1313,11 +1325,11 @@ final class DAVAccountServiceTests: XCTestCase {
         let writer = UnansweredGenericDAVPut(intent: prepared, original: originalBytes, head: head, preparedHead: committed) { sends += 1 }
         func send() async throws {
             try await service.sendGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys, writer: writer)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, writer: writer)
         }
         func inspect(_ stream: ScriptedDAVOriginalStream) async throws -> DAVGenericFileUploadObservation {
             try await service.inspectStartedGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys, stream: stream)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, stream: stream)
         }
         let noGET = ScriptedDAVOriginalStream(response: currentStage, blocks: []) { _ in
             XCTFail("Unproved HEAD opened the remote body")
@@ -1401,7 +1413,7 @@ final class DAVAccountServiceTests: XCTestCase {
         }
         func publish(_ stream: ScriptedDAVOriginalStream) async throws -> DAVGenericFileUploadPublication {
             try await service.publishGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys, stream: stream)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, stream: stream)
         }
         do {
             _ = try await publish(ScriptedDAVOriginalStream(response: currentStage, blocks: [first, tail]) { request in

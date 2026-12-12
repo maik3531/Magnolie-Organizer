@@ -167,6 +167,13 @@ oder wurde die Quelle geändert, bleibt der Vorgang ohne Serverzugriff
 zurückgestellt. Ein anderer Dateiname bleibt unabhängig. Der native
 Schlüsselbundtest und die übrigen 111 Intel-XCTest-Fälle sind bestanden.
 
+Die [generischen Serveroperationen](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48934264356/job/150503666858)
+öffnen nur den für den Namen gespeicherten Zwischenstand. Ein separat
+gespeichertes Original mit denselben Bytes führte ohne Namensreservierung zu
+keinem DAV-Request. Die registrierte Stage wurde nach verlorener MOVE-Antwort
+über den Endnamen zurückgelesen, ohne den MOVE zu wiederholen. Alle 112
+Intel-XCTest-Fälle sind bestanden.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
