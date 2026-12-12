@@ -1,0 +1,15 @@
+Originaljob 150228049019 (Vorgänger #965)
+2026-12-11T19:56:55.6469913Z AssertionError: de: key set differs from POT
+2026-12-11T19:59:16.9346790Z AssertionError [ERR_ASSERTION]: de: missing/fuzzy Imported school holiday calendars
+2026-12-11T19:59:23.9706713Z 20/20 drawing save/reopen cases passed (application JS, temporary JSON writer, mock Canvas)
+2026-12-11T20:06:30.7113766Z FAIL localization-completeness.js
+2026-12-11T20:06:30.7118252Z FAIL web-smoke.js
+2026-12-11T20:06:30.7119237Z PASS drawing-history-save.js
+2026-12-11T20:06:30.7163815Z 156/158 test programs passed
+
+Originaljob 150531935347 (#973)
+2026-12-12T06:46:55.1762250Z Test Case '-[BetaCoreTests.DAVTests testNonWildcardETagsKeepOriginalBytesForPutAndDelete]' passed (0.001 seconds).
+2026-12-12T06:46:55.1771680Z Test Case '-[BetaCoreTests.DAVTests testPutCreateAndDeleteSendConditionalHeadersAndPreserveBodies]' passed (0.001 seconds).
+2026-12-12T06:46:55.1796320Z Test Case '-[BetaCoreTests.DAVTests testWildcardETagWhitespaceCannotWeakenPutOrDeletePreconditions]' passed (0.001 seconds).
+2026-12-12T06:46:55.1803880Z 	 Executed 116 tests, with 0 failures (0 unexpected) in 12.044 (12.053) seconds
+2026-12-12T06:46:55.1805580Z 	 Executed 116 tests, with 0 failures (0 unexpected) in 12.044 (12.055) seconds
