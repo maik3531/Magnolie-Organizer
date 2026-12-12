@@ -153,9 +153,12 @@ HEAD 404 bleibt eine Abwesenheitsbeobachtung. Der [native Apache-TLS-Test](https
 bestätigt genau einen bedingten PUT und bytegleiches Rücklesen von 8.388.731
 Byte. Der URLSession-Fortschrittszähler dient der Inaktivitätsprüfung;
 die Dateibytes werden unabhängig vom HTTP-201-Beleg geprüft.
-Alle 112 Intel-XCTest-Fälle sind bestanden, darunter eine abgewiesene
-Weiterleitung und ein abgebrochener Versuch ohne Bytefortschritt.
-Veröffentlichung unter dem Endnamen und installierte Abnahme folgen separat.
+Die [Endübernahme über Apache TLS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48932200845/job/150496937454)
+legt das Original einmal mit `Overwrite: F` unter dem Endnamen an und
+bestätigt alle 8.388.731 Byte beim Rücklesen. Ein erst nach dem letzten
+HEAD belegtes Ziel blieb bei HTTP 412 unverändert. Ohne ETag im MOVE-ACK
+entstehen keine Rechte zum späteren Ersetzen oder Löschen. Alle 112
+Intel-XCTest-Fälle sind bestanden. Die installierte Abnahme bleibt offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
