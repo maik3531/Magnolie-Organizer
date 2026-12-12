@@ -1,3 +1,4 @@
+import CryptoKit
 import Darwin
 import Security
 import XCTest
@@ -746,6 +747,109 @@ final class DAVAccountServiceTests: XCTestCase {
             XCTAssertEqual(error as? DAVFileFolderGrantError, .staleEditor)
         }
         XCTAssertEqual(delivered, Data("abc".utf8))
+    }
+
+    func testNativeFileOriginalStageReopensAndReverifiesSealedBytes() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let stageService = "test.stage." + UUID().uuidString
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: stageService)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let first = Data(repeating: 0x79, count: DAVFileOriginalStage.blockBytes)
+        let tail = Data("private original fixture".utf8)
+        let plain = first + tail
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let original = accountRow("/files/Photos/photo.jpg", "<d:resourcetype/><d:getcontentlength>\(plain.count)</d:getcontentlength><d:getetag>\"photo-1\"</d:getetag>")
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection + original)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let picker = AccountFolderPicker(try localFolderFixture())
+        let selected = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(selected?.revision)
+        let grant = try XCTUnwrap(selected?.grantID)
+        let originals = try await service.listFileDownloadOriginals(.photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        let candidate = try XCTUnwrap(originals.first)
+        let stream = ScriptedDAVOriginalStream(response: .init(status: 200, headers: ["ETag": "\"photo-1\""]), blocks: [first, tail])
+        let profile = try localFolderFixture()
+        let id = UUID()
+        let receipt = try await service.stageFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys, stream: stream)
+        XCTAssertEqual(receipt, DAVFileOriginalRead(bytes: Int64(plain.count), sha256: Self.originalDigest(plain)))
+        let root = profile.appendingPathComponent("DAVOriginal-" + id.uuidString)
+        let block = root.appendingPathComponent("block-0.enc")
+        let ciphertext = try Data(contentsOf: block)
+        XCTAssertEqual(ciphertext.count, first.count + 28)
+        XCTAssertFalse(ciphertext.starts(with: first.prefix(4096)))
+
+        let scope = try DAVFileOriginalStageScope(profile: configuration.revisionNamespace, grant: grant, direction: .photoDownload, original: candidate)
+        let reopenedKeys = KeychainDAVSyncJournalKeyStore(operations: operations, service: stageService)
+        let reopened = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: reopenedKeys)
+        let readback = try await reopened.verifiedOriginal(requireCurrent: {})
+        XCTAssertEqual(readback, receipt)
+        XCTAssertThrowsError(try reopened.append(tail)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+        XCTAssertThrowsError(try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)) {
+            XCTAssertEqual($0 as? DAVFileOriginalStageError, .busy)
+        }
+        var damaged = ciphertext
+        damaged[0] ^= 1
+        try AtomicStore.write(damaged, to: block)
+        do {
+            _ = try await reopened.verifiedOriginal(requireCurrent: {})
+            XCTFail("A damaged ciphertext was accepted on readback")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
+    }
+
+    func testNativeFileOriginalStageHoldsUnfinishedBytesAndWrongScope() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let missingKeys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.absent." + UUID().uuidString)
+        let id = UUID(), grant = UUID()
+        let first = Data(repeating: 0x24, count: DAVFileOriginalStage.blockBytes), suffix = Data("tail".utf8)
+        let whole = first + suffix
+        let original = DAVFileDownloadOriginal(name: "photo.jpg", href: URL(string: "https://cloud.example/Photos/photo.jpg")!,
+                                               size: Int64(whole.count), strongETag: "\"photo-1\"")
+        let scope = try DAVFileOriginalStageScope(profile: "fixture", grant: grant, direction: .photoDownload, original: original)
+        let wrong = try DAVFileOriginalStageScope(profile: "fixture", grant: UUID(), direction: .photoDownload, original: original)
+        let profile = try localFolderFixture()
+        var writer: DAVFileOriginalStage? = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: true, keys: keys)
+        try XCTUnwrap(writer).append(first)
+        try XCTUnwrap(writer).append(suffix)
+        do {
+            let wrongReceipt = DAVFileOriginalRead(bytes: Int64(whole.count), sha256: Self.originalDigest(Data()))
+            try await XCTUnwrap(writer).complete(wrongReceipt, requireCurrent: {})
+            XCTFail("A different network digest created a complete stage")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+        writer = nil
+        let folder = profile.appendingPathComponent("DAVOriginal-" + id.uuidString)
+        let orphan = folder.appendingPathComponent("block-\(first.count).enc")
+        let previousTail = try Data(contentsOf: orphan)
+        XCTAssertThrowsError(try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: missingKeys)) {
+            XCTAssertEqual($0 as? DAVSyncJournalError, .missingKey)
+        }
+        XCTAssertThrowsError(try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: wrong, create: false, keys: keys)) {
+            XCTAssertEqual($0 as? DAVFileOriginalStageError, .corrupt)
+        }
+        let reopened = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
+        let prefix = try await reopened.durablePrefix(requireCurrent: {})
+        XCTAssertEqual(prefix, DAVFileOriginalPrefix(bytes: Int64(first.count), sha256: Self.originalDigest(first)))
+        do {
+            _ = try await reopened.verifiedOriginal(requireCurrent: {})
+            XCTFail("An unpublished tail was treated as a finished original")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .incomplete) }
+        XCTAssertEqual(try Data(contentsOf: orphan), previousTail)
+    }
+
+    private static func originalDigest(_ bytes: Data) -> String {
+        SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
     }
 
     func testCanonicalConfigurationAndLegacyShapesRejectSecretsAndWrongTypes() throws {

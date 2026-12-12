@@ -1,0 +1,286 @@
+import CryptoKit
+import Darwin
+import Foundation
+
+internal enum DAVFileOriginalStageError: Error, Equatable {
+    case unsafeStorage, busy, corrupt, held, incomplete, sizeMismatch, digestMismatch
+}
+
+internal struct DAVFileOriginalStageScope {
+    let size: Int64
+    fileprivate let identity: Data
+
+    init(profile: String, grant: UUID, direction: DAVFileFolderDirection, original: DAVFileDownloadOriginal) throws {
+        guard !profile.isEmpty, (direction == .photoDownload || direction == .videoDownload), original.size >= 0 else {
+            throw DAVFileOriginalStageError.corrupt
+        }
+        size = original.size
+        identity = OpaqueUTF8Identity(parts: [profile, grant.uuidString, direction.rawValue, original.href.absoluteString,
+                                                String(original.size), original.strongETag ?? ""]).bytes
+    }
+}
+
+internal struct DAVFileOriginalPrefix: Equatable {
+    let bytes: Int64
+    let sha256: String
+}
+
+/// One unpublished download. Encrypted blocks are immutable and synced before
+/// the authenticated head advances. An unacknowledged block never extends it.
+internal final class DAVFileOriginalStage {
+    static let blockBytes = 1024 * 1024
+    private struct Head: Codable {
+        var format = 1
+        var bytes: Int64 = 0
+        var sha256: String?
+    }
+
+    private let scope: DAVFileOriginalStageScope
+    private let folder: URL
+    private let key: DAVSyncJournalKey
+    private let domain: Data
+    private let directoryFD: Int32
+    private let lockFD: Int32
+    private let directoryIdentity: stat
+    private let lockIdentity: stat
+    private let newWriter: Bool
+    private var head = Head()
+    private var expected: Data?
+    private var tail = Data()
+    private var held = false
+
+    static func nativeKeys() -> any DAVSyncJournalKeyStore {
+        KeychainDAVSyncJournalKeyStore(operations: SystemDAVKeychainOperations(),
+            service: "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta.file-dav-stage.v1")
+    }
+
+    init(profileDirectory: URL, id: UUID, scope: DAVFileOriginalStageScope, create: Bool,
+         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) throws {
+        self.scope = scope
+        newWriter = create
+        guard profileDirectory.isFileURL else { throw DAVFileOriginalStageError.unsafeStorage }
+        let profile = profileDirectory.standardizedFileURL
+        let profileFD = open(profile.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
+        guard profileFD >= 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+        defer { close(profileFD) }
+        var profileInfo = stat()
+        guard fstat(profileFD, &profileInfo) == 0, Self.privateDirectory(profileInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
+
+        let name = "DAVOriginal-" + id.uuidString
+        folder = profile.appendingPathComponent(name, isDirectory: true)
+        if create {
+            guard mkdirat(profileFD, name, mode_t(0o700)) == 0 else { throw DAVFileOriginalStageError.held }
+            guard fsync(profileFD) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+        }
+        let directory = openat(profileFD, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        guard directory >= 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+        var transferred = false
+        defer { if !transferred { close(directory) } }
+        var directoryInfo = stat()
+        guard fstat(directory, &directoryInfo) == 0, Self.privateDirectory(directoryInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
+        let lockFlags = O_RDWR | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK
+        let lease = openat(directory, "stage.lock", create ? lockFlags | O_CREAT | O_EXCL : lockFlags, mode_t(0o600))
+        guard lease >= 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+        defer { if !transferred { close(lease) } }
+        var lockInfo = stat()
+        guard fstat(lease, &lockInfo) == 0, Self.privateFile(lockInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
+        guard flock(lease, LOCK_EX | LOCK_NB) == 0 else { throw DAVFileOriginalStageError.busy }
+        guard !create || fsync(directory) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+        let stageIdentity = OpaqueUTF8Identity(parts: ["Magnolie-file-DAV-original-stage-v1", profile.path, id.uuidString]).bytes
+        let namespace = Self.hex(SHA256.hash(data: stageIdentity))
+        key = try keys.load(namespace: namespace, allowCreate: create)
+        domain = stageIdentity + key.id + Data(SHA256.hash(data: scope.identity))
+        directoryFD = directory
+        lockFD = lease
+        directoryIdentity = directoryInfo
+        lockIdentity = lockInfo
+        transferred = true
+        try checkLease()
+        if create {
+            try persist(head)
+        } else {
+            try reopen()
+        }
+    }
+
+    deinit { close(lockFD); close(directoryFD) }
+
+    private static func privateDirectory(_ info: stat) -> Bool {
+        info.st_uid == getuid() && info.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR) && info.st_mode & 0o077 == 0
+    }
+
+    private static func privateFile(_ info: stat) -> Bool {
+        info.st_uid == getuid() && info.st_nlink == 1 && info.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG) && info.st_mode & 0o077 == 0
+    }
+
+    private static func sameFile(_ first: stat, _ second: stat) -> Bool {
+        first.st_dev == second.st_dev && first.st_ino == second.st_ino &&
+            first.st_birthtimespec.tv_sec == second.st_birthtimespec.tv_sec && first.st_birthtimespec.tv_nsec == second.st_birthtimespec.tv_nsec
+    }
+
+    private func checkLease() throws {
+        guard !held else { throw DAVFileOriginalStageError.held }
+        let named = open(folder.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
+        guard named >= 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+        defer { close(named) }
+        var directory = stat(), lock = stat()
+        guard fstat(named, &directory) == 0, Self.privateDirectory(directory), Self.sameFile(directory, directoryIdentity),
+              fstatat(directoryFD, "stage.lock", &lock, AT_SYMLINK_NOFOLLOW) == 0,
+              Self.privateFile(lock), Self.sameFile(lock, lockIdentity) else { throw DAVFileOriginalStageError.unsafeStorage }
+    }
+
+    private var headURL: URL { folder.appendingPathComponent("head.enc") }
+
+    private func readCiphertext(_ file: URL, maximum: Int) throws -> Data? {
+        try checkLease()
+        let bytes = try AtomicStore.read(file, maximumBytes: maximum)
+        try checkLease()
+        return bytes
+    }
+
+    private func reopen() throws {
+        guard let bytes = try readCiphertext(headURL, maximum: 4096) else { throw DAVFileOriginalStageError.corrupt }
+        let decoded = try JSONDecoder().decode(Head.self, from: decrypt(bytes, field: "head"))
+        guard decoded.format == 1, (0...scope.size).contains(decoded.bytes) else {
+            throw DAVFileOriginalStageError.corrupt
+        }
+        if let sha = decoded.sha256 {
+            guard decoded.bytes == scope.size, sha.utf8.count == 64,
+                  sha.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
+                throw DAVFileOriginalStageError.corrupt
+            }
+        } else if decoded.bytes % Int64(Self.blockBytes) != 0 {
+            throw DAVFileOriginalStageError.corrupt
+        }
+        let descriptor = openat(directoryFD, "head.enc", O_RDWR | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+        guard descriptor >= 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+        defer { close(descriptor) }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0, Self.privateFile(info), fsync(descriptor) == 0,
+              fcntl(descriptor, F_FULLFSYNC) == 0, fsync(directoryFD) == 0,
+              try readCiphertext(headURL, maximum: 4096) == bytes else {
+            throw DAVFileOriginalStageError.unsafeStorage
+        }
+        head = decoded
+        expected = bytes
+    }
+
+    private func encrypt(_ data: Data, field: String) throws -> Data {
+        let sealed = try AES.GCM.seal(data, using: SymmetricKey(data: key.bytes), authenticating: domain + Data(field.utf8))
+        guard let bytes = sealed.combined else { throw DAVFileOriginalStageError.corrupt }
+        return bytes
+    }
+
+    private func decrypt(_ data: Data, field: String) throws -> Data {
+        do {
+            let sealed = try AES.GCM.SealedBox(combined: data)
+            return try AES.GCM.open(sealed, using: SymmetricKey(data: key.bytes), authenticating: domain + Data(field.utf8))
+        } catch { throw DAVFileOriginalStageError.corrupt }
+    }
+
+    private func requireCurrentHead() throws {
+        guard try readCiphertext(headURL, maximum: 4096) == expected else { throw DAVFileOriginalStageError.held }
+    }
+
+    private func persist(_ next: Head) throws {
+        try requireCurrentHead()
+        let encrypted = try encrypt(JSONEncoder().encode(next), field: "head")
+        try AtomicStore.write(encrypted, to: headURL) { point in
+            try self.checkLease()
+            if point == "before-rename" { try self.requireCurrentHead() }
+        }
+        guard try readCiphertext(headURL, maximum: 4096) == encrypted else { throw DAVFileOriginalStageError.held }
+        expected = encrypted
+        head = next
+    }
+
+    private func writeBlock(_ data: Data, offset: Int64) throws {
+        try requireCurrentHead()
+        let field = "block-\(offset)"
+        let ciphertext = try encrypt(data, field: field)
+        let name = field + ".enc"
+        let fd = openat(directoryFD, name, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode_t(0o600))
+        guard fd >= 0 else { throw DAVFileOriginalStageError.held }
+        defer { close(fd) }
+        try FileHandle(fileDescriptor: fd, closeOnDealloc: false).write(contentsOf: ciphertext)
+        guard fsync(fd) == 0, fcntl(fd, F_FULLFSYNC) == 0, fsync(directoryFD) == 0,
+              try readCiphertext(folder.appendingPathComponent(name), maximum: Self.blockBytes + 28) == ciphertext else {
+            throw DAVFileOriginalStageError.unsafeStorage
+        }
+    }
+
+    func append(_ bytes: Data) throws {
+        guard newWriter, head.sha256 == nil else { throw DAVFileOriginalStageError.held }
+        guard !bytes.isEmpty, bytes.count <= Self.blockBytes,
+              Int64(bytes.count) <= scope.size - head.bytes - Int64(tail.count) else { throw DAVFileOriginalStageError.sizeMismatch }
+        try checkLease()
+        tail.append(bytes)
+        guard tail.count >= Self.blockBytes else { return }
+        do {
+            try writeBlock(Data(tail.prefix(Self.blockBytes)), offset: head.bytes)
+            var next = head
+            next.bytes += Int64(Self.blockBytes)
+            try persist(next)
+            tail = Data(tail.dropFirst(Self.blockBytes))
+        } catch {
+            held = true
+            throw error
+        }
+    }
+
+    func complete(_ receipt: DAVFileOriginalRead, requireCurrent: () async throws -> Void) async throws {
+        guard newWriter, head.sha256 == nil else { throw DAVFileOriginalStageError.held }
+        guard receipt.bytes == scope.size, Int64(tail.count) == scope.size - head.bytes else {
+            throw DAVFileOriginalStageError.incomplete
+        }
+        do {
+            try await requireCurrent()
+            if !tail.isEmpty { try writeBlock(tail, offset: head.bytes) }
+            let readback = try await digest(bytes: receipt.bytes, requireCurrent: requireCurrent)
+            guard readback == receipt.sha256 else { throw DAVFileOriginalStageError.digestMismatch }
+            try persist(Head(bytes: receipt.bytes, sha256: readback))
+            tail.removeAll()
+        } catch {
+            held = true
+            throw error
+        }
+    }
+
+    func durablePrefix(requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPrefix {
+        let hash = try await digest(bytes: head.bytes, requireCurrent: requireCurrent)
+        return DAVFileOriginalPrefix(bytes: head.bytes, sha256: hash)
+    }
+
+    func verifiedOriginal(requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalRead {
+        guard let expectedDigest = head.sha256 else { throw DAVFileOriginalStageError.incomplete }
+        let result = try await durablePrefix(requireCurrent: requireCurrent)
+        guard result.sha256 == expectedDigest else { throw DAVFileOriginalStageError.digestMismatch }
+        return DAVFileOriginalRead(bytes: result.bytes, sha256: result.sha256)
+    }
+
+    private func digest(bytes: Int64, requireCurrent: () async throws -> Void) async throws -> String {
+        try requireCurrentHead()
+        var hash = SHA256()
+        var offset: Int64 = 0
+        while offset < bytes {
+            try Task.checkCancellation()
+            try await requireCurrent()
+            let count = Int(min(Int64(Self.blockBytes), bytes - offset))
+            let field = "block-\(offset)"
+            guard let ciphertext = try readCiphertext(folder.appendingPathComponent(field + ".enc"), maximum: count + 28) else {
+                throw DAVFileOriginalStageError.corrupt
+            }
+            let block = try decrypt(ciphertext, field: field)
+            guard block.count == count else { throw DAVFileOriginalStageError.corrupt }
+            hash.update(data: block)
+            offset += Int64(count)
+        }
+        try await requireCurrent()
+        try requireCurrentHead()
+        return Self.hex(hash.finalize())
+    }
+
+    private static func hex<D: Digest>(_ digest: D) -> String {
+        digest.map { String(format: "%02x", $0) }.joined()
+    }
+}
