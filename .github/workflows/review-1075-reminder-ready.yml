@@ -1,0 +1,287 @@
+name: Review tablet startup reminder ready gate (#1075)
+on:
+  push:
+    branches: [review/1075-reminder-ready-20261212]
+    paths: ['.github/workflows/review-1075-reminder-ready.yml']
+permissions:
+  contents: read
+concurrency:
+  group: review-1075-reminder-ready
+  cancel-in-progress: false
+env:
+  DESKTOP_COMMIT: 067c38934b539943d8e1720abafd8a80b401d797
+jobs:
+  tablet:
+    name: tablet-component-only-reminder-ready-1075
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        suite: [files]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TABLET_RUNTIME_API: '34'
+      TABLET_COMPONENT_SUITE: files
+      TABLET_SYSTEM_IMAGE: google_apis
+      MAGNOLIE_JS_RUNTIME: node
+      NODE_PATH: ${{ github.workspace }}/.ci-js/node_modules
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Bind the tablet to the unchanged current checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The published tag remains an independent codec oracle, not the build source.
+          test "$(git rev-parse v2.0.30^{commit})" = "$DESKTOP_COMMIT"
+          python3 -B Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_proof.py
+          python3 -B Magnolie-Organizer-Android-Tablet-Beta/tools/source-proof.py capture \
+            --expected-commit "$GITHUB_SHA" \
+            --output Magnolie-Organizer-Android-Tablet-Beta/artifacts/source-checkout.json
+      - name: Prepare the existing resource-limited build gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gettext openjdk-21-jdk-headless libvirt-daemon-system libvirt-clients acl
+          sudo systemctl start libvirtd
+          sudo setfacl -m "u:$(id -un):rw" /run/libvirt/libvirt-sock
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          timeout 600 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
+          npm install --prefix .ci-js --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do
+            python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+          done < po/LINGUAS
+          cd ..
+          mkdir -p /tmp/opencode "$GITHUB_WORKSPACE/../Test-VMs-20260912" "$HOME/.local/share/magnolie-testing/vms/rebuild-20260912"
+          mkdir -p Magnolie-Organizer-Android-Tablet-Beta/artifacts
+          sudo loginctl enable-linger "$(id -un)"
+          sudo systemctl start "user@$(id -u).service"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+      - name: Build and verify debug APKs within the original locks and resource limits
+        id: tablet_build
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/build-beta.sh --readiness
+          bash tools/build-beta.sh --online
+          python3 -B tools/source-proof.py bind \
+            --proof artifacts/source-checkout.json \
+            --projection app/build/generated/projection/assets/projection.json \
+            --candidate artifacts/candidate.json --output artifacts/sources.json
+          python3 - <<'PY'
+          import json, os, pathlib
+          proof = json.loads(pathlib.Path('artifacts/sources.json').read_text())
+          build_only = os.environ['TABLET_COMPONENT_SUITE'] == 'build'
+          proof.update(referenceDesktopTag='v2.0.30',
+                       referenceDesktopCommit=os.environ['DESKTOP_COMMIT'],
+                       buildOnly=build_only,
+                       systemImage=None if build_only else os.environ['TABLET_SYSTEM_IMAGE'],
+                       diagnosticComparison=not build_only and os.environ['TABLET_SYSTEM_IMAGE'] == 'default',
+                       runtimeApi=None if build_only else int(os.environ['TABLET_RUNTIME_API']),
+                       componentOnly=not build_only and os.environ['TABLET_COMPONENT_SUITE'] != 'ui',
+                       componentSuite=None if build_only else os.environ['TABLET_COMPONENT_SUITE'],
+                       systemProviderOnly=os.environ['TABLET_COMPONENT_SUITE'] == 'system-records',
+                       googleAcceptance=False)
+          pathlib.Path('artifacts/sources.json').write_text(json.dumps(proof, indent=2)+'\n')
+          if build_only:
+              print('BUILD-ONLY EVIDENCE: debug APKs verified; no Android runtime or native acceptance.')
+          PY
+      - name: Prepare the official Android runtime image
+        if: matrix.suite != 'build'
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          if [ "$TABLET_COMPONENT_SUITE" != ui ]; then
+            echo 'COMPONENT-ONLY EVIDENCE: no UI or full Google tablet acceptance is claimed.'
+          fi
+          case "$TABLET_RUNTIME_API:$TABLET_SYSTEM_IMAGE" in 26:google_apis|34:google_apis|34:default) ;; *) exit 2 ;; esac
+          if [ "$TABLET_SYSTEM_IMAGE" = default ]; then
+            echo 'AOSP API34 DIAGNOSTIC ONLY: this result is not Google tablet or production acceptance.'
+          fi
+          timeout 600 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'emulator' "system-images;android-$TABLET_RUNTIME_API;$TABLET_SYSTEM_IMAGE;x86_64"
+      - name: Exercise the candidate in the owned Android tablet emulator
+        if: matrix.suite == 'ui'
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          # This dedicated runner has no concurrent Windows/Android native work.
+          # The owner retains all five leases through emulator cleanup.
+          systemd-run --user --wait --pipe --collect \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_HOME" \
+            --setenv="JAVA_HOME=$JAVA_HOME" --setenv="MAGNOLIE_JS_RUNTIME=node" \
+            --setenv="NODE_PATH=$NODE_PATH" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=620 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite ui --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
+      - name: Verify Android DAV parser and Keystore transactions independently of UI timing
+        if: ${{ !cancelled() && steps.tablet_build.outcome == 'success' && (matrix.suite == 'ui' || matrix.suite == 'services') }}
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -d "$ANDROID_HOME/system-images/android-$TABLET_RUNTIME_API/$TABLET_SYSTEM_IMAGE/x86_64"
+          # A separate fresh session proves platform services without changing the UI suite's
+          # cold-start conditions. Failed UI checks still fail this job.
+          systemd-run --user --wait --pipe --collect \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_HOME" \
+            --setenv="JAVA_HOME=$JAVA_HOME" --setenv="MAGNOLIE_JS_RUNTIME=node" \
+            --setenv="NODE_PATH=$NODE_PATH" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=620 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite services --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
+      - name: Exercise actual ICS import and export file pickers independently
+        if: ${{ !cancelled() && steps.tablet_build.outcome == 'success' && (matrix.suite == 'ui' || matrix.suite == 'files') }}
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -d "$ANDROID_HOME/system-images/android-$TABLET_RUNTIME_API/$TABLET_SYSTEM_IMAGE/x86_64"
+          # The file workflow has its own fresh session and the same original limits.
+          # It cannot turn a failed UI or platform-service check into acceptance.
+          systemd-run --user --wait --pipe --collect \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_HOME" \
+            --setenv="JAVA_HOME=$JAVA_HOME" --setenv="MAGNOLIE_JS_RUNTIME=node" \
+            --setenv="NODE_PATH=$NODE_PATH" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=620 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite files --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
+      - name: Verify health, custom design and drawing in an isolated component session
+        if: ${{ !cancelled() && steps.tablet_build.outcome == 'success' && matrix.suite == 'domains' }}
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -d "$ANDROID_HOME/system-images/android-$TABLET_RUNTIME_API/$TABLET_SYSTEM_IMAGE/x86_64"
+          # Manual component evidence only; the original UI acceptance is unchanged.
+          systemd-run --user --wait --pipe --collect \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_HOME" \
+            --setenv="JAVA_HOME=$JAVA_HOME" --setenv="MAGNOLIE_JS_RUNTIME=node" \
+            --setenv="NODE_PATH=$NODE_PATH" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=620 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite domains --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
+      - name: Compare actual WebView and native time-zone clocks against independent golden data
+        if: ${{ !cancelled() && steps.tablet_build.outcome == 'success' && matrix.suite == 'timezone' }}
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -d "$ANDROID_HOME/system-images/android-$TABLET_RUNTIME_API/$TABLET_SYSTEM_IMAGE/x86_64"
+          # Manual component evidence only; the original UI acceptance is unchanged.
+          systemd-run --user --wait --pipe --collect \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_HOME" \
+            --setenv="JAVA_HOME=$JAVA_HOME" --setenv="MAGNOLIE_JS_RUNTIME=node" \
+            --setenv="NODE_PATH=$NODE_PATH" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=620 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite timezone --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
+      - name: Verify local Android contacts and calendar providers in an isolated API34 session
+        if: ${{ !cancelled() && steps.tablet_build.outcome == 'success' && matrix.suite == 'system-records' }}
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$TABLET_RUNTIME_API:$TABLET_SYSTEM_IMAGE" = '34:google_apis'
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -d "$ANDROID_HOME/system-images/android-$TABLET_RUNTIME_API/$TABLET_SYSTEM_IMAGE/x86_64"
+          # Explicit provider-only evidence. No permission-dialog, live revocation,
+          # UI Save-ACK or full Google tablet acceptance is claimed by this suite.
+          systemd-run --user --wait --pipe --collect \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_HOME" \
+            --setenv="JAVA_HOME=$JAVA_HOME" --setenv="MAGNOLIE_JS_RUNTIME=node" \
+            --setenv="NODE_PATH=$NODE_PATH" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=620 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite system-records --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
+      - name: Collect synthetic native evidence
+        if: ${{ always() && matrix.suite != 'build' }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          source = Path.home()/'.local/share/magnolie-testing/tablet-beta'
+          target = Path('Magnolie-Organizer-Android-Tablet-Beta/artifacts/native-evidence')
+          if source.exists():
+              for run in source.iterdir():
+                  if (run/'evidence').is_dir():
+                      shutil.copytree(run/'evidence', target/run.name)
+          PY
+      - name: Extract bounded synthetic startup diagnostics
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('Magnolie-Organizer-Android-Tablet-Beta/artifacts/native-evidence')
+          for path in sorted(root.rglob('android-test-log.txt')):
+              print('Synthetic log:', path.relative_to(root))
+              lines = path.read_text(errors='replace').splitlines()
+              hits = [line for line in lines if 'MagnolieBridge' in line or 'MagnolieStartup' in line]
+              print('Matched startup/bridge lines:', len(hits))
+              for line in hits[:200]:
+                  print(line[:500])
+          PY
+      - name: Verify the native status and admitted reminder refresh
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('Magnolie-Organizer-Android-Tablet-Beta/artifacts/native-evidence')
+          observations = sorted(root.rglob('*-import-observation.json'))
+          assert len(observations) == 3, ('unexpected observation count', len(observations))
+          for path in observations:
+              proof = json.loads(path.read_text())
+              before = [c for c in proof['changes'] if c['point'] == 'before-open-picker']
+              assert len(before) == 1, path.name
+              assert before[0]['native']['ready'] is True and before[0]['native']['activeRequest'] is None, path.name
+              assert before[0]['web']['status'] != 'Failed', ('pre-picker Failed', path.name)
+              print('PASS native pre-picker status', path.name)
+          logs = list(root.rglob('android-test-log.txt'))
+          assert logs, 'missing native log'
+          lines = [line for p in logs for line in p.read_text(errors='replace').splitlines() if 'MagnolieBridge:' in line]
+          rejected = [line for line in lines if 'command=erinnerung_einrichten' in line and 'phase=DISPATCH' in line]
+          scheduled = [line for line in lines if 'phase=REMINDER_SCHEDULED' in line]
+          assert not rejected, ('reminder dispatch rejection', len(rejected))
+          assert scheduled, 'no successful native reminder scheduling marker'
+          print('PASS native reminder refresh', len(scheduled), 'scheduling markers;', len(rejected), 'dispatch rejections')
+          PY
+      - name: Preserve build diagnostics even when a gate fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Tablet-1075-reminder-ready-proof
+          path: |
+            Magnolie-Organizer-Android-Tablet-Beta/artifacts/
+            Magnolie-Organizer-Android-Tablet-Beta/app/build/test-results/testDebugUnitTest/
+          if-no-files-found: error
+          retention-days: 14

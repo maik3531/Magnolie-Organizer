@@ -55,6 +55,15 @@ class MainActivity : Activity() {
         val now = android.os.SystemClock.elapsedRealtime()
         android.util.Log.d("MagnolieStartup", "event=${event.name} pid=${android.os.Process.myPid()} generation=$epoch elapsedRealtimeMs=$now sinceCreateMs=${now-startupOriginMs}")
     }
+    private val bridgeFailureDiagnostics = BridgeFailureDiagnostics()
+    private fun diagnosticBridgeFailure(phase: BridgeFailureDiagnostics.Phase, command: String?, error: Exception) {
+        try {
+            val debug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+            bridgeFailureDiagnostics.record(debug,phase,command,error,generation,ready,restoreFenced)?.let {
+                android.util.Log.w("MagnolieBridge",it)
+            }
+        } catch (_: Exception) { /* Diagnostics must never replace the real response. */ }
+    }
     private var printing = false
     private val network = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val calendarImportWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -249,11 +258,19 @@ class MainActivity : Activity() {
         WebViewCompat.addWebMessageListener(web, "TabletNative", setOf(ORIGIN)) { _, message, origin, mainFrame, reply ->
             if (!mainFrame || !allowedOrigin(origin) || web.url != START) return@addWebMessageListener
             proxy = reply
+            var diagnosticPhase = BridgeFailureDiagnostics.Phase.PARSE
+            var diagnosticCommand: String? = null
             try {
                 val raw = message.data ?: error("String JSON required")
                 require(raw.length <= MAX_BYTES)
-                dispatch(parseObject(raw))
-            } catch (_: Exception) { respond("error", getString(R.string.failed)) }
+                val parsed = parseObject(raw)
+                diagnosticCommand = parsed.opt("cmd") as? String
+                diagnosticPhase = BridgeFailureDiagnostics.Phase.DISPATCH
+                dispatch(parsed)
+            } catch (error: Exception) {
+                diagnosticBridgeFailure(diagnosticPhase,diagnosticCommand,error)
+                respond("error", getString(R.string.failed))
+            }
         }
         // Resize the actual WebView when the IME appears so the document can reflow.
         // The padding belongs to the parent that measures the browser viewport.
@@ -334,12 +351,16 @@ class MainActivity : Activity() {
             startActivityForResult(intent,request.code)
         } catch (_: Exception) { cancelDocument(); respond("error",getString(R.string.unavailable),epoch) }
     }
-    private fun work(onError: (Exception) -> Unit = { error ->
+    private fun workError(error: Exception, command: String? = null) {
         if (error is CommitFailure && error.outcome != "before-commit") {
             cancelAccountDiscovery(); cancelSystemSources(); ready = false; startupReadyAtElapsed = 0L; restoreFenced = true
             respond("storageBlocked",JSONObject().put("outcome",error.outcome).put("text",getString(R.string.save_failed)))
-        } else respond("error",getString(R.string.failed))
-    }, action: () -> Unit) {
+        } else {
+            diagnosticBridgeFailure(BridgeFailureDiagnostics.Phase.WORK,command,error)
+            respond("error",getString(R.string.failed))
+        }
+    }
+    private fun work(onError: (Exception) -> Unit = { error -> workError(error) }, action: () -> Unit) {
         val epoch = generation
         AndroidStore.io.execute {
             if (epoch != generation || isDestroyed) return@execute
@@ -708,9 +729,11 @@ class MainActivity : Activity() {
                 check(importToken == message.getString("token")); cancelDocument()
             }
             "tablet_notifications" -> notifications(requireNotNull(session))
-            "erinnerung_einrichten" -> work {
+            "erinnerung_einrichten" -> work({ error -> workError(error,"erinnerung_einrichten") }) {
                 val state = AndroidStore.vault(this).read() ?: error("No saved reminder state")
                 scheduleReminders(this,state)
+                if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
+                    android.util.Log.w("MagnolieBridge","phase=REMINDER_SCHEDULED generation=$epoch")
                 respond("notice",getString(R.string.limits),epoch)
             }
             "tablet_about" -> AlertDialog.Builder(this).setTitle(appName).setMessage(R.string.limits)
@@ -1001,7 +1024,7 @@ class MainActivity : Activity() {
             pendingSystemAccess = null
             if (accountCurrent(pending.epoch,pending.session)) readSystemSources(pending.request,pending.epoch,pending.session)
         }
-        if (requestCode == 12) work {
+        if (requestCode == 12) work({ error -> workError(error,"notification_permission_result") }) {
             AndroidStore.vault(this).read()?.let { scheduleReminders(this,it) }
             respond("notice",if(notificationPermission(this)) getString(R.string.saved) else getString(R.string.unavailable))
         }
