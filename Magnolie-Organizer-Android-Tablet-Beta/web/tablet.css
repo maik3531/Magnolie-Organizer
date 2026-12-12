@@ -10,7 +10,8 @@ body { display: flex; flex-direction: column; min-width: 0; }
   overflow-wrap: anywhere;
 }
 #tablet-status { margin: 0; }
-#tablet-feedback[hidden], #allgemein-gruppe-tray[hidden] { display: none; }
+#tablet-feedback[hidden], #allgemein-gruppe-tray[hidden],
+#einst-seite-adressen label[hidden], #adressen-route-hinweis[hidden] { display: none; }
 #schreibtisch { flex: 1; min-height: 0; height: auto; padding: 10px 132px 0;
   justify-content: flex-start; overflow-y: auto; }
 #buch { width: 100%; height: auto; flex: 1 0 520px; min-height: 520px; max-height: none; }

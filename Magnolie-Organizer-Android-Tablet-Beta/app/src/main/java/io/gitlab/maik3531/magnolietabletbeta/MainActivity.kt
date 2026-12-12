@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -708,6 +709,15 @@ class MainActivity : Activity() {
                 check(importToken == message.getString("token")); cancelDocument()
             }
             "tablet_notifications" -> notifications(requireNotNull(session))
+            "karte" -> {
+                check(hasWindowFocus())
+                val destination = AndroidMapDestination.from(message)
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, destination).addCategory(Intent.CATEGORY_BROWSABLE))
+                } catch (_: ActivityNotFoundException) {
+                    respond("error", getString(R.string.unavailable), epoch)
+                }
+            }
             "erinnerung_einrichten" -> work {
                 val state = AndroidStore.vault(this).read() ?: error("No saved reminder state")
                 scheduleReminders(this,state)

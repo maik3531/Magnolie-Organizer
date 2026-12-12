@@ -151,7 +151,25 @@ regionalSource = regionalSource.replace(automaticZoneAnchor, automaticZoneAnchor
 const aboutAnchor = '    else if (einstSeite === "ueber") baueSeiteUeber(blatt);';
 if (regionalSource.split(aboutAnchor).length !== 2) throw Error('Canonical About settings anchor changed');
 regionalSource = regionalSource.replace(aboutAnchor,
-  '    else if (einstSeite === "ueber") window.Tablet.renderAbout(blatt);');
+  '    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/window.Tablet.renderAbout(blatt)/*TABLET_SETTINGS_ABOUT_END*/;');
+const mapOptions = `      ["auto", _("GNOME Maps, otherwise OpenStreetMap")],
+      ["gnome-maps", _("GNOME Maps only")],
+      ["openstreetmap", _("OpenStreetMap in the browser")],
+      ["google", _("Google Maps in the browser")]
+    ], a.karten);`;
+const mapAction = `      wege.append(bildknopf("karte", !eigenesProfil && ea.route ? _("Route") : _("Map"),
+        () => zeigeKarte(k, eigenesProfil),
+        ea.route ? _("Calculate the route to this address")
+          : _("Show this address on the map")));`;
+if ([mapOptions,mapAction].some(anchor=>regionalSource.split(anchor).length !== 2))
+  throw Error('Canonical map settings or action anchor changed');
+regionalSource = regionalSource.replace(mapOptions, `/*TABLET_SETTINGS_MAP_OPTIONS_BEGIN*/      ["auto", _("Map") + " (Android)"],
+      ["openstreetmap", _("OpenStreetMap in the browser")],
+      ["google", _("Google Maps in the browser")]
+    ], a.karten === "gnome-maps" ? "auto" : a.karten);/*TABLET_SETTINGS_MAP_OPTIONS_END*/`)
+  .replace(mapAction, `/*TABLET_SETTINGS_MAP_ACTION_BEGIN*/      const map = bildknopf("karte", _("Map"), () => zeigeKarte(k, true),
+        _("Show this address on the map"));
+      map.classList.add("tablet-map-action"); wege.append(map);/*TABLET_SETTINGS_MAP_ACTION_END*/`);
 // The actual shared DAV form and source-selection renderer remain authoritative.
 // Prefixes isolate Android account setup/discovery from desktop-only services.
 const davPatch = (name, body) => '/*TABLET_DAV_'+name+'_BEGIN*/'+body+'/*TABLET_DAV_'+name+'_END*/';

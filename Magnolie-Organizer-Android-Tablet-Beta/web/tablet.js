@@ -4,7 +4,7 @@
   const document = window.document;
   const supported = new Set(['bereit','speichern','beenden_bereit','beenden_abgebrochen',
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
-    'feiertage','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
+    'feiertage','karte','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
     'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
@@ -834,14 +834,18 @@
     }
     const unsupportedIds = ['schrift-pruefung','erinnerung-wecken','knopf-sicherung',
       'ort-zeitzonenmanagement','adressen-brief','adressen-brief-layout',
-      'adressen-karte','adressen-route','adressen-karten','adressen-soziale-symbole'];
+       'adressen-route','adressen-soziale-symbole'];
     for (const id of unsupportedIds) {
       const b = document.getElementById(id);
       if (b && !b.disabled) { b.disabled = true; b.title = beta(0); }
     }
     // Contact communication buttons have no IDs and may contain icon labels.
     // Local phone/email fields remain editable; these actions have no native backend.
-    for (const b of document.querySelectorAll('.kontakt-sms,.kontakt-anruf,.post-anschrift,.k-wege button')) {
+    const route = document.getElementById('adressen-route');
+    if (route) route.closest('label').hidden = true;
+    const routeHint = document.getElementById('adressen-route-hinweis');
+    if (routeHint) routeHint.hidden = true;
+    for (const b of document.querySelectorAll('.kontakt-sms,.kontakt-anruf,.post-anschrift,.k-wege button:not(.tablet-map-action)')) {
       b.disabled=true; b.title=beta(0); b.setAttribute('aria-disabled','true');
     }
     const tray = document.getElementById('allgemein-gruppe-tray');

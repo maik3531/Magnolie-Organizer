@@ -36,7 +36,13 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     assert(!projected.includes('PORT_DISPLAY_ALARM_HELPER_BEGIN'));
     assert(projected.includes('    neu.push(...erhalteDisplayAlarme(termin, vorher, alt));'));
   }
+  const originalSettings = {
+    ABOUT: 'baueSeiteUeber(blatt)',
+    MAP_OPTIONS: canonical.match(/^      \["auto", _\("GNOME Maps, otherwise OpenStreetMap"\)\],\n[\s\S]*?^    \], a\.karten\);/m)[0],
+    MAP_ACTION: canonical.match(/^      wege\.append\(bildknopf\("karte",[\s\S]*?"Show this address on the map"\)\)\);/m)[0]
+  };
   const reviewed=withoutAlarmAdapter.replace(/\/\*TABLET_ICS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_ICS_\1_END\*\//g,'').replace(/\/\*TABLET_DAV_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_DAV_\1_END\*\//g,'')
+    .replace(/\/\*TABLET_SETTINGS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_SETTINGS_\1_END\*\//g, (_, key) => originalSettings[key])
     .replace(/\/\*TABLET_SYSTEM_ACTIONS_BEGIN\*\/[\s\S]*?\/\*TABLET_SYSTEM_ACTIONS_END\*\//g,'');
   const orderedStartup=reviewed.replace('  if (document.readyState === "loading" || document.currentScript?.defer && document.readyState === "interactive") {', '  if (document.readyState === "loading") {');
   ok(orderedStartup.replace('  window.MagnolieTabletActions = { afterSave: (action, failed) => navigiereMitGuard(() => nachDauerhaftemSpeichern(action, failed)), persist: (action, failed) => nachDauerhaftemSpeichern(action, failed), exportCalendar: art => starteExport(art) };\n','').replace('    { id: "regional", name: msgid("Language and regional display") },\n','').replace('  async function aktualisiereAutomatischeZeitzone() { return;', '  async function aktualisiereAutomatischeZeitzone() {')===canonical,
@@ -166,6 +172,17 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     'visible Tablet limits and all 20 web/Android translations match the selected edition');
   w.document.querySelector('#einst-tab-allgemein').click(); await wait();
   assert.ok(w.document.querySelector('#allgemein-gruppe-tray').hidden);
+  const addresses = T.daten().einstellungen.adressen;
+  const initialProvider = addresses.karten;
+  addresses.karten = 'gnome-maps';
+  w.document.querySelector('#einst-tab-adressen').click(); await wait();
+  const provider = w.document.querySelector('#adressen-karten');
+  assert.equal(provider.value, 'auto');
+  assert.deepEqual([...provider.options].map(option => option.value), ['auto','openstreetmap','google']);
+  assert.match(provider.selectedOptions[0].textContent, /Android/);
+  assert.equal(addresses.karten, 'gnome-maps');
+  assert.ok(w.document.querySelector('#adressen-route').closest('label').hidden);
+  addresses.karten = initialProvider;
   w.document.querySelector('#einstellungen-zu').click();
   ok(!!disk && w.document.querySelector('#buch.offen'),'real binder initializes through JSON bridge and saves');
   ok(w.document.querySelector('#seite-links') && w.document.querySelector('#seite-rechts'),'both canonical binder pages present');
