@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Bestätigte Nextcloud-Teile im Zwischenziel prüfen (#973)
+
+Nach vollständigem Teilabgleich fügt die App die bestätigten Originalteile
+in einer privaten `.stage` zusammen. Der native Zwischenstand wird nur nach
+einem bestätigten MOVE und unabhängigem Voll-Lesevergleich zum nächsten
+Schritt zugelassen. Nach einer verlorenen Antwort ist nur der Lesevergleich
+möglich; der MOVE wird nicht wiederholt.
+
+[136 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48964743638/job/150601846679)
+sind grün. Getestet wurden die erneute Leseprüfung nach Antwortverlust sowie
+die Ablehnung abweichender Bytes bei gleicher Länge und gleichem ETag.
+Die Endveröffentlichung, echte Nextcloud-TLS-Strecke und installierte Abnahme
+bleiben offen.
+
 ## macOS – Fortsetzbare Nextcloud-Teile für WebDAV-Originale (#973)
 
 Der native Teil-Upload bindet die Sammlung an das gespeicherte Nextcloud-Konto,
