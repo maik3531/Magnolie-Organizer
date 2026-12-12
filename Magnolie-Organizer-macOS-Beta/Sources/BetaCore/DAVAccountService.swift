@@ -853,7 +853,7 @@ public actor DAVAccountService {
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVNextcloudFileUploadIntent {
         try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { _, _, intent, _ in intent }
+            names: names, keys: keys) { _, _, _, intent, _ in intent }
     }
 
     func sendNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
@@ -864,15 +864,59 @@ public actor DAVAccountService {
         writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport()) async throws -> [Int: DAVNextcloudChunkReceipt] {
         try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { stage, client, intent, requireCurrent in
+            names: names, keys: keys) { stage, _, client, intent, requireCurrent in
                 try await stage.sendNextcloudParts(intent, client: client, writer: writer, requireCurrent: requireCurrent)
+            }
+    }
+
+    func assembleNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVNextcloudAssemblyResult {
+        try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys) { stage, _, client, intent, requireCurrent in
+                try await stage.assembleNextcloudParts(intent, client: client, writer: writer, stream: stream, requireCurrent: requireCurrent)
+            }
+    }
+
+    func publishNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalJobResult {
+        try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            names: names, keys: keys) { stage, selection, client, intent, requireCurrent in
+                func currentReservation() throws -> DAVFileUploadNameStore.Reservation {
+                    let current = try names.reservation(profile: self.configurationStore.revisionNamespace, directory: profileDirectory,
+                        selection: selection, original: original, allowCreate: false)
+                    guard current.id == stage.id else { throw DAVFileOriginalStageError.held }
+                    return current
+                }
+                return try await stage.publishNextcloudOriginal(intent, client: client, writer: writer, stream: stream,
+                    localOriginal: original.deletionWitness, requireCurrent: requireCurrent, verifySource: { receipt in
+                        let source = try await selection.read(original, requireCurrent: requireCurrent, receive: { _ in })
+                        guard source == receipt else { throw DAVFileOriginalStageError.digestMismatch }
+                    }, requireReservedName: {
+                        _ = try currentReservation()
+                    }, recordAcknowledged: { proof in
+                        _ = try self.fileFolderContext(selection.authority, folders: folders)
+                        try names.recordAcknowledged(proof, matching: currentReservation())
+                    })
             }
     }
 
     private func withNextcloudFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, names: DAVFileUploadNameStore, keys: any DAVSyncJournalKeyStore,
-        operation: (DAVFileOriginalStage, DAVClient, DAVNextcloudFileUploadIntent, @escaping @Sendable () async throws -> Void) async throws -> Result
+        operation: (DAVFileOriginalStage, DAVFileUploadSelection, DAVClient, DAVNextcloudFileUploadIntent,
+                    @escaping @Sendable () async throws -> Void) async throws -> Result
     ) async throws -> Result {
         try requireFileTransferProfile(profileDirectory)
         let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
@@ -903,7 +947,7 @@ public actor DAVAccountService {
                 }, create: { intent in
                     try await client.createNextcloudUploadCollection(intent, requireCurrent: requireCurrent)
                 })
-                return try await operation(stage, client, intent, requireCurrent)
+                return try await operation(stage, selection, client, intent, requireCurrent)
         }
     }
 
