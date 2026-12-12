@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Beständige Zwischenstände für WebDAV-Downloads (#973)
+
+Die Download-Kennung bindet Profil, Ordnerfreigabe, Richtung, Originalpfad,
+Länge und starken ETag, sofern vorhanden. Die Abfrage bleibt lesend. Bei der
+ersten Anlage muss vor dem GET die atomare Keychain-Reservierung gelingen.
+Fehlt das Verzeichnis einer bereits reservierten Kennung, erstellt eine alte
+Abfrage weder einen neuen Zwischenstand noch einen GET. Eine Antwort mit
+abweichendem ETag hinterlässt keine Dateiblöcke.
+
+[117 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48952164515/job/150561708236)
+bestanden auf `725314be`, einschließlich unveränderter Präfixbytes bei
+exaktem HEAD/206, falschem ETag und veralteter Reservierungsabfrage.
+Automatischer Auftrag, echter Serverlauf und Paketabnahme bleiben offen.
+
 ## macOS – Wiederaufnahme eines WebDAV-Uploads (#973)
 
 Der native Einzelauftrag verwendet die bereits geschützte Zwischenablage
