@@ -17,7 +17,8 @@
   let session = null, revision = null, blocked = false;
   let statusTimer;
   let drawingFocus = null;
-  let showLayoutSwitch = true;
+  let nativeBookPortrait;
+  let automaticBookLayout = true, manualCompactBook = false;
   let refreshBookLayout;
   let bookTabOrder = [];
   let renderBookTabs;
@@ -803,7 +804,7 @@
       return bookTabOrder.map(id => byId.get(id));
     },
     openBookDetail(render) {
-      if (!document.body.classList.contains('tablet-portrait')) {
+      if (!document.body.classList.contains('tablet-compact')) {
         render();
         return;
       }
@@ -884,6 +885,10 @@
       document.body.classList.toggle('tablet-keyboard', visible);
       layoutKeyboardField();
     },
+    setBookOrientation(portrait) {
+      nativeBookPortrait = portrait;
+      refreshBookLayout?.();
+    },
     openContactWebsite(url) { send({cmd:'tablet_contact_website',url}); },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
@@ -899,15 +904,12 @@
         case 'init': initialize(p); break;
         case 'ready': {
           if (blocked || p.session !== session || p.revision !== revision) break;
+          automaticBookLayout = p.bookLayoutAutomatic !== false;
+          manualCompactBook = p.bookLayoutCompact === true;
+          refreshBookLayout?.();
           if (Array.isArray(p.bookTabOrder) && p.bookTabOrder.length > 0) {
             bookTabOrder = p.bookTabOrder;
             renderBookTabs?.();
-          }
-          if (typeof p.bookLayoutSwitch === 'boolean') {
-            showLayoutSwitch = p.bookLayoutSwitch;
-            const option = document.getElementById('tablet-show-book-layout');
-            if (option) option.checked = showLayoutSwitch;
-            refreshBookLayout?.();
           }
           const refreshReminders = startupReminderPending;
           startupReminderPending=false;
@@ -972,12 +974,15 @@
     const b = document.createElement('button'); b.className = 'knopf'; b.textContent = label;
     b.type = 'button'; b.addEventListener('click',fn); return b;
   }
+  function chooseBookLayout(automatic, compact) {
+    if (!loaded || blocked || replacement) return;
+    automaticBookLayout = automatic;
+    manualCompactBook = compact;
+    native({cmd:'tablet_book_layout', automatic, compact});
+    refreshBookLayout();
+  }
   function bindBookLayout(tabs, pages) {
-    let preferredCompact;
-    const control = button('', () => {
-      preferredCompact = control.getAttribute('aria-pressed') !== 'true';
-      update();
-    });
+    const control = button('', () => chooseBookLayout(false, !manualCompactBook));
     control.id = 'tablet-book-layout';
     control.className = 'leisten-knopf';
     control.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
@@ -993,18 +998,20 @@
     new MutationObserver(label).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
     label();
     function update() {
-      const wide = window.innerWidth > 1140;
-      const portrait = window.innerHeight > window.innerWidth;
-      const spread = !portrait && window.innerWidth >= 860;
-      const canSwitch = spread && window.innerHeight >= 400;
-      const compact = !canSwitch || (preferredCompact ?? !wide);
+      const portrait = nativeBookPortrait ?? (window.innerHeight > window.innerWidth);
+      const compact = automaticBookLayout ? portrait : manualCompactBook;
       document.body.classList.toggle('tablet-compact', compact);
-      document.body.classList.toggle('tablet-compact-spread', compact && spread);
-      document.body.classList.toggle('tablet-portrait', portrait);
-      pages.tabIndex = portrait ? 0 : -1;
-      control.hidden = !canSwitch || !showLayoutSwitch;
+      pages.tabIndex = compact ? 0 : -1;
+      control.hidden = automaticBookLayout;
       control.setAttribute('aria-pressed', String(compact));
       indicator.setAttribute('d', compact ? 'M5 8h5 M14 8h5' : 'M1 9h2 M1 13h2 M21 9h2 M21 13h2');
+      const setting = document.getElementById('tablet-auto-book-layout');
+      if (setting) setting.checked = automaticBookLayout;
+      const choice = document.getElementById('tablet-manual-book-layout');
+      if (choice) {
+        choice.parentElement.hidden = automaticBookLayout;
+        choice.value = compact ? 'compact' : 'normal';
+      }
       if (compact) revealActiveTab(tabs, '[aria-current="page"]');
     }
     update();
@@ -1031,7 +1038,8 @@
       if (!source) return;
       const current = {source, id:event.pointerId, x:event.clientX, y:event.clientY};
       current.timer = setTimeout(() => {
-        if (press !== current || !source.isConnected || blocked || replacement) return;
+        if (press !== current || !tabs.contains(source) || blocked || replacement ||
+            !document.body.classList.contains('tablet-compact')) return;
         press.dragging = true;
         source.setAttribute('data-tablet-tab-dragging','');
         tabs.setPointerCapture(current.id);
@@ -1061,7 +1069,8 @@
       const target = dragging ? underPointer(event) : null;
       clean();
       suppressClick = dragging === true;
-      if (!target || target === source || !source.isConnected || blocked || replacement) return;
+      if (!target || target === source || !tabs.contains(source) || blocked || replacement ||
+          !document.body.classList.contains('tablet-compact')) return;
       const visible = [...tabs.querySelectorAll('.registerknopf')].map(tab => tab.dataset.fokus.slice(9));
       const from = visible.indexOf(source.dataset.fokus.slice(9)), to = visible.indexOf(target.dataset.fokus.slice(9));
       visible.splice(to,0,visible.splice(from,1)[0]);
@@ -1091,24 +1100,33 @@
       if (strip) requestAnimationFrame(() => revealActiveTab(strip, '[aria-selected="true"]'));
     }
     const general = document.getElementById('einst-seite-allgemein');
-    if (general && !general.querySelector('#tablet-show-book-layout')) {
+    if (general && !general.querySelector('#tablet-auto-book-layout')) {
       const option = document.createElement('label');
       option.className = 'hakzeile';
       const field = document.createElement('input');
-      field.id = 'tablet-show-book-layout';
+      field.id = 'tablet-auto-book-layout';
       field.type = 'checkbox';
-      field.checked = showLayoutSwitch;
+      field.checked = automaticBookLayout;
       field.addEventListener('change', () => {
-        if (!loaded || blocked || replacement) {
-          field.checked = showLayoutSwitch;
-          return;
-        }
-        native({cmd:'tablet_book_layout_switch', visible:field.checked});
-        showLayoutSwitch = field.checked;
-        refreshBookLayout();
+        const automatic = field.checked;
+        field.checked = automaticBookLayout;
+        chooseBookLayout(automatic, document.body.classList.contains('tablet-compact'));
       });
       option.append(field, document.createTextNode(' ' + beta(5)));
-      general.prepend(option);
+      const manual = document.createElement('label');
+      manual.className = 'tablet-manual-layout';
+      manual.hidden = automaticBookLayout;
+      const choice = document.createElement('select');
+      choice.id = 'tablet-manual-book-layout';
+      choice.append(new Option(tr('Normal'), 'normal'), new Option(beta(4), 'compact'));
+      choice.value = manualCompactBook ? 'compact' : 'normal';
+      choice.addEventListener('change', () => {
+        const compact = choice.value === 'compact';
+        choice.value = manualCompactBook ? 'compact' : 'normal';
+        if (!automaticBookLayout) chooseBookLayout(false, compact);
+      });
+      manual.append(document.createTextNode(beta(6)), choice);
+      general.prepend(option, manual);
     }
     const syncStart=document.getElementById('sync-jetzt'); if (syncStart) syncStart.disabled=true;
     for (const id of ['baum','sicherheit']) {
@@ -1192,7 +1210,7 @@
     bindBookTabDrag(tabs);
     pages.addEventListener('keydown', event => {
       if ((event.target !== pages && !event.target.matches('#kopf-rechts h2')) ||
-          !document.body.classList.contains('tablet-portrait') ||
+          !document.body.classList.contains('tablet-compact') ||
           !['ArrowLeft','ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       pages.focus({preventScroll:true});
@@ -1207,7 +1225,7 @@
       buttons.forEach((tab, index) => tab.toggleAttribute('data-tablet-first-row', index < firstRow));
       const current = tabs.querySelector('[aria-current="page"]');
       if (current === activeTab) return;
-      if (current?.dataset.fokus !== activeTab?.dataset.fokus && document.body.classList.contains('tablet-portrait')) {
+      if (current?.dataset.fokus !== activeTab?.dataset.fokus && document.body.classList.contains('tablet-compact')) {
         pages.scrollLeft = 0;
       }
       activeTab=current;

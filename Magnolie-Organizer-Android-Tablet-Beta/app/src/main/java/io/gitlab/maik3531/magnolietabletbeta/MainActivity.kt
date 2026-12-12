@@ -8,6 +8,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Insets
 import android.net.Uri
@@ -568,7 +569,7 @@ class MainActivity : Activity() {
             // This timer only reschedules the current persisted state, never its supplied snapshot.
             // A save ACK may still be in transit when the same page's timer fires.
             if (cmd == "erinnerung_einrichten" || cmd == "tablet_calendar_import_done" ||
-                cmd == "tablet_book_layout_switch" || cmd == "tablet_book_tab_order" ||
+                cmd == "tablet_book_layout" || cmd == "tablet_book_tab_order" ||
                 cmd in DavAccountBridgeRequest.commands || cmd in SystemSourceRequest.commands) check(session?.id == documentSession?.id)
             else check(session == documentSession)
             check(!restoreFenced && (ready || cmd == "tablet_loaded"))
@@ -607,6 +608,7 @@ class MainActivity : Activity() {
                     runOnUiThread { if (epoch == generation) {
                         startupReadyAtElapsed = android.os.SystemClock.elapsedRealtime()
                         ready = true
+                        updateBookOrientation(resources.configuration)
                         if (keyboardVisible) web.evaluateJavascript("window.Tablet.setKeyboardVisible(true)", null)
                         startupMark(StartupPhase.NATIVE_READY, epoch)
                     } }
@@ -614,7 +616,8 @@ class MainActivity : Activity() {
                     val tabOrder = runCatching { JSONArray(layoutPreferences.getString("book-tab-order","[]")) }
                         .getOrElse { JSONArray() }
                     respond("ready",JSONObject().put("session",session.id).put("revision",session.revision)
-                        .put("bookLayoutSwitch",layoutPreferences.getBoolean("book-layout-switch",true))
+                        .put("bookLayoutAutomatic",layoutPreferences.getBoolean("book-layout-automatic",true))
+                        .put("bookLayoutCompact",layoutPreferences.getBoolean("book-layout-compact",false))
                         .put("bookTabOrder",tabOrder),epoch)
                 }
             }
@@ -635,10 +638,12 @@ class MainActivity : Activity() {
                     try { scheduleReminders(this,state) } catch (_: Exception) { respond("notice",getString(R.string.limits),epoch) }
                 }
             }
-            "tablet_book_layout_switch" -> {
-                val visible = message.get("visible")
-                require(visible is Boolean)
-                getPreferences(MODE_PRIVATE).edit().putBoolean("book-layout-switch",visible).apply()
+            "tablet_book_layout" -> {
+                val automatic = message.get("automatic")
+                val compact = message.get("compact")
+                require(automatic is Boolean && compact is Boolean)
+                getPreferences(MODE_PRIVATE).edit().putBoolean("book-layout-automatic",automatic)
+                    .putBoolean("book-layout-compact",compact).apply()
             }
             "tablet_book_tab_order" -> {
                 val order = message.getJSONArray("order")
@@ -1152,6 +1157,20 @@ class MainActivity : Activity() {
             throw error
         }
     }
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (ready) updateBookOrientation(newConfig)
+    }
+
+    private fun updateBookOrientation(configuration: Configuration) {
+        val portrait = when (configuration.orientation) {
+            Configuration.ORIENTATION_PORTRAIT -> "true"
+            Configuration.ORIENTATION_LANDSCAPE -> "false"
+            else -> "undefined"
+        }
+        web.evaluateJavascript("window.Tablet.setBookOrientation($portrait)", null)
+    }
+
     override fun onPause() { if (ready) web.evaluateJavascript("window.Tablet.flush()",null); super.onPause() }
     override fun onResume() { super.onResume(); if (ready) work { AndroidStore.vault(this).read()?.let {scheduleReminders(this,it)} } }
     @Deprecated("Delegate back to the canonical unsaved-editor guard")

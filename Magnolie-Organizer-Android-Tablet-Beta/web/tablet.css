@@ -42,6 +42,8 @@ body :where(#statusleiste, [role=dialog], #tablet-feedback) :is(button, summary,
 }
 #tablet-book-layout[hidden] { display: none; }
 #tablet-book-layout svg { width: 23px; height: 23px; }
+.tablet-manual-layout { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tablet-manual-layout[hidden] { display: none; }
 body :where([role=dialog]) :is(select, input:not([type=checkbox]):not([type=radio])) { min-height: 48px; }
 body :is(button, summary) { touch-action: manipulation; }
 body :is(input, textarea, [contenteditable=true]) { font-size: max(16px,1em); }
@@ -159,13 +161,13 @@ body [role=dialog] {
 .ueber-nur-programm .ueber-kopf > div { min-width: 0; }
 .ueber-nur-programm :is(.ueber-name, .kaffee-anschrift) { overflow-wrap: anywhere; }
 
-/* In compact mode the same tabs move above the pages. */
-:where(.tablet-compact) #schreibtisch { display: block; padding: 10px 12px; }
-:where(.tablet-compact) #buch { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px;
-  width: 100%; height: auto; padding: 10px; }
+/* Compact uses the same book with one full-width page and tabs above it. */
+:where(.tablet-compact) #schreibtisch { padding: 8px 8px 0; justify-content: start; }
+:where(.tablet-compact) #buch { display: flex; flex: 1 1 auto; flex-flow: column nowrap; gap: 5px;
+  width: 100%; height: auto; padding: 7px; }
 :where(.tablet-compact) #tablet-register-strip {
   position: sticky; inset-block-start: 0; z-index: 20;
-  display: grid; flex: 0 0 100%; gap: 4px; box-sizing: border-box;
+  display: grid; flex: 0 0 auto; gap: 4px; box-sizing: border-box;
   grid-template-columns: repeat(4, minmax(48px, 1fr));
   min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
   background: var(--leder); border-radius: 6px; padding: 3px 4px 5px; scrollbar-width: thin;
@@ -211,46 +213,20 @@ body [role=dialog] {
   overflow-wrap: anywhere; max-height: none; letter-spacing: .03em; line-height: 1.25;
   font-size: max(12px, .82rem);
 }
-:where(.tablet-compact) #seiten { position: relative; inset: auto; margin: 0; flex: 1 0 100%; width: 100%;
-  display: flex; flex-direction: column; gap: 10px; }
-:where(.tablet-compact) #seiten > .seite { flex: none; min-height: 340px;
-  height: clamp(340px, 72vh, 860px); height: clamp(340px, 72dvh, 860px); padding: 14px 12px 56px; }
+:where(.tablet-compact) #seiten {
+  position: relative; inset: auto; margin: 0; flex: 1 1 0; width: 100%; min-height: 0; height: auto;
+  overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-behavior: auto;
+  scrollbar-width: thin; scrollbar-color: var(--braun-hell) transparent;
+}
+:where(.tablet-compact) #seiten > .seite {
+  flex: 0 0 100%; min-height: 0; height: 100%; padding: 14px 12px 56px; scroll-snap-align: start;
+}
 :where(.tablet-compact) :is(#seiten > .steg, .loecher) { display: none; }
-:where(.tablet-compact) #deckel { min-height: 340px; }
-:where(.tablet-compact) :is(#statusleiste, .status-rechts) { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; }
-/* Let a touch scroll reach the second page when an inner list reaches its end. */
-:where(.tablet-compact) :is(.seiten-inhalt, .kontakt-form-inhalt) { overscroll-behavior-y: auto; }
+:where(.tablet-compact) #statusleiste { width: 100%; margin-block: 4px; }
 @media (max-width: 520px) {
   #schreibtisch { padding-inline: 8px; }
   .seiten-kopf h2 { white-space: normal; font-size: 19px; }
   #einstellungen-blatt { padding: 10px; }
-}
-/* Fit the spread and footer in the WebView, above Android's navigation bar. */
-:where(.tablet-compact-spread) #schreibtisch { display: flex; padding: 8px 12px 0; justify-content: start; }
-:where(.tablet-compact-spread) #buch { flex: 1 1 auto; flex-flow: column nowrap; padding: 7px; gap: 5px; }
-:where(.tablet-compact-spread) #tablet-register-strip { flex: 0 0 auto; gap: 3px; padding: 2px 3px; }
-:where(.tablet-compact-spread) #buch[data-register-anzahl] #tablet-register-strip .registerknopf { padding: 5px 8px; }
-:where(.tablet-compact-spread) #seiten { flex: 1 1 0; flex-direction: row; gap: 0; min-height: 0; height: auto; }
-:where(.tablet-compact-spread) #seiten > .seite { flex: 1 1 0; min-height: 0; height: auto; padding-inline: 16px; }
-:where(.tablet-compact-spread) #seiten > .steg { display: flex; width: 36px; }
-:where(.tablet-compact-spread) .steg .ring { width: 30px; height: 30px; }
-:where(.tablet-compact-spread) #statusleiste { justify-content: space-between; margin-block: 6px; }
-:where(.tablet-compact-spread) .status-rechts { width: auto; justify-content: end; }
-/* Portrait keeps one full page in view; vertical scrolling belongs to each page. */
-:where(.tablet-portrait) #schreibtisch { display: flex; padding: 8px 8px 0; justify-content: start; }
-:where(.tablet-portrait) #buch { flex: 1 1 auto; flex-flow: column nowrap; gap: 5px; padding: 7px; }
-:where(.tablet-portrait) #tablet-register-strip { flex: 0 0 auto; }
-:where(.tablet-portrait) #seiten {
-  flex: 1 1 0; flex-direction: row; gap: 0; min-height: 0; height: auto;
-  overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-behavior: auto;
-  scrollbar-width: thin; scrollbar-color: var(--braun-hell) transparent;
-}
-:where(.tablet-portrait) #seiten > .seite {
-  flex: 0 0 100%; min-height: 0; height: 100%; scroll-snap-align: start;
-}
-:where(.tablet-portrait) #statusleiste { margin-block: 4px; }
-@media (min-width: 1141px) {
-  :where(.tablet-compact-spread) :is(#buch, #statusleiste) { max-width: max(1100px, var(--buchbreite)); }
 }
 @media (max-width: 1140px) {
   body:not(.tablet-compact) { --tablet-book-gutter: 11vw; }

@@ -5,7 +5,8 @@
     "ICS adds calendar items. JSON replaces the book after confirmation. CSV and vCard are unavailable.",
     "ICS files are unencrypted. Use encrypted JSON for a complete book backup.",
     "Compact view",
-    "Show the compact view switch"
+    "Switch book layout automatically when the screen rotates",
+    "Book layout"
   ],
   "de": [
     "In dieser Beta nicht verfügbar.",
@@ -13,7 +14,8 @@
     "ICS ergänzt Kalendereinträge. JSON ersetzt das Buch nach Bestätigung. CSV und vCard sind nicht verfügbar.",
     "ICS-Dateien sind unverschlüsselt. Verwenden Sie für eine vollständige Buchsicherung das verschlüsselte JSON.",
     "Kompaktansicht",
-    "Umschalter für die Kompaktansicht anzeigen"
+    "Buchansicht beim Drehen automatisch wechseln",
+    "Buchansicht"
   ],
   "ar": [
     "غير متاح في هذا الإصدار التجريبي.",
@@ -21,7 +23,8 @@
     "يضيف ICS عناصر التقويم. يستبدل JSON الدفتر بعد التأكيد. لا يتوفر CSV أو vCard.",
     "ملفات ICS غير مشفرة. استخدم JSON المشفر لنسخة احتياطية كاملة للدفتر.",
     "عرض مدمج",
-    "إظهار زر تبديل العرض المدمج"
+    "تبديل عرض الدفتر تلقائيًا عند تدوير الشاشة",
+    "عرض الدفتر"
   ],
   "be": [
     "Недаступна ў гэтай бэта-версіі.",
@@ -29,7 +32,8 @@
     "ICS дадае запісы календара. JSON замяняе кнігу пасля пацверджання. CSV і vCard недаступныя.",
     "Файлы ICS не зашыфраваныя. Для поўнай рэзервовай копіі кнігі выкарыстоўвайце зашыфраваны JSON.",
     "Кампактны выгляд",
-    "Паказваць пераключальнік кампактнага выгляду"
+    "Аўтаматычна змяняць выгляд кнігі пры павароце экрана",
+    "Выгляд кнігі"
   ],
   "cs": [
     "V této beta verzi není dostupné.",
@@ -37,7 +41,8 @@
     "ICS přidává položky kalendáře. JSON po potvrzení nahradí celý zápisník. CSV a vCard nejsou dostupné.",
     "Soubory ICS nejsou šifrované. Pro úplnou zálohu zápisníku použijte šifrovaný JSON.",
     "Kompaktní zobrazení",
-    "Zobrazit přepínač kompaktního zobrazení"
+    "Při otočení obrazovky automaticky přepínat zobrazení zápisníku",
+    "Zobrazení zápisníku"
   ],
   "da": [
     "Ikke tilgængelig i denne beta.",
@@ -45,7 +50,8 @@
     "ICS tilføjer kalenderposter. JSON erstatter bogen efter bekræftelse. CSV og vCard er ikke tilgængelige.",
     "ICS-filer er ukrypterede. Brug krypteret JSON til en fuld sikkerhedskopi af bogen.",
     "Kompakt visning",
-    "Vis omskifteren til kompakt visning"
+    "Skift automatisk bogvisning, når skærmen drejes",
+    "Bogvisning"
   ],
   "es": [
     "No disponible en esta beta.",
@@ -53,7 +59,8 @@
     "ICS añade elementos al calendario. JSON reemplaza el libro tras la confirmación. CSV y vCard no están disponibles.",
     "Los archivos ICS no están cifrados. Use JSON cifrado para una copia completa del libro.",
     "Vista compacta",
-    "Mostrar el botón de vista compacta"
+    "Cambiar automáticamente la vista del libro al girar la pantalla",
+    "Vista del libro"
   ],
   "fr": [
     "Indisponible dans cette bêta.",
@@ -61,7 +68,8 @@
     "ICS ajoute des éléments au calendrier. JSON remplace le carnet après confirmation. CSV et vCard ne sont pas disponibles.",
     "Les fichiers ICS ne sont pas chiffrés. Utilisez le JSON chiffré pour une sauvegarde complète du carnet.",
     "Vue compacte",
-    "Afficher le bouton de bascule de la vue compacte"
+    "Adapter automatiquement la vue du carnet à l’orientation de l’écran",
+    "Vue du carnet"
   ],
   "hi": [
     "इस बीटा में उपलब्ध नहीं है।",
@@ -69,7 +77,8 @@
     "ICS कैलेंडर प्रविष्टियाँ जोड़ता है। पुष्टि के बाद JSON पूरी पुस्तक बदल देता है। CSV और vCard उपलब्ध नहीं हैं।",
     "ICS फ़ाइलें एन्क्रिप्ट नहीं होतीं। पूरी पुस्तक के बैकअप के लिए एन्क्रिप्टेड JSON उपयोग करें।",
     "संक्षिप्त दृश्य",
-    "संक्षिप्त दृश्य का स्विच दिखाएँ"
+    "स्क्रीन घुमाने पर पुस्तक का दृश्य अपने आप बदलें",
+    "पुस्तक का दृश्य"
   ],
   "hsb": [
     "W tutej beta-wersiji k dispoziciji njeje.",
@@ -77,7 +86,8 @@
     "ICS přidawa protykowe zapiski. JSON knihu po wobkrućenju naruna. CSV a vCard njejstej k dispoziciji.",
     "ICS-dataje njejsu zaklučowane. Za dospołnu zawěsćenku knihi wužiwajće zaklučowany JSON.",
     "Kompaktny napohlad",
-    "Přešaltowak za kompaktny napohlad pokazać"
+    "Napohlad knihi při wjerćenju wobrazowki awtomatisce přešaltować",
+    "Napohlad knihi"
   ],
   "it": [
     "Non disponibile in questa beta.",
@@ -85,7 +95,8 @@
     "ICS aggiunge elementi al calendario. JSON sostituisce il libro dopo la conferma. CSV e vCard non sono disponibili.",
     "I file ICS non sono cifrati. Per un backup completo del libro, usare JSON cifrato.",
     "Vista compatta",
-    "Mostra il pulsante per la vista compatta"
+    "Cambia automaticamente la vista del libro quando si ruota lo schermo",
+    "Vista del libro"
   ],
   "ja": [
     "このベータ版では利用できません。",
@@ -93,7 +104,8 @@
     "ICSはカレンダー項目を追加します。JSONは確認後に手帳全体を置き換えます。CSVとvCardには対応していません。",
     "ICSファイルは暗号化されません。手帳全体のバックアップには暗号化JSONを使用してください。",
     "コンパクト表示",
-    "コンパクト表示の切り替えボタンを表示"
+    "画面の回転に合わせて手帳の表示を自動で切り替える",
+    "手帳の表示"
   ],
   "nb": [
     "Ikke tilgjengelig i denne betaen.",
@@ -101,7 +113,8 @@
     "ICS legger til kalenderoppføringer. JSON erstatter boken etter bekreftelse. CSV og vCard er ikke tilgjengelige.",
     "ICS-filer er ukrypterte. Bruk kryptert JSON for en fullstendig sikkerhetskopi av boken.",
     "Kompakt visning",
-    "Vis bryteren for kompakt visning"
+    "Bytt bokvisning automatisk når skjermen roteres",
+    "Bokvisning"
   ],
   "nl": [
     "Niet beschikbaar in deze bèta.",
@@ -109,7 +122,8 @@
     "ICS voegt agenda-items toe. JSON vervangt het boek na bevestiging. CSV en vCard zijn niet beschikbaar.",
     "ICS-bestanden zijn niet versleuteld. Gebruik versleutelde JSON voor een volledige back-up van het boek.",
     "Compacte weergave",
-    "Schakelaar voor compacte weergave tonen"
+    "Boekweergave automatisch aanpassen als het scherm draait",
+    "Boekweergave"
   ],
   "pl": [
     "Niedostępne w tej wersji beta.",
@@ -117,7 +131,8 @@
     "ICS dodaje wpisy kalendarza. JSON zastępuje cały terminarz po potwierdzeniu. CSV i vCard są niedostępne.",
     "Pliki ICS nie są szyfrowane. Pełną kopię terminarza zapisz jako szyfrowany JSON.",
     "Widok kompaktowy",
-    "Pokaż przełącznik widoku kompaktowego"
+    "Automatycznie zmieniaj widok terminarza przy obrocie ekranu",
+    "Widok terminarza"
   ],
   "pt": [
     "Indisponível nesta beta.",
@@ -125,7 +140,8 @@
     "ICS adiciona itens ao calendário. JSON substitui o livro após confirmação. CSV e vCard não estão disponíveis.",
     "Os ficheiros ICS não são encriptados. Use JSON encriptado para uma cópia completa do livro.",
     "Vista compacta",
-    "Mostrar o botão de vista compacta"
+    "Mudar automaticamente a vista do livro ao rodar o ecrã",
+    "Vista do livro"
   ],
   "ru": [
     "Недоступно в этой бета-версии.",
@@ -133,7 +149,8 @@
     "ICS добавляет записи календаря. JSON заменяет книгу после подтверждения. CSV и vCard недоступны.",
     "Файлы ICS не зашифрованы. Для полной резервной копии книги используйте зашифрованный JSON.",
     "Компактный вид",
-    "Показывать переключатель компактного вида"
+    "Автоматически менять вид книги при повороте экрана",
+    "Вид книги"
   ],
   "tr": [
     "Bu beta sürümünde kullanılamaz.",
@@ -141,7 +158,8 @@
     "ICS takvim öğeleri ekler. JSON, onaydan sonra defterin tamamını değiştirir. CSV ve vCard kullanılamaz.",
     "ICS dosyaları şifrelenmez. Defterin tam yedeği için şifreli JSON kullanın.",
     "Kompakt görünüm",
-    "Kompakt görünüm düğmesini göster"
+    "Ekran döndürüldüğünde defter görünümünü otomatik değiştir",
+    "Defter görünümü"
   ],
   "uk": [
     "Недоступно в цій бета-версії.",
@@ -149,7 +167,8 @@
     "ICS додає записи календаря. JSON замінює книгу після підтвердження. CSV і vCard недоступні.",
     "Файли ICS не зашифровані. Для повної резервної копії книги використовуйте зашифрований JSON.",
     "Компактний вигляд",
-    "Показувати перемикач компактного вигляду"
+    "Автоматично змінювати вигляд книги під час повороту екрана",
+    "Вигляд книги"
   ],
   "zh_CN": [
     "此测试版暂不支持。",
@@ -157,6 +176,7 @@
     "ICS添加日历项目。JSON会在确认后替换整个记事本。暂不支持CSV和vCard。",
     "ICS文件不加密。如需完整备份记事本，请使用加密JSON。",
     "紧凑视图",
-    "显示紧凑视图切换按钮"
+    "旋转屏幕时自动切换记事本布局",
+    "记事本布局"
   ]
 }
