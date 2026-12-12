@@ -417,15 +417,9 @@ public final class DAVClient {
         }
     }
 
-    private static let photoOriginals: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "bmp", "tif", "tiff", "dng"]
-    private static let videoOriginals: Set<String> = ["mp4", "mov", "mkv", "webm", "avi", "m4v", "mpeg", "mpg", "ogv", "wmv", "ts"]
-
     private static func fileDownloadExtensions(_ direction: DAVFileFolderDirection) throws -> Set<String> {
-        switch direction {
-        case .photoDownload: return photoOriginals
-        case .videoDownload: return videoOriginals
-        default: throw DAVError.resourceScopeRejected
-        }
+        guard !direction.isUpload else { throw DAVError.resourceScopeRejected }
+        return direction.originalExtensions
     }
 
     // This view provides read candidates only. A missing or filtered row carries no deletion authority.

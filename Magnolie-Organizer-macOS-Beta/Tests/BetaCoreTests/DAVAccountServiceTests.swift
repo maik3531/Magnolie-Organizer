@@ -959,6 +959,106 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(requestCount, 6)
     }
 
+    func testNativeUploadOriginalsUseTypedReadOnlyGrantAndRejectSameMetadataEdit() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Media/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let source = try localFolderFixture()
+        let photo = source.appendingPathComponent("photo.jpg")
+        let video = source.appendingPathComponent("video.mp4")
+        let linked = source.appendingPathComponent("linked.jpg")
+        let linkedCopy = source.appendingPathComponent("linked-copy.jpg")
+        let alias = source.appendingPathComponent("alias.jpg")
+        let nested = source.appendingPathComponent("sub", isDirectory: true)
+        let data = Data(repeating: 0x37, count: 1_048_589)
+        let changed = Data(repeating: 0x51, count: data.count)
+        try AtomicStore.write(data, to: photo)
+        try AtomicStore.write(Data("video".utf8), to: video)
+        try AtomicStore.write(data, to: linked)
+        XCTAssertEqual(link(linked.path, linkedCopy.path), 0)
+        try FileManager.default.createSymbolicLink(atPath: alias.path, withDestinationPath: photo.path)
+        try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: false)
+        try AtomicStore.write(data, to: nested.appendingPathComponent("nested.jpg"))
+        try AtomicStore.write(data, to: source.appendingPathComponent(".magnolie-stage.jpg"))
+        let timestamp = Date(timeIntervalSince1970: 1_700_000_000)
+        try FileManager.default.setAttributes([.modificationDate: timestamp], ofItemAtPath: photo.path)
+        let picker = AccountFolderPicker(source)
+        let photoGrant = try await service.chooseAndSaveFileFolder(["Media"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let videoGrant = try await service.chooseAndSaveFileFolder(["Media"], direction: .videoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let photoRevision = try XCTUnwrap(photoGrant?.revision)
+        let videoRevision = try XCTUnwrap(videoGrant?.revision)
+
+        func photos() async throws -> [DAVFileUploadOriginal] {
+            try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision, expectedFolderRevision: photoRevision,
+                bookSession: ticket, folders: folders)
+        }
+        let listed = try await photos()
+        XCTAssertEqual(listed.map(\.name), ["photo.jpg"])
+        let original = try XCTUnwrap(listed.first)
+        XCTAssertEqual(original.bytes, Int64(data.count))
+        var delivered = Data()
+        let first = try await service.readFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: photoRevision, bookSession: ticket, folders: folders) { bytes in
+            XCTAssertLessThanOrEqual(bytes.count, 1_048_576)
+            delivered.append(bytes)
+        }
+        XCTAssertEqual(delivered, data)
+        XCTAssertEqual(first.sha256, Self.originalDigest(data))
+        var before = stat(), after = stat()
+        XCTAssertEqual(lstat(photo.path, &before), 0)
+        let writer = try FileHandle(forWritingTo: photo)
+        try writer.write(contentsOf: changed)
+        try writer.close()
+        try FileManager.default.setAttributes([.modificationDate: timestamp], ofItemAtPath: photo.path)
+        XCTAssertEqual(lstat(photo.path, &after), 0)
+        XCTAssertEqual(after.st_ino, before.st_ino)
+        XCTAssertEqual(after.st_size, before.st_size)
+        XCTAssertEqual(after.st_mtimespec.tv_sec, before.st_mtimespec.tv_sec)
+        XCTAssertEqual(after.st_mtimespec.tv_nsec, before.st_mtimespec.tv_nsec)
+        do {
+            _ = try await service.readFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: photoRevision, bookSession: ticket, folders: folders) { _ in
+                XCTFail("Stale original delivered bytes")
+            }
+            XCTFail("Same-size, same-mtime changes did not invalidate the original")
+        } catch { XCTAssertEqual(error as? DAVError, .resourceScopeRejected) }
+        let refreshed = try await photos()
+        let current = try XCTUnwrap(refreshed.first)
+        let newRead = try await service.readFileUploadOriginal(current, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: photoRevision, bookSession: ticket, folders: folders, receive: { _ in })
+        XCTAssertEqual(newRead.sha256, Self.originalDigest(changed))
+
+        var blocks = 0
+        do {
+            _ = try await service.readFileUploadOriginal(current, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: photoRevision, bookSession: ticket, folders: folders) { _ in
+                blocks += 1
+                _ = try await service.revokeFileFolder(.photoUpload, expectedRevision: revision, expectedFolderRevision: photoRevision,
+                    bookSession: ticket, folders: folders)
+            }
+            XCTFail("Revoked upload source completed")
+        } catch { XCTAssertEqual(error as? DAVFileFolderGrantError, .staleEditor) }
+        XCTAssertEqual(blocks, 1)
+        let videos = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision, expectedFolderRevision: videoRevision,
+            bookSession: ticket, folders: folders)
+        XCTAssertEqual(videos.map(\.name), ["video.mp4"])
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 2, "Only the original folder grants used WebDAV")
+    }
+
     func testNativeUnversionedOriginalRestartsWithFullGETAndFreshBytes() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
