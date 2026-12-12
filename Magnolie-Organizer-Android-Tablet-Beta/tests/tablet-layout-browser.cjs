@@ -17,6 +17,7 @@ const overrideCss = process.env.MAGNOLIE_TABLET_LAYOUT_CSS;
 const cases = [
   { name: "landscape", width: 1280, height: 800, columns: true },
   { name: "large-portrait", width: 1200, height: 1600, columns: true },
+  { name: "medium-landscape", width: 962, height: 600, columns: true, ribbon: true },
   { name: "portrait", width: 800, height: 1280 },
   { name: "compact-landscape", width: 800, height: 480 },
   { name: "split-screen", width: 600, height: 960 },
@@ -34,7 +35,7 @@ function check(value, message) {
   if (!value) failures.push(message);
 }
 
-async function checkNoteTouch(page, context, prefix, viewport) {
+async function checkNoteTouch(page, context, prefix, viewport, keyboardLayout) {
   // Start a normal note with the title focused, then shrink the available
   // window as for an IME. This models layout only, not Android input dispatch.
   await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, 800) });
@@ -44,6 +45,10 @@ async function checkNoteTouch(page, context, prefix, viewport) {
   await dialog.getByRole("textbox").pressSequentially("LayoutProbe");
   await dialog.getByRole("button", { name: /^(Create|Anlegen)$/ }).tap();
   await page.waitForFunction(() => document.activeElement.id === "notiz-titel");
+  if (keyboardLayout) await page.evaluate(() => {
+    window.layoutNoteEditor = document.getElementById("notiz-text");
+    Tablet.setKeyboardVisible(true);
+  });
   await page.setViewportSize(viewport);
   async function settle() {
     // A tap delivered while a fling is still moving the sheet only stops
@@ -63,6 +68,10 @@ async function checkNoteTouch(page, context, prefix, viewport) {
     }));
   }
   await settle();
+  if (keyboardLayout) check(await page.evaluate(() => {
+    const frame = window.layoutNoteEditor.parentElement.getBoundingClientRect();
+    return frame.width >= innerWidth * .85 && frame.height >= 64 && frame.bottom <= innerHeight + 1;
+  }), prefix + "keyboard brings the writing sheet above the available viewport edge");
   const cdp = await context.newCDPSession(page);
   async function geometry() {
     return page.evaluate(() => {
@@ -117,6 +126,13 @@ async function checkNoteTouch(page, context, prefix, viewport) {
       note.titel === "LayoutProbe" && note.text === "BodyProbe"));
     check(await page.locator("#notiz-titel").inputValue() === "LayoutProbe",
       prefix + "received body typing with unchanged title");
+  }
+  if (keyboardLayout) {
+    await page.evaluate(() => Tablet.setKeyboardVisible(false));
+    await page.waitForFunction(() => !document.body.classList.contains("tablet-keyboard-writing"));
+    check(await page.evaluate(() => document.activeElement === window.layoutNoteEditor &&
+      document.getElementById("seite-links").offsetWidth > 0),
+    prefix + "keyboard dismissal restores the book and keeps the writing field focused");
   }
   return { ...state, focused, initialFrameHeight, swipes };
 }
@@ -197,10 +213,13 @@ async function checkNoteTouch(page, context, prefix, viewport) {
         return {
           left: rect(document.getElementById("seite-links")),
           right: rect(document.getElementById("seite-rechts")),
+          ribbon: rect(document.getElementById("tablet-register-strip")),
           tabs: [...document.querySelectorAll(".registerknopf")].filter(visible).map(el => ({ ...rect(el),
             label: el.textContent.trim(), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth })),
           toolbar: [...document.querySelectorAll("#statusleiste button")]
             .filter(visible).map(el => ({ ...rect(el), id: el.id, label: el.textContent.trim() })),
+          calendar: [...document.querySelectorAll("#ansicht-umschalter .u-knopf, .seiten-kopf .pfeil")]
+            .filter(visible).map(rect),
           documentWidth: document.documentElement.scrollWidth,
         };
       });
@@ -216,9 +235,33 @@ async function checkNoteTouch(page, context, prefix, viewport) {
         check(layout.right.y >= layout.left.bottom, prefix + "compact window stacks both pages");
         check(layout.left.width >= spec.width - 64, prefix + "compact page uses available width");
       }
-      check(layout.tabs.every(tab => tab.x >= -1 && tab.right <= spec.width + 1), prefix + "all navigation tabs stay inside window");
-      check(layout.tabs.every(tab => tab.width >= 48 && tab.height >= 48), prefix + "navigation targets are at least 48 CSS pixels");
+      if (spec.columns && !spec.ribbon) {
+        check(layout.tabs.every(tab => tab.x >= -1 && tab.right <= spec.width + 1), prefix + "all side tabs stay inside window");
+      } else {
+        check(layout.ribbon.x >= -1 && layout.ribbon.right <= spec.width + 1 &&
+          layout.tabs.every(tab => Math.abs(tab.y - layout.tabs[0].y) <= 1),
+          prefix + "compact navigation fits in a single scrollable row");
+        const allReachable = await page.evaluate(() => {
+          const ribbon = document.getElementById("tablet-register-strip");
+          const prv = ribbon.scrollLeft;
+          const result = [...ribbon.querySelectorAll(".registerknopf")].every(tab => {
+            tab.scrollIntoView({block:"nearest",inline:"nearest"});
+            const box = ribbon.getBoundingClientRect(), r = tab.getBoundingClientRect();
+            return r.left >= box.left - 1 && r.right <= box.right + 1;
+          });
+          ribbon.scrollLeft = prv;
+          return result;
+        });
+        check(allReachable, prefix + "horizontal navigation can reveal each target");
+      }
+      if (spec.columns && !spec.ribbon) {
+        check(layout.tabs.every(tab => tab.width >= 44 && tab.height >= 32), prefix + "side tabs stay readable and compact");
+      } else {
+        check(layout.tabs.every(tab => tab.width >= 48 && tab.height >= 48), prefix + "horizontal tabs stay touch-sized");
+      }
       check(layout.toolbar.every(control => control.width >= 48 && control.height >= 48), prefix + "toolbar targets are at least 48 CSS pixels");
+      if (!spec.enlarged) check(layout.calendar.length >= 5 &&
+        layout.calendar.every(control => control.height < 48), prefix + "calendar navigation stays compact");
 
       // Exercise actual generated navigation and preserve a local note across
       // each reflow. No real Android storage or provider is involved.
@@ -241,12 +284,14 @@ async function checkNoteTouch(page, context, prefix, viewport) {
           const r = document.querySelector(selector).getBoundingClientRect();
           return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom };
         };
-        return { dialog: box("#einstellungen-blatt"), close: box("#einstellungen-zu"), content: box(".einst-seite") };
+        return { dialog: box("#einstellungen-blatt"), close: box("#einstellungen-zu"), content: box(".einst-seite"),
+          tab: box(".einst-reiter .einst-reiter-knopf") };
       });
       check(settings.dialog.x >= 0 && settings.dialog.right <= spec.width + 1 && settings.dialog.y >= 0 &&
         settings.dialog.bottom <= spec.height + 1, prefix + "settings dialog fits resized window");
       check(settings.close.width >= 48 && settings.close.height >= 48 && settings.close.y >= 0 &&
         settings.close.bottom <= spec.height + 1, prefix + "settings close control remains reachable");
+      check(settings.tab.width >= 48 && settings.tab.height >= 48, prefix + "settings tab stays touch-sized");
       check(settings.content.height >= 72, prefix + "settings content retains a usable scroll area");
       if (output) await page.screenshot({ path: path.join(output, spec.name + "-settings.png") });
       await page.locator("#einstellungen-zu").click();
@@ -273,7 +318,8 @@ async function checkNoteTouch(page, context, prefix, viewport) {
         "resized-keyboard-window": 360, "compact-keyboard-window": 360, "narrow-split": 480,
       };
       const height = noteViewports[spec.name];
-      const note = height ? await checkNoteTouch(page, context, prefix, { width: spec.width, height }) : null;
+      const keyboardLayout = ["resized-keyboard-window", "compact-keyboard-window"].includes(spec.name);
+      const note = height ? await checkNoteTouch(page, context, prefix, { width: spec.width, height }, keyboardLayout) : null;
       results.push({ ...spec, layout, settings, errors, note });
       await context.close();
     }

@@ -44,7 +44,11 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     LETTER_CONTROLS: canonical.match(/^    const briefHak = document\.createElement\("input"\);[\s\S]*?(?=^    const karteHak)/m)[0],
     LETTER_SAVE: ' brief: briefHak.checked, briefLayout: briefLayout.value,\n       ',
     LETTER_LISTENERS: 'briefHak, briefLayout, ',
-    LETTER_ACTION: ''
+    LETTER_ACTION: '',
+    DRAWING_TOOLS: '    aktionen.append(dokumentZeile, zeichnenZeile); werkzeuge.append(einstellungen, aktionen);',
+    DRAWING_PANEL: '    ziel.append(werkzeuge, tablet, zeichenflaeche, status, tabletHilfe);',
+    DRAWING_DISPOSE: '',
+    REGISTER_FONT: 'beschriftung.style.fontSize = schrift + "px";'
   };
   const reviewed=withoutAlarmAdapter.replace(/\/\*TABLET_ICS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_ICS_\1_END\*\//g,'').replace(/\/\*TABLET_DAV_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_DAV_\1_END\*\//g,'')
     .replace(/\/\*TABLET_SETTINGS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_SETTINGS_\1_END\*\//g, (_, key) => originalSettings[key])

@@ -185,6 +185,41 @@ regionalSource = regionalSource.replace(addressPicker,
   .replace(letterSave, '/*TABLET_SETTINGS_LETTER_SAVE_BEGIN*//*TABLET_SETTINGS_LETTER_SAVE_END*/')
   .replace(letterListeners, '/*TABLET_SETTINGS_LETTER_LISTENERS_BEGIN*//*TABLET_SETTINGS_LETTER_LISTENERS_END*/')
   .replace(letterAction, 'if (/*TABLET_SETTINGS_LETTER_ACTION_BEGIN*/false && /*TABLET_SETTINGS_LETTER_ACTION_END*/!eigenesProfil && ea.brief && anschriften.length) {');
+const drawingTools = '    aktionen.append(dokumentZeile, zeichnenZeile); werkzeuge.append(einstellungen, aktionen);';
+const drawingPanel = '    ziel.append(werkzeuge, tablet, zeichenflaeche, status, tabletHilfe);';
+const drawingDispose = '  function beendeZeicheneingabe(erhalten = false) {';
+if ([drawingTools,drawingPanel,drawingDispose].some(anchor=>regionalSource.split(anchor).length !== 2))
+  throw Error('Canonical drawing controls anchor changed');
+regionalSource = regionalSource.replace(drawingTools, `/*TABLET_SETTINGS_DRAWING_TOOLS_BEGIN*/
+    const dateiMenue = el("details", "tablet-drawing-file"), dateiTitel = el("summary", "knopf", _("File"));
+    dateiMenue.append(dateiTitel, dokumentZeile);
+    dokumentZeile.addEventListener("click", event => {
+      if (!event.target.closest("button")) return;
+      const returnFocus = dokumentZeile.contains(document.activeElement);
+      dateiMenue.open = false;
+      if (returnFocus && dateiTitel.isConnected) dateiTitel.focus({preventScroll:true});
+    });
+    werkzeuge.classList.add("tablet-drawing-tools");
+    zeichnenZeile.tabIndex = 0;
+    zeichnenZeile.setAttribute("role", "group");
+    zeichnenZeile.setAttribute("aria-label", _("Drawing sheet"));
+    aktionen.append(zeichnenZeile);
+    werkzeuge.append(einstellungen, dateiMenue, aktionen);/*TABLET_SETTINGS_DRAWING_TOOLS_END*/`)
+  .replace(drawingPanel, `/*TABLET_SETTINGS_DRAWING_PANEL_BEGIN*/
+    status.textContent = "";
+    status.classList.add("tablet-drawing-status");
+    ziel.append(werkzeuge, tablet, zeichenflaeche, status);
+    window.Tablet.bindDrawingFocus({
+      owner: ziel, toolbar: werkzeuge, surface: zeichenflaeche, status, editor,
+      title: modul.title || _("Drawing sheet"), register: registriereModal, unregister: beendeModal,
+      back: () => modalTaste(new KeyboardEvent("keydown", {key: "Escape"}))
+    });/*TABLET_SETTINGS_DRAWING_PANEL_END*/`)
+  .replace(drawingDispose, drawingDispose +
+    '/*TABLET_SETTINGS_DRAWING_DISPOSE_BEGIN*/window.Tablet.dismissDrawingFocus();/*TABLET_SETTINGS_DRAWING_DISPOSE_END*/');
+const registerFont = 'beschriftung.style.fontSize = schrift + "px";';
+if (regionalSource.split(registerFont).length !== 3) throw Error('Canonical register font anchors changed');
+regionalSource = regionalSource.replaceAll(registerFont,
+  '/*TABLET_SETTINGS_REGISTER_FONT_BEGIN*/beschriftung.style.setProperty("--tablet-register-font", schrift + "px");/*TABLET_SETTINGS_REGISTER_FONT_END*/');
 // The actual shared DAV form and source-selection renderer remain authoritative.
 // Prefixes isolate Android account setup/discovery from desktop-only services.
 const davPatch = (name, body) => '/*TABLET_DAV_'+name+'_BEGIN*/'+body+'/*TABLET_DAV_'+name+'_END*/';

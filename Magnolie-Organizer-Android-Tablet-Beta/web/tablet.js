@@ -15,6 +15,7 @@
   let pendingAttachment = null;
   let session = null, revision = null, blocked = false;
   let statusTimer;
+  let drawingFocus = null;
   const tr = text => window.MagnolieI18n?.gettext(text) || text;
   function beta(index) {
     const lang = window.MagnolieI18n?.locale() || navigator.language;
@@ -28,6 +29,26 @@
     el.parentElement.hidden = !text;
     el.textContent = text;
     if (text && !persistent) statusTimer = setTimeout(() => status(''), 8000);
+  }
+  function revealActiveTab(strip, selector) {
+    const active = strip?.querySelector(selector);
+    if (!active || strip.scrollWidth <= strip.clientWidth) return;
+    const bounds = strip.getBoundingClientRect(), tab = active.getBoundingClientRect();
+    if (tab.left < bounds.left) strip.scrollBy(tab.left - bounds.left, 0);
+    else if (tab.right > bounds.right) strip.scrollBy(tab.right - bounds.right, 0);
+  }
+  let keyboardFrame = 0;
+  function layoutKeyboardField() {
+    cancelAnimationFrame(keyboardFrame);
+    keyboardFrame = requestAnimationFrame(() => {
+      const field = document.activeElement;
+      const keyboard = document.body.classList.contains('tablet-keyboard');
+      const wasWriting = document.body.classList.contains('tablet-keyboard-writing');
+      document.body.classList.toggle('tablet-keyboard-writing', keyboard && !!field?.closest('.notiz-editor'));
+      if ((keyboard || wasWriting) && field?.matches('textarea, input:not([type=button],[type=checkbox],[type=radio],[type=range],[type=color]), [contenteditable=true]')) {
+        field.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      }
+    });
   }
   const davNotice = 'Account setup and read-only discovery. Calendar/contact synchronization is not implemented.';
   let davFolder = null;
@@ -236,6 +257,7 @@
     let controls=root.querySelector('#tablet-system-controls');
     if (!controls) {
       const heading=document.createElement('h3');heading.id='tablet-system-access-title';
+      heading.className='tablet-system-heading';
       const notice=document.createElement('p');notice.id='tablet-system-status';
       notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.setAttribute('aria-atomic','true');
       controls=document.createElement('div');controls.id='tablet-system-controls';
@@ -247,15 +269,15 @@
     controls.textContent='';
     const explanation=document.createElement('p');explanation.textContent=systemText('copyNote');controls.append(explanation);
     for (const [art,label] of [['events','Calendars'],['contacts','Contacts']]) {
-      const row=document.createElement('p'),permissionButton=document.createElement('button');
-      permissionButton.type='button';permissionButton.dataset.systemAccess=art;permissionButton.id='tablet-system-access-'+art;
-      permissionButton.textContent=systemText('allowAccess')+': '+tr(label);
-      permissionButton.disabled=!!systemPending || !!pendingSystemImport || systemPermissions[art]==='authorized';
-      permissionButton.addEventListener('click',()=>{
+      const row=document.createElement('p');
+      row.className='tablet-system-permission';
+      const permissionButton=button(systemText('allowAccess')+': '+tr(label),()=>{
         if(systemPending || !loaded || blocked || replacement) return;
         const requestId=crypto.randomUUID();systemPending=requestId;
         send({cmd:'android_systemzugriff',art,requestId});systemSourcesRendered(null);
       });
+      permissionButton.type='button';permissionButton.dataset.systemAccess=art;permissionButton.id='tablet-system-access-'+art;
+      permissionButton.disabled=!!systemPending || !!pendingSystemImport || systemPermissions[art]==='authorized';
       row.append(permissionButton);
       if(systemPermissions[art] && systemPermissions[art]!=='authorized') {
         const state=document.createElement('span');state.textContent=' '+tr('Unavailable');row.append(state);
@@ -279,6 +301,7 @@
       controls.append(choices);
       if (art==='events') {
         const range=document.createElement('div');
+        range.className='tablet-system-date-range';
         for (const [key,title] of [['from','startDate'],['to','endDate']]) {
           const label=document.createElement('label');label.textContent=systemText(title)+' ';
           const input=document.createElement('input');input.type='date';input.id='tablet-system-'+key;input.value=systemDates[key];
@@ -287,8 +310,8 @@
         }
         const note=document.createElement('p');note.textContent=systemText('windowNote');range.append(note);controls.append(range);
       }
-      const importButton=document.createElement('button');importButton.type='button';importButton.id='tablet-system-import-'+art;
-      importButton.textContent=tr('Import')+' '+tr(label);
+      const importButton=button(tr('Import')+' '+tr(label),()=>readSystem(art));
+      importButton.id='tablet-system-import-'+art;
       const available=()=>!pendingSystemImport && !systemPending && systemPermissions[art]==='authorized' &&
         !!systemSelection[art] && !!systemSnapshot.systemImportImplemented?.[art] && !systemSnapshot.fehler;
       importButton.disabled=!available();
@@ -297,7 +320,7 @@
           systemSelection[art]=event.target.value;importButton.disabled=!available();
         }
       });
-      importButton.addEventListener('click',()=>readSystem(art));controls.append(importButton);
+      controls.append(importButton);
       if (art === 'contacts') {
         const all = button(`${tr('Import')} ${tr('Contacts')} (${tr('All')})`, () => readSystem(art, true));
         all.id = 'tablet-system-import-all-contacts';
@@ -748,6 +771,7 @@
     return normalized;
   }
   function blockStorage(payload) {
+    drawingFocus?.close();
     systemPermissions={}; systemPending=null;systemSnapshot={};pendingSystemImport=null;pendingAttachment=null;
     blocked=true; loaded=false; pendingAction=null; pendingCalendar=null; pendingCalendarExport=null;
     document.getElementById('schreibtisch').inert=true;
@@ -792,6 +816,45 @@
       });
       row.append(select);
       section.append(row);
+    },
+    bindDrawingFocus({owner, toolbar, surface, status: drawingStatus, editor, title, register, unregister, back}) {
+      const expand = button('⤢', () => {
+        if (drawingFocus || !owner.isConnected || blocked || replacement) return;
+        const veil = document.createElement('div'), panel = document.createElement('div');
+        veil.className='eingabe-schleier tablet-drawing-focus-shell';
+        panel.className='tablet-drawing-focus-view'; panel.setAttribute('aria-label',title);
+        const heading = document.createElement('header'), name = document.createElement('h2');
+        name.textContent=title;
+        const done = button(tr('Close'), close);
+        const nodes = [toolbar, surface, drawingStatus];
+        const observer = new MutationObserver(() => {if (!owner.isConnected) close();});
+        function close() {
+          if (drawingFocus?.close !== close) return;
+          drawingFocus=null; observer.disconnect(); editor.finish();
+          if (owner.isConnected) owner.append(...nodes);
+          unregister(veil); veil.remove();
+        }
+        heading.append(name,done);panel.append(heading);veil.append(panel);
+        editor.finish();document.body.append(veil);panel.append(...nodes);
+        drawingFocus={close,back};
+        observer.observe(document.body,{childList:true,subtree:true});
+        register(veil,panel,{vorher:expand,anfang:done,schliessen:close});
+      });
+      expand.classList.add('tablet-drawing-expand');
+      expand.title = tr('Zoom in');
+      expand.setAttribute('aria-label',`${tr('Drawing sheet')}: ${tr('Zoom in')}`);
+      expand.setAttribute('aria-haspopup','dialog');
+      toolbar.insertBefore(expand,toolbar.querySelector('.zeichen-aktionen'));
+    },
+    dismissDrawingFocus() {drawingFocus?.close();},
+    backFromDrawingFocus() {
+      if (!drawingFocus) return false;
+      drawingFocus.back();
+      return true;
+    },
+    setKeyboardVisible(visible) {
+      document.body.classList.toggle('tablet-keyboard', visible);
+      layoutKeyboardField();
     },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
@@ -866,6 +929,7 @@
     b.type = 'button'; b.addEventListener('click',fn); return b;
   }
   function applyCapabilities() {
+    revealActiveTab(document.querySelector('.einst-reiter'), '[aria-selected="true"]');
     const syncStart=document.getElementById('sync-jetzt'); if (syncStart) syncStart.disabled=true;
     for (const id of ['baum','sicherheit']) {
       const b = document.getElementById('einst-tab-'+id);
@@ -937,6 +1001,26 @@
     }
   }
   document.addEventListener('DOMContentLoaded',()=>{
+    const tabs = document.createElement('nav');
+    tabs.id = 'tablet-register-strip'; tabs.setAttribute('aria-label', tr('Tabs'));
+    const leftTabs = document.getElementById('register-links');
+    leftTabs.before(tabs);
+    tabs.append(leftTabs, document.getElementById('register-rechts'));
+    let activeTab;
+    const keepActiveTabVisible = () => {
+      const current = tabs.querySelector('[aria-current="page"]');
+      if (current === activeTab) return;
+      activeTab=current;
+      revealActiveTab(tabs, '[aria-current="page"]');
+    };
+    new MutationObserver(keepActiveTabVisible).observe(tabs,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
+    window.addEventListener('resize',()=>{
+      revealActiveTab(tabs,'[aria-current="page"]');
+      if (document.body.classList.contains('tablet-keyboard')) layoutKeyboardField();
+    });
+    for (const event of ['focusin','focusout']) document.addEventListener(event,()=>{
+      if (document.body.classList.contains('tablet-keyboard')) layoutKeyboardField();
+    });
     const feedback = document.createElement('aside'); feedback.id = 'tablet-feedback'; feedback.hidden = true;
     const notice = document.createElement('p'); notice.id='tablet-status'; notice.setAttribute('role','status');
     feedback.append(notice);
