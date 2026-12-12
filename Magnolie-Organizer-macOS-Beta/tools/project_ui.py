@@ -358,7 +358,7 @@ def project(snapshot, target):
                         '''        standardErinnerung: erinnerungsTageAusText(individuellFeld.value) || (!neu && termin.nativeCalendarImport?.version === 1)
           ? standardHak.checked : true,''')
     text = replace_once(text, "  function baueSeiteSync(wurzel) {", '''  function baueSeiteSync(wurzel) {
-    const systemSources = el("div"); wurzel.append(systemSources);
+    const systemSources = el("section", "einst-abschnitt macos-system-accounts"); wurzel.append(systemSources);
     window.MacBetaSystemAccounts.render(systemSources, { tr: _, id: uid,
       settings: () => DATEN.einstellungen.sync,
       change: values => { wendeSyncEinstellungenDatenAn(values); planeSpeichern(); },
@@ -994,7 +994,9 @@ def project(snapshot, target):
                         '    const nummer = telefonSchluessel(eintrag.wert, telefonHeimatland()).split("x", 1)[0];')
     text = replace_once(text, '      aktionArt: eintrag.aktionArt || "", aktionZiel: eintrag.aktionZiel || "",\n      land: telefonHeimatland() });',
                         '      aktionArt: eintrag.aktionArt || "", aktionZiel: eintrag.aktionZiel || "",\n      land: telefonHeimatland(), nummer: /^\\+[1-9][0-9]{5,14}$/.test(nummer) ? nummer : "" });')
-    # Retain imported GNOME preference as data, but name its macOS adapter.
+    # Keep portable provider IDs so old books and other editions can still read them.
+    text = replace_once(text, '["auto", _("GNOME Maps, otherwise OpenStreetMap")]',
+                        '["auto", _("Default") + " — Apple Maps"]')
     text = replace_once(text, '["gnome-maps", _("GNOME Maps only")]',
                         '["gnome-maps", _("Apple Maps")]')
     app.write_text(text)
