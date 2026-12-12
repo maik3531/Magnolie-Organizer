@@ -30,6 +30,13 @@
     el.textContent = text;
     if (text && !persistent) statusTimer = setTimeout(() => status(''), 8000);
   }
+  function revealActiveTab(strip, selector) {
+    const active = strip?.querySelector(selector);
+    if (!active || strip.scrollWidth <= strip.clientWidth) return;
+    const bounds = strip.getBoundingClientRect(), tab = active.getBoundingClientRect();
+    if (tab.left < bounds.left) strip.scrollBy(tab.left - bounds.left, 0);
+    else if (tab.right > bounds.right) strip.scrollBy(tab.right - bounds.right, 0);
+  }
   const davNotice = 'Account setup and read-only discovery. Calendar/contact synchronization is not implemented.';
   let davFolder = null;
   let davGrant = null;
@@ -237,6 +244,7 @@
     let controls=root.querySelector('#tablet-system-controls');
     if (!controls) {
       const heading=document.createElement('h3');heading.id='tablet-system-access-title';
+      heading.className='tablet-system-heading';
       const notice=document.createElement('p');notice.id='tablet-system-status';
       notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.setAttribute('aria-atomic','true');
       controls=document.createElement('div');controls.id='tablet-system-controls';
@@ -248,15 +256,15 @@
     controls.textContent='';
     const explanation=document.createElement('p');explanation.textContent=systemText('copyNote');controls.append(explanation);
     for (const [art,label] of [['events','Calendars'],['contacts','Contacts']]) {
-      const row=document.createElement('p'),permissionButton=document.createElement('button');
-      permissionButton.type='button';permissionButton.dataset.systemAccess=art;permissionButton.id='tablet-system-access-'+art;
-      permissionButton.textContent=systemText('allowAccess')+': '+tr(label);
-      permissionButton.disabled=!!systemPending || !!pendingSystemImport || systemPermissions[art]==='authorized';
-      permissionButton.addEventListener('click',()=>{
+      const row=document.createElement('p');
+      row.className='tablet-system-permission';
+      const permissionButton=button(systemText('allowAccess')+': '+tr(label),()=>{
         if(systemPending || !loaded || blocked || replacement) return;
         const requestId=crypto.randomUUID();systemPending=requestId;
         send({cmd:'android_systemzugriff',art,requestId});systemSourcesRendered(null);
       });
+      permissionButton.type='button';permissionButton.dataset.systemAccess=art;permissionButton.id='tablet-system-access-'+art;
+      permissionButton.disabled=!!systemPending || !!pendingSystemImport || systemPermissions[art]==='authorized';
       row.append(permissionButton);
       if(systemPermissions[art] && systemPermissions[art]!=='authorized') {
         const state=document.createElement('span');state.textContent=' '+tr('Unavailable');row.append(state);
@@ -280,6 +288,7 @@
       controls.append(choices);
       if (art==='events') {
         const range=document.createElement('div');
+        range.className='tablet-system-date-range';
         for (const [key,title] of [['from','startDate'],['to','endDate']]) {
           const label=document.createElement('label');label.textContent=systemText(title)+' ';
           const input=document.createElement('input');input.type='date';input.id='tablet-system-'+key;input.value=systemDates[key];
@@ -288,8 +297,8 @@
         }
         const note=document.createElement('p');note.textContent=systemText('windowNote');range.append(note);controls.append(range);
       }
-      const importButton=document.createElement('button');importButton.type='button';importButton.id='tablet-system-import-'+art;
-      importButton.textContent=tr('Import')+' '+tr(label);
+      const importButton=button(tr('Import')+' '+tr(label),()=>readSystem(art));
+      importButton.id='tablet-system-import-'+art;
       const available=()=>!pendingSystemImport && !systemPending && systemPermissions[art]==='authorized' &&
         !!systemSelection[art] && !!systemSnapshot.systemImportImplemented?.[art] && !systemSnapshot.fehler;
       importButton.disabled=!available();
@@ -298,7 +307,7 @@
           systemSelection[art]=event.target.value;importButton.disabled=!available();
         }
       });
-      importButton.addEventListener('click',()=>readSystem(art));controls.append(importButton);
+      controls.append(importButton);
       if (art === 'contacts') {
         const all = button(`${tr('Import')} ${tr('Contacts')} (${tr('All')})`, () => readSystem(art, true));
         all.id = 'tablet-system-import-all-contacts';
@@ -901,6 +910,7 @@
     b.type = 'button'; b.addEventListener('click',fn); return b;
   }
   function applyCapabilities() {
+    revealActiveTab(document.querySelector('.einst-reiter'), '[aria-selected="true"]');
     const syncStart=document.getElementById('sync-jetzt'); if (syncStart) syncStart.disabled=true;
     for (const id of ['baum','sicherheit']) {
       const b = document.getElementById('einst-tab-'+id);
@@ -972,6 +982,20 @@
     }
   }
   document.addEventListener('DOMContentLoaded',()=>{
+    const tabs = document.createElement('nav');
+    tabs.id = 'tablet-register-strip'; tabs.setAttribute('aria-label', tr('Tabs'));
+    const leftTabs = document.getElementById('register-links');
+    leftTabs.before(tabs);
+    tabs.append(leftTabs, document.getElementById('register-rechts'));
+    let activeTab;
+    const keepActiveTabVisible = () => {
+      const current = tabs.querySelector('[aria-current="page"]');
+      if (current === activeTab) return;
+      activeTab=current;
+      revealActiveTab(tabs, '[aria-current="page"]');
+    };
+    new MutationObserver(keepActiveTabVisible).observe(tabs,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
+    window.addEventListener('resize',()=>revealActiveTab(tabs,'[aria-current="page"]'));
     const feedback = document.createElement('aside'); feedback.id = 'tablet-feedback'; feedback.hidden = true;
     const notice = document.createElement('p'); notice.id='tablet-status'; notice.setAttribute('role','status');
     feedback.append(notice);

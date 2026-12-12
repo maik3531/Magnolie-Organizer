@@ -216,6 +216,10 @@ regionalSource = regionalSource.replace(drawingTools, `/*TABLET_SETTINGS_DRAWING
     });/*TABLET_SETTINGS_DRAWING_PANEL_END*/`)
   .replace(drawingDispose, drawingDispose +
     '/*TABLET_SETTINGS_DRAWING_DISPOSE_BEGIN*/window.Tablet.dismissDrawingFocus();/*TABLET_SETTINGS_DRAWING_DISPOSE_END*/');
+const registerFont = 'beschriftung.style.fontSize = schrift + "px";';
+if (regionalSource.split(registerFont).length !== 3) throw Error('Canonical register font anchors changed');
+regionalSource = regionalSource.replaceAll(registerFont,
+  '/*TABLET_SETTINGS_REGISTER_FONT_BEGIN*/beschriftung.style.setProperty("--tablet-register-font", schrift + "px");/*TABLET_SETTINGS_REGISTER_FONT_END*/');
 // The actual shared DAV form and source-selection renderer remain authoritative.
 // Prefixes isolate Android account setup/discovery from desktop-only services.
 const davPatch = (name, body) => '/*TABLET_DAV_'+name+'_BEGIN*/'+body+'/*TABLET_DAV_'+name+'_END*/';

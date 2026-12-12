@@ -17,6 +17,7 @@ const overrideCss = process.env.MAGNOLIE_TABLET_LAYOUT_CSS;
 const cases = [
   { name: "landscape", width: 1280, height: 800, columns: true },
   { name: "large-portrait", width: 1200, height: 1600, columns: true },
+  { name: "medium-landscape", width: 962, height: 600, columns: true, ribbon: true },
   { name: "portrait", width: 800, height: 1280 },
   { name: "compact-landscape", width: 800, height: 480 },
   { name: "split-screen", width: 600, height: 960 },
@@ -197,6 +198,7 @@ async function checkNoteTouch(page, context, prefix, viewport) {
         return {
           left: rect(document.getElementById("seite-links")),
           right: rect(document.getElementById("seite-rechts")),
+          ribbon: rect(document.getElementById("tablet-register-strip")),
           tabs: [...document.querySelectorAll(".registerknopf")].filter(visible).map(el => ({ ...rect(el),
             label: el.textContent.trim(), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth })),
           toolbar: [...document.querySelectorAll("#statusleiste button")]
@@ -216,7 +218,25 @@ async function checkNoteTouch(page, context, prefix, viewport) {
         check(layout.right.y >= layout.left.bottom, prefix + "compact window stacks both pages");
         check(layout.left.width >= spec.width - 64, prefix + "compact page uses available width");
       }
-      check(layout.tabs.every(tab => tab.x >= -1 && tab.right <= spec.width + 1), prefix + "all navigation tabs stay inside window");
+      if (spec.columns && !spec.ribbon) {
+        check(layout.tabs.every(tab => tab.x >= -1 && tab.right <= spec.width + 1), prefix + "all side tabs stay inside window");
+      } else {
+        check(layout.ribbon.x >= -1 && layout.ribbon.right <= spec.width + 1 &&
+          layout.tabs.every(tab => Math.abs(tab.y - layout.tabs[0].y) <= 1),
+          prefix + "compact navigation fits in a single scrollable row");
+        const allReachable = await page.evaluate(() => {
+          const ribbon = document.getElementById("tablet-register-strip");
+          const prv = ribbon.scrollLeft;
+          const result = [...ribbon.querySelectorAll(".registerknopf")].every(tab => {
+            tab.scrollIntoView({block:"nearest",inline:"nearest"});
+            const box = ribbon.getBoundingClientRect(), r = tab.getBoundingClientRect();
+            return r.left >= box.left - 1 && r.right <= box.right + 1;
+          });
+          ribbon.scrollLeft = prv;
+          return result;
+        });
+        check(allReachable, prefix + "horizontal navigation can reveal each target");
+      }
       check(layout.tabs.every(tab => tab.width >= 48 && tab.height >= 48), prefix + "navigation targets are at least 48 CSS pixels");
       check(layout.toolbar.every(control => control.width >= 48 && control.height >= 48), prefix + "toolbar targets are at least 48 CSS pixels");
 
