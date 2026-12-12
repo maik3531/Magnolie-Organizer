@@ -412,7 +412,7 @@ public actor DAVAccountService {
                                    bookSession: DAVBookSessionTicket,
                                    folders: DAVFileFolderGrantStore) async throws -> [DAVFileDownloadOriginal] {
         try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
-            bookSession: bookSession, folders: folders) { client, components in
+            bookSession: bookSession, folders: folders) { client, components, _ in
             try await client.listFileDownloadOriginals(components, direction: direction)
         }
     }
@@ -421,35 +421,57 @@ public actor DAVAccountService {
                                     expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
                                     folders: DAVFileFolderGrantStore) async throws {
         try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
-            bookSession: bookSession, folders: folders) { client, components in
+            bookSession: bookSession, folders: folders) { client, components, _ in
             try await client.confirmFileDownloadVersion(original, under: components, direction: direction)
         }
     }
 
+    func readFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport(),
+        receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
+        try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, components, requireCurrent in
+            try await client.readFileDownloadOriginal(original, under: components, direction: direction,
+                stream: stream, requireCurrent: requireCurrent, receive: receive)
+        }
+    }
+
+    private struct FileDownloadAuthority: Sendable {
+        let direction: DAVFileFolderDirection
+        let accountRevision: String
+        let folderRevision: UUID
+        let bookSession: DAVBookSessionTicket
+    }
+
     private func withFileDownloadFolder<Result>(_ direction: DAVFileFolderDirection, expectedRevision: String,
         expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
-        operation: (DAVClient, [String]) async throws -> Result) async throws -> Result {
-        guard direction == .photoDownload || direction == .videoDownload else { throw DAVError.resourceScopeRejected }
-        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
-        let current = try snapshot()
-        guard current.revision == expectedRevision, let configuration = current.configuration,
-              let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
-        let namespace = configurationStore.revisionNamespace
-        func requireFolder() throws -> [String] {
-            try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
-            let status = try folders.status(namespace: namespace, direction: direction, account: account)
-            guard status.revision == expectedFolderRevision, status.configured,
-                  let components = status.remoteComponents else { throw DAVFileFolderGrantError.staleEditor }
-            guard status.folderAvailable else { throw DAVFileFolderError.directoryChanged }
-            try bookAdmission.validate(bookSession)
-            return components
-        }
-        let components = try requireFolder()
+        operation: (DAVClient, [String], @Sendable () async throws -> Void) async throws -> Result) async throws -> Result {
+        let authority = FileDownloadAuthority(direction: direction, accountRevision: expectedRevision,
+                                              folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, account, components) = try fileDownloadContext(authority, folders: folders)
         let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
             accountType: configuration.kontoArt, transport: transport)
-        let result = try await operation(client, components)
-        _ = try requireFolder()
+        let result = try await operation(client, components, { _ = try await self.fileDownloadContext(authority, folders: folders) })
+        _ = try fileDownloadContext(authority, folders: folders)
         return result
+    }
+
+    private func fileDownloadContext(_ authority: FileDownloadAuthority, folders: DAVFileFolderGrantStore)
+        throws -> (DAVAccountConfiguration, DAVFileFolderAccount, [String]) {
+        let direction = authority.direction
+        guard direction == .photoDownload || direction == .videoDownload else { throw DAVError.resourceScopeRejected }
+        try Task.checkCancellation()
+        try bookAdmission.validate(authority.bookSession)
+        let current = try snapshot()
+        guard current.revision == authority.accountRevision, let configuration = current.configuration,
+              let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
+        let status = try folders.status(namespace: configurationStore.revisionNamespace, direction: direction, account: account)
+        guard status.revision == authority.folderRevision, status.configured,
+              let components = status.remoteComponents else { throw DAVFileFolderGrantError.staleEditor }
+        guard status.folderAvailable else { throw DAVFileFolderError.directoryChanged }
+        try validateFileFolderSelection(expectedRevision: authority.accountRevision, bookSession: authority.bookSession)
+        return (configuration, account, components)
     }
 
     public func chooseAndSaveFileFolder(_ components: [String], direction: DAVFileFolderDirection,

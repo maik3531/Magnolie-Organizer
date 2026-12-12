@@ -316,9 +316,7 @@ public final class DAVClient {
                          allowRedirect: Bool = true) async throws -> (BoundedHTTPResponse, URL) {
         try validateDestination?(url.absoluteString, nil)
         var target = try sameOriginURL(url.absoluteString)
-        var headers = headers
-        headers["Authorization"] = "Basic " + Data("\(username):\(password)".utf8).base64EncodedString()
-        headers["User-Agent"] = "Magnolie-Organizer-macOS/2.0.30"
+        let headers = authenticatedHeaders(headers)
         let started = ProcessInfo.processInfo.systemUptime
         for attempt in 0...1 {
             try Task.checkCancellation()
@@ -347,6 +345,13 @@ public final class DAVClient {
             return (response, target)
         }
         throw DAVError.invalidResponse
+    }
+
+    private func authenticatedHeaders(_ headers: [String: String]) -> [String: String] {
+        var headers = headers
+        headers["Authorization"] = "Basic " + Data("\(username):\(password)".utf8).base64EncodedString()
+        headers["User-Agent"] = "Magnolie-Organizer-macOS/2.0.30"
+        return headers
     }
 
     private func propfind(_ url: URL, properties: String, depth: String = "0") async throws -> ([DAVRow], URL) {
@@ -474,9 +479,18 @@ public final class DAVClient {
     // GET response still need their own proofs before any bytes may be appended.
     func confirmFileDownloadVersion(_ original: DAVFileDownloadOriginal, under components: [String],
                                     direction: DAVFileFolderDirection) async throws {
-        let extensions = try Self.fileDownloadExtensions(direction)
         guard original.size > 0 else { throw DAVError.invalidResponse }
         guard let tag = Self.strongFileTag(original.strongETag) else { throw DAVError.missingETag }
+        let href = try fileDownloadMember(original, under: components, direction: direction)
+        let (response, _) = try await request("HEAD", url: href, headers: ["Accept-Encoding": "identity", "If-Match": tag],
+                                              limit: 1, expected: [200], allowRedirect: false)
+        try Self.checkWholeFileResponse(response, original: original, expectedTag: tag)
+        guard let length = response.headers["content-length"], Int64(length) == original.size else { throw DAVError.invalidResponse }
+    }
+
+    private func fileDownloadMember(_ original: DAVFileDownloadOriginal, under components: [String],
+                                    direction: DAVFileFolderDirection) throws -> URL {
+        let extensions = try Self.fileDownloadExtensions(direction)
         let (_, folderPath) = try fileCollectionTarget(components)
         let rawHref = original.href.absoluteString
         let rawPath = try Self.recoveryPath(rawHref)
@@ -488,18 +502,68 @@ public final class DAVClient {
               rawPath == folderPath + Data(member.utf8), try Self.recoveryPath(href.absoluteString) == rawPath else {
             throw DAVError.resourceScopeRejected
         }
-        let (response, _) = try await request("HEAD", url: href, headers: ["Accept-Encoding": "identity", "If-Match": tag],
-                                              limit: 1, expected: [200], allowRedirect: false)
-        guard response.body.isEmpty, response.headers["content-range"] == nil,
-              let length = response.headers["content-length"], !length.isEmpty,
-              length.utf8.allSatisfy({ (48...57).contains($0) }), Int64(length) == original.size else {
+        return href
+    }
+
+    private static func checkWholeFileResponse(_ response: BoundedHTTPResponse, original: DAVFileDownloadOriginal,
+                                               expectedTag: String?) throws {
+        guard response.status == 200 else {
+            if response.status == 412 { throw DAVError.conflict(status: 412) }
+            throw DAVError.httpStatus(response.status)
+        }
+        guard response.body.isEmpty, response.headers["content-range"] == nil else {
             throw DAVError.invalidResponse
+        }
+        if let length = response.headers["content-length"] {
+            guard !length.isEmpty, length.utf8.allSatisfy({ (48...57).contains($0) }), Int64(length) == original.size else {
+                throw DAVError.invalidResponse
+            }
         }
         if let encoding = response.headers["content-encoding"], encoding.lowercased() != "identity" {
             throw DAVError.unexpectedContentEncoding
         }
-        guard let current = Self.strongFileTag(response.headers["etag"]) else { throw DAVError.missingETag }
-        guard Data(current.utf8) == Data(tag.utf8) else { throw DAVError.invalidResponse }
+        if let expectedTag {
+            guard let current = Self.strongFileTag(response.headers["etag"]) else { throw DAVError.missingETag }
+            guard Data(current.utf8) == Data(expectedTag.utf8) else { throw DAVError.invalidResponse }
+        }
+    }
+
+    // The receiver owns private staging. It cannot infer completion from an
+    // accepted block, even a block containing the last expected bytes.
+    func readFileDownloadOriginal(_ original: DAVFileDownloadOriginal, under components: [String], direction: DAVFileFolderDirection,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void,
+        receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
+        guard original.size >= 0 else { throw DAVError.invalidResponse }
+        let href = try fileDownloadMember(original, under: components, direction: direction)
+        let tag = Self.strongFileTag(original.strongETag)
+        if original.strongETag != nil && tag == nil { throw DAVError.missingETag }
+        var headers = authenticatedHeaders(["Accept-Encoding": "identity"])
+        headers["If-Match"] = tag
+        var request = URLRequest(url: href)
+        request.httpMethod = "GET"
+        request.allHTTPHeaderFields = headers
+
+        var admitted = false
+        var bytes: Int64 = 0
+        var hash = SHA256()
+        try await requireCurrent()
+        try await stream.stream(request, response: { response in
+            try await requireCurrent()
+            guard !admitted else { throw DAVError.invalidResponse }
+            try Self.checkWholeFileResponse(response, original: original, expectedTag: tag)
+            admitted = true
+        }, receive: { block in
+            guard admitted, !block.isEmpty, Int64(block.count) <= original.size - bytes else { throw DAVError.invalidResponse }
+            try await requireCurrent()
+            try await receive(block)
+            try await requireCurrent()
+            hash.update(data: block)
+            bytes += Int64(block.count)
+        })
+        try await requireCurrent()
+        guard admitted, bytes == original.size else { throw DAVError.invalidResponse }
+        let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
+        return DAVFileOriginalRead(bytes: bytes, sha256: digest)
     }
 
     private static func strongFileTag(_ tag: String?) -> String? {
