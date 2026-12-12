@@ -69,6 +69,16 @@ internal struct DAVFileOriginalTargetReservation {
     fileprivate init(intent: DAVFileOriginalTargetIntent) { self.intent = intent }
 }
 
+internal struct DAVGenericFileUploadIntent: Equatable, Sendable {
+    let id: UUID
+    let final: URL
+    let stage: URL
+
+    fileprivate var binding: Data {
+        Data(SHA256.hash(data: OpaqueUTF8Identity(parts: [final.absoluteString, stage.absoluteString]).bytes))
+    }
+}
+
 /// One unpublished download. Encrypted blocks are immutable and synced before
 /// the authenticated head advances. An unacknowledged block never extends it.
 internal final class DAVFileOriginalStage {
@@ -90,6 +100,11 @@ internal final class DAVFileOriginalStage {
         let bytes: Int64
     }
 
+    private struct GenericUploadReservation: Codable {
+        let id: UUID
+        let binding: Data
+    }
+
     private struct Head: Codable {
         var format = 1
         var bytes: Int64 = 0
@@ -97,6 +112,7 @@ internal final class DAVFileOriginalStage {
         var target: DAVFileOriginalTargetIntent?
         var generation: UUID?
         var retired: RetiredBlocks?
+        var genericUpload: GenericUploadReservation?
     }
 
     private let scope: DAVFileOriginalStageScope
@@ -217,7 +233,9 @@ internal final class DAVFileOriginalStage {
             throw DAVFileOriginalStageError.corrupt
         }
         guard (0...scope.size).contains(decoded.bytes),
-              decoded.target == nil || (scope.purpose == .download && decoded.sha256 != nil) else {
+              decoded.target == nil || (scope.purpose == .download && decoded.sha256 != nil),
+              decoded.genericUpload == nil || (scope.purpose == .upload && decoded.sha256 != nil
+                                                && decoded.genericUpload?.binding.count == 32) else {
             throw DAVFileOriginalStageError.corrupt
         }
         if let retired = decoded.retired {
@@ -428,6 +446,33 @@ internal final class DAVFileOriginalStage {
         let result = try await durablePrefix(requireCurrent: requireCurrent)
         guard result.sha256 == expectedDigest else { throw DAVFileOriginalStageError.digestMismatch }
         return DAVFileOriginalRead(bytes: result.bytes, sha256: result.sha256)
+    }
+
+    // The HEAD proves absence at one instant. This record only reserves a
+    // private stage identity; it cannot authorize writing the final name.
+    func prepareGenericUpload(requireCurrent: () async throws -> Void,
+        makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
+        requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void) async throws -> DAVGenericFileUploadIntent {
+        guard scope.purpose == .upload else { throw DAVFileOriginalStageError.held }
+        _ = try await verifiedOriginal(requireCurrent: requireCurrent)
+        if let saved = head.genericUpload {
+            let restored = try makeIntent(saved.id)
+            guard restored.binding == saved.binding else { throw DAVFileOriginalStageError.held }
+            return restored
+        }
+        let intent = try makeIntent(UUID())
+        try await requireAvailable(intent)
+        try await requireCurrent()
+        guard head.genericUpload == nil else { throw DAVFileOriginalStageError.held }
+        var next = head
+        next.genericUpload = GenericUploadReservation(id: intent.id, binding: intent.binding)
+        do {
+            try persist(next)
+        } catch {
+            held = true
+            throw error
+        }
+        return intent
     }
 
     func prepareTarget(in folder: DAVFileLocalFolder, name: String,

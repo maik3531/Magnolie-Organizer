@@ -599,6 +599,26 @@ public actor DAVAccountService {
         }
     }
 
+    func prepareGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVGenericFileUploadIntent {
+        try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            stageID: stageID, create: false, keys: keys) { stage, selection, requireCurrent in
+            let (configuration, account, _) = try self.fileFolderContext(selection.authority, folders: folders)
+            guard configuration.kontoArt == .genericDAV else { throw DAVError.resourceScopeRejected }
+            let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
+                                       accountType: configuration.kontoArt, transport: self.transport)
+            return try await stage.prepareGenericUpload(requireCurrent: requireCurrent, makeIntent: { id in
+                try client.genericFileUploadIntent(name: original.name, under: selection.remote, direction: direction, id: id)
+            }, requireAvailable: { intent in
+                try await requireCurrent()
+                try await client.requireAvailableGenericFileUploadName(intent)
+            })
+        }
+    }
+
     private func withFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID, create: Bool, keys: any DAVSyncJournalKeyStore,

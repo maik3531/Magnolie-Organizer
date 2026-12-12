@@ -417,6 +417,29 @@ public final class DAVClient {
         }
     }
 
+    func genericFileUploadIntent(name: String, under components: [String], direction: DAVFileFolderDirection,
+                                 id: UUID) throws -> DAVGenericFileUploadIntent {
+        guard accountType == .genericDAV, direction.isUpload, !name.lowercased().hasPrefix(".magnolie-"),
+              direction.originalExtensions.contains((name as NSString).pathExtension.lowercased()) else {
+            throw DAVError.resourceScopeRejected
+        }
+        let (collection, path) = try fileCollectionTarget(components)
+        func member(_ leaf: String) throws -> URL {
+            let encodedLeaf = String(try Self.encodedFileFolder([leaf]).dropLast())
+            let target = try sameOriginURL(collection.absoluteString + encodedLeaf)
+            guard try Self.recoveryPath(target.absoluteString) == path + Data(leaf.utf8) else { throw DAVError.resourceScopeRejected }
+            return target
+        }
+        let token = id.uuidString.lowercased().replacingOccurrences(of: "-", with: "")
+        return try DAVGenericFileUploadIntent(id: id, final: member(name), stage: member(".magnolie-upload-\(token).part"))
+    }
+
+    func requireAvailableGenericFileUploadName(_ intent: DAVGenericFileUploadIntent) async throws {
+        let (response, _) = try await request("HEAD", url: intent.final, headers: ["Accept-Encoding": "identity"],
+                                             limit: 1, expected: [200, 404], allowRedirect: false)
+        guard response.status == 404 else { throw DAVError.conflict(status: 412) }
+    }
+
     private static func fileDownloadExtensions(_ direction: DAVFileFolderDirection) throws -> Set<String> {
         guard !direction.isUpload else { throw DAVError.resourceScopeRejected }
         return direction.originalExtensions
