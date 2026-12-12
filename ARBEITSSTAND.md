@@ -12,8 +12,10 @@ Android öffnet Kontakt-E-Mail und HTTPS-Webseiten über die entsprechenden
 Systemaktionen. Unter „Über“ zeigt Android das geschützte gebündelte QR-Bild an.
 Die Projektionen, Mac-Tastatur-/Einstellungsprüfungen, 222 Tablet-Webprüfungen
 und das authentifizierte Lesen des QR-Bilds im Speicher wurden geprüft.
-Der Android-Bildschirmnachweis und externe Systemdialoge bleiben eigene
-Prüfschritte.
+Im Android-API-34-Emulator war der QR auf der vollständigen „Über“-Seite
+sichtbar und ließ sich per Antippen in der eingebauten Anzeige dekodieren.
+Die Aufnahme mit einem synthetischen Buch wurde privat abgelegt (#1147).
+Externe Systemdialoge bleiben ein eigener Prüfschritt (#1146).
 
 ## Mac- und Tablet-Oberfläche (#1137–#1144)
 
