@@ -15,12 +15,21 @@ isolierten Prüfmodus. Eigene Windows-Jobs begrenzen Laufzeit und Kindprozesse.
 Der vorhandene #912-Importpatch bleibt Voraussetzung; er wird weder neu
 implementiert noch durch den Prüfer in ein Paket geschrieben.
 
-88 gezielte synthetische Hosttests und der Windows-Zielbau mit .NET 8.0.428
-ohne Warnungen/Fehler bestehen. Eine getrennte Windows-CI ist für die echte
-Prozessführung mit einem eigenen Konsolenprogramm vorbereitet; dieser Lauf
-ist keine GUI- oder Paketabnahme. Die vollständige installierte Dateidialog-/
-SaveACK-/Neustartmatrix bleibt unter #917 offen. Prüfvertrag, Aufruf und
-Abnahmegrenzen stehen in
+88 gezielte synthetische Hosttests und der lokale Windows-Zielbau mit .NET
+8.0.428 ohne Warnungen/Fehler bestehen. Im
+[gezielten CI-Lauf 49015353809](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49015353809)
+bestanden zusätzlich der Windows-Quellbau ohne Warnungen/Fehler, erneut alle
+88 Hosttests sowie drei echte Windows-Prozessprüfungen in 9,910 Sekunden ohne
+Skips: Exitcode/Unicode/PID/Startzeit, Timeout und eigenes Kind. Die
+Prozessprüfungen verwenden ein eigenes Konsolenprogramm. Dieser Lauf ist keine
+GUI- oder Paketabnahme.
+
+[Entwurfs-PR #1132](https://github.com/maik3531/Magnolie-Organizer/pull/1132)
+enthält den Prüfzweig. Der zwischenzeitliche Arbeitsstand-Konflikt wurde unter
+Erhalt der neuen #1044-/#973-Einträge aufgelöst; die 16 Prüf-/Quell-/
+Workflowdateien blieben unverändert. Die vollständige installierte
+Dateidialog-/SaveACK-/Neustartmatrix bleibt unter #917 offen. Prüfvertrag,
+Aufruf und Abnahmegrenzen stehen in
 [der Paketprüfung](contracts/windows-note-import-package-check-917.md).
 
 ## Windows – begrenzte Wartebedingung im Notes-Actor-Kapazitätstest (#1044)

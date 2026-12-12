@@ -166,11 +166,24 @@ und vorhandene Ergebnisverzeichnisse. Alle verwenden synthetische Belege.
 Der Windows-Zielbau mit .NET SDK 8.0.428 besteht unter Linux mit null Warnungen
 und null Fehlern. Er ist ein Kompiliernachweis, kein Windows-GUI-Nachweis.
 Die drei Win32-Prozessprüfungen benötigen Windows und sind auf Linux ausdrücklich
-übersprungen. Der separate CI-Workflow baut die aktuellen Windows-Quellen und
-führt diese drei Fälle mit einem kleinen eigenen Konsolenprogramm tatsächlich
-unter Windows aus: Exitcode/Unicode/PID/Startzeit, Timeout und eigenes Kind.
-Er startet und installiert den Organizer nicht. CI-Belege nennen diesen
-begrenzten Umfang ausdrücklich.
+übersprungen.
+
+Am 12.12.2026 bestand der separate
+[CI-Lauf 49015353809](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49015353809)
+auf PR-Head `d77a6f8937313129c0eb8aaaa4685dc0ca439fbc`, geprüft als
+GitHub-Merge `f86e313f4a146fb2664a615e85c9280b708e9110`:
+
+- 88/88 Hostfälle ohne Skips im Ubuntu-Job.
+- Windows-Produktquellen und eigenständiges Probeprogramm gebaut, jeweils
+  null Warnungen und null Fehler.
+- 3/3 echte Windows-Prozessfälle ohne Skips in 9,910 Sekunden:
+  Exitcode/Unicode/PID/Startzeit, Timeout und eigenes Kind.
+
+Der Windows-Job startet nur das kleine eigene Konsolenprogramm. Er startet und
+installiert den Organizer nicht. `scope.json`, die Quellprüfsummen und die drei
+strukturierten Prozessbelege nennen den begrenzten Umfang ausdrücklich als
+`source-build-and-native-process-owner-only` beziehungsweise
+`process-owner-smoke-only`; die Paketabnahme bleibt `not-assessed`.
 
 Die tatsächliche native Paketmatrix aus Dateidialog, SaveACK, regulärem Schluss
 und Wiederöffnung bleibt bis zu ihrem vollständigen Lauf im vorgesehenen
