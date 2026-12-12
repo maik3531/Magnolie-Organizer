@@ -17,6 +17,8 @@
   let session = null, revision = null, blocked = false;
   let statusTimer;
   let drawingFocus = null;
+  let showLayoutSwitch = true;
+  let refreshBookLayout;
   const tr = text => window.MagnolieI18n?.gettext(text) || text;
   function beta(index) {
     const lang = window.MagnolieI18n?.locale() || navigator.language;
@@ -870,6 +872,12 @@
         case 'init': initialize(p); break;
         case 'ready': {
           if (blocked || p.session !== session || p.revision !== revision) break;
+          if (typeof p.bookLayoutSwitch === 'boolean') {
+            showLayoutSwitch = p.bookLayoutSwitch;
+            const option = document.getElementById('tablet-show-book-layout');
+            if (option) option.checked = showLayoutSwitch;
+            refreshBookLayout?.();
+          }
           const refreshReminders = startupReminderPending;
           startupReminderPending=false;
           loaded=true; window.Tablet.flush();
@@ -933,6 +941,44 @@
     const b = document.createElement('button'); b.className = 'knopf'; b.textContent = label;
     b.type = 'button'; b.addEventListener('click',fn); return b;
   }
+  function bindBookLayout(tabs, pages) {
+    let preferredCompact;
+    const control = button('', () => {
+      preferredCompact = control.getAttribute('aria-pressed') !== 'true';
+      update();
+    });
+    control.id = 'tablet-book-layout';
+    control.className = 'leisten-knopf';
+    control.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M3 5h18v14H3z M12 7v10"/><path/></svg>';
+    const indicator = control.querySelector('path:last-child');
+    const label = () => {
+      control.title = beta(4);
+      control.setAttribute('aria-label', control.title);
+      pages.setAttribute('aria-label', tr('Pages'));
+    };
+    document.querySelector('#statusleiste .status-rechts').append(control);
+    new MutationObserver(label).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+    label();
+    function update() {
+      const wide = window.innerWidth > 1140;
+      const portrait = window.innerHeight > window.innerWidth;
+      const spread = !portrait && window.innerWidth >= 860;
+      const canSwitch = spread && window.innerHeight >= 400;
+      const compact = !canSwitch || (preferredCompact ?? !wide);
+      document.body.classList.toggle('tablet-compact', compact);
+      document.body.classList.toggle('tablet-compact-spread', compact && spread);
+      document.body.classList.toggle('tablet-portrait', portrait);
+      pages.tabIndex = portrait ? 0 : -1;
+      control.hidden = !canSwitch || !showLayoutSwitch;
+      control.setAttribute('aria-pressed', String(compact));
+      indicator.setAttribute('d', compact ? 'M5 8h5 M14 8h5' : 'M1 9h2 M1 13h2 M21 9h2 M21 13h2');
+      if (compact) revealActiveTab(tabs, '[aria-current="page"]');
+    }
+    update();
+    return update;
+  }
   let settingsTabs;
   function applyCapabilities() {
     const strip = document.querySelector('.einst-reiter');
@@ -941,6 +987,26 @@
     if (strip !== settingsTabs) {
       settingsTabs = strip;
       if (strip) requestAnimationFrame(() => revealActiveTab(strip, '[aria-selected="true"]'));
+    }
+    const general = document.getElementById('einst-seite-allgemein');
+    if (general && !general.querySelector('#tablet-show-book-layout')) {
+      const option = document.createElement('label');
+      option.className = 'hakzeile';
+      const field = document.createElement('input');
+      field.id = 'tablet-show-book-layout';
+      field.type = 'checkbox';
+      field.checked = showLayoutSwitch;
+      field.addEventListener('change', () => {
+        if (!loaded || blocked || replacement) {
+          field.checked = showLayoutSwitch;
+          return;
+        }
+        native({cmd:'tablet_book_layout_switch', visible:field.checked});
+        showLayoutSwitch = field.checked;
+        refreshBookLayout();
+      });
+      option.append(field, document.createTextNode(' ' + beta(5)));
+      general.prepend(option);
     }
     const syncStart=document.getElementById('sync-jetzt'); if (syncStart) syncStart.disabled=true;
     for (const id of ['baum','sicherheit']) {
@@ -1018,16 +1084,28 @@
     const leftTabs = document.getElementById('register-links');
     leftTabs.before(tabs);
     tabs.append(leftTabs, document.getElementById('register-rechts'));
+    const pages = document.getElementById('seiten');
+    pages.setAttribute('role', 'region');
+    refreshBookLayout = bindBookLayout(tabs, pages);
+    pages.addEventListener('keydown', event => {
+      if (event.target !== pages || !document.body.classList.contains('tablet-portrait') ||
+          !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      pages.scrollBy(event.key === 'ArrowRight' ? pages.clientWidth : -pages.clientWidth, 0);
+    });
     let activeTab;
     const keepActiveTabVisible = () => {
       const current = tabs.querySelector('[aria-current="page"]');
       if (current === activeTab) return;
+      if (current?.dataset.fokus !== activeTab?.dataset.fokus && document.body.classList.contains('tablet-portrait')) {
+        pages.scrollLeft = 0;
+      }
       activeTab=current;
       revealActiveTab(tabs, '[aria-current="page"]');
     };
     new MutationObserver(keepActiveTabVisible).observe(tabs,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
     window.addEventListener('resize',()=>{
-      revealActiveTab(tabs,'[aria-current="page"]');
+      refreshBookLayout();
       revealActiveTab(settingsTabs, '[aria-selected="true"]');
       if (document.body.classList.contains('tablet-keyboard')) layoutKeyboardField();
     });

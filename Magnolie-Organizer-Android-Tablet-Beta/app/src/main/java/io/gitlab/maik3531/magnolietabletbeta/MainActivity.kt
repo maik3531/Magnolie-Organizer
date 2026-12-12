@@ -567,7 +567,8 @@ class MainActivity : Activity() {
         if (cmd != "bereit") {
             // This timer only reschedules the current persisted state, never its supplied snapshot.
             // A save ACK may still be in transit when the same page's timer fires.
-            if (cmd == "erinnerung_einrichten" || cmd == "tablet_calendar_import_done" || cmd in DavAccountBridgeRequest.commands || cmd in SystemSourceRequest.commands) check(session?.id == documentSession?.id)
+            if (cmd == "erinnerung_einrichten" || cmd == "tablet_calendar_import_done" || cmd == "tablet_book_layout_switch" ||
+                cmd in DavAccountBridgeRequest.commands || cmd in SystemSourceRequest.commands) check(session?.id == documentSession?.id)
             else check(session == documentSession)
             check(!restoreFenced && (ready || cmd == "tablet_loaded"))
         }
@@ -608,7 +609,8 @@ class MainActivity : Activity() {
                         if (keyboardVisible) web.evaluateJavascript("window.Tablet.setKeyboardVisible(true)", null)
                         startupMark(StartupPhase.NATIVE_READY, epoch)
                     } }
-                    respond("ready",JSONObject().put("session",session.id).put("revision",session.revision),epoch)
+                    respond("ready",JSONObject().put("session",session.id).put("revision",session.revision)
+                        .put("bookLayoutSwitch",getPreferences(MODE_PRIVATE).getBoolean("book-layout-switch",true)),epoch)
                 }
             }
             "speichern" -> {
@@ -627,6 +629,11 @@ class MainActivity : Activity() {
                         .put("expectedRevision",session.revision).put("revision",state.getString("revision")),epoch)
                     try { scheduleReminders(this,state) } catch (_: Exception) { respond("notice",getString(R.string.limits),epoch) }
                 }
+            }
+            "tablet_book_layout_switch" -> {
+                val visible = message.get("visible")
+                require(visible is Boolean)
+                getPreferences(MODE_PRIVATE).edit().putBoolean("book-layout-switch",visible).apply()
             }
             "feiertage" -> {
                 val authority = requireNotNull(session)

@@ -42,8 +42,9 @@ function run({web,platform}) {
     const modern=parse(css);
     const all=sheet=>Array.from(sheet.cssRules).flatMap(rule=>rule.cssRules?Array.from(rule.cssRules):[rule]);
     const style=(sheet,selector)=>all(sheet).find(rule=>rule.selectorText===selector).style;
-    assert.equal(style(legacy,'#seiten > .seite').height,'clamp(340px, 72vh, 860px)');
-    assert.equal(style(modern,'#seiten > .seite').height,'clamp(340px, 72dvh, 860px)');checks++;
+    const compactPage = ':where(.tablet-compact) #seiten > .seite';
+    assert.equal(style(legacy,compactPage).height,'clamp(340px, 72vh, 860px)');
+    assert.equal(style(modern,compactPage).height,'clamp(340px, 72dvh, 860px)');checks++;
     for(const selector of ['body [role=dialog]','#einstellungen-blatt']) {
       assert.equal(style(legacy,selector).getPropertyValue('max-height'),'calc(100vh - 16px)');
       assert.equal(style(modern,selector).getPropertyValue('max-height'),'calc(100dvh - 16px)');
