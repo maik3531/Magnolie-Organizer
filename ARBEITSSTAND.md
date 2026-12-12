@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## macOS – Integration der 14 Archivpatches (#785)
+
+Die vollständige Archivserie aus `14610a2b5b97ab6925e22272265f4e9533f01b31`
+ist auf Basis `1e015f5cb9d02a2902d8873c2d406e9e813ad2e9` zur Übernahme
+vorbereitet. Alle 14 Originalblobs sind geprüft; Anwendung, vollständige
+Rücknahme und erneute Anwendung bestanden auf dem aktuellen Checkout.
+Die 22 Archiv-Pythonfälle bestehen ohne Fehler oder Skips mit der tatsächlichen
+Desktop-Closure und den Originalfixtures. Die native Integrationsprüfung auf
+Intel und ARM steht für diesen zusammengeführten Stand noch aus.
+
+Die Serie stellt Archivprüfung, Entschlüsselung, Auswahl und Normalisierung
+bereit. Produktiver Restore, Recovery-/Epoch-/SaveACK-Anbindung, lokale
+Quellenautorität und installierte Abnahme bleiben in #785 offen. Die
+[Integrationsdokumentation](contracts/macos-archive-main-785.md) bindet
+Patchfolge, Prüfstand und Grenzen. Nächster Schritt: native Prüfung dieses
+Standes und anschließend die ausdrücklich beauftragte Übernahme nach `main`.
+
 ## macOS – Auftragswahl beim WebDAV-Upload (#973)
 
 Der native Einzelauftrag liest seine geschützte Historie. Eine Aktualisierung
