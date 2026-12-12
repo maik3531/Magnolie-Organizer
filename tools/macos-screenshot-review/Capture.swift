@@ -23,13 +23,14 @@ struct CaptureEntry: Codable {
 }
 
 @MainActor
-final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKScriptMessageHandler {
     let ui: URL
     let output: URL
     var window: NSWindow!
     var web: WKWebView!
     var entries: [CaptureEntry] = []
     var started = false
+    var enteredFullScreen = false
 
     init(ui: URL, output: URL) {
         self.ui = ui
@@ -50,6 +51,7 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                           styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         window.title = "Magnolie Organizer macOS Beta"
         window.collectionBehavior.insert(.fullScreenPrimary)
+        window.delegate = self
         window.contentView = web
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -59,6 +61,10 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         // The review has no account, persistence, notification or device operations.
+    }
+
+    func windowDidEnterFullScreen(_ notification: Notification) {
+        enteredFullScreen = true
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigation: WKNavigationAction,
@@ -109,9 +115,9 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func captureAll() async throws {
-        try await waitUntil("window.App && window.OrganizerTest && window.MagnolieI18n")
+        try await waitUntil("window.App && window.OrganizerTest && window.MagnolieI18n && window.MacBeta")
         _ = try await evaluate("""
-          window.App.init({
+          window.MacBeta.receive('init', {
             daten: { einstellungen: { allgemein: { handbuchHinweisGezeigt: true,
               entwicklermodus: true, customTab: { enabled: true, name: 'Benutzerdefiniert' } } } },
             neu: false, echterErststart: false, gesperrt: false, kennwort: false,
@@ -120,6 +126,8 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
           }); true
           """)
         try await waitUntil("document.querySelectorAll('.registerknopf').length === 8")
+        _ = try await evaluate("document.getElementById('deckel').click(); true")
+        try await waitUntil("document.querySelector('#buch.offen #deckel.weg') !== null")
         let tabs = try await list("""
           [...document.querySelectorAll('.registerknopf')].map(button => ({
             id: button.dataset.fokus.split(':').at(-1), title: button.title
@@ -128,11 +136,12 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         try await captureViews(tabs: tabs, fullscreen: false)
         window.toggleFullScreen(nil)
         for _ in 0..<90 {
-            if window.styleMask.contains(.fullScreen) { break }
+            if enteredFullScreen { break }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
-        guard window.styleMask.contains(.fullScreen) else { throw CaptureError("macOS did not enter full screen") }
-        try await Task.sleep(nanoseconds: 500_000_000)
+        guard enteredFullScreen, window.styleMask.contains(.fullScreen) else {
+            throw CaptureError("macOS did not finish entering full screen")
+        }
         try await captureViews(tabs: tabs, fullscreen: true)
     }
 
@@ -153,6 +162,8 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             let panel = "document.getElementById('einst-seite-\(entry.id)')"
             _ = try await evaluate("document.getElementById('einst-tab-\(entry.id)').click(); true")
             try await waitUntil("\(panel)?.clientHeight > 0 && document.getElementById('einst-tab-\(entry.id)').getAttribute('aria-selected') === 'true'")
+            _ = try await evaluate("\(panel).querySelectorAll('details').forEach(section => section.open = true); true")
+            try await Task.sleep(nanoseconds: 160_000_000)
             guard let dimensions = try await evaluate("[\(panel).clientHeight, \(panel).scrollHeight]") as? [Int],
                   dimensions.count == 2, dimensions[0] > 0 else {
                 throw CaptureError("Missing settings geometry: \(entry.id)")
@@ -172,6 +183,7 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func capture(folder: String, index: Int, entry: ViewEntry, page: Int, offset: Int, fullscreen: Bool) async throws {
+        _ = try await evaluate("if (document.getElementById('macos-beta-capabilities')) document.getElementById('macos-beta-capabilities').open = false; true")
         try await Task.sleep(nanoseconds: 160_000_000)
         let mode = fullscreen ? "Vollbild" : "Fenster"
         let folder = mode + "/" + folder
