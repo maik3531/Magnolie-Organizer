@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## macOS – Nativer WebDAV-Upload-Durchlauf (#973)
+
+Der serielle Durchlauf verwendet gespeicherte Foto- und Video-Sendefreigaben
+des generischen DAV-Kontos und den geschützten Einzelauftrag. Ein Konflikt hält
+das betroffene Original zurück. Andere Originalsendeaufträge bleiben möglich.
+
+[120 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48956440176)
+bestanden auf `a3b70d7e`: Fremdes gleich langes Foto gehalten, danach ein
+Foto mit genau einem PUT/MOVE veröffentlicht und ein bytegleiches Video nur
+gelesen. Der getrennte Download-Durchlauf bestand ebenfalls. Normaler
+App-Start ([#1052](https://github.com/maik3531/Magnolie-Organizer/issues/1052)),
+Terminierung, Nextcloud-Upload und installierte Abnahme bleiben offen.
+
 ## macOS – Auftragswahl beim WebDAV-Upload (#973)
 
 Der native Einzelauftrag liest seine geschützte Historie. Eine Aktualisierung
