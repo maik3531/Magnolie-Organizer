@@ -402,7 +402,7 @@ runner.Add("DAV file-only accounts / protected Nextcloud collection and part rec
 runner.Add("DAV file-only accounts / native Nextcloud transfer of missing parts only", NextcloudDavTests.NextcloudUploadPartTransportAsync);
 runner.Add("DAV file-only accounts / typed upload pass under actual book lifetime", NextcloudDavTests.OpenBookUploadPassAsync);
 runner.Add("DAV file-only accounts / book upload schedule waits after completed passes", NextcloudDavTests.BookUploadScheduleAsync);
-runner.Add("DAV file-only accounts / typed download preparation under actual book lifetime", NextcloudDavTests.OpenBookDownloadPreparationAsync);
+runner.Add("DAV file-only accounts / typed download preparation and delivery under actual book lifetime", NextcloudDavTests.OpenBookDownloadAsync);
 runner.Add("Nextcloud CalDAV / CardDAV / Discovery / ETag / Sicherheit", NextcloudDavTests.RunAsync);
 runner.Add("Calendar birthday cleanup", CalendarBirthdayCleanupTests.RunAsync);
 runner.Add("Nextcloud ICS birthdays", NextcloudIcsBirthdayTests.RunAsync);

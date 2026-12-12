@@ -1,11 +1,22 @@
 namespace MagnolieOrganizer.Windows;
 
-internal sealed record DavBookDownloadPreparation(string Name, DavFileDownloadResult? Original);
+internal sealed record DavBookDownloadItem<T>(string Name, T? Result) where T : class;
 
 internal sealed partial class NextcloudDavClient
 {
-    internal async Task<IReadOnlyList<DavBookDownloadPreparation>> PrepareSavedBookDownloadPassAsync(DavFileFolderStore folders,
+    internal Task<IReadOnlyList<DavBookDownloadItem<DavFileDownloadResult>>> PrepareSavedBookDownloadPassAsync(DavFileFolderStore folders,
         NativeBookLifetime book, DavFileDirection direction, string privateRoot, ISecretProtector protector, CancellationToken stopping)
+        => RunSavedBookDownloadPassAsync(folders, book, direction, stopping, (account, grant, original, token) =>
+            PrepareProtectedDownloadOriginalAsync(folders, account, direction, grant, original, privateRoot, null, protector, null, token));
+
+    internal Task<IReadOnlyList<DavBookDownloadItem<DavFileDeliveryResult>>> RunSavedBookDownloadPassAsync(DavFileFolderStore folders,
+        NativeBookLifetime book, DavFileDirection direction, string privateRoot, ISecretProtector protector, CancellationToken stopping)
+        => RunSavedBookDownloadPassAsync(folders, book, direction, stopping, (account, grant, original, token) =>
+            DownloadAndPublishOriginalAsync(folders, account, direction, grant, original, privateRoot, null, protector, null, token));
+
+    private async Task<IReadOnlyList<DavBookDownloadItem<T>>> RunSavedBookDownloadPassAsync<T>(DavFileFolderStore folders,
+        NativeBookLifetime book, DavFileDirection direction, CancellationToken stopping,
+        Func<string, string, DavFileOriginal, CancellationToken, Task<T>> deliver) where T : class
     {
         if (!book.Cancellation.CanBeCanceled) throw new InvalidOperationException("dav_original_book_scope_required");
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(book.Cancellation, stopping);
@@ -29,22 +40,21 @@ internal sealed partial class NextcloudDavClient
         var originals = await ListDownloadOriginalsAsync(folders, snapshot.Revision, direction, grant.Revision, token)
             .ConfigureAwait(false);
         RequireCurrent();
-        var outcomes = new List<DavBookDownloadPreparation>(originals.Count);
+        var outcomes = new List<DavBookDownloadItem<T>>(originals.Count);
         foreach (var original in originals)
         {
             RequireCurrent();
-            DavFileDownloadResult? verified;
+            T? result;
             try
             {
-                verified = await PrepareProtectedDownloadOriginalAsync(folders, snapshot.Revision, direction, grant.Revision,
-                    original, privateRoot, null, protector, null, token).ConfigureAwait(false);
+                result = await deliver(snapshot.Revision, grant.Revision, original, token).ConfigureAwait(false);
             }
-            catch (Exception error) when (IsFilePassItemFailure(error))
+            catch (Exception error) when (error is DavFileTargetHeldException || IsFilePassItemFailure(error))
             {
-                verified = null;
+                result = null;
             }
             RequireCurrent();
-            outcomes.Add(new(original.Name, verified));
+            outcomes.Add(new(original.Name, result));
         }
         return outcomes;
     }

@@ -259,7 +259,7 @@ internal sealed class DavFileDownloadStage : IDisposable
         Current();
         RequireVerified(verified);
         if (head.Target is not null || head.MatchedExisting)
-            throw new InvalidOperationException("dav_original_target_preparation_held");
+            throw new DavFileTargetHeldException();
         var target = new DavFileTargetPreparation(destination, ".magnolie-dav-" + Guid.NewGuid().ToString("N"), FinalName());
         ValidateTarget(target);
         var planned = head with { Format = 2, Target = target };
@@ -286,7 +286,7 @@ internal sealed class DavFileDownloadStage : IDisposable
         Current();
         RequireVerified(verified);
         if (head.Target != expected || expected.FileIdentity is null || expected.PublicationStarted)
-            throw new InvalidOperationException("dav_original_target_preparation_held");
+            throw new DavFileTargetHeldException();
         var target = expected with { PublicationStarted = true };
         var started = head with { Target = target };
         StoreHead(started);

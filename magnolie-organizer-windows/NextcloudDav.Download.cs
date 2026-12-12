@@ -8,6 +8,7 @@ internal sealed record DavFileDownloadPrefix(long Bytes, string StrongETag, stri
 internal sealed record DavFileDownloadResult(long Bytes, string Sha256, string? StrongETag);
 internal enum DavFileDeliveryKind { Published, Matched }
 internal sealed record DavFileDeliveryResult(DavFileDownloadResult Original, DavFileDeliveryKind Kind);
+internal sealed class DavFileTargetHeldException() : InvalidOperationException("dav_original_target_preparation_held");
 
 internal sealed partial class NextcloudDavClient
 {
@@ -27,8 +28,7 @@ internal sealed partial class NextcloudDavClient
             member, RequireCurrent, progress, cancellationToken).ConfigureAwait(false);
     }
 
-    // One scoped file. No callers from timers or the web view: enablement
-    // requires the installed Windows/server acceptance separately.
+    // One scoped file through the same stage, native target and readback boundary.
     internal async Task<DavFileDeliveryResult> DownloadAndPublishOriginalAsync(DavFileFolderStore folders, string accountRevision,
         DavFileDirection direction, string grantRevision, DavFileOriginal original, string privateRoot, string? stageId,
         ISecretProtector protector, Action<long>? progress, CancellationToken cancellationToken)
@@ -44,7 +44,7 @@ internal sealed partial class NextcloudDavClient
         {
             name.BindForPublication();
             if (!pending.PublicationStarted)
-                throw new InvalidOperationException("dav_original_target_preparation_held");
+                throw new DavFileTargetHeldException();
             var completed = stage.ReadVerifiedOriginal() ?? throw new InvalidDataException("dav_original_stage_download_unverified");
             RequireCurrent();
             using var recoveryTarget = grant.Local.OpenCurrent(direction);

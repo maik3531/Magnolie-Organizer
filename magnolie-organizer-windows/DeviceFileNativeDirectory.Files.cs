@@ -164,7 +164,7 @@ internal sealed partial class DeviceFileNativeDirectory
         requireCurrent();
         var target = source.ReadTargetPreparation();
         if (target is not { PublicationStarted: true } || target.Destination != DavWitness())
-            throw new InvalidOperationException("dav_original_target_preparation_held");
+            throw new DavFileTargetHeldException();
         return WithHandle(parent =>
         {
             RequireReceive();

@@ -1522,13 +1522,13 @@ internal static class NextcloudDavTests
         TestAssert.That(delays == 1 && passes == 2, "Book cancellation allowed another timer or pass.");
     }
 
-    internal static async Task OpenBookDownloadPreparationAsync()
+    internal static async Task OpenBookDownloadAsync()
     {
         if (!OperatingSystem.IsWindows()) return;
         var root = Directory.CreateTempSubdirectory("magnolie-file-dav-book-download-");
         try
         {
-            var protector = new Protector();
+            var protector = new DpapiCurrentUserProtector();
             var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
                 Path.Combine(root.FullName, "credential.dat"), protector);
             settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = "generic-dav" },
@@ -1548,10 +1548,13 @@ internal static class NextcloudDavTests
             string Row(string path, string kind, string properties) =>
                 $"<d:response><d:href>{path}</d:href><d:propstat><d:prop><d:resourcetype>{kind}</d:resourcetype>{properties}</d:prop>" +
                 "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>";
-            var listing = "<d:multistatus xmlns:d=\"DAV:\">" +
+            string FileRow(string name) =>
+                Row(serverPath + name, "", $"<d:getcontentlength>4</d:getcontentlength><d:getetag>{tag}</d:getetag>");
+            var includeNewOriginal = false;
+            string Listing() => "<d:multistatus xmlns:d=\"DAV:\">" +
                 Row(serverPath, "<d:collection/>", "") +
-                Row(serverPath + "a-conflict.mp4", "", $"<d:getcontentlength>4</d:getcontentlength><d:getetag>{tag}</d:getetag>") +
-                Row(serverPath + "b-verified.mp4", "", $"<d:getcontentlength>4</d:getcontentlength><d:getetag>{tag}</d:getetag>") +
+                FileRow("a-conflict.mp4") + FileRow("b-verified.mp4") +
+                (includeNewOriginal ? FileRow("c-new.mp4") : "") +
                 "</d:multistatus>";
             using var http = new HttpClient(new Handler(request =>
             {
@@ -1563,12 +1566,12 @@ internal static class NextcloudDavTests
                     TestAssert.That(request.RequestUri.AbsolutePath == serverPath && request.Headers.GetValues("Depth").Single() == "1",
                         "A book download escaped the exact saved collection.");
                     response.StatusCode = HttpStatusCode.MultiStatus;
-                    response.Content = new StringContent(listing);
+                    response.Content = new StringContent(Listing());
                 }
                 else if (name == "a-conflict.mp4") response.StatusCode = HttpStatusCode.PreconditionFailed;
                 else
                 {
-                    TestAssert.That(name == "b-verified.mp4" && request.Headers.IfMatch.Single().Tag == tag,
+                    TestAssert.That(name is ("b-verified.mp4" or "c-new.mp4") && request.Headers.IfMatch.Single().Tag == tag,
                         "The protected download omitted the exact advertised version.");
                     response.Headers.ETag = new(tag);
                     response.Content = request.Method == HttpMethod.Head ? new ByteArrayContent([]) : new ByteArrayContent(original);
@@ -1577,23 +1580,53 @@ internal static class NextcloudDavTests
                 return Task.FromResult(response);
             }));
             using var client = new NextcloudDavClient(settings, http);
-            Task<IReadOnlyList<DavBookDownloadPreparation>> Run() =>
+            Task<IReadOnlyList<DavBookDownloadItem<DavFileDownloadResult>>> Prepare() =>
                 client.PrepareSavedBookDownloadPassAsync(folders, book, direction, privateRoot, protector, default);
-            TestAssert.That((await Run()).Count == 0 && requests.Count == 0, "A book listed DAV files without a saved download grant.");
+            Task<IReadOnlyList<DavBookDownloadItem<DavFileDeliveryResult>>> Deliver() =>
+                client.RunSavedBookDownloadPassAsync(folders, book, direction, privateRoot, protector, default);
+            TestAssert.That((await Prepare()).Count == 0 && (await Deliver()).Count == 0 && requests.Count == 0,
+                "A book listed DAV files without a saved download grant.");
             folders.Save(revision, direction, null, ["Videos"], DavLocalFolder.Select(direction, target));
-            var prepared = await Run();
+            var prepared = await Prepare();
+            var proof = new DavFileDownloadResult(original.Length, Convert.ToHexString(SHA256.HashData(original)).ToLowerInvariant(), tag);
             TestAssert.That(prepared.SequenceEqual([
                 new("a-conflict.mp4", null),
-                new("b-verified.mp4", new(original.Length, Convert.ToHexString(SHA256.HashData(original)).ToLowerInvariant(), tag))
+                new("b-verified.mp4", proof)
             ]) && requests.SequenceEqual(["PROPFIND Videos/", "GET a-conflict.mp4", "GET b-verified.mp4"]),
                 "One conflicting remote item blocked the other or produced a stage proof.");
             requests.Clear();
-            TestAssert.That((await Run()).SequenceEqual(prepared) &&
+            TestAssert.That((await Prepare()).SequenceEqual(prepared) &&
                 requests.SequenceEqual(["PROPFIND Videos/", "GET a-conflict.mp4", "HEAD b-verified.mp4"]),
                 "A prepared strong version did not resume by independent HEAD only.");
             TestAssert.That(!Directory.EnumerateFileSystemEntries(target).Any(), "Preparation created a visible local destination.");
+
+            var matchedName = Path.Combine(target, "b-verified.mp4");
+            var publishedName = Path.Combine(target, "c-new.mp4");
+            File.WriteAllBytes(matchedName, original);
+            includeNewOriginal = true;
+            requests.Clear();
+            var delivered = await Deliver();
+            TestAssert.That(delivered.SequenceEqual([
+                new("a-conflict.mp4", null),
+                new("b-verified.mp4", new(proof, DavFileDeliveryKind.Matched)),
+                new("c-new.mp4", new(proof, DavFileDeliveryKind.Published))
+            ]) && requests.SequenceEqual(["PROPFIND Videos/", "GET a-conflict.mp4", "HEAD b-verified.mp4", "GET c-new.mp4"]) &&
+                File.ReadAllBytes(matchedName).SequenceEqual(original) && File.ReadAllBytes(publishedName).SequenceEqual(original),
+                "The typed book pass did not preserve the match and publish the next original byte for byte.");
+            File.Delete(matchedName);
+            requests.Clear();
+            var resumed = await Deliver();
+            TestAssert.That(resumed.SequenceEqual([delivered[0], new("b-verified.mp4", null), delivered[2]]) &&
+                requests.SequenceEqual(["PROPFIND Videos/", "GET a-conflict.mp4", "HEAD b-verified.mp4"]) &&
+                !File.Exists(matchedName) && File.ReadAllBytes(publishedName).SequenceEqual(original),
+                "A removed match was recreated or blocked native readback of the next item.");
+            File.Delete(publishedName);
+            var removed = await Deliver();
+            TestAssert.That(removed.All(item => item.Result is null) && !File.Exists(matchedName) && !File.Exists(publishedName),
+                "A removed publication was recreated by the book pass.");
+
             owner.SetReady(false);
-            await TestAssert.ThrowsAsync<OperationCanceledException>(() => Run(), "A locked book still prepared remote originals.");
+            await TestAssert.ThrowsAsync<OperationCanceledException>(() => Deliver(), "A locked book still delivered remote originals.");
         }
         finally { root.Delete(true); }
     }
