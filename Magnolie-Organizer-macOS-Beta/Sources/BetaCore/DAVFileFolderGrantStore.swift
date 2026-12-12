@@ -11,6 +11,7 @@ public struct DAVFileFolderGrantStatus: Equatable, Sendable {
     public let configured: Bool
     public let folderAvailable: Bool
     internal let grantID: UUID?
+    public let remoteComponents: [String]?
 }
 
 internal struct DAVFileFolderAccount {
@@ -126,10 +127,10 @@ public final class DAVFileFolderGrantStore: @unchecked Sendable {
         let record = try read(slot, direction: direction)
         guard let record, let grant = record.grant, let account,
               binding(account, slot: slot, key: record.key) == grant.binding else {
-            return DAVFileFolderGrantStatus(revision: record?.revision, configured: false, folderAvailable: false, grantID: nil)
+            return DAVFileFolderGrantStatus(revision: record?.revision, configured: false, folderAvailable: false, grantID: nil, remoteComponents: nil)
         }
         let available = (try? grant.local.validate()) != nil
-        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available, grantID: grant.id)
+        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available, grantID: grant.id, remoteComponents: grant.remote)
     }
 
     internal func requireEditor(namespace: String, direction: DAVFileFolderDirection, revision: UUID?) throws {
@@ -148,13 +149,13 @@ public final class DAVFileFolderGrantStore: @unchecked Sendable {
         let tag = binding(account, slot: slot, key: key)
         if let old, let grant = old.grant, grant.binding == tag, grant.local == selection.localFolder,
            OpaqueUTF8Identity(parts: grant.remote) == OpaqueUTF8Identity(parts: selection.remoteComponents) {
-            return DAVFileFolderGrantStatus(revision: old.revision, configured: true, folderAvailable: true, grantID: grant.id)
+            return DAVFileFolderGrantStatus(revision: old.revision, configured: true, folderAvailable: true, grantID: grant.id, remoteComponents: grant.remote)
         }
         let grant = Grant(id: UUID(), binding: tag, remote: selection.remoteComponents, local: selection.localFolder)
         let record = Record(format: 1, slot: slot, revision: UUID(), key: key, grant: grant)
         try write(record, replacing: old)
         let available = (try? selection.localFolder.validate()) != nil
-        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available, grantID: grant.id)
+        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available, grantID: grant.id, remoteComponents: grant.remote)
     }
 
     internal func revoke(namespace: String, direction: DAVFileFolderDirection, expectedRevision: UUID) throws -> DAVFileFolderGrantStatus {
@@ -162,10 +163,10 @@ public final class DAVFileFolderGrantStore: @unchecked Sendable {
         let slot = Self.identity(namespace: namespace, direction: direction)
         guard let old = try expected(expectedRevision, in: slot, direction: direction) else { throw DAVFileFolderGrantError.staleEditor }
         guard old.grant != nil else {
-            return DAVFileFolderGrantStatus(revision: old.revision, configured: false, folderAvailable: false, grantID: nil)
+            return DAVFileFolderGrantStatus(revision: old.revision, configured: false, folderAvailable: false, grantID: nil, remoteComponents: nil)
         }
         let removed = Record(format: 1, slot: slot, revision: UUID(), key: old.key, grant: nil)
         try write(removed, replacing: old)
-        return DAVFileFolderGrantStatus(revision: removed.revision, configured: false, folderAvailable: false, grantID: nil)
+        return DAVFileFolderGrantStatus(revision: removed.revision, configured: false, folderAvailable: false, grantID: nil, remoteComponents: nil)
     }
 }

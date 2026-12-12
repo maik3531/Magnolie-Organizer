@@ -8,7 +8,7 @@
   const methods = new Set(["adressWeg", "handbuchGeoeffnet", "init", "gespeichert", "kennwortStand", "ablage", "sicherungFertig",
     "printErgebnis", "exportErgebnis", "importErgebnis", "notizAnhangDateiErgebnis", "erinnerungStand", "vorBeenden", "mutationsSnapshot",
     "sicherungAusgewaehlt", "sicherungWiederhergestellt", "regionalErgebnis", "feiertageErgebnis", "edsStatus", "baumBriefkastenStatus",
-    "baumBriefkastenGespeichert", "baumBriefkastenPruefung", "baumDavPruefung", "macOSBetaSystemSyncFinished"]);
+    "baumBriefkastenGespeichert", "baumBriefkastenPruefung", "baumDavPruefung", "macOSBetaSystemSyncFinished", "davOriginaleErgebnis"]);
   const unsupported = "Not implemented in Magnolie Organizer macOS Beta. Nothing was changed.";
   const notice = "macOS Beta: local editing/deletion with pre-change recovery files; encrypted JSON backup and full JSON restore; calendar, task and anniversary ICS; " +
     "attachment Save; clipboard; reminders only while open; explicitly enabled macOS system-account field synchronization. No general DAV/phone sync, background " +
@@ -35,6 +35,118 @@
     const translated = nativeText[locale]?.[text] ?? nativeText[locale.split("-")[0]]?.[text];
     return typeof translated === "string" && translated ? translated : window.MagnolieI18n.gettext(text);
   };
+
+  const fileFolderLanes = [
+    ["photo_upload", "Photos", "Upload to the DAV folder"], ["photo_download", "Photos", "Download from the DAV folder"],
+    ["video_upload", "Videos", "Upload to the DAV folder"], ["video_download", "Videos", "Download from the DAV folder"]
+  ];
+  let fileFolders = null;
+  const fileFoldersCurrent = state => ready && !restorePending && !nativeRestoreLocked && !systemSyncActive &&
+    state && state === fileFolders && state.group.isConnected &&
+    !state.group.closest("#einstellungen-schleier.verborgen");
+  function savedDAVAccountVisible({form, account}) {
+    const text = selector => form.querySelector(selector)?.value?.trim() || "";
+    return form.querySelector("#nextcloud-dav-an")?.checked === account.davAktiv &&
+      text("#dav-konto-art") === account.kontoArt &&
+      text("#briefkasten-url").replace(/\/+$/, "") === (account.url || "").replace(/\/+$/, "") &&
+      text("#briefkasten-benutzer") === account.benutzer && !form.querySelector("#briefkasten-kennwort")?.value;
+  }
+  function fileFolderElement(tag, text) {
+    const element = document.createElement(tag);
+    if (text) element.textContent = tr(text);
+    return element;
+  }
+  function sendFileFolder(state, fields) {
+    if (!fileFoldersCurrent(state) || state.pending) return;
+    const requestId = crypto.randomUUID();
+    state.pending = {requestId, action: fields.action, lane: fields.lane};
+    state.message.textContent = "";
+    state.group.disabled = true;
+    state.send({...fields, requestId, expectedRevision: state.account.revision});
+  }
+  function renderFileFolderRow(state, row, lane) {
+    const saved = state.folders?.[lane];
+    row.disabled = !saved;
+    row.querySelector("input").value = saved?.remote?.join("/") || "/";
+    row.querySelector("p").textContent = !saved || saved.configured && !saved.available ? tr("Folder access is unavailable.") :
+      saved.configured ? tr("Folder selected") : "";
+    row.querySelector("[data-revoke]").hidden = !saved?.configured;
+  }
+  function addFileFolderControls(form, account, refresh, send) {
+    fileFolders = null;
+    if (!form || !account?.davAktiv || !account.kennwortVorhanden || !/^[0-9a-f]{64}$/.test(account.revision || "")) return;
+    const group = fileFolderElement("fieldset");
+    group.id = "macos-dav-file-folders";
+    const message = fileFolderElement("p");
+    message.setAttribute("role", "status");
+    const reload = fileFolderElement("button", "Refresh");
+    reload.type = "button";
+    const state = {form, group, message, account, refresh, send, pending: null, folders: null};
+    fileFolders = state;
+    const load = () => sendFileFolder(state, {cmd: "dav_originale_freigaben_status"});
+    reload.addEventListener("click", load);
+    group.append(fileFolderElement("legend", "Photo and video originals"),
+      fileFolderElement("p", "Folder permissions can be set up here. Original file transfer is not available yet."), reload, message);
+    for (const [lane, media, direction] of fileFolderLanes) {
+      const row = fileFolderElement("fieldset");
+      row.dataset.lane = lane;
+      const title = fileFolderElement("legend");
+      title.textContent = `${tr(media)}: ${tr(direction)}`;
+      const label = fileFolderElement("label", "Server folder");
+      const input = fileFolderElement("input");
+      input.type = "text";
+      input.maxLength = 4096;
+      label.append(input);
+      const select = fileFolderElement("button", "Choose folder …");
+      const revoke = fileFolderElement("button", "Revoke");
+      select.type = revoke.type = "button";
+      revoke.dataset.revoke = "";
+      select.addEventListener("click", () => {
+        const saved = state.folders?.[lane];
+        if (!saved) return;
+        if (!savedDAVAccountVisible(state)) {
+          message.textContent = tr("Save the DAV account changes first.");
+          return;
+        }
+        if (!input.value) {
+          message.textContent = tr("Enter the server folder, or / for the account root.");
+          return;
+        }
+        const remote = input.value === "/" ? [] : input.value.replace(/^\/|\/$/g, "").split("/");
+        sendFileFolder(state, {cmd: "dav_originale_freigabe", lane, action: "select", remote, expectedFolderRevision: saved.revision});
+      });
+      revoke.addEventListener("click", () => {
+        const saved = state.folders?.[lane];
+        if (!saved?.configured || !saved.revision) return;
+        sendFileFolder(state, {cmd: "dav_originale_freigabe", lane, action: "revoke", expectedFolderRevision: saved.revision});
+      });
+      row.append(title, label, fileFolderElement("p"), select, revoke);
+      row.disabled = true;
+      revoke.hidden = true;
+      group.append(row);
+    }
+    form.append(group);
+    queueMicrotask(load);
+  }
+  function receiveFileFolder(payload) {
+    const state = fileFolders;
+    if (!fileFoldersCurrent(state) || !state.pending || payload?.requestId !== state.pending.requestId ||
+        (payload.revision !== state.account.revision && payload.errorCode !== "invalid_request")) return;
+    const {lane} = state.pending;
+    state.pending = null;
+    state.group.disabled = false;
+    if (payload.ok === true && payload.cancelled === true) return;
+    if (payload.ok === true && !lane && payload.folders) {
+      state.folders = payload.folders;
+      for (const [name] of fileFolderLanes) renderFileFolderRow(state, state.group.querySelector(`[data-lane="${name}"]`), name);
+    } else if (payload.ok === true && lane && payload.lane === lane && payload.folder) {
+      state.folders[lane] = payload.folder;
+      renderFileFolderRow(state, state.group.querySelector(`[data-lane="${lane}"]`), lane);
+    } else {
+      state.message.textContent = tr("The DAV account operation failed.");
+      if (payload.errorCode === "conflict") state.refresh();
+    }
+  }
 
   function show(text) {
     const target = document.getElementById("macos-beta-status");
@@ -101,14 +213,20 @@
   window.MacBeta = Object.freeze({
     preserve,
     text: tr,
-    accountControls(account, refresh) {
+    accountControls(account, refresh, send) {
       const form = document.getElementById("nextcloud-konto");
+      addFileFolderControls(form, account, refresh, send);
       if (!form || !account || (typeof account.revision === "string" && /^[a-f0-9]{64}$/.test(account.revision))) return;
       for (const control of form.querySelectorAll("input,button,select")) control.disabled = true;
       const button = document.createElement("button"); button.type = "button";
       button.id = "macos-dav-refresh"; button.textContent = tr("Refresh");
       button.addEventListener("click", () => { button.disabled = true; refresh(); });
       form.append(button);
+    },
+    fileFolderPickerCurrent(requestID, revision) {
+      const state = fileFolders;
+      return !!fileFoldersCurrent(state) && state.pending?.action === "select" && state.pending.requestId === requestID &&
+        state.account.revision === revision && savedDAVAccountVisible(state);
     },
     systemSyncBlocked() { return !ready || restorePending || nativeRestoreLocked || nativeRestoreRestartRequired; },
     systemSyncLock(value) {
@@ -265,10 +383,12 @@
       if (!methods.has(method)) throw new Error("Invalid native callback.");
       if (method === "init") {
         ready = false;
+        fileFolders = null;
         window.MacBetaSystemAccounts?.reset();
         window.App.init(payload);
         ready = payload.gesperrt !== true;
       } else {
+        if (method === "davOriginaleErgebnis") return receiveFileFolder(payload);
         if (method === "sicherungAusgewaehlt" && payload.abgebrochen) return;
         if (method === "importErgebnis") return window.App.macOSBetaNativeCalendarResult(payload);
         window.App[method](payload);

@@ -47,6 +47,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private let systemAccounts = SystemAccounts()
     private var calendarDatabase: NormativeTimeZoneDatabase?
     private var davAccounts: DAVAccountService!
+    private let davFileFolders = DAVFileFolderGrantStore()
+    private var davFolderSelecting = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
@@ -230,7 +232,11 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 if failureCount >= 3 { unlockAfter = Date().addingTimeInterval(300); failureCount = 0 }
                 result["wartet"] = max(0, Int(ceil(unlockAfter.timeIntervalSinceNow)))
             }
-            if ["baum_briefkasten_status", "baum_briefkasten_speichern", "baum_briefkasten_pruefen", "baum_dav_pruefen"].contains(command), plain != nil {
+            if ["dav_originale_freigaben_status", "dav_originale_freigabe"].contains(command), plain != nil, !restoring {
+                var payload: [String: Any] = ["ok": false, "errorCode": "invalid_request"]
+                payload["requestId"] = result["requestId"]
+                send("davOriginaleErgebnis", payload)
+            } else if ["baum_briefkasten_status", "baum_briefkasten_speichern", "baum_briefkasten_pruefen", "baum_dav_pruefen"].contains(command), plain != nil {
                 accountFailure(command: command, code: "invalid_request", message: message, requestID: result["requestId"] as? String)
             } else { send("failure", result) }
         }
@@ -261,6 +267,92 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             guard self.plain != nil, !self.restoring, self.documentGeneration == generation else { return }
             self.send(self.accountCallback(command), payload)
         }
+    }
+
+    @MainActor private func fileFolderRequest(_ request: Request) throws {
+        guard plain != nil, !restoring, !closePending, !systemSyncBusy else { throw DAVAccountError.conflict }
+        let bookSession = try davAccounts.captureBookSession()
+        let generation = documentGeneration
+        let revision = request.text("expectedRevision")
+        let requestID = request.text("requestId")
+        let selecting = request.text("action") == "select"
+        if selecting {
+            guard !davFolderSelecting else { throw DAVAccountError.conflict }
+            davFolderSelecting = true
+        }
+        Task { @MainActor in
+            defer { if selecting { self.davFolderSelecting = false } }
+            var result: [String: Any] = ["requestId": requestID, "revision": revision]
+            do {
+                if request.command == .dav_originale_freigaben_status {
+                    let statuses = try await self.davAccounts.fileFolderStatuses(expectedRevision: revision, bookSession: bookSession,
+                                                                                folders: self.davFileFolders)
+                    result["folders"] = Dictionary(uniqueKeysWithValues: statuses.map { ($0.key.rawValue, self.fileFolderPayload($0.value)) })
+                } else {
+                    let direction = DAVFileFolderDirection(rawValue: request.text("lane"))!
+                    let editor = UUID(uuidString: request.text("expectedFolderRevision"))
+                    let status: DAVFileFolderGrantStatus?
+                    if selecting {
+                        status = try await self.davAccounts.chooseAndSaveFileFolder(request.fields["remote"] as! [String], direction: direction,
+                            expectedRevision: revision, expectedFolderRevision: editor, bookSession: bookSession, folders: self.davFileFolders,
+                            select: { [weak self] in
+                                guard let self else { throw DAVAccountError.conflict }
+                                return try await self.chooseFileFolder(generation: generation, revision: revision, requestID: requestID)
+                            })
+                    } else {
+                        status = try await self.davAccounts.revokeFileFolder(direction, expectedRevision: revision, expectedFolderRevision: editor!,
+                            bookSession: bookSession, folders: self.davFileFolders)
+                    }
+                    result["lane"] = direction.rawValue
+                    if let status { result["folder"] = self.fileFolderPayload(status) }
+                    else { result["cancelled"] = true }
+                }
+                result["ok"] = true
+            } catch {
+                result["ok"] = false
+                result["errorCode"] = (error as? DAVFileFolderGrantError) == .staleEditor ? "conflict" : DAVAccountService.code(error)
+            }
+            guard self.fileFolderDocumentIsCurrent(generation) else { return }
+            self.send("davOriginaleErgebnis", result)
+        }
+    }
+
+    @MainActor private func fileFolderDocumentIsCurrent(_ generation: UUID) -> Bool {
+        self.documentGeneration == generation && plain != nil && !restoring && !closePending && !systemSyncBusy
+    }
+
+    @MainActor private func chooseFileFolder(generation: UUID, revision: String, requestID: String) async throws -> URL? {
+        try await requireFileFolderPicker(generation: generation, revision: revision, requestID: requestID)
+        guard window.attachedSheet == nil else { throw DAVAccountError.conflict }
+        let panel = NSOpenPanel()
+        panel.title = tr("Choose folder …")
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.resolvesAliases = false
+        let selected: URL? = await withCheckedContinuation { continuation in
+            panel.beginSheetModal(for: window) { response in
+                continuation.resume(returning: response == .OK ? panel.url : nil)
+            }
+        }
+        try await requireFileFolderPicker(generation: generation, revision: revision, requestID: requestID)
+        return selected
+    }
+
+    @MainActor private func requireFileFolderPicker(generation: UUID, revision: String, requestID: String) async throws {
+        guard fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
+        let current: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript("return window.MacBeta.fileFolderPickerCurrent(requestID, revision)",
+                arguments: ["requestID": requestID, "revision": revision], in: nil, in: .page) { (result: Result<Any, Error>) in
+                    continuation.resume(with: result)
+                }
+        }
+        guard current as? Bool == true, fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
+    }
+
+    private func fileFolderPayload(_ status: DAVFileFolderGrantStatus) -> [String: Any] {
+        ["revision": status.revision?.uuidString as Any? ?? NSNull(), "configured": status.configured,
+         "available": status.folderAvailable, "remote": status.remoteComponents as Any? ?? NSNull()]
     }
     private func initialize(_ text: String?, new: Bool = false, locked: Bool = false) throws {
         documentGeneration = UUID()
@@ -886,6 +978,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                         message: self.tr("The DAV account operation failed."), requestID: requestID)
                 }
             }
+        case .dav_originale_freigaben_status, .dav_originale_freigabe:
+            try fileFolderRequest(request)
         case .eds_status, .macos_systemzugriff:
             guard plain != nil else { throw BetaError("Unlock first.") }
             let generation = documentGeneration

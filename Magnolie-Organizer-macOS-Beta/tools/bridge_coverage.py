@@ -36,6 +36,8 @@ SCOPES = {
     "baum_briefkasten_speichern": "partial: revision-bound config/credential transaction; Nextcloud mailbox unsupported",
     "baum_briefkasten_pruefen": "partial: explicit bounded DAV collection discovery; no data synchronization",
     "baum_dav_pruefen": "partial: correlated read-only DAV connection discovery; no data synchronization",
+    "dav_originale_freigaben_status": "source: read four current file WebDAV grants from Keychain without creating rights",
+    "dav_originale_freigabe": "source: confirm server folder, choose one local directory with AppKit, or revoke its typed grant; installed dialog and transfer acceptance pending",
     "eds_status": "partial: passive native EventKit/Contacts discovery and field-sync capabilities; discovery itself grants no write authority",
     "macos_systemzugriff": "partial: explicit OS access prompt and refreshed source status; separate native field-sync grant required",
     "feiertage": "source: bounded HTTPS public/school holiday retrieval with regional scope; native service tests/live public retrieval passed; full UI acceptance pending",
