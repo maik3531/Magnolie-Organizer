@@ -705,6 +705,7 @@ public actor DAVAccountService {
                 let reserved = try currentReservation()
                 guard reserved.predecessor == selected.predecessor else { throw DAVFileOriginalStageError.held }
                 try names.recordAcknowledged(proof, matching: reserved)
+                if forReplacement { try names.promoteAcknowledgedReplacement(proof, matching: reserved) }
             })
         }
     }
