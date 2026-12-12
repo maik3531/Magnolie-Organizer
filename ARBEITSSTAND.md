@@ -146,9 +146,13 @@ privaten `.part`-Adresse. Beim Wiederöffnen bleibt dieselbe Kennung erhalten.
 Vor der Übergabe an den Transport prüft der Quellstand den Endnamen
 erneut und hält den Beginn des bedingten PUT dauerhaft fest. Ein
 fehlender ACK öffnet denselben Body nicht erneut; ein beschädigter
-letzter Block wird zurückgehalten. [111 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48926232263/job/150477286230)
-sind bestanden, darunter diese Fälle mit Testtransport. Nativer
-Server-PUT, Rücklesen und Veröffentlichung folgen separat.
+letzter Block wird zurückgehalten. Nach unterbrochener Bestätigung prüft
+der Quellstand nur die gebundene `.part`-Datei. Ein starker ETag und der
+vollständige Vergleich per bedingtem GET belegen deren Inhalt; ein
+HEAD 404 bleibt eine Abwesenheitsbeobachtung. [111 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48927221369/job/150480551214)
+sind bestanden, darunter dieses Rücklesen mit Testtransport und die
+Downloadfortsetzung per HTTP 206. Nativer Server-PUT und Veröffentlichung
+folgen separat.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
