@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## macOS – Vorhandene Nextcloud-Originale lesend abgleichen (#973)
+
+Bei einem bereits belegten Endnamen kann der Durchlauf ein Original erst
+nach vollständiger Byteprüfung als gleich erkennen. Der gespeicherte
+Abgleich bleibt lesend und verleiht keine Rechte zum Überschreiben oder
+Löschen. Verschwindet der passende Endname, wird er nicht neu angelegt.
+
+[138 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48967463836/job/150610420115)
+sind grün. Getestet wurden fremde, gleiche und nachträglich verschwundene
+Originale neben einem unabhängigen Upload. Bedingte Ersetzung, echte
+Nextcloud-TLS-Strecke und installierte Abnahme bleiben offen.
+
 ## macOS – Gespeicherte Nextcloud-Uploadfreigaben im Dateidurchlauf (#973)
 
 Der native Durchlauf nutzt für Nextcloud die im aktiven Buch gespeicherten

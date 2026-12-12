@@ -856,7 +856,10 @@ public actor DAVAccountService {
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVNextcloudFileUploadIntent {
         try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { _, _, _, intent, _ in intent }
+            names: names, keys: keys) { stage, _, client, intent, requireCurrent in
+                try await stage.prepareNextcloudUpload(intent, client: client, requireCurrent: requireCurrent)
+                return intent
+            }
     }
 
     func sendNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
@@ -868,7 +871,8 @@ public actor DAVAccountService {
         try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
             names: names, keys: keys) { stage, _, client, intent, requireCurrent in
-                try await stage.sendNextcloudParts(intent, client: client, writer: writer, requireCurrent: requireCurrent)
+                try await stage.prepareNextcloudUpload(intent, client: client, requireCurrent: requireCurrent)
+                return try await stage.sendNextcloudParts(intent, client: client, writer: writer, requireCurrent: requireCurrent)
             }
     }
 
@@ -882,7 +886,8 @@ public actor DAVAccountService {
         try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
             names: names, keys: keys) { stage, _, client, intent, requireCurrent in
-                try await stage.assembleNextcloudParts(intent, client: client, writer: writer, stream: stream, requireCurrent: requireCurrent)
+                try await stage.prepareNextcloudUpload(intent, client: client, requireCurrent: requireCurrent)
+                return try await stage.assembleNextcloudParts(intent, client: client, writer: writer, stream: stream, requireCurrent: requireCurrent)
             }
     }
 
@@ -943,13 +948,8 @@ public actor DAVAccountService {
                 let (configuration, account, _) = try self.fileFolderContext(selection.authority, folders: folders)
                 let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
                     accountType: configuration.kontoArt, transport: self.transport)
-                let intent = try await stage.prepareNextcloudUpload(requireCurrent: requireCurrent, makeIntent: { id, bytes in
-                    try client.nextcloudFileUploadIntent(name: original.name, under: selection.remote, direction: direction, id: id, bytes: bytes)
-                }, requireAvailable: { intent in
-                    try await client.requireAvailableNextcloudUploadNames(intent, requireCurrent: requireCurrent)
-                }, create: { intent in
-                    try await client.createNextcloudUploadCollection(intent, requireCurrent: requireCurrent)
-                })
+                let intent = try client.nextcloudFileUploadIntent(name: original.name, under: selection.remote,
+                    direction: direction, id: stage.id, bytes: original.bytes)
                 return try await operation(stage, selection, client, intent, requireCurrent)
         }
     }
