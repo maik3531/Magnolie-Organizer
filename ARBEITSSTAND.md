@@ -25,22 +25,24 @@ Beta- und Produktionsoberflächen bestanden je 229 Webprüfungen. Die
 Desktop-Programmseite behält beide Spalten und ihre eigenen Aktionen.
 
 Einzeilige Einstellungsreiter und die Zeichenwerkzeuge sind seitlich scrollbar,
-ohne die Auswahl zu ändern. Im Android-Emulator wurden beide Wischrichtungen sowie die Eingabe
-mit der Systemtastatur und der Erhalt von Editor, Fokus und Schreibposition
-bestätigt.
+ohne die Auswahl zu ändern. Im Android-Emulator wurden beide Wischrichtungen
+sowie die Eingabe mit der Systemtastatur und der Erhalt von Editor, Fokus und
+Schreibposition bestätigt.
 
 Die Buchansicht folgt standardmäßig der Ausrichtung: Hochformat zeigt
 Kompakt mit einer Seite unter den beschrifteten Reitern, Querformat zeigt
 Normal als Doppelseite. Die Automatik lässt sich unter „Allgemein“
 ausschalten; dann lässt sich Normal oder Kompakt direkt in den Einstellungen
 oder über das Buchsymbol rechts unten auswählen.
-Die gewählte manuelle Ansicht bleibt beim Drehen erhalten.
-Die andere Seite ist durch seitliches Wischen oder eine Pfeiltaste erreichbar.
+Die gewählte manuelle Ansicht bleibt beim Drehen erhalten. In Kompakt ist
+die andere Seite durch seitliches Wischen oder eine Pfeiltaste erreichbar.
 Ein Tipp auf einen Kontakt, eine Notiz oder eine Aufgabe öffnet deren
 rechte Seite. Beim Zurückblättern bleibt der Eintrag ausgewählt.
-Die oberen Buchreiter stehen in höchstens zwei Zeilen mit bis zu vier
-Reitern. Durch langes Drücken und Ziehen lässt sich ihre Reihenfolge
-ändern; das Tablet merkt sie sich.
+Die oberen Buchreiter stehen in höchstens zwei Zeilen mit bis zu vier Reitern.
+Bei fünf Reitern sind es 2+3, bei sechs 3+3, bei sieben 3+4 und bei acht 4+4.
+Durch langes Drücken und Ziehen lässt sich ihre Reihenfolge ändern; das Tablet
+merkt sie sich. Host-WebKit bestätigt die Aufteilungen, die manuelle Wahl und
+die erreichbaren Fußaktionen in fünf Fenstergrößen bis 390×795 CSS-Pixel.
 Bei geringer Höhe rollen die Monate im Jahresplaner, statt sich zu überlagern.
 
 ## Mac- und Tablet-Oberfläche (#1137–#1144)
