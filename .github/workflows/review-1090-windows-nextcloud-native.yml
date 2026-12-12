@@ -1,0 +1,58 @@
+name: Review native Windows Nextcloud publication (#1090)
+
+on:
+  push:
+    branches: [review/1090-windows-nextcloud-native]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-native:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Confirm exact Windows source and test filesystem
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tree = git rev-parse HEAD^:magnolie-organizer-windows
+          if ($LASTEXITCODE -ne 0 -or $tree -cne 'dcc60b078021530b7c19bbd880c07ad24785e92a') {
+            throw 'Unexpected Windows source tree'
+          }
+          $changed = @(git diff --name-only HEAD^ HEAD)
+          if ($LASTEXITCODE -ne 0 -or ($changed -join "`n") -cne ".github/workflows/review-1090-windows-nextcloud-native.yml`n.github/workflows/windows.yml") {
+            throw 'The review commit must contain only the workflow changes'
+          }
+          if (!$IsWindows -or [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -cne 'X64') {
+            throw 'Native x64 Windows is required'
+          }
+          $volume = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot([System.IO.Path]::GetTempPath()))
+          if ($volume.DriveFormat -cne 'NTFS' -or ($volume.DriveType -ne [System.IO.DriveType]::Fixed)) {
+            throw 'The native test temporary directory must use a fixed NTFS volume'
+          }
+          'Windows x64; native test temporary volume is NTFS'
+      - name: Run changed Nextcloud group with native Windows handles
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build tests/CoreTests.csproj --configuration Release --no-restore --maxcpucount:2 -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $log = Join-Path $env:RUNNER_TEMP '1090-nextcloud-native.log'
+          dotnet tests/bin/Release/net8.0/CoreTests.dll 'DAV file-only accounts / native Nextcloud transfer of missing parts only' 2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -Pattern '^\s+OK\s+DAV file-only accounts / native Nextcloud transfer of missing parts only ' $log) -or
+              !(Select-String -Quiet -SimpleMatch 'CoreTests: 1/1 Gruppen bestanden.' $log)) {
+            throw 'Changed Nextcloud group did not pass'
+          }
+          'Windows Nextcloud assembly and independent final readback passed'
