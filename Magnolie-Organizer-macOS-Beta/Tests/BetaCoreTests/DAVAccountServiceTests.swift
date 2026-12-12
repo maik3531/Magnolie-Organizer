@@ -939,7 +939,7 @@ final class DAVAccountServiceTests: XCTestCase {
             accountRow("/files/" + path, "<d:resourcetype/><d:getcontentlength>\(bytes.count)</d:getcontentlength>")
         }
         let transport = AccountScriptTransport([accountXML(photos), accountXML(videos), accountXML(outgoing),
-            accountXML(photos + item("Photos/occupied.jpg") + item("Photos/unavailable.jpg") + item("Photos/available.jpg")),
+            accountXML(photos + item("Photos/occupied.jpg") + item("Photos/matched.jpg") + item("Photos/unavailable.jpg") + item("Photos/available.jpg")),
             accountXML(videos + item("Videos/available.mp4"))])
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
@@ -951,6 +951,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let uploadSource = try localFolderFixture()
         let occupied = photoTarget.appendingPathComponent("occupied.jpg")
         try AtomicStore.write(foreign, to: occupied)
+        try AtomicStore.write(bytes, to: photoTarget.appendingPathComponent("matched.jpg"))
         for (collection, direction, folder) in [("Photos", DAVFileFolderDirection.photoDownload, photoTarget),
                                                 ("Videos", .videoDownload, videoTarget), ("Outgoing", .photoUpload, uploadSource)] {
             let picker = AccountFolderPicker(folder)
@@ -958,22 +959,37 @@ final class DAVAccountServiceTests: XCTestCase {
                 expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
         }
         let profile = try localFolderFixture()
+        let names = DAVFileDownloadNameStore(operations: operations, service: "test.download-names." + UUID().uuidString)
         var reads: [String] = []
         let result = try await service.runFileDownloadPass(expectedRevision: revision, bookSession: ticket,
-            folders: folders, profileDirectory: profile, keys: keys, stream: FilePassStream { request in
+            folders: folders, profileDirectory: profile, names: names, keys: keys, stream: FilePassStream { request in
                 XCTAssertEqual(request.httpMethod, "GET")
                 let path = try XCTUnwrap(request.url?.path)
                 reads.append(path)
                 if path == "/files/Photos/unavailable.jpg" { throw DAVError.timeout }
                 return ScriptedDAVOriginalStream(response: .init(status: 200), blocks: [bytes])
             })
-        XCTAssertEqual(reads, ["/files/Photos/occupied.jpg", "/files/Photos/unavailable.jpg",
+        XCTAssertEqual(reads, ["/files/Photos/occupied.jpg", "/files/Photos/matched.jpg", "/files/Photos/unavailable.jpg",
                                "/files/Photos/available.jpg", "/files/Videos/available.mp4"])
-        XCTAssertEqual(result, [.photoDownload: .init(published: 1, occupied: 1, held: 1), .videoDownload: .init(published: 1)])
+        XCTAssertEqual(result, [.photoDownload: .init(published: 1, matched: 1, occupied: 1, held: 1), .videoDownload: .init(published: 1)])
         XCTAssertEqual(try Data(contentsOf: occupied), foreign)
         XCTAssertFalse(FileManager.default.fileExists(atPath: photoTarget.appendingPathComponent("unavailable.jpg").path))
         XCTAssertEqual(try Data(contentsOf: photoTarget.appendingPathComponent("available.jpg")), bytes)
         XCTAssertEqual(try Data(contentsOf: videoTarget.appendingPathComponent("available.mp4")), bytes)
+        let photoGrant = try await service.fileFolderStatus(.photoDownload, folders: folders, bookSession: ticket)
+        let grant = try XCTUnwrap(photoGrant.grantID)
+        func recorded(_ leaf: String, grantID: UUID) throws -> DAVAcknowledgedFileDownload? {
+            try names.acknowledged(name: .init(profile: configuration.revisionNamespace, directory: profile, grantID: grantID,
+                direction: .photoDownload, leaf: leaf))
+        }
+        let own = try XCTUnwrap(recorded("available.jpg", grantID: grant))
+        XCTAssertEqual(own.href, "https://cloud.example/files/Photos/available.jpg")
+        XCTAssertEqual(own.bytes, Int64(bytes.count))
+        XCTAssertEqual(own.sha256, Self.originalDigest(bytes))
+        XCTAssertNil(try recorded("available.jpg", grantID: UUID()))
+        XCTAssertNil(try recorded("matched.jpg", grantID: grant))
+        XCTAssertNil(try recorded("occupied.jpg", grantID: grant))
+        XCTAssertNil(try recorded("unavailable.jpg", grantID: grant))
         let metadataRequests = await transport.requestCount()
         XCTAssertEqual(metadataRequests, 5)
     }
@@ -1297,9 +1313,10 @@ final class DAVAccountServiceTests: XCTestCase {
             "Content-Range": "bytes \(prefix.count)-\(whole.count - 1)/\(whole.count)"])
         let final = destination.appendingPathComponent(candidate.name)
         try AtomicStore.write(whole, to: final)
+        let names = DAVFileDownloadNameStore(operations: operations, service: "test.download-names." + UUID().uuidString)
         func run(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys, stream: stream)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, stream: stream)
         }
         let result = try await run(ScriptedDAVOriginalStream(response: partial, blocks: [tail]) { request in
             XCTAssertEqual(request.httpMethod, "GET")
@@ -1350,7 +1367,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let alignedFinal = destination.appendingPathComponent(aligned.name)
         func runAligned(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(aligned, direction: .photoDownload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys, stream: stream)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, stream: stream)
         }
         do {
             _ = try await runAligned(ScriptedDAVOriginalStream(response: alignedResponse, blocks: [prefix], terminalError: .timeout))
@@ -3231,9 +3248,10 @@ final class DAVAccountServiceTests: XCTestCase {
             })
             XCTFail("Complete stage was reset")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        let names = DAVFileDownloadNameStore(operations: operations, service: "test.download-names." + UUID().uuidString)
         func runJob(_ first: Data) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(original, direction: .photoDownload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys,
                 stream: ScriptedDAVOriginalStream(response: full, blocks: [first, tail]) { request in
                     XCTAssertEqual(request.httpMethod, "GET")
                     XCTAssertEqual(request.url, original.href)

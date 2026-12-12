@@ -1240,6 +1240,18 @@ internal final class DAVFileOriginalStage {
         }
     }
 
+    func confirmedDownload(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection) throws -> DAVAcknowledgedFileDownload {
+        try requireCurrentHead()
+        let version = OpaqueUTF8Identity(parts: DAVFileOriginalStageScope.versionFields(of: original, direction: direction)).bytes
+        guard scope.purpose == .download, scope.version == version, head.bytes == original.size,
+              let intent = head.target, intent.publication == .confirmed, let target = intent.file, let sha256 = head.sha256,
+              OpaqueUTF8Identity(intent.finalName) == OpaqueUTF8Identity(original.name) else {
+            throw DAVFileOriginalStageError.held
+        }
+        return DAVAcknowledgedFileDownload(stageID: id, href: original.href.absoluteString, strongETag: original.strongETag,
+            bytes: original.size, sha256: sha256, target: target)
+    }
+
     private func digest(bytes: Int64, requireCurrent: () async throws -> Void) async throws -> String {
         let hash = try await readHash(bytes: bytes, requireCurrent: requireCurrent)
         return Self.hex(hash.finalize())

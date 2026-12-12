@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Bestätigte eigene WebDAV-Downloads belegen (#1064)
+
+Nach bestätigter nativer Publikation und vollständigem Rücklesen hält die
+App den ersten eigenen Download als möglichen Vorgänger im Schlüsselbund
+fest. Der Beleg gehört zum Profil, zur Ordnerfreigabe, zur Richtung und
+zum exakten Namen. Bereits vorhandene bytegleiche Fremddateien erhalten
+keinen solchen Beleg.
+
+[141 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48971230115/job/150622289760)
+sind grün. Getestet wurden eigene und fremde Ziele, abgebrochene
+Übertragungen sowie die Trennung nach Ordnerfreigabe. Der Austausch
+eigener Vorgängerversionen, echte Server und installierte Abnahme
+bleiben offen.
+
 ## macOS – Bestätigte Nextcloud-Originale löschen und wiedereinstellen (#973)
 
 Der ausdrückliche native Löschauftrag benötigt eine gespeicherte Freigabe,
