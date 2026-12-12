@@ -1168,7 +1168,7 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
-    func testNativeGenericUploadIntentRequiresAbsenceAndStartsOnlyOneDurableSend() async throws {
+    func testNativeGenericUploadKeepsOneSendAndRecoversOnlyFromExactStageBytes() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
         let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
@@ -1178,9 +1178,16 @@ final class DAVAccountServiceTests: XCTestCase {
         configuration.value = config
         try credentials.write("fixture-secret", for: config.identity)
         let collection = accountRow("/files/Media/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let originalBytes = Data(repeating: 0x57, count: DAVFileOriginalStage.blockBytes + 9)
+        let tag = "\"same-stage\""
+        let currentStage = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(originalBytes.count), "ETag": tag])
         let transport = AccountScriptTransport([accountXML(collection), .init(status: 200),
             .init(status: 302, headers: ["Location": "/files/Other/photo.jpg"]), .init(status: 404),
-            .init(status: 200), .init(status: 404)])
+            .init(status: 200), .init(status: 404),
+            .init(status: 404), .init(status: 302, headers: ["Location": "/files/Other/photo.jpg"]),
+            .init(status: 200, headers: ["Content-Length": String(originalBytes.count), "ETag": "W/\(tag)"]),
+            .init(status: 200, headers: ["Content-Length": "1", "ETag": tag]),
+            currentStage, currentStage, currentStage, currentStage])
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
         let ticket = try service.captureBookSession()
@@ -1188,7 +1195,6 @@ final class DAVAccountServiceTests: XCTestCase {
         let revision = try XCTUnwrap(account.revision)
         let source = try localFolderFixture()
         let photo = source.appendingPathComponent("Straße #1.jpg")
-        let originalBytes = Data(repeating: 0x57, count: DAVFileOriginalStage.blockBytes + 9)
         try AtomicStore.write(originalBytes, to: photo)
         let picker = AccountFolderPicker(source)
         let grant = try await service.chooseAndSaveFileFolder(["Media"], direction: .photoUpload, expectedRevision: revision,
@@ -1240,6 +1246,17 @@ final class DAVAccountServiceTests: XCTestCase {
             try await service.sendGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
                 expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys, writer: writer)
         }
+        func inspect(_ stream: ScriptedDAVOriginalStream) async throws -> DAVGenericFileUploadObservation {
+            try await service.inspectStartedGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys, stream: stream)
+        }
+        let noGET = ScriptedDAVOriginalStream(response: currentStage, blocks: []) { _ in
+            XCTFail("Unproved HEAD opened the remote body")
+        }
+        do {
+            _ = try await inspect(noGET)
+            XCTFail("A merely prepared stage admitted upload recovery")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
         do {
             try await send()
             XCTFail("A now-occupied target started a PUT")
@@ -1263,6 +1280,51 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: head), sending)
         let finalRequests = await transport.requestCount()
         XCTAssertEqual(finalRequests, 6)
+
+        let absent = try await inspect(noGET)
+        XCTAssertEqual(absent, .missing)
+        do {
+            try await send()
+            XCTFail("A HEAD 404 authorized a repeated PUT against the old private name")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        for error in [DAVError.httpStatus(302), .missingETag, .invalidResponse] {
+            do {
+                _ = try await inspect(noGET)
+                XCTFail("Redirect, weak tag or wrong HEAD length verified a remote stage")
+            } catch let actual {
+                XCTAssertEqual(actual as? DAVError, error)
+            }
+        }
+        let wrongTag = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(originalBytes.count), "ETag": "\"changed\""])
+        for (response, error) in [(BoundedHTTPResponse(status: 412), DAVError.conflict(status: 412)), (wrongTag, .invalidResponse)] {
+            do {
+                _ = try await inspect(ScriptedDAVOriginalStream(response: response, blocks: []))
+                XCTFail("An unbound stage response verified")
+            } catch let actual {
+                XCTAssertEqual(actual as? DAVError, error)
+            }
+        }
+        let first = Data(originalBytes.prefix(DAVFileOriginalStage.blockBytes))
+        let tail = Data(originalBytes.suffix(9))
+        do {
+            _ = try await inspect(ScriptedDAVOriginalStream(response: currentStage, blocks: [first, Data(repeating: 0, count: tail.count)]))
+            XCTFail("Matching ETag and length alone verified a different original")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+        let verified = try await inspect(ScriptedDAVOriginalStream(response: currentStage, blocks: [first, tail]) { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            XCTAssertEqual(request.url, prepared.stage)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Accept-Encoding"), "identity")
+            XCTAssertNil(request.value(forHTTPHeaderField: "Range"))
+        })
+        XCTAssertEqual(verified, .verified(strongETag: tag))
+        let recoveryHead = await transport.lastRequest()
+        XCTAssertEqual(recoveryHead?.method, "HEAD")
+        XCTAssertEqual(recoveryHead?.url, prepared.stage)
+        XCTAssertEqual(try Data(contentsOf: head), sending)
+        XCTAssertEqual(sends, 1)
+        let readRequests = await transport.requestCount()
+        XCTAssertEqual(readRequests, 14)
     }
 
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
