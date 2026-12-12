@@ -12,6 +12,12 @@ internal static partial class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        if (args.Contains("--note-import-package-check", StringComparer.Ordinal))
+        {
+            Environment.ExitCode = args.Length == 2 && args[0] == "--note-import-package-check"
+                ? NoteImportPackageCheck.Run(args[1]) : 1;
+            return;
+        }
         if (args.Length != 0 && args[0] is "--phone-camera-audio-elevated" or "--phone-camera-audio-elevated-plan" or "--phone-camera-audio-preparation-probe" or "--prepare-phone-webcam-audio" or
             "--phone-camera-combined-elevated" or "--phone-camera-combined-elevated-plan")
         {
