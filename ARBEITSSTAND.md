@@ -106,9 +106,13 @@ Unbestätigte Blöcke zählen beim Wiederöffnen nicht als Fortschritt.
 Ein nachgewiesenes Präfix wird erst nach frischem HEAD und passender
 HTTP-206-Teilantwort fortgeschrieben. Ein Voll-200, anderer ETag oder
 beschädigter Präfixblock gibt den Zwischenstand nicht zum Schreiben frei.
-[99 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48912862571/job/150432413880)
-sind bestanden, darunter Fortsetzung nach einem belegten 1-MiB-Präfix,
-unveränderter Präfixblock und vollständiger SHA-256 beim erneuten Rücklesen.
+Die lesende Zielprüfung unterscheidet einen freien Namen, eine bytegleiche
+vorhandene Datei und ein belegtes Ziel. Ein Treffer erzeugt keine Rechte an
+der vorhandenen Datei. Symlinks und während der Prüfung ersetzte Dateien
+gelten nicht als Treffer.
+[101 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48914197549/job/150436935062)
+sind bestanden, darunter der Inode-Wechsel beim Lesen und die unveränderte
+vorhandene Datei nach positivem Voll-SHA-Vergleich.
 Übertragung an tatsächlichen WebDAV-Servern und Veröffentlichung im gewählten
 Ordner bleiben offen.
 
