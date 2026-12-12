@@ -1,0 +1,163 @@
+12.12.2026 Originalprotokollauszüge, Reviewcommit 1a11ed2b079d91acfa8186425678bd77f9a872c3
+Guard 48966531049: storage/windows-update success laut Job-API.
+
+--- Job 150607457540 ---
+2026-12-12T11:04:04.3076793Z Prepare all required actions
+2026-12-12T11:04:04.8356849Z   persist-credentials: false
+2026-12-12T11:04:05.1451803Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-12T11:04:15.4717666Z  * [new branch]          feat/973-macos-dav-original-download-pass -> origin/feat/973-macos-dav-original-download-pass
+2026-12-12T11:04:15.4724523Z  * [new branch]          feat/973-macos-dav-original-upload-pass -> origin/feat/973-macos-dav-original-upload-pass
+2026-12-12T11:04:15.4726213Z  * [new branch]          feat/973-macos-dav-original-upload-predecessor -> origin/feat/973-macos-dav-original-upload-predecessor
+2026-12-12T11:04:15.4765779Z  * [new branch]          review/973-macos-dav-credential-generation -> origin/review/973-macos-dav-credential-generation
+2026-12-12T11:04:15.4774313Z  * [new branch]          review/973-macos-dav-original-download-pass -> origin/review/973-macos-dav-original-download-pass
+2026-12-12T11:04:15.4781535Z  * [new branch]          review/973-macos-dav-original-upload-pass -> origin/review/973-macos-dav-original-upload-pass
+2026-12-12T11:04:15.4783316Z  * [new branch]          review/973-macos-dav-original-upload-predecessor -> origin/review/973-macos-dav-original-upload-predecessor
+2026-12-12T11:04:15.4794720Z  * [new branch]          review/973-macos-nextcloud-upload-pass -> origin/review/973-macos-nextcloud-upload-pass
+2026-12-12T11:04:15.4800064Z  * [new branch]          review/dk-frederikshavn-860-20261204 -> origin/review/dk-frederikshavn-860-20261204
+2026-12-12T11:04:15.4885224Z  * [new branch]          review/holiday-scope-mcp-protocol-860-20261201 -> origin/review/holiday-scope-mcp-protocol-860-20261201
+2026-12-12T11:04:15.4912741Z  * [new branch]          work/973-tablet-dav-upload-pass -> origin/work/973-tablet-dav-upload-pass
+2026-12-12T11:04:16.2312007Z git diff --check 96dbe373b3b8626581a44ec3187588118e222bdc HEAD -- patches/review-192-nonterminal-20261212 magnolie-organizer-windows/tests/mcp-phone-call-actors.js .github/workflows/review-192-nonterminal-20261212.yml
+2026-12-12T11:04:16.2312598Z git apply -R --check patches/review-192-nonterminal-20261212/192-call-combined-tests.patch
+2026-12-12T11:04:16.2312931Z git apply -R patches/review-192-nonterminal-20261212/192-call-combined-tests.patch
+2026-12-12T11:04:16.2313284Z git apply --check patches/review-192-nonterminal-20261212/192-call-combined-tests.patch
+2026-12-12T11:04:16.2313604Z git apply patches/review-192-nonterminal-20261212/192-call-combined-tests.patch
+2026-12-12T11:04:16.2313837Z git diff --exit-code
+2026-12-12T11:04:16.2314846Z git apply --check patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+2026-12-12T11:04:16.4716687Z 42eb77c7f8c77706b729692fc65b518d86e1180d1c54cb94e997f1a4a5b22e60  patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+2026-12-12T11:04:16.4717543Z 55156e2515a00e2379c24ca83c48ea04f25713e284feb30c24e62612e91a89f8  patches/review-192-nonterminal-20261212/192-call-combined-tests.patch
+2026-12-12T11:04:16.6365493Z       "pass": false,
+2026-12-12T11:04:16.6367089Z       "pass": false,
+2026-12-12T11:04:16.6368743Z       "pass": false,
+2026-12-12T11:04:16.6370301Z       "pass": true,
+2026-12-12T11:04:16.6371645Z       "pass": true,
+2026-12-12T11:04:16.6373639Z       "pass": true,
+2026-12-12T11:04:16.6375863Z       "pass": true,
+2026-12-12T11:04:16.6378104Z       "pass": true,
+2026-12-12T11:04:16.6379659Z       "pass": true,
+2026-12-12T11:04:16.6381084Z       "pass": true,
+2026-12-12T11:04:16.6382508Z       "pass": true,
+2026-12-12T11:04:16.6383822Z       "pass": true,
+2026-12-12T11:04:16.6385190Z       "pass": true,
+2026-12-12T11:04:16.6386910Z       "pass": true,
+2026-12-12T11:04:16.6388364Z       "pass": true,
+2026-12-12T11:04:16.6389721Z       "pass": true,
+2026-12-12T11:04:16.6391166Z       "pass": true,
+2026-12-12T11:04:16.6392707Z       "pass": true,
+2026-12-12T11:04:16.6394075Z       "pass": true,
+2026-12-12T11:04:16.6395390Z       "pass": true,
+2026-12-12T11:04:16.6396926Z       "pass": true,
+2026-12-12T11:04:16.6398272Z       "pass": true,
+2026-12-12T11:04:16.6514242Z       "pass": false,
+2026-12-12T11:04:16.6515766Z       "pass": false,
+2026-12-12T11:04:16.6517259Z       "pass": false,
+2026-12-12T11:04:16.6518614Z       "pass": true,
+2026-12-12T11:04:16.6519975Z       "pass": true,
+2026-12-12T11:04:16.6521344Z       "pass": true,
+2026-12-12T11:04:16.6522718Z       "pass": true,
+2026-12-12T11:04:16.6524283Z       "pass": true,
+2026-12-12T11:04:16.6525797Z       "pass": true,
+2026-12-12T11:04:16.6542361Z       "pass": true,
+2026-12-12T11:04:16.6543821Z       "pass": true,
+2026-12-12T11:04:16.6545504Z       "pass": true,
+2026-12-12T11:04:16.6547800Z       "pass": true,
+2026-12-12T11:04:16.6549285Z       "pass": true,
+2026-12-12T11:04:16.6550995Z       "pass": true,
+2026-12-12T11:04:16.6552403Z       "pass": true,
+2026-12-12T11:04:16.6553795Z       "pass": true,
+2026-12-12T11:04:16.6555193Z       "pass": true,
+2026-12-12T11:04:16.6556722Z       "pass": true,
+2026-12-12T11:04:16.6558099Z       "pass": true,
+2026-12-12T11:04:16.6559571Z       "pass": true,
+2026-12-12T11:04:16.6561143Z       "pass": true,
+2026-12-12T11:04:18.1576510Z   python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output "$web"
+2026-12-12T11:04:18.1576923Z   echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -
+2026-12-12T11:04:18.1993802Z magnolie-organizer/web/normative-timezones.js: OK
+2026-12-12T11:04:18.2313186Z magnolie-organizer-windows/app/web/normative-timezones.js: OK
+2026-12-12T11:04:18.2337683Z git apply --check patches/review-192-nonterminal-20261212/prior-terminal-for-ci.patch
+2026-12-12T11:04:18.2338008Z git apply patches/review-192-nonterminal-20261212/prior-terminal-for-ci.patch
+2026-12-12T11:04:18.2339131Z     MAGNOLIE_WEB="$PWD/$web" MAGNOLIE_CALL_RACE_CASE="$scenario" node magnolie-organizer-windows/tests/mcp-phone-call-actors.js >/tmp/192-progress-red.log 2>&1 || rc=$?
+2026-12-12T11:04:18.2339519Z     cat /tmp/192-progress-red.log
+2026-12-12T11:04:18.2339875Z     grep -F "MCP NONTERMINAL REGRESSION: $scenario" /tmp/192-progress-red.log
+2026-12-12T11:04:18.2340110Z     echo "192 NONTERMINAL EXACT RED $web $scenario"
+2026-12-12T11:04:18.8273708Z 192 NONTERMINAL EXACT RED magnolie-organizer/web phase_reorder
+2026-12-12T11:04:19.1809744Z 192 NONTERMINAL EXACT RED magnolie-organizer/web prepare_reorder
+2026-12-12T11:04:19.5367319Z 192 NONTERMINAL EXACT RED magnolie-organizer/web transport_reorder
+2026-12-12T11:04:19.8875303Z 192 NONTERMINAL EXACT RED magnolie-organizer-windows/app/web phase_reorder
+2026-12-12T11:04:20.2471525Z 192 NONTERMINAL EXACT RED magnolie-organizer-windows/app/web prepare_reorder
+2026-12-12T11:04:20.5995855Z 192 NONTERMINAL EXACT RED magnolie-organizer-windows/app/web transport_reorder
+2026-12-12T11:04:20.6023297Z git apply --check patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+2026-12-12T11:04:20.6023613Z git apply patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+2026-12-12T11:04:20.6023840Z git diff --check
+2026-12-12T11:04:20.6024326Z git apply -R --check patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+2026-12-12T11:04:20.6024642Z git apply -R patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+2026-12-12T11:04:20.6024961Z git apply -R --check patches/review-192-nonterminal-20261212/prior-terminal-for-ci.patch
+2026-12-12T11:04:20.6025286Z git apply -R patches/review-192-nonterminal-20261212/prior-terminal-for-ci.patch
+2026-12-12T11:04:20.6025543Z git diff --exit-code
+2026-12-12T11:04:21.1407694Z MCP CALL ACTOR PASS: success /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:21.2614371Z MCP CALL ACTOR PASS: cancel_create /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:21.3672195Z MCP CALL ACTOR PASS: cancel_start /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:21.4670820Z MCP CALL ACTOR PASS: wrong_ref /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:21.5555597Z MCP CALL ACTOR PASS: extra /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:21.6593316Z MCP CALL ACTOR PASS: book_change /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:21.7628675Z MCP CALL ACTOR PASS: draft /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:21.8607100Z MCP CALL ACTOR PASS: session_close /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:21.9519660Z MCP CALL ACTOR PASS: late_report_after_cancel /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.0462543Z MCP CALL ACTOR PASS: late_error_after_cancel /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.1330391Z MCP CALL ACTOR PASS: stale_nonterminal_after_report /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.2231424Z MCP CALL ACTOR PASS: stale_error_after_report /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.3096534Z MCP CALL ACTOR PASS: phase_reorder /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.4047702Z MCP CALL ACTOR PASS: prepare_reorder /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.4891392Z MCP CALL ACTOR PASS: transport_reorder /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.5771848Z MCP CALL ACTOR PASS: phase_forward /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.6677142Z MCP CALL ACTOR PASS: prepare_forward /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.7560693Z MCP CALL ACTOR PASS: transport_forward /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/app/web
+2026-12-12T11:04:22.8425186Z MCP CALL ACTOR PASS: success /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:22.9390163Z MCP CALL ACTOR PASS: cancel_create /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.0417932Z MCP CALL ACTOR PASS: cancel_start /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.1591093Z MCP CALL ACTOR PASS: wrong_ref /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.2555611Z MCP CALL ACTOR PASS: extra /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.3524285Z MCP CALL ACTOR PASS: book_change /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.4547427Z MCP CALL ACTOR PASS: draft /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.5578844Z MCP CALL ACTOR PASS: session_close /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.6449862Z MCP CALL ACTOR PASS: late_report_after_cancel /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.7372014Z MCP CALL ACTOR PASS: late_error_after_cancel /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.8239183Z MCP CALL ACTOR PASS: stale_nonterminal_after_report /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:23.9133723Z MCP CALL ACTOR PASS: stale_error_after_report /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:24.0049718Z MCP CALL ACTOR PASS: phase_reorder /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:24.0949784Z MCP CALL ACTOR PASS: prepare_reorder /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:24.1795224Z MCP CALL ACTOR PASS: transport_reorder /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:24.2739850Z MCP CALL ACTOR PASS: phase_forward /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:24.3607626Z MCP CALL ACTOR PASS: prepare_forward /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+2026-12-12T11:04:24.4511650Z MCP CALL ACTOR PASS: transport_forward /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/web
+
+--- Job 150592895133 ---
+2026-12-12T10:13:38.3753720Z grep -q -F 'Executed 130 tests, with 0 failures' "$log"
+2026-12-12T10:13:38.3762890Z echo 'macOS DAV initial file-book AppKit bridge linked'
+2026-12-12T10:22:55.6064090Z Build complete! (535.64s)
+2026-12-12T10:23:23.7776140Z 	 Executed 130 tests, with 0 failures (0 unexpected) in 26.549 (26.568) seconds
+2026-12-12T10:23:23.7778150Z 	 Executed 130 tests, with 0 failures (0 unexpected) in 26.549 (26.572) seconds
+2026-12-12T10:23:23.7802020Z macOS DAV initial file-book AppKit bridge linked
+
+--- Job 150599230159 ---
+2026-12-12T10:35:14.2831890Z grep -q -F 'Executed 135 tests, with 0 failures' "$log"
+2026-12-12T10:35:14.2838200Z echo 'macOS Nextcloud chunk AppKit bridge linked'
+2026-12-12T10:41:24.3824680Z Build complete! (357.78s)
+2026-12-12T10:41:52.1039240Z 	 Executed 135 tests, with 0 failures (0 unexpected) in 25.046 (25.060) seconds
+2026-12-12T10:41:52.1040930Z 	 Executed 135 tests, with 0 failures (0 unexpected) in 25.046 (25.062) seconds
+2026-12-12T10:41:52.1056990Z macOS Nextcloud chunk AppKit bridge linked
+
+--- Job 150601846679 ---
+2026-12-12T10:44:34.2501030Z grep -q -F 'Executed 136 tests, with 0 failures' "$log"
+2026-12-12T10:44:34.2505930Z echo 'macOS Nextcloud assembly AppKit bridge linked'
+2026-12-12T10:50:57.3859750Z Build complete! (368.13s)
+2026-12-12T10:51:29.9828990Z 	 Executed 136 tests, with 0 failures (0 unexpected) in 31.446 (31.462) seconds
+2026-12-12T10:51:29.9833150Z 	 Executed 136 tests, with 0 failures (0 unexpected) in 31.446 (31.465) seconds
+2026-12-12T10:51:29.9839650Z macOS Nextcloud assembly AppKit bridge linked
+
+--- Job 150604615331 ---
+2026-12-12T10:54:16.2370290Z grep -q -F 'Executed 137 tests, with 0 failures' "$log"
+2026-12-12T10:54:16.2374020Z echo 'macOS Nextcloud final AppKit bridge linked'
+2026-12-12T10:58:31.8707050Z Build complete! (246.98s)
+2026-12-12T10:58:52.6418810Z 	 Executed 137 tests, with 0 failures (0 unexpected) in 20.261 (20.271) seconds
+2026-12-12T10:58:52.6420320Z 	 Executed 137 tests, with 0 failures (0 unexpected) in 20.261 (20.273) seconds
+2026-12-12T10:58:52.6423620Z macOS Nextcloud final AppKit bridge linked

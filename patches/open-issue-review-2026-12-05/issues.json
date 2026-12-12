@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
+  "main": "96dbe373b3b8626581a44ec3187588118e222bdc",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -31,22 +31,20 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 113,
+  "open_count": 112,
   "comparison": {
-    "previous_main": "0a5fc9103a42e887802e05fc1d6f91df85167626",
-    "ahead_by": 13,
-    "changed_paths": 41,
+    "previous_main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
+    "ahead_by": 21,
+    "changed_paths": 12,
     "metadata_changed": [
       973,
-      947,
-      941,
-      258
+      192
     ],
-    "added": [
+    "added": [],
+    "removed": [
       1052
     ],
-    "removed": [],
-    "note": "REST-Seiten 1/2 vollständig abgeglichen. #941/#785/#258/#973 Originaljobs ausgewertet; #947/#1052 Ownership gelesen. Keine vollständige fachliche Einzelprüfung."
+    "note": "Zwei REST-Seiten vollständig gegen Inventar abgeglichen; Fachprüfung #192, Originalnachweise #1052/#973. Andere Einträge behalten den jeweiligen letzten fachlichen Prüfstand; keine vollständige Einzelprüfung in diesem Lauf."
   },
   "issues": [
     {
@@ -279,23 +277,26 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-11T17:54:23Z",
-      "comments": 14,
+      "updated": "2026-12-12T11:06:56Z",
+      "comments": 17,
       "priority": "P1",
-      "status": "Terminalzustands-Teilpatch vollständig geliefert und integriert geprüft; acht exakte Rotfälle, 24/24 mit Patch. Gesamtissue weiterhin relevant.",
-      "next": "Nichtterminaler Ablauf, Routing/SMS/KDE und native Abnahmen getrennt; keine Wiederholung identischer Terminaltests. Vor Folgearbeit Zuständigkeit frisch prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7629614908",
+      "status": "Weiterhin relevant, zwei Status-Teilpatches vollständig geliefert und kombiniert geprüft; nichtterminaler Snapshot-Rückfall reproduziert und behoben, Übernahme offen.",
+      "next": "Beide Produktpatches einmalig, kombinierter Testpatch statt früherer Teständerungen; Routing/SMS/KDE und physische Abnahme separat. Vor Folgearbeit Zuständigkeit/Quellstand erneut prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7650455732",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "CI 48830918344/150144808797: 8 exakte Rotfälle, 24/24 JSDOM/RPC-Szenarien mit Patch, Git-Rücknahme/Diffcheck bestanden; beide Produktblobs in main unverändert. Kontrollierte Bridge, keine echte Telefonaktion.",
-      "ownership": "Eigene Teilreservierung beendet (7629614908).",
-      "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/87f87536804d4afe7884d410c0daaff866df4ccc/patches/review-192-integrated-terminal/192-call-terminal.patch",
-      "review_date": "2026-12-11",
-      "review_main": "ddb697c79c6cb05e065d9e64a5ab7c307108ce67",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_level": "Tatsächliche Webquellen V8 16/22→22/22; CI 48966531052/150607457540 sechs exakte Rotfälle trotz Terminalpatch, 36/36 kombinierte RPC/JSDOM-Szenarien, Git-Apply/Rücknahme/Diffcheck, Zeitzonendatei-SHA. Guard 48966531049 2/2. Kein nativer Telefonlauf, kein installierter Nachweis; kein doppelter Anruf belegt.",
+      "ownership": "Eigene Teilreservierung 7650302266 beendet, Abschluss 7650455732.",
+      "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-nonterminal.patch",
+      "review_date": "2026-12-12",
+      "review_main": "96dbe373b3b8626581a44ec3187588118e222bdc",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "terminal_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/87f87536804d4afe7884d410c0daaff866df4ccc/patches/review-192-integrated-terminal/192-call-terminal.patch",
+      "test_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-combined-tests.patch",
+      "test_log": "patches/open-issue-review-2026-12-05/192-final-1052-973-20261212.log"
     },
     {
       "number": 194,
@@ -2201,17 +2202,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T09:30:33Z",
-      "comments": 195,
+      "updated": "2026-12-12T11:01:34Z",
+      "comments": 208,
       "priority": "P1",
-      "status": "Teilweise behoben; #1051/#1053 in main, serieller Upload-Pass 120/120 native Intel.",
-      "next": "Normaler Buchstart #1052, AppKit-Zyklus/Terminierung durch Codex, Nextcloud, echter Server und Paketabnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7649100291",
-      "review_level": "Originaljob 150575440554: 120/120 Intel-XCTest, keine Fehler; kontrollierte Gegenstelle. Kein eigener Lauf.",
-      "ownership": "Codex reserviert AppKit-Zyklus nach #1052.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7649178717",
+      "status": "Teilweise behoben; Codex #1056–#1060 in main. #1052 geschlossen; Nextcloud Endname/Readback 137/137 Intel.",
+      "next": "Codex bearbeitet lesende Deduplizierung und weitere Upload-Zyklus-Reste; echte Server, installierte Abnahme und andere Plattformen offen. Keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7650382700",
+      "review_level": "Originallogs 150592895133 (130/130), 150599230159 (135/135), 150601846679 (136/136), 150604615331 (137/137), AppKit-Link; überlappende Reihen, keine echte Server-/Paketprüfung.",
+      "ownership": "Aktive Codex-Teilreservierung Nextcloud-Deduplizierung.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7650370638",
       "review_date": "2026-12-12",
-      "review_main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
+      "review_main": "96dbe373b3b8626581a44ec3187588118e222bdc",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2268,22 +2269,6 @@
       "review_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "artifact_blob": "cfc383ca9ef78bc32b65fe1197ccf7c154250166"
-    },
-    {
-      "number": 1052,
-      "title": "macOS: WebDAV-Dateifreigaben nach normalem Buchstart nativ zulassen (Refs #973)",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1052",
-      "updated": "2026-12-12T09:14:20Z",
-      "comments": 1,
-      "priority": "P1",
-      "status": "Weiterhin relevant; neuer eigenständiger Teilumfang zu #973, native Buchzulassung.",
-      "next": "Codex-Erstnachweis aus Profilbytes und normalem AppKit/WKWebView-Start; keine parallele Umsetzung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1052#issuecomment-7648965919",
-      "review_level": "Issue-Metadaten und aktueller Bearbeitungsvermerk gelesen; keine vollständige eigene Quellprüfung.",
-      "ownership": "Aktiv durch Codex bearbeitet.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1052#issuecomment-7648965919",
-      "review_main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
-      "review_date": "2026-12-12"
     }
   ],
   "closed_followups": [
@@ -2964,6 +2949,28 @@
       "successor": 994,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/991#issuecomment-7622273534 | https://github.com/maik3531/Magnolie-Organizer/pull/993",
       "assessment": "Codex geschlossen; tatsächlicher Diff in main 33744c36 gelesen: nur revisions-/Webcam-Marker-neutraler Medienvergleich und Regression. Release-Reader 2/2 rot→grün laut Codex, kein eigener Test; native Abnahme #994, persönlicher Abgleich #992."
+    },
+    {
+      "previous": {
+        "number": 1052,
+        "title": "macOS: WebDAV-Dateifreigaben nach normalem Buchstart nativ zulassen (Refs #973)",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1052",
+        "updated": "2026-12-12T09:14:20Z",
+        "comments": 1,
+        "priority": "P1",
+        "status": "Weiterhin relevant; neuer eigenständiger Teilumfang zu #973, native Buchzulassung.",
+        "next": "Codex-Erstnachweis aus Profilbytes und normalem AppKit/WKWebView-Start; keine parallele Umsetzung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1052#issuecomment-7648965919",
+        "review_level": "Issue-Metadaten und aktueller Bearbeitungsvermerk gelesen; keine vollständige eigene Quellprüfung.",
+        "ownership": "Aktiv durch Codex bearbeitet.",
+        "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1052#issuecomment-7648965919",
+        "review_main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
+        "review_date": "2026-12-12"
+      },
+      "closed_at": "2026-12-12T10:25:49Z",
+      "successor": 973,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1052#issuecomment-7649911973 | https://github.com/maik3531/Magnolie-Organizer/pull/1056",
+      "assessment": "Codex geschlossen; PR #1056 gemergt 9808dffc70c534205bcf833732e82b7cedb797ce; Originaljob 150592895133 130/130 Intel-DAV und AppKit-Link gelesen. Rest #973, keine eigene Schließung oder installierte Abnahme."
     }
   ],
   "open_prs": [
