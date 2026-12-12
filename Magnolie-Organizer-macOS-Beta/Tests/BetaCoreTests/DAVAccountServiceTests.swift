@@ -2526,16 +2526,35 @@ final class DAVAccountServiceTests: XCTestCase {
         let verified = try await service.stageFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
             expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys,
             stream: ScriptedDAVOriginalStream(response: .init(status: 200), blocks: [first, last]))
-        func prepare() async throws -> DAVFileOriginalPreparation {
+        let automaticID = UUID()
+        _ = try await service.stageFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: automaticID, keys: keys,
+            stream: ScriptedDAVOriginalStream(response: .init(status: 200), blocks: [first, last]))
+        func prepare(stageID: UUID? = nil, rememberMatching: Bool = false) async throws -> DAVFileOriginalPreparation {
             try await service.prepareFileDownloadTarget(candidate, direction: .photoDownload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: stageID ?? id,
+                rememberMatching: rememberMatching, keys: keys)
         }
         let final = destination.appendingPathComponent("photo.jpg")
         try AtomicStore.write(original, to: final)
         let matched = try await prepare()
         XCTAssertEqual(matched, .matched)
+        let remembered = try await prepare(stageID: automaticID, rememberMatching: true)
+        XCTAssertEqual(remembered, .matched)
+        let stillMatched = try await prepare(stageID: automaticID)
+        XCTAssertEqual(stillMatched, .matched)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), ["photo.jpg"])
         try FileManager.default.removeItem(at: final)
+        do {
+            _ = try await prepare(stageID: automaticID)
+            XCTFail("A remembered match recreated a removed destination")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        do {
+            _ = try await service.publishFileDownloadTarget(candidate, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: automaticID, keys: keys)
+            XCTFail("A remembered match granted publication authority")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), [])
         let prepared = try await prepare()
         XCTAssertEqual(prepared, .prepared)
         let names = try FileManager.default.contentsOfDirectory(atPath: destination.path)
