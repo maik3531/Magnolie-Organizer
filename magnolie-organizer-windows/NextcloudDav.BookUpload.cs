@@ -45,6 +45,6 @@ internal sealed partial class NextcloudDavClient
         return outcomes;
     }
 
-    private static bool IsFilePassItemFailure(Exception error) => error is InvalidDataException or IOException or UnauthorizedAccessException or
+    internal static bool IsFilePassItemFailure(Exception error) => error is InvalidDataException or IOException or UnauthorizedAccessException or
         HttpRequestException or OperationCanceledException or CryptographicException or JsonException or FormatException;
 }

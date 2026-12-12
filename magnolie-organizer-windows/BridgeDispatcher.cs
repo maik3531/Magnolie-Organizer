@@ -33,7 +33,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         {
             actorBookOwner.SetReady(value);
             Volatile.Write(ref plainTextAvailable, value);
-            if (value) StartSavedDavUploads();
+            if (value) StartSavedDavOriginals();
         }
     }
     internal string? NativeActorBookSource() => actorBookOwner.Current(Path.GetFullPath(paths.Data),

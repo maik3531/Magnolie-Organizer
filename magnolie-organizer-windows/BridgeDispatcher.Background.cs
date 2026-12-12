@@ -133,7 +133,7 @@ internal sealed partial class BridgeDispatcher
     {
         await RetryRestoreRepairAsync().ConfigureAwait(false);
         if (restoreInProgress) return;
-        StartSavedDavUploads();
+        StartSavedDavOriginals();
         try { await baum.ResumeAsync().ConfigureAwait(false); }
         catch (Exception error) { if (!disposed) await ReportErrorAsync("baum_stand", error.Message); }
         try { _ = kdeConnectSms; }
@@ -198,7 +198,7 @@ internal sealed partial class BridgeDispatcher
             restoreToken = null;
         }
         _ = QueueBackground(() => telefon.ResumeAsync());
-        StartSavedDavUploads();
+        StartSavedDavOriginals();
         return "";
     }
 

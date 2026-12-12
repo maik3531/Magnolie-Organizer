@@ -1486,40 +1486,50 @@ internal static class NextcloudDavTests
         finally { root.Delete(true); }
     }
 
-    internal static async Task BookUploadScheduleAsync()
+    internal static async Task BookOriginalScheduleAsync()
     {
         var owner = new NativeBookOwnerScope();
         owner.SetReady(true);
         var book = owner.CaptureLifetime("native", true)!;
-        var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var firstFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var downloadStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var downloadFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var waitFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var passes = 0;
         var delays = 0;
-        var task = DavBookUploadSchedule.RunAsync(async token =>
+        var directions = new List<DavFileDirection>();
+        var task = DavBookOriginalSchedule.RunAsync(token =>
         {
-            if (++passes == 1)
+            passes++;
+            return DavBookOriginalSchedule.RunDirectionsAsync(async direction =>
             {
-                firstStarted.SetResult();
-                await firstFinished.Task.WaitAsync(token);
-            }
-            else owner.Invalidate();
+                directions.Add(direction);
+                if (passes == 2) owner.Invalidate();
+                if (direction == DavFileDirection.PhotoDownload)
+                {
+                    downloadStarted.SetResult();
+                    await downloadFinished.Task.WaitAsync(token);
+                }
+            }, token);
         }, book.Cancellation, async (interval, token) =>
         {
             TestAssert.That(interval == TimeSpan.FromMinutes(5) && ++delays == 1, "The scheduler changed or duplicated its retry interval.");
             waiting.SetResult();
             await waitFinished.Task.WaitAsync(token);
         });
-        await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        TestAssert.That(delays == 0 && passes == 1, "The scheduler counted time while the first pass was still active.");
-        firstFinished.SetResult();
+        await downloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        TestAssert.That(delays == 0 && passes == 1 && directions.SequenceEqual([
+            DavFileDirection.PhotoUpload, DavFileDirection.VideoUpload, DavFileDirection.PhotoDownload
+        ]), "A running download overlapped the next slot or started the retry delay.");
+        downloadFinished.SetResult();
         await waiting.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        TestAssert.That(delays == 1 && passes == 1, "The next pass started without waiting.");
+        TestAssert.That(delays == 1 && passes == 1 && directions.Count == 4 && directions[^1] == DavFileDirection.VideoDownload,
+            "The unified book pass did not finish all four slots before waiting.");
         waitFinished.SetResult();
         await TestAssert.ThrowsAsync<OperationCanceledException>(() => task.WaitAsync(TimeSpan.FromSeconds(5)),
             "The scheduler outlived its native book.");
-        TestAssert.That(delays == 1 && passes == 2, "Book cancellation allowed another timer or pass.");
+        TestAssert.That(delays == 1 && passes == 2 && directions.Count == 5 && directions[^1] == DavFileDirection.PhotoUpload,
+            "Book cancellation allowed another timer or slot.");
     }
 
     internal static async Task OpenBookDownloadAsync()
