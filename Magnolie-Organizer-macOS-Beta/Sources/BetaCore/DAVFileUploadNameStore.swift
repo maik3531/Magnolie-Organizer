@@ -19,12 +19,28 @@ internal final class DAVFileUploadNameStore {
         }
     }
 
+    internal enum DeletionPhase: String, Codable, Equatable, Sendable {
+        case attempting
+        case acknowledged
+        case absentWithoutAcknowledgement
+        case confirmed
+    }
+
+    internal struct Deletion {
+        let proof: DAVAcknowledgedFileUpload
+        let phase: DeletionPhase?
+        fileprivate let scope: String
+        fileprivate let recordID: UUID?
+    }
+
     private struct Record: Codable, Equatable {
         let format: Int
         let scope: String
         let version: Data
         let stage: UUID
         let predecessor: UUID?
+        var deletion: DeletionPhase? = nil
+        var deletionRevision: UUID? = nil
     }
 
     private struct Acknowledgement: Codable {
@@ -48,10 +64,7 @@ internal final class DAVFileUploadNameStore {
             throw DAVError.resourceScopeRejected
         }
         try selection.requireCurrentOriginal(original)
-        let scope = Self.hash([
-            "Magnolie-DAV-upload-name-v1", profile, directory.path, selection.grantID.uuidString,
-            selection.authority.direction.rawValue, String(selection.remote.count)
-        ] + selection.remote + [original.name]).map { String(format: "%02x", $0) }.joined()
+        let scope = Self.scope(profile: profile, directory: directory, selection: selection, name: original.name)
         let version = Self.hash(original.stageVersion)
         let current = try currentRecord(scope: scope)
         let account: String
@@ -72,6 +85,9 @@ internal final class DAVFileUploadNameStore {
         } else {
             if let current {
                 guard current.version == version else { throw DAVFileOriginalStageError.held }
+                if try readRecord(pendingAccount(after: current), scope: scope)?.deletion != nil {
+                    throw DAVFileOriginalStageError.held
+                }
                 return Reservation(id: current.stage, newlyReserved: false, predecessor: nil, scope: scope)
             }
             account = scope
@@ -80,7 +96,7 @@ internal final class DAVFileUploadNameStore {
 
         func readSelected() throws -> Record? {
             guard let record = try readRecord(account, scope: scope) else { return nil }
-            guard record.predecessor == predecessor?.stageID, record.version == version else {
+            guard record.predecessor == predecessor?.stageID, record.version == version, record.deletion == nil else {
                 throw DAVFileOriginalStageError.held
             }
             return record
@@ -138,7 +154,7 @@ internal final class DAVFileUploadNameStore {
         if current.stage == reservation.id, current.predecessor == predecessor.stageID { return }
         guard current.stage == predecessor.stageID, try acknowledged(stage: current.stage, scope: scope) == predecessor,
               let pending = try readRecord(pendingAccount(after: current), scope: scope), pending.stage == reservation.id,
-              pending.predecessor == current.stage else { throw DAVSyncJournalError.bindingChanged }
+              pending.predecessor == current.stage, pending.deletion == nil else { throw DAVSyncJournalError.bindingChanged }
 
         let data = try JSONEncoder().encode(pending)
         if current.predecessor == nil {
@@ -156,6 +172,88 @@ internal final class DAVFileUploadNameStore {
         guard try currentRecord(scope: scope) == pending else { throw DAVSyncJournalError.externalChange }
     }
 
+    func deletion(profile: String, directory: URL, selection: DAVFileUploadSelection, name: String) throws -> Deletion {
+        guard !profile.isEmpty, directory.isFileURL, selection.authority.direction.isUpload else { throw DAVError.resourceScopeRejected }
+        let scope = Self.scope(profile: profile, directory: directory, selection: selection, name: name)
+        guard let current = try currentRecord(scope: scope),
+              let proof = try acknowledged(stage: current.stage, scope: scope), let witness = proof.localOriginal,
+              witness.grantID == selection.grantID, OpaqueUTF8Identity(witness.name) == OpaqueUTF8Identity(name) else {
+            throw DAVFileOriginalStageError.held
+        }
+        let pending = try deletionRecord(after: current)
+        return Deletion(proof: proof, phase: pending?.deletion, scope: scope, recordID: pending?.stage)
+    }
+
+    func beginDeletion(_ deletion: Deletion) throws -> (operation: Deletion, newlyStarted: Bool) {
+        let current = try deletionCurrent(deletion)
+        if let saved = try deletionRecord(after: current) {
+            return (Deletion(proof: deletion.proof, phase: saved.deletion, scope: deletion.scope, recordID: saved.stage), false)
+        }
+        guard deletion.phase == nil else { throw DAVSyncJournalError.externalChange }
+
+        let id = UUID()
+        let record = Record(format: 1, scope: deletion.scope, version: current.version, stage: id, predecessor: current.stage,
+                            deletion: .attempting, deletionRevision: id)
+        let status = try addValue(try JSONEncoder().encode(record), account: pendingAccount(after: current),
+            label: "Magnolie Organizer WebDAV deletion attempt", revision: id)
+        let readBackCurrent = try deletionCurrent(deletion)
+        guard let saved = try deletionRecord(after: readBackCurrent),
+              status == errSecDuplicateItem || saved == record else { throw DAVSyncJournalError.externalChange }
+        return (Deletion(proof: deletion.proof, phase: saved.deletion, scope: deletion.scope, recordID: saved.stage), status == errSecSuccess)
+    }
+
+    func acknowledgeDeletion(_ deletion: Deletion) throws -> Deletion {
+        guard deletion.phase == .attempting else { throw DAVSyncJournalError.invalidTransition }
+        return try moveDeletion(deletion, to: .acknowledged)
+    }
+
+    func observeDeletionAbsence(_ deletion: Deletion) throws -> Deletion {
+        switch deletion.phase {
+        case .attempting: return try moveDeletion(deletion, to: .absentWithoutAcknowledgement)
+        case .acknowledged: return try moveDeletion(deletion, to: .confirmed)
+        case .confirmed, .absentWithoutAcknowledgement:
+            let current = try deletionCurrent(deletion)
+            guard let saved = try deletionRecord(after: current), saved.stage == deletion.recordID,
+                  saved.deletion == deletion.phase else { throw DAVSyncJournalError.externalChange }
+            return deletion
+        case nil: throw DAVSyncJournalError.invalidTransition
+        }
+    }
+
+    private func deletionCurrent(_ deletion: Deletion) throws -> Record {
+        guard let current = try currentRecord(scope: deletion.scope), current.stage == deletion.proof.stageID,
+              try acknowledged(stage: current.stage, scope: current.scope) == deletion.proof else {
+            throw DAVSyncJournalError.bindingChanged
+        }
+        return current
+    }
+
+    private func deletionRecord(after current: Record) throws -> Record? {
+        guard let record = try readRecord(pendingAccount(after: current), scope: current.scope) else { return nil }
+        guard record.deletion != nil, record.predecessor == current.stage, record.version == current.version else {
+            throw DAVFileOriginalStageError.held
+        }
+        return record
+    }
+
+    private func moveDeletion(_ deletion: Deletion, to phase: DeletionPhase) throws -> Deletion {
+        let current = try deletionCurrent(deletion)
+        guard var record = try deletionRecord(after: current), record.stage == deletion.recordID,
+              record.deletion == deletion.phase, let revision = record.deletionRevision else { throw DAVSyncJournalError.externalChange }
+        let next = UUID()
+        record.deletion = phase
+        record.deletionRevision = next
+        var lookup = query(pendingAccount(after: current))
+        lookup[kSecAttrGeneric as String] = Data(revision.uuidString.utf8)
+        let attributes: [String: Any] = [kSecValueData as String: try JSONEncoder().encode(record),
+                                        kSecAttrGeneric as String: Data(next.uuidString.utf8)]
+        let status = operations.update(lookup, attributes: attributes)
+        if status == errSecItemNotFound { throw DAVSyncJournalError.externalChange }
+        guard status == errSecSuccess else { throw DAVSyncJournalError.keychain(status) }
+        guard try deletionRecord(after: deletionCurrent(deletion)) == record else { throw DAVSyncJournalError.externalChange }
+        return Deletion(proof: deletion.proof, phase: phase, scope: deletion.scope, recordID: record.stage)
+    }
+
     private func pendingAccount(after current: Record) -> String {
         // Keep the first pending record written by older sources readable.
         let base = "pending.\(current.scope)"
@@ -165,22 +263,26 @@ internal final class DAVFileUploadNameStore {
 
     private func currentRecord(scope: String) throws -> Record? {
         if let promoted = try readRecord("current.\(scope)", scope: scope) {
-            guard promoted.predecessor != nil, try acknowledged(stage: promoted.stage, scope: scope) != nil else {
+            guard promoted.predecessor != nil, promoted.deletion == nil, try acknowledged(stage: promoted.stage, scope: scope) != nil else {
                 throw DAVSyncJournalError.corrupt
             }
             return promoted
         }
         let initial = try readRecord(scope, scope: scope)
-        guard initial?.predecessor == nil else { throw DAVSyncJournalError.corrupt }
+        guard initial?.predecessor == nil, initial?.deletion == nil else { throw DAVSyncJournalError.corrupt }
         return initial
     }
 
     private func readRecord(_ account: String, scope: String) throws -> Record? {
         guard let data = try readValue(account, limit: 512) else { return nil }
         guard let record = try? JSONDecoder().decode(Record.self, from: data),
-              record.format == 1, record.scope == scope, record.version.count == 32 else { throw DAVSyncJournalError.corrupt }
+              record.format == 1, record.scope == scope, record.version.count == 32,
+              (record.deletion == nil) == (record.deletionRevision == nil),
+              record.deletion == nil || record.predecessor != nil else { throw DAVSyncJournalError.corrupt }
         if record.predecessor != nil {
-            guard try readValue(account, limit: 512, revision: record.stage) == data else { throw DAVSyncJournalError.externalChange }
+            guard try readValue(account, limit: 512, revision: record.deletionRevision ?? record.stage) == data else {
+                throw DAVSyncJournalError.externalChange
+            }
         }
         return record
     }
@@ -225,5 +327,11 @@ internal final class DAVFileUploadNameStore {
 
     private static func hash(_ fields: [String]) -> Data {
         Data(SHA256.hash(data: OpaqueUTF8Identity(parts: fields).bytes))
+    }
+
+    private static func scope(profile: String, directory: URL, selection: DAVFileUploadSelection, name: String) -> String {
+        hash(["Magnolie-DAV-upload-name-v1", profile, directory.path, selection.grantID.uuidString,
+              selection.authority.direction.rawValue, String(selection.remote.count)] + selection.remote + [name])
+            .map { String(format: "%02x", $0) }.joined()
     }
 }

@@ -220,6 +220,13 @@ am ursprünglichen Namen verhindert den Abwesenheitsnachweis. Alte
 MOVE-Belege erhalten nachträglich keinen lokalen Dateizeugen. Alle 115
 Intel-XCTest-Fälle sind bestanden.
 
+Das [Löschjournal im nativen Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48941973263/job/150528851182)
+reserviert einen Versuch exklusiv gegenüber einem ausstehenden Update.
+Eine Wiederöffnung erlaubt keinen zweiten Versuch. Eine bestätigte
+Antwort mit anschließender Abwesenheit und eine unbekannte Antwort mit
+beobachteter Abwesenheit bleiben getrennt. Alle 115 Intel-XCTest-Fälle
+sind bestanden; die Anbindung des HTTP-DELETE folgt separat.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
