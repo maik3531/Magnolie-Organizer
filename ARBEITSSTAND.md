@@ -28,9 +28,17 @@ Im kompakten Querformat teilen sich Reiter, Doppelseite und Fußaktionen
 den verfügbaren Platz. Die Fußaktionen waren bei 860×470, 932×520 und
 1100×600 CSS-Pixeln vollständig sichtbar. Einzeilige Einstellungsreiter
 und die Zeichenwerkzeuge sind seitlich scrollbar, ohne die Auswahl zu
-ändern. Bei sehr wenig Platz während der Eingabe hat das vorhandene
-Textfeld Vorrang. Die native Abnahme der Gesten und der Android-Tastatur
-ist davon getrennt.
+ändern. Im Android-Emulator wurden beide Wischrichtungen sowie die Eingabe
+mit der Systemtastatur und der Erhalt von Editor, Fokus und Schreibposition
+bestätigt.
+
+Das Buchsymbol rechts unten wechselt zwischen Normal- und Kompaktansicht;
+seine Sichtbarkeit lässt sich unter „Allgemein“ für das Tablet einstellen.
+Im Hochformat zeigt das Buch eine Seite unter den beschrifteten Reitern.
+Die andere Seite ist durch seitliches Wischen oder eine Pfeiltaste erreichbar.
+Bei geringer Höhe rollen die Monate im Jahresplaner, statt sich zu überlagern.
+Der Umschalter und das Blättern im Hochformat wurden in fünf Fenstergrößen
+mit Host-WebKit geprüft. Die ergänzende native Abnahme steht aus.
 
 ## Mac- und Tablet-Oberfläche (#1137–#1144)
 
