@@ -7,6 +7,10 @@ internal struct DAVFileNamedUploadStage: Equatable, Sendable {
     let receipt: DAVFileOriginalRead
 }
 
+internal enum DAVFileUploadMode: Equatable {
+    case newName, replace, recreate
+}
+
 internal final class DAVFileUploadNameStore {
     internal struct Reservation {
         let id: UUID
@@ -41,6 +45,7 @@ internal final class DAVFileUploadNameStore {
         let predecessor: UUID?
         var deletion: DeletionPhase? = nil
         var deletionRevision: UUID? = nil
+        var recreated: Bool? = nil
     }
 
     private struct Acknowledgement: Codable {
@@ -59,7 +64,7 @@ internal final class DAVFileUploadNameStore {
     }
 
     func reservation(profile: String, directory: URL, selection: DAVFileUploadSelection, original: DAVFileUploadOriginal,
-                     allowCreate: Bool, forReplacement: Bool = false) throws -> Reservation {
+                     allowCreate: Bool, mode: DAVFileUploadMode = .newName) throws -> Reservation {
         guard !profile.isEmpty, directory.isFileURL, selection.authority.direction.isUpload else {
             throw DAVError.resourceScopeRejected
         }
@@ -69,18 +74,24 @@ internal final class DAVFileUploadNameStore {
         let current = try currentRecord(scope: scope)
         let account: String
         let predecessor: DAVAcknowledgedFileUpload?
-        if forReplacement {
+        let recreating = mode == .recreate
+        if mode != .newName {
             guard let current else { throw DAVFileOriginalStageError.held }
-            if current.version == version {
+            let removal = try (recreating ? deletionRecord(after: current) : nil)
+            if let removal, removal.deletion != .confirmed { throw DAVFileOriginalStageError.held }
+            let recreationAllowed = removal?.deletion == .confirmed
+            if current.version == version, !recreationAllowed {
+                guard (current.recreated == true) == recreating else { throw DAVFileOriginalStageError.held }
                 guard let previousID = current.predecessor, let previous = try acknowledged(stage: previousID, scope: scope) else {
                     throw DAVFileOriginalStageError.held
                 }
                 return Reservation(id: current.stage, newlyReserved: false, predecessor: previous, scope: scope)
             }
+            if recreating, !recreationAllowed { throw DAVFileOriginalStageError.held }
             guard let proof = try acknowledged(stage: current.stage, scope: scope) else {
                 throw DAVFileOriginalStageError.held
             }
-            account = pendingAccount(after: current)
+            account = pendingAccount(after: current, recreating: recreating)
             predecessor = proof
         } else {
             if let current {
@@ -96,7 +107,8 @@ internal final class DAVFileUploadNameStore {
 
         func readSelected() throws -> Record? {
             guard let record = try readRecord(account, scope: scope) else { return nil }
-            guard record.predecessor == predecessor?.stageID, record.version == version, record.deletion == nil else {
+            guard record.predecessor == predecessor?.stageID, record.version == version, record.deletion == nil,
+                  (record.recreated == true) == recreating else {
                 throw DAVFileOriginalStageError.held
             }
             return record
@@ -105,17 +117,18 @@ internal final class DAVFileUploadNameStore {
             return Reservation(id: record.stage, newlyReserved: false, predecessor: predecessor, scope: scope)
         }
         guard allowCreate else { throw DAVFileOriginalStageError.held }
-        if !forReplacement, try readRecord("pending.\(scope)", scope: scope) != nil {
+        if mode == .newName, try readRecord("pending.\(scope)", scope: scope) != nil {
             throw DAVFileOriginalStageError.held
         }
 
-        let proposed = Record(format: 1, scope: scope, version: version, stage: UUID(), predecessor: predecessor?.stageID)
+        let proposed = Record(format: 1, scope: scope, version: version, stage: UUID(), predecessor: predecessor?.stageID,
+                              recreated: recreating ? true : nil)
         let status = try addValue(try JSONEncoder().encode(proposed), account: account,
-            label: "Magnolie Organizer WebDAV original upload", revision: forReplacement ? proposed.stage : nil)
+            label: "Magnolie Organizer WebDAV original upload", revision: mode == .newName ? nil : proposed.stage)
         guard let persisted = try readSelected(), status == errSecDuplicateItem || persisted.stage == proposed.stage else {
             throw DAVSyncJournalError.externalChange
         }
-        if forReplacement {
+        if mode != .newName {
             guard try currentRecord(scope: scope) == current else { throw DAVSyncJournalError.externalChange }
         }
         // Only the writer that created the binding can initialize the stage.
@@ -143,18 +156,23 @@ internal final class DAVFileUploadNameStore {
         try acknowledged(stage: reservation.id, scope: reservation.scope)
     }
 
-    func promoteAcknowledgedReplacement(_ proof: DAVAcknowledgedFileUpload, matching reservation: Reservation) throws {
+    func promoteAcknowledgedUpload(_ proof: DAVAcknowledgedFileUpload, matching reservation: Reservation, mode: DAVFileUploadMode) throws {
         let scope = reservation.scope
         let account = "current.\(scope)"
-        guard let predecessor = reservation.predecessor, proof.stageID == reservation.id,
+        let recreating = mode == .recreate
+        guard mode != .newName, let predecessor = reservation.predecessor, proof.stageID == reservation.id,
               OpaqueUTF8Identity(predecessor.finalURL) == OpaqueUTF8Identity(proof.finalURL),
               try acknowledged(matching: reservation) == proof,
               let current = try currentRecord(scope: scope) else { throw DAVSyncJournalError.bindingChanged }
 
-        if current.stage == reservation.id, current.predecessor == predecessor.stageID { return }
+        if current.stage == reservation.id, current.predecessor == predecessor.stageID, (current.recreated == true) == recreating { return }
+        if recreating {
+            guard try deletionRecord(after: current)?.deletion == .confirmed else { throw DAVSyncJournalError.bindingChanged }
+        }
         guard current.stage == predecessor.stageID, try acknowledged(stage: current.stage, scope: scope) == predecessor,
-              let pending = try readRecord(pendingAccount(after: current), scope: scope), pending.stage == reservation.id,
-              pending.predecessor == current.stage, pending.deletion == nil else { throw DAVSyncJournalError.bindingChanged }
+              let pending = try readRecord(pendingAccount(after: current, recreating: recreating), scope: scope), pending.stage == reservation.id,
+              pending.predecessor == current.stage, pending.deletion == nil,
+              (pending.recreated == true) == recreating else { throw DAVSyncJournalError.bindingChanged }
 
         let data = try JSONEncoder().encode(pending)
         if current.predecessor == nil {
@@ -254,7 +272,10 @@ internal final class DAVFileUploadNameStore {
         return Deletion(proof: deletion.proof, phase: phase, scope: deletion.scope, recordID: record.stage)
     }
 
-    private func pendingAccount(after current: Record) -> String {
+    private func pendingAccount(after current: Record, recreating: Bool = false) -> String {
+        // A confirmed deletion stays in the old slot; recreation never
+        // clears its evidence or reuses its private upload identifier.
+        if recreating { return "recreate.\(current.scope).\(current.stage.uuidString)" }
         // Keep the first pending record written by older sources readable.
         let base = "pending.\(current.scope)"
         guard current.predecessor != nil else { return base }
@@ -278,7 +299,10 @@ internal final class DAVFileUploadNameStore {
         guard let record = try? JSONDecoder().decode(Record.self, from: data),
               record.format == 1, record.scope == scope, record.version.count == 32,
               (record.deletion == nil) == (record.deletionRevision == nil),
-              record.deletion == nil || record.predecessor != nil else { throw DAVSyncJournalError.corrupt }
+              record.deletion == nil || record.predecessor != nil,
+              record.recreated != true || (record.predecessor != nil && record.deletion == nil) else {
+            throw DAVSyncJournalError.corrupt
+        }
         if record.predecessor != nil {
             guard try readValue(account, limit: 512, revision: record.deletionRevision ?? record.stage) == data else {
                 throw DAVSyncJournalError.externalChange

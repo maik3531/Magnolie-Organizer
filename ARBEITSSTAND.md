@@ -231,9 +231,15 @@ prüft Freigabe, vollständige lokale Abwesenheit und den aktuellen
 Voll-SHA-Beleg, bevor es genau einen DELETE mit `If-Match` sendet. Der
 Testtransport bestätigte `204` und den getrennten `HEAD 404`. Bei verlorener
 Antwort wurde nur der Endname geprüft und keine Löschung als quittiert
-gewertet. Alle 116 Intel-XCTest-Fälle sind bestanden. Ein echter Serverlauf,
-die erneute Anlage, die Bedienoberfläche und die installierte Abnahme
-bleiben offen.
+gewertet.
+
+Die [erneute Anlage im nativen Intel-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48943794205/job/150534733642)
+benötigt eine bestätigte eigene Löschung und einen freien Endnamen.
+Sie verwendet eine frische Kennung und `Overwrite: F`. Nach verlorener
+Löschantwort wird keine neue Stage angelegt, und ein alter Löschauftrag
+greift nicht auf die neue Version über. Alle 116 Intel-XCTest-Fälle
+sind bestanden. Echter Serverlauf, Bedienoberfläche und installierte
+Abnahme bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
