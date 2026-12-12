@@ -2184,9 +2184,9 @@
       "updated": "2026-12-12T15:57:04Z",
       "comments": 246,
       "priority": "P1",
-      "status": "Weitere Windows-Teilbelege laut Codex-Fachkommentaren: #1103–#1105 geschlossen; #1116 Buchworker, #1117 generischer HEAD404-Wiederanlauf. #1118 reservierte Apache/TLS-Abnahme; kein eigener Produktfix.",
-      "next": "Codex-Reservierung #1118 beachten; öffentliche Integration und installierte Plattformabnahmen separat prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7654990458",
+      "status": "Weitere Windows-Teilbelege laut Codex-Fachkommentaren: #1103–#1105 geschlossen; #1116 Buchworker, #1117 generischer HEAD404-Wiederanlauf; #1118 Apache/TLS abgeschlossen laut Fachbericht. #1119 Standardintegrationsvergleich durch Codex reserviert.",
+      "next": "#1119 nicht doppeln; öffentliche Integration und installierte Plattformabnahmen separat prüfen. #1102 starker echter MOVE-ACK offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1118#issuecomment-7655040389",
       "review_level": "Fachkommentare frisch gelesen; keine unabhängige neue Windows-Laufzeitprüfung",
       "ownership": "aktive Codex-Teilaufgaben, keine konkurrierende Arbeit",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7650370638",
@@ -2468,11 +2468,11 @@
       "updated": "2026-12-12T15:57:47Z",
       "comments": 1,
       "priority": "P1",
-      "status": "Neuer unabhängiger Metadatenstand; Fachprüfung noch offen.",
-      "next": "Issue-Text, Kommentare, Quellstand und Reservierung vollständig abgleichen.",
+      "status": "Aktiv durch Codex reserviert: Standardintegration des geprüften Windows-DAV-Gesamtstands, Quellenvergleich und gezielte GUI-Kontenprobe.",
+      "next": "Codex-Reservierung respektieren; vorhandenen #1006 und #161 nicht überschreiben. Öffentliche Integration, installierte Abnahme und Freigabe separat.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1119#issuecomment-7655061798",
-      "review_level": "neuer Metadaten-/Kommentarabgleich, keine vollständige Einzelprüfung",
-      "ownership": "vor eigener Arbeit frisch prüfen"
+      "review_level": "Issue-Text und Reservierung frisch gelesen; keine eigene Quell-/Laufzeitprüfung",
+      "ownership": "Codex aktiv laut Kommentar 7655061798"
     }
   ],
   "closed_followups": [
