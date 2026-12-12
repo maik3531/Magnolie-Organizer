@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "5def7068d6cbe8874a70df7ae5a9a590645841fa",
+  "main": "26db69f9a18541d45d6404660b795bd76f817fa0",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -95,23 +95,24 @@
       991
     ],
     "latest_main_delta": {
-      "from": "2e673c7cb663b0c5ebbf45c32e08b75990761732",
-      "to": "5def7068d6cbe8874a70df7ae5a9a590645841fa",
-      "commits": 11,
+      "from": "5def7068d6cbe8874a70df7ae5a9a590645841fa",
+      "to": "26db69f9a18541d45d6404660b795bd76f817fa0",
+      "commits": 19,
       "metadata_changed": [
-        947,
+        258,
         973
       ],
       "new_open_issues": [],
       "removed_open_issues": [],
       "merged_prs": [
-        1013,
-        1014,
-        1015
+        1016,
+        1017,
+        1018,
+        1019,
+        1020,
+        1021
       ],
-      "new_open_prs": [
-        1016
-      ]
+      "new_open_prs": []
     }
   },
   "issues": [
@@ -432,23 +433,26 @@
       "number": 258,
       "title": "Zeitzonenmanagement: IANA/iCalendar-konforme Technik mit einfacher seniorengerechter Oberfläche",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/258",
-      "updated": "2026-12-06T23:32:32Z",
-      "comments": 14,
+      "updated": "2026-12-12T02:04:01Z",
+      "comments": 18,
       "priority": "P1",
-      "status": "Teilweise behoben (Desktop-UX/Handbuch/Setupanzeige bereits übernommen); macOS-Zonenwechsel ohne Zeitanker im Host reproduziert; Teilpatch geliefert, native Abnahme offen",
-      "next": "Mac-Projektor/echte SaveACK/WKWebView, Wiederöffnung und ICS mit unverankertem Termin/Aufgabe, UTC/TZID/DATE/floating/Serien sowie erneuter Klick vor Regional-ACK; Tablet-Management/Regionalpfad und bewusste Auswahl im Assistenten getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/258#issuecomment-7467096094",
+      "status": "Mac-Teilpatch kumulativ geliefert, integrierte Projektion geprüft; alter Ankerpatch fachlich unvollständig (doppelter Regionalauftrag). Weitere Plattform-/native Nachweise offen.",
+      "next": "Nur kumulativen Patch übernehmen; WKWebView/Swift, reale Antwortkorrelation/ausbleibende Antwort, Wiederöffnung und ICS, installierte Mac-Pakete und Tablet-/weitere #258-Pfade separat prüfen; keine Wiederholung der unveränderten Hosttests.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/258#issuecomment-7641928327",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein separater Übernahmepatch; bestehende Zeittechnik nicht nochmals ersetzen.",
         "remaining": "Einfache automatische Normalansicht, standardmäßig geschlossene Sonderregeln, 20 Sprachfassungen und native Bedienprüfung."
       },
-      "review_level": "10/20→20/20 je Pin, tatsächliche V8-Handler-/Anker-/ACK-Methoden mit Doubles; textuelle Hunk-Vorwärts-/Rückwärtsprüfung; kein natives Ergebnis",
-      "ownership": "eigener Teilpatch übergeben; keine aktive eigene Reservierung; Codex vor Weiterarbeit neu lesen",
-      "review_date": "2026-12-07",
-      "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "review_level": "10/20→20/20 je Pin, tatsächliche V8-Handler-/Anker-/ACK-Methoden mit Doubles; textuelle Hunk-Vorwärts-/Rückwärtsprüfung; kein natives Ergebnis | 12.12.2026: Drei reproduzierbare Vollprojektionen, tatsächliche serialisierte Termin-/Aufgabenanker, UTC, Regional-ACK-Reihenfolge; alter Patch zwei Aufträge, kumulativ einer; positive/negative native Antwort (synthetisch), Savefehler, 86 Hostchecks; Git apply/check/reverse/diff und zwei Guards grün. Keine WKWebView-/Swift-/Paketabnahme.",
+      "ownership": "Eigene Teilreservierung beendet (Fachabschluss); vor Folgearbeit neu lesen.",
+      "review_date": "2026-12-12",
+      "review_main": "26db69f9a18541d45d6404660b795bd76f817fa0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/ffc7edcc925e7dc5b64bcec4e77db27f59fd72cd/patches/open-issue-review-2026-12-05/258-mac-zone-anchor.patch"
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/21aacd4d489ad88e775a2e9f4fb265db79602a83/patches/review-258-integrated-20261212/258-mac-zone-cumulative.patch",
+      "patch_sha256": "fc646baf8eba96c6a889a58963ac55328b626e5678e84df8f4e8597ec2b8944b",
+      "patch_basis": "23f4715018ffe0a40c43549b0fb1a45f84591373",
+      "patch_source_blob": "ebb7007e8128daf2597ed5570b55ea823ee1f620"
     },
     {
       "number": 272,
@@ -2259,17 +2263,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T00:53:57Z",
-      "comments": 118,
+      "updated": "2026-12-12T01:57:17Z",
+      "comments": 128,
       "priority": "P1",
-      "status": "Teilweise übernommen: Mac Keychain-Freigaben, AppKit-Auswahlbrücke und lesender Downloadkatalog in main (#1013–#1015); PR #1016 HEAD-Nachweis offen; Original-Intel-XCTest 53/53, 89/89, 92/92 (letzteres PR, nicht main).",
-      "next": "Codex HEAD-Reservierung respektieren; lokale Präfix-/GET-/SHA256-/Veröffentlichungsnachweise sowie ARM, native Windows und installierte Abnahmen offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7640324718",
-      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt. | 28 Commits/26 Dateidiffs auf main gelesen; 50 JVM und zwei TLS-Server, 33 JVM für Scheduler laut Codex, kein eigener Lauf. | 15 neue Codex-Kommentare gelesen; private Testmeldungen, keine eigene Ausführung oder neue main-Übernahme. | PR #1004/#1005 merged, #1006 open; 28-Commit-Delta mit Tablet-Transport/Journal/Pass und Tests identifiziert. Windows-Folgeprüfung laut Codex wegen aktiver CI noch nicht gestartet. Kein eigener Lauf. | Codex-Berichte 7637473266–7637680723 gelesen; keine eigene Ausführung oder öffentliche Übernahme behauptet. | 12.12.2026: 8 neue main-Commits, 5 Dateipfade; PR #1011/#1012 tatsächliche Diffs und Originaljobs 150364732204 (23/23) und 150384179537 (26/26) gelesen; gesteuerter Auswahlcallback, echte Darwin-Dateisystemprüfung, synthetischer HTTP-Transport. Kein eigener Test. | 11 Commits/19 Pfade im main-Delta identifiziert; Original-Inteljobs 150405500431 (53), 150410587561 (89), 150415701243 (92) mit 0 Fehlern gelesen; kein eigener Lauf. #1016 noch offen.",
-      "ownership": "Codex aktiv: bedingtes HEAD / Downloadfortsetzung.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7640327569",
+      "status": "Teilweise übernommen: Mac #1016–#1021 (bedingtes HEAD, Transport, dauerhafte Präfixprüfung, temporäre Zielvorbereitung). Codex aktiv: atomare Endveröffentlichung. Native Paket-/Live-TLS-Abnahme offen.",
+      "next": "Codex-Reservierung Endveröffentlichung respektieren. ARM, nativer Windows-/Linux-/Paketnachweis und reale TLS-Server offen; weitere Fachberichte und CI prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7641804765",
+      "review_level": "Tatsächlicher main-Diff fe8c30f7/72b6e9f6 gelesen: genaue 207-Collection, Origin/Pfad/Revision; Codex-Kontotests nicht selbst ausgeführt. | Regulärer Archivbericht 602/602 CoreTests, Web 155/157 wegen #161 laut Codex; kein eigener Test. | #995 Quell-Diff gelesen: genaue 207-Collection, keine Redirects, Revisionskontrolle, Swift-Testquellen. 21/21 laut Codex, kein eigener Lauf. | #997 tatsächlichen Merge-Dateidiff gelesen; 28 DAV/TLS und 5 Journalproben laut Codex privat, nicht selbst ausgeführt. | 28 Commits/26 Dateidiffs auf main gelesen; 50 JVM und zwei TLS-Server, 33 JVM für Scheduler laut Codex, kein eigener Lauf. | 15 neue Codex-Kommentare gelesen; private Testmeldungen, keine eigene Ausführung oder neue main-Übernahme. | PR #1004/#1005 merged, #1006 open; 28-Commit-Delta mit Tablet-Transport/Journal/Pass und Tests identifiziert. Windows-Folgeprüfung laut Codex wegen aktiver CI noch nicht gestartet. Kein eigener Lauf. | Codex-Berichte 7637473266–7637680723 gelesen; keine eigene Ausführung oder öffentliche Übernahme behauptet. | 12.12.2026: 8 neue main-Commits, 5 Dateipfade; PR #1011/#1012 tatsächliche Diffs und Originaljobs 150364732204 (23/23) und 150384179537 (26/26) gelesen; gesteuerter Auswahlcallback, echte Darwin-Dateisystemprüfung, synthetischer HTTP-Transport. Kein eigener Test. | 11 Commits/19 Pfade im main-Delta identifiziert; Original-Inteljobs 150405500431 (53), 150410587561 (89), 150415701243 (92) mit 0 Fehlern gelesen; kein eigener Lauf. #1016 noch offen. | 19 Commits/11 Pfade seit letzter main-Basis; #1016–#1021 in main. Original-Inteljobs 150427952552 (98/98), 150432413880 (99/99), 150436935062 (101/101), 150440580027 (103/103) gelesen; überlappende Suites, kein eigener Lauf. #1017 96/96 laut Codex-Fachbericht.",
+      "ownership": "Codex aktiv: atomare Endveröffentlichung, keine parallele Implementierung.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7641792468",
       "review_date": "2026-12-12",
-      "review_main": "5def7068d6cbe8874a70df7ae5a9a590645841fa",
+      "review_main": "26db69f9a18541d45d6404660b795bd76f817fa0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {

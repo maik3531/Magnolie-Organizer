@@ -1,0 +1,51 @@
+Originaljob 150443512998 (alter Ankerpatch)
+2026-12-12T01:57:48.1294628Z test "$(git hash-object Magnolie-Organizer-macOS-Beta/tools/project_ui.py)" = 'ebb7007e8128daf2597ed5570b55ea823ee1f620'
+2026-12-12T01:57:48.1295341Z test "$(git hash-object patches/review-258-integrated-20261212/258-mac-zone-anchor.patch)" = '9839ccef76c25c5f92b6182ef72ed36742d37b85'
+2026-12-12T01:57:48.1295927Z git apply --check patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+2026-12-12T01:57:59.3869343Z git apply patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+2026-12-12T01:57:59.3869704Z git diff --check
+2026-12-12T01:57:59.3870049Z git apply --reverse --check patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+2026-12-12T01:57:59.3872111Z git apply --reverse patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+2026-12-12T01:57:59.3872500Z git diff --exit-code -- "$p/tools/project_ui.py"
+2026-12-12T01:57:59.6963092Z Recorded explicit macOS Beta source freeze; no UI or app built.
+2026-12-12T01:58:02.2637985Z Generated frozen macOS Beta UI. Native build/testing still required.
+2026-12-12T01:58:05.2594011Z Frozen macOS Beta projection verified; this is not native validation.
+2026-12-12T01:58:05.9909664Z before: local event + due task durable anchors, explicit UTC, ACK ordering: expected behavior confirmed
+2026-12-12T01:58:06.5729209Z Recorded explicit macOS Beta source freeze; no UI or app built.
+2026-12-12T01:58:09.4053519Z Generated frozen macOS Beta UI. Native build/testing still required.
+2026-12-12T01:58:12.3421503Z Frozen macOS Beta projection verified; this is not native validation.
+2026-12-12T01:58:13.0924142Z after: local event + due task durable anchors, explicit UTC, ACK ordering: expected behavior confirmed
+2026-12-12T01:58:13.1600704Z pre-regional-ACK second-click diagnostic: ["Asia/Tokyo","UTC"]
+2026-12-12T01:58:14.4668013Z macOS Beta recovery/regional/keyboard: 86 host checks. Fake native transport, NOT WKWebView validation.
+
+Originaljob 150444826759 (kumulativer Patch)
+2026-12-12T02:01:30.3384739Z test "$(git hash-object Magnolie-Organizer-macOS-Beta/tools/project_ui.py)" = 'ebb7007e8128daf2597ed5570b55ea823ee1f620'
+2026-12-12T02:01:30.3385264Z test "$(git hash-object patches/review-258-integrated-20261212/258-mac-zone-anchor.patch)" = '9839ccef76c25c5f92b6182ef72ed36742d37b85'
+2026-12-12T02:01:30.3385710Z git apply --check patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+2026-12-12T02:01:30.3386066Z git apply --check patches/review-258-integrated-20261212/258-mac-zone-cumulative.patch
+2026-12-12T02:01:45.4905397Z git apply patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+2026-12-12T02:01:45.4905687Z git diff --check
+2026-12-12T02:01:45.4905958Z git apply --reverse --check patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+2026-12-12T02:01:45.4907295Z git apply --reverse patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+2026-12-12T02:01:45.4907591Z git diff --exit-code -- "$p/tools/project_ui.py"
+2026-12-12T02:01:45.4907874Z git apply patches/review-258-integrated-20261212/258-mac-zone-cumulative.patch
+2026-12-12T02:01:45.4908124Z git diff --check
+2026-12-12T02:01:45.4908394Z git apply --reverse --check patches/review-258-integrated-20261212/258-mac-zone-cumulative.patch
+2026-12-12T02:01:45.4909955Z git apply --reverse patches/review-258-integrated-20261212/258-mac-zone-cumulative.patch
+2026-12-12T02:01:45.4910256Z git diff --exit-code -- "$p/tools/project_ui.py"
+2026-12-12T02:01:45.7635827Z Recorded explicit macOS Beta source freeze; no UI or app built.
+2026-12-12T02:01:48.0352218Z Generated frozen macOS Beta UI. Native build/testing still required.
+2026-12-12T02:01:50.5835184Z Frozen macOS Beta projection verified; this is not native validation.
+2026-12-12T02:01:51.1689887Z before: local event + due task durable anchors, explicit UTC, ACK ordering: expected behavior confirmed
+2026-12-12T02:01:51.8328861Z Recorded explicit macOS Beta source freeze; no UI or app built.
+2026-12-12T02:01:54.3493813Z Generated frozen macOS Beta UI. Native build/testing still required.
+2026-12-12T02:01:56.8098611Z Frozen macOS Beta projection verified; this is not native validation.
+2026-12-12T02:01:57.4050761Z after: local event + due task durable anchors, explicit UTC, ACK ordering: expected behavior confirmed
+2026-12-12T02:01:57.4605595Z pre-regional-ACK second-click diagnostic: ["Asia/Tokyo","UTC"]
+2026-12-12T02:01:58.1272826Z Recorded explicit macOS Beta source freeze; no UI or app built.
+2026-12-12T02:02:00.5896106Z Generated frozen macOS Beta UI. Native build/testing still required.
+2026-12-12T02:02:03.2412736Z Frozen macOS Beta projection verified; this is not native validation.
+2026-12-12T02:02:03.8450847Z final: local event + due task durable anchors, explicit UTC, ACK ordering: expected behavior confirmed
+2026-12-12T02:02:03.8518376Z pre-regional-ACK second-click diagnostic: ["Asia/Tokyo"]
+2026-12-12T02:02:04.0101385Z cumulative: pending form fence, positive ACK, negative native ACK, durable save failure passed
+2026-12-12T02:02:05.0874239Z macOS Beta recovery/regional/keyboard: 86 host checks. Fake native transport, NOT WKWebView validation.
