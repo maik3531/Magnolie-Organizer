@@ -39,6 +39,15 @@ beim Schließen der Tastatur erscheint die Buchansicht wieder. Die Geometrie
 und der Erhalt von Schreibposition und Zeichnung wurden in sechs Fenstergrößen
 mit Host-WebKit geprüft.
 
+## Android-Tablet – Startmeldung vor dem Dateiimport (#1075)
+
+Der Erinnerungsabgleich wartet beim Start auf die passende native
+Bereitschaftsquittung. Mehrere frühe Aufrufe werden zu einem Abgleich des
+gespeicherten Zustands zusammengefasst. Echte Fehler bleiben sichtbar.
+Im Android-API-34-Prüfkandidaten trat die irreführende Fehlermeldung
+in drei geprüften Starts vor dem Dateipicker nicht mehr auf. Auf der
+Standardbasis bestanden 229 Webprüfungen, darunter sieben für diese Korrektur.
+
 ## Linux – KDE-Download- und Paketdarstellungstest aktualisiert (#1133)
 
 Der Quelltest liest die öffentliche Version aus `CHANGELOG.md` und prüft

@@ -4,10 +4,11 @@
 module.exports = function(source) {
   function setup() {
     let ready=false, sent=[], errors=[], flushes=0;
-    const status={textContent:''}, desk={inert:false}, reload={};
+    const status={textContent:'',parentElement:{hidden:true}}, desk={inert:false}, reload={};
     const document={
       addEventListener(){},
       getElementById(id){return id==='tablet-status'?status:id==='schreibtisch'?desk:id==='tablet-reload'?reload:null},
+      querySelector(){return null},
       querySelectorAll(){return []}
     };
     const w={
@@ -26,7 +27,7 @@ module.exports = function(source) {
         }
       }}
     };
-    new Function("window","navigator",source)(w,{language:'en'});
+    new Function("window","navigator","setTimeout",source)(w,{language:'en'},()=>0);
     const send=(cmd,extras={})=>w.webkit.messageHandlers.bridge.postMessage(JSON.stringify({cmd,...extras}));
     const receive=(callback,payload)=>w.Tablet.receive({callback,payload});
     const init=()=>receive('init',{session:'s',revision:'r',daten:null});
