@@ -79,7 +79,13 @@ internal struct DAVGenericFileUploadIntent: Equatable, Sendable {
     }
 }
 
-/// One unpublished download. Encrypted blocks are immutable and synced before
+internal typealias DAVOriginalUploadBody = (_ write: (Data) async throws -> Void) async throws -> Void
+
+internal protocol DAVGenericFileUploadTransport {
+    func put(_ request: URLRequest, body: DAVOriginalUploadBody) async throws -> BoundedHTTPResponse
+}
+
+/// One unpublished original. Encrypted blocks are immutable and synced before
 /// the authenticated head advances. An unacknowledged block never extends it.
 internal final class DAVFileOriginalStage {
     static let blockBytes = 1024 * 1024
@@ -103,6 +109,30 @@ internal final class DAVFileOriginalStage {
     private struct GenericUploadReservation: Codable {
         let id: UUID
         let binding: Data
+        var started: Bool?
+    }
+
+    private final class UploadBodyUse {
+        private let lock = NSLock()
+        private var started = false
+        private var completed = false
+        private var repeated = false
+
+        func begin() throws {
+            try lock.withLock {
+                guard !started else {
+                    repeated = true
+                    throw DAVFileOriginalStageError.held
+                }
+                started = true
+            }
+        }
+
+        func complete() {
+            lock.withLock { completed = true }
+        }
+
+        var didComplete: Bool { lock.withLock { completed && !repeated } }
     }
 
     private struct Head: Codable {
@@ -475,6 +505,60 @@ internal final class DAVFileOriginalStage {
         return intent
     }
 
+    func sendGenericUpload(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
+        requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void,
+        dispatch: (DAVGenericFileUploadIntent, Int64, DAVOriginalUploadBody) async throws -> BoundedHTTPResponse) async throws {
+        guard scope.purpose == .upload, let saved = head.genericUpload, saved.started != true else {
+            throw DAVFileOriginalStageError.held
+        }
+        let intent = try makeIntent(saved.id)
+        guard intent.binding == saved.binding else { throw DAVFileOriginalStageError.held }
+        let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
+        try await requireAvailable(intent)
+        try await requireCurrent()
+        guard head.genericUpload?.started != true else { throw DAVFileOriginalStageError.held }
+        var sending = head
+        sending.genericUpload?.started = true
+        do {
+            try persist(sending)
+            try await requireCurrent()
+            let use = UploadBodyUse()
+            let response = try await dispatch(intent, receipt.bytes) { write in
+                try use.begin()
+                try await self.streamUploadBody(receipt, requireCurrent: requireCurrent, write: write)
+                use.complete()
+            }
+            try await requireCurrent()
+            try requireCurrentHead()
+            guard response.body.count <= 8192 else { throw DAVError.responseTooLarge }
+            guard response.status == 201 else {
+                if response.status == 412 { throw DAVError.conflict(status: 412) }
+                throw DAVError.httpStatus(response.status)
+            }
+            guard use.didComplete else { throw DAVFileOriginalStageError.incomplete }
+        } catch {
+            held = true
+            throw error
+        }
+    }
+
+    private func streamUploadBody(_ receipt: DAVFileOriginalRead, requireCurrent: () async throws -> Void,
+                                  write: (Data) async throws -> Void) async throws {
+        var remaining = receipt.bytes
+        var last: Data?
+        let hash = try await readHash(bytes: receipt.bytes, requireCurrent: requireCurrent) { data in
+            remaining -= Int64(data.count)
+            if remaining == 0 { last = data }
+            else { try await write(data) }
+        }
+        guard remaining == 0, Self.hex(hash.finalize()) == receipt.sha256 else { throw DAVFileOriginalStageError.digestMismatch }
+        try await requireCurrent()
+        try requireCurrentHead()
+        if let last { try await write(last) }
+        try await requireCurrent()
+        try requireCurrentHead()
+    }
+
     func prepareTarget(in folder: DAVFileLocalFolder, name: String,
                        requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPreparation {
         guard scope.purpose == .download, head.target == nil else { throw DAVFileOriginalStageError.held }
@@ -549,7 +633,7 @@ internal final class DAVFileOriginalStage {
     }
 
     private func readHash(bytes: Int64, requireCurrent: () async throws -> Void,
-                          receive: (Data) throws -> Void = { _ in }) async throws -> SHA256 {
+                          receive: (Data) async throws -> Void = { _ in }) async throws -> SHA256 {
         try requireCurrentHead()
         var hash = SHA256()
         var offset: Int64 = 0
@@ -563,7 +647,7 @@ internal final class DAVFileOriginalStage {
             }
             let block = try decrypt(ciphertext, field: field)
             guard block.count == count else { throw DAVFileOriginalStageError.corrupt }
-            try receive(block)
+            try await receive(block)
             hash.update(data: block)
             offset += Int64(count)
         }

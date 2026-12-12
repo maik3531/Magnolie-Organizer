@@ -1140,7 +1140,35 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(requests, 2)
     }
 
-    func testNativeGenericUploadIntentRequiresExactAbsenceAndReusesDurableStageName() async throws {
+    private struct UnansweredGenericDAVPut: DAVGenericFileUploadTransport {
+        let intent: DAVGenericFileUploadIntent
+        let original: Data
+        let head: URL
+        let preparedHead: Data
+        let didOpen: () -> Void
+
+        func put(_ request: URLRequest, body: DAVOriginalUploadBody) async throws -> BoundedHTTPResponse {
+            didOpen()
+            XCTAssertEqual(request.httpMethod, "PUT")
+            XCTAssertEqual(request.url, intent.stage)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Length"), String(original.count))
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "*")
+            XCTAssertNotEqual(try Data(contentsOf: head), preparedHead)
+            var received = Data()
+            try await body { block in
+                XCTAssertLessThanOrEqual(block.count, DAVFileOriginalStage.blockBytes)
+                received.append(block)
+            }
+            XCTAssertEqual(received, original)
+            do {
+                try await body { _ in XCTFail("The transport was given the body twice") }
+                XCTFail("A replacement body was opened")
+            } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+            throw DAVError.timeout
+        }
+    }
+
+    func testNativeGenericUploadIntentRequiresAbsenceAndStartsOnlyOneDurableSend() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
         let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
@@ -1151,7 +1179,8 @@ final class DAVAccountServiceTests: XCTestCase {
         try credentials.write("fixture-secret", for: config.identity)
         let collection = accountRow("/files/Media/", "<d:resourcetype><d:collection/></d:resourcetype>")
         let transport = AccountScriptTransport([accountXML(collection), .init(status: 200),
-            .init(status: 302, headers: ["Location": "/files/Other/photo.jpg"]), .init(status: 404)])
+            .init(status: 302, headers: ["Location": "/files/Other/photo.jpg"]), .init(status: 404),
+            .init(status: 200), .init(status: 404)])
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
         let ticket = try service.captureBookSession()
@@ -1204,6 +1233,85 @@ final class DAVAccountServiceTests: XCTestCase {
         let requests = await transport.requestCount()
         XCTAssertEqual(requests, 4)
         XCTAssertEqual(try Data(contentsOf: photo), originalBytes)
+
+        var sends = 0
+        let writer = UnansweredGenericDAVPut(intent: prepared, original: originalBytes, head: head, preparedHead: committed) { sends += 1 }
+        func send() async throws {
+            try await service.sendGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys, writer: writer)
+        }
+        do {
+            try await send()
+            XCTFail("A now-occupied target started a PUT")
+        } catch { XCTAssertEqual(error as? DAVError, .conflict(status: 412)) }
+        XCTAssertEqual(sends, 0)
+        XCTAssertEqual(try Data(contentsOf: head), committed)
+        do {
+            try await send()
+            XCTFail("A lost PUT reply became an acknowledgement")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        XCTAssertEqual(sends, 1)
+        let sending = try Data(contentsOf: head)
+        XCTAssertNotEqual(sending, committed)
+        let pending = try await prepare()
+        XCTAssertEqual(pending, prepared)
+        do {
+            try await send()
+            XCTFail("A reopened uncertain intent repeated the PUT")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertEqual(sends, 1)
+        XCTAssertEqual(try Data(contentsOf: head), sending)
+        let finalRequests = await transport.requestCount()
+        XCTAssertEqual(finalRequests, 6)
+    }
+
+    func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let service = DAVAccountService(configuration: configuration)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let source = try localFolderFixture()
+        let folder = try DAVFileLocalFolder(selectedURL: source, direction: .photoUpload)
+        let data = Data(repeating: 0x32, count: DAVFileOriginalStage.blockBytes)
+        let last = Data("verified last block".utf8)
+        try AtomicStore.write(data + last, to: source.appendingPathComponent("original.jpg"))
+        let authority = DAVFileFolderAuthority(direction: .photoUpload, accountRevision: "fixture", folderRevision: UUID(), bookSession: ticket)
+        let selection = DAVFileUploadSelection(folder: folder, grantID: UUID(), authority: authority, remote: ["Photos"])
+        let candidates = try await selection.originals(requireCurrent: {})
+        let original = try XCTUnwrap(candidates.first)
+        let scope = try DAVFileOriginalStageScope(profile: configuration.revisionNamespace, selection: selection, original: original)
+        let profile = try localFolderFixture()
+        let id = UUID()
+        let stage = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: true, keys: keys)
+        try stage.append(data)
+        try stage.append(last)
+        try await stage.complete(DAVFileOriginalRead(bytes: original.bytes, sha256: Self.originalDigest(data + last)), requireCurrent: {})
+        let client = try DAVClient(server: "https://cloud.example/files", username: "person", password: "fixture", accountType: .genericDAV)
+        func intent(_ id: UUID) throws -> DAVGenericFileUploadIntent {
+            try client.genericFileUploadIntent(name: original.name, under: selection.remote, direction: .photoUpload, id: id)
+        }
+        _ = try await stage.prepareGenericUpload(requireCurrent: {}, makeIntent: intent, requireAvailable: { _ in })
+        let tail = profile.appendingPathComponent("DAVUploadOriginal-\(id.uuidString)/block-\(data.count).enc")
+        var delivered = Data()
+        do {
+            try await stage.sendGenericUpload(requireCurrent: {}, makeIntent: intent, requireAvailable: { _ in }) { _, count, body in
+                XCTAssertEqual(count, original.bytes)
+                try await body { block in
+                    delivered.append(block)
+                    if delivered.count == data.count {
+                        var ciphertext = try Data(contentsOf: tail)
+                        ciphertext[ciphertext.startIndex] ^= 1
+                        try AtomicStore.write(ciphertext, to: tail)
+                    }
+                }
+                XCTFail("Damaged final block was accepted")
+                return .init(status: 201)
+            }
+            XCTFail("Damaged upload became acknowledged")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
+        XCTAssertEqual(delivered, data)
     }
 
     func testNativeUnversionedOriginalRestartsWithFullGETAndFreshBytes() async throws {
