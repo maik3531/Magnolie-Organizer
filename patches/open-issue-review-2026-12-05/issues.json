@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "f2815f4269d589ff39626b54d94bda7cc00f0555",
+  "main": "673e5ac8899daa55d178a746a7dbb14190561839",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting live am 12.12.2026 gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und Assets am 12.12.2026 neu gelesen; direkte Tagauflösung unverändert. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärquellprovenienz #810 offen. F-Droid 1.0.21 offiziell live gelesen; Commitbindung offen. Microsoft Store 2.0.34.0 laut Projektbericht, Paketbytes/Tag/Commit nicht unabhängig bestätigt. Google Play freiwillig.",
+    "verification_note": "17 GitHub-Releases und relevante Assets am 12.12.2026 neu gelesen; v2.0.34/v2.0.31/notes-v1.0.22 direkt aufgelöst. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärquellprovenienz #810 offen. F-Droid 1.0.21 offiziell live gelesen; Commitbindung offen. Microsoft Store 2.0.34.0 laut Projektbericht, Paketbytes/Tag/Commit nicht unabhängig bestätigt. Google Play freiwillig.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -33,8 +33,8 @@
   },
   "open_count": 111,
   "comparison": {
-    "previous_main": "a51b63251966ab85d7952e904f394d96e423e581",
-    "ahead_by": 11,
+    "previous_main": "f2815f4269d589ff39626b54d94bda7cc00f0555",
+    "ahead_by": 19,
     "changed_paths": 6,
     "metadata_changed": [
       785,
@@ -1377,22 +1377,22 @@
       "number": 785,
       "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
-      "updated": "2026-12-12T04:56:55Z",
-      "comments": 45,
+      "updated": "2026-12-12T05:54:51Z",
+      "comments": 46,
       "priority": "P1",
-      "status": "Native Diagnose isoliert 0.1 → 0.10000000000000001 auf Intel und ARM; je 13 Tests, 2 Fehler. Patch 14 entwickelt, erster CI-Versuch wegen Prüfshellskript vor Laufzeit abgebrochen, korrigierter Workflow eingereiht. Noch keine native Korrekturabnahme.",
-      "next": "CI 48933493286: tatsächliche 14er Git-Anwendung/Rücknahme und vollständige Archive-XCTest auf Intel/ARM auswerten; ggf. Korrektur. Recovery/Epoch/SaveACK, Dispatcher/Quellenautorität offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7644846372",
+      "status": "14er Archivserie: native Zahlenschutzkorrektur Intel/ARM je 26/26, Git-Anwendung/Rücknahme und Guard success; 22 Patchpfade ohne Überschneidung seit Basis. Teilumfang geliefert, Gesamtimport weiterhin unvollständig.",
+      "next": "Recovery/Epoch/SaveACK-Handoff und produktiven Dispatcher/Quellenautorität nach Zuständigkeitsprüfung ergänzen; installierte Abnahme separat. Nächster freier P1-Umfang aus Inventar.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7645813540",
       "history": {
         "category": "implementation_remaining",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/tree/14610a2b5b97ab6925e22272265f4e9533f01b31/patches/review-785-archive-integrated-20261212",
-        "remaining": "Native Zahlenschutzkorrektur noch nicht abgenommen; tatsächlicher Recovery-/Epoch-/SaveACK-Handoff, Dispatcher, lokale Quellenautorität, installierte Abnahme; Discovery separat."
+        "remaining": "Recovery/Epoch/SaveACK-Handoff, Dispatcher, lokale Quellenautorität, installierte Abnahme; Discovery separat. 14er Archiv-Teilumfang nativ geprüft."
       },
-      "review_level": "Originaldiagnose 48927801484 beide Native-Jobs je 13 Tests/2 Fehler. Patch 14 blob da4da8d828a46169d67b25260397f02ed8d4d5a1; Rohdezimalwert/JS-Ganzzahlgrenze/Minusnull-Guard unverändert, nativer Double-Wert und Ausgabe gebunden. CI 48933362455 Skriptfehler vor Anwendung; Guard 48933362472 2/2; korrigierter Prüfcommit 14610a2b5b97ab6925e22272265f4e9533f01b31",
-      "ownership": "Eigene begrenzte Archiv-Integrationskorrektur aktiv; keine Restore-Aktivierung.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7642847038",
+      "review_level": "Originaljobs 150501181066/150501180806 je 26/26 auf 14610a2b; alle 14 Gitblobs gelesen, 45-Commit Basisvergleich 9 geänderte Pfade, 0/22 Schnitt. Python 22/22 früherer unveränderter Pythonpfad; keine neue Ausführung oder vollständige Integration auf aktuellem main.",
+      "ownership": "Eigene Teilreservierung Archiv-/Zahlenschutzprüfung beendet.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7645813540",
       "review_date": "2026-12-12",
-      "review_main": "f2815f4269d589ff39626b54d94bda7cc00f0555",
+      "review_main": "673e5ac8899daa55d178a746a7dbb14190561839",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2196,17 +2196,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T04:53:01Z",
-      "comments": 149,
+      "updated": "2026-12-12T05:47:52Z",
+      "comments": 159,
       "priority": "P1",
-      "status": "PR #1029–#1031 in main: lesendes Recovery, native URLSession-PUT, einmalige End-MOVE mit Overwrite F. Original-Inteljobs je 112/112 und echter Apache TLS1.2 PUT 201/MOVE 201 sowie Kollisions-MOVE 412, Byte/SHA-Nachweis.",
-      "next": "Codex reserviert dateinamen-gebundene Wiederaufnahme/Keychain; keine parallele Arbeit. Nextcloud, ARM/Windows/Paketabnahmen verfolgen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7644800709",
-      "review_level": "11-Commit main-Delta 6 Pfade, Originaljobs 150490159356/150496937454 je 112/112 mit überlappenden Tests; 8.388.731 Bytes, SHA-256, echter Apache TLS1.2, Fixture gestoppt. Keine eigene Testausführung.",
-      "ownership": "Codex aktiv dateinamen-gebundene Wiederaufnahme.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7644797528",
+      "status": "PR #1032–#1036 laut Fachberichten in main: Namenszuordnung, gebundene DAV-Operationen, Vorgängerbeleg, getrennte ausstehende Version, bedingter PUT. Original-Inteljob #1036 114/114.",
+      "next": "Codex reserviert bedingten Update-MOVE; keine parallele Arbeit. Atomarer Vorgängerwechsel, Löschung, Nextcloud, ARM/Windows/Paketabnahmen verfolgen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7645705852",
+      "review_level": "19-Commit main-Delta 6 Pfade, Originaljob 150512449414 114/114; übrige 112/113 laut Codex, keine Addition; kein eigener Testlauf.",
+      "ownership": "Codex aktiv bedingter Update-MOVE.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7645593322",
       "review_date": "2026-12-12",
-      "review_main": "f2815f4269d589ff39626b54d94bda7cc00f0555",
+      "review_main": "673e5ac8899daa55d178a746a7dbb14190561839",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {

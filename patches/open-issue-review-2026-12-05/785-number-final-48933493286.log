@@ -1,0 +1,215 @@
+=== Originaljob 150501181066 (Auszug) ===
+2026-12-12T04:57:08.1929810Z + test 015d720604b99f6b7e25e6e08abf5a941f0157c4 = 015d720604b99f6b7e25e6e08abf5a941f0157c4
+2026-12-12T04:57:08.2586810Z ++ git hash-object patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T04:57:08.2596370Z ++ git hash-object patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T04:57:08.2604470Z ++ git hash-object patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T04:57:08.2612430Z ++ git hash-object patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T04:57:08.2620090Z ++ git hash-object patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T04:57:08.2725750Z ++ git hash-object patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T04:57:08.2863130Z ++ git hash-object patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T04:57:08.2993460Z ++ git hash-object patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T04:57:08.3140690Z ++ git hash-object patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T04:57:08.3287650Z ++ git hash-object patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T04:57:08.3437610Z ++ git hash-object patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T04:57:08.3579400Z ++ git hash-object patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T04:57:08.3697920Z ++ git hash-object patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T04:57:08.3852820Z ++ git hash-object patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T04:57:08.3992510Z + test da4da8d828a46169d67b25260397f02ed8d4d5a1 = da4da8d828a46169d67b25260397f02ed8d4d5a1
+2026-12-12T04:57:08.4031000Z + git apply --check patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T04:57:08.4152160Z + git apply patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T04:57:08.4305870Z + git apply --check patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T04:57:08.4429160Z + git apply patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T04:57:08.4556270Z + git apply --check patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T04:57:08.4666020Z + git apply patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T04:57:08.4813580Z + git apply --check patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T04:57:08.4943440Z + git apply patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T04:57:08.5080720Z + git apply --check patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T04:57:08.5215980Z + git apply patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T04:57:08.5369230Z + git apply --check patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T04:57:08.5489550Z + git apply patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T04:57:08.5626000Z + git apply --check patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T04:57:08.5758120Z + git apply patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T04:57:08.5895860Z + git apply --check patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T04:57:08.6013390Z + git apply patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T04:57:08.6153500Z + git apply --check patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T04:57:08.6259460Z + git apply patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T04:57:08.6379850Z + git apply --check patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T04:57:08.6484160Z + git apply patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T04:57:08.6607060Z + git apply --check patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T04:57:08.6727280Z + git apply patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T04:57:08.6864290Z + git apply --check patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T04:57:08.6973370Z + git apply patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T04:57:08.7091070Z + git apply --check patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T04:57:08.7224420Z + git apply patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T04:57:08.7369710Z + git apply --check patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T04:57:08.7469850Z + git apply patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T04:57:08.7589070Z + git diff --check
+2026-12-12T04:57:08.7953100Z + git apply -R --check patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T04:57:08.8055820Z + git apply -R patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T04:57:08.8209920Z + git apply -R --check patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T04:57:08.8329110Z + git apply -R patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T04:57:08.8467960Z + git apply -R --check patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T04:57:08.8593480Z + git apply -R patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T04:57:08.8810140Z + git apply -R --check patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T04:57:08.9092120Z + git apply -R patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T04:57:08.9974030Z + git apply -R --check patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T04:57:08.9977500Z + git apply -R patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T04:57:08.9984020Z + git apply -R --check patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T04:57:09.0069130Z + git apply -R patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T04:57:09.0203350Z + git apply -R --check patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T04:57:09.0338850Z + git apply -R patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T04:57:09.0486800Z + git apply -R --check patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T04:57:09.0663590Z + git apply -R patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T04:57:09.0894640Z + git apply -R --check patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T04:57:09.1036320Z + git apply -R patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T04:57:09.1239420Z + git apply -R --check patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T04:57:09.1403410Z + git apply -R patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T04:57:09.1593450Z + git apply -R --check patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T04:57:09.1738900Z + git apply -R patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T04:57:09.1919140Z + git apply -R --check patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T04:57:09.2070650Z + git apply -R patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T04:57:09.2247260Z + git apply -R --check patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T04:57:09.2401030Z + git apply -R patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T04:57:09.2704730Z + git apply -R --check patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T04:57:09.3098350Z + git apply -R patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T04:57:09.4097620Z + git apply patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T04:57:09.4276490Z + git apply patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T04:57:09.4429810Z + git apply patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T04:57:09.4587130Z + git apply patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T04:57:09.4725600Z + git apply patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T04:57:09.4851930Z + git apply patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T04:57:09.4981540Z + git apply patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T04:57:09.5115560Z + git apply patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T04:57:09.5238230Z + git apply patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T04:57:09.5375160Z + git apply patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T04:57:09.5497580Z + git apply patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T04:57:09.5619470Z + git apply patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T04:57:09.5753900Z + git apply patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T04:57:09.5889260Z + git apply patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T04:57:09.6022690Z + git diff --check
+2026-12-12T04:57:09.6409200Z [36;1mswift test -j 2 --filter Archive[0m
+2026-12-12T04:59:53.4866630Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testLossyNumbersAndMalformedValuesRejected]' started.
+2026-12-12T04:59:53.4868510Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testLossyNumbersAndMalformedValuesRejected]' passed (0.002 seconds).
+2026-12-12T04:59:53.4874460Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testNativeNumberTokenDiagnosis]' started.
+2026-12-12T04:59:53.4876110Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testNativeNumberTokenDiagnosis]' passed (0.004 seconds).
+2026-12-12T04:59:53.4877760Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits]' started.
+2026-12-12T04:59:53.4879400Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits]' passed (0.001 seconds).
+2026-12-12T04:59:53.4920280Z Test Case '-[BetaCoreTests.ArchiveNumberRoundTripTests testNativeNestedSerializationKeepsSharedNumericValue]' started.
+2026-12-12T04:59:53.4922250Z Test Case '-[BetaCoreTests.ArchiveNumberRoundTripTests testNativeNestedSerializationKeepsSharedNumericValue]' passed (0.002 seconds).
+2026-12-12T04:59:53.4924040Z Test Case '-[BetaCoreTests.ArchiveNumberRoundTripTests testRawPrecisionLossStillRejected]' started.
+2026-12-12T04:59:53.4925640Z Test Case '-[BetaCoreTests.ArchiveNumberRoundTripTests testRawPrecisionLossStillRejected]' passed (0.001 seconds).
+2026-12-12T04:59:53.4937580Z 	 Executed 26 tests, with 0 failures (0 unexpected) in 0.962 (0.965) seconds
+2026-12-12T04:59:53.4938410Z Test Suite 'Selected tests' passed at 2026-12-12 04:59:53.392.
+2026-12-12T04:59:53.4939220Z 	 Executed 26 tests, with 0 failures (0 unexpected) in 0.962 (0.967) seconds
+
+=== Originaljob 150501180806 (Auszug) ===
+2026-12-12T05:00:07.7092310Z + test 015d720604b99f6b7e25e6e08abf5a941f0157c4 = 015d720604b99f6b7e25e6e08abf5a941f0157c4
+2026-12-12T05:00:07.7146580Z ++ git hash-object patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T05:00:07.7202490Z ++ git hash-object patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T05:00:07.7251740Z ++ git hash-object patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T05:00:07.7316340Z ++ git hash-object patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T05:00:07.7373790Z ++ git hash-object patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T05:00:07.7431870Z ++ git hash-object patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T05:00:07.7495420Z ++ git hash-object patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T05:00:07.7555840Z ++ git hash-object patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T05:00:07.7608710Z ++ git hash-object patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T05:00:07.7666820Z ++ git hash-object patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T05:00:07.7729780Z ++ git hash-object patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T05:00:07.7778630Z ++ git hash-object patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T05:00:07.7826820Z ++ git hash-object patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T05:00:07.7880770Z ++ git hash-object patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T05:00:07.7927140Z + test da4da8d828a46169d67b25260397f02ed8d4d5a1 = da4da8d828a46169d67b25260397f02ed8d4d5a1
+2026-12-12T05:00:07.7937270Z + git apply --check patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T05:00:07.7985270Z + git apply patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T05:00:07.8048160Z + git apply --check patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T05:00:07.8102000Z + git apply patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T05:00:07.8164760Z + git apply --check patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T05:00:07.8225910Z + git apply patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T05:00:07.8292910Z + git apply --check patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T05:00:07.8345280Z + git apply patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T05:00:07.8430580Z + git apply --check patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T05:00:07.8506610Z + git apply patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T05:00:07.8571710Z + git apply --check patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T05:00:07.8652730Z + git apply patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T05:00:07.8727010Z + git apply --check patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T05:00:07.8785360Z + git apply patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T05:00:07.8845380Z + git apply --check patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T05:00:07.8901340Z + git apply patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T05:00:07.8964010Z + git apply --check patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T05:00:07.9022440Z + git apply patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T05:00:07.9083580Z + git apply --check patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T05:00:07.9140320Z + git apply patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T05:00:07.9234460Z + git apply --check patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T05:00:07.9318870Z + git apply patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T05:00:07.9385700Z + git apply --check patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T05:00:07.9443850Z + git apply patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T05:00:07.9514010Z + git apply --check patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T05:00:07.9568030Z + git apply patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T05:00:07.9650110Z + git apply --check patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T05:00:07.9692210Z + git apply patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T05:00:07.9747310Z + git diff --check
+2026-12-12T05:00:08.1083910Z + git apply -R --check patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T05:00:08.1143210Z + git apply -R patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T05:00:08.1205700Z + git apply -R --check patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T05:00:08.1267410Z + git apply -R patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T05:00:08.1339190Z + git apply -R --check patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T05:00:08.1395790Z + git apply -R patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T05:00:08.1461830Z + git apply -R --check patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T05:00:08.1529820Z + git apply -R patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T05:00:08.1600830Z + git apply -R --check patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T05:00:08.1656970Z + git apply -R patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T05:00:08.1713960Z + git apply -R --check patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T05:00:08.1778010Z + git apply -R patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T05:00:08.1860080Z + git apply -R --check patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T05:00:08.1924500Z + git apply -R patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T05:00:08.1992710Z + git apply -R --check patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T05:00:08.2054590Z + git apply -R patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T05:00:08.2114620Z + git apply -R --check patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T05:00:08.2175290Z + git apply -R patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T05:00:08.2232590Z + git apply -R --check patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T05:00:08.2275360Z + git apply -R patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T05:00:08.2326580Z + git apply -R --check patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T05:00:08.2380200Z + git apply -R patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T05:00:08.2435140Z + git apply -R --check patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T05:00:08.2481800Z + git apply -R patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T05:00:08.2543990Z + git apply -R --check patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T05:00:08.2609490Z + git apply -R patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T05:00:08.2677260Z + git apply -R --check patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T05:00:08.2733930Z + git apply -R patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T05:00:08.4552850Z + git apply patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T05:00:08.4618690Z + git apply patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T05:00:08.4668250Z + git apply patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T05:00:08.4715530Z + git apply patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T05:00:08.4774760Z + git apply patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T05:00:08.4823450Z + git apply patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T05:00:08.4870520Z + git apply patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T05:00:08.4928130Z + git apply patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T05:00:08.4974250Z + git apply patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T05:00:08.5016190Z + git apply patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T05:00:08.5058450Z + git apply patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T05:00:08.5111490Z + git apply patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T05:00:08.5165500Z + git apply patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T05:00:08.5217380Z + git apply patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch
+2026-12-12T05:00:08.5267730Z + git diff --check
+2026-12-12T05:00:08.5435470Z [36;1mswift test -j 2 --filter Archive[0m
+2026-12-12T05:01:31.0090730Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testLossyNumbersAndMalformedValuesRejected]' started.
+2026-12-12T05:01:31.0091650Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testLossyNumbersAndMalformedValuesRejected]' passed (0.001 seconds).
+2026-12-12T05:01:31.0094670Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testNativeNumberTokenDiagnosis]' started.
+2026-12-12T05:01:31.0095450Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testNativeNumberTokenDiagnosis]' passed (0.001 seconds).
+2026-12-12T05:01:31.0096240Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits]' started.
+2026-12-12T05:01:31.0097020Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits]' passed (0.000 seconds).
+2026-12-12T05:01:31.0116120Z Test Case '-[BetaCoreTests.ArchiveNumberRoundTripTests testNativeNestedSerializationKeepsSharedNumericValue]' started.
+2026-12-12T05:01:31.0116960Z Test Case '-[BetaCoreTests.ArchiveNumberRoundTripTests testNativeNestedSerializationKeepsSharedNumericValue]' passed (0.001 seconds).
+2026-12-12T05:01:31.0117780Z Test Case '-[BetaCoreTests.ArchiveNumberRoundTripTests testRawPrecisionLossStillRejected]' started.
+2026-12-12T05:01:31.0118480Z Test Case '-[BetaCoreTests.ArchiveNumberRoundTripTests testRawPrecisionLossStillRejected]' passed (0.000 seconds).
+2026-12-12T05:01:31.0123730Z 	 Executed 26 tests, with 0 failures (0 unexpected) in 0.394 (0.396) seconds
+2026-12-12T05:01:31.0124180Z Test Suite 'Selected tests' passed at 2026-12-12 05:01:30.947.
+2026-12-12T05:01:31.0124560Z 	 Executed 26 tests, with 0 failures (0 unexpected) in 0.394 (0.398) seconds
+
+=== Originaljob 150512449414 (Auszug) ===
+2026-12-12T05:35:06.7765950Z [36;1mswift test -c release --jobs 2 --filter 'DAV(Tests|FileOriginalStreamTests|ResourceReadTests|Account(Service|Lease)Tests|CredentialStoreTests)' 2>&1 | tee "$log"[0m
+2026-12-12T05:45:13.8292790Z Test Case '-[BetaCoreTests.DAVCredentialStoreTests testActualMacKeychainRoundtripInPrivateTemporaryKeychain]' started.
+2026-12-12T05:45:13.8296710Z Test Case '-[BetaCoreTests.DAVCredentialStoreTests testActualMacKeychainRoundtripInPrivateTemporaryKeychain]' passed (0.051 seconds).
+2026-12-12T05:45:13.8642270Z 	 Executed 114 tests, with 0 failures (0 unexpected) in 14.354 (14.368) seconds
+2026-12-12T05:45:13.8643580Z Test Suite 'Selected tests' passed at 2026-12-12 05:45:13.510.
+2026-12-12T05:45:13.8644870Z 	 Executed 114 tests, with 0 failures (0 unexpected) in 14.354 (14.371) seconds
