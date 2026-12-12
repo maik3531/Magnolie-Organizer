@@ -24,12 +24,15 @@ internal class DavOriginalDownloadStage(
 
     class Verified internal constructor(val stageId: String, val size: Long, val sha256: String)
 
+    data class TargetName(val tree: String, val directory: String, val name: String)
+
     private data class Head(
         val generation: String, val size: Long, val tag: String?, val bytes: Long = 0,
         val expectedSha: String? = null, val retiring: Boolean = false,
     )
 
     fun prepare(source: DavOriginalDownload, cancellation: DavCancellation): Verified = withJob(source, cancellation, create = true) { job ->
+        job.matchedName()
         val version = source.head(cancellation)
         val head = job.prepare(version)
         val completed = if (head.bytes != head.size) {
@@ -42,6 +45,21 @@ internal class DavOriginalDownloadStage(
             } finally { sink.clear() }
         } else head
         job.verified(completed)
+    }
+
+    /** A verified match is a persistent hold on an otherwise absent name.
+     * The record never grants permission to replace or recreate a document. */
+    fun inspectTarget(source: DavOriginalDownload, receipt: Verified, target: TargetName, cancellation: DavCancellation,
+                      inspect: () -> DavDownloadTargetState): DavDownloadTargetState = withJob(source, cancellation) { job ->
+        if (receipt.stageId != job.id) fail()
+        job.completedHead(receipt)
+        val matched = job.matchedName()
+        if (matched != null && matched != target) fail()
+        job.current()
+        val result = inspect()
+        job.current()
+        if (result == DavDownloadTargetState.MATCHED && matched == null) job.recordMatch(target, receipt)
+        if (result == DavDownloadTargetState.ABSENT && matched != null) DavDownloadTargetState.CONFLICT else result
     }
 
     /** Expected to write only into another unpublished stage, never the final
@@ -79,7 +97,48 @@ internal class DavOriginalDownloadStage(
     private inner class Job(val id: String, val directory: File, val current: () -> Unit) {
         private val headFile = File(directory, "head.enc")
         private val pendingHead = File(directory, "head.pending")
+        private val matchIntent = File(directory, "target-match.intent")
+        private val matchFile = File(directory, "target-match.enc")
         private val headName = "$id-head"
+
+        fun matchedName(): TargetName? {
+            val hasIntent = files.stat(matchIntent) != null
+            val hasMatch = files.stat(matchFile) != null
+            if (hasIntent != hasMatch) fail()
+            if (!hasMatch) return null
+            val plain = decrypt(matchFile, "$id-target-match", HEAD_LIMIT)
+            try {
+                return DataInputStream(ByteArrayInputStream(plain)).use { data ->
+                    if (data.readInt() != FORMAT) fail()
+                    val target = TargetName(data.readUTF(), data.readUTF(), data.readUTF())
+                    if (data.readLong() <= 0 || !shaPattern.matches(data.readUTF()) || data.read() != -1) fail()
+                    target
+                }
+            } catch (_: java.io.IOException) { fail() }
+            finally { plain.fill(0) }
+        }
+
+        fun recordMatch(target: TargetName, receipt: Verified) {
+            val encoded = ByteArrayOutputStream()
+            DataOutputStream(encoded).use { output ->
+                output.writeInt(FORMAT)
+                output.writeUTF(target.tree)
+                output.writeUTF(target.directory)
+                output.writeUTF(target.name)
+                output.writeLong(receipt.size)
+                output.writeUTF(receipt.sha256)
+            }
+            val plain = encoded.toByteArray()
+            val ciphertext = try { crypto.verschluesseln(plain, "$id-target-match") } finally { plain.fill(0) }
+            current()
+            // A missing or partial receipt after this intent holds the name.
+            files.writeAndSync(matchIntent, byteArrayOf(1), 1, exclusive = true)
+            files.syncDirectory(directory)
+            current()
+            files.writeAndSync(matchFile, ciphertext, HEAD_LIMIT, exclusive = true)
+            files.syncDirectory(directory)
+            current()
+        }
 
         fun prepare(version: DavOriginalDownload.Version): Head {
             current()
@@ -139,7 +198,7 @@ internal class DavOriginalDownloadStage(
             if (!head.retiring) storeHead(head.copy(retiring = true))
             val lastPossibleBlock = if (head.bytes == head.size) (head.size - 1) / BLOCK_BYTES else head.bytes / BLOCK_BYTES
             for (file in files.children(directory)) {
-                if (file == headFile) continue
+                if (file == headFile || file == matchFile || file == matchIntent) continue
                 val part = blockName.matchEntire(file.name)?.groupValues?.get(1)?.toLongOrNull() ?: fail()
                 if (part > lastPossibleBlock) fail()
                 current()
