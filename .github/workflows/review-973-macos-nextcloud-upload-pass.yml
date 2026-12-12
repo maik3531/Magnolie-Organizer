@@ -1,0 +1,51 @@
+name: Review native macOS Nextcloud upload pass (#973)
+
+on:
+  push:
+    branches: [review/973-macos-nextcloud-upload-pass]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-account:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact macOS product tree and CI-only difference
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^:Magnolie-Organizer-macOS-Beta)" = a31af21eab05a7feb0bc72307f590db43b5fa0ac
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-973-macos-nextcloud-upload-pass.yml
+      - name: Test saved uploads alongside conflicts and reopen without writes
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.7"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          swift --version
+          log="$RUNNER_TEMP/973-macos-nextcloud-upload-pass.log"
+          swift test -c release --jobs 2 --filter 'DAV(Tests|FileOriginalStreamTests|ResourceReadTests|Account(Service|Lease)Tests|CredentialStoreTests|BookAdmissionTests)' 2>&1 | tee "$log"
+          grep -q -E '^Test Case .*testNextcloudOriginalUploadBindsExactCollectionStageAnd64BitChunks.* passed' "$log"
+          grep -q -E '^Test Case .*testNextcloudChunkListingOnlyAdmitsMissingPartsFromRetainedReceipts.* passed' "$log"
+          grep -q -E '^Test Case .*testNativeNextcloudCollectionRequiresCreationAcknowledgementWithoutRepeatingMKCOL.* passed' "$log"
+          grep -q -E '^Test Case .*testNativeNextcloudPartsRecoverReadbackAndOnlySendProvenMissingBytes.* passed' "$log"
+          grep -q -E '^Test Case .*testNativeNextcloudAssemblyNeverRepeatsMOVEAndRequiresFullStageReadback.* passed' "$log"
+          grep -q -E '^Test Case .*testNativeNextcloudFinalRecordsOnlyAcknowledgedOriginalAndNeverRepeatsMOVE.* passed' "$log"
+          grep -q -E '^Test Case .*testNativeNextcloudUploadPassContinuesPastConflictAndReopensWithoutWriting.* passed' "$log"
+          grep -q -E '^Test Case .*testNativeUploadPassUsesOnlyAdmittedSendGrantsAndContinuesPastConflict.* passed' "$log"
+          grep -q -F 'Executed 138 tests, with 0 failures' "$log"
+          if [[ ! -x ".build/release/Magnolie Organizer macOS Beta" ]]; then
+            swift build -c release --jobs 2 --product 'Magnolie Organizer macOS Beta'
+          fi
+          test -x ".build/release/Magnolie Organizer macOS Beta"
+          echo 'macOS Nextcloud upload pass AppKit bridge linked'
