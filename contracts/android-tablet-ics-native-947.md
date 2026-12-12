@@ -95,6 +95,27 @@ passendem Namen, Projektionshash, Laufkennung und Instrumentierungscode liefern.
 Ein fehlender, falscher, fehlgeschlagener, veralteter oder zeitüberschrittener Beleg darf
 nicht als Erfolg der Dateisuite gelten.
 
+Für die API34-Dateisuite wird vor dem ersten Tastenevent und erneut nach den
+APK-Installationen zusätzlich die tatsächliche Android-Startbereitschaft
+geprüft. `am wait-for-broadcast-idle --flush-broadcast-loopers` muss erfolgreich
+mit `All broadcast queues are idle!` enden. Der zuvor lesend ermittelte
+HOME-Launcher muss anschließend in zwei aufeinanderfolgenden Proben ein
+aktives, gleiches InputDispatcher-Fenster und einen erfolgreichen Fokusauftrag
+besitzen. Ein bloßes Boot-Flag, ein App-Eintrag ohne Eingabefenster oder ein
+ANR-Titel mit passendem Paketnamen genügt nicht. Beide Barrieren verwenden
+ausschließlich die Restzeit derselben beim Emulatorstart gebildeten
+180-Sekunden-Frist. Die Organizer-App wird dabei nicht vorgewärmt; die
+120-Sekunden-Stufengrenze bleibt vollständig erhalten. API26 und andere Suites
+behalten ihren bisherigen Ablauf. Der neue native Nachweis dieser strengeren
+Vorbereitung steht noch aus. Neun neue Hosttests der Bootbarriere prüfen
+Erfolgsmarker, HOME-Komponenten, gültigen beziehungsweise unzulässigen Fokus,
+die Reihenfolge beider Barrieren und das unverändert gemeinsame Restbudget.
+
+Die verwendeten Shell- und Fokusformate sind gegen die öffentlichen
+AOSP-Quellen von Android 14 geprüft: [ActivityManagerService](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-14.0.0_r1/services/core/java/com/android/server/am/ActivityManagerService.java),
+[PackageManagerShellCommand](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-14.0.0_r1/services/core/java/com/android/server/pm/PackageManagerShellCommand.java)
+und [FocusResolver](https://android.googlesource.com/platform/frameworks/native/+/refs/tags/android-14.0.0_r1/services/inputflinger/dispatcher/FocusResolver.cpp).
+
 Der Lauf sichert neben den bisherigen Build-/Quell-/APK-Nachweisen:
 
 - `calendar-detached-files.json`: Gesamtergebnis, API, WebView und Projektionshash;
@@ -107,7 +128,7 @@ Der Lauf sichert neben den bisherigen Build-/Quell-/APK-Nachweisen:
 
 ## Aktueller Prüfstatus
 
-68 Hosttests der Sitzungssteuerung einschließlich der neuen negativen
+77 Hosttests der Sitzungssteuerung einschließlich der neuen negativen
 Belegfälle sowie 24 Quell-/Suiteprüfungen sind bestanden. Patch-Anwendung,
 Reverse-Check und `git diff --check` sind bestanden. Der reguläre Lauf
 [48960152853](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48960152853)
@@ -117,9 +138,74 @@ Auch alle sechs Varianten, beide Dateirunden und das erneute Laden bestanden;
 der noch gemeinsame 120-Sekunden-Rahmen endete jedoch während der Bereinigung.
 Dieser Lauf ist daher ausdrücklich keine erfolgreiche Gesamtabnahme.
 Die vorliegende Aufteilung erhält beide Runden samt tatsächlicher Dateikette
-und sämtliche bestehenden Zeitgrenzen. Ihr neuer APK-/Emulatornachweis steht
-noch aus.
+und sämtliche bestehenden Zeitgrenzen. Der [erste Versuch von Lauf 48962083385](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48962083385/job/150593389962)
+auf `b73c2a2c81c015a8d14557c85b42aa09fb29d8eb` bestand alle 443 JVM-Tests
+in 51 XML-Suites ohne Fehler oder Auslassungen, einschließlich der fünf neuen
+Checkpoint-Testgruppen. Beide APKs und der Paketvertrag bestanden ebenfalls.
+Der native Teil scheiterte vor den neuen Phasen an einem bereits vor
+Instrumentierungsstart protokollierten ANR des externen Pixel Launchers.
+Screenshot und Accessibility-Hierarchie zeigen dessen Systemdialog über dem
+bereits geöffneten DocumentsUI-Picker. Deshalb wurde derselbe unveränderte Job
+einmal in einer frischen Emulatorinstanz wiederholt. Auch dieser zweite
+Versuch ist keine native Gesamtabnahme: Alle vier Fachprüfungen der älteren
+Dateistufe wurden im Fortschrittsbeleg erreicht, aber nach 12,171 Sekunden
+vorgelagerter Instrumentierungsstartzeit und 109,939 Sekunden interner
+Prüfdauer fehlte beim äußeren 120-Sekunden-Abbruch die finale Stufenquittung.
+GMS-ANRs und starke CPU-Drosselung sind in den Originalbelegen dokumentiert.
+Die neuen Detached-Stufen wurden in beiden Versuchen noch nicht erreicht.
 
 Dies ist eine gezielte Prüfung mit einem synthetischen Android-Dateianbieter.
 Eine erfolgreiche Debug-Emulatorprüfung gibt keine signierte Produktions-APK frei
 und ersetzt keine Abnahme weiterer physischer Geräte oder externer Dateianbieter.
+
+## Zusammenführung und bisherige Desktopbelege
+
+Die vorgeschalteten Prüfungen wurden an belegten veralteten Erwartungen
+korrigiert. Die Suite-Tabelle enthielt nicht alle vorhandenen Stufen; die
+APK-Liste kannte die bereits mit `880b0fd2334f8a93d774d87f4921dc8c01b748a4`
+für #973 eingeführte Netzwerkstatusberechtigung nicht. Die Liste bleibt exakt
+und ist zusätzlich an das aktuelle Produktmanifest gebunden. Der
+Berechtigungsvertrag besteht einschließlich 42 negativer Fälle; die
+tatsächlichen App-Berechtigungen wurden dafür nicht geändert.
+
+In der älteren `calendar-files`-Stufe verglich der Test nach einem ungültigen
+Import den Vault unmittelbar mit der Renderer-Baseline, obwohl der vorhandene
+Vertrag leere Epoch-Platzhalter unterschiedlich darstellt. Die Korrektur erfasst
+beide Ausgangszustände, prüft vorher ihre Konsistenz und verlangt anschließend
+vollständige unveränderte Live-/Live- und Vault-/Vault-Vergleiche. Beide
+Exportbeobachter sind bereits vor dem Aufruf aktiv; ein schneller Abschluss
+kann dadurch nicht zwischen Aufruf und Beobachterregistrierung verloren gehen.
+
+Die Zusammenführung ist gegen `9808dffc70c534205bcf833732e82b7cedb797ce`
+vorbereitet. Die zwischenzeitlichen Änderungen an Mac-Archiven (#785), WebDAV
+(#973), Regionalantworten (#258) und Dateibuchübergaben (#1052/#1056) bleiben erhalten. Nur die beiden Ergänzungen
+am Anfang von `ARBEITSSTAND.md` benötigen eine gemeinsame Dokumentfassung.
+Vor der endgültigen Übernahme werden die 24 Produkt- und Testdateien gegen
+den tatsächlichen Quellstand des abschließenden nativen Laufs abgeglichen.
+Jeder Prüfbeleg behält seinen tatsächlich geprüften Kandidaten; eine spätere
+Quellübernahme ist kein weiterer installierter Paketnachweis.
+
+Die bereits im Issue verknüpften Desktopbelege bleiben gültig: Der kumulative
+Produktpatch und die Vorzustände seiner 13 Dateien sind gegenüber den früheren
+Prüfbasen unverändert. [Desktoplauf 48884713035](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48884713035)
+belegt sieben Windows-Testgruppen und auf Mac ARM/Intel jeweils UTC und
+Europe/Berlin mit 13 bestandenen Fällen sowie einem gezielten Oracle-Skip je
+Lauf. Das sind 52 bestandene Ausführungen derselben 13 Fälle. Die 225 Linux-
+Prüfungen sind im [vorherigen Prüfabschluss](https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7637764371)
+belegt. Diese Desktopläufe wurden für die neue Android-Instrumentierung nicht
+erneut ausgeführt.
+
+Der zwischenzeitlich geänderte Mac-Importhelper aus #785 verwendet auch den
+Linux-Parser. Dafür wurden zwei vorhandene Helper-Testmethoden und eine
+gezielte #947-Fixtureprüfung im zusammengeführten Baum ausgeführt: drei
+erfolgreiche Prüfungen, zwölf tatsächliche `python3 -I -S -B`-Helperprozesse,
+keine Fehler oder Auslassungen. Die #947-Datei liefert genau drei getrennte
+Termine, keine Jahrestage oder Aufgaben, die verschobene Instanz samt Unicode,
+Alarm und unbekanntem Parameter sowie die erhaltene Absage. Die tatsächliche
+Vorschau enthält 05.12.2026, 07.12.2027 und 05.12.2029; der abgesagte Slot fehlt.
+Alle 37 Projektionsquellen und 13 zusätzlichen Test-/Fixture-/Zeitzoneninputs
+dieser Prüfung sind auch nach den jüngsten Main-Änderungen bytegleich. Dies
+ist ein Hostnachweis des echten Helpers, kein neuer nativer Mac-Paketnachweis.
+
+Fixture-SHA-256: `bd433aa2f57ce13883d83b789f54d86fc510a65c7a882b2ea774727478e93e5a`.
+Parser-Manifest-SHA-256: `5fc8ef7e3451a418c47de3c886f2bbd8056e19b3075d20a723e9e9bcf429ec76`.

@@ -479,6 +479,89 @@ def file_run_token(state):
     return token
 
 
+def android_component(value):
+    match = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)/(\.?[A-Za-z_$][A-Za-z0-9_.$]*)', value)
+    if not match:
+        return None
+    package, activity = match.groups()
+    return package + '/' + (package + activity if activity.startswith('.') else activity)
+
+
+def ready_home_window(output, home):
+    """Require the actual Android 14 input window, not a focused app or ANR title."""
+    lines = output.splitlines()
+    for field, expected in (('DispatchEnabled', 'true'), ('DispatchFrozen', 'false'), ('FocusedDisplayId', '0')):
+        found = [line for line in lines if line.lstrip().startswith(field + ':')]
+        if found != ['  ' + field + ': ' + expected]:
+            return None
+
+    def section(name, pattern):
+        headers = [i for i, line in enumerate(lines) if line.lstrip().startswith(name + ':')]
+        if len(headers) != 1 or lines[headers[0]] != '  ' + name + ':':
+            return None
+        rows = {}
+        for line in lines[headers[0]+1:]:
+            if not line.strip():
+                continue
+            if len(line) - len(line.lstrip(' ')) <= 2:
+                break
+            match = re.fullmatch(pattern, line)
+            if not match or int(match[1]) in rows:
+                return None
+            rows[int(match[1])] = match.groups()[1:]
+        return rows
+
+    windows = section('FocusedWindows', r"    displayId=(\d+), name='([^']+)'")
+    requests = section('FocusRequests', r"    displayId=(\d+), name='([^']+)' result='([^']+)'")
+    if not windows or not requests or 0 not in windows or 0 not in requests:
+        return None
+    name = windows[0][0]
+    if requests[0] != (name, 'OK'):
+        return None
+    window = re.fullmatch(r'[0-9a-f]+ (.+)', name)
+    return name if window and android_component(window[1]) == home else None
+
+
+def boot_budget(owner, deadline, maximum=None):
+    owner.check(deadline)
+    remaining = min(owner.deadline, deadline) - time.monotonic()
+    if remaining <= 0:
+        raise Deadline('Original boot deadline exceeded')
+    return remaining if maximum is None else min(maximum, remaining)
+
+
+def wait_file_boot_ready(owner, state, deadline, checkpoint):
+    """Android 14 file-suite readiness, using only the original boot budget."""
+    owner.record('file-boot-readiness', checkpoint=checkpoint,
+                 remainingBootSeconds=round(boot_budget(owner, deadline), 3))
+    evidence = Path(state['run']) / 'evidence'
+    output = adb(owner, state, ['shell', 'am', 'wait-for-broadcast-idle', '--flush-broadcast-loopers'],
+                 boot_budget(owner, deadline))
+    (evidence / ('boot-' + checkpoint + '-broadcast.txt')).write_text(output)
+    lines = [line for line in output.splitlines() if line.strip()]
+    if not lines or lines[-1] != 'All broadcast queues are idle!':
+        raise RuntimeError('Broadcast-idle command did not report its final success marker')
+    output = adb(owner, state, ['shell', 'cmd', 'package', 'resolve-activity', '--components', '--user', 'current',
+                 '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME'], boot_budget(owner, deadline, 10))
+    (evidence / ('boot-' + checkpoint + '-home.txt')).write_text(output)
+    components = [line.strip() for line in output.splitlines() if line.strip()]
+    home = android_component(components[0]) if len(components) == 1 else None
+    if not home:
+        raise RuntimeError('Cannot resolve exactly one native HOME component')
+    previous = None
+    while True:
+        output = adb(owner, state, ['shell', 'dumpsys', 'input'], boot_budget(owner, deadline, 5))
+        (evidence / ('boot-' + checkpoint + '-input.txt')).write_text(output)
+        window = ready_home_window(output, home)
+        remaining = boot_budget(owner, deadline)
+        if window is not None and window == previous:
+            owner.record('file-boot-ready', checkpoint=checkpoint, homeComponent=home,
+                         inputWindow=window, remainingBootSeconds=round(remaining, 3))
+            return
+        previous = window
+        time.sleep(min(0.25, remaining))
+
+
 def run_session(owner, opts, after_boot=None, run_tests=None):
     if any(selector in FILE_RUN_STAGES for selector in opts.test):
         # A new owner session must never reuse a prior round's file receipt.
@@ -533,7 +616,12 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
             except subprocess.CalledProcessError:
                 pass
             time.sleep(1)
-        adb(owner, owner.state, ['shell', 'input', 'keyevent', '82'], timeout=10)
+        file_readiness = opts.api == 34 and any(selector == 'calendar-files' or selector in FILE_RUN_STAGES
+                                                for selector in opts.test)
+        if file_readiness:
+            wait_file_boot_ready(owner, owner.state, boot_deadline, 'before-unlock')
+        adb(owner, owner.state, ['shell', 'input', 'keyevent', '82'],
+            timeout=boot_budget(owner, boot_deadline, 10) if file_readiness else 10)
         owner.record('ready', booted=True)
         actual_api = adb(owner, owner.state, ['shell', 'getprop', 'ro.build.version.sdk'], 20).strip()
         webview = adb(owner, owner.state, ['shell', 'dumpsys', 'webviewupdate'], 20)
@@ -548,6 +636,8 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
             raise RuntimeError('Actual runtime API differs from requested API')
         if after_boot:
             after_boot(owner, owner.state)
+        if file_readiness:
+            wait_file_boot_ready(owner, owner.state, boot_deadline, 'before-native-tests')
         if run_tests:
             return run_tests(owner, owner.state)
         if opts.test:

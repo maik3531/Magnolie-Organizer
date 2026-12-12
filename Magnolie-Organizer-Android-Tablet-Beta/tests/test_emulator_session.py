@@ -446,8 +446,22 @@ class LifecycleTest(unittest.TestCase):
                     session.run_test(owner, {'expectedSourceHash':'current', 'fileRunToken':'a'*32}, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
 
+    @staticmethod
+    def home_input(window='a123 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity'):
+        return ("Input Dispatcher State:\n"
+                "  DispatchEnabled: true\n"
+                "  DispatchFrozen: false\n"
+                "  FocusedDisplayId: 0\n"
+                "  FocusedApplications:\n"
+                "    displayId=0, name='ActivityRecord{synthetic launcher}'\n"
+                "  FocusedWindows:\n"
+                "    displayId=0, name='"+window+"'\n"
+                "  FocusRequests:\n"
+                "    displayId=0, name='"+window+"' result='OK'\n"
+                "  TouchStates: <none>\n")
+
     @contextlib.contextmanager
-    def files_suite_session(self, result_for_stage):
+    def files_suite_session(self, result_for_stage, *, device_response=None, api=34, stages=None):
         """Use the real suite loop and receipt parser; replace SDK processes only."""
         spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
         native = importlib.util.module_from_spec(spec)
@@ -457,13 +471,19 @@ class LifecycleTest(unittest.TestCase):
             (run / 'evidence').mkdir()
             state = run / 'state.json'
             state.write_text(json.dumps(dict(run=str(run), avd='synthetic-only', serial='emulator-5580',
-                                            adbPort=5039, requestedApi=34, image='google_apis')))
-            opts = session.parser().parse_args(['run', '--state', str(state), '--runtime', '600'])
-            opts.test = native.SUITES['files']
+                                            adbPort=5039, requestedApi=api, image='google_apis')))
+            opts = session.parser().parse_args(['run', '--state', str(state), '--runtime', '600', '--api', str(api)])
+            opts.test = native.SUITES['files'] if stages is None else stages
             owner = session.Owner(runtime=600, state={'expectedSourceHash':'current'})
             calls = []
 
             def adb(_owner, _state, args, timeout=30):
+                if device_response is not None:
+                    result = device_response(args, timeout)
+                    if isinstance(result, Exception):
+                        raise result
+                    if result is not None:
+                        return result
                 if args[:3] == ['shell', 'am', 'instrument']:
                     stage = args[args.index('stage')+1]
                     token = None
@@ -478,8 +498,14 @@ class LifecycleTest(unittest.TestCase):
                         raise result
                     return result
                 return {('shell','getprop','sys.boot_completed'):'1',
-                        ('shell','getprop','ro.build.version.sdk'):'34',
-                        ('shell','getprop','ro.product.cpu.abi'):'x86_64'}.get(tuple(args), '')
+                        ('shell','getprop','ro.build.version.sdk'):str(api),
+                        ('shell','getprop','ro.product.cpu.abi'):'x86_64',
+                        ('shell','am','wait-for-broadcast-idle','--flush-broadcast-loopers'):
+                            'Waiting for 2 loopers to drain...\nLoopers drained!\nAll broadcast queues are idle!\n',
+                        ('shell','cmd','package','resolve-activity','--components','--user','current',
+                         '-a','android.intent.action.MAIN','-c','android.intent.category.HOME'):
+                            'com.google.android.apps.nexuslauncher/.NexusLauncherActivity\n',
+                        ('shell','dumpsys','input'):self.home_input()}.get(tuple(args), '')
 
             for name in ('idle', 'require_available_port'):
                 stack.enter_context(patch.object(session, name))
@@ -493,6 +519,199 @@ class LifecycleTest(unittest.TestCase):
             stack.enter_context(patch.object(session.subprocess, 'Popen', side_effect=AssertionError('No SDK process in host test')))
             cold = stack.enter_context(patch.object(session, 'prepare_test_process'))
             yield owner, opts, calls, cold
+
+    def test_api34_file_boot_barriers_surround_unlock_and_install_with_one_budget(self):
+        actions, budgets = [], []
+        broadcast = ('shell', 'am', 'wait-for-broadcast-idle', '--flush-broadcast-loopers')
+        focus = ('shell', 'dumpsys', 'input')
+        unlock = ('shell', 'input', 'keyevent', '82')
+        def device(args, timeout):
+            actions.append(tuple(args))
+            if tuple(args) == broadcast:
+                budgets.append((self.clock.now, timeout))
+        def install(owner, state):
+            actions.append(('installed',))
+            self.clock.sleep(30)
+        with self.files_suite_session(self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+            self.assertEqual(session.run_session(owner, opts, after_boot=install), 0)
+            barriers = [i for i, action in enumerate(actions) if action == broadcast]
+            probes = [i for i, action in enumerate(actions) if action == focus]
+            key, installed = actions.index(unlock), actions.index(('installed',))
+            native = next(i for i, action in enumerate(actions) if action[:3] == ('shell', 'am', 'instrument'))
+            self.assertEqual(len(barriers), 2)
+            self.assertEqual(len(probes), 4)
+            self.assertLess(barriers[0], probes[0])
+            self.assertLess(probes[1], key)
+            self.assertLess(key, installed)
+            self.assertLess(installed, barriers[1])
+            self.assertLess(barriers[1], probes[2])
+            self.assertLess(probes[3], native)
+            self.assertEqual([round(start+timeout, 3) for start, timeout in budgets], [180, 180])
+            self.assertLess(budgets[1][1], budgets[0][1] - 30)
+            self.assertEqual(owner.deadline, 600)
+            self.assertEqual([event['checkpoint'] for event in owner.state['events']
+                              if event['phase'] == 'file-boot-ready'], ['before-unlock', 'before-native-tests'])
+            self.assertEqual(len(list((opts.state.parent/'evidence').glob('boot-*.txt'))), 6)
+            self.assertTrue(all(call[1] == 120 for call in calls))
+
+    def test_other_apis_and_suites_do_not_use_android14_file_boot_commands(self):
+        for api, stages in ((26, ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat']),
+                            (35, ['calendar-files']), (34, ['basics']), (34, ['domains'])):
+            actions = []
+            with self.subTest(api=api, stages=stages), self.files_suite_session(
+                    self.native_receipt, api=api, stages=stages,
+                    device_response=lambda args, timeout: actions.append(tuple(args))) as (owner, opts, calls, cold):
+                self.assertEqual(session.run_session(owner, opts), 0)
+                self.assertFalse(any('wait-for-broadcast-idle' in action or 'resolve-activity' in action
+                                     or action == ('shell', 'dumpsys', 'input') for action in actions))
+                self.assertFalse(any(event['phase'].startswith('file-boot-') for event in owner.state['events']))
+
+    def test_file_boot_rejects_missing_broadcast_marker_and_command_failure(self):
+        for response in ('', 'All broadcast queues are idle! trailing', 'prefix All broadcast queues are idle!',
+                         'All broadcast queues are idle!\nError: late failure\n',
+                         'Error: Unknown option: --flush-broadcast-loopers\n', 'Remote exception: synthetic\n',
+                         subprocess.CalledProcessError(1, ['synthetic'], output='All broadcast queues are idle!\n'),
+                         session.Deadline('broadcast wait timed out')):
+            actions = []
+            def device(args, timeout):
+                actions.append(tuple(args))
+                return response if 'wait-for-broadcast-idle' in args else None
+            with self.subTest(response=response), self.files_suite_session(
+                    self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+                expected = type(response) if isinstance(response, Exception) else RuntimeError
+                with self.assertRaises(expected) as raised:
+                    session.run_session(owner, opts)
+                if isinstance(response, Exception):
+                    self.assertIs(raised.exception, response)
+                self.assertNotIn(('shell', 'input', 'keyevent', '82'), actions)
+                self.assertFalse(any('resolve-activity' in action for action in actions))
+                self.assertEqual(calls, [])
+                cold.assert_not_called()
+                self.assertFalse(owner.state.get('booted'))
+
+    def test_file_boot_requires_exactly_one_resolved_home_component(self):
+        for response in ('', 'No activity found\n', 'com.google.android.apps.nexuslauncher\n',
+                         'priority=0\ncom.google.android.apps.nexuslauncher/.NexusLauncherActivity\n',
+                         'com.example/.Home\ncom.example/.Other\n'):
+            actions = []
+            def device(args, timeout):
+                actions.append(tuple(args))
+                return response if 'resolve-activity' in args else None
+            with self.subTest(response=response), self.files_suite_session(
+                    self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+                with self.assertRaisesRegex(RuntimeError, 'exactly one native HOME'):
+                    session.run_session(owner, opts)
+                self.assertNotIn(('shell', 'dumpsys', 'input'), actions)
+                self.assertNotIn(('shell', 'input', 'keyevent', '82'), actions)
+                self.assertEqual(calls, [])
+
+    def test_home_window_requires_current_dispatchable_exact_focus(self):
+        home = 'com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity'
+        valid = self.home_input()
+        self.assertIsNotNone(session.ready_home_window(valid, home))
+        short = self.home_input('a123 com.google.android.apps.nexuslauncher/.NexusLauncherActivity')
+        self.assertIsNotNone(session.ready_home_window(short, home))
+        self.assertEqual(session.android_component('com.google.android.apps.nexuslauncher/.NexusLauncherActivity'), home)
+        bad = [
+            valid.replace('DispatchEnabled: true', 'DispatchEnabled: false'),
+            valid.replace('DispatchFrozen: false', 'DispatchFrozen: true'),
+            valid.replace('FocusedDisplayId: 0', 'FocusedDisplayId: 1'),
+            valid.replace('  DispatchEnabled: true', '  DispatchEnabled: true\n  DispatchEnabled: true'),
+            valid.replace("result='OK'", "result='NO_WINDOW'"),
+            valid.replace('  FocusedWindows:', '  FocusedWindows: <none>'),
+            valid.replace('  FocusRequests:', '  FocusRequests: <none>'),
+            valid.replace('  FocusedWindows:', '  WindowHistory:'),
+            valid.replace('    displayId=0, name=', '     displayId=0, name='),
+            valid.replace('displayId=0, name=', 'displayId=1, name='),
+            valid.replace("' result='OK'", "-different' result='OK'"),
+            self.home_input('a123 Application Not Responding: com.google.android.apps.nexuslauncher'),
+            self.home_input('a123 com.google.android.apps.nexuslauncher'),
+            self.home_input('a123 com.example/com.example.Home'),
+        ]
+        for header in ('FocusedWindows', 'FocusRequests'):
+            lines = valid.splitlines()
+            index = lines.index('  '+header+':') + 1
+            lines.insert(index, lines[index])
+            bad.append('\n'.join(lines))
+        for output in bad:
+            with self.subTest(output=output):
+                self.assertIsNone(session.ready_home_window(output, home))
+
+    def test_file_boot_focus_needs_two_consecutive_identical_home_windows(self):
+        first = self.home_input()
+        second = first.replace('a123 ', 'b456 ')
+        missing = first.replace('  FocusedWindows:', '  FocusedWindows: <none>')
+        for sequence in ([first, second, second], [first, missing, first, first]):
+            responses = list(sequence)
+            probes_before_unlock = []
+            unlocked = False
+            def device(args, timeout):
+                nonlocal unlocked
+                if args == ['shell', 'input', 'keyevent', '82']:
+                    unlocked = True
+                if args == ['shell', 'dumpsys', 'input'] and not unlocked:
+                    response = responses.pop(0)
+                    probes_before_unlock.append(response)
+                    return response
+            with self.subTest(sequence=sequence), self.files_suite_session(
+                    self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+                self.assertEqual(session.run_session(owner, opts), 0)
+                self.assertEqual(probes_before_unlock, sequence)
+                self.assertEqual(responses, [])
+
+    def test_file_boot_focus_wait_obeys_original_boot_and_owner_deadlines(self):
+        for boot_seconds, owner_seconds in ((2, 600), (180, 0.5)):
+            start = self.clock.now
+            actions, probes = [], []
+            def device(args, timeout):
+                actions.append(tuple(args))
+                if args == ['shell', 'dumpsys', 'input']:
+                    probes.append((self.clock.now, timeout))
+                    return self.home_input().replace('  FocusedWindows:', '  FocusedWindows: <none>')
+            with self.subTest(boot_seconds=boot_seconds, owner_seconds=owner_seconds), self.files_suite_session(
+                    self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+                opts.boot_timeout = boot_seconds
+                owner.deadline = start + owner_seconds
+                with self.assertRaises(session.Deadline):
+                    session.run_session(owner, opts)
+                deadline = start + min(boot_seconds, owner_seconds)
+                self.assertEqual(self.clock.now, deadline)
+                self.assertTrue(probes)
+                self.assertTrue(all(0 < timeout <= 5 and moment+timeout <= deadline for moment, timeout in probes))
+                self.assertNotIn(('shell', 'input', 'keyevent', '82'), actions)
+                self.assertEqual(calls, [])
+                self.assertFalse(owner.state.get('booted'))
+
+    def test_apk_installation_time_cannot_restart_the_boot_deadline(self):
+        barriers = []
+        def device(args, timeout):
+            if 'wait-for-broadcast-idle' in args:
+                barriers.append(timeout)
+        with self.files_suite_session(self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+            def install(owned, state):
+                self.clock.sleep(opts.boot_timeout)
+            with self.assertRaises(session.Deadline):
+                session.run_session(owner, opts, after_boot=install)
+            self.assertEqual(len(barriers), 1)
+            self.assertEqual(calls, [])
+            cold.assert_not_called()
+            self.assertEqual([event['checkpoint'] for event in owner.state['events']
+                              if event['phase'] == 'file-boot-ready'], ['before-unlock'])
+
+    def test_post_install_broadcast_failure_prevents_native_tests(self):
+        barriers = []
+        def device(args, timeout):
+            if 'wait-for-broadcast-idle' in args:
+                barriers.append(timeout)
+                if len(barriers) == 2:
+                    return 'Error: synthetic package broadcast failure\n'
+        with self.files_suite_session(self.native_receipt, device_response=device) as (owner, opts, calls, cold):
+            with self.assertRaisesRegex(RuntimeError, 'final success marker'):
+                session.run_session(owner, opts)
+            self.assertEqual(len(barriers), 2)
+            self.assertEqual(calls, [])
+            cold.assert_not_called()
+            self.assertFalse(any(event['phase'] == 'test' for event in owner.state['events']))
 
     @staticmethod
     def native_receipt(stage, token=None, **changes):

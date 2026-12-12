@@ -11,14 +11,21 @@ Restore einer leeren synthetischen Kalenderbaseline. Alle sechs Marker-/
 Reihenfolgevarianten, feste Instanz-UIDs und ein unabhängiger Jahrestag werden
 geprüft. Ein unabhängiger Prüfer kontrolliert die tatsächlichen ICS-Bytes.
 Neue Restore-Epochen werden ausdrücklich erwartet; fachliche Datensätze bleiben
-vergleichbar. 68 Hosttests der Sitzungssteuerung und 24 Quellprüfungen bestehen.
+vergleichbar. 77 Hosttests der Sitzungssteuerung und 24 Quellprüfungen bestehen.
 Lauf 48960152853 auf `568b00f7` bestand 438 JVM-Tests, APK-Gates, die bestehende
 Dateistufe sowie alle fachlichen Detached-Prüfungen; erst die abschließende
 Bereinigung überschritt das gemeinsame 120-Sekunden-Limit. Deshalb erhält
 jetzt jede Dateirunde eine eigene begrenzte Stufe. Die zweite übernimmt die
 tatsächlichen Exportbytes der ersten nur nach vollständigem, quell- und
 laufgebundenem Erfolgsbeleg. Zeitgrenzen und Ressourcen bleiben unverändert.
-Der neue native Gesamtnachweis dieser Aufteilung steht noch aus.
+Auf `b73c2a2c` bestehen inzwischen 443 reguläre JVM-Tests und beide APK-Gates.
+Lauf 48962083385 erreichte die neuen Phasen wegen belegter Emulator-
+Startstörungen noch nicht: Versuch 1 Launcher-ANR, Versuch 2 äußere Deadline
+vor finalem Beleg trotz vier fachlicher PASS der älteren Dateistufe.
+Der Runner erhält deshalb für die aktuelle API34-Dateisuite eine echte
+Broadcast-/Eingabefokus-Vorprüfung vor Tasteneingabe und nach Installation,
+innerhalb derselben ursprünglichen 180-Sekunden-Startfrist. Kein App-Warmstart,
+keine erweiterten Budgets. Der native Gesamtnachweis steht weiterhin aus.
 Prüfvertrag und Wiedereinstieg: [native Dateiprüfung #947](contracts/android-tablet-ics-native-947.md).
 
 ## macOS – Auftragswahl beim WebDAV-Upload (#973)
