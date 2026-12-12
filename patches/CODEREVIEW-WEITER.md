@@ -1,4 +1,15 @@
 
+## 12.12.2026 – #471 Runner-Testnachtrag; SAF/KDE-Übernahmen, Windows-Archivgate
+
+- Main `a62befa9c1c165df680c441f2f1da169fa603c8c` (+8 Commits); 17 Releases und Tag-Refs erneut gelesen, unverändert: Desktop/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live, Store laut Bericht, Mac/Tablet Beta 1.0.1. Paketprovenienzgrenzen bleiben.
+- 113 offene Fachissues / 10 PRs, {"P1":63,"P2":40,"P3":10}. Vollständiger Metadatenabgleich, keine vollständige erneute fachliche Einzelprüfung; #1133 zwischen den Läufen angelegt und durch Codex geschlossen.
+- #471 [Runner-Testpatch](https://github.com/maik3531/Magnolie-Organizer/commit/37ea5cde195ebf3741703a01f6031cd80e8d75f3.patch) auf adb18c290: 7/7 Python-Unittest-Gruppen mit tatsächlichen Funktionsauszügen und synthetischen Doubles, Testblob b43d888be7875de7301a518773b91dfc260792a5 exakt rückgelesen; drei alte Eingabeblobs main/basis identisch. [Fachabschluss](https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7658791836); Teilreservierung beendet. Kein vollständiger Modullauf/Git-Apply/Android. Native Diagnose erst nach freigegebenem alleinigen Slot, Windows-Archivläufe aktiv.
+- #973 SAF-Zielprüfung #1131 in main, 104/104 JVM + 8/8 Framework-Host laut eingechecktem Beleg, keine native Publikationsautorität. #153 Linux-Teilpatch #1134 integriert (38/38 + 97/97 laut Fachbericht); #1133 #1135 geschlossen (2/2 + drei Negativkontrollen laut Bericht). #392/#275 neue private Codex-Berichte, keine eigene Ausführung.
+- #1044 regulärer [Archivjob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49012355671/job/150754424769) Original 603/603 CoreTests, 172 Actor, 155/157 Webprogramme; nur #161-Katalogfehler rot. #917 [Draft #1132](https://github.com/maik3531/Magnolie-Organizer/pull/1132) Original 91/91 Host und 3/3 native Prozessproben; Paketannahme not-assessed. Keine Doppelarbeit.
+- Abschlussbedingung nicht erfüllt. Nächster Schritt #471 vollständiger Modultest und native Diagnose bei Slotfreigabe, weitere unabhängige P1-Lücke mit frischem Ownership-/Quellabgleich. Kein eigener main-Merge, Release, Issue-Schließung oder neue Automation.
+
+[Prüfbericht](open-issue-review-2026-12-05/471-runner-973-153-917-20261212.md) · [Inventar](open-issue-review-2026-12-05/issues.json).
+
 ## 12.12.2026 – #471 Diagnose-Teilpatch; #392/#1044 Codex-Übernahmen
 
 - Main `8c3987bcedffd73957e36e9a89877e3d5f6c247c` (+6 Commits); Release-/Tag-Refs unverändert: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c, F-Droid 1.0.21 live, Store laut Bericht, Mac/Tablet Beta 1.0.1.
