@@ -808,9 +808,24 @@ public actor DAVAccountService {
                 return reserved
             }
             let selected = try currentReservation()
+            func matchExistingFinal() async throws -> DAVGenericFileUploadPublication {
+                try await stage.matchGenericUploadFinal(requireCurrent: requireCurrent, makeIntent: makeIntent) { intent, receipt in
+                    let current = try await selection.read(original, requireCurrent: requireCurrent, receive: { _ in })
+                    guard current == receipt else { throw DAVFileOriginalStageError.digestMismatch }
+                    return try await client.inspectGenericFileUploadFinal(intent, original: receipt, stream: stream,
+                                                                          requireCurrent: requireCurrent)
+                }
+            }
+            if writer != nil, mode == .newName, stage.hasGenericUploadMatch {
+                return try await matchExistingFinal()
+            }
             if let writer, try stage.needsGenericUploadSend() {
-                _ = try await stage.prepareGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
-                                                          requireAvailable: requireAvailable)
+                do {
+                    _ = try await stage.prepareGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
+                                                              requireAvailable: requireAvailable)
+                } catch DAVError.conflict(status: 412) where mode == .newName {
+                    return try await matchExistingFinal()
+                }
                 try await stage.sendGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
                                                    requireAvailable: requireAvailable) { intent, count, body in
                     try await writer.put(client.genericFileUploadRequest(intent, bytes: count), body: body)
