@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 16
     env:
       PYTHONDONTWRITEBYTECODE: "1"
-      MACOS_INTERFACE_BASE: a62befa9c1c165df680c441f2f1da169fa603c8c
+      MACOS_INTERFACE_BASE: ad2ccf4fbf08da37178a59928013658295940b01
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -41,13 +41,14 @@ jobs:
           project_ui.project(sources, Path(sys.argv[1]))
           assert project_ui.inventory(project_ui.inputs()) == project_ui.inventory(sources)
           PY
-      - name: Capture the visible tabs and every settings page using macOS WebKit
+      - name: Capture the example book and affected settings in macOS WebKit
         timeout-minutes: 6
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mac-images" "$RUNNER_TEMP/sealed-images"
-          swiftc -parse-as-library tools/macos-screenshot-review/Capture.swift -o "$RUNNER_TEMP/mac-capture"
-          "$RUNNER_TEMP/mac-capture" "$RUNNER_TEMP/mac-ui" "$RUNNER_TEMP/mac-images"
+          swiftc -parse-as-library tools/macos-screenshot-review/Capture.swift \
+            Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ProtectedCoffeeQR.swift -o "$RUNNER_TEMP/mac-capture"
+          "$RUNNER_TEMP/mac-capture" "$RUNNER_TEMP/mac-ui" "$RUNNER_TEMP/mac-images" tools/macos-screenshot-review/Demo.js
           printf '%s\n' "$MACOS_INTERFACE_BASE" > "$RUNNER_TEMP/mac-images/Quellstand.txt"
           tar -czf "$RUNNER_TEMP/mac-images.tar.gz" -C "$RUNNER_TEMP/mac-images" .
           openssl rand -hex 32 > "$RUNNER_TEMP/mac-images.key"
@@ -63,3 +64,6 @@ jobs:
           path: ${{ runner.temp }}/sealed-images/
           if-no-files-found: error
           retention-days: 1
+      - name: Compile the Mac app and run the communication checks
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: swift test --jobs 2 --filter CommunicationLaunch

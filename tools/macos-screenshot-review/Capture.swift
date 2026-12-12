@@ -26,21 +26,29 @@ struct CaptureEntry: Codable {
 final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKScriptMessageHandler {
     let ui: URL
     let output: URL
+    let demo: String
     var window: NSWindow!
     var web: WKWebView!
     var entries: [CaptureEntry] = []
     var started = false
     var enteredFullScreen = false
 
-    init(ui: URL, output: URL) {
+    init(ui: URL, output: URL, demo: String) {
         self.ui = ui
         self.output = output
+        self.demo = demo
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         let bridge = configuration.userContentController
+        let entry = ui.appendingPathComponent("web/index.html")
+        do { try ProtectedCoffeeQR.install(in: bridge, entry: entry) }
+        catch {
+            FileHandle.standardError.write(Data("Bundled QR setup failed: \(error)\n".utf8))
+            exit(1)
+        }
         bridge.add(self, name: "captureReview")
         bridge.addUserScript(WKUserScript(
             source: "window.__MAGNOLIE_BRUECKE__ = 'captureReview';",
@@ -55,12 +63,25 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.contentView = web
         window.center()
         window.makeKeyAndOrderFront(nil)
-        web.loadFileURL(ui.appendingPathComponent("web/index.html"), allowingReadAccessTo: ui)
+        web.loadFileURL(entry, allowingReadAccessTo: ui)
         NSApp.activate(ignoringOtherApps: true)
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        // The review has no account, persistence, notification or device operations.
+        // Only a canned read result. No system data, persistence or account operations.
+        guard let raw = message.body as? String,
+              let request = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any],
+              request["cmd"] as? String == "eds_status",
+              let requestID = request["requestId"] as? String,
+              let encoded = try? JSONEncoder().encode(requestID) else { return }
+        let id = String(decoding: encoded, as: UTF8.self)
+        web.evaluateJavaScript("""
+          window.MacBeta.receive('edsStatus', {requestId: \(id), verfuegbar: true,
+            permissions: {events: 'authorized', reminders: 'not_determined', contacts: 'authorized'},
+            kalender: [{uid: 'demo-calendar', name: 'Werkstattkalender (Beispiel)', art: 'events', systemSyncFields: true}],
+            adressbuecher: [{uid: 'demo-contacts', name: 'Beispielkontakte', art: 'contacts', systemSyncFields: true}],
+            systemAccountSyncImplemented: true}); true
+          """, completionHandler: nil)
     }
 
     func windowDidEnterFullScreen(_ notification: Notification) {
@@ -116,15 +137,7 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func captureAll() async throws {
         try await waitUntil("window.App && window.OrganizerTest && window.MagnolieI18n && window.MacBeta")
-        _ = try await evaluate("""
-          window.MacBeta.receive('init', {
-            daten: { einstellungen: { allgemein: { handbuchHinweisGezeigt: true,
-              entwicklermodus: true, customTab: { enabled: true, name: 'Benutzerdefiniert' } } } },
-            neu: false, echterErststart: false, gesperrt: false, kennwort: false,
-            trayVerfuegbar: false, handbuchInstalliert: true,
-            regional: { language: 'de', timeZone: 'Europe/Berlin' }
-          }); true
-          """)
+        _ = try await evaluate(demo)
         try await waitUntil("document.querySelectorAll('.registerknopf').length === 8")
         _ = try await evaluate("document.getElementById('deckel').click(); true")
         try await waitUntil("document.querySelector('#buch.offen #deckel.weg') !== null")
@@ -151,9 +164,30 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     func captureViews(tabs: [ViewEntry], fullscreen: Bool) async throws {
+        let visibleSamples = [
+            "kalender": "Werkstattbesprechung", "aufgaben": "Materialliste ergänzen",
+            "adressen": "Aster", "notizen": "Projektideen", "jahrestage": "Gründung der Werkstatt",
+            "custom": "Werkstattskizze"
+        ]
         for (index, tab) in tabs.enumerated() {
             _ = try await evaluate("document.querySelector('.registerknopf[data-fokus=\"register:\(tab.id)\"]').click(); true")
             try await waitUntil("document.querySelector('.registerknopf[data-fokus=\"register:\(tab.id)\"]')?.getAttribute('aria-current') === 'page' && !document.querySelector('#seiten').matches('.blaettern-vor,.blaettern-zurueck')")
+            try await waitUntil("!document.querySelector('#seiten progress,#seiten .planer-raster[aria-busy=\"true\"]')")
+            if let sample = visibleSamples[tab.id] {
+                try await waitUntil("document.querySelector('#seiten').textContent.includes('\(sample)')")
+            }
+            if tab.id == "gesundheit" {
+                try await waitUntil("[...document.querySelectorAll('#seiten input.gesundheit-zellenfeld')].some(input => input.value === '119')")
+            } else if tab.id == "custom" {
+                try await waitUntil("""
+                  (() => {
+                    const canvas = document.querySelector('canvas.custom-zeichenblatt');
+                    if (!canvas || canvas.clientWidth < 100) return false;
+                    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+                    return pixels.some((channel, index) => index % 4 === 3 && channel !== 0);
+                  })()
+                  """)
+            }
             try await capture(folder: "01_Reiter", index: index + 1, entry: tab, page: 1, offset: 0, fullscreen: fullscreen)
         }
         _ = try await evaluate("window.OrganizerTest.oeffneEinstellungen(); true")
@@ -164,10 +198,19 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
           }))
           """)
         for (index, entry) in settings.enumerated() {
+            guard ["sync", "adressen", "erinnerung", "ueber"].contains(entry.id) else { continue }
             let panel = "document.getElementById('einst-seite-\(entry.id)')"
             _ = try await evaluate("document.getElementById('einst-tab-\(entry.id)').click(); true")
             try await waitUntil("\(panel)?.clientHeight > 0 && document.getElementById('einst-tab-\(entry.id)').getAttribute('aria-selected') === 'true'")
             _ = try await evaluate("\(panel).querySelectorAll('details').forEach(section => section.open = true); true")
+            if entry.id == "sync" {
+                try await waitUntil("document.querySelector('#macos-system-calendars')?.textContent.includes('Werkstattkalender') && document.querySelector('#dav-konto-art')")
+            } else if entry.id == "ueber" {
+                try await waitUntil("document.querySelector('img.kaffee-qr')?.naturalWidth > 0")
+                _ = try await evaluate("document.querySelector('img.kaffee-qr').click(); true")
+                try await waitUntil("document.querySelector('.magnolie-qr-dialog .magnolie-qr-open')")
+                _ = try await evaluate("document.querySelector('.magnolie-qr-dialog button').click(); true")
+            }
             try await Task.sleep(nanoseconds: 160_000_000)
             guard let dimensions = try await evaluate("[\(panel).clientHeight, \(panel).scrollHeight]") as? [Int],
                   dimensions.count == 2, dimensions[0] > 0 else {
@@ -241,9 +284,11 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 @main
 struct MacCaptureReview {
     @MainActor static func main() {
-        guard CommandLine.arguments.count == 3 else { exit(64) }
+        guard CommandLine.arguments.count == 4,
+              let demo = try? String(contentsOfFile: CommandLine.arguments[3], encoding: .utf8) else { exit(64) }
         let host = CaptureHost(ui: URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true),
-                               output: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true))
+                               output: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true),
+                               demo: demo)
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
         app.delegate = host
