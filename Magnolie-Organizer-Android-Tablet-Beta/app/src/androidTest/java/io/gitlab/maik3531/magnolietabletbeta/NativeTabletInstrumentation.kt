@@ -1472,33 +1472,38 @@ class NativeTabletInstrumentation : Instrumentation() {
         pass("real ICS ACTION_OPEN_DOCUMENT merges three collections and source SHA in one native saved book",JSONObject().put("collections",3).put("addedRecords",3).put("retainedAlarm",true))
 
         val beforeInvalid=data()
+        val beforeInvalidSaved=vault().read()!!.getJSONObject("data")
+        check(calendarComparable(beforeInvalidSaved)==calendarComparable(SavedBookEpochExpectation.nativeBook(beforeInvalid,beforeInvalidSaved))) {"Calendar book differs from the saved book before invalid import beyond empty epoch placeholders"}
         val invalid=source.replace("UID:","UID:invalid-").replace("DTSTART;VALUE=DATE:19800229","DTSTART;VALUE=DATE:19800230")
         seedDocument("native-calendar-invalid.ics",invalid)
         openCalendarPicker(); selectProvider(); clickNode("native-calendar-invalid.ics")
         waitFor("atomic invalid calendar rejection") {value("document.querySelector('#tablet-status').textContent.includes('Import failed.')")=="true"}
         saved()
-        check(calendarComparable(data())==calendarComparable(beforeInvalid) && calendarComparable(vault().read()!!.getJSONObject("data"))==calendarComparable(beforeInvalid)) {"Invalid later ICS component changed the book"}
+        check(calendarComparable(data())==calendarComparable(beforeInvalid)) {"Invalid later ICS component changed the live book"}
+        check(calendarComparable(vault().read()!!.getJSONObject("data"))==calendarComparable(beforeInvalidSaved)) {"Invalid later ICS component changed the native saved book"}
         pass("invalid later ICS component is rejected atomically through the real file picker")
 
         documentControl("native-calendar-export.ics",delete=true)
-        raw("Tablet.exportCalendar('ics-termine')")
-        waitFor("calendar ACTION_CREATE_DOCUMENT without password") {
-            check(nodes().none {it.isVisibleToUser && it.isPassword && it.packageName?.toString()==targetContext.packageName}) {"ICS export unexpectedly requested a password"}
-            check(value("document.querySelector('#tablet-status').textContent.includes('Export failed.')")!="true") {"ICS export failed before opening its native destination picker"}
-            nodes().any {it.packageName?.toString()?.contains("documentsui")==true}
-        }
         raw("window.__nativeCalendarExportSaved=false;window.__nativeCalendarExportObserver=new MutationObserver(()=>{if(document.querySelector('#tablet-status').textContent.includes('Saved.'))window.__nativeCalendarExportSaved=true;});window.__nativeCalendarExportObserver.observe(document.querySelector('#tablet-status'),{childList:true,subtree:true,characterData:true});")
-        selectProvider(); setNativeText("native-calendar-export.ics")
-        check(value("window.__nativeCalendarExportSaved")=="false") {"ICS export acknowledged success before destination selection"}
-        confirmDocumentDestination("native-calendar-export.ics")
-        waitFor("native calendar export completion ACK") {value("window.__nativeCalendarExportSaved")=="true"}
-        raw("window.__nativeCalendarExportObserver.disconnect()")
+        try {
+            raw("Tablet.exportCalendar('ics-termine')")
+            waitFor("calendar ACTION_CREATE_DOCUMENT without password") {
+                check(nodes().none {it.isVisibleToUser && it.isPassword && it.packageName?.toString()==targetContext.packageName}) {"ICS export unexpectedly requested a password"}
+                check(value("document.querySelector('#tablet-status').textContent.includes('Export failed.')")!="true") {"ICS export failed before opening its native destination picker"}
+                nodes().any {it.packageName?.toString()?.contains("documentsui")==true}
+            }
+            selectProvider(); setNativeText("native-calendar-export.ics")
+            check(value("window.__nativeCalendarExportSaved")=="false") {"ICS export acknowledged success before destination selection"}
+            confirmDocumentDestination("native-calendar-export.ics")
+            waitFor("native calendar export completion ACK") {value("window.__nativeCalendarExportSaved")=="true"}
+        } finally {raw("window.__nativeCalendarExportObserver.disconnect()")}
         val bytes=documentControl("native-calendar-export.ics")
         val exported=ICalendarImport.decode(bytes,"UTC").appointments.single {it.getString("uid")==eventUid}
         val exportedRaw=(0 until exported.getJSONArray("icsRoundtrip").length()).map {exported.getJSONArray("icsRoundtrip").getString(it)}
         check(exportedRaw.containsAll(listOf("RRULE:FREQ=DAILY;COUNT=3","BEGIN:VALARM","TRIGGER:-PT15M","X-NATIVE-CALENDAR-OPAQUE;X-PARAM=alpha:keep"))) {"Real calendar export lost source recurrence/alarm metadata"}
         check(bytes.toString(Charsets.UTF_8).startsWith("BEGIN:VCALENDAR\r\n"))
-        check(calendarComparable(vault().read()!!.getJSONObject("data"))==calendarComparable(beforeInvalid)) {"Calendar export changed the saved book"}
+        check(calendarComparable(data())==calendarComparable(beforeInvalid)) {"Calendar export changed the live book"}
+        check(calendarComparable(vault().read()!!.getJSONObject("data"))==calendarComparable(beforeInvalidSaved)) {"Calendar export changed the native saved book"}
         check(SystemClock.elapsedRealtime()-started<120000) {"Calendar file stage exceeded its existing 120-second budget"}
         pass("real ICS ACTION_CREATE_DOCUMENT bytes parse after native completion without a password",JSONObject().put("exportedBytes",bytes.size).put("rawRecurrence",true).put("rawAlarm",true).put("elapsedMs",SystemClock.elapsedRealtime()-started))
     }
