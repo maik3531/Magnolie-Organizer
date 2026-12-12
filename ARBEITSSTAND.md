@@ -133,6 +133,13 @@ abgerufen. XCTest und Serverprotokoll bestätigten die Übertragungen vor
 dem Zeitlimit beim Abbau der Testumgebung. Die installierte Abnahme und
 der separate macOS-Test mit Nextcloud Docker/TLS bleiben offen.
 
+Für die Uploadrichtung werden direkte Originale im nativen Foto- oder
+Videoordner getrennt erfasst und blockweise gelesen. Die Prüfung bindet
+die konkrete Datei und die aktuelle Freigabe. Ein neuer Inhalt bei
+unverändertem Namen, Inode, Umfang und mtime erfordert eine neue Erfassung;
+ein Widerruf unterbricht das Lesen. [108 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48922861172/job/150466046801)
+sind bestanden. Übertragung und Veröffentlichung auf dem Server folgen separat.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
