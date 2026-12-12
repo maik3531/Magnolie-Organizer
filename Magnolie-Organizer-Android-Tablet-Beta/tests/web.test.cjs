@@ -53,7 +53,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     DRAWING_TOOLS: '    aktionen.append(dokumentZeile, zeichnenZeile); werkzeuge.append(einstellungen, aktionen);',
     DRAWING_PANEL: '    ziel.append(werkzeuge, tablet, zeichenflaeche, status, tabletHilfe);',
     DRAWING_DISPOSE: '',
-    REGISTER_FONT: 'beschriftung.style.fontSize = schrift + "px";'
+     REGISTER_FONT: 'beschriftung.style.fontSize = schrift + "px";',
+     BOOK_TAB_ORDER: 'SEKTIONEN.filter((sektion) => registerAktiv(sektion.id))'
   };
   const originalSystemUI = {
     CONTEXT: '    document.addEventListener("contextmenu", beiRechtsklick);',

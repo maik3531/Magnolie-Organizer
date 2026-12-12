@@ -38,6 +38,9 @@ Im Hochformat zeigt das Buch eine Seite unter den beschrifteten Reitern.
 Die andere Seite ist durch seitliches Wischen oder eine Pfeiltaste erreichbar.
 Ein Tipp auf einen Kontakt, eine Notiz oder eine Aufgabe öffnet deren
 rechte Seite. Beim Zurückblättern bleibt der Eintrag ausgewählt.
+Die oberen Buchreiter stehen in höchstens zwei Zeilen mit bis zu vier
+Reitern. Durch langes Drücken und Ziehen lässt sich ihre Reihenfolge
+ändern; das Tablet merkt sie sich.
 Bei geringer Höhe rollen die Monate im Jahresplaner, statt sich zu überlagern.
 Der Umschalter und das Blättern im Hochformat wurden in fünf Fenstergrößen
 mit Host-WebKit geprüft. Die ergänzende native Abnahme steht aus.

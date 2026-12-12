@@ -166,12 +166,9 @@ body [role=dialog] {
 :where(.tablet-compact) #tablet-register-strip {
   position: sticky; inset-block-start: 0; z-index: 20;
   display: grid; flex: 0 0 100%; gap: 4px; box-sizing: border-box;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+  grid-template-columns: repeat(4, minmax(48px, 1fr));
   min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
   background: var(--leder); border-radius: 6px; padding: 3px 4px 5px; scrollbar-width: thin;
-}
-:where(.tablet-compact) #buch:is([data-register-anzahl="4"], [data-register-anzahl="8"]) #tablet-register-strip {
-  grid-template-columns: repeat(4, minmax(48px, 1fr));
 }
 :where(.tablet-compact) #buch[data-register-anzahl="2"] #tablet-register-strip {
   grid-template-columns: repeat(2, minmax(48px, 1fr));
@@ -195,6 +192,11 @@ body [role=dialog] {
 :where(.tablet-compact) #tablet-register-strip .registerknopf[data-tablet-first-row] {
   grid-column: span var(--tablet-first-row-tab-span, 1);
 }
+@media (min-width: 260px) {
+  :where(.tablet-compact) #tablet-register-strip .registerknopf { touch-action: none; user-select: none; }
+}
+#tablet-register-strip .registerknopf[data-tablet-tab-dragging] { opacity: .65; }
+#tablet-register-strip .registerknopf[data-tablet-tab-drop] { outline: 2px solid var(--tinte); outline-offset: -3px; }
 :where(.tablet-compact) #buch.geschlossen #tablet-register-strip,
 :where(.tablet-compact) #buch[data-register-anzahl="1"] #tablet-register-strip { display: none; }
 :where(.tablet-compact) :is(#register-links, #register-rechts) { display: contents; }

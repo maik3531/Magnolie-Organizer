@@ -567,7 +567,8 @@ class MainActivity : Activity() {
         if (cmd != "bereit") {
             // This timer only reschedules the current persisted state, never its supplied snapshot.
             // A save ACK may still be in transit when the same page's timer fires.
-            if (cmd == "erinnerung_einrichten" || cmd == "tablet_calendar_import_done" || cmd == "tablet_book_layout_switch" ||
+            if (cmd == "erinnerung_einrichten" || cmd == "tablet_calendar_import_done" ||
+                cmd == "tablet_book_layout_switch" || cmd == "tablet_book_tab_order" ||
                 cmd in DavAccountBridgeRequest.commands || cmd in SystemSourceRequest.commands) check(session?.id == documentSession?.id)
             else check(session == documentSession)
             check(!restoreFenced && (ready || cmd == "tablet_loaded"))
@@ -609,8 +610,12 @@ class MainActivity : Activity() {
                         if (keyboardVisible) web.evaluateJavascript("window.Tablet.setKeyboardVisible(true)", null)
                         startupMark(StartupPhase.NATIVE_READY, epoch)
                     } }
+                    val layoutPreferences = getPreferences(MODE_PRIVATE)
+                    val tabOrder = runCatching { JSONArray(layoutPreferences.getString("book-tab-order","[]")) }
+                        .getOrElse { JSONArray() }
                     respond("ready",JSONObject().put("session",session.id).put("revision",session.revision)
-                        .put("bookLayoutSwitch",getPreferences(MODE_PRIVATE).getBoolean("book-layout-switch",true)),epoch)
+                        .put("bookLayoutSwitch",layoutPreferences.getBoolean("book-layout-switch",true))
+                        .put("bookTabOrder",tabOrder),epoch)
                 }
             }
             "speichern" -> {
@@ -634,6 +639,14 @@ class MainActivity : Activity() {
                 val visible = message.get("visible")
                 require(visible is Boolean)
                 getPreferences(MODE_PRIVATE).edit().putBoolean("book-layout-switch",visible).apply()
+            }
+            "tablet_book_tab_order" -> {
+                val order = message.getJSONArray("order")
+                val sections = setOf("kalender","aufgaben","adressen","notizen","jahrestage","planer","gesundheit","custom")
+                require(order.length() == sections.size)
+                val names = (0 until order.length()).map { order.get(it) }
+                require(names.toSet() == sections)
+                getPreferences(MODE_PRIVATE).edit().putString("book-tab-order",order.toString()).apply()
             }
             "feiertage" -> {
                 val authority = requireNotNull(session)

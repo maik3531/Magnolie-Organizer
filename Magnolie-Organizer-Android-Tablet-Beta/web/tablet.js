@@ -19,6 +19,8 @@
   let drawingFocus = null;
   let showLayoutSwitch = true;
   let refreshBookLayout;
+  let bookTabOrder = [];
+  let renderBookTabs;
   const tr = text => window.MagnolieI18n?.gettext(text) || text;
   function beta(index) {
     const lang = window.MagnolieI18n?.locale() || navigator.language;
@@ -794,6 +796,12 @@
   window.Tablet = {
     alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText,
     aboutLimits() { return beta(1); },
+    orderBookTabs(sections, render) {
+      renderBookTabs = render;
+      const byId = new Map(sections.map(section => [section.id, section]));
+      bookTabOrder = [...new Set([...bookTabOrder.filter(id => byId.has(id)), ...byId.keys()])];
+      return bookTabOrder.map(id => byId.get(id));
+    },
     openBookDetail(render) {
       if (!document.body.classList.contains('tablet-portrait')) {
         render();
@@ -891,6 +899,10 @@
         case 'init': initialize(p); break;
         case 'ready': {
           if (blocked || p.session !== session || p.revision !== revision) break;
+          if (Array.isArray(p.bookTabOrder) && p.bookTabOrder.length > 0) {
+            bookTabOrder = p.bookTabOrder;
+            renderBookTabs?.();
+          }
           if (typeof p.bookLayoutSwitch === 'boolean') {
             showLayoutSwitch = p.bookLayoutSwitch;
             const option = document.getElementById('tablet-show-book-layout');
@@ -997,6 +1009,77 @@
     }
     update();
     return update;
+  }
+  function bindBookTabDrag(tabs) {
+    let press;
+    let suppressClick = false;
+    const underPointer = event => {
+      const hit = document.elementFromPoint(event.clientX,event.clientY)?.closest('.registerknopf');
+      return hit && tabs.contains(hit) ? hit : null;
+    };
+    const clean = () => {
+      clearTimeout(press?.timer);
+      press?.source.removeAttribute('data-tablet-tab-dragging');
+      press?.target?.removeAttribute('data-tablet-tab-drop');
+      press = null;
+    };
+    tabs.addEventListener('pointerdown', event => {
+      suppressClick = false;
+      if (!loaded || blocked || replacement || press || !event.isPrimary || event.button !== 0 ||
+          !document.body.classList.contains('tablet-compact')) return;
+      const source = event.target.closest('.registerknopf');
+      if (!source) return;
+      const current = {source, id:event.pointerId, x:event.clientX, y:event.clientY};
+      current.timer = setTimeout(() => {
+        if (press !== current || !source.isConnected || blocked || replacement) return;
+        press.dragging = true;
+        source.setAttribute('data-tablet-tab-dragging','');
+        tabs.setPointerCapture(current.id);
+      }, 450);
+      press = current;
+    });
+    tabs.addEventListener('pointermove', event => {
+      if (event.pointerId !== press?.id) return;
+      if (!press.dragging) {
+        if (Math.hypot(event.clientX - press.x,event.clientY - press.y) > 10) clean();
+        return;
+      }
+      const target = underPointer(event);
+      if (target === press.target) return;
+      press.target?.removeAttribute('data-tablet-tab-drop');
+      press.target = target;
+      if (target && target !== press.source) target.setAttribute('data-tablet-tab-drop','');
+    });
+    tabs.addEventListener('pointerleave', () => { if (press && !press.dragging) clean(); });
+    tabs.addEventListener('pointercancel', event => { if (event.pointerId === press?.id) clean(); });
+    tabs.addEventListener('lostpointercapture', event => {
+      if (event.target === tabs && event.pointerId === press?.id) clean();
+    });
+    tabs.addEventListener('pointerup', event => {
+      if (event.pointerId !== press?.id) return;
+      const {source, dragging} = press;
+      const target = dragging ? underPointer(event) : null;
+      clean();
+      suppressClick = dragging === true;
+      if (!target || target === source || !source.isConnected || blocked || replacement) return;
+      const visible = [...tabs.querySelectorAll('.registerknopf')].map(tab => tab.dataset.fokus.slice(9));
+      const from = visible.indexOf(source.dataset.fokus.slice(9)), to = visible.indexOf(target.dataset.fokus.slice(9));
+      visible.splice(to,0,visible.splice(from,1)[0]);
+      const included = new Set(visible);
+      let index = 0;
+      bookTabOrder = bookTabOrder.map(id => included.has(id) ? visible[index++] : id);
+      native({cmd:'tablet_book_tab_order', order:bookTabOrder});
+      renderBookTabs();
+    });
+    tabs.addEventListener('click', event => {
+      if (!suppressClick || event.detail === 0) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    tabs.addEventListener('contextmenu', event => {
+      if (document.body.classList.contains('tablet-compact') && event.target.closest('.registerknopf')) event.preventDefault();
+    });
   }
   let settingsTabs;
   function applyCapabilities() {
@@ -1106,6 +1189,7 @@
     const pages = document.getElementById('seiten');
     pages.setAttribute('role', 'region');
     refreshBookLayout = bindBookLayout(tabs, pages);
+    bindBookTabDrag(tabs);
     pages.addEventListener('keydown', event => {
       if ((event.target !== pages && !event.target.matches('#kopf-rechts h2')) ||
           !document.body.classList.contains('tablet-portrait') ||

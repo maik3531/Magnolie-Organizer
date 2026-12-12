@@ -261,6 +261,10 @@ regionalSource = regionalSource.replace(drawingTools, `/*TABLET_SETTINGS_DRAWING
     });/*TABLET_SETTINGS_DRAWING_PANEL_END*/`)
   .replace(drawingDispose, drawingDispose +
     '/*TABLET_SETTINGS_DRAWING_DISPOSE_BEGIN*/window.Tablet.dismissDrawingFocus();/*TABLET_SETTINGS_DRAWING_DISPOSE_END*/');
+const visibleBookTabs = 'SEKTIONEN.filter((sektion) => registerAktiv(sektion.id))';
+if (regionalSource.split(visibleBookTabs).length !== 2) throw Error('Canonical register selection changed');
+regionalSource = regionalSource.replace(visibleBookTabs,
+  '/*TABLET_SETTINGS_BOOK_TAB_ORDER_BEGIN*/window.Tablet.orderBookTabs(SEKTIONEN, zeichneRegister).filter((sektion) => registerAktiv(sektion.id))/*TABLET_SETTINGS_BOOK_TAB_ORDER_END*/');
 const registerFont = 'beschriftung.style.fontSize = schrift + "px";';
 if (regionalSource.split(registerFont).length !== 3) throw Error('Canonical register font anchors changed');
 regionalSource = regionalSource.replaceAll(registerFont,
