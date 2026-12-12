@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## macOS – Nativer WebDAV-Download-Durchlauf (#973)
+
+Der serielle Durchlauf liest die gespeicherten Foto- und Video-Empfangsfreigaben
+des aktuellen Buchs und Kontos. Ein Konflikt oder Lesefehler hält das betroffene
+Original zurück. Weitere Originale bleiben bearbeitbar. Der Durchlauf verwendet
+die vorhandene geschützte Download-Wiederaufnahme und Zielprüfung.
+
+[119 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48954596151)
+bestanden auf `a655e8f3`. Nach einem belegten Namen und einem GET-Timeout
+wurden ein weiteres Bild und ein Video bytegleich gespeichert; die fremde
+Datei blieb unverändert. Zeitsteuerung, Serverlauf und Paketabnahme sind offen.
+
 ## macOS – Bytegleiches vorhandenes WebDAV-Uploadziel (#973)
 
 Der native Neuauftrag kann bei einem bereits belegten Namen die Bytes des
