@@ -990,6 +990,43 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
+    func testNativeFileCycleStopsWhenBookIsSuspendedDuringListing() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let candidate = accountRow("/files/Photos/late.jpg", "<d:resourcetype/><d:getcontentlength>4</d:getcontentlength>")
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection + candidate)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureFileBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let destination = try localFolderFixture()
+        let profile = try localFolderFixture()
+        let picker = AccountFolderPicker(destination)
+        _ = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        await transport.beforeReply(2) {
+            let request = await transport.lastRequest()
+            XCTAssertEqual(request?.method, "PROPFIND")
+            XCTAssertEqual(request?.headers["Depth"], "1")
+            _ = try service.suspendBookAdmission()
+        }
+        do {
+            try await service.syncFileFolders(bookSession: ticket, folders: folders, profileDirectory: profile)
+            XCTFail("A folder listing arriving after suspension kept the cycle running")
+        } catch { XCTAssertEqual(error as? DAVAccountLeaseError, .bookAdmissionClosed) }
+        let metadataRequests = await transport.requestCount()
+        XCTAssertEqual(metadataRequests, 2)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: profile.path), [])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), [])
+    }
+
     func testNativeUploadPassUsesOnlyAdmittedSendGrantsAndContinuesPastConflict() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
