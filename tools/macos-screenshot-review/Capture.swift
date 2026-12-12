@@ -27,16 +27,18 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     let ui: URL
     let output: URL
     let demo: String
+    let drawingOnly: Bool
     var window: NSWindow!
     var web: WKWebView!
     var entries: [CaptureEntry] = []
     var started = false
     var enteredFullScreen = false
 
-    init(ui: URL, output: URL, demo: String) {
+    init(ui: URL, output: URL, demo: String, drawingOnly: Bool) {
         self.ui = ui
         self.output = output
         self.demo = demo
+        self.drawingOnly = drawingOnly
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -170,6 +172,7 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             "custom": "Werkstattskizze"
         ]
         for (index, tab) in tabs.enumerated() {
+            if drawingOnly && tab.id != "custom" { continue }
             _ = try await evaluate("document.querySelector('.registerknopf[data-fokus=\"register:\(tab.id)\"]').click(); true")
             try await waitUntil("document.querySelector('.registerknopf[data-fokus=\"register:\(tab.id)\"]')?.getAttribute('aria-current') === 'page' && !document.querySelector('#seiten').matches('.blaettern-vor,.blaettern-zurueck')")
             try await waitUntil("!document.querySelector('#seiten progress,#seiten .planer-raster[aria-busy=\"true\"]')")
@@ -183,13 +186,19 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                   (() => {
                     const canvas = document.querySelector('canvas.custom-zeichenblatt');
                     if (!canvas || canvas.clientWidth < 100) return false;
+                    const paper = canvas.getBoundingClientRect();
+                    const viewport = canvas.parentElement.getBoundingClientRect();
+                    if (paper.left < viewport.left - 2 || paper.right > viewport.right + 2 ||
+                        paper.top < viewport.top - 2 || paper.bottom > viewport.bottom + 2) return false;
                     const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
                     return pixels.some((channel, index) => index % 4 === 3 && channel !== 0);
                   })()
                   """)
+                try await Task.sleep(nanoseconds: 650_000_000)
             }
             try await capture(folder: "01_Reiter", index: index + 1, entry: tab, page: 1, offset: 0, fullscreen: fullscreen)
         }
+        if drawingOnly { return }
         _ = try await evaluate("window.OrganizerTest.oeffneEinstellungen(); true")
         try await waitUntil("document.querySelectorAll('[id^=\"einst-tab-\"]').length >= 13")
         let settings = try await list("""
@@ -284,11 +293,11 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 @main
 struct MacCaptureReview {
     @MainActor static func main() {
-        guard CommandLine.arguments.count == 4,
+        guard CommandLine.arguments.count == 4 || CommandLine.arguments.count == 5,
               let demo = try? String(contentsOfFile: CommandLine.arguments[3], encoding: .utf8) else { exit(64) }
         let host = CaptureHost(ui: URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true),
                                output: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true),
-                               demo: demo)
+                               demo: demo, drawingOnly: CommandLine.arguments.last == "--drawing-only")
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
         app.delegate = host
