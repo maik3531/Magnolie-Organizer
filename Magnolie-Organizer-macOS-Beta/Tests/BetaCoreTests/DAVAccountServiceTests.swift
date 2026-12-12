@@ -1117,8 +1117,8 @@ final class DAVAccountServiceTests: XCTestCase {
         let davFiles = "/cloud/remote.php/dav/files/person/"
         let collectionReplies = ["Photos", "Videos", "Incoming"].map { accountXML(accountRow(davFiles + $0 + "/", collectionType)) }
         let created = BoundedHTTPResponse(status: 201, headers: ["ETag": tag])
-        let transport = AccountScriptTransport(collectionReplies + [found, free, free, created])
-        await transport.beforeReply(7) {
+        let transport = AccountScriptTransport(collectionReplies + [found, found, found, found, free, free, created])
+        await transport.beforeReply(10) {
             let request = await transport.lastRequest()
             XCTAssertEqual(request?.method, "MKCOL")
             let href = try XCTUnwrap(request?.url.absoluteString)
@@ -1126,7 +1126,7 @@ final class DAVAccountServiceTests: XCTestCase {
             let root = accountRow(href, collectionType)
             let part = accountRow("00001", "<d:resourcetype/><d:getcontentlength>3</d:getcontentlength><d:getetag>\(tag)</d:getetag>")
             await transport.enqueue([accountXML(root), accountXML(part), accountXML(root + part), free, free,
-                created, found, free, created, found, found, found])
+                created, found, free, created, found, found, found, found, found, found, found, free, found])
         }
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
@@ -1143,6 +1143,7 @@ final class DAVAccountServiceTests: XCTestCase {
                 expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
         }
         try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("held.jpg"))
+        try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("same.jpg"))
         try AtomicStore.write(bytes, to: videoSource.appendingPathComponent("ready.mp4"))
         let profile = try localFolderFixture()
         var sends: [String] = []
@@ -1158,22 +1159,39 @@ final class DAVAccountServiceTests: XCTestCase {
                 }, stream: FilePassStream { request in
                     XCTAssertEqual(request.httpMethod, "GET")
                     XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
-                    reads.append(try XCTUnwrap(request.url?.path))
-                    return ScriptedDAVOriginalStream(response: found, blocks: [bytes])
+                    let path = try XCTUnwrap(request.url?.path)
+                    reads.append(path)
+                    let readback = path.hasSuffix("/held.jpg") ? Data([0, 0x81, 0xf1]) : bytes
+                    return ScriptedDAVOriginalStream(response: found, blocks: [readback])
                 })
         }
         let result = try await run()
-        XCTAssertEqual(result, [.photoUpload: .init(held: 1), .videoUpload: .init(published: 1)])
+        XCTAssertEqual(result, [.photoUpload: .init(matched: 1, held: 1), .videoUpload: .init(published: 1)])
         let reopened = try await run()
         XCTAssertEqual(reopened, result)
+        let afterRemoval = try await run()
+        XCTAssertEqual(afterRemoval, [.photoUpload: .init(held: 2), .videoUpload: .init(published: 1)])
         XCTAssertEqual(sends, ["00001"])
-        XCTAssertEqual(reads.count, 3)
-        XCTAssertTrue(reads.first?.hasPrefix(davFiles + "Videos/.magnolie-upload-") == true)
-        XCTAssertTrue(reads.first?.hasSuffix(".stage") == true)
-        XCTAssertEqual(Array(reads.dropFirst()), Array(repeating: davFiles + "Videos/ready.mp4", count: 2))
+        let stage = try XCTUnwrap(reads.first(where: { $0.hasSuffix(".stage") }))
+        XCTAssertTrue(stage.hasPrefix(davFiles + "Videos/.magnolie-upload-"))
+        let foreign = davFiles + "Photos/held.jpg"
+        let equal = davFiles + "Photos/same.jpg"
+        let published = davFiles + "Videos/ready.mp4"
+        XCTAssertEqual(reads, [foreign, equal, stage, published, foreign, equal, published, foreign, published])
+        let photoStatus = try await service.fileFolderStatus(.photoUpload, folders: folders, bookSession: ticket)
+        let photoEditor = try XCTUnwrap(photoStatus.revision)
+        let originals = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision,
+            expectedFolderRevision: photoEditor, bookSession: ticket, folders: folders)
+        let same = try XCTUnwrap(originals.first(where: { $0.name == "same.jpg" }))
+        let photoSelection = DAVFileUploadSelection(folder: try XCTUnwrap(photoStatus.localFolder), grantID: try XCTUnwrap(photoStatus.grantID),
+            authority: DAVFileFolderAuthority(direction: .photoUpload, accountRevision: revision, folderRevision: photoEditor,
+                bookSession: ticket), remote: ["Photos"])
+        let reservation = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+            selection: photoSelection, original: same, allowCreate: false)
+        XCTAssertNil(try names.acknowledged(matching: reservation))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: downloadTarget.path), [])
         let metadataRequests = await transport.requestCount()
-        XCTAssertEqual(metadataRequests, 19)
+        XCTAssertEqual(metadataRequests, 28)
     }
 
     func testNativeOriginalStageResumesOnlyFromExactHEADAnd206() async throws {
