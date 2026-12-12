@@ -2,7 +2,7 @@ name: Review tablet startup bridge diagnostic (#1075)
 on:
   push:
     branches: [review/1075-native-startup-20261212]
-    paths: ['.github/workflows/review-1075-native-startup.yml']
+    paths: ['.github/workflows/review-1075-native-startup.yml', 'Magnolie-Organizer-Android-Tablet-Beta/tools/native-checks.py']
 permissions:
   contents: read
 concurrency:
