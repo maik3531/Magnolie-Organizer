@@ -415,13 +415,18 @@ class LifecycleTest(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError): session.prepare_test_process(session.Owner(),{},'layout')
 
     def test_cold_start_applies_only_to_ui_stages_not_alarm_or_reboot_stages(self):
+        token = 'a' * 32
         def proof(owner,state,args,timeout):
             stage=args[args.index('stage')+1]
-            return 'INSTRUMENTATION_RESULT: stream='+json.dumps(dict(stage=stage,passed=True))+'\nINSTRUMENTATION_CODE: -1'
+            if stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+                self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
+                return self.native_receipt(stage, token)
+            self.assertEqual(len(args), 9)
+            return self.native_receipt(stage)
         with patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
-            for stage in session.STAGES: session.run_test(session.Owner(),{},stage,12)
+            for stage in session.STAGES: session.run_test(session.Owner(),{'fileRunToken':token},stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
-                         ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-watermarks','domains','timezone-interop',
+                         ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-watermarks','domains','timezone-interop',
                           'calendar-occurrence-save','calendar-occurrence-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month'])
@@ -432,12 +437,13 @@ class LifecycleTest(unittest.TestCase):
         spec.loader.exec_module(native)
         def proof(owner, state, args, timeout):
             stage = args[args.index('stage')+1]
-            return 'INSTRUMENTATION_RESULT: stream='+json.dumps(dict(stage=stage, passed=True, sourceHash='current'))+'\nINSTRUMENTATION_CODE: -1'
+            token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
+            return self.native_receipt(stage, token)
         with patch.object(session, 'prepare_test_process'), patch.object(session, 'adb', side_effect=proof):
             for stages in native.SUITES.values():
                 for stage in stages:
                     owner = session.Owner()
-                    session.run_test(owner, {'expectedSourceHash':'current'}, stage, 120)
+                    session.run_test(owner, {'expectedSourceHash':'current', 'fileRunToken':'a'*32}, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
 
     @contextlib.contextmanager
@@ -460,8 +466,14 @@ class LifecycleTest(unittest.TestCase):
             def adb(_owner, _state, args, timeout=30):
                 if args[:3] == ['shell', 'am', 'instrument']:
                     stage = args[args.index('stage')+1]
-                    calls.append((stage, timeout))
-                    result = result_for_stage(stage)
+                    token = None
+                    if 'fileRunToken' in args:
+                        index = args.index('fileRunToken')
+                        self.assertEqual(args[index-1], '-e')
+                        self.assertEqual(args.count('fileRunToken'), 1)
+                        token = args[index+1]
+                    calls.append((stage, timeout, token))
+                    result = result_for_stage(stage, token)
                     if isinstance(result, Exception):
                         raise result
                     return result
@@ -483,58 +495,147 @@ class LifecycleTest(unittest.TestCase):
             yield owner, opts, calls, cold
 
     @staticmethod
-    def native_receipt(stage, **changes):
+    def native_receipt(stage, token=None, **changes):
         proof = dict(stage=stage, passed=True, sourceHash='current')
+        if token is not None:
+            proof['fileRunToken'] = token
         proof.update(changes)
         return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
 
-    def test_files_suite_runs_both_cold_stages_with_individual_native_receipts(self):
+    def test_files_suite_runs_three_cold_stages_with_bound_native_receipts(self):
         with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold):
             self.assertEqual(session.run_session(owner, opts), 0)
-            expected = ['calendar-files', 'calendar-detached-files']
-            self.assertEqual(calls, [(stage, 120) for stage in expected])
+            expected = ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat']
+            token = owner.state['fileRunToken']
+            self.assertRegex(token, r'^[0-9a-f]{32}$')
+            self.assertEqual(calls, [(expected[0], 120, None), (expected[1], 120, token), (expected[2], 120, token)])
             self.assertEqual([call.args[2] for call in cold.call_args_list], expected)
             self.assertEqual([event['test'] for event in owner.state['events']
                               if event['phase'] == 'test-passed'], expected)
+            self.assertEqual([event.get('fileRunToken') for event in owner.state['events']
+                              if event['phase'] == 'test-passed'], [None, token, token])
+            self.assertEqual(json.loads(opts.state.read_text())['fileRunToken'], token)
             self.assertEqual(owner.state['runtimeSeconds'], 600)
 
-    def test_files_suite_requires_detached_receipt_after_original_file_stage_success(self):
+    def test_files_suite_requires_each_detached_receipt_before_continuing(self):
         rejected = [
-            '',
-            self.native_receipt('calendar-files'),
-            self.native_receipt('calendar-detached-files', passed=False),
-            self.native_receipt('calendar-detached-files', sourceHash='stale'),
-            self.native_receipt('calendar-detached-files').replace('INSTRUMENTATION_CODE: -1', 'INSTRUMENTATION_CODE: 0'),
+            ('missing', lambda stage, token: ''),
+            ('wrong stage', lambda stage, token: self.native_receipt('calendar-files', token)),
+            ('failed', lambda stage, token: self.native_receipt(stage, token, passed=False)),
+            ('stale source', lambda stage, token: self.native_receipt(stage, token, sourceHash='stale')),
+            ('wrong exit', lambda stage, token: self.native_receipt(stage, token).replace('INSTRUMENTATION_CODE: -1', 'INSTRUMENTATION_CODE: 0')),
+            ('missing token', lambda stage, token: self.native_receipt(stage)),
+            ('null token', lambda stage, token: self.native_receipt(stage, token, fileRunToken=None)),
+            ('invalid token', lambda stage, token: self.native_receipt(stage, token, fileRunToken='invalid')),
+            ('other run token', lambda stage, token: self.native_receipt(stage, token,
+                fileRunToken=('f' if token[0] != 'f' else 'e') + token[1:])),
         ]
-        for result in rejected:
-            with self.subTest(result=result), self.files_suite_session(
-                    lambda stage: self.native_receipt(stage) if stage == 'calendar-files' else result
-                    ) as (owner, opts, calls, cold):
-                with self.assertRaises(RuntimeError):
-                    session.run_session(owner, opts)
-                self.assertEqual(calls, [('calendar-files', 120), ('calendar-detached-files', 120)])
-                self.assertEqual([event['test'] for event in owner.state['events']
-                                  if event['phase'] == 'test-passed'], ['calendar-files'])
+        for failed_stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+            for label, rejected_receipt in rejected:
+                with self.subTest(stage=failed_stage, result=label), self.files_suite_session(
+                        lambda stage, token: rejected_receipt(stage, token) if stage == failed_stage else self.native_receipt(stage, token)
+                        ) as (owner, opts, calls, cold):
+                    expected = opts.test[:opts.test.index(failed_stage)+1]
+                    opts.test = opts.test + ['domains']
+                    with self.assertRaises(RuntimeError):
+                        session.run_session(owner, opts)
+                    self.assertEqual([call[0] for call in calls], expected)
+                    self.assertTrue(all(call[1] == 120 for call in calls))
+                    self.assertEqual([event['test'] for event in owner.state['events']
+                                      if event['phase'] == 'test-passed'], expected[:-1])
 
     def test_files_suite_missing_first_receipt_does_not_continue(self):
-        with self.files_suite_session(lambda _stage: '') as (owner, opts, calls, cold):
+        with self.files_suite_session(lambda _stage, _token: '') as (owner, opts, calls, cold):
             with self.assertRaises(RuntimeError):
                 session.run_session(owner, opts)
-            self.assertEqual(calls, [('calendar-files', 120)])
+            self.assertEqual(calls, [('calendar-files', 120, None)])
             self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
 
-    def test_files_suite_detached_timeout_does_not_become_success(self):
-        failure = session.Deadline('detached file stage timeout')
-        failure.output = 'INSTRUMENTATION_STATUS: stream=START calendar-detached-files\n'
+    def test_files_suite_either_detached_timeout_stops_before_following_stage(self):
+        for failed_stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+            failure = session.Deadline('detached file stage timeout')
+            failure.output = 'INSTRUMENTATION_STATUS: stream=START '+failed_stage+'\n'
+            with self.subTest(stage=failed_stage), self.files_suite_session(
+                    lambda stage, token: failure if stage == failed_stage else self.native_receipt(stage, token)
+                    ) as (owner, opts, calls, cold):
+                expected = opts.test[:opts.test.index(failed_stage)+1]
+                opts.test = opts.test + ['domains']
+                with self.assertRaises(session.Deadline) as raised:
+                    session.run_session(owner, opts)
+                self.assertIs(raised.exception, failure)
+                self.assertEqual([call[0] for call in calls], expected)
+                self.assertTrue(all(call[1] == 120 for call in calls))
+                self.assertEqual([event['test'] for event in owner.state['events']
+                                  if event['phase'] == 'test-passed'], expected[:-1])
+
+    def test_file_tokens_are_generated_once_per_session_and_never_reused(self):
+        tokens = []
+        with patch.object(session.secrets, 'token_hex', wraps=session.secrets.token_hex) as generated:
+            for _ in range(2):
+                with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold):
+                    owner.state['fileRunToken'] = '0' * 32
+                    prepared = json.loads(opts.state.read_text())
+                    prepared['fileRunToken'] = '0' * 32
+                    opts.state.write_text(json.dumps(prepared))
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                    tokens.append(owner.state['fileRunToken'])
+                    self.assertEqual([call[2] for call in calls], [None, tokens[-1], tokens[-1]])
+            self.assertEqual([call.args for call in generated.call_args_list], [(16,), (16,)])
+        self.assertEqual(len(set(tokens)), 2)
+        self.assertNotIn('0' * 32, tokens)
+
+    def test_other_file_stage_does_not_create_or_send_a_run_token(self):
+        with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold), \
+             patch.object(session.secrets, 'token_hex') as generated:
+            opts.test = ['calendar-files']
+            self.assertEqual(session.run_session(owner, opts), 0)
+            generated.assert_not_called()
+            self.assertNotIn('fileRunToken', owner.state)
+            self.assertEqual(calls, [('calendar-files', 120, None)])
+
+    def test_detached_stages_reject_missing_or_invalid_tokens_before_side_effects(self):
+        invalid_states = [{}, *({'fileRunToken': value} for value in (
+            None, '', 'a' * 31, 'a' * 33, 'A' * 32, 'g' * 32, 'a' * 32 + '\n', 123, [], {}))]
+        for stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+            for state in invalid_states:
+                with self.subTest(stage=stage, state=state):
+                    owner = session.Owner()
+                    with patch.object(session, 'prepare_test_process') as cold, \
+                         patch.object(session, 'adb') as adb, patch.object(owner, 'record') as record:
+                        with self.assertRaisesRegex(ValueError, 'fileRunToken'):
+                            session.run_test(owner, state, stage, 120)
+                        cold.assert_not_called()
+                        adb.assert_not_called()
+                        record.assert_not_called()
+
+    def test_session_rejects_an_invalid_generated_token_before_starting(self):
+        for invalid in (None, '', 'invalid'):
+            with self.subTest(token=invalid), self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold), \
+                 patch.object(session.secrets, 'token_hex', return_value=invalid) as generated, \
+                 patch.object(session, 'idle') as idle, patch.object(owner, 'record') as record:
+                with self.assertRaisesRegex(ValueError, 'fileRunToken'):
+                    session.run_session(owner, opts)
+                generated.assert_called_once_with(16)
+                idle.assert_not_called()
+                owner.spawn.assert_not_called()
+                cold.assert_not_called()
+                record.assert_not_called()
+                self.assertEqual(calls, [])
+
+    def test_isolated_repeat_uses_new_token_and_preserves_predecessor_failure(self):
         with self.files_suite_session(
-                lambda stage: self.native_receipt(stage) if stage == 'calendar-files' else failure
+                lambda stage, token: self.native_receipt(stage, token, passed=False, reason='Predecessor receipt missing')
                 ) as (owner, opts, calls, cold):
-            with self.assertRaises(session.Deadline) as raised:
+            opts.test = ['calendar-detached-files-repeat']
+            owner.state['fileRunToken'] = '0' * 32
+            with self.assertRaisesRegex(RuntimeError, 'did not report success'):
                 session.run_session(owner, opts)
-            self.assertIs(raised.exception, failure)
-            self.assertEqual(calls, [('calendar-files', 120), ('calendar-detached-files', 120)])
-            self.assertEqual([event['test'] for event in owner.state['events']
-                              if event['phase'] == 'test-passed'], ['calendar-files'])
+            token = owner.state['fileRunToken']
+            self.assertRegex(token, r'^[0-9a-f]{32}$')
+            self.assertNotEqual(token, '0' * 32)
+            self.assertEqual(calls, [('calendar-detached-files-repeat', 120, token)])
+            self.assertEqual([call.args[2] for call in cold.call_args_list], ['calendar-detached-files-repeat'])
+            self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
 
     def test_timeout_preserves_partial_tempfile_output_and_original_exception(self):
         for failure in (session.Deadline('original deadline'), session.Stopped('original stop')):
@@ -628,8 +729,9 @@ class LifecycleTest(unittest.TestCase):
         private = '11-08 12:00:00.001 111 222 I TabletNativeTest: PRIVATE_RECORD synthetic private text'
         self.assertEqual(native.technical_failure_log(receipt+'\n'+private), receipt)
         self.assertEqual(native.technical_failure_log(receipt.replace('TabletNativeTest', 'OtherApp')), '')
-        detached_start = '11-08 12:00:00.002 111 222 I TabletNativeTest: START calendar-detached-files'
-        self.assertEqual(native.technical_failure_log(detached_start+'\n'+private), detached_start)
+        for stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+            detached_start = '11-08 12:00:00.002 111 222 I TabletNativeTest: START '+stage
+            self.assertEqual(native.technical_failure_log(detached_start+'\n'+private), detached_start)
         self.assertLessEqual(len(native.technical_failure_log((receipt+'\n')*500)), 16000)
         self.assertLessEqual(len(native.technical_failure_log((receipt+'\n')*500).splitlines()), 160)
 

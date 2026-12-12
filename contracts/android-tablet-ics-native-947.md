@@ -15,8 +15,9 @@ Prüfnachweis und sind keine Android-Dateiabnahme.
 
 ## Nativer Vertrag
 
-Die bestehende `files`-Suite führt nacheinander `calendar-files` und
-`calendar-detached-files` aus. Die zweite Stage benutzt unveränderte produktive
+Die bestehende `files`-Suite führt nacheinander `calendar-files`,
+`calendar-detached-files` und `calendar-detached-files-repeat` aus. Die beiden
+neuen Stufen benutzen unveränderte produktive
 `ACTION_OPEN_DOCUMENT`-/`ACTION_CREATE_DOCUMENT`-Wege, Android DocumentsUI und
 den separat installierten synthetischen `DocumentsProvider`. Der Produktcode
 liest/schreibt dabei echte `content://`-Streams. Fixture-Anlage und unabhängiges
@@ -50,7 +51,8 @@ Die fachlichen Daten und regionalen Einstellungen müssen mit der Baseline
 seiner Datensätze wiederhergestellt; eine bytegleiche Sync-Autorität wird nicht
 behauptet.
 
-Zwei vollständige Export-/Wiederimportrunden prüfen:
+Zwei vollständige Export-/Wiederimportrunden in getrennten, jeweils kalt
+gestarteten Stufen prüfen:
 
 - die exakten Mengen 18 Termine, keine Aufgaben und zunächst einen Jahrestag;
 - nach dem ausdrücklich gewählten Termine-Export keine mitexportierte Jahreskontrolle;
@@ -70,6 +72,17 @@ Fixture, zwei temporäre Dateirunden und das Zurückweisen von elf beschädigten
 Wire-Varianten sowie sechs beschädigten Buchvarianten. Diese Hosttests sind
 keine nativen SAF-Belege.
 
+Die Wiederholungsstufe liest ausschließlich den tatsächlich zurückgelesenen
+ersten Export. Vor Appstart oder Provideränderung verlangt sie den erfolgreichen
+Stufenbeleg, das vollständig bereinigte erste Receipt und passende tatsächliche
+Dateibytes. Beide Belege sind an denselben Projektionshash und eine neue,
+32-stellige Laufkennung des Sitzungsbesitzers gebunden. Dateiname, Länge,
+SHA-256, Mengen und feste Instanz-UIDs werden strikt geprüft; der unabhängige
+Wire-Prüfer läuft erneut auf den aktuellen Bytes. Nach Anlage der Testdatei
+muss der Provider genau dieselben Bytes zurückgeben. Fünf zusätzliche
+JVM-Testgruppen prüfen erfolgreiche und abgewiesene Übergaben. Eine isolierte
+Wiederholungsstufe darf keinen alten Beleg aus einem anderen Lauf übernehmen.
+
 ## Ausführung und Belege
 
 Den vorhandenen Workflow `Organizer 2.0.30 port candidates` auf dem gewünschten
@@ -77,9 +90,9 @@ Quellzweig mit `target=tablet-components` und `component=files` starten.
 Er verwendet den vollständigen bestehenden APK-Baugate sowie API 34,
 `google_apis`, x86_64 und KVM. Die gewohnte Begrenzung auf 6 GiB und zwei CPUs,
 die Ressourcenleases, 600 Sekunden je nativer Sitzung und 120 Sekunden je Stage
-bleiben erhalten. Die neue Stage muss ihren eigenen erfolgreichen Beleg mit
-passendem Namen, Projektionshash und Instrumentierungscode liefern. Ein fehlender,
-falscher, fehlgeschlagener, veralteter oder zeitüberschrittener Zweitbeleg darf
+bleiben erhalten. Jede neue Stufe muss ihren eigenen erfolgreichen Beleg mit
+passendem Namen, Projektionshash, Laufkennung und Instrumentierungscode liefern.
+Ein fehlender, falscher, fehlgeschlagener, veralteter oder zeitüberschrittener Beleg darf
 nicht als Erfolg der Dateisuite gelten.
 
 Der Lauf sichert neben den bisherigen Build-/Quell-/APK-Nachweisen:
@@ -87,15 +100,25 @@ Der Lauf sichert neben den bisherigen Build-/Quell-/APK-Nachweisen:
 - `calendar-detached-files.json`: Gesamtergebnis, API, WebView und Projektionshash;
 - `calendar-detached-files-receipt.json`: eingelesene Dateien, SHA-256,
   Datensatzmengen, Instanzkennungen, unabhängige Wire-Prüfung und Cleanup;
+- `calendar-detached-files-repeat.json` und entsprechendes `-receipt.json`:
+  zweite Dateigeneration mit geprüfter Übergabe aus der ersten Stufe;
 - die synthetische Eingabe und beide tatsächlich zurückgelesenen ICS-Exporte;
 - die bestehenden Laufzeit-/Prozess-/Fehlerprotokolle der nativen Sitzung.
 
 ## Aktueller Prüfstatus
 
-63 Hosttests der Sitzungssteuerung einschließlich der neuen negativen
-Belegfälle sind bestanden. Patch-Anwendung, Reverse-Check und `git diff --check`
-sind bestanden. Kotlin-/APK-Kompilierung und native Ausführung der neuen Stage
-werden im anschließenden regulären Lauf gesondert nachgewiesen.
+68 Hosttests der Sitzungssteuerung einschließlich der neuen negativen
+Belegfälle sowie 24 Quell-/Suiteprüfungen sind bestanden. Patch-Anwendung,
+Reverse-Check und `git diff --check` sind bestanden. Der reguläre Lauf
+[48960152853](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48960152853)
+auf `568b00f728f92e0cd5662b9d34fb2a734d49d721` bestand 438 JVM-Tests,
+APK-Bau, Berechtigungsprüfung und die bestehende native `calendar-files`-Stufe.
+Auch alle sechs Varianten, beide Dateirunden und das erneute Laden bestanden;
+der noch gemeinsame 120-Sekunden-Rahmen endete jedoch während der Bereinigung.
+Dieser Lauf ist daher ausdrücklich keine erfolgreiche Gesamtabnahme.
+Die vorliegende Aufteilung erhält beide Runden samt tatsächlicher Dateikette
+und sämtliche bestehenden Zeitgrenzen. Ihr neuer APK-/Emulatornachweis steht
+noch aus.
 
 Dies ist eine gezielte Prüfung mit einem synthetischen Android-Dateianbieter.
 Eine erfolgreiche Debug-Emulatorprüfung gibt keine signierte Produktions-APK frei

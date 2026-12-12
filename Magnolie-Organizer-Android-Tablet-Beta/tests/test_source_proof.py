@@ -379,7 +379,7 @@ class BuildWiringTests(unittest.TestCase):
             "ui": ["basics", "restart", "layout", "time"],
             "navigation": ["basics", "navigation"],
             "services": ["services"],
-            "files": ["calendar-files", "calendar-detached-files"],
+            "files": ["calendar-files", "calendar-detached-files", "calendar-detached-files-repeat"],
             "calendar-watermarks": ["calendar-watermarks"],
             "calendar-occurrence-reopen": ["calendar-occurrence-save", "calendar-occurrence-reopen"],
             "domains": ["domains"],

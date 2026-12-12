@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import re
+import secrets
 import signal
 import socket
 import stat
@@ -34,11 +35,12 @@ BOOT = 3 * 60
 TEST = 120
 PROGRESS = 30
 GRACE = 5
-STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
+STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
           'calendar-occurrence-save', 'calendar-occurrence-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
           'print-lifecycle', 'print-renderer-loss', 'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'seed-reboot', 'verify-reboot')
+FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat'))
 
 
 def stamp():
@@ -470,7 +472,18 @@ def prepare(owner, opts):
                  requestedApi=opts.api, systemImage=system_image(opts.api, opts.image), image=opts.image, compileApi=35, guestRamMiB=2048, cores=2, sdkVersions=versions)
 
 
+def file_run_token(state):
+    token = state.get('fileRunToken')
+    if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{32}', token):
+        raise ValueError('Detached file stages require a valid 32-character fileRunToken')
+    return token
+
+
 def run_session(owner, opts, after_boot=None, run_tests=None):
+    if any(selector in FILE_RUN_STAGES for selector in opts.test):
+        # A new owner session must never reuse a prior round's file receipt.
+        owner.state['fileRunToken'] = secrets.token_hex(16)
+        file_run_token(owner.state)
     idle(owner)
     state = json.loads(opts.state.read_text())
     if state.get('requestedApi', state.get('runtimeApi')) != opts.api:
@@ -546,7 +559,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
 
 
 BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
-COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-watermarks', 'domains',
+COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-watermarks', 'domains',
                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
                               'print-contacts', 'print-tasks', 'print-calendar',
@@ -594,12 +607,16 @@ def prepare_test_process(owner, state, selector):
 def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
+    token = file_run_token(state) if selector in FILE_RUN_STAGES else None
     if selector in COLD_START_STAGES:
         prepare_test_process(owner, state, selector)
     owner.record('test', test=selector, testTimeoutSeconds=timeout)
+    command = ['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', selector]
+    if token is not None:
+        command.extend(['-e', 'fileRunToken', token])
+    command.append('io.gitlab.maik3531.magnolieorganizer.tablet.beta.test/io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation')
     try:
-        output = adb(owner, state, ['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', selector,
-            'io.gitlab.maik3531.magnolieorganizer.tablet.beta.test/io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation'], timeout)
+        output = adb(owner, state, command, timeout)
     except (Deadline, Stopped) as failure:
         print('PARTIAL_INSTRUMENTATION_OUTPUT\n'+str(getattr(failure, 'output', ''))[-16000:], flush=True)
         raise
@@ -613,7 +630,10 @@ def run_test(owner, state, selector, timeout):
         raise RuntimeError('Native stage did not report success')
     if state.get('expectedSourceHash') and proof.get('sourceHash') != state['expectedSourceHash']:
         raise RuntimeError('Native stage tested a different source snapshot')
-    owner.record('test-passed', test=selector, sourceHash=proof.get('sourceHash'))
+    if token is not None and proof.get('fileRunToken') != token:
+        raise RuntimeError('Native file stage did not report the current fileRunToken')
+    owner.record('test-passed', test=selector, sourceHash=proof.get('sourceHash'),
+                 **({'fileRunToken': token} if token is not None else {}))
 
 
 def request_stop(state, timeout=30):

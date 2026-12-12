@@ -5,15 +5,20 @@
 Auf Basis `1e015f5cb9d02a2902d8873c2d406e9e813ad2e9` ist der bereits geprüfte
 kumulative #947-Patch unverändert anwendbar. Der Arbeitszweig
 `work/issue-947-native-saf-files` ergänzt die bestehende native Dateisuite um
-`calendar-detached-files`: echte Android-Dateiauswahl, verschlüsseltes
+`calendar-detached-files` und `calendar-detached-files-repeat`: echte Android-Dateiauswahl, verschlüsseltes
 Buchrücklesen und zwei Export-/Wiederimportrunden nach jeweils bestätigtem
 Restore einer leeren synthetischen Kalenderbaseline. Alle sechs Marker-/
 Reihenfolgevarianten, feste Instanz-UIDs und ein unabhängiger Jahrestag werden
 geprüft. Ein unabhängiger Prüfer kontrolliert die tatsächlichen ICS-Bytes.
 Neue Restore-Epochen werden ausdrücklich erwartet; fachliche Datensätze bleiben
-vergleichbar. Die 63 Hosttests der Sitzungssteuerung sind bestanden. Die neue
-Kotlin-Fixture und die native Dateistufe sind für den regulären APK-/Emulatorlauf
-vorbereitet; ein neuer Android-Lauf ist damit noch nicht belegt.
+vergleichbar. 68 Hosttests der Sitzungssteuerung und 24 Quellprüfungen bestehen.
+Lauf 48960152853 auf `568b00f7` bestand 438 JVM-Tests, APK-Gates, die bestehende
+Dateistufe sowie alle fachlichen Detached-Prüfungen; erst die abschließende
+Bereinigung überschritt das gemeinsame 120-Sekunden-Limit. Deshalb erhält
+jetzt jede Dateirunde eine eigene begrenzte Stufe. Die zweite übernimmt die
+tatsächlichen Exportbytes der ersten nur nach vollständigem, quell- und
+laufgebundenem Erfolgsbeleg. Zeitgrenzen und Ressourcen bleiben unverändert.
+Der neue native Gesamtnachweis dieser Aufteilung steht noch aus.
 Prüfvertrag und Wiedereinstieg: [native Dateiprüfung #947](contracts/android-tablet-ics-native-947.md).
 
 ## macOS – Auftragswahl beim WebDAV-Upload (#973)
