@@ -186,8 +186,11 @@ for (const locale of locales) {
     const page = b.page("import");
     const tr = b.w.MagnolieI18n.gettext;
     equal(b.w.MagnolieI18n.locale(), locale, "Correct catalog is active");
-    equal([...page.querySelectorAll("button")].slice(1, 6).map(button => button.textContent),
+    const fileButtons = [...page.querySelectorAll("button")].slice(1, 7).map(button => button.textContent);
+    equal(fileButtons.filter(label => label !== tr("School holiday calendar file (.ics/.vcs/.lcs) …")),
       fileActions.map(([label, art]) => art === "lotus" ? label : tr(label)), "The five existing file actions remain reachable");
+    ok(fileButtons.includes(tr("School holiday calendar file (.ics/.vcs/.lcs) …")),
+      "The separate school holiday import stays available");
     equal([...page.querySelectorAll("[data-macos-device-import]")].map(button => button.id),
       copyActions.map(([id]) => id), "Only the four supported Apple copy actions are offered");
     const archive = page.querySelector("#gesamtarchiv-import");

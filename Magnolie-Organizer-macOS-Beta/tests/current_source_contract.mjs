@@ -33,6 +33,29 @@ try {
   const input = w.document.createElement("input"); input.value = "Local text"; w.document.body.append(input);
   equal(key(input), false, "An editable field keeps its arrow key"); input.remove();
   equal(key(w.document.body, { metaKey: true }), false, "Command shortcuts are not consumed by spread navigation");
+  equal(key(w.document.body, { key: "2", ctrlKey: true }), false, "Windows/Linux tab shortcut is not captured on Mac");
+  equal(key(w.document.body, { key: "2", metaKey: true }), true, "Command+2 switches the Mac register");
+  equal(t.zustand().sektion, "aufgaben", "Command shortcut selects the expected register");
+  const focusBefore = t.daten().einstellungen.allgemein.hilfsrahmen;
+  equal(key(w.document.body, { key: "h", ctrlKey: true, altKey: true }), false, "VoiceOver modifiers are not captured");
+  equal(key(w.document.body, { key: "H", metaKey: true, shiftKey: true }), true, "Command-Shift-H toggles the focus frame");
+  equal(t.daten().einstellungen.allgemein.hilfsrahmen, !focusBefore, "Mac focus-frame shortcut applies");
+  equal(key(w.document.body, { key: ",", metaKey: true }), true, "Command-comma opens Mac settings");
+  const settings = w.document.getElementById("einstellungen-schleier");
+  equal(settings.classList.contains("verborgen"), false, "Settings are shown");
+  w.document.getElementById("einst-tab-adressen").click();
+  const address = w.document.getElementById("einst-seite-adressen");
+  equal(/GNOME|LibreOffice/.test(address.textContent), false, "Mac address settings offer no desktop Linux actions");
+  equal([...address.querySelector("#adressen-karten").options].some(option => option.textContent.includes("Apple Maps")),
+    true, "Mac address settings display the native maps provider");
+  w.document.getElementById("einst-tab-schrift").click();
+  const typography = w.document.getElementById("einst-seite-schrift").textContent;
+  equal(typography.includes("sudo apt"), false, "Mac spelling no longer advertises Linux dictionary installation");
+  equal(typography.includes("⌘B"), true, "Mac settings show Command formatting help");
+  w.document.getElementById("einstellungen-zu").click();
+  equal(key(w.document.body, { key: "f", metaKey: true }), true, "Command-F opens Mac search");
+  equal(!!w.document.getElementById("such-schleier"), true, "Search is shown");
+  key(w.document.body, { key: "Escape" });
 
   // These are stored provenance-shaped values, not native permissions. Existing
   // import suites separately execute each actual reviewed-copy transaction.
