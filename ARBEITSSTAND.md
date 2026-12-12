@@ -174,6 +174,13 @@ keinem DAV-Request. Die registrierte Stage wurde nach verlorener MOVE-Antwort
 über den Endnamen zurückgelesen, ohne den MOVE zu wiederholen. Alle 112
 Intel-XCTest-Fälle sind bestanden.
 
+Der [Vorgängerbeleg im nativen Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48935223149/job/150506804121)
+entsteht erst, wenn der starke ETag aus der MOVE-Antwort zum vollständigen
+Rücklesen der Enddatei passt. Der Beleg hält Ziel, Zwischenstand, Länge
+und SHA-256 fest; ein fehlender oder abweichender ETag erzeugt keinen
+Beleg. Der native Test und die übrigen 112 Intel-XCTest-Fälle sind
+bestanden. Das tatsächliche Ersetzen und Löschen bleiben separat.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
