@@ -1327,6 +1327,84 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(readRequests, 14)
     }
 
+    func testRealApacheTLSSingleNativeDAVUpload() async throws {
+        let env = ProcessInfo.processInfo.environment
+        let base = try XCTUnwrap(env["MAGNOLIE_APACHE_BASE"])
+        let root = URL(fileURLWithPath: try XCTUnwrap(env["MAGNOLIE_APACHE_ROOT"]), isDirectory: true)
+        let password = try XCTUnwrap(env["MAGNOLIE_APACHE_PASSWORD"])
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: base, benutzer: "fixture")
+        configuration.value = config
+        try credentials.write(password, for: config.identity)
+        let service = DAVAccountService(configuration: configuration, credentials: credentials)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let source = try localFolderFixture()
+        let original = try Data(contentsOf: root.appendingPathComponent("fixture.png"))
+        try AtomicStore.write(original, to: source.appendingPathComponent("fixture.png"))
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder(["Media"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+        let originals = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        let candidate = try XCTUnwrap(originals.first)
+        let profile = try localFolderFixture()
+        let id = UUID()
+        let receipt = try await service.stageFileUploadOriginal(candidate, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+        XCTAssertEqual(receipt, DAVFileOriginalRead(bytes: 8_388_731, sha256: Self.originalDigest(original)))
+        let intent = try await service.prepareGenericFileUploadOriginal(candidate, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+        func send() async throws {
+            try await service.sendGenericFileUploadOriginal(candidate, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+        }
+        try await send()
+        do {
+            try await send()
+            XCTFail("The acknowledged attempt dispatched a second PUT")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        // The Apache fixture emits a transient weak ETag on a new file.
+        try await Task.sleep(nanoseconds: 1_300_000_000)
+        let readBack = try await service.inspectStartedGenericFileUploadOriginal(candidate, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+        guard case .verified = readBack else { return XCTFail("Existing .part was not verified") }
+        let target = root.appendingPathComponent("www" + intent.stage.path)
+        let remote = try Data(contentsOf: target)
+        XCTAssertEqual(remote, original)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("www" + intent.final.path).path))
+        print("apache-tls-upload verified bytes=\(remote.count) sha256=\(Self.originalDigest(remote))")
+
+        func shortRequest(_ directory: String) throws -> URLRequest {
+            var request = URLRequest(url: try XCTUnwrap(URL(string: base + "/\(directory)/.magnolie-upload-\(UUID().uuidString).part")))
+            request.httpMethod = "PUT"
+            request.setValue("*", forHTTPHeaderField: "If-None-Match")
+            request.setValue("2", forHTTPHeaderField: "Content-Length")
+            request.setValue("Basic " + Data("fixture:\(password)".utf8).base64EncodedString(), forHTTPHeaderField: "Authorization")
+            return request
+        }
+        do {
+            _ = try await URLSessionDAVGenericFileUploadTransport().put(shortRequest("Redirect")) { write in
+                try await write(Data([1, 2]))
+            }
+            XCTFail("A redirect completed the upload")
+        } catch { XCTAssertEqual(error as? DAVError, .httpStatus(307)) }
+        do {
+            _ = try await URLSessionDAVGenericFileUploadTransport(inactivity: 0.3).put(shortRequest("Stall")) { write in
+                try await Task.sleep(nanoseconds: 750_000_000)
+                try await write(Data([1, 2]))
+            }
+            XCTFail("No byte progress allowed a stalled upload")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+    }
+
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
