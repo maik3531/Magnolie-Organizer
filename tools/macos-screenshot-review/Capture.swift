@@ -1,0 +1,189 @@
+import AppKit
+import Foundation
+import WebKit
+
+struct CaptureError: Error, CustomStringConvertible {
+    let description: String
+    init(_ description: String) { self.description = description }
+}
+
+struct ViewEntry: Codable {
+    let id: String
+    let title: String
+}
+
+struct CaptureEntry: Codable {
+    let file: String
+    let view: ViewEntry
+    let scrollOffset: Int
+    let pixelWidth: Int
+    let pixelHeight: Int
+}
+
+@MainActor
+final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+    let ui: URL
+    let output: URL
+    var window: NSWindow!
+    var web: WKWebView!
+    var entries: [CaptureEntry] = []
+    var started = false
+
+    init(ui: URL, output: URL) {
+        self.ui = ui
+        self.output = output
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        let bridge = configuration.userContentController
+        bridge.add(self, name: "captureReview")
+        bridge.addUserScript(WKUserScript(
+            source: "window.__MAGNOLIE_BRUECKE__ = 'captureReview';",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        web = WKWebView(frame: .zero, configuration: configuration)
+        web.navigationDelegate = self
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 960),
+                          styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        window.title = "Magnolie Organizer macOS Beta"
+        window.contentView = web
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        web.loadFileURL(ui.appendingPathComponent("web/index.html"), allowingReadAccessTo: ui)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        // The review has no account, persistence, notification or device operations.
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigation: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(navigation.request.url?.isFileURL == true ? .allow : .cancel)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard !started else { return }
+        started = true
+        Task {
+            do {
+                try await captureAll()
+                let encoder = JSONEncoder()
+                encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+                try encoder.encode(entries).write(to: output.appendingPathComponent("Aufnahmen.json"))
+                print("Captured \(entries.count) Mac WebKit images.")
+                NSApp.terminate(nil)
+            } catch {
+                FileHandle.standardError.write(Data("Mac capture failed: \(error)\n".utf8))
+                exit(1)
+            }
+        }
+    }
+
+    func evaluate(_ source: String) async throws -> Any? {
+        try await web.evaluateJavaScript(source)
+    }
+
+    func waitUntil(_ condition: String) async throws {
+        for _ in 0..<90 {
+            if try await evaluate("Boolean(\(condition))") as? Bool == true { return }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        throw CaptureError("View did not become ready: \(condition)")
+    }
+
+    func list(_ source: String) async throws -> [ViewEntry] {
+        guard let json = try await evaluate("JSON.stringify(\(source))") as? String else {
+            throw CaptureError("No visible view list")
+        }
+        let result = try JSONDecoder().decode([ViewEntry].self, from: Data(json.utf8))
+        guard !result.isEmpty, Set(result.map(\.id)).count == result.count,
+              result.allSatisfy({ $0.id.range(of: "^[a-z0-9-]+$", options: .regularExpression) != nil }) else {
+            throw CaptureError("Incomplete or unexpected view list: \(result)")
+        }
+        return result
+    }
+
+    func captureAll() async throws {
+        try await waitUntil("window.App && window.OrganizerTest && window.MagnolieI18n")
+        _ = try await evaluate("""
+          window.App.init({
+            daten: { einstellungen: { allgemein: { handbuchHinweisGezeigt: true,
+              entwicklermodus: true, customTab: { enabled: true, name: 'Benutzerdefiniert' } } } },
+            neu: false, echterErststart: false, gesperrt: false, kennwort: false,
+            trayVerfuegbar: false, handbuchInstalliert: true,
+            regional: { language: 'de', timeZone: 'Europe/Berlin' }
+          }); true
+          """)
+        try await waitUntil("document.querySelectorAll('.registerknopf').length === 8")
+        let tabs = try await list("""
+          [...document.querySelectorAll('.registerknopf')].map(button => ({
+            id: button.dataset.fokus.split(':').at(-1), title: button.title
+          }))
+          """)
+        for (index, tab) in tabs.enumerated() {
+            _ = try await evaluate("document.querySelector('.registerknopf[data-fokus=\"register:\(tab.id)\"]').click(); true")
+            try await waitUntil("document.querySelector('.registerknopf[data-fokus=\"register:\(tab.id)\"]')?.getAttribute('aria-current') === 'page' && !document.querySelector('#seiten').matches('.blaettern-vor,.blaettern-zurueck')")
+            try await capture(folder: "01_Reiter", index: index + 1, entry: tab, page: 1, offset: 0)
+        }
+        _ = try await evaluate("window.OrganizerTest.oeffneEinstellungen(); true")
+        try await waitUntil("document.querySelectorAll('[id^=\"einst-tab-\"]').length >= 13")
+        let settings = try await list("""
+          [...document.querySelectorAll('[id^="einst-tab-"]')].map(button => ({
+            id: button.id.slice('einst-tab-'.length), title: button.textContent.trim()
+          }))
+          """)
+        for (index, entry) in settings.enumerated() {
+            let panel = "document.getElementById('einst-seite-\(entry.id)')"
+            _ = try await evaluate("document.getElementById('einst-tab-\(entry.id)').click(); true")
+            try await waitUntil("\(panel)?.clientHeight > 0 && document.getElementById('einst-tab-\(entry.id)').getAttribute('aria-selected') === 'true'")
+            guard let dimensions = try await evaluate("[\(panel).clientHeight, \(panel).scrollHeight]") as? [Int],
+                  dimensions.count == 2, dimensions[0] > 0 else {
+                throw CaptureError("Missing settings geometry: \(entry.id)")
+            }
+            let lastOffset = max(0, dimensions[1] - dimensions[0])
+            let step = max(1, dimensions[0] - 88)
+            var offsets = Array(stride(from: 0, to: lastOffset, by: step))
+            offsets.append(lastOffset)
+            for (page, offset) in offsets.enumerated() {
+                _ = try await evaluate("\(panel).scrollTop = \(offset); true")
+                try await capture(folder: "02_Einstellungen", index: index + 1, entry: entry, page: page + 1, offset: offset)
+            }
+        }
+    }
+
+    func capture(folder: String, index: Int, entry: ViewEntry, page: Int, offset: Int) async throws {
+        try await Task.sleep(nanoseconds: 160_000_000)
+        let configuration = WKSnapshotConfiguration()
+        configuration.rect = web.bounds
+        configuration.afterScreenUpdates = true
+        configuration.snapshotWidth = NSNumber(value: 1440)
+        let image = try await web.takeSnapshot(with: configuration)
+        guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff),
+              let png = bitmap.representation(using: .png, properties: [:]),
+              bitmap.pixelsWide >= 1000, bitmap.pixelsHigh >= 600, png.count >= 20_000 else {
+            throw CaptureError("Incomplete image: \(entry.id)")
+        }
+        let directory = output.appendingPathComponent(folder)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let filename = String(format: "%02d", index) + "_" + entry.id + String(format: "_%02d.png", page)
+        try png.write(to: directory.appendingPathComponent(filename))
+        entries.append(CaptureEntry(file: folder + "/" + filename, view: entry, scrollOffset: offset,
+                                    pixelWidth: bitmap.pixelsWide, pixelHeight: bitmap.pixelsHigh))
+        print("Captured \(folder)/\(filename)")
+    }
+}
+
+@main
+struct MacCaptureReview {
+    @MainActor static func main() {
+        guard CommandLine.arguments.count == 3 else { exit(64) }
+        let host = CaptureHost(ui: URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true),
+                               output: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true))
+        let app = NSApplication.shared
+        app.setActivationPolicy(.regular)
+        app.delegate = host
+        withExtendedLifetime(host) { app.run() }
+    }
+}
