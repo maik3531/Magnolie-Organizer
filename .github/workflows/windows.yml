@@ -9,6 +9,7 @@ on:
         type: boolean
         default: false
   push:
+    branches-ignore: [review/1116-windows-dav-download-schedule-native]
     paths:
       - "magnolie-organizer-windows/**"
       - "magnolie-handbuch/**"
