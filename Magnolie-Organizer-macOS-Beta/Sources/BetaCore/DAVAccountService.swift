@@ -613,7 +613,8 @@ public actor DAVAccountService {
     func sendGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
-        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(), writer: any DAVGenericFileUploadTransport) async throws {
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport()) async throws {
         try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
             stageID: stageID, keys: keys) { stage, client, requireCurrent, makeIntent, requireAvailable in
