@@ -205,6 +205,14 @@ MOVE-ACK und vollständigem Rücklesen auf die neue Version. Der nächste
 Upload verwendet deren ETag. Der Intel-Test bestätigte zwei aufeinanderfolgende
 Wechsel, unveränderte alte Belege und reines Rücklesen beim Wiederöffnen.
 
+Die [separate native Löschfreigabe](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48940251104/job/150523205171)
+ist für jeden freigegebenen Ordner und jede Richtung zunächst aus. Die
+Änderung behält die Freigabe-ID und weist veraltete Einstellungsstände
+zurück. Ein anderer Ordner übernimmt die Zustimmung nicht; Ausschalten
+ist auch bei nicht verfügbarem Ordner möglich. Alle 114 Intel-XCTest-Fälle
+sind bestanden. Die Bedienoberfläche und die eigentliche Löschung folgen
+separat.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
