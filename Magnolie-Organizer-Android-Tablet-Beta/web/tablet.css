@@ -223,6 +223,7 @@ body [role=dialog] {
 }
 :where(.tablet-compact) :is(#seiten > .steg, .loecher) { display: none; }
 :where(.tablet-compact) #statusleiste { width: 100%; margin-block: 4px; }
+:where(body:not(.tablet-compact)) #buch .registerknopf { min-height: 48px; }
 @media (max-width: 520px) {
   #schreibtisch { padding-inline: 8px; }
   .seiten-kopf h2 { white-space: normal; font-size: 19px; }
@@ -230,8 +231,11 @@ body [role=dialog] {
 }
 @media (max-width: 1140px) {
   body:not(.tablet-compact) { --tablet-book-gutter: 11vw; }
+  :where(body:not(.tablet-compact):not(.tablet-keyboard-writing)) #buch[data-register-anzahl]:not([data-register-anzahl="1"]) {
+    min-height: calc(12px + var(--tablet-tab-count, 0) * 50px);
+  }
   :where(body:not(.tablet-compact)) #buch :is(#register-links, #register-rechts) .registerknopf {
-    top: calc(12px + var(--slot) * 50px); height: 44px;
+    top: calc(12px + var(--slot) * 50px); height: 48px;
     width: calc(var(--tablet-book-gutter) + 22px); padding-inline: 6px; justify-content: center;
   }
   :where(body:not(.tablet-compact)) #buch #register-links .registerknopf { left: calc(12px - var(--tablet-book-gutter)); }

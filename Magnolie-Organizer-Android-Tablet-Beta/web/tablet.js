@@ -1201,6 +1201,7 @@
   document.addEventListener('DOMContentLoaded',()=>{
     const tabs = document.createElement('nav');
     tabs.id = 'tablet-register-strip'; tabs.setAttribute('aria-label', tr('Tabs'));
+    const book = document.getElementById('buch');
     const leftTabs = document.getElementById('register-links');
     leftTabs.before(tabs);
     tabs.append(leftTabs, document.getElementById('register-rechts'));
@@ -1221,6 +1222,7 @@
     let activeTab;
     const keepActiveTabVisible = () => {
       const buttons = [...tabs.querySelectorAll('.registerknopf')];
+      book.style.setProperty('--tablet-tab-count', buttons.length);
       const firstRow = buttons.length === 5 ? 2 : buttons.length === 7 ? 3 : 0;
       buttons.forEach((tab, index) => tab.toggleAttribute('data-tablet-first-row', index < firstRow));
       const current = tabs.querySelector('[aria-current="page"]');
