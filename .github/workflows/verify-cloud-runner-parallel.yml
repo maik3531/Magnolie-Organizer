@@ -1,0 +1,37 @@
+name: Cloud runner parallel capacity check
+on:
+  push:
+    branches: [verify/cloud-runner-parallel-20261212]
+    paths: [.github/workflows/verify-cloud-runner-parallel.yml]
+permissions: {}
+jobs:
+  windows-native:
+    name: Windows x64 probe
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Confirm Windows x64
+        shell: pwsh
+        run: |
+          if ($env:RUNNER_OS -ne 'Windows' -or
+              [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ne 'X64') {
+            throw 'Unexpected runner OS or architecture'
+          }
+          Write-Host "WINDOWS_X64_OK"
+          Start-Sleep -Seconds 30
+  intel-macos-native:
+    name: Intel macOS probe
+    runs-on: macos-15-intel
+    timeout-minutes: 5
+    steps:
+      - name: Confirm native Intel macOS
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = x86_64
+          test "$(sysctl -n hw.optional.x86_64)" = 1
+          test "$(sysctl -n sysctl.proc_translated 2>/dev/null || echo 0)" = 0
+          sw_vers
+          echo MACOS_INTEL_OK
+          sleep 30
