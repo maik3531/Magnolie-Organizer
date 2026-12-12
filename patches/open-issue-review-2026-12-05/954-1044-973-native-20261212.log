@@ -1,0 +1,29 @@
+Windows 48944267196/150536262742 @ 013b9a74 (original excerpts)
+2026-12-12T07:41:56.5583550Z AssertionError: de: key set differs from POT
+2026-12-12T07:44:10.5672629Z AssertionError [ERR_ASSERTION]: de: missing/fuzzy Imported school holiday calendars
+2026-12-12T07:44:17.5679644Z 20/20 drawing save/reopen cases passed (application JS, temporary JSON writer, mock Canvas)
+2026-12-12T07:44:17.6345011Z TEST END drawing-history-save.js: status=0, signal=none, error=none, elapsedMs=6688
+2026-12-12T07:50:39.6885466Z FAIL localization-completeness.js
+2026-12-12T07:50:39.6888903Z FAIL web-smoke.js
+2026-12-12T07:50:39.6945383Z FAIL mcp-notes-actor-review.js
+2026-12-12T07:50:39.6955977Z 155/158 test programs passed
+2026-12-12T07:49:39.6173013Z TEST START mcp-notes-actor-review.js
+2026-12-12T07:49:52.7515704Z AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-12T07:49:52.7516638Z 
+2026-12-12T07:49:52.7516796Z 0 !== 4
+2026-12-12T07:49:52.7516993Z 
+2026-12-12T07:49:52.7517736Z     at <anonymous> (C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-9f8154d434c1441ba9a5f4b2fc348452\standalone\Magnolie-Organizer-Windows-2.0.30\tests\mcp-notes-actor-review.js:172:16) {
+2026-12-12T07:49:52.7518684Z   generatedMessage: true,
+2026-12-12T07:49:52.7519015Z   actual: 0,
+2026-12-12T07:49:52.7519326Z   expected: 4,
+2026-12-12T07:49:52.7519649Z   operator: 'strictEqual',
+2026-12-12T07:49:52.7520020Z   code: 'ERR_ASSERTION',
+2026-12-12T07:49:52.7520350Z   diff: 'simple'
+2026-12-12T07:49:52.7520681Z }
+2026-12-12T07:49:52.8127067Z TEST END mcp-notes-actor-review.js: status=1, signal=none, error=none, elapsedMs=13195
+2026-12-12T07:49:52.8128937Z TEST START mcp-device-status.js
+
+macOS 48943794205/150534733642 (original excerpts)
+2026-12-12T06:58:57.9878540Z 	 Executed 116 tests, with 0 failures (0 unexpected) in 15.080 (15.091) seconds
+2026-12-12T06:58:57.9879660Z Test Suite 'Selected tests' passed at 2026-12-12 06:58:57.820.
+2026-12-12T06:58:57.9880640Z 	 Executed 116 tests, with 0 failures (0 unexpected) in 15.080 (15.096) seconds
