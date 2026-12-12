@@ -300,6 +300,8 @@ class ProjectionTests(unittest.TestCase):
                 args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
             subprocess.run(args + [str(projection.REPO / "port-adapters/tests/drawing-finish.cjs"),
                                    str(target / "web")], cwd=BETA, check=True, timeout=30)
+            subprocess.run(args + [str(projection.REPO / "port-adapters/tests/drawing-history.cjs"),
+                                   str(target / "web")], cwd=BETA, check=True, timeout=30)
         changed = dict(self.snapshot)
         key = "magnolie-organizer/web/zeichenblatt.js"
         changed[key] += b"\n// canonical drift"

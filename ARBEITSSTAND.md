@@ -1,5 +1,29 @@
 # Aktueller Arbeitsstand
 
+## Zeichenblatt – Konfliktpatch für PR #965 aktualisiert (#954)
+
+Stand 11.12.2026: Der Prüfstand für `work/954-drawing-save-tests` enthält
+`main` bis `a8bcac2376200a886537e0f38230f3ffcc6665f0`. Der bisher nur als
+Git-Objekt vorliegende Konfliktkandidat `c24e3f5c` ist auf
+`backup/pr-965-conflict-20261211` gesichert und bleibt Teil der Historie.
+Die Arbeitsstand-Einträge aus `main` bleiben vollständig erhalten; im
+Tablet-Webtest sind sowohl die neuen DAV-Prüfungen als auch die beiden
+History-Aufrufzeilen aus [PR #965](https://github.com/maik3531/Magnolie-Organizer/pull/965)
+enthalten. Sieben weitere Produkt-/Testdateien sind bytegleich zum alten PR.
+
+Erneut bestanden: 20/20 Save/Reopen-Fälle gegen Windows und Linux,
+44/44 History-Modellgruppen, Tablet-Projektion einschließlich `--check`,
+228 Tablet-Webchecks und der gezielte Mac-Projektionstest mit 11/11
+Historygruppen. Die zwei während der Prüfung hinzugekommenen main-Commits
+ändern keine der geprüften Web-/Testquellen; alle 84 erzeugten Tablet-Dateien
+bleiben bytegleich zum bestandenen Lauf.
+
+Der [aktuelle Konflikt- und Integrationsnachweis](contracts/drawing-history-conflict-965.md)
+trennt diese Ergebnisse vom [ursprünglichen Prüflauf vom 09.12.2026](contracts/drawing-history-save-954.md)
+mit damals 222 Tablet-Checks. #954 bleibt für die weitere Übernahme offen;
+native Paket-, Buchschreiber- und Pixelabnahme bleiben gesondert. #458
+behandelt den Rasterbefund. Der Entwurfs-PR ist noch keine Produktfreigabe.
+
 ## Kalender – native EDS-Providerprüfungen (#156)
 
 Auf Basis `5e26fde4` sind die drei bereits geprüften ECal-Schreibquittungs-

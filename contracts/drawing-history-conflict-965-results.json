@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "issue": 954,
+  "pull_request": 965,
+  "date": "2026-12-11",
+  "original_pr_base": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+  "original_pr_head": "84f3bb119466c76957dcb699c1f540d61cf57338",
+  "existing_conflict_candidate": "c24e3f5ce763cfe351dd208302810e75152bccd3",
+  "verified_remote_backup_branch": "backup/pr-965-conflict-20261211",
+  "main_for_runtime_tests": "62225995c03391d4f95093e6a867fd3b5e9431a2",
+  "integrated_main": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
+  "behind_at_start": 69,
+  "additional_main_commits_during_tests": 2,
+  "integrated_main_commits_total": 71,
+  "runtime": {
+    "node": "v24.24.0",
+    "python": "Python 3.12.16",
+    "jsdom": "26.1.0"
+  },
+  "merge_preservation": {
+    "manual_conflicts": [
+      "ARBEITSSTAND.md"
+    ],
+    "automatic_overlap": [
+      "Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs"
+    ],
+    "worklog_preserves_complete_main_after_removing_drawing_section": true,
+    "tablet_test_exact_current_main_plus_original_history_two_lines": true,
+    "other_original_pr_product_test_blobs": {
+      "Magnolie-Organizer-macOS-Beta/tests/test_host.py": "fd9d951f1a7ee25260be1f140d40e2ac54537b3e",
+      "magnolie-organizer-windows/app/web/zeichenblatt.js": "06d42023408fba9c6699278868efdce511944809",
+      "magnolie-organizer-windows/tests/drawing-history-save.js": "154b9830f506a241613c7fa5b7b3dac42b579ed9",
+      "magnolie-organizer-windows/tests/run.js": "310eddc48481b69c3cf310bc4df2ffb34c9b9a9e",
+      "magnolie-organizer/web/zeichenblatt.js": "06d42023408fba9c6699278868efdce511944809",
+      "port-adapters/drawing-finish-patch.json": "c099e33a9cec886e921da9f5d83dff899a4c7f40",
+      "port-adapters/tests/drawing-history.cjs": "4d80f30e8f78683ae294a3b67b3b3cfab3544c90"
+    },
+    "original_reports_unchanged": true,
+    "new_evidence_files": [
+      "contracts/drawing-history-conflict-965.md",
+      "contracts/drawing-history-conflict-965-results.json"
+    ],
+    "all_other_tracked_paths_modes_and_blobs_match_integrated_main": true
+  },
+  "tests": {
+    "save_reopen": {
+      "command": [
+        "node",
+        "magnolie-organizer-windows/tests/drawing-history-save.js"
+      ],
+      "exit_code": 0,
+      "passed": 20,
+      "windows": 10,
+      "linux": 10,
+      "cases": [
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "rotation then two Undo actions save an empty sheet automatically",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "Redo still works after saving the Undo state and never duplicates a stroke",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "identical strokes remain distinct through saved Undo and Redo",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "quill metadata, pressure, color and geometry survive saved history",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "sheet replacement and Clear restore the exact saved sheet",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "reopened strokes can be rotated, undone, saved and reopened again",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "a new stroke after Undo discards the old Redo branch on disk",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "an in-flight save queues the latest Undo or Redo state and ignores stale ACKs",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "a rejected older save retries the current Undo state without changing the saved file",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer-windows/app/web",
+          "name": "a lost ACK after a write still allows the reverted sheet to be saved",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "rotation then two Undo actions save an empty sheet automatically",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "Redo still works after saving the Undo state and never duplicates a stroke",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "identical strokes remain distinct through saved Undo and Redo",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "quill metadata, pressure, color and geometry survive saved history",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "sheet replacement and Clear restore the exact saved sheet",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "reopened strokes can be rotated, undone, saved and reopened again",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "a new stroke after Undo discards the old Redo branch on disk",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "an in-flight save queues the latest Undo or Redo state and ignores stale ACKs",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "a rejected older save retries the current Undo state without changing the saved file",
+          "pass": true
+        },
+        {
+          "web": "magnolie-organizer/web",
+          "name": "a lost ACK after a write still allows the reverted sheet to be saved",
+          "pass": true
+        }
+      ],
+      "log_sha256": "5e4dba1564fe7b2d18788016a7528cde43abad10d69cc66a956c21af1fe61d26"
+    },
+    "history_model": {
+      "command": [
+        "node",
+        "port-adapters/tests/drawing-history.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "44 drawing history groups passed (model only, mock Canvas)\n",
+      "source": "observed command output in this run"
+    },
+    "tablet": [
+      {
+        "name": "tablet-projection",
+        "argv": [
+          "node",
+          "Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs"
+        ],
+        "exit_code": 0,
+        "seconds": 1.167,
+        "log": "tablet-projection.log",
+        "log_sha256": "1eddf6f94a7740b2936785235e89704a0637146a770bc64cfa638eb1d327ce6d"
+      },
+      {
+        "name": "tablet-projection-check",
+        "argv": [
+          "node",
+          "Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs",
+          "--check"
+        ],
+        "exit_code": 0,
+        "seconds": 0.165,
+        "log": "tablet-projection-check.log",
+        "log_sha256": "79fbb1d976e494b75f288cd3ca156afe8228e0f699e777b85e46ef83c6a0190f"
+      },
+      {
+        "name": "tablet-web",
+        "argv": [
+          "node",
+          "Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs"
+        ],
+        "exit_code": 0,
+        "seconds": 29.124,
+        "log": "tablet-web.log",
+        "log_sha256": "3518e358fa2952001069b20ddd784ee9e859b5176db89b984f569b32845d829d",
+        "checks_passed": 228,
+        "drawing_history_groups": 11,
+        "native_emulator_run": false
+      }
+    ],
+    "macos_projection": {
+      "argv": [
+        "python3",
+        "Magnolie-Organizer-macOS-Beta/tests/test_host.py",
+        "ProjectionTests.test_drawing_finish_projection_and_exact_renderer_commands"
+      ],
+      "started_at_utc": "2026-12-11T18:56:45.583755+00:00",
+      "duration_seconds": 9.349,
+      "exit_code": 0,
+      "log_file": "macos-drawing-projection.log",
+      "log_sha256": "acaf72a299899266153886abcf7ac32681598b3dcfbf2a7cfc2f20697d70beae",
+      "history_groups_passed": 11,
+      "native_macos_execution": false,
+      "tests_run": 1,
+      "skipped": 0
+    }
+  },
+  "late_main_equivalence": {
+    "changed_native_paths": [
+      "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/AndroidManifest.xml",
+      "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavUploadJobs.kt",
+      "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavUploadPreparation.kt",
+      "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountService.kt",
+      "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt",
+      "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountServiceTest.kt",
+      "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadJobTest.kt"
+    ],
+    "all_recorded_web_test_projector_source_hashes_unchanged": true,
+    "tablet_projector_regenerated_and_checked": true,
+    "tablet_outputs_total": 84,
+    "all_tablet_output_bytes_identical_to_passed_runtime_test": true,
+    "tablet_output_hash_map_sha256": "6abf46a896d1a21afb46b72cce8ae6008e57a500c956c8657893916bf5e7cd52",
+    "final_documentation_is_an_additional_projection_input_only": true
+  },
+  "tested_source_sha256": {
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs": "b81110bebfd9958e85d852038c6222b80ea4039acb5e7fe8c2f6cf737215e323",
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs": "1331f44e9896eb6804d142eee702a50087e94661f2a54ca3cf5f9c88aeacc375",
+    "Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js": "19552789b9309caecddaa3314d5200cc198b94cc50fb82e94a8e2f3fb244cccf",
+    "Magnolie-Organizer-macOS-Beta/tests/test_host.py": "ff742030bd4a1c22093465c40b123c75a2de4a57dd3d47964214ef07712dc8bf",
+    "Magnolie-Organizer-macOS-Beta/tools/project_ui.py": "ccee632b82f2fe707ee17420b9aeae71076173054ed35814b6d33df9039acadc",
+    "magnolie-organizer-windows/app/web/anwendung.js": "dbf7ee8f1cce50544a4e4e3c9a7e2707bb077beab0c89dd548e7511906ef5d44",
+    "magnolie-organizer-windows/app/web/zeichenblatt.js": "8a4792d1ac654a6f1c80a3f5722eacd778c67d36dbfe8c53049d81c1aaba8891",
+    "magnolie-organizer-windows/tests/desktop-state-regressions.js": "f681eebcbf18379aef7cffd3a0acb705f92a5329d43a5344f1d4a5c7c7728ca4",
+    "magnolie-organizer-windows/tests/drawing-history-save.js": "a6c7da5f2f16ed07dbd9f74538bf099ecf2430b3e59a2d05194297cc38e9ca9c",
+    "magnolie-organizer-windows/tests/run.js": "271593c7f96a86f427e9015254ecedf41d1a766b2893908f8a9a9cd59a232e6a",
+    "magnolie-organizer-windows/tests/web-test-roots.js": "d52ae0f385f7af6d6fb17ae438853fb815f0d91e04388061d7a9ca00d5bd1031",
+    "magnolie-organizer/web/anwendung.js": "2dc6226f690c822d6bd6f533d08cd7e7c71c28ed0deb0306b785165b8808a1a7",
+    "magnolie-organizer/web/zeichenblatt.js": "8a4792d1ac654a6f1c80a3f5722eacd778c67d36dbfe8c53049d81c1aaba8891",
+    "port-adapters/drawing-finish-patch.json": "6a9008f4c84a418fff15b9ca30e09a63144125027657ea624f6c2552fa0e3d57",
+    "port-adapters/tests/drawing-history.cjs": "302815fc65a58e3932c1a3848600b5d749ad28b1050976f34d2b8c069131f816"
+  },
+  "preparation": {
+    "linux_catalogues": 19,
+    "gettext_version": "0.23.1",
+    "original_po_generator_format_checks": true,
+    "mac_import_dependency": "phonenumbers 9.0.38, verified by original project_import_helper.py",
+    "initial_prerequisite_failures_resolved": [
+      "missing GNU msgfmt",
+      "missing pinned Mac import dependency"
+    ],
+    "tests_weakened_or_skipped": false
+  },
+  "independent_review": {
+    "unresolved_code_blockers": 0,
+    "method": "Full tree, blob and byte comparisons; review agent performed no source edits"
+  },
+  "not_executed": [
+    "full Windows CI locally",
+    "native installed packages",
+    "native book writer acceptance",
+    "native Canvas pixel comparison",
+    "repeat of unchanged historical negative-control suites"
+  ],
+  "scope": "Conflict resolution and preservation of existing PR #965; no additional product changes, main merge or release"
+}
