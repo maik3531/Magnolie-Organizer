@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Linux – aktuelle KDE-Connect-Eingabegegenstelle prüfen (#153)
+
+Der Linux-Teilpatch prüft die Eindeutigkeit der automatischen Gegenstellenwahl
+bei jedem Eingabepaket. Kommt eine zweite berechtigte Verbindung hinzu, wird
+die Eingabe des bisherigen Besitzers bereits vor dem nächsten Watch-Zyklus
+gesperrt und die gehaltene Eingabe freigegeben. Die ausdrückliche Gerätewahl
+sowie Pairing-, Pin- und Fähigkeitsprüfung bleiben wirksam.
+
+Im vollständigen Backend-Quelltest mit simuliertem Eingabeempfänger war auf
+Basis `723105b966cdceacd5f3eaa7e22fe5c73b4ef18e` ohne Patch einer von sechs
+neuen Fällen rot; mit Patch bestanden alle 38 Eingabetests. Zwei bereits auf
+dieser Basis rote Paketdarstellungstests sind separat in
+[#1133](https://github.com/maik3531/Magnolie-Organizer/issues/1133) erfasst.
+Native Eingabe und installierte Pakete sind hier nicht geprüft; Windows
+([#951](https://github.com/maik3531/Magnolie-Organizer/pull/951)),
+Presenter und Runcommand bleiben getrennte Aufgaben unter #153.
+
 ## Windows – begrenzte Wartebedingung im Notes-Actor-Kapazitätstest (#1044)
 
 Der geprüfte Testpatch ist auf Basis
