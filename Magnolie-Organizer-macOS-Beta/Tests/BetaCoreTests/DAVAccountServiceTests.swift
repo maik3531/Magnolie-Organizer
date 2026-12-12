@@ -1388,6 +1388,25 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(last?.headers["If-Match"], tag)
         let requestCount = await transport.requestCount()
         XCTAssertEqual(requestCount, 6)
+        let ownedName = DAVFileDownloadNameStore.Name(profile: configuration.revisionNamespace, directory: profile, grantID: grant,
+            direction: .photoDownload, leaf: aligned.name)
+        let previous = try XCTUnwrap(names.acknowledged(name: ownedName))
+        try FileManager.default.removeItem(at: alignedFinal)
+        let newTag = "\"new-aligned-version\""
+        let revised = DAVFileDownloadOriginal(name: aligned.name, href: aligned.href, size: aligned.size, strongETag: newTag)
+        var newBytes = prefix
+        newBytes[0] ^= 0xff
+        let revisionResponse = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(newBytes.count), "ETag": newTag])
+        do {
+            _ = try await service.runFileDownloadOriginal(revised, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys,
+                stream: ScriptedDAVOriginalStream(response: revisionResponse, blocks: [newBytes]) { request in
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), newTag)
+                })
+            XCTFail("A revised DAV version recreated a removed owned download")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: alignedFinal.path))
+        XCTAssertEqual(try names.acknowledged(name: ownedName), previous)
     }
 
     func testNativeUploadOriginalsUseTypedReadOnlyGrantAndRejectSameMetadataEdit() async throws {

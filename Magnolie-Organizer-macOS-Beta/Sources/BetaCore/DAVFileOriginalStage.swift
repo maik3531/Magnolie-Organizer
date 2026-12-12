@@ -1153,7 +1153,7 @@ internal final class DAVFileOriginalStage {
         try requireCurrentHead()
     }
 
-    func prepareTarget(in folder: DAVFileLocalFolder, name: String, rememberMatching: Bool = false,
+    func prepareTarget(in folder: DAVFileLocalFolder, name: String, rememberMatching: Bool = false, previouslyPublished: Bool = false,
                        requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPreparation {
         guard scope.purpose == .download, head.target == nil else { throw DAVFileOriginalStageError.held }
         let savedMatch = head.matchedTarget
@@ -1180,7 +1180,10 @@ internal final class DAVFileOriginalStage {
             }
             return .matched
         case .occupied: return .occupied
-        case .available: break
+        case .available:
+            // A changed DAV version has a different stage ID. An absent
+            // previously published name is still reserved by its old proof.
+            guard !previouslyPublished else { throw DAVFileOriginalStageError.held }
         }
         try await requireCurrent()
         guard head.target == nil, head.matchedTarget == nil else { throw DAVFileOriginalStageError.held }
