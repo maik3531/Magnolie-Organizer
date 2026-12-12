@@ -208,7 +208,7 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             } else if entry.id == "ueber" {
                 try await waitUntil("document.querySelector('img.kaffee-qr')?.naturalWidth > 0")
                 _ = try await evaluate("document.querySelector('img.kaffee-qr').click(); true")
-                try await waitUntil("document.querySelector('.magnolie-qr-dialog .magnolie-qr-open')")
+                try await waitUntil("document.querySelector('.magnolie-qr-dialog .magnolie-qr-coffee-hint')")
                 _ = try await evaluate("document.querySelector('.magnolie-qr-dialog button').click(); true")
             }
             try await Task.sleep(nanoseconds: 160_000_000)
