@@ -384,14 +384,20 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         let generation = documentGeneration
         let data: Any = try text.map { try Document.plain($0) } ?? [:]
         let preferences = regional(text)
-        let manualVersion = Bundle.main.resourceURL.flatMap {
+        let manualVersion: String? = Bundle.main.resourceURL.flatMap {
             try? ManualContent(root: $0.appendingPathComponent("UI/manual")).version
         }
+        let regionalPayload: [String: Any] = preferences.isEmpty ? ["language": "system"] : preferences
         localize(preferences)
-        var payload: [String: Any] = ["daten": data, "neu": new, "echterErststart": new, "gesperrt": locked,
-            "regional": preferences.isEmpty ? ["language": "system"] : preferences, "kennwort": encryption != nil,
-            "datenPfad": store.file.path, "trayVerfuegbar": false, "handbuchInstalliert": manualVersion != nil,
-            "handbuchVersion": manualVersion ?? "", "contributorAktiv": false]
+        var payload: [String: Any] = [
+            "neu": new, "echterErststart": new, "gesperrt": locked,
+            "kennwort": encryption != nil, "trayVerfuegbar": false,
+            "handbuchInstalliert": manualVersion != nil, "contributorAktiv": false
+        ]
+        payload["daten"] = data
+        payload["regional"] = regionalPayload
+        payload["datenPfad"] = store.file.path
+        payload["handbuchVersion"] = manualVersion ?? ""
         guard !locked else { send("init", payload); return }
         payload["davFileBookPresentation"] = generation.uuidString
         send("init", payload) { [weak self] value in
