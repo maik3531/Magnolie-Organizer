@@ -1,0 +1,33 @@
+# 12.12.2026 — #1075 Reminder-Startup-Ready, Ursachenbefund und Patch
+
+## Originalnachweis
+- [Job 150696145341](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48994420042/job/150696145341), abgeschlossen success. 454 JVM-PASS-Zeilen, vier native API34-Dateistufen grün. ZIP [16625820950](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48994420042/artifacts/16625820950) lokal geöffnet und SHA-256 `9cc225c1187aa0e8f7410f89808d364bebaf3b1eb507a2c1b217dbc98dfc072b` gemessen.
+- Drei `*-import-observation.json`: Phase 1/2/3 vor Picker status=Failed, native ready=true, activeRequest=null, source=false, leerer Kalender. Kein ICS-Datenverlust aus Status ableiten.
+- Vier einzige MagnolieBridge-Fehler: `DISPATCH erinnerung_einrichten illegal_state ready=false restoreFenced=false`, jeweils vor NATIVE_READY derselben Generation. Abstand bis NATIVE_READY 2071/2208/3/3 ms. Drei kalte generation=1, einmal nach Reload generation=2.
+- Produktpfad: gemeinsamer Desktop-Timer nach 2500 ms; Tablet send() ohne loaded-Gate für diesen Befehl; MainActivity dispatch check(!restoreFenced && (ready || cmd == tablet_loaded)); Catch liefert error/R.string.failed; Tablet error-Callback schreibt status. Keine Änderung der nativen Freigaben.
+
+Originalauszüge:
+```text
+2026-12-12T16:04:26.4060359Z [2026-12-12T16:04:26+00:00] elapsed=113.0s test-passed {"test": "calendar-files", "sourceHash": "73ad6b668d38dc09bc1ce4a7b3d60336c162c3adb6b3ec872398d4284009b83c"}
+2026-12-12T16:05:20.6820502Z [2026-12-12T16:05:20+00:00] elapsed=167.3s test-passed {"test": "calendar-detached-files", "sourceHash": "73ad6b668d38dc09bc1ce4a7b3d60336c162c3adb6b3ec872398d4284009b83c", "fileRunToken": "b0eef00bfbf4f9d1e7930cc842ad55cd"}
+2026-12-12T16:06:11.3270310Z [2026-12-12T16:06:11+00:00] elapsed=217.9s test-passed {"test": "calendar-detached-files-repeat", "sourceHash": "73ad6b668d38dc09bc1ce4a7b3d60336c162c3adb6b3ec872398d4284009b83c", "fileRunToken": "b0eef00bfbf4f9d1e7930cc842ad55cd"}
+2026-12-12T16:06:58.3661162Z [2026-12-12T16:06:58+00:00] elapsed=265.0s test-passed {"test": "calendar-detached-files-reimport", "sourceHash": "73ad6b668d38dc09bc1ce4a7b3d60336c162c3adb6b3ec872398d4284009b83c", "fileRunToken": "b0eef00bfbf4f9d1e7930cc842ad55cd"}
+2026-12-12T16:07:01.9335988Z 12-12 16:04:43.165  5462  5462 W MagnolieBridge: phase=DISPATCH command=erinnerung_einrichten kind=illegal_state generation=1 ready=false restoreFenced=false sequence=1
+2026-12-12T16:07:01.9356198Z 12-12 16:05:34.375  6155  6155 W MagnolieBridge: phase=DISPATCH command=erinnerung_einrichten kind=illegal_state generation=1 ready=false restoreFenced=false sequence=1
+2026-12-12T16:07:01.9375517Z 12-12 16:06:23.466  6907  6907 W MagnolieBridge: phase=DISPATCH command=erinnerung_einrichten kind=illegal_state generation=1 ready=false restoreFenced=false sequence=1
+2026-12-12T16:07:01.9383993Z 12-12 16:06:41.264  6907  6907 W MagnolieBridge: phase=DISPATCH command=erinnerung_einrichten kind=illegal_state generation=2 ready=false restoreFenced=false sequence=2
+2026-12-12T16:07:04.5330111Z SHA256 digest of uploaded artifact zip is 9cc225c1187aa0e8f7410f89808d364bebaf3b1eb507a2c1b217dbc98dfc072b
+```
+
+## Gelieferter Patch
+- Basis `13f994a04bca0ab7d96e9979c42eccea04de96b1`; [Einzelpatch](https://github.com/maik3531/Magnolie-Organizer/commit/22ad7daf72b14a45de25b35f1cf9cdb6cbd1d1ae.patch), [Commit](https://github.com/maik3531/Magnolie-Organizer/commit/22ad7daf72b14a45de25b35f1cf9cdb6cbd1d1ae). Drei Dateien: Adapter + Hostregression + Einbindung in reguläre Websuite; +96/-3. Quellblob alt 6912351b81d501af7164441d46c6feac1a153b51, neu dabb0d6bcddad5b49ce32de42bdead7536a6cccb; Testblob 4b8ec89d83ee7de9181c67bcaf91b83f9eebcbb5.
+- Vorabauffrischungen desselben initialisierten Dokuments zusammenfassen; erst passender Session-/Revisions-Ready, bestehender Flush, dann einmalige Auffrischung des nativen persistierten Zustands. BlockStorage leert Vormerkung. Normale Aufrufe, echte Fehlerantworten und native Sperren unverändert.
+- Vollständige Originaladapterdatei im V8-Host mit kontrolliertem Native-/DOM-Double ausgeführt: Basis 2/7, korrigiert 7/7, erneut aus Gitblob 7/7. Fünf Rotfälle: vorzeitiger Dispatch, Zusammenfassung, falscher ACK, Speicherfence, Doppel-ACK. Positive unveränderte Fälle: regulärer Aufruf und reale Fehlermeldung; kein Aufruf ohne Vormerkung. Vollständige Rückwärtsersetzung exakt. Kein lokaler Git-Apply (DNS github.com blockiert), kein regulärer JSDOM-Lauf bislang.
+- [Debug-Prüfcommit](https://github.com/maik3531/Magnolie-Organizer/commit/a237cb6c463a04a451546a3bc814d5603fe89bf6) separat; vorherige Diagnose/Logfilter nur auf Prüfreviewzweig, begrenzte erfolgreiche Scheduling-Markierung. [CI 49000836453](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49000836453/job/150716960700) tatsächlich in_progress; Guard 49000836419 erster Job success, zweiter in_progress beim Abruf. Native Gate verlangt 3/3 ohne Failed, Scheduling-Markierung, keine Reminder-Dispatch-Fehler und bestehende Dateikette. Kein korrigierter nativer Erfolg vor Auswertung behauptet.
+- [Fachübergabe](https://github.com/maik3531/Magnolie-Organizer/issues/1075#issuecomment-7656050095), rückgelesen. Eigene Teilreservierung bleibt aktiv bis native Auswertung.
+
+## Bestandsabgleich
+- Main +6 Commits gegenüber bae3930c, nur Tablet-DAV und ARBEITSSTAND. Desktop/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, Quelltag notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 offiziell live. Store laut Bericht, macOS/Tablet Beta 1.0.1, Paketprovenienzgrenzen erhalten.
+- 115 offene Fachissues / 11 PRs; {"P1":64,"P2":41,"P3":10}. 11 zuvor offene Windows-Teilissues durch Codex geschlossen, jeweils Abschlusskommentar gelesen; gemeinsamer Originaljob [150664531734](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48984435684/job/150664531734) Build 0 Warnungen/Fehler und tatsächlicher DAV-Prüfabschluss. Keine öffentliche Windows-Übernahme daraus ableiten. #1119 wartet laut Fachbericht auf Katalogkorrektur #161; #1102 und installierte Abnahme offen.
+- #1120/#1122 Tablet-DAV in main; #1124/#1125 echte TLS-Serverbelege laut Codex (8.388.731 Bytes), synthetische SAF-Zeugen, No-Replace/Jobs/installiert offen. #956 Codex-Übernahme reserviert. Keine Doppelarbeit.
+- Vollständiger Metadatenabgleich; fachliche Einzelstände nur benannte Umfänge, nicht alle Issues erneut fachlich geprüft. Abschlussbedingung nicht erfüllt. Keine eigene Issue-Schließung, kein Produkt-main-Merge, Release oder neue Automation.
