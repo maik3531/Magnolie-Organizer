@@ -1,0 +1,418 @@
+{
+  "passed": false,
+  "scope": "F-Droid update metadata and current signed reference",
+  "tag": "notes-v1.0.22",
+  "expected_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+  "commands": [
+    {
+      "step": "fdroid-version",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "--version"
+      ],
+      "log": "fdroid-version.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-before",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-before.log",
+      "returncode": 0
+    },
+    {
+      "step": "clone-public-source",
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--single-branch",
+        "--branch",
+        "notes-v1.0.22",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "<temporary-magnolie-fdroid-gate->/source"
+      ],
+      "log": "clone-public-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "refs/tags/notes-v1.0.22^{commit}"
+      ],
+      "log": "source-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "source-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-after",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-after.log",
+      "returncode": 0
+    },
+    {
+      "step": "isolate-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "remote",
+        "remove",
+        "origin"
+      ],
+      "log": "isolate-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "private-source-branch",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-b",
+        "notes-fdroid-probe"
+      ],
+      "log": "private-source-branch.log",
+      "returncode": 0
+    },
+    {
+      "step": "current",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "checkupdates",
+        "--auto",
+        "--allow-dirty",
+        "io.gitlab.maik3531.magnolienotes"
+      ],
+      "log": "current.log",
+      "returncode": 0
+    },
+    {
+      "step": "current-commit",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "0a3a981a7b9461c09794a171e6f2c204a41f0a6c^{commit}"
+      ],
+      "log": "current-commit.log",
+      "returncode": 0
+    },
+    {
+      "step": "lint-current",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "lint",
+        "io.gitlab.maik3531.magnolienotes"
+      ],
+      "log": "lint-current.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-times",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "log",
+        "--tags",
+        "--format=%ct"
+      ],
+      "log": "source-times.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-checkout",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-B",
+        "notes-fdroid-probe",
+        "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
+      ],
+      "log": "desktop-checkout.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-add",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "add",
+        "--",
+        "magnolie-notes/app/build.gradle.kts"
+      ],
+      "log": "desktop-add.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-commit-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "Private F-Droid update probe: desktop"
+      ],
+      "log": "desktop-commit-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "tag",
+        "v999.0.0"
+      ],
+      "log": "desktop-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "desktop-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "desktop-tag",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "checkupdates",
+        "--auto",
+        "--allow-dirty",
+        "io.gitlab.maik3531.magnolienotes"
+      ],
+      "log": "desktop-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-checkout",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-B",
+        "notes-fdroid-probe",
+        "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
+      ],
+      "log": "next-source-checkout.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-add",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "add",
+        "--",
+        "magnolie-notes/app/build.gradle.kts"
+      ],
+      "log": "next-source-add.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-commit-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "Private F-Droid update probe: next-source"
+      ],
+      "log": "next-source-commit-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "tag",
+        "notes-v1.0.23"
+      ],
+      "log": "next-source-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-source-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "next-source-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "next",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "checkupdates",
+        "--auto",
+        "--allow-dirty",
+        "io.gitlab.maik3531.magnolienotes"
+      ],
+      "log": "next.log",
+      "returncode": 0
+    },
+    {
+      "step": "next-commit",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "ce47ab2664f705a945014f443d73d010add18f04^{commit}"
+      ],
+      "log": "next-commit.log",
+      "returncode": 0
+    }
+  ],
+  "not_verified": [
+    "prebuild/scandelete execution",
+    "reproducible APK build",
+    "installed upgrade",
+    "upstream merge and catalogue publication"
+  ],
+  "tool": {
+    "executable": "<workspace>/fdroid-tools/venv/bin/fdroid",
+    "executable_sha256": "188a62e187ea1fbd0be7c82288e26292b6d4846d794d73315fe5116e66deae99",
+    "distribution_version": "2.4.6",
+    "source_sha256": {
+      "checkupdates.py": "1329beba5f2f2efd7967787fda4c6e8e8f42777f096dff74f631f850777ecb11",
+      "common.py": "6fbb9e2de16e4bde8d463babad4412603b6ca6f5bd7a749723e3cc089b3d0021",
+      "metadata.py": "fad92373c5ecb2e4c2d5c692c603fbf83609337b301cbba2fb4b0ab9d0047e0e",
+      "lint.py": "358f17a36df4678b9bf5d0ddfe392135655c652a7b7b83db55b4d90bfad9cd4a"
+    },
+    "cli_version": "2.4.6"
+  },
+  "input_sha256": {
+    "metadata/io.gitlab.maik3531.magnolienotes.yml": "590856ceccaec4a77b68c9c2bb62f623a19262ebb9f08dbe3d433cfc00d4ed3f",
+    "config/antiFeatures.yml": "4ecbabf0e00c3a3ba442d0af001edbb7456bd57171a3e32ed3684080785dd1a8",
+    "config/categories.yml": "0c65415f443fdda52b9740f255095114a0b6cf75bf8576f33f5a8723d1aef675",
+    "config/category_connectivity.png": "cc7007b9f3df00b4c29b24c2f0e14a8524ffdada7ba7e829d5f0e0b03362f746",
+    "config/category_development.png": "2b6616bbb2c161c10e4128f3f6ccebc4a77387589ff24607ccd3c5d4ab3d185c",
+    "config/category_games.png": "287927ca5a3177143393f850d1940c625a1bfc0e3142035ec16a403cd88588ae",
+    "config/category_graphics.png": "4a53db204bfc5d0bc0b25692e1f8219ce284db68ff75a476f86cf90c9114abf3",
+    "config/category_internet.png": "cc7007b9f3df00b4c29b24c2f0e14a8524ffdada7ba7e829d5f0e0b03362f746",
+    "config/category_money.png": "eb889b864b729861b2f49c0ef0f5f67f07ccef1b7a6bdc2c7f63355e141fac89",
+    "config/category_navigation.png": "a9619672b1af86015a7951cddbe127781b2097ed142461fd090d10a2bbb4f62c",
+    "config/category_reading.png": "3e63a8fbb13c6d762248e55a44bb60e9a58587bffd73acab2a18a5c4c3354320",
+    "config/category_science_education.png": "5ce82acfa30118f73ec414ad8a71e22f65d126076a949b482eeba5e1203950f9",
+    "config/category_security.png": "538a2db9bf87278ebe794ba3fa7ac0c0cecdd903eba415f2c653e1754500bfb6",
+    "config/category_system.png": "4262e341991d80bc735be6b853742e9bb38a0b36325206abf9567beec88355bf",
+    "config/category_theming.png": "39df08e558bf70227333b9de30bcab84794978064d7866205046d486ab40c800",
+    "config/category_writing.png": "a2fbb024c25825d74fb2d7c3f87ae084fe99cfe2fa2453b8eed34ba6dba42ab7",
+    "config/config.yml": "28f09e2fb2ff4d7b62b77dfb307d40649d60190f63b25dcb3f33a1354c2383e8",
+    "config/ic_antifeature_ads.png": "ee41890bc6d8f02f775f487988c342d237476b888e3f22e1783c4143c8d82ab2",
+    "config/ic_antifeature_disabledalgorithm.png": "06983021dd9183b657f83ac7e6755ec35f77391ba1245255e2dc99f739b0559e",
+    "config/ic_antifeature_knownvuln.png": "fde90e9d0286df72c979677d4ced4718d7d178d15329813a3bc3fbe905e69efb",
+    "config/ic_antifeature_nonfreeadd.png": "38e4ee0fc4ccbcbd45ca5e5ebd84454a52888d037eb83ceabfa24d1e542b492d",
+    "config/ic_antifeature_nonfreeassets.png": "017f2c3f562123e4b9a8cca291b3aaf144ff2e1aee2832a3ea6d80deae29aee7",
+    "config/ic_antifeature_nonfreedep.png": "9b997eb9728f2751225386bb23a59bf001f6a65bd2abcdb9a1420106f4b6d7d7",
+    "config/ic_antifeature_nonfreenet.png": "281a838770489fcfeac5d647293d4b64a503fae83ef9dbc6c5835f365fe5d3e4",
+    "config/ic_antifeature_nosourcesince.png": "575f8fe5b6d3d0b6612aa2970a90215880738f1032b8c02887d84f33abf559b1",
+    "config/ic_antifeature_nsfw.png": "aeedc618ec45dde33c857ac3a23dc705568e02afee98d3ad5449c6c0582f3138",
+    "config/ic_antifeature_tetherednet.png": "d9a20d9fa1401131278c4c57e50369a6deba59afb6bb7c73b85cfa77f231cf14",
+    "config/ic_antifeature_tracking.png": "3edc961d66e9f437bff20462bf8bef363deb8e16e8f24676fca082a076bf5761",
+    "config/ic_antifeature_upstreamnonfree.png": "8f433bd727f72a3de15bcff229ce870aa06b66613c1efff122c37efa1e73ed20",
+    "config/mirrors.yml": "f0a6d41fc2d0b55438d7a94d05991a798ecb37b38771c34714681020eeba46cc",
+    "config/releaseChannels.yml": "5490be5d3d508b345ee2a2e1f16b791fa9e949c718e52e36ce08fb4034ca478a"
+  },
+  "public_predecessors": [],
+  "error": "Effective binary must be a reusable version template; a fixed per-build URL masks Binaries",
+  "inputs_unchanged": true
+}
