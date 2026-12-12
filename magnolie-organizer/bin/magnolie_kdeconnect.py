@@ -3256,9 +3256,10 @@ class KDEConnectSMSBackend(_KdeMcpControl):
                 if worker is not None:
                     device_id = worker.identity['deviceId']
                     def permitted(entry=entry, device_id=device_id):
+                        eligible = self._input_connections(self._input_device or None, incoming=True)
                         return (self._input_enabled and self._input_permitted() is True
                             and (not self._input_device or self._input_device == device_id)
-                            and any(current is entry for current in self._input_connections(device_id, incoming=True)))
+                            and len(eligible) == 1 and eligible[0] is entry)
                     target.arm(worker, str(uuid.uuid4()), permitted)
             target.expire()
             if target.owner is None:
