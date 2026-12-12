@@ -1059,6 +1059,30 @@ final class DAVAccountServiceTests: XCTestCase {
             XCTFail("An obsolete free lookup recreated a reserved stage")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
         XCTAssertFalse(FileManager.default.fileExists(atPath: stage.path))
+        let aligned = DAVFileDownloadOriginal(name: "aligned.jpg",
+            href: candidate.href.deletingLastPathComponent().appendingPathComponent("aligned.jpg"),
+            size: Int64(prefix.count), strongETag: tag)
+        let alignedStage = try await lookup(aligned)
+        let alignedResponse = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(prefix.count), "ETag": tag])
+        let alignedFinal = destination.appendingPathComponent(aligned.name)
+        func runAligned(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileDownloadJobResult {
+            try await service.runFileDownloadOriginal(aligned, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys, stream: stream)
+        }
+        do {
+            _ = try await runAligned(ScriptedDAVOriginalStream(response: alignedResponse, blocks: [prefix], terminalError: .timeout))
+            XCTFail("Block-aligned body without EOF was published")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        let alignedDirectory = profile.appendingPathComponent("DAVOriginal-" + alignedStage.id.uuidString)
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: alignedDirectory.path)), Set(["head.enc", "stage.lock"]))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: alignedFinal.path))
+        let alignedResult = try await runAligned(ScriptedDAVOriginalStream(response: alignedResponse, blocks: [prefix]) { request in
+            XCTAssertEqual(request.url, aligned.href)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+            XCTAssertNil(request.value(forHTTPHeaderField: "Range"))
+        })
+        XCTAssertEqual(alignedResult, .published)
+        XCTAssertEqual(try Data(contentsOf: alignedFinal), prefix)
         let last = await transport.lastRequest()
         XCTAssertEqual(last?.method, "HEAD")
         XCTAssertEqual(last?.headers["If-Match"], tag)

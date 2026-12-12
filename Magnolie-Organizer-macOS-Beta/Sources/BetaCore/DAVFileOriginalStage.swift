@@ -489,6 +489,12 @@ internal final class DAVFileOriginalStage {
         try checkLease()
         tail.append(bytes)
         guard tail.count >= Self.blockBytes else { return }
+        if scope.purpose == .download, Self.isStableDownloadID(id),
+           Int64(Self.blockBytes) == scope.size - head.bytes {
+            // Until EOF is admitted, the last block remains outstanding even
+            // when the original ends exactly on a block boundary.
+            return
+        }
         do {
             try writeBlock(Data(tail.prefix(Self.blockBytes)), offset: head.bytes)
             var next = head
