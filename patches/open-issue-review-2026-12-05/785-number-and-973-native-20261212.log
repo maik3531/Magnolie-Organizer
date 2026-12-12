@@ -1,0 +1,56 @@
+
+## Job 150482443176
+2026-12-12T03:59:01.6986920Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift:120: error: -[BetaCoreTests.ArchiveDocumentNormalizationTests testNativeNumberTokenDiagnosis] : XCTAssertNoThrow failed: threw error "number" - safe token 0.1
+2026-12-12T03:59:01.6997420Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift:68: error: -[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits] : XCTAssertTrue failed: threw error "number"
+2026-12-12T03:59:01.7018480Z 	 Executed 13 tests, with 2 failures (1 unexpected) in 0.799 (0.800) seconds
+2026-12-12T03:59:01.7021540Z 	 Executed 13 tests, with 2 failures (1 unexpected) in 0.799 (0.800) seconds
+2026-12-12T03:59:01.7023630Z 	 Executed 13 tests, with 2 failures (1 unexpected) in 0.799 (0.803) seconds
+2026-12-12T03:59:01.7025310Z NUMBER-DIAG raw=9007199254740991 double=9007199254740991.0 native=__NSCFNumber fragment=9007199254740991 nested=[9007199254740991]
+2026-12-12T03:59:01.7027600Z NUMBER-DIAG raw=-9007199254740991 double=-9007199254740991.0 native=__NSCFNumber fragment=-9007199254740991 nested=[-9007199254740991]
+2026-12-12T03:59:01.7029630Z NUMBER-DIAG raw=0.1 double=0.1 native=__NSCFNumber fragment=0.10000000000000001 nested=[0.10000000000000001]
+2026-12-12T03:59:01.7031200Z NUMBER-DIAG raw=1e-300 double=1e-300 native=__NSCFNumber fragment=1e-300 nested=[1e-300]
+2026-12-12T03:59:01.7032600Z NUMBER-DIAG raw=1e-22 double=1e-22 native=__NSCFNumber fragment=1e-22 nested=[1e-22]
+2026-12-12T03:59:01.7033850Z NUMBER-DIAG raw=1.0 double=1.0 native=__NSCFNumber fragment=1 nested=[1]
+2026-12-12T03:59:01.7035000Z NUMBER-DIAG raw=1e0 double=1.0 native=__NSCFNumber fragment=1 nested=[1]
+2026-12-12T03:59:01.7036170Z NUMBER-DIAG raw=0.000 double=0.0 native=__NSCFNumber fragment=0 nested=[0]
+2026-12-12T03:59:01.7037930Z NUMBER-DIAG raw=1.2345678901234567 double=1.2345678901234567 native=__NSCFNumber fragment=1.2345678901234567 nested=[1.2345678901234567]
+2026-12-12T03:59:01.7072650Z ##[error]Process completed with exit code 1.
+
+## Job 150482443366
+2026-12-12T04:01:05.8698530Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift:120: error: -[BetaCoreTests.ArchiveDocumentNormalizationTests testNativeNumberTokenDiagnosis] : XCTAssertNoThrow failed: threw error "number" - safe token 0.1
+2026-12-12T04:01:05.8733080Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift:68: error: -[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits] : XCTAssertTrue failed: threw error "number"
+2026-12-12T04:01:05.8742120Z 	 Executed 13 tests, with 2 failures (1 unexpected) in 0.455 (0.456) seconds
+2026-12-12T04:01:05.8743340Z 	 Executed 13 tests, with 2 failures (1 unexpected) in 0.455 (0.456) seconds
+2026-12-12T04:01:05.8744200Z 	 Executed 13 tests, with 2 failures (1 unexpected) in 0.455 (0.461) seconds
+2026-12-12T04:01:05.8744820Z NUMBER-DIAG raw=9007199254740991 double=9007199254740991.0 native=__NSCFNumber fragment=9007199254740991 nested=[9007199254740991]
+2026-12-12T04:01:05.8745570Z NUMBER-DIAG raw=-9007199254740991 double=-9007199254740991.0 native=__NSCFNumber fragment=-9007199254740991 nested=[-9007199254740991]
+2026-12-12T04:01:05.8746310Z NUMBER-DIAG raw=0.1 double=0.1 native=__NSCFNumber fragment=0.10000000000000001 nested=[0.10000000000000001]
+2026-12-12T04:01:05.8746900Z NUMBER-DIAG raw=1e-300 double=1e-300 native=__NSCFNumber fragment=1e-300 nested=[1e-300]
+2026-12-12T04:01:05.8747460Z NUMBER-DIAG raw=1e-22 double=1e-22 native=__NSCFNumber fragment=1e-22 nested=[1e-22]
+2026-12-12T04:01:05.8747990Z NUMBER-DIAG raw=1.0 double=1.0 native=__NSCFNumber fragment=1 nested=[1]
+2026-12-12T04:01:05.8748460Z NUMBER-DIAG raw=1e0 double=1.0 native=__NSCFNumber fragment=1 nested=[1]
+2026-12-12T04:01:05.8748980Z NUMBER-DIAG raw=0.000 double=0.0 native=__NSCFNumber fragment=0 nested=[0]
+2026-12-12T04:01:05.8749640Z NUMBER-DIAG raw=1.2345678901234567 double=1.2345678901234567 native=__NSCFNumber fragment=1.2345678901234567 nested=[1.2345678901234567]
+2026-12-12T04:01:05.8856340Z ##[error]Process completed with exit code 1.
+
+## Job 150500745626
+2026-12-12T04:55:34.1322630Z ##[error]Process completed with exit code 1.
+
+## Job 150490159356
+2026-12-12T04:29:05.6273960Z 	 Executed 13 tests, with 0 failures (0 unexpected) in 0.040 (0.041) seconds
+2026-12-12T04:29:05.6381710Z 	 Executed 112 tests, with 0 failures (0 unexpected) in 15.830 (15.844) seconds
+2026-12-12T04:29:05.6383840Z 	 Executed 112 tests, with 0 failures (0 unexpected) in 15.830 (15.847) seconds
+2026-12-12T04:29:05.6386400Z apache-tls-upload verified bytes=8388731 sha256=78058f909a1141e3a3ccebd34077e24934146c56cca233e1cdb70e90a0b094ef
+2026-12-12T04:29:05.6940080Z apache-tls-upload request PUT /files/Media/.magnolie-upload-75585d20d37a4ef48c8117694075f476.part 201 * 8388731 TLSv1.2
+2026-12-12T04:29:05.6946950Z apache-tls-upload request PUT /files/Redirect/.magnolie-upload-8D95C950-811E-424E-BF87-E60FB69668F0.part 307 * 2 TLSv1.2
+2026-12-12T04:29:05.9699530Z apache-tls-upload fixture stopped
+
+## Job 150496937454
+2026-12-12T04:49:41.5343220Z 	 Executed 13 tests, with 0 failures (0 unexpected) in 0.041 (0.043) seconds
+2026-12-12T04:49:41.5455740Z 	 Executed 112 tests, with 0 failures (0 unexpected) in 25.637 (25.655) seconds
+2026-12-12T04:49:41.5457930Z 	 Executed 112 tests, with 0 failures (0 unexpected) in 25.637 (25.659) seconds
+2026-12-12T04:49:41.5459750Z apache-tls-publication collision-preserved bytes=8388731 sha256=9a9ac0155e82c1ca6e63c394434eb29d095cad88f647343d7f92d38dea9b4d41
+2026-12-12T04:49:41.5462230Z apache-tls-publication original bytes=8388731 sha256=78058f909a1141e3a3ccebd34077e24934146c56cca233e1cdb70e90a0b094ef ack-tag=false
+2026-12-12T04:49:41.5992360Z apache-tls-publication move MOVE /files/Media/.magnolie-upload-d7c2fdfbb80b4fe6815abd9882514c9b.part 201 - 0 TLSv1.2 F https://127.0.0.1:18445/files/Media/original.png \"80007b-6626888d44f00\" -
+2026-12-12T04:49:41.6001690Z apache-tls-publication move MOVE /files/Media/.magnolie-upload-b6afded644ab46cd8a450cf8e11d74f5.part 412 - 0 TLSv1.2 F https://127.0.0.1:18445/files/Media/collision.png \"80007b-662688878c180\" -
+2026-12-12T04:49:42.4149540Z apache-tls-publication fixture stopped

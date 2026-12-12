@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "a51b63251966ab85d7952e904f394d96e423e581",
+  "main": "f2815f4269d589ff39626b54d94bda7cc00f0555",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -13,9 +13,9 @@
       "checked": "2026-12-12",
       "url": "https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes/",
       "source_commit": null,
-      "note": "Offizielle Paketlisting im Suchindex (6 Tage alter Crawl): 1.0.21, hinzugefügt 04.11.2026; Live-Abruf und genaue Quellcommit-/APK-Bindung nicht belegt."
+      "note": "Offizielle F-Droid-Paketlisting live am 12.12.2026 gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und Assets neu gelesen am 12.12.2026, direkte Tagauflösung unverändert. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärquellprovenienz #810 offen. F-Droid 1.0.21 im offiziellen Suchindex (6 Tage alter Crawl); kein frischer Live-Abruf. Microsoft Store 2.0.34.0 laut Projektbericht, Paketbytes/Tag/Commit nicht unabhängig bestätigt. Google Play freiwillig.",
+    "verification_note": "17 GitHub-Releases und Assets am 12.12.2026 neu gelesen; direkte Tagauflösung unverändert. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärquellprovenienz #810 offen. F-Droid 1.0.21 offiziell live gelesen; Commitbindung offen. Microsoft Store 2.0.34.0 laut Projektbericht, Paketbytes/Tag/Commit nicht unabhängig bestätigt. Google Play freiwillig.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -33,9 +33,9 @@
   },
   "open_count": 111,
   "comparison": {
-    "previous_main": "015d720604b99f6b7e25e6e08abf5a941f0157c4",
-    "ahead_by": 15,
-    "changed_paths": 7,
+    "previous_main": "a51b63251966ab85d7952e904f394d96e423e581",
+    "ahead_by": 11,
+    "changed_paths": 6,
     "metadata_changed": [
       785,
       973
@@ -1377,22 +1377,22 @@
       "number": 785,
       "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
-      "updated": "2026-12-12T03:55:34Z",
-      "comments": 44,
+      "updated": "2026-12-12T04:56:55Z",
+      "comments": 45,
       "priority": "P1",
-      "status": "Archivserie 13/13 anwendbar, Python 22/22; native Intel und ARM jeweils 22/23, identischer Fehler testSafeNumbersAndQuotedDigits wirft number. Korrektur ausstehend; Diagnose-CI läuft.",
-      "next": "CI 48927801484 einzelne Zahlentokens/Fragment-/Array-Ausgabe auswerten, gezielte Korrektur ohne Lockerung des Verlustschutzes und vollständige native Regression. Restore-Handoff/Dispatcher/Quellenautorität offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7643873949",
+      "status": "Native Diagnose isoliert 0.1 → 0.10000000000000001 auf Intel und ARM; je 13 Tests, 2 Fehler. Patch 14 entwickelt, erster CI-Versuch wegen Prüfshellskript vor Laufzeit abgebrochen, korrigierter Workflow eingereiht. Noch keine native Korrekturabnahme.",
+      "next": "CI 48933493286: tatsächliche 14er Git-Anwendung/Rücknahme und vollständige Archive-XCTest auf Intel/ARM auswerten; ggf. Korrektur. Recovery/Epoch/SaveACK, Dispatcher/Quellenautorität offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7644846372",
       "history": {
         "category": "implementation_remaining",
-        "patch": "https://github.com/maik3531/Magnolie-Organizer/tree/3169fc41dc63c23fc1c320753a78a7bbdd16ac10/patches/review-785-archive-integrated-20261212",
-        "remaining": "Nativer Zahlenschutzfehler auf beiden Architekturen; gezielte Korrektur und erneute integrierte Regression; tatsächlicher Recovery-/Epoch-/SaveACK-Handoff, Dispatcher, lokale Quellenautorität, installierte Abnahme; Discovery separat."
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/tree/14610a2b5b97ab6925e22272265f4e9533f01b31/patches/review-785-archive-integrated-20261212",
+        "remaining": "Native Zahlenschutzkorrektur noch nicht abgenommen; tatsächlicher Recovery-/Epoch-/SaveACK-Handoff, Dispatcher, lokale Quellenautorität, installierte Abnahme; Discovery separat."
       },
-      "review_level": "Original-CI 48922303807: beide native Jobs failure, Git apply/reverse success; 23 Fälle je Architektur, 1 Fehler. Guard 48922303718 success. Linux Swift-6.2.1 Foundation-Einzelprobe 9 Werte ohne sichtbaren Dezimalverlust, kein Produktnachweis. Diagnosecommit ce821221cce6bf529b548a864eabd4b22aed7c78 ohne Produktänderung, ursprüngliche Basis gepinnt.",
-      "ownership": "Eigene begrenzte Archiv-Integrationsdiagnose aktiv, keine Restore-Aktivierung.",
+      "review_level": "Originaldiagnose 48927801484 beide Native-Jobs je 13 Tests/2 Fehler. Patch 14 blob da4da8d828a46169d67b25260397f02ed8d4d5a1; Rohdezimalwert/JS-Ganzzahlgrenze/Minusnull-Guard unverändert, nativer Double-Wert und Ausgabe gebunden. CI 48933362455 Skriptfehler vor Anwendung; Guard 48933362472 2/2; korrigierter Prüfcommit 14610a2b5b97ab6925e22272265f4e9533f01b31",
+      "ownership": "Eigene begrenzte Archiv-Integrationskorrektur aktiv; keine Restore-Aktivierung.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7642847038",
       "review_date": "2026-12-12",
-      "review_main": "a51b63251966ab85d7952e904f394d96e423e581",
+      "review_main": "f2815f4269d589ff39626b54d94bda7cc00f0555",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2196,17 +2196,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T03:47:53Z",
-      "comments": 143,
+      "updated": "2026-12-12T04:53:01Z",
+      "comments": 149,
       "priority": "P1",
-      "status": "PR #1024–#1028 in main laut Codex-Fachbericht und main-Delta: TLS-Dokumentation, native Uploadquelle, verschlüsselter Upload-Zwischenstand, einmaliger Upload-Intent und bedingter privater PUT mit Testtransport. Original Intel 111/111; native URLSession, Recovery/Veröffentlichung offen.",
-      "next": "Codex reserviert lesendes Recovery ungewissen PUT; keine parallele Arbeit. Native URLSession/echte Server/ARM/Windows/Paketabnahmen verfolgen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7643746757",
-      "review_level": "15-Commit main-Delta 7 Pfade gelesen, Original Intel 111/111 im Job 150477286230. Weitere 108/109/110 laut Fachbericht; nicht addieren, keine eigene Ausführung.",
-      "ownership": "Codex aktive lesende Recovery, keine eigene Implementierung.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7643732360",
+      "status": "PR #1029–#1031 in main: lesendes Recovery, native URLSession-PUT, einmalige End-MOVE mit Overwrite F. Original-Inteljobs je 112/112 und echter Apache TLS1.2 PUT 201/MOVE 201 sowie Kollisions-MOVE 412, Byte/SHA-Nachweis.",
+      "next": "Codex reserviert dateinamen-gebundene Wiederaufnahme/Keychain; keine parallele Arbeit. Nextcloud, ARM/Windows/Paketabnahmen verfolgen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7644800709",
+      "review_level": "11-Commit main-Delta 6 Pfade, Originaljobs 150490159356/150496937454 je 112/112 mit überlappenden Tests; 8.388.731 Bytes, SHA-256, echter Apache TLS1.2, Fixture gestoppt. Keine eigene Testausführung.",
+      "ownership": "Codex aktiv dateinamen-gebundene Wiederaufnahme.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7644797528",
       "review_date": "2026-12-12",
-      "review_main": "a51b63251966ab85d7952e904f394d96e423e581",
+      "review_main": "f2815f4269d589ff39626b54d94bda7cc00f0555",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
