@@ -140,7 +140,10 @@ unverändertem Namen, Inode, Umfang und mtime erfordert eine neue Erfassung;
 ein Widerruf unterbricht das Lesen. Ein separater, verschlüsselter
 Upload-Zwischenstand bindet Quelle, Freigabe und Sammlung. Der Upload-Stand
 wird erst nach vollständigem Rücklesen bestätigt; Downloadblöcke lassen sich
-darin nicht als Uploadblöcke verwenden. [109 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48923881660/job/150469495940)
+darin nicht als Uploadblöcke verwenden. Für generisches WebDAV speichert
+der Zwischenstand nach einem exakten HEAD 404 die Kennung und Bindung der
+privaten `.part`-Adresse. Beim Wiederöffnen bleibt dieselbe Kennung erhalten.
+[110 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48924992838/job/150473186503)
 sind bestanden. Übertragung und Veröffentlichung auf dem Server folgen separat.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)

@@ -1140,6 +1140,72 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(requests, 2)
     }
 
+    func testNativeGenericUploadIntentRequiresExactAbsenceAndReusesDurableStageName() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Media/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let transport = AccountScriptTransport([accountXML(collection), .init(status: 200),
+            .init(status: 302, headers: ["Location": "/files/Other/photo.jpg"]), .init(status: 404)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let source = try localFolderFixture()
+        let photo = source.appendingPathComponent("Straße #1.jpg")
+        let originalBytes = Data(repeating: 0x57, count: DAVFileOriginalStage.blockBytes + 9)
+        try AtomicStore.write(originalBytes, to: photo)
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder(["Media"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+        let originals = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+            bookSession: ticket, folders: folders)
+        let original = try XCTUnwrap(originals.first)
+        let profile = try localFolderFixture()
+        let id = UUID()
+        let staged = try await service.stageFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+        XCTAssertEqual(staged.sha256, Self.originalDigest(originalBytes))
+        let head = profile.appendingPathComponent("DAVUploadOriginal-\(id.uuidString)/head.enc")
+        let before = try Data(contentsOf: head)
+        func prepare() async throws -> DAVGenericFileUploadIntent {
+            try await service.prepareGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+        }
+        for error in [DAVError.conflict(status: 412), .httpStatus(302)] {
+            do {
+                _ = try await prepare()
+                XCTFail("Occupied or redirected name created an upload intent")
+            } catch let actual {
+                XCTAssertEqual(actual as? DAVError, error)
+            }
+            XCTAssertEqual(try Data(contentsOf: head), before)
+        }
+        let prepared = try await prepare()
+        XCTAssertEqual(prepared.final.absoluteString, "https://cloud.example/files/Media/Stra%C3%9Fe%20%231.jpg")
+        let token = prepared.id.uuidString.lowercased().replacingOccurrences(of: "-", with: "")
+        XCTAssertEqual(prepared.stage.absoluteString, "https://cloud.example/files/Media/.magnolie-upload-\(token).part")
+        let committed = try Data(contentsOf: head)
+        XCTAssertNotEqual(committed, before)
+        let reopened = try await prepare()
+        XCTAssertEqual(reopened, prepared)
+        XCTAssertEqual(try Data(contentsOf: head), committed)
+        let request = await transport.lastRequest()
+        XCTAssertEqual(request?.method, "HEAD")
+        XCTAssertEqual(request?.url, prepared.final)
+        XCTAssertEqual(request?.headers["Accept-Encoding"], "identity")
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 4)
+        XCTAssertEqual(try Data(contentsOf: photo), originalBytes)
+    }
+
     func testNativeUnversionedOriginalRestartsWithFullGETAndFreshBytes() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
