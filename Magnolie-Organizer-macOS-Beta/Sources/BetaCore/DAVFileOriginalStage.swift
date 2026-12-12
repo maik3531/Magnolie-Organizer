@@ -775,17 +775,18 @@ internal final class DAVFileOriginalStage {
 
     func publishNextcloudOriginal(_ intent: DAVNextcloudFileUploadIntent, client: DAVClient,
         writer: any DAVGenericFileUploadTransport, stream: any DAVFileOriginalTransport,
-        replacing predecessor: DAVAcknowledgedFileUpload? = nil, localOriginal: DAVFileUploadWitness, requireCurrent: () async throws -> Void,
+        replacing predecessor: DAVAcknowledgedFileUpload? = nil, allowExistingMatch: Bool,
+        localOriginal: DAVFileUploadWitness, requireCurrent: () async throws -> Void,
         verifySource: (DAVFileOriginalRead) async throws -> Void, requireReservedName: () throws -> Void,
         recordAcknowledged: (DAVAcknowledgedFileUpload) throws -> Void) async throws -> DAVFileOriginalJobResult {
         if head.nextcloudUploadMatch != nil {
-            guard predecessor == nil else { throw DAVFileOriginalStageError.held }
+            guard allowExistingMatch, predecessor == nil else { throw DAVFileOriginalStageError.held }
             return try await matchNextcloudOriginal(intent, client: client, stream: stream,
                 requireCurrent: requireCurrent, verifySource: verifySource)
         }
         do {
             try await prepareNextcloudUpload(intent, client: client, replacing: predecessor, requireCurrent: requireCurrent)
-        } catch DAVError.conflict(status: 412) where predecessor == nil && head.nextcloudUpload == nil {
+        } catch DAVError.conflict(status: 412) where allowExistingMatch && predecessor == nil && head.nextcloudUpload == nil {
             return try await matchNextcloudOriginal(intent, client: client, stream: stream,
                 requireCurrent: requireCurrent, verifySource: verifySource)
         }

@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## macOS – Bestätigte Nextcloud-Originale löschen und wiedereinstellen (#973)
+
+Der ausdrückliche native Löschauftrag benötigt eine gespeicherte Freigabe,
+die nachgewiesene lokale Abwesenheit und den starken eigenen
+Versionsbeleg. Er sendet einmalig ein bedingtes DELETE. Erst dessen
+204-Antwort und ein getrenntes HEAD 404 erlauben später einen Upload zum
+wieder freien Endnamen mit neuer Stage-Kennung.
+
+[140 unveränderte Intel-Prüfungen](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48969258090/job/150616063372)
+und [der korrigierte Lösch-/Wiederaufnahmefall mit AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48970367441/job/150619550657)
+sind grün. Getestet wurden unter anderem der Verlust der DELETE-Antwort,
+eine veraltete Ordnerrevision und die erneute Anlage mit frischer Kennung.
+Der echte TLS-Test wurde kompiliert und bewusst übersprungen.
+Echte Server und installierte Abnahme bleiben offen.
+
 ## macOS – Bestätigte Nextcloud-Originale bedingt ersetzen (#973)
 
 Eine bearbeitete Datei erhält nur bei einem eigenen bestätigten
