@@ -66,6 +66,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             davAccounts = DAVAccountService(configuration: try DAVAccountFileStore(directory: store.file.deletingLastPathComponent()))
             let configuration = WKWebViewConfiguration()
             configuration.websiteDataStore = .nonPersistent()
+            do { try ProtectedCoffeeQR.install(in: configuration.userContentController, entry: entry) }
+            catch { NSLog("Bundled Organizer QR unavailable: %@", error.localizedDescription) }
             let bridge = "macOSBeta" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
             configuration.userContentController.add(self, name: bridge)
             configuration.userContentController.addUserScript(WKUserScript(
