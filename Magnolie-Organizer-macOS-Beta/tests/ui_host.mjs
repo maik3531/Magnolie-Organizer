@@ -308,6 +308,7 @@ try {
   assert.equal(t.feiertageAm("2027-05-01", true).length, 1); assertions++;
   watermark(await showDate("2027-05-01"), "none");
   watermark(await showDate("2027-07-14"), "none");
+  assert.equal(w.document.getElementById("ort-motiv-bestaetigen"), null); assertions++;
   change("ort-land", "value", "DE");
   change("ort-land", "value", "FR");
   watermark(await showDate("2027-05-01"), "may-lily-of-the-valley");
