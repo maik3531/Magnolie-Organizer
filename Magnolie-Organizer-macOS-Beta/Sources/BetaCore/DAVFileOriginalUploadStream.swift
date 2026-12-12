@@ -45,6 +45,7 @@ internal struct URLSessionDAVGenericFileUploadTransport: DAVGenericFileUploadTra
                 }
                 guard supplied == expected else { throw DAVFileOriginalStageError.incomplete }
                 try await pipe.finishWriting()
+                operation.finishBody()
                 return try await operation.waitForResponse()
             } catch {
                 operation.fail(error)
@@ -155,6 +156,8 @@ private final class DAVStreamedUpload: NSObject, URLSessionDataDelegate, @unchec
     private var sent: Int64 = 0
     private var response: HTTPURLResponse?
     private var data = Data()
+    private var bodyFinished = false
+    private var completedHTTP: BoundedHTTPResponse?
     private var result: Result<BoundedHTTPResponse, Error>?
     private var waiter: CheckedContinuation<BoundedHTTPResponse, Error>?
 
@@ -190,6 +193,11 @@ private final class DAVStreamedUpload: NSObject, URLSessionDataDelegate, @unchec
 
     func fail(_ error: Error) {
         finish(.failure(error))
+    }
+
+    func finishBody() {
+        lock.withLock { bodyFinished = true }
+        finishIfReady()
     }
 
     var failure: Error? {
@@ -261,15 +269,24 @@ private final class DAVStreamedUpload: NSObject, URLSessionDataDelegate, @unchec
             else { fail(error) }
             return
         }
-        let receipt: BoundedHTTPResponse? = lock.withLock {
-            guard let response, max(sent, task.countOfBytesSent) == expected, expected == 0 || input == nil else { return nil }
+        let accepted = lock.withLock {
+            guard let response, expected == 0 || input == nil else { return false }
             let headers = response.allHeaderFields.reduce(into: [String: String]()) { fields, header in
                 fields[String(describing: header.key)] = String(describing: header.value)
             }
-            return BoundedHTTPResponse(status: response.statusCode, headers: headers, body: data)
+            completedHTTP = BoundedHTTPResponse(status: response.statusCode, headers: headers, body: data)
+            return true
         }
-        if let receipt { finish(.success(receipt)) }
+        if accepted { finishIfReady() }
         else { fail(DAVError.invalidResponse) }
+    }
+
+    // URLSession's progress count can still be short after an exact HTTP
+    // completion. The ACK requires the whole local body and the final reply;
+    // only a subsequent readback verifies the server bytes.
+    private func finishIfReady() {
+        let receipt = lock.withLock { bodyFinished ? completedHTTP : nil }
+        if let receipt { finish(.success(receipt)) }
     }
 
     // Called with lock held. Stream-buffer progress never renews the deadline.
