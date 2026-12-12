@@ -18,3 +18,10 @@ testNativeNextcloudDeletionRequiresOptInAndOwnReplyBeforeReadding: failed: caugh
 testLiveNextcloudTLSResumesAndReplacesDeletesAndReaddsOriginals: skipped - No explicitly enabled Nextcloud TLS fixture.
 Job 150619550657 (48970367441) Test Case testNativeNextcloudDeletionRequiresOptInAndOwnReplyBeforeReadding passed; Executed 2 tests, with 1 test skipped and 0 failures (0 unexpected). macOS Nextcloud deletion AppKit bridge linked.
 PRs #1061/#1062/#1063/#1065 merged, live TLS and install open. #1064 reserved.
+
+#392 abschließende Originalauswertung – Job 150622709755 completed/success
+2026-12-12T11:57:30.4218755Z patches/review-392-linux-budget-20261212/392-maintenance-budget.patch: OK
+2026-12-12T11:58:05.0997844Z E       AssertionError: 392 budget: {'checked': 2, 'attempted': 2, 'compressed': 1, 'held': 1}
+2026-12-12T11:58:05.1014197Z 1 failed, 7 deselected in 4.01s
+2026-12-12T12:01:15.3519375Z 121 passed in 189.67s (0:03:09)
+Verify reversible patches completed/success; git diff --exit-code success. Guard 48971359300 2/2. Fachabschluss 7651211144 rückgelesen.
