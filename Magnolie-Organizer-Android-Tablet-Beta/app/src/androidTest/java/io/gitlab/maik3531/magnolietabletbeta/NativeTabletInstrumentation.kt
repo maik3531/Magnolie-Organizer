@@ -1611,18 +1611,18 @@ class NativeTabletInstrumentation : Instrumentation() {
         fun exportCalendar(name: String, expected: JSONObject, annualPresent: Boolean): ByteArray {
             documentControl(name, delete = true)
             names.add(name)
-            raw("Tablet.exportCalendar('ics-termine')")
-            waitFor("detached calendar ACTION_CREATE_DOCUMENT") {
-                check(nodes().none { it.isVisibleToUser && it.isPassword && it.packageName?.toString() == targetContext.packageName }) {
-                    "Detached ICS export unexpectedly requested a password"
-                }
-                check(value("document.querySelector('#tablet-status').textContent.includes('Export failed.')") != "true") {
-                    "Detached calendar export failed before destination selection"
-                }
-                nodes().any { it.packageName?.toString()?.contains("documentsui") == true }
-            }
             raw("window.__detachedExportSaved=false;window.__detachedExportObserver=new MutationObserver(()=>{if(document.querySelector('#tablet-status').textContent.includes('Saved.'))window.__detachedExportSaved=true;});window.__detachedExportObserver.observe(document.querySelector('#tablet-status'),{childList:true,subtree:true,characterData:true});")
             try {
+                raw("Tablet.exportCalendar('ics-termine')")
+                waitFor("detached calendar ACTION_CREATE_DOCUMENT") {
+                    check(nodes().none { it.isVisibleToUser && it.isPassword && it.packageName?.toString() == targetContext.packageName }) {
+                        "Detached ICS export unexpectedly requested a password"
+                    }
+                    check(value("document.querySelector('#tablet-status').textContent.includes('Export failed.')") != "true") {
+                        "Detached calendar export failed before destination selection"
+                    }
+                    nodes().any { it.packageName?.toString()?.contains("documentsui") == true }
+                }
                 selectProvider(); setNativeText(name)
                 check(value("window.__detachedExportSaved") == "false") { "Detached export acknowledged success before file selection" }
                 confirmDocumentDestination(name)
