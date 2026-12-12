@@ -1785,6 +1785,14 @@ aufgeführt.
   Buch erhalten. Nach dem Wiederöffnen zeigte die Landesansicht
   nur landesweite Schulferien und gesetzliche Feiertage und meldete
   die unbestätigte Abdeckung. Die physische Tablet-Abnahme steht aus.
+  Die sechs vorbereiteten amtlichen DK-Lieferungen für Hjørring,
+  Svendborg, Kolding, Varde, Holstebro und Sønderborg ergänzen 115
+  Schulferienzeiträume. Der Produktabruf liefert sie offline für die
+  jeweils gewählte Kommune; ohne Schulferienwahl bleibt der Abruf
+  gesetzlicher Feiertage unverändert. Kein volles Schuljahr wird als
+  vollständig ausgewiesen. 119 vorhandene Kalendertests sowie
+  Generator- und kommuneweise Gegenproben bestanden. Installierte
+  Paketabnahmen und weitere internationale Quellen bleiben offen.
   Separate OpenHolidays-Quellenprüfungen für das Schuljahr 2026/27
   bestätigten den lokalen Anbieterimport für
   [Guadeloupe, Saint-Barthélemy und Saint-Martin](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7251942045)
