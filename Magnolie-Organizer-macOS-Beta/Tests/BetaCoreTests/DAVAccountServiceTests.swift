@@ -3683,6 +3683,8 @@ final class DAVAccountServiceTests: XCTestCase {
             }
             let foreign = Data("late independent edit".utf8)
             let replacement = Data("verified new remote bytes".utf8)
+            let openPredecessor = loseCompletion ? try FileHandle(forWritingTo: fixture.final) : nil
+            defer { try? openPredecessor?.close() }
             let revised = DAVFileDownloadOriginal(name: fixture.original.name, href: fixture.original.href,
                 size: Int64(replacement.count), strongETag: "\"photo-2\"")
             let scope = try DAVFileOriginalStageScope(profile: "fixture", grant: fixture.grant, direction: .photoDownload, original: revised)
@@ -3736,6 +3738,20 @@ final class DAVAccountServiceTests: XCTestCase {
             }
             XCTAssertEqual(try Data(contentsOf: fixture.final), loseCompletion ? replacement : foreign)
             XCTAssertEqual(try Data(contentsOf: retained), loseCompletion ? fixture.data : replacement)
+            if let openPredecessor {
+                let laterEdit = Data("edit through the original file descriptor".utf8)
+                try openPredecessor.write(contentsOf: laterEdit)
+                try openPredecessor.truncate(atOffset: UInt64(laterEdit.count))
+                XCTAssertEqual(try Data(contentsOf: retained), laterEdit)
+                let stillPublished = try await reopened.publishTarget(in: fixture.folder, name: revised.name, requireCurrentPredecessor: {
+                    XCTAssertEqual($0, previous)
+                }, beforeReplacementExchange: {
+                    XCTFail("Editing retained predecessor bytes triggered another exchange")
+                }, requireCurrent: {})
+                XCTAssertEqual(stillPublished, .published)
+                XCTAssertEqual(try Data(contentsOf: fixture.final), replacement)
+                XCTAssertEqual(try Data(contentsOf: retained), laterEdit)
+            }
         }
     }
 

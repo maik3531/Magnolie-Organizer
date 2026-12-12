@@ -228,7 +228,11 @@ extension DAVFileLocalFolder {
             throw DAVFileOriginalStageError.held
         }
         if let predecessor = intent.predecessor {
-            _ = try await requirePredecessor(predecessor, named: intent.privateName, in: directory, requireCurrent: requireCurrent)
+            // Before confirmation both files prove the exchange. Afterwards
+            // the retained inode can still be edited through an open handle.
+            if intent.publication != .confirmed {
+                _ = try await requirePredecessor(predecessor, named: intent.privateName, in: directory, requireCurrent: requireCurrent)
+            }
         } else {
             var pending = stat()
             guard fstatat(directory, intent.privateName, &pending, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else {
