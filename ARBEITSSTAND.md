@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## macOS – native Regionalantwortprüfung (#258)
+
+Der Arbeitszweig `work/258-native-regional-response` ergänzt auf Basis
+`1e015f5c` den bisherigen kumulativen Regionalpatch um eine verpflichtende
+Anfragekennung, native Erfolgs-/Fehlerantworten aus dem produktiven
+Speicherdienst und strikte Zuordnung im Formular. Ohne passenden ACK warten
+auch normale Folgespeicherungen und das Beenden, damit eine alte UI-Zone
+keinen bereits nativen Regionalcommit überschreibt. Nach dem ACK werden
+zwischenzeitliche Änderungen mit den bestätigten Regionalwerten gespeichert.
+
+84 gezielte Antwortprüfungen und 86 bestehende Hostprüfungen sowie die
+Vorlagendriftprüfung bestehen. Sie reproduzierten zuvor die unkorrelierte
+Sperrfreigabe und das Zurückschreiben der alten Zone. Sieben Swift-Fälle und
+zwei echte WKWebView-/AtomicStore-Fälle samt fokussiertem Intel-/ARM-Workflow
+sind ergänzt; der native Lauf steht vor der Ausführung. Prüfvertrag und
+Grenzen stehen in [der Antwortprüfung](contracts/macos-regional-response-258.md).
+Installierte Paketabnahme und der übrige Umfang von #258 bleiben offen.
+
 ## macOS – Nativer WebDAV-Upload-Durchlauf (#973)
 
 Der serielle Durchlauf verwendet gespeicherte Foto- und Video-Sendefreigaben

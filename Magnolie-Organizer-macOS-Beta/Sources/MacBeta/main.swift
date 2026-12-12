@@ -232,7 +232,9 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 if failureCount >= 3 { unlockAfter = Date().addingTimeInterval(300); failureCount = 0 }
                 result["wartet"] = max(0, Int(ceil(unlockAfter.timeIntervalSinceNow)))
             }
-            if ["dav_originale_freigaben_status", "dav_originale_freigabe"].contains(command), plain != nil, !restoring {
+            if let regionalFailure = RegionalSettingsTransaction.failure(requestFields: fields, message: message) {
+                send("failure", regionalFailure)
+            } else if ["dav_originale_freigaben_status", "dav_originale_freigabe"].contains(command), plain != nil, !restoring {
                 var payload: [String: Any] = ["ok": false, "errorCode": "invalid_request"]
                 payload["requestId"] = result["requestId"]
                 send("davOriginaleErgebnis", payload)
@@ -1066,12 +1068,11 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             }
         case .regional_einstellungen:
             guard let plain else { throw BetaError("Unlock first.") }
-            let settings = try RegionalSettings.validate(request.fields["regional"] as! [String: Any])
-            let next = try RegionalSettings.merging(settings, into: plain)
-            let output = try encryption?.encrypt(next) ?? next
-            try store.commit(output)
-            self.plain = next; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
-            send("regionalErgebnis", ["ok": true, "regional": settings])
+            let committed = try RegionalSettingsTransaction.commit(request: request, plain: plain,
+                                                                   store: store, encryption: encryption)
+            self.plain = committed.plain; authenticatedOrigin = nil
+            envelope = encryption == nil ? nil : committed.storedText
+            send("regionalErgebnis", committed.response)
         case .import:
             try importFile(request)
         case .mail, .karte, .sozial:
