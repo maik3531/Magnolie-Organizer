@@ -629,7 +629,7 @@ public actor DAVAccountService {
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVGenericFileUploadIntent {
         try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { stage, _, requireCurrent, makeIntent, requireAvailable in
+            names: names, keys: keys) { stage, _, _, requireCurrent, makeIntent, requireAvailable in
             try await stage.prepareGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, requireAvailable: requireAvailable)
         }
     }
@@ -642,7 +642,7 @@ public actor DAVAccountService {
         writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport()) async throws {
         try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { stage, client, requireCurrent, makeIntent, requireAvailable in
+            names: names, keys: keys) { stage, _, client, requireCurrent, makeIntent, requireAvailable in
             try await stage.sendGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, requireAvailable: requireAvailable) { intent, count, body in
                 try await writer.put(client.genericFileUploadRequest(intent, bytes: count), body: body)
             }
@@ -657,7 +657,7 @@ public actor DAVAccountService {
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadObservation {
         try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { stage, client, requireCurrent, makeIntent, _ in
+            names: names, keys: keys) { stage, _, client, requireCurrent, makeIntent, _ in
             try await stage.inspectStartedGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent) { intent, receipt in
                 try await client.inspectGenericFileUploadStage(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
             }
@@ -672,7 +672,7 @@ public actor DAVAccountService {
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadPublication {
         try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { stage, client, requireCurrent, makeIntent, requireAvailable in
+            names: names, keys: keys) { stage, selection, client, requireCurrent, makeIntent, requireAvailable in
             try await stage.publishGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, verifySourceAndStage: { intent, receipt in
                 let current = try await self.readFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
                     expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, receive: { _ in })
@@ -685,6 +685,11 @@ public actor DAVAccountService {
                 return try await client.moveGenericFileUploadStage(intent, stageTag: stageTag)
             }, inspectFinal: { intent, receipt in
                 try await client.inspectGenericFileUploadFinal(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
+            }, recordAcknowledged: { proof in
+                _ = try self.fileFolderContext(selection.authority, folders: folders)
+                let reserved = try names.reservation(profile: self.configurationStore.revisionNamespace, directory: profileDirectory,
+                                                     selection: selection, original: original, allowCreate: false)
+                try names.recordAcknowledged(proof, matching: reserved)
             })
         }
     }
@@ -692,7 +697,7 @@ public actor DAVAccountService {
     private func withGenericFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
         profileDirectory: URL, names: DAVFileUploadNameStore, keys: any DAVSyncJournalKeyStore,
-        operation: (DAVFileOriginalStage, DAVClient, @escaping @Sendable () async throws -> Void, (UUID) throws -> DAVGenericFileUploadIntent,
+        operation: (DAVFileOriginalStage, DAVFileUploadSelection, DAVClient, @escaping @Sendable () async throws -> Void, (UUID) throws -> DAVGenericFileUploadIntent,
                     (DAVGenericFileUploadIntent) async throws -> Void) async throws -> Result
     ) async throws -> Result {
         try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
@@ -705,7 +710,7 @@ public actor DAVAccountService {
             guard configuration.kontoArt == .genericDAV else { throw DAVError.resourceScopeRejected }
             let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
                                        accountType: configuration.kontoArt, transport: self.transport)
-            return try await operation(stage, client, requireCurrent, { id in
+            return try await operation(stage, selection, client, requireCurrent, { id in
                 try client.genericFileUploadIntent(name: original.name, under: selection.remote, direction: direction, id: id)
             }, { intent in
                 try await requireCurrent()

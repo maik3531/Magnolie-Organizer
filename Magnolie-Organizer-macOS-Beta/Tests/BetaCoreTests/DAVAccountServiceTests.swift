@@ -1444,6 +1444,99 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(allRequests, 18)
     }
 
+    func testNativeGenericUploadRecordsPredecessorOnlyForMatchingStrongMOVEAcknowledgement() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let namesService = "test.names." + UUID().uuidString
+        let names = DAVFileUploadNameStore(operations: operations, service: namesService)
+        let configuration = AccountMemoryConfiguration()
+        let service = DAVAccountService(configuration: configuration)
+        let namespace = configuration.revisionNamespace
+        try await fixtureAdmitBook(service, namespace: namespace)
+        let source = try localFolderFixture()
+        let profile = try localFolderFixture()
+        let folder = try DAVFileLocalFolder(selectedURL: source, direction: .photoUpload)
+        let ticket = try service.captureBookSession()
+        let authority = DAVFileFolderAuthority(direction: .photoUpload, accountRevision: "fixture", folderRevision: UUID(), bookSession: ticket)
+        let selection = DAVFileUploadSelection(folder: folder, grantID: UUID(), authority: authority, remote: ["Photos"])
+        let client = try DAVClient(server: "https://cloud.example/files", username: "person", password: "fixture", accountType: .genericDAV)
+        let bytes = Data("published original".utf8)
+        let full = DAVFileOriginalRead(bytes: Int64(bytes.count), sha256: Self.originalDigest(bytes))
+        let strong = "\"final-tag\""
+        let variants: [(name: String, actual: String?, expected: DAVGenericFileUploadPublication)] = [
+            ("ack.jpg", strong, .published(acknowledgedStrongETag: strong)),
+            ("no-tag.jpg", nil, .published(acknowledgedStrongETag: nil)),
+            ("other-tag.jpg", "\"earlier-tag\"", .matched)
+        ]
+        for variant in variants {
+            try AtomicStore.write(bytes, to: source.appendingPathComponent(variant.name))
+        }
+        let originals = try await selection.originals(requireCurrent: {})
+        for variant in variants {
+            let original = try XCTUnwrap(originals.first { $0.name == variant.name })
+            let reserved = try names.reservation(profile: namespace, directory: profile, selection: selection, original: original, allowCreate: true)
+            let scope = try DAVFileOriginalStageScope(profile: namespace, selection: selection, original: original)
+            let stage = try DAVFileOriginalStage(profileDirectory: profile, id: reserved.id, scope: scope, create: true, keys: keys)
+            try stage.append(bytes)
+            try await stage.complete(full, requireCurrent: {})
+            func intent(_ id: UUID) throws -> DAVGenericFileUploadIntent {
+                try client.genericFileUploadIntent(name: original.name, under: selection.remote, direction: .photoUpload, id: id)
+            }
+            let prepared = try await stage.prepareGenericUpload(requireCurrent: {}, makeIntent: intent, requireAvailable: { _ in })
+            try await stage.sendGenericUpload(requireCurrent: {}, makeIntent: intent, requireAvailable: { _ in }) { _, count, body in
+                XCTAssertEqual(count, full.bytes)
+                try await body { XCTAssertEqual($0, bytes) }
+                return .init(status: 201)
+            }
+            XCTAssertNil(try names.acknowledged(matching: reserved))
+            var moves = 0
+            var finalReads = 0
+            func publish() async throws -> DAVGenericFileUploadPublication {
+                try await stage.publishGenericUpload(requireCurrent: {}, makeIntent: intent, verifySourceAndStage: { _, receipt in
+                    XCTAssertEqual(receipt, full)
+                    return "\"stage-tag\""
+                }, requireAvailable: { _ in }, move: { _, _ in
+                    moves += 1
+                    return variant.actual
+                }, inspectFinal: { _, receipt in
+                    XCTAssertEqual(receipt, full)
+                    finalReads += 1
+                    if variant.actual == strong, finalReads == 1 {
+                        throw DAVFileOriginalStageError.digestMismatch
+                    }
+                    return .verified(strongETag: strong)
+                }, recordAcknowledged: { proof in
+                    try names.recordAcknowledged(proof, matching: reserved)
+                })
+            }
+            if variant.actual == strong {
+                do {
+                    _ = try await publish()
+                    XCTFail("Strong MOVE ACK alone created a predecessor")
+                } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+                XCTAssertNil(try names.acknowledged(matching: reserved))
+            }
+            let first = try await publish()
+            XCTAssertEqual(first, variant.expected)
+            let reopenedNames = DAVFileUploadNameStore(operations: operations, service: namesService)
+            let restored = try reopenedNames.reservation(profile: namespace, directory: profile, selection: selection, original: original, allowCreate: false)
+            let proof = try reopenedNames.acknowledged(matching: restored)
+            if variant.actual == strong {
+                XCTAssertEqual(proof?.stageID, reserved.id)
+                XCTAssertEqual(proof?.finalURL, prepared.final.absoluteString)
+                XCTAssertEqual(proof?.bytes, full.bytes)
+                XCTAssertEqual(proof?.sha256, full.sha256)
+                XCTAssertEqual(proof?.strongETag, strong)
+            } else {
+                XCTAssertNil(proof)
+            }
+            let repeated = try await publish()
+            XCTAssertEqual(repeated, variant.actual == strong ? variant.expected : .matched)
+            XCTAssertEqual(moves, 1)
+            XCTAssertEqual(try reopenedNames.acknowledged(matching: restored), proof)
+        }
+    }
+
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
