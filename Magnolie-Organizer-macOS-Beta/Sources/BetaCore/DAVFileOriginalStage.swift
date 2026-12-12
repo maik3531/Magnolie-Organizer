@@ -602,6 +602,12 @@ internal final class DAVFileOriginalStage {
         }
     }
 
+    func needsGenericUploadSend() throws -> Bool {
+        try requireCurrentHead()
+        guard scope.purpose == .upload else { throw DAVFileOriginalStageError.held }
+        return head.genericUpload?.started != true
+    }
+
     func inspectStartedGenericUpload(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
         inspect: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> DAVGenericFileUploadObservation
     ) async throws -> DAVGenericFileUploadObservation {

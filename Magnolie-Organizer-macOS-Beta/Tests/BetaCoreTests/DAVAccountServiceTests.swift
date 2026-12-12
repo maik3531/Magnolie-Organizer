@@ -2103,6 +2103,93 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
+    private struct UnansweredGenericUploadJobPut: DAVGenericFileUploadTransport {
+        let expected: Data
+        let opened: (URL) -> Void
+
+        func put(_ request: URLRequest, body: DAVOriginalUploadBody) async throws -> BoundedHTTPResponse {
+            let url = try XCTUnwrap(request.url)
+            XCTAssertEqual(request.httpMethod, "PUT")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "*")
+            XCTAssertTrue(url.path.hasPrefix("/files/Photos/.magnolie-upload-"))
+            XCTAssertTrue(url.path.hasSuffix(".part"))
+            opened(url)
+            var received = Data()
+            try await body { received.append($0) }
+            XCTAssertEqual(received, expected)
+            throw DAVError.timeout
+        }
+    }
+
+    func testNativeGenericUploadJobDoesNotRepeatUnansweredPUTOrMOVE() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let namesService = "test.names." + UUID().uuidString
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let bytes = Data("original upload job".utf8)
+        let tag = "\"fixture-original\""
+        let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(bytes.count), "ETag": tag])
+        let free = BoundedHTTPResponse(status: 404)
+        let transport = AccountScriptTransport([accountXML(collection), free, free, found, free, found])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let source = try localFolderFixture()
+        let profile = try localFolderFixture()
+        try AtomicStore.write(bytes, to: source.appendingPathComponent("photo.jpg"))
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+        let originals = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+            bookSession: ticket, folders: folders)
+        let original = try XCTUnwrap(originals.first)
+        let final = try XCTUnwrap(URL(string: "https://cloud.example/files/Photos/photo.jpg"))
+        var sends: [URL] = []
+        var reads: [URL] = []
+        let writer = UnansweredGenericUploadJobPut(expected: bytes) { sends.append($0) }
+        func run() async throws -> DAVGenericFileUploadPublication {
+            try await service.runGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys, writer: writer,
+                stream: ScriptedDAVOriginalStream(response: found, blocks: [bytes]) { request in
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+                    if let url = request.url { reads.append(url) }
+                })
+        }
+        do {
+            _ = try await run()
+            XCTFail("Unanswered PUT completed")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        let uploaded = try XCTUnwrap(sends.first)
+        await transport.beforeReply(6) {
+            let request = await transport.lastRequest()
+            XCTAssertEqual(request?.method, "MOVE")
+            XCTAssertEqual(request?.url, uploaded)
+            XCTAssertEqual(request?.headers["Destination"], final.absoluteString)
+            throw DAVError.timeout
+        }
+        do {
+            _ = try await run()
+            XCTFail("Unanswered MOVE completed")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        XCTAssertEqual(reads, [uploaded])
+        let recovered = try await run()
+        XCTAssertEqual(recovered, .matched)
+        XCTAssertEqual(sends, [uploaded])
+        XCTAssertEqual(reads, [uploaded, final])
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 7)
+    }
+
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
