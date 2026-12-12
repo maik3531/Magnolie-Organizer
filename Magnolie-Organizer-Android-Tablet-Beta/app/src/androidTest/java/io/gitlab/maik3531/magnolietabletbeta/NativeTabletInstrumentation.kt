@@ -1558,6 +1558,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         // already be present. Snapshot it before the first fixture mutation.
         val originalEnvelope = vault().read() ?: error("Detached file stages require the preceding synthetic calendar book")
         val original = BookRestore.copy(originalEnvelope.getJSONObject("data"))
+        val restoredOriginalExpected = fixture.expectedOriginalAfterRestore(original)
         val baselineEnvelope = fixture.emptyCalendarEnvelope(originalEnvelope)
         val baseline = baselineEnvelope.getJSONObject("data")
         val originalName = "947-$token-original.json"
@@ -1610,7 +1611,18 @@ class NativeTabletInstrumentation : Instrumentation() {
             }
             val restored = persisted.getJSONObject("syncNachRestore")
             check(restored.getBoolean("additiv") && restored.getBoolean("loeschungsfrei")) { "Restore lost its non-deleting synchronization boundary" }
-            for (group in listOf("termine", "aufgaben", "jahrestage", "kontakte", "notizen", "customOrganizer", "icsImportSources")) {
+            val comparisonGroups = listOf("termine", "aufgaben", "jahrestage", "kontakte", "notizen", "customOrganizer", "icsImportSources")
+            fun collections(book: JSONObject) = JSONObject().also { result ->
+                for (group in comparisonGroups) result.put(group, book.opt(group) ?: JSONObject.NULL)
+            }
+            val comparisonName = stageName(phase) + "-restore-comparison.json"
+            val comparison = JSONObject().put("issue", 947).put("phase", phase)
+                .put("projectionSourceHash", projectionSourceHash).put("fileRunToken", runToken)
+                .put("original", collections(original)).put("expected", collections(expected))
+                .put("actual", collections(persisted))
+            File(out, comparisonName).writeText(VaultJson.encode(comparison, 524288))
+            receipt.put("originalRestoreComparisonFile", comparisonName); evidence()
+            for (group in comparisonGroups) {
                 check(calendarComparable(persisted.opt(group)) == calendarComparable(expected.opt(group))) {
                     "Confirmed synthetic restore changed the expected collection: $group"
                 }
@@ -1743,7 +1755,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 // Only the real JSON SAF restore can produce successful cleanup.
                 check(::activity.isInitialized && ::web.isInitialized) { "Cannot confirm native original-book restore before activity initialization" }
                 if (nodes().any { it.packageName?.toString()?.contains("documentsui") == true }) sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-                restore(originalName, original)
+                restore(originalName, restoredOriginalExpected)
                 for (name in names.distinct()) documentControl(name, delete = true)
                 receipt.put("originalBookRecordsRestored", true).put("restoreCreatedFreshSyncAuthority", true)
                     .put("syntheticDocumentsRemoved", true)

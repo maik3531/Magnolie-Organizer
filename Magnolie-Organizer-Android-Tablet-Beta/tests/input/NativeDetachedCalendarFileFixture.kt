@@ -67,6 +67,72 @@ internal class NativeDetachedCalendarFileFixture(val token: String) {
         }
     }
 
+    /** The preceding native calendar-files stage stores two deliberately sparse
+     * legacy control rows. A real JSON restore's ordinary page startup fills
+     * these known defaults. Keep the recovery file itself untouched and do not
+     * use the product normalizer/restore transform to derive this expectation.
+     */
+    fun expectedOriginalAfterRestore(original: JSONObject): JSONObject {
+        val expected = BookRestore.copy(original)
+        fun control(group: String, key: String, prefix: String): JSONObject {
+            val rows = expected.opt(group) as? JSONArray ?: error("Missing original legacy collection $group")
+            val controls = (0 until rows.length()).map { index ->
+                rows.opt(index) as? JSONObject ?: error("Invalid original legacy collection $group")
+            }.filter { (it.opt(key) as? String)?.startsWith(prefix) == true }
+            return controls.singleOrNull() ?: error("Expected one original legacy control in $group")
+        }
+        val task = control("aufgaben", "icsImportUid", "native-files-task-")
+        val legacyToken = Regex("native-files-task-([0-9a-f]{8})").matchEntire(task.opt("icsImportUid") as? String ?: "")
+            ?.groupValues?.get(1) ?: error("Invalid original legacy task UID")
+        val legacy = NativeCalendarFileFixture(legacyToken)
+        fun identity(row: JSONObject) {
+            check((row.opt("id") as? String)?.isNotBlank() == true &&
+                (row.opt("uid") as? String)?.isNotBlank() == true) { "Missing original legacy local identity" }
+            check(row.opt("icsQuelleId") == legacy.sourceId && row.opt("icsQuelleName") == legacy.calendarName) {
+                "Changed original legacy source identity"
+            }
+        }
+        identity(task)
+        val priority = task.opt("prio")
+        check(task.opt("titel") == "Synthetic calendar files task" && task.opt("faellig") == "2030-04-06" &&
+            task.opt("faelligZeit") == "" && task.opt("startDatum") == "" && task.opt("startZeit") == "" &&
+            (priority is Int || priority is Long) && (priority as Number).toLong() == 1L &&
+            task.opt("sync") == false && task.opt("erledigt") == false && task.opt("icsSerienUid") == "") {
+            "Changed original legacy task fields"
+        }
+        check(BookRestore.canonical(task.opt("icsRoundtrip")) ==
+            BookRestore.canonical(JSONArray().put("DUE;VALUE=DATE:20300406"))) { "Changed original legacy task DUE" }
+        val changed = task.opt("geaendert")
+        check(changed is Number && changed.toDouble().isFinite() && changed.toDouble() > 0) {
+            "Original legacy task requires its positive persisted modification time"
+        }
+        fun missingDefaults(row: JSONObject, defaults: Map<String, Any>) {
+            for ((key, value) in defaults) {
+                if (row.has(key)) check(BookRestore.canonical(row.get(key)) == BookRestore.canonical(value)) {
+                    "Conflicting original legacy default $key"
+                } else row.put(key, value)
+            }
+        }
+        missingDefaults(task, linkedMapOf(
+            "angelegt" to changed, "personalGeaendert" to changed,
+            "personen" to JSONArray(), "icsZusatzTermine" to JSONArray(),
+            "ursprungApp" to "", "vorlaufTage" to 0, "erinnerungsMinute" to 0,
+            "vonTermin" to "", "kontaktId" to "", "herkunft" to "", "vonZweig" to "", "fremdId" to "", "delegiertAn" to ""
+        ))
+
+        val annual = control("jahrestage", "uid", "native-files-anniversary-")
+        identity(annual)
+        check(annual.opt("uid") == legacy.anniversaryUid && annual.opt("icsSerienUid") == legacy.anniversaryUid &&
+            annual.opt("name") == "Synthetic calendar files anniversary" && annual.opt("datum") == "1980-02-29" &&
+            annual.opt("typ") == "birthday" && annual.opt("jahrUnbekannt") == false) { "Changed original legacy annual control" }
+        check(BookRestore.canonical(annual.opt("icsRoundtrip")) == BookRestore.canonical(JSONArray()
+            .put("DTSTART;VALUE=DATE:19800229").put("RRULE:FREQ=YEARLY").put("X-MAGNOLIE-TYPE-ID:birthday"))) {
+            "Changed original legacy annual date or type"
+        }
+        missingDefaults(annual, linkedMapOf("akzentFarbe" to "", "kontaktId" to ""))
+        return expected
+    }
+
     private val note = "Ausnahme für Änne – synthetischer Test"
     private val roles = listOf("master", "moved", "cancelled")
 

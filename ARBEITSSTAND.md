@@ -8,15 +8,16 @@ kumulative #947-Patch unverändert anwendbar. Arbeitszweig:
 Reihenfolgevarianten, feste Instanz-UIDs, eine unabhängige Jahreskontrolle und
 die tatsächlichen ICS-Bytes über Android-Dateiauswahl und nativen Buchreadback.
 
-Lauf [48966201545](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48966201545)
-auf `365e91870e5d96075b6d2a2930a5b4bf2df581c9` besteht 443 JVM-Tests,
+Lauf [48969024112](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48969024112)
+auf `9881bad21e58baaa88b0cbb78a8f126c112f008b` besteht 445 JVM-Tests,
 APK-Bau und Paketgate, beide Broadcast-/HOME-Fokus-Bootbarrieren sowie die
 vollständige bestehende `calendar-files`-Stufe. Die Bootbarrieren teilen sich
 nachweislich dieselbe ursprüngliche 180-Sekunden-Frist. Auch sechs native
 Detached-Importvarianten und der erste echte Export (18 Events, zwölf
-Instanzen, zwölf EXDATEs) sind belegt. Der anschließende zweite JSON-
-Baselinerestore erreicht aber die äußere 120-Sekunden-Grenze; Receipt bleibt
-unvollständig. Dieser Lauf ist keine native Gesamtabnahme.
+Instanzen, zwölf EXDATEs) sind belegt. Die erste neue Phase scheitert nach
+58,504 Sekunden beim vollständigen Aufgabenvergleich des Originalrestores;
+der normale Seitenstart ergänzt dabei bekannte Standardfelder. Dieser Lauf
+ist keine native Gesamtabnahme.
 
 Die Dateiübergänge sind deshalb jetzt auf drei neue kalte Stufen verteilt:
 `calendar-detached-files` importiert die Fixture und exportiert EX1,
@@ -29,8 +30,13 @@ bleiben Pflicht. Jede Stufe stellt am Ende das Original über echten JSON-SAF-
 Restore mit neuer Syncautorität wieder her und löscht ihre Testdateien.
 Schema-2-Checkpoints binden die gesamte tatsächliche Dateikette an denselben
 Quellstand und frischen Lauftoken. 77 Runner- und 24 Quelltests der vierstufigen
-Suite bestehen. Zeit- und Ressourcengrenzen bleiben unverändert; vollständige
-JVM-/native Abnahme der neuen Dreiphasenfassung steht noch aus.
+Suite bestehen. Die enge Restore-Erwartung ergänzt nun ausschließlich 13
+Aufgaben- und zwei Jahrestagsdefaults für die validierten Legacy-Kontrollzeilen;
+die tatsächliche Originaldatei und alle vorhandenen Werte bleiben unverändert.
+Vier neue JVM-Testmethoden sichern diese Grenze und die Idempotenz ab. Der
+vollständige Original-/Erwartungs-/Readback-Vergleich wird zusätzlich gesichert.
+Zeit- und Ressourcengrenzen bleiben unverändert; vollständige JVM-/native Abnahme
+dieser korrigierten Dreiphasenfassung steht noch aus.
 Prüfvertrag und Wiedereinstieg: [native Dateiprüfung #947](contracts/android-tablet-ics-native-947.md).
 
 ## macOS – Auftragswahl beim WebDAV-Upload (#973)

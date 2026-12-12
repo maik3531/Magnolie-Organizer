@@ -62,6 +62,24 @@ ausdrücklich geprüft. Die ursprünglichen fachlichen Daten und regionalen
 Einstellungen müssen wiederhergestellt werden; eine bytegleiche Sync-Autorität
 wird nicht behauptet.
 
+Der ältere Kontrollimport speichert Aufgabe und Jahrestag zunächst mit wenigen
+Feldern. Der normale Seitenstart nach einem JSON-Restore ergänzt beim bekannten
+Kontrolltask genau 13 fehlende Standardfelder und beim Kontrolljahrestag zwei.
+Die unabhängige Erwartung ergänzt ausschließlich diese bekannten Defaults in
+einer tiefen Kopie: Aufgaben-Zeitstempel aus dem unveränderten ursprünglichen
+`geaendert`, leere Listen und Zeichenketten sowie zwei numerische Nullen; beim Jahrestag
+`akzentFarbe` und `kontaktId` als leere Zeichenketten. Beide Kontrollzeilen müssen
+an denselben validierten Legacy-Fixturetoken, die genaue Quelle und die bekannten
+fachlichen Werte gebunden sein. Bereits vorhandene widersprüchliche Werte werden
+abgewiesen. Die tatsächlich wiederhergestellte Originaldatei bleibt unverändert.
+Der Vergleich lässt keine anderen Feldänderungen zu und verwendet weder den
+produktiven Normalisierer noch den Restore-Transform zur Erwartungsberechnung.
+Vier JVM-Testmethoden prüfen den exakten Ergänzungssatz, Idempotenz, Tiefkopie,
+erhaltene Identitäten und große Zahlen sowie falsche Kontrollen und widersprüchliche
+Defaults. Jede Phase sichert außerdem den begrenzten vollständigen Vergleich der
+synthetischen ursprünglichen, erwarteten und tatsächlich wiederhergestellten
+Sammlungen in `*-restore-comparison.json`.
+
 Zwei vollständige Export-/Wiederimportrunden sind auf drei jeweils kalt
 gestartete Stufen verteilt:
 
@@ -150,6 +168,8 @@ Der Lauf sichert neben den bisherigen Build-/Quell-/APK-Nachweisen:
 - `calendar-detached-files-reimport.json` und entsprechendes `-receipt.json`:
   abschließender zweiter Wiederimport mit Reload und vollständiger Bereinigung;
 - die synthetische Eingabe und beide tatsächlich zurückgelesenen ICS-Exporte;
+- drei `*-restore-comparison.json` mit ursprünglichen, erwarteten und tatsächlich
+  wiederhergestellten synthetischen Sammlungen;
 - die bestehenden Laufzeit-/Prozess-/Fehlerprotokolle der nativen Sitzung.
 
 ## Aktueller Prüfstatus
@@ -193,6 +213,19 @@ Kein ANR oder FATAL wurde im gesicherten Logcat gefunden. Dieser Befund begründ
 die jetzige Aufteilung in drei Phasen und die vor dem kalten Appstart gesetzte
 leere Fixture. Die neue Fassung wartet noch auf ihren vollständigen nativen Lauf.
 
+Der anschließende [Lauf 48969024112](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48969024112)
+auf `9881bad21e58baaa88b0cbb78a8f126c112f008b` bestand 445 JVM-Testfälle
+in 51 XML-Suites ohne Fehler oder Auslassungen, beide APK-Gates, beide
+Bootbarrieren und die ältere Dateistufe (40,998 Sekunden Hostdauer). Die erste
+neue Phase bestand den echten Import und EX1-Export; sie scheiterte nach insgesamt
+58,504 Sekunden beim strikten Aufgabenvergleich der Originalwiederherstellung.
+Die verifizierten tatsächlichen APK-Webassets erklären die fehlenden 13 Aufgaben-
+und zwei Jahrestagsdefaults. Der vorbereitete zusätzliche JS-Hostprobe konnte
+wegen eines fehlenden Browserbinary nicht starten und ist kein dynamischer
+Prüfnachweis. Die vorliegende enge Erwartungskorrektur und vier neuen JVM-Tests
+warten noch auf den regulären vollständigen JVM-/Android-Lauf. Die unvollständige
+Quittung aus 48969024112 bleibt ausdrücklich ein fehlgeschlagener Gesamtbeleg.
+
 Dies ist eine gezielte Prüfung mit einem synthetischen Android-Dateianbieter.
 Eine erfolgreiche Debug-Emulatorprüfung gibt keine signierte Produktions-APK frei
 und ersetzt keine Abnahme weiterer physischer Geräte oder externer Dateianbieter.
@@ -216,7 +249,7 @@ Exportbeobachter sind bereits vor dem Aufruf aktiv; ein schneller Abschluss
 kann dadurch nicht zwischen Aufruf und Beobachterregistrierung verloren gehen.
 
 Die letzte vorbereitete Zusammenführung ist gegen
-`96dbe373b3b8626581a44ec3187588118e222bdc` geprüft. Die neue Dreiphasen-Fassung
+`7afd328f365dbe4bb120913bfa77c59348d5c6e3` geprüft. Die neue Dreiphasen-Fassung
 wird nach ihrem nativen Nachweis erneut gegen den dann aktuellen Main geprüft. Die zwischenzeitlichen Änderungen an Mac-Archiven (#785), WebDAV
 (#973), Regionalantworten (#258) und Dateibuchübergaben (#1052/#1056) bleiben erhalten. Nur die beiden Ergänzungen
 am Anfang von `ARBEITSSTAND.md` benötigen eine gemeinsame Dokumentfassung.
