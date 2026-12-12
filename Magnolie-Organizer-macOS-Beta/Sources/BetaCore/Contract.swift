@@ -74,6 +74,7 @@ public struct Request {
             schema.merge(["expectedRevision": "string", "requestId": "string", "lane": "string", "action": "string",
                           "expectedFolderRevision": "folderRevision"]) { _, b in b }
             if fields["action"] as? String == "select" { schema["remote"] = "array" }
+            if fields["action"] as? String == "deletions" { schema["applyDeletions"] = "bool" }
         case .baum_briefkasten_pruefen:
             schema.merge(["expectedRevision": "string", "requestId": "string"]) { _, b in b }
             optional = ["requestId"]
@@ -147,7 +148,7 @@ public struct Request {
             case "select":
                 guard let remote = fields["remote"] as? [String] else { throw BetaError("Invalid WebDAV server folder.") }
                 _ = try DAVClient.encodedFileFolder(remote)
-            case "revoke":
+            case "revoke", "deletions":
                 guard fields["expectedFolderRevision"] is String else { throw BetaError("Invalid WebDAV folder revision.") }
             default:
                 throw BetaError("Invalid WebDAV folder action.")

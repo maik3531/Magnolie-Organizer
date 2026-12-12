@@ -5,6 +5,8 @@ const ui = await boot(process.argv[2]);
 try {
   const {w, messages, t} = ui;
   const revision = "a".repeat(64), editor = "11223344-1122-3344-5566-AABBCCDDEEFF";
+  const enabledEditor = "33112244-1122-3344-5566-AABBCCDDEEFF";
+  const disabledEditor = "44221133-1122-3344-5566-AABBCCDDEEFF";
   const revokedEditor = "22443311-1122-3344-5566-AABBCCDDEEFF";
   const account = { kontoArt: "nextcloud", davAktiv: true, briefkastenAktiv: false, url: "https://cloud.example.test",
     benutzer: "fixture-user", kennwortVorhanden: true, revision, zustand: "bereit", fehler: "", fehlerCode: "none" };
@@ -29,10 +31,14 @@ try {
   assert.equal(folders.querySelector('[data-lane="video_download"]').disabled, true);
   const photo = folders.querySelector('[data-lane="photo_upload"]');
   const select = [...photo.querySelectorAll("button")].find(button => button.textContent === "Choose folder …");
+  const deletions = photo.querySelector("[data-deletions]");
+  assert.equal(deletions.checked, false);
   photo.querySelector("input").value = "Photos/Today";
   w.document.getElementById("briefkasten-kennwort").value = "unsaved";
   select.click();
+  deletions.click();
   assert.ok(messages.every(m => m.cmd !== "dav_originale_freigabe"));
+  assert.equal(deletions.checked, false);
   w.document.getElementById("briefkasten-kennwort").value = "";
   const lastGrantRequest = () => messages.filter(m => m.cmd === "dav_originale_freigabe").at(-1);
   select.click();
@@ -44,15 +50,42 @@ try {
   assert.equal(folders.disabled, true);
   reply(pick, {cancelled: true});
   assert.equal(folders.disabled, false);
+  deletions.click();
+  const enabled = lastGrantRequest();
+  assert.deepEqual(enabled, { cmd: "dav_originale_freigabe", lane: "photo_upload", action: "deletions", applyDeletions: true,
+    expectedFolderRevision: editor, expectedRevision: revision, requestId: enabled.requestId });
+  assert.equal(deletions.checked, false);
+  assert.equal(w.MacBeta.fileFolderPickerCurrent(enabled.requestId, revision), false);
+  assert.equal(w.MacBeta.fileFolderDeletionCurrent(enabled.requestId, revision, "photo_upload", editor, true), true);
+  assert.equal(w.MacBeta.fileFolderDeletionCurrent(enabled.requestId, revision, "video_upload", editor, true), false);
+  assert.equal(w.MacBeta.fileFolderDeletionCurrent(enabled.requestId, revision, "photo_upload", revokedEditor, true), false);
+  assert.equal(w.MacBeta.fileFolderDeletionCurrent(enabled.requestId, revision, "photo_upload", editor, false), false);
+  w.document.getElementById("briefkasten-kennwort").value = "unsaved";
+  assert.equal(w.MacBeta.fileFolderDeletionCurrent(enabled.requestId, revision, "photo_upload", editor, true), false);
+  w.document.getElementById("briefkasten-kennwort").value = "";
+  reply(pick, {lane: "photo_upload", folder: saved});
+  assert.equal(deletions.checked, false);
+  reply(enabled, {lane: "photo_upload", folder: {...saved, revision: enabledEditor, available: false, applyDeletions: true}});
+  assert.equal(deletions.checked, true);
+  assert.equal(deletions.disabled, false);
+  deletions.click();
+  const disabled = lastGrantRequest();
+  assert.equal(disabled.applyDeletions, false);
+  assert.equal(disabled.expectedFolderRevision, enabledEditor);
+  assert.equal(deletions.checked, true);
+  reply(disabled, {lane: "photo_upload", folder: {...saved, revision: disabledEditor, available: false, applyDeletions: false}});
+  assert.equal(deletions.checked, false);
+  assert.equal(deletions.disabled, true);
   const revoke = photo.querySelector("[data-revoke]");
   assert.equal(revoke.hidden, false);
   revoke.click();
   const revoked = lastGrantRequest();
   assert.equal(revoked.action, "revoke");
-  assert.equal(revoked.expectedFolderRevision, editor);
+  assert.equal(revoked.expectedFolderRevision, disabledEditor);
   assert.equal(Object.hasOwn(revoked, "remote"), false);
   reply(revoked, {lane: "photo_upload", folder: {...empty, revision: revokedEditor}});
   assert.equal(revoke.hidden, true);
+  assert.equal(deletions.parentElement.hidden, true);
   select.click();
   const newer = lastGrantRequest();
   assert.equal(newer.expectedFolderRevision, revokedEditor);
@@ -62,7 +95,7 @@ try {
   reply(newer, {lane: "photo_upload", folder: saved});
   assert.equal(revoke.hidden, true);
   assert.equal(JSON.stringify(t.daten()), before);
-  console.log("DAV folder settings: four typed lanes, read-only status, scoped selection, stale response, cancellation and revocation passed.");
+  console.log("DAV folder settings: four typed lanes, scoped selection, deletion consent, stale response, cancellation and revocation passed.");
 } finally {
   ui.close();
 }
