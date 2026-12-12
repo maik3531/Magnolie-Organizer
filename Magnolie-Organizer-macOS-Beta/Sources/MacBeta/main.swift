@@ -299,6 +299,12 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                                 guard let self else { throw DAVAccountError.conflict }
                                 return try await self.chooseFileFolder(generation: generation, revision: revision, requestID: requestID)
                             })
+                    } else if request.text("action") == "deletions" {
+                        let enabled = request.fields["applyDeletions"] as! Bool
+                        try await self.requireFileFolderDeletionEditor(generation: generation, revision: revision,
+                            requestID: requestID, direction: direction, editor: editor!, enabled: enabled)
+                        status = try await self.davAccounts.setFileFolderApplyDeletions(enabled, direction: direction,
+                            expectedRevision: revision, expectedFolderRevision: editor!, bookSession: bookSession, folders: self.davFileFolders)
                     } else {
                         status = try await self.davAccounts.revokeFileFolder(direction, expectedRevision: revision, expectedFolderRevision: editor!,
                             bookSession: bookSession, folders: self.davFileFolders)
@@ -352,7 +358,19 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
 
     private func fileFolderPayload(_ status: DAVFileFolderGrantStatus) -> [String: Any] {
         ["revision": status.revision?.uuidString as Any? ?? NSNull(), "configured": status.configured,
-         "available": status.folderAvailable, "remote": status.remoteComponents as Any? ?? NSNull()]
+         "available": status.folderAvailable, "remote": status.remoteComponents as Any? ?? NSNull(),
+         "applyDeletions": status.applyDeletions]
+    }
+
+    @MainActor private func requireFileFolderDeletionEditor(generation: UUID, revision: String, requestID: String,
+        direction: DAVFileFolderDirection, editor: UUID, enabled: Bool) async throws {
+        guard fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
+        let current: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript("return window.MacBeta.fileFolderDeletionCurrent(requestID, revision, lane, editor, enabled)",
+                arguments: ["requestID": requestID, "revision": revision, "lane": direction.rawValue, "editor": editor.uuidString, "enabled": enabled],
+                in: nil, in: .page) { (result: Result<Any, Error>) in continuation.resume(with: result) }
+        }
+        guard current as? Bool == true, fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
     }
     private func initialize(_ text: String?, new: Bool = false, locked: Bool = false) throws {
         documentGeneration = UUID()

@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Löschfreigabe in den WebDAV-Ordner-Einstellungen (#973)
+
+Die bestehenden Kontoeinstellungen zeigen je Foto-/Videorichtung eine eigene,
+standardmäßig ausgeschaltete Löschfreigabe. Die Umschaltung ist an das aktuelle
+Buch, Konto, die Seite und die gespeicherte Ordnerfreigabe gebunden. Eine alte
+Antwort ändert die aktuelle Auswahl nicht. Das Ausschalten bleibt möglich,
+wenn der lokale Ordner gerade nicht erreichbar ist.
+
+Zwei Hosttests der erzeugten Einstellungsseite und
+[116 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48949177115/job/150552043756)
+bestanden auf dem Produktstand `fbe0076e1`; die AppKit-Brücke wurde gelinkt.
+Die Umschaltung startet keine Synchronisierung. Automatische Ausführung,
+Serverprüfung der Löschaktualisierung und installierte Abnahme bleiben offen.
+
 ## Kalender – native EDS-Providerprüfungen (#156)
 
 Auf Basis `5e26fde4` sind die drei bereits geprüften ECal-Schreibquittungs-

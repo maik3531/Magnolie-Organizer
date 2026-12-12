@@ -99,7 +99,7 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertNoThrow(try Request(Document.encode(["cmd": "baum_dav_pruefen", "expectedRevision": revision, "requestId": "fixture-request"])))
     }
 
-    func testNativeFileFolderBridgeAcceptsOnlyScopedSelectionOrRevocation() throws {
+    func testNativeFileFolderBridgeAcceptsOnlyScopedFolderActions() throws {
         let revision = String(repeating: "a", count: 64)
         var select: [String: Any] = ["cmd": "dav_originale_freigabe", "requestId": "fixture", "expectedRevision": revision,
             "expectedFolderRevision": NSNull(), "lane": "photo_download", "action": "select", "remote": ["Bilder", "2026"]]
@@ -123,6 +123,25 @@ final class DAVAccountServiceTests: XCTestCase {
         select["expectedFolderRevision"] = UUID().uuidString
         XCTAssertNoThrow(try Request(Document.encode(select)))
         select["lane"] = "photos"
+        XCTAssertThrowsError(try Request(Document.encode(select)))
+        select["lane"] = "photo_upload"
+        select["action"] = "deletions"
+        XCTAssertThrowsError(try Request(Document.encode(select)))
+        for invalid in [0, 1, "true"] as [Any] {
+            select["applyDeletions"] = invalid
+            XCTAssertThrowsError(try Request(Document.encode(select)))
+        }
+        for allowed in [true, false] {
+            select["applyDeletions"] = allowed
+            let request = try Request(Document.encode(select))
+            XCTAssertEqual(request.fields["applyDeletions"] as? Bool, allowed)
+        }
+        for field in ["path", "endpoint", "password", "remote"] {
+            var invalid = select
+            invalid[field] = field == "remote" ? ["Photos"] as Any : "fixture" as Any
+            XCTAssertThrowsError(try Request(Document.encode(invalid)), field)
+        }
+        select["expectedFolderRevision"] = NSNull()
         XCTAssertThrowsError(try Request(Document.encode(select)))
     }
 

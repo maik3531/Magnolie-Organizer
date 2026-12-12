@@ -59,7 +59,7 @@
   function sendFileFolder(state, fields) {
     if (!fileFoldersCurrent(state) || state.pending) return;
     const requestId = crypto.randomUUID();
-    state.pending = {requestId, action: fields.action, lane: fields.lane};
+    state.pending = {requestId, ...fields};
     state.message.textContent = "";
     state.group.disabled = true;
     state.send({...fields, requestId, expectedRevision: state.account.revision});
@@ -71,6 +71,10 @@
     row.querySelector("p").textContent = !saved || saved.configured && !saved.available ? tr("Folder access is unavailable.") :
       saved.configured ? tr("Folder selected") : "";
     row.querySelector("[data-revoke]").hidden = !saved?.configured;
+    const deletions = row.querySelector("[data-deletions]");
+    deletions.parentElement.hidden = !saved?.configured;
+    deletions.checked = saved?.applyDeletions === true;
+    deletions.disabled = !saved?.configured || !saved.available && !deletions.checked;
   }
   function addFileFolderControls(form, account, refresh, send) {
     fileFolders = null;
@@ -101,6 +105,12 @@
       const revoke = fileFolderElement("button", "Revoke");
       select.type = revoke.type = "button";
       revoke.dataset.revoke = "";
+      const deletionLabel = fileFolderElement("label");
+      deletionLabel.hidden = true;
+      const deletions = fileFolderElement("input");
+      deletions.type = "checkbox";
+      deletions.dataset.deletions = "";
+      deletionLabel.append(deletions, document.createTextNode(tr("Apply deletions in this direction")));
       select.addEventListener("click", () => {
         const saved = state.folders?.[lane];
         if (!saved) return;
@@ -120,7 +130,20 @@
         if (!saved?.configured || !saved.revision) return;
         sendFileFolder(state, {cmd: "dav_originale_freigabe", lane, action: "revoke", expectedFolderRevision: saved.revision});
       });
-      row.append(title, label, fileFolderElement("p"), select, revoke);
+      deletions.addEventListener("change", () => {
+        const saved = state.folders?.[lane];
+        const applyDeletions = deletions.checked;
+        deletions.checked = saved?.applyDeletions === true;
+        if (!saved?.configured || !saved.revision || applyDeletions && !saved.available ||
+            applyDeletions === deletions.checked) return;
+        if (!savedDAVAccountVisible(state)) {
+          message.textContent = tr("Save the DAV account changes first.");
+          return;
+        }
+        sendFileFolder(state, {cmd: "dav_originale_freigabe", lane, action: "deletions",
+          expectedFolderRevision: saved.revision, applyDeletions});
+      });
+      row.append(title, label, fileFolderElement("p"), select, revoke, deletionLabel);
       row.disabled = true;
       revoke.hidden = true;
       group.append(row);
@@ -226,6 +249,12 @@
     fileFolderPickerCurrent(requestID, revision) {
       const state = fileFolders;
       return !!fileFoldersCurrent(state) && state.pending?.action === "select" && state.pending.requestId === requestID &&
+        state.account.revision === revision && savedDAVAccountVisible(state);
+    },
+    fileFolderDeletionCurrent(requestID, revision, lane, editor, enabled) {
+      const state = fileFolders;
+      return !!fileFoldersCurrent(state) && state.pending?.action === "deletions" && state.pending.requestId === requestID &&
+        state.pending.lane === lane && state.pending.expectedFolderRevision === editor && state.pending.applyDeletions === enabled &&
         state.account.revision === revision && savedDAVAccountVisible(state);
     },
     systemSyncBlocked() { return !ready || restorePending || nativeRestoreLocked || nativeRestoreRestartRequired; },
