@@ -9,6 +9,7 @@ on:
         type: boolean
         default: false
   push:
+    branches-ignore: [review/1087-windows-dav-upload-native]
     paths:
       - "magnolie-organizer-windows/**"
       - "magnolie-handbuch/**"

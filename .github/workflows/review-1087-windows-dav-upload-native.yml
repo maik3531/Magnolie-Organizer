@@ -1,0 +1,69 @@
+name: Review native Windows DAV uploads (#1087)
+
+on:
+  push:
+    branches: [review/1087-windows-dav-upload-native]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-native:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Confirm exact Windows source and test filesystem
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tree = git rev-parse HEAD^:magnolie-organizer-windows
+          if ($LASTEXITCODE -ne 0 -or $tree -cne '6ee7210fc5871bc846927229ac00135f8dce4768') {
+            throw 'Unexpected Windows source tree'
+          }
+          $changed = @(git diff --name-only HEAD^ HEAD)
+          if ($LASTEXITCODE -ne 0 -or ($changed -join "`n") -cne ".github/workflows/review-1087-windows-dav-upload-native.yml`n.github/workflows/windows.yml") {
+            throw 'The review commit must contain only the workflow changes'
+          }
+          if (!$IsWindows -or [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -cne 'X64') {
+            throw 'Native x64 Windows is required'
+          }
+          $temp = [System.IO.Path]::GetTempPath()
+          $volume = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($temp))
+          if ($volume.DriveFormat -cne 'NTFS' -or ($volume.DriveType -ne [System.IO.DriveType]::Fixed)) {
+            throw 'The native test temporary directory must use a fixed NTFS volume'
+          }
+          'Windows x64; native test temporary volume is NTFS'
+      - name: Run source and transfer groups with native Windows handles
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build tests/CoreTests.csproj --configuration Release --no-restore --maxcpucount:2 -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $log = Join-Path $env:RUNNER_TEMP '1087-dav-upload-native.log'
+          dotnet tests/bin/Release/net8.0/CoreTests.dll 'DAV file-only accounts' 2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $required = @(
+            'typed native upload original source and full digest',
+            'single generic PUT and exact server readback',
+            'generic no-replace MOVE and independent final proof',
+            'explicit generic DELETE and independent absence',
+            'native Nextcloud transfer of missing parts only'
+          )
+          foreach ($case in $required) {
+            $pattern = '^\s+OK\s+DAV file-only accounts / ' + [regex]::Escape($case) + ' '
+            if (!(Select-String -Quiet -Pattern $pattern $log)) { throw "Required case did not pass: $case" }
+          }
+          if (!(Select-String -Quiet -SimpleMatch 'CoreTests: 16/16 Gruppen bestanden.' $log)) {
+            throw 'Expected DAV group count did not pass'
+          }
+          'Windows DAV native original source, generic lifecycle and missing Nextcloud parts passed'
