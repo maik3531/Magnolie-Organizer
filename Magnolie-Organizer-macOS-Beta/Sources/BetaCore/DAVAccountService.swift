@@ -197,8 +197,9 @@ public actor DAVAccountService {
     private var leases: [UUID: ActiveLease] = [:]
     private struct Snapshot {
         let configuration: DAVAccountConfiguration?
-        let secret: String?
+        let credential: DAVStoredCredential?
         let revision: String
+        var secret: String? { credential?.secret }
     }
     public init(configuration: any DAVAccountConfigurationStore,
                 credentials: any DAVCredentialStore = KeychainDAVCredentialStore(),
@@ -217,13 +218,21 @@ public actor DAVAccountService {
     private func snapshot() throws -> Snapshot {
         guard !poisoned else { throw DAVAccountError.verificationFailed }
         let configuration = try configurationStore.read()
-        let secret = try configuration.map { try credentials.read(for: $0.identity) } ?? nil
+        let credential = try configuration.flatMap { configuration -> DAVStoredCredential? in
+            let identity = try configuration.identity
+            if let versioned = credentials as? any DAVVersionedCredentialStore {
+                return try versioned.readVersioned(for: identity)
+            }
+            return try credentials.read(for: identity).map { DAVStoredCredential(secret: $0, generation: nil) }
+        }
         let material: [String: Any] = ["store": configurationStore.revisionNamespace,
             "settings": configuration?.dictionary as Any? ?? NSNull(),
-            "credential": secret as Any? ?? NSNull(), "epoch": String(epoch)]
+            "credential": credential?.secret as Any? ?? NSNull(),
+            "credentialGeneration": credential?.generation?.uuidString as Any? ?? NSNull(),
+            "epoch": String(epoch)]
         let data = try JSONSerialization.data(withJSONObject: material, options: [.sortedKeys])
         let revision = HMAC<SHA256>.authenticationCode(for: data, using: revisionKey).map { String(format: "%02x", $0) }.joined()
-        return Snapshot(configuration: configuration, secret: secret, revision: revision)
+        return Snapshot(configuration: configuration, credential: credential, revision: revision)
     }
     private func status(_ snapshot: Snapshot, calendars: [DAVCollection] = [], books: [DAVCollection] = [],
                         checked: Bool = false, error: String = "none") -> DAVAccountStatus {
@@ -317,7 +326,10 @@ public actor DAVAccountService {
         }
     }
     private func restore(_ secret: String?, for identity: DAVCredentialIdentity) throws {
-        if let secret { try credentials.write(secret, for: identity) }
+        if let secret {
+            let current = try credentials.read(for: identity)
+            if current.map({ Data($0.utf8) }) != Data(secret.utf8) { try credentials.write(secret, for: identity) }
+        }
         else { try credentials.delete(for: identity) }
     }
 
@@ -355,6 +367,51 @@ public actor DAVAccountService {
         try Task.checkCancellation()
         try bookAdmission.validate(bookSession)
         guard try snapshot().revision == expectedRevision else { throw DAVAccountError.conflict }
+    }
+
+    private func fileFolderAccount(_ snapshot: Snapshot) throws -> DAVFileFolderAccount? {
+        guard let configuration = snapshot.configuration, configuration.davAktiv,
+              credentials is any DAVVersionedCredentialStore, let credential = snapshot.credential else { return nil }
+        return DAVFileFolderAccount(identity: try configuration.identity.storageKey, credential: credential)
+    }
+
+    public func fileFolderStatus(_ direction: DAVFileFolderDirection, folders: DAVFileFolderGrantStore,
+                                 bookSession: DAVBookSessionTicket) throws -> DAVFileFolderGrantStatus {
+        try bookAdmission.validate(bookSession)
+        let before = try snapshot()
+        let status = try folders.status(namespace: configurationStore.revisionNamespace, direction: direction,
+                                        account: fileFolderAccount(before))
+        try validateFileFolderSelection(expectedRevision: before.revision, bookSession: bookSession)
+        return status
+    }
+
+    public func chooseAndSaveFileFolder(_ components: [String], direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID?, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, select: @MainActor @Sendable () async throws -> URL?) async throws -> DAVFileFolderGrantStatus? {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let namespace = configurationStore.revisionNamespace
+        try folders.requireEditor(namespace: namespace, direction: direction, revision: expectedFolderRevision)
+        guard let selection = try await prepareFileFolderSelection(components, direction: direction,
+            expectedRevision: expectedRevision, bookSession: bookSession, select: select) else { return nil }
+
+        let current = try snapshot()
+        guard current.revision == selection.accountRevision,
+              let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
+        let result = try bookAdmission.withCurrent(selection.bookSession) {
+            try folders.save(selection, namespace: namespace, account: account, expectedRevision: expectedFolderRevision)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
+    }
+
+    public func revokeFileFolder(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+        bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileFolderGrantStatus {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let result = try bookAdmission.withCurrent(bookSession) {
+            try folders.revoke(namespace: configurationStore.revisionNamespace, direction: direction, expectedRevision: expectedFolderRevision)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
     }
 
     public func discover(expectedRevision: String) async throws -> DAVAccountDiscovery {

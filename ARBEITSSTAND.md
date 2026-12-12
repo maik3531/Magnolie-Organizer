@@ -77,10 +77,15 @@ Für die Vorbereitung der lokalen Auswahl wird die native Auswahlfunktion erst
 nach der Serverprüfung einmal aufgerufen. Ein Konto- oder Dokumentwechsel
 verwirft das Ergebnis. Der geöffnete Ordner wird ohne Symlink-Verfolgung geprüft:
 Upload benötigt Lese- und Durchgangsrecht, Download zusätzlich Schreibrecht.
-[26 Kontotests auf Intel-macOS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48898799758/job/150384179537)
-sind bestanden, mit einem gesteuerten Auswahlaufruf und echten lokalen
-Dateisystemprüfungen. Dauerhafte lokale Ordnerfreigaben, Originaltransfers und
-die installierte Abnahme bleiben offen.
+Für Fotos und Videos speichert der Quellstand je eine getrennte Upload- und
+Downloadfreigabe in der Keychain. Lesen erzeugt keine Freigabe. Ein Widerruf
+verwirft ältere Auswahlergebnisse, und ein Kennwortwechsel bindet neue
+Freigaben an einen neuen Keychain-Stand. Auch beim Wechsel A→B→A bleibt
+eine alte Freigabe inaktiv.
+[51 Tests auf Intel-macOS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48902507688/job/150396872063)
+sind bestanden, darunter Szenarien mit einer separaten nativen Keychain,
+ein gesteuerter Auswahlaufruf und lokale Dateisystemprüfungen. Der Anschluss
+des App-Dialogs, Originaltransfers und die installierte Abnahme bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 

@@ -37,8 +37,19 @@ public protocol DAVCredentialStore {
     @discardableResult func delete(for identity: DAVCredentialIdentity) throws -> Bool
 }
 
+internal struct DAVStoredCredential {
+    let secret: String
+    // Older versions stored the password bytes alone. Reads do not migrate them.
+    let generation: UUID?
+}
+
+internal protocol DAVVersionedCredentialStore: DAVCredentialStore {
+    func readVersioned(for identity: DAVCredentialIdentity) throws -> DAVStoredCredential?
+}
+
 internal protocol DAVKeychainOperations {
     func copy(_ query: [String: Any]) -> (OSStatus, Data?)
+    func copyWithAttributes(_ query: [String: Any]) -> (OSStatus, [String: Any]?)
     func add(_ attributes: [String: Any]) -> OSStatus
     func update(_ query: [String: Any], attributes: [String: Any]) -> OSStatus
     func delete(_ query: [String: Any]) -> OSStatus
@@ -53,10 +64,18 @@ internal struct SystemDAVKeychainOperations: DAVKeychainOperations {
         if let keychain { query[kSecMatchSearchList as String] = [keychain] }
         return query
     }
-    func copy(_ query: [String: Any]) -> (OSStatus, Data?) {
+    private func copyItem(_ query: [String: Any]) -> (OSStatus, CFTypeRef?) {
         var value: CFTypeRef?
         let status = SecItemCopyMatching(search(query) as CFDictionary, &value)
+        return (status, value)
+    }
+    func copy(_ query: [String: Any]) -> (OSStatus, Data?) {
+        let (status, value) = copyItem(query)
         return (status, value as? Data)
+    }
+    func copyWithAttributes(_ query: [String: Any]) -> (OSStatus, [String: Any]?) {
+        let (status, value) = copyItem(query)
+        return (status, value as? [String: Any])
     }
     func add(_ attributes: [String: Any]) -> OSStatus {
         var attributes = attributes
@@ -72,7 +91,7 @@ internal struct SystemDAVKeychainOperations: DAVKeychainOperations {
 /// Generic passwords live in macOS Keychain, never in preferences, profile files or portable exports.
 /// Background access fails explicitly if Keychain is locked or needs user interaction. An explicit
 /// native account-settings flow may opt into the operating system's own Keychain consent dialog.
-public final class KeychainDAVCredentialStore: DAVCredentialStore {
+public final class KeychainDAVCredentialStore: DAVVersionedCredentialStore {
     private let operations: any DAVKeychainOperations
     private let service: String
     private let allowUserInteraction: Bool
@@ -93,35 +112,54 @@ public final class KeychainDAVCredentialStore: DAVCredentialStore {
          kSecUseAuthenticationUI as String: allowUserInteraction ? kSecUseAuthenticationUIAllow : kSecUseAuthenticationUIFail]
     }
     public func read(for identity: DAVCredentialIdentity) throws -> String? {
+        try readVersioned(for: identity)?.secret
+    }
+    internal func readVersioned(for identity: DAVCredentialIdentity) throws -> DAVStoredCredential? {
         lock.lock(); defer { lock.unlock() }
         var query = query(identity)
         query[kSecReturnData as String] = true
+        query[kSecReturnAttributes as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
-        let (status, data) = operations.copy(query)
+        let (status, item) = operations.copyWithAttributes(query)
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess else { throw DAVCredentialError.keychain(status) }
-        guard let data, (1...16_384).contains(data.count), let secret = String(data: data, encoding: .utf8) else {
+        guard let item, let data = item[kSecValueData as String] as? Data,
+              (1...16_384).contains(data.count), let secret = String(data: data, encoding: .utf8) else {
             throw DAVCredentialError.invalidStoredCredential
         }
-        return secret
+        var generation: UUID?
+        if let attribute = item[kSecAttrGeneric as String] {
+            guard let tag = attribute as? Data else { throw DAVCredentialError.invalidStoredCredential }
+            if !tag.isEmpty {
+                guard tag.count == 36, let text = String(data: tag, encoding: .utf8),
+                      let id = UUID(uuidString: text), id.uuidString == text else {
+                    throw DAVCredentialError.invalidStoredCredential
+                }
+                generation = id
+            }
+        }
+        return DAVStoredCredential(secret: secret, generation: generation)
     }
     public func write(_ secret: String, for identity: DAVCredentialIdentity) throws {
         lock.lock(); defer { lock.unlock() }
         let bytes = Data(secret.utf8)
         guard (1...16_384).contains(bytes.count) else { throw DAVCredentialError.invalidSecret }
         let query = query(identity)
-        let value = [kSecValueData as String: bytes]
+        let generation = UUID()
+        let value: [String: Any] = [kSecValueData as String: bytes,
+                                    kSecAttrGeneric as String: Data(generation.uuidString.utf8)]
         var status = operations.update(query, attributes: value)
         if status == errSecItemNotFound {
             var attributes = query
-            attributes[kSecValueData as String] = bytes
+            attributes.merge(value) { _, replacement in replacement }
             attributes[kSecAttrLabel as String] = "Magnolie Organizer DAV"
             status = operations.add(attributes)
             // Another native settings flow may have created the same account in the meantime.
             if status == errSecDuplicateItem { status = operations.update(query, attributes: value) }
         }
         guard status == errSecSuccess else { throw DAVCredentialError.keychain(status) }
-        guard try read(for: identity) == secret else { throw DAVCredentialError.readbackMismatch }
+        guard let stored = try readVersioned(for: identity), stored.generation == generation,
+              Data(stored.secret.utf8) == bytes else { throw DAVCredentialError.readbackMismatch }
     }
     @discardableResult public func delete(for identity: DAVCredentialIdentity) throws -> Bool {
         lock.lock(); defer { lock.unlock() }
