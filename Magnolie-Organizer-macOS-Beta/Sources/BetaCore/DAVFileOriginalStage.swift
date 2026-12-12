@@ -33,6 +33,11 @@ internal struct DAVFileOriginalPrefix: Equatable {
     let sha256: String
 }
 
+internal struct DAVFileOriginalTargetReservation {
+    let intent: DAVFileOriginalTargetIntent
+    fileprivate init(intent: DAVFileOriginalTargetIntent) { self.intent = intent }
+}
+
 /// One unpublished download. Encrypted blocks are immutable and synced before
 /// the authenticated head advances. An unacknowledged block never extends it.
 internal final class DAVFileOriginalStage {
@@ -53,6 +58,7 @@ internal final class DAVFileOriginalStage {
         var format = 1
         var bytes: Int64 = 0
         var sha256: String?
+        var target: DAVFileOriginalTargetIntent?
     }
 
     private let scope: DAVFileOriginalStageScope
@@ -168,7 +174,8 @@ internal final class DAVFileOriginalStage {
     private func reopen() throws {
         guard let bytes = try readCiphertext(headURL, maximum: 4096) else { throw DAVFileOriginalStageError.corrupt }
         let decoded = try JSONDecoder().decode(Head.self, from: decrypt(bytes, field: "head"))
-        guard decoded.format == 1, (0...scope.size).contains(decoded.bytes) else {
+        guard decoded.format == 1, (0...scope.size).contains(decoded.bytes),
+              decoded.target == nil || decoded.sha256 != nil else {
             throw DAVFileOriginalStageError.corrupt
         }
         if let sha = decoded.sha256 {
@@ -305,12 +312,48 @@ internal final class DAVFileOriginalStage {
         return DAVFileOriginalRead(bytes: result.bytes, sha256: result.sha256)
     }
 
+    func prepareTarget(in folder: DAVFileLocalFolder, name: String,
+                       requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPreparation {
+        guard head.target == nil else { throw DAVFileOriginalStageError.held }
+        let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
+        let observed = try await folder.inspectOriginalTarget(name, verified: receipt, requireCurrent: requireCurrent)
+        switch observed {
+        case .matched: return .matched
+        case .occupied: return .occupied
+        case .available: break
+        }
+        try await requireCurrent()
+        guard head.target == nil else { throw DAVFileOriginalStageError.held }
+        var next = head
+        let intent = DAVFileOriginalTargetIntent(folder: folder, finalName: name)
+        next.target = intent
+        do {
+            // Reserve in the protected head before touching the destination.
+            try persist(next)
+            let reservation = DAVFileOriginalTargetReservation(intent: intent)
+            let witness = try await folder.writePrivateOriginalTarget(reservation, verified: receipt, requireCurrent: requireCurrent) { file in
+                let hash = try await self.readHash(bytes: receipt.bytes, requireCurrent: requireCurrent) { block in
+                    try file.write(contentsOf: block)
+                }
+                guard Self.hex(hash.finalize()) == receipt.sha256 else { throw DAVFileOriginalStageError.digestMismatch }
+            }
+            try await requireCurrent()
+            next.target?.file = witness
+            try persist(next)
+            return .prepared
+        } catch {
+            held = true
+            throw error
+        }
+    }
+
     private func digest(bytes: Int64, requireCurrent: () async throws -> Void) async throws -> String {
         let hash = try await readHash(bytes: bytes, requireCurrent: requireCurrent)
         return Self.hex(hash.finalize())
     }
 
-    private func readHash(bytes: Int64, requireCurrent: () async throws -> Void) async throws -> SHA256 {
+    private func readHash(bytes: Int64, requireCurrent: () async throws -> Void,
+                          receive: (Data) throws -> Void = { _ in }) async throws -> SHA256 {
         try requireCurrentHead()
         var hash = SHA256()
         var offset: Int64 = 0
@@ -324,6 +367,7 @@ internal final class DAVFileOriginalStage {
             }
             let block = try decrypt(ciphertext, field: field)
             guard block.count == count else { throw DAVFileOriginalStageError.corrupt }
+            try receive(block)
             hash.update(data: block)
             offset += Int64(count)
         }

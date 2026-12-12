@@ -510,6 +510,21 @@ public actor DAVAccountService {
         }
     }
 
+    func prepareFileDownloadTarget(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileOriginalPreparation {
+        try requireFileDownloadProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
+            _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+            return try await stage.prepareTarget(in: folder.local, name: original.name, requireCurrent: requireCurrent)
+        }
+    }
+
     private func requireFileDownloadProfile(_ profileDirectory: URL) throws {
         if let native = configurationStore as? DAVAccountFileStore,
            OpaqueUTF8Identity(native.file.deletingLastPathComponent().path) != OpaqueUTF8Identity(profileDirectory.standardizedFileURL.path) {
