@@ -1,5 +1,6 @@
 package io.gitlab.maik3531.magnolietabletbeta
 
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -14,6 +15,105 @@ class NativeDetachedCalendarFileFixtureTest {
         var failed = false
         try { action() } catch (_: IllegalStateException) { failed = true } catch (_: IllegalArgumentException) { failed = true }
         assertTrue("Oracle accepted $label", failed)
+    }
+
+    private fun nativeEnvelope(): JSONObject {
+        val book = JSONObject().put("version", 6)
+            .put("termine", JSONArray().put(JSONObject().put("id", "old-event")))
+            .put("aufgaben", JSONArray().put(JSONObject().put("id", "old-task")))
+            .put("jahrestage", JSONArray().put(JSONObject().put("id", "old-annual")))
+            .put("icsImportSources", JSONObject().put("old-source", JSONObject().put("version", 1)))
+            .put("kontakte", JSONArray().put(JSONObject().put("id", "retained-contact").put("name", "Änne")))
+            .put("notizen", JSONArray().put(JSONObject().put("id", "retained-note").put("title", "Unchanged")))
+            .put("customOrganizer", JSONObject().put("unknown", JSONArray().put(JSONObject().put("value", "retained"))))
+            .put("einstellungen", JSONObject().put("regional", JSONObject().put("language", "en").put("timeZone", "UTC"))
+                .put("sync", JSONObject().put("syncEpoch", "11111111-2222-4333-8444-555555555555")))
+            .put("syncEpoch", "11111111-2222-4333-8444-555555555555")
+            .put("syncMetadaten", JSONObject().put("syncEpoch", "11111111-2222-4333-8444-555555555555")
+                .put("future", JSONArray().put(9007199254740993L)))
+            .put("future", JSONObject().put("largeDouble", Math.scalb(1.0, 63)).put("explicitNull", JSONObject.NULL))
+        return JSONObject().put("format", 1).put("revision", "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee")
+            .put("enabled", false).put("customEnabled", false)
+            .put("alarms", JSONArray().put(JSONObject().put("id", "dormant-original-alarm")
+                .put("at", 1900000000000L).put("section", "kalender").put("title", "Retained").put("custom", false)))
+            .put("delivered", JSONObject().put("existing-receipt", 1900000000000L))
+            .put("data", book).put("futureEnvelope", JSONObject().put("nested", JSONArray().put("retained")))
+    }
+
+    @Test fun emptyNativeFixtureChangesOnlyFourBookFieldsAndDeepCopiesTheWholeEnvelope() {
+        val original = nativeEnvelope()
+        val originalText = VaultJson.encode(original, MAX_BYTES)
+        val empty = fixture.emptyCalendarEnvelope(original)
+        assertEquals(original.keys().asSequence().toSet(), empty.keys().asSequence().toSet())
+        val emptyBook = empty.getJSONObject("data")
+        val originalBook = original.getJSONObject("data")
+        val changedFields = setOf("termine", "aufgaben", "jahrestage", "icsImportSources")
+        for (group in listOf("termine", "aufgaben", "jahrestage")) {
+            assertEquals(0, emptyBook.getJSONArray(group).length())
+            assertEquals(1, originalBook.getJSONArray(group).length())
+        }
+        assertEquals(0, emptyBook.getJSONObject("icsImportSources").length())
+        assertEquals(1, originalBook.getJSONObject("icsImportSources").length())
+        for (field in original.keys()) if (field != "data")
+            assertEquals("Changed envelope field $field", BookRestore.canonical(original.get(field)), BookRestore.canonical(empty.get(field)))
+        for (field in originalBook.keys()) if (field !in changedFields)
+            assertEquals("Changed unrelated book field $field", BookRestore.canonical(originalBook.get(field)), BookRestore.canonical(emptyBook.get(field)))
+        assertEquals(9007199254740993L, emptyBook.getJSONObject("syncMetadaten").getJSONArray("future").get(0))
+        assertTrue(emptyBook.getJSONObject("future").get("largeDouble") is Double)
+        assertEquals(Math.scalb(1.0, 63), emptyBook.getJSONObject("future").getDouble("largeDouble"), 0.0)
+        assertTrue(emptyBook.getJSONObject("future").has("explicitNull"))
+        assertSame(JSONObject.NULL, emptyBook.getJSONObject("future").get("explicitNull"))
+        // A later consumer may mutate any nested fixture value. Neither the
+        // original recovery book nor dormant alarm/receipt objects may alias it.
+        emptyBook.getJSONArray("kontakte").getJSONObject(0).put("name", "Changed")
+        emptyBook.getJSONObject("customOrganizer").getJSONArray("unknown").getJSONObject(0).put("value", "Changed")
+        empty.getJSONArray("alarms").getJSONObject(0).put("title", "Changed")
+        empty.getJSONObject("delivered").put("existing-receipt", 0)
+        empty.getJSONObject("futureEnvelope").getJSONArray("nested").put(0, "Changed")
+        assertEquals("Fixture mutated the original recovery envelope", originalText, VaultJson.encode(original, MAX_BYTES))
+
+        val legacy = nativeEnvelope()
+        legacy.getJSONObject("data").remove("jahrestage")
+        legacy.getJSONObject("data").remove("icsImportSources")
+        val withEmptyOptionalCollections = fixture.emptyCalendarEnvelope(legacy).getJSONObject("data")
+        assertEquals(0, withEmptyOptionalCollections.getJSONArray("jahrestage").length())
+        assertEquals(0, withEmptyOptionalCollections.getJSONObject("icsImportSources").length())
+        assertFalse(legacy.getJSONObject("data").has("jahrestage"))
+        assertFalse(legacy.getJSONObject("data").has("icsImportSources"))
+    }
+
+    @Test fun nativeFixtureRejectsMissingAuthorityConsentAndMalformedOriginalBooks() {
+        fun invalid(label: String, mutate: (JSONObject) -> Unit) {
+            val original = nativeEnvelope()
+            mutate(original)
+            rejected(label) { fixture.emptyCalendarEnvelope(original) }
+        }
+        for (field in listOf("format", "revision", "enabled", "customEnabled", "alarms", "delivered", "data")) {
+            invalid("missing native $field") { it.remove(field) }
+        }
+        invalid("unknown envelope format") { it.put("format", 2) }
+        invalid("string envelope format") { it.put("format", "1") }
+        for (revision in listOf("", " ", 42, JSONObject.NULL)) {
+            invalid("invalid existing revision") { it.put("revision", revision) }
+        }
+        for (field in listOf("enabled", "customEnabled")) {
+            invalid("enabled $field") { it.put(field, true) }
+            invalid("coerced $field consent") { it.put(field, "false") }
+        }
+        invalid("malformed dormant alarms") { it.put("alarms", JSONObject()) }
+        invalid("malformed existing alarm receipts") { it.put("delivered", JSONArray()) }
+        invalid("wrong native book version") { it.getJSONObject("data").put("version", 5) }
+        invalid("coerced native book version") { it.getJSONObject("data").put("version", "6") }
+        for (group in listOf("termine", "aufgaben", "kontakte", "notizen")) {
+            invalid("missing original $group") { it.getJSONObject("data").remove(group) }
+            invalid("malformed original $group") { it.getJSONObject("data").put(group, JSONObject()) }
+            invalid("invalid original row in $group") { it.getJSONObject("data").getJSONArray(group).put("invalid-row") }
+        }
+        invalid("empty native settings") { it.getJSONObject("data").put("einstellungen", JSONObject()) }
+        invalid("malformed native anniversaries") { it.getJSONObject("data").put("jahrestage", JSONObject()) }
+        invalid("malformed source map") { it.getJSONObject("data").put("icsImportSources", JSONArray()) }
+        invalid("invalid Unicode in unrelated data") { it.getJSONObject("data").put("future", "\uD800") }
+        invalid("cycle in unrelated envelope") { it.put("futureEnvelope", it) }
     }
 
     @Test fun allMarkerOrdersAndIndependentAnnualControlDecodeWithFixedIdentityGoldens() {

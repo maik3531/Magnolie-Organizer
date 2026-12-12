@@ -13,7 +13,7 @@ import java.util.Locale
  * picker operation. Expectations below are fixed civil dates and identity bytes;
  * they are never obtained by decoding the file being checked.
  */
-internal class NativeDetachedCalendarFileFixture(token: String) {
+internal class NativeDetachedCalendarFileFixture(val token: String) {
     init { require(token.matches(Regex("[A-Za-z0-9-]{1,48}"))) }
 
     private data class Series(val uid: String, val marker: String, val reversed: Boolean, val number: Int)
@@ -29,6 +29,44 @@ internal class NativeDetachedCalendarFileFixture(token: String) {
     val annualUid = "native-947-$token-annual@example.test"
     val fileName = "native-947-$token.ics"
     val calendarName = "Synthetic issue 947 $token"
+
+    /** Test setup before any page/session exists; never a product restore or ICS import.
+     * Keep native revision, consent, alarm receipts and unrelated data unchanged.
+     * The normal cold launch/save subsequently derives alarms from this empty book.
+     */
+    fun emptyCalendarEnvelope(original: JSONObject): JSONObject {
+        val format = original.opt("format")
+        check((format is Int || format is Long) && (format as Number).toLong() == 1L) { "Invalid native fixture envelope format" }
+        check((original.opt("revision") as? String)?.isNotBlank() == true) { "Existing native fixture revision required" }
+        check(original.opt("enabled") == false && original.opt("customEnabled") == false) { "Native fixture requires disabled notification consent" }
+        check(original.opt("alarms") is JSONArray && original.opt("delivered") is JSONObject) { "Invalid native fixture alarm envelope" }
+        val book = original.opt("data") as? JSONObject ?: error("Missing native fixture book")
+        val version = book.opt("version")
+        check((version is Int || version is Long) && (version as Number).toLong() == 6L) { "Invalid native fixture book version" }
+        for (group in listOf("termine", "aufgaben", "kontakte", "notizen")) {
+            val rows = book.opt(group) as? JSONArray ?: error("Missing native fixture collection $group")
+            check((0 until rows.length()).all { rows.opt(it) is JSONObject }) { "Invalid native fixture collection $group" }
+        }
+        check(book.opt("einstellungen") is JSONObject && book.getJSONObject("einstellungen").length() > 0) { "Invalid native fixture settings" }
+        check(!book.has("jahrestage") || book.opt("jahrestage") is JSONArray) { "Invalid native fixture anniversaries" }
+        check(!book.has("icsImportSources") || book.opt("icsImportSources") is JSONObject) { "Invalid native fixture import sources" }
+        validateData(book)
+        // Validate depth, cycles, Unicode and the full envelope bound before
+        // copying. Do not stringify/parse: Android JSON can narrow large Doubles.
+        VaultJson.encode(original, MAX_BYTES)
+        fun copy(value: Any?): Any = when (value) {
+            null, JSONObject.NULL -> JSONObject.NULL
+            is JSONObject -> JSONObject().also { result -> for (key in value.keys()) result.put(key, copy(value.get(key))) }
+            is JSONArray -> JSONArray().also { result -> for (index in 0 until value.length()) result.put(copy(value.get(index))) }
+            else -> value
+        }
+        return (copy(original) as JSONObject).also { envelope ->
+            val empty = envelope.getJSONObject("data")
+            for (group in listOf("termine", "aufgaben", "jahrestage")) empty.put(group, JSONArray())
+            empty.put("icsImportSources", JSONObject())
+        }
+    }
+
     private val note = "Ausnahme für Änne – synthetischer Test"
     private val roles = listOf("master", "moved", "cancelled")
 
@@ -178,7 +216,7 @@ internal class NativeDetachedCalendarFileFixture(token: String) {
     }
 
     fun assertBook(book: JSONObject, annualPresent: Boolean, expectedIds: Map<String, String>? = null): JSONObject {
-        // The native runner restores its observed empty-calendar baseline before
+        // The native runner establishes its observed empty-calendar baseline before
         // every import. Extra rows with entirely corrupted identities must fail,
         // rather than disappearing from the fixture-owned subset below.
         check(records(book, "termine").size == appointmentCount && records(book, "aufgaben").isEmpty() &&

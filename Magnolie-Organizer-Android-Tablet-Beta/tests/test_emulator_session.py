@@ -418,7 +418,7 @@ class LifecycleTest(unittest.TestCase):
         token = 'a' * 32
         def proof(owner,state,args,timeout):
             stage=args[args.index('stage')+1]
-            if stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+            if stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
                 self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
                 return self.native_receipt(stage, token)
             self.assertEqual(len(args), 9)
@@ -426,7 +426,7 @@ class LifecycleTest(unittest.TestCase):
         with patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
             for stage in session.STAGES: session.run_test(session.Owner(),{'fileRunToken':token},stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
-                         ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-watermarks','domains','timezone-interop',
+                         ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
                           'calendar-occurrence-save','calendar-occurrence-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month'])
@@ -555,7 +555,7 @@ class LifecycleTest(unittest.TestCase):
             self.assertTrue(all(call[1] == 120 for call in calls))
 
     def test_other_apis_and_suites_do_not_use_android14_file_boot_commands(self):
-        for api, stages in ((26, ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat']),
+        for api, stages in ((26, ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport']),
                             (35, ['calendar-files']), (34, ['basics']), (34, ['domains'])):
             actions = []
             with self.subTest(api=api, stages=stages), self.files_suite_session(
@@ -721,18 +721,19 @@ class LifecycleTest(unittest.TestCase):
         proof.update(changes)
         return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
 
-    def test_files_suite_runs_three_cold_stages_with_bound_native_receipts(self):
+    def test_files_suite_runs_four_cold_stages_with_bound_native_receipts(self):
         with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold):
             self.assertEqual(session.run_session(owner, opts), 0)
-            expected = ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat']
+            expected = ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport']
             token = owner.state['fileRunToken']
             self.assertRegex(token, r'^[0-9a-f]{32}$')
-            self.assertEqual(calls, [(expected[0], 120, None), (expected[1], 120, token), (expected[2], 120, token)])
+            self.assertEqual(calls, [(expected[0], 120, None), (expected[1], 120, token),
+                                     (expected[2], 120, token), (expected[3], 120, token)])
             self.assertEqual([call.args[2] for call in cold.call_args_list], expected)
             self.assertEqual([event['test'] for event in owner.state['events']
                               if event['phase'] == 'test-passed'], expected)
             self.assertEqual([event.get('fileRunToken') for event in owner.state['events']
-                              if event['phase'] == 'test-passed'], [None, token, token])
+                              if event['phase'] == 'test-passed'], [None, token, token, token])
             self.assertEqual(json.loads(opts.state.read_text())['fileRunToken'], token)
             self.assertEqual(owner.state['runtimeSeconds'], 600)
 
@@ -749,7 +750,7 @@ class LifecycleTest(unittest.TestCase):
             ('other run token', lambda stage, token: self.native_receipt(stage, token,
                 fileRunToken=('f' if token[0] != 'f' else 'e') + token[1:])),
         ]
-        for failed_stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+        for failed_stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
             for label, rejected_receipt in rejected:
                 with self.subTest(stage=failed_stage, result=label), self.files_suite_session(
                         lambda stage, token: rejected_receipt(stage, token) if stage == failed_stage else self.native_receipt(stage, token)
@@ -770,8 +771,8 @@ class LifecycleTest(unittest.TestCase):
             self.assertEqual(calls, [('calendar-files', 120, None)])
             self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
 
-    def test_files_suite_either_detached_timeout_stops_before_following_stage(self):
-        for failed_stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+    def test_files_suite_each_detached_timeout_stops_before_following_stage(self):
+        for failed_stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
             failure = session.Deadline('detached file stage timeout')
             failure.output = 'INSTRUMENTATION_STATUS: stream=START '+failed_stage+'\n'
             with self.subTest(stage=failed_stage), self.files_suite_session(
@@ -798,7 +799,7 @@ class LifecycleTest(unittest.TestCase):
                     opts.state.write_text(json.dumps(prepared))
                     self.assertEqual(session.run_session(owner, opts), 0)
                     tokens.append(owner.state['fileRunToken'])
-                    self.assertEqual([call[2] for call in calls], [None, tokens[-1], tokens[-1]])
+                    self.assertEqual([call[2] for call in calls], [None, tokens[-1], tokens[-1], tokens[-1]])
             self.assertEqual([call.args for call in generated.call_args_list], [(16,), (16,)])
         self.assertEqual(len(set(tokens)), 2)
         self.assertNotIn('0' * 32, tokens)
@@ -815,7 +816,7 @@ class LifecycleTest(unittest.TestCase):
     def test_detached_stages_reject_missing_or_invalid_tokens_before_side_effects(self):
         invalid_states = [{}, *({'fileRunToken': value} for value in (
             None, '', 'a' * 31, 'a' * 33, 'A' * 32, 'g' * 32, 'a' * 32 + '\n', 123, [], {}))]
-        for stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+        for stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
             for state in invalid_states:
                 with self.subTest(stage=stage, state=state):
                     owner = session.Owner()
@@ -841,20 +842,23 @@ class LifecycleTest(unittest.TestCase):
                 record.assert_not_called()
                 self.assertEqual(calls, [])
 
-    def test_isolated_repeat_uses_new_token_and_preserves_predecessor_failure(self):
-        with self.files_suite_session(
-                lambda stage, token: self.native_receipt(stage, token, passed=False, reason='Predecessor receipt missing')
-                ) as (owner, opts, calls, cold):
-            opts.test = ['calendar-detached-files-repeat']
-            owner.state['fileRunToken'] = '0' * 32
-            with self.assertRaisesRegex(RuntimeError, 'did not report success'):
-                session.run_session(owner, opts)
-            token = owner.state['fileRunToken']
-            self.assertRegex(token, r'^[0-9a-f]{32}$')
-            self.assertNotEqual(token, '0' * 32)
-            self.assertEqual(calls, [('calendar-detached-files-repeat', 120, token)])
-            self.assertEqual([call.args[2] for call in cold.call_args_list], ['calendar-detached-files-repeat'])
-            self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
+    def test_isolated_file_followup_uses_new_token_and_preserves_predecessor_failure(self):
+        for stage in ('calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
+            with self.subTest(stage=stage), self.files_suite_session(
+                    lambda stage, token: self.native_receipt(stage, token, passed=False, reason='Predecessor receipt missing')
+                    ) as (owner, opts, calls, cold):
+                opts.test = [stage]
+                owner.state['fileRunToken'] = '0' * 32
+                with self.assertRaisesRegex(RuntimeError, 'did not report success'):
+                    session.run_session(owner, opts)
+                token = owner.state['fileRunToken']
+                self.assertRegex(token, r'^[0-9a-f]{32}$')
+                self.assertNotEqual(token, '0' * 32)
+                self.assertEqual(calls, [(stage, 120, token)])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], [stage])
+                self.assertEqual([event['checkpoint'] for event in owner.state['events']
+                                  if event['phase'] == 'file-boot-ready'], ['before-unlock', 'before-native-tests'])
+                self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
 
     def test_timeout_preserves_partial_tempfile_output_and_original_exception(self):
         for failure in (session.Deadline('original deadline'), session.Stopped('original stop')):
@@ -948,7 +952,7 @@ class LifecycleTest(unittest.TestCase):
         private = '11-08 12:00:00.001 111 222 I TabletNativeTest: PRIVATE_RECORD synthetic private text'
         self.assertEqual(native.technical_failure_log(receipt+'\n'+private), receipt)
         self.assertEqual(native.technical_failure_log(receipt.replace('TabletNativeTest', 'OtherApp')), '')
-        for stage in ('calendar-detached-files', 'calendar-detached-files-repeat'):
+        for stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
             detached_start = '11-08 12:00:00.002 111 222 I TabletNativeTest: START '+stage
             self.assertEqual(native.technical_failure_log(detached_start+'\n'+private), detached_start)
         self.assertLessEqual(len(native.technical_failure_log((receipt+'\n')*500)), 16000)

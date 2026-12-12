@@ -16,8 +16,8 @@ Prüfnachweis und sind keine Android-Dateiabnahme.
 ## Nativer Vertrag
 
 Die bestehende `files`-Suite führt nacheinander `calendar-files`,
-`calendar-detached-files` und `calendar-detached-files-repeat` aus. Die beiden
-neuen Stufen benutzen unveränderte produktive
+`calendar-detached-files`, `calendar-detached-files-repeat` und
+`calendar-detached-files-reimport` aus. Die drei neuen Stufen benutzen unveränderte produktive
 `ACTION_OPEN_DOCUMENT`-/`ACTION_CREATE_DOCUMENT`-Wege, Android DocumentsUI und
 den separat installierten synthetischen `DocumentsProvider`. Der Produktcode
 liest/schreibt dabei echte `content://`-Streams. Fixture-Anlage und unabhängiges
@@ -40,19 +40,40 @@ Paare bleiben in jeder exportierten Datei erhalten. Lokale Buch-IDs dürfen bei
 einem frischen Import neu entstehen, müssen aber innerhalb desselben Buchs
 eindeutig sein und durch Export sowie erneutes Laden unverändert bleiben.
 
-Vor jedem Wiederimport wird über den tatsächlichen JSON-Dateipicker eine
-leere synthetische Kalenderbaseline wiederhergestellt. Damit können vorhandene
-Datensätze einen verlorenen Export nicht verdecken. Eine neue Seitengeneration,
-native Bereitschaft und Save-ACK müssen eintreten. Der Restore erzeugt bewusst
-neue, an drei Stellen konsistente Sync-Epochen und setzt den additiven,
-löschungsfreien Erstabgleich. Diese erlaubte Änderung wird ausdrücklich geprüft.
-Die fachlichen Daten und regionalen Einstellungen müssen mit der Baseline
-übereinstimmen. Das ursprüngliche synthetische Testbuch wird am Ende hinsichtlich
-seiner Datensätze wiederhergestellt; eine bytegleiche Sync-Autorität wird nicht
-behauptet.
+Vor jedem der drei kalten Appstarts richtet ausschließlich die Instrumentierung
+eine leere synthetische Kalenderfixture ein. Sie sichert zuerst den vorhandenen
+nativen Buch-Envelope, verlangt bereits ausgeschaltete Erinnerungsfreigaben und
+leert in einer tiefen Kopie nur Termine, Aufgaben, Jahrestage und Importquellen.
+Der bestehende native `Vault.write`-Pfad schreibt diese Fixture atomar; ein
+vollständiges Rücklesen muss exakt passen. Kein erwarteter Importdatensatz wird
+vorbefüllt. Nach dem normalen Appstart mit echtem Save-ACK müssen Live- und
+Vault-Buch übereinstimmen, alle vier Kalenderbereiche leer und die übrigen
+Sammlungen sowie regionalen Einstellungen erhalten sein. Erst danach beginnt
+der tatsächliche ICS-Import. So können vorhandene Datensätze einen verlorenen
+Export nicht verdecken. Fixtureeinrichtung und Appstart bleiben vollständig
+innerhalb derselben 120-Sekunden-Stufengrenze.
 
-Zwei vollständige Export-/Wiederimportrunden in getrennten, jeweils kalt
-gestarteten Stufen prüfen:
+Die abschließende Wiederherstellung des ursprünglichen synthetischen Testbuchs
+verwendet in jeder Stufe weiterhin den echten JSON-Dateipicker. Eine neue
+Seitengeneration, native Bereitschaft und Save-ACK müssen eintreten. Dieser
+Restore erzeugt bewusst neue, an drei Stellen konsistente Sync-Epochen und
+setzt den additiven, löschungsfreien Erstabgleich. Diese erlaubte Änderung wird
+ausdrücklich geprüft. Die ursprünglichen fachlichen Daten und regionalen
+Einstellungen müssen wiederhergestellt werden; eine bytegleiche Sync-Autorität
+wird nicht behauptet.
+
+Zwei vollständige Export-/Wiederimportrunden sind auf drei jeweils kalt
+gestartete Stufen verteilt:
+
+| Stufe | Tatsächliche Dateioperationen |
+| --- | --- |
+| `calendar-detached-files` | Originalfixture importieren, ersten Export schreiben und unabhängig prüfen |
+| `calendar-detached-files-repeat` | tatsächlichen ersten Export importieren, zweiten Export schreiben und prüfen |
+| `calendar-detached-files-reimport` | tatsächlichen zweiten Export importieren, Buch erneut laden und IDs vergleichen |
+
+Die Kette enthält drei echte ICS-Importe und zwei echte ICS-Exporte. Die vorher
+zusätzlich wiederholte Einlesung des ersten Exports entfällt; beide vollständigen
+Export-/Wiederimportübergänge bleiben Pflicht. Alle drei Stufen prüfen:
 
 - die exakten Mengen 18 Termine, keine Aufgaben und zunächst einen Jahrestag;
 - nach dem ausdrücklich gewählten Termine-Export keine mitexportierte Jahreskontrolle;
@@ -67,21 +88,23 @@ gestarteten Stufen prüfen:
 
 Der Wire-Prüfer entfaltet und untersucht die tatsächlichen Dateien unabhängig
 von `ICalendarImport` und `ICalendarExport`. Der Produktdecoder wird zusätzlich
-auf den exportierten Bytes ausgeführt. Vier reguläre JVM-Tests prüfen die
-Fixture, zwei temporäre Dateirunden und das Zurückweisen von elf beschädigten
+auf den exportierten Bytes ausgeführt. Reguläre JVM-Tests prüfen die
+Fixtureeinrichtung, zwei temporäre Dateirunden und das Zurückweisen von elf beschädigten
 Wire-Varianten sowie sechs beschädigten Buchvarianten. Diese Hosttests sind
 keine nativen SAF-Belege.
 
-Die Wiederholungsstufe liest ausschließlich den tatsächlich zurückgelesenen
-ersten Export. Vor Appstart oder Provideränderung verlangt sie den erfolgreichen
-Stufenbeleg, das vollständig bereinigte erste Receipt und passende tatsächliche
-Dateibytes. Beide Belege sind an denselben Projektionshash und eine neue,
-32-stellige Laufkennung des Sitzungsbesitzers gebunden. Dateiname, Länge,
-SHA-256, Mengen und feste Instanz-UIDs werden strikt geprüft; der unabhängige
-Wire-Prüfer läuft erneut auf den aktuellen Bytes. Nach Anlage der Testdatei
-muss der Provider genau dieselben Bytes zurückgeben. Fünf zusätzliche
-JVM-Testgruppen prüfen erfolgreiche und abgewiesene Übergaben. Eine isolierte
-Wiederholungsstufe darf keinen alten Beleg aus einem anderen Lauf übernehmen.
+Jede Folgestufe liest ausschließlich die tatsächlich zurückgelesenen
+Vorgängerexporte. Vor Appstart, Vault- oder Provideränderung verlangt sie die
+gesamte erfolgreiche Vorgängerkette: generische Stufenbelege, vollständig
+bereinigte Receipts und passende tatsächliche Dateibytes. Die Receipts verwenden
+Schema 2 mit eindeutigem Phasenindex. Beide exportierenden Vorgängerphasen
+müssen an denselben Projektionshash, dieselbe neue 32-stellige Sitzungskennung
+und denselben Fixturetoken gebunden sein. Dateiname, Länge, SHA-256, Mengen und
+feste Instanz-UIDs werden strikt geprüft; der unabhängige Wire-Prüfer läuft
+nochmals auf jedem aktuellen Vorgängerexport. Nach Anlage der Testdatei muss
+der Provider genau dieselben Bytes zurückgeben. Die Checkpoint-JVM-Tests prüfen
+erfolgreiche und abgewiesene Übergaben für beide exportierenden Phasen. Eine
+isolierte Folgestufe darf keinen alten Beleg aus einem anderen Lauf übernehmen.
 
 ## Ausführung und Belege
 
@@ -106,8 +129,9 @@ ANR-Titel mit passendem Paketnamen genügt nicht. Beide Barrieren verwenden
 ausschließlich die Restzeit derselben beim Emulatorstart gebildeten
 180-Sekunden-Frist. Die Organizer-App wird dabei nicht vorgewärmt; die
 120-Sekunden-Stufengrenze bleibt vollständig erhalten. API26 und andere Suites
-behalten ihren bisherigen Ablauf. Der neue native Nachweis dieser strengeren
-Vorbereitung steht noch aus. Neun neue Hosttests der Bootbarriere prüfen
+behalten ihren bisherigen Ablauf. Beide Barrieren sind im Lauf 48966201545
+auf `365e91870e5d96075b6d2a2930a5b4bf2df581c9` nativ bestanden; die Restbudgets
+bestätigen dieselbe ursprüngliche Bootdeadline. Neun neue Hosttests der Bootbarriere prüfen
 Erfolgsmarker, HOME-Komponenten, gültigen beziehungsweise unzulässigen Fokus,
 die Reihenfolge beider Barrieren und das unverändert gemeinsame Restbudget.
 
@@ -122,7 +146,9 @@ Der Lauf sichert neben den bisherigen Build-/Quell-/APK-Nachweisen:
 - `calendar-detached-files-receipt.json`: eingelesene Dateien, SHA-256,
   Datensatzmengen, Instanzkennungen, unabhängige Wire-Prüfung und Cleanup;
 - `calendar-detached-files-repeat.json` und entsprechendes `-receipt.json`:
-  zweite Dateigeneration mit geprüfter Übergabe aus der ersten Stufe;
+  zweite Dateigeneration mit geprüftem Wiederimport aus der ersten Stufe;
+- `calendar-detached-files-reimport.json` und entsprechendes `-receipt.json`:
+  abschließender zweiter Wiederimport mit Reload und vollständiger Bereinigung;
 - die synthetische Eingabe und beide tatsächlich zurückgelesenen ICS-Exporte;
 - die bestehenden Laufzeit-/Prozess-/Fehlerprotokolle der nativen Sitzung.
 
@@ -154,6 +180,19 @@ Prüfdauer fehlte beim äußeren 120-Sekunden-Abbruch die finale Stufenquittung.
 GMS-ANRs und starke CPU-Drosselung sind in den Originalbelegen dokumentiert.
 Die neuen Detached-Stufen wurden in beiden Versuchen noch nicht erreicht.
 
+Der folgende [Lauf 48966201545](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48966201545)
+auf `365e91870e5d96075b6d2a2930a5b4bf2df581c9` bestand erneut 443 JVM-Tests,
+beide APK-Gates, beide neuen Bootbarrieren und die gesamte ältere Dateistufe
+(88.105 ms native Methodenzeit, 91,977 Sekunden Hostdauer). Die erste
+Detached-Phase importierte alle sechs Varianten und schrieb bereits einen
+vollständig geprüften echten Export: 7.271 Bytes, 18 VEVENTs, sechs Serien,
+zwölf RECURRENCE-IDs und zwölf EXDATEs. Die äußere Deadline trat während der
+anschließenden zweiten JSON-Baseline-Wiederherstellung ein. Receipt blieb
+`completed=false`; Wiederimport und fachliche Bereinigung sind nicht belegt.
+Kein ANR oder FATAL wurde im gesicherten Logcat gefunden. Dieser Befund begründet
+die jetzige Aufteilung in drei Phasen und die vor dem kalten Appstart gesetzte
+leere Fixture. Die neue Fassung wartet noch auf ihren vollständigen nativen Lauf.
+
 Dies ist eine gezielte Prüfung mit einem synthetischen Android-Dateianbieter.
 Eine erfolgreiche Debug-Emulatorprüfung gibt keine signierte Produktions-APK frei
 und ersetzt keine Abnahme weiterer physischer Geräte oder externer Dateianbieter.
@@ -176,8 +215,9 @@ vollständige unveränderte Live-/Live- und Vault-/Vault-Vergleiche. Beide
 Exportbeobachter sind bereits vor dem Aufruf aktiv; ein schneller Abschluss
 kann dadurch nicht zwischen Aufruf und Beobachterregistrierung verloren gehen.
 
-Die Zusammenführung ist gegen `9808dffc70c534205bcf833732e82b7cedb797ce`
-vorbereitet. Die zwischenzeitlichen Änderungen an Mac-Archiven (#785), WebDAV
+Die letzte vorbereitete Zusammenführung ist gegen
+`96dbe373b3b8626581a44ec3187588118e222bdc` geprüft. Die neue Dreiphasen-Fassung
+wird nach ihrem nativen Nachweis erneut gegen den dann aktuellen Main geprüft. Die zwischenzeitlichen Änderungen an Mac-Archiven (#785), WebDAV
 (#973), Regionalantworten (#258) und Dateibuchübergaben (#1052/#1056) bleiben erhalten. Nur die beiden Ergänzungen
 am Anfang von `ARBEITSSTAND.md` benötigen eine gemeinsame Dokumentfassung.
 Vor der endgültigen Übernahme werden die 24 Produkt- und Testdateien gegen

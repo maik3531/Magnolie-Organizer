@@ -3,29 +3,34 @@
 ## Tablet – native ICS-Dateiprüfung für abgetrennte Jahrestage (#947)
 
 Auf Basis `1e015f5cb9d02a2902d8873c2d406e9e813ad2e9` ist der bereits geprüfte
-kumulative #947-Patch unverändert anwendbar. Der Arbeitszweig
-`work/issue-947-native-saf-files` ergänzt die bestehende native Dateisuite um
-`calendar-detached-files` und `calendar-detached-files-repeat`: echte Android-Dateiauswahl, verschlüsseltes
-Buchrücklesen und zwei Export-/Wiederimportrunden nach jeweils bestätigtem
-Restore einer leeren synthetischen Kalenderbaseline. Alle sechs Marker-/
-Reihenfolgevarianten, feste Instanz-UIDs und ein unabhängiger Jahrestag werden
-geprüft. Ein unabhängiger Prüfer kontrolliert die tatsächlichen ICS-Bytes.
-Neue Restore-Epochen werden ausdrücklich erwartet; fachliche Datensätze bleiben
-vergleichbar. 77 Hosttests der Sitzungssteuerung und 24 Quellprüfungen bestehen.
-Lauf 48960152853 auf `568b00f7` bestand 438 JVM-Tests, APK-Gates, die bestehende
-Dateistufe sowie alle fachlichen Detached-Prüfungen; erst die abschließende
-Bereinigung überschritt das gemeinsame 120-Sekunden-Limit. Deshalb erhält
-jetzt jede Dateirunde eine eigene begrenzte Stufe. Die zweite übernimmt die
-tatsächlichen Exportbytes der ersten nur nach vollständigem, quell- und
-laufgebundenem Erfolgsbeleg. Zeitgrenzen und Ressourcen bleiben unverändert.
-Auf `b73c2a2c` bestehen inzwischen 443 reguläre JVM-Tests und beide APK-Gates.
-Lauf 48962083385 erreichte die neuen Phasen wegen belegter Emulator-
-Startstörungen noch nicht: Versuch 1 Launcher-ANR, Versuch 2 äußere Deadline
-vor finalem Beleg trotz vier fachlicher PASS der älteren Dateistufe.
-Der Runner erhält deshalb für die aktuelle API34-Dateisuite eine echte
-Broadcast-/Eingabefokus-Vorprüfung vor Tasteneingabe und nach Installation,
-innerhalb derselben ursprünglichen 180-Sekunden-Startfrist. Kein App-Warmstart,
-keine erweiterten Budgets. Der native Gesamtnachweis steht weiterhin aus.
+kumulative #947-Patch unverändert anwendbar. Arbeitszweig:
+`work/issue-947-native-saf-files`. Die Erweiterung prüft sechs Marker-/
+Reihenfolgevarianten, feste Instanz-UIDs, eine unabhängige Jahreskontrolle und
+die tatsächlichen ICS-Bytes über Android-Dateiauswahl und nativen Buchreadback.
+
+Lauf [48966201545](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48966201545)
+auf `365e91870e5d96075b6d2a2930a5b4bf2df581c9` besteht 443 JVM-Tests,
+APK-Bau und Paketgate, beide Broadcast-/HOME-Fokus-Bootbarrieren sowie die
+vollständige bestehende `calendar-files`-Stufe. Die Bootbarrieren teilen sich
+nachweislich dieselbe ursprüngliche 180-Sekunden-Frist. Auch sechs native
+Detached-Importvarianten und der erste echte Export (18 Events, zwölf
+Instanzen, zwölf EXDATEs) sind belegt. Der anschließende zweite JSON-
+Baselinerestore erreicht aber die äußere 120-Sekunden-Grenze; Receipt bleibt
+unvollständig. Dieser Lauf ist keine native Gesamtabnahme.
+
+Die Dateiübergänge sind deshalb jetzt auf drei neue kalte Stufen verteilt:
+`calendar-detached-files` importiert die Fixture und exportiert EX1,
+`calendar-detached-files-repeat` importiert ausschließlich EX1 und exportiert
+EX2, `calendar-detached-files-reimport` importiert ausschließlich EX2 und prüft
+das erneut geladene Buch. Vor jedem Appstart wird nur die leere Kalenderfixture
+über den bestehenden nativen Vault-Pfad eingerichtet und anschließend mit
+Live-/Vault-Readback geprüft. Alle echten ICS-Picker, Streams und Save-ACKs
+bleiben Pflicht. Jede Stufe stellt am Ende das Original über echten JSON-SAF-
+Restore mit neuer Syncautorität wieder her und löscht ihre Testdateien.
+Schema-2-Checkpoints binden die gesamte tatsächliche Dateikette an denselben
+Quellstand und frischen Lauftoken. 77 Runner- und 24 Quelltests der vierstufigen
+Suite bestehen. Zeit- und Ressourcengrenzen bleiben unverändert; vollständige
+JVM-/native Abnahme der neuen Dreiphasenfassung steht noch aus.
 Prüfvertrag und Wiedereinstieg: [native Dateiprüfung #947](contracts/android-tablet-ics-native-947.md).
 
 ## macOS – Auftragswahl beim WebDAV-Upload (#973)

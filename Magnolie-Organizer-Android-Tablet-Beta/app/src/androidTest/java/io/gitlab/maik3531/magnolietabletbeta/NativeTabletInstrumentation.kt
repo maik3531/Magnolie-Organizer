@@ -89,8 +89,9 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "navigation" -> {launch(); navigation()}
                 "saf" -> saf()
                 "calendar-files" -> calendarFiles()
-                "calendar-detached-files" -> calendarDetachedFiles(round = 1)
-                "calendar-detached-files-repeat" -> calendarDetachedFiles(round = 2)
+                "calendar-detached-files" -> calendarDetachedFiles(phase = 1)
+                "calendar-detached-files-repeat" -> calendarDetachedFiles(phase = 2)
+                "calendar-detached-files-reimport" -> calendarDetachedFiles(phase = 3)
                 "calendar-watermarks" -> calendarWatermarks()
                 "calendar-occurrence-save" -> calendarOccurrence(reopen = false)
                 "calendar-occurrence-reopen" -> calendarOccurrence(reopen = true)
@@ -130,7 +131,7 @@ class NativeTabletInstrumentation : Instrumentation() {
             .put("sourceHash",JSONObject(targetContext.assets.open("projection.json").bufferedReader().readText()).getString("sourceHash"))
             .put("webview",androidx.webkit.WebViewCompat.getCurrentWebViewPackage(targetContext)?.versionName).put("startup",startupState ?: JSONObject.NULL)
             .put("error",error?.stackTraceToString() ?: JSONObject.NULL)
-        if (stage in listOf("calendar-detached-files", "calendar-detached-files-repeat")) {
+        if (stage in listOf("calendar-detached-files", "calendar-detached-files-repeat", "calendar-detached-files-reimport")) {
             proof.put("fileRunToken", options.getString("fileRunToken") ?: JSONObject.NULL)
         }
         File(out,"$stage.json").writeText(proof.toString(2))
@@ -1512,58 +1513,70 @@ class NativeTabletInstrumentation : Instrumentation() {
         pass("real ICS ACTION_CREATE_DOCUMENT bytes parse after native completion without a password",JSONObject().put("exportedBytes",bytes.size).put("rawRecurrence",true).put("rawAlarm",true).put("elapsedMs",SystemClock.elapsedRealtime()-started))
     }
     /** Refs #947: the actual picker, native streams, shared merge and durable book.
-     * Restore a separate empty calendar before each reimport so additive merging
-     * cannot hide a missing exported master, exception or field behind old data. */
-    private fun calendarDetachedFiles(round: Int) {
+     * Before each cold start prepare only an empty calendar fixture. No imported
+     * record is seeded; all records must arrive through the real ICS picker. */
+    private fun calendarDetachedFiles(phase: Int) {
         val started = SystemClock.elapsedRealtime()
-        check(round in 1..2) { "Unknown detached calendar file phase" }
+        check(phase in 1..3) { "Unknown detached calendar file phase" }
         val runToken = options.getString("fileRunToken") ?: error("Missing native file run token")
         check(runToken.matches(Regex("[0-9a-f]{32}"))) { "Invalid native file run token" }
         val projectionSourceHash = JSONObject(targetContext.assets.open("projection.json")
             .bufferedReader().use { it.readText() }).getString("sourceHash")
         check(projectionSourceHash.matches(Regex("[0-9a-f]{64}"))) { "Invalid packaged projection source" }
+        fun stageName(number: Int) = when (number) {
+            1 -> "calendar-detached-files"
+            2 -> "calendar-detached-files-repeat"
+            3 -> "calendar-detached-files-reimport"
+            else -> error("Unknown detached calendar stage")
+        }
         fun boundedEvidence(name: String, limit: Int): ByteArray {
             val file = File(out, name)
             check(file.isFile && file.length() in 1L..limit.toLong()) { "Missing or oversized predecessor evidence: $name" }
             return file.readBytes().also { check(it.size in 1..limit) { "Predecessor evidence size changed: $name" } }
         }
-        // Validate the completed predecessor and its actual exported bytes before
-        // launching the app, changing its book, or seeding provider documents.
-        val predecessorReceipt = if (round == 2) JSONObject(boundedEvidence(
-            "calendar-detached-files-receipt.json", 524288).toString(Charsets.UTF_8)) else null
-        val predecessor = predecessorReceipt?.let {
-            NativeDetachedCalendarCheckpoint(it, JSONObject(boundedEvidence(
-                "calendar-detached-files.json", 524288).toString(Charsets.UTF_8)), projectionSourceHash, runToken)
+        // Validate the entire completed file chain before app launch, native
+        // fixture setup or any provider mutation. Never reconstruct an export.
+        var checkpointChain: NativeDetachedCalendarCheckpoint? = null
+        for (previousPhase in 1 until phase) {
+            val previousName = stageName(previousPhase)
+            val checkpoint = NativeDetachedCalendarCheckpoint(
+                JSONObject(boundedEvidence("$previousName-receipt.json", 524288).toString(Charsets.UTF_8)),
+                JSONObject(boundedEvidence("$previousName.json", 524288).toString(Charsets.UTF_8)),
+                projectionSourceHash, runToken, previousPhase, checkpointChain)
+            checkpoint.verifyBytes(boundedEvidence(checkpoint.fileName, 749999))
+            checkpointChain = checkpoint
         }
-        val token = predecessorReceipt?.getString("token") ?: java.util.UUID.randomUUID().toString().take(8)
+        val predecessor = checkpointChain
+        val token = predecessor?.fixture?.token ?: java.util.UUID.randomUUID().toString().take(8)
         val fixture = predecessor?.fixture ?: NativeDetachedCalendarFileFixture(token)
         val inputName = predecessor?.fileName ?: fixture.fileName
         val inputBytes = if (predecessor != null) boundedEvidence(inputName, 749999).also {
             predecessor.verifyBytes(it)
         } else fixture.source.toByteArray(Charsets.UTF_8)
         val inputText = Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(inputBytes)).toString()
-        launch(); saved()
-        val original = data()
+        // files begins with calendar-files, so an existing synthetic book must
+        // already be present. Snapshot it before the first fixture mutation.
+        val originalEnvelope = vault().read() ?: error("Detached file stages require the preceding synthetic calendar book")
+        val original = BookRestore.copy(originalEnvelope.getJSONObject("data"))
+        val baselineEnvelope = fixture.emptyCalendarEnvelope(originalEnvelope)
+        val baseline = baselineEnvelope.getJSONObject("data")
         val originalName = "947-$token-original.json"
-        val baselineName = "947-$token-baseline.json"
-        val baseline = JSONObject(original.toString()).apply {
-            for (group in listOf("termine", "aufgaben", "jahrestage")) put(group, JSONArray())
-            put("icsImportSources", JSONObject())
-        }
-        val names = mutableListOf(originalName, baselineName, inputName)
+        val names = mutableListOf(originalName, inputName)
         val rounds = JSONArray()
-        val receiptName = if (round == 1) "calendar-detached-files-receipt.json" else "calendar-detached-files-repeat-receipt.json"
-        val receipt = JSONObject().put("issue", 947).put("variants", 6).put("round", round).put("token", token)
+        val receiptName = stageName(phase) + "-receipt.json"
+        val receipt = JSONObject().put("issue", 947).put("schemaVersion", 2).put("variants", 6)
+            .put("phase", phase).put("token", token)
             .put("projectionSourceHash", projectionSourceHash).put("fileRunToken", runToken)
             .put("sourceSHA256", fixture.sourceSHA256).put("rounds", rounds)
+            .put("baselineSetup", "native-fixture-before-cold-launch")
             .put("transport", "DocumentsUI/ContentResolver").put("completed", false)
-        if (predecessor != null) receipt.put("predecessor", JSONObject().put("stage", "calendar-detached-files")
+        if (predecessor != null) receipt.put("predecessor", JSONObject().put("stage", stageName(phase - 1))
             .put("file", inputName).put("verifiedWire", predecessor.verifyBytes(inputBytes)))
         fun evidence() { File(out, receiptName).writeText(receipt.toString(2)) }
         fun hash(bytes: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { "%02x".format(java.util.Locale.ROOT, it.toInt() and 255) }
-        fun savedBook(): JSONObject {
-            saved()
+        fun savedBook(ensureSaved: Boolean = true): JSONObject {
+            if (ensureSaved) saved()
             val renderer = data()
             val persisted = vault().read()!!.getJSONObject("data")
             check(calendarComparable(persisted) == calendarComparable(SavedBookEpochExpectation.nativeBook(renderer, persisted))) {
@@ -1677,31 +1690,48 @@ class NativeTabletInstrumentation : Instrumentation() {
             evidence()
             return bytes
         }
-        seedDocument(originalName, original.toString())
-        seedDocument(baselineName, baseline.toString())
-        seedDocument(inputName, inputText)
-        check(documentControl(inputName).contentEquals(inputBytes)) { "Synthetic provider changed the actual incoming file bytes" }
-        if (round == 1) File(out, inputName).writeBytes(inputBytes)
         var failure: Throwable? = null
         try {
-            restore(baselineName, baseline)
-            var imported = importCalendar(inputName, inputBytes, annualPresent = round == 1)
-            pass(if (round == 1) "six detached anniversary variants and an independent annual control reach the native saved book"
-                else "actual previous-round export reaches a fresh native saved book in the same file run",
-                JSONObject().put("variants", 6).put("appointments", 18).put("anniversaries", if (round == 1) 1 else 0)
-                    .put("file", inputName).put("sourceSHA256", hash(inputBytes)))
-            val name = "947-$token-round-$round.ics"
-            val exported = exportCalendar(name, imported, annualPresent = round == 1)
-            restore(baselineName, baseline)
-            imported = importCalendar(name, exported, annualPresent = false)
-            pass("detached calendar SAF export and fresh-book reimport round $round", JSONObject()
-                .put("appointments", 18).put("wireBytes", exported.size).put("sourceSHA256", hash(exported)))
-            if (round == 2) {
-                val beforeReload = imported
+            seedDocument(originalName, VaultJson.encode(original, MAX_BYTES / 2))
+            seedDocument(inputName, inputText)
+            check(documentControl(inputName).contentEquals(inputBytes)) { "Synthetic provider changed the actual incoming file bytes" }
+            if (phase == 1) File(out, inputName).writeBytes(inputBytes)
+            // This is test setup before a cold activity exists, never an ICS
+            // result or a substitute for its merge/save. Existing consent and
+            // native envelope fields are preserved by the fixture helper.
+            vault().write(baselineEnvelope)
+            check(calendarComparable(vault().read()) == calendarComparable(baselineEnvelope)) {
+                "Native empty-calendar fixture did not survive exact disk readback"
+            }
+            launch() // Includes the real native save ACK and alarm projection.
+            val initial = savedBook(ensureSaved = false)
+            for (group in listOf("termine", "aufgaben", "jahrestage", "kontakte", "notizen", "customOrganizer", "icsImportSources")) {
+                check(calendarComparable(initial.opt(group)) == calendarComparable(baseline.opt(group))) {
+                    "Cold native bootstrap changed the empty calendar fixture or an unrelated collection: $group"
+                }
+            }
+            check(calendarComparable(initial.getJSONObject("einstellungen").opt("regional")) ==
+                calendarComparable(baseline.getJSONObject("einstellungen").opt("regional"))) {
+                "Cold native fixture bootstrap changed calendar locale or time zone"
+            }
+            receipt.put("emptyCalendarBaselineConfirmed", true); evidence()
+            val imported = importCalendar(inputName, inputBytes, annualPresent = phase == 1)
+            pass(when (phase) {
+                1 -> "six detached anniversary variants and an independent annual control reach the native saved book"
+                2 -> "actual first native export is reimported into an empty calendar book"
+                else -> "actual second native export is reimported into an empty calendar book"
+            }, JSONObject().put("variants", 6).put("appointments", 18).put("anniversaries", if (phase == 1) 1 else 0)
+                .put("file", inputName).put("sourceSHA256", hash(inputBytes)))
+            if (phase <= 2) {
+                val name = "947-$token-round-$phase.ics"
+                val exported = exportCalendar(name, imported, annualPresent = phase == 1)
+                pass("detached calendar native export $phase preserves the complete wire and saved book", JSONObject()
+                    .put("appointments", 18).put("wireBytes", exported.size).put("sourceSHA256", hash(exported)))
+            } else {
                 reloadVerified()
                 val reopened = savedBook()
-                fixture.assertBook(reopened, annualPresent = false, expectedIds = fixture.bookIds(beforeReload))
-                check(calendarComparable(reopened) == calendarComparable(beforeReload)) { "Detached ICS book changed when reopened" }
+                fixture.assertBook(reopened, annualPresent = false, expectedIds = fixture.bookIds(imported))
+                check(calendarComparable(reopened) == calendarComparable(imported)) { "Detached ICS book changed when reopened" }
                 pass("detached instance identities and exceptions survive native book reopening")
             }
         } catch (problem: Throwable) {
@@ -1709,8 +1739,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             throw problem
         } finally {
             try {
-                // All documents and the book are owned synthetic emulator fixtures.
-                // Never leave the next native stage with our imported calendar.
+                // A fixture write or startup failure also reaches this block.
+                // Only the real JSON SAF restore can produce successful cleanup.
+                check(::activity.isInitialized && ::web.isInitialized) { "Cannot confirm native original-book restore before activity initialization" }
                 if (nodes().any { it.packageName?.toString()?.contains("documentsui") == true }) sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 restore(originalName, original)
                 for (name in names.distinct()) documentControl(name, delete = true)
