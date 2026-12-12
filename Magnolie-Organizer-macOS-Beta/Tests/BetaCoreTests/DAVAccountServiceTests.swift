@@ -959,6 +959,130 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(requestCount, 6)
     }
 
+    func testNativeUnversionedOriginalRestartsWithFullGETAndFreshBytes() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let old = Data(repeating: 0x21, count: DAVFileOriginalStage.blockBytes)
+        let fresh = Data(repeating: 0x42, count: old.count)
+        let tail = Data("restarted original".utf8)
+        let bytes = fresh + tail
+        let tag = "W/\"photo\""
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let item = accountRow("/files/Photos/photo.jpg", "<d:resourcetype/><d:getcontentlength>\(bytes.count)</d:getcontentlength><d:getetag>\(tag)</d:getetag>")
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection + item)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let picker = AccountFolderPicker(try localFolderFixture())
+        let selection = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(selection?.revision)
+        let grant = try XCTUnwrap(selection?.grantID)
+        let originals = try await service.listFileDownloadOriginals(.photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        let original = try XCTUnwrap(originals.first)
+        XCTAssertNil(original.strongETag)
+        let profile = try localFolderFixture()
+        let id = UUID()
+        let directory = profile.appendingPathComponent("DAVOriginal-\(id.uuidString)")
+        let oldBlock = directory.appendingPathComponent("block-0.enc")
+        let full = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(bytes.count), "ETag": tag])
+        func download(restart: Bool, stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalRead {
+            try await service.stageFileDownloadOriginal(original, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id,
+                restartUnversioned: restart, keys: keys, stream: stream)
+        }
+        do {
+            _ = try await download(restart: false, stream: ScriptedDAVOriginalStream(response: full, blocks: [old], terminalError: .timeout))
+            XCTFail("Interrupted download became complete")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        let oldCiphertext = try Data(contentsOf: oldBlock)
+        let result = try await download(restart: true, stream: ScriptedDAVOriginalStream(response: full, blocks: [fresh, tail]) { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            XCTAssertEqual(request.url, original.href)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Accept-Encoding"), "identity")
+            XCTAssertNil(request.value(forHTTPHeaderField: "Range"))
+            XCTAssertNil(request.value(forHTTPHeaderField: "If-Match"))
+            XCTAssertNil(request.value(forHTTPHeaderField: "If-Range"))
+            XCTAssertFalse(FileManager.default.fileExists(atPath: oldBlock.path))
+        })
+        XCTAssertEqual(result, DAVFileOriginalRead(bytes: Int64(bytes.count), sha256: Self.originalDigest(bytes)))
+        do {
+            _ = try await download(restart: true, stream: ScriptedDAVOriginalStream(response: full, blocks: [fresh, tail]) { _ in
+                XCTFail("A complete stage issued another GET")
+            })
+            XCTFail("Complete stage was reset")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 2, "Only the collection verification and listing use the metadata transport")
+        let scope = try DAVFileOriginalStageScope(profile: configuration.revisionNamespace, grant: grant, direction: .photoDownload, original: original)
+        let reopened = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
+        let verified = try await reopened.verifiedOriginal(requireCurrent: {})
+        XCTAssertEqual(verified, result)
+        let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        let current = try XCTUnwrap(files.first { $0.hasPrefix("generation-") && $0.hasSuffix("-block-0.enc") })
+        try AtomicStore.write(oldCiphertext, to: directory.appendingPathComponent(current))
+        do {
+            _ = try await reopened.verifiedOriginal(requireCurrent: {})
+            XCTFail("Retired-generation ciphertext authenticated at the new offset")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
+    }
+
+    func testNativeUnversionedResetReopensWithZeroProgressAndNoWriter() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let profile = try localFolderFixture()
+        let block = Data(repeating: 0x67, count: DAVFileOriginalStage.blockBytes)
+        let tail = Data("last".utf8)
+        let original = DAVFileDownloadOriginal(name: "photo.jpg", href: URL(string: "https://cloud.example/Photos/photo.jpg")!,
+                                               size: Int64(block.count * 2 + tail.count), strongETag: nil)
+        let scope = try DAVFileOriginalStageScope(profile: "fixture", grant: UUID(), direction: .photoDownload, original: original)
+        let id = UUID()
+        let directory = profile.appendingPathComponent("DAVOriginal-\(id.uuidString)")
+        let first = directory.appendingPathComponent("block-0.enc")
+        let second = directory.appendingPathComponent("block-\(block.count).enc")
+        let unrelated = directory.appendingPathComponent("unrelated.enc")
+        do {
+            let stage = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: true, keys: keys)
+            try stage.append(block)
+            try stage.append(block)
+            try AtomicStore.write(tail, to: unrelated)
+        }
+        do {
+            let stage = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
+            do {
+                try await stage.restartUnversioned {
+                    if !FileManager.default.fileExists(atPath: first.path) { throw CancellationError() }
+                }
+                XCTFail("Interrupted cleanup opened a writer")
+            } catch is CancellationError {}
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: first.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
+        let stage = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
+        let reset = try await stage.durablePrefix(requireCurrent: {})
+        XCTAssertEqual(reset.bytes, 0)
+        XCTAssertThrowsError(try stage.append(block)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+        try await stage.restartUnversioned(requireCurrent: {})
+        XCTAssertFalse(FileManager.default.fileExists(atPath: second.path))
+        XCTAssertEqual(try Data(contentsOf: unrelated), tail)
+        try stage.append(block)
+        try stage.append(block)
+        try stage.append(tail)
+        let receipt = DAVFileOriginalRead(bytes: original.size, sha256: Self.originalDigest(block + block + tail))
+        try await stage.complete(receipt, requireCurrent: {})
+        let verified = try await stage.verifiedOriginal(requireCurrent: {})
+        XCTAssertEqual(verified, receipt)
+    }
+
     func testNativeFileOriginalTargetReportsAvailableMatchedAndOccupiedWithoutWrites() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
