@@ -632,6 +632,113 @@ internal static class NextcloudDavTests
         return Task.CompletedTask;
     }
 
+    internal static async Task GenericBookMissingStageAsync()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-book-missing-");
+        try
+        {
+            var protector = new DpapiCurrentUserProtector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = "generic-dav" },
+                "synthetic-only", false);
+            var revision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var local = Directory.CreateDirectory(Path.Combine(root.FullName, "local")).FullName;
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "uploads")).FullName;
+            const DavFileDirection direction = DavFileDirection.PhotoUpload;
+            const string name = "original.jpg";
+            var grant = folders.Save(revision, direction, null, ["Photos"], DavLocalFolder.Select(direction, local));
+            var bytes = RandomNumberGenerator.GetBytes(DeviceFileNativeDirectory.DavOriginalReadBytes + 3);
+            File.WriteAllBytes(Path.Combine(local, name), bytes);
+            var final = new Uri("https://cloud.example/nested/Photos/original.jpg");
+            const string stageTag = "\"stage\"";
+            const string finalTag = "\"published\"";
+            Uri? oldStage = null;
+            Uri? freshStage = null;
+            var oldAbsent = false;
+            var requests = new List<string>();
+            using var http = new HttpClient(new Handler(async request =>
+            {
+                var target = request.RequestUri!;
+                TestAssert.That(request.Headers.Authorization?.Scheme == "Basic" &&
+                    target.GetLeftPart(UriPartial.Authority) == final.GetLeftPart(UriPartial.Authority),
+                    "A restarted upload escaped the saved HTTPS account.");
+                var response = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request };
+                if (request.Method == HttpMethod.Put)
+                {
+                    TestAssert.That(request.Headers.IfNoneMatch.Single().Tag == "*" && request.Content is { } content &&
+                        content.Headers.ContentLength == bytes.LongLength && (await content.ReadAsByteArrayAsync()).SequenceEqual(bytes),
+                        "A new upload did not send the entire original from byte zero with the name guard.");
+                    if (oldStage is null)
+                    {
+                        oldStage = target;
+                        requests.Add("old PUT lost");
+                        throw new HttpRequestException("Fixture lost PUT reply after the final byte.");
+                    }
+                    TestAssert.That(oldAbsent && freshStage is null && target != oldStage,
+                        "The retry reused a GUID or ran before the exact missing proof.");
+                    freshStage = target;
+                    requests.Add("fresh PUT");
+                    response.StatusCode = HttpStatusCode.Created;
+                    response.Headers.ETag = new(stageTag);
+                }
+                else if (request.Method == HttpMethod.Head)
+                {
+                    TestAssert.That(target == oldStage || target == final, "HEAD used an unrelated stage.");
+                    requests.Add(target == final ? "final HEAD" : oldAbsent ? "old HEAD404" : "old HEAD200");
+                    if (target == final || oldAbsent) response.StatusCode = HttpStatusCode.NotFound;
+                }
+                else if (request.Method.Method == "MOVE")
+                {
+                    TestAssert.That(target == freshStage && request.Headers.IfMatch.Single().Tag == stageTag &&
+                        request.Headers.GetValues("Destination").Single() == final.AbsoluteUri &&
+                        request.Headers.GetValues("Overwrite").Single() == "F", "The new stage lost its no-replace conditions.");
+                    requests.Add("fresh MOVE");
+                    response.StatusCode = HttpStatusCode.Created;
+                    response.Headers.ETag = new(finalTag);
+                }
+                else
+                {
+                    TestAssert.That(request.Method == HttpMethod.Get && (target == freshStage || target == final),
+                        "Readback reached the retired or unrelated stage.");
+                    requests.Add(target == final ? "final GET" : "fresh GET");
+                    response.Content = new ByteArrayContent(bytes);
+                    response.Headers.ETag = new(target == final ? finalTag : stageTag);
+                }
+                return response;
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            var owner = new NativeBookOwnerScope();
+            owner.SetReady(true);
+            var book = owner.CaptureLifetime(root.FullName, true)!;
+            async Task<DavFileUploadOutcome> Run() =>
+                (await client.RunSavedBookUploadPassAsync(folders, book, direction, privateRoot, protector, default)).Single().Outcome;
+            TestAssert.That(await Run() == DavFileUploadOutcome.AwaitingProof, "A lost PUT acknowledgement conferred authority.");
+            var original = client.InspectFileUploadOriginal(folders, revision, direction, grant.Revision, name, default);
+            var old = client.ResumeOrPlanGenericUploadOriginal(folders, original, privateRoot, protector, default);
+            TestAssert.That(old.Stage == oldStage && await Run() == DavFileUploadOutcome.AwaitingProof &&
+                requests.SequenceEqual(["old PUT lost", "old HEAD200"]), "Visible old bytes did not hold the same upload attempt.");
+            oldAbsent = true;
+            TestAssert.That(await Run() == DavFileUploadOutcome.MissingStage &&
+                requests.SequenceEqual(["old PUT lost", "old HEAD200", "old HEAD404"]),
+                "Discovery retried in the same pass or inferred absence without an exact HEAD404.");
+            var changedHash = (original.Sha256[0] == '0' ? "1" : "0") + original.Sha256[1..];
+            TestAssert.Throws<InvalidDataException>(() => client.ReconcileFileUploadOriginal(folders,
+                original with { Sha256 = changedHash }, privateRoot, protector, default),
+                "The old absence proof authorized different source bytes.");
+            TestAssert.That(await Run() == DavFileUploadOutcome.Published &&
+                requests.SequenceEqual(["old PUT lost", "old HEAD200", "old HEAD404", "fresh PUT", "fresh GET", "final HEAD", "fresh MOVE", "final GET"]),
+                "The next book pass did not publish the exact byte-zero successor once.");
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => client.RunPreparedFileUploadAsync(folders, old, privateRoot, protector, default),
+                "A retired GUID reopened after its successor.");
+            TestAssert.That(await Run() == DavFileUploadOutcome.Published && requests.Count == 9 && requests[^1] == "final GET",
+                "The completed successor used another write instead of read-only verification.");
+        }
+        finally { root.Delete(true); }
+    }
+
     internal static async Task GenericUploadTransportAsync()
     {
         var root = Directory.CreateTempSubdirectory("magnolie-file-dav-generic-put-web-");

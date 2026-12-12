@@ -396,6 +396,7 @@ runner.Add("DAV file-only accounts / typed native upload original source and ful
 runner.Add("DAV file-only accounts / bound upload layout and 64-bit Nextcloud parts", NextcloudDavTests.FileUploadLayoutAsync);
 runner.Add("DAV file-only accounts / durable generic PUT and independent stage readback", NextcloudDavTests.GenericUploadJournalAsync);
 runner.Add("DAV file-only accounts / single generic PUT and exact server readback", NextcloudDavTests.GenericUploadTransportAsync);
+runner.Add("DAV file-only accounts / book resumes a missing generic stage with a fresh ID", NextcloudDavTests.GenericBookMissingStageAsync);
 runner.Add("DAV file-only accounts / generic no-replace MOVE and independent final proof", NextcloudDavTests.GenericUploadPublicationAsync);
 runner.Add("DAV file-only accounts / explicit generic DELETE and independent absence", NextcloudDavTests.GenericUploadDeletionAsync);
 runner.Add("DAV file-only accounts / protected Nextcloud collection and part receipts", NextcloudDavTests.NextcloudUploadJournalAsync);

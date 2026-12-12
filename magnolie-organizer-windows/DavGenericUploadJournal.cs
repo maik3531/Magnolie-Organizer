@@ -177,6 +177,8 @@ internal sealed class DavGenericUploadJournal : IDisposable
                 {
                     if (preparation != DavGenericUploadPreparation.Automatic || prior != scope || head.Delete is not null)
                         PrepareNewVersion(final, requestedNew, scope, prior, retired, preparation);
+                    else if (status.Phase == DavGenericPutPhase.Missing)
+                        RestartMissingAttempt(final, requestedNew, retired);
                 }
                 else if (head.Delete is not null)
                     throw InvalidHead();
@@ -187,27 +189,36 @@ internal sealed class DavGenericUploadJournal : IDisposable
                 else if (head.Id != requested || prior != scope)
                 {
                     if (openExisting) throw InvalidHead();
-                    if (status.Phase == DavGenericPutPhase.Missing && prior == scope && head.Id != requested &&
-                        retired.Length < MaximumRetiredAttempts)
+                    if (status.Phase == DavGenericPutPhase.Missing && prior == scope)
+                        RestartMissingAttempt(final, requested, retired);
+                    else
                     {
-                        // The failed request may have had a late outcome. Keep
-                        // its resource quarantined by retiring that exact ID.
-                        retired = [.. retired, head.Id];
+                        if (status.Phase != DavGenericPutPhase.Ready) throw InvalidHead();
+                        // A never-started Ready job can be replaced without discarding spent IDs.
+                        ReserveAttempt(final, requested, scope, retired);
                     }
-                    else if (status.Phase != DavGenericPutPhase.Ready) throw InvalidHead();
-                    if (head.Predecessor is { } retained &&
-                        (scope.Sha256 == retained.Sha256 || scope.GrantRevision != prior.GrantRevision))
-                        throw InvalidHead();
-                    // A never-started Ready job can be replaced, but it cannot
-                    // discard the scope's already spent IDs.
-                    head = new(1, requested, StageUri(final, requested), scope, new(DavGenericPutPhase.Ready),
-                        RetiredAttempts: retired.Length == 0 ? null : retired, Predecessor: head.Predecessor, Readdition: head.Readdition);
-                    Persist(head);
                 }
             }
             RequireCurrent();
         }
         catch { ownership.Dispose(); throw; }
+    }
+
+    private void RestartMissingAttempt(Uri final, Guid next, Guid[] retired)
+    {
+        if (head.Id == next || retired.Length >= MaximumRetiredAttempts) throw InvalidHead();
+        // A late outcome cannot grant access to the retired .part. Only the
+        // exact protected HEAD404 transition permits a byte-zero successor.
+        ReserveAttempt(final, next, head.Scope, [.. retired, head.Id]);
+    }
+
+    private void ReserveAttempt(Uri final, Guid next, DavGenericUploadScope scope, Guid[] retired)
+    {
+        if (head.Predecessor is { } retained &&
+            (scope.Sha256 == retained.Sha256 || scope.GrantRevision != head.Scope.GrantRevision))
+            throw InvalidHead();
+        Commit(new(1, next, StageUri(final, next), scope, new(DavGenericPutPhase.Ready),
+            RetiredAttempts: retired.Length == 0 ? null : retired, Predecessor: head.Predecessor, Readdition: head.Readdition));
     }
 
     private void PrepareNewVersion(Uri final, Guid next, DavGenericUploadScope scope, DavGenericUploadScope prior, Guid[] retired,
