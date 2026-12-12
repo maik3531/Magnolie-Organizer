@@ -483,6 +483,21 @@ public final class DAVClient {
         return receipt
     }
 
+    func nextcloudChunkUploadRequest(_ intent: DAVNextcloudFileUploadIntent, number: Int) throws -> URLRequest {
+        _ = try requireCurrentNextcloudCollection(intent)
+        let chunk = try intent.chunk(number)
+        var request = URLRequest(url: chunk.url)
+        request.httpMethod = "PUT"
+        request.allHTTPHeaderFields = authenticatedHeaders(nextcloudUploadHeaders(intent).merging([
+            "Content-Length": String(chunk.bytes), "Content-Type": "application/octet-stream", "If-None-Match": "*"
+        ]) { _, value in value })
+        return request
+    }
+
+    private func nextcloudUploadHeaders(_ intent: DAVNextcloudFileUploadIntent) -> [String: String] {
+        ["Destination": intent.stage.absoluteString, "OC-Total-Length": String(intent.bytes)]
+    }
+
     func missingNextcloudChunks(_ intent: DAVNextcloudFileUploadIntent, retained: [Int: DAVNextcloudChunkReceipt],
                                 requireCurrent: () async throws -> Void) async throws -> [Int] {
         for (number, receipt) in retained {
@@ -505,8 +520,9 @@ public final class DAVClient {
         let query = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:getetag/></d:prop></d:propfind>"
         try await requireCurrent()
         let (response, _) = try await request("PROPFIND", url: target, body: Data(query.utf8),
-            headers: ["Destination": intent.stage.absoluteString, "OC-Total-Length": String(intent.bytes),
-                      "Depth": number == nil ? "1" : "0", "Content-Type": "application/xml; charset=utf-8"],
+            headers: nextcloudUploadHeaders(intent).merging([
+                "Depth": number == nil ? "1" : "0", "Content-Type": "application/xml; charset=utf-8"
+            ]) { _, value in value },
             limit: 8 * 1024 * 1024, expected: [207], allowRedirect: false)
         try await requireCurrent()
         var observed: [Int: DAVNextcloudChunkReceipt] = [:]
