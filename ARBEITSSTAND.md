@@ -191,7 +191,13 @@ Der [PUT der ausstehenden Version](https://github.com/maik3531/Magnolie-Organize
 prüft vor dem Senden den quittierten ETag und die Länge des Vorgängers
 am Endnamen. Bei einem fremden ETag startet kein PUT. Bei verlorener
 Antwort wird nur die exakt reservierte private `.part` rückgelesen.
-Alle 114 Intel-XCTest-Fälle sind bestanden. Der Update-MOVE folgt separat.
+Der [Update-MOVE im nativen Intel-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48938182125/job/150516482677)
+prüft Quelle, `.part` und Vorgänger vollständig und bindet beide DAV-Pfade
+an ihre starken ETags. Das Testtransport-Fixture bestätigt den einmaligen
+MOVE mit HTTP 204, gefolgt von vollständigem End-Rücklesen. Beim
+Wiederöffnen wird der MOVE nicht wiederholt. Alle 114 Intel-XCTest-Fälle
+sind bestanden; ein echter Serverlauf mit starkem MOVE-ACK, der Wechsel
+des aktuellen Belegs und die installierte Abnahme bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
