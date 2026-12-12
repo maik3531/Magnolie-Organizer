@@ -1130,6 +1130,20 @@ einschließlich der beiden macOS-DMGs und der eigenständigen Tablet-APK.
 [F-Droid !60603](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60603)
 verfolgt die separate Aufnahme von Notes 1.0.22 in den F-Droid-Katalog.
 
+## Windows-PAD – Release-Aktualität (#595, #959)
+
+Der Feed und sein Snapshot verwenden 2.0.34, veröffentlicht am 05.12.2026 UTC,
+mit 177094691 Byte für den Windows-Installer. Die Prüfung gleicht beides mit
+dem jüngsten veröffentlichten stabilen GitHub-Release ab. Fehlende Assets,
+API-Fehler und veraltete Felder werden als Fehler gemeldet. Der Workflow
+prüft PAD-Änderungen, nach Veröffentlichung und täglich. Die Vorgehensweise
+steht in [docs/PAD.md](docs/PAD.md).
+
+35 Regressionstests, Offlinevalidator und vollständiger Livevergleich
+bestanden. Die Gegenprobe mit Feed und Snapshot zu 2.0.30 meldet beim
+Livevergleich die abweichenden Metadaten. Installerbytes und die Übernahme
+durch Portale sind eigene Prüfschritte unter #595.
+
 ## Notes – plattformübergreifende Release-Prüfung (#899)
 
 Die beiden TCP-Tests für den privaten Notizen- und Aufgabenabgleich prüfen
