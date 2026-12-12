@@ -181,6 +181,12 @@ und SHA-256 fest; ein fehlender oder abweichender ETag erzeugt keinen
 Beleg. Der native Test und die übrigen 112 Intel-XCTest-Fälle sind
 bestanden. Das tatsächliche Ersetzen und Löschen bleiben separat.
 
+Für eine geänderte lokale Datei reserviert der [native Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48936235886/job/150510122385)
+bei bestätigtem Vorgänger genau einen separaten Zwischenstand. Dessen
+Kennung bleibt beim Wiederöffnen erhalten; eine weitere Änderung wartet.
+Der Vorgängerbeleg bleibt unverändert. Ohne passenden Beleg entsteht kein
+zweiter Zwischenstand. Alle 113 Intel-XCTest-Fälle sind bestanden.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
