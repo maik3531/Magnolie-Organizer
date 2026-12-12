@@ -1,4 +1,14 @@
 
+## 12.12.2026 – #192 vollständig angewandter Archivkandidat; acht neue Codex-Issues
+
+- Main `a62befa9c1c165df680c441f2f1da169fa603c8c` unverändert. 17 Releases und Tag-Refs frisch gelesen: Desktop/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live, Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben; vor jedem Lauf frisch prüfen.
+- 120 offene Fachissues / 10 PRs, {"P1":64,"P2":46,"P3":10}; hinzu #1144, #1143, #1142, #1141, #1140, #1139, #1138, #1137, alle Codex-reserviert. Text und vorhandene Kommentare gelesen; vollständiger Metadatenabgleich, keine vollständige erneute Einzelprüfung.
+- #192 [kombinierter Prüfcommit](https://github.com/maik3531/Magnolie-Organizer/commit/50c5a212a646891c6e88499a1bf1b8f16c1bbaf4) auf `review/192-archive-full-20261212`: beide Produktpatches + kombinierter Testpatch einmal im tatsächlichen Checkout, 5/5 Texthunks, 3/3 exakte Rücknahme und Blob-Rücklese, einziger Parent main. [Windows-Archivlauf 49031417046](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49031417046) in_progress, [Guard 49031417048](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49031417048) success. [Fachübergabe](https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7660705572), eigene Teilreservierung 7660675836 aktiv. Keine neue Laufzeitabnahme; frühere 36/36 nur auf alter CI. #161-Katalogfehler nicht berührt. Alte Einzelpatches nicht zusätzlich zum kombinierten Kandidaten anwenden.
+- #912: alle vier vollständigen Desktopquellen von v2.0.34/main enthalten alten Trennzeichenschlüssel; vorhandener Patch und Nachfolge #917/#1132 nicht doppeln. Kein neues Laufzeitergebnis.
+- Abschlussbedingung nicht erfüllt. Nächster Schritt: #192 reguläres Archivgate auswerten, 18 Call-Szenarien je Webroot/Archivkopie und #161 getrennt; keine zweite Auslösung. Weitere unabhängige P1-Lücke, #471 native Diagnose nur bei freigegebenem alleinigen Slot. Kein eigener main-Merge, Release, Issue-Schließung oder neue Automation.
+
+[Prüfbericht](open-issue-review-2026-12-05/192-archive-full-1137-1144-20261212.md) · [Inventar](open-issue-review-2026-12-05/issues.json).
+
 ## 12.12.2026 – #471 vollständige Runner-Module geprüft; #900/#1136 geschlossen
 
 - Main `a62befa9c1c165df680c441f2f1da169fa603c8c` unverändert, 17 Releases und Tag-Commits frisch gelesen: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live, Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.
