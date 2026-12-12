@@ -147,6 +147,8 @@
     <Compile Include="..\DeviceFileNativeDirectory.Files.cs" Link="DeviceFileNativeDirectory.Files.cs" />
     <Compile Include="..\DavFileFolderStore.cs" Link="DavFileFolderStore.cs" />
     <Compile Include="..\DavFileDownloadStage.cs" Link="DavFileDownloadStage.cs" />
+    <Compile Include="..\DavGenericUploadJournal.cs" Link="DavGenericUploadJournal.cs" />
+    <Compile Include="..\DavNextcloudUploadJournal.cs" Link="DavNextcloudUploadJournal.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.Receive.cs" Link="DeviceFileNativeDirectory.Receive.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.Source.cs" Link="DeviceFileNativeDirectory.Source.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.Collection.cs" Link="DeviceFileNativeDirectory.Collection.cs" />
@@ -289,6 +291,9 @@
     <Compile Include="..\NextcloudMailbox.cs" Link="NextcloudMailbox.cs" />
     <Compile Include="..\NextcloudDav.cs" Link="NextcloudDav.cs" />
     <Compile Include="..\NextcloudDav.Download.cs" Link="NextcloudDav.Download.cs" />
+    <Compile Include="..\NextcloudDav.GenericUpload.cs" Link="NextcloudDav.GenericUpload.cs" />
+    <Compile Include="..\NextcloudDav.NextcloudUpload.cs" Link="NextcloudDav.NextcloudUpload.cs" />
+    <Compile Include="..\NextcloudDav.Upload.cs" Link="NextcloudDav.Upload.cs" />
     <Compile Include="..\CalendarBirthdayCleanup.cs" Link="CalendarBirthdayCleanup.cs" />
     <Compile Include="..\ThunderbirdBridge.cs" Link="ThunderbirdBridge.cs" />
     <Compile Include="..\ManagedInternetAccounts.cs" Link="ManagedInternetAccounts.cs" />

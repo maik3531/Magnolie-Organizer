@@ -17,10 +17,10 @@ internal sealed partial class NextcloudDavClient
         DavFileDirection direction, string grantRevision, DavFileOriginal original, string privateRoot, string? stageId,
         ISecretProtector protector, Action<long>? progress, CancellationToken cancellationToken)
     {
-        var grant = RequireDownloadGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        var grant = RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
         var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
         var member = ResolveDownloadMember(context, grant, direction, original);
-        void RequireCurrent() => RequireDownloadGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        void RequireCurrent() => RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
         using var stage = OpenDownloadStage(accountRevision, grant, direction, original, member, privateRoot, stageId, protector, RequireCurrent);
         return await CopyDownloadToStageAsync(folders, accountRevision, direction, grantRevision, original, stage,
             progress, cancellationToken).ConfigureAwait(false);
@@ -32,8 +32,8 @@ internal sealed partial class NextcloudDavClient
         DavFileDirection direction, string grantRevision, DavFileOriginal original, string privateRoot, string? stageId,
         ISecretProtector protector, Action<long>? progress, CancellationToken cancellationToken)
     {
-        void RequireCurrent() => RequireDownloadGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
-        var grant = RequireDownloadGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        void RequireCurrent() => RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        var grant = RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
         var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
         var member = ResolveDownloadMember(context, grant, direction, original);
         using var stage = OpenDownloadStage(accountRevision, grant, direction, original, member, privateRoot, stageId, protector, RequireCurrent);
@@ -97,8 +97,8 @@ internal sealed partial class NextcloudDavClient
         DavFileDirection direction, string grantRevision, DavFileOriginal original, Stream stage, DavFileDownloadPrefix? prefix,
         Action<long>? progress, CancellationToken cancellationToken)
     {
-        void RequireCurrent() => RequireDownloadGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
-        var grant = RequireDownloadGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        void RequireCurrent() => RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        var grant = RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
         var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
         var member = ResolveDownloadMember(context, grant, direction, original);
         if (!stage.CanSeek || !stage.CanRead || !stage.CanWrite)

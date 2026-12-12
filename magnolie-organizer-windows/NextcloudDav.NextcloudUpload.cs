@@ -1,0 +1,253 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Xml.Linq;
+
+namespace MagnolieOrganizer.Windows;
+
+internal sealed partial class NextcloudDavClient
+{
+    private static readonly HttpMethod UploadMkcol = new("MKCOL");
+    private const int UploadInventoryLimit = 8 * 1024 * 1024;
+    private static readonly XNamespace UploadDav = "DAV:";
+    private sealed record NextcloudPartEvidence(int Bytes, string StrongETag);
+
+    internal async Task<int> TransferNextcloudUploadPartsAsync(DavFileFolderStore folders, DavFileUploadIntent intent,
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken)
+    {
+        using var journal = OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, cancellationToken);
+        var collectionPhase = journal.ReadCollection();
+        if (collectionPhase == DavNextcloudCollectionPhase.Started)
+            throw new InvalidDataException("dav_nextcloud_upload_collection_unconfirmed");
+
+        var original = intent.Original;
+        var grant = RequireFileGrant(folders, original.AccountRevision, original.Direction, original.GrantRevision, cancellationToken);
+        var context = settingsStore!.Context(mailbox: false, expectedRevision: original.AccountRevision);
+        var parts = intent.Nextcloud ?? throw new InvalidDataException("dav_original_upload_scope_changed");
+        using var directory = grant.Local.OpenCurrent(original.Direction);
+        void RequireCurrent()
+        {
+            _ = journal.ReadCollection();
+            if (directory.CurrentDirectoryWitness() != (grant.Local.Identity, grant.Local.CreationFileTime))
+                throw new InvalidDataException("dav_original_upload_source_changed");
+        }
+        using var source = directory.OpenDavUploadSource(original.Name, RequireCurrent);
+        if (source.ObserveCollection() != original.Source || HashNativeUploadSource(source) != original.Sha256)
+            throw new InvalidDataException("dav_original_upload_source_changed");
+        using var streaming = CreateStreamingTransport();
+        var transport = streaming ?? http;
+        if (collectionPhase == DavNextcloudCollectionPhase.Ready)
+            await CreateNextcloudUploadCollectionAsync(intent, parts, context, transport, journal, source.Require, cancellationToken)
+                .ConfigureAwait(false);
+
+        var observed = await ObserveNextcloudUploadPartsAsync(intent, parts, null, context, transport, source.Require, cancellationToken)
+            .ConfigureAwait(false) ?? throw new InvalidDataException("dav_nextcloud_upload_collection_unconfirmed");
+        foreach (var (number, current) in observed)
+        {
+            var retained = journal.ReadPart(number);
+            if (retained is null || retained.Phase == DavNextcloudPartPhase.Started ||
+                (retained.ReadbackETag ?? retained.PutETag) is { } known && known != current.StrongETag)
+                throw new InvalidDataException("dav_nextcloud_upload_part_unowned");
+        }
+
+        for (var number = 1; number <= parts.PartCount; number++)
+        {
+            source.Require();
+            if (observed.TryGetValue(number, out var included))
+            {
+                if (journal.ReadPart(number)?.Phase == DavNextcloudPartPhase.Acknowledged)
+                    await ConfirmNextcloudUploadPartAsync(intent, parts, number, included.StrongETag, context, transport, journal,
+                        source.Require, cancellationToken).ConfigureAwait(false);
+                continue;
+            }
+
+            var absence = await ObserveNextcloudUploadPartsAsync(intent, parts, number, context, transport, source.Require, cancellationToken)
+                .ConfigureAwait(false);
+            if (absence is not null) throw new InvalidDataException("dav_nextcloud_upload_part_unowned");
+            await PutNextcloudUploadPartAsync(intent, parts.GetPart(number), number, context, transport, journal, source, cancellationToken)
+                .ConfigureAwait(false);
+            await ConfirmNextcloudUploadPartAsync(intent, parts, number, null, context, transport, journal, source.Require, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        source.Require();
+        return parts.PartCount;
+    }
+
+    private static async Task CreateNextcloudUploadCollectionAsync(DavFileUploadIntent intent, DavNextcloudUploadParts parts,
+        NextcloudMailboxContext context, HttpClient transport, DavNextcloudUploadJournal journal, Action requireCurrent, CancellationToken cancellationToken)
+    {
+        using var inactivity = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using var mkcol = NextcloudUploadRequest(UploadMkcol, parts.Collection, context, intent);
+        requireCurrent();
+        journal.RecordCollectionStarted(parts.Collection);
+        requireCurrent();
+        inactivity.CancelAfter(UploadInactivity);
+        using var response = await transport.SendAsync(mkcol, HttpCompletionOption.ResponseHeadersRead, inactivity.Token)
+            .ConfigureAwait(false);
+        RequireExactUploadResponse(response, mkcol);
+        inactivity.Token.ThrowIfCancellationRequested();
+        requireCurrent();
+        journal.RecordCollectionCreated(parts.Collection, mkcol.Method, response.StatusCode);
+    }
+
+    private static async Task PutNextcloudUploadPartAsync(DavFileUploadIntent intent, DavNextcloudUploadParts.Part part, int number,
+        NextcloudMailboxContext context, HttpClient transport, DavNextcloudUploadJournal journal,
+        DeviceFileNativeDirectory.ManagedSource source, CancellationToken cancellationToken)
+    {
+        using var inactivity = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using var body = new OriginalUploadBody(source, inactivity, part.Offset, part.Bytes);
+        using var put = NextcloudUploadRequest(HttpMethod.Put, part.Href, context, intent);
+        put.Version = HttpVersion.Version11;
+        put.VersionPolicy = HttpVersionPolicy.RequestVersionExact;
+        put.Headers.ConnectionClose = true;
+        put.Headers.IfNoneMatch.Add(EntityTagHeaderValue.Any);
+        put.Content = body;
+        journal.RecordPartStarted(number, part.Href, PropFind, HttpStatusCode.NotFound);
+        source.Require();
+        inactivity.CancelAfter(UploadInactivity);
+        try
+        {
+            using var response = await transport.SendAsync(put, HttpCompletionOption.ResponseHeadersRead, inactivity.Token)
+                .ConfigureAwait(false);
+            RequireExactUploadResponse(response, put);
+            if (response.StatusCode != HttpStatusCode.Created)
+                throw new InvalidDataException("dav_nextcloud_upload_part_unconfirmed");
+            var sent = body.RequireCompletedWrite();
+            inactivity.Token.ThrowIfCancellationRequested();
+            source.Require();
+            journal.RecordPartCreated(number, part.Href, put.Method, response.StatusCode, checked((int)sent.Bytes),
+                sent.Sha256, StrongUploadTag(response));
+        }
+        finally { await body.StopAndDrainAsync().ConfigureAwait(false); }
+    }
+
+    private static async Task ConfirmNextcloudUploadPartAsync(DavFileUploadIntent intent, DavNextcloudUploadParts parts,
+        int number, string? inventoryTag, NextcloudMailboxContext context, HttpClient transport,
+        DavNextcloudUploadJournal journal, Action requireCurrent, CancellationToken cancellationToken)
+    {
+        var readback = await ObserveNextcloudUploadPartsAsync(intent, parts, number, context, transport, requireCurrent, cancellationToken)
+            .ConfigureAwait(false);
+        if (readback is null || !readback.TryGetValue(number, out var observed) ||
+            (inventoryTag is not null && observed.StrongETag != inventoryTag))
+            throw new InvalidDataException("dav_nextcloud_upload_part_changed");
+        journal.RecordPartReadback(number, parts.GetPart(number).Href, PropFind, HttpStatusCode.MultiStatus, observed.Bytes, observed.StrongETag);
+    }
+
+    private static HttpRequestMessage NextcloudUploadRequest(HttpMethod method, Uri resource, NextcloudMailboxContext context,
+        DavFileUploadIntent intent)
+    {
+        var request = Request(method, resource, context);
+        request.Headers.Add("Destination", intent.Stage.AbsoluteUri);
+        request.Headers.Add("OC-Total-Length", intent.Original.Source.Size.ToString(CultureInfo.InvariantCulture));
+        return request;
+    }
+
+    private static async Task<Dictionary<int, NextcloudPartEvidence>?> ObserveNextcloudUploadPartsAsync(DavFileUploadIntent intent,
+        DavNextcloudUploadParts parts, int? number, NextcloudMailboxContext context, HttpClient transport, Action requireCurrent,
+        CancellationToken cancellationToken)
+    {
+        var target = number is int index ? parts.GetPart(index).Href : parts.Collection;
+        using var inactivity = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using var request = NextcloudUploadRequest(PropFind, target, context, intent);
+        request.Headers.Add("Depth", number is null ? "1" : "0");
+        request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("identity"));
+        request.Content = XmlContent("<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:getetag/></d:prop></d:propfind>");
+        requireCurrent();
+        inactivity.CancelAfter(UploadInactivity);
+        using var response = await transport.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, inactivity.Token)
+            .ConfigureAwait(false);
+        RequireExactUploadResponse(response, request);
+        inactivity.Token.ThrowIfCancellationRequested();
+        requireCurrent();
+        if (number is not null && response.StatusCode == HttpStatusCode.NotFound) return null;
+        if (response.StatusCode != HttpStatusCode.MultiStatus || !IsIdentityEncoding(response.Content))
+            throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+        var encoded = await ReadLimitedAsync(response, UploadInventoryLimit, inactivity.Token).ConfigureAwait(false);
+        requireCurrent();
+        return ParseNextcloudUploadParts(ParseXml(encoded), parts, number, cancellationToken);
+    }
+
+    private static Dictionary<int, NextcloudPartEvidence> ParseNextcloudUploadParts(XDocument xml, DavNextcloudUploadParts parts,
+        int? requested, CancellationToken cancellationToken)
+    {
+        if (xml.Root?.Name != UploadDav + "multistatus") throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+        var limit = requested is null ? parts.PartCount + 3 : 1;
+        var rows = Responses(xml).Take(limit + 1).ToArray();
+        if (rows.Length == 0 || rows.Length > limit) throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+        var observed = new Dictionary<int, NextcloudPartEvidence>();
+        var virtualNames = new HashSet<string>(StringComparer.Ordinal);
+        var sawCollection = false;
+        foreach (var row in rows)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var hrefs = row.Elements(UploadDav + "href").Take(2).ToArray();
+            if (row.Parent != xml.Root || hrefs.Length != 1 || hrefs[0].HasElements)
+                throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+            var href = hrefs[0].Value;
+            if (ExactUploadHref(href, parts.Collection, allowMissingSlash: true))
+            {
+                if (requested is not null || sawCollection ||
+                    !NextcloudUploadProperties(row).TryGetValue(UploadDav + "resourcetype", out var type) ||
+                    type.Elements().Count() != 1 || type.Element(UploadDav + "collection") is null)
+                    throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+                sawCollection = true;
+                continue;
+            }
+
+            var leaf = href.AsSpan(href.LastIndexOf('/') + 1);
+            if (requested is null && (leaf.SequenceEqual(".file") || leaf.SequenceEqual(".target")) &&
+                ExactUploadHref(href, new Uri(parts.Collection, leaf.ToString())))
+            {
+                if (!virtualNames.Add(leaf.ToString())) throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+                continue;
+            }
+            if (leaf.Length != 5 || !int.TryParse(leaf, NumberStyles.None, CultureInfo.InvariantCulture, out var index) ||
+                index < 1 || index > parts.PartCount || (requested is not null && requested != index))
+                throw new InvalidDataException("dav_nextcloud_upload_part_scope_changed");
+            var part = parts.GetPart(index);
+            if (!ExactUploadHref(href, part.Href))
+                throw new InvalidDataException("dav_nextcloud_upload_part_scope_changed");
+            var properties = NextcloudUploadProperties(row);
+            if (!properties.TryGetValue(UploadDav + "resourcetype", out var kind) || kind.HasElements || kind.Value.Length != 0 ||
+                !properties.TryGetValue(UploadDav + "getcontentlength", out var size) || size.HasElements ||
+                size.Value.Trim() != part.Bytes.ToString(CultureInfo.InvariantCulture) ||
+                !properties.TryGetValue(UploadDav + "getetag", out var tag) || tag.HasElements)
+                throw new InvalidDataException("dav_nextcloud_upload_part_changed");
+            var strongTag = RequireStrongTag(tag.Value.Trim()).ToString();
+            if (strongTag.Length > 1_024 || !observed.TryAdd(index, new(part.Bytes, strongTag)))
+                throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+        }
+        if (requested is null ? !sawCollection : observed.Count != 1)
+            throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+        return observed;
+    }
+
+    private static bool ExactUploadHref(string href, Uri resource, bool allowMissingSlash = false) =>
+        href == resource.AbsoluteUri || href == resource.AbsolutePath ||
+        (allowMissingSlash && (href == resource.AbsoluteUri.TrimEnd('/') || href == resource.AbsolutePath.TrimEnd('/')));
+
+    private static Dictionary<XName, XElement> NextcloudUploadProperties(XElement row)
+    {
+        if (row.Elements(UploadDav + "status").Any()) throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+        var seen = new HashSet<XName>();
+        var success = new Dictionary<XName, XElement>();
+        foreach (var stats in row.Elements(UploadDav + "propstat"))
+        {
+            var statuses = stats.Elements(UploadDav + "status").Take(2).ToArray();
+            var props = stats.Elements(UploadDav + "prop").Take(2).ToArray();
+            if (statuses.Length != 1 || statuses[0].HasElements || props.Length != 1)
+                throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+            var tokens = statuses[0].Value.Split(' ', 3);
+            if (tokens is not { Length: 3 } ||
+                !tokens[0].StartsWith("HTTP/", StringComparison.Ordinal) || tokens[1] is not ("200" or "404"))
+                throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+            foreach (var property in props[0].Elements())
+            {
+                if (!seen.Add(property.Name)) throw new InvalidDataException("dav_nextcloud_upload_inventory_invalid");
+                if (tokens[1] == "200") success.Add(property.Name, property);
+            }
+        }
+        return success;
+    }
+}

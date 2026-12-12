@@ -297,10 +297,10 @@ internal sealed partial class DeviceFileNativeDirectory
             }
         }
 
-        internal static Observation ReadFile(SafeFileHandle file)
+        internal static Observation ReadFile(SafeFileHandle file, long maximumBytes = DeviceFileManifest.MaxFileBytes)
         {
             var (identity, size) = ReadPlainFile(file);
-            if (size > DeviceFileManifest.MaxFileBytes) throw DeviceFileControl.Error("file_destination_file_size_invalid");
+            if (size > (ulong)maximumBytes) throw DeviceFileControl.Error("file_destination_file_size_invalid");
             return new(identity, (long)size);
         }
 

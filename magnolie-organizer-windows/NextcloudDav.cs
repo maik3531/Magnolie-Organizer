@@ -205,15 +205,16 @@ internal sealed partial class NextcloudDavClient : IDisposable
 
     private static Uri FileCollectionUri(NextcloudMailboxContext context, string relative)
     {
-        var path = "/";
-        if (context.Settings.AccountType == "nextcloud")
-        {
-            var user = context.Settings.User;
-            if (user is "." or ".." || user.IndexOfAny(['/', '\\']) >= 0)
-                throw new InvalidDataException("dav_original_file_root_not_confirmed");
-            path = "/remote.php/dav/files/" + Uri.EscapeDataString(user) + "/";
-        }
+        var path = context.Settings.AccountType == "nextcloud" ? "/remote.php/dav/files/" + NextcloudFileUserSegment(context) + "/" : "/";
         return ServerUri(context, relative.Length == 0 ? path : path + relative + "/");
+    }
+
+    private static string NextcloudFileUserSegment(NextcloudMailboxContext context)
+    {
+        var user = context.Settings.User;
+        if (user is "." or ".." || user.IndexOfAny(['/', '\\']) >= 0)
+            throw new InvalidDataException("dav_original_file_root_not_confirmed");
+        return Uri.EscapeDataString(user);
     }
 
     private async Task VerifyFileCollectionAsync(NextcloudMailboxContext context, string relative, CancellationToken cancellationToken)
@@ -252,7 +253,7 @@ internal sealed partial class NextcloudDavClient : IDisposable
         string accountRevision, DavFileDirection direction, string grantRevision, CancellationToken cancellationToken)
     {
         var extensions = DownloadExtensions(direction);
-        DavFileFolderGrant CurrentGrant() => RequireDownloadGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        DavFileFolderGrant CurrentGrant() => RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
         var grant = CurrentGrant();
         var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
         var folder = FileCollectionUri(context, DavFileFolderStore.EncodeRemote(grant.Remote));
@@ -318,7 +319,7 @@ internal sealed partial class NextcloudDavClient : IDisposable
         _ => throw new ArgumentOutOfRangeException(nameof(direction))
     };
 
-    private static DavFileFolderGrant RequireDownloadGrant(DavFileFolderStore folders, string accountRevision,
+    private static DavFileFolderGrant RequireFileGrant(DavFileFolderStore folders, string accountRevision,
         DavFileDirection direction, string grantRevision, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

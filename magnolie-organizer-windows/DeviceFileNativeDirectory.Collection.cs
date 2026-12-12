@@ -21,9 +21,9 @@ internal sealed partial class DeviceFileNativeDirectory
         internal long Creation, LastAccess, LastWrite, Change;
         internal uint Attributes;
     }
-    private static CollectionSignature ReadCollectionSignature(SafeFileHandle file)
+    private static CollectionSignature ReadCollectionSignature(SafeFileHandle file, long maximumBytes = DeviceFileManifest.MaxFileBytes)
     {
-        var observed = DeviceFileNativeStagedFile.ReadFile(file);
+        var observed = DeviceFileNativeStagedFile.ReadFile(file, maximumBytes);
         if (!GetCollectionBasicInformation(file, 0, out var basic, (uint)Marshal.SizeOf<CollectionBasicInformation>()))
             throw new IOException("media_collection_signature_unavailable", new Win32Exception(Marshal.GetLastWin32Error()));
         return new(observed.Identity, observed.Size, basic.Creation, basic.LastWrite, basic.Change, basic.Attributes);

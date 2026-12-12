@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using MagnolieOrganizer.Windows;
 
 namespace MagnolieOrganizer.Windows.Tests;
@@ -343,6 +344,898 @@ internal static class NextcloudDavTests
                         "Revocation during a copy returned a verified receipt.");
                 }
             }
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static Task NativeUploadOriginalAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-upload-source-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture name"), "synthetic-only", false);
+            var accountRevision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            using var http = new HttpClient(new Handler(_ => throw new InvalidOperationException("Source inspection made a DAV request.")));
+            using var client = new NextcloudDavClient(settings, http);
+            DavFileUploadOriginal Inspect(DavFileDirection direction, string revision, string name, Action<long>? progress = null) =>
+                client.InspectFileUploadOriginal(folders, accountRevision, direction, revision, name, default, progress);
+
+            TestAssert.Throws<ArgumentOutOfRangeException>(() => Inspect(DavFileDirection.VideoDownload, "foreign", "film.mp4"),
+                "A download grant selected a local upload source.");
+            foreach (var name in new[] { ".magnolie-upload-file.mp4", "photo.jpg", "../film.mp4", "film.mp4:alternate" })
+                TestAssert.Throws<InvalidDataException>(() => Inspect(DavFileDirection.VideoUpload, "foreign", name),
+                    "A reserved, wrong-type or non-leaf name reached source admission.");
+            TestAssert.Throws<InvalidOperationException>(() => Inspect(DavFileDirection.VideoUpload, "stale", "film.mp4"),
+                "An unsaved direction reached native source admission.");
+            if (!OperatingSystem.IsWindows()) return Task.CompletedTask;
+
+            var localPath = Directory.CreateDirectory(Path.Combine(root.FullName, "local")).FullName;
+            const string leaf = "Köln 2026.mp4";
+            var direction = DavFileDirection.VideoUpload;
+            var grant = folders.Save(accountRevision, direction, null, ["Videos #"], DavLocalFolder.Select(direction, localPath));
+            var path = Path.Combine(localPath, leaf);
+            using (var file = File.Create(path))
+            {
+                file.SetLength(DeviceFileManifest.MaxFileBytes + 3);
+                file.Position = file.Length - 1;
+                file.WriteByte(0x7d);
+            }
+            TestAssert.Throws<InvalidDataException>(() => Inspect(direction, grant.Revision, leaf.ToUpperInvariant()),
+                "A case alias became the remote original name.");
+            long progress = 0;
+            var original = Inspect(direction, grant.Revision, leaf, count =>
+            {
+                TestAssert.That(count > progress, "Unchanged local inspection progress was reported.");
+                progress = count;
+            });
+            using (var independentRead = File.OpenRead(path))
+            {
+                TestAssert.That(original.Source.Size == DeviceFileManifest.MaxFileBytes + 3 &&
+                    progress == original.Source.Size && original.GrantId == grant.Id &&
+                    original.Sha256 == Convert.ToHexString(SHA256.HashData(independentRead)).ToLowerInvariant() &&
+                    original.Href.AbsoluteUri == "https://cloud.example/nested/remote.php/dav/files/fixture%20name/Videos%20%23/K%C3%B6ln%202026.mp4",
+                    "Native bytes, the original type or the exact saved DAV target changed.");
+            }
+            var progressAfterRevocation = 0;
+            TestAssert.Throws<InvalidOperationException>(() => Inspect(direction, grant.Revision, leaf, _ =>
+            {
+                progressAfterRevocation++;
+                folders.Revoke(accountRevision, direction, grant.Revision);
+            }), "A revoked upload grant still yielded a completed original.");
+            TestAssert.That(progressAfterRevocation == 1, "The revoked upload continued reading later blocks.");
+        }
+        finally { root.Delete(true); }
+        return Task.CompletedTask;
+    }
+
+    internal static Task FileUploadLayoutAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-upload-layout-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            using var http = new HttpClient(new Handler(_ => throw new InvalidOperationException("Upload routing made a DAV request.")));
+            using var client = new NextcloudDavClient(settings, http);
+            const string server = "https://cloud.example/nested";
+            const string leaf = "Köln #1.mp4";
+            const string encodedLeaf = "K%C3%B6ln%20%231.mp4";
+            const long size = (4L << 30) + 123;
+            var id = Guid.Parse("64b1a836-4c64-492a-b670-e5118b955133");
+            var direction = DavFileDirection.VideoUpload;
+            var local = new DavLocalFolder(@"C:\Fixture", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture", new(1, 2, 3), 4);
+            var witness = new DeviceFileNativeDirectory.CollectionSignature(new(1, 5, 6), size, 7, 8, 9, 0);
+            foreach (var provider in new[] { "generic-dav", "nextcloud" })
+            {
+                settings.SaveConfiguration(new(true, false, server, "fixture name") { AccountType = provider }, "synthetic-only", false);
+                var accountRevision = settings.ReadSnapshot().Revision;
+                var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, provider), protector);
+                var grant = folders.Save(accountRevision, direction, null, ["Filme #"], local);
+                var folder = server + (provider == "nextcloud" ? "/remote.php/dav/files/fixture%20name/" : "/") + "Filme%20%23/";
+                var original = new DavFileUploadOriginal(leaf, new Uri(folder + encodedLeaf), accountRevision, direction,
+                    grant.Id, grant.Revision, witness, new string('a', 64));
+                DavFileUploadIntent Plan(DavFileUploadOriginal file) => client.PlanFileUploadOriginal(folders, file, id, default);
+                var intent = Plan(original);
+                TestAssert.That(intent.Id == id && intent.Original == original, "The plan displaced the scoped local original.");
+                if (provider == "nextcloud")
+                {
+                    var parts = intent.Nextcloud ?? throw new InvalidOperationException("Nextcloud produced a generic plan.");
+                    var collection = server + $"/remote.php/dav/uploads/fixture%20name/magnolie-original-{id:D}/";
+                    var last = parts.GetPart(513);
+                    TestAssert.That(intent.Stage.AbsoluteUri == folder + $".magnolie-upload-{id:D}.stage" &&
+                        parts.Collection.AbsoluteUri == collection && parts.AssemblySource.AbsoluteUri == collection + ".file" &&
+                        parts.PartCount == 513 && parts.GetPart(1) ==
+                            new DavNextcloudUploadParts.Part(new Uri(collection + "00001"), 0, 8 * 1024 * 1024) &&
+                        last == new DavNextcloudUploadParts.Part(new Uri(collection + "00513"), 4L << 30, 123),
+                        "Nextcloud stage or 64-bit part boundaries changed.");
+                    TestAssert.Throws<ArgumentOutOfRangeException>(() => parts.GetPart(0), "Part zero was accepted.");
+                    TestAssert.Throws<ArgumentOutOfRangeException>(() => parts.GetPart(514), "A part beyond EOF was accepted.");
+                    TestAssert.Throws<InvalidDataException>(() => Plan(original with { Source = witness with { Size = 0 } }),
+                        "An empty source produced a Nextcloud chunk assembly.");
+                    TestAssert.Throws<InvalidDataException>(() =>
+                        Plan(original with { Source = witness with { Size = DavNextcloudUploadParts.MaximumBytes + 1 } }),
+                        "An oversized Nextcloud source produced an unbounded part inventory.");
+                }
+                else
+                {
+                    TestAssert.That(intent.Nextcloud is null && intent.Stage.AbsoluteUri == folder + $".magnolie-upload-{id:N}.part",
+                        "A generic DAV upload acquired a Nextcloud collection or changed its private stage name.");
+                    TestAssert.That(Plan(original with { Source = witness with { Size = 0 } }).Nextcloud is null,
+                        "An empty generic upload acquired a Nextcloud chunk plan.");
+                }
+                TestAssert.Throws<InvalidDataException>(() => Plan(original with { Href = new Uri("https://elsewhere.example/" + encodedLeaf) }),
+                    "A foreign resource became the final original.");
+                TestAssert.Throws<InvalidDataException>(() => Plan(original with { GrantId = new string('b', 32) }),
+                    "A different saved grant acquired the original.");
+                TestAssert.Throws<InvalidDataException>(() => client.PlanFileUploadOriginal(folders, original, Guid.Empty, default),
+                    "An empty attempt ID produced a usable temporary name.");
+                folders.Revoke(accountRevision, direction, grant.Revision);
+                TestAssert.Throws<InvalidOperationException>(() => Plan(original), "A revoked upload grant still produced usable addresses.");
+            }
+        }
+        finally { root.Delete(true); }
+        return Task.CompletedTask;
+    }
+
+    internal static Task GenericUploadJournalAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-generic-put-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = "generic-dav" },
+                "synthetic-only", false);
+            var accountRevision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var local = new DavLocalFolder(@"C:\Fixture", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture", new(1, 2, 3), 4);
+            var direction = DavFileDirection.PhotoUpload;
+            var grant = folders.Save(accountRevision, direction, null, ["Photos"], local);
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "original-uploads")).FullName;
+            using var http = new HttpClient(new Handler(_ => throw new InvalidOperationException("The journal made a network request.")));
+            using var client = new NextcloudDavClient(settings, http);
+            const long size = 8_388_731;
+            const string tag = "\"part-created\"";
+            var sha = new string('a', 64);
+            var witness = new DeviceFileNativeDirectory.CollectionSignature(new(1, 5, 6), size, 7, 8, 9, 0);
+            DavFileUploadOriginal Original(string name) => new(name, new Uri("https://cloud.example/nested/Photos/" + name),
+                accountRevision, direction, grant.Id, grant.Revision, witness, sha);
+            DavFileUploadIntent Plan(DavFileUploadOriginal original) => client.PlanFileUploadOriginal(folders, original, Guid.NewGuid(), default);
+            DavFileUploadIntent Resume(DavFileUploadOriginal original) =>
+                client.ResumeOrPlanGenericUploadOriginal(folders, original, privateRoot, protector, default);
+            DavGenericUploadJournal Open(DavFileUploadIntent intent, AtomicStore? store = null) =>
+                client.OpenGenericUploadJournal(folders, intent, privateRoot, protector, default, store);
+
+            var lost = Resume(Original("lost.jpg"));
+            TestAssert.That(lost.Id != Guid.Empty && Resume(lost.Original) == lost, "A reserved upload could not be found again by scope.");
+            var failCommit = false;
+            var disk = new AtomicStore(point =>
+            {
+                if (failCommit && point == AtomicStore.WriteStage.TemporaryFlushed) throw new IOException("lost PUT acknowledgement commit");
+            });
+            using (var journal = Open(lost, disk))
+            {
+                TestAssert.That(journal.ReadStatus().Phase == DavGenericPutPhase.Ready, "A new upload already had write evidence.");
+                TestAssert.Throws<IOException>(() => Open(lost).Dispose(), "A second owner opened the same private journal.");
+                TestAssert.Throws<IOException>(() => Resume(lost.Original), "Scope reopening bypassed the exclusive owner.");
+                journal.RecordPutStarted();
+                TestAssert.Throws<InvalidDataException>(() => journal.RecordPutStarted(), "A second PUT was admitted.");
+                TestAssert.Throws<InvalidDataException>(() => journal.RecordMissingAfterUnansweredPut(lost.Stage, HttpMethod.Head, HttpStatusCode.NotFound),
+                    "The live PUT owner declared its path absent while sending.");
+                failCommit = true;
+                TestAssert.Throws<IOException>(() => journal.RecordCreated(lost.Stage, HttpMethod.Put, HttpStatusCode.Created, size, sha, tag),
+                    "The injected interruption did not reach the protected acknowledgement commit.");
+                TestAssert.Throws<InvalidDataException>(() => journal.ReadStatus(), "A failed commit left live write authority.");
+            }
+            TestAssert.Throws<InvalidDataException>(() => Open(Plan(lost.Original)).Dispose(),
+                "A fresh attempt ID bypassed the unresolved end-name journal.");
+            TestAssert.Throws<InvalidDataException>(() => Open(Plan(lost.Original with { Sha256 = new string('b', 64) })).Dispose(),
+                "Different source bytes bypassed the unresolved end-name journal.");
+            TestAssert.Throws<InvalidDataException>(() => Resume(lost.Original with { Sha256 = new string('b', 64) }),
+                "Scope reopening accepted different source bytes for an unresolved PUT.");
+            TestAssert.That(Resume(lost.Original) == lost, "Scope reopening forgot an uncertain PUT.");
+            using (var reopened = Open(lost))
+            {
+                TestAssert.That(reopened.ReadStatus().Phase == DavGenericPutPhase.Started, "A lost PUT acknowledgement was recovered from inference.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordPutStarted(), "Reopening an uncertain PUT conferred send rights.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordCreated(lost.Stage, HttpMethod.Put, HttpStatusCode.Created, size, sha, tag),
+                    "Reopening an uncertain PUT conferred a live acknowledgement right.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordReadback(lost.Stage, HttpMethod.Get, HttpStatusCode.OK, size, sha, tag),
+                    "A matching remote stage supplied a missing PUT acknowledgement.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordMissingAfterUnansweredPut(lost.Stage, HttpMethod.Get, HttpStatusCode.NotFound),
+                    "A non-HEAD response retired an uncertain upload.");
+                reopened.RecordMissingAfterUnansweredPut(lost.Stage, HttpMethod.Head, HttpStatusCode.NotFound);
+                TestAssert.That(reopened.ReadStatus().Phase == DavGenericPutPhase.Missing, "Exact HEAD 404 did not retire the attempt.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordPutStarted(), "A terminal attempt could issue another PUT.");
+            }
+            TestAssert.Throws<InvalidDataException>(() => Open(Plan(lost.Original with { Sha256 = new string('b', 64) })).Dispose(),
+                "Proven absence authorized a different original.");
+            TestAssert.That(Resume(lost.Original) == lost, "Scope reopening automatically replaced a missing attempt.");
+            var restarted = Plan(lost.Original);
+            TestAssert.That(restarted.Stage != lost.Stage, "A fresh attempt reused the old temporary address.");
+            using (var journal = Open(restarted))
+                TestAssert.That(journal.ReadStatus().Phase == DavGenericPutPhase.Ready, "Exact absence did not allow a fresh attempt.");
+            TestAssert.That(Resume(lost.Original) == restarted, "Scope reopening did not find the replacement stage.");
+            TestAssert.Throws<InvalidDataException>(() => Open(lost).Dispose(), "A retired stage reopened with write authority.");
+            var unusedPlan = Plan(lost.Original);
+            using (var journal = Open(unusedPlan))
+                TestAssert.That(journal.ReadStatus().Phase == DavGenericPutPhase.Ready, "A never-sent successor could not be replaced.");
+            TestAssert.Throws<InvalidDataException>(() => Open(lost).Dispose(), "Replacing a never-sent plan forgot the retired ID.");
+            var missingHead = Directory.EnumerateFiles(privateRoot, "head.dpapi", SearchOption.AllDirectories).Single();
+            File.Delete(missingHead);
+            TestAssert.Throws<InvalidDataException>(() => Open(unusedPlan).Dispose(),
+                "A missing head under an existing owner was mistaken for a new upload.");
+            TestAssert.Throws<InvalidDataException>(() => Resume(lost.Original),
+                "Scope reopening allocated a new stage after its protected head vanished.");
+
+            var unused = Plan(Original("unused.jpg"));
+            using (var journal = Open(unused))
+                TestAssert.That(journal.ReadStatus().Phase == DavGenericPutPhase.Ready, "The unused plan admitted a PUT.");
+            var changedUnused = Plan(unused.Original with { Sha256 = new string('b', 64) });
+            using (var journal = Open(changedUnused))
+                TestAssert.That(journal.ReadStatus().Phase == DavGenericPutPhase.Ready,
+                    "A superseded plan with no PUT attempt prevented a new original.");
+
+            var acknowledged = Plan(Original("created.jpg"));
+            using (var journal = Open(acknowledged))
+            {
+                journal.RecordPutStarted();
+                TestAssert.Throws<InvalidDataException>(() => journal.RecordCreated(acknowledged.Stage, HttpMethod.Put, HttpStatusCode.NoContent, size, sha, tag),
+                    "PUT 204 was accepted as an original stage creation.");
+                TestAssert.Throws<InvalidDataException>(() => journal.RecordCreated(acknowledged.Stage, HttpMethod.Put, HttpStatusCode.Created, size - 1, sha, tag),
+                    "A truncated local PUT was acknowledged.");
+                journal.RecordCreated(acknowledged.Stage, HttpMethod.Put, HttpStatusCode.Created, size, sha, tag);
+                TestAssert.That(journal.ReadStatus() == new DavGenericPutStatus(DavGenericPutPhase.Acknowledged, tag),
+                    "The actual creation acknowledgement was not recorded separately.");
+            }
+            using (var reopened = Open(acknowledged))
+            {
+                TestAssert.Throws<InvalidDataException>(() =>
+                    reopened.RecordReadback(acknowledged.Stage, HttpMethod.Get, HttpStatusCode.OK, size, sha, "\"foreign\""),
+                    "Readback from a different version confirmed creation.");
+                reopened.RecordReadback(acknowledged.Stage, HttpMethod.Get, HttpStatusCode.OK, size, sha, tag);
+                TestAssert.That(reopened.ReadStatus() == new DavGenericPutStatus(DavGenericPutPhase.ReadBack, tag, tag),
+                    "The separate full stage readback was not recorded.");
+                folders.Revoke(accountRevision, direction, grant.Revision);
+                TestAssert.Throws<InvalidOperationException>(() => reopened.ReadStatus(), "An open journal ignored current grant revocation.");
+            }
+        }
+        finally { root.Delete(true); }
+        return Task.CompletedTask;
+    }
+
+    internal static async Task GenericUploadTransportAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-generic-put-web-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = "generic-dav" },
+                "synthetic-only", false);
+            var accountRevision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var localPath = Directory.CreateDirectory(Path.Combine(root.FullName, "local")).FullName;
+            var direction = DavFileDirection.PhotoUpload;
+            var local = OperatingSystem.IsWindows() ? DavLocalFolder.Select(direction, localPath) :
+                new DavLocalFolder(@"C:\Fixture", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture", new(1, 2, 3), 4);
+            var grant = folders.Save(accountRevision, direction, null, ["Photos"], local);
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "original-uploads")).FullName;
+            var bytes = RandomNumberGenerator.GetBytes(DeviceFileNativeDirectory.DavOriginalReadBytes + 3);
+            var sha = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            const string tag = "\"private-stage\"";
+            var witness = new DeviceFileNativeDirectory.CollectionSignature(new(1, 5, 6), bytes.LongLength, 7, 8, 9, 0);
+            DavFileUploadOriginal Original(string name) => new(name, new Uri("https://cloud.example/nested/Photos/" + name),
+                accountRevision, direction, grant.Id, grant.Revision, witness, sha);
+            var events = new List<string>();
+            var scenario = "extra";
+            Uri? stage = null;
+            using var http = new HttpClient(new Handler(async request =>
+            {
+                TestAssert.That(request.RequestUri == stage && request.Headers.Authorization?.Scheme == "Basic",
+                    "The private request escaped the exact saved HTTPS account.");
+                events.Add(request.Method.Method);
+                var response = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request };
+                if (request.Method == HttpMethod.Head)
+                {
+                    if (scenario == "absent") response.StatusCode = HttpStatusCode.NotFound;
+                    return response;
+                }
+                if (request.Method == HttpMethod.Put)
+                {
+                    TestAssert.That(request.Headers.IfNoneMatch.Single().Tag == "*" &&
+                        request.Content?.Headers.ContentLength == bytes.LongLength, "PUT lacked exact byte and name guards.");
+                    if (scenario != "early")
+                    {
+                        using var sent = new MemoryStream();
+                        await request.Content!.CopyToAsync(sent).ConfigureAwait(false);
+                        TestAssert.That(sent.ToArray().SequenceEqual(bytes), "The native original changed during PUT.");
+                    }
+                    response.StatusCode = HttpStatusCode.Created;
+                }
+                else
+                {
+                    TestAssert.That(request.Method == HttpMethod.Get && request.Headers.IfMatch.Single().Tag == tag &&
+                        request.Headers.AcceptEncoding.Single().Value == "identity", "Stage readback lost exact If-Match or requested encoding.");
+                    response.Content = scenario == "extra"
+                        ? new StreamContent(new UnseekableMemoryStream(bytes.Append((byte)42).ToArray()))
+                        : new ByteArrayContent(bytes);
+                }
+                response.Headers.ETag = new(tag);
+                return response;
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            DavFileUploadIntent Plan(DavFileUploadOriginal original)
+            {
+                var intent = client.PlanFileUploadOriginal(folders, original, Guid.NewGuid(), default);
+                stage = intent.Stage;
+                return intent;
+            }
+            DavGenericUploadJournal Open(DavFileUploadIntent intent) => client.OpenGenericUploadJournal(folders, intent, privateRoot, protector, default);
+            Task<DavGenericPutStatus> Run(DavFileUploadIntent intent) => client.PutAndReadBackGenericOriginalAsync(folders, intent, privateRoot, protector, default);
+
+            var savedAck = Plan(Original("saved-ack.jpg"));
+            using (var journal = Open(savedAck))
+            {
+                journal.RecordPutStarted();
+                journal.RecordCreated(savedAck.Stage, HttpMethod.Put, HttpStatusCode.Created, bytes.LongLength, sha, tag);
+            }
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(savedAck), "Extra server bytes confirmed the stage.");
+            scenario = "matching";
+            var recovered = await Run(savedAck);
+            TestAssert.That(recovered.Phase == DavGenericPutPhase.ReadBack && events.SequenceEqual(["GET", "GET"]),
+                "A saved PUT acknowledgement triggered another PUT or skipped full GET.");
+
+            events.Clear();
+            var unknown = Plan(Original("unknown.jpg"));
+            using (var journal = Open(unknown)) journal.RecordPutStarted();
+            var held = await Run(unknown);
+            TestAssert.That(held.Phase == DavGenericPutPhase.Started, "Visible bytes conferred a PUT acknowledgement.");
+            scenario = "absent";
+            var absent = await Run(unknown);
+            TestAssert.That(absent.Phase == DavGenericPutPhase.Missing && events.SequenceEqual(["HEAD", "HEAD"]),
+                "An unanswered PUT triggered bytes or an unverified restart.");
+
+            if (!OperatingSystem.IsWindows()) return;
+            foreach (var name in new[] { "native-early.jpg", "native-original.jpg" })
+            {
+                File.WriteAllBytes(Path.Combine(localPath, name), bytes);
+                var original = client.InspectFileUploadOriginal(folders, accountRevision, direction, grant.Revision, name, default);
+                var intent = Plan(original);
+                events.Clear();
+                if (name == "native-early.jpg")
+                {
+                    scenario = "early";
+                    await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(intent), "An early 201 without the native body was accepted.");
+                    scenario = "absent";
+                    var missing = await Run(intent);
+                    TestAssert.That(missing.Phase == DavGenericPutPhase.Missing && events.SequenceEqual(["PUT", "HEAD"]),
+                        "An early 201 permitted a new PUT after reopening.");
+                    var retry = Plan(original);
+                    TestAssert.That(retry.Stage != intent.Stage, "A fresh PUT reused the abandoned `.part` URL.");
+                    scenario = "matching";
+                    var recoveredOriginal = await Run(retry);
+                    TestAssert.That(recoveredOriginal.Phase == DavGenericPutPhase.ReadBack &&
+                        events.SequenceEqual(["PUT", "HEAD", "PUT", "GET"]), "A fresh stage did not submit and verify the full original.");
+                    await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(intent), "The abandoned ID reopened after the new upload.");
+                }
+                else
+                {
+                    scenario = "matching";
+                    var transferred = await Run(intent);
+                    TestAssert.That(transferred.Phase == DavGenericPutPhase.ReadBack && events.SequenceEqual(["PUT", "GET"]),
+                        "The native original was not read back after a single actual PUT.");
+                }
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static async Task GenericUploadPublicationAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-generic-move-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = "generic-dav" },
+                "synthetic-only", false);
+            var accountRevision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var localPath = Directory.CreateDirectory(Path.Combine(root.FullName, "local")).FullName;
+            var direction = DavFileDirection.PhotoUpload;
+            var local = OperatingSystem.IsWindows() ? DavLocalFolder.Select(direction, localPath) :
+                new DavLocalFolder(@"C:\Fixture", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture", new(1, 2, 3), 4);
+            var grant = folders.Save(accountRevision, direction, null, ["Photos"], local);
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "original-uploads")).FullName;
+            var bytes = RandomNumberGenerator.GetBytes(1_025);
+            var sha = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            const string stageTag = "\"private-stage\"";
+            const string finalTag = "\"final-version\"";
+            const string successorTag = "\"successor-version\"";
+            var revisedBytes = (byte[])bytes.Clone();
+            revisedBytes[0] ^= 0x01;
+            var replacing = false;
+            var replacementMoved = false;
+            var witness = new DeviceFileNativeDirectory.CollectionSignature(new(1, 5, 6), bytes.LongLength, 7, 8, 9, 0);
+            var events = new List<string>();
+            var scenario = "lost";
+            DavFileUploadIntent? activeIntent = null;
+            using var http = new HttpClient(new Handler(request =>
+            {
+                var intent = activeIntent ?? throw new InvalidOperationException("No expected upload intent.");
+                var final = intent.Original.Href;
+                events.Add(request.Method.Method);
+                TestAssert.That(request.RequestUri == (request.Method.Method == "MOVE" ? intent.Stage : final) &&
+                    request.Headers.Authorization?.Scheme == "Basic", "Publication left the exact saved account and URL.");
+                var response = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request };
+                if (request.Method == HttpMethod.Head)
+                    response.StatusCode = scenario == "occupied" ? HttpStatusCode.OK : HttpStatusCode.NotFound;
+                else if (request.Method.Method == "MOVE")
+                {
+                    TestAssert.That(request.Headers.GetValues("Destination").Single() == final.AbsoluteUri &&
+                        request.Headers.GetValues("Overwrite").Single() == (replacing ? "T" : "F") && request.Headers.IfMatch.Single().Tag == stageTag,
+                        "MOVE lacked exact no-replace and source version requirements.");
+                    if (replacing)
+                    {
+                        var tagged = $"<{intent.Stage.AbsoluteUri}> ([{stageTag}]) <{final.AbsoluteUri}> ([{finalTag}])";
+                        TestAssert.That(request.Headers.GetValues("If").Single() == tagged, "Replacement did not constrain both resources.");
+                        response.StatusCode = HttpStatusCode.NoContent;
+                        response.Headers.ETag = new(successorTag);
+                        replacementMoved = true;
+                    }
+                    else
+                    {
+                        response.StatusCode = scenario == "late" ? HttpStatusCode.PreconditionFailed : HttpStatusCode.Created;
+                        if (scenario is "strong" or "different-tag") response.Headers.ETag = new(finalTag);
+                    }
+                }
+                else
+                {
+                    TestAssert.That(request.Method == HttpMethod.Get && request.Headers.AcceptEncoding.Single().Value == "identity",
+                        "Final readback was not an independent full GET.");
+                    if (replacing)
+                        TestAssert.That(replacementMoved ? request.Headers.IfMatch.Count == 0 : request.Headers.IfMatch.Single().Tag == finalTag,
+                            "Predecessor and successor readbacks shared or dropped the wrong validator.");
+                    response.Content = scenario == "extra"
+                        ? new StreamContent(new UnseekableMemoryStream(bytes.Append((byte)42).ToArray()))
+                        : new ByteArrayContent(replacementMoved ? revisedBytes : bytes);
+                    response.Headers.ETag = new(replacementMoved ? successorTag : scenario == "different-tag" ? "\"independent-version\"" : finalTag);
+                }
+                return Task.FromResult(response);
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            DavGenericUploadJournal Open(DavFileUploadIntent intent) => client.OpenGenericUploadJournal(folders, intent, privateRoot, protector, default);
+            Task<DavGenericMoveStatus> Run(DavFileUploadIntent intent) => client.PublishGenericOriginalAsync(folders, intent, privateRoot, protector, default);
+            DavFileUploadIntent Plan(string name, bool native = false)
+            {
+                var original = native
+                    ? client.InspectFileUploadOriginal(folders, accountRevision, direction, grant.Revision, name, default)
+                    : new DavFileUploadOriginal(name, new Uri("https://cloud.example/nested/Photos/" + name),
+                        accountRevision, direction, grant.Id, grant.Revision, witness, sha);
+                var intent = client.PlanFileUploadOriginal(folders, original, Guid.NewGuid(), default);
+                using var journal = Open(intent);
+                journal.RecordPutStarted();
+                journal.RecordCreated(intent.Stage, HttpMethod.Put, HttpStatusCode.Created, bytes.LongLength, sha, stageTag);
+                journal.RecordReadback(intent.Stage, HttpMethod.Get, HttpStatusCode.OK, bytes.LongLength, sha, stageTag);
+                activeIntent = intent;
+                events.Clear();
+                return intent;
+            }
+
+            var lost = Plan("lost-move.jpg");
+            using (var journal = Open(lost)) journal.RecordMoveStarted(lost.Stage, lost.Original.Href, stageTag);
+            var matched = await Run(lost);
+            TestAssert.That(matched.Phase == DavGenericMovePhase.Matched && matched.OwnETag is null && events.SequenceEqual(["GET"]),
+                "A lost MOVE was resent or acquired the final ETag from equality.");
+
+            var savedAck = Plan("saved-move-ack.jpg");
+            using (var journal = Open(savedAck))
+            {
+                journal.RecordMoveStarted(savedAck.Stage, savedAck.Original.Href, stageTag);
+                journal.RecordMoveResponse(savedAck.Stage, savedAck.Original.Href, new HttpMethod("MOVE"), HttpStatusCode.Created, finalTag);
+            }
+            scenario = "extra";
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(savedAck), "Extra final bytes acquired a version receipt.");
+            scenario = "strong";
+            var verified = await Run(savedAck);
+            TestAssert.That(verified.Phase == DavGenericMovePhase.Verified && verified.OwnETag == finalTag && events.SequenceEqual(["GET", "GET"]),
+                "A durable MOVE 201 did not require a separate exact final readback.");
+
+            events.Clear();
+            DavFileUploadOriginal Edited(DavFileUploadOriginal original) => original with { Sha256 = new string('b', 64) };
+            DavFileUploadIntent Replace(DavFileUploadOriginal original) =>
+                client.PrepareGenericUploadReplacement(folders, original, privateRoot, protector, default);
+            TestAssert.Throws<InvalidDataException>(() => Replace(Edited(lost.Original)), "A matching foreign target became an own predecessor.");
+            TestAssert.Throws<InvalidDataException>(() => Replace(savedAck.Original), "Unchanged local bytes prepared a replacement.");
+            var revised = Edited(savedAck.Original);
+            var replacement = Replace(revised);
+            TestAssert.That(replacement.Id != savedAck.Id && replacement.Stage != savedAck.Stage &&
+                client.ResumeOrPlanGenericUploadOriginal(folders, revised, privateRoot, protector, default) == replacement,
+                "The pending replacement lost its new stage on reopening.");
+            TestAssert.Throws<InvalidDataException>(() => Replace(revised), "A second pending replacement bypassed the first.");
+            TestAssert.Throws<InvalidDataException>(() => Open(savedAck).Dispose(), "The spent predecessor attempt gained new send rights.");
+            using (var journal = Open(replacement))
+            {
+                var previous = new DavGenericUploadPredecessor(savedAck.Id, finalTag, bytes.LongLength, sha);
+                TestAssert.That(journal.ReadPredecessor() == previous, "The protected exact predecessor was lost.");
+                journal.RecordPutStarted();
+                journal.RecordCreated(replacement.Stage, HttpMethod.Put, HttpStatusCode.Created, bytes.LongLength, revised.Sha256, stageTag);
+                journal.RecordReadback(replacement.Stage, HttpMethod.Get, HttpStatusCode.OK, bytes.LongLength, revised.Sha256, stageTag);
+                TestAssert.That(journal.ReadPredecessor() == previous, "Preparing the new stage consumed ownership of the old version.");
+                TestAssert.Throws<InvalidDataException>(() => journal.RecordMoveStarted(replacement.Stage, revised.Href, stageTag),
+                    "A prepared replacement acquired ordinary new-name publication authority.");
+            }
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(replacement), "A replacement fell back to free-name publication.");
+            TestAssert.That(events.Count == 0, "Replacement preparation or a rejected ordinary publication reached the server.");
+
+            if (!OperatingSystem.IsWindows()) return;
+            foreach (var mode in new[] { "occupied", "late", "strong", "untagged", "different-tag" })
+            {
+                scenario = mode;
+                var name = mode + ".jpg";
+                File.WriteAllBytes(Path.Combine(localPath, name), bytes);
+                var intent = Plan(name, native: true);
+                var result = await Run(intent);
+                string[] expected = mode switch { "occupied" => ["HEAD"], "late" => ["HEAD", "MOVE"], _ => ["HEAD", "MOVE", "GET"] };
+                TestAssert.That(events.SequenceEqual(expected), "An occupied or late-colliding name received publication or repeated requests.");
+                if (mode is "occupied" or "late")
+                {
+                    TestAssert.That(result.Phase == DavGenericMovePhase.Conflict && result.OwnETag is null,
+                        "A collision produced an ownership receipt.");
+                    await Run(intent);
+                    TestAssert.That(events.SequenceEqual(expected), "A protected conflict was retried.");
+                }
+                else if (mode == "different-tag")
+                    TestAssert.That(result.Phase == DavGenericMovePhase.Matched && result.OwnETag is null,
+                        "Equal target bytes under a different validator acquired ownership.");
+                else
+                    TestAssert.That(result.Phase == DavGenericMovePhase.Verified && result.OwnETag == (mode == "strong" ? finalTag : null),
+                        "A strong receipt was lost or a MOVE without a strong ETag acquired ownership.");
+            }
+
+            var editedPath = Path.Combine(localPath, "locally-edited.jpg");
+            File.WriteAllBytes(editedPath, bytes);
+            var edited = Plan("locally-edited.jpg", native: true);
+            var originalWriteTime = File.GetLastWriteTimeUtc(editedPath);
+            var altered = (byte[])bytes.Clone();
+            altered[0] ^= 0x80;
+            File.WriteAllBytes(editedPath, altered);
+            File.SetLastWriteTimeUtc(editedPath, originalWriteTime);
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(edited),
+                "A same-length local edit kept its permission to publish the old staged original.");
+            TestAssert.That(events.Count == 0, "A changed local original reached the destination server.");
+
+            const string replaceName = "native-replacement.jpg";
+            var replacePath = Path.Combine(localPath, replaceName);
+            File.WriteAllBytes(replacePath, bytes);
+            scenario = "strong";
+            var owned = Plan(replaceName, native: true);
+            TestAssert.That((await Run(owned)).OwnETag == finalTag, "The original native version lacked its own receipt.");
+            File.WriteAllBytes(replacePath, revisedBytes);
+            var revisedNative = client.InspectFileUploadOriginal(folders, accountRevision, direction, grant.Revision, replaceName, default);
+            var nextNative = Replace(revisedNative);
+            using (var journal = Open(nextNative))
+            {
+                journal.RecordPutStarted();
+                journal.RecordCreated(nextNative.Stage, HttpMethod.Put, HttpStatusCode.Created, revisedBytes.LongLength, revisedNative.Sha256, stageTag);
+                journal.RecordReadback(nextNative.Stage, HttpMethod.Get, HttpStatusCode.OK, revisedBytes.LongLength, revisedNative.Sha256, stageTag);
+            }
+            activeIntent = nextNative;
+            replacing = true;
+            events.Clear();
+            var updated = await client.PublishGenericReplacementAsync(folders, nextNative, privateRoot, protector, default);
+            TestAssert.That(updated.Phase == DavGenericMovePhase.Verified && updated.OwnETag == successorTag &&
+                events.SequenceEqual(["GET", "MOVE", "GET"]), "The native replacement was not fully verified around one conditional MOVE.");
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static async Task GenericUploadDeletionAsync()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-generic-delete-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = "generic-dav" },
+                "synthetic-only", false);
+            var accountRevision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var localPath = Directory.CreateDirectory(Path.Combine(root.FullName, "local")).FullName;
+            var direction = DavFileDirection.PhotoUpload;
+            var grant = folders.Save(accountRevision, direction, null, ["Photos"], DavLocalFolder.Select(direction, localPath));
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "original-uploads")).FullName;
+            const string name = "owned.jpg";
+            var native = Path.Combine(localPath, name);
+            var bytes = RandomNumberGenerator.GetBytes(1_025);
+            File.WriteAllBytes(native, bytes);
+            const string ownTag = "\"own-version\"";
+            const string stageTag = "\"private-stage\"";
+            var final = new Uri("https://cloud.example/nested/Photos/owned.jpg");
+            var events = new List<string>();
+            var readding = false;
+            using var http = new HttpClient(new Handler(request =>
+            {
+                events.Add(request.Method.Method);
+                TestAssert.That(request.RequestUri == final && request.Headers.Authorization?.Scheme == "Basic",
+                    "The deletion request escaped the exact saved account and target.");
+                var response = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request };
+                if (request.Method == HttpMethod.Head)
+                {
+                    TestAssert.That(request.Headers.IfMatch.Count == 0, "The absence proof was not an independent HEAD.");
+                    response.StatusCode = readding ? HttpStatusCode.OK : HttpStatusCode.NotFound;
+                }
+                else
+                {
+                    TestAssert.That(request.Headers.IfMatch.Single().Tag == ownTag, "The old version was not tested conditionally.");
+                    if (request.Method == HttpMethod.Delete) response.StatusCode = HttpStatusCode.NoContent;
+                    else
+                    {
+                        TestAssert.That(request.Method == HttpMethod.Get, "The upload deletion changed HTTP verbs.");
+                        response.Content = new ByteArrayContent(bytes);
+                        response.Headers.ETag = new(ownTag);
+                    }
+                }
+                return Task.FromResult(response);
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            var original = client.InspectFileUploadOriginal(folders, accountRevision, direction, grant.Revision, name, default);
+            var intent = client.PlanFileUploadOriginal(folders, original, Guid.NewGuid(), default);
+            using (var journal = client.OpenGenericUploadJournal(folders, intent, privateRoot, protector, default))
+            {
+                journal.RecordPutStarted();
+                journal.RecordCreated(intent.Stage, HttpMethod.Put, HttpStatusCode.Created, bytes.LongLength, original.Sha256, stageTag);
+                journal.RecordReadback(intent.Stage, HttpMethod.Get, HttpStatusCode.OK, bytes.LongLength, original.Sha256, stageTag);
+                journal.RecordMoveStarted(intent.Stage, final, stageTag);
+                journal.RecordMoveResponse(intent.Stage, final, new HttpMethod("MOVE"), HttpStatusCode.Created, ownTag);
+                journal.RecordFinalReadback(final, HttpMethod.Get, HttpStatusCode.OK, bytes.LongLength, original.Sha256, ownTag);
+            }
+            Task<DavGenericDeletePhase> Delete(string grantRevision) => client.DeleteGenericUploadOriginalAsync(folders,
+                accountRevision, direction, grantRevision, name, privateRoot, protector, default);
+            await TestAssert.ThrowsAsync<InvalidOperationException>(() => Delete(grant.Revision), "An unset deletion switch allowed DELETE.");
+            var deletionGrant = folders.SetDeletions(accountRevision, direction, grant.Revision, true);
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Delete(deletionGrant.Revision), "An existing local original lost its remote counterpart.");
+            TestAssert.That(events.Count == 0, "An unapproved or locally present original reached the server.");
+            File.Delete(native);
+            var confirmed = await Delete(deletionGrant.Revision);
+            TestAssert.That(confirmed == DavGenericDeletePhase.Confirmed && events.SequenceEqual(["GET", "DELETE", "HEAD"]),
+                "An explicit native absence did not keep DELETE and HEAD evidence separate.");
+            TestAssert.That(await Delete(deletionGrant.Revision) == DavGenericDeletePhase.Confirmed &&
+                events.SequenceEqual(["GET", "DELETE", "HEAD"]), "Reopening reran a confirmed deletion.");
+
+            File.WriteAllBytes(native, bytes);
+            var restored = client.InspectFileUploadOriginal(folders, accountRevision, direction, deletionGrant.Revision, name, default);
+            TestAssert.Throws<InvalidDataException>(() =>
+                client.ResumeOrPlanGenericUploadOriginal(folders, restored, privateRoot, protector, default),
+                "A regular scan could replace a confirmed deletion with an upload.");
+            var readd = client.PrepareGenericUploadReaddition(folders, restored, privateRoot, protector, default);
+            TestAssert.That(readd.Id != intent.Id && readd.Stage != intent.Stage, "Readdition reused the deleted attempt or its private address.");
+            using (var journal = client.OpenGenericUploadJournal(folders, readd, privateRoot, protector, default))
+            {
+                TestAssert.That(journal.ReadPredecessor() is null, "Readdition acquired conditional replacement rights.");
+                journal.RecordPutStarted();
+                journal.RecordCreated(readd.Stage, HttpMethod.Put, HttpStatusCode.Created, bytes.LongLength, restored.Sha256, stageTag);
+                journal.RecordReadback(readd.Stage, HttpMethod.Get, HttpStatusCode.OK, bytes.LongLength, restored.Sha256, stageTag);
+            }
+            readding = true;
+            events.Clear();
+            var occupied = await client.PublishGenericOriginalAsync(folders, readd, privateRoot, protector, default);
+            TestAssert.That(occupied.Phase == DavGenericMovePhase.Conflict && events.SequenceEqual(["HEAD"]),
+                "A restored local original replaced a name occupied after deletion.");
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static Task NextcloudUploadJournalAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-nextcloud-journal-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture"), "synthetic-only", false);
+            var revision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var local = new DavLocalFolder(@"C:\Fixture", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture", new(1, 2, 3), 4);
+            var direction = DavFileDirection.VideoUpload;
+            var grant = folders.Save(revision, direction, null, ["Videos"], local);
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "original-uploads")).FullName;
+            using var http = new HttpClient(new Handler(_ => throw new InvalidOperationException("The journal made a network request.")));
+            using var client = new NextcloudDavClient(settings, http);
+            const long size = 2L * DavNextcloudUploadParts.PartBytes + 123;
+            var witness = new DeviceFileNativeDirectory.CollectionSignature(new(1, 5, 6), size, 7, 8, 9, 0);
+            var digest = new string('a', 64);
+            var partSha = new string('b', 64);
+            const string firstTag = "\"nextcloud-part-1\"";
+            const string secondTag = "\"nextcloud-part-2\"";
+            var mkcol = new HttpMethod("MKCOL");
+            var propfind = new HttpMethod("PROPFIND");
+            DavFileUploadOriginal Original(string name) => new(name,
+                new Uri("https://cloud.example/nested/remote.php/dav/files/fixture/Videos/" + name),
+                revision, direction, grant.Id, grant.Revision, witness, digest);
+            DavFileUploadIntent Plan(DavFileUploadOriginal original) => client.PlanFileUploadOriginal(folders, original, Guid.NewGuid(), default);
+            DavFileUploadIntent Resume(DavFileUploadOriginal original) =>
+                client.ResumeOrPlanNextcloudUploadOriginal(folders, original, privateRoot, protector, default);
+            DavNextcloudUploadJournal Open(DavFileUploadIntent intent) => client.OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, default);
+
+            var lost = Resume(Original("lost-collection.mp4"));
+            using (var journal = Open(lost)) journal.RecordCollectionStarted(lost.Nextcloud!.Collection);
+            var held = Resume(lost.Original);
+            TestAssert.That(held == lost, "Scope recovery chose another collection after a lost MKCOL.");
+            using (var reopened = Open(held))
+            {
+                TestAssert.That(reopened.ReadCollection() == DavNextcloudCollectionPhase.Started, "Opening inferred a lost MKCOL acknowledgement.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordCollectionStarted(lost.Nextcloud!.Collection),
+                    "A second MKCOL was admitted.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordCollectionCreated(lost.Nextcloud!.Collection, mkcol, HttpStatusCode.Created),
+                    "A reopened collection acquired a write acknowledgement.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.ReadPart(1), "An unconfirmed collection admitted parts.");
+            }
+            TestAssert.Throws<InvalidDataException>(() => Open(Plan(lost.Original)).Dispose(), "A new collection bypassed an unresolved end-name upload.");
+            TestAssert.Throws<InvalidDataException>(() => Resume(lost.Original with { Sha256 = new string('c', 64) }),
+                "A different original reopened the unresolved collection.");
+
+            var intent = Plan(Original("original.mp4"));
+            var parts = intent.Nextcloud!;
+            var first = parts.GetPart(1);
+            var second = parts.GetPart(2);
+            var last = parts.GetPart(3);
+            using (var journal = Open(intent))
+            {
+                TestAssert.Throws<IOException>(() => Open(intent).Dispose(), "Two journals owned the same Nextcloud upload.");
+                TestAssert.Throws<IOException>(() => Resume(intent.Original), "Scope recovery bypassed the existing collection owner.");
+                journal.RecordCollectionStarted(parts.Collection);
+                journal.RecordCollectionCreated(parts.Collection, mkcol, HttpStatusCode.Created);
+                TestAssert.Throws<InvalidDataException>(() => journal.RecordPartStarted(1, first.Href, HttpMethod.Head, HttpStatusCode.NotFound),
+                    "HEAD was taken for a Nextcloud PROPFIND absence proof.");
+                journal.RecordPartStarted(1, first.Href, propfind, HttpStatusCode.NotFound);
+                TestAssert.Throws<InvalidDataException>(() => journal.RecordPartStarted(2, second.Href, propfind, HttpStatusCode.NotFound),
+                    "Another part began while the first PUT was live.");
+                journal.RecordPartCreated(1, first.Href, HttpMethod.Put, HttpStatusCode.Created, first.Bytes, partSha, firstTag);
+                TestAssert.That(journal.ReadPart(1)?.Phase == DavNextcloudPartPhase.Acknowledged, "PUT ACK was treated as a part receipt.");
+                TestAssert.Throws<InvalidDataException>(() => journal.RecordPartReadback(1, first.Href, propfind, HttpStatusCode.MultiStatus, first.Bytes, secondTag),
+                    "A different part validator was accepted.");
+                journal.RecordPartReadback(1, first.Href, propfind, HttpStatusCode.MultiStatus, first.Bytes, firstTag);
+                journal.RecordPartStarted(2, second.Href, propfind, HttpStatusCode.NotFound);
+            }
+
+            var resumed = Resume(intent.Original);
+            TestAssert.That(resumed == intent, "Scope recovery substituted another collection for existing parts.");
+            using (var reopened = Open(resumed))
+            {
+                TestAssert.That(reopened.ReadPart(1) == new DavNextcloudPartStatus(DavNextcloudPartPhase.Verified, partSha, firstTag, firstTag),
+                    "The first part's full proof was lost.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordPartReadback(2, second.Href, propfind, HttpStatusCode.MultiStatus, second.Bytes, secondTag),
+                    "A visible part supplied a lost PUT acknowledgement.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordPartStarted(1, first.Href, propfind, HttpStatusCode.MultiStatus),
+                    "An available part was authorized to send again.");
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordPartStarted(2, first.Href, propfind, HttpStatusCode.NotFound),
+                    "Absence at a different URI allowed a retry.");
+                reopened.RecordPartStarted(2, second.Href, propfind, HttpStatusCode.NotFound);
+                reopened.RecordPartCreated(2, second.Href, HttpMethod.Put, HttpStatusCode.Created, second.Bytes, partSha, null);
+                reopened.RecordPartReadback(2, second.Href, propfind, HttpStatusCode.MultiStatus, second.Bytes, secondTag);
+                reopened.RecordPartStarted(3, last.Href, propfind, HttpStatusCode.NotFound);
+                TestAssert.Throws<InvalidDataException>(() => reopened.RecordPartCreated(3, last.Href, HttpMethod.Put, HttpStatusCode.Created, 122, partSha, null),
+                    "A short final part advanced the journal.");
+                reopened.RecordPartCreated(3, last.Href, HttpMethod.Put, HttpStatusCode.Created, 123, partSha, null);
+                reopened.RecordPartReadback(3, last.Href, propfind, HttpStatusCode.MultiStatus, 123, "\"last\"");
+                TestAssert.That(reopened.ReadPart(1)?.ReadbackETag == firstTag && reopened.ReadPart(2)?.ReadbackETag == secondTag,
+                    "Retrying a missing part changed another part.");
+                folders.Revoke(revision, direction, grant.Revision);
+                TestAssert.Throws<InvalidOperationException>(() => reopened.ReadPart(3), "A reopened Nextcloud journal ignored revocation.");
+            }
+        }
+        finally { root.Delete(true); }
+        return Task.CompletedTask;
+    }
+
+    internal static async Task NextcloudUploadPartTransportAsync()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-nextcloud-transfer-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture"), "synthetic-only", false);
+            var revision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var localPath = Directory.CreateDirectory(Path.Combine(root.FullName, "local")).FullName;
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "uploads")).FullName;
+            var direction = DavFileDirection.VideoUpload;
+            var grant = folders.Save(revision, direction, null, ["Videos"], DavLocalFolder.Select(direction, localPath));
+            const string leaf = "original.mp4";
+            var bytes = RandomNumberGenerator.GetBytes(DavNextcloudUploadParts.PartBytes + 123);
+            File.WriteAllBytes(Path.Combine(localPath, leaf), bytes);
+            var received = new Dictionary<int, byte[]>();
+            var puts = new List<int>();
+            var mkcolCount = 0;
+            var fail = true;
+            DavFileUploadIntent? active = null;
+            XNamespace dav = "DAV:";
+            string Tag(int part) => $"\"part-{part}\"";
+            XElement Row(Uri uri, int? number) => new(dav + "response", new XElement(dav + "href", uri.AbsolutePath),
+                new XElement(dav + "propstat", new XElement(dav + "prop",
+                    new XElement(dav + "resourcetype", number is null ? new XElement(dav + "collection") : null),
+                    number is int index ? new XElement(dav + "getcontentlength", received[index].Length) : null,
+                    number is int tagPart ? new XElement(dav + "getetag", Tag(tagPart)) : null),
+                    new XElement(dav + "status", "HTTP/1.1 200 OK")));
+            using var http = new HttpClient(new Handler(async request =>
+            {
+                var intent = active ?? throw new InvalidOperationException("No expected upload.");
+                var parts = intent.Nextcloud!;
+                var resource = request.RequestUri!;
+                var collection = resource == parts.Collection;
+                var number = collection ? 0 : int.Parse(resource.Segments[^1], System.Globalization.CultureInfo.InvariantCulture);
+                TestAssert.That(request.Headers.Authorization?.Scheme == "Basic" &&
+                    request.Headers.GetValues("Destination").Single() == intent.Stage.AbsoluteUri &&
+                    request.Headers.GetValues("OC-Total-Length").Single() == bytes.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) &&
+                    (collection || resource == parts.GetPart(number).Href), "The upload request escaped the scoped Nextcloud resources.");
+                var response = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request };
+                if (request.Method.Method == "MKCOL")
+                {
+                    mkcolCount++;
+                    response.StatusCode = HttpStatusCode.Created;
+                    return response;
+                }
+                if (request.Method == HttpMethod.Put)
+                {
+                    puts.Add(number);
+                    var part = parts.GetPart(number);
+                    TestAssert.That(request.Headers.IfNoneMatch.Single().Tag == "*" && request.Content?.Headers.ContentLength == part.Bytes,
+                        "A chunk PUT lacked exact conditional admission.");
+                    using var output = new MemoryStream();
+                    await request.Content!.CopyToAsync(output).ConfigureAwait(false);
+                    var sent = output.ToArray();
+                    TestAssert.That(sent.AsSpan().SequenceEqual(bytes.AsSpan((int)part.Offset, part.Bytes)), "The native chunk offset or exact bytes changed.");
+                    if (number == 2 && fail)
+                    {
+                        fail = false;
+                        throw new HttpRequestException("Test lost second part before receipt.");
+                    }
+                    received.Add(number, sent);
+                    response.StatusCode = HttpStatusCode.Created;
+                    response.Headers.ETag = new(Tag(number));
+                    return response;
+                }
+                TestAssert.That(request.Method.Method == "PROPFIND" && request.Headers.GetValues("Depth").Single() == (collection ? "1" : "0"),
+                    "The collection and part proof were not distinguished.");
+                if (!collection && !received.ContainsKey(number))
+                {
+                    response.StatusCode = HttpStatusCode.NotFound;
+                    return response;
+                }
+                response.StatusCode = HttpStatusCode.MultiStatus;
+                var xml = collection
+                    ? new XElement(dav + "multistatus", Row(parts.Collection, null), received.Keys.Select(index => Row(parts.GetPart(index).Href, index)))
+                    : new XElement(dav + "multistatus", Row(parts.GetPart(number).Href, number));
+                response.Content = new StringContent(xml.ToString());
+                return response;
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            var original = client.InspectFileUploadOriginal(folders, revision, direction, grant.Revision, leaf, default);
+            var intent = client.ResumeOrPlanNextcloudUploadOriginal(folders, original, privateRoot, protector, default);
+            active = intent;
+            Task<int> Transfer(DavFileUploadIntent plan) => client.TransferNextcloudUploadPartsAsync(folders, plan, privateRoot, protector, default);
+            await TestAssert.ThrowsAsync<HttpRequestException>(() => Transfer(intent), "The injected interruption did not reach the second PUT.");
+            var resumed = client.ResumeOrPlanNextcloudUploadOriginal(folders, original, privateRoot, protector, default);
+            var count = await Transfer(resumed);
+            TestAssert.That(resumed == intent && count == 2 && mkcolCount == 1 && puts.SequenceEqual([1, 2, 2]) &&
+                received.OrderBy(part => part.Key).SelectMany(part => part.Value).SequenceEqual(bytes),
+                "Nextcloud did not resume only the missing part or original readback differed.");
         }
         finally { root.Delete(true); }
     }

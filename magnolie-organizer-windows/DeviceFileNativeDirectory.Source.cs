@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Security.Cryptography;
 using Microsoft.Win32.SafeHandles;
 
@@ -5,6 +6,8 @@ namespace MagnolieOrganizer.Windows;
 
 internal sealed partial class DeviceFileNativeDirectory
 {
+    internal const int DavOriginalReadBytes = 1024 * 1024;
+
     // Explicit original mapping identity only. This does not select arbitrary
     // collection members or confer a phone SEND grant. The composition owner
     // supplies its live saved-book/intent/local-consent guard on every read.
@@ -21,6 +24,53 @@ internal sealed partial class DeviceFileNativeDirectory
         });
     }
 
+    internal ManagedSource OpenDavUploadSource(string nativeName, Action requireCurrent)
+    {
+        var name = ReceiveLeaf(nativeName);
+        _ = CurrentCollectionSourceIdentity();
+        if (name.StartsWith(".magnolie-", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("dav_original_upload_name_invalid");
+        return WithHandle(parent =>
+        {
+            requireCurrent();
+            var file = OpenRelative(parent, name, 0x80100080, ShareRead, OpenOnly, FileSynchronousNoReparse);
+            try
+            {
+                var (identity, _) = ReadPlainFile(file);
+                var exactPath = VolumePath.TrimEnd('\\') + "\\" + name;
+                if (!string.Equals(ReadFinalName(file, 1), exactPath, StringComparison.Ordinal))
+                    throw new InvalidDataException("dav_original_upload_name_changed");
+                return new ManagedSource(this, file, identity, requireCurrent, ReadCollectionCreation(file), davOriginal: true);
+            }
+            catch { file.Dispose(); throw; }
+        });
+    }
+
+    // Called only for a named, explicit delete. Directory enumeration and the
+    // handle-relative lookup must both agree; filtered scans cannot call this
+    // observation a deletion grant.
+    internal void RequireDavUploadNameAbsent(string nativeName, Action requireCurrent)
+    {
+        var name = ReceiveLeaf(nativeName);
+        _ = CurrentCollectionSourceIdentity();
+        _ = WithHandle(parent =>
+        {
+            requireCurrent();
+            if (CollectionChildren(requireCurrent).Any(child => string.Equals(child.Name, name, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException("dav_original_upload_source_present");
+            try
+            {
+                using var existing = OpenRelative(parent, name, 0x00100080, ShareDirectory, OpenOnly, FileSynchronousNoReparse);
+                throw new InvalidDataException("dav_original_upload_source_present");
+            }
+            catch (IOException error) when (error.InnerException is Win32Exception { NativeErrorCode: 2 })
+            {
+                requireCurrent();
+                return true;
+            }
+        });
+    }
+
     internal sealed class ManagedSource : IDisposable
     {
         private readonly object sourceGate = new();
@@ -31,28 +81,32 @@ internal sealed partial class DeviceFileNativeDirectory
         private readonly Action requireNative;
         private readonly ulong? expectedCreation;
         private readonly CollectionSignature? collectionSignature;
+        private readonly bool davOriginal;
         private bool retired;
 
-        internal ManagedSource(DeviceFileNativeDirectory parent, SafeFileHandle file, Identity expected, Action requireNative, ulong? expectedCreation = null)
+        internal ManagedSource(DeviceFileNativeDirectory parent, SafeFileHandle file, Identity expected, Action requireNative,
+            ulong? expectedCreation = null, bool davOriginal = false)
         {
             this.parent = parent; this.file = file; this.requireNative = requireNative; this.expectedCreation = expectedCreation;
+            this.davOriginal = davOriginal;
             try
             {
                 parentIdentity = parent.CurrentIdentity();
-                original = DeviceFileNativeStagedFile.ReadFile(file);
-                if (expectedCreation is not null) collectionSignature = ReadCollectionSignature(file);
-                if (original.Identity != expected || original.Size is < 1 or > DeviceFileManifest.MaxFileBytes)
+                original = DeviceFileNativeStagedFile.ReadFile(file, MaximumBytes);
+                if (expectedCreation is not null) collectionSignature = ReadCollectionSignature(file, MaximumBytes);
+                if (original.Identity != expected || (!davOriginal && original.Size == 0))
                     throw DeviceFileControl.Error("media_source_original_file_required");
                 Require();
             }
             catch { retired = true; file.Dispose(); throw; }
         }
 
+        private long MaximumBytes => davOriginal ? long.MaxValue : DeviceFileManifest.MaxFileBytes;
         internal long Size => original.Size;
         internal Identity FileIdentity => original.Identity;
         internal CollectionSignature ObserveCollection()
         {
-            lock (sourceGate) { Require(); return ReadCollectionSignature(file); }
+            lock (sourceGate) { Require(); return ReadCollectionSignature(file, MaximumBytes); }
         }
 
         internal void Require()
@@ -63,11 +117,11 @@ internal sealed partial class DeviceFileNativeDirectory
                 {
                     if (retired || file.IsClosed) throw DeviceFileControl.Error("media_source_retired");
                     requireNative();
-                    if (parent.CurrentIdentity() != parentIdentity || DeviceFileNativeStagedFile.ReadFile(file) != original)
+                    if (parent.CurrentIdentity() != parentIdentity || DeviceFileNativeStagedFile.ReadFile(file, MaximumBytes) != original)
                         throw DeviceFileControl.Error("media_source_original_file_changed");
                     if (expectedCreation is ulong creation && ReadCollectionCreation(file) != creation)
                         throw DeviceFileControl.Error("media_collection_file_generation_changed");
-                    if (collectionSignature is not null && ReadCollectionSignature(file) != collectionSignature)
+                    if (collectionSignature is not null && ReadCollectionSignature(file, MaximumBytes) != collectionSignature)
                         throw DeviceFileControl.Error("media_collection_original_content_changed");
                     requireNative();
                 }
@@ -80,7 +134,8 @@ internal sealed partial class DeviceFileNativeDirectory
             lock (sourceGate)
             {
                 Require();
-                if (offset < 0 || count is < 1 or > DeviceFileManifest.ChunkBytes || offset > Size - count)
+                var maximumRead = davOriginal ? DavOriginalReadBytes : DeviceFileManifest.ChunkBytes;
+                if (offset < 0 || count < 1 || count > maximumRead || offset > Size - count)
                     throw DeviceFileControl.Error("media_source_read_bounds");
                 var result = new byte[count];
                 try

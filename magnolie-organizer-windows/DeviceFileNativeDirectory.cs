@@ -114,15 +114,17 @@ internal sealed partial class DeviceFileNativeDirectory : IDisposable
         return value;
     }
 
-    private string ReadFinalName(uint flags)
+    private string ReadFinalName(uint flags) => ReadFinalName(handle, flags);
+
+    private static string ReadFinalName(SafeFileHandle opened, uint flags)
     {
         var name = new StringBuilder(512);
-        var length = GetFinalPathNameByHandle(handle, name, (uint)name.Capacity, flags);
+        var length = GetFinalPathNameByHandle(opened, name, (uint)name.Capacity, flags);
         if (length >= name.Capacity)
         {
             if (length > 16004) throw new InvalidDataException("file_destination_path_unsupported");
             name = new StringBuilder((int)length + 1);
-            length = GetFinalPathNameByHandle(handle, name, (uint)name.Capacity, flags);
+            length = GetFinalPathNameByHandle(opened, name, (uint)name.Capacity, flags);
         }
         if (length == 0 || length >= name.Capacity) throw new IOException("file_destination_name_unavailable", new Win32Exception(Marshal.GetLastWin32Error()));
         return name.ToString();

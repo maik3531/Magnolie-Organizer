@@ -392,6 +392,14 @@ runner.Add("DAV file-only accounts / protected staged blocks and durable recover
 runner.Add("DAV file-only accounts / stage completion waits for EOF and full checksum", NextcloudDavTests.ProtectedDownloadStreamingAsync);
 runner.Add("DAV file-only accounts / unversioned original restarts from byte zero", NextcloudDavTests.UnversionedOriginalDownloadRestartsAsync);
 runner.Add("DAV file-only accounts / durable native target intent and exact ready witness", DavFileDownloadStageTests.TargetPreparationAsync);
+runner.Add("DAV file-only accounts / typed native upload original source and full digest", NextcloudDavTests.NativeUploadOriginalAsync);
+runner.Add("DAV file-only accounts / bound upload layout and 64-bit Nextcloud parts", NextcloudDavTests.FileUploadLayoutAsync);
+runner.Add("DAV file-only accounts / durable generic PUT and independent stage readback", NextcloudDavTests.GenericUploadJournalAsync);
+runner.Add("DAV file-only accounts / single generic PUT and exact server readback", NextcloudDavTests.GenericUploadTransportAsync);
+runner.Add("DAV file-only accounts / generic no-replace MOVE and independent final proof", NextcloudDavTests.GenericUploadPublicationAsync);
+runner.Add("DAV file-only accounts / explicit generic DELETE and independent absence", NextcloudDavTests.GenericUploadDeletionAsync);
+runner.Add("DAV file-only accounts / protected Nextcloud collection and part receipts", NextcloudDavTests.NextcloudUploadJournalAsync);
+runner.Add("DAV file-only accounts / native Nextcloud transfer of missing parts only", NextcloudDavTests.NextcloudUploadPartTransportAsync);
 runner.Add("Nextcloud CalDAV / CardDAV / Discovery / ETag / Sicherheit", NextcloudDavTests.RunAsync);
 runner.Add("Calendar birthday cleanup", CalendarBirthdayCleanupTests.RunAsync);
 runner.Add("Nextcloud ICS birthdays", NextcloudIcsBirthdayTests.RunAsync);
