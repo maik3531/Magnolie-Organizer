@@ -14,6 +14,8 @@ MAX_INPUT_BYTES = 32 * 1024 * 1024
 MAX_OUTPUT_BYTES = 96 * 1024 * 1024
 MAX_MANIFEST_BYTES = 512 * 1024
 FORMATS = frozenset({"ics", "lotus", "vcf", "claws", "ldif", "muell"})
+ARCHIVE_FORMAT = "archive_payload"  # Native-only validation; not a classic merge import.
+EXACT_BOOK_FORMAT = "archive_exact_book"  # Separate NativeBookJson hash domain.
 HEADER_FIELDS = frozenset({"schema", "format", "name", "language", "timeZone", "homeCountry", "byteLength", "sha256"})
 
 
@@ -87,7 +89,7 @@ def read_request(stream):
         raise RequestError("invalid_header", "The import header fields differ.")
     if type(header["schema"]) is not int or header["schema"] != 1:
         raise RequestError("invalid_header", "The import protocol is unsupported.")
-    if not isinstance(header["format"], str) or header["format"] not in FORMATS:
+    if not isinstance(header["format"], str) or header["format"] not in FORMATS | {ARCHIVE_FORMAT, EXACT_BOOK_FORMAT}:
         raise RequestError("unsupported_format", "The file has an unsupported format.")
     for key, limit in (("name", 1024), ("language", 64), ("timeZone", 128)):
         value = header[key]
@@ -164,23 +166,63 @@ def main():
         sys.path.insert(0, str(bundle / "vendor"))
         sys.path.insert(0, str(bundle))
         restrict_io(bundle)
-        import import_context
         if header["homeCountry"] not in manifest["homeCountries"]:
             raise RequestError("invalid_header", "The import home country is invalid.")
-        try:
-            import_context.configure(bundle, header, read_json((bundle / "catalogs.json").read_bytes()), manifest["timezones"])
-        except (KeyError, ValueError) as error:
-            raise RequestError("invalid_timezone", "The calendar timezone is unavailable.") from error
-        translate = import_context.translate
-        import desktop_imports
-        art = "claws" if header["format"] == "ldif" else header["format"]
-        result = (desktop_imports.muell_import_lesen(data, header["name"]) if art == "muell"
-                  else desktop_imports.import_rohdaten_lesen(art, data, header["name"]))
-        if art == "ics":
-            from calendar_evidence import with_calendar_evidence
-            result = with_calendar_evidence(result, data, source_digest, desktop_imports)
-        response = {"schema": 1, "ok": True, "format": header["format"], "name": header["name"],
-                    "sourceSHA256": source_digest, "parserManifestSHA256": manifest_digest, "result": result}
+        if header["format"] == EXACT_BOOK_FORMAT:
+            if (type(manifest.get("archivePayloadProtocol")) is not int
+                    or manifest["archivePayloadProtocol"] != 1
+                    or type(manifest.get("archiveExactBookProtocol")) is not int
+                    or manifest["archiveExactBookProtocol"] != 1
+                    or not {"archive_exact_book.py", "archive_payload.py", "desktop_archive.py"} <= set(manifest["generated"])):
+                raise RequestError("unsupported_format", "Exact book validation is unavailable.")
+            if header["timeZone"] not in manifest["timezones"]:
+                raise RequestError("invalid_timezone", "The calendar timezone is unavailable.")
+            try:
+                from archive_exact_book import read_exact_book
+                exact = read_exact_book(data)
+            except (ValueError, RuntimeError, OverflowError) as error:
+                raise RequestError("archive_invalid", "The complete archive is invalid or unsupported.") from error
+            # Keep this receipt in the ExactBook hash domain. No canonical book
+            # bytes or merge result cross the process boundary.
+            response = {"schema": 1, "ok": True, "format": EXACT_BOOK_FORMAT, "name": header["name"],
+                        "sourceSHA256": source_digest, "parserManifestSHA256": manifest_digest,
+                        "archive": {"fassung": 1, "datenschema": exact.schema, "sha256": exact.sha256}}
+        elif header["format"] == ARCHIVE_FORMAT:
+            if (type(manifest.get("archivePayloadProtocol")) is not int
+                    or manifest["archivePayloadProtocol"] != 1
+                    or not {"archive_payload.py", "desktop_archive.py"} <= set(manifest["generated"])):
+                raise RequestError("unsupported_format", "Complete archive validation is unavailable.")
+            if header["timeZone"] not in manifest["timezones"]:
+                raise RequestError("invalid_timezone", "The calendar timezone is unavailable.")
+            from archive_payload import read_archive_payload
+            try:
+                archive = read_archive_payload(data)
+            except (ValueError, RuntimeError, OverflowError) as error:
+                # Do not echo archive text (including malformed date values).
+                raise RequestError("archive_invalid", "The complete archive is invalid or unsupported.") from error
+            # Return only a receipt for the original bytes, never a reserialized
+            # book or a classic merge result. The native caller must retain the
+            # exact validated bytes and independently enforce restore policy.
+            response = {"schema": 1, "ok": True, "format": ARCHIVE_FORMAT, "name": header["name"],
+                        "sourceSHA256": source_digest, "parserManifestSHA256": manifest_digest,
+                        "archive": {"fassung": archive["fassung"], "datenschema": archive["datenschema"],
+                                    "sha256": archive["sha256"].lower()}}
+        else:
+            import import_context
+            try:
+                import_context.configure(bundle, header, read_json((bundle / "catalogs.json").read_bytes()), manifest["timezones"])
+            except (KeyError, ValueError) as error:
+                raise RequestError("invalid_timezone", "The calendar timezone is unavailable.") from error
+            translate = import_context.translate
+            import desktop_imports
+            art = "claws" if header["format"] == "ldif" else header["format"]
+            result = (desktop_imports.muell_import_lesen(data, header["name"]) if art == "muell"
+                      else desktop_imports.import_rohdaten_lesen(art, data, header["name"]))
+            if art == "ics":
+                from calendar_evidence import with_calendar_evidence
+                result = with_calendar_evidence(result, data, source_digest, desktop_imports)
+            response = {"schema": 1, "ok": True, "format": header["format"], "name": header["name"],
+                        "sourceSHA256": source_digest, "parserManifestSHA256": manifest_digest, "result": result}
         encoded = encode_response(response)
     except Exception as error:
         code = error.code if isinstance(error, RequestError) else "parse_failed"

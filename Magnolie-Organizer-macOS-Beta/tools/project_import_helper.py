@@ -140,7 +140,9 @@ def input_snapshot(root=REPO):
              "Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py",
              "Magnolie-Organizer-macOS-Beta/ImportHelper/helper.py",
              "Magnolie-Organizer-macOS-Beta/ImportHelper/import_context.py",
-             "Magnolie-Organizer-macOS-Beta/ImportHelper/calendar_evidence.py"]
+             "Magnolie-Organizer-macOS-Beta/ImportHelper/calendar_evidence.py",
+             "Magnolie-Organizer-macOS-Beta/ImportHelper/archive_payload.py",
+             "Magnolie-Organizer-macOS-Beta/ImportHelper/archive_exact_book.py"]
     names += [TZ_PREFIX + name for name in TZ_HASHES]
     languages = safe_path(root, "magnolie-organizer/po/LINGUAS").read_text().split()
     if any(not re.fullmatch(r"[A-Za-z_]+", language) for language in languages):
@@ -391,7 +393,7 @@ def build(snapshot):
         if local_imports(ast.parse(data).body) != rule["imports"]:
             raise ValueError("Copied codec dependency closure changed: " + name)
         outputs[name] = data
-    for name in ("helper.py", "import_context.py", "calendar_evidence.py"):
+    for name in ("helper.py", "import_context.py", "calendar_evidence.py", "archive_payload.py", "archive_exact_book.py"):
         outputs[name] = inputs.read("Magnolie-Organizer-macOS-Beta/ImportHelper/" + name)
     outputs["catalogs.json"] = catalogs(inputs)
     zones, registry = timezone_outputs(inputs)
@@ -405,6 +407,7 @@ def build(snapshot):
         "sourcePolicy": "current-checkout-files", "nativeValidation": False,
         "maximumInputBytes": 32 * 1024 * 1024, "maximumOutputBytes": 96 * 1024 * 1024,
         "formats": ["ics", "lotus", "vcf", "claws", "ldif", "muell"],
+        "archivePayloadProtocol": 1, "archiveExactBookProtocol": 1,
         "timezones": registry, "timezoneVersion": "2026egtz", "projections": descriptions,
         "homeCountries": home_countries(inputs.read(PHONE)), "dependencies": {"phonenumbers": dependency},
         "inputs": {name: {"sha256": sha256(data), "bytes": len(data)} for name, data in sorted(inputs.values.items())},

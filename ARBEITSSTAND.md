@@ -1,5 +1,30 @@
 # Aktueller Arbeitsstand
 
+## macOS – Integration der 14 Archivpatches (#785)
+
+Die vollständige Archivserie aus `14610a2b5b97ab6925e22272265f4e9533f01b31`
+ist unverändert in den Produktquellen übernommen. Alle 14 Originalblobs,
+Anwendung, vollständige Rücknahme und erneute Anwendung auf der Prüfbasis
+`1e015f5cb9d02a2902d8873c2d406e9e813ad2e9` sind bestätigt.
+
+[Intel und ARM](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48957476146)
+bestehen jeweils 25 Archiv- und 48 angrenzende Tests, ohne Fehler oder Skips;
+ein gemeinsamer Fall ergibt 72 unterschiedliche Tests je Architektur.
+Der [Hostlauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48957195555)
+besteht 22 Archiv-, 20 Helper-/Projektionsfälle und drei echte Stdio-Archivprüfungen.
+Die ursprünglichen 26 Archivtreffer enthielten eine zusätzliche Prüflaufdiagnose.
+
+Die zwischenzeitlichen drei Main-Commits bis `a03c9413` sind erhalten.
+Nur die beiden Arbeitsstand-Einträge benötigten eine Zusammenführung; die
+Archivpfade und verwendeten Restore-Schnittstellen blieben unverändert.
+Prüfquellen, Nachzug und die Grenzen dieser Übertragung sind in der
+[Integrationsdokumentation](contracts/macos-archive-main-785.md) festgehalten.
+
+Produktiver Archiv-Restore, Recovery-/Epoch-/SaveACK-Anbindung, lokale
+Quellenautorität und installierte Abnahme bleiben in #785 offen.
+Nächster Schritt ist der vollständige native Restore-Anschluss; die
+Quellübernahme aktiviert die bisher nicht verfügbare Archivaktion nicht.
+
 ## macOS – Nativer WebDAV-Upload-Durchlauf (#973)
 
 Der serielle Durchlauf verwendet gespeicherte Foto- und Video-Sendefreigaben
