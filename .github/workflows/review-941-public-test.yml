@@ -1,0 +1,92 @@
+name: Review 941 public long-save reproduction
+on:
+  push:
+    branches: ['review/941-public-test-20261212']
+    paths: ['.github/workflows/review-941-public-test.yml']
+permissions:
+  contents: read
+jobs:
+  notes-unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check exact test-only candidate and reverse Git application
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=6cb87df568a3321f30d13e107f3d3b43f66d64ad
+          candidate=b17d76bb11d2963eb864a02590203c176835ec18
+          test "$(git rev-parse HEAD^)" = "$candidate"
+          test "$(git rev-parse "$candidate^")" = "$base"
+          test "$(git diff --name-only "$base" "$candidate" | wc -l)" = 3
+          git diff --check "$base" "$candidate"
+          git diff --binary "$base" "$candidate" > /tmp/941-public-test.patch
+          sha256sum /tmp/941-public-test.patch
+          git worktree add --detach /tmp/941-check "$base"
+          git -C /tmp/941-check apply --check --index /tmp/941-public-test.patch
+          git -C /tmp/941-check apply --index /tmp/941-public-test.patch
+          test "$(git -C /tmp/941-check write-tree)" = "$(git rev-parse "$candidate^{tree}")"
+          git -C /tmp/941-check apply --reverse --check --index /tmp/941-public-test.patch
+          git -C /tmp/941-check apply --reverse --index /tmp/941-public-test.patch
+          test "$(git -C /tmp/941-check write-tree)" = "$(git rev-parse "$base^{tree}")"
+          git worktree remove /tmp/941-check
+          git diff --name-only "$base" "$candidate"
+      - name: Prepare bounded JDK 21 and Android 37.2 unit-test environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y openjdk-21-jdk-headless
+          echo 'JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64' >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          timeout 600 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+          mkdir -p /tmp/opencode /tmp/941-robolectric
+          curl --fail --location --retry 2 --max-time 300 'https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar' -o /tmp/941-robolectric/android-all-instrumented-15-robolectric-12650502-i7.jar
+          echo '33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f  /tmp/941-robolectric/android-all-instrumented-15-robolectric-12650502-i7.jar' | sha256sum -c
+          cat >/tmp/941-robolectric.init.gradle <<'EOF'
+          gradle.projectsEvaluated {
+              allprojects {
+                  tasks.withType(Test).configureEach {
+                      systemProperty 'robolectric.offline', 'true'
+                      systemProperty 'robolectric.dependency.dir', '/tmp/941-robolectric'
+                  }
+              }
+          }
+          EOF
+      - name: Regular Release UnitTest (no APK, signing, or installation)
+        working-directory: magnolie-notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 1000 bash gradlew --no-daemon --max-workers=2 --dependency-verification strict --init-script /tmp/941-robolectric.init.gradle -PmagnolieFdroid=true :app:testReleaseUnitTest \
+            --tests '*.NativeGalleryIncomingLongSaveTest' \
+            --tests '*.GalleryIncomingRowsTest.originalReadbackOfferExpiryStopsBeforeNewProviderReadersWithoutExpiringIndependentLocalInspection' \
+            --tests '*.NativeGalleryIncomingRuntimeTest.privateVideoDispatcherUsesSeparateReceiveThenOffersExactSavedAndReadback' \
+            --tests '*.NativeGalleryIncomingRuntimeTest.runtimeReadbackRejectsForeignChannelStaleSelectionExpiredOfferAndCurrentReceiveWithdrawal' \
+            --tests '*.NativeGalleryIncomingRuntimeTest.originalPcImageBatchSendsSavedThenOneCompleteV2Readback' \
+            --tests '*.NativeGalleryIncomingTransferTest.actualEncryptedAcceptanceChunksAndSavedFollowDurableNativePublishedLineage'
+      - name: Report actual test counts
+        if: always()
+        working-directory: magnolie-notes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          paths = sorted(Path('app/build/test-results/testReleaseUnitTest').glob('TEST-*.xml'))
+          totals = dict(tests=0, failures=0, errors=0, skipped=0)
+          for path in paths:
+              root = ET.parse(path).getroot()
+              print(path.name, root.attrib)
+              for case in root.findall('testcase'):
+                  print(case.attrib, 'failure' if case.find('failure') is not None else 'error' if case.find('error') is not None else 'skipped' if case.find('skipped') is not None else 'passed')
+              for k in totals:
+                  totals[k] += int(root.get(k, 0))
+          print(totals)
+          assert totals == dict(tests=13, failures=0, errors=0, skipped=0)
+          PY
