@@ -1,0 +1,27 @@
+Original-CI 48922303807; Kandidat 3169fc41dc63c23fc1c320753a78a7bbdd16ac10; Basis 015d720604b99f6b7e25e6e08abf5a941f0157c4. Auszüge, keine vollständigen Logs.
+
+Job 150464226658
+2026-12-12T02:58:12.0846250Z All 13 patches applied and reversed; clean checkout restored.
+2026-12-12T02:58:16.9154780Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-12T02:58:16.9155930Z Target: x86_64-apple-macosx15.0
+2026-12-12T03:00:59.4677220Z Test Suite 'Selected tests' started at 2026-12-12 03:00:57.764.
+2026-12-12T03:00:59.4745180Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits]' started.
+2026-12-12T03:00:59.4748510Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift:68: error: -[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits] : XCTAssertTrue failed: threw error "number"
+2026-12-12T03:00:59.4751940Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits]' failed (0.665 seconds).
+2026-12-12T03:00:59.4802310Z 	 Executed 23 tests, with 1 failure (1 unexpected) in 1.607 (1.609) seconds
+2026-12-12T03:00:59.4803160Z Test Suite 'Selected tests' failed at 2026-12-12 03:00:59.376.
+2026-12-12T03:00:59.4804010Z 	 Executed 23 tests, with 1 failure (1 unexpected) in 1.607 (1.612) seconds
+2026-12-12T03:00:59.4823500Z ##[error]Process completed with exit code 1.
+
+Job 150464226632
+2026-12-12T03:01:16.7108310Z All 13 patches applied and reversed; clean checkout restored.
+2026-12-12T03:01:19.6827650Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-12T03:01:19.6829400Z Target: arm64-apple-macosx15.0
+2026-12-12T03:02:30.8178690Z Test Suite 'Selected tests' started at 2026-12-12 03:02:30.061.
+2026-12-12T03:02:30.8245790Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits]' started.
+2026-12-12T03:02:30.8251870Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift:68: error: -[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits] : XCTAssertTrue failed: threw error "number"
+2026-12-12T03:02:30.8255800Z Test Case '-[BetaCoreTests.ArchiveDocumentNormalizationTests testSafeNumbersAndQuotedDigits]' failed (0.297 seconds).
+2026-12-12T03:02:30.8294400Z 	 Executed 23 tests, with 1 failure (1 unexpected) in 0.680 (0.681) seconds
+2026-12-12T03:02:30.8294790Z Test Suite 'Selected tests' failed at 2026-12-12 03:02:30.744.
+2026-12-12T03:02:30.8295220Z 	 Executed 23 tests, with 1 failure (1 unexpected) in 0.680 (0.683) seconds
+2026-12-12T03:02:30.8327200Z ##[error]Process completed with exit code 1.
