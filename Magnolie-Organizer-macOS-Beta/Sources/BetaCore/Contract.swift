@@ -85,7 +85,8 @@ public struct Request {
         case .macos_system_sync:
             schema.merge(["requestId": "string", "sourceUID": "string", "kind": "string", "action": "string",
                           "start": "string", "end": "string", "timeZone": "string"]) { _, b in b }
-        case .regional_einstellungen: schema["regional"] = "object"
+        case .regional_einstellungen:
+            schema.merge(["regional": "object", "requestId": "string"]) { _, b in b }
         case .mail:
             schema.merge(["email": "string", "name": "string"]) { _, b in b }
         case .karte:

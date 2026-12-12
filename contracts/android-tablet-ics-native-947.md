@@ -13,6 +13,13 @@ Die vorliegende Quellfassung enthält ihn; ältere #947-Patches nicht nochmals
 anwenden. Die 434 bisherigen Gradle-JVM-Tests gehören zu diesem früheren
 Prüfnachweis und sind keine Android-Dateiabnahme.
 
+Dieser Vertrag gehört selbst zu den gebundenen Android-Projektionsinputs.
+Der spätere Abschlussbericht mit den tatsächlich ausgeführten Laufnummern,
+Prüfsummen und Rohbelegen wird deshalb getrennt unter
+`patches/review-947-native-20261212/` gesichert und im aktuellen Arbeitsstand
+verlinkt. Die nachfolgenden Entwicklungsbelege nennen jeweils ihren eigenen
+geprüften Quellstand; sie werden nicht auf einen späteren Kandidaten umetikettiert.
+
 ## Nativer Vertrag
 
 Die bestehende `files`-Suite führt nacheinander `calendar-files`,
@@ -170,9 +177,12 @@ Der Lauf sichert neben den bisherigen Build-/Quell-/APK-Nachweisen:
 - die synthetische Eingabe und beide tatsächlich zurückgelesenen ICS-Exporte;
 - drei `*-restore-comparison.json` mit ursprünglichen, erwarteten und tatsächlich
   wiederhergestellten synthetischen Sammlungen;
+- phasenbezogene `*-import-observation.json` mit bis zu 16 Zustandswechseln,
+  maximal 262.144 Bytes und gehashten nativen Session-/Revisionskennungen;
+  bei einem Importfehler außerdem UI-Dump und Screenshot vor dem Originalrestore;
 - die bestehenden Laufzeit-/Prozess-/Fehlerprotokolle der nativen Sitzung.
 
-## Aktueller Prüfstatus
+## Entwicklungsbelege bis einschließlich 9e4ea887
 
 77 Hosttests der Sitzungssteuerung einschließlich der neuen negativen
 Belegfälle sowie 24 Quell-/Suiteprüfungen sind bestanden. Patch-Anwendung,
@@ -226,6 +236,35 @@ Prüfnachweis. Die vorliegende enge Erwartungskorrektur und vier neuen JVM-Tests
 warten noch auf den regulären vollständigen JVM-/Android-Lauf. Die unvollständige
 Quittung aus 48969024112 bleibt ausdrücklich ein fehlgeschlagener Gesamtbeleg.
 
+Im folgenden [Lauf 48971561167](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48971561167)
+auf `9e4ea88751be7fda735ac6c5a5e999ba30989dec` bestehen alle 449 tatsächlichen
+JVM-Fälle in 51 XML-Suites ohne Fehler oder Auslassungen: 434 bestehende, zehn
+Fixture- und fünf Checkpoint-Fälle. Beide APK-Gates und Bootbarrieren sowie die
+ältere Dateistufe und Phase 1 bestehen. Die nativen Originalvergleiche bestätigen
+die genaue Erwartung: Phase 1 ergänzt ausschließlich die 13+2 bekannten Defaults;
+kein vorhandener Wert ändert sich, und `actual == expected` auch im strikten
+Typvergleich. Phase-1-`actual` ist exakt Phase-2-`original`; in Phase 2 sind
+`original == expected == actual` ohne weitere Ergänzungen.
+
+Phase 2 erreicht nach validierter EX1-Übergabe und bestätigter leerer Kalenderbasis
+die Live-Quellquittung jedoch nicht (`Timeout: detached ICS source merged by the
+native file result`). Das ist keine Überschreitung der äußeren 120-Sekunden-Grenze:
+Hostzeiten sind 57,440 / 76,786 / 69,203 Sekunden für die drei erreichten Stufen.
+Originalrestore und Providerbereinigung bestehen auch nach dem Importabbruch;
+der Owner endet nach 276,478 Sekunden mit Exit 1 und allen 79 Kindprozessen
+beendet. EX2 und Phase 3 fehlen. EX1 hat 7.271 Bytes und SHA-256
+`b717e41a8640fa07a85572675b7c68783964f0f1bdf177b981e1058fd13f5115`.
+
+Die bisherigen Fehleraufnahmen entstehen nach der Originalwiederherstellung.
+Die nächste Diagnose sichert deshalb den Importzustand unmittelbar vor dieser
+Bereinigung: angeforderte Datei/Hash, Status, Quellen und Datensatzmengen,
+DocumentsUI-Zustand sowie aktive native Anfrage und ihre Generation-/Session-/
+Revisionsbindung. Die Messung ändert weder Produktpfade noch Erfolgskriterien
+oder Zeitgrenzen und ersetzt den ursprünglichen Fehler bei einem Diagnosefehler
+nicht. Eine Entscheidung zwischen Dateiauswahl, ausdrücklichem Abbruch und
+Importverarbeitung wird erst aus diesem noch ausstehenden nativen Zustand
+abgeleitet. Run 48971561167 ist ausdrücklich keine erfolgreiche Gesamtabnahme.
+
 Dies ist eine gezielte Prüfung mit einem synthetischen Android-Dateianbieter.
 Eine erfolgreiche Debug-Emulatorprüfung gibt keine signierte Produktions-APK frei
 und ersetzt keine Abnahme weiterer physischer Geräte oder externer Dateianbieter.
@@ -248,15 +287,25 @@ vollständige unveränderte Live-/Live- und Vault-/Vault-Vergleiche. Beide
 Exportbeobachter sind bereits vor dem Aufruf aktiv; ein schneller Abschluss
 kann dadurch nicht zwischen Aufruf und Beobachterregistrierung verloren gehen.
 
-Die letzte vorbereitete Zusammenführung ist gegen
-`7afd328f365dbe4bb120913bfa77c59348d5c6e3` geprüft. Die neue Dreiphasen-Fassung
-wird nach ihrem nativen Nachweis erneut gegen den dann aktuellen Main geprüft. Die zwischenzeitlichen Änderungen an Mac-Archiven (#785), WebDAV
+Die Integrationsvorbereitung gegen
+`57bf94967de46654d81a2a60cbb156d38462bae0` enthält zunächst alle 24 Produkt-/
+Testpfade exakt aus dem Kandidaten 9e4ea887. Darauf wird die hier beschriebene
+Importdiagnose ergänzt; sämtliche anderen Main-Einträge bleiben erhalten.
+Die zwischenzeitlichen Änderungen an Mac-Archiven (#785), WebDAV
 (#973), Regionalantworten (#258) und Dateibuchübergaben (#1052/#1056) bleiben erhalten. Nur die beiden Ergänzungen
 am Anfang von `ARBEITSSTAND.md` benötigen eine gemeinsame Dokumentfassung.
 Vor der endgültigen Übernahme werden die 24 Produkt- und Testdateien gegen
 den tatsächlichen Quellstand des abschließenden nativen Laufs abgeglichen.
 Jeder Prüfbeleg behält seinen tatsächlich geprüften Kandidaten; eine spätere
 Quellübernahme ist kein weiterer installierter Paketnachweis.
+
+Der vollständige Android-Quellumfang ist trotz unveränderter Produktpfade nicht
+mehr identisch: Main ändert die ebenfalls gebundene Mac-`project_ui.py` und
+ergänzt zwei Verträge im Projektionsbereich. Der Unterschied betrifft die
+Mac-Projektorfunktion; die bereits vorhandenen Android-Projektionsinputs sind
+bytegleich. Dennoch wird keine identische Gesamtbindung behauptet. Der nächste
+Diagnosekandidat übernimmt das aktuelle Main bereits vor seinem regulären Lauf,
+damit der neue gemeinsame Quellenumfang tatsächlich geprüft wird.
 
 Die bereits im Issue verknüpften Desktopbelege bleiben gültig: Der kumulative
 Produktpatch und die Vorzustände seiner 13 Dateien sind gegenüber den früheren

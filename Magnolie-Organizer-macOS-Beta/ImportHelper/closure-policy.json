@@ -23,6 +23,27 @@
   },
   "issue": 785,
   "projections": {
+    "desktop_archive.py": {
+      "adapters": {},
+      "reviewed": {
+        "definitions": [
+          "_gesamtarchiv_kanonisch",
+          "_gesamtarchiv_tokens_pruefen"
+        ],
+        "imports": {
+          "json": [
+            "json",
+            null
+          ]
+        },
+        "localImports": []
+      },
+      "roots": [
+        "_gesamtarchiv_kanonisch",
+        "_gesamtarchiv_tokens_pruefen"
+      ],
+      "source": "magnolie-organizer/bin/magnolie-organizer"
+    },
     "desktop_imports.py": {
       "adapters": {
         "_": "translate",

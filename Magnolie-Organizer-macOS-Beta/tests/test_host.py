@@ -746,10 +746,12 @@ class ProjectionTests(unittest.TestCase):
             args = [runtime]
             if Path(runtime).name == "deno":
                 args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
-            result = subprocess.run(args + ["tests/recovery_regressions.mjs", str(target)], cwd=BETA,
-                                    capture_output=True, text=True, timeout=120)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            print(result.stdout.strip())
+            for script in ["tests/recovery_regressions.mjs", "tests/regional_response.mjs"]:
+                with self.subTest(script=script):
+                    result = subprocess.run(args + [script, str(target)], cwd=BETA,
+                                            capture_output=True, text=True, timeout=120)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    print(result.stdout.strip())
 
 
 class CryptoContractTests(unittest.TestCase):

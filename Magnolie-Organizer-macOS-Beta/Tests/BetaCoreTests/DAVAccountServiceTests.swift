@@ -71,6 +71,7 @@ private actor AccountScriptTransport: BoundedHTTPTransport {
     func release() { releaseWaiter?.resume(); releaseWaiter = nil }
     func requestCount() -> Int { requests.count }
     func lastRequest() -> BoundedHTTPRequest? { requests.last }
+    func enqueue(_ responses: [BoundedHTTPResponse]) { replies.append(contentsOf: responses) }
     func beforeReply(_ index: Int, _ action: @escaping @Sendable () async throws -> Void) { replyBarrier = (index, action) }
 }
 
@@ -911,7 +912,7 @@ final class DAVAccountServiceTests: XCTestCase {
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
     }
 
-    private struct DownloadPassStream: DAVFileOriginalTransport {
+    private struct FilePassStream: DAVFileOriginalTransport {
         let responseFor: (URLRequest) throws -> ScriptedDAVOriginalStream
 
         func stream(_ request: URLRequest, response: (BoundedHTTPResponse) async throws -> Void,
@@ -938,7 +939,7 @@ final class DAVAccountServiceTests: XCTestCase {
             accountRow("/files/" + path, "<d:resourcetype/><d:getcontentlength>\(bytes.count)</d:getcontentlength>")
         }
         let transport = AccountScriptTransport([accountXML(photos), accountXML(videos), accountXML(outgoing),
-            accountXML(photos + item("Photos/occupied.jpg") + item("Photos/unavailable.jpg") + item("Photos/available.jpg")),
+            accountXML(photos + item("Photos/occupied.jpg") + item("Photos/matched.jpg") + item("Photos/unavailable.jpg") + item("Photos/available.jpg")),
             accountXML(videos + item("Videos/available.mp4"))])
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
@@ -950,6 +951,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let uploadSource = try localFolderFixture()
         let occupied = photoTarget.appendingPathComponent("occupied.jpg")
         try AtomicStore.write(foreign, to: occupied)
+        try AtomicStore.write(bytes, to: photoTarget.appendingPathComponent("matched.jpg"))
         for (collection, direction, folder) in [("Photos", DAVFileFolderDirection.photoDownload, photoTarget),
                                                 ("Videos", .videoDownload, videoTarget), ("Outgoing", .photoUpload, uploadSource)] {
             let picker = AccountFolderPicker(folder)
@@ -957,24 +959,255 @@ final class DAVAccountServiceTests: XCTestCase {
                 expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
         }
         let profile = try localFolderFixture()
+        let names = DAVFileDownloadNameStore(operations: operations, service: "test.download-names." + UUID().uuidString)
         var reads: [String] = []
         let result = try await service.runFileDownloadPass(expectedRevision: revision, bookSession: ticket,
-            folders: folders, profileDirectory: profile, keys: keys, stream: DownloadPassStream { request in
+            folders: folders, profileDirectory: profile, names: names, keys: keys, stream: FilePassStream { request in
                 XCTAssertEqual(request.httpMethod, "GET")
                 let path = try XCTUnwrap(request.url?.path)
                 reads.append(path)
                 if path == "/files/Photos/unavailable.jpg" { throw DAVError.timeout }
                 return ScriptedDAVOriginalStream(response: .init(status: 200), blocks: [bytes])
             })
-        XCTAssertEqual(reads, ["/files/Photos/occupied.jpg", "/files/Photos/unavailable.jpg",
+        XCTAssertEqual(reads, ["/files/Photos/occupied.jpg", "/files/Photos/matched.jpg", "/files/Photos/unavailable.jpg",
                                "/files/Photos/available.jpg", "/files/Videos/available.mp4"])
-        XCTAssertEqual(result, [.photoDownload: .init(published: 1, occupied: 1, held: 1), .videoDownload: .init(published: 1)])
+        XCTAssertEqual(result, [.photoDownload: .init(published: 1, matched: 1, occupied: 1, held: 1), .videoDownload: .init(published: 1)])
         XCTAssertEqual(try Data(contentsOf: occupied), foreign)
         XCTAssertFalse(FileManager.default.fileExists(atPath: photoTarget.appendingPathComponent("unavailable.jpg").path))
         XCTAssertEqual(try Data(contentsOf: photoTarget.appendingPathComponent("available.jpg")), bytes)
         XCTAssertEqual(try Data(contentsOf: videoTarget.appendingPathComponent("available.mp4")), bytes)
+        let photoGrant = try await service.fileFolderStatus(.photoDownload, folders: folders, bookSession: ticket)
+        let grant = try XCTUnwrap(photoGrant.grantID)
+        func recorded(_ leaf: String, grantID: UUID) throws -> DAVAcknowledgedFileDownload? {
+            try names.acknowledged(name: .init(profile: configuration.revisionNamespace, directory: profile, grantID: grantID,
+                direction: .photoDownload, leaf: leaf))
+        }
+        let own = try XCTUnwrap(recorded("available.jpg", grantID: grant))
+        XCTAssertEqual(own.href, "https://cloud.example/files/Photos/available.jpg")
+        XCTAssertEqual(own.bytes, Int64(bytes.count))
+        XCTAssertEqual(own.sha256, Self.originalDigest(bytes))
+        XCTAssertNil(try recorded("available.jpg", grantID: UUID()))
+        XCTAssertNil(try recorded("matched.jpg", grantID: grant))
+        XCTAssertNil(try recorded("occupied.jpg", grantID: grant))
+        XCTAssertNil(try recorded("unavailable.jpg", grantID: grant))
         let metadataRequests = await transport.requestCount()
         XCTAssertEqual(metadataRequests, 5)
+    }
+
+    private struct UploadPassWriter: DAVGenericFileUploadTransport {
+        let expected: Data
+        let inspect: (URLRequest) throws -> Void
+
+        func put(_ request: URLRequest, body: DAVOriginalUploadBody) async throws -> BoundedHTTPResponse {
+            try inspect(request)
+            var received = Data()
+            try await body { received.append($0) }
+            XCTAssertEqual(received, expected)
+            return .init(status: 201)
+        }
+    }
+
+    func testNativeFileCycleStopsWhenBookIsSuspendedDuringListing() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let candidate = accountRow("/files/Photos/late.jpg", "<d:resourcetype/><d:getcontentlength>4</d:getcontentlength>")
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection + candidate)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureFileBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let destination = try localFolderFixture()
+        let profile = try localFolderFixture()
+        let picker = AccountFolderPicker(destination)
+        _ = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        await transport.beforeReply(2) {
+            let request = await transport.lastRequest()
+            XCTAssertEqual(request?.method, "PROPFIND")
+            XCTAssertEqual(request?.headers["Depth"], "1")
+            _ = try service.suspendBookAdmission()
+        }
+        do {
+            try await service.syncFileFolders(bookSession: ticket, folders: folders, profileDirectory: profile)
+            XCTFail("A folder listing arriving after suspension kept the cycle running")
+        } catch { XCTAssertEqual(error as? DAVAccountLeaseError, .bookAdmissionClosed) }
+        let metadataRequests = await transport.requestCount()
+        XCTAssertEqual(metadataRequests, 2)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: profile.path), [])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), [])
+    }
+
+    func testNativeUploadPassUsesOnlyAdmittedSendGrantsAndContinuesPastConflict() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let names = DAVFileUploadNameStore(operations: operations, service: "test.names." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let bytes = Data("exact upload bytes".utf8)
+        let foreign = Data(repeating: 0x58, count: bytes.count)
+        let tag = "\"fixture-exact\""
+        let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(bytes.count), "ETag": tag])
+        let free = BoundedHTTPResponse(status: 404)
+        func collection(_ name: String) -> BoundedHTTPResponse {
+            accountXML(accountRow("/files/\(name)/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+        }
+        let transport = AccountScriptTransport([collection("Photos"), collection("Videos"), collection("Incoming"),
+            found, found, free, free, found, free, .init(status: 201, headers: ["ETag": tag]), found, found, found])
+        await transport.beforeReply(10) {
+            let request = await transport.lastRequest()
+            XCTAssertEqual(request?.method, "MOVE")
+            XCTAssertEqual(request?.headers["Destination"], "https://cloud.example/files/Photos/new.jpg")
+            XCTAssertEqual(request?.headers["Overwrite"], "F")
+            XCTAssertEqual(request?.headers["If-Match"], tag)
+        }
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let photoSource = try localFolderFixture()
+        let videoSource = try localFolderFixture()
+        let downloadTarget = try localFolderFixture()
+        for (collection, direction, folder) in [("Photos", DAVFileFolderDirection.photoUpload, photoSource),
+                                                ("Videos", .videoUpload, videoSource), ("Incoming", .photoDownload, downloadTarget)] {
+            let picker = AccountFolderPicker(folder)
+            _ = try await service.chooseAndSaveFileFolder([collection], direction: direction, expectedRevision: revision,
+                expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        }
+        try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("held.jpg"))
+        try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("new.jpg"))
+        try AtomicStore.write(bytes, to: videoSource.appendingPathComponent("ready.mp4"))
+        var sends: [String] = []
+        var reads: [String] = []
+        let profile = try localFolderFixture()
+        let result = try await service.runFileUploadPass(expectedRevision: revision, bookSession: ticket,
+            folders: folders, profileDirectory: profile, names: names, keys: keys, writer: UploadPassWriter(expected: bytes) { request in
+                XCTAssertEqual(request.httpMethod, "PUT")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "*")
+                let path = try XCTUnwrap(request.url?.path)
+                XCTAssertTrue(path.hasPrefix("/files/Photos/.magnolie-upload-"))
+                XCTAssertTrue(path.hasSuffix(".part"))
+                sends.append(path)
+            }, stream: FilePassStream { request in
+                XCTAssertEqual(request.httpMethod, "GET")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+                let path = try XCTUnwrap(request.url?.path)
+                reads.append(path)
+                return ScriptedDAVOriginalStream(response: found, blocks: [path == "/files/Photos/held.jpg" ? foreign : bytes])
+            })
+        let stage = try XCTUnwrap(sends.first)
+        XCTAssertEqual(sends, [stage])
+        XCTAssertEqual(reads, ["/files/Photos/held.jpg", stage, "/files/Photos/new.jpg", "/files/Videos/ready.mp4"])
+        XCTAssertEqual(result, [.photoUpload: .init(published: 1, held: 1), .videoUpload: .init(matched: 1)])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: downloadTarget.path), [])
+        let metadataRequests = await transport.requestCount()
+        XCTAssertEqual(metadataRequests, 13)
+    }
+
+    func testNativeNextcloudUploadPassContinuesPastConflictAndReopensWithoutWriting() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let names = DAVFileUploadNameStore(operations: operations, service: "test.names." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: "https://cloud.example/cloud", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let bytes = Data([0, 0x81, 0xf0])
+        let tag = "\"fixture-exact\""
+        let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": "3", "ETag": tag])
+        let free = BoundedHTTPResponse(status: 404)
+        let collectionType = "<d:resourcetype><d:collection/></d:resourcetype>"
+        let davFiles = "/cloud/remote.php/dav/files/person/"
+        let collectionReplies = ["Photos", "Videos", "Incoming"].map { accountXML(accountRow(davFiles + $0 + "/", collectionType)) }
+        let created = BoundedHTTPResponse(status: 201, headers: ["ETag": tag])
+        let transport = AccountScriptTransport(collectionReplies + [found, found, found, found, free, free, created])
+        await transport.beforeReply(10) {
+            let request = await transport.lastRequest()
+            XCTAssertEqual(request?.method, "MKCOL")
+            let href = try XCTUnwrap(request?.url.absoluteString)
+            XCTAssertTrue(href.hasPrefix("https://cloud.example/cloud/remote.php/dav/uploads/person/"))
+            let root = accountRow(href, collectionType)
+            let part = accountRow("00001", "<d:resourcetype/><d:getcontentlength>3</d:getcontentlength><d:getetag>\(tag)</d:getetag>")
+            await transport.enqueue([accountXML(root), accountXML(part), accountXML(root + part), free, free,
+                created, found, free, created, found, found, found, found, found, found, found, free, found])
+        }
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let photoSource = try localFolderFixture()
+        let videoSource = try localFolderFixture()
+        let downloadTarget = try localFolderFixture()
+        for (collection, direction, folder) in [("Photos", DAVFileFolderDirection.photoUpload, photoSource),
+                                                ("Videos", .videoUpload, videoSource), ("Incoming", .photoDownload, downloadTarget)] {
+            let picker = AccountFolderPicker(folder)
+            _ = try await service.chooseAndSaveFileFolder([collection], direction: direction, expectedRevision: revision,
+                expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        }
+        try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("held.jpg"))
+        try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("same.jpg"))
+        try AtomicStore.write(bytes, to: videoSource.appendingPathComponent("ready.mp4"))
+        let profile = try localFolderFixture()
+        var sends: [String] = []
+        var reads: [String] = []
+        func run() async throws -> [DAVFileFolderDirection: DAVAccountService.FilePassResult] {
+            try await service.runFileUploadPass(expectedRevision: revision, bookSession: ticket, folders: folders,
+                profileDirectory: profile, names: names, keys: keys, writer: NextcloudPartWriter { request, data in
+                    XCTAssertEqual(data, bytes)
+                    XCTAssertEqual(request.httpMethod, "PUT")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "*")
+                    sends.append(try XCTUnwrap(request.url?.lastPathComponent))
+                    return created
+                }, stream: FilePassStream { request in
+                    XCTAssertEqual(request.httpMethod, "GET")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+                    let path = try XCTUnwrap(request.url?.path)
+                    reads.append(path)
+                    let readback = path.hasSuffix("/held.jpg") ? Data([0, 0x81, 0xf1]) : bytes
+                    return ScriptedDAVOriginalStream(response: found, blocks: [readback])
+                })
+        }
+        let result = try await run()
+        XCTAssertEqual(result, [.photoUpload: .init(matched: 1, held: 1), .videoUpload: .init(published: 1)])
+        let reopened = try await run()
+        XCTAssertEqual(reopened, result)
+        let afterRemoval = try await run()
+        XCTAssertEqual(afterRemoval, [.photoUpload: .init(held: 2), .videoUpload: .init(published: 1)])
+        XCTAssertEqual(sends, ["00001"])
+        let stage = try XCTUnwrap(reads.first(where: { $0.hasSuffix(".stage") }))
+        XCTAssertTrue(stage.hasPrefix(davFiles + "Videos/.magnolie-upload-"))
+        let foreign = davFiles + "Photos/held.jpg"
+        let equal = davFiles + "Photos/same.jpg"
+        let published = davFiles + "Videos/ready.mp4"
+        XCTAssertEqual(reads, [foreign, equal, stage, published, foreign, equal, published, foreign, published])
+        let photoStatus = try await service.fileFolderStatus(.photoUpload, folders: folders, bookSession: ticket)
+        let photoEditor = try XCTUnwrap(photoStatus.revision)
+        let originals = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision,
+            expectedFolderRevision: photoEditor, bookSession: ticket, folders: folders)
+        let same = try XCTUnwrap(originals.first(where: { $0.name == "same.jpg" }))
+        let photoSelection = DAVFileUploadSelection(folder: try XCTUnwrap(photoStatus.localFolder), grantID: try XCTUnwrap(photoStatus.grantID),
+            authority: DAVFileFolderAuthority(direction: .photoUpload, accountRevision: revision, folderRevision: photoEditor,
+                bookSession: ticket), remote: ["Photos"])
+        let reservation = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+            selection: photoSelection, original: same, allowCreate: false)
+        XCTAssertNil(try names.acknowledged(matching: reservation))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: downloadTarget.path), [])
+        let metadataRequests = await transport.requestCount()
+        XCTAssertEqual(metadataRequests, 28)
     }
 
     func testNativeOriginalStageResumesOnlyFromExactHEADAnd206() async throws {
@@ -1080,9 +1313,10 @@ final class DAVAccountServiceTests: XCTestCase {
             "Content-Range": "bytes \(prefix.count)-\(whole.count - 1)/\(whole.count)"])
         let final = destination.appendingPathComponent(candidate.name)
         try AtomicStore.write(whole, to: final)
-        func run(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileDownloadJobResult {
+        let names = DAVFileDownloadNameStore(operations: operations, service: "test.download-names." + UUID().uuidString)
+        func run(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys, stream: stream)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, stream: stream)
         }
         let result = try await run(ScriptedDAVOriginalStream(response: partial, blocks: [tail]) { request in
             XCTAssertEqual(request.httpMethod, "GET")
@@ -1131,9 +1365,9 @@ final class DAVAccountServiceTests: XCTestCase {
         let alignedStage = try await lookup(aligned)
         let alignedResponse = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(prefix.count), "ETag": tag])
         let alignedFinal = destination.appendingPathComponent(aligned.name)
-        func runAligned(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileDownloadJobResult {
+        func runAligned(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(aligned, direction: .photoDownload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys, stream: stream)
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, stream: stream)
         }
         do {
             _ = try await runAligned(ScriptedDAVOriginalStream(response: alignedResponse, blocks: [prefix], terminalError: .timeout))
@@ -1154,6 +1388,60 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(last?.headers["If-Match"], tag)
         let requestCount = await transport.requestCount()
         XCTAssertEqual(requestCount, 6)
+        let ownedName = DAVFileDownloadNameStore.Name(profile: configuration.revisionNamespace, directory: profile, grantID: grant,
+            direction: .photoDownload, leaf: aligned.name)
+        let previous = try XCTUnwrap(names.acknowledged(name: ownedName))
+        let newTag = "\"new-aligned-version\""
+        let revised = DAVFileDownloadOriginal(name: aligned.name, href: aligned.href, size: aligned.size, strongETag: newTag)
+        var newBytes = prefix
+        newBytes[0] ^= 0xff
+        let revisionResponse = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(newBytes.count), "ETag": newTag])
+        func runRevision(_ version: DAVFileDownloadOriginal, stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalJobResult {
+            try await service.runFileDownloadOriginal(version, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, stream: stream)
+        }
+        func writeThroughExistingFile(_ data: Data) throws {
+            let handle = try FileHandle(forWritingTo: alignedFinal)
+            defer { try? handle.close() }
+            try handle.write(contentsOf: data)
+        }
+        var foreignBytes = prefix
+        foreignBytes[0] ^= 0x01
+        try writeThroughExistingFile(foreignBytes)
+        let occupied = try await runRevision(revised, stream: ScriptedDAVOriginalStream(response: revisionResponse, blocks: [newBytes]))
+        XCTAssertEqual(occupied, .occupied)
+        XCTAssertEqual(try Data(contentsOf: alignedFinal), foreignBytes)
+        XCTAssertEqual(try names.acknowledged(name: ownedName), previous)
+
+        try writeThroughExistingFile(prefix)
+        let noAdditionalRead = ScriptedDAVOriginalStream(response: revisionResponse, blocks: [newBytes]) { _ in
+            XCTFail("Already verified replacement triggered another GET")
+        }
+        let replaced = try await runRevision(revised, stream: noAdditionalRead)
+        XCTAssertEqual(replaced, .published)
+        XCTAssertEqual(try Data(contentsOf: alignedFinal), newBytes)
+        let successor = try XCTUnwrap(names.acknowledged(name: ownedName))
+        XCTAssertNotEqual(successor.stageID, previous.stageID)
+        XCTAssertEqual(successor.sha256, Self.originalDigest(newBytes))
+        let retained = try XCTUnwrap(FileManager.default.contentsOfDirectory(atPath: destination.path).first { $0.hasSuffix(".previous") })
+        XCTAssertEqual(try Data(contentsOf: destination.appendingPathComponent(retained)), prefix)
+        let reopenedReplacement = try await runRevision(revised, stream: noAdditionalRead)
+        XCTAssertEqual(reopenedReplacement, .published)
+        XCTAssertEqual(try names.acknowledged(name: ownedName), successor)
+        XCTAssertEqual(try Data(contentsOf: destination.appendingPathComponent(retained)), prefix)
+
+        try FileManager.default.removeItem(at: alignedFinal)
+        let laterTag = "\"later-aligned-version\""
+        let later = DAVFileDownloadOriginal(name: aligned.name, href: aligned.href, size: aligned.size, strongETag: laterTag)
+        let laterResponse = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(prefix.count), "ETag": laterTag])
+        do {
+            _ = try await runRevision(later, stream: ScriptedDAVOriginalStream(response: laterResponse, blocks: [prefix]) { request in
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), laterTag)
+            })
+            XCTFail("A revised DAV version recreated a removed owned download")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: alignedFinal.path))
+        XCTAssertEqual(try names.acknowledged(name: ownedName), successor)
     }
 
     func testNativeUploadOriginalsUseTypedReadOnlyGrantAndRejectSameMetadataEdit() async throws {
@@ -2286,6 +2574,486 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
+    func testNativeNextcloudCollectionRequiresCreationAcknowledgementWithoutRepeatingMKCOL() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let collection = accountRow("/cloud/remote.php/dav/files/person/Videos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let bytes = Data("Nextcloud original upload".utf8)
+        let free = BoundedHTTPResponse(status: 404)
+        for loseAcknowledgement in [false, true] {
+            let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+            let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+            let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+            let namesService = "test.names." + UUID().uuidString
+            let configuration = AccountMemoryConfiguration()
+            let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: "https://cloud.example/cloud", benutzer: "person")
+            configuration.value = config
+            try credentials.write("fixture-secret", for: config.identity)
+            let transport = AccountScriptTransport([accountXML(collection), free, free, .init(status: 201)])
+            let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+            try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+            let ticket = try service.captureBookSession()
+            let status = await service.status()
+            let revision = try XCTUnwrap(status.revision)
+            let source = try localFolderFixture()
+            let profile = try localFolderFixture()
+            try AtomicStore.write(bytes, to: source.appendingPathComponent("clip.mp4"))
+            let picker = AccountFolderPicker(source)
+            let grant = try await service.chooseAndSaveFileFolder(["Videos"], direction: .videoUpload, expectedRevision: revision,
+                expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+            let editor = try XCTUnwrap(grant?.revision)
+            let originals = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+            let original = try XCTUnwrap(originals.first)
+            await transport.beforeReply(4) {
+                let request = await transport.lastRequest()
+                XCTAssertEqual(request?.method, "MKCOL")
+                XCTAssertTrue(request?.url.absoluteString.hasPrefix("https://cloud.example/cloud/remote.php/dav/uploads/person/magnolie-original-") == true)
+                XCTAssertTrue(request?.headers["Destination"]?.hasSuffix(".stage") == true)
+                XCTAssertEqual(request?.headers["OC-Total-Length"], String(bytes.count))
+                if loseAcknowledgement { throw DAVError.timeout }
+            }
+            func prepare() async throws -> DAVNextcloudFileUploadIntent {
+                try await service.prepareNextcloudFileUploadOriginal(original, direction: .videoUpload,
+                    expectedRevision: revision, expectedFolderRevision: editor, bookSession: ticket,
+                    folders: folders, profileDirectory: profile,
+                    names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys)
+            }
+            if loseAcknowledgement {
+                do {
+                    _ = try await prepare()
+                    XCTFail("Unanswered MKCOL opened the upload collection")
+                } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+                do {
+                    _ = try await prepare()
+                    XCTFail("The reopened collection repeated an unacknowledged MKCOL")
+                } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+            } else {
+                let admitted = try await prepare()
+                let reopened = try await prepare()
+                XCTAssertEqual(reopened, admitted)
+                XCTAssertEqual(reopened.bytes, Int64(bytes.count))
+                XCTAssertEqual(reopened.final.lastPathComponent, "clip.mp4")
+            }
+            let requests = await transport.requestCount()
+            XCTAssertEqual(requests, 4)
+        }
+    }
+
+    private struct NextcloudPartWriter: DAVGenericFileUploadTransport {
+        let reply: (URLRequest, Data) throws -> BoundedHTTPResponse
+
+        func put(_ request: URLRequest, body: DAVOriginalUploadBody) async throws -> BoundedHTTPResponse {
+            var bytes = Data()
+            try await body { bytes.append($0) }
+            return try reply(request, bytes)
+        }
+    }
+
+    func testNativeNextcloudPartsRecoverReadbackAndOnlySendProvenMissingBytes() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let namesService = "test.names." + UUID().uuidString
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: "https://cloud.example/cloud", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let videos = accountRow("/cloud/remote.php/dav/files/person/Videos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let transport = AccountScriptTransport([accountXML(videos), .init(status: 404), .init(status: 404), .init(status: 201)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let source = try localFolderFixture()
+        let profile = try localFolderFixture()
+        let first = Data(repeating: 0x54, count: Int(DAVNextcloudFileUploadIntent.chunkBytes))
+        let tail = Data([0, 0x24, 0xf0])
+        try AtomicStore.write(first + tail, to: source.appendingPathComponent("clip.mp4"))
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder(["Videos"], direction: .videoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+        let originals = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        let original = try XCTUnwrap(originals.first)
+        let intent = try await service.prepareNextcloudFileUploadOriginal(original, direction: .videoUpload,
+            expectedRevision: revision, expectedFolderRevision: editor, bookSession: ticket, folders: folders,
+            profileDirectory: profile, names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys)
+        let root = accountRow(intent.collection.absoluteString, "<d:resourcetype><d:collection/></d:resourcetype>")
+        let firstRow = accountRow("00001", "<d:resourcetype/><d:getcontentlength>\(first.count)</d:getcontentlength><d:getetag>\"one\"</d:getetag>")
+        let tailRow = accountRow("00002", "<d:resourcetype/><d:getcontentlength>\(tail.count)</d:getcontentlength><d:getetag>\"two\"</d:getetag>")
+        var sent: [String] = []
+        func send(_ reply: @escaping (URLRequest, Data) throws -> BoundedHTTPResponse) async throws -> [Int: DAVNextcloudChunkReceipt] {
+            try await service.sendNextcloudFileUploadOriginal(original, direction: .videoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys,
+                writer: NextcloudPartWriter { request, bytes in
+                    sent.append(try XCTUnwrap(request.url?.lastPathComponent))
+                    XCTAssertEqual(request.httpMethod, "PUT")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "*")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "Destination"), intent.stage.absoluteString)
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Length"), String(bytes.count))
+                    return try reply(request, bytes)
+                })
+        }
+        await transport.enqueue([accountXML(root), .init(status: 503)])
+        do {
+            _ = try await send { _, bytes in
+                XCTAssertEqual(bytes, first)
+                return .init(status: 201, headers: ["ETag": "\"one\""])
+            }
+            XCTFail("Failed readback completed the upload")
+        } catch { XCTAssertEqual(error as? DAVError, .httpStatus(503)) }
+
+        await transport.enqueue([accountXML(firstRow), accountXML(root + firstRow)])
+        do {
+            _ = try await send { _, bytes in
+                XCTAssertEqual(bytes, tail)
+                throw DAVError.timeout
+            }
+            XCTFail("A lost PUT reply completed the upload")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+
+        await transport.enqueue([accountXML(root + firstRow + tailRow)])
+        do {
+            _ = try await send { _, _ in
+                XCTFail("A visible unacknowledged part was resent")
+                return .init(status: 412)
+            }
+            XCTFail("A visible unacknowledged part was accepted")
+        } catch { XCTAssertEqual(error as? DAVError, .invalidResponse) }
+
+        await transport.enqueue([accountXML(root + firstRow), accountXML(tailRow), accountXML(root + firstRow + tailRow)])
+        let receipts = try await send { _, bytes in
+            XCTAssertEqual(bytes, tail)
+            return .init(status: 201)
+        }
+        XCTAssertEqual(receipts, [1: .init(bytes: Int64(first.count), strongETag: "\"one\""),
+                                  2: .init(bytes: Int64(tail.count), strongETag: "\"two\"")])
+        XCTAssertEqual(sent, ["00001", "00002", "00002"])
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 12)
+    }
+
+    func testNativeNextcloudAssemblyNeverRepeatsMOVEAndRequiresFullStageReadback() async throws {
+        try await exerciseNextcloudPublication([(false, nil), (true, nil)])
+    }
+
+    func testNativeNextcloudFinalRecordsOnlyAcknowledgedOriginalAndNeverRepeatsMOVE() async throws {
+        try await exerciseNextcloudPublication([(false, false), (false, true)])
+    }
+
+    func testNativeNextcloudReplacementPromotesOnlyTheConfirmedPendingVersion() async throws {
+        try await exerciseNextcloudPublication([(false, false)], replaceWithConflict: false)
+        try await exerciseNextcloudPublication([(false, false)], replaceWithConflict: true)
+    }
+
+    func testNativeNextcloudDeletionRequiresOptInAndOwnReplyBeforeReadding() async throws {
+        try await exerciseNextcloudPublication([(false, false)], deleteWithLostReply: false)
+        try await exerciseNextcloudPublication([(false, false)], deleteWithLostReply: true)
+    }
+
+    private func exerciseNextcloudPublication(_ scenarios: [(loseAssembly: Bool, loseFinal: Bool?)],
+        replaceWithConflict: Bool? = nil, deleteWithLostReply: Bool? = nil) async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: "https://cloud.example/cloud", benutzer: "person")
+        let videos = accountRow("/cloud/remote.php/dav/files/person/Videos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let originalBytes = Data([0, 0x81, 0x2a])
+        let free = BoundedHTTPResponse(status: 404)
+        let tag = "\"assembled\""
+        let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": "3", "ETag": tag])
+        for (loseAcknowledgement, loseFinal) in scenarios {
+            let configuration = AccountMemoryConfiguration()
+            configuration.value = config
+            let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+            let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+            let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+            let namesService = "test.names." + UUID().uuidString
+            try credentials.write("fixture-secret", for: config.identity)
+            let transport = AccountScriptTransport([accountXML(videos), free, free, .init(status: 201)])
+            let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+            try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+            let ticket = try service.captureBookSession()
+            let status = await service.status()
+            let revision = try XCTUnwrap(status.revision)
+            let source = try localFolderFixture()
+            let profile = try localFolderFixture()
+            try AtomicStore.write(originalBytes, to: source.appendingPathComponent("clip.mp4"))
+            let picker = AccountFolderPicker(source)
+            let grant = try await service.chooseAndSaveFileFolder(["Videos"], direction: .videoUpload, expectedRevision: revision,
+                expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+            let editor = try XCTUnwrap(grant?.revision)
+            let originals = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+            let original = try XCTUnwrap(originals.first)
+            let intent = try await service.prepareNextcloudFileUploadOriginal(original, direction: .videoUpload,
+                expectedRevision: revision, expectedFolderRevision: editor, bookSession: ticket, folders: folders,
+                profileDirectory: profile, names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys)
+            let root = accountRow(intent.collection.absoluteString, "<d:resourcetype><d:collection/></d:resourcetype>")
+            let part = accountRow("00001", "<d:resourcetype/><d:getcontentlength>3</d:getcontentlength><d:getetag>\"part\"</d:getetag>")
+            let moveReply = loseAcknowledgement ? BoundedHTTPResponse(status: 503) : .init(status: 201, headers: ["ETag": tag])
+            await transport.enqueue([accountXML(root), accountXML(part), accountXML(root + part), free, free, moveReply, found, found])
+            await transport.beforeReply(10) {
+                let request = await transport.lastRequest()
+                XCTAssertEqual(request?.method, "MOVE")
+                XCTAssertEqual(request?.url.absoluteString, intent.assemblySource.absoluteString)
+                XCTAssertEqual(request?.headers["Overwrite"], "F")
+                XCTAssertEqual(request?.headers["Destination"], intent.stage.absoluteString)
+                XCTAssertEqual(request?.headers["OC-Total-Length"], "3")
+            }
+            var puts = 0
+            func assemble(readback: Data) async throws -> DAVNextcloudAssemblyResult {
+                try await service.assembleNextcloudFileUploadOriginal(original, direction: .videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                    names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys,
+                    writer: NextcloudPartWriter { _, bytes in
+                        puts += 1
+                        XCTAssertEqual(bytes, originalBytes)
+                        return .init(status: 201)
+                    },
+                    stream: ScriptedDAVOriginalStream(response: found, blocks: [readback]))
+            }
+            if loseAcknowledgement {
+                do {
+                    _ = try await assemble(readback: originalBytes)
+                    XCTFail("An unanswered assembly MOVE was acknowledged")
+                } catch { XCTAssertEqual(error as? DAVError, .httpStatus(503)) }
+            }
+            let result = try await assemble(readback: originalBytes)
+            XCTAssertEqual(result, loseAcknowledgement ? .matched : .acknowledged(strongStageETag: tag))
+            do {
+                _ = try await assemble(readback: Data([0, 0x81, 0x2b]))
+                XCTFail("Different bytes with the same ETag passed assembly readback")
+            } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+            XCTAssertEqual(puts, 1)
+            let requests = await transport.requestCount()
+            XCTAssertEqual(requests, 12)
+            let last = await transport.lastRequest()
+            XCTAssertEqual(last?.method, "HEAD")
+            XCTAssertEqual(last?.url.absoluteString, intent.stage.absoluteString)
+            guard let loseFinal else { continue }
+            let destinationReply = loseFinal ? BoundedHTTPResponse(status: 503) : .init(status: 201, headers: ["ETag": tag])
+            await transport.enqueue([found, free, destinationReply, found, found])
+            await transport.beforeReply(15) {
+                let request = await transport.lastRequest()
+                XCTAssertEqual(request?.method, "MOVE")
+                XCTAssertEqual(request?.url.absoluteString, intent.stage.absoluteString)
+                XCTAssertEqual(request?.headers["Overwrite"], "F")
+                XCTAssertEqual(request?.headers["Destination"], intent.final.absoluteString)
+                XCTAssertEqual(request?.headers["If-Match"], tag)
+            }
+            let names = DAVFileUploadNameStore(operations: operations, service: namesService)
+            func publish(readback: Data) async throws -> DAVFileOriginalJobResult {
+                try await service.publishNextcloudFileUploadOriginal(original, direction: .videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys,
+                    writer: NextcloudPartWriter { _, _ in
+                        XCTFail("Publishing an assembled original repeated PUT")
+                        return .init(status: 412)
+                    }, stream: ScriptedDAVOriginalStream(response: found, blocks: [readback]))
+            }
+            if loseFinal {
+                do {
+                    _ = try await publish(readback: originalBytes)
+                    XCTFail("A lost final MOVE was acknowledged")
+                } catch { XCTAssertEqual(error as? DAVError, .httpStatus(503)) }
+            }
+            let published = try await publish(readback: originalBytes)
+            XCTAssertEqual(published, loseFinal ? .matched : .published)
+            let authority = DAVFileFolderAuthority(direction: .videoUpload, accountRevision: revision, folderRevision: editor, bookSession: ticket)
+            let selection = DAVFileUploadSelection(folder: try XCTUnwrap(grant?.localFolder), grantID: try XCTUnwrap(grant?.grantID),
+                authority: authority, remote: ["Videos"])
+            let reservation = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                selection: selection, original: original, allowCreate: false)
+            let proof = try names.acknowledged(matching: reservation)
+            if loseFinal {
+                XCTAssertNil(proof)
+            } else {
+                XCTAssertEqual(proof?.stageID, intent.id)
+                XCTAssertEqual(proof?.finalURL, intent.final.absoluteString)
+                XCTAssertEqual(proof?.strongETag, tag)
+                XCTAssertEqual(proof?.localOriginal, original.deletionWitness)
+            }
+            do {
+                _ = try await publish(readback: Data([0, 0x81, 0x2b]))
+                XCTFail("Same tag without exact final bytes passed readback")
+            } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+            let finalRequests = await transport.requestCount()
+            XCTAssertEqual(finalRequests, 17)
+            let lastFinal = await transport.lastRequest()
+            XCTAssertEqual(lastFinal?.method, "HEAD")
+            XCTAssertEqual(lastFinal?.url.absoluteString, intent.final.absoluteString)
+            if let deleteWithLostReply {
+                let oldProof = try XCTUnwrap(proof)
+                func remove(using folderEditor: UUID) async throws -> DAVFileUploadNameStore.DeletionPhase {
+                    try await service.deletePublishedNextcloudFileUploadOriginal(named: original.name, expectedStageID: oldProof.stageID,
+                        direction: .videoUpload, expectedRevision: revision, expectedFolderRevision: folderEditor, bookSession: ticket,
+                        folders: folders, profileDirectory: profile, names: names,
+                        stream: ScriptedDAVOriginalStream(response: found, blocks: [originalBytes]))
+                }
+                do {
+                    _ = try await remove(using: editor)
+                    XCTFail("The disabled deletion grant admitted a DELETE")
+                } catch { XCTAssertEqual(error as? DAVError, .resourceScopeRejected) }
+                let enabled = try await service.setFileFolderApplyDeletions(true, direction: .videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+                let deletionEditor = try XCTUnwrap(enabled.revision)
+                do {
+                    _ = try await remove(using: deletionEditor)
+                    XCTFail("The original was still present in the native folder")
+                } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+                let file = source.appendingPathComponent(original.name)
+                try FileManager.default.removeItem(at: file)
+                await transport.enqueue([found, .init(status: deleteWithLostReply ? 503 : 204), free])
+                await transport.beforeReply(19) {
+                    let request = await transport.lastRequest()
+                    XCTAssertEqual(request?.method, "DELETE")
+                    XCTAssertEqual(request?.url.absoluteString, intent.final.absoluteString)
+                    XCTAssertEqual(request?.headers["If-Match"], tag)
+                }
+                if deleteWithLostReply {
+                    do {
+                        _ = try await remove(using: deletionEditor)
+                        XCTFail("An unanswered DELETE gained re-add rights")
+                    } catch { XCTAssertEqual(error as? DAVError, .httpStatus(503)) }
+                }
+                let phase = try await remove(using: deletionEditor)
+                XCTAssertEqual(phase, deleteWithLostReply ? .absentWithoutAcknowledgement : .confirmed)
+                try AtomicStore.write(originalBytes, to: file)
+                let reappeared = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: deletionEditor, bookSession: ticket, folders: folders)
+                let fresh = try XCTUnwrap(reappeared.first)
+                var recreatedPuts = 0
+                func readd() async throws -> DAVFileOriginalJobResult {
+                    try await service.publishNextcloudFileUploadOriginal(fresh, direction: .videoUpload, expectedRevision: revision,
+                        expectedFolderRevision: deletionEditor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                        names: names, keys: keys, writer: NextcloudPartWriter { _, bytes in
+                            recreatedPuts += 1
+                            XCTAssertEqual(bytes, originalBytes)
+                            return .init(status: 201)
+                        }, stream: ScriptedDAVOriginalStream(response: found, blocks: [originalBytes]))
+                }
+                if deleteWithLostReply {
+                    do {
+                        _ = try await readd()
+                        XCTFail("HEAD 404 stood in for the missing DELETE acknowledgement")
+                    } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+                } else {
+                    await transport.enqueue([found, free, free, .init(status: 201)])
+                    do {
+                        _ = try await readd()
+                        XCTFail("An occupied file was adopted as the confirmed re-add")
+                    } catch { XCTAssertEqual(error as? DAVError, .conflict(status: 412)) }
+                    await transport.beforeReply(24) {
+                        let request = await transport.lastRequest()
+                        let collection = try XCTUnwrap(request?.url)
+                        XCTAssertEqual(request?.method, "MKCOL")
+                        XCTAssertNotEqual(collection, intent.collection)
+                        let root = accountRow(collection.absoluteString, "<d:resourcetype><d:collection/></d:resourcetype>")
+                        await transport.enqueue([accountXML(root), accountXML(part), accountXML(root + part), free, free,
+                            .init(status: 201, headers: ["ETag": tag]), found, free, .init(status: 201, headers: ["ETag": tag]), found])
+                    }
+                    let result = try await readd()
+                    XCTAssertEqual(result, .published)
+                    XCTAssertThrowsError(try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                        selection: selection, original: fresh, allowCreate: false)) { error in
+                        XCTAssertEqual(error as? DAVError, .resourceScopeRejected)
+                    }
+                    let activeAuthority = DAVFileFolderAuthority(direction: .videoUpload, accountRevision: revision,
+                        folderRevision: deletionEditor, bookSession: ticket)
+                    let activeSelection = DAVFileUploadSelection(folder: try XCTUnwrap(enabled.localFolder),
+                        grantID: try XCTUnwrap(enabled.grantID), authority: activeAuthority, remote: ["Videos"])
+                    let current = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                        selection: activeSelection, original: fresh, allowCreate: false)
+                    XCTAssertNotEqual(current.id, oldProof.stageID)
+                    XCTAssertEqual(try names.acknowledged(matching: current)?.finalURL, intent.final.absoluteString)
+                }
+                XCTAssertEqual(recreatedPuts, deleteWithLostReply ? 0 : 1)
+                let deletionRequests = await transport.requestCount()
+                XCTAssertEqual(deletionRequests, deleteWithLostReply ? 20 : 34)
+                continue
+            }
+            guard let replaceWithConflict else { continue }
+            let oldProof = try XCTUnwrap(proof)
+            let replacementBytes = Data([0, 0x81, 0x6a])
+            try AtomicStore.write(replacementBytes, to: source.appendingPathComponent("clip.mp4"))
+            let edited = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+            let replacement = try XCTUnwrap(edited.first)
+            let stageTag = "\"next-stage\""
+            let replacementTag = "\"edited\""
+            let stageFound = BoundedHTTPResponse(status: 200, headers: ["ETag": stageTag, "Content-Length": "3"])
+            let replacementFound = BoundedHTTPResponse(status: 200, headers: ["ETag": replacementTag, "Content-Length": "3"])
+            let update = replaceWithConflict ? BoundedHTTPResponse(status: 412) : .init(status: 204, headers: ["ETag": replacementTag])
+            await transport.enqueue([found, free, .init(status: 201)])
+            await transport.beforeReply(20) {
+                let request = await transport.lastRequest()
+                let collection = try XCTUnwrap(request?.url)
+                XCTAssertEqual(request?.method, "MKCOL")
+                XCTAssertNotEqual(collection, intent.collection)
+                let stage = try XCTUnwrap(request?.headers["Destination"])
+                XCTAssertNotEqual(stage, intent.stage.absoluteString)
+                let root = accountRow(collection.absoluteString, "<d:resourcetype><d:collection/></d:resourcetype>")
+                await transport.enqueue([accountXML(root), accountXML(part), accountXML(root + part), found, free,
+                    .init(status: 201, headers: ["ETag": stageTag]), stageFound, found, update])
+                await transport.enqueue(replaceWithConflict ? [found] : [replacementFound, replacementFound])
+                await transport.beforeReply(29) {
+                    let request = await transport.lastRequest()
+                    XCTAssertEqual(request?.method, "MOVE")
+                    XCTAssertEqual(request?.url.absoluteString, stage)
+                    XCTAssertEqual(request?.headers["Destination"], intent.final.absoluteString)
+                    XCTAssertEqual(request?.headers["Overwrite"], "T")
+                    XCTAssertEqual(request?.headers["If-Match"], stageTag)
+                    XCTAssertEqual(request?.headers["If"], "<\(stage)> ([\(stageTag)]) <\(intent.final.absoluteString)> ([\(tag)])")
+                }
+            }
+            var editedPuts = 0
+            func replace() async throws -> DAVFileOriginalJobResult {
+                try await service.publishNextcloudFileUploadOriginal(replacement, direction: .videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys,
+                    writer: NextcloudPartWriter { _, bytes in
+                        editedPuts += 1
+                        XCTAssertEqual(bytes, replacementBytes)
+                        return .init(status: 201)
+                    }, stream: FilePassStream { request in
+                        switch try XCTUnwrap(request.value(forHTTPHeaderField: "If-Match")) {
+                        case tag: return ScriptedDAVOriginalStream(response: found, blocks: [originalBytes])
+                        case stageTag: return ScriptedDAVOriginalStream(response: stageFound, blocks: [replacementBytes])
+                        case replacementTag: return ScriptedDAVOriginalStream(response: replacementFound, blocks: [replacementBytes])
+                        default: throw DAVError.invalidResponse
+                        }
+                    })
+            }
+            if replaceWithConflict {
+                do {
+                    _ = try await replace()
+                    XCTFail("A late collision was promoted")
+                } catch { XCTAssertEqual(error as? DAVError, .conflict(status: 412)) }
+                do {
+                    _ = try await replace()
+                    XCTFail("The unchanged predecessor matched the pending bytes")
+                } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+                let pending = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                    selection: selection, original: replacement, allowCreate: false, mode: .replace)
+                XCTAssertEqual(pending.predecessor, oldProof)
+                XCTAssertNil(try names.acknowledged(matching: pending))
+            } else {
+                let updated = try await replace()
+                let opened = try await replace()
+                XCTAssertEqual(updated, .published)
+                XCTAssertEqual(opened, .published)
+                let current = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                    selection: selection, original: replacement, allowCreate: false)
+                XCTAssertNotEqual(current.id, oldProof.stageID)
+                XCTAssertEqual(try names.acknowledged(matching: current)?.strongETag, replacementTag)
+            }
+            XCTAssertEqual(editedPuts, 1)
+            let updatedRequests = await transport.requestCount()
+            XCTAssertEqual(updatedRequests, replaceWithConflict ? 30 : 31)
+        }
+    }
+
     func testNativeGenericUploadJobDoesNotRepeatUnansweredPUTOrMOVE() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
@@ -2534,9 +3302,10 @@ final class DAVAccountServiceTests: XCTestCase {
             })
             XCTFail("Complete stage was reset")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
-        func runJob(_ first: Data) async throws -> DAVFileDownloadJobResult {
+        let names = DAVFileDownloadNameStore(operations: operations, service: "test.download-names." + UUID().uuidString)
+        func runJob(_ first: Data) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(original, direction: .photoDownload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys,
                 stream: ScriptedDAVOriginalStream(response: full, blocks: [first, tail]) { request in
                     XCTAssertEqual(request.httpMethod, "GET")
                     XCTAssertEqual(request.url, original.href)

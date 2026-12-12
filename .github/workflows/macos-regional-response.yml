@@ -1,0 +1,139 @@
+name: macOS regional native responses (258)
+
+on:
+  push:
+    branches: [work/258-native-regional-response]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-regional-response-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-regional-response:
+    name: Native regional responses (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      MACOS_ARCH: ${{ matrix.arch }}
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Bind the native environment and exact source commit
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = "$MACOS_ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/regional-response-proof"
+          python3 Magnolie-Organizer-macOS-Beta/tools/candidate_sources.py record \
+            --expected-commit "$GITHUB_SHA" --proof "$RUNNER_TEMP/regional-response-proof/sources.json"
+          python3 Magnolie-Organizer-macOS-Beta/tools/check_cloud_environment.py \
+            --name "GitHub macOS regional response $MACOS_ARCH" --require-native-build \
+            --output "$RUNNER_TEMP/regional-response-proof/environment.json"
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          workflow = '.github/workflows/macos-regional-response.yml'
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True).strip()
+          blob = git('rev-parse', 'HEAD:' + workflow)
+          if git('hash-object', workflow) != blob:
+              raise SystemExit('Workflow bytes differ from selected commit')
+          value = {'issue': 258, 'commit': os.environ['GITHUB_SHA'], 'workflowBlob': blob,
+                   'architecture': os.environ['MACOS_ARCH'], 'runID': os.environ['GITHUB_RUN_ID'],
+                   'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'], 'packageAcceptance': False,
+                   'productionRelease': False}
+          path = pathlib.Path(os.environ['RUNNER_TEMP'], 'regional-response-proof', 'context.json')
+          path.write_text(json.dumps(value, indent=2) + '\n')
+          PY
+      - name: Prepare the existing import dependency and canonical catalogs
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies \
+            2>&1 | tee "$RUNNER_TEMP/regional-response-proof/dependencies.log"
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do
+            python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+          done < po/LINGUAS
+      - name: Freeze and verify this checkout's complete projection
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 tools/project_ui.py freeze --confirm-desktop-frozen
+          python3 tools/project_ui.py generate
+          python3 tools/project_ui.py check 2>&1 | tee "$RUNNER_TEMP/regional-response-proof/projection.log"
+          cp SourceFreeze.json "$RUNNER_TEMP/regional-response-proof/SourceFreeze.json"
+          cp Generated/ProjectionManifest.json "$RUNNER_TEMP/regional-response-proof/ProjectionManifest.json"
+      - name: Compile the native application and XCTest targets
+        working-directory: Magnolie-Organizer-macOS-Beta
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          swift build --build-tests --jobs 2 2>&1 | tee "$RUNNER_TEMP/regional-response-proof/swift-build.log"
+      - name: Execute only the regional response and real WKWebView tests
+        id: native_test
+        working-directory: Magnolie-Organizer-macOS-Beta
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          export MACOS_BETA_UI_PATH="$PWD/Generated"
+          set +e
+          swift test --skip-build --jobs 2 --filter 'RegionalSettings(Response|WebKit)Tests' \
+            2>&1 | tee "$RUNNER_TEMP/regional-response-proof/swift-tests.log"
+          test_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${test_status[0]}" > "$RUNNER_TEMP/regional-response-proof/swift-test-exit.txt"
+          test "${test_status[1]}" -eq 0
+          exit "${test_status[0]}"
+      - name: Require all nine named tests with no skips or failures
+        if: ${{ always() && steps.native_test.outcome != 'skipped' }}
+        run: |
+          set -euo pipefail
+          python3 Magnolie-Organizer-macOS-Beta/tools/check_regional_response_results.py \
+            --log "$RUNNER_TEMP/regional-response-proof/swift-tests.log" \
+            --exit-status "$RUNNER_TEMP/regional-response-proof/swift-test-exit.txt" \
+            --expected-commit "$GITHUB_SHA" --expected-arch "$MACOS_ARCH" \
+            --output "$RUNNER_TEMP/regional-response-proof/regional-results.json"
+      - name: Verify the tested projection and original source binding again
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 tools/project_ui.py check 2>&1 | tee "$RUNNER_TEMP/regional-response-proof/projection-after-tests.log"
+          python3 tools/candidate_sources.py verify --expected-commit "$GITHUB_SHA" \
+            --proof "$RUNNER_TEMP/regional-response-proof/sources.json"
+      - name: Preserve native results and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-258-regional-response-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/regional-response-proof/
+          if-no-files-found: warn
+          retention-days: 14

@@ -91,7 +91,7 @@ try {
     firstDayOfWeek: "sunday", weekRule: "iso", temperatureUnit: "fahrenheit", timeZone: "system", homeCountry: "DE" },
     "current shared form maps all fields to the strict Beta native contract");
   equal(messages.filter(m => m.cmd === "regional_einstellungen").length, 1, "duplicate click cannot dispatch a second regional write");
-  w.MacBeta.receive("regionalErgebnis", { ok: true, regional: messages.at(-1).regional });
+  w.MacBeta.receive("regionalErgebnis", { requestId: messages.at(-1).requestId, ok: true, regional: messages.at(-1).regional });
   equal(t.daten().einstellungen.regional.language, "ar", "regional callback retains chosen language");
   for (const language of ["en", "de", "fr", "es", "it", "nl", "pt", "ru", "cs", "pl", "hsb", "da", "nb", "hi", "zh_CN", "ja", "ar", "uk", "be", "tr"]) {
     w.MagnolieI18n.setLocale(language);

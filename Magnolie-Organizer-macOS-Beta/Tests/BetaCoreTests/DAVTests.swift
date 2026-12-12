@@ -226,6 +226,145 @@ final class DAVTests: XCTestCase {
         }
     }
 
+    func testNextcloudOriginalUploadBindsExactCollectionStageAnd64BitChunks() throws {
+        let server = "https://cloud.example/cloud%20one"
+        let account = try DAVClient(server: server, username: "anna+ä", password: "fixture", accountType: .nextcloud)
+        let generic = try DAVClient(server: server, username: "anna+ä", password: "fixture", accountType: .genericDAV)
+        let id = try XCTUnwrap(UUID(uuidString: "12345678-9abc-4def-8123-aabbccddeeff"))
+        let size: Int64 = 4_294_967_419
+        let targets = try account.nextcloudFileUploadIntent(name: "clip %.mp4", under: ["Geteilt", "Mai ä"],
+            direction: .videoUpload, id: id, bytes: size)
+        let upload = server + "/remote.php/dav/uploads/anna%2B%C3%A4/magnolie-original-12345678-9abc-4def-8123-aabbccddeeff/"
+        let folder = server + "/remote.php/dav/files/anna%2B%C3%A4/Geteilt/Mai%20%C3%A4/"
+        XCTAssertEqual(targets.id, id)
+        XCTAssertEqual(targets.collection.absoluteString, upload)
+        XCTAssertEqual(targets.assemblySource.absoluteString, upload + ".file")
+        XCTAssertEqual(targets.stage.absoluteString, folder + ".magnolie-upload-12345678-9abc-4def-8123-aabbccddeeff.stage")
+        XCTAssertEqual(targets.final.absoluteString, folder + "clip%20%25.mp4")
+        XCTAssertEqual(targets.chunkCount, 513)
+        let first = try targets.chunk(1)
+        XCTAssertEqual(first.url.absoluteString, upload + "00001")
+        XCTAssertEqual(first.offset, 0)
+        XCTAssertEqual(first.bytes, 8_388_608)
+        let last = try targets.chunk(513)
+        XCTAssertEqual(last.url.absoluteString, upload + "00513")
+        XCTAssertEqual(last.offset, 4_294_967_296)
+        XCTAssertEqual(last.bytes, 123)
+        XCTAssertThrowsError(try targets.chunk(0))
+        XCTAssertThrowsError(try targets.chunk(514))
+
+        XCTAssertThrowsError(try account.genericFileUploadIntent(name: "x.mp4", under: [], direction: .videoUpload, id: id))
+        XCTAssertThrowsError(try generic.nextcloudFileUploadIntent(name: "x.mp4", under: [], direction: .videoUpload, id: id, bytes: size))
+        XCTAssertThrowsError(try account.nextcloudFileUploadIntent(name: "x.mp4", under: [], direction: .videoDownload, id: id, bytes: size))
+        XCTAssertThrowsError(try account.nextcloudFileUploadIntent(name: "x.mp4", under: [".."], direction: .videoUpload, id: id, bytes: size))
+        XCTAssertThrowsError(try account.nextcloudFileUploadIntent(name: ".magnolie-x.mp4", under: [], direction: .videoUpload, id: id, bytes: size))
+        XCTAssertThrowsError(try account.nextcloudFileUploadIntent(name: "x.mp4", under: [], direction: .videoUpload, id: id, bytes: Int64.max))
+        let invalidUser = try DAVClient(server: server, username: "anna/other", password: "fixture", accountType: .nextcloud)
+        XCTAssertThrowsError(try invalidUser.nextcloudFileUploadIntent(name: "x.mp4", under: [], direction: .videoUpload, id: id, bytes: size))
+    }
+
+    func testNextcloudChunkListingOnlyAdmitsMissingPartsFromRetainedReceipts() async throws {
+        let transport = DAVScriptTransport([])
+        let account = try client(transport)
+        let partBytes = DAVNextcloudFileUploadIntent.chunkBytes
+        let transfer = try account.nextcloudFileUploadIntent(name: "original.mp4", under: ["Videos"],
+            direction: .videoUpload, id: UUID(), bytes: 2 * partBytes + 123)
+        let tag = "\"part-\u{00e4}\""
+        let changedTag = "\"part-a\u{0308}\""
+        let first = DAVNextcloudChunkReceipt(bytes: partBytes, strongETag: "\"part-1\"")
+        let second = DAVNextcloudChunkReceipt(bytes: partBytes, strongETag: "\"part-2\"")
+        let last = DAVNextcloudChunkReceipt(bytes: 123, strongETag: tag)
+        let retained = [1: first, 2: second, 3: last]
+        let collection = row(transfer.collection.absoluteString, "<d:resourcetype><d:collection/></d:resourcetype>")
+        func part(_ name: String, _ bytes: Int64, _ etag: String) -> String {
+            row(name, "<d:resourcetype/><d:getcontentlength>\(bytes)</d:getcontentlength><d:getetag>\(etag)</d:getetag>")
+        }
+        let observedFirst = part("00001", partBytes, first.strongETag)
+        let observedLast = part("00003", last.bytes, tag)
+        let listing = xml(collection + observedFirst + observedLast + row(".file", "<d:resourcetype/>"))
+        transport.replies = [
+            xml(observedLast), listing, listing,
+            xml(collection + observedFirst + part("00003", last.bytes, changedTag)),
+            xml(collection + part("foreign/00003", last.bytes, tag)),
+            xml(collection + observedLast + observedLast),
+        ]
+        let verified = try await account.nextcloudChunkReceipt(transfer, number: 3, requireCurrent: {})
+        XCTAssertEqual(verified, last)
+        let missing = try await account.missingNextcloudChunks(transfer, retained: retained, requireCurrent: {})
+        XCTAssertEqual(missing, [2])
+        await expect(.invalidResponse) {
+            _ = try await account.missingNextcloudChunks(transfer, retained: [1: first], requireCurrent: {})
+        }
+        await expect(.invalidResponse) {
+            _ = try await account.missingNextcloudChunks(transfer, retained: retained, requireCurrent: {})
+        }
+        await expect(.resourceScopeRejected) {
+            _ = try await account.missingNextcloudChunks(transfer, retained: retained, requireCurrent: {})
+        }
+        await expect(.invalidResponse) {
+            _ = try await account.missingNextcloudChunks(transfer, retained: retained, requireCurrent: {})
+        }
+        let otherUser = try DAVClient(server: base, username: "other", password: "fixture", transport: transport)
+        await expect(.resourceScopeRejected) {
+            _ = try await otherUser.nextcloudChunkReceipt(transfer, number: 3, requireCurrent: {})
+        }
+        XCTAssertEqual(transport.requests.map(\.method), Array(repeating: "PROPFIND", count: 6))
+        XCTAssertEqual(transport.requests.map { $0.headers["Depth"] }, ["0", "1", "1", "1", "1", "1"])
+        XCTAssertEqual(transport.requests.first?.url, try transfer.chunk(3).url)
+        XCTAssertTrue(transport.requests.allSatisfy {
+            $0.headers["Destination"] == transfer.stage.absoluteString && $0.headers["OC-Total-Length"] == String(transfer.bytes)
+        })
+    }
+
+    func testNextcloudReplacementBindsBothTagsAndChecksPredecessorBytes() async throws {
+        let oldTag = "\"prior\""
+        let stageTag = "\"assembled\""
+        let newTag = "\"replacement\""
+        let head = BoundedHTTPResponse(status: 200, headers: ["ETag": oldTag, "Content-Length": "3"])
+        let transport = DAVScriptTransport([head, head, .init(status: 204, headers: ["ETag": newTag]),
+            .init(status: 412), .init(status: 201)])
+        let account = try client(transport)
+        let intent = try account.nextcloudFileUploadIntent(name: "Mai ä.mp4", under: ["Videos"], direction: .videoUpload, id: UUID(), bytes: 7)
+        func storedProof(final: URL, id: UUID) throws -> DAVAcknowledgedFileUpload {
+            let fields: [String: Any] = ["stageID": id.uuidString, "finalURL": final.absoluteString, "strongETag": oldTag,
+                "bytes": 3, "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"]
+            return try JSONDecoder().decode(DAVAcknowledgedFileUpload.self, from: JSONSerialization.data(withJSONObject: fields))
+        }
+        let predecessor = try storedProof(final: intent.final, id: UUID())
+        try await account.verifyNextcloudFileUploadPredecessor(predecessor, for: intent,
+            stream: ScriptedDAVOriginalStream(response: head, blocks: [Data("abc".utf8)]), requireCurrent: {})
+        await expect(.conflict(status: 412)) {
+            try await account.verifyNextcloudFileUploadPredecessor(predecessor, for: intent,
+                stream: ScriptedDAVOriginalStream(response: head, blocks: [Data("abd".utf8)]), requireCurrent: {})
+        }
+        let tag = try await account.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: predecessor, requireCurrent: {})
+        XCTAssertEqual(tag, newTag)
+        await expect(.conflict(status: 412)) {
+            _ = try await account.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: predecessor, requireCurrent: {})
+        }
+        await expect(.httpStatus(201)) {
+            _ = try await account.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: predecessor, requireCurrent: {})
+        }
+        let selfProof = try storedProof(final: intent.final, id: intent.id)
+        let otherName = try storedProof(final: intent.stage, id: UUID())
+        let generic = try client(transport, type: .genericDAV)
+        for invalid in [selfProof, otherName] {
+            await expect(.resourceScopeRejected) {
+                _ = try await account.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: invalid, requireCurrent: {})
+            }
+        }
+        await expect(.resourceScopeRejected) {
+            _ = try await generic.moveNextcloudUploadStage(intent, stageTag: stageTag, replacing: predecessor, requireCurrent: {})
+        }
+        XCTAssertEqual(transport.requests.map(\.method), ["HEAD", "HEAD", "MOVE", "MOVE", "MOVE"])
+        XCTAssertTrue(transport.requests.prefix(2).allSatisfy { $0.url == intent.final && $0.headers["If-Match"] == oldTag })
+        let condition = "<\(intent.stage.absoluteString)> ([\(stageTag)]) <\(intent.final.absoluteString)> ([\(oldTag)])"
+        XCTAssertTrue(transport.requests.suffix(3).allSatisfy {
+            $0.url == intent.stage && $0.headers["Destination"] == intent.final.absoluteString &&
+                $0.headers["Overwrite"] == "T" && $0.headers["If-Match"] == stageTag && $0.headers["If"] == condition
+        })
+    }
+
     func testNextcloudFallbackUsesEncodedUsername() async throws {
         let transport = DAVScriptTransport([BoundedHTTPResponse(status: 404), BoundedHTTPResponse(status: 405)])
         let client = try DAVClient(server: base, username: "a/b ä", password: "fixture", transport: transport)

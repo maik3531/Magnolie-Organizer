@@ -181,8 +181,10 @@
     const app = window.App;
     const command = payload.cmd;
     if (command === "regional_einstellungen") {
-      const button = document.getElementById("regional-speichern");
-      if (button) button.disabled = false;
+      // Only the correlated regional callback may release its pending form or
+      // present this failure. A stale/foreign error is not the current result.
+      if (app?.regionalErgebnis(payload) === true) show(command + ": " + payload.fehler);
+      return;
     }
     show((command ? command + ": " : "") + payload.fehler);
     if (!app) return;
@@ -195,7 +197,7 @@
       erinnerung_einrichten: "erinnerungStand", erinnerung_zeigen: "erinnerungStand",
       notiz_anhang_datei: "notizAnhangDateiErgebnis", sicherung_waehlen: "sicherungAusgewaehlt",
       sicherung_wiederherstellen: "sicherungWiederhergestellt",
-      regional_einstellungen: "regionalErgebnis", eds_status: "edsStatus", macos_systemzugriff: "edsStatus",
+      eds_status: "edsStatus", macos_systemzugriff: "edsStatus",
       macos_system_sync: "macOSBetaSystemSyncFinished",
       gesamtarchiv_exportieren: "gesamtarchivExportiert", gesamtarchiv_importieren: "gesamtarchivImportiert"
     };
@@ -416,6 +418,9 @@
         window.MacBetaSystemAccounts?.reset();
         window.App.init(payload);
         ready = payload.gesperrt !== true;
+        if (ready && !payload.ladeFehler && typeof payload.davFileBookPresentation === "string") {
+          return payload.davFileBookPresentation;
+        }
       } else {
         if (method === "davOriginaleErgebnis") return receiveFileFolder(payload);
         if (method === "sicherungAusgewaehlt" && payload.abgebrochen) return;

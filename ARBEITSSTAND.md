@@ -8,16 +8,18 @@ kumulative #947-Patch unverändert anwendbar. Arbeitszweig:
 Reihenfolgevarianten, feste Instanz-UIDs, eine unabhängige Jahreskontrolle und
 die tatsächlichen ICS-Bytes über Android-Dateiauswahl und nativen Buchreadback.
 
-Lauf [48969024112](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48969024112)
-auf `9881bad21e58baaa88b0cbb78a8f126c112f008b` besteht 445 JVM-Tests,
+Lauf [48971561167](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48971561167)
+auf `9e4ea88751be7fda735ac6c5a5e999ba30989dec` besteht 449 JVM-Tests,
 APK-Bau und Paketgate, beide Broadcast-/HOME-Fokus-Bootbarrieren sowie die
 vollständige bestehende `calendar-files`-Stufe. Die Bootbarrieren teilen sich
 nachweislich dieselbe ursprüngliche 180-Sekunden-Frist. Auch sechs native
 Detached-Importvarianten und der erste echte Export (18 Events, zwölf
-Instanzen, zwölf EXDATEs) sind belegt. Die erste neue Phase scheitert nach
-58,504 Sekunden beim vollständigen Aufgabenvergleich des Originalrestores;
-der normale Seitenstart ergänzt dabei bekannte Standardfelder. Dieser Lauf
-ist keine native Gesamtabnahme.
+Instanzen, zwölf EXDATEs) sowie die vollständige erste neue Phase sind belegt.
+Ihr strikter Restorevergleich bestätigt exakt 13 Aufgaben- und zwei
+Jahrestagsdefaults ohne Änderung vorhandener Werte. Phase 2 bestätigt dieselben
+EX1-Bytes und ihre leere Kalenderbasis, erreicht aber die Live-Importquittung
+nicht. Ihr Originalrestore und Cleanup bestehen trotzdem unverändert; EX2 und
+Phase 3 fehlen. Dieser Lauf ist keine native Gesamtabnahme.
 
 Die Dateiübergänge sind deshalb jetzt auf drei neue kalte Stufen verteilt:
 `calendar-detached-files` importiert die Fixture und exportiert EX1,
@@ -33,11 +35,233 @@ Quellstand und frischen Lauftoken. 77 Runner- und 24 Quelltests der vierstufigen
 Suite bestehen. Die enge Restore-Erwartung ergänzt nun ausschließlich 13
 Aufgaben- und zwei Jahrestagsdefaults für die validierten Legacy-Kontrollzeilen;
 die tatsächliche Originaldatei und alle vorhandenen Werte bleiben unverändert.
-Vier neue JVM-Testmethoden sichern diese Grenze und die Idempotenz ab. Der
-vollständige Original-/Erwartungs-/Readback-Vergleich wird zusätzlich gesichert.
-Zeit- und Ressourcengrenzen bleiben unverändert; vollständige JVM-/native Abnahme
-dieser korrigierten Dreiphasenfassung steht noch aus.
+Vier neue JVM-Testmethoden sichern diese Grenze und die Idempotenz ab; alle zehn
+Fixture- und fünf Checkpoint-Methoden sind im regulären Lauf bestanden. Der
+vollständige Original-/Erwartungs-/Readback-Vergleich ist nativ gesichert.
+Die nächste Fassung erfasst den Importzustand zusätzlich vor dem Cleanup:
+Dateiauswahl, Status/Quellschlüssel und native Anfrage-/Revisionsbindung.
+Produktlogik und Zeit-/Ressourcengrenzen bleiben unverändert. Die vollständige
+native Dateikette ist weiterhin offen; der nächste Quellkandidat enthält auch
+die inzwischen aktualisierten Main-Quellen für eine neue gemeinsame Bindung.
 Prüfvertrag und Wiedereinstieg: [native Dateiprüfung #947](contracts/android-tablet-ics-native-947.md).
+
+## macOS – Bestätigte eigene WebDAV-Downloads aktualisieren (#1064)
+
+Eine neue Serverversion ersetzt nur einen eigenen, lokal unveränderten
+Vorgänger. Der native Austausch hält die vorherigen Bytes privat zurück.
+Erst der vollständige Readback beider Dateien bestätigt den Nachfolger.
+Lokal eigenständig geänderte Dateien bleiben stehen; ein verschwundener
+eigener Name wird auch für eine neue Serverversion nicht neu angelegt.
+
+[141 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48972400421/job/150625972781)
+sind grün. Getestet wurden ein einseitiges Update, unabhängige lokale
+Änderungen, die zurückgehaltenen Vorgängerbytes und lesendes Wiederöffnen.
+Gezielt erzwungene Konkurrenz direkt vor dem Austausch, echte Server
+und installierte Abnahme bleiben offen.
+
+## macOS – Bestätigte eigene WebDAV-Downloads belegen (#1064)
+
+Nach bestätigter nativer Publikation und vollständigem Rücklesen hält die
+App den ersten eigenen Download als möglichen Vorgänger im Schlüsselbund
+fest. Der Beleg gehört zum Profil, zur Ordnerfreigabe, zur Richtung und
+zum exakten Namen. Bereits vorhandene bytegleiche Fremddateien erhalten
+keinen solchen Beleg.
+
+[141 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48971230115/job/150622289760)
+sind grün. Getestet wurden eigene und fremde Ziele, abgebrochene
+Übertragungen sowie die Trennung nach Ordnerfreigabe. Der Austausch
+eigener Vorgängerversionen, echte Server und installierte Abnahme
+bleiben offen.
+
+## macOS – Bestätigte Nextcloud-Originale löschen und wiedereinstellen (#973)
+
+Der ausdrückliche native Löschauftrag benötigt eine gespeicherte Freigabe,
+die nachgewiesene lokale Abwesenheit und den starken eigenen
+Versionsbeleg. Er sendet einmalig ein bedingtes DELETE. Erst dessen
+204-Antwort und ein getrenntes HEAD 404 erlauben später einen Upload zum
+wieder freien Endnamen mit neuer Stage-Kennung.
+
+[140 unveränderte Intel-Prüfungen](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48969258090/job/150616063372)
+und [der korrigierte Lösch-/Wiederaufnahmefall mit AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48970367441/job/150619550657)
+sind grün. Getestet wurden unter anderem der Verlust der DELETE-Antwort,
+eine veraltete Ordnerrevision und die erneute Anlage mit frischer Kennung.
+Der echte TLS-Test wurde kompiliert und bewusst übersprungen.
+Echte Server und installierte Abnahme bleiben offen.
+
+## macOS – Bestätigte Nextcloud-Originale bedingt ersetzen (#973)
+
+Eine bearbeitete Datei erhält nur bei einem eigenen bestätigten
+Vorgänger eine getrennte ausstehende Version. Der Durchlauf prüft den
+Vorgänger vollständig und bindet den einmaligen MOVE an die starken
+ETags von Stage und Vorgänger. Erst der passende 204-ACK und der
+vollständige Readback machen die neue Version zur aktuellen. Nach einer
+späten 412 wird der Schreibvorgang nicht wiederholt.
+
+[140 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48968417553/job/150613419628)
+sind grün. Getestet wurden beide ETag-Bedingungen, abweichende
+Vorgängerbytes, 204, verspätete 412 und lesendes Wiederöffnen. Löschen,
+Wiedereinstellen, echte TLS-Server und installierte Abnahme bleiben offen.
+
+## macOS – Vorhandene Nextcloud-Originale lesend abgleichen (#973)
+
+Bei einem bereits belegten Endnamen kann der Durchlauf ein Original erst
+nach vollständiger Byteprüfung als gleich erkennen. Der gespeicherte
+Abgleich bleibt lesend und verleiht keine Rechte zum Überschreiben oder
+Löschen. Verschwindet der passende Endname, wird er nicht neu angelegt.
+
+[138 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48967463836/job/150610420115)
+sind grün. Getestet wurden fremde, gleiche und nachträglich verschwundene
+Originale neben einem unabhängigen Upload. Bedingte Ersetzung, echte
+Nextcloud-TLS-Strecke und installierte Abnahme bleiben offen.
+
+## macOS – Gespeicherte Nextcloud-Uploadfreigaben im Dateidurchlauf (#973)
+
+Der native Durchlauf nutzt für Nextcloud die im aktiven Buch gespeicherten
+Foto- und Video-Uploadfreigaben. Ein belegter Konflikt hält das betroffene
+Original zurück; andere freigegebene Originale laufen weiter. Bei der
+Wiederöffnung bestätigter Originale wird nur rückgelesen.
+
+[138 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48966319286/job/150606790177)
+sind grün. Getrennte Prüfungen für Nextcloud und generisches WebDAV decken
+Konflikte neben einer zulässigen Übertragung ab. Gleichheitsabgleich
+bereits belegter Nextcloud-Namen, echte TLS-Server und installierte
+Abnahme bleiben offen.
+
+## macOS – Neue Nextcloud-Originalnamen abschließend prüfen (#973)
+
+Nach bestätigter Zusammenfügung und einer erneuten Prüfung des lokalen
+Originals verschiebt der Upload die geprüfte `.stage` einmalig und
+bedingt zum freien Endnamen. Ein unabhängiger vollständiger GET prüft den
+SHA des Endziels. Nur ein tatsächlich empfangener MOVE-ACK mit passendem
+starkem ETag zeichnet eine eigene Version für spätere Änderungen auf.
+Nach einer verlorenen Antwort ist der Abgleich rein lesend.
+
+[137 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48965618713/job/150604615331)
+sind grün. Getestet wurden Antwortverlust ohne zweiten End-MOVE und
+abweichende Endbytes bei unverändertem ETag. Automatischer Durchlauf,
+echte Nextcloud-TLS-Strecke und installierte Abnahme bleiben offen.
+
+## macOS – Bestätigte Nextcloud-Teile im Zwischenziel prüfen (#973)
+
+Nach vollständigem Teilabgleich fügt die App die bestätigten Originalteile
+in einer privaten `.stage` zusammen. Der native Zwischenstand wird nur nach
+einem bestätigten MOVE und unabhängigem Voll-Lesevergleich zum nächsten
+Schritt zugelassen. Nach einer verlorenen Antwort ist nur der Lesevergleich
+möglich; der MOVE wird nicht wiederholt.
+
+[136 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48964743638/job/150601846679)
+sind grün. Getestet wurden die erneute Leseprüfung nach Antwortverlust sowie
+die Ablehnung abweichender Bytes bei gleicher Länge und gleichem ETag.
+Die Endveröffentlichung, echte Nextcloud-TLS-Strecke und installierte Abnahme
+bleiben offen.
+
+## macOS – Fortsetzbare Nextcloud-Teile für WebDAV-Originale (#973)
+
+Der native Teil-Upload bindet die Sammlung an das gespeicherte Nextcloud-Konto,
+den freigegebenen Dateiordner und das geprüfte Original. Nach einem Abbruch
+werden nur nachweislich fehlende 8-MiB-Teile erneut gesendet. Sichtbare Teile
+ohne passende gespeicherte PUT-Quittung und unabhängige ETag-Bestätigung
+halten den betreffenden Upload zurück.
+
+[135 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48963913936/job/150599230159)
+sind grün. Getestet wurden unter anderem 64-Bit-Teilgrenzen über 4 GiB,
+der Verlust einer MKCOL-Antwort und die Wiederaufnahme nach fehlendem
+Teil-Readback. Zusammenfügung, Endveröffentlichung, echte Nextcloud-TLS-Strecke
+und installierte Abnahme bleiben offen.
+
+## macOS – Gespeicherte WebDAV-Dateiordner im laufenden Buch (#973)
+
+Die macOS-App nutzt gespeicherte Dateiordner-Freigaben des aktuellen Buchs
+für die unterstützten Original-Durchläufe. Der nächste automatische Versuch
+ist frühestens fünf monotone Minuten nach Ende des letzten Durchlaufs fällig.
+Bei Suspendierung, Restore oder Verlust des Buchkontexts endet die bisherige
+Zulassung. Eine verspätete Ordnerantwort kann dann keine Datei mehr anlegen.
+
+[131 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48963101623/job/150596628857)
+sind grün, einschließlich Suspendierung während einer laufenden Ordnerabfrage.
+Die installierte Zeitsteuerung und die Abnahme gegen echte Server bleiben offen.
+
+## macOS – Native WebDAV-Dateifreigaben nach dem Buchstart (#1052)
+
+Nach normalem Öffnen oder Entsperren bestätigt die aktive Oberfläche die
+Kennung ihrer Initialisierung. Die native Dateiordner-Zulassung prüft die
+gespeicherten Profilbytes und öffnet nur für dieses Konto-/Profilverzeichnis.
+Ein noch nicht gespeichertes Buch bleibt bis zum ersten bestätigten Speichern
+geschlossen. Die Zulassung umfasst nur WebDAV-Dateiordner.
+
+Vier gezielte Hostprüfungen der erzeugten Oberfläche und
+[130 native Intel-DAV-Tests mit AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48961929418/job/150592895133)
+bestanden. Darunter sind falsche Initialisierungskennungen, veränderte
+Profilbytes, verschlüsseltes Buch und abgelehnte DAV-Leases außerhalb
+der Dateiordner. Installierte AppKit-Abnahme und Zeitsteuerung bleiben offen.
+
+## macOS – native Regionalantwortprüfung (#258)
+
+Der Arbeitszweig `work/258-native-regional-response` ergänzt auf Basis
+`1e015f5c` den bisherigen kumulativen Regionalpatch um eine verpflichtende
+Anfragekennung, native Erfolgs-/Fehlerantworten aus dem produktiven
+Speicherdienst und strikte Zuordnung im Formular. Ohne passenden ACK warten
+auch normale Folgespeicherungen und das Beenden, damit eine alte UI-Zone
+keinen bereits nativen Regionalcommit überschreibt. Nach dem ACK werden
+zwischenzeitliche Änderungen mit den bestätigten Regionalwerten gespeichert.
+
+84 gezielte Antwortprüfungen und 86 bestehende Hostprüfungen sowie die
+Vorlagendriftprüfung bestehen auch nach dem Main-Nachzug bis `dad55cdf`.
+Sie reproduzierten zuvor die unkorrelierte Sperrfreigabe und das
+Zurückschreiben der alten Zone.
+
+Der [native Integrationslauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48958525368)
+auf `0e6e068c57ec4651088fa2a8290a7ada8966afc1` besteht unter macOS 15.8.3
+auf Intel und ARM jeweils sieben Swift-Fälle und zwei echte
+WKWebView-/AtomicStore-Fälle, ohne Fehler oder Skips. Auch Ergebnisgate,
+Projektionsnachprüfung und Bindung an die unveränderten Quellbytes bestehen.
+Die inzwischen übernommene Archiv-/Verschlüsselungsänderung ist darin enthalten.
+
+[PR #1054](https://github.com/maik3531/Magnolie-Organizer/pull/1054) enthält
+den vollständigen bisherigen Regionalpatch samt Antwortprüfung. Der letzte
+Nachtrag ändert nur Arbeitsstand und Prüfbericht; Programm, Tests und
+Workflow entsprechen dem nativ geprüften Commit. Prüfvertrag, Originalprotokolle
+und Grenzen stehen in [der Antwortprüfung](contracts/macos-regional-response-258.md).
+Die angeforderte native Antwortprüfung ist abgeschlossen. Als gesonderte
+Schritte bleiben installierte Paketabnahme und der übrige Umfang von #258 offen.
+
+## macOS – Integration der 14 Archivpatches (#785)
+
+Die vollständige Archivserie aus `14610a2b5b97ab6925e22272265f4e9533f01b31`
+ist unverändert in den Produktquellen übernommen. Alle 14 Originalblobs,
+Anwendung, vollständige Rücknahme und erneute Anwendung auf der Prüfbasis
+`1e015f5cb9d02a2902d8873c2d406e9e813ad2e9` sind bestätigt.
+
+[Intel und ARM](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48957476146)
+bestehen jeweils 25 Archiv- und 48 angrenzende Tests, ohne Fehler oder Skips;
+ein gemeinsamer Fall ergibt 72 unterschiedliche Tests je Architektur.
+Der [Hostlauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48957195555)
+besteht 22 Archiv-, 20 Helper-/Projektionsfälle und drei echte Stdio-Archivprüfungen.
+Die ursprünglichen 26 Archivtreffer enthielten eine zusätzliche Prüflaufdiagnose.
+
+Die zwischenzeitlichen drei Main-Commits bis `a03c9413` sind erhalten.
+Nur die beiden Arbeitsstand-Einträge benötigten eine Zusammenführung; die
+Archivpfade und verwendeten Restore-Schnittstellen blieben unverändert.
+Prüfquellen, Nachzug und die Grenzen dieser Übertragung sind in der
+[Integrationsdokumentation](contracts/macos-archive-main-785.md) festgehalten.
+
+Produktiver Archiv-Restore, Recovery-/Epoch-/SaveACK-Anbindung, lokale
+Quellenautorität und installierte Abnahme bleiben in #785 offen.
+Nächster Schritt ist der vollständige native Restore-Anschluss; die
+Quellübernahme aktiviert die bisher nicht verfügbare Archivaktion nicht.
+
+## macOS – Nativer WebDAV-Upload-Durchlauf (#973)
+
+Der serielle Durchlauf verwendet gespeicherte Foto- und Video-Sendefreigaben
+des generischen DAV-Kontos und den geschützten Einzelauftrag. Ein Konflikt hält
+das betroffene Original zurück. Andere Originalsendeaufträge bleiben möglich.
+
+[120 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48956440176)
+bestanden auf `a3b70d7e`: Fremdes gleich langes Foto gehalten, danach ein
+Foto mit genau einem PUT/MOVE veröffentlicht und ein bytegleiches Video nur
+gelesen. Der getrennte Download-Durchlauf bestand ebenfalls. Normaler
+App-Start ([#1052](https://github.com/maik3531/Magnolie-Organizer/issues/1052)),
+Terminierung, Nextcloud-Upload und installierte Abnahme bleiben offen.
 
 ## macOS – Auftragswahl beim WebDAV-Upload (#973)
 

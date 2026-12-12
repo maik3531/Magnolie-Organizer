@@ -27,26 +27,32 @@ public struct DAVBookHandoffConfirmation {
 /// One closed native latch, owned by the account service. Nested start order is
 /// Admission -> Signer -> Lease -> HTTP. No IO/await/cancellation callback under this lock.
 internal final class DAVBookAdmission: @unchecked Sendable {
-    private enum State { case initial, open(UUID), suspended(UUID), blocked }
+    private enum State { case initial, open(UUID), fileOpen(UUID), suspended(UUID), blocked }
     private let owner = UUID(), lock = NSLock()
     private var state: State = .initial
     private var gates: [WeakDAVReadLeaseGate] = []
-    func capture() throws -> DAVBookSessionTicket {
+    func capture(fileFolders: Bool = false) throws -> DAVBookSessionTicket {
         lock.lock(); defer { lock.unlock() }
-        guard case .open(let session) = state else { throw DAVAccountLeaseError.bookAdmissionClosed }
+        guard let session = currentLocked(fileFolders: fileFolders) else { throw DAVAccountLeaseError.bookAdmissionClosed }
         return DAVBookSessionTicket(owner: owner, session: session)
     }
-    private func validLocked(_ ticket: DAVBookSessionTicket) -> Bool {
-        guard ticket.owner == owner, case .open(let session) = state else { return false }
-        return session == ticket.session
+    private func currentLocked(fileFolders: Bool) -> UUID? {
+        switch state {
+        case .open(let session): return session
+        case .fileOpen(let session) where fileFolders: return session
+        default: return nil
+        }
     }
-    func validate(_ ticket: DAVBookSessionTicket) throws {
-        lock.lock(); defer { lock.unlock() }
-        guard validLocked(ticket) else { throw DAVAccountLeaseError.bookAdmissionClosed }
+    private func validLocked(_ ticket: DAVBookSessionTicket, fileFolders: Bool = false) -> Bool {
+        ticket.owner == owner && currentLocked(fileFolders: fileFolders) == ticket.session
     }
-    func withCurrent<Value>(_ ticket: DAVBookSessionTicket, start: () throws -> Value) throws -> Value {
+    func validate(_ ticket: DAVBookSessionTicket, fileFolders: Bool = false) throws {
         lock.lock(); defer { lock.unlock() }
-        guard validLocked(ticket) else { throw DAVAccountLeaseError.bookAdmissionClosed }
+        guard validLocked(ticket, fileFolders: fileFolders) else { throw DAVAccountLeaseError.bookAdmissionClosed }
+    }
+    func withCurrent<Value>(_ ticket: DAVBookSessionTicket, fileFolders: Bool = false, start: () throws -> Value) throws -> Value {
+        lock.lock(); defer { lock.unlock() }
+        guard validLocked(ticket, fileFolders: fileFolders) else { throw DAVAccountLeaseError.bookAdmissionClosed }
         return try start()
     }
     func register(_ gate: DAVReadLeaseGate, ticket: DAVBookSessionTicket) throws {
@@ -59,7 +65,7 @@ internal final class DAVBookAdmission: @unchecked Sendable {
     func suspend() throws -> DAVBookTransitionTicket {
         lock.lock()
         switch state {
-        case .initial, .open: break
+        case .initial, .open, .fileOpen: break
         case .suspended, .blocked: lock.unlock(); throw DAVAccountLeaseError.bookAdmissionClosed
         }
         let transition = UUID(); state = .suspended(transition)
@@ -93,5 +99,10 @@ internal final class DAVBookAdmission: @unchecked Sendable {
         guard ticket.owner == owner, confirmation.transition == ticket,
               case .suspended(let transition) = state, transition == ticket.transition else { throw DAVAccountLeaseError.bookAdmissionClosed }
         state = .open(UUID()) // Never revive the pretransition session, even for unchanged-old book.
+    }
+    func openInitialFileBook() throws {
+        lock.lock(); defer { lock.unlock() }
+        guard case .initial = state else { throw DAVAccountLeaseError.bookAdmissionClosed }
+        state = .fileOpen(UUID())
     }
 }

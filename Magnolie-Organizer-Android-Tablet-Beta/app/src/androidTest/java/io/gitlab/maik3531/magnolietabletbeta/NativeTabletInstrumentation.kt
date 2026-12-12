@@ -318,11 +318,11 @@ class NativeTabletInstrumentation : Instrumentation() {
     }
     private fun data()=JSONObject(value("OrganizerTest.daten()"))
     private fun vault()=AndroidStore.vault(targetContext)
-    private fun capture(name:String) {
+    private fun capture(name:String,rendererDiagnostics:Boolean=true) {
         if(options.getString("stage")=="domains") domainMark("capture.begin")
         File(out,"$name-navigation-proof.json").writeText(navigationProof.toString(2))
         File(out,"$name-rpc-metrics.json").writeText(JSONObject().put("evaluations",webEvaluations).put("evaluationMs",webEvaluationMs).toString(2))
-        if(options.getString("stage")!="domains") File(out,"$name-diagnostics.json").writeText(value("window.__nativeDiagnosticSnapshot?.() || {}"))
+        if(rendererDiagnostics && options.getString("stage")!="domains") File(out,"$name-diagnostics.json").writeText(value("window.__nativeDiagnosticSnapshot?.() || {}"))
         lateinit var motion:String
         synchronized(nativeMotion) {motion=JSONArray(nativeMotion.map {JSONArray(it.toList())}).toString()}
         File(out,"$name-native-motion.json").writeText(motion)
@@ -353,6 +353,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             finally {bitmap.recycle()}
         }
         finally {runOnMainSync {activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)}}
+        // Import failures must retain their pre-restore screen even when the
+        // renderer cannot answer the four optional diagnostic RPCs below/above.
+        if(!rendererDiagnostics) return
         if(name.startsWith("failure-") && startupTiming?.optBoolean("acceptedBeforeDeadline")==false) {
             // Retry only the technical observation after the original gate failed; never retry readiness.
             val timing=try {
@@ -1632,43 +1635,190 @@ class NativeTabletInstrumentation : Instrumentation() {
         }
         fun importCalendar(name: String, bytes: ByteArray, annualPresent: Boolean): JSONObject {
             val sourceHash = hash(bytes)
-            openCalendarPicker(); selectProvider(); clickNode(name)
-            waitFor("detached ICS source merged by the native file result") {
-                val result = JSONObject(value("(()=>{const d=OrganizerTest.daten();return {source:!!d.icsImportSources?.[${JSONObject.quote(sourceHash)}],status:document.querySelector('#tablet-status').textContent};})()"))
-                check(!result.getString("status").contains("Import failed.")) { "Detached calendar picker import was rejected" }
-                result.getBoolean("source")
+            val observationStarted = SystemClock.elapsedRealtime()
+            val observationName = stageName(phase) + "-import-observation.json"
+            val changes = JSONArray()
+            val diagnosticErrors = JSONArray()
+            val observation = JSONObject().put("issue", 947).put("stage", stageName(phase)).put("phase", phase)
+                .put("sourceHash", projectionSourceHash).put("fileRunToken", runToken)
+                .put("requestedFile", name).put("expectedSHA256", sourceHash)
+                .put("changes", changes).put("diagnosticErrors", diagnosticErrors).put("completed", false)
+            var lastWeb = JSONObject().put("unavailable", true)
+            var lastWebAt = -1L
+            var lastSignature = ""
+            var waitPolls = 0
+            var droppedChanges = 0
+            fun diagnosticError(point: String, problem: Throwable) {
+                try {
+                    if (diagnosticErrors.length() < 8) diagnosticErrors.put(JSONObject()
+                        .put("point", point).put("type", problem.javaClass.simpleName))
+                } catch (_: Throwable) { /* Optional evidence never changes the import outcome. */ }
             }
-            val persisted = savedBook()
-            fixture.assertBook(persisted, annualPresent)
-            check(persisted.getJSONArray("termine").length() == fixture.appointmentCount &&
-                persisted.getJSONArray("aufgaben").length() == 0 &&
-                persisted.getJSONArray("jahrestage").length() == if (annualPresent) 1 else 0) { "Detached import added unexpected records" }
-            val sources = persisted.getJSONObject("icsImportSources")
-            check(sources.length() == 1 && sources.getJSONObject(sourceHash).getString("sourceSHA256") == sourceHash) {
-                "The actual imported file did not supply the sole saved source receipt"
+            fun writeObservation() {
+                try {
+                    observation.put("waitPolls", waitPolls).put("droppedChanges", droppedChanges)
+                    var encoded = observation.toString().toByteArray(Charsets.UTF_8)
+                    while (encoded.size > 262144 && changes.length() > 2) {
+                        changes.remove(1); droppedChanges++
+                        observation.put("droppedChanges", droppedChanges)
+                        encoded = observation.toString().toByteArray(Charsets.UTF_8)
+                    }
+                    check(encoded.size <= 262144) { "Import observation exceeds its diagnostic bound" }
+                    File(out, observationName).writeBytes(encoded)
+                } catch (problem: Throwable) { diagnosticError("write-observation", problem) }
             }
-            val expectedSource = if (annualPresent) fixture.sourceId else "ics:" + hash("$name\n".toByteArray(Charsets.UTF_8))
-            val expectedSourceName = if (annualPresent) fixture.calendarName else name
-            for (group in listOf("termine", "jahrestage")) {
-                val records = persisted.getJSONArray(group)
-                for (index in 0 until records.length()) {
-                    val record = records.getJSONObject(index)
-                    check(record.getString("icsQuelleId") == expectedSource && record.getString("icsQuelleName") == expectedSourceName) {
-                        "Detached calendar row retained a different file's source identity"
+            fun nativeObservation(): JSONObject {
+                var result = JSONObject()
+                runOnMainSync {
+                    try {
+                        fun field(key: String) = MainActivity::class.java.getDeclaredField(key).apply { isAccessible = true }.get(activity)
+                        fun session(value: DocumentSession?) = value?.let { JSONObject()
+                            .put("idSHA256", hash(it.id.toByteArray(Charsets.UTF_8)))
+                            .put("revisionSHA256", hash(it.revision.toByteArray(Charsets.UTF_8))) } ?: JSONObject.NULL
+                        val generation = field("generation") as Int
+                        val current = field("documentSession") as? DocumentSession
+                        val requests = field("documentRequests") as DocumentRequests
+                        val request = requests.active()
+                        result = JSONObject().put("generation", generation).put("ready", field("ready"))
+                            .put("documentBusy", field("documentBusy")).put("documentSession", session(current))
+                            .put("restoreFenced", field("restoreFenced")).put("activityResumed", observedMainResumed)
+                            .put("windowFocused", activity.hasWindowFocus())
+                            .put("activeRequest", request?.let { JSONObject().put("code", it.code)
+                                .put("format", it.format.name).put("export", it.export).put("exportFormat", it.exportFormat.name)
+                                .put("generation", it.generation).put("generationEqual", it.generation == generation)
+                                .put("pendingMatches", requests.matches(it.code)).put("session", session(it.session))
+                                .put("sessionIdEqual", it.session.id == current?.id).put("revisionEqual", it.session.revision == current?.revision)
+                                .put("requestIdSHA256", it.requestId?.let { id -> hash(id.toByteArray(Charsets.UTF_8)) } ?: JSONObject.NULL)
+                            } ?: JSONObject.NULL)
+                    } catch (problem: Throwable) { result = JSONObject().put("diagnosticError", problem.javaClass.simpleName) }
+                }
+                return result
+            }
+            fun uiObservation(): JSONObject {
+                val root = uiAutomation.rootInActiveWindow
+                val pending = java.util.ArrayDeque<AccessibilityNodeInfo>()
+                if (root != null) pending.add(root)
+                val labels = JSONArray(); val selectedNames = JSONArray(); val alerts = JSONArray()
+                var visited = 0; var documentsVisible = false; var requestedVisible = false
+                while (pending.isNotEmpty() && visited < 160) {
+                    val node = pending.removeFirst(); visited++
+                    for (index in 0 until minOf(node.childCount, 32)) if (pending.size < 160) node.getChild(index)?.let { pending.add(it) }
+                    if (!node.isVisibleToUser) continue
+                    val text = node.text?.toString().orEmpty()
+                    val description = node.contentDescription?.toString().orEmpty()
+                    val resource = node.viewIdResourceName.orEmpty()
+                    if (node.packageName?.toString()?.contains("documentsui") == true) {
+                        documentsVisible = true
+                        if (text == name || description == name) requestedVisible = true
+                        if ((text.isNotEmpty() || description.isNotEmpty()) && labels.length() < 16) labels.put(JSONObject()
+                            .put("text", text.take(160)).put("description", description.take(160)).put("resource", resource.take(160))
+                        if ((node.isSelected || node.isChecked || node.parent?.isSelected == true) && selectedNames.length() < 16 &&
+                            (text.isNotEmpty() || description.isNotEmpty())) selectedNames.put(text.ifEmpty { description }.take(160))
+                    }
+                    if (resource == "android:id/message" && alerts.length() < 4) alerts.put(text.take(256))
+                }
+                return JSONObject().put("activeWindowPackage", root?.packageName?.toString()?.take(160) ?: JSONObject.NULL)
+                    .put("documentsUIVisible", documentsVisible).put("requestedFileVisible", requestedVisible)
+                    .put("visibleLabels", labels).put("selectedNames", selectedNames).put("nativeAlerts", alerts)
+                    .put("nodesExamined", visited).put("truncated", pending.isNotEmpty())
+            }
+            val webObservation = """
+                (()=>{const d=OrganizerTest.daten();
+                  const result={source:!!d.icsImportSources?.[${JSONObject.quote(sourceHash)}],status:document.querySelector('#tablet-status').textContent};
+                  try {const keys=Object.keys(d.icsImportSources||{});
+                    result.counts=Object.fromEntries(['termine','aufgaben','jahrestage','kontakte','notizen'].map(k=>[k,Array.isArray(d[k])?d[k].length:null]));
+                    result.sourceKeys=keys.slice(0,16).map(k=>k.slice(0,160));result.sourceKeyCount=keys.length;
+                    result.notices=[...document.querySelectorAll('#zettel,[role="alert"],[role="alertdialog"]')]
+                      .filter(e=>!e.hidden&&e.getClientRects().length).slice(0,4).map(e=>(e.textContent||'').slice(0,256));
+                  } catch(error) {result.diagnosticError=String(error).slice(0,256);} return result;})()
+            """.trimIndent()
+            fun observe(point: String, suppliedWeb: JSONObject? = null, readWeb: Boolean = true) {
+                try {
+                    if (point == "waiting") waitPolls++
+                    val webResult = suppliedWeb ?: if (readWeb) try { JSONObject(value(webObservation)) }
+                        catch (problem: Throwable) { diagnosticError("web-$point", problem); null } else null
+                    if (webResult != null) {
+                        lastWeb = JSONObject(webResult.toString()).put("status", webResult.optString("status").take(512))
+                            .put("expectedSourcePresent", webResult.opt("source") ?: JSONObject.NULL)
+                        lastWebAt = SystemClock.elapsedRealtime() - observationStarted
+                    }
+                    val state = JSONObject().put("native", nativeObservation()).put("web", lastWeb)
+                    val signature = BookRestore.canonical(state)
+                    if (point == "waiting" && signature == lastSignature) return
+                    lastSignature = signature
+                    state.put("point", point).put("elapsedMs", SystemClock.elapsedRealtime() - observationStarted)
+                        .put("webObservedAtMs", lastWebAt)
+                        .put("ui", try { uiObservation() } catch (problem: Throwable) { JSONObject().put("diagnosticError", problem.javaClass.simpleName) })
+                    if (changes.length() >= 16) { changes.remove(1); droppedChanges++ }
+                    changes.put(state); observation.put("last", state)
+                    writeObservation()
+                } catch (problem: Throwable) { diagnosticError(point, problem); writeObservation() }
+            }
+            try {
+                observe("before-open-picker")
+                openCalendarPicker()
+                observe("picker-visible")
+                selectProvider()
+                observe("before-file-selection", readWeb = false)
+                clickNode(name)
+                observe("after-file-click")
+                waitFor("detached ICS source merged by the native file result") {
+                    // This is the existing condition's single WebView RPC. The
+                    // extra fields are reads; diagnostics never supply its result.
+                    val result = JSONObject(value(webObservation))
+                    observe("waiting", result)
+                    check(!result.getString("status").contains("Import failed.")) { "Detached calendar picker import was rejected" }
+                    result.getBoolean("source")
+                }
+                val persisted = savedBook()
+                fixture.assertBook(persisted, annualPresent)
+                check(persisted.getJSONArray("termine").length() == fixture.appointmentCount &&
+                    persisted.getJSONArray("aufgaben").length() == 0 &&
+                    persisted.getJSONArray("jahrestage").length() == if (annualPresent) 1 else 0) { "Detached import added unexpected records" }
+                val sources = persisted.getJSONObject("icsImportSources")
+                check(sources.length() == 1 && sources.getJSONObject(sourceHash).getString("sourceSHA256") == sourceHash) {
+                    "The actual imported file did not supply the sole saved source receipt"
+                }
+                val expectedSource = if (annualPresent) fixture.sourceId else "ics:" + hash("$name\n".toByteArray(Charsets.UTF_8))
+                val expectedSourceName = if (annualPresent) fixture.calendarName else name
+                for (group in listOf("termine", "jahrestage")) {
+                    val records = persisted.getJSONArray(group)
+                    for (index in 0 until records.length()) {
+                        val record = records.getJSONObject(index)
+                        check(record.getString("icsQuelleId") == expectedSource && record.getString("icsQuelleName") == expectedSourceName) {
+                            "Detached calendar row retained a different file's source identity"
+                        }
                     }
                 }
-            }
-            for (group in listOf("notizen", "kontakte", "customOrganizer")) {
-                check(calendarComparable(persisted.opt(group)) == calendarComparable(baseline.opt(group))) {
-                    "Detached calendar import changed an unrelated book collection: $group"
+                for (group in listOf("notizen", "kontakte", "customOrganizer")) {
+                    check(calendarComparable(persisted.opt(group)) == calendarComparable(baseline.opt(group))) {
+                        "Detached calendar import changed an unrelated book collection: $group"
+                    }
                 }
+                val input = JSONObject().put("file", name).put("sha256", sourceHash)
+                    .put("appointments", persisted.getJSONArray("termine").length())
+                    .put("anniversaries", persisted.getJSONArray("jahrestage").length())
+                    .put("ids", JSONObject(fixture.bookIds(persisted)))
+                rounds.put(JSONObject().put("input", input)); evidence()
+                observation.put("completed", true); observe("saved")
+                return persisted
+            } catch (problem: Throwable) {
+                // Preserve this state before the enclosing finally cancels the
+                // picker or replaces the book. Never let diagnostics mask it.
+                try {
+                    observation.put("failure", problem.javaClass.simpleName).put("failureMessage", problem.message?.take(256) ?: "")
+                    observe("failure", readWeb = false)
+                    val failureName = stageName(phase) + "-import-failure"
+                    val captureStarted = SystemClock.elapsedRealtime()
+                    try { dump(failureName); observation.put("failureUiDump", "$failureName-accessibility.txt") }
+                    catch (diagnostics: Throwable) { diagnosticError("failure-ui-dump", diagnostics) }
+                    try { capture(failureName, rendererDiagnostics = false); observation.put("failureScreenshot", "$failureName.png") }
+                    catch (diagnostics: Throwable) { diagnosticError("failure-capture", diagnostics) }
+                    observation.put("failureCaptureElapsedMs", SystemClock.elapsedRealtime() - captureStarted)
+                    writeObservation()
+                } catch (_: Throwable) { /* Keep the original error, including if evidence storage fails. */ }
+                throw problem
             }
-            val input = JSONObject().put("file", name).put("sha256", sourceHash)
-                .put("appointments", persisted.getJSONArray("termine").length())
-                .put("anniversaries", persisted.getJSONArray("jahrestage").length())
-                .put("ids", JSONObject(fixture.bookIds(persisted)))
-            rounds.put(JSONObject().put("input", input)); evidence()
-            return persisted
         }
         fun exportCalendar(name: String, expected: JSONObject, annualPresent: Boolean): ByteArray {
             documentControl(name, delete = true)
