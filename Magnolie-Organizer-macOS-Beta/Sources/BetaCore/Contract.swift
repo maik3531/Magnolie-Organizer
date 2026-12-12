@@ -142,8 +142,8 @@ public struct Request {
             guard !id.isEmpty, id.utf8.count <= 1024 else { throw BetaError("Invalid request identifier.") }
         }
         if command == .dav_originale_freigabe {
-            guard DAVFileFolderDirection(rawValue: text("lane")) != nil else { throw BetaError("Invalid WebDAV folder direction.") }
-            switch text("action") {
+            guard DAVFileFolderDirection(rawValue: self.text("lane")) != nil else { throw BetaError("Invalid WebDAV folder direction.") }
+            switch self.text("action") {
             case "select":
                 guard let remote = fields["remote"] as? [String] else { throw BetaError("Invalid WebDAV server folder.") }
                 _ = try DAVClient.encodedFileFolder(remote)
