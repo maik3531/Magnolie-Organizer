@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting live am 12.12.2026 gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases/Assets und direkte Tag-Refs 12.12.2026 erneut gelesen; v2.0.34/v2.0.31/notes-v1.0.22 unverändert. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärprovenienz #810 offen. F-Droid 1.0.21 offiziell live gelesen; Store 2.0.34.0 laut Projektbericht, nicht unabhängig paketverifiziert.",
+    "verification_note": "17 GitHub-Releases sowie direkte Tag-Refs v2.0.34/v2.0.31/notes-v1.0.22 am 12.12.2026 erneut gelesen, unverändert. F-Droid erneuter Zugriff nicht verfügbar; letzter bestätigter Stand 1.0.21 aus vorherigem Lauf. Store laut Projektbericht, Mac/Tablet Beta, Paketprovenienz unverändert offen.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,7 +31,7 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 128,
+  "open_count": 126,
   "comparison": {
     "previous_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
     "ahead_by": 0,
@@ -41,17 +41,14 @@
       973
     ],
     "added": [
-      1105,
-      1104,
-      1103,
-      1102
+      1119
     ],
     "removed": [
-      1071,
-      1084,
-      1085
+      1103,
+      1104,
+      1105
     ],
-    "note": "Alle offenen Issue-/PR-Metadaten beider REST-Seiten abgeglichen; fachliche Einzelstände nur in bezeichneten Umfängen aktualisiert. Zwischenzeitlich angelegte/geschlossene DAV-Teilissues siehe Prüfbericht. Kein Abschluss des Bestands."
+    "note": "Zwei REST-Seiten vollständig als Metadaten abgeglichen; fachliche Einzelstände nur #1075/#973 und neue/geschlossene Teilumfänge aktualisiert. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -2184,14 +2181,14 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T14:51:56Z",
-      "comments": 237,
+      "updated": "2026-12-12T15:57:04Z",
+      "comments": 246,
       "priority": "P1",
-      "status": "Fünf native Windows-x64-/NTFS-Originaljobs auf getrennten Reviewcommits grün: DPAPI/Download, Originalquelle/generischer Upload, Nextcloud-Assembly, Update/DELETE/Wiederanlage, schwacher Stage-Tag. Separates echtes Nextcloud31-/Apache-TLS laut Fachabschlüssen; generischer stark quittierter Files-DAV-Pfad #1102 HEAD200/PUT412 ohne Eigentum. Keine öffentliche Produktintegration belegt.",
-      "next": "#1102 geeignete autorisierte Gegenstelle, keine Lockerung von Precondition oder Eigentumsbeleg; #1103/#1104 getypte Auftragsfolge durch Codex. Automatik, Produktübernahme, Direct/Store getrennt offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7653629505",
-      "review_level": "Originaljobs lesend geprüft, Echtserver nur Fachberichte",
-      "ownership": "Codex aktiv; keine Doppelarbeit.",
+      "status": "Weitere Windows-Teilbelege laut Codex-Fachkommentaren: #1103–#1105 geschlossen; #1116 Buchworker, #1117 generischer HEAD404-Wiederanlauf. #1118 reservierte Apache/TLS-Abnahme; kein eigener Produktfix.",
+      "next": "Codex-Reservierung #1118 beachten; öffentliche Integration und installierte Plattformabnahmen separat prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7654990458",
+      "review_level": "Fachkommentare frisch gelesen; keine unabhängige neue Windows-Laufzeitprüfung",
+      "ownership": "aktive Codex-Teilaufgaben, keine konkurrierende Arbeit",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7650370638",
       "review_date": "2026-12-12",
       "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
@@ -2315,17 +2312,17 @@
     {
       "number": 1075,
       "priority": "P2",
-      "status": "Native Debug-Dateikomponentenprüfung 48988264422 tatsächlich gestartet (in_progress beim Abruf); keine Ursache oder Produktfix belegt.",
-      "next": "Originaljob 150676659170 und Artefakte auswerten: erste MagnolieBridge-/MagnolieStartup-Zeile mit Failed vor Picker korrelieren. Kein weiterer paralleler Lauf. Nur nach Ursachenbeleg gezielt korrigieren.",
-      "review_level": "Kandidat und CI tatsächlich gestartet, Ergebnis offen",
-      "ownership": "Eigene native Teilreservierung 7653675205 aktiv, nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1075#issuecomment-7653692116",
+      "status": "Native Reproduktion 3/3 bestätigt; 454 JVM-Tests, 4/4 API34-Dateistufen, 13/13 Fachchecks grün. Diagnose-Logfilter fehlte; Reviewrunner korrigiert, neuer Lauf aktiv. Produktursache und Fix offen.",
+      "next": "Job 48994420042/150696145341 auf 905a7a30 auswerten; Bridge-Zeilen und Statusbeobachtungen korrelieren. Kein konkurrierender Lauf, keine Fehlerunterdrückung.",
+      "review_level": "Original-XML/ZIP/Log/Quellfilter und Reviewdiff geprüft, keine vollständige Fehlerbehebung",
+      "ownership": "eigene begrenzte native Diagnose-Reservierung 7653675205 aktiv",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1075#issuecomment-7655036103",
       "review_date": "2026-12-12",
       "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
       "title": "Tablet: Statusfeld enthält schon vor dem ICS-Dateipicker den generischen Text „Failed“",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1075",
-      "updated": "2026-12-12T14:56:13Z",
-      "comments": 5,
+      "updated": "2026-12-12T15:56:52Z",
+      "comments": 7,
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1075#issuecomment-7653675205",
       "review_candidate": "d86c5d6773e674921a7e1ac4702d64f4886a41cf"
     },
@@ -2465,50 +2462,17 @@
       "review_level": "Fachtext/Kommentare gelesen, kein eigener Lauf"
     },
     {
-      "number": 1103,
-      "title": "Windows-Datei-WebDAV: vorbereiteten Originalauftrag durch die getypte Uploadfolge führen (Refs #1097, #1101, #973)",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1103",
-      "updated": "2026-12-12T14:56:44Z",
-      "comments": 2,
-      "priority": "P1",
-      "status": "Codex-Teilaufgabe: geschützten Windows-Originalauftrag durch getypte Uploadfolge führen; kein eigener Produktnachweis.",
-      "next": "Codex-Übergabe, reguläre Tests und tatsächliche Quellübernahme prüfen; keine automatische Löschung, keine Rechteausweitung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1103#issuecomment-7653663841",
-      "ownership": "Codex-Reservierung; vor Bearbeitung frisch lesen.",
-      "review_date": "2026-12-12",
-      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
-      "review_level": "Fachtext/Kommentare gelesen, kein eigener Lauf"
-    },
-    {
-      "number": 1104,
-      "title": "Windows-Datei-WebDAV: vorbereiteten Upload-Dienstpfad nativ für beide Kontotypen prüfen (Refs #1103, #973)",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1104",
-      "updated": "2026-12-12T14:56:43Z",
+      "number": 1119,
+      "title": "Windows-Datei-WebDAV: geprüften Gesamtstand für die Standardintegration abgleichen (Refs #1006, #1116, #1118, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1119",
+      "updated": "2026-12-12T15:57:47Z",
       "comments": 1,
       "priority": "P1",
-      "status": "Codex-Teilaufgabe: zwei geänderte native Windows-DAV-Gruppen nach Host-Quellnachweis prüfen.",
-      "next": "Codex-Ergebnis, native NTFS-Bindung und Originalprotokolle abgleichen; keine parallele Ausführung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1104#issuecomment-7653699454",
-      "ownership": "Aktive Codex-Reservierung.",
-      "review_date": "2026-12-12",
-      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
-      "review_level": "Fachtext/Kommentare gelesen, kein eigener Lauf"
-    },
-    {
-      "number": 1105,
-      "title": "Windows-Datei-WebDAV: getypte Uploadkandidaten am gehaltenen nativen Ordner entdecken (Refs #1103, #973)",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1105",
-      "updated": "2026-12-12T14:58:20Z",
-      "comments": 1,
-      "priority": "P1",
-      "status": "Neuer eigenständiger Codex-Teilumfang zu #973: lesende native Kandidatenentdeckung im explizit gespeicherten Ordner mit getypter Grant-/Identitätsbindung; Umsetzung/Nachweis offen.",
-      "next": "Aktive Codex-Reservierung respektieren. Später tatsächliche native Directory-Enumeration, Reparse-/Fremdordner-/Widerrufsgrenzen und Wiederöffnung mit exakter Identität prüfen; Inventar nicht als Lösch-/Schreibautorität behandeln.",
-      "ownership": "In Bearbeitung durch Codex; keine Doppelarbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1105#issuecomment-7653723868",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1105#issuecomment-7653723868",
-      "review_level": "Fachtext und Reservierung gelesen; keine eigene Quellprüfung oder Implementierung",
-      "review_date": "2026-12-12",
-      "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c"
+      "status": "Neuer unabhängiger Metadatenstand; Fachprüfung noch offen.",
+      "next": "Issue-Text, Kommentare, Quellstand und Reservierung vollständig abgleichen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1119#issuecomment-7655061798",
+      "review_level": "neuer Metadaten-/Kommentarabgleich, keine vollständige Einzelprüfung",
+      "ownership": "vor eigener Arbeit frisch prüfen"
     }
   ],
   "closed_followups": [
@@ -3328,6 +3292,67 @@
       "successor": 973,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1085#issuecomment-7653301491",
       "assessment": "Geschützte GUID-Wiederöffnung ohne extern gemerkte ID laut Fachabschluss; #1087 Originaljob und #1091 separater TLS-Beleg laut Fachthread. Keine öffentliche Übernahme behauptet."
+    },
+    {
+      "previous": {
+        "number": 1103,
+        "title": "Windows-Datei-WebDAV: vorbereiteten Originalauftrag durch die getypte Uploadfolge führen (Refs #1097, #1101, #973)",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1103",
+        "updated": "2026-12-12T14:56:44Z",
+        "comments": 2,
+        "priority": "P1",
+        "status": "Codex-Teilaufgabe: geschützten Windows-Originalauftrag durch getypte Uploadfolge führen; kein eigener Produktnachweis.",
+        "next": "Codex-Übergabe, reguläre Tests und tatsächliche Quellübernahme prüfen; keine automatische Löschung, keine Rechteausweitung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1103#issuecomment-7653663841",
+        "ownership": "Codex-Reservierung; vor Bearbeitung frisch lesen.",
+        "review_date": "2026-12-12",
+        "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+        "review_level": "Fachtext/Kommentare gelesen, kein eigener Lauf"
+      },
+      "closed_at": "2026-12-12T15:13:16Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1103#issuecomment-7654023470",
+      "note": "Durch anderen Bearbeiter geschlossen; keine eigene Schließung. Native Teilbelege laut Fachkommentaren, nicht als öffentliche Produktübernahme oder Gesamtabschluss bewertet."
+    },
+    {
+      "previous": {
+        "number": 1104,
+        "title": "Windows-Datei-WebDAV: vorbereiteten Upload-Dienstpfad nativ für beide Kontotypen prüfen (Refs #1103, #973)",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1104",
+        "updated": "2026-12-12T14:56:43Z",
+        "comments": 1,
+        "priority": "P1",
+        "status": "Codex-Teilaufgabe: zwei geänderte native Windows-DAV-Gruppen nach Host-Quellnachweis prüfen.",
+        "next": "Codex-Ergebnis, native NTFS-Bindung und Originalprotokolle abgleichen; keine parallele Ausführung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1104#issuecomment-7653699454",
+        "ownership": "Aktive Codex-Reservierung.",
+        "review_date": "2026-12-12",
+        "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+        "review_level": "Fachtext/Kommentare gelesen, kein eigener Lauf"
+      },
+      "closed_at": "2026-12-12T15:13:18Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1104#issuecomment-7654024148",
+      "note": "Durch anderen Bearbeiter geschlossen; keine eigene Schließung. Native Teilbelege laut Fachkommentaren, nicht als öffentliche Produktübernahme oder Gesamtabschluss bewertet."
+    },
+    {
+      "previous": {
+        "number": 1105,
+        "title": "Windows-Datei-WebDAV: getypte Uploadkandidaten am gehaltenen nativen Ordner entdecken (Refs #1103, #973)",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1105",
+        "updated": "2026-12-12T14:58:20Z",
+        "comments": 1,
+        "priority": "P1",
+        "status": "Neuer eigenständiger Codex-Teilumfang zu #973: lesende native Kandidatenentdeckung im explizit gespeicherten Ordner mit getypter Grant-/Identitätsbindung; Umsetzung/Nachweis offen.",
+        "next": "Aktive Codex-Reservierung respektieren. Später tatsächliche native Directory-Enumeration, Reparse-/Fremdordner-/Widerrufsgrenzen und Wiederöffnung mit exakter Identität prüfen; Inventar nicht als Lösch-/Schreibautorität behandeln.",
+        "ownership": "In Bearbeitung durch Codex; keine Doppelarbeit.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1105#issuecomment-7653723868",
+        "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1105#issuecomment-7653723868",
+        "review_level": "Fachtext und Reservierung gelesen; keine eigene Quellprüfung oder Implementierung",
+        "review_date": "2026-12-12",
+        "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c"
+      },
+      "closed_at": "2026-12-12T15:15:48Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1105#issuecomment-7654067106",
+      "note": "Durch anderen Bearbeiter geschlossen; keine eigene Schließung. Native Teilbelege laut Fachkommentaren, nicht als öffentliche Produktübernahme oder Gesamtabschluss bewertet."
     }
   ],
   "open_prs": [
