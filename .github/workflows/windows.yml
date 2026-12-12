@@ -9,6 +9,7 @@ on:
         type: boolean
         default: false
   push:
+    branches-ignore: [review/1097-windows-nextcloud-lifecycle-native]
     paths:
       - "magnolie-organizer-windows/**"
       - "magnolie-handbuch/**"
