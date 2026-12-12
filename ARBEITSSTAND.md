@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Wiederaufnahme eines WebDAV-Downloads (#973)
+
+Der native Einzelauftrag setzt ein geprüftes Präfix nur nach starkem
+HEAD/206 fort. Der letzte Block zählt erst nach bestätigtem Streamende.
+Bei einem vollständigen Zwischenstand ohne starken ETag prüft ein
+erneuter Voll-GET die aktuellen Bytes vor der Übernahme.
+Ein bereits bytegleiches Ziel bleibt ein Gleichheitsbefund; dieser
+erlaubt keine automatische Wiederanlage nach manueller Entfernung.
+
+[117 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48952925601)
+bestanden auf `1404c7fb`, einschließlich Abbruch am letzten vollen Block,
+Voll-GET bei gleich langen, geänderten Bytes und geschütztem Gleichheitsbefund.
+Native Terminierung, echte Server und Paketabnahme bleiben offen.
+
 ## macOS – Beständige Zwischenstände für WebDAV-Downloads (#973)
 
 Die Download-Kennung bindet Profil, Ordnerfreigabe, Richtung, Originalpfad,
