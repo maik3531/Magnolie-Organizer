@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Bestätigte eigene WebDAV-Downloads aktualisieren (#1064)
+
+Eine neue Serverversion ersetzt nur einen eigenen, lokal unveränderten
+Vorgänger. Der native Austausch hält die vorherigen Bytes privat zurück.
+Erst der vollständige Readback beider Dateien bestätigt den Nachfolger.
+Lokal eigenständig geänderte Dateien bleiben stehen; ein verschwundener
+eigener Name wird auch für eine neue Serverversion nicht neu angelegt.
+
+[141 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48972400421/job/150625972781)
+sind grün. Getestet wurden ein einseitiges Update, unabhängige lokale
+Änderungen, die zurückgehaltenen Vorgängerbytes und lesendes Wiederöffnen.
+Gezielt erzwungene Konkurrenz direkt vor dem Austausch, echte Server
+und installierte Abnahme bleiben offen.
+
 ## macOS – Bestätigte eigene WebDAV-Downloads belegen (#1064)
 
 Nach bestätigter nativer Publikation und vollständigem Rücklesen hält die
