@@ -1,3 +1,12 @@
+## 12.12.2026 – #941 Testregression abgeschlossen; #785/#258 durch Codex integriert
+
+- Main `72de7cb38c09dc80485db00b3a65fb8e343272b0` (+13 Commits, 41 Pfade, Mac/Dokumentation). 17 Releases/Tag-Refs gelesen. Desktop/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Notes 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a; notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live, Store 2.0.34.0 laut Projektbericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.
+- 113 offene Fachissues / 11 PRs, {"P1":63,"P2":40,"P3":10}; #1052 neu und durch Codex reserviert. [Inventar](open-issue-review-2026-12-05/issues.json).
+- #941 [Originaljob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48955399646/job/150572086109) 13/13, 0 Fehler/Skips, 5m42s; [Fachabschluss](https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7649491464) rückgelesen. Reproduktion des fehlenden SAVED, kein Produktfix. #936/#934/#914 koordinieren.
+- #785 PR #1055 integriert alle 14 Archivpatches; je 25 Archiv- und 48 angrenzende native Tests (Intel/ARM), Originalprotokolle gelesen. Restore/Recovery/Epoch/SaveACK offen. #258 PR #1054 in main, je 9 native Swift/WKWebView-Tests, keine Fehler. Installierte Abnahmen offen.
+- #973 PR #1051/#1053 in main, 120/120 Intel-DAV Originaljob gelesen. #1052 und AppKit-Zyklus aktiv durch Codex reserviert. #947 native SAF-Prüfung separat reserviert. Keine Doppelarbeit.
+- [Originalauszüge](open-issue-review-2026-12-05/941-final-785-258-20261212.log). Nächster Schritt: unabhängige P1-Patchlücke aus Inventar mit frischer Ownership-/Quellprüfung. Keine Pause, Abschlussbedingung nicht erfüllt. Kein eigener Produkt-main-Merge/Release, keine Issue-Schließung oder neue Automation.
+
 ## 12.12.2026 – #941 Testpatch auf aktuelle öffentliche Basis übertragen; #917 / #973
 
 - Prüfsnapshot main `0a5fc9103a42e887802e05fc1d6f91df85167626` (+20 Commits/4 Pfade gegenüber `6d545554c5c97b24aa7fbe17f6b6049fcf62723b`), 17 Releases/Tags neu gelesen, 112 offene Fachissues / 11 PRs. Linux/Windows/KDE/Handbuch 2.0.34, v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`; Notes direkt 1.0.22 in v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`, Quelltag notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`; F-Droid 1.0.21, Store 2.0.34.0 laut Projektbericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen im Inventar.

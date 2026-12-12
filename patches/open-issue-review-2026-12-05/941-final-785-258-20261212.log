@@ -1,0 +1,52 @@
+## Originaljob 150572086109
+2026-12-12T09:01:57.3390561Z 7f49eab5fc7415a7d84355d30bd3b15dd36f4fac81678d6eb69d976386f48867  /tmp/941-public-test.patch
+2026-12-12T09:07:48.0893998Z NativeGalleryIncomingLongSaveTest > admissionExpiryBeforeVisibilityLeavesPublishedOriginalButNoProtectedSaved PASSED
+2026-12-12T09:07:59.9867942Z NativeGalleryIncomingLongSaveTest > admissionExpiryAfterVisibilityLeavesPublishedOriginalButNoProtectedSaved PASSED
+2026-12-12T09:08:08.3919636Z BUILD SUCCESSFUL in 5m 42s
+2026-12-12T09:08:08.8248272Z TEST-io.gitlab.maik3531.magnolienotes.telefon.GalleryIncomingRowsTest.xml {'name': 'io.gitlab.maik3531.magnolienotes.telefon.GalleryIncomingRowsTest', 'tests': '1', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-12T09:07:16.372Z', 'hostname': 'runnervmdxvd2', 'time': '9.357'}
+2026-12-12T09:08:08.8256602Z TEST-io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest.xml {'name': 'io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest', 'tests': '8', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-12T09:07:27.407Z', 'hostname': 'runnervmdxvd2', 'time': '32.497'}
+2026-12-12T09:08:08.8277384Z TEST-io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest.xml {'name': 'io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest', 'tests': '3', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-12T09:08:00.008Z', 'hostname': 'runnervmdxvd2', 'time': '3.49'}
+2026-12-12T09:08:08.8286097Z TEST-io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingTransferTest.xml {'name': 'io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingTransferTest', 'tests': '1', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-12T09:08:03.520Z', 'hostname': 'runnervmdxvd2', 'time': '0.515'}
+2026-12-12T09:08:08.8289123Z {'tests': 13, 'failures': 0, 'errors': 0, 'skipped': 0}
+
+## Originaljob 150578740130
+2026-12-12T09:29:12.9648460Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.474 (0.474) seconds
+2026-12-12T09:29:12.9668600Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+2026-12-12T09:29:12.9672990Z 	 Executed 25 tests, with 0 failures (0 unexpected) in 0.537 (0.539) seconds
+2026-12-12T09:29:12.9673790Z 	 Executed 25 tests, with 0 failures (0 unexpected) in 0.537 (0.542) seconds
+2026-12-12T09:29:18.3245090Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.557 (0.557) seconds
+2026-12-12T09:29:18.3316520Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+2026-12-12T09:29:18.3391600Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 0.719 (0.720) seconds
+2026-12-12T09:29:18.3397560Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+2026-12-12T09:29:18.3398890Z 	 Executed 48 tests, with 0 failures (0 unexpected) in 3.076 (3.079) seconds
+2026-12-12T09:29:18.3399850Z 	 Executed 48 tests, with 0 failures (0 unexpected) in 3.076 (3.080) seconds
+
+## Originaljob 150578740387
+2026-12-12T09:27:07.1101360Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.855 (0.855) seconds
+2026-12-12T09:27:07.1128750Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+2026-12-12T09:27:07.1138930Z 	 Executed 25 tests, with 0 failures (0 unexpected) in 0.934 (0.936) seconds
+2026-12-12T09:27:07.1140670Z 	 Executed 25 tests, with 0 failures (0 unexpected) in 0.934 (0.938) seconds
+2026-12-12T09:27:16.3059550Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 1.502 (1.502) seconds
+2026-12-12T09:27:16.3175080Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 0.040 (0.041) seconds
+2026-12-12T09:27:16.3266460Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 1.767 (1.767) seconds
+2026-12-12T09:27:16.3280280Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.051 (0.051) seconds
+2026-12-12T09:27:16.3282840Z 	 Executed 48 tests, with 0 failures (0 unexpected) in 6.732 (6.737) seconds
+2026-12-12T09:27:16.3284770Z 	 Executed 48 tests, with 0 failures (0 unexpected) in 6.732 (6.739) seconds
+
+## Originaljob 150583191551
+2026-12-12T09:41:08.8701990Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.109 (0.110) seconds
+2026-12-12T09:41:08.8709460Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 2.965 (2.965) seconds
+2026-12-12T09:41:08.8710690Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 3.074 (3.074) seconds
+2026-12-12T09:41:08.8711700Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 3.074 (3.076) seconds
+2026-12-12T09:41:09.1259530Z Issue #258: all 9 named native regional tests passed without skips or failures.
+
+## Originaljob 150583191957
+2026-12-12T09:45:58.6629880Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.497 (0.498) seconds
+2026-12-12T09:45:58.6647840Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 6.292 (6.293) seconds
+2026-12-12T09:45:58.6653070Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 6.789 (6.791) seconds
+2026-12-12T09:45:58.6655210Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 6.789 (6.795) seconds
+2026-12-12T09:45:58.8725820Z Issue #258: all 9 named native regional tests passed without skips or failures.
+
+## Originaljob 150575440554
+2026-12-12T09:22:27.5187420Z 	 Executed 120 tests, with 0 failures (0 unexpected) in 25.809 (25.825) seconds
+2026-12-12T09:22:27.5189840Z 	 Executed 120 tests, with 0 failures (0 unexpected) in 25.809 (25.829) seconds

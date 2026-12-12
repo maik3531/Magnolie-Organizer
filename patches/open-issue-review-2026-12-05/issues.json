@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "0a5fc9103a42e887802e05fc1d6f91df85167626",
+  "main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting live am 12.12.2026 gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und relevante Assets am 12.12.2026 erneut gelesen; v2.0.34/v2.0.31/notes-v1.0.22 direkt aufgelöst. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärquellprovenienz #810 offen. F-Droid 1.0.21 offiziell live gelesen; Commitbindung offen. Microsoft Store 2.0.34.0 laut Projektbericht, Paketbytes/Tag/Commit nicht unabhängig bestätigt. Google Play freiwillig.",
+    "verification_note": "17 veröffentlichte GitHub-Releases und relevante Tag-Refs 12.12.2026 erneut gelesen; v2.0.34/v2.0.31/notes-v1.0.22 aufgelöst. Mac/Tablet 1.0.1 Beta im v2.0.34-Release; exakte Binärprovenienz #810 offen. F-Droid 1.0.21 (21) offiziell live gelesen; Store 2.0.34.0 laut Projektbericht, nicht unabhängig paketverifiziert.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,19 +31,22 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 112,
+  "open_count": 113,
   "comparison": {
-    "previous_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
-    "ahead_by": 20,
-    "changed_paths": 4,
+    "previous_main": "0a5fc9103a42e887802e05fc1d6f91df85167626",
+    "ahead_by": 13,
+    "changed_paths": 41,
     "metadata_changed": [
       973,
+      947,
       941,
-      917
+      258
     ],
-    "added": [],
+    "added": [
+      1052
+    ],
     "removed": [],
-    "note": "REST-Seiten 1/2 vollständig abgeglichen; #941/#917/#973 fachlich aktualisiert. Andere Einzelprüfungen nur wie zuvor dokumentiert. main auf expliziten Prüfsnapshot gepinnt."
+    "note": "REST-Seiten 1/2 vollständig abgeglichen. #941/#785/#258/#973 Originaljobs ausgewertet; #947/#1052 Ownership gelesen. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -363,21 +366,21 @@
       "number": 258,
       "title": "Zeitzonenmanagement: IANA/iCalendar-konforme Technik mit einfacher seniorengerechter Oberfläche",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/258",
-      "updated": "2026-12-12T02:04:01Z",
-      "comments": 18,
+      "updated": "2026-12-12T09:48:54Z",
+      "comments": 19,
       "priority": "P1",
-      "status": "Mac-Teilpatch kumulativ geliefert, integrierte Projektion geprüft; alter Ankerpatch fachlich unvollständig (doppelter Regionalauftrag). Weitere Plattform-/native Nachweise offen.",
-      "next": "Nur kumulativen Patch übernehmen; WKWebView/Swift, reale Antwortkorrelation/ausbleibende Antwort, Wiederöffnung und ICS, installierte Mac-Pakete und Tablet-/weitere #258-Pfade separat prüfen; keine Wiederholung der unveränderten Hosttests.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/258#issuecomment-7641928327",
+      "status": "Teilweise behoben; kumulativer Mac-Regionalpatch und native Antwortkorrelation in main (#1054).",
+      "next": "Installierte Mac-Abnahme sowie übrige Zeitzonen-/Ersteinrichtungs-/Plattformanforderungen separat prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/258#issuecomment-7649420278",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein separater Übernahmepatch; bestehende Zeittechnik nicht nochmals ersetzen.",
         "remaining": "Einfache automatische Normalansicht, standardmäßig geschlossene Sonderregeln, 20 Sprachfassungen und native Bedienprüfung."
       },
-      "review_level": "10/20→20/20 je Pin, tatsächliche V8-Handler-/Anker-/ACK-Methoden mit Doubles; textuelle Hunk-Vorwärts-/Rückwärtsprüfung; kein natives Ergebnis | 12.12.2026: Drei reproduzierbare Vollprojektionen, tatsächliche serialisierte Termin-/Aufgabenanker, UTC, Regional-ACK-Reihenfolge; alter Patch zwei Aufträge, kumulativ einer; positive/negative native Antwort (synthetisch), Savefehler, 86 Hostchecks; Git apply/check/reverse/diff und zwei Guards grün. Keine WKWebView-/Swift-/Paketabnahme.",
-      "ownership": "Eigene Teilreservierung beendet (Fachabschluss); vor Folgearbeit neu lesen.",
+      "review_level": "Originaljobs 150583191551/150583191957 je 7 Swift + 2 WKWebView/AtomicStore, keine Fehler/Skips; 84/86 Hostchecks laut Codex. Prüfcommit 0e6e068c; Merge 72de7cb3, keine eigene neue Ausführung.",
+      "ownership": "Codex-Teilauftrag abgeschlossen.",
       "review_date": "2026-12-12",
-      "review_main": "26db69f9a18541d45d6404660b795bd76f817fa0",
+      "review_main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/21aacd4d489ad88e775a2e9f4fb265db79602a83/patches/review-258-integrated-20261212/258-mac-zone-cumulative.patch",
       "patch_sha256": "fc646baf8eba96c6a889a58963ac55328b626e5678e84df8f4e8597ec2b8944b",
@@ -1381,19 +1384,19 @@
       "updated": "2026-12-12T05:54:51Z",
       "comments": 46,
       "priority": "P1",
-      "status": "14er Archivserie: native Zahlenschutzkorrektur Intel/ARM je 26/26, Git-Anwendung/Rücknahme und Guard success; 22 Patchpfade ohne Überschneidung seit Basis. Teilumfang geliefert, Gesamtimport weiterhin unvollständig.",
-      "next": "Recovery/Epoch/SaveACK-Handoff und produktiven Dispatcher/Quellenautorität nach Zuständigkeitsprüfung ergänzen; installierte Abnahme separat. Nächster freier P1-Umfang aus Inventar.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7645813540",
+      "status": "Teilweise behoben; 14 Archivpatches durch Codex in main integriert (PR #1055); native Archivregression erfolgreich. Vollständiger Restore offen.",
+      "next": "Produktiver Restore/Dispatcher, Recovery/Epoch/SaveACK, lokale Quellenautorität und installierte Abnahme; Codex-Koordination.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/blob/72de7cb38c09dc80485db00b3a65fb8e343272b0/contracts/macos-archive-main-785.md",
       "history": {
         "category": "implementation_remaining",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/tree/14610a2b5b97ab6925e22272265f4e9533f01b31/patches/review-785-archive-integrated-20261212",
         "remaining": "Recovery/Epoch/SaveACK-Handoff, Dispatcher, lokale Quellenautorität, installierte Abnahme; Discovery separat. 14er Archiv-Teilumfang nativ geprüft."
       },
-      "review_level": "Originaljobs 150501181066/150501180806 je 26/26 auf 14610a2b; alle 14 Gitblobs gelesen, 45-Commit Basisvergleich 9 geänderte Pfade, 0/22 Schnitt. Python 22/22 früherer unveränderter Pythonpfad; keine neue Ausführung oder vollständige Integration auf aktuellem main.",
-      "ownership": "Eigene Teilreservierung Archiv-/Zahlenschutzprüfung beendet.",
+      "review_level": "Originaljobs 150578740130/150578740387 je 25 Archiv- und 48 angrenzende Tests, keine Fehler; Überlappung nicht addieren. Main-Merge dad55cdf; keine eigene neue Ausführung.",
+      "ownership": "Eigene frühere Teilreservierung beendet; Codex-Integration erfolgt; Restore-Zuständigkeit frisch prüfen.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7645813540",
       "review_date": "2026-12-12",
-      "review_main": "673e5ac8899daa55d178a746a7dbb14190561839",
+      "review_main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2036,29 +2039,29 @@
       "number": 941,
       "title": "Notes: SAVED nach langer MediaStore-Veröffentlichung an das Original binden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
-      "updated": "2026-12-12T09:01:49Z",
-      "comments": 5,
+      "updated": "2026-12-12T09:54:17Z",
+      "comments": 6,
       "priority": "P1",
-      "status": "Weiterhin relevant; alter reproduzierender Testpatch auf öffentlicher Basis isoliert aktualisiert, Git-Anwendung und Rücknahme erfolgreich; neue reguläre Unit-Tests laufen. Kein Produktfix.",
-      "next": "CI 48955399646/150572086109 im Original auswerten, bei Bedarf Testumgebung korrigieren. Eigene Teilreservierung danach beenden. Produktkorrektur und tatsächliche MediaStore-/APK-Abnahme mit #936/#934/#914 koordinieren.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7648794196",
-      "review_level": "3 vollständige Git-Trees, zwei unveränderte Test-Vorbilder und eine fehlende neue Datei; neun geprüfte Produkt-/Buildblobs unverändert, sechs andere Notes-Dateien geändert. 389+/3- nur Tests. CI-Schritt für exakte Baumrekonstruktion und Rücknahme sowie SDK/JDK-Vorbereitung success. Release UnitTest in_progress. 13/13 nur historischer Robolectric-Nachweis, keine neue Laufzeitaussage.",
-      "ownership": "Eigene Test-Teilreservierung aktiv, private Codex-Produktumfänge nicht berührt.",
+      "status": "Weiterhin relevant; aktualisierter Testpatch 13/13 bestanden, Fehler reproduziert, kein Produktfix.",
+      "next": "Produktive Langtransfer-/Abschlusskorrektur mit #936/#934 koordinieren; #914 physische MediaStore-/APK-/END-Abnahme.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7649491464",
+      "review_level": "Originaljob 150572086109: 13/13 (1+8+3+1), 0 Fehler/Skips, Gradle 5m42s; Git-Baum und Rücknahme bestanden. SHA-256 7f49eab5fc7415a7d84355d30bd3b15dd36f4fac81678d6eb69d976386f48867. Reproduktion, keine Produktkorrektur.",
+      "ownership": "Eigene Test-Teilreservierung beendet; private Codex-Produktumfänge respektieren.",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/b17d76bb11d2963eb864a02590203c176835ec18.patch",
       "review_date": "2026-12-12",
       "review_main": "6cb87df568a3321f30d13e107f3d3b43f66d64ad",
       "review_release": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7648770139"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7649491464"
     },
     {
       "number": 947,
       "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
-      "updated": "2026-12-12T00:54:14Z",
-      "comments": 15,
+      "updated": "2026-12-12T09:16:44Z",
+      "comments": 16,
       "priority": "P1",
       "status": "Kumulativer Patch für Desktop und regulären Tablet-JVM-Umfang geprüft und geliefert; 434 PASSED, 32 ICS, kein Fehler/Skip. SAF/Installation separat offen, keine Produktübernahme behauptet.",
-      "next": "Installierte SAF-/Paketabnahme gesondert bei geeigneter Umgebung; #382/#958 und Codec-Änderungen vor Übernahme abgleichen. Nächste unabhängige P1-Patchlücke.",
+      "next": "Aktive native SAF-Dateiprüfung abwarten; kumulativer Patch zuvor 434/434 Tablet-JVM.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7640571300",
       "history": {
         "category": "patch_rebased_acceptance_open",
@@ -2067,13 +2070,13 @@
         "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
       },
       "review_level": "10 bestehende Dateien, 11 exakte Text-Hunks, drei neue Pfade weiterhin frei; nur Kontext ergänzt. Reviewref, drei Lieferblobs und Fachkommentar rückgelesen. ARM Git apply/check/reverse/diff/source pins step success, keine neue bestandene Laufzeitprüfung behauptet. | Original-Linuxjob 150335314393 success, 225 passed in 8.49s; SHA256 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126; Git apply/check/reverse/diff und Import-/Exportvertrag bestanden. | Originaljobs 150335313786/150335314210/150335314379 success. Windows 7/7 Gruppen; Mac Intel/ARM je zwei TZ 13 bestanden + 1 Oracle-Skip, 0 Fehler je Lauf; ARM Oracle 565 XCTest inkl. 11 Skips (554 bestanden), ICS-Teil 14/14 inkl. Live-Oracle, unabhängiger Geschwister-/Serien-/Aufgabenoracle grün. Linux 225/225. | 12.12.2026: unveränderter Patchblob, CI-Git-Apply/Reverse/Diff/SHA256 auf neuem main success; Gradle noch ohne Ergebnis. | Originaljob 150394613566: 434 PASSED, 0 FAILED/SKIPPED, 15/15 Import und 17/17 Export laut XML, BUILD SUCCESSFUL 2m48s. Kein Patchpfad im main-Delta; keine neue Laufzeitausführung.",
-      "ownership": "Eigene Tablet-JVM-Teilreservierung beendet.",
+      "ownership": "Native SAF-Dateiprüfung durch separaten Lauf reserviert.",
       "review_date": "2026-12-12",
       "review_main": "5def7068d6cbe8874a70df7ae5a9a590645841fa",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch",
       "patch_git_blob": "fba5d109dcf9796ac3ab9c4d69566a15d593002d",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7640571300",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7648998448",
       "review_candidate": "f582e03db36403ba83a7b86c9f6fc6f73fc3cf7d"
     },
     {
@@ -2198,17 +2201,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T09:01:36Z",
-      "comments": 191,
+      "updated": "2026-12-12T09:30:33Z",
+      "comments": 195,
       "priority": "P1",
-      "status": "Teilweise behoben: #1046–#1050 in main. #1049 118/118 und #1050 119/119 Intel-XCTest, Originalprotokolle gelesen; Codex Upload-Pass aktiv.",
-      "next": "Keine Doppelarbeit am reservierten Umfang. Automatik/Terminierung, echter Server und installierte Abnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7648791114",
-      "review_level": "Originaljobs 150566768963 und 150569496179: 118/118 bzw. 119/119, 0 Fehler; überlappende Reihen, kein eigener Lauf. Merge-SHAs nachgelesen.",
-      "ownership": "Codex aktiv.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7648782837",
+      "status": "Teilweise behoben; #1051/#1053 in main, serieller Upload-Pass 120/120 native Intel.",
+      "next": "Normaler Buchstart #1052, AppKit-Zyklus/Terminierung durch Codex, Nextcloud, echter Server und Paketabnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7649100291",
+      "review_level": "Originaljob 150575440554: 120/120 Intel-XCTest, keine Fehler; kontrollierte Gegenstelle. Kein eigener Lauf.",
+      "ownership": "Codex reserviert AppKit-Zyklus nach #1052.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7649178717",
       "review_date": "2026-12-12",
-      "review_main": "0a5fc9103a42e887802e05fc1d6f91df85167626",
+      "review_main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2265,6 +2268,22 @@
       "review_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "artifact_blob": "cfc383ca9ef78bc32b65fe1197ccf7c154250166"
+    },
+    {
+      "number": 1052,
+      "title": "macOS: WebDAV-Dateifreigaben nach normalem Buchstart nativ zulassen (Refs #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1052",
+      "updated": "2026-12-12T09:14:20Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Weiterhin relevant; neuer eigenständiger Teilumfang zu #973, native Buchzulassung.",
+      "next": "Codex-Erstnachweis aus Profilbytes und normalem AppKit/WKWebView-Start; keine parallele Umsetzung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1052#issuecomment-7648965919",
+      "review_level": "Issue-Metadaten und aktueller Bearbeitungsvermerk gelesen; keine vollständige eigene Quellprüfung.",
+      "ownership": "Aktiv durch Codex bearbeitet.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1052#issuecomment-7648965919",
+      "review_main": "72de7cb38c09dc80485db00b3a65fb8e343272b0",
+      "review_date": "2026-12-12"
     }
   ],
   "closed_followups": [
