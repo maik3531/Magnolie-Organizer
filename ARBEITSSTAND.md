@@ -17,6 +17,21 @@ sichtbar und ließ sich per Antippen in der eingebauten Anzeige dekodieren.
 Die Aufnahme mit einem synthetischen Buch wurde privat abgelegt (#1147).
 Externe Systemdialoge bleiben ein eigener Prüfschritt (#1146).
 
+## Tablet: Programminformation und kompaktes Buch (#1158, #1143, #1144)
+
+„Über“ zeigt die gemeinsame Programmspalte mit Ausgabename, Version,
+Beschreibung, Autor, Lizenz und geschütztem Kaffee-QR. Die projektierten
+Beta- und Produktionsoberflächen bestanden je 229 Webprüfungen. Die
+Desktop-Programmseite behält beide Spalten und ihre eigenen Aktionen.
+
+Im kompakten Querformat teilen sich Reiter, Doppelseite und Fußaktionen
+den verfügbaren Platz. Die Fußaktionen waren bei 860×470, 932×520 und
+1100×600 CSS-Pixeln vollständig sichtbar. Einzeilige Einstellungsreiter
+und die Zeichenwerkzeuge sind seitlich scrollbar, ohne die Auswahl zu
+ändern. Bei sehr wenig Platz während der Eingabe hat das vorhandene
+Textfeld Vorrang. Die native Abnahme der Gesten und der Android-Tastatur
+ist davon getrennt.
+
 ## Mac- und Tablet-Oberfläche (#1137–#1144)
 
 macOS verwendet Apple Karten und stellt Synchronisation, Schulferienoptionen
