@@ -484,8 +484,8 @@ public final class DAVClient {
         let href = try fileDownloadMember(original, under: components, direction: direction)
         let (response, _) = try await request("HEAD", url: href, headers: ["Accept-Encoding": "identity", "If-Match": tag],
                                               limit: 1, expected: [200], allowRedirect: false)
-        try Self.checkWholeFileResponse(response, original: original, expectedTag: tag)
-        guard let length = response.headers["content-length"], Int64(length) == original.size else { throw DAVError.invalidResponse }
+        try Self.checkOriginalFileResponse(response, status: 200, length: original.size, range: nil, tag: tag,
+                                           requireLength: true)
     }
 
     private func fileDownloadMember(_ original: DAVFileDownloadOriginal, under components: [String],
@@ -505,33 +505,35 @@ public final class DAVClient {
         return href
     }
 
-    private static func checkWholeFileResponse(_ response: BoundedHTTPResponse, original: DAVFileDownloadOriginal,
-                                               expectedTag: String?) throws {
-        guard response.status == 200 else {
+    private static func checkOriginalFileResponse(_ response: BoundedHTTPResponse, status: Int, length: Int64,
+                                                  range: String?, tag: String?, requireLength: Bool) throws {
+        guard response.status == status else {
             if response.status == 412 { throw DAVError.conflict(status: 412) }
             throw DAVError.httpStatus(response.status)
         }
-        guard response.body.isEmpty, response.headers["content-range"] == nil else {
+        guard response.body.isEmpty, response.headers["content-range"] == range else {
             throw DAVError.invalidResponse
         }
-        if let length = response.headers["content-length"] {
-            guard !length.isEmpty, length.utf8.allSatisfy({ (48...57).contains($0) }), Int64(length) == original.size else {
+        if let header = response.headers["content-length"] {
+            guard !header.isEmpty, header.utf8.allSatisfy({ (48...57).contains($0) }), Int64(header) == length else {
                 throw DAVError.invalidResponse
             }
+        } else if requireLength {
+            throw DAVError.invalidResponse
         }
         if let encoding = response.headers["content-encoding"], encoding.lowercased() != "identity" {
             throw DAVError.unexpectedContentEncoding
         }
-        if let expectedTag {
+        if let tag {
             guard let current = Self.strongFileTag(response.headers["etag"]) else { throw DAVError.missingETag }
-            guard Data(current.utf8) == Data(expectedTag.utf8) else { throw DAVError.invalidResponse }
+            guard Data(current.utf8) == Data(tag.utf8) else { throw DAVError.invalidResponse }
         }
     }
 
     // The receiver owns private staging. It cannot infer completion from an
     // accepted block, even a block containing the last expected bytes.
     func readFileDownloadOriginal(_ original: DAVFileDownloadOriginal, under components: [String], direction: DAVFileFolderDirection,
-        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void,
+        continuation: DAVFileOriginalStage.Continuation? = nil, stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void,
         receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
         guard original.size >= 0 else { throw DAVError.invalidResponse }
         let href = try fileDownloadMember(original, under: components, direction: direction)
@@ -539,18 +541,32 @@ public final class DAVClient {
         if original.strongETag != nil && tag == nil { throw DAVError.missingETag }
         var headers = authenticatedHeaders(["Accept-Encoding": "identity"])
         headers["If-Match"] = tag
+        let offset = continuation?.bytes ?? 0
+        let contentRange: String?
+        if let continuation {
+            guard let tag else { throw DAVError.missingETag }
+            guard continuation.matches(original, direction: direction),
+                  offset > 0, offset < original.size else { throw DAVError.invalidResponse }
+            let range = "\(offset)-\(original.size - 1)"
+            contentRange = "bytes \(range)/\(original.size)"
+            headers["Range"] = "bytes=\(range)"
+            headers["If-Range"] = tag
+        } else {
+            contentRange = nil
+        }
         var request = URLRequest(url: href)
         request.httpMethod = "GET"
         request.allHTTPHeaderFields = headers
 
         var admitted = false
-        var bytes: Int64 = 0
-        var hash = SHA256()
+        var bytes = offset
+        var hash = continuation?.hash ?? SHA256()
         try await requireCurrent()
         try await stream.stream(request, response: { response in
             try await requireCurrent()
             guard !admitted else { throw DAVError.invalidResponse }
-            try Self.checkWholeFileResponse(response, original: original, expectedTag: tag)
+            try Self.checkOriginalFileResponse(response, status: contentRange == nil ? 200 : 206, length: original.size - offset,
+                                               range: contentRange, tag: tag, requireLength: contentRange != nil)
             admitted = true
         }, receive: { block in
             guard admitted, !block.isEmpty, Int64(block.count) <= original.size - bytes else { throw DAVError.invalidResponse }

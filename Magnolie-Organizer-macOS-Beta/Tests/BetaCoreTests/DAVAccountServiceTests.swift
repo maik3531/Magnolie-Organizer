@@ -852,6 +852,111 @@ final class DAVAccountServiceTests: XCTestCase {
             XCTFail("An unpublished tail was treated as a finished original")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .incomplete) }
         XCTAssertEqual(try Data(contentsOf: orphan), previousTail)
+        let firstBlock = folder.appendingPathComponent("block-0.enc")
+        var damaged = try Data(contentsOf: firstBlock)
+        damaged[0] ^= 1
+        try AtomicStore.write(damaged, to: firstBlock)
+        do {
+            _ = try await reopened.prepareContinuation(requireCurrent: {})
+            XCTFail("A damaged prefix was accepted for continuation")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
+    }
+
+    func testNativeOriginalStageResumesOnlyFromExactHEADAnd206() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let prefix = Data(repeating: 0x4d, count: DAVFileOriginalStage.blockBytes)
+        let tail = Data("exact original remainder".utf8)
+        let whole = prefix + tail
+        let tag = "\"same-original\""
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let original = accountRow("/files/Photos/photo.jpg", "<d:resourcetype/><d:getcontentlength>\(whole.count)</d:getcontentlength><d:getetag>\(tag)</d:getetag>")
+        let exactHead = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(whole.count), "ETag": tag])
+        let changedHead = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(whole.count), "ETag": "\"changed\""])
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection + original), changedHead, exactHead, exactHead, exactHead])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let picker = AccountFolderPicker(try localFolderFixture())
+        let selection = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(selection?.revision)
+        let grant = try XCTUnwrap(selection?.grantID)
+        let originals = try await service.listFileDownloadOriginals(.photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        let candidate = try XCTUnwrap(originals.first)
+        let profile = try localFolderFixture()
+        let id = UUID()
+        let interrupted = ScriptedDAVOriginalStream(response: exactHead, blocks: [prefix], terminalError: .timeout)
+        do {
+            _ = try await service.stageFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id,
+                keys: keys, stream: interrupted)
+            XCTFail("Interrupted stream became complete")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+
+        func resume(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalRead {
+            try await service.continueFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id,
+                keys: keys, stream: stream)
+        }
+        do {
+            let unversioned = DAVFileDownloadOriginal(name: candidate.name, href: candidate.href, size: candidate.size, strongETag: nil)
+            _ = try await service.continueFileDownloadOriginal(unversioned, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id,
+                keys: keys, stream: ScriptedDAVOriginalStream(response: exactHead, blocks: [tail]) { _ in
+                    XCTFail("Unversioned stage reached GET")
+                })
+            XCTFail("Missing validator permitted append")
+        } catch { XCTAssertEqual(error as? DAVError, .missingETag) }
+        do {
+            _ = try await resume(ScriptedDAVOriginalStream(response: exactHead, blocks: [tail]) { _ in
+                XCTFail("Changed HEAD reached GET")
+            })
+            XCTFail("Changed HEAD permitted append")
+        } catch { XCTAssertEqual(error as? DAVError, .invalidResponse) }
+        let wrongRange = BoundedHTTPResponse(status: 206, headers: ["Content-Length": String(tail.count), "ETag": tag,
+            "Content-Range": "bytes \(prefix.count - 1)-\(whole.count - 2)/\(whole.count)"])
+        for (response, expected) in [(exactHead, DAVError.httpStatus(200)), (wrongRange, DAVError.invalidResponse)] {
+            do {
+                _ = try await resume(ScriptedDAVOriginalStream(response: response, blocks: [tail]))
+                XCTFail("Unbound GET response permitted append")
+            } catch { XCTAssertEqual(error as? DAVError, expected) }
+        }
+
+        let stage = profile.appendingPathComponent("DAVOriginal-" + id.uuidString)
+        let first = stage.appendingPathComponent("block-0.enc")
+        let suffix = stage.appendingPathComponent("block-\(prefix.count).enc")
+        let originalCiphertext = try Data(contentsOf: first)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: suffix.path))
+        let partial = BoundedHTTPResponse(status: 206, headers: ["Content-Length": String(tail.count), "ETag": tag,
+            "Content-Range": "bytes \(prefix.count)-\(whole.count - 1)/\(whole.count)"])
+        let receipt = try await resume(ScriptedDAVOriginalStream(response: partial, blocks: [tail]) { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            XCTAssertEqual(request.url, candidate.href)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Range"), "bytes=\(prefix.count)-\(whole.count - 1)")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-Range"), tag)
+        })
+        XCTAssertEqual(receipt, DAVFileOriginalRead(bytes: Int64(whole.count), sha256: Self.originalDigest(whole)))
+        XCTAssertEqual(try Data(contentsOf: first), originalCiphertext)
+        let scope = try DAVFileOriginalStageScope(profile: configuration.revisionNamespace, grant: grant, direction: .photoDownload, original: candidate)
+        let stageReadback = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
+        let verified = try await stageReadback.verifiedOriginal(requireCurrent: {})
+        XCTAssertEqual(verified, receipt)
+        let last = await transport.lastRequest()
+        XCTAssertEqual(last?.method, "HEAD")
+        XCTAssertEqual(last?.headers["If-Match"], tag)
+        let requestCount = await transport.requestCount()
+        XCTAssertEqual(requestCount, 6)
     }
 
     private static func originalDigest(_ bytes: Data) -> String {
