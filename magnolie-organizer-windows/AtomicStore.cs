@@ -138,13 +138,13 @@ internal sealed class AtomicStore
         return target;
     }
 
-    private static void RejectReparsePoint(string path)
+    internal static void RejectReparsePoint(string path)
     {
         if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Verknüpfte Dateien werden aus Sicherheitsgründen nicht geöffnet.");
     }
 
-    private static void RejectReparseDirectories(string directory)
+    internal static void RejectReparseDirectories(string directory)
     {
         for (var current = new DirectoryInfo(Path.GetFullPath(directory)); current is not null; current = current.Parent)
         {

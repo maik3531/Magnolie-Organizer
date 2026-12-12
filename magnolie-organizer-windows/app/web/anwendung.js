@@ -30563,6 +30563,124 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     ab.append(status);
 
+    if (briefkastenStand.davAktiv === true && briefkastenStand.kennwortVorhanden &&
+        /^[a-f0-9]{64}$/.test(briefkastenStand.revision || "")) {
+      const revision = briefkastenStand.revision;
+      const folder = eingabe("text", "");
+      folder.id = "dav-file-folder-path";
+      folder.maxLength = 4098;
+      folder.placeholder = "/Photos/Family";
+      const result = el("p", "sync-status");
+      result.setAttribute("role", "status");
+      let pending = null;
+      const canCheck = () => !nextcloudEntwurfGeaendert && !kennwortFeld.value &&
+        briefkastenStand?.revision === revision;
+      const readFolder = () => {
+        const path = folder.value;
+        return path === "" || path === "/" ? [] : path.replace(/^\/|\/$/g, "").split("/");
+      };
+      const check = knopf(_("Check now"), "klein", async () => {
+        if (pending || !canCheck()) return;
+        const remote = readFolder();
+        const operation = new AbortController();
+        pending = operation;
+        check.disabled = true;
+        result.textContent = _("Testing…");
+        let verified = false;
+        try {
+          const response = await mcpNativeAufruf("dav_originale_ordner_pruefen", { expectedRevision: revision, remote },
+            "davOriginaleOrdnerPruefung", operation.signal);
+          verified = response?.verifiedCollection === true && response.ok === true && response.revision === revision;
+        } catch { }
+        if (pending !== operation) return;
+        pending = null;
+        if (!ab.isConnected || !canCheck()) return;
+        result.textContent = verified ? _("Ready.") : _("Unavailable");
+        check.disabled = false;
+      });
+      check.id = "dav-file-folder-check";
+      const grants = el("fieldset");
+      grants.id = "dav-file-folder-grants";
+      const grantResult = el("p", "sync-status");
+      grantResult.setAttribute("role", "status");
+      let grantBusy = false;
+      async function changeGrant(action, direction, saved, applyDeletions) {
+        if (grantBusy || !canCheck()) return;
+        grantBusy = true;
+        grants.disabled = true;
+        grantResult.textContent = "";
+        try {
+          const args = { action, direction, expectedRevision: revision };
+          if (saved) args.grantRevision = saved.grantRevision;
+          if (action === "choose") args.remote = readFolder();
+          if (action === "set_deletions") args.applyDeletions = applyDeletions;
+          const reply = await mcpNativeAufruf("dav_originale_freigabe", args, "davOriginaleFreigabe",
+            new AbortController().signal, null, action === "choose" ? null : 25000);
+          if (!ab.isConnected || !canCheck()) return;
+          if (reply?.ok !== true || reply.revision !== revision) throw new Error();
+          if (!reply.canceled) {
+            grantResult.textContent = _("Saved.");
+            await loadGrants();
+          }
+        } catch {
+          if (ab.isConnected && canCheck()) grantResult.textContent = _("Unavailable");
+        } finally {
+          grantBusy = false;
+          grants.disabled = !canCheck();
+        }
+      }
+      async function loadGrants() {
+        try {
+          const reply = await mcpNativeAufruf("dav_originale_freigabe", { action: "status", expectedRevision: revision },
+            "davOriginaleFreigabe", new AbortController().signal);
+          if (!ab.isConnected || !canCheck()) return;
+          if (reply?.ok !== true || reply.revision !== revision) throw new Error();
+          grants.replaceChildren(el("legend", null, _("Photos and videos")));
+          for (const [direction, media, arrow] of [
+            ["photo_upload", "Photos", "→"], ["photo_download", "Photos", "←"],
+            ["video_upload", "Videos", "→"], ["video_download", "Videos", "←"]
+          ]) {
+            const slot = reply.originals?.[direction];
+            const saved = slot?.grantRevision ? slot : null;
+            const row = el("div", "knopfreihe");
+            row.dataset.direction = direction;
+            row.append(el("span", null, _(media) + " " + arrow + " WebDAV" +
+              (saved ? " /" + saved.remote.join("/") : "")));
+            if (slot?.unavailable) row.append(el("span", null, _("Unavailable")));
+            else row.append(knopf(_("Choose folder …"), "klein", () => changeGrant("choose", direction, saved)));
+            if (saved && !slot.unavailable) {
+              const skip = document.createElement("input");
+              skip.type = "checkbox";
+              skip.checked = saved.applyDeletions !== true;
+              skip.addEventListener("change", () => {
+                const applyDeletions = !skip.checked;
+                skip.checked = saved.applyDeletions !== true;
+                changeGrant("set_deletions", direction, saved, applyDeletions);
+              });
+              const label = el("label", "hak");
+              label.append(skip, document.createTextNode(" " + _("Skip deletions")));
+              row.append(label, knopf(_("Revoke"), "klein", () => changeGrant("revoke", direction, saved)));
+            }
+            grants.append(row);
+          }
+        } catch {
+          if (ab.isConnected && canCheck()) grantResult.textContent = _("Unavailable");
+        }
+      }
+      const reset = () => {
+        pending?.abort();
+        pending = null;
+        result.textContent = "";
+        check.disabled = !canCheck();
+        grants.disabled = grantBusy || !canCheck();
+      };
+      check.disabled = !canCheck();
+      ab.addEventListener("input", reset);
+      ab.addEventListener("change", reset);
+      ab.append(formZeile("WebDAV /…", folder), check, result, grants, grantResult);
+      if (canCheck()) loadGrants();
+    }
+
     wurzel.append(ab);
   }
 
@@ -37417,6 +37535,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
     },
     baumDavPruefung(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "baumDavPruefung"); },
+    davOriginaleOrdnerPruefung(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "davOriginaleOrdnerPruefung"); },
+    davOriginaleFreigabe(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "davOriginaleFreigabe"); },
     baumMailboxSchreibpruefung(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "baumMailboxSchreibpruefung"); },
     graphKontoStand(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "graphKontoStand"); },
     graphAnmeldeVorgang(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "graphAnmeldeVorgang"); },
@@ -38687,7 +38807,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         }) }
     ];
   }
-  function mcpNativeAufruf(cmd, args, callback, signal, beimStart = null) {
+  function mcpNativeAufruf(cmd, args, callback, signal, beimStart = null, timeoutMs = 25000) {
     const requestId = crypto.randomUUID();
     return new Promise((resolve, reject) => {
       let timer;
@@ -38699,7 +38819,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const abort = () => finish(null, new MagnolieMcp.ToolError("cancelled", "Native product request cancelled"));
       mcpNativeAnfragen.set(requestId, { callback, receive: value => finish(value) });
       signal.addEventListener("abort", abort, { once: true });
-      timer = setTimeout(() => finish(null, new MagnolieMcp.ToolError("native_timeout", "Native product request timed out")), 25000);
+      if (timeoutMs !== null)
+        timer = setTimeout(() => finish(null, new MagnolieMcp.ToolError("native_timeout", "Native product request timed out")), timeoutMs);
       if (signal.aborted) abort();
       else {
         if (beimStart) beimStart(requestId);

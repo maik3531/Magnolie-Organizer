@@ -71,6 +71,465 @@ internal static class NextcloudDavTests
         finally { root.Delete(true); }
     }
 
+    internal static async Task SelectedFileCollectionAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-folder-");
+        try
+        {
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), new Protector());
+            using (BridgeDispatcherContract.Parse("""
+                {"cmd":"dav_originale_ordner_pruefen","requestId":"one","expectedRevision":"saved","remote":["Photos","Köln"]}
+                """)) { }
+            TestAssert.Throws<InvalidDataException>(() => BridgeDispatcherContract.Parse("""
+                {"cmd":"dav_originale_ordner_pruefen","requestId":"one","expectedRevision":"saved","remote":[],"url":"https://elsewhere.test"}
+                """), "The selected-folder bridge admitted a supplied endpoint.");
+            foreach (var provider in new[] { "nextcloud", "generic-dav" })
+            {
+                var account = new NextcloudMailboxSettings(true, false, "https://cloud.example/nested", "fixture name")
+                    { AccountType = provider };
+                settings.SaveConfiguration(account, "synthetic-only", false);
+                var revision = settings.ReadSnapshot().Revision;
+                var folder = (provider == "nextcloud" ? "/nested/remote.php/dav/files/fixture%20name/" : "/nested/") +
+                    "Photos/K%C3%B6ln%20%231/";
+                var authorization = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("fixture name:synthetic-only"));
+                foreach (var scenario in new[] { "folder", "absolute", "parent", "alias", "empty", "wrong_origin", "redirect", "changed_account" })
+                {
+                    var requests = 0;
+                    using var http = new HttpClient(new Handler(request =>
+                    {
+                        requests++;
+                        TestAssert.That(request.RequestUri!.AbsoluteUri == "https://cloud.example" + folder &&
+                            request.Method.Method == "PROPFIND" && request.Headers.GetValues("Depth").Single() == "0" &&
+                            request.Headers.Authorization?.ToString() == authorization,
+                            "A folder request used a different target, credential or method.");
+                        if (scenario == "redirect")
+                            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.TemporaryRedirect)
+                                { Headers = { Location = new Uri("https://elsewhere.example/files/") } });
+                        if (scenario == "changed_account") settings.Save(account);
+                        var href = scenario switch
+                        {
+                            "absolute" => "https://cloud.example" + folder[..^1],
+                            "parent" => folder[..folder.LastIndexOf("K%C3", StringComparison.Ordinal)],
+                            "alias" => folder + "child/../",
+                            "empty" => "",
+                            "wrong_origin" => "https://elsewhere.example" + folder,
+                            _ => folder
+                        };
+                        return Task.FromResult(Xml($"""
+                            <d:multistatus xmlns:d="DAV:"><d:response><d:href>{href}</d:href>
+                              <d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>
+                              <d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>
+                            """));
+                    }));
+                    using var client = new NextcloudDavClient(settings, http);
+                    foreach (var invalid in new[] { ".", "..", "", "sub/child", "sub\\child", ".magnolie-upload-x",
+                        "bad\u0000name", new string('ä', 800) })
+                    {
+                        var rejected = await client.TestFileCollectionAsync(revision, [invalid], default);
+                        TestAssert.That(!rejected.Ok && rejected.Code == "invalid_file_folder", $"{invalid.Length}: invalid folder accepted.");
+                    }
+                    var stale = await client.TestFileCollectionAsync("old", ["Photos"], default);
+                    TestAssert.That(!stale.Ok && stale.Code == "conflict" && requests == 0, "A stale account reached the network.");
+                    var checkedFolder = await client.TestFileCollectionAsync(revision, ["Photos", "Köln #1"], default);
+                    var verified = scenario is "folder" or "absolute";
+                    TestAssert.That(requests == 1 && checkedFolder.Reachable == verified && checkedFolder.Ok == verified,
+                        $"{provider}/{scenario}: the response did not follow the exact folder proof.");
+                    if (scenario == "changed_account")
+                        TestAssert.That(checkedFolder.Code == "conflict", "A modified account kept its folder proof.");
+                }
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static async Task DownloadFolderInventoryAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-inventory-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            var local = new DavLocalFolder(@"C:\Fixture\Choice", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture\Choice",
+                new(1, 2, 3), 4);
+            var direction = DavFileDirection.PhotoDownload;
+            foreach (var provider in new[] { "nextcloud", "generic-dav" })
+            {
+                settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = provider },
+                    "synthetic-only", false);
+                var revision = settings.ReadSnapshot().Revision;
+                var store = new DavFileFolderStore(settings, Path.Combine(root.FullName, provider), protector);
+                var grant = store.Save(revision, direction, null, ["Photos"], local);
+                var folder = provider == "nextcloud" ? "/nested/remote.php/dav/files/fixture/Photos/" : "/nested/Photos/";
+                var longestLeaf = new string('a', 251) + ".jpg";
+                var body = "valid";
+                var requests = 0;
+                static string Row(string href, string kind, string properties = "") => $"""
+                    <d:response><d:href>{href}</d:href><d:propstat><d:prop><d:resourcetype>{kind}</d:resourcetype>
+                    {properties}</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+                    """;
+                using var http = new HttpClient(new Handler(request =>
+                {
+                    requests++;
+                    TestAssert.That(request.RequestUri!.AbsoluteUri == "https://cloud.example" + folder &&
+                        request.Method.Method == "PROPFIND" && request.Headers.GetValues("Depth").Single() == "1",
+                        "Download enumeration escaped the selected collection or used a mutation.");
+                    var rows = Row(folder, "<d:collection/>") +
+                        Row(folder + "K%C3%B6ln.jpg", "", "<d:getcontentlength>4294967297</d:getcontentlength><d:getetag>\"photo\"</d:getetag>") +
+                        Row(folder + "weak.png", "", "<d:getcontentlength>19</d:getcontentlength><d:getetag>W/\"weak\"</d:getetag>") +
+                        Row(folder + longestLeaf, "", "<d:getcontentlength>17</d:getcontentlength>") +
+                        Row(folder + new string('b', 252) + ".jpg", "", "<d:getcontentlength>18</d:getcontentlength>") +
+                        Row(folder + "Ko%CC%88ln.jpg", "", "<d:getcontentlength>20</d:getcontentlength>") +
+                        Row(folder + "Movies.mp4", "", "<d:getcontentlength>21</d:getcontentlength>") +
+                        Row(folder + "Subfolder/", "<d:collection/>") +
+                        Row(folder + ".magnolie-upload-temp.jpg", "", "<d:getcontentlength>12</d:getcontentlength>");
+                    rows += body switch
+                    {
+                        "sibling" => Row(folder + "../Other/outside.jpg", ""),
+                        "child" => Row(folder + "Subfolder/nested.jpg", ""),
+                        "origin" => Row("https://elsewhere.test" + folder + "foreign.jpg", ""),
+                        "duplicate" => Row(folder + "Weak.PNG", "", "<d:getcontentlength>19</d:getcontentlength>"),
+                        _ => ""
+                    };
+                    if (body == "revoked") store.Revoke(revision, direction, grant.Revision);
+                    return Task.FromResult(Xml($"<d:multistatus xmlns:d=\"DAV:\">{rows}</d:multistatus>"));
+                }));
+                using var client = new NextcloudDavClient(settings, http);
+                async Task<IReadOnlyList<DavFileOriginal>> List(string current) =>
+                    await client.ListDownloadOriginalsAsync(store, revision, direction, current, default);
+                await TestAssert.ThrowsAsync<InvalidOperationException>(() => List("stale"), "Stale grant listed a server folder.");
+                TestAssert.That(requests == 0, "Stale grant reached the network.");
+                var originals = await List(grant.Revision);
+                TestAssert.That(originals.Count == 3 && originals[0].Name == "Köln.jpg" && originals[0].Size == 4294967297L &&
+                    originals[0].StrongETag == "\"photo\"" && originals[1].Name == "weak.png" && originals[1].StrongETag is null,
+                    "The typed list admitted a name the Windows receiver cannot publish, or lost a supported original.");
+                TestAssert.That(originals[2].Name == longestLeaf, "The longest supported leaf did not survive unchanged.");
+                foreach (var invalid in new[] { "sibling", "child", "origin", "duplicate" })
+                {
+                    body = invalid;
+                    await TestAssert.ThrowsAsync<InvalidDataException>(() => List(grant.Revision),
+                        $"A {invalid} reply produced a positive download inventory.");
+                }
+                body = "revoked";
+                await TestAssert.ThrowsAsync<InvalidOperationException>(() => List(grant.Revision),
+                    "A revoked grant kept a previously started inventory alive.");
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static async Task DownloadOriginalStreamingAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-download-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            var bytes = Enumerable.Range(0, 256).Select(value => (byte)value).ToArray();
+            const string tag = "\"version-a\"";
+            const int offset = 37;
+            static string Sha(byte[] value) => Convert.ToHexString(SHA256.HashData(value)).ToLowerInvariant();
+            var prefix = new DavFileDownloadPrefix(offset, tag, Sha(bytes[..offset]));
+            var direction = DavFileDirection.PhotoDownload;
+            var local = new DavLocalFolder(@"C:\Fixture\Choice", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture\Choice",
+                new(1, 2, 3), 4);
+            foreach (var provider in new[] { "nextcloud", "generic-dav" })
+            {
+                var server = provider == "nextcloud" ? "https://cloud.example/nested/remote.php/dav/files/fixture/" : "https://cloud.example/nested/";
+                var original = new DavFileOriginal("Köln.jpg", new Uri(server + "Photos/K%C3%B6ln.jpg"), bytes.Length, tag);
+                settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = provider },
+                    "synthetic-only", false);
+                var revision = settings.ReadSnapshot().Revision;
+                var store = new DavFileFolderStore(settings, Path.Combine(root.FullName, provider), protector);
+                var grant = store.Save(revision, direction, null, ["Photos"], local);
+                var events = new List<string>();
+                string[] invalidLeaves = [new string('b', 252) + ".jpg", "Ko\u0308ln.jpg"];
+                var invalidUris = invalidLeaves.Select(name => new Uri(server + "Photos/" + Uri.EscapeDataString(name))).ToArray();
+                var mode = "full";
+                using var http = new HttpClient(new Handler(request =>
+                {
+                    var requested = request.RequestUri?.AbsoluteUri;
+                    TestAssert.That((requested == original.Href.AbsoluteUri || invalidUris.Any(uri => uri.AbsoluteUri == requested)) &&
+                        request.Headers.AcceptEncoding.Single().Value == "identity", "Download was not bound to the exact original bytes.");
+                    events.Add(request.Method.Method);
+                    TestAssert.That(request.Headers.IfMatch.SingleOrDefault()?.Tag == (mode == "weak" ? null : tag),
+                        "A weak or mismatched tag acquired conditional read authority.");
+                    if (request.Method == HttpMethod.Head)
+                    {
+                        var head = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([]) };
+                        head.Headers.ETag = new(mode == "stale-head" ? "\"version-b\"" : tag);
+                        head.Content.Headers.ContentLength = bytes.Length;
+                        return Task.FromResult(head);
+                    }
+                    TestAssert.That(request.Method == HttpMethod.Get, "Download used a mutation.");
+                    var partial = request.Headers.Range is not null;
+                    if (partial)
+                        TestAssert.That(request.Headers.Range!.Ranges.Single().From == offset &&
+                            request.Headers.Range.Ranges.Single().To == bytes.Length - 1 && request.Headers.IfRange?.EntityTag?.Tag == tag,
+                            "Resume did not request the exact missing range under the strong ETag.");
+                    var body = partial && mode != "fallback" ? bytes[offset..] : bytes;
+                    var reply = new HttpResponseMessage(partial && mode != "fallback" ? HttpStatusCode.PartialContent : HttpStatusCode.OK)
+                    {
+                        Content = new ByteArrayContent(body)
+                    };
+                    reply.Headers.ETag = new(tag, mode == "weak");
+                    if (partial && mode != "fallback")
+                        reply.Content.Headers.ContentRange = new(offset + (mode == "wrong-range" ? 1 : 0), bytes.Length - 1, bytes.Length);
+                    if (mode == "encoded") reply.Content.Headers.ContentEncoding.Add("gzip");
+                    return Task.FromResult(reply);
+                }));
+                using var client = new NextcloudDavClient(settings, http);
+                Task<DavFileDownloadResult> Read(DavFileOriginal source, MemoryStream target, DavFileDownloadPrefix? resume = null,
+                    Action<long>? progress = null, string? currentGrant = null) =>
+                    client.ReadDownloadOriginalAsync(store, revision, direction, currentGrant ?? grant.Revision, source, target, resume, progress, default);
+                for (var index = 0; index < invalidLeaves.Length; index++)
+                {
+                    using var stage = new MemoryStream();
+                    var invalid = original with { Name = invalidLeaves[index], Href = invalidUris[index] };
+                    await TestAssert.ThrowsAsync<InvalidDataException>(() => Read(invalid, stage),
+                        "A leaf the Windows receiver cannot publish started a download.");
+                    TestAssert.That(stage.Length == 0 && events.Count == 0, "An unsupported final name reached the staging stream or server.");
+                }
+                using (var stage = new MemoryStream())
+                {
+                    var progress = new List<long>();
+                    var result = await Read(original, stage, progress: progress.Add);
+                    TestAssert.That(result == new DavFileDownloadResult(bytes.Length, Sha(bytes), tag) &&
+                        stage.ToArray().SequenceEqual(bytes) && progress.SequenceEqual([(long)bytes.Length]) && events.SequenceEqual(["GET"]),
+                        "Full download did not verify every byte and report actual progress.");
+                }
+                events.Clear();
+                mode = "weak";
+                using (var stage = new MemoryStream())
+                {
+                    var result = await Read(original with { StrongETag = null }, stage);
+                    TestAssert.That(result == new DavFileDownloadResult(bytes.Length, Sha(bytes), null) && events.SequenceEqual(["GET"]),
+                        "A weak-validator full GET failed or acquired range authority.");
+                }
+                events.Clear();
+                mode = "partial";
+                using (var stage = new MemoryStream())
+                {
+                    stage.Write(bytes[..offset]);
+                    var result = await Read(original, stage, prefix);
+                    TestAssert.That(result.Sha256 == Sha(bytes) && stage.ToArray().SequenceEqual(bytes) && events.SequenceEqual(["HEAD", "GET"]),
+                        "Resume failed to validate the prefix and exact missing original bytes.");
+                }
+                foreach (var invalid in new[] { "fallback", "wrong-range", "stale-head", "corrupt-prefix", "encoded" })
+                {
+                    mode = invalid;
+                    events.Clear();
+                    using var stage = new MemoryStream();
+                    var initial = bytes[..offset];
+                    if (invalid == "corrupt-prefix") initial[0] ^= 0x80;
+                    stage.Write(initial);
+                    await TestAssert.ThrowsAsync<InvalidDataException>(() => Read(original, stage, prefix),
+                        $"A {invalid} response advanced the download.");
+                    TestAssert.That(stage.ToArray().SequenceEqual(initial) &&
+                        events.SequenceEqual(invalid is "corrupt-prefix" or "stale-head" ? ["HEAD"] : ["HEAD", "GET"]),
+                        $"A {invalid} resume used invalid bytes or made an unexpected request.");
+                }
+                mode = "full";
+                events.Clear();
+                using (var stage = new MemoryStream())
+                {
+                    await TestAssert.ThrowsAsync<InvalidOperationException>(() => Read(original, stage, currentGrant: "stale"),
+                        "A stale grant authorized file data.");
+                    TestAssert.That(events.Count == 0, "A stale grant reached the network.");
+                    await TestAssert.ThrowsAsync<InvalidOperationException>(() =>
+                        Read(original, stage, progress: _ => store.Revoke(revision, direction, grant.Revision)),
+                        "Revocation during a copy returned a verified receipt.");
+                }
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
+    internal static async Task ProtectedDownloadStreamingAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-protected-stream-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            var bytes = new byte[DavFileDownloadStage.BlockBytes + 3];
+            RandomNumberGenerator.Fill(bytes);
+            var sha = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            const string tag = "\"protected-version\"";
+            var direction = DavFileDirection.PhotoDownload;
+            var local = new DavLocalFolder(@"C:\Fixture", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture", new(1, 2, 3), 4);
+            foreach (var provider in new[] { "nextcloud", "generic-dav" })
+            {
+                var server = provider == "nextcloud" ? "https://cloud.example/nested/remote.php/dav/files/fixture/" : "https://cloud.example/nested/";
+                var original = new DavFileOriginal("image.jpg", new Uri(server + "Photos/image.jpg"), bytes.Length, tag);
+                settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = provider },
+                    "synthetic-only", false);
+                var revision = settings.ReadSnapshot().Revision;
+                var account = settings.WithDavFileAccount(revision, fingerprint => fingerprint);
+                var store = new DavFileFolderStore(settings, Path.Combine(root.FullName, provider), protector);
+                var grant = store.Save(revision, direction, null, ["Photos"], local);
+                var stageRoot = Directory.CreateDirectory(Path.Combine(root.FullName, provider + "-protected")).FullName;
+                var scope = new DavFileDownloadStageScope(account, grant.Id, direction, original.Href.AbsoluteUri, bytes.Length, tag);
+                var events = new List<string>();
+                var changedVersion = false;
+                using var http = new HttpClient(new Handler(request =>
+                {
+                    events.Add(request.Method.Method);
+                    TestAssert.That(request.RequestUri!.AbsoluteUri == original.Href.AbsoluteUri, "The protected stream changed its URL.");
+                    HttpResponseMessage response;
+                    if (request.Method == HttpMethod.Head)
+                    {
+                        response = new(HttpStatusCode.OK) { Content = new ByteArrayContent([]) };
+                        response.Content.Headers.ContentLength = bytes.Length;
+                    }
+                    else if (request.Headers.Range is not null)
+                    {
+                        var offset = DavFileDownloadStage.BlockBytes;
+                        TestAssert.That(request.Headers.Range.Ranges.Single().From == offset, "The retry skipped an uncommitted block.");
+                        response = new(HttpStatusCode.PartialContent) { Content = new ByteArrayContent(bytes[offset..]) };
+                        response.Content.Headers.ContentRange = new(offset, bytes.Length - 1, bytes.Length);
+                    }
+                    else
+                    {
+                        // With no advertised length, only the actual EOF
+                        // check can catch this extra byte after the last block.
+                        response = new(HttpStatusCode.OK) { Content = new StreamContent(new UnseekableMemoryStream(bytes.Append((byte)42).ToArray())) };
+                    }
+                    response.Headers.ETag = new(changedVersion ? "\"changed\"" : tag);
+                    return Task.FromResult(response);
+                }));
+                using var client = new NextcloudDavClient(settings, http);
+                Task<DavFileDownloadResult> Prepare(NextcloudDavClient current) => current.PrepareProtectedDownloadOriginalAsync(store, revision,
+                    direction, grant.Revision, original, stageRoot, null, protector, null, default);
+                await TestAssert.ThrowsAsync<InvalidDataException>(() => Prepare(client), "Extra bytes were accepted as a completed protected original.");
+                TestAssert.That(events.SequenceEqual(["GET"]), "The initial protected copy resumed without a head.");
+                var stageDirectory = Directory.EnumerateDirectories(stageRoot).Single();
+                TestAssert.That(!File.Exists(Path.Combine(stageDirectory, "block-1.dpapi")),
+                    "The final block persisted before authentic EOF.");
+                using (var stage = new DavFileDownloadStage(stageRoot, null, scope, protector, () => { }))
+                {
+                    TestAssert.That(stage.ReadPrefix()?.Bytes == DavFileDownloadStage.BlockBytes, "The interrupted download exposed more than the durable prefix.");
+                    TestAssert.Throws<IOException>(() => new DavFileDownloadStage(stageRoot, null, scope, protector, () => { }).Dispose(),
+                        "A concurrent caller opened the same automatic stage for writing.");
+                }
+                using var resumed = new NextcloudDavClient(settings, http);
+                var verified = await Prepare(resumed);
+                TestAssert.That(verified == new DavFileDownloadResult(bytes.Length, sha, tag) && events.SequenceEqual(["GET", "HEAD", "GET"]),
+                    "The protected retry did not authenticate the complete missing tail exactly once.");
+                Task<DavFileDeliveryResult> Publish() => resumed.DownloadAndPublishOriginalAsync(store, revision, direction,
+                    grant.Revision, original, stageRoot, null, protector, null, default);
+                changedVersion = true;
+                await TestAssert.ThrowsAsync<InvalidDataException>(() => Publish(), "A changed server version reached native target creation.");
+                TestAssert.That(events.SequenceEqual(["GET", "HEAD", "GET", "HEAD"]), "A stale complete stage restarted or skipped its version admission.");
+                using (var stage = new DavFileDownloadStage(stageRoot, null, scope, protector, () => { }))
+                {
+                    TestAssert.That(stage.ReadVerifiedOriginal() == verified, "A reopened stage did not authenticate the completed original.");
+                    stage.PlanTarget(local, verified);
+                }
+                await TestAssert.ThrowsAsync<InvalidOperationException>(() => Publish(), "An uncertain native plan was treated as retry authority.");
+                TestAssert.That(events.Count == 4, "An uncertain native preparation restarted a remote transfer.");
+                TestAssert.That(Directory.EnumerateDirectories(stageRoot).Single() == stageDirectory,
+                    "The same grant and original version did not resolve to the original protected stage.");
+                DavFileDownloadStageScope[] otherScopes = [
+                    scope with { StrongETag = "\"changed\"" },
+                    scope with { Grant = Guid.NewGuid().ToString("N") },
+                    scope with { Account = new string(scope.Account[0] == '0' ? '1' : '0', 64) }
+                ];
+                foreach (var otherScope in otherScopes)
+                {
+                    using var other = new DavFileDownloadStage(stageRoot, null, otherScope, protector, () => { });
+                    TestAssert.That(other.DurableBytes == 0 && other.ReadVerifiedOriginal() is null && other.ReadTargetPreparation() is null,
+                        "A different account, grant or original version inherited protected bytes or native target authority.");
+                }
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
+    private sealed class UnseekableMemoryStream(byte[] bytes) : MemoryStream(bytes)
+    {
+        public override bool CanSeek => false;
+    }
+
+    internal static async Task UnversionedOriginalDownloadRestartsAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-unversioned-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            var bytes = new byte[DavFileDownloadStage.BlockBytes + 3];
+            var newer = Enumerable.Repeat((byte)79, bytes.Length).ToArray();
+            var direction = DavFileDirection.VideoDownload;
+            var local = new DavLocalFolder(@"C:\Fixture\Choice", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture\Choice",
+                new(1, 2, 3), 4);
+            foreach (var provider in new[] { "nextcloud", "generic-dav" })
+            {
+                var server = provider == "nextcloud" ? "https://cloud.example/nested/remote.php/dav/files/fixture/" : "https://cloud.example/nested/";
+                var original = new DavFileOriginal("original.mp4", new Uri(server + "Videos/original.mp4"), bytes.Length, null);
+                settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = provider },
+                    "synthetic-only", false);
+                var revision = settings.ReadSnapshot().Revision;
+                var store = new DavFileFolderStore(settings, Path.Combine(root.FullName, provider), protector);
+                var grant = store.Save(revision, direction, null, ["Videos"], local);
+                var account = settings.WithDavFileAccount(revision, value => value);
+                var scope = new DavFileDownloadStageScope(account, grant.Id, direction, original.Href.AbsoluteUri, bytes.Length, null);
+                var stageId = Guid.NewGuid().ToString("N");
+                var requests = 0;
+                using var http = new HttpClient(new Handler(request =>
+                {
+                    TestAssert.That(request.RequestUri!.AbsoluteUri == original.Href.AbsoluteUri && request.Method == HttpMethod.Get &&
+                        request.Headers.Range is null && request.Headers.IfRange is null && request.Headers.IfMatch.Count == 0,
+                        "A weak or missing validator was treated as append authority.");
+                    var body = ++requests == 1 ? bytes : newer;
+                    var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) };
+                    if (provider == "generic-dav") response.Headers.ETag = new("\"weak\"", isWeak: true);
+                    return Task.FromResult(response);
+                }));
+                using var client = new NextcloudDavClient(settings, http);
+                Task<DavFileDownloadResult> Read(Action<long>? progress) => client.PrepareProtectedDownloadOriginalAsync(store, revision,
+                    direction, grant.Revision, original, root.FullName, stageId, protector, progress, default);
+                await TestAssert.ThrowsAsync<OperationCanceledException>(() => Read(count =>
+                {
+                    if (count >= DavFileDownloadStage.BlockBytes) throw new OperationCanceledException("injected first disconnect");
+                }), "The first unversioned download did not stop after one protected block.");
+                using (var stage = new DavFileDownloadStage(root.FullName, stageId, scope, protector, () => { }))
+                    TestAssert.That(stage.DurableBytes == DavFileDownloadStage.BlockBytes && stage.ReadVerifiedOriginal() is null,
+                        "The interrupted unversioned original did not leave exactly one incomplete block.");
+                var previousBlock = Path.Combine(root.FullName, stageId, "block-0.dpapi");
+                using (var stage = new DavFileDownloadStage(root.FullName, stageId, scope, protector, () =>
+                {
+                    if (!File.Exists(previousBlock)) throw new OperationCanceledException("interrupted private restart");
+                }))
+                    TestAssert.Throws<OperationCanceledException>(stage.RestartUnversionedDownload,
+                        "Reset interruption did not leave the private restart pending.");
+                using (var stage = new DavFileDownloadStage(root.FullName, stageId, scope, protector, () => { }))
+                {
+                    TestAssert.That(requests == 1 && stage.DurableBytes == 0 && !File.Exists(previousBlock),
+                        "A pending restart reported old progress or opened the server.");
+                    TestAssert.Throws<InvalidOperationException>(() => stage.OpenStream().Dispose(),
+                        "A pending restart allowed a new writer before committing the empty stage.");
+                }
+                var completed = await Read(null);
+                var sha = Convert.ToHexString(SHA256.HashData(newer)).ToLowerInvariant();
+                TestAssert.That(requests == 2 && completed == new DavFileDownloadResult(newer.Length, sha, null),
+                    "The restarted original reused stale bytes or failed to start at byte zero.");
+                using (var stage = new DavFileDownloadStage(root.FullName, stageId, scope, protector, () => { }))
+                {
+                    TestAssert.That(stage.ReadVerifiedOriginal() == completed, "The new exact original was not durable after EOF.");
+                    stage.PlanTarget(local, completed);
+                }
+                await TestAssert.ThrowsAsync<InvalidOperationException>(() => Read(null), "A target plan allowed discarding its source.");
+                TestAssert.That(requests == 2, "A reserved native target allowed another server request.");
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
     internal static async Task WildcardVersionBindingAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "magnolie-dav-wildcard-" + Guid.NewGuid().ToString("N"));

@@ -30,8 +30,7 @@ internal sealed partial class DeviceFileNativeDirectory : IDisposable
         catch { handle.Dispose(); throw; }
     }
 
-    // Only the future native picker/default-folder owner may call this. In
-    // particular this must never be registered as a web-selected-path action.
+    // Only a native picker/default-folder owner may supply the local path.
     internal static DeviceFileNativeDirectory OpenExisting(string nativePath)
         => OpenDirectory(nativePath, false);
 
@@ -75,9 +74,24 @@ internal sealed partial class DeviceFileNativeDirectory : IDisposable
             var current = ReadIdentity();
             if (current != OriginalIdentity || !string.Equals(ReadNativePath(), NativePath, StringComparison.OrdinalIgnoreCase) ||
                 !string.Equals(ReadFinalName(1), VolumePath, StringComparison.OrdinalIgnoreCase))
-                throw DeviceFileControl.Error("file_destination_identity_changed");
+                throw new InvalidDataException("file_destination_identity_changed");
             return current;
         }
+    }
+
+    internal (Identity Identity, ulong CreationFileTime) CurrentDirectoryWitness()
+    {
+        lock (gate) return (CurrentIdentity(), ReadCollectionCreation(handle));
+    }
+
+    // Creation time supplements the file ID when a directory is replaced.
+    private static ulong ReadCollectionCreation(SafeFileHandle file)
+    {
+        if (!GetFileInformationByHandle(file, out var info))
+            throw new IOException("media_collection_generation_unavailable", new Win32Exception(Marshal.GetLastWin32Error()));
+        var result = ((ulong)(uint)info.Creation.dwHighDateTime << 32) | (uint)info.Creation.dwLowDateTime;
+        if (result == 0) throw new InvalidDataException("media_collection_generation_required");
+        return result;
     }
 
     private Identity ReadIdentity()
@@ -85,17 +99,17 @@ internal sealed partial class DeviceFileNativeDirectory : IDisposable
         if (!GetFileInformationByHandle(handle, out var basic))
             throw new IOException("file_destination_attributes_unavailable", new Win32Exception(Marshal.GetLastWin32Error()));
         if ((basic.Attributes & 0x10) == 0 || (basic.Attributes & 0x400) != 0)
-            throw DeviceFileControl.Error("file_destination_not_plain_directory");
+            throw new InvalidDataException("file_destination_not_plain_directory");
         if (!GetFileInformationByHandleEx(handle, 18, out var id, (uint)Marshal.SizeOf<FileIdInformation>()))
             throw new IOException("file_destination_identity_unavailable", new Win32Exception(Marshal.GetLastWin32Error()));
-        if (id.Low == 0 && id.High == 0) throw DeviceFileControl.Error("file_destination_identity_unavailable");
+        if (id.Low == 0 && id.High == 0) throw new InvalidDataException("file_destination_identity_unavailable");
         return new(id.Volume, id.Low, id.High);
     }
 
     private string ReadNativePath()
     {
         var value = ReadFinalName(0);
-        if (!value.StartsWith(@"\\?\", StringComparison.Ordinal)) throw DeviceFileControl.Error("file_destination_path_unsupported");
+        if (!value.StartsWith(@"\\?\", StringComparison.Ordinal)) throw new InvalidDataException("file_destination_path_unsupported");
         value = value[4..]; _ = NtDirectoryName(value);
         return value;
     }
@@ -106,7 +120,7 @@ internal sealed partial class DeviceFileNativeDirectory : IDisposable
         var length = GetFinalPathNameByHandle(handle, name, (uint)name.Capacity, flags);
         if (length >= name.Capacity)
         {
-            if (length > 16004) throw DeviceFileControl.Error("file_destination_path_unsupported");
+            if (length > 16004) throw new InvalidDataException("file_destination_path_unsupported");
             name = new StringBuilder((int)length + 1);
             length = GetFinalPathNameByHandle(handle, name, (uint)name.Capacity, flags);
         }
@@ -122,7 +136,7 @@ internal sealed partial class DeviceFileNativeDirectory : IDisposable
             !char.IsAsciiLetter(nativePath[0]) || nativePath[1] != ':' || nativePath[2] != '\\' ||
             nativePath.Any(character => character < 32 || character == 127 || "/*?\"<>|".Contains(character)) ||
             nativePath.AsSpan(2).Contains(':') || nativePath.Length > 3 && nativePath[3] == '\\')
-            throw DeviceFileControl.Error("file_destination_path_unsupported");
+            throw new InvalidDataException("file_destination_path_unsupported");
         var path = nativePath.Length > 3 && nativePath.EndsWith('\\') ? nativePath[..^1] : nativePath;
         if (path.Length > 3)
             foreach (var component in path[3..].Split('\\'))
@@ -133,7 +147,7 @@ internal sealed partial class DeviceFileNativeDirectory : IDisposable
                     stem.Equals("AUX", StringComparison.OrdinalIgnoreCase) || stem.Equals("NUL", StringComparison.OrdinalIgnoreCase) ||
                     stem.Equals("CONIN$", StringComparison.OrdinalIgnoreCase) || stem.Equals("CONOUT$", StringComparison.OrdinalIgnoreCase) ||
                     stem.Length == 4 && (stem.StartsWith("COM", StringComparison.OrdinalIgnoreCase) || stem.StartsWith("LPT", StringComparison.OrdinalIgnoreCase)) &&
-                    "123456789¹²³".Contains(stem[3])) throw DeviceFileControl.Error("file_destination_path_unsupported");
+                    "123456789¹²³".Contains(stem[3])) throw new InvalidDataException("file_destination_path_unsupported");
             }
         return "\\??\\" + path;
     }

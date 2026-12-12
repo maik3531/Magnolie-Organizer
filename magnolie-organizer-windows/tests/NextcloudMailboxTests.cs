@@ -9,6 +9,137 @@ namespace MagnolieOrganizer.Windows.Tests;
 
 internal static class NextcloudMailboxTests
 {
+    internal static Task FileAccountAuthorityAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-dav-file-account-");
+        try
+        {
+            var settingsPath = Path.Combine(root.FullName, "config.json");
+            var passwordPath = Path.Combine(root.FullName, "credential.dat");
+            ISecretProtector protector = OperatingSystem.IsWindows() ? new DpapiCurrentUserProtector() : new FakeProtector();
+            NextcloudMailboxSettingsStore Open() => new(settingsPath, passwordPath, protector);
+            var store = Open();
+            var account = new NextcloudMailboxSettings(true, false, "https://cloud.example/base", "fixture");
+            const string initialSecret = "synthetic-only";
+            store.SaveConfiguration(account, initialSecret, false);
+            var revision = store.ReadSnapshot().Revision;
+            var first = store.WithDavFileAccount(revision, identity => identity);
+            TestAssert.That(first.Length == 64 && Open().WithDavFileAccount(null, identity => identity) == first,
+                "The same saved account lost its durable file binding on reload.");
+
+            store.SaveConfiguration(account with { MailboxActive = true }, "", false);
+            TestAssert.Throws<InvalidOperationException>(() => store.WithDavFileAccount(revision, _ => true),
+                "A replaced GUI account revision reached the grant operation.");
+            TestAssert.That(Open().WithDavFileAccount(null, identity => identity) == first,
+                "A mailbox-only setting changed the independent file binding.");
+            store.SaveConfiguration(account with { DavActive = false }, "", false);
+            TestAssert.Throws<UnauthorizedAccessException>(() => store.WithDavFileAccount(null, _ => true),
+                "A disabled DAV account still authorized use of a file grant.");
+            store.SaveConfiguration(account, "", false);
+            TestAssert.That(Open().WithDavFileAccount(null, identity => identity) == first,
+                "Temporary disablement changed the retained credential identity.");
+
+            var replacement = OperatingSystem.IsWindows() ? initialSecret : "different-synthetic-secret";
+            store.SaveConfiguration(account, replacement, false);
+            var rotated = Open().WithDavFileAccount(null, identity => identity);
+            TestAssert.That(rotated != first, "A new protected credential retained the earlier file grant identity.");
+            var different = account with { AccountType = "generic-dav", ServerBase = "https://dav.example/files" };
+            store.SaveConfiguration(different, replacement, false);
+            TestAssert.That(Open().WithDavFileAccount(null, identity => identity) != rotated,
+                "Another account acquired the earlier DAV file identity.");
+            File.WriteAllText(passwordPath, Convert.ToBase64String(new byte[24]));
+            TestAssert.That(store.ReadSnapshot().CredentialPresent, "The fixture must exercise an unreadable stored credential.");
+            TestAssert.Throws<CryptographicException>(() => store.WithDavFileAccount(null, _ => true),
+                "An unauthenticated protected credential reached the grant operation.");
+            store.ClearApplicationPassword();
+            TestAssert.Throws<UnauthorizedAccessException>(() => store.WithDavFileAccount(null, _ => true),
+                "A removed credential retained DAV file authority.");
+        }
+        finally { root.Delete(true); }
+        return Task.CompletedTask;
+    }
+
+    internal static Task FileFolderGrantsAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-dav-file-grants-");
+        try
+        {
+            ISecretProtector protector = OperatingSystem.IsWindows() ? new DpapiCurrentUserProtector() : new FakeProtector();
+            var account = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            var settings = new NextcloudMailboxSettings(true, false, "https://cloud.example/base", "fixture");
+            account.SaveConfiguration(settings, "synthetic-only", false);
+            var revision = account.ReadSnapshot().Revision;
+            var folderPath = Path.Combine(root.FullName, "choice");
+            Directory.CreateDirectory(folderPath);
+            var local = OperatingSystem.IsWindows() ? DavLocalFolder.Select(DavFileDirection.PhotoUpload, folderPath) :
+                new DavLocalFolder(@"C:\Fixture\Choice", @"\\?\Volume{74decabe-b612-43ce-b7c1-a6d35ce1aa17}\Fixture\Choice", new(1, 2, 3), 4);
+            var slots = Path.Combine(root.FullName, "slots");
+            DavFileFolderStore Open() => new(account, slots, protector);
+            var store = Open();
+            var directions = Enum.GetValues<DavFileDirection>();
+            var grants = new Dictionary<DavFileDirection, DavFileFolderGrant>();
+            foreach (var direction in directions)
+            {
+                var save = store.Save(revision, direction, null, ["Originals", "Köln"], local);
+                var reopened = Open().Read(direction);
+                TestAssert.That(reopened?.Id == save.Id && reopened.Remote.SequenceEqual(save.Remote) && reopened.Local == local &&
+                    !reopened.ApplyDeletions, $"{direction}: durable scope or default skip-deletions was lost.");
+                grants.Add(direction, save);
+            }
+            TestAssert.That(grants.Values.Select(grant => grant.Id).Distinct().Count() == 4, "Distinct file-DAV directions shared a grant ID.");
+            var photo = DavFileDirection.PhotoUpload;
+            var video = DavFileDirection.VideoUpload;
+            var optedIn = store.SetDeletions(revision, video, grants[video].Revision, true);
+            TestAssert.That(optedIn.Id == grants[video].Id && optedIn.Revision != grants[video].Revision &&
+                Open().Read(video)?.ApplyDeletions == true && Open().Read(photo)?.ApplyDeletions == false,
+                "A deletion change did not preserve the source identity or stay in its direction.");
+            TestAssert.Throws<InvalidOperationException>(() => store.SetDeletions(revision, video, grants[video].Revision, false),
+                "An old deletion choice overrode a newer choice.");
+            TestAssert.Throws<InvalidOperationException>(() => store.Save(revision, video, grants[video].Revision, ["Another"], local),
+                "A chooser opened before a deletion decision could replace the scope.");
+            var same = store.Save(revision, video, optedIn.Revision, ["Originals", "Köln"], local);
+            TestAssert.That(same.Id == optedIn.Id && same.Revision == optedIn.Revision && same.ApplyDeletions,
+                "An identical folder choice reset confirmed deletion consent.");
+            var newFolder = store.Save(revision, video, optedIn.Revision, ["Another"], local);
+            TestAssert.That(newFolder.Id != optedIn.Id && !newFolder.ApplyDeletions, "Another folder inherited deletion consent.");
+            TestAssert.Throws<InvalidOperationException>(() => store.Revoke(revision, photo, newFolder.Revision),
+                "A different direction's revision revoked a photo grant.");
+            TestAssert.Throws<InvalidDataException>(() => store.Save(revision, photo, grants[photo].Revision, ["../outside"], local),
+                "The grant store accepted a non-component server path.");
+            store.Revoke(revision, photo, grants[photo].Revision);
+            TestAssert.That(Open().Read(photo) is null && Open().Read(video)?.Id == newFolder.Id,
+                "Revocation affected a separate file-DAV grant.");
+            TestAssert.Throws<InvalidOperationException>(() => store.Save(revision, photo, grants[photo].Revision, ["Originals"], local),
+                "A revoked selection revived its own slot.");
+            var replacement = store.Save(revision, photo, null, ["Originals"], local);
+            TestAssert.That(replacement.Id != grants[photo].Id, "A re-grant reused a revoked identifier.");
+            var photoSlot = Path.Combine(slots, photo + ".dpapi");
+            var videoSlot = Path.Combine(slots, video + ".dpapi");
+            TestAssert.That(!File.ReadAllText(photoSlot).Contains(local.Path, StringComparison.Ordinal), "A folder path was persisted in the clear.");
+            File.Copy(photoSlot, videoSlot, overwrite: true);
+            TestAssert.Throws<InvalidDataException>(() => Open().Read(video), "Moving a protected slot to another direction granted access.");
+            var status = Open().ReadAll(revision);
+            TestAssert.That(status[video].Unavailable && status[video].Grant is null &&
+                !status[photo].Unavailable && status[photo].Grant?.Id == replacement.Id,
+                "A damaged slot was projected as an empty slot or hid other directions.");
+            account.SaveConfiguration(settings, "replacement-synthetic-secret", false);
+            TestAssert.That(Open().Read(photo) is null, "A new credential inherited a protected grant from the earlier credential.");
+            TestAssert.Throws<InvalidOperationException>(() => store.Save(revision, photo, null, ["Originals"], local),
+                "A changed account kept a pending selection alive.");
+            if (OperatingSystem.IsWindows())
+            {
+                using (local.OpenCurrent(photo)) { }
+                Directory.Move(folderPath, folderPath + "-old");
+                Directory.CreateDirectory(folderPath);
+                TestAssert.Throws<InvalidDataException>(() => local.OpenCurrent(photo).Dispose(),
+                    "A different Windows directory inherited the old native folder witness.");
+            }
+        }
+        finally { root.Delete(true); }
+        return Task.CompletedTask;
+    }
+
     internal static Task CredentialIdentityGuardAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "magnolie-dav-identity-" + Guid.NewGuid().ToString("N"));

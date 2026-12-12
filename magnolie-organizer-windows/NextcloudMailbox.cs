@@ -209,6 +209,45 @@ internal sealed class NextcloudMailboxSettingsStore
         }
     }
 
+    // The short-lived revision fences setup; the opaque, native-only identity
+    // fences persisted grants across process restarts and credential changes.
+    // The callback may inspect or commit local grant state, but must not wait
+    // for a picker or make a network request while the account gate is held.
+    internal T WithDavFileAccount<T>(string? expectedRevision, Func<string, T> operation)
+    {
+        lock (gate)
+        {
+            var before = ReadSnapshot();
+            if (expectedRevision is not null && before.Revision != expectedRevision)
+                throw new InvalidOperationException("mcp_conflict");
+            if (before.Settings is not { DavActive: true } settings || !before.CredentialPresent)
+                throw new UnauthorizedAccessException("dav_original_account_not_available");
+            var encoded = new AtomicStore().Read(passwordPath, 64 * 1024)
+                ?? throw new UnauthorizedAccessException("dav_original_account_not_available");
+            var protectedBytes = Convert.FromBase64String(encoded);
+            byte[]? plain = null;
+            string fingerprint;
+            try
+            {
+                plain = protector.Unprotect(protectedBytes);
+                if (plain.Length is < 1 or > 16 * 1024)
+                    throw new CryptographicException("dav_original_account_not_available");
+                if (ReadSnapshot() != before) throw new InvalidOperationException("mcp_conflict");
+                var storeScope = OperatingSystem.IsWindows() ? RevisionScope.ToUpperInvariant() : RevisionScope;
+                var identity = new JsonArray("magnolie-file-dav-account-v1", storeScope,
+                    settings.AccountType, settings.ServerBase, settings.User,
+                    Convert.ToHexString(SHA256.HashData(protectedBytes)));
+                fingerprint = Convert.ToHexString(SHA256.HashData(TelefonCrypto.Canonical(identity))).ToLowerInvariant();
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(protectedBytes);
+                if (plain is not null) CryptographicOperations.ZeroMemory(plain);
+            }
+            return operation(fingerprint);
+        }
+    }
+
     internal void ClearApplicationPassword()
     {
         lock (gate) if (File.Exists(passwordPath)) { File.Delete(passwordPath); AdvanceRevision(); }

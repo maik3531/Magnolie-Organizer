@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -68,16 +69,21 @@ internal sealed record NextcloudDavSource(string Uid, string Name, string Kind, 
 internal sealed record NextcloudDavSources(IReadOnlyList<NextcloudDavSource> Calendars,
     IReadOnlyList<NextcloudDavSource> AddressBooks, string Error = "");
 internal sealed record NextcloudDavObject(Uri Href, string ETag, string Text);
+internal sealed record DavFileOriginal(string Name, Uri Href, long Size, string? StrongETag);
 internal sealed record DavConnectionResult(bool Ok, string Code, string? Revision = null,
     bool Reachable = false, bool Partial = false, string ErrorCode = "none", int Calendars = 0, int AddressBooks = 0);
 internal sealed class DavServiceUnavailableException : IOException { }
 
-internal sealed class NextcloudDavClient : IDisposable
+internal sealed partial class NextcloudDavClient : IDisposable
 {
     private const long MaximumXmlBytes = 16L * 1024 * 1024;
     private const long MaximumObjectBytes = 4L * 1024 * 1024;
     private static readonly HttpMethod PropFind = new("PROPFIND");
     private static readonly HttpMethod Report = new("REPORT");
+    private static readonly HashSet<string> OriginalPhotos = new(StringComparer.OrdinalIgnoreCase)
+        { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".avif", ".bmp", ".tif", ".tiff", ".dng" };
+    private static readonly HashSet<string> OriginalVideos = new(StringComparer.OrdinalIgnoreCase)
+        { ".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v", ".mpeg", ".mpg", ".ogv", ".wmv", ".ts" };
     private readonly NextcloudMailboxSettingsStore? settingsStore;
     private readonly NextcloudMailboxContext? bridgeContext;
     private NextcloudMailboxContext Context() => bridgeContext ?? settingsStore!.Context(false);
@@ -159,7 +165,7 @@ internal sealed class NextcloudDavClient : IDisposable
                 error is HttpRequestException { StatusCode: HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed })
             {
                 var context = settingsStore.Context(mailbox: false, expectedRevision: expectedRevision);
-                await VerifyFileRootAsync(context, cancellationToken).ConfigureAwait(false);
+                await VerifyFileCollectionAsync(context, "", cancellationToken).ConfigureAwait(false);
                 fileCollection = true;
             }
         }
@@ -171,7 +177,33 @@ internal sealed class NextcloudDavClient : IDisposable
             sources?.Error.Length > 0 ? "partial_discovery" : errorCode, sources?.Calendars.Count ?? 0, sources?.AddressBooks.Count ?? 0);
     }
 
-    private async Task VerifyFileRootAsync(NextcloudMailboxContext context, CancellationToken cancellationToken)
+    internal async Task<DavConnectionResult> TestFileCollectionAsync(string expectedRevision, IReadOnlyList<string> components,
+        CancellationToken cancellationToken)
+    {
+        string relative;
+        try { relative = DavFileFolderStore.EncodeRemote(components); }
+        catch (InvalidDataException) { return new(false, "invalid_file_folder"); }
+
+        var store = settingsStore!;
+        var snapshot = store.ReadSnapshot();
+        if (snapshot.Revision != expectedRevision) return new(false, "conflict");
+        if (snapshot.Settings?.DavActive != true || !snapshot.CredentialPresent) return new(false, "not_active");
+        var errorCode = "none";
+        try
+        {
+            var context = store.Context(mailbox: false, expectedRevision: expectedRevision);
+            await VerifyFileCollectionAsync(context, relative, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (OperationCanceledException) { errorCode = "timeout"; }
+        catch (HttpRequestException error) { errorCode = error.StatusCode is { } status ? $"http_{(int)status}" : "network_error"; }
+        catch (Exception) { errorCode = "native_operation_failed"; }
+        if (store.ReadSnapshot().Revision != expectedRevision) return new(false, "conflict");
+        return new(errorCode == "none", errorCode == "none" ? "" : "file_folder_not_confirmed", expectedRevision,
+            Reachable: errorCode == "none", ErrorCode: errorCode);
+    }
+
+    private static Uri FileCollectionUri(NextcloudMailboxContext context, string relative)
     {
         var path = "/";
         if (context.Settings.AccountType == "nextcloud")
@@ -181,7 +213,12 @@ internal sealed class NextcloudDavClient : IDisposable
                 throw new InvalidDataException("dav_original_file_root_not_confirmed");
             path = "/remote.php/dav/files/" + Uri.EscapeDataString(user) + "/";
         }
-        var folder = ServerUri(context, path);
+        return ServerUri(context, relative.Length == 0 ? path : path + relative + "/");
+    }
+
+    private async Task VerifyFileCollectionAsync(NextcloudMailboxContext context, string relative, CancellationToken cancellationToken)
+    {
+        var folder = FileCollectionUri(context, relative);
         using var request = Request(PropFind, folder, context);
         request.Headers.TryAddWithoutValidation("Depth", "0");
         request.Content = XmlContent("<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>");
@@ -193,13 +230,102 @@ internal sealed class NextcloudDavClient : IDisposable
         ValidateMultiStatus(xml);
         XNamespace dav = "DAV:";
         var rows = Responses(xml).Take(2).ToArray();
-        if (rows.Length != 1 || rows[0].Parent != xml.Root || rows[0].Elements(dav + "href").Count() != 1)
+        if (rows.Length != 1 || rows[0].Parent != xml.Root || rows[0].Elements(dav + "href").Count() != 1 ||
+            string.IsNullOrWhiteSpace(DirectHref(rows[0])))
             throw new InvalidDataException("dav_original_file_root_not_confirmed");
-        var href = ResolveDavHref(context, folder, DirectHref(rows[0])!).AbsoluteUri;
+        var rawHref = DirectHref(rows[0])!;
+        // A selected folder cannot be proved by an alias which only normalizes
+        // to it (for example a path containing dot segments).
+        if (relative.Length != 0 && rawHref != folder.AbsolutePath && rawHref != folder.AbsolutePath[..^1] &&
+            rawHref != folder.AbsoluteUri && rawHref != folder.AbsoluteUri[..^1])
+            throw new InvalidDataException("dav_original_file_root_not_confirmed");
+        var href = ResolveDavHref(context, folder, rawHref).AbsoluteUri;
         if ((href != folder.AbsoluteUri && href != folder.AbsoluteUri[..^1]) ||
             SuccessfulProperties(rows[0]).SingleOrDefault(property => property.Name == dav + "resourcetype") is not { } type ||
             type.Elements().Count() != 1 || type.Element(dav + "collection") is null)
             throw new InvalidDataException("dav_original_file_root_not_confirmed");
+    }
+
+    // This typed view is for download discovery only. Filtered or absent
+    // entries are not evidence that a local original can be deleted.
+    internal async Task<IReadOnlyList<DavFileOriginal>> ListDownloadOriginalsAsync(DavFileFolderStore folders,
+        string accountRevision, DavFileDirection direction, string grantRevision, CancellationToken cancellationToken)
+    {
+        var extensions = DownloadExtensions(direction);
+        DavFileFolderGrant CurrentGrant() => RequireDownloadGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        var grant = CurrentGrant();
+        var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
+        var folder = FileCollectionUri(context, DavFileFolderStore.EncodeRemote(grant.Remote));
+        using var request = Request(PropFind, folder, context);
+        request.Headers.TryAddWithoutValidation("Depth", "1");
+        request.Content = XmlContent("<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:getetag/></d:prop></d:propfind>");
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        EnsureSuccess(response);
+        if (response.StatusCode != HttpStatusCode.MultiStatus) throw new InvalidDataException("dav_original_file_listing_invalid");
+        var xml = ParseXml(await ReadLimitedAsync(response, MaximumXmlBytes, cancellationToken).ConfigureAwait(false));
+        ValidateMultiStatus(xml, requireAllSuccess: false);
+        var originals = new List<DavFileOriginal>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var sawFolder = false;
+        XNamespace dav = "DAV:";
+        foreach (var row in Responses(xml))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var rawHref = DirectHref(row)!;
+            if (row.Parent != xml.Root || row.Elements(dav + "href").Count() != 1 ||
+                string.IsNullOrWhiteSpace(rawHref) || !Successful(row))
+                throw new InvalidDataException("dav_original_file_listing_invalid");
+            var href = ResolveDavHref(context, folder, rawHref);
+            if (rawHref != href.AbsolutePath && rawHref != href.AbsoluteUri)
+                throw new InvalidDataException("dav_original_file_listing_invalid");
+            var properties = SuccessfulProperties(row).ToLookup(property => property.Name);
+            var type = properties[dav + "resourcetype"].SingleOrDefault()
+                ?? throw new InvalidDataException("dav_original_file_listing_invalid");
+            var collection = type.Elements().Count() == 1 && type.Element(dav + "collection") is not null;
+            if (href.AbsoluteUri == folder.AbsoluteUri || href.AbsoluteUri == folder.AbsoluteUri[..^1])
+            {
+                if (!collection || sawFolder) throw new InvalidDataException("dav_original_file_listing_invalid");
+                sawFolder = true;
+                continue;
+            }
+            if (!IsCollectionChild(folder, href))
+                throw new InvalidDataException("dav_original_file_listing_invalid");
+            var escapedMember = href.AbsoluteUri[folder.AbsoluteUri.Length..];
+            var name = Uri.UnescapeDataString(collection && escapedMember.EndsWith('/') ? escapedMember[..^1] : escapedMember);
+            if (name.Length == 0 || name is "." or ".." || name.IndexOfAny(['/', '\\']) >= 0 ||
+                !names.Add(name) || !collection && type.HasElements)
+                throw new InvalidDataException("dav_original_file_listing_invalid");
+            if (collection || name.StartsWith(".magnolie-", StringComparison.OrdinalIgnoreCase) || !extensions.Contains(Path.GetExtension(name)))
+                continue;
+            try { _ = DeviceFileNativeDirectory.ReceiveLeaf(name); }
+            catch (InvalidDataException) { continue; }
+            if (!long.TryParse(properties[dav + "getcontentlength"].SingleOrDefault()?.Value, NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var size))
+                throw new InvalidDataException("dav_original_file_listing_invalid");
+            var tag = properties[dav + "getetag"].SingleOrDefault()?.Value;
+            var strongTag = EntityTagHeaderValue.TryParse(tag, out var parsed) && !parsed.IsWeak && parsed.Tag != "*" ? parsed.Tag : null;
+            originals.Add(new(name, href, size, strongTag));
+        }
+        if (!sawFolder) throw new InvalidDataException("dav_original_file_listing_invalid");
+        _ = CurrentGrant();
+        return originals.AsReadOnly();
+    }
+
+    private static HashSet<string> DownloadExtensions(DavFileDirection direction) => direction switch
+    {
+        DavFileDirection.PhotoDownload => OriginalPhotos,
+        DavFileDirection.VideoDownload => OriginalVideos,
+        _ => throw new ArgumentOutOfRangeException(nameof(direction))
+    };
+
+    private static DavFileFolderGrant RequireDownloadGrant(DavFileFolderStore folders, string accountRevision,
+        DavFileDirection direction, string grantRevision, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var current = folders.Read(direction, accountRevision);
+        if (current is null || current.Revision != grantRevision)
+            throw new InvalidOperationException("dav_original_folder_grant_changed");
+        return current;
     }
 
     internal async Task<IReadOnlyList<NextcloudDavObject>> ReadCalendarAsync(NextcloudDavSource source,

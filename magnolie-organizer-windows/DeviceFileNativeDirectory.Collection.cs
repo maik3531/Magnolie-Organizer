@@ -29,17 +29,6 @@ internal sealed partial class DeviceFileNativeDirectory
         return new(observed.Identity, observed.Size, basic.Creation, basic.LastWrite, basic.Change, basic.Attributes);
     }
 
-    // An additional generation witness, not a globally unique ID or deletion
-    // proof. A changed/missing witness must never silently inherit history.
-    private static ulong ReadCollectionCreation(SafeFileHandle file)
-    {
-        if (!GetFileInformationByHandle(file, out var info))
-            throw new IOException("media_collection_generation_unavailable", new Win32Exception(Marshal.GetLastWin32Error()));
-        var result = ((ulong)(uint)info.Creation.dwHighDateTime << 32) | (uint)info.Creation.dwLowDateTime;
-        if (result == 0) throw DeviceFileControl.Error("media_collection_generation_required");
-        return result;
-    }
-
     internal ulong CurrentCollectionCreationFileTime()
     {
         _ = CurrentCollectionSourceIdentity();

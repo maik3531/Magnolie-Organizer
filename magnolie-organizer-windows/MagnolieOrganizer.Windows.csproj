@@ -47,6 +47,7 @@
 
   <ItemGroup Condition="'$(MagnoliePhotoSync)' != 'true'">
     <Compile Remove="DeviceFile*.cs;MediaOfferEnvelope.cs;PhotoDestinationPaths.cs;PhotoSyncPlan.cs;PhotoSyncSchedule.cs" />
+    <Compile Include="DeviceFileNativeDirectory.cs;DeviceFileNativeDirectory.Files.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(MagnoliePhoneCamera)' != 'true'">
     <Compile Remove="PhoneCamera*.cs;PhoneWebcam*.cs" />
