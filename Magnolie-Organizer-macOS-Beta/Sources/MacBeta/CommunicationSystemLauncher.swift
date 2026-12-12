@@ -4,8 +4,11 @@ import BetaCore
 
 /// Resolve the configured system handler; never invoke a shell or executable.
 @MainActor final class CommunicationSystemLauncher: CommunicationSystemOpening {
-    func application(for destination: URL) -> URL? {
-        NSWorkspace.shared.urlForApplication(toOpen: destination)
+    func application(for target: CommunicationLaunchPolicy.Target) -> URL? {
+        if target.kind == .map, target.service == "apple-maps" {
+            return NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Maps")
+        }
+        return NSWorkspace.shared.urlForApplication(toOpen: target.url)
     }
     func open(_ destination: URL, with application: URL, completion: @escaping (Error?) -> Void) {
         let configuration = NSWorkspace.OpenConfiguration()
