@@ -1495,6 +1495,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let strong = "\"final-tag\""
         let variants: [(name: String, actual: String?, expected: DAVGenericFileUploadPublication)] = [
             ("ack.jpg", strong, .published(acknowledgedStrongETag: strong)),
+            ("legacy-ack.jpg", strong, .published(acknowledgedStrongETag: strong)),
             ("no-tag.jpg", nil, .published(acknowledgedStrongETag: nil)),
             ("other-tag.jpg", "\"earlier-tag\"", .matched)
         ]
@@ -1504,6 +1505,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let originals = try await selection.originals(requireCurrent: {})
         for variant in variants {
             let original = try XCTUnwrap(originals.first { $0.name == variant.name })
+            let localWitness = variant.name == "legacy-ack.jpg" ? nil : original.deletionWitness
             let reserved = try names.reservation(profile: namespace, directory: profile, selection: selection, original: original, allowCreate: true)
             let scope = try DAVFileOriginalStageScope(profile: namespace, selection: selection, original: original)
             let stage = try DAVFileOriginalStage(profileDirectory: profile, id: reserved.id, scope: scope, create: true, keys: keys)
@@ -1522,7 +1524,8 @@ final class DAVAccountServiceTests: XCTestCase {
             var moves = 0
             var finalReads = 0
             func publish() async throws -> DAVGenericFileUploadPublication {
-                try await stage.publishGenericUpload(requireCurrent: {}, makeIntent: intent, verifySourceAndStage: { _, receipt in
+                try await stage.publishGenericUpload(requireCurrent: {}, makeIntent: intent, localOriginal: localWitness,
+                    verifySourceAndStage: { _, receipt in
                     XCTAssertEqual(receipt, full)
                     return "\"stage-tag\""
                 }, requireAvailable: { _ in }, move: { _, _ in
@@ -1557,6 +1560,7 @@ final class DAVAccountServiceTests: XCTestCase {
                 XCTAssertEqual(proof?.bytes, full.bytes)
                 XCTAssertEqual(proof?.sha256, full.sha256)
                 XCTAssertEqual(proof?.strongETag, strong)
+                XCTAssertEqual(proof?.localOriginal, localWitness)
             } else {
                 XCTAssertNil(proof)
             }
@@ -1599,6 +1603,44 @@ final class DAVAccountServiceTests: XCTestCase {
                     allowCreate: true, forReplacement: true)
             }
         }
+    }
+
+    func testNativeUploadAbsenceRequiresBothLeafAndOriginalIdentityToBeMissing() async throws {
+        let configuration = AccountMemoryConfiguration()
+        let service = DAVAccountService(configuration: configuration)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let source = try localFolderFixture()
+        let folder = try DAVFileLocalFolder(selectedURL: source, direction: .photoUpload)
+        let ticket = try service.captureBookSession()
+        let authority = DAVFileFolderAuthority(direction: .photoUpload, accountRevision: "fixture", folderRevision: UUID(), bookSession: ticket)
+        let selection = DAVFileUploadSelection(folder: folder, grantID: UUID(), authority: authority, remote: ["Photos"])
+        let photo = source.appendingPathComponent("original.jpg")
+        try AtomicStore.write(Data("native original".utf8), to: photo)
+        let candidates = try await selection.originals(requireCurrent: {})
+        let original = try XCTUnwrap(candidates.first)
+        let witness = original.deletionWitness
+        func requirePresent() async throws {
+            do {
+                try await selection.requireOriginalMissing(witness, requireCurrent: {})
+                XCTFail("An original or a replacement at its name was reported missing")
+            } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        }
+
+        try await requirePresent()
+        let renamed = source.appendingPathComponent(".renamed-without-media-extension")
+        try FileManager.default.moveItem(at: photo, to: renamed)
+        try await requirePresent()
+        try AtomicStore.write(Data("other contents".utf8), to: photo)
+        try FileManager.default.removeItem(at: renamed)
+        try await requirePresent()
+        try FileManager.default.removeItem(at: photo)
+        try await selection.requireOriginalMissing(witness, requireCurrent: {})
+
+        let otherGrant = DAVFileUploadSelection(folder: folder, grantID: UUID(), authority: authority, remote: ["Photos"])
+        do {
+            try await otherGrant.requireOriginalMissing(witness, requireCurrent: {})
+            XCTFail("A different grant accepted the old local witness")
+        } catch { XCTAssertEqual(error as? DAVError, .resourceScopeRejected) }
     }
 
     private struct TaggedGenericDAVRead: DAVFileOriginalTransport {

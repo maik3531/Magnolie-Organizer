@@ -9,6 +9,26 @@ internal struct DAVFileFolderAuthority: Equatable, Sendable {
     let bookSession: DAVBookSessionTicket
 }
 
+internal struct DAVFileUploadWitness: Codable, Equatable, Sendable {
+    let name: String
+    let grantID: UUID
+    fileprivate let device: Int64
+    fileprivate let inode: UInt64
+    fileprivate let birthSeconds: Int64
+    fileprivate let birthNanoseconds: Int64
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        OpaqueUTF8Identity(lhs.name) == OpaqueUTF8Identity(rhs.name) && lhs.grantID == rhs.grantID
+            && lhs.device == rhs.device && lhs.inode == rhs.inode && lhs.birthSeconds == rhs.birthSeconds
+            && lhs.birthNanoseconds == rhs.birthNanoseconds
+    }
+
+    fileprivate func matches(_ info: stat) -> Bool {
+        device == Int64(info.st_dev) && inode == UInt64(info.st_ino)
+            && birthSeconds == Int64(info.st_birthtimespec.tv_sec) && birthNanoseconds == Int64(info.st_birthtimespec.tv_nsec)
+    }
+}
+
 internal struct DAVFileUploadOriginal: Sendable {
     let name: String
     var bytes: Int64 { version.bytes }
@@ -19,6 +39,11 @@ internal struct DAVFileUploadOriginal: Sendable {
         [name, String(bytes), String(version.device), String(version.inode), String(version.birthSeconds),
          String(version.birthNanoseconds), String(version.modifiedSeconds), String(version.modifiedNanoseconds),
          String(version.changedSeconds), String(version.changedNanoseconds)]
+    }
+
+    var deletionWitness: DAVFileUploadWitness {
+        DAVFileUploadWitness(name: name, grantID: selection.grantID, device: version.device, inode: version.inode,
+            birthSeconds: version.birthSeconds, birthNanoseconds: version.birthNanoseconds)
     }
 
     fileprivate struct Version: Equatable, Sendable {
@@ -124,6 +149,54 @@ internal struct DAVFileUploadSelection: Equatable, Sendable {
         let directory = try folder.openCurrent()
         defer { close(directory) }
         try requireNamedOriginal(original, in: directory)
+    }
+
+    func requireOriginalMissing(_ witness: DAVFileUploadWitness, requireCurrent: () async throws -> Void) async throws {
+        try requireUploadDirection()
+        guard witness.grantID == grantID, allowed(witness.name) else { throw DAVError.resourceScopeRejected }
+        try await requireCurrent()
+        let directory = try folder.openCurrent()
+        guard let entries = fdopendir(directory) else {
+            close(directory)
+            throw DAVFileFolderError.unsafeDirectory
+        }
+        defer { closedir(entries) }
+        var before = stat()
+        guard fstat(directory, &before) == 0 else { throw DAVFileFolderError.unsafeDirectory }
+        let expectedName = Self.comparisonName(witness.name)
+        var scanned = 0
+        while true {
+            if scanned.isMultiple(of: 128) {
+                try Task.checkCancellation()
+                try await requireCurrent()
+            }
+            errno = 0
+            guard let entry = readdir(entries) else {
+                if errno != 0 { throw DAVFileFolderError.unsafeDirectory }
+                break
+            }
+            scanned += 1
+            let length = Int(entry.pointee.d_namlen)
+            guard let name = withUnsafeBytes(of: &entry.pointee.d_name, {
+                String(bytes: $0.prefix(length), encoding: .utf8)
+            }) else { throw DAVFileFolderError.unsafeDirectory }
+            if name == "." || name == ".." { continue }
+            // A replacement at the name, or this inode under another name
+            // (including a name outside the media filter), is still present.
+            guard Self.comparisonName(name) != expectedName else { throw DAVFileOriginalStageError.held }
+            var info = stat()
+            guard fstatat(directory, name, &info, AT_SYMLINK_NOFOLLOW) == 0 else { throw DAVFileFolderError.unsafeDirectory }
+            guard !witness.matches(info) else { throw DAVFileOriginalStageError.held }
+        }
+        try Task.checkCancellation()
+        try await requireCurrent()
+        try folder.validate()
+        var after = stat()
+        guard fstat(directory, &after) == 0,
+              before.st_mtimespec.tv_sec == after.st_mtimespec.tv_sec, before.st_mtimespec.tv_nsec == after.st_mtimespec.tv_nsec,
+              before.st_ctimespec.tv_sec == after.st_ctimespec.tv_sec, before.st_ctimespec.tv_nsec == after.st_ctimespec.tv_nsec else {
+            throw DAVFileFolderError.directoryChanged
+        }
     }
 
     private func requireNamedOriginal(_ original: DAVFileUploadOriginal, in directory: Int32) throws {
