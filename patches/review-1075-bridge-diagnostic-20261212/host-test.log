@@ -1,0 +1,13 @@
+Kotlin/JVM 1.9.0; OpenJDK 21.0.12.1. Local Git remote lookup failed: Could not resolve host: github.com.
+First attempt with regular JUnit failed before any test: /usr/share/java/junit4.jar unavailable.
+Actual fallback: compiled exact helper and mechanically adapted JUnit method bodies with Kotlin check assertions; java -jar:
+PASS nonDebugBuildNeverRecordsOrConsumesBudget
+PASS knownCommandAndStateAreTechnicalOnly
+PASS untrustedCommandsAndExceptionMessagesAreNeverCopied
+PASS parseAndWorkerFailureRemainDistinct
+PASS budgetIsBoundedPerInstance
+5/5 host test methods passed
+SHA256 c2f42d4d18b5bd960f440a23306ccc1359e899d75991e98ca1e4be13fdda3622 BridgeFailureDiagnostics.kt
+SHA256 2ce9e09e221bfe61b249c68124ad2ca7c531c2ed2515da8bb42bf9b96df41309 BridgeFailureDiagnosticsTest.kt
+SHA256 93402a37a26f384fece879600c04d1cb323bf930123d21abcad20c44e24414b0 HostHarness.kt
+No Android SDK/native Activity compile, no device run, no regular Gradle/JUnit run, no local git apply. Actual Git-generated diff checked forward and reverse against complete remote blobs; see verification.json.

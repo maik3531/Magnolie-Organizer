@@ -1,0 +1,30 @@
+{
+  "basis": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
+  "candidate": "9c0efa3892ceda1eaf9c15f549f4228c5d5de5fc",
+  "verification": [
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/BridgeFailureDiagnostics.kt",
+      "old": "0000000000000000000000000000000000000000",
+      "new": "2f4559a13aa1cfcbd266a6dbbc39b0c808637296",
+      "hunks": 1,
+      "forwardExact": true,
+      "reverseExact": true
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt",
+      "old": "587e8bd2864a39c7ec6f541ce3cd27a14308439a",
+      "new": "c9582e080978a2031e82f490627140a3c61d6881",
+      "hunks": 5,
+      "forwardExact": true,
+      "reverseExact": true
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/BridgeFailureDiagnosticsTest.kt",
+      "old": "0000000000000000000000000000000000000000",
+      "new": "95806bc892a54c5e0bc6e7533cd6e1db68732650",
+      "hunks": 1,
+      "forwardExact": true,
+      "reverseExact": true
+    }
+  ]
+}
