@@ -1,5 +1,37 @@
 # Aktueller Arbeitsstand
 
+## Linux – ein Komprimierungsversuch je Sicherungswartung (#392)
+
+Die beiden geprüften Patches aus `9fa38d495ec5cfb6edb1e780422483f114e6c3b9`
+sind unverändert in Produktquelle und reguläre Regressionstests übernommen.
+Auch ein fehlgeschlagener Komprimierungsversuch verbraucht das Budget des
+Wartungsdurchlaufs. Der nächste Durchlauf kann den nächsten Katalog bearbeiten;
+die bestehenden Aktivitäts-, Zeit- und Freigabeprüfungen bleiben wirksam.
+
+Der neue Test verwendet zwei echte geschützte Standard-/historische Kataloge
+und einen gezielt injizierten partiellen Kandidatenschreibfehler. Er prüft
+einen einzigen Versuch im ersten Durchlauf, den Erhalt beider Originale und
+ihre bytegleiche Wiederherstellung sowie die erfolgreiche XZ-Komprimierung
+und Wiederherstellung des anderen Katalogs im nächsten Durchlauf.
+
+Am 12.12.2026 bestanden auf Integrationscommit
+`27525e8ee3bd41e048d44fb79dc920888fd78806`, basierend auf
+`304641b138a326bf132756a2a06a7af5f801fc3d`, erneut **121 Tests in 406,92 Sekunden**.
+[Integrationslauf und Originalprotokoll](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49012141262/job/150753716696).
+Die beiden Dateistände sind vollständig bytegleich mit den angewandten
+Originalpatches; Syntaxprüfung, Diffcheck und Rücknahmeprüfung bestanden.
+Auch beide Jobs des
+[Release-Speicherschutzes](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49012141159)
+sind erfolgreich. Der ursprüngliche Rot/Grün-Nachweis bleibt im
+[Reviewlauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48971359405/job/150622709755)
+nachvollziehbar.
+
+Der Integrationsworkflow bleibt ausschließlich auf dem Prüfzweig. Windows
+[#952](https://github.com/maik3531/Magnolie-Organizer/pull/952), automatische
+Versionsablauf-/GC-Bereinigung und der Rückweg PC→Telefon sind getrennt offen.
+GTK-/installierte Paket-/Geräteabnahme und eine gemessene CPU-Ersparnis sind
+mit dieser Quellintegration nicht nachgewiesen.
+
 ## Notes – Druckersuche nach vorübergehendem Fehler erneut versuchen (#956)
 
 Notes versucht die mDNS-Auflösung nach einem vorübergehenden Fehler erneut.
