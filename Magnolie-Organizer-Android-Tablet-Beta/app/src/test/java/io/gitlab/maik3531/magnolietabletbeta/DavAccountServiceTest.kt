@@ -329,6 +329,66 @@ class DavAccountServiceTest {
         assertEquals(6, tls.server.requestCount)
     }
 
+    @Test fun downloadSelectionStagesOtherOriginalsAfterOneListedVersionDisappears() = DAVTest.TlsFixture().use { tls ->
+        val service = DavAccountService(AccountConfigurationMemory(), AccountCredentialMemory(), tls.transport())
+        val config = DavAccountConfiguration(DavAccountType.GENERIC_DAV, true, server = tls.uri("/account").toASCIIString(), user = "person")
+        val saved = service.save(service.status().revision!!, config, "fixture-secret")
+        val direction = DavOriginalsDirection.PHOTO_DOWNLOAD
+        val tree = "content://fixture.provider/tree/primary%3ACamera"
+        val path = "/account/Camera/"
+        val collection = row(path, "<d:resourcetype><d:collection/></d:resourcetype>")
+        fun offerListing(rows: String) {
+            tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(xml(rows).body.decodeToString()))
+        }
+        offerListing(collection)
+        val folder = service.captureOriginalsFolder(saved.revision!!, listOf("Camera"), DavCancellation())
+        val selected = service.saveOriginalsFolder(folder, direction, tree, false) { true }
+        val grant = selected.configuration!!.originals.getValue(direction)
+        var permission = true
+        expect("conflict") { service.downloadSelection(direction, "1".repeat(32)) { true } }
+        val selection = service.downloadSelection(direction, grant.id) { it.tree == tree && permission }
+        permission = false
+        expect("file_tree_permission_missing") { selection.list(DavCancellation()) }
+        permission = true
+        assertEquals(1, tls.server.requestCount)
+
+        offerListing(collection + row(path + "a-gone.jpg", "<d:resourcetype/>") +
+            row(path + "b-K%C3%B6ln.jpg", "<d:resourcetype/>") + row(path + "not-a-photo.mp4", "<d:resourcetype/>"))
+        val token = DavCancellation()
+        val candidates = selection.list(token)
+        assertEquals(listOf("a-gone.jpg", "b-Köln.jpg"), candidates.map { it.name })
+        assertNotEquals(candidates[0].source.stageId, candidates[1].source.stageId)
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(404))
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Length", 5).setHeader("ETag", "\"saved\""))
+        tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setBody("abcde").setHeader("ETag", "\"saved\""))
+        val directory = Files.createTempDirectory("tablet-download-pass-").toFile()
+        try {
+            val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+            val stage = DavOriginalDownloadStage(directory, { key })
+            assertEquals(DavDownloadPassResult(1, 0, 1),
+                runDavDownloadPass(candidates, selection.requireCurrent) { candidate ->
+                    val receipt = stage.prepare(candidate.source, token)
+                    assertEquals(5L, receipt.size)
+                    assertEquals("36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c", receipt.sha256)
+                    DavDownloadTargetState.ABSENT
+                })
+            assertEquals(5, tls.server.requestCount)
+            assertEquals(listOf("0", "1", null, null, null), List(5) {
+                val request = tls.server.takeRequest(1, TimeUnit.SECONDS)!!
+                if (it >= 2) {
+                    val expected = if (it == 2) "a-gone.jpg" else "b-K%C3%B6ln.jpg"
+                    assertEquals(path + expected, request.path)
+                    assertEquals(if (it == 4) "GET" else "HEAD", request.method)
+                    if (it == 4) assertEquals("\"saved\"", request.getHeader("If-Match"))
+                }
+                request.getHeader("Depth")
+            })
+            service.revokeOriginalsFolder(selected.revision!!, direction)
+            expect("conflict") { candidates.last().source.head(token) }
+            assertEquals(5, tls.server.requestCount)
+        } finally { directory.deleteRecursively() }
+    }
+
     @Test fun nextcloudOriginalUploadUsesTheSavedTypedSelectionAndRetiresOnRevocation() = DAVTest.TlsFixture().use { tls ->
         val service = DavAccountService(AccountConfigurationMemory(), AccountCredentialMemory(), tls.transport())
         val config = DavAccountConfiguration(DavAccountType.NEXTCLOUD, true, server = tls.uri("/account").toASCIIString(), user = "person")

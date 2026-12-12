@@ -421,13 +421,36 @@ class DavAccountService(
         hasPermission: (DavOriginalsFolderGrant) -> Boolean,
     ): DavOriginalDownload {
         if (direction.requiredRights and TREE_WRITE == 0) throw DavAccountException("invalid_originals_grant")
-        val access = originalsAccess(direction, name, hasPermission)
-        val member = checkedClient(access.snapshot, access.requireCurrent)
-            .listOriginals(access.grant.remote, direction, cancellation)
-            .singleOrNull { it.name == name } ?: throw DavAccountException("dav_original_missing")
-        cancellation.check()
-        access.requireCurrent()
-        return access.client.originalsDownload(member.href, access.streaming, access.grant.id, access.requireCurrent)
+        if (!direction.acceptsOriginal(name)) throw DavAccountException("dav_original_type")
+        DavClient.encodedFileFolder(listOf(name))
+        return downloadSelection(direction, hasPermission = hasPermission).list(cancellation)
+            .singleOrNull { it.name == name }?.source ?: throw DavAccountException("dav_original_missing")
+    }
+
+    internal class DownloadCandidate(val name: String, val source: DavOriginalDownload)
+
+    internal class DownloadSelection(
+        val grant: DavOriginalsFolderGrant,
+        val requireCurrent: () -> Unit,
+        val list: (DavCancellation) -> List<DownloadCandidate>,
+    )
+
+    internal fun downloadSelection(direction: DavOriginalsDirection, expectedGrantId: String? = null,
+                                   hasPermission: (DavOriginalsFolderGrant) -> Boolean): DownloadSelection {
+        if (direction.requiredRights and TREE_WRITE == 0) throw DavAccountException("invalid_originals_grant")
+        val access = originalsAccess(direction, null, hasPermission, expectedGrantId)
+        return DownloadSelection(access.grant, access.requireCurrent) { cancellation ->
+            cancellation.check()
+            access.requireCurrent()
+            val members = checkedClient(access.snapshot, access.requireCurrent)
+                .listOriginals(access.grant.remote, direction, cancellation)
+            cancellation.check()
+            access.requireCurrent()
+            members.map { member ->
+                DownloadCandidate(member.name, access.client.originalsDownload(
+                    member.href, access.streaming, access.grant.id, access.requireCurrent))
+            }
+        }
     }
 
     internal class GenericUploadFolder(

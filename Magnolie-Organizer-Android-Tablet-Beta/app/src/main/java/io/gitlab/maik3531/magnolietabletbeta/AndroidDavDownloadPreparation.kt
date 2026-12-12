@@ -8,11 +8,67 @@ import java.security.KeyStore
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 
+internal data class DavDownloadPassResult(val prepared: Int, val matched: Int, val held: Int)
+
+internal fun runDavDownloadPass(candidates: List<DavAccountService.DownloadCandidate>, requireCurrent: () -> Unit,
+                                prepare: (DavAccountService.DownloadCandidate) -> DavDownloadTargetState): DavDownloadPassResult {
+    var prepared = 0
+    var matched = 0
+    var held = 0
+    for (candidate in candidates) {
+        requireCurrent()
+        val target = try {
+            prepare(candidate)
+        } catch (error: DavAccountException) {
+            if (error.code != "dav_original_target_unavailable") throw error
+            DavDownloadTargetState.CONFLICT
+        } catch (error: DavException) {
+            val changed = error.code in setOf("dav_original_changed", "dav_original_size_changed",
+                "dav_original_stage_held", "dav_original_stage_busy")
+            val rejected = error.code in setOf("dav_original_head_rejected", "dav_original_range_changed") &&
+                error.status in setOf(404, 412)
+            if (!changed && !rejected) throw error
+            DavDownloadTargetState.CONFLICT
+        }
+        when (target) {
+            DavDownloadTargetState.ABSENT -> prepared++
+            DavDownloadTargetState.MATCHED -> matched++
+            DavDownloadTargetState.CONFLICT -> held++
+        }
+    }
+    requireCurrent()
+    return DavDownloadPassResult(prepared, matched, held)
+}
+
 /** Bridges a current, selected native direction to private encrypted staging.
  * No provider file is created by this operation. Call on the background worker. */
 internal object AndroidDavDownloadPreparation {
     class Prepared internal constructor(val folder: AndroidDavOriginalsTrees.DirectoryWitness,
         val receipt: DavOriginalDownloadStage.Verified, val target: DavDownloadTargetState)
+
+    fun runOnce(context: Context, direction: DavOriginalsDirection, grantId: String,
+                cancellation: DavCancellation): DavDownloadPassResult {
+        cancellation.check()
+        val trees = AndroidDavOriginalsTrees(context.contentResolver)
+        val selection = AndroidDavAccounts.service(context).downloadSelection(direction, grantId) { grant ->
+            trees.hasPermission(direction, grant)
+        }
+        val grant = selection.grant
+        val folder = trees.directoryWitness(direction, grant, cancellation)
+        fun requireCurrent() {
+            cancellation.check()
+            selection.requireCurrent()
+            if (trees.directoryWitness(direction, grant, cancellation) != folder)
+                throw DavAccountException("file_tree_permission_missing")
+            selection.requireCurrent()
+        }
+        requireCurrent()
+        val candidates = selection.list(cancellation)
+        val documents = AndroidDavOriginalsDocuments(context.contentResolver)
+        return runDavDownloadPass(candidates, ::requireCurrent) { candidate ->
+            prepareOriginal(context, documents, folder, candidate.name, candidate.source, cancellation).target
+        }
+    }
 
     fun prepare(context: Context, direction: DavOriginalsDirection, name: String, cancellation: DavCancellation): Prepared {
         val trees = AndroidDavOriginalsTrees(context.contentResolver)
@@ -23,12 +79,19 @@ internal object AndroidDavDownloadPreparation {
         }
         val grant = requireNotNull(selection)
         val witness = trees.directoryWitness(direction, grant, cancellation)
-        val receipt = stage(context).prepare(source, cancellation)
-        val target = AndroidDavOriginalsDocuments(context.contentResolver)
-            .inspect(witness, name, receipt, cancellation, source::checkCurrent)
+        val prepared = prepareOriginal(context, AndroidDavOriginalsDocuments(context.contentResolver),
+            witness, name, source, cancellation)
         if (trees.directoryWitness(direction, grant, cancellation) != witness)
             throw DavAccountException("file_tree_permission_missing")
         source.checkCurrent()
+        return prepared
+    }
+
+    private fun prepareOriginal(context: Context, documents: AndroidDavOriginalsDocuments,
+                                witness: AndroidDavOriginalsTrees.DirectoryWitness, name: String,
+                                source: DavOriginalDownload, cancellation: DavCancellation): Prepared {
+        val receipt = stage(context).prepare(source, cancellation)
+        val target = documents.inspect(witness, name, receipt, cancellation, source::checkCurrent)
         return Prepared(witness, receipt, target)
     }
 
