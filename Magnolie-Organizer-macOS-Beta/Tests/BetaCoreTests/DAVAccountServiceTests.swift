@@ -2319,7 +2319,8 @@ final class DAVAccountServiceTests: XCTestCase {
         let ticket = try service.captureBookSession()
         let account = await service.status()
         let revision = try XCTUnwrap(account.revision)
-        let picker = AccountFolderPicker(try localFolderFixture())
+        let destination = try localFolderFixture()
+        let picker = AccountFolderPicker(destination)
         let selection = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
             expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
         let editor = try XCTUnwrap(selection?.revision)
@@ -2329,7 +2330,9 @@ final class DAVAccountServiceTests: XCTestCase {
         let original = try XCTUnwrap(originals.first)
         XCTAssertNil(original.strongETag)
         let profile = try localFolderFixture()
-        let id = UUID()
+        let lookup = try await service.lookupFileDownloadStage(original, direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys)
+        let id = lookup.id
         let directory = profile.appendingPathComponent("DAVOriginal-\(id.uuidString)")
         let oldBlock = directory.appendingPathComponent("block-0.enc")
         let full = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(bytes.count), "ETag": tag])
@@ -2359,6 +2362,30 @@ final class DAVAccountServiceTests: XCTestCase {
             })
             XCTFail("Complete stage was reset")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        func runJob(_ first: Data) async throws -> DAVFileDownloadJobResult {
+            try await service.runFileDownloadOriginal(original, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys,
+                stream: ScriptedDAVOriginalStream(response: full, blocks: [first, tail]) { request in
+                    XCTAssertEqual(request.httpMethod, "GET")
+                    XCTAssertEqual(request.url, original.href)
+                    XCTAssertNil(request.value(forHTTPHeaderField: "Range"))
+                    XCTAssertNil(request.value(forHTTPHeaderField: "If-Match"))
+                })
+        }
+        do {
+            _ = try await runJob(old)
+            XCTFail("Changed unversioned bytes admitted a stale stage for publication")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), [])
+        let published = try await runJob(fresh)
+        XCTAssertEqual(published, .published)
+        let final = destination.appendingPathComponent(original.name)
+        XCTAssertEqual(try Data(contentsOf: final), bytes)
+        do {
+            _ = try await runJob(old)
+            XCTFail("Changed unversioned bytes were reported as already published")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+        XCTAssertEqual(try Data(contentsOf: final), bytes)
         let requests = await transport.requestCount()
         XCTAssertEqual(requests, 2, "Only the collection verification and listing use the metadata transport")
         let scope = try DAVFileOriginalStageScope(profile: configuration.revisionNamespace, grant: grant, direction: .photoDownload, original: original)

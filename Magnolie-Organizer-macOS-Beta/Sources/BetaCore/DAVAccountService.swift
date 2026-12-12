@@ -526,10 +526,18 @@ public actor DAVAccountService {
         if lookup.reserved {
             let profile = configurationStore.revisionNamespace
             state = try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
-                bookSession: bookSession, folders: folders) { _, folder, _ in
+                bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
                 let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
                 let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
-                return try stage.downloadJobState()
+                let state = try stage.downloadJobState()
+                if original.strongETag == nil, state == .verified || state == .targetPrepared {
+                    // A matching URI and length do not identify unversioned bytes.
+                    let verified = try await stage.verifiedOriginal(requireCurrent: requireCurrent)
+                    let current = try await client.readFileDownloadOriginal(original, under: folder.remote, direction: direction,
+                        stream: stream, requireCurrent: requireCurrent, receive: { _ in })
+                    guard current == verified else { throw DAVFileOriginalStageError.digestMismatch }
+                }
+                return state
             }
         } else {
             state = nil
