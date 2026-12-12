@@ -794,6 +794,25 @@
   window.Tablet = {
     alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText,
     aboutLimits() { return beta(1); },
+    openBookDetail(render) {
+      if (!document.body.classList.contains('tablet-portrait')) {
+        render();
+        return;
+      }
+      const pages = document.getElementById('seiten');
+      const overview = document.getElementById('inhalt-links');
+      const scrollTop = overview.scrollTop;
+      render();
+      overview.scrollTop = scrollTop;
+      const detail = document.getElementById('seite-rechts');
+      pages.scrollBy({left: detail.getBoundingClientRect().left - pages.getBoundingClientRect().left,
+        behavior:'instant'});
+      const heading = detail.querySelector('#kopf-rechts h2');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+      }
+    },
     renderContactAddressChoice(section, sender, choices) {
       if (!choices.length) return;
       const row = document.createElement('label');
@@ -1088,7 +1107,8 @@
     pages.setAttribute('role', 'region');
     refreshBookLayout = bindBookLayout(tabs, pages);
     pages.addEventListener('keydown', event => {
-      if (event.target !== pages || !document.body.classList.contains('tablet-portrait') ||
+      if ((event.target !== pages && !event.target.matches('#kopf-rechts h2')) ||
+          !document.body.classList.contains('tablet-portrait') ||
           !['ArrowLeft','ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       pages.scrollBy(event.key === 'ArrowRight' ? pages.clientWidth : -pages.clientWidth, 0);

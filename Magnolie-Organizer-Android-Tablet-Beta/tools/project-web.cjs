@@ -178,6 +178,16 @@ regionalSource = regionalSource.replace(mapOptions, `/*TABLET_SETTINGS_MAP_OPTIO
   .replace(mapAction, `/*TABLET_SETTINGS_MAP_ACTION_BEGIN*/      const map = bildknopf("karte", _("Map"), () => zeigeKarte(k, true),
         _("Show this address on the map"));
       map.classList.add("tablet-map-action"); wege.append(map);/*TABLET_SETTINGS_MAP_ACTION_END*/`);
+const bookDetails = {
+  CONTACT_DETAIL: '          z.auswahlId = k.id;\n          z.modus = "ansehen";\n          zeichneAlles();',
+  NOTE_DETAIL: 'const auswaehlen = () => { z.auswahlId = n.id; zeichneAlles(); };',
+  TASK_DETAIL: 'const bearbeiten = () => navigiereMitGuard(() => { z.bearbeiteId = a.id; zeichneAlles(); });'
+};
+for (const [key, anchor] of Object.entries(bookDetails)) {
+  if (regionalSource.split(anchor).length !== 2) throw Error(`Canonical ${key} selection changed`);
+  const action = anchor.replace('zeichneAlles();', 'window.Tablet.openBookDetail(zeichneAlles);');
+  regionalSource = regionalSource.replace(anchor, `/*TABLET_SETTINGS_${key}_BEGIN*/${action}/*TABLET_SETTINGS_${key}_END*/`);
+}
 const addressPicker = '    ab.append(holReihe);';
 const letterStart = '    const briefHak = document.createElement("input");';
 const letterEnd = '    const karteHak = document.createElement("input");';
