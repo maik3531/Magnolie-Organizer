@@ -40133,8 +40133,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       inputSchema: { type: "object", properties: { operation_id: { type: "string", pattern: "^[a-f0-9]{48}$" } }, required: ["operation_id"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, call: async (args, signal) => {
         const job = mcpKdePaarungsLauf(owner, args.operation_id);
         if (job.phase === "pending") {
-          const state = mcpKdeVerbindungStatus(await mcpNativeAufruf("kde_mcp", { request: { action: "read" } }, "kdeMcpErgebnis", signal));
-          mcpKdePaarungsLauf(owner, args.operation_id); job.state = state;
+          const value = await mcpNativeAufruf("kde_mcp", { request: { action: "read" } }, "kdeMcpErgebnis", signal);
+          mcpKdePaarungsLauf(owner, args.operation_id);
+          // A concurrent poll may already have recorded the terminal observation.
+          if (job.phase !== "pending") return mcpKdePaarungsLaufWert(job);
+          const state = mcpKdeVerbindungStatus(value); job.state = state;
           const pending = state.pending.find(item => item.id === job.target && item.attempt_id === job.attempt && item.fingerprint === job.fingerprint);
           if (!pending) {
             if (state.peers.some(peer => peer.id === job.target && peer.paired && peer.fingerprint === job.fingerprint)) job.phase = "paired";

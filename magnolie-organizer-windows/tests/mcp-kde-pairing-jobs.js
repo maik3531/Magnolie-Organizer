@@ -7,7 +7,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed out"); process.exit(1); }, 15000);
 (async () => {
   for (const web of harness.exports.roots) {
-    for (const mode of ["close", "timeout", "unsupported", "false_persistence"]) {
+    for (const mode of ["close", "timeout", "unsupported", "false_persistence", "race_paired_failed", "race_paired_pending", "race_failed_paired", "race_wrong_pin", "race_paired_invalid", "race_pending_paired"]) {
       const b = await harness.exports.boot(web, {});
       try {
         if (b.saves().length) b.ack(); await tick();
@@ -17,11 +17,13 @@ const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed ou
           error_present: false, capabilities: { refresh: true, pairing: true, remove: true, receive_preferences: false }, peers: [], candidates: [],
           pending: [{ id: "owned-candidate", name: "Owned candidate", fingerprint: hash, attempt_id: "owned-attempt", code: "12345678", expires_ms: 1900000000000, local_confirmed: false, remote_confirmed: false }] };
         let sequence = 0, held;
+        const reads = [];
         const post = b.w.webkit.messageHandlers.regression.postMessage;
         b.w.webkit.messageHandlers.regression.postMessage = text => {
           post(text); const message = JSON.parse(text);
           if (message.cmd !== "kde_mcp") return;
           held = message;
+          if (message.request.action === "read") reads.push(message);
           if (mode === "unsupported") b.w.App.kdeMcpErgebnis({ requestId: message.requestId, ok: false, code: "unsupported_feature" });
           if (mode === "false_persistence") b.w.App.kdeMcpErgebnis({ requestId: message.requestId, ok: true, status: state, action: message.request.action, localVerified: true, persisted: true, pairedVerified: false, deliveryConfirmed: false });
         };
@@ -38,7 +40,34 @@ const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed ou
         const job = ok(await call("organizer_kde_pairing_begin", { action: "begin", expected_revision: hash, candidate_id: "owned-candidate", source_token: hash }));
         await tick(); assert.ok(held, "Begin did not dispatch the actual native request");
         if (mode === "timeout") for (const timer of b.timers.filter(timer => timer.delay === 25000)) timer.fn();
-        if (mode === "close") {
+        if (mode.startsWith("race_")) {
+          const reply = (message, snapshot) => b.w.App.kdeMcpErgebnis({ requestId: message.requestId, ok: true, status: snapshot, action: message.request.action, localVerified: true, persisted: false, pairedVerified: false, deliveryConfirmed: false });
+          const start = held; reply(start, state); await tick();
+          const paired = { ...state, pending: [], peers: [{ id: "owned-candidate", name: "Owned candidate", fingerprint: hash, paired: true, reachable: true, type: "phone" }] };
+          const failed = { ...state, pending: [] };
+          const pending = { ...state, pending: state.pending.map(item => ({ ...item, local_confirmed: true })) };
+          const wrongPin = { ...paired, peers: paired.peers.map(peer => ({ ...peer, fingerprint: "b".repeat(64) })) };
+          const snapshots = ({
+            race_paired_failed: [paired, failed, "paired"], race_paired_pending: [paired, pending, "paired"],
+            race_failed_paired: [failed, paired, "failed"], race_wrong_pin: [wrongPin, paired, "failed"],
+            race_paired_invalid: [paired, {}, "paired"], race_pending_paired: [pending, paired, "pending"]
+          })[mode];
+          const args = { operation_id: job.operation_id };
+          const older = call("organizer_kde_pairing_status", args);
+          await tick();
+          const newer = call("organizer_kde_pairing_status", args);
+          await tick(); assert.equal(reads.length, 2, "Two actual pending status reads required");
+          reply(reads[1], snapshots[0]); const first = ok(await newer);
+          assert.equal(first.phase, snapshots[2]);
+          reply(reads[0], snapshots[1]); const second = ok(await older);
+          if (first.phase === "pending") {
+            assert.equal(second.phase, "paired"); assert.equal(second.paired_verified, true);
+          } else {
+            assert.equal(JSON.stringify(second), JSON.stringify(first), "Late response must not replace terminal phase, error or state");
+            const final = ok(await call("organizer_kde_pairing_status", args));
+            assert.equal(JSON.stringify(final), JSON.stringify(first)); assert.equal(reads.length, 2);
+          }
+        } else if (mode === "close") {
           const toast = b.w.document.querySelector("#zettel").textContent;
           b.w.App.mcpClose(owner); await tick();
           b.w.App.kdeMcpErgebnis({ requestId: held.requestId, ok: true, status: state, action: held.request.action, localVerified: true, persisted: false, pairedVerified: false, deliveryConfirmed: false });
