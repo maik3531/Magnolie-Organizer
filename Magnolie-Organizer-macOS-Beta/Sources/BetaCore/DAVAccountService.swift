@@ -476,6 +476,16 @@ public actor DAVAccountService {
                 stage = opened
                 return opened
             }
+            if stage == nil, DAVFileOriginalStage.isStableDownloadID(stageID) {
+                _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+                guard original.strongETag == nil || DAVClient.strongFileTag(original.strongETag) != nil else {
+                    throw DAVError.missingETag
+                }
+                try await requireCurrent()
+                // Reserve the empty stage before GET. Only the admitted response
+                // can feed its body into the existing writer.
+                _ = try openStage()
+            }
             let receipt = try await client.readFileDownloadOriginal(original, under: folder.remote, direction: direction,
                 stream: stream, requireCurrent: requireCurrent) { data in
                 try openStage().append(data)

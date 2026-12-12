@@ -966,6 +966,14 @@ final class DAVAccountServiceTests: XCTestCase {
         let different = try await lookup(differentVersion)
         XCTAssertNotEqual(different.id, id)
         XCTAssertFalse(different.reserved)
+        do {
+            _ = try await service.stageFileDownloadOriginal(differentVersion, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: different.id,
+                keys: keys, stream: ScriptedDAVOriginalStream(response: exactHead, blocks: [whole]))
+            XCTFail("An invalid response entered a newly reserved stage")
+        } catch { XCTAssertEqual(error as? DAVError, .invalidResponse) }
+        let emptyStage = profile.appendingPathComponent("DAVOriginal-" + different.id.uuidString)
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: emptyStage.path)), Set(["head.enc", "stage.lock"]))
 
         func resume(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalRead {
             try await service.continueFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,

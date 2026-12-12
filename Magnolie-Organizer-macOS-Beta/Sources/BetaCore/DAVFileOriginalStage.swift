@@ -233,6 +233,10 @@ internal final class DAVFileOriginalStage {
         }
     }
 
+    static func isStableDownloadID(_ id: UUID) -> Bool {
+        id.uuid.6 >> 4 == 8
+    }
+
     private static func downloadStageID(profilePath: String, scope: DAVFileOriginalStageScope) -> UUID {
         let name = OpaqueUTF8Identity(parts: ["Magnolie-DAV-download-stage-id-v1", profilePath]).bytes + scope.identity
         var bytes = Array(SHA256.hash(data: name).prefix(16))
@@ -273,7 +277,7 @@ internal final class DAVFileOriginalStage {
 
         let stageIdentity = Self.stageIdentity(purpose: scope.purpose, profilePath: profilePath, id: id)
         let namespace = Self.hex(SHA256.hash(data: stageIdentity))
-        let stableDownload = scope.purpose == .download && id.uuid.6 >> 4 == 8
+        let stableDownload = scope.purpose == .download && Self.isStableDownloadID(id)
         if stableDownload {
             guard id == Self.downloadStageID(profilePath: profilePath, scope: scope) else { throw DAVFileOriginalStageError.held }
         }
