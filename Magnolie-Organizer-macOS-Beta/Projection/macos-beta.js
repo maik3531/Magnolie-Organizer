@@ -418,6 +418,9 @@
         window.MacBetaSystemAccounts?.reset();
         window.App.init(payload);
         ready = payload.gesperrt !== true;
+        if (ready && !payload.ladeFehler && typeof payload.davFileBookPresentation === "string") {
+          return payload.davFileBookPresentation;
+        }
       } else {
         if (method === "davOriginaleErgebnis") return receiveFileFolder(payload);
         if (method === "sicherungAusgewaehlt" && payload.abgebrochen) return;

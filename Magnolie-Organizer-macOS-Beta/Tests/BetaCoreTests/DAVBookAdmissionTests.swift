@@ -52,12 +52,15 @@ final class DAVBookAdmissionTests: XCTestCase {
         let store = try AtomicStore(directory: directory)
         let service = DAVAccountService(configuration: try DAVAccountFileStore(directory: directory))
         let legacy = try Document.encode(["termine": [], "aufgaben": [], "kontakte": [], "notizen": []])
+        let presentation = UUID()
         _ = try store.load()
-        XCTAssertThrowsError(try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, authenticatedOrigin: nil))
+        XCTAssertThrowsError(try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, encryption: nil,
+            presentationID: presentation))
         XCTAssertThrowsError(try service.captureFileBookSession())
 
         try store.commit(legacy)
-        let stale = try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, authenticatedOrigin: nil)
+        let stale = try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, encryption: nil,
+            presentationID: presentation)
         XCTAssertThrowsError(try service.completeInitialFileBook(stale, presentationID: UUID())) {
             XCTAssertEqual($0 as? DAVAccountLeaseError, .bindingChanged)
         }
@@ -67,9 +70,11 @@ final class DAVBookAdmissionTests: XCTestCase {
         XCTAssertThrowsError(try service.completeInitialFileBook(stale, presentationID: stale.presentationID)) {
             XCTAssertEqual($0 as? DAVAccountLeaseError, .bindingChanged)
         }
-        XCTAssertThrowsError(try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, authenticatedOrigin: nil))
+        XCTAssertThrowsError(try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: legacy, encryption: nil,
+            presentationID: presentation))
         let unlocked = try NativeBookRestore.unlockActual(store: store, password: "fixture-password")
-        let presented = try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: unlocked.plain, authenticatedOrigin: unlocked)
+        let presented = try NativeBookRestore.prepareInitialFileBook(store: store, loadedPlain: unlocked.plain,
+            encryption: unlocked.encryption, presentationID: UUID())
         try service.completeInitialFileBook(presented, presentationID: presented.presentationID)
         let ticket = try service.captureFileBookSession()
         let account = await service.status()

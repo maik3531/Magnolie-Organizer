@@ -27,23 +27,21 @@ public enum NativeBookRestore {
         public let presentationID: UUID
         fileprivate let store: AtomicStore
         fileprivate let bytes: Data
-        fileprivate init(store: AtomicStore, bytes: Data) {
-            presentationID = UUID()
+        fileprivate init(store: AtomicStore, bytes: Data, presentationID: UUID) {
+            self.presentationID = presentationID
             self.store = store
             self.bytes = bytes
         }
     }
-    @MainActor public static func prepareInitialFileBook(store: AtomicStore, loadedPlain: String,
-                                             authenticatedOrigin: AuthenticatedOrigin?) throws -> InitialFileBook {
+    @MainActor public static func prepareInitialFileBook(store: AtomicStore, loadedPlain: String, encryption: Encryption?,
+                                                        presentationID: UUID) throws -> InitialFileBook {
         _ = try Document.plain(loadedPlain)
-        guard let bytes = try store.restoreSnapshotBytes() else { throw DAVAccountLeaseError.bindingChanged }
-        if let origin = authenticatedOrigin {
-            guard origin.owner === store, origin.ciphertext == bytes,
-                  Data(origin.plain.utf8) == Data(loadedPlain.utf8) else { throw DAVAccountLeaseError.bindingChanged }
-        } else {
-            guard bytes == Data(loadedPlain.utf8) else { throw DAVAccountLeaseError.bindingChanged }
+        guard let bytes = try store.restoreSnapshotBytes(), let saved = String(data: bytes, encoding: .utf8) else {
+            throw DAVAccountLeaseError.bindingChanged
         }
-        return InitialFileBook(store: store, bytes: bytes)
+        let actual = try encryption?.openSnapshot(saved) ?? saved
+        guard Data(actual.utf8) == Data(loadedPlain.utf8) else { throw DAVAccountLeaseError.bindingChanged }
+        return InitialFileBook(store: store, bytes: bytes, presentationID: presentationID)
     }
     internal static func verifyInitialFileBook(_ book: InitialFileBook, presentationID: UUID, directory: URL) throws {
         guard presentationID == book.presentationID,

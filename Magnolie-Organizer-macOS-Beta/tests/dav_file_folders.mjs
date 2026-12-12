@@ -10,8 +10,10 @@ try {
   const revokedEditor = "22443311-1122-3344-5566-AABBCCDDEEFF";
   const account = { kontoArt: "nextcloud", davAktiv: true, briefkastenAktiv: false, url: "https://cloud.example.test",
     benutzer: "fixture-user", kennwortVorhanden: true, revision, zustand: "bereit", fehler: "", fehlerCode: "none" };
-  w.MacBeta.receive("init", { daten: { einstellungen: { allgemein: { handbuchHinweisGezeigt: true } } },
-    neu: false, regional: { language: "en", timeZone: "UTC" } });
+  const presentation = "DB151BBB-CFE3-479F-9DF7-49394FE6D198";
+  assert.equal(w.MacBeta.receive("init", { gesperrt: true, davFileBookPresentation: presentation }), undefined);
+  assert.equal(w.MacBeta.receive("init", { daten: { einstellungen: { allgemein: { handbuchHinweisGezeigt: true } } },
+    neu: false, regional: { language: "en", timeZone: "UTC" }, davFileBookPresentation: presentation }), presentation);
   t.oeffneEinstellungen();
   w.document.getElementById("einst-tab-sync").click();
   const before = JSON.stringify(t.daten());
