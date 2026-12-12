@@ -187,6 +187,12 @@ Kennung bleibt beim Wiederöffnen erhalten; eine weitere Änderung wartet.
 Der Vorgängerbeleg bleibt unverändert. Ohne passenden Beleg entsteht kein
 zweiter Zwischenstand. Alle 113 Intel-XCTest-Fälle sind bestanden.
 
+Der [PUT der ausstehenden Version](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48936948930/job/150512449414)
+prüft vor dem Senden den quittierten ETag und die Länge des Vorgängers
+am Endnamen. Bei einem fremden ETag startet kein PUT. Bei verlorener
+Antwort wird nur die exakt reservierte private `.part` rückgelesen.
+Alle 114 Intel-XCTest-Fälle sind bestanden. Der Update-MOVE folgt separat.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
