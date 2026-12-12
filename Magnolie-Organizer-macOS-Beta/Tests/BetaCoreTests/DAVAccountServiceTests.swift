@@ -98,6 +98,33 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertNoThrow(try Request(Document.encode(["cmd": "baum_dav_pruefen", "expectedRevision": revision, "requestId": "fixture-request"])))
     }
 
+    func testNativeFileFolderBridgeAcceptsOnlyScopedSelectionOrRevocation() throws {
+        let revision = String(repeating: "a", count: 64)
+        var select: [String: Any] = ["cmd": "dav_originale_freigabe", "requestId": "fixture", "expectedRevision": revision,
+            "expectedFolderRevision": NSNull(), "lane": "photo_download", "action": "select", "remote": ["Bilder", "2026"]]
+        XCTAssertNoThrow(try Request(Document.encode(select)))
+        for field in ["path", "endpoint", "password", "delete"] {
+            var invalid = select
+            invalid[field] = "fixture"
+            XCTAssertThrowsError(try Request(Document.encode(invalid)), field)
+        }
+        let invalidFolders: [[Any]] = [[".."], ["a/b"], [true], ["https://cloud.example/files"]]
+        for invalid in invalidFolders {
+            select["remote"] = invalid
+            XCTAssertThrowsError(try Request(Document.encode(select)))
+        }
+        select["remote"] = [String]()
+        XCTAssertNoThrow(try Request(Document.encode(select)))
+        select["action"] = "revoke"
+        XCTAssertThrowsError(try Request(Document.encode(select)))
+        select.removeValue(forKey: "remote")
+        XCTAssertThrowsError(try Request(Document.encode(select)))
+        select["expectedFolderRevision"] = UUID().uuidString
+        XCTAssertNoThrow(try Request(Document.encode(select)))
+        select["lane"] = "photos"
+        XCTAssertThrowsError(try Request(Document.encode(select)))
+    }
+
     private func configuration(server: String = "https://cloud.example/nextcloud", user: String = "person", active: Bool = true) throws -> DAVAccountConfiguration {
         try DAVAccountConfiguration(davAktiv: active, server: server, benutzer: user)
     }
@@ -548,6 +575,44 @@ final class DAVAccountServiceTests: XCTestCase {
         let (result, data) = operations.copy(readback)
         XCTAssertEqual(result, errSecSuccess)
         XCTAssertEqual(data, kept)
+    }
+
+    func testNativeFileFolderRevokedDuringServerProofNeverOpensPicker() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let reply = accountXML(accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+        let transport = AccountScriptTransport([reply, reply])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let picker = AccountFolderPicker(try localFolderFixture())
+        let selected = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(selected?.revision)
+        await transport.beforeReply(2) {
+            _ = try await service.revokeFileFolder(.photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+                bookSession: ticket, folders: folders)
+        }
+        do {
+            _ = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, select: { await picker.select() })
+            XCTFail("An expired editor opened a second picker")
+        } catch {
+            XCTAssertEqual(error as? DAVFileFolderGrantError, .staleEditor)
+        }
+        let calls = await picker.calls
+        let statuses = try await service.fileFolderStatuses(expectedRevision: revision, bookSession: ticket, folders: folders)
+        XCTAssertEqual(calls, 1)
+        XCTAssertEqual(statuses.count, 4)
+        XCTAssertEqual(statuses[.photoUpload]?.configured, false)
+        XCTAssertNotEqual(statuses[.photoUpload]?.revision, editor)
     }
 
     func testCanonicalConfigurationAndLegacyShapesRejectSecretsAndWrongTypes() throws {

@@ -358,23 +358,28 @@ public final class DAVClient {
         try await verifyFileCollection([])
     }
 
-    func verifyFileCollection(_ components: [String]) async throws {
-        let segment = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+    private static let filePathSegment = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+    static func encodedFileFolder(_ components: [String]) throws -> String {
         guard components.count <= 32 else { throw DAVError.resourceScopeRejected }
         let suffix = try components.map { component -> String in
             guard !component.isEmpty, component != ".", component != "..", component.utf8.count <= 4096,
                   !component.contains("/"), !component.contains("\\"),
                   !component.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }),
-                  let encoded = component.addingPercentEncoding(withAllowedCharacters: segment) else {
+                   let encoded = component.addingPercentEncoding(withAllowedCharacters: filePathSegment) else {
                 throw DAVError.resourceScopeRejected
             }
             return encoded + "/"
         }.joined()
         guard suffix.utf8.count <= 4096 else { throw DAVError.resourceScopeRejected }
+        return suffix
+    }
+
+    func verifyFileCollection(_ components: [String]) async throws {
+        let suffix = try Self.encodedFileFolder(components)
         let rootPath: String
         if accountType == .nextcloud {
             guard username != ".", username != "..", !username.contains("/"), !username.contains("\\"),
-                  let user = username.addingPercentEncoding(withAllowedCharacters: segment) else {
+                  let user = username.addingPercentEncoding(withAllowedCharacters: Self.filePathSegment) else {
                 throw DAVError.invalidConfiguration
             }
             rootPath = "/remote.php/dav/files/\(user)/"
