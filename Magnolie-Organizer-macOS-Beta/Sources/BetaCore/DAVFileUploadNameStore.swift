@@ -29,7 +29,8 @@ internal final class DAVFileUploadNameStore {
         self.service = service
     }
 
-    func reserve(profile: String, directory: URL, selection: DAVFileUploadSelection, original: DAVFileUploadOriginal) throws -> Reservation {
+    func reservation(profile: String, directory: URL, selection: DAVFileUploadSelection, original: DAVFileUploadOriginal,
+                     allowCreate: Bool) throws -> Reservation {
         guard !profile.isEmpty, directory.isFileURL, selection.authority.direction.isUpload else {
             throw DAVError.resourceScopeRejected
         }
@@ -60,6 +61,7 @@ internal final class DAVFileUploadNameStore {
             return record
         }
         if let record = try read() { return Reservation(id: record.stage, newlyReserved: false) }
+        guard allowCreate else { throw DAVFileOriginalStageError.held }
 
         let proposed = Record(format: 1, scope: scope, version: version, stage: UUID())
         var attributes = query
