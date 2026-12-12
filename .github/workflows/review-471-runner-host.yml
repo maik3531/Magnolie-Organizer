@@ -1,0 +1,29 @@
+name: Review tablet font provider runner host modules (#471)
+on:
+  push:
+    branches: [review/471-font-provider-snapshots-20261212]
+    paths: ['.github/workflows/review-471-runner-host.yml']
+permissions:
+  contents: read
+concurrency:
+  group: review-471-runner-host
+  cancel-in-progress: false
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify unchanged source blobs and run complete offline modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd Magnolie-Organizer-Android-Tablet-Beta
+          test "$(git hash-object tools/emulator-session.py)" = 2d9c255a312c5cc964ee075aafb2569ebf8f3402
+          test "$(git hash-object tools/native-checks.py)" = a6a347ee08fcd20e26eb91995e0e1990d886be16
+          test "$(git hash-object tests/test_font_provider_runner.py)" = b43d888be7875de7301a518773b91dfc260792a5
+          sha256sum tools/emulator-session.py tools/native-checks.py tests/test_font_provider_runner.py
+          python3 -B -m unittest discover -s tests -p test_font_provider_runner.py -v
+          echo "HOST ONLY: no Android, ADB, emulator or production package acceptance"
