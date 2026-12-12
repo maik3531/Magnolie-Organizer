@@ -438,6 +438,20 @@ public actor DAVAccountService {
         }
     }
 
+    func lookupFileDownloadStage(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileDownloadStageLookup {
+        try requireFileTransferProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, _ in
+            _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            return try DAVFileOriginalStage.lookupDownload(profileDirectory: profileDirectory, scope: scope, keys: keys)
+        }
+    }
+
     func stageFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
@@ -461,6 +475,16 @@ public actor DAVAccountService {
                 let opened = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: true, keys: keys)
                 stage = opened
                 return opened
+            }
+            if stage == nil, DAVFileOriginalStage.isStableDownloadID(stageID) {
+                _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+                guard original.strongETag == nil || DAVClient.strongFileTag(original.strongETag) != nil else {
+                    throw DAVError.missingETag
+                }
+                try await requireCurrent()
+                // Reserve the empty stage before GET. Only the admitted response
+                // can feed its body into the existing writer.
+                _ = try openStage()
             }
             let receipt = try await client.readFileDownloadOriginal(original, under: folder.remote, direction: direction,
                 stream: stream, requireCurrent: requireCurrent) { data in
