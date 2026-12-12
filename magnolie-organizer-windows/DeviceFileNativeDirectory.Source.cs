@@ -7,6 +7,21 @@ namespace MagnolieOrganizer.Windows;
 internal sealed partial class DeviceFileNativeDirectory
 {
     internal const int DavOriginalReadBytes = 1024 * 1024;
+    internal sealed record DavUploadLeaf(string Name, Identity Identity, long Bytes, ulong CreationFileTime);
+
+    // This shallow observation never authorizes a transfer or establishes absence.
+    internal IReadOnlyList<DavUploadLeaf> ListDavUploadLeaves(Action requireCurrent, Func<string, bool> acceptsName,
+        long minimumBytes, long maximumBytes)
+    {
+        _ = CurrentCollectionSourceIdentity();
+        return CollectionChildren(requireCurrent, int.MaxValue, child =>
+                (child.Attributes & (0x10 | 0x400)) == 0 && child.CreationFileTime != 0 &&
+                child.Size >= minimumBytes && child.Size <= maximumBytes &&
+                !child.Name.StartsWith(".magnolie-", StringComparison.OrdinalIgnoreCase) && acceptsName(child.Name))
+            .OrderBy(child => child.Name, StringComparer.Ordinal)
+            .Select(child => new DavUploadLeaf(child.Name, child.Identity, child.Size, child.CreationFileTime))
+            .ToArray();
+    }
 
     // Explicit original mapping identity only. This does not select arbitrary
     // collection members or confer a phone SEND grant. The composition owner

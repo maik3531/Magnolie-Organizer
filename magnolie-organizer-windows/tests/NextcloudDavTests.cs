@@ -384,10 +384,30 @@ internal static class NextcloudDavTests
                 file.Position = file.Length - 1;
                 file.WriteByte(0x7d);
             }
+            File.WriteAllBytes(Path.Combine(localPath, "photo.jpg"), [1, 2]);
+            File.WriteAllBytes(Path.Combine(localPath, ".magnolie-upload-other.mp4"), [1, 2]);
+            File.WriteAllBytes(Path.Combine(localPath, "empty.mp4"), []);
+            var other = Path.Combine(localPath, "Changed.MP4");
+            File.WriteAllBytes(other, [1, 2, 3]);
+            var nested = Directory.CreateDirectory(Path.Combine(localPath, "nested.mp4")).FullName;
+            File.WriteAllBytes(Path.Combine(nested, "hidden-from-this-grant.mp4"), [1, 2, 3]);
+            var candidates = client.ListFileUploadCandidates(folders, accountRevision, direction, grant.Revision, default);
+            TestAssert.That(candidates.Select(item => item.Leaf.Name).SequenceEqual(["Changed.MP4", leaf]),
+                "The typed native catalog included another type, a private/empty entry or a nested name.");
+            var found = candidates[1];
+            TestAssert.That(found.Leaf.Bytes == DeviceFileManifest.MaxFileBytes + 3 && found.GrantId == grant.Id &&
+                found.GrantRevision == grant.Revision, "The candidate lost its exact native length or grant identity.");
+            File.Move(other, other + ".old");
+            File.WriteAllBytes(other, [1, 2, 3]);
+            var replacedProgress = 0;
+            TestAssert.Throws<InvalidDataException>(() =>
+                client.InspectFileUploadCandidate(folders, candidates[0], default, _ => replacedProgress++),
+                "A replaced entry with the same name and length was opened from an old candidate.");
+            TestAssert.That(replacedProgress == 0, "A foreign candidate was read before comparing native identity.");
             TestAssert.Throws<InvalidDataException>(() => Inspect(direction, grant.Revision, leaf.ToUpperInvariant()),
                 "A case alias became the remote original name.");
             long progress = 0;
-            var original = Inspect(direction, grant.Revision, leaf, count =>
+            var original = client.InspectFileUploadCandidate(folders, found, default, count =>
             {
                 TestAssert.That(count > progress, "Unchanged local inspection progress was reported.");
                 progress = count;
@@ -407,6 +427,8 @@ internal static class NextcloudDavTests
                 folders.Revoke(accountRevision, direction, grant.Revision);
             }), "A revoked upload grant still yielded a completed original.");
             TestAssert.That(progressAfterRevocation == 1, "The revoked upload continued reading later blocks.");
+            TestAssert.Throws<InvalidOperationException>(() => client.InspectFileUploadCandidate(folders, found, default),
+                "A previously discovered candidate outlived its upload grant.");
         }
         finally { root.Delete(true); }
         return Task.CompletedTask;

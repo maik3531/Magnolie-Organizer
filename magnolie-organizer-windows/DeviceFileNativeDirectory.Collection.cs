@@ -206,7 +206,8 @@ internal sealed partial class DeviceFileNativeDirectory
         return children.Select(child => new MetadataMember(child.Name, child.Identity, child.Size, child.CreationFileTime)).ToArray();
     }
 
-    private IReadOnlyList<CollectionChild> CollectionChildren(Action current, int maximumEntries = 4096)
+    private IReadOnlyList<CollectionChild> CollectionChildren(Action current, int maximumEntries = 4096,
+        Func<CollectionChild, bool>? include = null)
         => WithHandle(parent =>
         {
             const int capacity = 65536;
@@ -242,7 +243,9 @@ internal sealed partial class DeviceFileNativeDirectory
                             if (!names.Add(name) || result.Count >= maximumEntries) throw DeviceFileControl.Error("media_collection_inventory_bound");
                             var id = new Identity(OriginalIdentity.VolumeSerial, BitConverter.ToUInt64(bytes, offset + 72), BitConverter.ToUInt64(bytes, offset + 80));
                             if (id.FileIdLow == 0 && id.FileIdHigh == 0) throw DeviceFileControl.Error("media_collection_identity_required");
-                            result.Add(new(name, id, BitConverter.ToInt64(bytes, offset + 40), BitConverter.ToUInt32(bytes, offset + 56), BitConverter.ToUInt64(bytes, offset + 8)));
+                            var child = new CollectionChild(name, id, BitConverter.ToInt64(bytes, offset + 40),
+                                BitConverter.ToUInt32(bytes, offset + 56), BitConverter.ToUInt64(bytes, offset + 8));
+                            if (include is null || include(child)) result.Add(child);
                         }
                         if (next == 0) break;
                         offset += (int)next;

@@ -6,6 +6,9 @@ namespace MagnolieOrganizer.Windows;
 internal sealed record DavFileUploadOriginal(string Name, Uri Href, string AccountRevision, DavFileDirection Direction,
     string GrantId, string GrantRevision, DeviceFileNativeDirectory.CollectionSignature Source, string Sha256);
 
+internal sealed record DavFileUploadCandidate(string AccountRevision, DavFileDirection Direction, string GrantId,
+    string GrantRevision, DeviceFileNativeDirectory.DavUploadLeaf Leaf);
+
 internal sealed record DavFileUploadIntent(Guid Id, DavFileUploadOriginal Original, Uri Stage, DavNextcloudUploadParts? Nextcloud);
 
 internal sealed record DavNextcloudUploadParts(Uri Collection, Uri AssemblySource, long Bytes)
@@ -29,26 +32,64 @@ internal sealed record DavNextcloudUploadParts(Uri Collection, Uri AssemblySourc
 
 internal sealed partial class NextcloudDavClient
 {
+    internal IReadOnlyList<DavFileUploadCandidate> ListFileUploadCandidates(DavFileFolderStore folders, string accountRevision,
+        DavFileDirection direction, string grantRevision, CancellationToken cancellationToken)
+    {
+        var extensions = UploadExtensions(direction);
+        var grant = RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
+        var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
+        var nextcloud = context.Settings.AccountType == "nextcloud";
+        if (!nextcloud && context.Settings.AccountType != "generic-dav")
+            throw new InvalidDataException("dav_original_upload_scope_changed");
+        using var directory = grant.Local.OpenCurrent(direction);
+        void RequireCurrent() => RequireUploadSourceCurrent(folders, accountRevision, direction, grant, directory, cancellationToken);
+
+        var leaves = directory.ListDavUploadLeaves(RequireCurrent, name => extensions.Contains(Path.GetExtension(name)),
+            nextcloud ? 1 : 0, nextcloud ? DavNextcloudUploadParts.MaximumBytes : long.MaxValue);
+        RequireCurrent();
+        return leaves.Select(leaf => new DavFileUploadCandidate(accountRevision, direction, grant.Id, grant.Revision, leaf)).ToArray();
+    }
+
+    internal DavFileUploadOriginal InspectFileUploadCandidate(DavFileFolderStore folders, DavFileUploadCandidate candidate,
+        CancellationToken cancellationToken, Action<long>? reportBytes = null) =>
+        InspectFileUploadOriginal(folders, candidate.AccountRevision, candidate.Direction, candidate.GrantRevision,
+            candidate.Leaf.Name, cancellationToken, reportBytes, candidate);
+
     internal DavFileUploadOriginal InspectFileUploadOriginal(DavFileFolderStore folders, string accountRevision,
         DavFileDirection direction, string grantRevision, string name, CancellationToken cancellationToken,
-        Action<long>? reportBytes = null)
+        Action<long>? reportBytes = null) =>
+        InspectFileUploadOriginal(folders, accountRevision, direction, grantRevision, name, cancellationToken, reportBytes, null);
+
+    private DavFileUploadOriginal InspectFileUploadOriginal(DavFileFolderStore folders, string accountRevision,
+        DavFileDirection direction, string grantRevision, string name, CancellationToken cancellationToken,
+        Action<long>? reportBytes, DavFileUploadCandidate? candidate)
     {
         RequireFileUploadLeaf(name, direction);
         var grant = RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
         var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
         var folder = FileCollectionUri(context, DavFileFolderStore.EncodeRemote(grant.Remote));
         using var directory = grant.Local.OpenCurrent(direction);
-        void RequireCurrent()
-        {
-            var current = RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
-            if (current.Id != grant.Id || directory.CurrentDirectoryWitness() != (grant.Local.Identity, grant.Local.CreationFileTime))
-                throw new InvalidDataException("dav_original_upload_source_changed");
-        }
+        void RequireCurrent() => RequireUploadSourceCurrent(folders, accountRevision, direction, grant, directory, cancellationToken);
 
         using var source = directory.OpenDavUploadSource(name, RequireCurrent);
+        if (candidate is not null)
+        {
+            var observed = source.ObserveCollection();
+            if (candidate.GrantId != grant.Id || candidate.Leaf.Identity != observed.Identity ||
+                candidate.Leaf.CreationFileTime != (ulong)observed.Creation || candidate.Leaf.Bytes != observed.Size)
+                throw new InvalidDataException("dav_original_upload_candidate_changed");
+        }
         var sha256 = HashNativeUploadSource(source, reportBytes);
-        var observed = source.ObserveCollection();
-        return new(name, ResolveCollectionChild(folder, name), accountRevision, direction, grant.Id, grant.Revision, observed, sha256);
+        return new(name, ResolveCollectionChild(folder, name), accountRevision, direction, grant.Id, grant.Revision,
+            source.ObserveCollection(), sha256);
+    }
+
+    private static void RequireUploadSourceCurrent(DavFileFolderStore folders, string accountRevision, DavFileDirection direction,
+        DavFileFolderGrant grant, DeviceFileNativeDirectory directory, CancellationToken cancellationToken)
+    {
+        var current = RequireFileGrant(folders, accountRevision, direction, grant.Revision, cancellationToken);
+        if (current.Id != grant.Id || directory.CurrentDirectoryWitness() != (grant.Local.Identity, grant.Local.CreationFileTime))
+            throw new InvalidDataException("dav_original_upload_source_changed");
     }
 
     private static string HashNativeUploadSource(DeviceFileNativeDirectory.ManagedSource source, Action<long>? reportBytes = null)
@@ -206,14 +247,16 @@ internal sealed partial class NextcloudDavClient
 
     private static void RequireFileUploadLeaf(string name, DavFileDirection direction)
     {
-        var extensions = direction switch
-        {
-            DavFileDirection.PhotoUpload => OriginalPhotos,
-            DavFileDirection.VideoUpload => OriginalVideos,
-            _ => throw new ArgumentOutOfRangeException(nameof(direction))
-        };
+        var extensions = UploadExtensions(direction);
         _ = DeviceFileNativeDirectory.ReceiveLeaf(name);
         if (name.StartsWith(".magnolie-", StringComparison.OrdinalIgnoreCase) || !extensions.Contains(Path.GetExtension(name)))
             throw new InvalidDataException("dav_original_upload_name_invalid");
     }
+
+    private static HashSet<string> UploadExtensions(DavFileDirection direction) => direction switch
+    {
+        DavFileDirection.PhotoUpload => OriginalPhotos,
+        DavFileDirection.VideoUpload => OriginalVideos,
+        _ => throw new ArgumentOutOfRangeException(nameof(direction))
+    };
 }
