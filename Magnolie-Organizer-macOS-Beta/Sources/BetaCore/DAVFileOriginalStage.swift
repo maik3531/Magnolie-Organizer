@@ -95,17 +95,19 @@ internal struct DAVAcknowledgedFileUpload: Codable, Equatable {
     let strongETag: String
     let bytes: Int64
     let sha256: String
+    let localOriginal: DAVFileUploadWitness?
 
-    fileprivate init(stageID: UUID, final: URL, strongETag: String, original: DAVFileOriginalRead) {
+    fileprivate init(stageID: UUID, final: URL, strongETag: String, original: DAVFileOriginalRead, localOriginal: DAVFileUploadWitness?) {
         self.stageID = stageID
         self.finalURL = final.absoluteString
         self.strongETag = strongETag
         self.bytes = original.bytes
         self.sha256 = original.sha256
+        self.localOriginal = localOriginal
     }
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.stageID == rhs.stageID && lhs.bytes == rhs.bytes && lhs.sha256 == rhs.sha256
+        lhs.stageID == rhs.stageID && lhs.bytes == rhs.bytes && lhs.sha256 == rhs.sha256 && lhs.localOriginal == rhs.localOriginal
             && OpaqueUTF8Identity(lhs.finalURL) == OpaqueUTF8Identity(rhs.finalURL)
             && OpaqueUTF8Identity(lhs.strongETag) == OpaqueUTF8Identity(rhs.strongETag)
     }
@@ -153,6 +155,7 @@ internal final class DAVFileOriginalStage {
 
     private struct UploadMoveAcknowledgement: Codable {
         let tag: Data?
+        let localOriginal: DAVFileUploadWitness?
     }
 
     private final class UploadBodyUse {
@@ -319,7 +322,8 @@ internal final class DAVFileOriginalStage {
             }
             if let publication = upload.publication {
                 guard upload.started == true, publication.stageTag.count == 32,
-                      publication.ack?.tag == nil || publication.ack?.tag?.count == 32 else {
+                      publication.ack?.tag == nil || publication.ack?.tag?.count == 32,
+                      publication.ack?.localOriginal == nil || publication.ack?.tag != nil else {
                     throw DAVFileOriginalStageError.corrupt
                 }
             }
@@ -614,6 +618,7 @@ internal final class DAVFileOriginalStage {
     }
 
     func publishGenericUpload(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
+        localOriginal: DAVFileUploadWitness? = nil,
         verifySourceAndStage: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> String,
         requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void,
         move: (DAVGenericFileUploadIntent, String) async throws -> String?,
@@ -650,7 +655,8 @@ internal final class DAVFileOriginalStage {
                 let tag = try await move(intent, stageTag)
                 try await requireCurrent()
                 var confirmed = head
-                confirmed.genericUpload?.publication?.ack = UploadMoveAcknowledgement(tag: tag.map(Self.tagDigest))
+                confirmed.genericUpload?.publication?.ack = UploadMoveAcknowledgement(tag: tag.map(Self.tagDigest),
+                    localOriginal: tag == nil ? nil : localOriginal)
                 try persist(confirmed)
                 acknowledgedHere = true
             } catch {
@@ -665,9 +671,9 @@ internal final class DAVFileOriginalStage {
         guard case .verified(let finalTag) = observation else { throw DAVFileOriginalStageError.held }
         // Equality alone cannot distinguish a lost MOVE from a preexisting
         // original. A later ETag cannot replace a missing MOVE response ETag.
-        if let tag = head.genericUpload?.publication?.ack?.tag {
+        if let ack = head.genericUpload?.publication?.ack, let tag = ack.tag {
             guard tag == Self.tagDigest(finalTag) else { return .matched }
-            try recordAcknowledged(.init(stageID: id, final: intent.final, strongETag: finalTag, original: receipt))
+            try recordAcknowledged(.init(stageID: id, final: intent.final, strongETag: finalTag, original: receipt, localOriginal: ack.localOriginal))
             return .published(acknowledgedStrongETag: finalTag)
         }
         return acknowledgedHere ? .published(acknowledgedStrongETag: nil) : .matched

@@ -680,7 +680,8 @@ public actor DAVAccountService {
                 return reserved
             }
             let selected = try currentReservation()
-            return try await stage.publishGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, verifySourceAndStage: { intent, receipt in
+            return try await stage.publishGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
+                localOriginal: original.deletionWitness, verifySourceAndStage: { intent, receipt in
                 let current = try await self.readFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
                     expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, receive: { _ in })
                 guard current == receipt else { throw DAVFileOriginalStageError.digestMismatch }
