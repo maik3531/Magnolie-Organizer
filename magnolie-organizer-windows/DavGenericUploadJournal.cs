@@ -17,7 +17,11 @@ internal sealed record DavGenericUploadScope(string Account, string Grant, strin
 
 internal enum DavGenericPutPhase { Ready, Started, Acknowledged, ReadBack, Missing }
 
-internal sealed record DavGenericPutStatus(DavGenericPutPhase Phase, string? PutETag = null, string? ReadbackETag = null);
+internal sealed record DavGenericPutStatus(DavGenericPutPhase Phase, string? PutETag = null, string? ReadbackETag = null)
+{
+    internal bool CanReadBack => Phase == DavGenericPutPhase.Acknowledged ||
+        Phase == DavGenericPutPhase.ReadBack && ReadbackETag is null;
+}
 
 internal enum DavGenericMovePhase { Started, Acknowledged, Conflict, Matched, Verified }
 
@@ -281,10 +285,13 @@ internal sealed class DavGenericUploadJournal : IDisposable
     {
         lock (gate)
         {
+            RequireUploadAccess();
             RequireBody(stage, bytesRead, readSha256, strongETag);
-            if (method != HttpMethod.Get || response != HttpStatusCode.OK || head.Status.PutETag is { } ownTag && strongETag != ownTag)
+            if (!head.Status.CanReadBack || method != HttpMethod.Get || response != HttpStatusCode.OK ||
+                head.Status.PutETag is { } ownTag && strongETag != ownTag)
                 throw InvalidHead();
-            Advance(DavGenericPutPhase.Acknowledged, new(DavGenericPutPhase.ReadBack, head.Status.PutETag, strongETag));
+            if (head.Status.Phase == DavGenericPutPhase.Acknowledged || strongETag is not null)
+                Commit(head with { Status = new(DavGenericPutPhase.ReadBack, head.Status.PutETag, strongETag) });
         }
     }
 

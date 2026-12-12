@@ -15,7 +15,8 @@ internal sealed partial class NextcloudDavClient
     {
         using var journal = OpenGenericUploadJournal(folders, intent, privateRoot, protector, cancellationToken);
         var status = journal.ReadStatus();
-        if (status.Phase is DavGenericPutPhase.ReadBack or DavGenericPutPhase.Missing) return status;
+        if (status is { Phase: DavGenericPutPhase.Missing } or { Phase: DavGenericPutPhase.ReadBack, ReadbackETag: not null })
+            return status;
 
         var original = intent.Original;
         var context = settingsStore!.Context(mailbox: false, expectedRevision: original.AccountRevision);
@@ -270,7 +271,7 @@ internal sealed partial class NextcloudDavClient
         HttpClient transport, DavGenericUploadJournal journal, CancellationToken cancellationToken)
     {
         var status = journal.ReadStatus();
-        if (status.Phase != DavGenericPutPhase.Acknowledged)
+        if (!status.CanReadBack)
             throw new InvalidDataException("dav_original_upload_readback_without_acknowledgement");
         var readback = await ReadUploadResourceAsync(intent.Stage, intent.Original.Source.Size, status.PutETag,
             context, transport, () => journal.ReadStatus(), cancellationToken).ConfigureAwait(false);

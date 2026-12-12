@@ -662,13 +662,18 @@ internal static class NextcloudDavTests
                 }
                 else
                 {
-                    TestAssert.That(request.Method == HttpMethod.Get && request.Headers.IfMatch.Single().Tag == tag &&
+                    var unversionedStage = scenario is "weak-stage" or "strong-stage" or "changed-stage";
+                    var exactCondition = unversionedStage ? request.Headers.IfMatch.Count == 0 : request.Headers.IfMatch.Single().Tag == tag;
+                    TestAssert.That(request.Method == HttpMethod.Get && exactCondition &&
                         request.Headers.AcceptEncoding.Single().Value == "identity", "Stage readback lost exact If-Match or requested encoding.");
-                    response.Content = scenario == "extra"
-                        ? new StreamContent(new UnseekableMemoryStream(bytes.Append((byte)42).ToArray()))
-                        : new ByteArrayContent(bytes);
+                    response.Content = scenario switch
+                    {
+                        "extra" => new StreamContent(new UnseekableMemoryStream(bytes.Append((byte)42).ToArray())),
+                        "changed-stage" => new ByteArrayContent(bytes.Reverse().ToArray()),
+                        _ => new ByteArrayContent(bytes)
+                    };
                 }
-                response.Headers.ETag = new(tag);
+                response.Headers.ETag = new(tag, isWeak: scenario == "weak-stage");
                 return response;
             }));
             using var client = new NextcloudDavClient(settings, http);
@@ -692,6 +697,25 @@ internal static class NextcloudDavTests
             var recovered = await Run(savedAck);
             TestAssert.That(recovered.Phase == DavGenericPutPhase.ReadBack && events.SequenceEqual(["GET", "GET"]),
                 "A saved PUT acknowledgement triggered another PUT or skipped full GET.");
+
+            events.Clear();
+            var weakStage = Plan(Original("weak-stage.jpg"));
+            using (var journal = Open(weakStage))
+            {
+                journal.RecordPutStarted();
+                journal.RecordCreated(weakStage.Stage, HttpMethod.Put, HttpStatusCode.Created, bytes.LongLength, sha, null);
+            }
+            scenario = "weak-stage";
+            var weak = await Run(weakStage);
+            TestAssert.That(weak is { Phase: DavGenericPutPhase.ReadBack, ReadbackETag: null } && await Run(weakStage) == weak,
+                "A weak, byte-identical readback acquired a strong tag.");
+            scenario = "changed-stage";
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(weakStage), "Changed bytes conferred a stronger stage validator.");
+            scenario = "strong-stage";
+            var strong = await Run(weakStage);
+            TestAssert.That(strong == new DavGenericPutStatus(DavGenericPutPhase.ReadBack, ReadbackETag: tag) &&
+                await Run(weakStage) == strong && events.SequenceEqual(["GET", "GET", "GET", "GET"]),
+                "The stage did not harden through full GET alone or repeated a verified GET.");
 
             events.Clear();
             var unknown = Plan(Original("unknown.jpg"));
