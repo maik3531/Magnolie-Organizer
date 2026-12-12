@@ -911,6 +911,72 @@ final class DAVAccountServiceTests: XCTestCase {
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
     }
 
+    private struct DownloadPassStream: DAVFileOriginalTransport {
+        let responseFor: (URLRequest) throws -> ScriptedDAVOriginalStream
+
+        func stream(_ request: URLRequest, response: (BoundedHTTPResponse) async throws -> Void,
+                    receive: (Data) async throws -> Void) async throws {
+            try await responseFor(request).stream(request, response: response, receive: receive)
+        }
+    }
+
+    func testNativeDownloadPassContinuesPastIndividualConflicts() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let photos = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let videos = accountRow("/files/Videos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let outgoing = accountRow("/files/Outgoing/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let bytes = Data("exact source bytes".utf8)
+        let foreign = Data("foreign local content".utf8)
+        func item(_ path: String) -> String {
+            accountRow("/files/" + path, "<d:resourcetype/><d:getcontentlength>\(bytes.count)</d:getcontentlength>")
+        }
+        let transport = AccountScriptTransport([accountXML(photos), accountXML(videos), accountXML(outgoing),
+            accountXML(photos + item("Photos/occupied.jpg") + item("Photos/unavailable.jpg") + item("Photos/available.jpg")),
+            accountXML(videos + item("Videos/available.mp4"))])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let photoTarget = try localFolderFixture()
+        let videoTarget = try localFolderFixture()
+        let uploadSource = try localFolderFixture()
+        let occupied = photoTarget.appendingPathComponent("occupied.jpg")
+        try AtomicStore.write(foreign, to: occupied)
+        for (collection, direction, folder) in [("Photos", DAVFileFolderDirection.photoDownload, photoTarget),
+                                                ("Videos", .videoDownload, videoTarget), ("Outgoing", .photoUpload, uploadSource)] {
+            let picker = AccountFolderPicker(folder)
+            _ = try await service.chooseAndSaveFileFolder([collection], direction: direction, expectedRevision: revision,
+                expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        }
+        let profile = try localFolderFixture()
+        var reads: [String] = []
+        let result = try await service.runFileDownloadPass(expectedRevision: revision, bookSession: ticket,
+            folders: folders, profileDirectory: profile, keys: keys, stream: DownloadPassStream { request in
+                XCTAssertEqual(request.httpMethod, "GET")
+                let path = try XCTUnwrap(request.url?.path)
+                reads.append(path)
+                if path == "/files/Photos/unavailable.jpg" { throw DAVError.timeout }
+                return ScriptedDAVOriginalStream(response: .init(status: 200), blocks: [bytes])
+            })
+        XCTAssertEqual(reads, ["/files/Photos/occupied.jpg", "/files/Photos/unavailable.jpg",
+                               "/files/Photos/available.jpg", "/files/Videos/available.mp4"])
+        XCTAssertEqual(result, [.photoDownload: .init(published: 1, occupied: 1, held: 1), .videoDownload: .init(published: 1)])
+        XCTAssertEqual(try Data(contentsOf: occupied), foreign)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: photoTarget.appendingPathComponent("unavailable.jpg").path))
+        XCTAssertEqual(try Data(contentsOf: photoTarget.appendingPathComponent("available.jpg")), bytes)
+        XCTAssertEqual(try Data(contentsOf: videoTarget.appendingPathComponent("available.mp4")), bytes)
+        let metadataRequests = await transport.requestCount()
+        XCTAssertEqual(metadataRequests, 5)
+    }
+
     func testNativeOriginalStageResumesOnlyFromExactHEADAnd206() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
