@@ -911,7 +911,7 @@ final class DAVAccountServiceTests: XCTestCase {
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
     }
 
-    private struct DownloadPassStream: DAVFileOriginalTransport {
+    private struct FilePassStream: DAVFileOriginalTransport {
         let responseFor: (URLRequest) throws -> ScriptedDAVOriginalStream
 
         func stream(_ request: URLRequest, response: (BoundedHTTPResponse) async throws -> Void,
@@ -959,7 +959,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let profile = try localFolderFixture()
         var reads: [String] = []
         let result = try await service.runFileDownloadPass(expectedRevision: revision, bookSession: ticket,
-            folders: folders, profileDirectory: profile, keys: keys, stream: DownloadPassStream { request in
+            folders: folders, profileDirectory: profile, keys: keys, stream: FilePassStream { request in
                 XCTAssertEqual(request.httpMethod, "GET")
                 let path = try XCTUnwrap(request.url?.path)
                 reads.append(path)
@@ -975,6 +975,90 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: videoTarget.appendingPathComponent("available.mp4")), bytes)
         let metadataRequests = await transport.requestCount()
         XCTAssertEqual(metadataRequests, 5)
+    }
+
+    private struct UploadPassWriter: DAVGenericFileUploadTransport {
+        let expected: Data
+        let inspect: (URLRequest) throws -> Void
+
+        func put(_ request: URLRequest, body: DAVOriginalUploadBody) async throws -> BoundedHTTPResponse {
+            try inspect(request)
+            var received = Data()
+            try await body { received.append($0) }
+            XCTAssertEqual(received, expected)
+            return .init(status: 201)
+        }
+    }
+
+    func testNativeUploadPassUsesOnlyAdmittedSendGrantsAndContinuesPastConflict() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let names = DAVFileUploadNameStore(operations: operations, service: "test.names." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let bytes = Data("exact upload bytes".utf8)
+        let foreign = Data(repeating: 0x58, count: bytes.count)
+        let tag = "\"fixture-exact\""
+        let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(bytes.count), "ETag": tag])
+        let free = BoundedHTTPResponse(status: 404)
+        func collection(_ name: String) -> BoundedHTTPResponse {
+            accountXML(accountRow("/files/\(name)/", "<d:resourcetype><d:collection/></d:resourcetype>"))
+        }
+        let transport = AccountScriptTransport([collection("Photos"), collection("Videos"), collection("Incoming"),
+            found, found, free, free, found, free, .init(status: 201, headers: ["ETag": tag]), found, found, found])
+        await transport.beforeReply(10) {
+            let request = await transport.lastRequest()
+            XCTAssertEqual(request?.method, "MOVE")
+            XCTAssertEqual(request?.headers["Destination"], "https://cloud.example/files/Photos/new.jpg")
+            XCTAssertEqual(request?.headers["Overwrite"], "F")
+            XCTAssertEqual(request?.headers["If-Match"], tag)
+        }
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let photoSource = try localFolderFixture()
+        let videoSource = try localFolderFixture()
+        let downloadTarget = try localFolderFixture()
+        for (collection, direction, folder) in [("Photos", DAVFileFolderDirection.photoUpload, photoSource),
+                                                ("Videos", .videoUpload, videoSource), ("Incoming", .photoDownload, downloadTarget)] {
+            let picker = AccountFolderPicker(folder)
+            _ = try await service.chooseAndSaveFileFolder([collection], direction: direction, expectedRevision: revision,
+                expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        }
+        try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("held.jpg"))
+        try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("new.jpg"))
+        try AtomicStore.write(bytes, to: videoSource.appendingPathComponent("ready.mp4"))
+        var sends: [String] = []
+        var reads: [String] = []
+        let profile = try localFolderFixture()
+        let result = try await service.runFileUploadPass(expectedRevision: revision, bookSession: ticket,
+            folders: folders, profileDirectory: profile, names: names, keys: keys, writer: UploadPassWriter(expected: bytes) { request in
+                XCTAssertEqual(request.httpMethod, "PUT")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "*")
+                let path = try XCTUnwrap(request.url?.path)
+                XCTAssertTrue(path.hasPrefix("/files/Photos/.magnolie-upload-"))
+                XCTAssertTrue(path.hasSuffix(".part"))
+                sends.append(path)
+            }, stream: FilePassStream { request in
+                XCTAssertEqual(request.httpMethod, "GET")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+                let path = try XCTUnwrap(request.url?.path)
+                reads.append(path)
+                return ScriptedDAVOriginalStream(response: found, blocks: [path == "/files/Photos/held.jpg" ? foreign : bytes])
+            })
+        let stage = try XCTUnwrap(sends.first)
+        XCTAssertEqual(sends, [stage])
+        XCTAssertEqual(reads, ["/files/Photos/held.jpg", stage, "/files/Photos/new.jpg", "/files/Videos/ready.mp4"])
+        XCTAssertEqual(result, [.photoUpload: .init(published: 1, held: 1), .videoUpload: .init(matched: 1)])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: downloadTarget.path), [])
+        let metadataRequests = await transport.requestCount()
+        XCTAssertEqual(metadataRequests, 13)
     }
 
     func testNativeOriginalStageResumesOnlyFromExactHEADAnd206() async throws {
@@ -1080,7 +1164,7 @@ final class DAVAccountServiceTests: XCTestCase {
             "Content-Range": "bytes \(prefix.count)-\(whole.count - 1)/\(whole.count)"])
         let final = destination.appendingPathComponent(candidate.name)
         try AtomicStore.write(whole, to: final)
-        func run(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileDownloadJobResult {
+        func run(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
                 expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys, stream: stream)
         }
@@ -1131,7 +1215,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let alignedStage = try await lookup(aligned)
         let alignedResponse = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(prefix.count), "ETag": tag])
         let alignedFinal = destination.appendingPathComponent(aligned.name)
-        func runAligned(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileDownloadJobResult {
+        func runAligned(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(aligned, direction: .photoDownload, expectedRevision: revision,
                 expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys, stream: stream)
         }
@@ -2534,7 +2618,7 @@ final class DAVAccountServiceTests: XCTestCase {
             })
             XCTFail("Complete stage was reset")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
-        func runJob(_ first: Data) async throws -> DAVFileDownloadJobResult {
+        func runJob(_ first: Data) async throws -> DAVFileOriginalJobResult {
             try await service.runFileDownloadOriginal(original, direction: .photoDownload, expectedRevision: revision,
                 expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys,
                 stream: ScriptedDAVOriginalStream(response: full, blocks: [first, tail]) { request in

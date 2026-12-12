@@ -73,7 +73,7 @@ internal enum DAVFileDownloadStageState: Equatable, Sendable {
     case empty, receiving, verified, targetPrepared
 }
 
-internal enum DAVFileDownloadJobResult: Equatable, Sendable {
+internal enum DAVFileOriginalJobResult: Equatable, Sendable {
     case matched, occupied, published
 }
 
