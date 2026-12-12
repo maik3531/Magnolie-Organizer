@@ -213,6 +213,13 @@ ist auch bei nicht verfügbarem Ordner möglich. Alle 114 Intel-XCTest-Fälle
 sind bestanden. Die Bedienoberfläche und die eigentliche Löschung folgen
 separat.
 
+Der [native Abwesenheitstest](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48941178285/job/150526262063)
+prüft im freigegebenen Ordner sowohl den ursprünglichen Namen als auch
+die Dateiidentität. Eine umbenannte Originaldatei oder eine andere Datei
+am ursprünglichen Namen verhindert den Abwesenheitsnachweis. Alte
+MOVE-Belege erhalten nachträglich keinen lokalen Dateizeugen. Alle 115
+Intel-XCTest-Fälle sind bestanden.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
