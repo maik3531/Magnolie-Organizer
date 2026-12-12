@@ -1,0 +1,3 @@
+# #258 integrierter Projektor-Prüfkandidat
+
+Basis 23f4715018ffe0a40c43549b0fb1a45f84591373, unveränderter Patchblob 9839ccef76c25c5f92b6182ef72ed36742d37b85. Keine Produktänderung in diesem Commit. CI erzeugt die vollständige UI aus der Basis und erneut mit exakt dem gelieferten Patch; tatsächlicher Save-Handler/SaveACK und alte Zeitanker für Termin und fällige Aufgabe, unveränderte UTC-Repräsentation. Zweite Betätigung vor Regional-ACK ist zunächst Diagnose, keine vorweggenommene Fehlerbehauptung. JSDOM mit kontrollierter Bridge, kein WKWebView-/Swift-/Paketnachweis. Workflow nur Reviewhilfe; nicht in Produkt-main übernehmen. Ergebnis erst nach tatsächlichem Originaljob auswerten.

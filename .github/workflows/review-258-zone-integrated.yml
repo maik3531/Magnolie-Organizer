@@ -1,0 +1,59 @@
+name: Review 258 projected regional save
+on:
+  push:
+    branches: ['review/258-zone-integrated-20261212']
+permissions:
+  contents: read
+jobs:
+  projected:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact source and patch preflight
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '23f4715018ffe0a40c43549b0fb1a45f84591373'
+          test "$(git hash-object Magnolie-Organizer-macOS-Beta/tools/project_ui.py)" = 'ebb7007e8128daf2597ed5570b55ea823ee1f620'
+          test "$(git hash-object patches/review-258-integrated-20261212/258-mac-zone-anchor.patch)" = '9839ccef76c25c5f92b6182ef72ed36742d37b85'
+          git apply --check patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+      - name: Prepare the ordinary projection prerequisites
+        run: |
+          set -euo pipefail
+          python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
+          npm install --prefix "$RUNNER_TEMP/mac-js" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do
+            python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+          done < po/LINGUAS
+      - name: Full baseline and candidate projection on identical input
+        run: |
+          set -euo pipefail
+          export MACOS_BETA_JSDOM="$RUNNER_TEMP/mac-js/node_modules/jsdom/lib/api.js"
+          export TZ=Europe/Berlin
+          p=Magnolie-Organizer-macOS-Beta
+          cp patches/review-258-integrated-20261212/regional-zone.mjs "$p/tests/review_258_regional_zone.mjs"
+          python3 "$p/tools/project_ui.py" freeze --confirm-desktop-frozen
+          python3 "$p/tools/project_ui.py" generate
+          python3 "$p/tools/project_ui.py" check
+          node "$p/tests/review_258_regional_zone.mjs" "$p/Generated" before
+          git apply patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+          git diff --check
+          git apply --reverse --check patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+          python3 "$p/tools/project_ui.py" freeze --confirm-desktop-frozen
+          python3 "$p/tools/project_ui.py" generate
+          python3 "$p/tools/project_ui.py" check
+          node "$p/tests/review_258_regional_zone.mjs" "$p/Generated" after
+          node "$p/tests/recovery_regressions.mjs" "$p/Generated"
+          git apply --reverse patches/review-258-integrated-20261212/258-mac-zone-anchor.patch
+          git diff --exit-code -- "$p/tools/project_ui.py"
