@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Linux – KDE-Download- und Paketdarstellungstest aktualisiert (#1133)
+
+Der Quelltest liest die öffentliche Version aus `CHANGELOG.md` und prüft
+Release-Tag, DEB- und RPM-Link in beiden READMEs. Der zweite Test prüft die
+bestehende Zusatzpaket-Beschreibung, die Pflichtabhängigkeit von der
+Hauptanwendung und die unveränderten Upgrade-Beziehungen.
+
+Beide Quelltests bestanden. Gegenproben mit altem DEB-Link, Link auf das
+Übergangspaket und fehlender Pflichtabhängigkeit wurden jeweils abgewiesen.
+Veröffentlichte Downloadlinks und Paketmetadaten wurden nicht geändert.
+
 ## Linux – aktuelle KDE-Connect-Eingabegegenstelle prüfen (#153)
 
 Der Linux-Teilpatch prüft die Eindeutigkeit der automatischen Gegenstellenwahl
