@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Bestätigte Nextcloud-Originale bedingt ersetzen (#973)
+
+Eine bearbeitete Datei erhält nur bei einem eigenen bestätigten
+Vorgänger eine getrennte ausstehende Version. Der Durchlauf prüft den
+Vorgänger vollständig und bindet den einmaligen MOVE an die starken
+ETags von Stage und Vorgänger. Erst der passende 204-ACK und der
+vollständige Readback machen die neue Version zur aktuellen. Nach einer
+späten 412 wird der Schreibvorgang nicht wiederholt.
+
+[140 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48968417553/job/150613419628)
+sind grün. Getestet wurden beide ETag-Bedingungen, abweichende
+Vorgängerbytes, 204, verspätete 412 und lesendes Wiederöffnen. Löschen,
+Wiedereinstellen, echte TLS-Server und installierte Abnahme bleiben offen.
+
 ## macOS – Vorhandene Nextcloud-Originale lesend abgleichen (#973)
 
 Bei einem bereits belegten Endnamen kann der Durchlauf ein Original erst
