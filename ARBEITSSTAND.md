@@ -1,5 +1,32 @@
 # Aktueller Arbeitsstand
 
+## Windows – begrenzte Wartebedingung im Notes-Actor-Kapazitätstest (#1044)
+
+Der geprüfte Testpatch wird auf Basis
+`304641b138a326bf132756a2a06a7af5f801fc3d` übernommen. Der Kapazitätstest
+wartet mit einer monotonen Fünf-Sekunden-Grenze und zehn Millisekunden
+Pause auf die tatsächlichen Bridge-Aufrufe. Frühe fehlgeschlagene oder
+abgebrochene Operationen liefern unmittelbar einen Fehler mit Phasen-
+und Zählerdiagnose. Vier Creates, vier Cancels, null Starts, vier Saves,
+das unveränderte Buch und die fünfte Ablehnung mit `native_busy` bleiben
+zwingende Prüfungen. Die Produktlogik und ihre Fristen ändern sich nicht.
+
+Die rückgelesenen Originaljobs [Windows Node](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48949831680/job/150554157798)
+und [Windows Bun](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48949831680/job/150554158013)
+bestanden jeweils alle 172 Actor-Fälle sowie je acht gezielte positive
+Fälle und zwei erwartete rote Kontrollen. Test, Harness, beide Webwurzeln,
+Zeitzoneneingaben und Testabhängigkeiten sind gegenüber dieser Testbasis
+unverändert. Der Originalpatch `cfc383ca9ef78bc32b65fe1197ccf7c154250166`
+lässt sich exakt anwenden und zurücknehmen; Syntax- und Diff-Prüfung
+auf der aktuellen Basis sind bestanden. Der zusätzliche Reviewworkflow
+wird nicht übernommen.
+
+Als nächster Integrationsnachweis folgt der reguläre Windows-Archivlauf
+mit dem angewendeten Testpatch. Die kontrollierte Digest-Verzögerung
+belegt die unzureichende alte Testwartebedingung, nicht die genaue Ursache
+des historischen sporadischen CI-Abbruchs. Native Telefon-/Paketabnahme
+und Veröffentlichung bleiben getrennt.
+
 ## Notes – Druckersuche nach vorübergehendem Fehler erneut versuchen (#956)
 
 Notes versucht die mDNS-Auflösung nach einem vorübergehenden Fehler erneut.
