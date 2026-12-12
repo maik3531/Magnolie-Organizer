@@ -77,6 +77,7 @@ final class DAVBookAdmissionTests: XCTestCase {
             encryption: unlocked.encryption, presentationID: UUID())
         try service.completeInitialFileBook(presented, presentationID: presented.presentationID)
         let ticket = try service.captureFileBookSession()
+        try await service.syncFileFolders(bookSession: ticket, folders: DAVFileFolderGrantStore(), profileDirectory: directory)
         let account = await service.status()
         let revision = try XCTUnwrap(account.revision)
         do {
@@ -91,6 +92,10 @@ final class DAVBookAdmissionTests: XCTestCase {
         _ = try service.suspendBookAdmission()
         XCTAssertThrowsError(try service.captureFileBookSession())
         XCTAssertThrowsError(try service.completeInitialFileBook(presented, presentationID: presented.presentationID))
+        do {
+            try await service.syncFileFolders(bookSession: ticket, folders: DAVFileFolderGrantStore(), profileDirectory: directory)
+            XCTFail("The stopped book still entered a DAV file cycle")
+        } catch { XCTAssertEqual(error as? DAVAccountLeaseError, .bookAdmissionClosed) }
         XCTAssertEqual(try Data(contentsOf: store.file), Data(envelope.utf8))
     }
 
