@@ -14,6 +14,11 @@ internal enum DAVFileOriginalPreparation: Equatable {
     case occupied
 }
 
+internal enum DAVFileOriginalPublication: Equatable {
+    case published
+    case occupied
+}
+
 internal struct DAVFileOriginalTargetWitness: Codable, Equatable {
     let device: Int64
     let inode: UInt64
@@ -36,15 +41,25 @@ internal struct DAVFileOriginalTargetWitness: Codable, Equatable {
 }
 
 internal struct DAVFileOriginalTargetIntent: Codable {
+    enum Publication: String, Codable { case started, confirmed }
+
     let folder: DAVFileLocalFolder
     let finalName: String
     let privateName: String
     var file: DAVFileOriginalTargetWitness?
+    var publication: Publication?
 
     init(folder: DAVFileLocalFolder, finalName: String) {
         self.folder = folder
         self.finalName = finalName
         privateName = ".magnolie-dav-" + UUID().uuidString + ".pending"
+    }
+
+    var hasPrivateName: Bool {
+        let prefix = ".magnolie-dav-", suffix = ".pending"
+        guard privateName.hasPrefix(prefix), privateName.hasSuffix(suffix),
+              let id = UUID(uuidString: String(privateName.dropFirst(prefix.count).dropLast(suffix.count))) else { return false }
+        return privateName == prefix + id.uuidString + suffix
     }
 }
 
@@ -72,7 +87,7 @@ extension DAVFileLocalFolder {
     func writePrivateOriginalTarget(_ reservation: DAVFileOriginalTargetReservation, verified: DAVFileOriginalRead,
         requireCurrent: () async throws -> Void, copy: (FileHandle) async throws -> Void) async throws -> DAVFileOriginalTargetWitness {
         let intent = reservation.intent
-        guard intent.folder == self, intent.file == nil else { throw DAVFileOriginalStageError.held }
+        guard intent.folder == self, intent.file == nil, intent.hasPrivateName else { throw DAVFileOriginalStageError.held }
         try await requireCurrent()
         let directory = try openCurrent()
         defer { close(directory) }
@@ -105,6 +120,83 @@ extension DAVFileLocalFolder {
         return DAVFileOriginalTargetWitness(finished)
     }
 
+    func publishPrivateOriginalTarget(_ intent: DAVFileOriginalTargetIntent, verified: DAVFileOriginalRead,
+        requireCurrent: () async throws -> Void, recordPublication: () throws -> Void,
+        requireCurrentPublication: () throws -> Void) async throws -> DAVFileOriginalPublication {
+        guard intent.folder == self, intent.hasPrivateName, let witness = intent.file, intent.publication == nil else {
+            throw DAVFileOriginalStageError.held
+        }
+        try await requireCurrent()
+        let directory = try openCurrent()
+        defer { close(directory) }
+        try requireFinalName(intent.finalName, in: directory)
+        var final = stat()
+        guard fstatat(directory, intent.finalName, &final, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else { return .occupied }
+        var pending = stat()
+        guard fstatat(directory, intent.privateName, &pending, AT_SYMLINK_NOFOLLOW) == 0,
+              Self.privateFile(pending, size: verified.bytes), witness.hasIdentity(pending), witness.bytes == verified.bytes else {
+            throw DAVFileOriginalStageError.held
+        }
+        let source = openat(directory, intent.privateName, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard source >= 0 else { throw DAVFileOriginalStageError.held }
+        defer { close(source) }
+        guard try await originalMatches(source, named: intent.privateName, in: directory, expected: pending,
+                                        verified: verified, requireCurrent: requireCurrent) else {
+            throw DAVFileOriginalStageError.held
+        }
+
+        try await requireCurrent()
+        try recordPublication()
+        try await requireCurrent()
+        try validate()
+        try requireCurrentPublication()
+        var current = stat(), opened = stat()
+        guard fstat(source, &opened) == 0, Self.sameVersion(pending, opened, size: verified.bytes),
+              fstatat(directory, intent.privateName, &current, AT_SYMLINK_NOFOLLOW) == 0,
+              Self.privateFile(current, size: verified.bytes), Self.sameVersion(pending, current, size: verified.bytes) else {
+            throw DAVFileOriginalStageError.held
+        }
+        guard renameatx_np(directory, intent.privateName, directory, intent.finalName,
+                           UInt32(RENAME_EXCL | RENAME_NOFOLLOW_ANY)) == 0 else {
+            if errno == EEXIST { return .occupied }
+            throw DAVFileOriginalStageError.held
+        }
+        // A failed sync or readback leaves the durable attempt for read-only
+        // recovery. No fallback rename or second attempt.
+        try verifyPublicationDirectory(directory)
+        try await verifyFinalOriginal(intent, in: directory, verified: verified, requireCurrent: requireCurrent)
+        return .published
+    }
+
+    func recoverPublishedOriginalTarget(_ intent: DAVFileOriginalTargetIntent, verified: DAVFileOriginalRead,
+        requireCurrent: () async throws -> Void) async throws {
+        guard intent.folder == self, intent.hasPrivateName, intent.publication != nil else { throw DAVFileOriginalStageError.held }
+        try await requireCurrent()
+        let directory = try openCurrent()
+        defer { close(directory) }
+        try requireFinalName(intent.finalName, in: directory)
+        try await verifyFinalOriginal(intent, in: directory, verified: verified, requireCurrent: requireCurrent)
+        try verifyPublicationDirectory(directory)
+    }
+
+    private func verifyFinalOriginal(_ intent: DAVFileOriginalTargetIntent, in directory: Int32, verified: DAVFileOriginalRead,
+                                     requireCurrent: () async throws -> Void) async throws {
+        try await requireCurrent()
+        var pending = stat(), final = stat()
+        guard let witness = intent.file, witness.bytes == verified.bytes,
+              fstatat(directory, intent.privateName, &pending, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT,
+              fstatat(directory, intent.finalName, &final, AT_SYMLINK_NOFOLLOW) == 0,
+              Self.privateFile(final, size: verified.bytes), witness.hasIdentity(final),
+              try await matchedOriginal(intent.finalName, in: directory, named: final, verified: verified, requireCurrent: requireCurrent) else {
+            throw DAVFileOriginalStageError.held
+        }
+    }
+
+    private func verifyPublicationDirectory(_ directory: Int32) throws {
+        try validate()
+        guard fsync(directory) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
+    }
+
     private func requireFinalName(_ name: String, in directory: Int32) throws {
         guard direction == .photoDownload || direction == .videoDownload,
               !name.isEmpty, name != ".", name != "..", !name.contains("/"), !name.contains("\\"),
@@ -121,8 +213,14 @@ extension DAVFileLocalFolder {
         let fd = openat(directory, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
         guard fd >= 0 else { return false }
         defer { close(fd) }
+        return try await originalMatches(fd, named: name, in: directory, expected: named,
+                                         verified: verified, requireCurrent: requireCurrent)
+    }
+
+    private func originalMatches(_ fd: Int32, named name: String, in directory: Int32, expected: stat,
+                                 verified: DAVFileOriginalRead, requireCurrent: () async throws -> Void) async throws -> Bool {
         var opened = stat()
-        guard fstat(fd, &opened) == 0, Self.sameVersion(named, opened, size: verified.bytes) else { return false }
+        guard fstat(fd, &opened) == 0, Self.sameVersion(expected, opened, size: verified.bytes) else { return false }
 
         let file = FileHandle(fileDescriptor: fd, closeOnDealloc: false)
         var hash = SHA256()

@@ -1109,6 +1109,16 @@ final class DAVAccountServiceTests: XCTestCase {
             XCTFail("Reopening created another private target")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), names)
+
+        let publication = try await service.publishFileDownloadTarget(candidate, direction: .photoDownload,
+            expectedRevision: revision, expectedFolderRevision: editor, bookSession: ticket, folders: folders,
+            profileDirectory: profile, stageID: id, keys: keys)
+        XCTAssertEqual(publication, .published)
+        var publishedInfo = stat()
+        XCTAssertEqual(lstat(final.path, &publishedInfo), 0)
+        XCTAssertEqual(publishedInfo.st_ino, info.st_ino)
+        XCTAssertEqual(try Data(contentsOf: final), original)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), ["photo.jpg"])
     }
 
     func testNativeFileOriginalStageHoldsInterruptedTargetReservationAfterReopen() async throws {
@@ -1145,6 +1155,110 @@ final class DAVAccountServiceTests: XCTestCase {
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), names)
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination.appendingPathComponent("photo.jpg").path))
+    }
+
+    func testNativeFileOriginalPublicationPreservesLateCollisionAndNeverRenamesAgain() async throws {
+        let fixture = try await originalPublicationFixture()
+        let head = fixture.profile.appendingPathComponent("DAVOriginal-\(fixture.id.uuidString)/head.enc")
+        let prepared = try Data(contentsOf: head)
+        let foreign = Data("foreign bytes".utf8)
+        do {
+            let stage = try fixture.reopen()
+            let result = try await stage.publishTarget(in: fixture.folder, name: "photo.jpg") {
+                if try Data(contentsOf: head) != prepared {
+                    try AtomicStore.write(foreign, to: fixture.final)
+                }
+            }
+            XCTAssertEqual(result, .occupied)
+        }
+        XCTAssertEqual(try Data(contentsOf: fixture.final), foreign)
+        XCTAssertEqual(try Data(contentsOf: fixture.pending), fixture.data)
+        try FileManager.default.removeItem(at: fixture.final)
+        let reopened = try fixture.reopen()
+        do {
+            _ = try await reopened.publishTarget(in: fixture.folder, name: "photo.jpg", requireCurrent: {})
+            XCTFail("Removing a collision authorized another attempt")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertEqual(try Data(contentsOf: fixture.pending), fixture.data)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.final.path))
+    }
+
+    func testNativeFileOriginalPublicationRecoversLostReplyOnlyFromExactFinalFile() async throws {
+        let fixture = try await originalPublicationFixture()
+        var before = stat(), after = stat()
+        XCTAssertEqual(lstat(fixture.pending.path, &before), 0)
+        do {
+            let stage = try fixture.reopen()
+            do {
+                _ = try await stage.publishTarget(in: fixture.folder, name: "photo.jpg") {
+                    if FileManager.default.fileExists(atPath: fixture.final.path) { throw CancellationError() }
+                }
+                XCTFail("The interrupted call returned publication evidence")
+            } catch is CancellationError {}
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.pending.path))
+        XCTAssertEqual(try Data(contentsOf: fixture.final), fixture.data)
+        XCTAssertEqual(lstat(fixture.final.path, &after), 0)
+        XCTAssertEqual(after.st_ino, before.st_ino)
+        do {
+            let reopened = try fixture.reopen()
+            let recovered = try await reopened.publishTarget(in: fixture.folder, name: "photo.jpg", requireCurrent: {})
+            XCTAssertEqual(recovered, .published)
+        }
+
+        // Keep the original inode alive while another file takes its place.
+        let moved = fixture.final.deletingLastPathComponent().appendingPathComponent("moved.jpg")
+        try FileManager.default.moveItem(at: fixture.final, to: moved)
+        try AtomicStore.write(fixture.data, to: fixture.final)
+        var replacement = stat()
+        XCTAssertEqual(lstat(fixture.final.path, &replacement), 0)
+        XCTAssertNotEqual(replacement.st_ino, before.st_ino)
+        let reopened = try fixture.reopen()
+        do {
+            _ = try await reopened.publishTarget(in: fixture.folder, name: "photo.jpg", requireCurrent: {})
+            XCTFail("Equal bytes of a replacement file recovered publication")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertEqual(try Data(contentsOf: moved), fixture.data)
+        XCTAssertEqual(try Data(contentsOf: fixture.final), fixture.data)
+    }
+
+    private struct OriginalPublicationFixture {
+        let profile: URL
+        let id: UUID
+        let scope: DAVFileOriginalStageScope
+        let keys: KeychainDAVSyncJournalKeyStore
+        let folder: DAVFileLocalFolder
+        let pending: URL
+        let final: URL
+        let data: Data
+
+        func reopen() throws -> DAVFileOriginalStage {
+            try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
+        }
+    }
+
+    private func originalPublicationFixture() async throws -> OriginalPublicationFixture {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let profile = try localFolderFixture()
+        let destination = try localFolderFixture()
+        let folder = try DAVFileLocalFolder(selectedURL: destination, direction: .photoDownload)
+        let data = Data("fixture original bytes".utf8)
+        let original = DAVFileDownloadOriginal(name: "photo.jpg", href: URL(string: "https://cloud.example/Photos/photo.jpg")!,
+                                               size: Int64(data.count), strongETag: "\"photo-1\"")
+        let scope = try DAVFileOriginalStageScope(profile: "fixture", grant: UUID(), direction: .photoDownload, original: original)
+        let id = UUID()
+        let stage = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: true, keys: keys)
+        try stage.append(data)
+        let receipt = DAVFileOriginalRead(bytes: Int64(data.count), sha256: Self.originalDigest(data))
+        try await stage.complete(receipt, requireCurrent: {})
+        let prepared = try await stage.prepareTarget(in: folder, name: "photo.jpg", requireCurrent: {})
+        XCTAssertEqual(prepared, .prepared)
+        let names = try FileManager.default.contentsOfDirectory(atPath: destination.path)
+        XCTAssertEqual(names.count, 1)
+        return OriginalPublicationFixture(profile: profile, id: id, scope: scope, keys: keys, folder: folder,
+            pending: destination.appendingPathComponent(try XCTUnwrap(names.first)),
+            final: destination.appendingPathComponent("photo.jpg"), data: data)
     }
 
     private static func originalDigest(_ bytes: Data) -> String {

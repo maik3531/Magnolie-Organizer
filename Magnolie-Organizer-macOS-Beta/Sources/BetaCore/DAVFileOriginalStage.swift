@@ -178,6 +178,11 @@ internal final class DAVFileOriginalStage {
               decoded.target == nil || decoded.sha256 != nil else {
             throw DAVFileOriginalStageError.corrupt
         }
+        if let target = decoded.target {
+            guard target.hasPrivateName, target.publication == nil || target.file != nil else {
+                throw DAVFileOriginalStageError.corrupt
+            }
+        }
         if let sha = decoded.sha256 {
             guard decoded.bytes == scope.size, sha.utf8.count == 64,
                   sha.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
@@ -341,6 +346,39 @@ internal final class DAVFileOriginalStage {
             next.target?.file = witness
             try persist(next)
             return .prepared
+        } catch {
+            held = true
+            throw error
+        }
+    }
+
+    func publishTarget(in folder: DAVFileLocalFolder, name: String,
+                       requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPublication {
+        guard let intent = head.target, intent.folder == folder, intent.file != nil,
+              OpaqueUTF8Identity(intent.finalName) == OpaqueUTF8Identity(name) else { throw DAVFileOriginalStageError.held }
+        let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
+        do {
+            if intent.publication == nil {
+                let result = try await folder.publishPrivateOriginalTarget(intent, verified: receipt, requireCurrent: requireCurrent,
+                    recordPublication: {
+                        guard self.head.target?.publication == nil else { throw DAVFileOriginalStageError.held }
+                        var started = self.head
+                        started.target?.publication = .started
+                        try self.persist(started)
+                    }, requireCurrentPublication: {
+                        try self.requireCurrentHead()
+                    })
+                if result == .occupied { return .occupied }
+            } else {
+                try await folder.recoverPublishedOriginalTarget(intent, verified: receipt, requireCurrent: requireCurrent)
+            }
+            if head.target?.publication != .confirmed {
+                var confirmed = head
+                confirmed.target?.publication = .confirmed
+                try persist(confirmed)
+            }
+            try requireCurrentHead()
+            return .published
         } catch {
             held = true
             throw error
