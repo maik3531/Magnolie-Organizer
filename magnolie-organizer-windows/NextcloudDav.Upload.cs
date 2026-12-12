@@ -93,8 +93,8 @@ internal sealed partial class NextcloudDavClient
     }
 
     internal DavNextcloudUploadJournal OpenNextcloudUploadJournal(DavFileFolderStore folders, DavFileUploadIntent intent,
-        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store = null) =>
-        OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, cancellationToken, store, false);
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store = null, bool openExisting = false) =>
+        OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, cancellationToken, store, false, openExisting: openExisting);
 
     internal DavFileUploadIntent ResumeOrPlanNextcloudUploadOriginal(DavFileFolderStore folders, DavFileUploadOriginal original,
         string privateRoot, ISecretProtector protector, CancellationToken cancellationToken) =>
@@ -118,7 +118,7 @@ internal sealed partial class NextcloudDavClient
 
     private DavNextcloudUploadJournal OpenNextcloudUploadJournal(DavFileFolderStore folders, DavFileUploadIntent intent,
         string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store, bool resume,
-        DavNextcloudUploadPreparation preparation = DavNextcloudUploadPreparation.Ordinary)
+        DavNextcloudUploadPreparation preparation = DavNextcloudUploadPreparation.Ordinary, bool openExisting = false)
     {
         var original = intent.Original;
         var parts = intent.Nextcloud ?? throw new InvalidDataException("dav_original_upload_scope_changed");
@@ -133,7 +133,8 @@ internal sealed partial class NextcloudDavClient
         RequireCurrent();
         var account = settingsStore!.WithDavFileAccount(original.AccountRevision, identity => identity);
         return new(privateRoot, NextcloudScope(account, intent), protector, RequireCurrent, store,
-            resume ? saved => NextcloudScope(account, PlanFileUploadOriginal(folders, original, saved.Id, cancellationToken)) : null, preparation);
+            resume ? saved => NextcloudScope(account, PlanFileUploadOriginal(folders, original, saved.Id, cancellationToken)) : null,
+            preparation, openExisting);
     }
 
     private static DavNextcloudUploadScope NextcloudScope(string account, DavFileUploadIntent plan)
@@ -146,10 +147,11 @@ internal sealed partial class NextcloudDavClient
     }
 
     internal DavGenericUploadJournal OpenGenericUploadJournal(DavFileFolderStore folders, DavFileUploadIntent intent,
-        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store = null)
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store = null, bool openExisting = false)
     {
         if (intent.Nextcloud is not null) throw new InvalidDataException("dav_original_upload_scope_changed");
-        return OpenGenericUploadJournal(folders, intent.Original, intent.Id, intent.Stage, privateRoot, protector, cancellationToken, store);
+        return OpenGenericUploadJournal(folders, intent.Original, intent.Id, intent.Stage, privateRoot, protector, cancellationToken, store,
+            openExisting: openExisting);
     }
 
     internal DavFileUploadIntent PrepareGenericUploadReplacement(DavFileFolderStore folders, DavFileUploadOriginal original,
@@ -172,7 +174,7 @@ internal sealed partial class NextcloudDavClient
 
     private DavGenericUploadJournal OpenGenericUploadJournal(DavFileFolderStore folders, DavFileUploadOriginal original,
         Guid? id, Uri? stage, string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store,
-        DavGenericUploadPreparation preparation = DavGenericUploadPreparation.Ordinary)
+        DavGenericUploadPreparation preparation = DavGenericUploadPreparation.Ordinary, bool openExisting = false)
     {
         void RequireCurrent()
         {
@@ -184,7 +186,7 @@ internal sealed partial class NextcloudDavClient
         var account = settingsStore!.WithDavFileAccount(original.AccountRevision, identity => identity);
         var scope = new DavGenericUploadScope(account, original.GrantId, original.GrantRevision, original.Direction,
             original.Href.AbsoluteUri, original.Source, original.Sha256);
-        return new(privateRoot, id, stage, scope, protector, RequireCurrent, store, preparation);
+        return new(privateRoot, id, stage, scope, protector, RequireCurrent, store, preparation, openExisting);
     }
 
     private (NextcloudMailboxContext Context, Uri Folder) RequireUploadDestination(DavFileFolderStore folders,

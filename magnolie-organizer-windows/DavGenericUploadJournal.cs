@@ -60,15 +60,17 @@ internal sealed class DavGenericUploadJournal : IDisposable
     private bool ownsUnansweredDelete;
 
     internal DavGenericUploadJournal(string privateRoot, Guid? id, Uri? stage, DavGenericUploadScope scope, ISecretProtector protector,
-        Action requireCurrent, AtomicStore? store = null, DavGenericUploadPreparation preparation = DavGenericUploadPreparation.Ordinary) :
-        this(privateRoot, id, stage, scope.Name(), scope, protector, requireCurrent, store, preparation, null) { }
+        Action requireCurrent, AtomicStore? store = null, DavGenericUploadPreparation preparation = DavGenericUploadPreparation.Ordinary,
+        bool openExisting = false) :
+        this(privateRoot, id, stage, scope.Name(), scope, protector, requireCurrent, store, preparation, null, openExisting) { }
 
     internal static DavGenericUploadJournal OpenForDeletion(string privateRoot, DavGenericUploadName name,
         string grantRevision, ISecretProtector protector, Action requireCurrent) =>
-        new(privateRoot, null, null, name, null, protector, requireCurrent, null, DavGenericUploadPreparation.Ordinary, grantRevision);
+        new(privateRoot, null, null, name, null, protector, requireCurrent, null, DavGenericUploadPreparation.Ordinary, grantRevision, true);
 
     private DavGenericUploadJournal(string privateRoot, Guid? id, Uri? stage, DavGenericUploadName name, DavGenericUploadScope? scope,
-        ISecretProtector protector, Action requireCurrent, AtomicStore? store, DavGenericUploadPreparation preparation, string? deleteGrantRevision)
+        ISecretProtector protector, Action requireCurrent, AtomicStore? store, DavGenericUploadPreparation preparation, string? deleteGrantRevision,
+        bool openExisting)
     {
         if (id == Guid.Empty || !IsHex(name.Account, 64) || !IsHex(name.Grant, 32) ||
             name.Direction is not (DavFileDirection.PhotoUpload or DavFileDirection.VideoUpload) ||
@@ -94,7 +96,7 @@ internal sealed class DavGenericUploadJournal : IDisposable
         requireCurrent();
         if (!Directory.Exists(privateRoot)) throw new DirectoryNotFoundException(privateRoot);
         AtomicStore.RejectReparseDirectories(privateRoot);
-        var requireExisting = preparation != DavGenericUploadPreparation.Ordinary || deleteGrantRevision is not null;
+        var requireExisting = preparation != DavGenericUploadPreparation.Ordinary || openExisting;
         if (!requireExisting) Directory.CreateDirectory(directory);
         else if (!Directory.Exists(directory)) throw InvalidHead();
         AtomicStore.RejectReparseDirectories(directory);
@@ -181,6 +183,7 @@ internal sealed class DavGenericUploadJournal : IDisposable
                 }
                 else if (head.Id != requested || prior != scope)
                 {
+                    if (openExisting) throw InvalidHead();
                     if (status.Phase == DavGenericPutPhase.Missing && prior == scope && head.Id != requested &&
                         retired.Length < MaximumRetiredAttempts)
                     {

@@ -685,6 +685,8 @@ internal static class NextcloudDavTests
             }
             DavGenericUploadJournal Open(DavFileUploadIntent intent) => client.OpenGenericUploadJournal(folders, intent, privateRoot, protector, default);
             Task<DavGenericPutStatus> Run(DavFileUploadIntent intent) => client.PutAndReadBackGenericOriginalAsync(folders, intent, privateRoot, protector, default);
+            Task<DavFileUploadOutcome> RunPrepared(DavFileUploadIntent intent) =>
+                client.RunPreparedFileUploadAsync(folders, intent, privateRoot, protector, default);
 
             var savedAck = Plan(Original("saved-ack.jpg"));
             using (var journal = Open(savedAck))
@@ -707,7 +709,8 @@ internal static class NextcloudDavTests
             }
             scenario = "weak-stage";
             var weak = await Run(weakStage);
-            TestAssert.That(weak is { Phase: DavGenericPutPhase.ReadBack, ReadbackETag: null } && await Run(weakStage) == weak,
+            TestAssert.That(weak is { Phase: DavGenericPutPhase.ReadBack, ReadbackETag: null } &&
+                await RunPrepared(weakStage) == DavFileUploadOutcome.AwaitingProof,
                 "A weak, byte-identical readback acquired a strong tag.");
             scenario = "changed-stage";
             await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(weakStage), "Changed bytes conferred a stronger stage validator.");
@@ -726,6 +729,11 @@ internal static class NextcloudDavTests
             var absent = await Run(unknown);
             TestAssert.That(absent.Phase == DavGenericPutPhase.Missing && events.SequenceEqual(["HEAD", "HEAD"]),
                 "An unanswered PUT triggered bytes or an unverified restart.");
+            TestAssert.That(await RunPrepared(unknown) == DavFileUploadOutcome.MissingStage && events.SequenceEqual(["HEAD", "HEAD"]),
+                "The prepared pass retried a conclusively missing PUT.");
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => RunPrepared(Plan(unknown.Original)),
+                "A pass on an unreserved intent replaced the previous missing PUT.");
+            TestAssert.That(events.SequenceEqual(["HEAD", "HEAD"]), "An unreserved intent reached DAV.");
 
             if (!OperatingSystem.IsWindows()) return;
             foreach (var name in new[] { "native-early.jpg", "native-original.jpg" })
@@ -1342,7 +1350,8 @@ internal static class NextcloudDavTests
             var published = await client.PublishNextcloudOriginalAsync(folders, resumed, privateRoot, protector, default);
             TestAssert.That(published == new DavNextcloudPublicationStatus(DavNextcloudPublicationPhase.Verified, finalTag) &&
                 finalMoves == 1 && finalReads == 1, "A final MOVE alone conferred ownership, or full readback failed.");
-            TestAssert.That(await client.PublishNextcloudOriginalAsync(folders, resumed, privateRoot, protector, default) == published &&
+            TestAssert.That(await client.RunPreparedFileUploadAsync(folders, resumed, privateRoot, protector, default) ==
+                DavFileUploadOutcome.Published &&
                 finalMoves == 1 && finalReads == 2, "A completed final reopened the publication instead of checking it.");
             TestAssert.Throws<InvalidDataException>(() => client.PrepareNextcloudUploadReplacement(folders, original, privateRoot, protector, default),
                 "Unchanged bytes reserved a replacement.");
@@ -1365,11 +1374,8 @@ internal static class NextcloudDavTests
                 "A successor could use the ordinary new-name publication path.");
             received.Clear();
             active = replacement;
-            TestAssert.That(await Transfer(replacement) == 2 &&
-                (await client.AssembleNextcloudUploadAsync(folders, replacement, privateRoot, protector, default)).Phase ==
-                DavNextcloudAssemblyPhase.Verified, "A fresh replacement could not assemble its own edited bytes.");
-            var updated = await client.PublishNextcloudReplacementAsync(folders, replacement, privateRoot, protector, default);
-            TestAssert.That(updated == new DavNextcloudPublicationStatus(DavNextcloudPublicationPhase.Verified, updatedTag) &&
+            var updated = await client.RunPreparedFileUploadAsync(folders, replacement, privateRoot, protector, default);
+            TestAssert.That(updated == DavFileUploadOutcome.Published &&
                 finalMoves == 2 && finalReads == 4 && assemblyMoves == 2,
                 "The own predecessor was not independently verified before one attempted update and full final readback.");
             Task<DavNextcloudDeletePhase> Delete(string grantRevision) => client.DeleteNextcloudUploadOriginalAsync(folders,

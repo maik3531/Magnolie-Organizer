@@ -65,17 +65,17 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
 
     internal DavNextcloudUploadJournal(string privateRoot, DavNextcloudUploadScope scope, ISecretProtector protector,
         Action requireCurrent, AtomicStore? store = null, Func<DavNextcloudUploadScope, DavNextcloudUploadScope>? resolveSavedScope = null,
-        DavNextcloudUploadPreparation preparation = DavNextcloudUploadPreparation.Ordinary) :
-        this(privateRoot, scope.Name(), scope, protector, requireCurrent, store, resolveSavedScope, preparation, null) { }
+        DavNextcloudUploadPreparation preparation = DavNextcloudUploadPreparation.Ordinary, bool openExisting = false) :
+        this(privateRoot, scope.Name(), scope, protector, requireCurrent, store, resolveSavedScope, preparation, null, openExisting) { }
 
     internal static DavNextcloudUploadJournal OpenForDeletion(string privateRoot, DavNextcloudUploadName name, string grantRevision,
         ISecretProtector protector, Action requireCurrent, Func<DavNextcloudUploadScope, DavNextcloudUploadScope> resolveSavedScope) =>
-        new(privateRoot, name, null, protector, requireCurrent, null, resolveSavedScope, DavNextcloudUploadPreparation.Ordinary, grantRevision);
+        new(privateRoot, name, null, protector, requireCurrent, null, resolveSavedScope, DavNextcloudUploadPreparation.Ordinary, grantRevision, true);
 
     private DavNextcloudUploadJournal(string privateRoot, DavNextcloudUploadName name, DavNextcloudUploadScope? scope,
         ISecretProtector protector, Action requireCurrent, AtomicStore? store,
         Func<DavNextcloudUploadScope, DavNextcloudUploadScope>? resolveSavedScope, DavNextcloudUploadPreparation preparation,
-        string? deleteGrantRevision)
+        string? deleteGrantRevision, bool openExisting)
     {
         var prepareNew = preparation != DavNextcloudUploadPreparation.Ordinary;
         if (!IsHex(name.Account, 64) || !IsHex(name.Grant, 32) ||
@@ -97,7 +97,7 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
         requireCurrent();
         if (!Directory.Exists(privateRoot)) throw new DirectoryNotFoundException(privateRoot);
         AtomicStore.RejectReparseDirectories(privateRoot);
-        var requireExisting = prepareNew || deleteGrantRevision is not null;
+        var requireExisting = prepareNew || openExisting;
         if (requireExisting && !Directory.Exists(directory)) throw InvalidJournal();
         if (!requireExisting) Directory.CreateDirectory(directory);
         AtomicStore.RejectReparseDirectories(directory);
