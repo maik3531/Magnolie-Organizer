@@ -48,6 +48,15 @@ Im Android-API-34-Prüfkandidaten trat die irreführende Fehlermeldung
 in drei geprüften Starts vor dem Dateipicker nicht mehr auf. Auf der
 Standardbasis bestanden 229 Webprüfungen, darunter sieben für diese Korrektur.
 
+## Festtagsmotive – Mac-Hosttest zur Kalenderlandwahl (#872)
+
+Der vorhandene Test wählt das Kalenderland über die normale Einstellung. Er
+prüft, dass Anschrift oder Sprache allein kein regionales Motiv aktivieren.
+Ohne Kalenderland bleibt das allgemeine Nikolausmotiv sichtbar; regionale
+Adventskerzen erscheinen dann nicht. Die erzeugte Mac-Oberfläche bestand
+834 Hostprüfungen, darunter 102 Fälle nationaler Motive in zwölf Ländern.
+Produktlogik und native Paketabnahme sind davon getrennt.
+
 ## Linux – KDE-Download- und Paketdarstellungstest aktualisiert (#1133)
 
 Der Quelltest liest die öffentliche Version aus `CHANGELOG.md` und prüft
