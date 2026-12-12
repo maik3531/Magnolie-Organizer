@@ -1,0 +1,76 @@
+name: macOS holiday watermark review (920)
+
+on:
+  push:
+    branches: [review/920-macos-holiday-watermarks]
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: macos-15-intel
+    timeout-minutes: 16
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      MACOS_INTERFACE_BASE: 4207fecb5f055a787758cf55da0d147e1102b42a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Materialize the checked macOS web interface
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(git rev-parse HEAD^)" = "$MACOS_INTERFACE_BASE"
+          git diff --quiet HEAD^ HEAD -- Magnolie-Organizer-macOS-Beta magnolie-organizer port-adapters
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do
+            python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+          done < po/LINGUAS
+          cd ../Magnolie-Organizer-macOS-Beta
+          python3 -B - "$RUNNER_TEMP/mac-ui" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / 'tools'))
+          import project_ui
+          sources = project_ui.inputs()
+          project_ui.project(sources, Path(sys.argv[1]))
+          assert project_ui.inventory(project_ui.inputs()) == project_ui.inventory(sources)
+          PY
+      - name: Capture holiday weeks in both macOS WebKit modes
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/mac-images" "$RUNNER_TEMP/sealed-images"
+          swiftc -parse-as-library tools/macos-screenshot-review/Capture.swift \
+            Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ProtectedCoffeeQR.swift -o "$RUNNER_TEMP/mac-capture"
+          "$RUNNER_TEMP/mac-capture" "$RUNNER_TEMP/mac-ui" "$RUNNER_TEMP/mac-images" tools/macos-screenshot-review/Demo.js --motifs-only
+          git rev-parse HEAD^ > "$RUNNER_TEMP/mac-images/Quellstand.txt"
+          tar -czf "$RUNNER_TEMP/mac-images.tar.gz" -C "$RUNNER_TEMP/mac-images" .
+          openssl rand -hex 32 > "$RUNNER_TEMP/mac-images.key"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \
+            -pass "file:$RUNNER_TEMP/mac-images.key" -in "$RUNNER_TEMP/mac-images.tar.gz" \
+            -out "$RUNNER_TEMP/sealed-images/mac-images.tar.gz.enc"
+          openssl pkeyutl -encrypt -pubin -inkey tools/macos-screenshot-review/recipient.pub \
+            -pkeyopt rsa_padding_mode:oaep -in "$RUNNER_TEMP/mac-images.key" \
+            -out "$RUNNER_TEMP/sealed-images/mac-images.key.enc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: macos-screenshots-sealed
+          path: ${{ runner.temp }}/sealed-images/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Verify the holiday matrix in real WKWebView
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          export MACOS_BETA_UI_PATH="$RUNNER_TEMP/mac-ui"
+          swift test --jobs 2 --filter NationalWatermarkWebKitTests | tee "$RUNNER_TEMP/mac-watermarks.log"
+          grep -E 'Executed 1 test, with 0 failures' "$RUNNER_TEMP/mac-watermarks.log"
