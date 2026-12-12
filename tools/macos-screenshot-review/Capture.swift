@@ -15,6 +15,8 @@ struct ViewEntry: Codable {
 struct CaptureEntry: Codable {
     let file: String
     let view: ViewEntry
+    let mode: String
+    let includesWindowFrame: Bool
     let scrollOffset: Int
     let pixelWidth: Int
     let pixelHeight: Int
@@ -44,9 +46,10 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: .zero, configuration: configuration)
         web.navigationDelegate = self
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 960),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 850),
                           styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         window.title = "Magnolie Organizer macOS Beta"
+        window.collectionBehavior.insert(.fullScreenPrimary)
         window.contentView = web
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -122,10 +125,22 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             id: button.dataset.fokus.split(':').at(-1), title: button.title
           }))
           """)
+        try await captureViews(tabs: tabs, fullscreen: false)
+        window.toggleFullScreen(nil)
+        for _ in 0..<90 {
+            if window.styleMask.contains(.fullScreen) { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        guard window.styleMask.contains(.fullScreen) else { throw CaptureError("macOS did not enter full screen") }
+        try await Task.sleep(nanoseconds: 500_000_000)
+        try await captureViews(tabs: tabs, fullscreen: true)
+    }
+
+    func captureViews(tabs: [ViewEntry], fullscreen: Bool) async throws {
         for (index, tab) in tabs.enumerated() {
             _ = try await evaluate("document.querySelector('.registerknopf[data-fokus=\"register:\(tab.id)\"]').click(); true")
             try await waitUntil("document.querySelector('.registerknopf[data-fokus=\"register:\(tab.id)\"]')?.getAttribute('aria-current') === 'page' && !document.querySelector('#seiten').matches('.blaettern-vor,.blaettern-zurueck')")
-            try await capture(folder: "01_Reiter", index: index + 1, entry: tab, page: 1, offset: 0)
+            try await capture(folder: "01_Reiter", index: index + 1, entry: tab, page: 1, offset: 0, fullscreen: fullscreen)
         }
         _ = try await evaluate("window.OrganizerTest.oeffneEinstellungen(); true")
         try await waitUntil("document.querySelectorAll('[id^=\"einst-tab-\"]').length >= 13")
@@ -148,28 +163,55 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             offsets.append(lastOffset)
             for (page, offset) in offsets.enumerated() {
                 _ = try await evaluate("\(panel).scrollTop = \(offset); true")
-                try await capture(folder: "02_Einstellungen", index: index + 1, entry: entry, page: page + 1, offset: offset)
+                try await capture(folder: "02_Einstellungen", index: index + 1, entry: entry, page: page + 1,
+                                  offset: offset, fullscreen: fullscreen)
             }
         }
+        _ = try await evaluate("document.getElementById('einstellungen-zu').click(); true")
+        try await waitUntil("document.getElementById('einstellungen-schleier').classList.contains('verborgen')")
     }
 
-    func capture(folder: String, index: Int, entry: ViewEntry, page: Int, offset: Int) async throws {
+    func capture(folder: String, index: Int, entry: ViewEntry, page: Int, offset: Int, fullscreen: Bool) async throws {
         try await Task.sleep(nanoseconds: 160_000_000)
+        let mode = fullscreen ? "Vollbild" : "Fenster"
+        let folder = mode + "/" + folder
+        let directory = output.appendingPathComponent(folder)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let filename = String(format: "%02d", index) + "_" + entry.id + String(format: "_%02d.png", page)
+        let file = directory.appendingPathComponent(filename)
+        if !fullscreen {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            process.arguments = ["-x", "-o", "-l", String(window.windowNumber), file.path]
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = FileHandle.nullDevice
+            try process.run()
+            process.waitUntilExit()
+            if process.terminationStatus == 0, let data = try? Data(contentsOf: file), data.count >= 20_000,
+               let bitmap = NSBitmapImageRep(data: data), bitmap.pixelsWide >= 850, bitmap.pixelsHigh >= 600 {
+                record(folder: folder, filename: filename, entry: entry, mode: mode,
+                       hasFrame: true, offset: offset, bitmap: bitmap)
+                return
+            }
+        }
         let configuration = WKSnapshotConfiguration()
         configuration.rect = web.bounds
         configuration.afterScreenUpdates = true
-        configuration.snapshotWidth = NSNumber(value: 1440)
+        configuration.snapshotWidth = NSNumber(value: fullscreen ? 1440 : 1200)
         let image = try await web.takeSnapshot(with: configuration)
         guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff),
               let png = bitmap.representation(using: .png, properties: [:]),
               bitmap.pixelsWide >= 1000, bitmap.pixelsHigh >= 600, png.count >= 20_000 else {
             throw CaptureError("Incomplete image: \(entry.id)")
         }
-        let directory = output.appendingPathComponent(folder)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let filename = String(format: "%02d", index) + "_" + entry.id + String(format: "_%02d.png", page)
-        try png.write(to: directory.appendingPathComponent(filename))
-        entries.append(CaptureEntry(file: folder + "/" + filename, view: entry, scrollOffset: offset,
+        try png.write(to: file)
+        record(folder: folder, filename: filename, entry: entry, mode: mode,
+               hasFrame: false, offset: offset, bitmap: bitmap)
+    }
+
+    func record(folder: String, filename: String, entry: ViewEntry, mode: String, hasFrame: Bool, offset: Int, bitmap: NSBitmapImageRep) {
+        entries.append(CaptureEntry(file: folder + "/" + filename, view: entry, mode: mode,
+                                    includesWindowFrame: hasFrame, scrollOffset: offset,
                                     pixelWidth: bitmap.pixelsWide, pixelHeight: bitmap.pixelsHigh))
         print("Captured \(folder)/\(filename)")
     }
