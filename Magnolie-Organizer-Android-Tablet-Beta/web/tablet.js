@@ -13,6 +13,7 @@
   const rejected = new Set();
   let loaded = false, pendingAction = null, replacement = null, pendingCalendar = null, pendingCalendarExport = null;
   let pendingAttachment = null;
+  let startupReminderPending = false;
   let session = null, revision = null, blocked = false;
   let statusTimer;
   let drawingFocus = null;
@@ -610,6 +611,12 @@
       // Throw rather than let the desktop's Bruecke.sende report a false success.
       throw Error(beta(0));
     }
+    // The shared startup timer can fire while native activation is still pending.
+    // Native reads the persisted reminder state, not the timer's supplied snapshot.
+    if (message.cmd === 'erinnerung_einrichten' && session && !loaded && !blocked && !replacement) {
+      startupReminderPending = true;
+      return;
+    }
     if (message.cmd === 'speichern') {
       if (!loaded || replacement) throw Error(tr('Warning: The data could not be saved.'));
       message.alarms = alarms();
@@ -773,7 +780,7 @@
   function blockStorage(payload) {
     drawingFocus?.close();
     systemPermissions={}; systemPending=null;systemSnapshot={};pendingSystemImport=null;pendingAttachment=null;
-    blocked=true; loaded=false; pendingAction=null; pendingCalendar=null; pendingCalendarExport=null;
+    blocked=true; loaded=false; startupReminderPending=false; pendingAction=null; pendingCalendar=null; pendingCalendarExport=null;
     document.getElementById('schreibtisch').inert=true;
     document.querySelectorAll('[role=dialog]').forEach(el=>{el.inert=true;});
     status((payload.text || tr('Warning: The data could not be saved.'))+' ['+payload.outcome+']');
@@ -869,9 +876,14 @@
         case 'davOriginaleOrdnerPruefung': finishDavFileFolder(p); break;
         case 'davOriginaleFreigabe': finishDavOriginalsGrant(p); break;
         case 'init': initialize(p); break;
-        case 'ready':
+        case 'ready': {
           if (blocked || p.session !== session || p.revision !== revision) break;
-          loaded=true; window.Tablet.flush(); break;
+          const refreshReminders = startupReminderPending;
+          startupReminderPending=false;
+          loaded=true; window.Tablet.flush();
+          if (refreshReminders && !blocked && !replacement) native({cmd:'erinnerung_einrichten'});
+          break;
+        }
         case 'gespeichert':
           if (!loaded || blocked || p.session !== session || p.expectedRevision !== revision) break;
           if (p.reloadRequired) { blockStorage({text:p.fehler,outcome:p.outcome}); break; }
