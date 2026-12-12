@@ -187,6 +187,7 @@ public actor DAVAccountService {
     private let readClock: DAVReadClock?
     private var activeReads: [UUID: UUID] = [:]
     private var activeFileDeletions = Set<UUID>()
+    private var activeFileDownloadPass = false
     private var leaseGeneration: UInt64 = 0
     private var discoveryGeneration: UInt64 = 0
     private struct ActiveLease {
@@ -407,6 +408,62 @@ public actor DAVAccountService {
         }
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
         return result
+    }
+
+    struct FileDownloadPassResult: Equatable, Sendable {
+        var published = 0
+        var matched = 0
+        var occupied = 0
+        var held = 0
+        var folderUnavailable = false
+    }
+
+    func runFileDownloadPass(expectedRevision: String, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()
+    ) async throws -> [DAVFileFolderDirection: FileDownloadPassResult] {
+        try requireFileTransferProfile(profileDirectory)
+        guard !activeFileDownloadPass else { throw DAVFileOriginalStageError.busy }
+        let statuses = try fileFolderStatuses(expectedRevision: expectedRevision, bookSession: bookSession, folders: folders)
+        activeFileDownloadPass = true
+        defer { activeFileDownloadPass = false }
+
+        var results: [DAVFileFolderDirection: FileDownloadPassResult] = [:]
+        for direction in DAVFileFolderDirection.allCases where !direction.isUpload {
+            guard let status = statuses[direction], status.configured, let editor = status.revision else { continue }
+            var result = FileDownloadPassResult()
+            let originals: [DAVFileDownloadOriginal]
+            do {
+                guard status.folderAvailable else { throw DAVFileFolderError.unsafeDirectory }
+                originals = try await listFileDownloadOriginals(direction, expectedRevision: expectedRevision,
+                    expectedFolderRevision: editor, bookSession: bookSession, folders: folders)
+            } catch {
+                // A failed folder is independent; a revoked book or account ends the pass.
+                try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+                result.folderUnavailable = true
+                results[direction] = result
+                continue
+            }
+            for original in originals {
+                try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+                do {
+                    switch try await runFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                        expectedFolderRevision: editor, bookSession: bookSession, folders: folders,
+                        profileDirectory: profileDirectory, keys: keys, stream: stream) {
+                    case .published: result.published += 1
+                    case .matched: result.matched += 1
+                    case .occupied: result.occupied += 1
+                    }
+                } catch {
+                    try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+                    result.held += 1
+                }
+            }
+            results[direction] = result
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return results
     }
 
     func listFileDownloadOriginals(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
