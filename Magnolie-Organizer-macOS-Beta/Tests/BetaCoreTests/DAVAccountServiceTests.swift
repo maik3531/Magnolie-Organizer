@@ -2885,8 +2885,16 @@ final class DAVAccountServiceTests: XCTestCase {
                     }
                     let result = try await readd()
                     XCTAssertEqual(result, .published)
+                    XCTAssertThrowsError(try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                        selection: selection, original: fresh, allowCreate: false)) { error in
+                        XCTAssertEqual(error as? DAVError, .resourceScopeRejected)
+                    }
+                    let activeAuthority = DAVFileFolderAuthority(direction: .videoUpload, accountRevision: revision,
+                        folderRevision: deletionEditor, bookSession: ticket)
+                    let activeSelection = DAVFileUploadSelection(folder: try XCTUnwrap(enabled.localFolder),
+                        grantID: try XCTUnwrap(enabled.grantID), authority: activeAuthority, remote: ["Videos"])
                     let current = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
-                        selection: selection, original: fresh, allowCreate: false)
+                        selection: activeSelection, original: fresh, allowCreate: false)
                     XCTAssertNotEqual(current.id, oldProof.stageID)
                     XCTAssertEqual(try names.acknowledged(matching: current)?.finalURL, intent.final.absoluteString)
                 }
