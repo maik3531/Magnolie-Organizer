@@ -2572,6 +2572,14 @@ final class DAVAccountServiceTests: XCTestCase {
     }
 
     func testNativeNextcloudAssemblyNeverRepeatsMOVEAndRequiresFullStageReadback() async throws {
+        try await exerciseNextcloudPublication([(false, nil), (true, nil)])
+    }
+
+    func testNativeNextcloudFinalRecordsOnlyAcknowledgedOriginalAndNeverRepeatsMOVE() async throws {
+        try await exerciseNextcloudPublication([(false, false), (false, true)])
+    }
+
+    private func exerciseNextcloudPublication(_ scenarios: [(loseAssembly: Bool, loseFinal: Bool?)]) async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: "https://cloud.example/cloud", benutzer: "person")
         let videos = accountRow("/cloud/remote.php/dav/files/person/Videos/", "<d:resourcetype><d:collection/></d:resourcetype>")
@@ -2579,7 +2587,7 @@ final class DAVAccountServiceTests: XCTestCase {
         let free = BoundedHTTPResponse(status: 404)
         let tag = "\"assembled\""
         let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": "3", "ETag": tag])
-        for loseAcknowledgement in [false, true] {
+        for (loseAcknowledgement, loseFinal) in scenarios {
             let configuration = AccountMemoryConfiguration()
             configuration.value = config
             let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
@@ -2648,6 +2656,57 @@ final class DAVAccountServiceTests: XCTestCase {
             let last = await transport.lastRequest()
             XCTAssertEqual(last?.method, "HEAD")
             XCTAssertEqual(last?.url.absoluteString, intent.stage.absoluteString)
+            guard let loseFinal else { continue }
+            let destinationReply = loseFinal ? BoundedHTTPResponse(status: 503) : .init(status: 201, headers: ["ETag": tag])
+            await transport.enqueue([found, free, destinationReply, found, found])
+            await transport.beforeReply(15) {
+                let request = await transport.lastRequest()
+                XCTAssertEqual(request?.method, "MOVE")
+                XCTAssertEqual(request?.url.absoluteString, intent.stage.absoluteString)
+                XCTAssertEqual(request?.headers["Overwrite"], "F")
+                XCTAssertEqual(request?.headers["Destination"], intent.final.absoluteString)
+                XCTAssertEqual(request?.headers["If-Match"], tag)
+            }
+            let names = DAVFileUploadNameStore(operations: operations, service: namesService)
+            func publish(readback: Data) async throws -> DAVFileOriginalJobResult {
+                try await service.publishNextcloudFileUploadOriginal(original, direction: .videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys,
+                    writer: NextcloudPartWriter { _, _ in
+                        XCTFail("Publishing an assembled original repeated PUT")
+                        return .init(status: 412)
+                    }, stream: ScriptedDAVOriginalStream(response: found, blocks: [readback]))
+            }
+            if loseFinal {
+                do {
+                    _ = try await publish(readback: originalBytes)
+                    XCTFail("A lost final MOVE was acknowledged")
+                } catch { XCTAssertEqual(error as? DAVError, .httpStatus(503)) }
+            }
+            let published = try await publish(readback: originalBytes)
+            XCTAssertEqual(published, loseFinal ? .matched : .published)
+            let authority = DAVFileFolderAuthority(direction: .videoUpload, accountRevision: revision, folderRevision: editor, bookSession: ticket)
+            let selection = DAVFileUploadSelection(folder: try XCTUnwrap(grant?.localFolder), grantID: try XCTUnwrap(grant?.grantID),
+                authority: authority, remote: ["Videos"])
+            let reservation = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                selection: selection, original: original, allowCreate: false)
+            let proof = try names.acknowledged(matching: reservation)
+            if loseFinal {
+                XCTAssertNil(proof)
+            } else {
+                XCTAssertEqual(proof?.stageID, intent.id)
+                XCTAssertEqual(proof?.finalURL, intent.final.absoluteString)
+                XCTAssertEqual(proof?.strongETag, tag)
+                XCTAssertEqual(proof?.localOriginal, original.deletionWitness)
+            }
+            do {
+                _ = try await publish(readback: Data([0, 0x81, 0x2b]))
+                XCTFail("Same tag without exact final bytes passed readback")
+            } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+            let finalRequests = await transport.requestCount()
+            XCTAssertEqual(finalRequests, 17)
+            let lastFinal = await transport.lastRequest()
+            XCTAssertEqual(lastFinal?.method, "HEAD")
+            XCTAssertEqual(lastFinal?.url.absoluteString, intent.final.absoluteString)
         }
     }
 

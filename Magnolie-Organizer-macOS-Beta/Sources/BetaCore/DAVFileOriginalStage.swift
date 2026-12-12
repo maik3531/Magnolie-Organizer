@@ -216,6 +216,7 @@ internal final class DAVFileOriginalStage {
         let binding: Data
         var acknowledged = false
         var assembly: NextcloudAssembly?
+        var publication: UploadPublication?
     }
 
     private struct NextcloudAssembly: Codable {
@@ -420,6 +421,13 @@ internal final class DAVFileOriginalStage {
         if let assembly = decoded.nextcloudUpload?.assembly {
             guard decoded.nextcloudUpload?.acknowledged == true,
                   assembly.acknowledgement?.tagDigest == nil || assembly.acknowledgement?.tagDigest?.count == 32 else {
+                throw DAVFileOriginalStageError.corrupt
+            }
+        }
+        if let publication = decoded.nextcloudUpload?.publication {
+            guard decoded.nextcloudUpload?.assembly?.acknowledgement != nil, publication.stageTag.count == 32,
+                  publication.ack?.tag == nil || publication.ack?.tag?.count == 32,
+                  publication.ack?.localOriginal == nil || publication.ack?.tag != nil else {
                 throw DAVFileOriginalStageError.corrupt
             }
         }
@@ -725,6 +733,7 @@ internal final class DAVFileOriginalStage {
         writer: any DAVGenericFileUploadTransport, stream: any DAVFileOriginalTransport,
         requireCurrent: () async throws -> Void) async throws -> DAVNextcloudAssemblyResult {
         let original = try nextcloudUploadOriginal(intent)
+        guard head.nextcloudUpload?.publication == nil else { throw DAVFileOriginalStageError.held }
         if head.nextcloudUpload?.assembly == nil {
             _ = try await sendNextcloudParts(intent, client: client, writer: writer, requireCurrent: requireCurrent)
             try await client.requireAvailableNextcloudUploadNames(intent, requireCurrent: requireCurrent)
@@ -748,6 +757,47 @@ internal final class DAVFileOriginalStage {
             throw DAVFileOriginalStageError.held
         }
         return .acknowledged(strongStageETag: stageTag)
+    }
+
+    func publishNextcloudOriginal(_ intent: DAVNextcloudFileUploadIntent, client: DAVClient,
+        writer: any DAVGenericFileUploadTransport, stream: any DAVFileOriginalTransport,
+        localOriginal: DAVFileUploadWitness, requireCurrent: () async throws -> Void,
+        verifySource: (DAVFileOriginalRead) async throws -> Void, requireReservedName: () throws -> Void,
+        recordAcknowledged: (DAVAcknowledgedFileUpload) throws -> Void) async throws -> DAVFileOriginalJobResult {
+        let original = try nextcloudUploadOriginal(intent)
+        var acknowledgedHere = false
+        if head.nextcloudUpload?.publication == nil {
+            let assembly = try await assembleNextcloudParts(intent, client: client, writer: writer,
+                stream: stream, requireCurrent: requireCurrent)
+            guard case .acknowledged(let stageTag) = assembly else { throw DAVFileOriginalStageError.held }
+            try await verifySource(original)
+            try await client.requireAvailableNextcloudFinal(intent, requireCurrent: requireCurrent)
+            try await requireCurrent()
+            try requireReservedName()
+            guard head.nextcloudUpload?.publication == nil else { throw DAVFileOriginalStageError.held }
+            var sending = head
+            sending.nextcloudUpload?.publication = UploadPublication(stageTag: Self.tagDigest(stageTag))
+            try persist(sending)
+            let tag = try await client.moveNextcloudUploadStage(intent, stageTag: stageTag, requireCurrent: {
+                try await requireCurrent()
+                try requireReservedName()
+            })
+            var acknowledged = head
+            acknowledged.nextcloudUpload?.publication?.ack = .init(tag: tag.map(Self.tagDigest),
+                localOriginal: tag == nil ? nil : localOriginal)
+            try persist(acknowledged)
+            acknowledgedHere = true
+        }
+        let observation = try await client.inspectNextcloudFinal(intent, original: original, stream: stream, requireCurrent: requireCurrent)
+        try await requireCurrent()
+        try requireCurrentHead()
+        guard case .verified(let finalTag) = observation else { throw DAVFileOriginalStageError.held }
+        if let ack = head.nextcloudUpload?.publication?.ack, let tag = ack.tag {
+            guard tag == Self.tagDigest(finalTag) else { return .matched }
+            try recordAcknowledged(.init(stageID: id, final: intent.final, strongETag: finalTag, original: original, localOriginal: ack.localOriginal))
+            return .published
+        }
+        return acknowledgedHere ? .published : .matched
     }
 
     func sendNextcloudParts(_ intent: DAVNextcloudFileUploadIntent, client: DAVClient, writer: any DAVGenericFileUploadTransport,
