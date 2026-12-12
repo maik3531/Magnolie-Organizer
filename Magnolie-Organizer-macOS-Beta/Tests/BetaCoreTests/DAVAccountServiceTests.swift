@@ -1059,6 +1059,87 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(requests, 2, "Only the original folder grants used WebDAV")
     }
 
+    func testNativeUploadStageReopensVerifiedBytesOnlyUnderItsOwnScope() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Media/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let source = try localFolderFixture()
+        let photo = source.appendingPathComponent("photo.jpg")
+        let data = Data(repeating: 0x64, count: DAVFileOriginalStage.blockBytes + 33)
+        try AtomicStore.write(data, to: photo)
+        try AtomicStore.write(data, to: source.appendingPathComponent("video.mp4"))
+        let picker = AccountFolderPicker(source)
+        let photoGrant = try await service.chooseAndSaveFileFolder(["Media"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let videoGrant = try await service.chooseAndSaveFileFolder(["Media"], direction: .videoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let photoRevision = try XCTUnwrap(photoGrant?.revision)
+        let videoRevision = try XCTUnwrap(videoGrant?.revision)
+        let listed = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision, expectedFolderRevision: photoRevision,
+            bookSession: ticket, folders: folders)
+        let original = try XCTUnwrap(listed.first)
+        let profile = try localFolderFixture()
+        let id = UUID()
+        let receipt = try await service.stageFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: photoRevision, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+        XCTAssertEqual(receipt, DAVFileOriginalRead(bytes: Int64(data.count), sha256: Self.originalDigest(data)))
+        func verify() async throws -> DAVFileOriginalRead {
+            try await service.verifyStagedFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: photoRevision, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+        }
+        let verified = try await verify()
+        XCTAssertEqual(verified, receipt)
+        let uploadDirectory = profile.appendingPathComponent("DAVUploadOriginal-\(id.uuidString)")
+        let block = uploadDirectory.appendingPathComponent("block-0.enc")
+        let ciphertext = try Data(contentsOf: block)
+        XCTAssertEqual(ciphertext.count, DAVFileOriginalStage.blockBytes + 28)
+        XCTAssertNotEqual(Data(ciphertext.prefix(DAVFileOriginalStage.blockBytes)), Data(data.prefix(DAVFileOriginalStage.blockBytes)))
+
+        let videos = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision, expectedFolderRevision: videoRevision,
+            bookSession: ticket, folders: folders)
+        do {
+            _ = try await service.verifyStagedFileUploadOriginal(XCTUnwrap(videos.first), direction: .videoUpload, expectedRevision: revision,
+                expectedFolderRevision: videoRevision, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+            XCTFail("Byte-identical video reused a photo upload stage")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
+
+        let remote = DAVFileDownloadOriginal(name: original.name, href: URL(string: "https://cloud.example/files/Media/photo.jpg")!,
+                                             size: original.bytes, strongETag: nil)
+        let downloadScope = try DAVFileOriginalStageScope(profile: configuration.revisionNamespace, grant: XCTUnwrap(photoGrant?.grantID),
+                                                         direction: .photoDownload, original: remote)
+        XCTAssertThrowsError(try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: downloadScope, create: false, keys: keys))
+        let download = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: downloadScope, create: true, keys: keys)
+        try download.append(Data(data.prefix(DAVFileOriginalStage.blockBytes)))
+        try download.append(Data(data.suffix(33)))
+        try await download.complete(receipt, requireCurrent: {})
+        let downloadBlock = profile.appendingPathComponent("DAVOriginal-\(id.uuidString)/block-0.enc")
+        try AtomicStore.write(Data(contentsOf: downloadBlock), to: block)
+        do {
+            _ = try await verify()
+            XCTFail("A download block authenticated as an upload block")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .corrupt) }
+        try AtomicStore.write(ciphertext, to: block)
+        try AtomicStore.write(Data(repeating: 0x71, count: data.count), to: photo)
+        do {
+            _ = try await verify()
+            XCTFail("Stale native source reopened a staged upload")
+        } catch { XCTAssertEqual(error as? DAVError, .resourceScopeRejected) }
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 2)
+    }
+
     func testNativeUnversionedOriginalRestartsWithFullGETAndFreshBytes() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)

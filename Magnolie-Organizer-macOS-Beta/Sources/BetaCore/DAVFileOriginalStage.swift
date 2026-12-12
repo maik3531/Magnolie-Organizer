@@ -7,10 +7,29 @@ internal enum DAVFileOriginalStageError: Error, Equatable {
 }
 
 internal struct DAVFileOriginalStageScope {
+    fileprivate enum Purpose: Equatable {
+        case download, upload
+
+        var directoryPrefix: String {
+            switch self {
+            case .download: return "DAVOriginal-"
+            case .upload: return "DAVUploadOriginal-"
+            }
+        }
+
+        var keyDomain: String {
+            switch self {
+            case .download: return "Magnolie-file-DAV-original-stage-v1"
+            case .upload: return "Magnolie-file-DAV-upload-original-stage-v1"
+            }
+        }
+    }
+
     let size: Int64
     fileprivate let identity: Data
     fileprivate let version: Data
     fileprivate let hasTag: Bool
+    fileprivate let purpose: Purpose
 
     init(profile: String, grant: UUID, direction: DAVFileFolderDirection, original: DAVFileDownloadOriginal) throws {
         guard !profile.isEmpty, (direction == .photoDownload || direction == .videoDownload), original.size >= 0 else {
@@ -21,6 +40,18 @@ internal struct DAVFileOriginalStageScope {
         version = OpaqueUTF8Identity(parts: fields).bytes
         hasTag = original.strongETag != nil
         identity = OpaqueUTF8Identity(parts: [profile, grant.uuidString] + fields).bytes
+        purpose = .download
+    }
+
+    init(profile: String, selection: DAVFileUploadSelection, original: DAVFileUploadOriginal) throws {
+        let direction = selection.authority.direction
+        guard !profile.isEmpty, direction.isUpload else { throw DAVFileOriginalStageError.corrupt }
+        let fields = [direction.rawValue, String(selection.remote.count)] + selection.remote + original.stageVersion
+        size = original.bytes
+        version = OpaqueUTF8Identity(parts: fields).bytes
+        identity = OpaqueUTF8Identity(parts: [profile, selection.grantID.uuidString] + fields).bytes
+        hasTag = false
+        purpose = .upload
     }
 
     fileprivate static func versionFields(of original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection) -> [String] {
@@ -106,7 +137,7 @@ internal final class DAVFileOriginalStage {
         var profileInfo = stat()
         guard fstat(profileFD, &profileInfo) == 0, Self.privateDirectory(profileInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
 
-        let name = "DAVOriginal-" + id.uuidString
+        let name = scope.purpose.directoryPrefix + id.uuidString
         folder = profileDirectory.appendingPathComponent(name, isDirectory: true)
         if create {
             guard mkdirat(profileFD, name, mode_t(0o700)) == 0 else { throw DAVFileOriginalStageError.held }
@@ -126,7 +157,7 @@ internal final class DAVFileOriginalStage {
         guard fstat(lease, &lockInfo) == 0, Self.privateFile(lockInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
         guard flock(lease, LOCK_EX | LOCK_NB) == 0 else { throw DAVFileOriginalStageError.busy }
         guard !create || fsync(directory) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
-        let stageIdentity = OpaqueUTF8Identity(parts: ["Magnolie-file-DAV-original-stage-v1", profilePath, id.uuidString]).bytes
+        let stageIdentity = OpaqueUTF8Identity(parts: [scope.purpose.keyDomain, profilePath, id.uuidString]).bytes
         let namespace = Self.hex(SHA256.hash(data: stageIdentity))
         key = try keys.load(namespace: namespace, allowCreate: create)
         domain = stageIdentity + key.id + Data(SHA256.hash(data: scope.identity))
@@ -182,11 +213,11 @@ internal final class DAVFileOriginalStage {
         guard let bytes = try readCiphertext(headURL, maximum: 4096) else { throw DAVFileOriginalStageError.corrupt }
         let decoded = try JSONDecoder().decode(Head.self, from: decrypt(bytes, field: "head"))
         guard (decoded.format == 1 && decoded.generation == nil && decoded.retired == nil)
-                || (decoded.format == 2 && !scope.hasTag && decoded.generation != nil) else {
+                || (decoded.format == 2 && scope.purpose == .download && !scope.hasTag && decoded.generation != nil) else {
             throw DAVFileOriginalStageError.corrupt
         }
         guard (0...scope.size).contains(decoded.bytes),
-              decoded.target == nil || decoded.sha256 != nil else {
+              decoded.target == nil || (scope.purpose == .download && decoded.sha256 != nil) else {
             throw DAVFileOriginalStageError.corrupt
         }
         if let retired = decoded.retired {
@@ -318,7 +349,7 @@ internal final class DAVFileOriginalStage {
 
     func restartUnversioned(requireCurrent: () async throws -> Void) async throws {
         try await requireCurrent()
-        guard !scope.hasTag, !writerEnabled, head.sha256 == nil, head.target == nil else {
+        guard scope.purpose == .download, !scope.hasTag, !writerEnabled, head.sha256 == nil, head.target == nil else {
             throw DAVFileOriginalStageError.held
         }
         do {
@@ -401,7 +432,7 @@ internal final class DAVFileOriginalStage {
 
     func prepareTarget(in folder: DAVFileLocalFolder, name: String,
                        requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPreparation {
-        guard head.target == nil else { throw DAVFileOriginalStageError.held }
+        guard scope.purpose == .download, head.target == nil else { throw DAVFileOriginalStageError.held }
         let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
         let observed = try await folder.inspectOriginalTarget(name, verified: receipt, requireCurrent: requireCurrent)
         switch observed {
@@ -436,7 +467,7 @@ internal final class DAVFileOriginalStage {
 
     func publishTarget(in folder: DAVFileLocalFolder, name: String,
                        requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPublication {
-        guard let intent = head.target, intent.folder == folder, intent.file != nil,
+        guard scope.purpose == .download, let intent = head.target, intent.folder == folder, intent.file != nil,
               OpaqueUTF8Identity(intent.finalName) == OpaqueUTF8Identity(name) else { throw DAVFileOriginalStageError.held }
         let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
         do {

@@ -137,7 +137,10 @@ Für die Uploadrichtung werden direkte Originale im nativen Foto- oder
 Videoordner getrennt erfasst und blockweise gelesen. Die Prüfung bindet
 die konkrete Datei und die aktuelle Freigabe. Ein neuer Inhalt bei
 unverändertem Namen, Inode, Umfang und mtime erfordert eine neue Erfassung;
-ein Widerruf unterbricht das Lesen. [108 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48922861172/job/150466046801)
+ein Widerruf unterbricht das Lesen. Ein separater, verschlüsselter
+Upload-Zwischenstand bindet Quelle, Freigabe und Sammlung. Der Upload-Stand
+wird erst nach vollständigem Rücklesen bestätigt; Downloadblöcke lassen sich
+darin nicht als Uploadblöcke verwenden. [109 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48923881660/job/150469495940)
 sind bestanden. Übertragung und Veröffentlichung auf dem Server folgen separat.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
