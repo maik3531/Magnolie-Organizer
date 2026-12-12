@@ -1,5 +1,45 @@
 # Aktueller Arbeitsstand
 
+## Windows – begrenzte Wartebedingung im Notes-Actor-Kapazitätstest (#1044)
+
+Der geprüfte Testpatch ist auf Basis
+`304641b138a326bf132756a2a06a7af5f801fc3d` übernommen. Der Kapazitätstest
+wartet mit einer monotonen Fünf-Sekunden-Grenze und zehn Millisekunden
+Pause auf die tatsächlichen Bridge-Aufrufe. Frühe fehlgeschlagene oder
+abgebrochene Operationen liefern unmittelbar einen Fehler mit Phasen-
+und Zählerdiagnose. Vier Creates, vier Cancels, null Starts, vier Saves,
+das unveränderte Buch und die fünfte Ablehnung mit `native_busy` bleiben
+zwingende Prüfungen. Die Produktlogik und ihre Fristen ändern sich nicht.
+
+Die rückgelesenen Originaljobs [Windows Node](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48949831680/job/150554157798)
+und [Windows Bun](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48949831680/job/150554158013)
+bestanden jeweils alle 172 Actor-Fälle sowie je acht gezielte positive
+Fälle und zwei erwartete rote Kontrollen. Test, Harness, beide Webwurzeln,
+Zeitzoneneingaben und Testabhängigkeiten sind gegenüber dieser Testbasis
+unverändert. Der Originalpatch `cfc383ca9ef78bc32b65fe1197ccf7c154250166`
+lässt sich exakt anwenden und zurücknehmen; Syntax- und Diff-Prüfung
+auf der aktuellen Basis sind bestanden. Der zusätzliche Reviewworkflow
+wird nicht übernommen.
+
+Der reguläre [Windows-Archivlauf 49012355671](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49012355671)
+auf `5660b18d6470968b2fc7680e01ae985723596f59` ist gestartet; sein vollständiges
+Ergebnis steht noch aus. GUI-Vorprüfung, Windows-Updateprüfung und
+Release-Speicherschutz sind bestanden. Die Quellübernahme stützt sich auf
+die vorhandenen Windows-Actor-Nachweise mit identischen Eingaben und die
+geprüfte Anwendung des unveränderten Einzelpatches.
+
+Der [vorherige Archivjob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48999684482/job/150713168510)
+bestand 603 C#-Testgruppen und 172 Actor-Fälle, aber nur 155 von 157
+Webprogrammen. Die beiden Katalogprüfungen `localization-completeness.js`
+und `web-smoke.js` scheiterten bereits dort an den fehlenden
+Schulferien-Quelltexten; dieser separate Befund bleibt unter
+[#161](https://github.com/maik3531/Magnolie-Organizer/issues/161) offen.
+Das ist kein vorweggenommenes Ergebnis des neuen Laufs.
+
+Die kontrollierte Digest-Verzögerung belegt die unzureichende alte
+Testwartebedingung, nicht die genaue Ursache des historischen sporadischen
+CI-Abbruchs. Native Telefon-/Paketabnahme und Veröffentlichung bleiben getrennt.
+
 ## Linux – ein Komprimierungsversuch je Sicherungswartung (#392)
 
 Die beiden geprüften Patches aus `9fa38d495ec5cfb6edb1e780422483f114e6c3b9`
