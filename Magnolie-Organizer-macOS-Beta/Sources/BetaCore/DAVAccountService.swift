@@ -554,14 +554,35 @@ public actor DAVAccountService {
         }
     }
 
-    private struct FileDownloadAuthority: Sendable {
-        let direction: DAVFileFolderDirection
-        let accountRevision: String
-        let folderRevision: UUID
-        let bookSession: DAVBookSessionTicket
+    func listFileUploadOriginals(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+                                 bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) async throws -> [DAVFileUploadOriginal] {
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                                                bookSession: bookSession, folders: folders)
+        return try await selection.originals(requireCurrent: {
+            _ = try await self.fileFolderContext(selection.authority, folders: folders)
+        })
     }
 
-    private struct FileDownloadFolder {
+    func readFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                                                bookSession: bookSession, folders: folders)
+        return try await selection.read(original, requireCurrent: {
+            _ = try await self.fileFolderContext(selection.authority, folders: folders)
+        }, receive: receive)
+    }
+
+    private func fileUploadSelection(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
+                                     bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileUploadSelection {
+        guard direction.isUpload else { throw DAVError.resourceScopeRejected }
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+                                               folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (_, _, folder) = try fileFolderContext(authority, folders: folders)
+        return DAVFileUploadSelection(folder: folder.local, grantID: folder.grantID, authority: authority)
+    }
+
+    private struct FileFolder {
         let remote: [String]
         let grantID: UUID
         let local: DAVFileLocalFolder
@@ -569,21 +590,21 @@ public actor DAVAccountService {
 
     private func withFileDownloadFolder<Result>(_ direction: DAVFileFolderDirection, expectedRevision: String,
         expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
-        operation: (DAVClient, FileDownloadFolder, @Sendable () async throws -> Void) async throws -> Result) async throws -> Result {
-        let authority = FileDownloadAuthority(direction: direction, accountRevision: expectedRevision,
-                                              folderRevision: expectedFolderRevision, bookSession: bookSession)
-        let (configuration, account, folder) = try fileDownloadContext(authority, folders: folders)
+        operation: (DAVClient, FileFolder, @Sendable () async throws -> Void) async throws -> Result) async throws -> Result {
+        guard !direction.isUpload else { throw DAVError.resourceScopeRejected }
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+                                               folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, account, folder) = try fileFolderContext(authority, folders: folders)
         let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
             accountType: configuration.kontoArt, transport: transport)
-        let result = try await operation(client, folder, { _ = try await self.fileDownloadContext(authority, folders: folders) })
-        _ = try fileDownloadContext(authority, folders: folders)
+        let result = try await operation(client, folder, { _ = try await self.fileFolderContext(authority, folders: folders) })
+        _ = try fileFolderContext(authority, folders: folders)
         return result
     }
 
-    private func fileDownloadContext(_ authority: FileDownloadAuthority, folders: DAVFileFolderGrantStore)
-        throws -> (DAVAccountConfiguration, DAVFileFolderAccount, FileDownloadFolder) {
+    private func fileFolderContext(_ authority: DAVFileFolderAuthority, folders: DAVFileFolderGrantStore)
+        throws -> (DAVAccountConfiguration, DAVFileFolderAccount, FileFolder) {
         let direction = authority.direction
-        guard direction == .photoDownload || direction == .videoDownload else { throw DAVError.resourceScopeRejected }
         try Task.checkCancellation()
         try bookAdmission.validate(authority.bookSession)
         let current = try snapshot()
@@ -596,7 +617,7 @@ public actor DAVAccountService {
         }
         guard status.folderAvailable else { throw DAVFileFolderError.directoryChanged }
         try validateFileFolderSelection(expectedRevision: authority.accountRevision, bookSession: authority.bookSession)
-        return (configuration, account, FileDownloadFolder(remote: components, grantID: grant, local: local))
+        return (configuration, account, FileFolder(remote: components, grantID: grant, local: local))
     }
 
     public func chooseAndSaveFileFolder(_ components: [String], direction: DAVFileFolderDirection,

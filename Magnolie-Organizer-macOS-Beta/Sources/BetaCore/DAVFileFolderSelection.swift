@@ -5,12 +5,22 @@ public enum DAVFileFolderDirection: String, CaseIterable, Codable, Sendable {
     case photoUpload = "photo_upload", photoDownload = "photo_download"
     case videoUpload = "video_upload", videoDownload = "video_download"
 
-    fileprivate var requiresWrite: Bool {
+    internal var isUpload: Bool {
         switch self {
-        case .photoUpload, .videoUpload: return false
-        case .photoDownload, .videoDownload: return true
+        case .photoUpload, .videoUpload: return true
+        case .photoDownload, .videoDownload: return false
         }
     }
+
+    internal var originalExtensions: Set<String> {
+        switch self {
+        case .photoUpload, .photoDownload: return Self.photoOriginals
+        case .videoUpload, .videoDownload: return Self.videoOriginals
+        }
+    }
+
+    private static let photoOriginals: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "bmp", "tif", "tiff", "dng"]
+    private static let videoOriginals: Set<String> = ["mp4", "mov", "mkv", "webm", "avi", "m4v", "mpeg", "mpg", "ogv", "wmv", "ts"]
 }
 
 public enum DAVFileFolderError: Error, Equatable {
@@ -89,7 +99,7 @@ internal struct DAVFileLocalFolder: Codable, Equatable, Sendable {
         var info = stat()
         guard fstat(directory, &info) == 0, info.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR),
               info.st_ino != 0 else { throw DAVFileFolderError.unsafeDirectory }
-        let mode = R_OK | X_OK | (direction.requiresWrite ? W_OK : 0)
+        let mode = R_OK | X_OK | (direction.isUpload ? 0 : W_OK)
         guard faccessat(directory, ".", mode, AT_EACCESS) == 0 else { throw DAVFileFolderError.insufficientAccess }
         return Identity(device: Int64(info.st_dev), inode: UInt64(info.st_ino),
                         birthSeconds: Int64(info.st_birthtimespec.tv_sec), birthNanoseconds: Int64(info.st_birthtimespec.tv_nsec))
