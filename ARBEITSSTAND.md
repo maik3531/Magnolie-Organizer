@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## macOS – Bytegleiches vorhandenes WebDAV-Uploadziel (#973)
+
+Der native Neuauftrag kann bei einem bereits belegten Namen die Bytes des
+lokalen Originals mit einem bedingten Voll-GET am endgültigen Ziel vergleichen.
+Gleichheit wird im Zwischenstand festgehalten. Sie verleiht keine Berechtigung
+zum Schreiben, Ersetzen oder Löschen. Wird ein so geprüftes Ziel später
+entfernt, legt derselbe Auftrag es nicht automatisch neu an.
+
+[118 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48953741335/job/150566768963)
+bestanden auf `73a5f75c`; der neue Test prüfte denselben Namen zweimal
+lesend, die spätere Abwesenheit und die verweigerte Schreibreservierung.
+Native Terminierung, reale Server und Paketabnahme bleiben offen.
+
 ## macOS – Wiederaufnahme eines WebDAV-Downloads (#973)
 
 Der native Einzelauftrag setzt ein geprüftes Präfix nur nach starkem
