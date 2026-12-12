@@ -1,0 +1,19 @@
+Originaljob 150451786277, CI 48918595448; Gesamtjob cancelled. Ausgewählte unveränderte Ergebniszeilen.
+2026-12-12T02:29:14.6174470Z 	 Executed 1 test, with 0 failures (0 unexpected) in 5.201 (5.201) seconds
+2026-12-12T02:29:14.6179540Z 	 Executed 1 test, with 0 failures (0 unexpected) in 5.201 (5.202) seconds
+2026-12-12T02:29:14.6181390Z Test Suite 'Selected tests' passed at 2026-12-12 02:29:14.473.
+2026-12-12T02:29:14.6183210Z 	 Executed 1 test, with 0 failures (0 unexpected) in 5.201 (5.205) seconds
+2026-12-12T02:29:14.6185120Z apache-tls-publication strong bytes=8388731 sha256=78058f909a1141e3a3ccebd34077e24934146c56cca233e1cdb70e90a0b094ef
+2026-12-12T02:29:14.6187740Z apache-tls-publication weak bytes=8388731 sha256=6a86c54baeea307d57bd39426a48599d0c075fc82b37cba195b6e970e39e05f9
+2026-12-12T02:29:14.6466950Z apache-tls-publication strong bytes=8388731 sha256=78058f909a1141e3a3ccebd34077e24934146c56cca233e1cdb70e90a0b094ef
+2026-12-12T02:29:14.6469690Z apache-tls-publication weak bytes=8388731 sha256=6a86c54baeea307d57bd39426a48599d0c075fc82b37cba195b6e970e39e05f9
+2026-12-12T02:29:14.7773200Z apache-tls-request PROPFIND /files/strong/ 207 - TLSv1.2
+2026-12-12T02:29:14.7775090Z apache-tls-request PROPFIND /files/strong/ 207 - TLSv1.2
+2026-12-12T02:29:14.7776880Z apache-tls-request GET /files/strong/original.png 200 - TLSv1.2
+2026-12-12T02:29:14.7793450Z apache-tls-request HEAD /files/strong/original.png 200 - TLSv1.2
+2026-12-12T02:29:14.7795770Z apache-tls-request GET /files/strong/original.png 206 bytes=1048576-8388730 TLSv1.2
+2026-12-12T02:29:14.7797320Z apache-tls-request PROPFIND /files/weak/ 207 - TLSv1.2
+2026-12-12T02:29:14.7798550Z apache-tls-request PROPFIND /files/weak/ 207 - TLSv1.2
+2026-12-12T02:29:14.7799830Z apache-tls-request GET /files/weak/original.png 200 - TLSv1.2
+2026-12-12T02:29:14.7801210Z apache-tls-request GET /files/weak/original.png 200 - TLSv1.2
+2026-12-12T02:39:03.6614070Z ##[error]The operation was canceled.

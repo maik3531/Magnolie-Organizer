@@ -1,0 +1,42 @@
+Originaljob 150464226294, CI 48922303807, review 3169fc41dc63c23fc1c320753a78a7bbdd16ac10. Ausgewählte unveränderte Ergebniszeilen.
+2026-12-12T02:58:04.4924183Z apply patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch
+2026-12-12T02:58:04.4961172Z apply patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch
+2026-12-12T02:58:04.4996318Z apply patches/review-785-archive-integrated-20261212/03-archive-helper-785.patch
+2026-12-12T02:58:04.5031526Z apply patches/review-785-archive-integrated-20261212/04-archive-native-protocol-785.patch
+2026-12-12T02:58:04.5064188Z apply patches/review-785-archive-integrated-20261212/05-archive-pipe-785.patch
+2026-12-12T02:58:04.5098787Z apply patches/review-785-archive-integrated-20261212/06-archive-selection-785.patch
+2026-12-12T02:58:04.5130814Z apply patches/review-785-archive-integrated-20261212/07-archive-device-settings-785.patch
+2026-12-12T02:58:04.5164204Z apply patches/review-785-archive-integrated-20261212/08-archive-task-graph-785.patch
+2026-12-12T02:58:04.5195827Z apply patches/review-785-archive-integrated-20261212/09-archive-normalization-785.patch
+2026-12-12T02:58:04.5229603Z apply patches/review-785-archive-integrated-20261212/10-archive-exact-book-785.patch
+2026-12-12T02:58:04.5262618Z apply patches/review-785-archive-integrated-20261212/11-archive-exact-receipt-785.patch
+2026-12-12T02:58:04.5302947Z apply patches/review-785-archive-integrated-20261212/12-archive-kind-785.patch
+2026-12-12T02:58:04.5335751Z apply patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch
+2026-12-12T02:58:04.9015138Z All 13 patches applied and reversed; clean checkout restored.
+2026-12-12T02:58:05.9715520Z test_all_legacy_schemas (__main__.ArchivePayloadTests.test_all_legacy_schemas) ... ok
+2026-12-12T02:58:05.9718956Z test_desktop_fixtures (__main__.ArchivePayloadTests.test_desktop_fixtures) ... ok
+2026-12-12T02:58:05.9720346Z test_duplicate_escaped_keys (__main__.ArchivePayloadTests.test_duplicate_escaped_keys) ... ok
+2026-12-12T02:58:05.9721778Z test_exact_false_and_uppercase_hash (__main__.ArchivePayloadTests.test_exact_false_and_uppercase_hash) ... ok
+2026-12-12T02:58:05.9828047Z test_hash_before_any_normalization (__main__.ArchivePayloadTests.test_hash_before_any_normalization) ... ok
+2026-12-12T02:58:05.9831733Z test_input_size_and_type (__main__.ArchivePayloadTests.test_input_size_and_type) ... ok
+2026-12-12T02:58:05.9835707Z test_integration_secrets (__main__.ArchivePayloadTests.test_integration_secrets) ... ok
+2026-12-12T02:58:05.9838279Z test_invalid_numbers_unicode_and_depth (__main__.ArchivePayloadTests.test_invalid_numbers_unicode_and_depth) ... ok
+2026-12-12T02:58:05.9839692Z test_linux_hash_and_unknown_fields (__main__.ArchivePayloadTests.test_linux_hash_and_unknown_fields) ... ok
+2026-12-12T02:58:05.9848946Z test_reject_format_fields (__main__.ArchivePayloadTests.test_reject_format_fields) ... ok
+2026-12-12T02:58:05.9850374Z test_reject_raw_noncanonical_hash (__main__.ArchivePayloadTests.test_reject_raw_noncanonical_hash) ... ok
+2026-12-12T02:58:05.9852623Z test_windows_ordinal_and_raw_numbers (__main__.ArchivePayloadTests.test_windows_ordinal_and_raw_numbers) ... ok
+2026-12-12T02:58:05.9854213Z Ran 12 tests in 0.015s
+2026-12-12T02:58:05.9854559Z OK
+2026-12-12T02:58:06.6362860Z test_canonical_numbers_and_utf16_order (__main__.ExactBookTests.test_canonical_numbers_and_utf16_order) ... ok
+2026-12-12T02:58:06.6364441Z test_default_dotnet_escaping (__main__.ExactBookTests.test_default_dotnet_escaping) ... ok
+2026-12-12T02:58:06.6369111Z test_duplicate_unicode_and_nonfinite (__main__.ExactBookTests.test_duplicate_unicode_and_nonfinite) ... ok
+2026-12-12T02:58:06.6374112Z test_integration_tokens (__main__.ExactBookTests.test_integration_tokens) ... ok
+2026-12-12T02:58:06.6388383Z test_limits_and_type (__main__.ExactBookTests.test_limits_and_type) ... ok
+2026-12-12T02:58:06.6428281Z test_long_ascii_and_chunk_boundary (__main__.ExactBookTests.test_long_ascii_and_chunk_boundary) ... ok
+2026-12-12T02:58:06.6440258Z test_marker_and_metadata (__main__.ExactBookTests.test_marker_and_metadata) ... ok
+2026-12-12T02:58:06.6444130Z test_ordinary_remains_separate (__main__.ExactBookTests.test_ordinary_remains_separate) ... ok
+2026-12-12T02:58:06.6447278Z test_original_schema_and_fractional_data (__main__.ExactBookTests.test_original_schema_and_fractional_data) ... ok
+2026-12-12T02:58:06.6453997Z test_tampering_and_other_hash_domains (__main__.ExactBookTests.test_tampering_and_other_hash_domains) ... ok
+2026-12-12T02:58:06.6460837Z Ran 10 tests in 0.010s
+2026-12-12T02:58:06.6642111Z OK
+2026-12-12T02:58:07.0706757Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
