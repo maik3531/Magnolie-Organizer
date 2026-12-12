@@ -57,6 +57,17 @@ Adventskerzen erscheinen dann nicht. Die erzeugte Mac-Oberfläche bestand
 834 Hostprüfungen, darunter 102 Fälle nationaler Motive in zwölf Ländern.
 Produktlogik und native Paketabnahme sind davon getrennt.
 
+## Festtagsmotive – Weihnachten, Fasching und Totensonntag (#920)
+
+Die drei bereits geprüften Motivänderungen gelten in der gemeinsamen
+Kalenderquelle und der Windows-Spiegelung. Die Länderwahl und die neuere
+Advent-Abfrage bleiben erhalten. Die Mac-Hostprüfung enthält zusätzlich
+20 Festtagsfälle für dieselbe Prüfmatrix wie der WKWebView-Test. Die
+erzeugten Mac- und Tablet-Oberflächen bestanden je 14 sichtbare
+Wochenansichtsprüfungen in Host-WebKit; dabei blieben Termine, Feiertage
+und Notizen unverändert. Die Abnahme exakter installierter Pakete bleibt
+unter #920 offen.
+
 ## Linux – KDE-Download- und Paketdarstellungstest aktualisiert (#1133)
 
 Der Quelltest liest die öffentliche Version aus `CHANGELOG.md` und prüft

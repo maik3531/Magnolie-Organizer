@@ -421,6 +421,7 @@ try {
   const result = await national.w.MacNationalWatermarkProbe(false);
   assert.equal(result.countries, 12); assertions++;
   assert.equal(result.cases, 102); assertions++;
+  assert.equal(result.festiveCases, 20); assertions++;
   assert.equal(result.measuredCases, 0); assertions++;
   assert.equal(result.geometry, false); assertions++;
   assert.ok(!national.messages.some(message => message.cmd === "feiertage" || /tray_darstellung_test/.test(message.cmd))); assertions++;
