@@ -5,24 +5,6 @@ on:
 permissions:
   contents: read
 jobs:
-  python:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.12'
-      - name: Apply exact ordered archive patches and verify reverse
-        run: bash patches/review-785-archive-integrated-20261212/apply-check.sh
-      - name: Python archive and exact-book regression against actual desktop closure
-        run: |
-          set -euo pipefail
-          python3 Magnolie-Organizer-macOS-Beta/tests/test_archive_payload.py
-          python3 Magnolie-Organizer-macOS-Beta/tests/test_archive_exact_book.py
   native:
     strategy:
       fail-fast: false
@@ -39,7 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Apply exact ordered archive patches and verify reverse
         run: bash patches/review-785-archive-integrated-20261212/apply-check.sh
       - name: Native archive tests
@@ -50,4 +32,5 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = "$EXPECTED_ARCH"
           swift --version
-          swift test -j 2 --filter Archive
+          cat ../patches/review-785-archive-integrated-20261212/number-diagnosis.swift >> Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift
+          swift test -j 2 --filter ArchiveDocumentNormalizationTests

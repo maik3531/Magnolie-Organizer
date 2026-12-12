@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-test "$(git rev-parse HEAD^)" = '015d720604b99f6b7e25e6e08abf5a941f0157c4'
+test "$(git rev-parse HEAD^)" = '3169fc41dc63c23fc1c320753a78a7bbdd16ac10'
+test "$(git rev-parse HEAD^^)" = '015d720604b99f6b7e25e6e08abf5a941f0157c4'
 cd "$(git rev-parse --show-toplevel)"
 test "$(git hash-object 'patches/review-785-archive-integrated-20261212/01-archive-payload-785.patch')" = '056c6deb0bd39a5d578b8fc05a2fb1a3f38b3eb3'
 test "$(git hash-object 'patches/review-785-archive-integrated-20261212/02-archive-encryption-785.patch')" = 'b8228450c210b7d77e9e3c6d5efd64482a481e73'
