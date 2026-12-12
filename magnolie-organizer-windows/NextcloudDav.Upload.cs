@@ -97,15 +97,28 @@ internal sealed partial class NextcloudDavClient
         OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, cancellationToken, store, false);
 
     internal DavFileUploadIntent ResumeOrPlanNextcloudUploadOriginal(DavFileFolderStore folders, DavFileUploadOriginal original,
-        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken)
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken) =>
+        ReserveNextcloudUploadOriginal(folders, original, privateRoot, protector, DavNextcloudUploadPreparation.Ordinary, cancellationToken);
+
+    internal DavFileUploadIntent PrepareNextcloudUploadReplacement(DavFileFolderStore folders, DavFileUploadOriginal original,
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken) =>
+        ReserveNextcloudUploadOriginal(folders, original, privateRoot, protector, DavNextcloudUploadPreparation.Replacement, cancellationToken);
+
+    internal DavFileUploadIntent PrepareNextcloudUploadReaddition(DavFileFolderStore folders, DavFileUploadOriginal original,
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken) =>
+        ReserveNextcloudUploadOriginal(folders, original, privateRoot, protector, DavNextcloudUploadPreparation.Readdition, cancellationToken);
+
+    private DavFileUploadIntent ReserveNextcloudUploadOriginal(DavFileFolderStore folders, DavFileUploadOriginal original,
+        string privateRoot, ISecretProtector protector, DavNextcloudUploadPreparation preparation, CancellationToken cancellationToken)
     {
         var proposed = PlanFileUploadOriginal(folders, original, Guid.NewGuid(), cancellationToken);
-        using var journal = OpenNextcloudUploadJournal(folders, proposed, privateRoot, protector, cancellationToken, null, true);
+        using var journal = OpenNextcloudUploadJournal(folders, proposed, privateRoot, protector, cancellationToken, null, true, preparation);
         return PlanFileUploadOriginal(folders, original, journal.ReadAttemptId(), cancellationToken);
     }
 
     private DavNextcloudUploadJournal OpenNextcloudUploadJournal(DavFileFolderStore folders, DavFileUploadIntent intent,
-        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store, bool resume)
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken, AtomicStore? store, bool resume,
+        DavNextcloudUploadPreparation preparation = DavNextcloudUploadPreparation.Ordinary)
     {
         var original = intent.Original;
         var parts = intent.Nextcloud ?? throw new InvalidDataException("dav_original_upload_scope_changed");
@@ -119,15 +132,17 @@ internal sealed partial class NextcloudDavClient
         }
         RequireCurrent();
         var account = settingsStore!.WithDavFileAccount(original.AccountRevision, identity => identity);
-        DavNextcloudUploadScope Scope(DavFileUploadIntent plan)
-        {
-            var resources = plan.Nextcloud ?? throw new InvalidDataException("dav_original_upload_scope_changed");
-            return new(account, original.GrantId, original.GrantRevision, original.Direction, plan.Id,
-                original.Href.AbsoluteUri, plan.Stage.AbsoluteUri, resources.Collection.AbsoluteUri, resources.AssemblySource.AbsoluteUri,
-                original.Source, original.Sha256);
-        }
-        return new(privateRoot, Scope(intent), protector, RequireCurrent, store,
-            resume ? id => Scope(PlanFileUploadOriginal(folders, original, id, cancellationToken)) : null);
+        return new(privateRoot, NextcloudScope(account, intent), protector, RequireCurrent, store,
+            resume ? saved => NextcloudScope(account, PlanFileUploadOriginal(folders, original, saved.Id, cancellationToken)) : null, preparation);
+    }
+
+    private static DavNextcloudUploadScope NextcloudScope(string account, DavFileUploadIntent plan)
+    {
+        var resources = plan.Nextcloud ?? throw new InvalidDataException("dav_original_upload_scope_changed");
+        var original = plan.Original;
+        return new(account, original.GrantId, original.GrantRevision, original.Direction, plan.Id,
+            original.Href.AbsoluteUri, plan.Stage.AbsoluteUri, resources.Collection.AbsoluteUri, resources.AssemblySource.AbsoluteUri,
+            original.Source, original.Sha256);
     }
 
     internal DavGenericUploadJournal OpenGenericUploadJournal(DavFileFolderStore folders, DavFileUploadIntent intent,

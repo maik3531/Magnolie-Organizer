@@ -1166,10 +1166,16 @@ internal static class NextcloudDavTests
             var assemblyMoves = 0;
             var finalMoves = 0;
             var finalReads = 0;
+            var finalDeletes = 0;
+            var confirmedAbsences = 0;
+            var stagePresent = false;
+            byte[]? finalBytes = null;
             var fail = true;
             DavFileUploadIntent? active = null;
             const string assemblyTag = "\"nextcloud-stage\"";
             const string finalTag = "\"nextcloud-final\"";
+            const string updatedTag = "\"nextcloud-updated\"";
+            const string readdedTag = "\"nextcloud-readded\"";
             XNamespace dav = "DAV:";
             string Tag(int part) => $"\"part-{part}\"";
             XElement Row(Uri uri, int? number) => new(dav + "response", new XElement(dav + "href", uri.AbsolutePath),
@@ -1186,29 +1192,48 @@ internal static class NextcloudDavTests
                 if (resource == intent.Original.Href)
                 {
                     if (request.Method == HttpMethod.Head)
-                        return new HttpResponseMessage(finalMoves == 0 ? HttpStatusCode.NotFound : HttpStatusCode.OK) { RequestMessage = request };
-                    TestAssert.That(request.Method == HttpMethod.Get && finalMoves == 1, "The final GET did not follow one MOVE.");
+                    {
+                        if (finalDeletes != 0 && finalBytes is null) confirmedAbsences++;
+                        return new HttpResponseMessage(finalBytes is null ? HttpStatusCode.NotFound : HttpStatusCode.OK) { RequestMessage = request };
+                    }
+                    if (request.Method == HttpMethod.Delete)
+                    {
+                        TestAssert.That(finalMoves == 2 && finalBytes is not null && request.Headers.IfMatch.Single().Tag == updatedTag,
+                            "DELETE was not constrained to the exact acknowledged replacement.");
+                        finalDeletes++;
+                        finalBytes = null;
+                        return new HttpResponseMessage(HttpStatusCode.NoContent) { RequestMessage = request };
+                    }
+                    TestAssert.That(request.Method == HttpMethod.Get && finalBytes is not null, "The final GET did not follow an actual MOVE.");
                     finalReads++;
-                    var readback = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes), RequestMessage = request };
-                    readback.Headers.ETag = new(finalTag);
+                    var readback = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(finalBytes!), RequestMessage = request };
+                    readback.Headers.ETag = new(finalMoves == 1 ? finalTag : finalMoves == 2 ? updatedTag : readdedTag);
                     return readback;
                 }
                 if (resource == intent.Stage)
                 {
                     if (request.Method.Method == "MOVE")
                     {
-                        TestAssert.That(finalMoves == 0 && assemblyMoves == 1 &&
+                        var replacing = finalMoves == 1;
+                        TestAssert.That(finalMoves < 3 && stagePresent && (finalBytes is not null) == replacing &&
                             request.Headers.GetValues("Destination").Single() == intent.Original.Href.AbsoluteUri &&
-                            request.Headers.GetValues("Overwrite").Single() == "F" && request.Headers.IfMatch.Single().Tag == assemblyTag,
+                            request.Headers.GetValues("Overwrite").Single() == (replacing ? "T" : "F") &&
+                            request.Headers.IfMatch.Single().Tag == assemblyTag,
                             "The final MOVE lacked conditional admission or used the wrong name.");
+                        if (replacing)
+                            TestAssert.That(request.Headers.GetValues("If").Single() ==
+                                $"<{intent.Stage.AbsoluteUri}> ([{assemblyTag}]) <{intent.Original.Href.AbsoluteUri}> ([{finalTag}])",
+                                "The replacement did not bind both resource tags.");
                         finalMoves++;
-                        var finalMove = new HttpResponseMessage(HttpStatusCode.Created) { RequestMessage = request };
-                        finalMove.Headers.ETag = new(finalTag);
+                        stagePresent = false;
+                        finalBytes = bytes.ToArray();
+                        var finalMove = new HttpResponseMessage(replacing ? HttpStatusCode.NoContent : HttpStatusCode.Created) { RequestMessage = request };
+                        finalMove.Headers.ETag = new(replacing ? updatedTag : finalMoves == 3 ? readdedTag : finalTag);
                         return finalMove;
                     }
                     if (request.Method == HttpMethod.Head)
-                        return new HttpResponseMessage(assemblyMoves == 0 ? HttpStatusCode.NotFound : HttpStatusCode.OK) { RequestMessage = request };
-                    TestAssert.That(request.Method == HttpMethod.Get && assemblyMoves == 1 && request.Headers.IfMatch.Single().Tag == assemblyTag,
+                        return new HttpResponseMessage(stagePresent ? HttpStatusCode.OK : HttpStatusCode.NotFound) { RequestMessage = request };
+                    TestAssert.That(request.Method == HttpMethod.Get && stagePresent && request.Headers.IfMatch.Single().Tag == assemblyTag,
                         "Assembly did not use an independent validator-bound stage readback.");
                     var readback = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes), RequestMessage = request };
                     readback.Headers.ETag = new(assemblyTag);
@@ -1221,6 +1246,7 @@ internal static class NextcloudDavTests
                         request.Headers.GetValues("OC-Total-Length").Single() == bytes.Length.ToString(System.Globalization.CultureInfo.InvariantCulture),
                         "Assembly targeted the wrong resource or could overwrite a stage.");
                     assemblyMoves++;
+                    stagePresent = true;
                     var assemblyMove = new HttpResponseMessage(HttpStatusCode.Created) { RequestMessage = request };
                     assemblyMove.Headers.ETag = new(assemblyTag);
                     return assemblyMove;
@@ -1294,6 +1320,64 @@ internal static class NextcloudDavTests
                 finalMoves == 1 && finalReads == 1, "A final MOVE alone conferred ownership, or full readback failed.");
             TestAssert.That(await client.PublishNextcloudOriginalAsync(folders, resumed, privateRoot, protector, default) == published &&
                 finalMoves == 1 && finalReads == 2, "A completed final reopened the publication instead of checking it.");
+            TestAssert.Throws<InvalidDataException>(() => client.PrepareNextcloudUploadReplacement(folders, original, privateRoot, protector, default),
+                "Unchanged bytes reserved a replacement.");
+            bytes[0] ^= 0x80;
+            File.WriteAllBytes(Path.Combine(localPath, leaf), bytes);
+            var changed = client.InspectFileUploadOriginal(folders, revision, direction, grant.Revision, leaf, default);
+            var replacement = client.PrepareNextcloudUploadReplacement(folders, changed, privateRoot, protector, default);
+            TestAssert.That(replacement.Id != resumed.Id && replacement.Stage != resumed.Stage &&
+                replacement.Nextcloud!.Collection != resumed.Nextcloud!.Collection &&
+                client.ResumeOrPlanNextcloudUploadOriginal(folders, changed, privateRoot, protector, default) == replacement,
+                "The changed original reused the old resources or failed to reopen its pending collection.");
+            using (var journal = client.OpenNextcloudUploadJournal(folders, replacement, privateRoot, protector, default))
+            {
+                TestAssert.That(journal.ReadPredecessor() == new DavNextcloudUploadPredecessor(resumed.Id, finalTag, original.Source.Size, original.Sha256) &&
+                    journal.ReadCollection() == DavNextcloudCollectionPhase.Ready && journal.ReadAssembly() is null,
+                    "The replacement lost its own prior version or inherited old transfer progress.");
+            }
+            await TestAssert.ThrowsAsync<InvalidDataException>(
+                () => client.PublishNextcloudOriginalAsync(folders, replacement, privateRoot, protector, default),
+                "A successor could use the ordinary new-name publication path.");
+            received.Clear();
+            active = replacement;
+            TestAssert.That(await Transfer(replacement) == 2 &&
+                (await client.AssembleNextcloudUploadAsync(folders, replacement, privateRoot, protector, default)).Phase ==
+                DavNextcloudAssemblyPhase.Verified, "A fresh replacement could not assemble its own edited bytes.");
+            var updated = await client.PublishNextcloudReplacementAsync(folders, replacement, privateRoot, protector, default);
+            TestAssert.That(updated == new DavNextcloudPublicationStatus(DavNextcloudPublicationPhase.Verified, updatedTag) &&
+                finalMoves == 2 && finalReads == 4 && assemblyMoves == 2,
+                "The own predecessor was not independently verified before one attempted update and full final readback.");
+            Task<DavNextcloudDeletePhase> Delete(string grantRevision) => client.DeleteNextcloudUploadOriginalAsync(folders,
+                revision, direction, grantRevision, leaf, privateRoot, protector, default);
+            await TestAssert.ThrowsAsync<InvalidOperationException>(() => Delete(grant.Revision), "An unset deletion switch allowed DELETE.");
+            var deletionGrant = folders.SetDeletions(revision, direction, grant.Revision, true);
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Delete(deletionGrant.Revision), "An existing local original lost its remote counterpart.");
+            TestAssert.That(finalReads == 4 && finalDeletes == 0, "A denied deletion reached DAV.");
+            File.Delete(Path.Combine(localPath, leaf));
+            TestAssert.That(await Delete(deletionGrant.Revision) == DavNextcloudDeletePhase.Confirmed &&
+                finalReads == 5 && finalDeletes == 1 && confirmedAbsences == 1,
+                "The explicit deletion did not independently verify the old bytes, DELETE and absence.");
+            TestAssert.That(await Delete(deletionGrant.Revision) == DavNextcloudDeletePhase.Confirmed &&
+                finalReads == 5 && finalDeletes == 1 && confirmedAbsences == 1, "Reopening reran a confirmed deletion.");
+            File.WriteAllBytes(Path.Combine(localPath, leaf), bytes);
+            var restored = client.InspectFileUploadOriginal(folders, revision, direction, deletionGrant.Revision, leaf, default);
+            TestAssert.Throws<InvalidDataException>(() =>
+                client.ResumeOrPlanNextcloudUploadOriginal(folders, restored, privateRoot, protector, default),
+                "A regular scan could replace a confirmed deletion with an upload.");
+            var readded = client.PrepareNextcloudUploadReaddition(folders, restored, privateRoot, protector, default);
+            TestAssert.That(readded.Id != replacement.Id && readded.Stage != replacement.Stage &&
+                client.PrepareNextcloudUploadReaddition(folders, restored, privateRoot, protector, default) == readded,
+                "The explicitly readded original reused the deleted ID or created several pending jobs.");
+            received.Clear();
+            active = readded;
+            TestAssert.That(await Transfer(readded) == 2 &&
+                (await client.AssembleNextcloudUploadAsync(folders, readded, privateRoot, protector, default)).Phase ==
+                DavNextcloudAssemblyPhase.Verified, "A readded original inherited retired part receipts.");
+            TestAssert.That(await client.PublishNextcloudOriginalAsync(folders, readded, privateRoot, protector, default) ==
+                new DavNextcloudPublicationStatus(DavNextcloudPublicationPhase.Verified, readdedTag) &&
+                finalMoves == 3 && finalReads == 6 && finalDeletes == 1,
+                "Readdition was not a new no-replace MOVE with independent readback.");
         }
         finally { root.Delete(true); }
     }

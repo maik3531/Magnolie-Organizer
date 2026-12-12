@@ -8,13 +8,20 @@ using System.Text.Json.Serialization;
 
 namespace MagnolieOrganizer.Windows;
 
+internal sealed record DavNextcloudUploadName(string Account, string Grant, DavFileDirection Direction, string Final);
+
 internal sealed record DavNextcloudUploadScope(string Account, string Grant, string GrantRevision, DavFileDirection Direction,
-    Guid Id, string Final, string Stage, string Collection, string Assembly, DeviceFileNativeDirectory.CollectionSignature Source, string Sha256);
+    Guid Id, string Final, string Stage, string Collection, string Assembly, DeviceFileNativeDirectory.CollectionSignature Source, string Sha256)
+{
+    internal DavNextcloudUploadName Name() => new(Account, Grant, Direction, Final);
+}
 
 internal enum DavNextcloudCollectionPhase { Ready, Started, Created }
 internal enum DavNextcloudPartPhase { Started, Acknowledged, Verified }
 internal enum DavNextcloudAssemblyPhase { Started, Acknowledged, Verified, Matched }
 internal enum DavNextcloudPublicationPhase { Occupied, Started, Acknowledged, Conflict, Matched, Verified }
+internal enum DavNextcloudDeletePhase { Started, Acknowledged, Conflict, Confirmed }
+internal enum DavNextcloudUploadPreparation { Ordinary, Replacement, Readdition }
 
 internal sealed record DavNextcloudPartStatus(DavNextcloudPartPhase Phase, string? SentSha256 = null, string? PutETag = null,
     string? ReadbackETag = null);
@@ -23,13 +30,20 @@ internal sealed record DavNextcloudAssemblyStatus(DavNextcloudAssemblyPhase Phas
 
 internal sealed record DavNextcloudPublicationStatus(DavNextcloudPublicationPhase Phase, string? AckETag = null);
 
+internal sealed record DavNextcloudUploadPredecessor(Guid AttemptId, string StrongETag, long Bytes, string Sha256);
+
 internal sealed class DavNextcloudUploadJournal : IDisposable
 {
     private const int HeadLimit = 64 * 1024, PartLimit = 8 * 1024;
     private static readonly JsonSerializerOptions RecordFormat = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
+    private sealed record Deletion(string GrantRevision, DavNextcloudDeletePhase Phase);
+    private sealed record DeletedVersion(DavNextcloudUploadPredecessor Version, string GrantRevision);
     private sealed record Head(int Format, DavNextcloudUploadScope Scope, DavNextcloudCollectionPhase Collection,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DavNextcloudAssemblyStatus? Assembly = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DavNextcloudPublicationStatus? Publication = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DavNextcloudPublicationStatus? Publication = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DavNextcloudUploadPredecessor? Predecessor = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Deletion? Delete = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DeletedVersion? Readdition = null);
     private sealed record PartReceipt(int Format, string Binding, int Number, long Offset, int Bytes, DavNextcloudPartStatus Status);
     private readonly object gate = new();
     private readonly string directory;
@@ -37,6 +51,7 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     private readonly string binding;
     private readonly ISecretProtector protector;
     private readonly Action requireCurrent;
+    private readonly string? deleteGrantRevision;
     private readonly AtomicStore files;
     private readonly FileStream ownership;
     private readonly DavNextcloudUploadParts plan;
@@ -45,41 +60,61 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     private bool ownsCollectionRequest;
     private bool ownsAssemblyRequest;
     private bool ownsPublicationRequest;
+    private bool ownsDeletionRequest;
     private int? livePart;
 
     internal DavNextcloudUploadJournal(string privateRoot, DavNextcloudUploadScope scope, ISecretProtector protector,
-        Action requireCurrent, AtomicStore? store = null, Func<Guid, DavNextcloudUploadScope>? resolveSavedScope = null)
+        Action requireCurrent, AtomicStore? store = null, Func<DavNextcloudUploadScope, DavNextcloudUploadScope>? resolveSavedScope = null,
+        DavNextcloudUploadPreparation preparation = DavNextcloudUploadPreparation.Ordinary) :
+        this(privateRoot, scope.Name(), scope, protector, requireCurrent, store, resolveSavedScope, preparation, null) { }
+
+    internal static DavNextcloudUploadJournal OpenForDeletion(string privateRoot, DavNextcloudUploadName name, string grantRevision,
+        ISecretProtector protector, Action requireCurrent, Func<DavNextcloudUploadScope, DavNextcloudUploadScope> resolveSavedScope) =>
+        new(privateRoot, name, null, protector, requireCurrent, null, resolveSavedScope, DavNextcloudUploadPreparation.Ordinary, grantRevision);
+
+    private DavNextcloudUploadJournal(string privateRoot, DavNextcloudUploadName name, DavNextcloudUploadScope? scope,
+        ISecretProtector protector, Action requireCurrent, AtomicStore? store,
+        Func<DavNextcloudUploadScope, DavNextcloudUploadScope>? resolveSavedScope, DavNextcloudUploadPreparation preparation,
+        string? deleteGrantRevision)
     {
-        if (scope.Id == Guid.Empty || !IsHex(scope.Account, 64) || !IsHex(scope.Grant, 32) || !IsHex(scope.GrantRevision, 32) ||
-            scope.Direction is not (DavFileDirection.PhotoUpload or DavFileDirection.VideoUpload) ||
-            scope.Source is not { Size: >= 1 and <= DavNextcloudUploadParts.MaximumBytes, Creation: not 0 } || !IsHex(scope.Sha256, 64) ||
-            !ExactHttps(scope.Final, out var final) || final.AbsolutePath.EndsWith('/') ||
-            !ExactHttps(scope.Collection, out var collection) || collection.GetLeftPart(UriPartial.Authority) != final.GetLeftPart(UriPartial.Authority) ||
-            !collection.AbsolutePath.EndsWith($"/magnolie-original-{scope.Id:D}/", StringComparison.Ordinal) ||
-            new Uri(final, $".magnolie-upload-{scope.Id:D}.stage").AbsoluteUri != scope.Stage ||
-            new Uri(collection, ".file").AbsoluteUri != scope.Assembly)
+        var prepareNew = preparation != DavNextcloudUploadPreparation.Ordinary;
+        if (!IsHex(name.Account, 64) || !IsHex(name.Grant, 32) ||
+            name.Direction is not (DavFileDirection.PhotoUpload or DavFileDirection.VideoUpload) ||
+            !ExactHttps(name.Final, out var final) || final.AbsolutePath.EndsWith('/') ||
+            (scope is not null && !IsValidScope(scope, final)) ||
+            !Enum.IsDefined(preparation) || (prepareNew && (scope is null || resolveSavedScope is null)) ||
+            (deleteGrantRevision is not null && !IsHex(deleteGrantRevision, 32)))
             throw InvalidJournal();
 
         this.protector = protector;
         this.requireCurrent = requireCurrent;
+        this.deleteGrantRevision = deleteGrantRevision;
         files = store ?? new AtomicStore();
-        var slot = Digest(JsonSerializer.SerializeToUtf8Bytes(new { scope.Account, scope.Grant, scope.Direction, scope.Final }));
+        var slot = Digest(JsonSerializer.SerializeToUtf8Bytes(new { name.Account, name.Grant, name.Direction, name.Final }));
         privateRoot = Path.GetFullPath(privateRoot);
         directory = Path.Combine(privateRoot, "nextcloud-" + slot);
         headPath = Path.Combine(directory, "head.dpapi");
         requireCurrent();
         if (!Directory.Exists(privateRoot)) throw new DirectoryNotFoundException(privateRoot);
         AtomicStore.RejectReparseDirectories(privateRoot);
-        Directory.CreateDirectory(directory);
+        var requireExisting = prepareNew || deleteGrantRevision is not null;
+        if (requireExisting && !Directory.Exists(directory)) throw InvalidJournal();
+        if (!requireExisting) Directory.CreateDirectory(directory);
         AtomicStore.RejectReparseDirectories(directory);
         var ownerPath = Path.Combine(directory, "owner");
-        ownership = OpenOwner(ownerPath, out var createdOwner);
+        var createdOwner = false;
+        if (requireExisting)
+        {
+            AtomicStore.RejectReparsePoint(ownerPath);
+            ownership = new FileStream(ownerPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+        else ownership = OpenOwner(ownerPath, out createdOwner);
         try
         {
             var stored = Read<Head>(headPath, HeadLimit);
             if (stored is null)
             {
-                if (!createdOwner || Directory.EnumerateFileSystemEntries(directory).Any(path => path != ownerPath))
+                if (!createdOwner || scope is null || Directory.EnumerateFileSystemEntries(directory).Any(path => path != ownerPath))
                     throw InvalidJournal();
                 head = new(1, scope, DavNextcloudCollectionPhase.Ready);
                 Write(headPath, head, HeadLimit);
@@ -88,8 +123,13 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
             {
                 if (stored.Format != 1 || stored.Scope is not { } saved || !Enum.IsDefined(stored.Collection))
                     throw InvalidJournal();
-                var expected = resolveSavedScope is null ? scope : resolveSavedScope(saved.Id);
-                if (saved != expected) throw InvalidJournal();
+                var expected = resolveSavedScope is null ? scope : resolveSavedScope(saved);
+                if (expected is null || saved.Name() != name || !IsValidScope(saved, final))
+                    throw InvalidJournal();
+                var matching = prepareNew ? expected with { Source = saved.Source, Sha256 = saved.Sha256 } : expected;
+                if (preparation == DavNextcloudUploadPreparation.Readdition)
+                    matching = matching with { GrantRevision = saved.GrantRevision };
+                if (saved != matching) throw InvalidJournal();
                 if (stored.Assembly is { } assembly &&
                     (stored.Collection != DavNextcloudCollectionPhase.Created || !Enum.IsDefined(assembly.Phase) ||
                      !IsOptionalStrongTag(assembly.AckETag) || !IsOptionalStrongTag(assembly.ReadbackETag) ||
@@ -105,7 +145,22 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
                      (publication.AckETag is not null && publication.Phase is not
                          (DavNextcloudPublicationPhase.Acknowledged or DavNextcloudPublicationPhase.Verified))))
                     throw InvalidJournal();
-                head = stored;
+                if (stored.Predecessor is { } predecessor &&
+                    (!IsValidVersion(predecessor, saved.Id) || predecessor.Sha256 == saved.Sha256 ||
+                     stored.Publication?.Phase == DavNextcloudPublicationPhase.Occupied))
+                    throw InvalidJournal();
+                if (stored.Readdition is { } restored &&
+                    (stored.Predecessor is not null || !IsValidVersion(restored.Version, saved.Id) ||
+                     !IsHex(restored.GrantRevision, 32) || stored.Publication?.Phase == DavNextcloudPublicationPhase.Occupied))
+                    throw InvalidJournal();
+                if (stored.Delete is { } deletion &&
+                    (!IsHex(deletion.GrantRevision, 32) || !Enum.IsDefined(deletion.Phase) ||
+                     stored.Publication is not { Phase: DavNextcloudPublicationPhase.Verified } ||
+                     (preparation != DavNextcloudUploadPreparation.Readdition && deleteGrantRevision != deletion.GrantRevision)))
+                    throw InvalidJournal();
+                if (deleteGrantRevision is not null && stored.Publication is not { Phase: DavNextcloudPublicationPhase.Verified })
+                    throw InvalidJournal();
+                head = prepareNew && scope is not null ? PrepareNewVersion(stored, expected, scope, preparation) : stored;
             }
             plan = new(new Uri(head.Scope.Collection), new Uri(head.Scope.Assembly), head.Scope.Source.Size);
             binding = Digest(JsonSerializer.SerializeToUtf8Bytes(head.Scope, RecordFormat));
@@ -132,6 +187,104 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     internal DavNextcloudPublicationStatus? ReadPublication()
     {
         lock (gate) { RequireCurrent(); return head.Publication; }
+    }
+
+    internal DavNextcloudUploadPredecessor? ReadPredecessor()
+    {
+        lock (gate) { RequireCurrent(); return head.Predecessor; }
+    }
+
+    internal DavNextcloudUploadPredecessor ReadDeleteVersion()
+    {
+        lock (gate)
+        {
+            _ = RequireDeletionAccess();
+            if (head.Publication is not { Phase: DavNextcloudPublicationPhase.Verified, AckETag: { } tag }) throw InvalidJournal();
+            return new(head.Scope.Id, tag, head.Scope.Source.Size, head.Scope.Sha256);
+        }
+    }
+
+    internal DavNextcloudDeletePhase? ReadDeleteStatus()
+    {
+        lock (gate) { _ = RequireDeletionAccess(); return head.Delete?.Phase; }
+    }
+
+    internal void RecordDeleteStarted(Uri final, DavNextcloudUploadPredecessor verified)
+    {
+        lock (gate)
+        {
+            var revision = RequireDeletionAccess();
+            if (!ExactFinal(final) || head.Delete is not null || verified != ReadDeleteVersion()) throw InvalidJournal();
+            SetDelete(new(revision, DavNextcloudDeletePhase.Started));
+            ownsDeletionRequest = true;
+        }
+    }
+
+    internal void RecordDeleteResponse(Uri final, HttpMethod method, HttpStatusCode status)
+    {
+        lock (gate)
+        {
+            var revision = RequireDeletionAccess();
+            if (!ownsDeletionRequest || head.Delete?.Phase != DavNextcloudDeletePhase.Started || !ExactFinal(final) ||
+                method != HttpMethod.Delete || status is not (HttpStatusCode.NoContent or HttpStatusCode.PreconditionFailed))
+                throw InvalidJournal();
+            var phase = status == HttpStatusCode.NoContent ? DavNextcloudDeletePhase.Acknowledged : DavNextcloudDeletePhase.Conflict;
+            SetDelete(new(revision, phase));
+            ownsDeletionRequest = false;
+        }
+    }
+
+    internal void RecordDeleteAbsence(Uri final, HttpMethod method, HttpStatusCode status)
+    {
+        lock (gate)
+        {
+            var revision = RequireDeletionAccess();
+            if (head.Delete?.Phase != DavNextcloudDeletePhase.Acknowledged || !ExactFinal(final) ||
+                method != HttpMethod.Head || status != HttpStatusCode.NotFound)
+                throw InvalidJournal();
+            SetDelete(new(revision, DavNextcloudDeletePhase.Confirmed));
+        }
+    }
+
+    private string RequireDeletionAccess()
+    {
+        RequireCurrent();
+        return deleteGrantRevision ?? throw InvalidJournal();
+    }
+
+    private bool ExactFinal(Uri final) => final.IsAbsoluteUri && final.AbsoluteUri == head.Scope.Final;
+
+    private void SetDelete(Deletion deletion)
+    {
+        var next = head with { Delete = deletion };
+        Write(headPath, next, HeadLimit);
+        head = next;
+    }
+
+    private Head PrepareNewVersion(Head stored, DavNextcloudUploadScope expected, DavNextcloudUploadScope proposed,
+        DavNextcloudUploadPreparation preparation)
+    {
+        var saved = stored.Scope;
+        var readd = preparation == DavNextcloudUploadPreparation.Readdition;
+        if (stored.Delete is null && saved == expected && (readd ? stored.Readdition is not null : stored.Predecessor is not null))
+            return stored;
+        if (stored.Publication is not { Phase: DavNextcloudPublicationPhase.Verified, AckETag: { } tag } ||
+            saved.Id == proposed.Id || stored.Predecessor?.AttemptId == proposed.Id || stored.Readdition?.Version.AttemptId == proposed.Id)
+            throw InvalidJournal();
+        var version = new DavNextcloudUploadPredecessor(saved.Id, tag, saved.Source.Size, saved.Sha256);
+        Head next;
+        if (readd)
+        {
+            if (stored.Delete is not { Phase: DavNextcloudDeletePhase.Confirmed } deleted) throw InvalidJournal();
+            next = new(1, proposed, DavNextcloudCollectionPhase.Ready, Readdition: new(version, deleted.GrantRevision));
+        }
+        else
+        {
+            if (stored.Delete is not null || saved.Sha256 == proposed.Sha256) throw InvalidJournal();
+            next = new(1, proposed, DavNextcloudCollectionPhase.Ready, Predecessor: version);
+        }
+        Write(headPath, next, HeadLimit);
+        return next;
     }
 
     internal void RecordCollectionStarted(Uri collection)
@@ -270,15 +423,38 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     {
         lock (gate)
         {
-            RequireCurrent();
-            if (head.Publication is not null || head.Assembly is not { Phase: DavNextcloudAssemblyPhase.Verified, ReadbackETag: not null } assembly ||
-                assembly.ReadbackETag != stageTag || !ExactStage(stage) || !ExactResource(final, new Uri(head.Scope.Final)) ||
-                method != HttpMethod.Head || status is not (HttpStatusCode.OK or HttpStatusCode.NotFound))
+            RequirePublicationStage(stage, final, stageTag);
+            if (head.Predecessor is not null || method != HttpMethod.Head || status is not (HttpStatusCode.OK or HttpStatusCode.NotFound))
                 throw InvalidJournal();
             var start = status == HttpStatusCode.NotFound;
-            SetPublication(new(start ? DavNextcloudPublicationPhase.Started : DavNextcloudPublicationPhase.Occupied));
+            var phase = start ? DavNextcloudPublicationPhase.Started :
+                head.Readdition is null ? DavNextcloudPublicationPhase.Occupied : DavNextcloudPublicationPhase.Conflict;
+            SetPublication(new(phase));
             ownsPublicationRequest = start;
         }
+    }
+
+    internal void RecordReplacementStarted(Uri stage, Uri final, string stageTag, HttpMethod method, HttpStatusCode status,
+        long bytes, string sha256, string? strongTag)
+    {
+        lock (gate)
+        {
+            RequirePublicationStage(stage, final, stageTag);
+            if (head.Predecessor is not { } previous || method != HttpMethod.Get || status != HttpStatusCode.OK ||
+                bytes != previous.Bytes || sha256 != previous.Sha256 || strongTag != previous.StrongETag)
+                throw InvalidJournal();
+            SetPublication(new(DavNextcloudPublicationPhase.Started));
+            ownsPublicationRequest = true;
+        }
+    }
+
+    private void RequirePublicationStage(Uri stage, Uri final, string stageTag)
+    {
+        RequireCurrent();
+        if (head.Publication is not null ||
+            head.Assembly is not { Phase: DavNextcloudAssemblyPhase.Verified, ReadbackETag: not null } assembly ||
+            assembly.ReadbackETag != stageTag || !ExactStage(stage) || !ExactResource(final, new Uri(head.Scope.Final)))
+            throw InvalidJournal();
     }
 
     internal void RecordPublicationResponse(Uri stage, Uri final, HttpMethod method, HttpStatusCode status, string? ackTag)
@@ -286,12 +462,13 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
         lock (gate)
         {
             RequireCurrent();
+            var expected = head.Predecessor is null ? HttpStatusCode.Created : HttpStatusCode.NoContent;
             if (!ownsPublicationRequest || head.Publication?.Phase != DavNextcloudPublicationPhase.Started ||
                 !ExactStage(stage) || !ExactResource(final, new Uri(head.Scope.Final)) ||
                 method.Method != "MOVE" || !IsOptionalStrongTag(ackTag) ||
-                (status != HttpStatusCode.Created && ackTag is not null))
+                (status != expected && ackTag is not null))
                 throw InvalidJournal();
-            SetPublication(status == HttpStatusCode.Created
+            SetPublication(status == expected
                 ? new(DavNextcloudPublicationPhase.Acknowledged, ackTag)
                 : new(DavNextcloudPublicationPhase.Conflict));
             ownsPublicationRequest = false;
@@ -361,7 +538,12 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     private void SetPart(int number, DavNextcloudUploadParts.Part part, DavNextcloudPartStatus status) =>
         Write(PartPath(number), new PartReceipt(1, binding, number, part.Offset, part.Bytes, status), PartLimit);
 
-    private string PartPath(int number) => Path.Combine(directory, "part-" + number.ToString("D5", CultureInfo.InvariantCulture) + ".dpapi");
+    private string PartPath(int number)
+    {
+        // Keep the first attempt's existing paths. A successor has its own receipt namespace.
+        var prefix = head.Predecessor is null && head.Readdition is null ? "part-" : $"{head.Scope.Id:D}-part-";
+        return Path.Combine(directory, prefix + number.ToString("D5", CultureInfo.InvariantCulture) + ".dpapi");
+    }
 
     private T? Read<T>(string path, int limit) where T : class
     {
@@ -450,6 +632,18 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     private static bool IsStrongTag(string? text) => text is { Length: <= 1_024 } &&
         EntityTagHeaderValue.TryParse(text, out var tag) && !tag.IsWeak && tag.Tag != "*" && tag.ToString() == text;
     private static bool IsHex(string? text, int length) => text?.Length == length && text.All(char.IsAsciiHexDigitLower);
+
+    private static bool IsValidScope(DavNextcloudUploadScope scope, Uri final) =>
+        scope.Id != Guid.Empty && IsHex(scope.GrantRevision, 32) && scope.Final == final.AbsoluteUri &&
+        scope.Source is { Size: >= 1 and <= DavNextcloudUploadParts.MaximumBytes, Creation: not 0 } && IsHex(scope.Sha256, 64) &&
+        ExactHttps(scope.Collection, out var collection) && collection.GetLeftPart(UriPartial.Authority) == final.GetLeftPart(UriPartial.Authority) &&
+        collection.AbsolutePath.EndsWith($"/magnolie-original-{scope.Id:D}/", StringComparison.Ordinal) &&
+        new Uri(final, $".magnolie-upload-{scope.Id:D}.stage").AbsoluteUri == scope.Stage &&
+        new Uri(collection, ".file").AbsoluteUri == scope.Assembly;
+
+    private static bool IsValidVersion(DavNextcloudUploadPredecessor? version, Guid current) =>
+        version is { StrongETag: not null, Bytes: >= 1 and <= DavNextcloudUploadParts.MaximumBytes } &&
+        version.AttemptId != Guid.Empty && version.AttemptId != current && IsStrongTag(version.StrongETag) && IsHex(version.Sha256, 64);
     private static string Digest(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     private static InvalidDataException InvalidJournal() => new("dav_nextcloud_upload_journal_held");
 
