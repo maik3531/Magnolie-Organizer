@@ -3,9 +3,55 @@
 import ctypes
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import windows_note_import_package_process as owner
+import test_windows_note_import_package_process_native as native_smoke
+
+
+class NativeAssertionRegressionTests(unittest.TestCase):
+    """Exercise the native smoke assertion with fake handles, never native PASS."""
+
+    def setUp(self):
+        self.api = Mock()
+        self.api.kernel.OpenProcess.return_value = 104
+        self.api.creation_utc.return_value = "2026-12-12T20:01:00.1234567Z"
+        self.receipt = {"processId": 7001,
+                        "processStartUtc": self.api.creation_utc.return_value}
+        self.smoke = native_smoke.NativeProcessOwnerTests()
+
+    def check_end(self):
+        # Call only the assertion: no native test setup or process is launched.
+        with patch.object(owner, "_Win32", return_value=self.api):
+            self.smoke.assert_owned_process_gone(self.receipt)
+
+    def test_delayed_signal_passes_without_cleanup_termination(self):
+        self.api.wait_process.side_effect = lambda handle, ms: (
+            owner.WAIT_TIMEOUT if ms == 0 else owner.WAIT_OBJECT_0)
+        self.check_end()
+        self.api.wait_process.assert_called_once_with(104, 5000)
+        self.api.terminate_process.assert_not_called()
+        self.api.close.assert_called_once_with(104)
+
+    def test_deadline_failure_stays_failed_after_successful_cleanup(self):
+        self.api.wait_process.side_effect = [owner.WAIT_TIMEOUT, owner.WAIT_OBJECT_0]
+        with self.assertRaisesRegex(AssertionError, "within 5000 ms"):
+            self.check_end()
+        self.api.terminate_process.assert_called_once_with(104)
+        self.assertEqual([(104, 5000), (104, 5000)],
+                         [call.args for call in self.api.wait_process.call_args_list])
+        self.api.close.assert_called_once_with(104)
+
+    def test_cleanup_error_does_not_mask_the_deadline_failure(self):
+        self.api.wait_process.side_effect = [owner.WAIT_TIMEOUT, owner.WAIT_OBJECT_0]
+        self.api.terminate_process.side_effect = owner.PackageProcessError(
+            "TerminateProcess failed (Win32 error 5)")
+        with self.assertRaises(AssertionError) as caught:
+            self.check_end()
+        self.assertIn("within 5000 ms", str(caught.exception))
+        self.assertIn("cleanup: TerminateProcess failed (Win32 error 5)", str(caught.exception))
+        self.assertEqual(2, self.api.wait_process.call_count)
+        self.api.close.assert_called_once_with(104)
 
 
 class FakeApi:

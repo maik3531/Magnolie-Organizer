@@ -122,6 +122,12 @@ werden als Handles vererbt. PID und native Erstellungszeit werden über echte
 Prozesshandles gebunden. Bei Ende oder Zeitüberschreitung werden ausschließlich
 die eigenen Jobprozesse beendet; Aufräumfehler verhindern `PASS`.
 
+Der tatsächliche Hauptprozessabschluss wird am Prozesshandle abgewartet. Die
+Jobsteuerung verlangt anschließend `ActiveProcesses == 0`; dieser Zähler ist
+keine zusätzliche Synchronisationsbarriere für jedes einzelne Nachkommenhandle.
+Die native Prozessprobe bindet ihr bekanntes Kind deshalb separat an PID und
+Erstellungszeit und wartet begrenzt auf dessen signalisiertes Handle.
+
 Die Native-Phase ist standardmäßig auf 90 Sekunden begrenzt, konfigurierbar
 zwischen 30 und 180 Sekunden. Der Owner gewährt zusätzlich 20 Sekunden für
 Prozessabschluss; die eigene Jobbereinigung ist ebenfalls begrenzt. Das
@@ -184,6 +190,32 @@ installiert den Organizer nicht. `scope.json`, die Quellprüfsummen und die drei
 strukturierten Prozessbelege nennen den begrenzten Umfang ausdrücklich als
 `source-build-and-native-process-owner-only` beziehungsweise
 `process-owner-smoke-only`; die Paketabnahme bleibt `not-assessed`.
+
+### Korrektur der nativen Abschlussprüfung
+
+Der nachfolgende [Lauf 49015753322](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49015753322)
+bestand beide Builds sowie die Hostfälle und die Fälle `exit17`/`timeout`.
+Im Kindfall pollte die Assertion das exakt gebundene Handle nur einmal mit
+null Millisekunden. Ihr sofortiger zweiter `TerminateProcess`-Aufruf lieferte
+Fehler 5. Dies passt zu einem asynchronen Beendigungsnachlauf; die interne
+Kernelreihenfolge wurde nicht mitgemessen.
+
+Die korrigierte Assertion wartet nach unveränderter Identitätsbindung bis zu
+fünf Sekunden auf das Handle. Nur dessen Signalisierung ist Erfolg. Das
+synthetische Kind wartet ohne vorzeitigen Erfolgspfad fünf Minuten; ein
+fehlender Jobkill kann die kurze Prüffrist daher nicht durch natürliches Ende
+erfüllen. Bei Fristablauf bleibt die Prüfung fehlgeschlagen, selbst wenn eine
+nachfolgende Fehlerbereinigung gelingt. Bereinigungsfehler werden an die
+Deadline-Diagnose angehängt. Drei gezielte Host-Gegenproben prüfen diesen
+Unterschied; die übrigen Import-/Paketprüfungen und der Owner bleiben unverändert.
+
+Microsoft dokumentiert die asynchrone Semantik und den möglichen Fehler 5 bei
+erneutem Beenden unter
+[TerminateProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess).
+[TerminateJobObject](https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-terminatejobobject)
+wirkt entsprechend auf die eigenen Jobmitglieder. Der aktuelle korrigierte
+CI-Nachweis wird in [PR #1132](https://github.com/maik3531/Magnolie-Organizer/pull/1132)
+geführt.
 
 Die tatsächliche native Paketmatrix aus Dateidialog, SaveACK, regulärem Schluss
 und Wiederöffnung bleibt bis zu ihrem vollständigen Lauf im vorgesehenen

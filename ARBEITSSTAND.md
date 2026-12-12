@@ -24,10 +24,19 @@ Skips: Exitcode/Unicode/PID/Startzeit, Timeout und eigenes Kind. Die
 Prozessprüfungen verwenden ein eigenes Konsolenprogramm. Dieser Lauf ist keine
 GUI- oder Paketabnahme.
 
+Der anschließende [Lauf 49015753322](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49015753322)
+zeigte bei unveränderten Prüfquellen eine zu frühe Kindprozess-Abschlussprüfung:
+Ein einmaliger Handle-Poll löste vor abgeschlossener Signalisierung einen
+zweiten Beendigungsversuch aus, der Fehler 5 lieferte. Die native Assertion
+wartet jetzt nach PID-/Erstellungszeitbindung höchstens fünf Sekunden passiv
+auf genau dieses Handle. Ein Fristablauf bleibt auch bei erfolgreicher
+anschließender Bereinigung ein Fehler. Die Jobsteuerung ist unverändert.
+Drei gezielte Host-Gegenproben sichern Nachlauf, echtes Zeitlimit und
+Fehlerdiagnose ab. Der jeweils aktuelle native Nachweis steht im Prüf-PR.
+
 [Entwurfs-PR #1132](https://github.com/maik3531/Magnolie-Organizer/pull/1132)
 enthält den Prüfzweig. Der zwischenzeitliche Arbeitsstand-Konflikt wurde unter
-Erhalt der neuen #1044-/#973-Einträge aufgelöst; die 16 Prüf-/Quell-/
-Workflowdateien blieben unverändert. Die vollständige installierte
+Erhalt der neuen #1044-/#973-Einträge aufgelöst. Die vollständige installierte
 Dateidialog-/SaveACK-/Neustartmatrix bleibt unter #917 offen. Prüfvertrag,
 Aufruf und Abnahmegrenzen stehen in
 [der Paketprüfung](contracts/windows-note-import-package-check-917.md).

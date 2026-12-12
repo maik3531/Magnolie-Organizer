@@ -93,18 +93,37 @@ class NativeProcessOwnerTests(unittest.TestCase):
         if not handle:
             self.assertEqual(87, ctypes.get_last_error(), "Cannot establish that our probe process ended")
             return
+        deadline_failed = False
+        cleanup_errors = []
         try:
             if moment(api.creation_utc(handle)) != moment(receipt["processStartUtc"]):
                 return  # PID has a different incarnation: our process ended.
-            if api.wait_process(handle, 0) != owner.WAIT_OBJECT_0:
-                # This is a failing assertion, not a fallback that turns a leak
-                # green.  Only the exact synthetic process just identified is
-                # cleaned, so a failed smoke does not leave a five-minute child.
-                api.terminate_process(handle)
-                api.wait_process(handle, 5000)
-                self.fail("The process owner left its own probe running; test cleanup terminated it")
+            # Job termination is asynchronous.  Wait on the same identified
+            # handle before considering failure-only cleanup; a zero-time poll
+            # can catch termination before the process object becomes signaled.
+            if api.wait_process(handle, 5000) != owner.WAIT_OBJECT_0:
+                deadline_failed = True
+                # The deadline failure remains a failure even if cleanup works.
+                # Only this exact synthetic process may be terminated here.
+                try:
+                    api.terminate_process(handle)
+                except Exception as error:
+                    cleanup_errors.append(str(error))
+                try:
+                    if api.wait_process(handle, 5000) != owner.WAIT_OBJECT_0:
+                        cleanup_errors.append("The probe did not terminate during test cleanup")
+                except Exception as error:
+                    cleanup_errors.append(str(error))
         finally:
-            api.close(handle)
+            try:
+                api.close(handle)
+            except Exception as error:
+                if not deadline_failed:
+                    raise
+                cleanup_errors.append(str(error))
+        if deadline_failed:
+            suffix = "; cleanup: " + "; ".join(cleanup_errors) if cleanup_errors else ""
+            self.fail("The process owner did not finish its own probe within 5000 ms" + suffix)
 
     def emit(self, mode, result, *receipts):
         raw_log = self.log.read_bytes()
