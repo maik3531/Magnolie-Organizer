@@ -438,6 +438,20 @@ public actor DAVAccountService {
         }
     }
 
+    func lookupFileDownloadStage(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileDownloadStageLookup {
+        try requireFileTransferProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, folder, _ in
+            _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+            return try DAVFileOriginalStage.lookupDownload(profileDirectory: profileDirectory, scope: scope, keys: keys)
+        }
+    }
+
     func stageFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,

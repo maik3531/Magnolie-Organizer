@@ -943,7 +943,16 @@ final class DAVAccountServiceTests: XCTestCase {
             expectedFolderRevision: editor, bookSession: ticket, folders: folders)
         let candidate = try XCTUnwrap(originals.first)
         let profile = try localFolderFixture()
-        let id = UUID()
+        func lookup(_ original: DAVFileDownloadOriginal) async throws -> DAVFileDownloadStageLookup {
+            try await service.lookupFileDownloadStage(original, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys)
+        }
+        let fresh = try await lookup(candidate)
+        XCTAssertFalse(fresh.reserved)
+        let id = fresh.id
+        let stable = try await lookup(candidate)
+        XCTAssertEqual(stable, fresh)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: profile.path), [])
         let interrupted = ScriptedDAVOriginalStream(response: exactHead, blocks: [prefix], terminalError: .timeout)
         do {
             _ = try await service.stageFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
@@ -951,6 +960,12 @@ final class DAVAccountServiceTests: XCTestCase {
                 keys: keys, stream: interrupted)
             XCTFail("Interrupted stream became complete")
         } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        let reserved = try await lookup(candidate)
+        XCTAssertEqual(reserved, DAVFileDownloadStageLookup(id: id, reserved: true))
+        let differentVersion = DAVFileDownloadOriginal(name: candidate.name, href: candidate.href, size: candidate.size, strongETag: "\"changed\"")
+        let different = try await lookup(differentVersion)
+        XCTAssertNotEqual(different.id, id)
+        XCTAssertFalse(different.reserved)
 
         func resume(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalRead {
             try await service.continueFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
@@ -998,9 +1013,20 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(receipt, DAVFileOriginalRead(bytes: Int64(whole.count), sha256: Self.originalDigest(whole)))
         XCTAssertEqual(try Data(contentsOf: first), originalCiphertext)
         let scope = try DAVFileOriginalStageScope(profile: configuration.revisionNamespace, grant: grant, direction: .photoDownload, original: candidate)
-        let stageReadback = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
-        let verified = try await stageReadback.verifiedOriginal(requireCurrent: {})
-        XCTAssertEqual(verified, receipt)
+        do {
+            let stageReadback = try DAVFileOriginalStage(profileDirectory: profile, id: id, scope: scope, create: false, keys: keys)
+            let verified = try await stageReadback.verifiedOriginal(requireCurrent: {})
+            XCTAssertEqual(verified, receipt)
+        }
+        try FileManager.default.moveItem(at: stage, to: profile.appendingPathComponent("held-stage"))
+        let lostDirectory = try await lookup(candidate)
+        XCTAssertEqual(lostDirectory, reserved)
+        do {
+            _ = try await service.inspectFileDownloadTarget(candidate, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: lostDirectory.id, keys: keys)
+            XCTFail("A missing but reserved stage opened a new target")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .unsafeStorage) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: stage.path))
         let last = await transport.lastRequest()
         XCTAssertEqual(last?.method, "HEAD")
         XCTAssertEqual(last?.headers["If-Match"], tag)
