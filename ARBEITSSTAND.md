@@ -100,10 +100,14 @@ dasselbe starke ETag. Beim Widerruf während der Anfrage wird der Nachweis
 verworfen. Der vollständige Abruf liest nach der Antwortprüfung in begrenzten
 Blöcken. Die Freigabe wird auch zwischen den Blöcken geprüft. Erst ein
 vollständiges Ende mit der erwarteten Bytezahl liefert einen SHA-256-Nachweis.
-[96 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48909394366/job/150420564565)
-sind bestanden, darunter ein getakteter Originalbyte-Test im nativen
-HTTP-Transport. Geschütztes Staging, Fortsetzung, Übertragung an tatsächlichen
-WebDAV-Servern und Veröffentlichung im gewählten Ordner bleiben offen.
+Ein privater Zwischenstand speichert vollständige Blöcke verschlüsselt und
+bestätigt den fertigen Abruf erst nach einem unabhängigen SHA-256-Rücklesen.
+Unbestätigte Blöcke zählen beim Wiederöffnen nicht als Fortschritt.
+[98 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48911557707/job/150427952552)
+sind bestanden, darunter echte Keychain- und Dateisystemtests mit
+abgewiesenem Profilalias, beschädigtem Block und fehlendem Schlüssel.
+Fortsetzung, Übertragung an tatsächlichen WebDAV-Servern und Veröffentlichung
+im gewählten Ordner bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
