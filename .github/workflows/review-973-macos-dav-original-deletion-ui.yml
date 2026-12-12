@@ -1,0 +1,43 @@
+name: Review native macOS WebDAV deletion-consent editor (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-original-deletion-ui]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-account:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact macOS product tree and CI-only difference
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^:Magnolie-Organizer-macOS-Beta)" = 7a37fee41d7bf76d6f3ddc27c3abb8a9ee7a01c2
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-973-macos-dav-original-deletion-ui.yml
+      - name: Test strict consent message and native Keychain, link the AppKit bridge
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.7"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          swift --version
+          log="$RUNNER_TEMP/973-dav-original-deletion-ui.log"
+          swift test -c release --jobs 2 --filter 'DAV(Tests|FileOriginalStreamTests|ResourceReadTests|Account(Service|Lease)Tests|CredentialStoreTests)' 2>&1 | tee "$log"
+          grep -E '^Test Case .*testNativeFileFolderBridgeAcceptsOnlyScopedFolderActions.*passed' "$log"
+          if [[ ! -x ".build/release/Magnolie Organizer macOS Beta" ]]; then
+            swift build -c release --jobs 2 --product 'Magnolie Organizer macOS Beta'
+          fi
+          test -x ".build/release/Magnolie Organizer macOS Beta"
+          echo 'macOS DAV AppKit bridge linked'
