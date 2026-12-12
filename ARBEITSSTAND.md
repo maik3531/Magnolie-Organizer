@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Tablet – geschützter Zielname nach lesendem WebDAV-Treffer (#1122, #973)
+
+Der Quellstand `ebbcacbe87ce60fb8f67da4a0800a79a00c2278d` hält eine
+vollständig bytegeprüfte Übereinstimmung getrennt von einer Veröffentlichung
+fest. Fehlt der zuvor vorgefundene Name später, bleibt er auch nach einem
+Serverversionswechsel oder erneuter Öffnung im selben Konto und unter
+derselben Freigabe gehalten. Ein fehlender Beleg nach gespeicherter Absicht
+ist ebenfalls ein Konflikt.
+
+Vier gezielte Offline-Android-Debug-JVM-Fälle bestanden, einschließlich
+TLS-Versionswechsel, Wiederöffnung, getrennt geprüfter Freigabe und
+fehlendem geschützten Beleg. Native SAF-Veröffentlichung und Jobs bleiben
+separat unter [#973](https://github.com/maik3531/Magnolie-Organizer/issues/973).
+
 ## Tablet – geschützter Durchlauf für WebDAV-Downloads (#1120, #973)
 
 Der Quellstand `a6a2f3502fa78341ecff33630376b88791c8bd16` verwendet

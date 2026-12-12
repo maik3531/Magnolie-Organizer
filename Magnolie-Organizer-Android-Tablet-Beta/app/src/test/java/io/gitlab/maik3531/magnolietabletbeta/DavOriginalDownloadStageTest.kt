@@ -20,10 +20,10 @@ class DavOriginalDownloadStageTest {
 
     private fun body(bytes: ByteArray, offset: Int = 0) = Buffer().write(bytes, offset, bytes.size - offset)
 
-    private fun DAVTest.TlsFixture.source(): DavOriginalDownload {
+    private fun DAVTest.TlsFixture.source(scope: String = selection): DavOriginalDownload {
         val transport = transport()
         return DavClient(uri("/account").toASCIIString(), "person", "fixture", DavAccountType.GENERIC_DAV, transport)
-            .originalsDownload(listOf("Photos"), "original.jpg", transport, selection) {}
+            .originalsDownload(listOf("Photos"), "original.jpg", transport, scope) {}
     }
 
     private fun DAVTest.TlsFixture.head(size: Int, tag: String = etag) {
@@ -41,6 +41,56 @@ class DavOriginalDownloadStageTest {
     private fun withStage(test: (File) -> Unit) {
         val directory = Files.createTempDirectory("dav-original-stage").toFile()
         try { test(directory) } finally { directory.deleteRecursively() }
+    }
+
+    @Test fun rememberedTargetMatchHoldsAbsentNameAcrossVersionAndRestart() = withStage { directory ->
+        DAVTest.TlsFixture().use { tls ->
+            val name = DavOriginalDownloadStage.TargetName("content://fixture/tree/Photos",
+                "content://fixture/tree/Photos/document/Photos", "original.jpg")
+            val token = DavCancellation()
+            val original = byteArrayOf(1, 2, 3)
+            tls.head(original.size)
+            tls.get(original)
+            val first = DavOriginalDownloadStage(directory, { key })
+            val source = tls.source()
+            val verified = first.prepare(source, token)
+            assertEquals(DavDownloadTargetState.MATCHED, first.inspectTarget(source, verified, name, token) {
+                assertTrue(matchesDavOriginal(original.inputStream(), verified.size, verified.sha256) {})
+                DavDownloadTargetState.MATCHED
+            })
+
+            val changed = byteArrayOf(3, 2, 1)
+            val changedTag = "\"next-version\""
+            tls.head(changed.size, changedTag)
+            tls.get(changed, tag = changedTag)
+            val reopened = DavOriginalDownloadStage(directory, { key })
+            val changedSource = tls.source()
+            val current = reopened.prepare(changedSource, token)
+            assertEquals(verified.stageId, current.stageId)
+            assertEquals(sha(changed), current.sha256)
+            assertEquals(DavDownloadTargetState.CONFLICT, reopened.inspectTarget(changedSource, current, name, token) {
+                DavDownloadTargetState.ABSENT
+            })
+            assertEquals("dav_original_stage_held", assertThrows(DavException::class.java) {
+                reopened.inspectTarget(changedSource, current, name.copy(name = "other.jpg"), token) {
+                    error("Wrong target name reached the local check")
+                }
+            }.code)
+
+            tls.head(changed.size, changedTag)
+            tls.get(changed, tag = changedTag)
+            val newSource = tls.source("2".repeat(32))
+            val separate = reopened.prepare(newSource, token)
+            assertNotEquals(current.stageId, separate.stageId)
+            assertEquals(DavDownloadTargetState.ABSENT, reopened.inspectTarget(newSource, separate, name, token) {
+                DavDownloadTargetState.ABSENT
+            })
+            assertTrue(directory.resolve(current.stageId).resolve("target-match.enc").delete())
+            assertEquals("dav_original_stage_held", assertThrows(DavException::class.java) {
+                reopened.prepare(changedSource, token)
+            }.code)
+            assertEquals(6, tls.server.requestCount)
+        }
     }
 
     @Test fun strongResumeUsesOnlyTheDurablePrefixAndReadsTheFullShaAgain() = withStage { directory ->

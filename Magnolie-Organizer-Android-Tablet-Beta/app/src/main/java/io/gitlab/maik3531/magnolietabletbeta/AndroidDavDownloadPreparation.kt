@@ -90,8 +90,12 @@ internal object AndroidDavDownloadPreparation {
     private fun prepareOriginal(context: Context, documents: AndroidDavOriginalsDocuments,
                                 witness: AndroidDavOriginalsTrees.DirectoryWitness, name: String,
                                 source: DavOriginalDownload, cancellation: DavCancellation): Prepared {
-        val receipt = stage(context).prepare(source, cancellation)
-        val target = documents.inspect(witness, name, receipt, cancellation, source::checkCurrent)
+        val staging = stage(context)
+        val receipt = staging.prepare(source, cancellation)
+        val targetName = DavOriginalDownloadStage.TargetName(witness.tree.toString(), witness.document.toString(), name)
+        val target = staging.inspectTarget(source, receipt, targetName, cancellation) {
+            documents.inspect(witness, name, receipt, cancellation, source::checkCurrent)
+        }
         return Prepared(witness, receipt, target)
     }
 
