@@ -626,7 +626,7 @@ public actor DAVAccountService {
     private func withGenericFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
         profileDirectory: URL, stageID: UUID, keys: any DAVSyncJournalKeyStore,
-        operation: (DAVFileOriginalStage, DAVClient, @Sendable () async throws -> Void, (UUID) throws -> DAVGenericFileUploadIntent,
+        operation: (DAVFileOriginalStage, DAVClient, @escaping @Sendable () async throws -> Void, (UUID) throws -> DAVGenericFileUploadIntent,
                     (DAVGenericFileUploadIntent) async throws -> Void) async throws -> Result
     ) async throws -> Result {
         try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
@@ -648,7 +648,7 @@ public actor DAVAccountService {
     private func withFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID, create: Bool, keys: any DAVSyncJournalKeyStore,
-        operation: (DAVFileOriginalStage, DAVFileUploadSelection, @Sendable () async throws -> Void) async throws -> Result
+        operation: (DAVFileOriginalStage, DAVFileUploadSelection, @escaping @Sendable () async throws -> Void) async throws -> Result
     ) async throws -> Result {
         try requireFileTransferProfile(profileDirectory)
         let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,

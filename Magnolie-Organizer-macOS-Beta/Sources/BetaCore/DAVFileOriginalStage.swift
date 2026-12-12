@@ -505,7 +505,7 @@ internal final class DAVFileOriginalStage {
         return intent
     }
 
-    func sendGenericUpload(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
+    func sendGenericUpload(requireCurrent: @escaping @Sendable () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
         requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void,
         dispatch: (DAVGenericFileUploadIntent, Int64, DAVOriginalUploadBody) async throws -> BoundedHTTPResponse) async throws {
         guard scope.purpose == .upload, let saved = head.genericUpload, saved.started != true else {
