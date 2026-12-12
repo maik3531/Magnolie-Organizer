@@ -1118,6 +1118,9 @@
     });
     let activeTab;
     const keepActiveTabVisible = () => {
+      const buttons = [...tabs.querySelectorAll('.registerknopf')];
+      const firstRow = buttons.length === 5 ? 2 : buttons.length === 7 ? 3 : 0;
+      buttons.forEach((tab, index) => tab.toggleAttribute('data-tablet-first-row', index < firstRow));
       const current = tabs.querySelector('[aria-current="page"]');
       if (current === activeTab) return;
       if (current?.dataset.fokus !== activeTab?.dataset.fokus && document.body.classList.contains('tablet-portrait')) {

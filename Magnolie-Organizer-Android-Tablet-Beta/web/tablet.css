@@ -165,18 +165,44 @@ body [role=dialog] {
   width: 100%; height: auto; padding: 10px; }
 :where(.tablet-compact) #tablet-register-strip {
   position: sticky; inset-block-start: 0; z-index: 20;
-  display: flex; flex: 0 0 100%; gap: 4px; box-sizing: border-box;
+  display: grid; flex: 0 0 100%; gap: 4px; box-sizing: border-box;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
   min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
   background: var(--leder); border-radius: 6px; padding: 3px 4px 5px; scrollbar-width: thin;
+}
+:where(.tablet-compact) #buch:is([data-register-anzahl="4"], [data-register-anzahl="8"]) #tablet-register-strip {
+  grid-template-columns: repeat(4, minmax(48px, 1fr));
+}
+:where(.tablet-compact) #buch[data-register-anzahl="2"] #tablet-register-strip {
+  grid-template-columns: repeat(2, minmax(48px, 1fr));
+}
+:where(.tablet-compact) #buch:is([data-register-anzahl="3"], [data-register-anzahl="6"]) #tablet-register-strip {
+  grid-template-columns: repeat(3, minmax(48px, 1fr));
+}
+:where(.tablet-compact) #buch[data-register-anzahl="5"] #tablet-register-strip {
+  grid-template-columns: repeat(6, minmax(24px, 1fr));
+  --tablet-tab-span: 2;
+  --tablet-first-row-tab-span: 3;
+}
+:where(.tablet-compact) #buch[data-register-anzahl="7"] #tablet-register-strip {
+  grid-template-columns: repeat(12, minmax(16px, 1fr));
+  --tablet-tab-span: 3;
+  --tablet-first-row-tab-span: 4;
+}
+:where(.tablet-compact) #tablet-register-strip .registerknopf {
+  grid-column: span var(--tablet-tab-span, 1);
+}
+:where(.tablet-compact) #tablet-register-strip .registerknopf[data-tablet-first-row] {
+  grid-column: span var(--tablet-first-row-tab-span, 1);
 }
 :where(.tablet-compact) #buch.geschlossen #tablet-register-strip,
 :where(.tablet-compact) #buch[data-register-anzahl="1"] #tablet-register-strip { display: none; }
 :where(.tablet-compact) :is(#register-links, #register-rechts) { display: contents; }
 :where(.tablet-compact) :is(#register-links, #register-rechts)[hidden] { display: none; }
-:where(.tablet-compact) #buch :is(#register-links, #register-rechts) .registerknopf {
-  position: relative; inset: auto; transform: none; flex: 0 0 auto;
-  width: max-content; max-width: 14rem; height: auto; min-width: 48px; min-height: 48px; padding: 8px 10px;
-  border-radius: 7px; justify-content: center;
+:where(.tablet-compact) #buch[data-register-anzahl] :is(#register-links, #register-rechts) .registerknopf {
+  position: relative; inset: auto; transform: none;
+  width: 100%; height: auto; min-width: 48px; min-height: 48px; padding: 8px 10px;
+  border-radius: 7px; justify-content: center; text-align: center;
 }
 :where(.tablet-compact) #buch :is(#register-links, #register-rechts) .registertext {
   writing-mode: horizontal-tb; white-space: normal; overflow: visible;
@@ -201,7 +227,7 @@ body [role=dialog] {
 :where(.tablet-compact-spread) #schreibtisch { display: flex; padding: 8px 12px 0; justify-content: start; }
 :where(.tablet-compact-spread) #buch { flex: 1 1 auto; flex-flow: column nowrap; padding: 7px; gap: 5px; }
 :where(.tablet-compact-spread) #tablet-register-strip { flex: 0 0 auto; gap: 3px; padding: 2px 3px; }
-:where(.tablet-compact-spread) #buch #tablet-register-strip .registerknopf { padding: 5px 8px; }
+:where(.tablet-compact-spread) #buch[data-register-anzahl] #tablet-register-strip .registerknopf { padding: 5px 8px; }
 :where(.tablet-compact-spread) #seiten { flex: 1 1 0; flex-direction: row; gap: 0; min-height: 0; height: auto; }
 :where(.tablet-compact-spread) #seiten > .seite { flex: 1 1 0; min-height: 0; height: auto; padding-inline: 16px; }
 :where(.tablet-compact-spread) #seiten > .steg { display: flex; width: 36px; }
