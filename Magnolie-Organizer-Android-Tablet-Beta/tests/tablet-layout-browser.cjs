@@ -199,7 +199,7 @@ async function checkNoteTouch(page, context, prefix, viewport) {
           right: rect(document.getElementById("seite-rechts")),
           tabs: [...document.querySelectorAll(".registerknopf")].filter(visible).map(el => ({ ...rect(el),
             label: el.textContent.trim(), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth })),
-          toolbar: [...document.querySelectorAll("#tablet-bar button,#tablet-bar summary,#statusleiste button")]
+          toolbar: [...document.querySelectorAll("#statusleiste button")]
             .filter(visible).map(el => ({ ...rect(el), id: el.id, label: el.textContent.trim() })),
           documentWidth: document.documentElement.scrollWidth,
         };

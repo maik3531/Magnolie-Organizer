@@ -1,15 +1,17 @@
 /* Refs #792: use the available WebView window, including split-screen/IME resize.
    Preserve the canonical paper, leather, rings and tabs without fixing orientation. */
 body { display: flex; flex-direction: column; min-width: 0; }
-#tablet-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  padding: 5px 12px; color: #f6efdc; background: #26372e; font: 14px/1.4 var(--sans); z-index: 3;
-  max-height: 40vh; max-height: 40dvh; overflow: auto; }
-#tablet-bar strong { margin-inline-end: auto; overflow-wrap: anywhere; }
-#tablet-bar details { max-width: 100%; }
-#tablet-bar summary { cursor: pointer; padding: 10px; }
-#tablet-status, #tablet-limits { max-width: 80ch; white-space: normal; }
-#tablet-status { flex-basis: 100%; font-size: 13px; }
-#tablet-status:empty { display: none; }
+#tablet-feedback {
+  position: fixed; z-index: 10002;
+  inset-inline: 8px; inset-block-end: 8px;
+  width: fit-content; max-width: min(72ch, calc(100vw - 16px)); margin-inline: auto;
+  padding: 8px 12px; border-radius: 6px;
+  color: #f6efdc; background: #26372e; font: 14px/1.4 var(--sans);
+  overflow-wrap: anywhere;
+}
+#tablet-status { margin: 0; }
+#tablet-feedback[hidden], #allgemein-gruppe-tray[hidden],
+#einst-seite-adressen label[hidden], #adressen-route-hinweis[hidden] { display: none; }
 #schreibtisch { flex: 1; min-height: 0; height: auto; padding: 10px 132px 0;
   justify-content: flex-start; overflow-y: auto; }
 #buch { width: 100%; height: auto; flex: 1 0 520px; min-height: 520px; max-height: none; }
@@ -30,6 +32,8 @@ body .hakzeile { min-height: 48px; }
 .tablet-system-sources { min-inline-size: 0; margin-inline: 0; }
 .tablet-system-sources label { display: flex; align-items: center; gap: 8px; min-height: 48px; overflow-wrap: anywhere; }
 .tablet-system-sources input { flex: none; }
+.tablet-contact-address { display: grid; gap: 6px; margin-block: 8px; }
+.tablet-contact-address select { width: 100%; min-width: 0; }
 #einstellungen-zu { min-width: 48px; min-height: 48px; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 .seiten-inhalt, .kontakt-form-inhalt, .einst-seite {
@@ -87,8 +91,6 @@ body [role=dialog] {
 }
 @media (max-width: 520px) {
   #schreibtisch { padding-inline: 8px; }
-  #tablet-bar { gap: 4px; }
-  #tablet-bar strong { width: 100%; }
   .seiten-kopf h2 { white-space: normal; font-size: 19px; }
   #einstellungen-blatt { padding: 10px; }
 }
@@ -104,4 +106,4 @@ body [role=dialog] {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-@media print { #tablet-bar { display: none; } }
+@media print { #tablet-feedback { display: none; } }

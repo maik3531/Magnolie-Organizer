@@ -4,7 +4,7 @@
   const document = window.document;
   const supported = new Set(['bereit','speichern','beenden_bereit','beenden_abgebrochen',
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
-    'feiertage','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
+    'feiertage','karte','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
     'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
@@ -14,15 +14,20 @@
   let loaded = false, pendingAction = null, replacement = null, pendingCalendar = null, pendingCalendarExport = null;
   let pendingAttachment = null;
   let session = null, revision = null, blocked = false;
+  let statusTimer;
   const tr = text => window.MagnolieI18n?.gettext(text) || text;
   function beta(index) {
     const lang = window.MagnolieI18n?.locale() || navigator.language;
     const code = /^zh/i.test(lang) ? 'zh_CN' : lang.split('-')[0];
     return (window.TabletStrings[code] || window.TabletStrings.en)[index];
   }
-  function status(text) {
+  function status(text, persistent = blocked) {
     const el = document.getElementById('tablet-status');
-    if (el) el.textContent = text;
+    if (!el) return;
+    clearTimeout(statusTimer);
+    el.parentElement.hidden = !text;
+    el.textContent = text;
+    if (text && !persistent) statusTimer = setTimeout(() => status(''), 8000);
   }
   const davNotice = 'Account setup and read-only discovery. Calendar/contact synchronization is not implemented.';
   let davFolder = null;
@@ -195,6 +200,12 @@
   let systemPermissions = {}, systemPending = null, systemSnapshot = {}, pendingSystemImport = null;
   let systemFocusReturn = '', systemNotice = '';
   const systemSelection = {contacts:'',events:''};
+  function availableSystemSources(art) {
+    const sources = art === 'contacts' ? (systemSnapshot.alleAdressbuecher || systemSnapshot.adressbuecher || []) :
+      (systemSnapshot.alleKalender || systemSnapshot.kalender || []);
+    const uidPattern = new RegExp('^android-'+art+':[0-9a-f]{64}$');
+    return (Array.isArray(sources) ? sources : []).filter(source => source && uidPattern.test(source.uid) && !source.unavailable);
+  }
   const systemDates = {from:new Date().toISOString().slice(0,10),to:new Date(Date.now()+89*86400000).toISOString().slice(0,10)};
   function systemText(key) {
     const lang = window.MagnolieI18n?.locale() || navigator.language;
@@ -236,30 +247,26 @@
     controls.textContent='';
     const explanation=document.createElement('p');explanation.textContent=systemText('copyNote');controls.append(explanation);
     for (const [art,label] of [['events','Calendars'],['contacts','Contacts']]) {
-      const row=document.createElement('p'),button=document.createElement('button');
-      button.type='button';button.dataset.systemAccess=art;button.id='tablet-system-access-'+art;
-      button.textContent=systemText('allowAccess')+': '+tr(label);
-      button.disabled=!!systemPending || !!pendingSystemImport || systemPermissions[art]==='authorized';
-      button.addEventListener('click',()=>{
+      const row=document.createElement('p'),permissionButton=document.createElement('button');
+      permissionButton.type='button';permissionButton.dataset.systemAccess=art;permissionButton.id='tablet-system-access-'+art;
+      permissionButton.textContent=systemText('allowAccess')+': '+tr(label);
+      permissionButton.disabled=!!systemPending || !!pendingSystemImport || systemPermissions[art]==='authorized';
+      permissionButton.addEventListener('click',()=>{
         if(systemPending || !loaded || blocked || replacement) return;
         const requestId=crypto.randomUUID();systemPending=requestId;
         send({cmd:'android_systemzugriff',art,requestId});systemSourcesRendered(null);
       });
-      row.append(button);
+      row.append(permissionButton);
       if(systemPermissions[art] && systemPermissions[art]!=='authorized') {
         const state=document.createElement('span');state.textContent=' '+tr('Unavailable');row.append(state);
       }
       controls.append(row);
-      const sources=art==='contacts' ? (systemSnapshot.alleAdressbuecher || systemSnapshot.adressbuecher || []) :
-        (systemSnapshot.alleKalender || systemSnapshot.kalender || []);
       const sourceId='tablet-system-source-'+art;
       const choices=document.createElement('fieldset');
       choices.id=sourceId;choices.className='tablet-system-sources';choices.tabIndex=-1;
       choices.disabled=!!pendingSystemImport || systemPermissions[art]!=='authorized';
       const legend=document.createElement('legend');legend.textContent=tr(label);choices.append(legend);
-      const uidPattern=new RegExp('^android-'+art+':[0-9a-f]{64}$');
-      const availableSources=(Array.isArray(sources) ? sources : []).filter(source=>
-        source && uidPattern.test(source.uid) && !source.unavailable);
+      const availableSources=availableSystemSources(art);
       if (!availableSources.some(source=>source.uid===systemSelection[art])) systemSelection[art]='';
       for (const source of availableSources) {
         const option=document.createElement('label');
@@ -291,6 +298,13 @@
         }
       });
       importButton.addEventListener('click',()=>readSystem(art));controls.append(importButton);
+      if (art === 'contacts') {
+        const all = button(`${tr('Import')} ${tr('Contacts')} (${tr('All')})`, () => readSystem(art, true));
+        all.id = 'tablet-system-import-all-contacts';
+        all.disabled = !availableSources.length || !!pendingSystemImport || !!systemPending ||
+          systemPermissions[art] !== 'authorized' || !systemSnapshot.systemImportImplemented?.contacts || !!systemSnapshot.fehler;
+        controls.append(all);
+      }
     }
     const refresh=document.createElement('button');refresh.type='button';refresh.id='tablet-system-refresh';
     refresh.textContent=tr('Refresh');refresh.disabled=!!systemPending || !!pendingSystemImport;
@@ -315,25 +329,51 @@
       else target.focus();
     }
   }
-  function readSystem(art) {
+  function readSystem(art, all = false) {
+    const available = availableSystemSources(art).map(source => source.uid);
+    const sources = all ? [...new Set(available)] : available.filter(uid => uid === systemSelection[art]).slice(0, 1);
     if (!loaded || blocked || replacement || systemPending || pendingSystemImport || pendingAction || pendingCalendar || pendingCalendarExport ||
-        systemPermissions[art]!=='authorized' || !systemSelection[art] || !systemSnapshot.systemImportImplemented?.[art] || systemSnapshot.fehler) return;
-    const candidate={phase:'preparing',request:null};pendingSystemImport=candidate;systemStatus('');systemSourcesRendered(null);
+        systemPermissions[art]!=='authorized' || !sources.length || !systemSnapshot.systemImportImplemented?.[art] || systemSnapshot.fehler) return;
+    const candidate={phase:'preparing',request:null,art,all,sources,results:[],count:0,size:0};
+    pendingSystemImport=candidate;systemStatus('');systemSourcesRendered(null);
     const failed=()=>{if(pendingSystemImport!==candidate)return;pendingSystemImport=null;systemStatus(tr('Import failed.'));systemSourcesRendered(null);};
     window.MagnolieTabletActions.afterSave(()=>{
       if(pendingSystemImport!==candidate || !loaded || blocked || replacement) {failed();return;}
       try {
         const range=art==='events' ? window.MagnolieTabletActions.systemRange(systemDates.from,systemDates.to) : {};
-        const request={cmd:'android_systemimport',art,sourceUid:systemSelection[art],requestId:crypto.randomUUID(),session,revision,...range};
-        candidate.request=request;candidate.phase='reading';systemStatus(systemText('busy'));native(request);systemSourcesRendered(null);
+        candidate.session=session;candidate.revision=revision;candidate.range=range;
+        candidate.book=window.OrganizerTest.daten();
+        requestNextSystemSource(candidate);
+        systemStatus(systemText('busy'));systemSourcesRendered(null);
       } catch (_) {failed();}
     },failed).then(ok=>{if(!ok)failed();}).catch(failed);
+  }
+  function requestNextSystemSource(candidate) {
+    if (!loaded || blocked || replacement || candidate.session !== session || candidate.revision !== revision ||
+        candidate.book !== window.OrganizerTest.daten() || systemPermissions[candidate.art] !== 'authorized')
+      throw Error('stale_request');
+    const request = {cmd:'android_systemimport',art:candidate.art,sourceUid:candidate.sources[candidate.results.length],
+      requestId:crypto.randomUUID(),session,revision,...candidate.range};
+    candidate.request=request;candidate.phase='reading';native(request);
   }
   function systemImport(payload) {
     const candidate=pendingSystemImport, request=candidate?.request;
     if (!candidate || !request || candidate.phase!=='reading' || payload?.requestId!==request.requestId || payload.session!==request.session) return;
     const finish=text=>{if(pendingSystemImport!==candidate)return;pendingSystemImport=null;systemStatus(text);systemSourcesRendered(null);};
-    if (!loaded || blocked || replacement || payload.ok!==true || payload.revision!==revision) {finish(tr('Import failed.'));return;}
+    if (!loaded || blocked || replacement || payload.ok!==true || payload.complete!==true || payload.sourceUid!==request.sourceUid ||
+        payload.revision!==revision || !Array.isArray(payload.records)) {finish(tr('Import failed.'));return;}
+    if (candidate.all) {
+      candidate.count += payload.records.length;
+      candidate.size += new TextEncoder().encode(JSON.stringify(payload)).length;
+      if (candidate.count > window.TabletSystemImport.MAX_RECORDS || candidate.size > window.TabletSystemImport.MAX_BYTES) {
+        finish(tr('Import failed.'));return;
+      }
+      candidate.results.push({payload,request});
+      if (candidate.results.length < candidate.sources.length) {
+        try {requestNextSystemSource(candidate);} catch (_) {finish(tr('Import failed.'));}
+        return;
+      }
+    }
     candidate.phase='preparing';systemSourcesRendered(null);
     // An editor opened during the provider query must settle before applying the result.
     window.MagnolieTabletActions.afterSave(()=>{
@@ -341,8 +381,10 @@
       if(!loaded || blocked || replacement || request.revision!==revision) {finish(tr('Import failed.'));return;}
       try {
         const T=window.OrganizerTest;
-        const plan=window.TabletSystemImport.prepare(payload,request,T.daten(),{
-          empty:T.leereDaten,normalize:T.normalisiere,projectEvent:window.MagnolieTabletActions.systemEvent});
+        if (candidate.book !== T.daten()) throw Error('stale_request');
+        const api={empty:T.leereDaten,normalize:T.normalisiere,projectEvent:window.MagnolieTabletActions.systemEvent};
+        const plan=candidate.all ? window.TabletSystemImport.prepareAllContacts(candidate.results,T.daten(),api) :
+          window.TabletSystemImport.prepare(payload,request,T.daten(),api);
         candidate.phase='saving';systemSourcesRendered(null);
         if(plan.added) window.MagnolieTabletActions.importSystem(plan);
         window.MagnolieTabletActions.persist(()=>finish(tr('Imported: %(items)s.').replace('%(items)s',
@@ -675,7 +717,6 @@
     catch (_) { blockStorage({text:tr('Import failed.'),outcome:'load-validation'}); return; }
     window.App.init({daten:data,neu:false,regional:data.einstellungen.regional,
       trayVerfuegbar:false,handbuchInstalliert:false,datenPfad:'Android / AES-GCM / Keystore'});
-    status(beta(1));
     T.oeffneBuch();
     native({cmd:'tablet_loaded'});
     applyCapabilities();
@@ -714,11 +755,44 @@
     status((payload.text || tr('Warning: The data could not be saved.'))+' ['+payload.outcome+']');
     if (!document.getElementById('tablet-reload')) {
       const reload=button(tr('Open organizer'),()=>location.reload()); reload.id='tablet-reload';
-      document.getElementById('tablet-bar').append(reload);
+      document.getElementById('tablet-feedback').append(reload);
     }
   }
   window.Tablet = {
     alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText,
+    renderAbout(page) {
+      const title = document.createElement('h3');
+      title.id = 'tablet-about-title'; title.textContent = document.title;
+      const limits = document.createElement('p');
+      limits.id = 'tablet-limits'; limits.className = 'einst-hinweis'; limits.textContent = beta(1);
+      const section = document.createElement('section');
+      section.className = 'einst-abschnitt'; section.append(title, limits);
+      page.append(section);
+    },
+    renderContactAddressChoice(section, sender, choices) {
+      if (!choices.length) return;
+      const row = document.createElement('label');
+      row.className = 'tablet-contact-address';
+      row.textContent = tr('Contacts') + ': ';
+      const select = document.createElement('select');
+      select.id = 'tablet-choose-contact-address';
+      const placeholder = document.createElement('option');
+      placeholder.value=''; placeholder.textContent=tr('Choose an address'); select.append(placeholder);
+      for (const [index, choice] of choices.entries()) {
+        const option = document.createElement('option');
+        option.value=String(index); option.textContent=choice.bezeichnung; select.append(option);
+      }
+      select.addEventListener('change', () => {
+        if (select.value === '') return;
+        const {name, adresse} = choices[Number(select.value)];
+        sender.value = [name, adresse.strasse, adresse.zusatz, [adresse.plz, adresse.ort].filter(Boolean).join(' '),
+          adresse.region, adresse.land].filter(Boolean).join('\n');
+        sender.dispatchEvent(new Event('input',{bubbles:true}));
+        select.value='';
+      });
+      row.append(select);
+      section.append(row);
+    },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
       if (typeof message === 'string') message = JSON.parse(message);
@@ -793,7 +867,7 @@
   }
   function applyCapabilities() {
     const syncStart=document.getElementById('sync-jetzt'); if (syncStart) syncStart.disabled=true;
-    for (const id of ['baum','sicherheit','ueber']) {
+    for (const id of ['baum','sicherheit']) {
       const b = document.getElementById('einst-tab-'+id);
       if (id==='baum' && b) b.hidden=true;
       if (b && !b.disabled) { b.disabled = true; b.title = beta(0); b.setAttribute('aria-disabled','true'); }
@@ -820,22 +894,26 @@
       }
     }
     const unsupportedIds = ['schrift-pruefung','erinnerung-wecken','knopf-sicherung',
-      'ort-zeitzonenmanagement','adressen-brief','adressen-brief-layout',
-      'adressen-karte','adressen-route','adressen-karten','adressen-soziale-symbole'];
+       'ort-zeitzonenmanagement',
+       'adressen-route','adressen-soziale-symbole'];
     for (const id of unsupportedIds) {
       const b = document.getElementById(id);
       if (b && !b.disabled) { b.disabled = true; b.title = beta(0); }
     }
     // Contact communication buttons have no IDs and may contain icon labels.
     // Local phone/email fields remain editable; these actions have no native backend.
-    for (const b of document.querySelectorAll('.kontakt-sms,.kontakt-anruf,.post-anschrift,.k-wege button')) {
+    const route = document.getElementById('adressen-route');
+    if (route) route.closest('label').hidden = true;
+    const routeHint = document.getElementById('adressen-route-hinweis');
+    if (routeHint) routeHint.hidden = true;
+    for (const b of document.querySelectorAll('.kontakt-sms,.kontakt-anruf,.post-anschrift,.k-wege button:not(.tablet-map-action)')) {
       b.disabled=true; b.title=beta(0); b.setAttribute('aria-disabled','true');
     }
-    for (const selector of ['#allgemein-gruppe-sicherung','#allgemein-gruppe-tray']) {
-      document.querySelectorAll(selector+' input,'+selector+' button,'+selector+' select').forEach(b=>{
-        b.disabled = true; b.title = beta(0);
-      });
-    }
+    const tray = document.getElementById('allgemein-gruppe-tray');
+    if (tray) tray.hidden = true;
+    document.querySelectorAll('#allgemein-gruppe-sicherung :is(input, button, select)').forEach(b => {
+      b.disabled = true; b.title = beta(0);
+    });
     const davControlIds=new Set(['dav-konto-art','nextcloud-dav-an','briefkasten-url','briefkasten-benutzer','briefkasten-kennwort']);
     for (const b of document.querySelectorAll('button[id],input[id],select[id]')) {
       if (b.closest('#nextcloud-konto') && davControlIds.has(b.id)) continue;
@@ -859,17 +937,10 @@
     }
   }
   document.addEventListener('DOMContentLoaded',()=>{
-    const bar = document.createElement('aside'); bar.id = 'tablet-bar';
-    const title = document.createElement('strong'); title.textContent = document.title;
-    const details = document.createElement('details');
-    const summary = document.createElement('summary'); summary.textContent = tr('About');
-    const info = document.createElement('p'); info.id='tablet-limits'; info.textContent=beta(1);
+    const feedback = document.createElement('aside'); feedback.id = 'tablet-feedback'; feedback.hidden = true;
     const notice = document.createElement('p'); notice.id='tablet-status'; notice.setAttribute('role','status');
-    details.append(summary,info);
-    bar.append(title,button(tr('Import')+' JSON',()=>action('tablet_import')),button(tr('Import')+' ICS',()=>action('tablet_import','ics')),
-      button(tr('Export')+' JSON',()=>action('tablet_export')),
-      button(tr('Notifications'),()=>action('tablet_notifications')),details,notice);
-    document.body.prepend(bar);
+    feedback.append(notice);
+    document.body.append(feedback);
     new MutationObserver(applyCapabilities).observe(document.body,{childList:true,subtree:true});
     document.addEventListener('click',event=>{
       const control=event.target.closest('#regional-speichern');
@@ -885,7 +956,7 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden) window.Tablet.flush();});
     if (!window.TabletNative) {
       document.getElementById('schreibtisch').inert = true;
-      status(tr('Warning: The data could not be saved.'));
+      status(tr('Warning: The data could not be saved.'), true);
     }
   });
 })();
