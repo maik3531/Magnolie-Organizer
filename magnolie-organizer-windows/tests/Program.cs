@@ -382,6 +382,7 @@ runner.Add("ICS unfolding / actual codec / semantic compatibility", CalendarUnfo
 runner.Add("ICS unfolding / bounded allocations / valid folded descriptions", CalendarUnfoldingTests.AllocationsAsync);
 runner.Add("DAV wildcard ETag / exact version preconditions / no transport", NextcloudDavTests.WildcardVersionBindingAsync);
 runner.Add("DAV file-only accounts / current HTTPS root proof without a media grant", NextcloudDavTests.FileOnlyAccountReachabilityAsync);
+runner.Add("DAV file-only accounts / selected HTTPS folder on the saved revision", NextcloudDavTests.SelectedFileCollectionAsync);
 runner.Add("Nextcloud CalDAV / CardDAV / Discovery / ETag / Sicherheit", NextcloudDavTests.RunAsync);
 runner.Add("Calendar birthday cleanup", CalendarBirthdayCleanupTests.RunAsync);
 runner.Add("Nextcloud ICS birthdays", NextcloudIcsBirthdayTests.RunAsync);

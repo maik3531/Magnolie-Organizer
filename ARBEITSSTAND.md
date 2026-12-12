@@ -526,6 +526,12 @@ wenn CalDAV und CardDAV dort fehlen. Der Nextcloud-Dateiroot und der
 konfigurierte generische Dateiordner werden getrennt geprüft. Die Hostprüfung
 bestätigt die genaue HTTPS-Ordnerantwort und verwirft unter anderem falsche
 Ressourcen, Weiterleitungen und Ergebnisse einer überholten Kontorevision.
+Im vorhandenen Kontobereich lässt sich außerdem ein konkreter relativer
+Serverordner lesend prüfen. Der Test verwendet nur das gespeicherte Konto
+und verlangt genau eine passende Depth-0-Collection-Antwort. Er speichert keine
+Ordnerfreigabe. Geprüft: Windows-Zielkompilierung, zwei .NET-Testgruppen für
+Nextcloud und generisches WebDAV sowie der Webtest für die Antwortzuordnung bei
+geändertem Ordner oder überholter Revision.
 Native Ordnerfreigaben, Originaltransfer und installierte Abnahme bleiben offen.
 
 ## Linux und Windows – Übergabe des nativen Gerätestatus (#934)
@@ -773,8 +779,14 @@ Leserecht, bei Downloads zusätzlich mit Schreibrecht. Beim Widerruf einer
 Richtung bleiben gemeinsam genutzte Rechte für die übrigen Richtungen erhalten.
 Geprüft sind Android-Kompilierung, die projizierte Weboberfläche und die
 Android-JVM-Fälle zu Konto, Ordnerdialog und Rechteverwaltung.
-Die Abnahme mit einem echten Android-Dokumentanbieter, Originaltransfers und
-deren Löschabgleich stehen aus. [Prüfstand in #973](https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7627185296).
+Der Upload-Worker verarbeitet einseitige Originaländerungen mit eigenem
+bestätigtem Versionsbeleg; Löschen setzt eine getrennte Freigabe und das
+nachweisliche Fehlen der lokalen Quelle voraus. [PR #1005](https://github.com/maik3531/Magnolie-Organizer/pull/1005)
+ist in `main` (`b3433b56`): Android-Debug-Kompilierung, 127 JVM-Tests und
+Nextcloud 31 über TLS mit exakt 8.388.731 Originalbytes, bedingtem Update,
+erhaltener Fremdänderung, bestätigtem Löschen und bytegleicher Wiederanlage.
+Die installierte Abnahme mit echtem Dokumentanbieter und Android-Scheduler
+sowie die Download-Veröffentlichung bleiben offen.
 
 ## Desktop-Kalender – #903
 

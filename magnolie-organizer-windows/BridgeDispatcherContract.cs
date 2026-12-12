@@ -80,6 +80,7 @@ internal static class BridgeDispatcherContract
         ["baum_paarungsdatei_importieren"] = S(), ["baum_internet_adresse"] = S(),
         ["baum_briefkasten_status"] = S(O("requestId", JsonValueKind.String)), ["baum_briefkasten_pruefen"] = S(),
         ["baum_dav_pruefen"] = S(T("requestId"), T("expectedRevision")),
+        ["dav_originale_ordner_pruefen"] = S(T("requestId"), T("expectedRevision"), A("remote")),
         ["baum_mailbox_schreibpruefen"] = S(T("requestId"), T("expectedRevision")),
         ["graph_konto_stand"] = S(T("requestId")),
         ["graph_konto_aendern"] = S(T("requestId"), T("action"), T("expectedRevision"), O("clientId", JsonValueKind.String)),
