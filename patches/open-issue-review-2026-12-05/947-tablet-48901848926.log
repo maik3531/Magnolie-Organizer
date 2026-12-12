@@ -1,0 +1,44 @@
+Originaljob 150394613566; selected original lines, not complete log.
+Count of lines matching test PASSED: 434
+2026-12-11T23:56:10.3122365Z f582e03db36403ba83a7b86c9f6fc6f73fc3cf7d
+2026-12-11T23:56:11.2262691Z f582e03db36403ba83a7b86c9f6fc6f73fc3cf7d
+2026-12-11T23:56:11.9165456Z [36;1mecho '1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126  patches/review-947-tablet-20261212/947-roundtrip-current.patch' | sha256sum -c[0m
+2026-12-11T23:56:11.9166415Z [36;1mgit apply --check 'patches/review-947-tablet-20261212/947-roundtrip-current.patch'[0m
+2026-12-11T23:56:11.9167047Z [36;1mgit apply 'patches/review-947-tablet-20261212/947-roundtrip-current.patch'[0m
+2026-12-11T23:56:11.9167731Z [36;1mgit apply --reverse --check 'patches/review-947-tablet-20261212/947-roundtrip-current.patch'[0m
+2026-12-11T23:56:11.9168367Z [36;1mgit diff --check[0m
+2026-12-12T00:00:39.2226141Z ICalendarExportTest > actualAppointmentFormEditsAndRemovalMatchCurrentRawSemanticsDespiteStaleHints PASSED
+2026-12-12T00:00:39.2226905Z ICalendarExportTest > UTF8FoldingIsBoundedAndCancellationNeverReturnsOutput PASSED
+2026-12-12T00:00:39.2227728Z ICalendarExportTest > calendarSourceDisplayIsBoundedLocalMetadataAndCannotSmuggleCredentialsOrRebindSource PASSED
+2026-12-12T00:00:39.2228610Z ICalendarExportTest > taskAliasesPreserveSourceQualifiedParentsWithCollidingExternalUIDs PASSED
+2026-12-12T00:00:39.2229448Z ICalendarExportTest > editedDisabledAdditionalOrMissingStructuredAlarmsCannotDisappearIntoOldRawData PASSED
+2026-12-12T00:00:39.2230359Z ICalendarExportTest > customEmbeddedTimeZoneBeatsSystemDatabaseAndUnknownDataStayExact PASSED
+2026-12-12T00:00:39.2231196Z ICalendarExportTest > mixedCaseSourceZoneValidationStillRejectsWrongAndUnbalancedComponentsAtomically PASSED
+2026-12-12T00:00:39.2232076Z ICalendarExportTest > coherentlyDisabledEditableAlarmNeedsItsRawBlockRemovedAndCannotDisableReadonly PASSED
+2026-12-12T00:00:39.2232892Z ICalendarExportTest > oversizedDurationAndTaskRecurrenceWithoutAStartCannotBecomeOneOffs PASSED
+2026-12-12T00:00:39.2233608Z ICalendarExportTest > sourceZoneCaseAcceptanceDoesNotConflateOpaqueTZIDValues PASSED
+2026-12-12T00:00:39.2234310Z ICalendarExportTest > importedMixedCaseSourceZonesRoundtripWithoutRewritingRawTokens PASSED
+2026-12-12T00:00:39.2235176Z ICalendarExportTest > readonlyAlarmTriggerAndTimezoneRemainAuthoritative PASSED
+2026-12-12T00:00:39.2235859Z ICalendarExportTest > contradictionsInvalidRulesAndDSTGapsNeverProduceAPartialFile PASSED
+2026-12-12T00:00:39.2236654Z ICalendarExportTest > actualSharedImportedAndSavedAlarmProjectionExportsItsAuthoritativeValarms PASSED
+2026-12-12T00:00:39.2237480Z ICalendarExportTest > structuredRulesExcludedDaysAndYearlessAnniversariesKeepOneComponent PASSED
+2026-12-12T00:00:39.2238259Z ICalendarExportTest > publishedCanonicalRecordsAndImportedSourceBodiesRetainSemantics PASSED
+2026-12-12T00:00:39.2239065Z ICalendarExportTest > matchingLocallyEditedAlarmCanUseCurrentRawTriggerWithoutStaleDisplayHint PASSED
+2026-12-12T00:00:39.2239899Z ICalendarImportTest > publishedPythonOracleCasesHaveMatchingSemanticRecordsAndSourceProperties PASSED
+2026-12-12T00:00:39.2240744Z ICalendarImportTest > projectedOutputLimitsComponentCountAndCancellationAreAtomic PASSED
+2026-12-12T00:00:39.2241528Z ICalendarImportTest > dealiasedTaskUIDsRemainDistinctAcrossSourcesAndRejectSameSourceDuplicates PASSED
+2026-12-12T00:00:39.2242340Z ICalendarImportTest > unfoldingAndCalendarMetadataPreserveUnknownParametersAndNestedAlarms PASSED
+2026-12-12T00:00:39.2243031Z ICalendarImportTest > manySmallFoldsAccumulateWithoutLosingCharacters PASSED
+2026-12-12T00:00:39.2243656Z ICalendarImportTest > markedDetachedAnniversariesSurviveFileExportAndReimport PASSED
+2026-12-12T00:00:39.2244285Z ICalendarImportTest > absoluteTaskAlarmRetainsExplicitClassification PASSED
+2026-12-12T00:00:39.2245089Z ICalendarImportTest > aBadLaterComponentNeverReturnsAPrefixOrTreatsDuplicatesAsSuccess PASSED
+2026-12-12T00:00:39.2245889Z ICalendarImportTest > customFixedZonesResolveRFCOffsetsIncludingBeyondJavaZoneOffsetLimit PASSED
+2026-12-12T00:00:39.2246615Z ICalendarImportTest > durationUsesCalendarDaysAcrossDSTAndExactHoursSeparately PASSED
+2026-12-12T00:00:39.2247347Z ICalendarImportTest > customSeasonalZoneRejectsGapsChoosesFirstFoldAndKeepsUnboundedFuture PASSED
+2026-12-12T00:00:39.2248163Z ICalendarImportTest > CRLFLFAndMixedTerminatorsAndBOMHaveIdenticalRecordsWithoutBareCRAcceptance PASSED
+2026-12-12T00:00:39.2248901Z ICalendarImportTest > markedAnniversaryDoesNotOverrideRecurrenceDates PASSED
+2026-12-12T00:00:39.2249628Z ICalendarImportTest > rangeExceptionsRetainSourceBodiesAndMasterExclusionsWithoutExpandingEvents PASSED
+2026-12-12T00:00:39.2250436Z ICalendarImportTest > qualifiedTaskParentsAndStrictIdentityStayBoundToTheirOriginalSource PASSED
+2026-12-12T00:00:39.2374438Z BUILD SUCCESSFUL in 2m 48s
+2026-12-12T00:00:39.4265948Z TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarExportTest.xml {'name': 'io.gitlab.maik3531.magnolietabletbeta.ICalendarExportTest', 'tests': '17', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-12T00:00:34.050Z', 'hostname': 'runnervmdxvd2', 'time': '0.228'}
+2026-12-12T00:00:39.4268032Z TEST-io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest.xml {'name': 'io.gitlab.maik3531.magnolietabletbeta.ICalendarImportTest', 'tests': '15', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-12T00:00:34.282Z', 'hostname': 'runnervmdxvd2', 'time': '1.185'}
