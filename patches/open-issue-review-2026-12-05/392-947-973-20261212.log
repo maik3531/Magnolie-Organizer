@@ -1,0 +1,20 @@
+# 12.12.2026 – Nachweise #392/#947/#973
+#392: CI 48971359405, Job 150622709755, Reviewcommit 9fa38d495ec5cfb6edb1e780422483f114e6c3b9, Basis be2c57a46c7dd53634399aef894be934e1c552e8. Stepstatus: Quellenpins und Git-Apply Testpatch success; "Reproduce exact budget failure before fix" success (Workflow verlangt rc=1, Assertion 392 budget, attempted=2, 1 failed). Grüne Suite beim Abruf in_progress. Guard 48971359300 beide Jobs success. Keine abschließende Logauswertung. Produktpatch Gitblob 069715ea325407444b93c5cd44770f77eac9b09c, Regression Gitblob cee6c5df95f283860496e4dbf05996321fe087d7 rückgelesen.
+#947: Job 150615335000, 48969024112, completed/failure. Originallog 445 PASSED-Zeilen; native Teilbelege:
+INSTRUMENTATION_STATUS: stream=PASS calendar SAF cancellation leaves the entire canonical and saved book unchanged
+INSTRUMENTATION_STATUS: stream=PASS real ICS ACTION_OPEN_DOCUMENT merges three collections and source SHA in one native saved book
+INSTRUMENTATION_STATUS: stream=PASS invalid later ICS component is rejected atomically through the real file picker
+INSTRUMENTATION_STATUS: stream=PASS real ICS ACTION_CREATE_DOCUMENT bytes parse after native completion without a password
+INSTRUMENTATION_STATUS: stream=PASS six detached anniversary variants and an independent annual control reach the native saved book
+INSTRUMENTATION_STATUS: stream=PASS detached calendar native export 1 preserves the complete wire and saved book
+java.lang.IllegalStateException: Confirmed synthetic restore changed the expected collection: aufgaben
+at NativeTabletInstrumentation.calendarDetachedFiles$restore(NativeTabletInstrumentation.kt:1614)
+at NativeTabletInstrumentation.calendarDetachedFiles(NativeTabletInstrumentation.kt:1746)
+Artifact 16614862405. Aktive separate Reservierung, keine konkurrierende Arbeit; Produktdatenverlust nicht aus Testassertion ableiten.
+#973: Job 150610420115 (48967463836) Executed 138 tests, with 0 failures (0 unexpected), macOS Nextcloud match AppKit bridge linked.
+Job 150613419628 (48968417553) Executed 140 tests, with 0 failures (0 unexpected), macOS Nextcloud replacement AppKit bridge linked.
+Job 150616063372 (48969258090) Executed 142 tests, with 1 test skipped and 1 failure (1 unexpected).
+testNativeNextcloudDeletionRequiresOptInAndOwnReplyBeforeReadding: failed: caught error: "resourceScopeRejected".
+testLiveNextcloudTLSResumesAndReplacesDeletesAndReaddsOriginals: skipped - No explicitly enabled Nextcloud TLS fixture.
+Job 150619550657 (48970367441) Test Case testNativeNextcloudDeletionRequiresOptInAndOwnReplyBeforeReadding passed; Executed 2 tests, with 1 test skipped and 0 failures (0 unexpected). macOS Nextcloud deletion AppKit bridge linked.
+PRs #1061/#1062/#1063/#1065 merged, live TLS and install open. #1064 reserved.
