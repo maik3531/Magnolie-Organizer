@@ -55,7 +55,7 @@ internal class AndroidDavOriginalsTrees(private val resolver: ContentResolver) {
 
     fun hasPermission(direction: DavOriginalsDirection, grant: DavOriginalsFolderGrant): Boolean {
         val uri = Uri.parse(grant.tree)
-        return DocumentsContract.isTreeUri(uri) && persistedRights(uri) and direction.requiredRights == direction.requiredRights
+        return canonicalTreeId(uri) != null && persistedRights(uri) and direction.requiredRights == direction.requiredRights
     }
 
     fun directoryWitness(direction: DavOriginalsDirection, grant: DavOriginalsFolderGrant,
@@ -65,29 +65,39 @@ internal class AndroidDavOriginalsTrees(private val resolver: ContentResolver) {
     private fun directoryWitness(uri: Uri, direction: DavOriginalsDirection, cancellation: DavCancellation): DirectoryWitness {
         cancellation.check()
         val required = direction.requiredRights
-        if (!DocumentsContract.isTreeUri(uri) || persistedRights(uri) and required != required) fail()
-        val id = DocumentsContract.getTreeDocumentId(uri)
+        val id = canonicalTreeId(uri) ?: fail()
+        if (persistedRights(uri) and required != required) fail()
         val document = DocumentsContract.buildDocumentUriUsingTree(uri, id)
         val signal = CancellationSignal()
         val unregister = cancellation.register(signal::cancel)
         val supportsCreate = try {
-            val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_FLAGS)
-            resolver.query(document, columns, null, null, null, signal)?.use { cursor ->
-                if (!cursor.moveToFirst() || cursor.getString(cursor.getColumnIndexOrThrow(columns[0])) != id ||
-                    cursor.getString(cursor.getColumnIndexOrThrow(columns[1])) != DocumentsContract.Document.MIME_TYPE_DIR) fail()
-                val flags = cursor.getInt(cursor.getColumnIndexOrThrow(columns[2]))
-                if (cursor.moveToNext()) fail()
-                flags and DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE != 0
+            resolver.query(document, AndroidDavSafRows.columns, null, null, null, signal)?.use { cursor ->
+                val row = readDavSafRows(AndroidDavSafRows(cursor), null, cancellation::check, limit = 1).singleOrNull() ?: fail()
+                if (row.id != id || row.mime != DocumentsContract.Document.MIME_TYPE_DIR ||
+                    row.flags and (DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT or DocumentsContract.Document.FLAG_PARTIAL) != 0) fail()
+                row.flags and DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE != 0
             } ?: fail()
-        } catch (_: android.os.OperationCanceledException) {
+        } catch (_: DavAccountException) {
+            // An uncertain directory invalidates the whole selected lane,
+            // rather than being treated as an isolated filename conflict.
+            fail()
+        } catch (error: RuntimeException) {
             cancellation.check()
+            if (error is java.util.concurrent.CancellationException) throw error
             fail()
         } finally { unregister() }
         cancellation.check()
         if (persistedRights(uri) and required != required || required and TREE_WRITE != 0 && !supportsCreate) fail()
         return DirectoryWitness(uri, document, supportsCreate)
     }
+
+    private fun canonicalTreeId(uri: Uri): String? = try {
+        val authority = uri.authority
+        if (uri.scheme != "content" || authority.isNullOrEmpty() || !DocumentsContract.isTreeUri(uri)) null
+        else DocumentsContract.getTreeDocumentId(uri).takeIf { id ->
+            id.isNotEmpty() && DocumentsContract.buildTreeDocumentUri(authority, id) == uri
+        }
+    } catch (_: IllegalArgumentException) { null }
 
     private fun persistedRights(uri: Uri): Int = resolver.persistedUriPermissions.filter { it.uri == uri }
         .fold(0) { bits, permission ->
