@@ -1,0 +1,51 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveImportSelection.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveImportSelection.swift
+index 33e0436..ec34eaf 100644
+--- a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveImportSelection.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveImportSelection.swift
+@@ -1,4 +1,5 @@
+ import Foundation
++import CoreFoundation
+ 
+ /// Native picker selection; never construct from a renderer-provided path.
+ /// The checked payload is not permission to restore or replace a book.
+@@ -38,6 +39,26 @@ public struct ArchiveImportSelection {
+         }
+     }
+ 
++    /// Dispatch solely from the held clear bytes, not the outer envelope,
++    /// filename, settings, or a failed validation in another hash domain.
++    private static func payloadKind(_ payload: Data) throws -> ArchiveImportProtocol.Kind {
++        guard !payload.isEmpty, payload.count <= FileImportProtocol.maximumInputBytes,
++              let text = String(data: payload, encoding: .utf8),
++              let root = try? Document.object(text),
++              root["magnolie"] as? String == "magnolie-gesamtarchiv" else {
++            throw BetaError("The selected payload is not a complete archive.")
++        }
++        guard let marker = root["exactBook"] else { return .ordinary }
++        guard let flag = marker as? NSNumber, CFGetTypeID(flag) == CFBooleanGetTypeID() else {
++            throw BetaError("Invalid complete archive format marker.")
++        }
++        if !flag.boolValue { return .ordinary }
++        guard root["plattform"] as? String == "windows" else {
++            throw BetaError("Invalid complete archive format marker.")
++        }
++        return .exactBook
++    }
++
+     public struct Checked {
+         public let payload: Data
+         public let originalSHA256: String
+@@ -62,10 +83,11 @@ public struct ArchiveImportSelection {
+             guard password == nil else { throw BetaError("Unexpected archive password.") }
+             payload = original
+         }
++        let kind = try Self.payloadKind(payload)
+         let input = try ArchiveImportProtocol.Input(bytes: payload, name: name, language: language,
+-                                                      timeZone: timeZone, homeCountry: homeCountry)
++                                                      timeZone: timeZone, homeCountry: homeCountry, kind: kind)
+         let receipt = try run(input)
+-        guard receipt.sourceSHA256 == input.sourceSHA256 else {
++        guard receipt.kind == input.kind, receipt.sourceSHA256 == input.sourceSHA256 else {
+             throw BetaError("The complete archive check did not match the selected payload.")
+         }
+         try confirm(read: read)

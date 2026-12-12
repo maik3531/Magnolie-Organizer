@@ -1,0 +1,3 @@
+# #785 – integrierter Archivprüfkandidat, 12.12.2026
+
+Basis `015d720604b99f6b7e25e6e08abf5a941f0157c4`. 13 historische Teilpatches in Abhängigkeitsreihenfolge, Originalblobs gemäß manifest.json. Alle 48 Text-Hunks auf fünf bestehenden und 16 neuen Pfaden vorwärts und exakt rückwärts geprüft; alle neuen Pfade im vollständigen Basisbaum abwesend. Noch kein Git-CLI-/Laufzeitergebnis beim Erstellen. CI prüft exakte Anwendung, Rücknahme, Python-Closure und native Swift-Archivtests separat. Kein vollständiger Restore-Handoff, keine Aktivierung, kein Paketbau. Nur Reviewhilfe, Workflow nicht in Produkt-main übernehmen.
