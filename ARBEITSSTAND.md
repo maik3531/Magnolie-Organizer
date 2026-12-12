@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Fortsetzbare Nextcloud-Teile für WebDAV-Originale (#973)
+
+Der native Teil-Upload bindet die Sammlung an das gespeicherte Nextcloud-Konto,
+den freigegebenen Dateiordner und das geprüfte Original. Nach einem Abbruch
+werden nur nachweislich fehlende 8-MiB-Teile erneut gesendet. Sichtbare Teile
+ohne passende gespeicherte PUT-Quittung und unabhängige ETag-Bestätigung
+halten den betreffenden Upload zurück.
+
+[135 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48963913936/job/150599230159)
+sind grün. Getestet wurden unter anderem 64-Bit-Teilgrenzen über 4 GiB,
+der Verlust einer MKCOL-Antwort und die Wiederaufnahme nach fehlendem
+Teil-Readback. Zusammenfügung, Endveröffentlichung, echte Nextcloud-TLS-Strecke
+und installierte Abnahme bleiben offen.
+
 ## macOS – Gespeicherte WebDAV-Dateiordner im laufenden Buch (#973)
 
 Die macOS-App nutzt gespeicherte Dateiordner-Freigaben des aktuellen Buchs
