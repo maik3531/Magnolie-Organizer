@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 5
       - name: Apply exact ordered archive patches and verify reverse
         run: bash patches/review-785-archive-integrated-20261212/apply-check.sh
       - name: Native archive tests
