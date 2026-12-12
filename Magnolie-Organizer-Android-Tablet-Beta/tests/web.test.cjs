@@ -18,6 +18,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     : `Magnolie Organizer Android Tablet ${releaseVersion}`;
   passed+=require('./webview-startup.test.cjs')({root});
   passed+=await require('./deferred-startup.test.cjs')({web});
+  for (const result of require('./startup-reminder-ready.test.cjs')(fs.readFileSync(path.join(root,'web/tablet.js'),'utf8')))
+    ok(result.ok,'#1075 '+result.name+(result.error ? ': '+result.error : ''));
   ok(Object.keys(beta).length===20 && Object.values(beta).every(x=>x.length===4 && x.every(Boolean)), '20 manual beta locales');
   const canonical=fs.readFileSync(path.join(root,'../magnolie-organizer/web/anwendung.js'),'utf8');
   const withoutTimezone=require(path.join(root,'../port-adapters/timezones/projection-patches.cjs'))(read('anwendung.js'),name=>fs.readFileSync(path.join(root,'../port-adapters/timezones',name)),true,canonical);
