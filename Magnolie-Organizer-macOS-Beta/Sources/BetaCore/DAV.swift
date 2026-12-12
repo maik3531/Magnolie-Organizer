@@ -454,18 +454,38 @@ public final class DAVClient {
 
     func inspectGenericFileUploadStage(_ intent: DAVGenericFileUploadIntent, original: DAVFileOriginalRead,
         stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
-        guard accountType == .genericDAV, try sameOriginURL(intent.stage.absoluteString) == intent.stage else {
+        try await inspectGenericFileUploadResource(intent.stage, original: original, stream: stream, requireCurrent: requireCurrent)
+    }
+
+    func inspectGenericFileUploadFinal(_ intent: DAVGenericFileUploadIntent, original: DAVFileOriginalRead,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
+        try await inspectGenericFileUploadResource(intent.final, original: original, stream: stream, requireCurrent: requireCurrent)
+    }
+
+    func moveGenericFileUploadStage(_ intent: DAVGenericFileUploadIntent, stageTag: String) async throws -> String? {
+        guard accountType == .genericDAV, Self.strongFileTag(stageTag) != nil,
+              try sameOriginURL(intent.stage.absoluteString) == intent.stage,
+              try sameOriginURL(intent.final.absoluteString) == intent.final else {
             throw DAVError.resourceScopeRejected
         }
+        let (response, _) = try await request("MOVE", url: intent.stage, headers: [
+            "Destination": intent.final.absoluteString, "Overwrite": "F", "If-Match": stageTag
+        ], limit: 8192, expected: [201], allowRedirect: false)
+        return Self.strongFileTag(response.headers["etag"])
+    }
+
+    private func inspectGenericFileUploadResource(_ href: URL, original: DAVFileOriginalRead,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
+        guard accountType == .genericDAV, try sameOriginURL(href.absoluteString) == href else { throw DAVError.resourceScopeRejected }
         try await requireCurrent()
-        let (head, _) = try await request("HEAD", url: intent.stage, headers: ["Accept-Encoding": "identity"],
+        let (head, _) = try await request("HEAD", url: href, headers: ["Accept-Encoding": "identity"],
                                           limit: 1, expected: [200, 404], allowRedirect: false)
         try await requireCurrent()
         guard head.body.isEmpty else { throw DAVError.invalidResponse }
         if head.status == 404 { return .missing }
         guard let tag = Self.strongFileTag(head.headers["etag"]) else { throw DAVError.missingETag }
         try Self.checkOriginalFileResponse(head, status: 200, length: original.bytes, range: nil, tag: tag, requireLength: true)
-        let readBack = try await readOriginalFileRepresentation(intent.stage, length: original.bytes, tag: tag,
+        let readBack = try await readOriginalFileRepresentation(href, length: original.bytes, tag: tag,
                                                                 stream: stream, requireCurrent: requireCurrent, receive: { _ in })
         guard readBack == original else { throw DAVFileOriginalStageError.digestMismatch }
         return .verified(strongETag: tag)

@@ -638,6 +638,30 @@ public actor DAVAccountService {
         }
     }
 
+    func publishGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadPublication {
+        try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            stageID: stageID, keys: keys) { stage, client, requireCurrent, makeIntent, requireAvailable in
+            try await stage.publishGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, verifySourceAndStage: { intent, receipt in
+                let current = try await self.readFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                    expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, receive: { _ in })
+                guard current == receipt else { throw DAVFileOriginalStageError.digestMismatch }
+                let observation = try await client.inspectGenericFileUploadStage(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
+                guard case .verified(let stageTag) = observation else { throw DAVFileOriginalStageError.held }
+                return stageTag
+            }, requireAvailable: requireAvailable, move: { intent, stageTag in
+                try await requireCurrent()
+                return try await client.moveGenericFileUploadStage(intent, stageTag: stageTag)
+            }, inspectFinal: { intent, receipt in
+                try await client.inspectGenericFileUploadFinal(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
+            })
+        }
+    }
+
     private func withGenericFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
         profileDirectory: URL, stageID: UUID, keys: any DAVSyncJournalKeyStore,

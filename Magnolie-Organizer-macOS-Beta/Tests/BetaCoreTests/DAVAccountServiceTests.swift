@@ -1168,7 +1168,7 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
-    func testNativeGenericUploadKeepsOneSendAndRecoversOnlyFromExactStageBytes() async throws {
+    func testNativeGenericUploadPreservesLostMOVEAndRecoversOnlyByReadingExactFinal() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
         let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
@@ -1187,7 +1187,8 @@ final class DAVAccountServiceTests: XCTestCase {
             .init(status: 404), .init(status: 302, headers: ["Location": "/files/Other/photo.jpg"]),
             .init(status: 200, headers: ["Content-Length": String(originalBytes.count), "ETag": "W/\(tag)"]),
             .init(status: 200, headers: ["Content-Length": "1", "ETag": tag]),
-            currentStage, currentStage, currentStage, currentStage])
+            currentStage, currentStage, currentStage, currentStage,
+            currentStage, .init(status: 404), .init(status: 201), currentStage])
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
         let ticket = try service.captureBookSession()
@@ -1325,6 +1326,42 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(sends, 1)
         let readRequests = await transport.requestCount()
         XCTAssertEqual(readRequests, 14)
+
+        await transport.beforeReply(17) {
+            XCTAssertNotEqual(try Data(contentsOf: head), sending)
+            throw DAVError.timeout
+        }
+        func publish(_ stream: ScriptedDAVOriginalStream) async throws -> DAVGenericFileUploadPublication {
+            try await service.publishGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys, stream: stream)
+        }
+        do {
+            _ = try await publish(ScriptedDAVOriginalStream(response: currentStage, blocks: [first, tail]) { request in
+                XCTAssertEqual(request.url, prepared.stage)
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+            })
+            XCTFail("An unanswered MOVE was acknowledged")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        let move = await transport.lastRequest()
+        XCTAssertEqual(move?.method, "MOVE")
+        XCTAssertEqual(move?.url, prepared.stage)
+        XCTAssertEqual(move?.headers["Destination"], prepared.final.absoluteString)
+        XCTAssertEqual(move?.headers["Overwrite"], "F")
+        XCTAssertEqual(move?.headers["If-Match"], tag)
+        let attempting = try Data(contentsOf: head)
+        XCTAssertNotEqual(attempting, sending)
+        let found = try await publish(ScriptedDAVOriginalStream(response: currentStage, blocks: [first, tail]) { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            XCTAssertEqual(request.url, prepared.final)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+        })
+        XCTAssertEqual(found, .matched)
+        let observed = await transport.lastRequest()
+        XCTAssertEqual(observed?.method, "HEAD")
+        XCTAssertEqual(observed?.url, prepared.final)
+        XCTAssertEqual(try Data(contentsOf: head), attempting)
+        let allRequests = await transport.requestCount()
+        XCTAssertEqual(allRequests, 18)
     }
 
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
