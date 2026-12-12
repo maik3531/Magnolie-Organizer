@@ -23,6 +23,7 @@ internal final class DAVFileUploadNameStore {
         let scope: String
         let version: Data
         let stage: UUID
+        let predecessor: UUID?
     }
 
     private struct Acknowledgement: Codable {
@@ -41,7 +42,7 @@ internal final class DAVFileUploadNameStore {
     }
 
     func reservation(profile: String, directory: URL, selection: DAVFileUploadSelection, original: DAVFileUploadOriginal,
-                     allowCreate: Bool) throws -> Reservation {
+                     allowCreate: Bool, forReplacement: Bool = false) throws -> Reservation {
         guard !profile.isEmpty, directory.isFileURL, selection.authority.direction.isUpload else {
             throw DAVError.resourceScopeRejected
         }
@@ -51,21 +52,52 @@ internal final class DAVFileUploadNameStore {
             selection.authority.direction.rawValue, String(selection.remote.count)
         ] + selection.remote + [original.name]).map { String(format: "%02x", $0) }.joined()
         let version = Self.hash(original.stageVersion)
-        func read() throws -> Record? {
-            guard let data = try readValue(scope, limit: 512) else { return nil }
+        func read(_ account: String) throws -> Record? {
+            guard let data = try readValue(account, limit: 512) else { return nil }
             guard let record = try? JSONDecoder().decode(Record.self, from: data),
                   record.format == 1, record.scope == scope, record.version.count == 32 else {
                 throw DAVSyncJournalError.corrupt
             }
-            guard record.version == version else { throw DAVFileOriginalStageError.held }
+            if record.predecessor != nil {
+                guard try readValue(account, limit: 512, revision: record.stage) == data else {
+                    throw DAVSyncJournalError.externalChange
+                }
+            }
             return record
         }
-        if let record = try read() { return Reservation(id: record.stage, newlyReserved: false, scope: scope) }
-        guard allowCreate else { throw DAVFileOriginalStageError.held }
 
-        let proposed = Record(format: 1, scope: scope, version: version, stage: UUID())
-        let status = try addValue(try JSONEncoder().encode(proposed), account: scope, label: "Magnolie Organizer WebDAV original upload")
-        guard let persisted = try read(), status == errSecDuplicateItem || persisted.stage == proposed.stage else {
+        let account: String
+        let predecessor: UUID?
+        if forReplacement {
+            guard let current = try read(scope), current.predecessor == nil, current.version != version else {
+                throw DAVFileOriginalStageError.held
+            }
+            let currentReservation = Reservation(id: current.stage, newlyReserved: false, scope: scope)
+            guard try acknowledged(matching: currentReservation) != nil else { throw DAVFileOriginalStageError.held }
+            account = "pending.\(scope)"
+            predecessor = current.stage
+        } else {
+            account = scope
+            predecessor = nil
+        }
+
+        func readSelected() throws -> Record? {
+            guard let record = try read(account) else { return nil }
+            guard record.predecessor == predecessor, record.version == version else {
+                throw DAVFileOriginalStageError.held
+            }
+            return record
+        }
+        if let record = try readSelected() { return Reservation(id: record.stage, newlyReserved: false, scope: scope) }
+        guard allowCreate else { throw DAVFileOriginalStageError.held }
+        if !forReplacement, try read("pending.\(scope)") != nil {
+            throw DAVFileOriginalStageError.held
+        }
+
+        let proposed = Record(format: 1, scope: scope, version: version, stage: UUID(), predecessor: predecessor)
+        let status = try addValue(try JSONEncoder().encode(proposed), account: account,
+            label: "Magnolie Organizer WebDAV original upload", revision: forReplacement ? proposed.stage : nil)
+        guard let persisted = try readSelected(), status == errSecDuplicateItem || persisted.stage == proposed.stage else {
             throw DAVSyncJournalError.externalChange
         }
         // Only the writer that created the binding can initialize the stage.
@@ -104,8 +136,9 @@ internal final class DAVFileUploadNameStore {
          kSecAttrSynchronizable as String: false, kSecUseAuthenticationUI as String: kSecUseAuthenticationUIFail]
     }
 
-    private func readValue(_ account: String, limit: Int) throws -> Data? {
+    private func readValue(_ account: String, limit: Int, revision: UUID? = nil) throws -> Data? {
         var lookup = query(account)
+        if let revision { lookup[kSecAttrGeneric as String] = Data(revision.uuidString.utf8) }
         lookup[kSecReturnData as String] = true
         lookup[kSecMatchLimit as String] = kSecMatchLimitOne
         let (status, data) = operations.copy(lookup)
@@ -115,10 +148,11 @@ internal final class DAVFileUploadNameStore {
         return data
     }
 
-    private func addValue(_ data: Data, account: String, label: String) throws -> OSStatus {
+    private func addValue(_ data: Data, account: String, label: String, revision: UUID? = nil) throws -> OSStatus {
         var attributes = query(account)
         attributes[kSecValueData as String] = data
         attributes[kSecAttrLabel as String] = label
+        if let revision { attributes[kSecAttrGeneric as String] = Data(revision.uuidString.utf8) }
         let status = operations.add(attributes)
         guard status == errSecSuccess || status == errSecDuplicateItem else { throw DAVSyncJournalError.keychain(status) }
         return status
