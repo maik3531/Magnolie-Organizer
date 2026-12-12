@@ -1495,6 +1495,8 @@ final class DAVAccountServiceTests: XCTestCase {
         let strong = "\"final-tag\""
         let variants: [(name: String, actual: String?, expected: DAVGenericFileUploadPublication)] = [
             ("ack.jpg", strong, .published(acknowledgedStrongETag: strong)),
+            ("delete-ack.jpg", strong, .published(acknowledgedStrongETag: strong)),
+            ("delete-lost.jpg", strong, .published(acknowledgedStrongETag: strong)),
             ("legacy-ack.jpg", strong, .published(acknowledgedStrongETag: strong)),
             ("no-tag.jpg", nil, .published(acknowledgedStrongETag: nil)),
             ("other-tag.jpg", "\"earlier-tag\"", .matched)
@@ -1570,6 +1572,42 @@ final class DAVAccountServiceTests: XCTestCase {
             XCTAssertEqual(try reopenedNames.acknowledged(matching: restored), proof)
 
             let sourceFile = source.appendingPathComponent(variant.name)
+            func deletion() throws -> DAVFileUploadNameStore.Deletion {
+                try reopenedNames.deletion(profile: namespace, directory: profile, selection: selection, name: variant.name)
+            }
+            if variant.name.hasPrefix("delete-") {
+                try FileManager.default.removeItem(at: sourceFile)
+                try await selection.requireOriginalMissing(original.deletionWitness, requireCurrent: {})
+                let ready = try deletion()
+                let first = try names.beginDeletion(ready)
+                XCTAssertTrue(first.newlyStarted)
+                XCTAssertEqual(first.operation.phase, .attempting)
+                let reopened = try reopenedNames.beginDeletion(deletion())
+                XCTAssertFalse(reopened.newlyStarted)
+                XCTAssertEqual(reopened.operation.phase, .attempting)
+                if variant.name == "delete-ack.jpg" {
+                    let acknowledged = try names.acknowledgeDeletion(first.operation)
+                    XCTAssertEqual(acknowledged.phase, .acknowledged)
+                    XCTAssertEqual(try deletion().phase, .acknowledged)
+                    XCTAssertEqual(try reopenedNames.observeDeletionAbsence(acknowledged).phase, .confirmed)
+                    XCTAssertEqual(try deletion().phase, .confirmed)
+                } else {
+                    XCTAssertEqual(try reopenedNames.observeDeletionAbsence(reopened.operation).phase, .absentWithoutAcknowledgement)
+                    XCTAssertThrowsError(try names.acknowledgeDeletion(first.operation))
+                    XCTAssertEqual(try deletion().phase, .absentWithoutAcknowledgement)
+                }
+                let repeated = try reopenedNames.beginDeletion(deletion())
+                XCTAssertFalse(repeated.newlyStarted)
+                XCTAssertEqual(try reopenedNames.acknowledged(matching: restored), proof)
+                try AtomicStore.write(Data(repeating: 0x58, count: bytes.count), to: sourceFile)
+                let updated = try await selection.originals(requireCurrent: {})
+                let changed = try XCTUnwrap(updated.first { $0.name == variant.name })
+                XCTAssertThrowsError(try namedReplacement(changed)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+                continue
+            }
+            if localWitness == nil || variant.actual != strong {
+                XCTAssertThrowsError(try deletion()) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+            }
             try AtomicStore.write(Data(repeating: 0x58, count: bytes.count), to: sourceFile)
             func changedOriginal() async throws -> DAVFileUploadOriginal {
                 let updated = try await selection.originals(requireCurrent: {})
@@ -1587,6 +1625,7 @@ final class DAVAccountServiceTests: XCTestCase {
                 let resumed = try namedReplacement(changed)
                 XCTAssertEqual(resumed.id, pending.id)
                 XCTAssertFalse(resumed.newlyReserved)
+                XCTAssertThrowsError(try deletion()) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
                 XCTAssertThrowsError(try names.reservation(profile: namespace, directory: profile, selection: selection, original: changed,
                     allowCreate: true)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
 
