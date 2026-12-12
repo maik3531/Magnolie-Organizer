@@ -1,0 +1,60 @@
+name: Review macOS file WebDAV protected original stage (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-original-stage-profile]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-account:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact product source and CI-only difference
+        run: |
+          set -euo pipefail
+          expected=05e98b47b3a770629d24fe450b2bdf55fb4138bf
+          test "$(git rev-parse HEAD^)" = "$expected"
+          test "$(git diff --name-only "$expected" HEAD)" = .github/workflows/review-973-macos-dav-original-stage.yml
+      - name: Compare exact and Foundation-standardized paths on Darwin
+        run: |
+          set -euo pipefail
+          swift - <<'SWIFT'
+          import Foundation
+          import Darwin
+          guard let resolved = realpath(FileManager.default.temporaryDirectory.path, nil) else { exit(1) }
+          defer { free(resolved) }
+          let folder = URL(fileURLWithPath: String(cString: resolved), isDirectory: true)
+          func openError(_ path: String) -> Int32 {
+              let fd = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
+              if fd < 0 { return errno }
+              close(fd)
+              return 0
+          }
+          let native = openError(folder.path)
+          let standardized = folder.standardizedFileURL.path
+          print("stage-profile-open native_errno=\(native) standardized_errno=\(openError(standardized)) spelling_changed=\(standardized != folder.path)")
+          if native != 0 { exit(1) }
+          SWIFT
+      - name: Test native protected storage, original stream and DAV authorization
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.7"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          swift --version
+          log="$RUNNER_TEMP/973-dav-original-stage.log"
+          swift test -c release --jobs 2 --filter 'DAV(Tests|FileOriginalStreamTests|ResourceReadTests|Account(Service|Lease)Tests|CredentialStoreTests)' 2>&1 | tee "$log"
+          grep -E '^Test Case .*testNativeFileOriginalStageReopensAndReverifiesSealedBytes.*passed' "$log"
+          grep -E '^Test Case .*testNativeFileOriginalStageHoldsUnfinishedBytesAndWrongScope.*passed' "$log"
