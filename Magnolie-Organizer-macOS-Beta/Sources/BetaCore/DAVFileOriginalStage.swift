@@ -84,6 +84,11 @@ internal enum DAVGenericFileUploadObservation: Equatable, Sendable {
     case verified(strongETag: String)
 }
 
+internal enum DAVGenericFileUploadPublication: Equatable, Sendable {
+    case published(acknowledgedStrongETag: String?)
+    case matched
+}
+
 internal typealias DAVOriginalUploadBody = (_ write: (Data) async throws -> Void) async throws -> Void
 
 internal protocol DAVGenericFileUploadTransport {
@@ -115,6 +120,17 @@ internal final class DAVFileOriginalStage {
         let id: UUID
         let binding: Data
         var started: Bool?
+        var publicationBlocked: Bool?
+        var publication: UploadPublication?
+    }
+
+    private struct UploadPublication: Codable {
+        let stageTag: Data
+        var ack: UploadMoveAcknowledgement?
+    }
+
+    private struct UploadMoveAcknowledgement: Codable {
+        let tag: Data?
     }
 
     private final class UploadBodyUse {
@@ -272,6 +288,17 @@ internal final class DAVFileOriginalStage {
               decoded.genericUpload == nil || (scope.purpose == .upload && decoded.sha256 != nil
                                                 && decoded.genericUpload?.binding.count == 32) else {
             throw DAVFileOriginalStageError.corrupt
+        }
+        if let upload = decoded.genericUpload {
+            guard upload.publicationBlocked != true || (upload.started == true && upload.publication == nil) else {
+                throw DAVFileOriginalStageError.corrupt
+            }
+            if let publication = upload.publication {
+                guard upload.started == true, publication.stageTag.count == 32,
+                      publication.ack?.tag == nil || publication.ack?.tag?.count == 32 else {
+                    throw DAVFileOriginalStageError.corrupt
+                }
+            }
         }
         if let retired = decoded.retired {
             guard decoded.bytes == 0, decoded.sha256 == nil, decoded.target == nil, retired.generation != decoded.generation,
@@ -560,6 +587,67 @@ internal final class DAVFileOriginalStage {
         try await requireCurrent()
         try requireCurrentHead()
         return observation
+    }
+
+    func publishGenericUpload(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
+        verifySourceAndStage: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> String,
+        requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void,
+        move: (DAVGenericFileUploadIntent, String) async throws -> String?,
+        inspectFinal: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> DAVGenericFileUploadObservation
+    ) async throws -> DAVGenericFileUploadPublication {
+        guard scope.purpose == .upload, let saved = head.genericUpload, saved.started == true,
+              saved.publicationBlocked != true else { throw DAVFileOriginalStageError.held }
+        let intent = try makeIntent(saved.id)
+        guard intent.binding == saved.binding else { throw DAVFileOriginalStageError.held }
+        let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
+        var acknowledgedHere = false
+        if saved.publication == nil {
+            let stageTag = try await verifySourceAndStage(intent, receipt)
+            do {
+                try await requireAvailable(intent)
+            } catch DAVError.conflict(status: 412) {
+                try await requireCurrent()
+                guard head.genericUpload?.publication == nil else { throw DAVFileOriginalStageError.held }
+                var blocked = head
+                blocked.genericUpload?.publicationBlocked = true
+                try persist(blocked)
+                throw DAVError.conflict(status: 412)
+            }
+            try await requireCurrent()
+            guard head.genericUpload?.publication == nil, head.genericUpload?.publicationBlocked != true else {
+                throw DAVFileOriginalStageError.held
+            }
+            var sending = head
+            sending.genericUpload?.publication = UploadPublication(stageTag: Self.tagDigest(stageTag))
+            do {
+                try persist(sending)
+                try await requireCurrent()
+                let tag = try await move(intent, stageTag)
+                try await requireCurrent()
+                var confirmed = head
+                confirmed.genericUpload?.publication?.ack = UploadMoveAcknowledgement(tag: tag.map(Self.tagDigest))
+                try persist(confirmed)
+                acknowledgedHere = true
+            } catch {
+                held = true
+                throw error
+            }
+        }
+
+        let observation = try await inspectFinal(intent, receipt)
+        try await requireCurrent()
+        try requireCurrentHead()
+        guard case .verified(let finalTag) = observation else { throw DAVFileOriginalStageError.held }
+        // Equality alone cannot distinguish a lost MOVE from a preexisting
+        // original. A later ETag cannot replace a missing MOVE response ETag.
+        if let tag = head.genericUpload?.publication?.ack?.tag {
+            return tag == Self.tagDigest(finalTag) ? .published(acknowledgedStrongETag: finalTag) : .matched
+        }
+        return acknowledgedHere ? .published(acknowledgedStrongETag: nil) : .matched
+    }
+
+    private static func tagDigest(_ tag: String) -> Data {
+        Data(SHA256.hash(data: Data(tag.utf8)))
     }
 
     private func streamUploadBody(_ receipt: DAVFileOriginalRead, requireCurrent: () async throws -> Void,
