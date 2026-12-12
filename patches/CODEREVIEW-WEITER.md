@@ -1,4 +1,14 @@
 
+## 12.12.2026 – #471 vollständige Runner-Module geprüft; #900/#1136 geschlossen
+
+- Main `a62befa9c1c165df680c441f2f1da169fa603c8c` unverändert, 17 Releases und Tag-Commits frisch gelesen: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live, Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.
+- 112 offene Fachissues / 10 PRs, {"P1":62,"P2":40,"P3":10}. #900 durch Codex geschlossen, #1136 zwischen Läufen angelegt/geschlossen; vollständiger Metadatenabgleich, keine vollständige neue Fach-Einzelprüfung.
+- #471 [Originaljob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49025120382/job/150795736407) 7/7 reguläre unittest-Modultests (0,005 s), alle drei Blobchecks, [Guard](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49025120387) 2/2. [Prüfcommit](https://github.com/maik3531/Magnolie-Organizer/commit/e5b8b489dca2d426b27c84978ca010bcbba3924f) nur CI auf Reviewzweig; [Fachabschluss](https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7659694503) rückgelesen. Eigene Teilreservierung beendet. Keine native Ausführung, synthetische Runnerantworten, Produktursache offen.
+- #900/#1136 sowie #954/#973/#1102/#1119 neue Codex-Fachberichte eingeordnet, keine eigene Ausführung. #1102 leerer quotierter ETag als mögliche Erklärung, historische Rohantwort fehlt; Schutz nicht lockern. Keine konkurrierende Bearbeitung.
+- Abschlussbedingung nicht erfüllt. Nächster Schritt weitere unabhängige P1-Patchlücke mit frischem Ownership-Abgleich; #471 nativer Slot ausdrücklich freigeben, Snapshot-/Exit-Korrelation. Kein main-Merge, Release, eigene Issue-Schließung oder neue Automation.
+
+[Prüfbericht](open-issue-review-2026-12-05/471-full-runner-900-1136-20261212.md) · [Inventar](open-issue-review-2026-12-05/issues.json).
+
 ## 12.12.2026 – #471 Runner-Testnachtrag; SAF/KDE-Übernahmen, Windows-Archivgate
 
 - Main `a62befa9c1c165df680c441f2f1da169fa603c8c` (+8 Commits); 17 Releases und Tag-Refs erneut gelesen, unverändert: Desktop/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live, Store laut Bericht, Mac/Tablet Beta 1.0.1. Paketprovenienzgrenzen bleiben.
