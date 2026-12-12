@@ -94,9 +94,12 @@ Foto- oder Videodateien im gewählten Serverordner auflisten. Buch, Konto,
 Freigabe und lokaler Ordner werden rund um die Antwort geprüft. Mehrdeutige
 oder fremde Pfade werden abgewiesen. Fehlende Einträge erteilen keine
 Löschrechte; schwache oder fehlende ETags reichen für eine Fortsetzung nicht.
-[89 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48906482371/job/150410587561)
-sind bestanden, darunter Größenangaben über 4 GiB für beide Providerpfade.
-Die Liste enthält Metadaten; ein Originaltransfer wurde damit noch nicht geprüft.
+Ein bedingtes HTTPS-HEAD kann die Serverversion für eine spätere Fortsetzung
+bestätigen: dieselbe unmittelbare Datei, dieselbe vollständige Länge und
+dasselbe starke ETag. Beim Widerruf während der Anfrage wird der Nachweis
+verworfen. [92 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48907966539/job/150415701243)
+sind bestanden, auch mit einer Größenangabe über 4 GiB im nativen HTTP-Transport.
+Der lokale Präfixnachweis und die Übertragung der Originalbytes bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
