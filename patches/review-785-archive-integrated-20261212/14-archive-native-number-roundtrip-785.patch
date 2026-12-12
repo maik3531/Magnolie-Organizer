@@ -1,0 +1,51 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDocumentNormalization.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDocumentNormalization.swift
+--- a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDocumentNormalization.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDocumentNormalization.swift
+@@ -34,6 +34,10 @@
+               !(exactBook && double == 0 && raw.hasPrefix("-")),
+-              double.rounded() != double || abs(double) <= 9_007_199_254_740_991,
+-              let native = try? JSONSerialization.jsonObject(with: Data(raw.utf8), options: [.fragmentsAllowed]),
+-              let encoded = try? JSONSerialization.data(withJSONObject: native, options: [.fragmentsAllowed]),
+-              decimal(String(decoding: encoded, as: UTF8.self)) == exact else { throw Invalid.number }
++              double.rounded() != double || abs(double) <= 9_007_199_254_740_991,
++              let native = (try? JSONSerialization.jsonObject(with: Data(raw.utf8), options: [.fragmentsAllowed])) as? NSNumber,
++              CFGetTypeID(native) != CFBooleanGetTypeID(), native.doubleValue == double,
++              let encoded = try? JSONSerialization.data(withJSONObject: native, options: [.fragmentsAllowed]),
++              // Darwin may emit 17 significant digits (0.1 -> 0.10000000000000001).
++              // The raw decimal above must still equal the shortest Double spelling.
++              // The native bridge must preserve that same finite JS numeric value.
++              Double(String(decoding: encoded, as: UTF8.self)) == double else { throw Invalid.number }
+     }
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveNumberRoundTripTests.swift b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveNumberRoundTripTests.swift
+new file mode 100644
+--- /dev/null
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveNumberRoundTripTests.swift
+@@ -0,0 +1,28 @@
++import Foundation
++import XCTest
++@testable import BetaCore
++
++final class ArchiveNumberRoundTripTests: XCTestCase {
++    private func normalize(_ token: String) throws -> [String: Any] {
++        let raw = "{\"magnolie\":\"magnolie-gesamtarchiv\",\"fassung\":1,\"datenschema\":1,\"daten\":{\"extra\":{\"nested\":[" + token + "]}}}"
++        return try ArchiveDocumentNormalization.normalize(payload: Data(raw.utf8), checkedSchema: 1)
++    }
++
++    func testNativeNestedSerializationKeepsSharedNumericValue() throws {
++        for token in ["0.1", "-0.1", "0.2", "0.3", "1.2345678901234567", "1e-300", "9007199254740991"] {
++            let expected = try XCTUnwrap(Double(token))
++            let value = try normalize(token)
++            let bytes = try JSONSerialization.data(withJSONObject: value)
++            let result = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
++            let nested = try XCTUnwrap(result["extra"] as? [String: Any])
++            let number = try XCTUnwrap((nested["nested"] as? [NSNumber])?.first)
++            XCTAssertEqual(number.doubleValue.bitPattern, expected.bitPattern, token)
++        }
++    }
++
++    func testRawPrecisionLossStillRejected() {
++        for token in ["0.10000000000000001", "1.234567890123456789", "9007199254740992", "1e-324", "1e309"] {
++            XCTAssertThrowsError(try normalize(token), token)
++        }
++    }
++}

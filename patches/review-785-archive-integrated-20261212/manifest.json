@@ -52,6 +52,10 @@
     {
       "path": "patches/review-785-archive-integrated-20261212/13-archive-exact-representability-785.patch",
       "blob": "74918c68c2ceffeeaa28964a0e157fc71477d07b"
+    },
+    {
+      "path": "patches/review-785-archive-integrated-20261212/14-archive-native-number-roundtrip-785.patch",
+      "blob": "da4da8d828a46169d67b25260397f02ed8d4d5a1"
     }
   ]
 }

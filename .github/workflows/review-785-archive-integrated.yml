@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - name: Apply exact ordered archive patches and verify reverse
         run: bash patches/review-785-archive-integrated-20261212/apply-check.sh
       - name: Native archive tests
@@ -33,4 +33,4 @@ jobs:
           test "$(uname -m)" = "$EXPECTED_ARCH"
           swift --version
           cat ../patches/review-785-archive-integrated-20261212/number-diagnosis.swift >> Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift
-          swift test -j 2 --filter ArchiveDocumentNormalizationTests
+          swift test -j 2 --filter Archive
