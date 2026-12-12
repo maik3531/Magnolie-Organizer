@@ -663,6 +663,48 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
+    func testNativeFileDownloadHEADDropsProofWhenGrantIsRevoked() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let original = accountRow("/files/Photos/photo.jpg", "<d:resourcetype/><d:getcontentlength>4294967297</d:getcontentlength><d:getetag>\"photo-1\"</d:getetag>")
+        let head = BoundedHTTPResponse(status: 200, headers: ["Content-Length": "4294967297", "ETag": "\"photo-1\""])
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection + original), head, head])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let picker = AccountFolderPicker(try localFolderFixture())
+        let selected = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(selected?.revision)
+        let originals = try await service.listFileDownloadOriginals(.photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        let candidate = try XCTUnwrap(originals.first)
+        try await service.confirmFileDownloadVersion(candidate, direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        await transport.beforeReply(4) {
+            _ = try await service.revokeFileFolder(.photoDownload, expectedRevision: revision, expectedFolderRevision: editor,
+                bookSession: ticket, folders: folders)
+        }
+        do {
+            try await service.confirmFileDownloadVersion(candidate, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+            XCTFail("HEAD after revocation conferred continuation authority")
+        } catch {
+            XCTAssertEqual(error as? DAVFileFolderGrantError, .staleEditor)
+        }
+        let lastRequest = await transport.lastRequest()
+        XCTAssertEqual(lastRequest?.method, "HEAD")
+        XCTAssertEqual(lastRequest?.headers["If-Match"], "\"photo-1\"")
+    }
+
     func testCanonicalConfigurationAndLegacyShapesRejectSecretsAndWrongTypes() throws {
         let configuration = try configuration()
         XCTAssertEqual(try DAVAccountConfiguration(dictionary: configuration.dictionary), configuration)

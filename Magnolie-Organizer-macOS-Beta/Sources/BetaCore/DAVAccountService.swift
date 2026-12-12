@@ -411,6 +411,24 @@ public actor DAVAccountService {
     func listFileDownloadOriginals(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
                                    bookSession: DAVBookSessionTicket,
                                    folders: DAVFileFolderGrantStore) async throws -> [DAVFileDownloadOriginal] {
+        try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, components in
+            try await client.listFileDownloadOriginals(components, direction: direction)
+        }
+    }
+
+    func confirmFileDownloadVersion(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+                                    expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+                                    folders: DAVFileFolderGrantStore) async throws {
+        try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, components in
+            try await client.confirmFileDownloadVersion(original, under: components, direction: direction)
+        }
+    }
+
+    private func withFileDownloadFolder<Result>(_ direction: DAVFileFolderDirection, expectedRevision: String,
+        expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
+        operation: (DAVClient, [String]) async throws -> Result) async throws -> Result {
         guard direction == .photoDownload || direction == .videoDownload else { throw DAVError.resourceScopeRejected }
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
         let current = try snapshot()
@@ -429,9 +447,9 @@ public actor DAVAccountService {
         let components = try requireFolder()
         let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
             accountType: configuration.kontoArt, transport: transport)
-        let originals = try await client.listFileDownloadOriginals(components, direction: direction)
+        let result = try await operation(client, components)
         _ = try requireFolder()
-        return originals
+        return result
     }
 
     public func chooseAndSaveFileFolder(_ components: [String], direction: DAVFileFolderDirection,
