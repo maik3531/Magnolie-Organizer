@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "ea69444528f6719a46a562bf3986c003b050f268",
+  "main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -31,21 +31,26 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 113,
+  "open_count": 116,
   "comparison": {
-    "previous_main": "96dbe373b3b8626581a44ec3187588118e222bdc",
-    "ahead_by": 14,
+    "previous_main": "ea69444528f6719a46a562bf3986c003b050f268",
+    "ahead_by": 13,
     "changed_paths": 6,
     "metadata_changed": [
       973,
       947,
-      392
+      192
     ],
     "added": [
+      1073,
+      1072,
+      1071,
+      1069
+    ],
+    "removed": [
       1064
     ],
-    "removed": [],
-    "note": "Beide REST-Seiten vollständig gegen Inventar abgeglichen; neue #1064 reserviert, #392 Linux-Integrationsprüfung gestartet, #947/#973 Originalprotokolle gelesen. Übrige fachliche Prüfstände unverändert, nicht erneut vollständig geprüft."
+    "note": "Vollständiger Metadatenabgleich beider REST-Seiten; #192 Windows-Archivgate und exakte Textanwendung beider Produktpatches/Testpatch geprüft; #1064 Original-Inteljob gelesen. Übrige fachliche Einzelstände unverändert, nicht erneut vollständig geprüft."
   },
   "issues": [
     {
@@ -278,22 +283,22 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-12T11:06:56Z",
-      "comments": 17,
+      "updated": "2026-12-12T12:55:35Z",
+      "comments": 18,
       "priority": "P1",
-      "status": "Weiterhin relevant, zwei Status-Teilpatches vollständig geliefert und kombiniert geprüft; nichtterminaler Snapshot-Rückfall reproduziert und behoben, Übernahme offen.",
-      "next": "Beide Produktpatches einmalig, kombinierter Testpatch statt früherer Teständerungen; Routing/SMS/KDE und physische Abnahme separat. Vor Folgearbeit Zuständigkeit/Quellstand erneut prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7650455732",
+      "status": "Geprüfte Teilpatches (36/36 kombinierte RPC/JSDOM) weiterhin textuell anwendbar; Windows-Gesamtbuild 154/157 auf unvollständig gepatchtem Reviewcheckout, 3/3 Dateien vorwärts/rückwärts geprüft. Produkt-main noch ohne Schutz.",
+      "next": "Terminalpatch, nichtterminalen Patch und kombinierten Testpatch einmal auf aktuelle Basis anwenden; vollständiges Windows-Archivgate am gepatchten Stand, #161 getrennt; Routing/SMS/KDE und physische Abnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7651956013",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "Tatsächliche Webquellen V8 16/22→22/22; CI 48966531052/150607457540 sechs exakte Rotfälle trotz Terminalpatch, 36/36 kombinierte RPC/JSDOM-Szenarien, Git-Apply/Rücknahme/Diffcheck, Zeitzonendatei-SHA. Guard 48966531049 2/2. Kein nativer Telefonlauf, kein installierter Nachweis; kein doppelter Anruf belegt.",
-      "ownership": "Eigene Teilreservierung 7650302266 beendet, Abschluss 7650455732.",
+      "review_level": "Originaljob und vollständige drei Quelldateien geprüft; keine neue Git-/Laufzeitprüfung",
+      "ownership": "Eigene Teilreservierung bereits beendet; vor Implementierung frisch prüfen.",
       "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-nonterminal.patch",
       "review_date": "2026-12-12",
-      "review_main": "96dbe373b3b8626581a44ec3187588118e222bdc",
+      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "terminal_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/87f87536804d4afe7884d410c0daaff866df4ccc/patches/review-192-integrated-terminal/192-call-terminal.patch",
       "test_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-combined-tests.patch",
@@ -2060,22 +2065,22 @@
       "number": 947,
       "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
-      "updated": "2026-12-12T12:00:35Z",
-      "comments": 19,
+      "updated": "2026-12-12T12:43:13Z",
+      "comments": 21,
       "priority": "P1",
-      "status": "Native SAF-Prüfung reserviert; jüngster tatsächlicher Job 48969024112/150615335000 failure: 445 PASSED-Zeilen, alte calendar-files, sechs Detached-Varianten und Export 1 bestanden; Restore-Assertion aufgaben rot. Kein Gesamtabschluss.",
-      "next": "Aktive separate SAF-Prüfung klärt tatsächlichen Restore-/Fixture-Unterschied und wiederholt fehlende Dateikette. Keine konkurrierende Arbeit; kumulativer Patch mit bisheriger JVM-Prüfung bleibt erhalten.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7651170897 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48969024112/job/150615335000",
+      "status": "Separater nativer Dateilauf weiter reserviert: laut Fachkommentaren 449 JVM-Tests und Phase 1 inkl. Restore/Cleanup grün, Phase 2 fehlende Quellquittung; Diagnosebuild wegen Syntaxfehler vor nativer Stufe rot; korrigierter Run 48975549340 gestartet.",
+      "next": "Reservierte Diagnoseauswertung abwarten, keine parallele Arbeit. Keine Produktverlustbehauptung aus Fixture.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7651784361",
       "history": {
         "category": "patch_rebased_acceptance_open",
         "patch": "Aktualisierter kumulativer Patch https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch; SHA-256 1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126. Ersetzt vorherige Revisionen.",
         "remaining": "Installierte SAF-/Paketabnahme gesondert bei geeigneter Umgebung; #382/#958 und Codec-Änderungen vor Übernahme abgleichen. Nächste unabhängige P1-Patchlücke.",
         "previous_roundtrip": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7490846633"
       },
-      "review_level": "Originalprotokoll gelesen; echte Instrumentierung im API34-Emulator, kein neuer eigener Lauf; Fehler der Testassertion belegt, Produktdatenverlust nicht belegt.",
-      "ownership": "Native SAF-Dateiprüfung durch separaten Lauf reserviert (7648998448/7650811867); keine Doppelarbeit.",
+      "review_level": "Fachkommentare gelesen; neue Originalprotokolle nicht geprüft",
+      "ownership": "Separater Lauf aktiv.",
       "review_date": "2026-12-12",
-      "review_main": "5def7068d6cbe8874a70df7ae5a9a590645841fa",
+      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/e592df58320dacb86b3e4d133d286d0cd6f516bb/patches/review-947-native-20261211/947-roundtrip-current.patch",
       "patch_git_blob": "fba5d109dcf9796ac3ab9c4d69566a15d593002d",
@@ -2204,17 +2209,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T11:55:30Z",
-      "comments": 218,
+      "updated": "2026-12-12T12:52:40Z",
+      "comments": 222,
       "priority": "P1",
-      "status": "Teilweise behoben: #1061–#1063 und #1065 in main, bedingte Nextcloud-Ersetzung, Lösch-/Re-add; 140 Intel-Prüfungen im Erstlauf erfolgreich, ein Fehler, ein Live-TLS-Skip; korrigierter Einzeltest bestanden, Live-TLS-Skip bleibt. Neuer Download-Austauschrest #1064.",
-      "next": "Codex #1064 und dediziertes Nextcloud-TLS-Fixture respektieren; vollständiger Endstand/echte TLS-Strecke und installierte Abnahme offen; keine Doppelarbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7651118225 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48969258090/job/150616063372 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48970367441/job/150619550657",
-      "review_level": "Originalprotokolle 138/138 Match, 140/140 Update; Löschlauf 142 gesamt / 1 Skip / 1 Fehler, neuer Einzelfall 2 gesamt / 1 Skip / 0 Fehler; AppKit-Link bestätigt. Überlappende Reihen, kein eigener Lauf.",
-      "ownership": "Codex aktiv #1064 und Nextcloud-TLS-Fixture (7650715828); keine konkurrierende Implementierung.",
+      "status": "Teilweise behoben: #1064 geschlossen durch Codex, Quellteil #1066/#1067/#1068/#1070 in main. 142/142 Intel-DAV und AppKit-Link im Originaljob 150631521141 bestätigt; echte Server/installierte Mac-Abnahme #1069, Windows #1071–#1073.",
+      "next": "Windows und Mac-Server/Paketrest koordinieren; keine parallele Umsetzung an aktiven Codex-Teilumfängen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1064#issuecomment-7651724062",
+      "review_level": "13 main-Commits/6 Pfade und Original-Inteljob gelesen",
+      "ownership": "Windows-Teilumfänge aktiv durch Codex, weitere vor Bearbeitung prüfen.",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7650370638",
       "review_date": "2026-12-12",
-      "review_main": "ea69444528f6719a46a562bf3986c003b050f268",
+      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2273,20 +2278,64 @@
       "artifact_blob": "cfc383ca9ef78bc32b65fe1197ccf7c154250166"
     },
     {
-      "number": 1064,
-      "title": "macOS-Datei-WebDAV: einseitige Server-Änderungen in eigenen Downloads übernehmen (Refs #973)",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1064",
-      "updated": "2026-12-12T12:00:38Z",
-      "comments": 3,
+      "number": 1069,
       "priority": "P1",
-      "status": "Neuer eigenständiger Quellbefund zu #973: neue Serverversion eines nachweislich eigenen unveränderten Download-Ziels als occupied statt Update; Codex aktiv, kein eigener Lauf oder Produktfix.",
-      "next": "Codex-Vorgängerbeleg und Schutz bei lokal fehlendem Namen abwarten, danach atomarer Austausch, Readback und Recovery samt nativen/Servernachweisen. Keine Parallelentwicklung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1064#issuecomment-7651131612",
-      "review_level": "Issue-Text und beide Bearbeitungsvermerke gelesen; Quellbefund laut Codex, keine eigene Reproduktion.",
-      "ownership": "Aktive Codex-Teilreservierung; keine Doppelarbeit.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1064#issuecomment-7651131612",
-      "review_main": "ea69444528f6719a46a562bf3986c003b050f268",
-      "review_date": "2026-12-12"
+      "status": "Nachfolge #1064: echter Nextcloud-/WebDAV-TLS- und installierter Intel/ARM-Nachweis offen; keine freigegebene Mac-Verbindung zur dedizierten Nextcloud-Testinstanz laut Issue.",
+      "next": "Autorisierte dedizierte Serververbindung und exakte installierte Paketprovenienz; keine Hosttestwiederholung.",
+      "review_level": "Issue-Text gelesen; kein eigener Test",
+      "ownership": "Kein Kommentar bei Erstabruf; vor Arbeit mit #973/Codex abstimmen.",
+      "title": "macOS-Datei-WebDAV: echte TLS-Server und installierte Original-Synchronisierung abnehmen (Rest #1064, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1069",
+      "updated": "2026-12-12T12:33:20Z",
+      "comments": 0,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1069",
+      "review_date": "2026-12-12",
+      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
+    },
+    {
+      "number": 1071,
+      "priority": "P1",
+      "status": "Native DPAPI-/NTFS-Downloadprüfung vorbereitet; Start laut Codex wartet auf laufende Windows-Jobs.",
+      "next": "Exakter Windows-Quellbaum, DPAPI/NTFS, native Fälle tatsächlich ausführen; keine doppelte Arbeit.",
+      "review_level": "Issue/Kommentare gelesen, kein eigener Test",
+      "ownership": "Aktiv durch Codex.",
+      "title": "Windows-Datei-WebDAV: vorhandenen Downloadpfad mit nativer DPAPI und NTFS prüfen (Refs #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1071",
+      "updated": "2026-12-12T12:41:35Z",
+      "comments": 2,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1071#issuecomment-7651761033",
+      "review_date": "2026-12-12",
+      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
+    },
+    {
+      "number": 1072,
+      "priority": "P1",
+      "status": "Windows-Uploadquelle privat gesichert laut Codex; Diff geprüft, Hostkompilierung und native Ausführung offen.",
+      "next": "Codex-Kompilierung/nativer Griff-/SHA-/Widerrufs-/64-Bit-Nachweis; HTTP und Paket getrennt.",
+      "review_level": "Issue/Kommentare gelesen, kein eigener Quell-/Laufzeittest",
+      "ownership": "Aktiv durch Codex.",
+      "title": "Windows-Datei-WebDAV: Upload-Original unter der gespeicherten Ordnerfreigabe lesen (Refs #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1072",
+      "updated": "2026-12-12T12:47:00Z",
+      "comments": 2,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1072#issuecomment-7651836257",
+      "review_date": "2026-12-12",
+      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
+    },
+    {
+      "number": 1073,
+      "priority": "P1",
+      "status": "Windows-Uploadplanung privat gesichert; gezielte .NET-8-Teilberechnung laut Codex bestanden, vollständige Integration und HTTP offen.",
+      "next": "Codex vollständige Windows-Integration und getrennte HTTP-Transaktionen prüfen.",
+      "review_level": "Issue/Kommentare gelesen, kein eigener Quell-/Laufzeittest",
+      "ownership": "Aktiv durch Codex.",
+      "title": "Windows-Datei-WebDAV: Original-Uploadziel und Nextcloud-Teile exakt planen (Refs #1072, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1073",
+      "updated": "2026-12-12T12:53:34Z",
+      "comments": 3,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1073#issuecomment-7651929051",
+      "review_date": "2026-12-12",
+      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
     }
   ],
   "closed_followups": [
@@ -2989,6 +3038,28 @@
       "successor": 973,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1052#issuecomment-7649911973 | https://github.com/maik3531/Magnolie-Organizer/pull/1056",
       "assessment": "Codex geschlossen; PR #1056 gemergt 9808dffc70c534205bcf833732e82b7cedb797ce; Originaljob 150592895133 130/130 Intel-DAV und AppKit-Link gelesen. Rest #973, keine eigene Schließung oder installierte Abnahme."
+    },
+    {
+      "previous": {
+        "number": 1064,
+        "title": "macOS-Datei-WebDAV: einseitige Server-Änderungen in eigenen Downloads übernehmen (Refs #973)",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1064",
+        "updated": "2026-12-12T12:00:38Z",
+        "comments": 3,
+        "priority": "P1",
+        "status": "Neuer eigenständiger Quellbefund zu #973: neue Serverversion eines nachweislich eigenen unveränderten Download-Ziels als occupied statt Update; Codex aktiv, kein eigener Lauf oder Produktfix.",
+        "next": "Codex-Vorgängerbeleg und Schutz bei lokal fehlendem Namen abwarten, danach atomarer Austausch, Readback und Recovery samt nativen/Servernachweisen. Keine Parallelentwicklung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1064#issuecomment-7651131612",
+        "review_level": "Issue-Text und beide Bearbeitungsvermerke gelesen; Quellbefund laut Codex, keine eigene Reproduktion.",
+        "ownership": "Aktive Codex-Teilreservierung; keine Doppelarbeit.",
+        "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1064#issuecomment-7651131612",
+        "review_main": "ea69444528f6719a46a562bf3986c003b050f268",
+        "review_date": "2026-12-12"
+      },
+      "closed_at": "2026-12-12T12:38:57Z",
+      "successor": 1069,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1064#issuecomment-7651724062 | https://github.com/maik3531/Magnolie-Organizer/pull/1070",
+      "assessment": "Durch Codex geschlossen, Quellumfang in main; 142/142 Intel-DAV und AppKit-Link im Originaljob 150631521141 überprüft; echte Server/installierte Abnahme #1069."
     }
   ],
   "open_prs": [

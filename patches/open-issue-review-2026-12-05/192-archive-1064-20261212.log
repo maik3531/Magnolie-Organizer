@@ -1,0 +1,29 @@
+Originalauszüge (keine neue Testausführung)
+Windows 48966236575/150606544983, head 0e4960668f30b2838353ccce999e05d7ccf8c961:
+2026-12-12T12:01:21.0081924Z MCP CALL ACTOR PASS: success C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-fa0fb6bd5df643b3b7895257c96bf754\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-12T12:01:21.2284906Z MCP CALL ACTOR PASS: cancel_create C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-fa0fb6bd5df643b3b7895257c96bf754\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-12T12:01:21.3661153Z MCP CALL ACTOR PASS: cancel_start C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-fa0fb6bd5df643b3b7895257c96bf754\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-12T12:01:21.4681384Z MCP CALL ACTOR PASS: wrong_ref C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-fa0fb6bd5df643b3b7895257c96bf754\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-12T12:01:21.5624533Z MCP CALL ACTOR PASS: extra C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-fa0fb6bd5df643b3b7895257c96bf754\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-12T12:01:21.6919073Z MCP CALL ACTOR PASS: book_change C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-fa0fb6bd5df643b3b7895257c96bf754\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-12T12:01:21.7984206Z MCP CALL ACTOR PASS: draft C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-fa0fb6bd5df643b3b7895257c96bf754\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-12T12:01:21.9108864Z MCP CALL ACTOR PASS: session_close C:\Users\runneradmin\AppData\Local\Temp\magnolie-source-fa0fb6bd5df643b3b7895257c96bf754\standalone\Magnolie-Organizer-Windows-2.0.30\app\web
+2026-12-12T12:01:22.0072824Z AssertionError [ERR_ASSERTION]: MCP TERMINAL REGRESSION: late_report_after_cancel
+2026-12-12T12:01:22.0079792Z   actual: 'failed',
+2026-12-12T12:01:22.0080096Z   expected: 'cancelled',
+2026-12-12T12:01:22.0271748Z TEST END mcp-phone-call-actors.js: status=1, signal=none, error=none, elapsedMs=1613
+2026-12-12T12:02:32.8053180Z FAIL localization-completeness.js
+2026-12-12T12:02:32.8055231Z FAIL web-smoke.js
+2026-12-12T12:02:32.8106146Z FAIL mcp-phone-call-actors.js
+2026-12-12T12:02:32.8115761Z 154/157 test programs passed
+2026-12-12T12:02:34.1697257Z ##[error]Process completed with exit code 1.
+
+Mac 48974140894/150631521141:
+2026-12-12T12:27:43.6713970Z [36;1mgrep -q -F 'Executed 142 tests, with 0 failures' "$log"[0m
+2026-12-12T12:27:43.6718770Z [36;1mecho 'macOS DAV retained predecessor AppKit bridge linked'[0m
+2026-12-12T12:37:16.6990040Z 	 Executed 142 tests, with 0 failures (0 unexpected) in 46.591 (46.611) seconds
+2026-12-12T12:37:16.6992560Z 	 Executed 142 tests, with 0 failures (0 unexpected) in 46.591 (46.615) seconds
+2026-12-12T12:37:16.6999480Z macOS DAV retained predecessor AppKit bridge linked
+
+Textprüfung (keine neue Git-Anwendung):
+Linux 320cbfd3c0e092135846cfe030646500ff7656d8 2 Hunks; Windows 36ee980611ee390eab78729a1411d4aacc86bb32 2 Hunks; Test beb16c277cccb8756de1dead8693226ebcafc011 1 Hunk; eindeutige Anwendung, vollständige Rücknahme 3/3.
