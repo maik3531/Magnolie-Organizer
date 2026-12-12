@@ -785,14 +785,14 @@ public actor DAVAccountService {
             if let predecessor, OpaqueUTF8Identity(predecessor.href) != OpaqueUTF8Identity(original.href.absoluteString) {
                 throw DAVError.resourceScopeRejected
             }
-            let result = try await stage.publishTarget(in: folder.local, name: original.name, requireCurrent: requireCurrent,
+            let result = try await stage.publishTarget(in: folder.local, name: original.name,
                 requireCurrentPredecessor: { expected in
                     guard let current = try names?.acknowledged(name: name) else { throw DAVFileOriginalStageError.held }
                     if current == expected { return }
                     guard current.stageID == stageID, try current == stage.confirmedDownload(original, direction: direction) else {
                         throw DAVFileOriginalStageError.held
                     }
-                })
+                }, requireCurrent: requireCurrent)
             if result == .published, let names {
                 try await requireCurrent()
                 let proof = try stage.confirmedDownload(original, direction: direction)
