@@ -374,7 +374,7 @@ public final class DAVClient {
         return suffix
     }
 
-    func verifyFileCollection(_ components: [String]) async throws {
+    private func fileCollectionTarget(_ components: [String]) throws -> (url: URL, path: Data) {
         let suffix = try Self.encodedFileFolder(components)
         let rootPath: String
         if accountType == .nextcloud {
@@ -390,6 +390,11 @@ public final class DAVClient {
         let requestedPath = try Self.recoveryPath(requested)
         let target = try sameOriginURL(requested)
         guard try Self.recoveryPath(target.absoluteString) == requestedPath else { throw DAVError.resourceScopeRejected }
+        return (target, requestedPath)
+    }
+
+    func verifyFileCollection(_ components: [String]) async throws {
+        let (target, requestedPath) = try fileCollectionTarget(components)
         let query = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
         let (response, _) = try await request("PROPFIND", url: target, body: Data(query.utf8),
             headers: ["Depth": "0", "Content-Type": "application/xml; charset=utf-8"], expected: [207], allowRedirect: false)
@@ -403,6 +408,69 @@ public final class DAVClient {
         guard returnedPath == requestedPath || returnedPath == Data(requestedPath.dropLast()) else {
             throw DAVError.invalidResponse
         }
+    }
+
+    private static let photoOriginals: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "bmp", "tif", "tiff", "dng"]
+    private static let videoOriginals: Set<String> = ["mp4", "mov", "mkv", "webm", "avi", "m4v", "mpeg", "mpg", "ogv", "wmv", "ts"]
+
+    // This view provides read candidates only. A missing or filtered row carries no deletion authority.
+    func listFileDownloadOriginals(_ components: [String], direction: DAVFileFolderDirection) async throws -> [DAVFileDownloadOriginal] {
+        let extensions: Set<String>
+        switch direction {
+        case .photoDownload: extensions = Self.photoOriginals
+        case .videoDownload: extensions = Self.videoOriginals
+        default: throw DAVError.resourceScopeRejected
+        }
+        let (target, requestedPath) = try fileCollectionTarget(components)
+        let query = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:getetag/></d:prop></d:propfind>"
+        let (response, _) = try await request("PROPFIND", url: target, body: Data(query.utf8),
+            headers: ["Depth": "1", "Content-Type": "application/xml; charset=utf-8"], expected: [207], allowRedirect: false)
+        let rows = try DAVXML.rows(response.body, strict: true, fileListing: true)
+        let folderWithoutSlash = Data(requestedPath.dropLast())
+        var sawFolder = false
+        var names = Set<String>()
+        var originals: [DAVFileDownloadOriginal] = []
+        for row in rows {
+            try Task.checkCancellation()
+            let path = try Self.rawResolvedRecoveryPath(row.href, relativeTo: target)
+            let href = try sameOriginURL(row.href, relativeTo: target)
+            guard try Self.recoveryPath(href.absoluteString) == path,
+                  let type = row.properties[Self.dav + "|resourcetype"],
+                  type.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw DAVError.invalidResponse }
+            let collection = type.children.count == 1 && type.children.first?.key == Self.dav + "|collection"
+            if path == requestedPath || path == folderWithoutSlash {
+                guard collection, !sawFolder else { throw DAVError.invalidResponse }
+                sawFolder = true
+                continue
+            }
+            guard path.starts(with: requestedPath), collection || type.children.isEmpty else { throw DAVError.resourceScopeRejected }
+            var leaf = path.dropFirst(requestedPath.count)
+            if collection && leaf.last == 47 { leaf = leaf.dropLast() }
+            guard !leaf.isEmpty, !leaf.contains(47), let name = String(data: Data(leaf), encoding: .utf8),
+                  names.insert(name.precomposedStringWithCanonicalMapping.lowercased()).inserted else {
+                throw DAVError.resourceScopeRejected
+            }
+            guard !collection, !name.lowercased().hasPrefix(".magnolie-"),
+                  extensions.contains((name as NSString).pathExtension.lowercased()) else { continue }
+            guard let length = row.properties[Self.dav + "|getcontentlength"], length.children.isEmpty else { throw DAVError.invalidResponse }
+            let digits = length.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !digits.isEmpty, digits.utf8.allSatisfy({ (48...57).contains($0) }),
+                  let size = Int64(digits) else { throw DAVError.invalidResponse }
+            let etag = row.properties[Self.dav + "|getetag"]
+            guard etag?.children.isEmpty != false else { throw DAVError.invalidResponse }
+            let tag = etag?.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            originals.append(DAVFileDownloadOriginal(name: name, href: href, size: size, strongETag: Self.strongFileTag(tag)))
+        }
+        guard sawFolder else { throw DAVError.invalidResponse }
+        return originals
+    }
+
+    private static func strongFileTag(_ tag: String?) -> String? {
+        guard let tag else { return nil }
+        let bytes = tag.utf8
+        guard bytes.count >= 2, bytes.first == 34, bytes.last == 34,
+              bytes.dropFirst().dropLast().allSatisfy({ $0 == 33 || (35...126).contains($0) || $0 >= 128 }) else { return nil }
+        return tag
     }
 
     public func home(for kind: DAVKind) async throws -> URL {
@@ -644,6 +712,13 @@ private final class DAVXMLNode {
     init(key: String, attributes: [String: String]) { self.key = key; self.attributes = attributes }
     func child(_ namespace: String, _ name: String) -> DAVXMLNode? { children.first { $0.key == namespace + "|" + name } }
 }
+internal struct DAVFileDownloadOriginal: Equatable, Sendable {
+    let name: String
+    let href: URL
+    let size: Int64
+    let strongETag: String?
+}
+
 private struct DAVRow { let href: String; let properties: [String: DAVXMLNode] }
 
 private final class DAVXML: NSObject, XMLParserDelegate {
@@ -652,7 +727,7 @@ private final class DAVXML: NSObject, XMLParserDelegate {
     private var failed = false
     private var nodes = 0
     private var textBytes = 0
-    static func rows(_ data: Data, strict: Bool, exactFileRoot: Bool = false) throws -> [DAVRow] {
+    static func rows(_ data: Data, strict: Bool, exactFileRoot: Bool = false, fileListing: Bool = false) throws -> [DAVRow] {
         guard data.count <= DAVClient.itemLimit else { throw DAVError.responseTooLarge }
         // Only UTF-8 DAV XML is accepted. This also prevents alternate-encoding DTD bypasses.
         guard let text = String(data: data, encoding: .utf8), !text.contains("\0"),
@@ -668,28 +743,40 @@ private final class DAVXML: NSObject, XMLParserDelegate {
         let responses = root.children.filter { $0.key == "DAV:|response" }
         guard responses.count <= DAVClient.listLimit else { throw DAVError.responseTooLarge }
         if exactFileRoot && responses.count != 1 { throw DAVError.invalidResponse }
+        let exactFileFields = exactFileRoot || fileListing
+        let optionalListingFields: Set<String> = ["DAV:|getetag", "DAV:|getcontentlength"]
         var rows: [DAVRow] = []
         for response in responses {
-            if exactFileRoot && response.children.filter({ $0.key == "DAV:|href" }).count != 1 {
+            let hrefs = response.children.filter { $0.key == "DAV:|href" }
+            if exactFileFields && (hrefs.count != 1 || hrefs.first?.children.isEmpty != true) {
                 throw DAVError.invalidResponse
             }
             let href = response.child("DAV:", "href")?.text ?? ""
             let status = response.child("DAV:", "status")?.text
             let propstats = response.children.filter { $0.key == "DAV:|propstat" }
+            if fileListing && response.children.filter({ $0.key == "DAV:|status" }).count > 1 { throw DAVError.invalidResponse }
             if strict && (href.isEmpty || (status == nil && propstats.isEmpty) || (status != nil && !success(status!))) {
                 throw DAVError.partialMultistatus
             }
             var properties: [String: DAVXMLNode] = [:]
+            var seenFileFields = Set<String>()
             for propstat in propstats {
-                guard success(propstat.child("DAV:", "status")?.text ?? "") else {
+                if fileListing && (propstat.children.filter({ $0.key == "DAV:|status" }).count != 1 ||
+                    propstat.children.filter({ $0.key == "DAV:|prop" }).count != 1) { throw DAVError.invalidResponse }
+                let propertyStatus = propstat.child("DAV:", "status")?.text ?? ""
+                let accepted = success(propertyStatus)
+                guard accepted || (fileListing && code(propertyStatus) == "404") else {
                     if strict { throw DAVError.partialMultistatus }; continue
                 }
                 guard let prop = propstat.child("DAV:", "prop") else {
                     if strict { throw DAVError.partialMultistatus }; continue
                 }
                 for child in prop.children {
-                    if properties.updateValue(child, forKey: child.key) != nil && exactFileRoot {
-                        throw DAVError.invalidResponse
+                    if exactFileFields && !seenFileFields.insert(child.key).inserted { throw DAVError.invalidResponse }
+                    if accepted {
+                        properties[child.key] = child
+                    } else if !optionalListingFields.contains(child.key) {
+                        throw DAVError.partialMultistatus
                     }
                 }
             }
@@ -698,8 +785,12 @@ private final class DAVXML: NSObject, XMLParserDelegate {
         return rows
     }
     private static func success(_ status: String) -> Bool {
+        code(status) == "200"
+    }
+    private static func code(_ status: String) -> Substring? {
         let parts = status.split(whereSeparator: { $0.isWhitespace })
-        return parts.count >= 2 && parts[0].hasPrefix("HTTP/") && parts[1] == "200"
+        guard parts.count >= 2, parts[0].hasPrefix("HTTP/") else { return nil }
+        return parts[1]
     }
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String]) {
         nodes += 1
