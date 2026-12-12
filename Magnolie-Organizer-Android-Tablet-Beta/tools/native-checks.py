@@ -42,7 +42,7 @@ def technical_failure_log(output):
     # runtime/crash diagnostics, never the captured DOM, records or full logcat.
     lines = [line for line in output.splitlines()
              if re.search(r'\s[EF]\s+(?:AndroidRuntime|chromium|libc|DEBUG)\s*:', line) or
-                 re.search(r'\sI\s+TabletNativeTest\s*:\s+(?:START (?:basics|restart|layout|time|navigation|services|calendar-files|calendar-detached-files-repeat|calendar-detached-files-reimport|calendar-detached-files|calendar-watermarks|domains|timezone-interop|system-records)\b|PASS |CALENDAR_RECEIPT |PHASE (?:navigation-fixture-(?:start|ready)|native-touch-probe-connected|trusted-tab-switch-\d+)\b)', line)]
+                 re.search(r'\sI\s+TabletNativeTest\s*:\s+(?:START (?:basics|restart|layout|time|navigation|services|calendar-files|calendar-detached-files-repeat|calendar-detached-files-reimport|calendar-detached-files|calendar-watermarks|domains|timezone-interop|system-records)\b|PASS |CALENDAR_RECEIPT |FONT_PROVIDER_SNAPSHOT |PHASE (?:navigation-fixture-(?:start|ready)|native-touch-probe-connected|trusted-tab-switch-\d+)\b)', line)]
     return '\n'.join(lines[-160:])[-16000:]
 
 
@@ -152,6 +152,7 @@ def main(argv=None):
     parser.add_argument('--api', type=int, choices=(26,34,35), default=34)
     parser.add_argument('--image', choices=('google_apis', 'default'), default='google_apis')
     parser.add_argument('--suite', choices=SUITES, default='ui')
+    parser.add_argument('--font-provider-diagnostics', action='store_true', help='Opt-in read-only provider snapshots during calendar-files on disposable API34 google_apis')
     opts = parser.parse_args(argv)
     if not opts.main_slot_granted:
         raise SystemExit('Main must finish Windows native work and grant the sole slot first')
@@ -159,6 +160,8 @@ def main(argv=None):
         raise SystemExit('system-records requires its explicit API34 google_apis target')
     if opts.suite in ('permissions', 'permissions-active') and (opts.api != 35 or opts.image != 'google_apis'):
         raise SystemExit('permission checks require their explicit API35 google_apis target')
+    if opts.font_provider_diagnostics and (opts.suite != 'files' or opts.api != 34 or opts.image != 'google_apis'):
+        raise SystemExit('Font provider diagnostics require files on API34 google_apis')
     os.chdir(ROOT)
     os.umask(0o077)
     cpus = session.pin_two_cpus()
@@ -260,8 +263,16 @@ def main(argv=None):
                         failed = True
                 return int(failed)
 
+            def font_diagnostic_files(owned, state):
+                for stage in config.test:
+                    session.run_test(owned, state, stage, config.test_timeout,
+                                     font_provider_diagnostics=(stage == 'calendar-files'))
+                return 0
+
             native_suite = {'permissions': permissions, 'permissions-active': permissions_active, 'print-domains': print_domains,
                             'print-planner': print_domains}.get(opts.suite)
+            if opts.font_provider_diagnostics:
+                native_suite = font_diagnostic_files
             code = session.run_session(owner, config, after_boot=install,
                                        run_tests=native_suite)
         except session.Stopped as exc:

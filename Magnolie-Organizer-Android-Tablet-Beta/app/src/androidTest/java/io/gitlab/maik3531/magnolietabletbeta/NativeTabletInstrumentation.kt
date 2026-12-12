@@ -71,6 +71,8 @@ class NativeTabletInstrumentation : Instrumentation() {
         try {
             check(injector in listOf("shell","async")) {"Unknown injector"}
             check(DisposableEmulatorPolicy.accepts(android.os.Build.FINGERPRINT, android.os.Build.MODEL, android.os.Build.BRAND)) {"Disposable emulator required"}
+            check(options.getString("fontProviderDiagnostics") != "1" ||
+                (stage == "calendar-files" && android.os.Build.VERSION.SDK_INT == 34))
             when(stage) {
                 "services" -> {
                     pass("native Android DAV parser and secure account transactions", NativeDavAccountSmoke.run(targetContext))
@@ -162,8 +164,34 @@ class NativeTabletInstrumentation : Instrumentation() {
         while(SystemClock.elapsedRealtime()<end) {if(condition()) return; SystemClock.sleep(100)}
         error("Timeout: $name")
     }
+    /** Separate opt-in diagnostics on the disposable instrumentation target, never a success predicate. */
+    private fun fontProviderSnapshot(phase: String) {
+        if (options.getString("fontProviderDiagnostics") != "1") return
+        val pid = android.os.Process.myPid()
+        val started = SystemClock.elapsedRealtime()
+        val snapshot = try {
+            // Bound the service dump and the bytes. A missing exit marker is unavailable.
+            // Query ActivityManager bookkeeping, not the font provider itself.
+            val command = "(dumpsys -t 2 activity -a providers; printf '\\nMAGNOLIE_DUMP_EXIT=%s\\n' \"" + '$' + "?\") | head -c 262145"
+            FontProviderObservation.parse(shell(command), pid)
+        } catch (_: Exception) {
+            FontProviderObservation.Snapshot("unavailable")
+        }
+        val detail = JSONObject().put("phase", phase).put("targetPid", pid)
+            .put("startedElapsedMs", started).put("endedElapsedMs", SystemClock.elapsedRealtime())
+            .put("status", snapshot.status).put("providerPid", snapshot.providerPid ?: JSONObject.NULL)
+            .put("links", JSONArray(snapshot.links.map {
+                JSONObject().put("stable", it.stable).put("unstable", it.unstable)
+                    .put("waiting", it.waiting).put("dead", it.dead)
+            }))
+        val line = "FONT_PROVIDER_SNAPSHOT " + detail.toString()
+        android.util.Log.i("TabletNativeTest", line)
+        sendStatus(1, Bundle().apply { putString("stream", line + "\n") })
+    }
+
     private fun launch() {
         observedMainDestroyed=false
+        fontProviderSnapshot("before_activity_start")
         val activityStartedAt=SystemClock.elapsedRealtime()
         activity=startActivitySync(Intent(targetContext,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
         val activityReturnedAt=SystemClock.elapsedRealtime()
@@ -180,6 +208,7 @@ class NativeTabletInstrumentation : Instrumentation() {
             sendStatus(1,Bundle().apply {putString("stream",line+"\n")})
             throw failure
         }
+        fontProviderSnapshot("after_native_ready")
         js("window.MagnolieI18n.setLocale('en'); OrganizerTest.daten().einstellungen.regional.language='en'; OrganizerTest.daten().einstellungen.regional.timeZone='UTC'; true")
         raw(context.assets.open("scenarios.js").bufferedReader().readText())
         raw(context.assets.open("touch-proof.js").bufferedReader().readText()+"\n"+
@@ -1436,6 +1465,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         val beforeCancel=data()
         val beforeCancelSaved=vault().read()!!.getJSONObject("data")
         check(calendarComparable(beforeCancelSaved)==calendarComparable(SavedBookEpochExpectation.nativeBook(beforeCancel,beforeCancelSaved))) {"Initial calendar book differs from the saved book beyond empty epoch placeholders"}
+        fontProviderSnapshot("before_first_saf")
         openCalendarPicker()
         sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         waitFor("calendar picker cancellation ACK") {value("document.querySelector('#tablet-status').textContent.includes('Cancel')")=="true"}

@@ -694,7 +694,9 @@ def prepare_test_process(owner, state, selector):
         time.sleep(min(0.1, max(0, deadline-time.monotonic())))
 
 
-def run_test(owner, state, selector, timeout):
+def run_test(owner, state, selector, timeout, *, font_provider_diagnostics=False):
+    if font_provider_diagnostics and (selector != 'calendar-files' or state.get('runtimeApi') != 34 or state.get('image') != 'google_apis'):
+        raise ValueError('Font provider diagnostics require the isolated API34 google_apis calendar-files stage')
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
     token = file_run_token(state) if selector in FILE_RUN_STAGES else None
@@ -702,6 +704,8 @@ def run_test(owner, state, selector, timeout):
         prepare_test_process(owner, state, selector)
     owner.record('test', test=selector, testTimeoutSeconds=timeout)
     command = ['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', selector]
+    if font_provider_diagnostics:
+        command.extend(['-e', 'fontProviderDiagnostics', '1'])
     if token is not None:
         command.extend(['-e', 'fileRunToken', token])
     command.append('io.gitlab.maik3531.magnolieorganizer.tablet.beta.test/io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation')
