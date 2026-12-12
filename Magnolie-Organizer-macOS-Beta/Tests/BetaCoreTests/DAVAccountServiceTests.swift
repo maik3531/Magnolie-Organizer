@@ -1364,6 +1364,97 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(allRequests, 18)
     }
 
+    private struct RealApacheLateDAVOccupant: BoundedHTTPTransport {
+        let destination: String
+        let path: URL
+        let foreign: Data
+
+        func send(_ request: BoundedHTTPRequest) async throws -> BoundedHTTPResponse {
+            if request.method == "MOVE", request.headers["Destination"] == destination {
+                try AtomicStore.write(foreign, to: path)
+            }
+            return try await URLSessionBoundedTransport().send(request)
+        }
+    }
+
+    func testRealApacheTLSDAVPublishesOnceAndPreservesLateOccupant() async throws {
+        let env = ProcessInfo.processInfo.environment
+        let base = try XCTUnwrap(env["MAGNOLIE_APACHE_BASE"])
+        let root = URL(fileURLWithPath: try XCTUnwrap(env["MAGNOLIE_APACHE_ROOT"]), isDirectory: true)
+        let password = try XCTUnwrap(env["MAGNOLIE_APACHE_PASSWORD"])
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: base, benutzer: "fixture")
+        configuration.value = config
+        try credentials.write(password, for: config.identity)
+        let original = try Data(contentsOf: root.appendingPathComponent("fixture.png"))
+        let originalSHA = Self.originalDigest(original)
+        let foreign = Data(repeating: 0x49, count: original.count)
+        let finalForeign = root.appendingPathComponent("www/files/Media/collision.png")
+        let transport = RealApacheLateDAVOccupant(destination: base + "/Media/collision.png", path: finalForeign, foreign: foreign)
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let source = try localFolderFixture()
+        try AtomicStore.write(original, to: source.appendingPathComponent("original.png"))
+        try AtomicStore.write(original, to: source.appendingPathComponent("collision.png"))
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder(["Media"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+        let candidates = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        XCTAssertEqual(candidates.map(\.name), ["collision.png", "original.png"])
+        let profile = try localFolderFixture()
+        for candidate in candidates {
+            let id = UUID()
+            let receipt = try await service.stageFileUploadOriginal(candidate, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+            XCTAssertEqual(receipt, DAVFileOriginalRead(bytes: 8_388_731, sha256: originalSHA))
+            let intent = try await service.prepareGenericFileUploadOriginal(candidate, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+            try await service.sendGenericFileUploadOriginal(candidate, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+            let partial = root.appendingPathComponent("www" + intent.stage.path)
+            let final = root.appendingPathComponent("www" + intent.final.path)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: final.path))
+            try await Task.sleep(nanoseconds: 1_300_000_000) // Wait out Apache's transient weak ETag in this fixture.
+            func publish() async throws -> DAVGenericFileUploadPublication {
+                try await service.publishGenericFileUploadOriginal(candidate, direction: .photoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: id, keys: keys)
+            }
+            if candidate.name == "collision.png" {
+                do {
+                    _ = try await publish()
+                    XCTFail("No-Replace MOVE accepted a newly occupied destination")
+                } catch { XCTAssertEqual(error as? DAVError, .conflict(status: 412)) }
+                XCTAssertEqual(try Data(contentsOf: final), foreign)
+                XCTAssertEqual(try Data(contentsOf: partial), original)
+                try await Task.sleep(nanoseconds: 1_300_000_000)
+                do {
+                    _ = try await publish()
+                    XCTFail("A different foreign final produced a publication receipt")
+                } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+                XCTAssertEqual(try Data(contentsOf: final), foreign)
+                print("apache-tls-publication collision-preserved bytes=\(foreign.count) sha256=\(Self.originalDigest(foreign))")
+            } else {
+                let result = try await publish()
+                guard case .published(let ackTag) = result else { return XCTFail("A real 201 and full same-original readback did not publish") }
+                XCTAssertFalse(FileManager.default.fileExists(atPath: partial.path))
+                let received = try Data(contentsOf: final)
+                XCTAssertEqual(received, original)
+                let repeated = try await publish()
+                XCTAssertEqual(repeated, ackTag == nil ? .matched : result)
+                print("apache-tls-publication original bytes=\(received.count) sha256=\(Self.originalDigest(received)) ack-tag=\(ackTag != nil)")
+            }
+        }
+    }
+
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)

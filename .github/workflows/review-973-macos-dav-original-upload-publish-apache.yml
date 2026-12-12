@@ -1,0 +1,32 @@
+name: Review native macOS WebDAV final MOVE over Apache TLS (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-original-upload-publish-apache]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-apache-move:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact product source and CI-only files
+        run: |
+          set -euo pipefail
+          expected=a425a21abc76cc4d3941c84bf07369ae0f90b59a
+          test "$(git rev-parse HEAD^)" = "$expected"
+          test "$(git diff --name-only "$expected" HEAD)" = "$(printf '%s\n' \
+            .github/scripts/review-973-macos-dav-original-upload-publish-apache.sh \
+            .github/workflows/review-973-macos-dav-original-upload-publish-apache.yml \
+            Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVAccountServiceTests.swift)"
+      - name: Test one final MOVE and late collision over real Apache TLS
+        run: bash .github/scripts/review-973-macos-dav-original-upload-publish-apache.sh
