@@ -72,6 +72,7 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
 .custom-modul-drawing > .tablet-drawing-tools,
 .tablet-drawing-tools {
   --tablet-drawing-control: 34px;
+  --tablet-drawing-tool-target: 44px;
   position: relative; display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: start; gap: 6px; margin-block: 4px; padding-block: 4px;
@@ -102,10 +103,13 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
   grid-column: 1 / -1; display: block; width: 100%; overflow: visible;
 }
 .tablet-drawing-tools .zeichen-stifte {
-  justify-content: start; flex-wrap: nowrap; gap: 4px; width: 100%; min-width: 0;
-  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-  scrollbar-width: thin; padding-block: 2px 6px;
+  --tablet-drawing-control: var(--tablet-drawing-tool-target);
+  justify-content: start; flex-wrap: nowrap; gap: 4px; box-sizing: border-box;
+  width: 100%; min-width: 0; max-width: 100%; padding-block: 3px;
+  overflow: auto hidden; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--braun-hell) transparent;
 }
+.tablet-drawing-tools .zeichen-stifte :focus-visible { outline-offset: -3px; }
 .tablet-drawing-tools .zeichen-zeile .zeichen-symbol,
 .tablet-drawing-tools .zeichen-stifte input[type="color"] {
   flex: 0 0 var(--tablet-drawing-control); width: var(--tablet-drawing-control); height: var(--tablet-drawing-control);
@@ -122,6 +126,7 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
 .tablet-drawing-focus-view > header h2 { margin: 0; overflow-wrap: anywhere; }
 .tablet-drawing-focus-view .tablet-drawing-tools {
   --tablet-drawing-control: 48px;
+  --tablet-drawing-tool-target: 48px;
   grid-template-columns: minmax(0, 1fr) auto;
 }
 .tablet-drawing-focus-view .tablet-drawing-expand { display: none; }
