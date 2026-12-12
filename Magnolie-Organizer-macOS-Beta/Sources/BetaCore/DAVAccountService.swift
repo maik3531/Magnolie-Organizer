@@ -898,24 +898,35 @@ public actor DAVAccountService {
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
         writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalJobResult {
-        try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+        try requireFileTransferProfile(profileDirectory)
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders)
+        let mode = try names.automaticMode(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+            selection: selection, original: original, applyDeletions: false)
+        return try await withNextcloudFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { stage, selection, client, intent, requireCurrent in
+            names: names, keys: keys, mode: mode) { stage, selection, client, intent, requireCurrent in
                 func currentReservation() throws -> DAVFileUploadNameStore.Reservation {
                     let current = try names.reservation(profile: self.configurationStore.revisionNamespace, directory: profileDirectory,
-                        selection: selection, original: original, allowCreate: false)
-                    guard current.id == stage.id else { throw DAVFileOriginalStageError.held }
+                        selection: selection, original: original, allowCreate: false, mode: mode)
+                    guard current.id == stage.id, mode == .newName || current.predecessor != nil else {
+                        throw DAVFileOriginalStageError.held
+                    }
                     return current
                 }
+                let admitted = try currentReservation()
                 return try await stage.publishNextcloudOriginal(intent, client: client, writer: writer, stream: stream,
-                    localOriginal: original.deletionWitness, requireCurrent: requireCurrent, verifySource: { receipt in
+                    replacing: admitted.predecessor, localOriginal: original.deletionWitness, requireCurrent: requireCurrent, verifySource: { receipt in
                         let source = try await selection.read(original, requireCurrent: requireCurrent, receive: { _ in })
                         guard source == receipt else { throw DAVFileOriginalStageError.digestMismatch }
                     }, requireReservedName: {
-                        _ = try currentReservation()
+                        guard try currentReservation().predecessor == admitted.predecessor else { throw DAVFileOriginalStageError.held }
                     }, recordAcknowledged: { proof in
                         _ = try self.fileFolderContext(selection.authority, folders: folders)
-                        try names.recordAcknowledged(proof, matching: currentReservation())
+                        let current = try currentReservation()
+                        guard current.predecessor == admitted.predecessor else { throw DAVFileOriginalStageError.held }
+                        try names.recordAcknowledged(proof, matching: current)
+                        if mode == .replace { try names.promoteAcknowledgedUpload(proof, matching: current, mode: mode) }
                     })
             }
     }
@@ -923,6 +934,7 @@ public actor DAVAccountService {
     private func withNextcloudFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, names: DAVFileUploadNameStore, keys: any DAVSyncJournalKeyStore,
+        mode: DAVFileUploadMode = .newName,
         operation: (DAVFileOriginalStage, DAVFileUploadSelection, DAVClient, DAVNextcloudFileUploadIntent,
                     @escaping @Sendable () async throws -> Void) async throws -> Result
     ) async throws -> Result {
@@ -930,18 +942,18 @@ public actor DAVAccountService {
         let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
             folderRevision: expectedFolderRevision, bookSession: bookSession)
         let (configuration, _, _) = try fileFolderContext(authority, folders: folders)
-        guard direction.isUpload, configuration.kontoArt == .nextcloud, original.bytes > 0,
+        guard direction.isUpload, configuration.kontoArt == .nextcloud, mode != .recreate, original.bytes > 0,
               original.bytes <= DAVNextcloudFileUploadIntent.maximumBytes else {
             throw DAVError.resourceScopeRejected
         }
         let named = try await stageNamedFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders,
-            profileDirectory: profileDirectory, names: names, keys: keys)
+            profileDirectory: profileDirectory, mode: mode, names: names, keys: keys)
         return try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
             resolveStage: { selection in
                 let current = try names.reservation(profile: configurationStore.revisionNamespace, directory: profileDirectory,
-                    selection: selection, original: original, allowCreate: false)
+                    selection: selection, original: original, allowCreate: false, mode: mode)
                 guard current.id == named.id else { throw DAVFileOriginalStageError.held }
                 return current.id
             }, create: false, keys: keys) { stage, selection, requireCurrent in

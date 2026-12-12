@@ -455,11 +455,18 @@ public final class DAVClient {
     }
 
     func requireAvailableNextcloudUploadNames(_ intent: DAVNextcloudFileUploadIntent,
+                                              replacing predecessor: DAVAcknowledgedFileUpload? = nil,
                                               requireCurrent: () async throws -> Void) async throws {
         _ = try requireCurrentNextcloudCollection(intent)
-        for target in [intent.final, intent.stage] {
-            try await requireAvailableNextcloudUploadTarget(target, requireCurrent: requireCurrent)
+        if let predecessor {
+            try requireNextcloudPredecessorIdentity(predecessor, for: intent)
+            try await requireCurrent()
+            _ = try await fileUploadPredecessorHead(predecessor, final: intent.final)
+            try await requireCurrent()
+        } else {
+            try await requireAvailableNextcloudUploadTarget(intent.final, requireCurrent: requireCurrent)
         }
+        try await requireAvailableNextcloudUploadTarget(intent.stage, requireCurrent: requireCurrent)
     }
 
     func requireAvailableNextcloudFinal(_ intent: DAVNextcloudFileUploadIntent,
@@ -531,9 +538,13 @@ public final class DAVClient {
     func verifyNextcloudFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, for intent: DAVNextcloudFileUploadIntent,
         stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws {
         _ = try requireCurrentNextcloudCollection(intent)
+        try requireNextcloudPredecessorIdentity(previous, for: intent)
+        try await verifyFileUploadPredecessor(previous, final: intent.final, stream: stream, requireCurrent: requireCurrent)
+    }
+
+    private func requireNextcloudPredecessorIdentity(_ previous: DAVAcknowledgedFileUpload, for intent: DAVNextcloudFileUploadIntent) throws {
         guard previous.stageID != intent.id else { throw DAVError.resourceScopeRejected }
         try Self.requireTaggedFileUploadETag(previous.strongETag)
-        try await verifyFileUploadPredecessor(previous, final: intent.final, stream: stream, requireCurrent: requireCurrent)
     }
 
     func moveNextcloudUploadStage(_ intent: DAVNextcloudFileUploadIntent, stageTag: String,
