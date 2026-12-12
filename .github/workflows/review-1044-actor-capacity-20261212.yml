@@ -1,0 +1,70 @@
+name: Review 1044 Notes actor capacity
+on:
+  push:
+    branches: [review/1044-actor-capacity-20261212]
+permissions:
+  contents: read
+jobs:
+  capacity:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [node, bun]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - name: Verify original source and apply test-only patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 801a9990d33b3fe77bf482a154ef63be3e4a5947 HEAD
+          test "$(git rev-parse HEAD:magnolie-organizer-windows/tests/mcp-notes-actor-review.js)" = "5f4f1630a1c52b4444a6377fdcf463fbb7dd0756"
+          test "$(git rev-parse HEAD:magnolie-organizer/web/anwendung.js)" = "320cbfd3c0e092135846cfe030646500ff7656d8"
+          test "$(git rev-parse HEAD:magnolie-organizer-windows/app/web/anwendung.js)" = "36ee980611ee390eab78729a1411d4aacc86bb32"
+          git apply --check patches/review-1044-actor-capacity-20261212/1044-capacity-wait.patch
+          git apply patches/review-1044-actor-capacity-20261212/1044-capacity-wait.patch
+          git diff --check
+          git diff --stat
+      - name: Existing test dependencies and timezone projection
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd magnolie-organizer-windows && npm install --ignore-scripts --no-audit --no-fund --package-lock=false)
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            python magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output "$web"
+            echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -
+          done
+      - name: Controlled old-budget failure and bounded positive cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime="${{ matrix.runtime }}"
+          "$runtime" --version
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            root="$(cygpath -aw "$web")"
+            rc=0
+            MAGNOLIE_WEB="$root" MAGNOLIE_ACTOR_CAPACITY_ONLY=1 MAGNOLIE_ACTOR_CAPACITY_LEGACY=1 MAGNOLIE_ACTOR_CAPACITY_DIGEST_DELAY=1 "$runtime" magnolie-organizer-windows/tests/mcp-notes-actor-review.js > "$RUNNER_TEMP/1044-red.log" 2>&1 || rc=$?
+            cat "$RUNNER_TEMP/1044-red.log"
+            test "$rc" = 1
+            grep -F 'CAPACITY pendingCreates' "$RUNNER_TEMP/1044-red.log"
+            MAGNOLIE_WEB="$root" MAGNOLIE_ACTOR_CAPACITY_ONLY=1 MAGNOLIE_ACTOR_CAPACITY_DIGEST_DELAY=1 "$runtime" magnolie-organizer-windows/tests/mcp-notes-actor-review.js
+            MAGNOLIE_WEB="$root" MAGNOLIE_ACTOR_CAPACITY_ONLY=1 "$runtime" magnolie-organizer-windows/tests/mcp-notes-actor-review.js
+          done
+      - name: Full existing actor regression without injected delay
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${{ matrix.runtime }}" magnolie-organizer-windows/tests/mcp-notes-actor-review.js
+      - name: Reverse patch and verify untouched original
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply -R --check patches/review-1044-actor-capacity-20261212/1044-capacity-wait.patch
+          git apply -R patches/review-1044-actor-capacity-20261212/1044-capacity-wait.patch
+          git diff --exit-code -- magnolie-organizer-windows/tests/mcp-notes-actor-review.js magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js
