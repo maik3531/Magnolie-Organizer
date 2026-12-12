@@ -15,6 +15,12 @@ internal struct DAVFileUploadOriginal: Sendable {
     fileprivate let selection: DAVFileUploadSelection
     fileprivate let version: Version
 
+    var stageVersion: [String] {
+        [name, String(bytes), String(version.device), String(version.inode), String(version.birthSeconds),
+         String(version.birthNanoseconds), String(version.modifiedSeconds), String(version.modifiedNanoseconds),
+         String(version.changedSeconds), String(version.changedNanoseconds)]
+    }
+
     fileprivate struct Version: Equatable, Sendable {
         let device: Int64
         let inode: UInt64
@@ -45,6 +51,7 @@ internal struct DAVFileUploadSelection: Equatable, Sendable {
     let folder: DAVFileLocalFolder
     let grantID: UUID
     let authority: DAVFileFolderAuthority
+    let remote: [String]
 
     func originals(requireCurrent: @Sendable () async throws -> Void) async throws -> [DAVFileUploadOriginal] {
         try requireUploadDirection()
@@ -84,13 +91,10 @@ internal struct DAVFileUploadSelection: Equatable, Sendable {
     func read(_ original: DAVFileUploadOriginal, requireCurrent: @Sendable () async throws -> Void,
               receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
         try requireUploadDirection()
-        guard original.selection == self, allowed(original.name) else { throw DAVError.resourceScopeRejected }
         try await requireCurrent()
         let directory = try folder.openCurrent()
         defer { close(directory) }
-        var named = stat()
-        guard fstatat(directory, original.name, &named, AT_SYMLINK_NOFOLLOW) == 0,
-              DAVFileUploadOriginal.Version(named) == original.version else { throw DAVError.resourceScopeRejected }
+        try requireNamedOriginal(original, in: directory)
         let fd = openat(directory, original.name, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC)
         guard fd >= 0 else { throw DAVError.resourceScopeRejected }
         defer { close(fd) }
@@ -113,6 +117,20 @@ internal struct DAVFileUploadSelection: Equatable, Sendable {
         guard try file.read(upToCount: 1)?.isEmpty != false else { throw DAVError.invalidResponse }
         try requireVersion(original, fd: fd, directory: directory)
         return DAVFileOriginalRead(bytes: original.bytes, sha256: hash.finalize().map { String(format: "%02x", $0) }.joined())
+    }
+
+    func requireCurrentOriginal(_ original: DAVFileUploadOriginal) throws {
+        try requireUploadDirection()
+        let directory = try folder.openCurrent()
+        defer { close(directory) }
+        try requireNamedOriginal(original, in: directory)
+    }
+
+    private func requireNamedOriginal(_ original: DAVFileUploadOriginal, in directory: Int32) throws {
+        var named = stat()
+        guard original.selection == self, allowed(original.name),
+              fstatat(directory, original.name, &named, AT_SYMLINK_NOFOLLOW) == 0,
+              DAVFileUploadOriginal.Version(named) == original.version else { throw DAVError.resourceScopeRejected }
     }
 
     private func requireVersion(_ original: DAVFileUploadOriginal, fd: Int32, directory: Int32) throws {
