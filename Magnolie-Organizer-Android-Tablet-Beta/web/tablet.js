@@ -791,15 +791,7 @@
   }
   window.Tablet = {
     alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText,
-    renderAbout(page, coffeeCard) {
-      const title = document.createElement('h3');
-      title.id = 'tablet-about-title'; title.textContent = document.title;
-      const limits = document.createElement('p');
-      limits.id = 'tablet-limits'; limits.className = 'einst-hinweis'; limits.textContent = beta(1);
-      const section = document.createElement('section');
-      section.className = 'einst-abschnitt'; section.append(title, limits, coffeeCard());
-      page.append(section);
-    },
+    aboutLimits() { return beta(1); },
     renderContactAddressChoice(section, sender, choices) {
       if (!choices.length) return;
       const row = document.createElement('label');

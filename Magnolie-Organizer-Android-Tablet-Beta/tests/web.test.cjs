@@ -40,8 +40,6 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   }
   const originalSettings = {
     ABOUT: 'baueSeiteUeber(blatt)',
-    COFFEE_BLOCK: canonical.match(/^    const kaffee = el\("div", "kaffee-kasten"\);[\s\S]*?^    links\.append\(kaffee\);/m)[0],
-    COFFEE_BUILDER: '',
     MAP_OPTIONS: canonical.match(/^      \["auto", _\("GNOME Maps, otherwise OpenStreetMap"\)\],\n[\s\S]*?^    \], a\.karten\);/m)[0],
     MAP_ACTION: canonical.match(/^      wege\.append\(bildknopf\("karte",[\s\S]*?"Show this address on the map"\)\)\);/m)[0],
     CONTACT_ADDRESS: '    ab.append(holReihe);',
@@ -190,14 +188,22 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     for (const label of labels) assert.equal(buttons.filter(button=>button.textContent===label).length,1,label);
   }
   w.document.querySelector('#einst-tab-ueber').click(); await wait();
-  assert.equal(w.document.querySelector('#tablet-about-title').textContent,expectedTitle);
-  const coffee = w.document.querySelector('#einst-seite-ueber img.kaffee-qr');
+  const about = w.document.querySelector('#einst-seite-ueber');
+  const info = about.querySelector('.ueber-programmspalte');
+  const version = releaseVersion ?? '2.0.30Beta';
+  assert.equal(`${info.querySelector('.ueber-name').textContent} ${version}`, expectedTitle);
+  assert.equal(info.querySelector('.ueber-fassung').textContent, `Version ${version}`);
+  assert.ok(info.querySelector('.ueber-blume path') && info.querySelector('.ueber-beschreibung').textContent.trim());
+  assert.match(info.querySelector('.ueber-rechtliches').textContent, /Maik Walter.*GNU General Public License/);
+  assert.doesNotMatch(about.textContent, /\/usr\/share\/common-licenses|sudo apt/);
+  assert.equal(about.querySelector('.ueber-werkzeugspalte,#update-pruefen,#handbuch-oeffnen,#contributor-key'), null);
+  const coffee = info.querySelector('img.kaffee-qr');
   assert.equal(coffee.getAttribute('src'), 'kaffee-qr.png');
   assert.equal(coffee.dataset.qrInteractive, 'true');
   assert.deepEqual(fs.readFileSync(path.join(web,'kaffee-qr.mga')),
     fs.readFileSync(path.join(root,'../magnolie-organizer/web/kaffee-qr.mga')));
   assert.ok(!fs.existsSync(path.join(web,'kaffee-qr.png')));
-  ok(w.document.querySelector('#tablet-limits').textContent===w.TabletStrings.en[1],
+  ok(info.querySelector('.ueber-ausgabe-hinweis').textContent===w.TabletStrings.en[1],
     'visible Tablet limits and all 20 web/Android translations match the selected edition');
   w.document.querySelector('#einst-tab-allgemein').click(); await wait();
   assert.ok(w.document.querySelector('#allgemein-gruppe-tray').hidden);

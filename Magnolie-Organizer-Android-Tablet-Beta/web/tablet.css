@@ -145,6 +145,12 @@ body [role=dialog] {
 }
 #einstellungen-blatt header { flex: none; gap: 8px; }
 .einst-reiter .einst-reiter-knopf { white-space: normal; overflow-wrap: anywhere; }
+.ueber-nur-programm .einst-abschnitt { min-height: 0; }
+.ueber-nur-programm .ueber-raster { grid-template-columns: minmax(0, 1fr); max-width: 46rem; }
+.ueber-nur-programm .ueber-rechtliches { margin: 12px 0 0; }
+.ueber-nur-programm .ueber-programmspalte .kaffee-kasten { margin-top: 16px; }
+.ueber-nur-programm .ueber-kopf > div { min-width: 0; }
+.ueber-nur-programm :is(.ueber-name, .kaffee-anschrift) { overflow-wrap: anywhere; }
 
 /* Two useful page widths plus the binder's side tabs need more than a medium
    tablet/split-screen window. Compact windows put the same tabs above the pages;
@@ -193,10 +199,15 @@ body [role=dialog] {
 /* A smaller landscape tablet can keep a book spread once the tabs no longer
    need space at both outer edges. Portrait and narrow split windows stack. */
 @media (orientation: landscape) and (min-width: 860px) and (max-width: 1140px) {
-  #seiten { flex-direction: row; gap: 0; height: clamp(340px, calc(100dvh - 135px), 650px); }
+  #schreibtisch { display: flex; padding: 8px 12px 0; justify-content: start; }
+  #buch { flex: 1 1 auto; flex-flow: column nowrap; }
+  #tablet-register-strip { flex: 0 0 auto; }
+  #seiten { flex: 1 1 0; flex-direction: row; gap: 0; min-height: 0; height: auto; }
   #seiten > .seite { flex: 1 1 0; min-height: 0; height: auto; padding-inline: 16px; }
   #seiten > .steg { display: flex; width: 36px; }
   .steg .ring { width: 30px; height: 30px; }
+  #statusleiste { justify-content: space-between; margin-block: 6px; }
+  .status-rechts { width: auto; justify-content: end; }
 }
 /* A several-row settings tab strip consumes the editor when an IME or another
    app reduces window height. Keep every tab reachable by horizontal touch scroll. */

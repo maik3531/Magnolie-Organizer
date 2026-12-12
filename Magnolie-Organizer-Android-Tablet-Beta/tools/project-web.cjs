@@ -14,8 +14,9 @@ const releaseVersion = process.env.MAGNOLIE_TABLET_WEB_RELEASE_VERSION || null;
 if (releaseVersion !== null && !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(releaseVersion)) {
   throw Error('Invalid production Tablet web version');
 }
-const editionTitle = releaseVersion === null ? 'Magnolie Organizer Android Tablet Beta 2.0.30Beta'
-  : `Magnolie Organizer Android Tablet ${releaseVersion}`;
+const editionName = releaseVersion === null ? 'Magnolie Organizer Android Tablet Beta' : 'Magnolie Organizer Android Tablet';
+const editionVersion = releaseVersion ?? '2.0.30Beta';
+const editionTitle = `${editionName} ${editionVersion}`;
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name, 'en'))
     .flatMap(e => { const p = path.join(dir, e.name);
@@ -150,21 +151,15 @@ if (regionalSource.split(automaticZoneAnchor).length !== 2) throw Error('Desktop
 regionalSource = regionalSource.replace(automaticZoneAnchor, automaticZoneAnchor+' return;');
 const aboutAnchor = '    else if (einstSeite === "ueber") baueSeiteUeber(blatt);';
 if (regionalSource.split(aboutAnchor).length !== 2) throw Error('Canonical About settings anchor changed');
-regionalSource = regionalSource.replace(aboutAnchor,
-  '    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/window.Tablet.renderAbout(blatt, baueKaffeeKasten)/*TABLET_SETTINGS_ABOUT_END*/;');
-const coffeeBlock = regionalSource.match(/^    const kaffee = el\("div", "kaffee-kasten"\);[\s\S]*?(?=^    links\.append\(kaffee\);)/m)?.[0];
-const aboutBuilder = '  function baueSeiteUeber(wurzel) {';
-if (!coffeeBlock || regionalSource.split(aboutBuilder).length !== 2 ||
-    regionalSource.split(coffeeBlock + '    links.append(kaffee);').length !== 2 ||
+if (regionalSource.split('  function baueSeiteUeber(wurzel, ausgabe = null) {').length !== 2 ||
+    regionalSource.split('    links.append(baueKaffeeKasten());').length !== 2 ||
     !generated.has('assets/web/kaffee-qr.mga') || generated.has('assets/web/kaffee-qr.png')) {
   throw Error('Canonical Tablet coffee QR inputs changed');
 }
-regionalSource = regionalSource
-  .replace(coffeeBlock + '    links.append(kaffee);',
-    '/*TABLET_SETTINGS_COFFEE_BLOCK_BEGIN*/    links.append(baueKaffeeKasten());/*TABLET_SETTINGS_COFFEE_BLOCK_END*/')
-  .replace(aboutBuilder,
-    '/*TABLET_SETTINGS_COFFEE_BUILDER_BEGIN*/  function baueKaffeeKasten() {\n'+
-    coffeeBlock+'    return kaffee;\n  }\n\n/*TABLET_SETTINGS_COFFEE_BUILDER_END*/'+aboutBuilder);
+regionalSource = regionalSource.replace(aboutAnchor,
+  `    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/baueSeiteUeber(blatt, {
+      name: ${JSON.stringify(editionName)}, version: ${JSON.stringify(editionVersion)}, hinweis: window.Tablet.aboutLimits()
+    })/*TABLET_SETTINGS_ABOUT_END*/;`);
 const mapOptions = `      ["auto", _("GNOME Maps, otherwise OpenStreetMap")],
       ["gnome-maps", _("GNOME Maps only")],
       ["openstreetmap", _("OpenStreetMap in the browser")],
