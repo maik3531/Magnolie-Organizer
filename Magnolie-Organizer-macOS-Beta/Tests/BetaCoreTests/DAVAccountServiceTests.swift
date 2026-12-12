@@ -1675,6 +1675,11 @@ final class DAVAccountServiceTests: XCTestCase {
         for variant in variants {
             let original = try XCTUnwrap(originals.first { $0.name == variant.name })
             let localWitness = variant.name == "legacy-ack.jpg" ? nil : original.deletionWitness
+            func jobMode(_ candidate: DAVFileUploadOriginal, applyDeletions: Bool = false) throws -> DAVFileUploadMode {
+                try names.automaticMode(profile: namespace, directory: profile, selection: selection, original: candidate,
+                    applyDeletions: applyDeletions)
+            }
+            XCTAssertEqual(try jobMode(original), .newName)
             let reserved = try names.reservation(profile: namespace, directory: profile, selection: selection, original: original, allowCreate: true)
             let scope = try DAVFileOriginalStageScope(profile: namespace, selection: selection, original: original)
             let stage = try DAVFileOriginalStage(profileDirectory: profile, id: reserved.id, scope: scope, create: true, keys: keys)
@@ -1737,6 +1742,7 @@ final class DAVAccountServiceTests: XCTestCase {
             XCTAssertEqual(repeated, variant.actual == strong ? variant.expected : .matched)
             XCTAssertEqual(moves, 1)
             XCTAssertEqual(try reopenedNames.acknowledged(matching: restored), proof)
+            XCTAssertEqual(try jobMode(original), .newName)
 
             let sourceFile = source.appendingPathComponent(variant.name)
             func deletion() throws -> DAVFileUploadNameStore.Deletion {
@@ -1770,6 +1776,14 @@ final class DAVAccountServiceTests: XCTestCase {
                 let updated = try await selection.originals(requireCurrent: {})
                 let changed = try XCTUnwrap(updated.first { $0.name == variant.name })
                 XCTAssertThrowsError(try namedReplacement(changed)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+                XCTAssertThrowsError(try jobMode(changed)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+                if variant.name == "delete-ack.jpg" {
+                    XCTAssertEqual(try jobMode(changed, applyDeletions: true), .recreate)
+                } else {
+                    XCTAssertThrowsError(try jobMode(changed, applyDeletions: true)) {
+                        XCTAssertEqual($0 as? DAVFileOriginalStageError, .held)
+                    }
+                }
                 continue
             }
             if localWitness == nil || variant.actual != strong {
@@ -1782,6 +1796,7 @@ final class DAVAccountServiceTests: XCTestCase {
             }
             let changed = try await changedOriginal()
             if variant.actual == strong {
+                XCTAssertEqual(try jobMode(changed), .replace)
                 XCTAssertThrowsError(try names.reservation(profile: namespace, directory: profile, selection: selection, original: changed,
                     allowCreate: false, mode: .replace)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
                 let pending = try names.reservation(profile: namespace, directory: profile, selection: selection, original: changed,
@@ -1789,6 +1804,7 @@ final class DAVAccountServiceTests: XCTestCase {
                 XCTAssertTrue(pending.newlyReserved)
                 XCTAssertNotEqual(pending.id, restored.id)
                 XCTAssertNil(try names.acknowledged(matching: pending))
+                XCTAssertEqual(try jobMode(changed), .replace)
                 let resumed = try namedReplacement(changed)
                 XCTAssertEqual(resumed.id, pending.id)
                 XCTAssertFalse(resumed.newlyReserved)
@@ -1801,6 +1817,7 @@ final class DAVAccountServiceTests: XCTestCase {
                 XCTAssertThrowsError(try namedReplacement(another)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
                 XCTAssertEqual(try reopenedNames.acknowledged(matching: restored), proof)
             } else {
+                XCTAssertThrowsError(try jobMode(changed)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
                 XCTAssertThrowsError(try namedReplacement(changed)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
             }
 

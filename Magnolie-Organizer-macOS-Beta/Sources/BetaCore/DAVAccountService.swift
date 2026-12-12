@@ -830,16 +830,20 @@ public actor DAVAccountService {
 
     func runGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
-        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode explicitMode: DAVFileUploadMode? = nil,
         names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
         writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadPublication {
         // Check the saved provider before any local upload reservation.
+        try requireFileTransferProfile(profileDirectory)
         let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
             folderRevision: expectedFolderRevision, bookSession: bookSession)
-        let (configuration, _, _) = try fileFolderContext(authority, folders: folders)
+        let (configuration, _, folder) = try fileFolderContext(authority, folders: folders)
         guard direction.isUpload, configuration.kontoArt == .genericDAV else { throw DAVError.resourceScopeRejected }
+        let selection = DAVFileUploadSelection(folder: folder.local, grantID: folder.grantID, authority: authority, remote: folder.remote)
+        let mode = try explicitMode ?? names.automaticMode(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+            selection: selection, original: original, applyDeletions: folder.applyDeletions)
         _ = try await stageNamedFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
             mode: mode, names: names, keys: keys)
