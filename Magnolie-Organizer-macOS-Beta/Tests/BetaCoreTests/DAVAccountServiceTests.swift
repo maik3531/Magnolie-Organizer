@@ -1099,6 +1099,83 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(metadataRequests, 13)
     }
 
+    func testNativeNextcloudUploadPassContinuesPastConflictAndReopensWithoutWriting() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let names = DAVFileUploadNameStore(operations: operations, service: "test.names." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: "https://cloud.example/cloud", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let bytes = Data([0, 0x81, 0xf0])
+        let tag = "\"fixture-exact\""
+        let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": "3", "ETag": tag])
+        let free = BoundedHTTPResponse(status: 404)
+        let collectionType = "<d:resourcetype><d:collection/></d:resourcetype>"
+        let davFiles = "/cloud/remote.php/dav/files/person/"
+        let collectionReplies = ["Photos", "Videos", "Incoming"].map { accountXML(accountRow(davFiles + $0 + "/", collectionType)) }
+        let created = BoundedHTTPResponse(status: 201, headers: ["ETag": tag])
+        let transport = AccountScriptTransport(collectionReplies + [found, free, free, created])
+        await transport.beforeReply(7) {
+            let request = await transport.lastRequest()
+            XCTAssertEqual(request?.method, "MKCOL")
+            let href = try XCTUnwrap(request?.url.absoluteString)
+            XCTAssertTrue(href.hasPrefix("https://cloud.example/cloud/remote.php/dav/uploads/person/"))
+            let root = accountRow(href, collectionType)
+            let part = accountRow("00001", "<d:resourcetype/><d:getcontentlength>3</d:getcontentlength><d:getetag>\(tag)</d:getetag>")
+            await transport.enqueue([accountXML(root), accountXML(part), accountXML(root + part), free, free,
+                created, found, free, created, found, found, found])
+        }
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let photoSource = try localFolderFixture()
+        let videoSource = try localFolderFixture()
+        let downloadTarget = try localFolderFixture()
+        for (collection, direction, folder) in [("Photos", DAVFileFolderDirection.photoUpload, photoSource),
+                                                ("Videos", .videoUpload, videoSource), ("Incoming", .photoDownload, downloadTarget)] {
+            let picker = AccountFolderPicker(folder)
+            _ = try await service.chooseAndSaveFileFolder([collection], direction: direction, expectedRevision: revision,
+                expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        }
+        try AtomicStore.write(bytes, to: photoSource.appendingPathComponent("held.jpg"))
+        try AtomicStore.write(bytes, to: videoSource.appendingPathComponent("ready.mp4"))
+        let profile = try localFolderFixture()
+        var sends: [String] = []
+        var reads: [String] = []
+        func run() async throws -> [DAVFileFolderDirection: DAVAccountService.FilePassResult] {
+            try await service.runFileUploadPass(expectedRevision: revision, bookSession: ticket, folders: folders,
+                profileDirectory: profile, names: names, keys: keys, writer: NextcloudPartWriter { request, data in
+                    XCTAssertEqual(data, bytes)
+                    XCTAssertEqual(request.httpMethod, "PUT")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "*")
+                    sends.append(try XCTUnwrap(request.url?.lastPathComponent))
+                    return created
+                }, stream: FilePassStream { request in
+                    XCTAssertEqual(request.httpMethod, "GET")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+                    reads.append(try XCTUnwrap(request.url?.path))
+                    return ScriptedDAVOriginalStream(response: found, blocks: [bytes])
+                })
+        }
+        let result = try await run()
+        XCTAssertEqual(result, [.photoUpload: .init(held: 1), .videoUpload: .init(published: 1)])
+        let reopened = try await run()
+        XCTAssertEqual(reopened, result)
+        XCTAssertEqual(sends, ["00001"])
+        XCTAssertEqual(reads.count, 3)
+        XCTAssertTrue(reads.first?.hasPrefix(davFiles + "Videos/.magnolie-upload-") == true)
+        XCTAssertTrue(reads.first?.hasSuffix(".stage") == true)
+        XCTAssertEqual(Array(reads.dropFirst()), Array(repeating: davFiles + "Videos/ready.mp4", count: 2))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: downloadTarget.path), [])
+        let metadataRequests = await transport.requestCount()
+        XCTAssertEqual(metadataRequests, 19)
+    }
+
     func testNativeOriginalStageResumesOnlyFromExactHEADAnd206() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)

@@ -431,15 +431,13 @@ public actor DAVAccountService {
         try requireFileTransferProfile(profileDirectory)
         guard !activeFileCycle else { throw DAVFileOriginalStageError.busy }
         let current = try snapshot()
-        guard let configuration = current.configuration, try fileFolderAccount(current) != nil else { return }
+        guard current.configuration != nil, try fileFolderAccount(current) != nil else { return }
         activeFileCycle = true
         defer { activeFileCycle = false }
         _ = try await runFileDownloadPass(expectedRevision: current.revision, bookSession: bookSession,
             folders: folders, profileDirectory: profileDirectory)
-        if configuration.kontoArt == .genericDAV {
-            _ = try await runFileUploadPass(expectedRevision: current.revision, bookSession: bookSession,
-                folders: folders, profileDirectory: profileDirectory)
-        }
+        _ = try await runFileUploadPass(expectedRevision: current.revision, bookSession: bookSession,
+            folders: folders, profileDirectory: profileDirectory)
     }
 
     func runFileDownloadPass(expectedRevision: String, bookSession: DAVBookSessionTicket,
@@ -466,12 +464,17 @@ public actor DAVAccountService {
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()
     ) async throws -> [DAVFileFolderDirection: FilePassResult] {
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
-        guard try snapshot().configuration?.kontoArt == .genericDAV else { throw DAVError.resourceScopeRejected }
+        guard let provider = try snapshot().configuration?.kontoArt else { throw DAVError.resourceScopeRejected }
         return try await runFileFolderPass(upload: true, expectedRevision: expectedRevision, bookSession: bookSession,
             folders: folders, profileDirectory: profileDirectory, list: { direction, editor in
                 try await listFileUploadOriginals(direction, expectedRevision: expectedRevision, expectedFolderRevision: editor,
                     bookSession: bookSession, folders: folders)
             }, transfer: { original, direction, editor in
+                if provider == .nextcloud {
+                    return try await publishNextcloudFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                        expectedFolderRevision: editor, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                        names: names, keys: keys, writer: writer, stream: stream)
+                }
                 switch try await runGenericFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
                     expectedFolderRevision: editor, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
                     names: names, keys: keys, writer: writer, stream: stream) {
