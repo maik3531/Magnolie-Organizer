@@ -135,7 +135,8 @@ internal sealed partial class DeviceFileNativeDirectory
         return new(NativePath, VolumePath, identity, creation);
     }
 
-    internal bool MatchExistingDavTarget(DavFileDownloadStage source, DavFileDownloadResult verified, Action requireCurrent) => WithHandle(parent =>
+    internal bool MatchExistingDavTarget(DavFileDownloadStage source, DavFileDownloadResult verified, Action requireCurrent,
+        Action? bindName = null) => WithHandle(parent =>
     {
         RequireReceive();
         requireCurrent();
@@ -149,6 +150,7 @@ internal sealed partial class DeviceFileNativeDirectory
             var creation = ReadCollectionCreation(opened);
             if (observation.Size != (ulong)verified.Bytes || !HasDavTargetBytes(opened, observation, creation, verified, requireCurrent))
                 throw new InvalidDataException("dav_original_target_occupied");
+            bindName?.Invoke();
             source.RecordMatchedTarget(verified);
             return true;
         }

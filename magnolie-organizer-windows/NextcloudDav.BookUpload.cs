@@ -32,8 +32,7 @@ internal sealed partial class NextcloudDavClient
                 var intent = ReconcileFileUploadOriginal(folders, original, privateRoot, protector, token);
                 outcome = await RunPreparedFileUploadAsync(folders, intent, privateRoot, protector, token).ConfigureAwait(false);
             }
-            catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException or
-                HttpRequestException or OperationCanceledException or CryptographicException or JsonException or FormatException)
+            catch (Exception error) when (IsFilePassItemFailure(error))
             {
                 // A failed original is local to this name; a closing book or revoked grant stops the pass.
                 _ = RequireFileGrant(folders, snapshot.Revision, direction, grant.Revision, token);
@@ -45,4 +44,7 @@ internal sealed partial class NextcloudDavClient
         token.ThrowIfCancellationRequested();
         return outcomes;
     }
+
+    private static bool IsFilePassItemFailure(Exception error) => error is InvalidDataException or IOException or UnauthorizedAccessException or
+        HttpRequestException or OperationCanceledException or CryptographicException or JsonException or FormatException;
 }

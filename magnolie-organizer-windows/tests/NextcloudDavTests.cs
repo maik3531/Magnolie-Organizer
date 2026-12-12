@@ -1522,6 +1522,82 @@ internal static class NextcloudDavTests
         TestAssert.That(delays == 1 && passes == 2, "Book cancellation allowed another timer or pass.");
     }
 
+    internal static async Task OpenBookDownloadPreparationAsync()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var root = Directory.CreateTempSubdirectory("magnolie-file-dav-book-download-");
+        try
+        {
+            var protector = new Protector();
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root.FullName, "config.json"),
+                Path.Combine(root.FullName, "credential.dat"), protector);
+            settings.SaveConfiguration(new(true, false, "https://cloud.example/nested", "fixture") { AccountType = "generic-dav" },
+                "synthetic-only", false);
+            var revision = settings.ReadSnapshot().Revision;
+            var folders = new DavFileFolderStore(settings, Path.Combine(root.FullName, "grants"), protector);
+            var target = Directory.CreateDirectory(Path.Combine(root.FullName, "target")).FullName;
+            var privateRoot = Directory.CreateDirectory(Path.Combine(root.FullName, "downloads")).FullName;
+            const DavFileDirection direction = DavFileDirection.VideoDownload;
+            const string serverPath = "/nested/Videos/";
+            const string tag = "\"saved-version\"";
+            var owner = new NativeBookOwnerScope();
+            owner.SetReady(true);
+            var book = owner.CaptureLifetime(root.FullName, true)!;
+            var requests = new List<string>();
+            var original = new byte[] { 4, 3, 2, 1 };
+            string Row(string path, string kind, string properties) =>
+                $"<d:response><d:href>{path}</d:href><d:propstat><d:prop><d:resourcetype>{kind}</d:resourcetype>{properties}</d:prop>" +
+                "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>";
+            var listing = "<d:multistatus xmlns:d=\"DAV:\">" +
+                Row(serverPath, "<d:collection/>", "") +
+                Row(serverPath + "a-conflict.mp4", "", $"<d:getcontentlength>4</d:getcontentlength><d:getetag>{tag}</d:getetag>") +
+                Row(serverPath + "b-verified.mp4", "", $"<d:getcontentlength>4</d:getcontentlength><d:getetag>{tag}</d:getetag>") +
+                "</d:multistatus>";
+            using var http = new HttpClient(new Handler(request =>
+            {
+                var name = request.RequestUri!.Segments[^1];
+                requests.Add(request.Method.Method + " " + name);
+                var response = new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = request };
+                if (request.Method.Method == "PROPFIND")
+                {
+                    TestAssert.That(request.RequestUri.AbsolutePath == serverPath && request.Headers.GetValues("Depth").Single() == "1",
+                        "A book download escaped the exact saved collection.");
+                    response.StatusCode = HttpStatusCode.MultiStatus;
+                    response.Content = new StringContent(listing);
+                }
+                else if (name == "a-conflict.mp4") response.StatusCode = HttpStatusCode.PreconditionFailed;
+                else
+                {
+                    TestAssert.That(name == "b-verified.mp4" && request.Headers.IfMatch.Single().Tag == tag,
+                        "The protected download omitted the exact advertised version.");
+                    response.Headers.ETag = new(tag);
+                    response.Content = request.Method == HttpMethod.Head ? new ByteArrayContent([]) : new ByteArrayContent(original);
+                    response.Content.Headers.ContentLength = original.Length;
+                }
+                return Task.FromResult(response);
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            Task<IReadOnlyList<DavBookDownloadPreparation>> Run() =>
+                client.PrepareSavedBookDownloadPassAsync(folders, book, direction, privateRoot, protector, default);
+            TestAssert.That((await Run()).Count == 0 && requests.Count == 0, "A book listed DAV files without a saved download grant.");
+            folders.Save(revision, direction, null, ["Videos"], DavLocalFolder.Select(direction, target));
+            var prepared = await Run();
+            TestAssert.That(prepared.SequenceEqual([
+                new("a-conflict.mp4", null),
+                new("b-verified.mp4", new(original.Length, Convert.ToHexString(SHA256.HashData(original)).ToLowerInvariant(), tag))
+            ]) && requests.SequenceEqual(["PROPFIND Videos/", "GET a-conflict.mp4", "GET b-verified.mp4"]),
+                "One conflicting remote item blocked the other or produced a stage proof.");
+            requests.Clear();
+            TestAssert.That((await Run()).SequenceEqual(prepared) &&
+                requests.SequenceEqual(["PROPFIND Videos/", "GET a-conflict.mp4", "HEAD b-verified.mp4"]),
+                "A prepared strong version did not resume by independent HEAD only.");
+            TestAssert.That(!Directory.EnumerateFileSystemEntries(target).Any(), "Preparation created a visible local destination.");
+            owner.SetReady(false);
+            await TestAssert.ThrowsAsync<OperationCanceledException>(() => Run(), "A locked book still prepared remote originals.");
+        }
+        finally { root.Delete(true); }
+    }
+
     internal static async Task ProtectedDownloadStreamingAsync()
     {
         var root = Directory.CreateTempSubdirectory("magnolie-file-dav-protected-stream-");
@@ -1591,23 +1667,43 @@ internal static class NextcloudDavTests
                         "A concurrent caller opened the same automatic stage for writing.");
                 }
                 using var resumed = new NextcloudDavClient(settings, http);
-                var verified = await Prepare(resumed);
-                TestAssert.That(verified == new DavFileDownloadResult(bytes.Length, sha, tag) && events.SequenceEqual(["GET", "HEAD", "GET"]),
-                    "The protected retry did not authenticate the complete missing tail exactly once.");
+                 var verified = await Prepare(resumed);
+                 TestAssert.That(verified == new DavFileDownloadResult(bytes.Length, sha, tag) && events.SequenceEqual(["GET", "HEAD", "GET"]),
+                     "The protected retry did not authenticate the complete missing tail exactly once.");
+                 TestAssert.That(await Prepare(resumed) == verified && events.SequenceEqual(["GET", "HEAD", "GET", "HEAD"]),
+                     "A verified strong download was fetched again instead of rechecking its version.");
                 Task<DavFileDeliveryResult> Publish() => resumed.DownloadAndPublishOriginalAsync(store, revision, direction,
                     grant.Revision, original, stageRoot, null, protector, null, default);
-                changedVersion = true;
-                await TestAssert.ThrowsAsync<InvalidDataException>(() => Publish(), "A changed server version reached native target creation.");
-                TestAssert.That(events.SequenceEqual(["GET", "HEAD", "GET", "HEAD"]), "A stale complete stage restarted or skipped its version admission.");
+                 changedVersion = true;
+                 await TestAssert.ThrowsAsync<InvalidDataException>(() => Publish(), "A changed server version reached native target creation.");
+                 TestAssert.That(events.SequenceEqual(["GET", "HEAD", "GET", "HEAD", "HEAD"]), "A stale complete stage restarted or skipped its version admission.");
+                 var nameDirectory = Directory.EnumerateDirectories(stageRoot, "name-*").Single();
+                 TestAssert.That(!File.Exists(Path.Combine(nameDirectory, "head.dpapi")),
+                     "A stale listing durably reserved the end name before version verification.");
                 using (var stage = new DavFileDownloadStage(stageRoot, null, scope, protector, () => { }))
                 {
                     TestAssert.That(stage.ReadVerifiedOriginal() == verified, "A reopened stage did not authenticate the completed original.");
                     stage.PlanTarget(local, verified);
                 }
                 await TestAssert.ThrowsAsync<InvalidOperationException>(() => Publish(), "An uncertain native plan was treated as retry authority.");
-                TestAssert.That(events.Count == 4, "An uncertain native preparation restarted a remote transfer.");
-                TestAssert.That(Directory.EnumerateDirectories(stageRoot).Single() == stageDirectory,
-                    "The same grant and original version did not resolve to the original protected stage.");
+                TestAssert.That(events.Count == 5, "An uncertain native preparation restarted a remote transfer.");
+                TestAssert.That(Directory.EnumerateDirectories(stageRoot).Order().SequenceEqual(new[] { stageDirectory, nameDirectory }.Order()),
+                    "The same original acquired another protected stage.");
+                Task<DavFileDeliveryResult> PublishVersion(DavFileOriginal version, string? id = null) =>
+                    resumed.DownloadAndPublishOriginalAsync(store, revision, direction, grant.Revision, version, stageRoot, id, protector, null, default);
+                await TestAssert.ThrowsAsync<InvalidDataException>(() => PublishVersion(original with { StrongETag = "\"new\"" }),
+                    "A different server version bypassed the original end-name publication history.");
+                await TestAssert.ThrowsAsync<InvalidDataException>(() => PublishVersion(original, Guid.NewGuid().ToString("N")),
+                    "Another explicit stage ID bypassed the end-name history.");
+                using (var reserved = new DavFileDownloadNameReservation(stageRoot, scope, null, protector, () => { }))
+                    TestAssert.Throws<IOException>(() => new DavFileDownloadNameReservation(stageRoot, scope, null, protector, () => { }).Dispose(),
+                        "A second writer acquired the end-name reservation concurrently.");
+                var alias = new Uri(original.Href, original.Name.ToUpperInvariant());
+                await TestAssert.ThrowsAsync<InvalidDataException>(() => PublishVersion(original with { Name = original.Name.ToUpperInvariant(), Href = alias }),
+                    "A case alias bypassed the Windows end-name publication history.");
+                File.Delete(Path.Combine(nameDirectory, "head.dpapi"));
+                await TestAssert.ThrowsAsync<InvalidDataException>(() => Publish(), "A missing protected name head was treated as a fresh reservation.");
+                TestAssert.That(events.Count == 5, "A rejected name reservation reached DAV.");
                 DavFileDownloadStageScope[] otherScopes = [
                     scope with { StrongETag = "\"changed\"" },
                     scope with { Grant = Guid.NewGuid().ToString("N") },

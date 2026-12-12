@@ -39,12 +39,7 @@ internal sealed class DavFileDownloadStage : IDisposable
     internal DavFileDownloadStage(string privateRoot, string? stageId, DavFileDownloadStageScope scope, ISecretProtector protector,
         Action requireCurrent, AtomicStore? store = null)
     {
-        if ((stageId is not null && !IsHex(stageId, 32)) || !IsHex(scope.Account, 64) || !IsHex(scope.Grant, 32) || scope.Size < 0 ||
-            scope.Direction is not (DavFileDirection.PhotoDownload or DavFileDirection.VideoDownload) ||
-            !Uri.TryCreate(scope.Href, UriKind.Absolute, out var href) || href.Scheme != Uri.UriSchemeHttps ||
-            href.UserInfo.Length != 0 || href.Query.Length != 0 || href.Fragment.Length != 0 ||
-            scope.StrongETag is { } advertised && !IsStrongETag(advertised))
-            throw new InvalidDataException("dav_original_stage_scope_invalid");
+        RequireValidScope(stageId, scope);
         this.protector = protector;
         this.requireCurrent = requireCurrent;
         files = store ?? new AtomicStore();
@@ -97,6 +92,16 @@ internal sealed class DavFileDownloadStage : IDisposable
             Current();
         }
         catch { ownership.Dispose(); throw; }
+    }
+
+    internal static void RequireValidScope(string? stageId, DavFileDownloadStageScope scope)
+    {
+        if ((stageId is not null && !IsHex(stageId, 32)) || !IsHex(scope.Account, 64) || !IsHex(scope.Grant, 32) || scope.Size < 0 ||
+            scope.Direction is not (DavFileDirection.PhotoDownload or DavFileDirection.VideoDownload) ||
+            !Uri.TryCreate(scope.Href, UriKind.Absolute, out var href) || href.Scheme != Uri.UriSchemeHttps ||
+            href.UserInfo.Length != 0 || href.Query.Length != 0 || href.Fragment.Length != 0 ||
+            scope.StrongETag is { } advertised && !IsStrongETag(advertised))
+            throw new InvalidDataException("dav_original_stage_scope_invalid");
     }
 
     internal long DurableBytes => head.RestartingUnversioned ? 0 : head.Bytes;

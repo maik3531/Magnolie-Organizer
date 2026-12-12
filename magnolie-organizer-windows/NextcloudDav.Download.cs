@@ -21,9 +21,10 @@ internal sealed partial class NextcloudDavClient
         var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
         var member = ResolveDownloadMember(context, grant, direction, original);
         void RequireCurrent() => RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
-        using var stage = OpenDownloadStage(accountRevision, grant, direction, original, member, privateRoot, stageId, protector, RequireCurrent);
-        return await CopyDownloadToStageAsync(folders, accountRevision, direction, grantRevision, original, stage,
-            progress, cancellationToken).ConfigureAwait(false);
+        var scope = DownloadStageScope(accountRevision, grant, direction, original, member);
+        using var stage = new DavFileDownloadStage(privateRoot, stageId, scope, protector, RequireCurrent);
+        return await VerifyOrCopyDownloadToStageAsync(folders, accountRevision, direction, grantRevision, original, stage, context,
+            member, RequireCurrent, progress, cancellationToken).ConfigureAwait(false);
     }
 
     // One scoped file. No callers from timers or the web view: enablement
@@ -36,9 +37,12 @@ internal sealed partial class NextcloudDavClient
         var grant = RequireFileGrant(folders, accountRevision, direction, grantRevision, cancellationToken);
         var context = settingsStore!.Context(mailbox: false, expectedRevision: accountRevision);
         var member = ResolveDownloadMember(context, grant, direction, original);
-        using var stage = OpenDownloadStage(accountRevision, grant, direction, original, member, privateRoot, stageId, protector, RequireCurrent);
+        var scope = DownloadStageScope(accountRevision, grant, direction, original, member);
+        using var name = new DavFileDownloadNameReservation(privateRoot, scope, stageId, protector, RequireCurrent);
+        using var stage = new DavFileDownloadStage(privateRoot, stageId, scope, protector, RequireCurrent);
         if (stage.ReadTargetPreparation() is { } pending)
         {
+            name.BindForPublication();
             if (!pending.PublicationStarted)
                 throw new InvalidOperationException("dav_original_target_preparation_held");
             var completed = stage.ReadVerifiedOriginal() ?? throw new InvalidDataException("dav_original_stage_download_unverified");
@@ -47,35 +51,40 @@ internal sealed partial class NextcloudDavClient
             return new(recoveryTarget.RecoverDavPublication(stage, completed, RequireCurrent), DavFileDeliveryKind.Published);
         }
 
-        DavFileDownloadResult verified;
-        if (original.StrongETag is { } tag && stage.ReadVerifiedOriginal() is { } complete)
-        {
-            using var streaming = CreateStreamingTransport();
-            using var admission = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            RequireCurrent();
-            admission.CancelAfter(DownloadInactivity);
-            await ConfirmDownloadVersionAsync(streaming ?? http, member, context, original.Size, RequireStrongTag(tag), admission.Token)
-                .ConfigureAwait(false);
-            verified = complete;
-        }
-        else
-            verified = await CopyDownloadToStageAsync(folders, accountRevision, direction, grantRevision, original, stage,
-                progress, cancellationToken).ConfigureAwait(false);
+        var verified = await VerifyOrCopyDownloadToStageAsync(folders, accountRevision, direction, grantRevision, original,
+            stage, context, member, RequireCurrent, progress, cancellationToken).ConfigureAwait(false);
         RequireCurrent();
         using var destination = grant.Local.OpenCurrent(direction);
-        if (destination.MatchExistingDavTarget(stage, verified, RequireCurrent))
+        if (destination.MatchExistingDavTarget(stage, verified, RequireCurrent, name.BindForPublication))
             return new(verified, DavFileDeliveryKind.Matched);
+        name.BindForPublication();
         using var target = destination.PrepareDavTarget(stage, verified, RequireCurrent);
         return new(target.Publish(stage, RequireCurrent), DavFileDeliveryKind.Published);
     }
 
-    private DavFileDownloadStage OpenDownloadStage(string accountRevision, DavFileFolderGrant grant,
-        DavFileDirection direction, DavFileOriginal original, Uri member, string privateRoot, string? stageId,
-        ISecretProtector protector, Action requireCurrent)
+    private async Task<DavFileDownloadResult> VerifyOrCopyDownloadToStageAsync(DavFileFolderStore folders, string accountRevision,
+        DavFileDirection direction, string grantRevision, DavFileOriginal original, DavFileDownloadStage stage,
+        NextcloudMailboxContext context, Uri member, Action requireCurrent, Action<long>? progress, CancellationToken cancellationToken)
+    {
+        if (original.StrongETag is not { } tag || stage.ReadVerifiedOriginal() is not { } complete)
+            return await CopyDownloadToStageAsync(folders, accountRevision, direction, grantRevision, original, stage,
+                progress, cancellationToken).ConfigureAwait(false);
+
+        using var streaming = CreateStreamingTransport();
+        using var admission = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        requireCurrent();
+        admission.CancelAfter(DownloadInactivity);
+        await ConfirmDownloadVersionAsync(streaming ?? http, member, context, original.Size, RequireStrongTag(tag), admission.Token)
+            .ConfigureAwait(false);
+        requireCurrent();
+        return complete;
+    }
+
+    private DavFileDownloadStageScope DownloadStageScope(string accountRevision, DavFileFolderGrant grant,
+        DavFileDirection direction, DavFileOriginal original, Uri member)
     {
         var account = settingsStore!.WithDavFileAccount(accountRevision, fingerprint => fingerprint);
-        var scope = new DavFileDownloadStageScope(account, grant.Id, direction, member.AbsoluteUri, original.Size, original.StrongETag);
-        return new DavFileDownloadStage(privateRoot, stageId, scope, protector, requireCurrent);
+        return new(account, grant.Id, direction, member.AbsoluteUri, original.Size, original.StrongETag);
     }
 
     private async Task<DavFileDownloadResult> CopyDownloadToStageAsync(DavFileFolderStore folders, string accountRevision,
