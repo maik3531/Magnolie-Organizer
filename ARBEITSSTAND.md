@@ -143,8 +143,12 @@ wird erst nach vollständigem Rücklesen bestätigt; Downloadblöcke lassen sich
 darin nicht als Uploadblöcke verwenden. Für generisches WebDAV speichert
 der Zwischenstand nach einem exakten HEAD 404 die Kennung und Bindung der
 privaten `.part`-Adresse. Beim Wiederöffnen bleibt dieselbe Kennung erhalten.
-[110 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48924992838/job/150473186503)
-sind bestanden. Übertragung und Veröffentlichung auf dem Server folgen separat.
+Vor der Übergabe an den Transport prüft der Quellstand den Endnamen
+erneut und hält den Beginn des bedingten PUT dauerhaft fest. Ein
+fehlender ACK öffnet denselben Body nicht erneut; ein beschädigter
+letzter Block wird zurückgehalten. [111 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48926232263/job/150477286230)
+sind bestanden, darunter diese Fälle mit Testtransport. Nativer
+Server-PUT, Rücklesen und Veröffentlichung folgen separat.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
