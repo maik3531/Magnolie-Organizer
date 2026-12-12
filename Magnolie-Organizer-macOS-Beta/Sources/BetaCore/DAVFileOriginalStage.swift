@@ -9,14 +9,22 @@ internal enum DAVFileOriginalStageError: Error, Equatable {
 internal struct DAVFileOriginalStageScope {
     let size: Int64
     fileprivate let identity: Data
+    fileprivate let version: Data
+    fileprivate let hasTag: Bool
 
     init(profile: String, grant: UUID, direction: DAVFileFolderDirection, original: DAVFileDownloadOriginal) throws {
         guard !profile.isEmpty, (direction == .photoDownload || direction == .videoDownload), original.size >= 0 else {
             throw DAVFileOriginalStageError.corrupt
         }
         size = original.size
-        identity = OpaqueUTF8Identity(parts: [profile, grant.uuidString, direction.rawValue, original.href.absoluteString,
-                                                String(original.size), original.strongETag ?? ""]).bytes
+        let fields = Self.versionFields(of: original, direction: direction)
+        version = OpaqueUTF8Identity(parts: fields).bytes
+        hasTag = original.strongETag != nil
+        identity = OpaqueUTF8Identity(parts: [profile, grant.uuidString] + fields).bytes
+    }
+
+    fileprivate static func versionFields(of original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection) -> [String] {
+        [direction.rawValue, original.href.absoluteString, String(original.size), original.strongETag ?? ""]
     }
 }
 
@@ -29,6 +37,18 @@ internal struct DAVFileOriginalPrefix: Equatable {
 /// the authenticated head advances. An unacknowledged block never extends it.
 internal final class DAVFileOriginalStage {
     static let blockBytes = 1024 * 1024
+    internal struct Continuation {
+        fileprivate let owner: UUID
+        fileprivate let head: Data
+        fileprivate let version: Data
+        let bytes: Int64
+        let hash: SHA256
+
+        func matches(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection) -> Bool {
+            version == OpaqueUTF8Identity(parts: DAVFileOriginalStageScope.versionFields(of: original, direction: direction)).bytes
+        }
+    }
+
     private struct Head: Codable {
         var format = 1
         var bytes: Int64 = 0
@@ -43,7 +63,8 @@ internal final class DAVFileOriginalStage {
     private let lockFD: Int32
     private let directoryIdentity: stat
     private let lockIdentity: stat
-    private let newWriter: Bool
+    private let owner = UUID()
+    private var writerEnabled: Bool
     private var head = Head()
     private var expected: Data?
     private var tail = Data()
@@ -57,7 +78,7 @@ internal final class DAVFileOriginalStage {
     init(profileDirectory: URL, id: UUID, scope: DAVFileOriginalStageScope, create: Bool,
          keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) throws {
         self.scope = scope
-        newWriter = create
+        writerEnabled = create
         // Foundation standardization can turn /private/var into the /var
         // symlink. Preserve the native path before the kernel checks it.
         let profilePath = profileDirectory.path
@@ -216,7 +237,7 @@ internal final class DAVFileOriginalStage {
     }
 
     func append(_ bytes: Data) throws {
-        guard newWriter, head.sha256 == nil else { throw DAVFileOriginalStageError.held }
+        guard writerEnabled, head.sha256 == nil else { throw DAVFileOriginalStageError.held }
         guard !bytes.isEmpty, bytes.count <= Self.blockBytes,
               Int64(bytes.count) <= scope.size - head.bytes - Int64(tail.count) else { throw DAVFileOriginalStageError.sizeMismatch }
         try checkLease()
@@ -235,7 +256,7 @@ internal final class DAVFileOriginalStage {
     }
 
     func complete(_ receipt: DAVFileOriginalRead, requireCurrent: () async throws -> Void) async throws {
-        guard newWriter, head.sha256 == nil else { throw DAVFileOriginalStageError.held }
+        guard writerEnabled, head.sha256 == nil else { throw DAVFileOriginalStageError.held }
         guard receipt.bytes == scope.size, Int64(tail.count) == scope.size - head.bytes else {
             throw DAVFileOriginalStageError.incomplete
         }
@@ -253,8 +274,28 @@ internal final class DAVFileOriginalStage {
     }
 
     func durablePrefix(requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPrefix {
-        let hash = try await digest(bytes: head.bytes, requireCurrent: requireCurrent)
-        return DAVFileOriginalPrefix(bytes: head.bytes, sha256: hash)
+        let bytes = head.bytes
+        let hash = try await digest(bytes: bytes, requireCurrent: requireCurrent)
+        return DAVFileOriginalPrefix(bytes: bytes, sha256: hash)
+    }
+
+    // The returned SHA state was formed from exactly the sealed prefix. It
+    // cannot by itself open a writer or authorize a network range.
+    func prepareContinuation(requireCurrent: () async throws -> Void) async throws -> Continuation {
+        guard !writerEnabled, scope.hasTag, head.sha256 == nil, head.bytes > 0, head.bytes < scope.size,
+              let expected else { throw DAVFileOriginalStageError.held }
+        let bytes = head.bytes
+        let hash = try await readHash(bytes: bytes, requireCurrent: requireCurrent)
+        guard self.expected == expected, !writerEnabled else { throw DAVFileOriginalStageError.held }
+        return Continuation(owner: owner, head: expected, version: scope.version, bytes: bytes, hash: hash)
+    }
+
+    func enableContinuation(_ proof: Continuation) throws {
+        try requireCurrentHead()
+        guard !writerEnabled, proof.owner == owner, proof.head == expected, proof.bytes == head.bytes else {
+            throw DAVFileOriginalStageError.held
+        }
+        writerEnabled = true
     }
 
     func verifiedOriginal(requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalRead {
@@ -265,6 +306,11 @@ internal final class DAVFileOriginalStage {
     }
 
     private func digest(bytes: Int64, requireCurrent: () async throws -> Void) async throws -> String {
+        let hash = try await readHash(bytes: bytes, requireCurrent: requireCurrent)
+        return Self.hex(hash.finalize())
+    }
+
+    private func readHash(bytes: Int64, requireCurrent: () async throws -> Void) async throws -> SHA256 {
         try requireCurrentHead()
         var hash = SHA256()
         var offset: Int64 = 0
@@ -283,7 +329,7 @@ internal final class DAVFileOriginalStage {
         }
         try await requireCurrent()
         try requireCurrentHead()
-        return Self.hex(hash.finalize())
+        return hash
     }
 
     private static func hex<D: Digest>(_ digest: D) -> String {

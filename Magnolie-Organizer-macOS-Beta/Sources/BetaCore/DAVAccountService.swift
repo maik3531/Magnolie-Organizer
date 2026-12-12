@@ -442,10 +442,7 @@ public actor DAVAccountService {
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalRead {
-        if let native = configurationStore as? DAVAccountFileStore,
-           OpaqueUTF8Identity(native.file.deletingLastPathComponent().path) != OpaqueUTF8Identity(profileDirectory.standardizedFileURL.path) {
-            throw DAVFileOriginalStageError.unsafeStorage
-        }
+        try requireFileDownloadProfile(profileDirectory)
         let profile = configurationStore.revisionNamespace
         return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
             bookSession: bookSession, folders: folders) { client, components, grant, requireCurrent in
@@ -465,6 +462,42 @@ public actor DAVAccountService {
             let completed = try openStage()
             try await completed.complete(receipt, requireCurrent: requireCurrent)
             return receipt
+        }
+    }
+
+    func continueFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalRead {
+        guard original.strongETag != nil else { throw DAVError.missingETag }
+        try requireFileDownloadProfile(profileDirectory)
+        let profile = configurationStore.revisionNamespace
+        return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+            bookSession: bookSession, folders: folders) { client, components, grant, requireCurrent in
+            let scope = try DAVFileOriginalStageScope(profile: profile, grant: grant, direction: direction, original: original)
+            let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+            let prefix = try await stage.prepareContinuation(requireCurrent: requireCurrent)
+            try await client.confirmFileDownloadVersion(original, under: components, direction: direction)
+            var admittedWriter = false
+            let receipt = try await client.readFileDownloadOriginal(original, under: components, direction: direction,
+                continuation: prefix, stream: stream, requireCurrent: requireCurrent) { data in
+                // This callback runs only after a fully admitted 206 response.
+                if !admittedWriter {
+                    try stage.enableContinuation(prefix)
+                    admittedWriter = true
+                }
+                try stage.append(data)
+            }
+            try await stage.complete(receipt, requireCurrent: requireCurrent)
+            return receipt
+        }
+    }
+
+    private func requireFileDownloadProfile(_ profileDirectory: URL) throws {
+        if let native = configurationStore as? DAVAccountFileStore,
+           OpaqueUTF8Identity(native.file.deletingLastPathComponent().path) != OpaqueUTF8Identity(profileDirectory.standardizedFileURL.path) {
+            throw DAVFileOriginalStageError.unsafeStorage
         }
     }
 

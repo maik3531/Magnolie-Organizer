@@ -103,11 +103,14 @@ vollständiges Ende mit der erwarteten Bytezahl liefert einen SHA-256-Nachweis.
 Ein privater Zwischenstand speichert vollständige Blöcke verschlüsselt und
 bestätigt den fertigen Abruf erst nach einem unabhängigen SHA-256-Rücklesen.
 Unbestätigte Blöcke zählen beim Wiederöffnen nicht als Fortschritt.
-[98 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48911557707/job/150427952552)
-sind bestanden, darunter echte Keychain- und Dateisystemtests mit
-abgewiesenem Profilalias, beschädigtem Block und fehlendem Schlüssel.
-Fortsetzung, Übertragung an tatsächlichen WebDAV-Servern und Veröffentlichung
-im gewählten Ordner bleiben offen.
+Ein nachgewiesenes Präfix wird erst nach frischem HEAD und passender
+HTTP-206-Teilantwort fortgeschrieben. Ein Voll-200, anderer ETag oder
+beschädigter Präfixblock gibt den Zwischenstand nicht zum Schreiben frei.
+[99 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48912862571/job/150432413880)
+sind bestanden, darunter Fortsetzung nach einem belegten 1-MiB-Präfix,
+unveränderter Präfixblock und vollständiger SHA-256 beim erneuten Rücklesen.
+Übertragung an tatsächlichen WebDAV-Servern und Veröffentlichung im gewählten
+Ordner bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
