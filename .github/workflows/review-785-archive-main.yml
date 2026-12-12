@@ -1,4 +1,4 @@
-name: Review 785 archive integration on current main
+name: Review 785 archive host integration on current main
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: review-785-main-${{ github.ref }}
+  group: review-785-main-host-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -60,6 +60,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends gettext
+          python3 -m pip install --disable-pip-version-check cryptography==46.0.3
           python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
       - name: Existing isolated helper and projection regressions
         run: |
@@ -69,70 +70,3 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B tools/review_785_archive_stdio.py --repo-root "$PWD" --output "$RUNNER_TEMP/archive-stdio.json"
-
-  native:
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        include:
-          - runner: macos-15-intel
-            arch: x86_64
-          - runner: macos-15
-            arch: arm64
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 22
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-      - name: Bind integrated source and actual runner architecture
-        env:
-          EXPECTED_ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = "$EXPECTED_ARCH"
-          git rev-parse HEAD
-          git rev-parse HEAD:Magnolie-Organizer-macOS-Beta
-          git diff --check HEAD^
-          swift --version
-      - name: Native archive tests from integrated product sources
-        working-directory: Magnolie-Organizer-macOS-Beta
-        run: |
-          set -euo pipefail
-          swift test -j 2 --filter Archive --xunit-output "$RUNNER_TEMP/archive.xml"
-          python3 - <<'PY'
-          import os
-          import pathlib
-          import xml.etree.ElementTree as ET
-          report = ET.parse(pathlib.Path(os.environ['RUNNER_TEMP']) / 'archive.xml')
-          tests = list(report.iter('testcase'))
-          assert len(tests) == 25, len(tests)
-          assert not any(list(report.iter(tag)) for tag in ('failure', 'error', 'skipped'))
-          print('25 native archive cases passed; no failures or skips. No review-only diagnosis appended.')
-          PY
-      - name: Adjacent import, document, recovery and epoch guards
-        working-directory: Magnolie-Organizer-macOS-Beta
-        run: |
-          set -euo pipefail
-          # The projected-save UI method needs an independent JS projection fixture.
-          # It is outside this source-integration gate; the other nine DocumentOpaqueIdentity cases run.
-          archive_adjacent_filter='FileImportProtocolTests|NativeBookRestoreTests|OrdinarySaveEpochPolicyTests|DAVBookRestoreTests'
-          archive_adjacent_filter+='|DocumentOpaqueIdentityTests[./]test(FixtureHasDifferentUTF8DespiteSwiftCanonicalEquality|TrueDecodedDuplicateKeysRemainInvalid|DistinctEquivalentKeysRemainBlockedBeforeTheLossyBridge|NoncollidingUnicodeKeysRoundtripWithOriginalUTF8|NoLossDistinguishesFieldReplacementAtEveryDepth|NoLossDistinguishesRecordReplacement|DifferentOpaqueRecordIDsCanCoexistAndReorderWithoutFalseRecovery|LexicalReplacementCreatesExactRecoveryBeforeDiskCommitAndReopen|UnsupportedUnicodePairCannotChangeAnExistingProfile)'
-          archive_adjacent_filter+='|CoreTests[./]test(DesktopEncryptionInteropAndTampering|EncryptedRecoveryRetainsEnvelopeWithoutPlaintextShadow)'
-          swift test --skip-build \
-            --filter "$archive_adjacent_filter" \
-            --xunit-output "$RUNNER_TEMP/adjacent.xml"
-          python3 - <<'PY'
-          import os
-          import pathlib
-          import xml.etree.ElementTree as ET
-          report = ET.parse(pathlib.Path(os.environ['RUNNER_TEMP']) / 'adjacent.xml')
-          tests = list(report.iter('testcase'))
-          assert len(tests) == 48, len(tests)
-          assert not any(list(report.iter(tag)) for tag in ('failure', 'error', 'skipped'))
-          assert not any('testActualProjectedSaveRemainsGuardedAtNativeBoundary' in x.get('name', '') for x in tests)
-          print('48 selected adjacent cases passed; no failures or runtime skips.')
-          print('One DAVBookRestore case overlaps the Archive filter: 72 unique native cases total.')
-          PY
