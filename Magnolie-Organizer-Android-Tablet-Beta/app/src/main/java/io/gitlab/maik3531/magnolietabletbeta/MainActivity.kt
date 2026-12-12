@@ -269,17 +269,20 @@ class MainActivity : Activity() {
                 dispatch(parseObject(raw))
             } catch (_: Exception) { respond("error", getString(R.string.failed)) }
         }
-        // Resize the actual WebView when the IME appears so the document can reflow.
+        // Observe the IME before the decor fits or consumes the insets for its content.
+        window.decorView.setOnApplyWindowInsetsListener { decor, insets ->
+            val visible = WindowInsetsCompat.toWindowInsetsCompat(insets, decor)
+                .isVisible(WindowInsetsCompat.Type.ime())
+            if (keyboardVisible != visible) {
+                keyboardVisible = visible
+                if (ready) web.evaluateJavascript("window.Tablet.setKeyboardVisible($visible)", null)
+            }
+            decor.onApplyWindowInsets(insets)
+        }
         // The padding belongs to the parent that measures the browser viewport.
         setContentView(FrameLayout(this).apply {
             setBackgroundColor(bookBackground)
             setOnApplyWindowInsetsListener { frame, insets ->
-                val visible = WindowInsetsCompat.toWindowInsetsCompat(insets, frame)
-                    .isVisible(WindowInsetsCompat.Type.ime())
-                if (keyboardVisible != visible) {
-                    keyboardVisible = visible
-                    if (ready) web.evaluateJavascript("window.Tablet.setKeyboardVisible($visible)", null)
-                }
                 if (Build.VERSION.SDK_INT >= 30) {
                     val handled = WindowInsets.Type.systemBars() or WindowInsets.Type.ime()
                     val occupied = insets.getInsets(handled)
@@ -295,6 +298,7 @@ class MainActivity : Activity() {
             }
             addView(web)
         })
+        window.decorView.requestApplyInsets()
         startupMark(StartupPhase.LOAD_URL)
         web.loadUrl(START)
         val app = applicationContext
