@@ -1,0 +1,36 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -41682,5 +41682,14 @@
+           job.command === "answer" && result.state === "already_ended" || job.command === "end" && result.state === "already_answered"))
+       throw new MagnolieMcp.ToolError("invalid_result", "Native call receipt did not match the operation");
++    // Native status snapshots can arrive out of order. Within the same
++    // actor, nonterminal phases and these three receipt flags only advance.
++    // Validate identity and shape above even for an older snapshot.
++    const phases = ["reserved", "dispatching", "awaiting_phone"];
++    const previous = job.native;
++    const beforePhase = phases.indexOf(previous?.phase), afterPhase = phases.indexOf(value.phase);
++    if (beforePhase >= 0 && afterPhase >= 0 &&
++        (afterPhase < beforePhase || ["dispatch_started", "receipt_persisted", "transport_dispatched"]
++          .some(flag => previous[flag] && !value[flag]))) return;
+     job.native = kopie(value); job.phase = value.phase; job.error = value.error_code;
+   }
+   function mcpTelefonAnrufWerkzeuge(owner) {
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40425,5 +40425,14 @@
+           job.command === "answer" && result.state === "already_ended" || job.command === "end" && result.state === "already_answered"))
+       throw new MagnolieMcp.ToolError("invalid_result", "Native call receipt did not match the operation");
++    // Native status snapshots can arrive out of order. Within the same
++    // actor, nonterminal phases and these three receipt flags only advance.
++    // Validate identity and shape above even for an older snapshot.
++    const phases = ["reserved", "dispatching", "awaiting_phone"];
++    const previous = job.native;
++    const beforePhase = phases.indexOf(previous?.phase), afterPhase = phases.indexOf(value.phase);
++    if (beforePhase >= 0 && afterPhase >= 0 &&
++        (afterPhase < beforePhase || ["dispatch_started", "receipt_persisted", "transport_dispatched"]
++          .some(flag => previous[flag] && !value[flag]))) return;
+     job.native = kopie(value); job.phase = value.phase; job.error = value.error_code;
+   }
+   function mcpTelefonAnrufWerkzeuge(owner) {

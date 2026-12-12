@@ -1,0 +1,60 @@
+name: Review 192 integrated nonterminal status ordering
+on:
+  push:
+    branches: [review/192-nonterminal-20261212]
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Source and original method probe
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:magnolie-organizer/web/anwendung.js)" = "320cbfd3c0e092135846cfe030646500ff7656d8"
+          test "$(git rev-parse HEAD:magnolie-organizer-windows/app/web/anwendung.js)" = "36ee980611ee390eab78729a1411d4aacc86bb32"
+          git diff --check 093b88e277cf4b21c7deb1b0c91df9ac64953083 HEAD
+          node patches/review-192-nonterminal-20261212/probe.cjs
+          git apply --check patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+      - name: Install existing test dependencies
+        working-directory: magnolie-organizer-windows
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Generate the reviewed timezone assets in both disposable web roots
+        run: |
+          set -euo pipefail
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output "$web"
+            echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -
+          done
+      - name: Exact negative cases with the already delivered terminal patch
+        run: |
+          set -euo pipefail
+          git apply --check patches/review-192-nonterminal-20261212/prior-terminal-for-ci.patch
+          git apply patches/review-192-nonterminal-20261212/prior-terminal-for-ci.patch
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            for scenario in phase_reorder prepare_reorder transport_reorder; do
+              rc=0
+              MAGNOLIE_WEB="$PWD/$web" MAGNOLIE_CALL_RACE_CASE="$scenario" node magnolie-organizer-windows/tests/mcp-phone-call-actors.js >/tmp/192-progress-red.log 2>&1 || rc=$?
+              cat /tmp/192-progress-red.log
+              test "$rc" = 1
+              grep -F "MCP NONTERMINAL REGRESSION: $scenario" /tmp/192-progress-red.log
+              echo "192 NONTERMINAL EXACT RED $web $scenario"
+            done
+          done
+      - name: Apply new patch and run combined regression
+        run: |
+          set -euo pipefail
+          git apply --check patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+          git apply patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+          git diff --check
+          node magnolie-organizer-windows/tests/mcp-phone-call-actors.js
+          git apply -R --check patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+          git apply -R patches/review-192-nonterminal-20261212/192-call-nonterminal.patch
+          git apply -R --check patches/review-192-nonterminal-20261212/prior-terminal-for-ci.patch
+          git apply -R patches/review-192-nonterminal-20261212/prior-terminal-for-ci.patch
+          git diff --exit-code

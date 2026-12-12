@@ -1,0 +1,507 @@
+{
+  "basis": "093b88e277cf4b21c7deb1b0c91df9ac64953083",
+  "native": {
+    "linux": "988cdc4024b4bdc464f2789480a5c4d4f2c39984",
+    "windows": "c1722487bc138fdd00309657e267c95db494681e"
+  },
+  "validator": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+  "mode": "Extracted exact product Call actor block with real validator; status calls and controlled transport doubles; no DOM/native",
+  "cases": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "320cbfd3c0e092135846cfe030646500ff7656d8",
+      "results": [
+        {
+          "mode": "original",
+          "name": "phase_reorder",
+          "pass": false,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": false,
+          "expectedTransport": true,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "prepare_reorder",
+          "pass": false,
+          "expectedPhase": "dispatching",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": false,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "transport_reorder",
+          "pass": false,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "phase_forward",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "original",
+          "name": "prepare_forward",
+          "pass": true,
+          "expectedPhase": "dispatching",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "transport_forward",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "original",
+          "name": "equal_repeat",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "original",
+          "name": "terminal_report",
+          "pass": true,
+          "expectedPhase": "reported",
+          "actualPhase": "reported",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "original",
+          "name": "native_failure",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": false,
+          "actualReceipt": false,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "foreign_old_receipt",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "malformed_old_receipt",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "phase_reorder",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "prepare_reorder",
+          "pass": true,
+          "expectedPhase": "dispatching",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "transport_reorder",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "phase_forward",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "prepare_forward",
+          "pass": true,
+          "expectedPhase": "dispatching",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "transport_forward",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "equal_repeat",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "terminal_report",
+          "pass": true,
+          "expectedPhase": "reported",
+          "actualPhase": "reported",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "native_failure",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": false,
+          "actualReceipt": false,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "foreign_old_receipt",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "malformed_old_receipt",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "36ee980611ee390eab78729a1411d4aacc86bb32",
+      "results": [
+        {
+          "mode": "original",
+          "name": "phase_reorder",
+          "pass": false,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": false,
+          "expectedTransport": true,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "prepare_reorder",
+          "pass": false,
+          "expectedPhase": "dispatching",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": false,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "transport_reorder",
+          "pass": false,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "phase_forward",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "original",
+          "name": "prepare_forward",
+          "pass": true,
+          "expectedPhase": "dispatching",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "transport_forward",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "original",
+          "name": "equal_repeat",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "original",
+          "name": "terminal_report",
+          "pass": true,
+          "expectedPhase": "reported",
+          "actualPhase": "reported",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "original",
+          "name": "native_failure",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": false,
+          "actualReceipt": false,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "foreign_old_receipt",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "original",
+          "name": "malformed_old_receipt",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "phase_reorder",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "prepare_reorder",
+          "pass": true,
+          "expectedPhase": "dispatching",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "transport_reorder",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "phase_forward",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "prepare_forward",
+          "pass": true,
+          "expectedPhase": "dispatching",
+          "actualPhase": "dispatching",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "transport_forward",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "equal_repeat",
+          "pass": true,
+          "expectedPhase": "awaiting_phone",
+          "actualPhase": "awaiting_phone",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "terminal_report",
+          "pass": true,
+          "expectedPhase": "reported",
+          "actualPhase": "reported",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": true,
+          "actualTransport": true
+        },
+        {
+          "mode": "candidate",
+          "name": "native_failure",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": false,
+          "actualReceipt": false,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "foreign_old_receipt",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        },
+        {
+          "mode": "candidate",
+          "name": "malformed_old_receipt",
+          "pass": true,
+          "expectedPhase": "failed",
+          "actualPhase": "failed",
+          "expectedReceipt": true,
+          "actualReceipt": true,
+          "expectedTransport": false,
+          "actualTransport": false
+        }
+      ]
+    }
+  ]
+}
