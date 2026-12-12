@@ -89,6 +89,28 @@ internal enum DAVGenericFileUploadPublication: Equatable, Sendable {
     case matched
 }
 
+internal struct DAVAcknowledgedFileUpload: Codable, Equatable {
+    let stageID: UUID
+    let finalURL: String
+    let strongETag: String
+    let bytes: Int64
+    let sha256: String
+
+    fileprivate init(stageID: UUID, final: URL, strongETag: String, original: DAVFileOriginalRead) {
+        self.stageID = stageID
+        self.finalURL = final.absoluteString
+        self.strongETag = strongETag
+        self.bytes = original.bytes
+        self.sha256 = original.sha256
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.stageID == rhs.stageID && lhs.bytes == rhs.bytes && lhs.sha256 == rhs.sha256
+            && OpaqueUTF8Identity(lhs.finalURL) == OpaqueUTF8Identity(rhs.finalURL)
+            && OpaqueUTF8Identity(lhs.strongETag) == OpaqueUTF8Identity(rhs.strongETag)
+    }
+}
+
 internal typealias DAVOriginalUploadBody = (_ write: (Data) async throws -> Void) async throws -> Void
 
 internal protocol DAVGenericFileUploadTransport {
@@ -167,6 +189,7 @@ internal final class DAVFileOriginalStage {
     }
 
     private let scope: DAVFileOriginalStageScope
+    private let id: UUID
     private let folder: URL
     private let key: DAVSyncJournalKey
     private let domain: Data
@@ -189,6 +212,7 @@ internal final class DAVFileOriginalStage {
     init(profileDirectory: URL, id: UUID, scope: DAVFileOriginalStageScope, create: Bool,
          keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) throws {
         self.scope = scope
+        self.id = id
         writerEnabled = create
         // Foundation standardization can turn /private/var into the /var
         // symlink. Preserve the native path before the kernel checks it.
@@ -593,7 +617,8 @@ internal final class DAVFileOriginalStage {
         verifySourceAndStage: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> String,
         requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void,
         move: (DAVGenericFileUploadIntent, String) async throws -> String?,
-        inspectFinal: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> DAVGenericFileUploadObservation
+        inspectFinal: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> DAVGenericFileUploadObservation,
+        recordAcknowledged: (DAVAcknowledgedFileUpload) throws -> Void
     ) async throws -> DAVGenericFileUploadPublication {
         guard scope.purpose == .upload, let saved = head.genericUpload, saved.started == true,
               saved.publicationBlocked != true else { throw DAVFileOriginalStageError.held }
@@ -641,7 +666,9 @@ internal final class DAVFileOriginalStage {
         // Equality alone cannot distinguish a lost MOVE from a preexisting
         // original. A later ETag cannot replace a missing MOVE response ETag.
         if let tag = head.genericUpload?.publication?.ack?.tag {
-            return tag == Self.tagDigest(finalTag) ? .published(acknowledgedStrongETag: finalTag) : .matched
+            guard tag == Self.tagDigest(finalTag) else { return .matched }
+            try recordAcknowledged(.init(stageID: id, final: intent.final, strongETag: finalTag, original: receipt))
+            return .published(acknowledgedStrongETag: finalTag)
         }
         return acknowledgedHere ? .published(acknowledgedStrongETag: nil) : .matched
     }

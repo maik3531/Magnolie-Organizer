@@ -660,7 +660,7 @@ public final class DAVClient {
         return DAVFileOriginalRead(bytes: bytes, sha256: digest)
     }
 
-    private static func strongFileTag(_ tag: String?) -> String? {
+    static func strongFileTag(_ tag: String?) -> String? {
         guard let tag else { return nil }
         let bytes = tag.utf8
         guard bytes.count >= 2, bytes.first == 34, bytes.last == 34,
