@@ -1,0 +1,64 @@
+diff --git a/magnolie-organizer/pruefungen/test_media_backup_maintenance.py b/magnolie-organizer/pruefungen/test_media_backup_maintenance.py
+--- a/magnolie-organizer/pruefungen/test_media_backup_maintenance.py
++++ b/magnolie-organizer/pruefungen/test_media_backup_maintenance.py
+@@ -128,3 +128,60 @@
+         obj=reader._record('objects',versions[0].object_key)
+         assert obj['trial'] and obj['codec']=='raw' and not obj['raw_retired']
+         assert (fixture[4]/'Backup'/obj['raw_name']).read_bytes()==raw
++
++
++def test_maintenance_failed_trial_consumes_budget_across_real_catalogs(vault,monkeypatch,tmp_path):
++    """Two genuine protected catalogs; inject only the candidate write failure."""
++    import os
++    from magnolie_media_backups import NativeMediaBackupLocations,NativeMediaBackupRecoveryUi
++    from magnolie_file_acceptance import NativeAcceptedDestination
++
++    fixture,records,versions,raw,now,directory=prepared(vault,monkeypatch)
++    store=vault[1];record=records[0];protection=fixture[3]._authority.protection
++    alternate=tmp_path/'historical-parent';alternate.mkdir(mode=0o700)
++    parent=NativeAcceptedDestination.capture(alternate)
++    with NativeMediaBackupLocations(directory,'8'*64,lambda:True) as locations:
++        locations.choose(locations.issue_action(),locations.read(),record.destination,parent)
++        with NativeMediaBackups(record.destination,protection,lambda:True,
++                create=True,storage_parent=parent) as reader:
++            historical=reader.save_from_mappings(store,record.association,record.protected_record_sha256)
++        locations.choose(locations.issue_action(),locations.read(),record.destination,None)
++        scope=locations._store._scope
++
++    now[0]+=31*DAY_MS
++    sources=NativeMediaBackupRecoveryUi(directory,lambda:True).sources()
++    assert sources[0]['scope']==sources[1]['scope']==scope
++    assert sources[0]['path']==str(fixture[4]/'Backup')
++    assert sources[1]['path']==str(alternate/'Backup')
++    originals={p:next(p.glob('object-*.raw')) for p in (fixture[4]/'Backup',alternate/'Backup')}
++    assert all(p.read_bytes()==raw for p in originals.values())
++    original=backups_module.compress_candidate;calls=[]
++    def inject(source,target,*args,**kwargs):
++        calls.append(os.fstat(source).st_ino)
++        if len(calls)==1:
++            os.write(target,b'partial candidate');os.fsync(target)
++            raise OSError('injected candidate write failure')
++        return original(source,target,*args,**kwargs)
++    monkeypatch.setattr(backups_module,'compress_candidate',inject)
++    maintenance=NativeMediaBackupMaintenance(directory)
++    first=maintenance.run_once(idle())
++    assert first==dict(checked=1,attempted=1,compressed=0,held=1), f'392 budget: {first}'
++    assert len(calls)==1 and all(p.read_bytes()==raw for p in originals.values())
++    for storage,version,name in ((record.destination,versions[0],'default-before'),
++                                 (parent,historical,'alternate-before')):
++        with NativeMediaBackups(record.destination,protection,lambda:True,storage_parent=storage) as reader:
++            fd=os.open(tmp_path/name,os.O_RDWR|os.O_CREAT|os.O_EXCL,0o600)
++            try:
++                reader.restore(version,fd);assert os.pread(fd,len(raw),0)==raw
++            finally:os.close(fd)
++
++    second=maintenance.run_once(idle())
++    assert second==dict(checked=1,attempted=1,compressed=1,held=0)
++    assert len(calls)==2 and calls[1]!=calls[0]
++    assert originals[fixture[4]/'Backup'].read_bytes()==raw
++    with NativeMediaBackups(record.destination,protection,lambda:True,storage_parent=parent) as reader:
++        assert reader._record('objects',historical.object_key)['codec']=='xz'
++        fd=os.open(tmp_path/'alternate-after',os.O_RDWR|os.O_CREAT|os.O_EXCL,0o600)
++        try:
++            reader.restore(historical,fd);assert os.pread(fd,len(raw),0)==raw
++        finally:os.close(fd)

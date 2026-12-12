@@ -1,0 +1,62 @@
+name: Review 392 Linux maintenance budget
+on:
+  push:
+    branches: [review/392-linux-budget-integration-20261212]
+permissions:
+  contents: read
+jobs:
+  budget:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Pin source and verify patches
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "be2c57a46c7dd53634399aef894be934e1c552e8"
+          test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_media_backups.py)" = "6a3da7993efb6395eee7e8d5c9ea5016702f4810"
+          test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_media_backup_maintenance.py)" = "537ba7877c26da91f70d74f3af567bde2d6f5fb7"
+          echo '2fe18fdf7466ae3acca18f37384e7c8c4fec9e45dabc4f4627dd5e9d16a58547  patches/review-392-linux-budget-20261212/392-maintenance-budget.patch' | sha256sum -c
+          git apply --check patches/review-392-linux-budget-20261212/392-maintenance-regression.patch
+          git apply patches/review-392-linux-budget-20261212/392-maintenance-regression.patch
+      - name: Prepare disposable Linux test environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-pytest python3-cryptography python3-gi python3-dbus python3-pil gir1.2-gdkpixbuf-2.0 gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+          test ! -e /tmp/opencode
+          mkdir -m 700 /tmp/opencode
+      - name: Reproduce exact budget failure before fix
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          set -euo pipefail
+          set +e
+          /usr/bin/python3 -m pytest -q magnolie-organizer/pruefungen/test_media_backup_maintenance.py -k failed_trial_consumes_budget_across_real_catalogs > /tmp/392-red.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/392-red.log
+          test "$rc" = 1
+          grep -F "392 budget:" /tmp/392-red.log
+          grep -F "'attempted': 2" /tmp/392-red.log
+          grep -F "1 failed" /tmp/392-red.log
+      - name: Apply unchanged product patch and run real catalog regressions
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          set -euo pipefail
+          git apply --check patches/review-392-linux-budget-20261212/392-maintenance-budget.patch
+          git apply patches/review-392-linux-budget-20261212/392-maintenance-budget.patch
+          git diff --check
+          /usr/bin/python3 -m pytest -q -ra magnolie-organizer/pruefungen/test_media_backup_maintenance.py magnolie-organizer/pruefungen/test_media_backups.py magnolie-organizer/pruefungen/test_media_retention_policy.py
+      - name: Verify reversible patches
+        run: |
+          set -euo pipefail
+          git apply -R --check patches/review-392-linux-budget-20261212/392-maintenance-budget.patch
+          git apply -R patches/review-392-linux-budget-20261212/392-maintenance-budget.patch
+          git apply -R --check patches/review-392-linux-budget-20261212/392-maintenance-regression.patch
+          git apply -R patches/review-392-linux-budget-20261212/392-maintenance-regression.patch
+          git diff --exit-code
