@@ -160,6 +160,13 @@ HEAD belegtes Ziel blieb bei HTTP 412 unverändert. Ohne ETag im MOVE-ACK
 entstehen keine Rechte zum späteren Ersetzen oder Löschen. Alle 112
 Intel-XCTest-Fälle sind bestanden. Die installierte Abnahme bleibt offen.
 
+Die [dauerhafte Upload-Reservierung](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48933321213/job/150500613140)
+ordnet einem freigegebenen Dateinamen einen verschlüsselten Zwischenstand zu.
+Beim Wiederöffnen bleibt dessen Kennung erhalten. Fehlt der Zwischenstand
+oder wurde die Quelle geändert, bleibt der Vorgang ohne Serverzugriff
+zurückgestellt. Ein anderer Dateiname bleibt unabhängig. Der native
+Schlüsselbundtest und die übrigen 111 Intel-XCTest-Fälle sind bestanden.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben

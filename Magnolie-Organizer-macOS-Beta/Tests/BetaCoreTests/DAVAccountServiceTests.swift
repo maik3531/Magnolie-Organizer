@@ -1059,6 +1059,74 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(requests, 2, "Only the original folder grants used WebDAV")
     }
 
+    func testNativeUploadNameReusesExactReservationAndHoldsMissingOrChangedStage() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let namesService = "test.names." + UUID().uuidString
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let transport = AccountScriptTransport([accountXML(collection)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let source = try localFolderFixture()
+        let first = source.appendingPathComponent("one.jpg")
+        let data = Data("original upload bytes".utf8)
+        try AtomicStore.write(data, to: first)
+        try AtomicStore.write(data, to: source.appendingPathComponent("two.jpg"))
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+        let profile = try localFolderFixture()
+        func candidates() async throws -> [DAVFileUploadOriginal] {
+            try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+                bookSession: ticket, folders: folders)
+        }
+        func capture(_ original: DAVFileUploadOriginal) async throws -> DAVFileNamedUploadStage {
+            try await service.stageNamedFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys)
+        }
+        let originals = try await candidates()
+        XCTAssertEqual(originals.map(\.name), ["one.jpg", "two.jpg"])
+        let original = try XCTUnwrap(originals.first)
+        let staged = try await capture(original)
+        XCTAssertEqual(staged.receipt, DAVFileOriginalRead(bytes: Int64(data.count), sha256: Self.originalDigest(data)))
+        let reopened = try await capture(original)
+        XCTAssertEqual(reopened, staged)
+
+        let distinct = try await capture(XCTUnwrap(originals.last))
+        XCTAssertNotEqual(distinct.id, staged.id)
+        XCTAssertEqual(distinct.receipt, staged.receipt)
+        let path = profile.appendingPathComponent("DAVUploadOriginal-\(staged.id.uuidString)")
+        let moved = profile.appendingPathComponent("held-stage")
+        try FileManager.default.moveItem(at: path, to: moved)
+        do {
+            _ = try await capture(original)
+            XCTFail("Missing reserved stage was recreated")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .unsafeStorage) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: path.path))
+        try FileManager.default.moveItem(at: moved, to: path)
+        try AtomicStore.write(Data(repeating: 0x53, count: data.count), to: first)
+        let changed = try await candidates()
+        do {
+            _ = try await capture(XCTUnwrap(changed.first))
+            XCTFail("Changed local contents discarded the reserved name")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: profile.path)),
+                       Set(["DAVUploadOriginal-\(staged.id.uuidString)", "DAVUploadOriginal-\(distinct.id.uuidString)"]))
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 1)
+    }
+
     func testNativeUploadStageReopensVerifiedBytesOnlyUnderItsOwnScope() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)

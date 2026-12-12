@@ -599,6 +599,29 @@ public actor DAVAccountService {
         }
     }
 
+    func stageNamedFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileNamedUploadStage {
+        try requireFileTransferProfile(profileDirectory)
+        let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                                                bookSession: bookSession, folders: folders)
+        let reserved = try names.reserve(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+                                         selection: selection, original: original)
+        let receipt: DAVFileOriginalRead
+        if reserved.newlyReserved {
+            receipt = try await stageFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: reserved.id, keys: keys)
+        } else {
+            receipt = try await verifyStagedFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: reserved.id, keys: keys)
+        }
+        return DAVFileNamedUploadStage(id: reserved.id, receipt: receipt)
+    }
+
     func prepareGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID,
