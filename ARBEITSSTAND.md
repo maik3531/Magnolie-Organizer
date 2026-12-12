@@ -36,6 +36,8 @@ Das Buchsymbol rechts unten wechselt zwischen Normal- und Kompaktansicht;
 seine Sichtbarkeit lässt sich unter „Allgemein“ für das Tablet einstellen.
 Im Hochformat zeigt das Buch eine Seite unter den beschrifteten Reitern.
 Die andere Seite ist durch seitliches Wischen oder eine Pfeiltaste erreichbar.
+Ein Tipp auf einen Kontakt, eine Notiz oder eine Aufgabe öffnet deren
+rechte Seite. Beim Zurückblättern bleibt der Eintrag ausgewählt.
 Bei geringer Höhe rollen die Monate im Jahresplaner, statt sich zu überlagern.
 Der Umschalter und das Blättern im Hochformat wurden in fünf Fenstergrößen
 mit Host-WebKit geprüft. Die ergänzende native Abnahme steht aus.

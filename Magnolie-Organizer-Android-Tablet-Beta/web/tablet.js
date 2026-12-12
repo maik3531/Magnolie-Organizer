@@ -1112,7 +1112,9 @@
           !['ArrowLeft','ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       pages.focus({preventScroll:true});
-      pages.scrollBy({left: event.key === 'ArrowRight' ? pages.clientWidth : -pages.clientWidth, behavior:'instant'});
+      const rtl = document.documentElement.dir === 'rtl';
+      const next = (event.key === 'ArrowRight') !== rtl;
+      pages.scrollTo({left: next ? (rtl ? -pages.clientWidth : pages.clientWidth) : 0, behavior:'instant'});
     });
     let activeTab;
     const keepActiveTabVisible = () => {
