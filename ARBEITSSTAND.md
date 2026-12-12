@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## macOS – Gespeicherte Nextcloud-Uploadfreigaben im Dateidurchlauf (#973)
+
+Der native Durchlauf nutzt für Nextcloud die im aktiven Buch gespeicherten
+Foto- und Video-Uploadfreigaben. Ein belegter Konflikt hält das betroffene
+Original zurück; andere freigegebene Originale laufen weiter. Bei der
+Wiederöffnung bestätigter Originale wird nur rückgelesen.
+
+[138 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48966319286/job/150606790177)
+sind grün. Getrennte Prüfungen für Nextcloud und generisches WebDAV decken
+Konflikte neben einer zulässigen Übertragung ab. Gleichheitsabgleich
+bereits belegter Nextcloud-Namen, echte TLS-Server und installierte
+Abnahme bleiben offen.
+
 ## macOS – Neue Nextcloud-Originalnamen abschließend prüfen (#973)
 
 Nach bestätigter Zusammenfügung und einer erneuten Prüfung des lokalen
