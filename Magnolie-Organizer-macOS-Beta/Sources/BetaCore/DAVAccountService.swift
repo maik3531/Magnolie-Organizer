@@ -186,6 +186,7 @@ public actor DAVAccountService {
     private let leaseClock: () -> TimeInterval
     private let readClock: DAVReadClock?
     private var activeReads: [UUID: UUID] = [:]
+    private var activeFileDeletions = Set<UUID>()
     private var leaseGeneration: UInt64 = 0
     private var discoveryGeneration: UInt64 = 0
     private struct ActiveLease {
@@ -691,6 +692,7 @@ public actor DAVAccountService {
                 return stageTag
             }, requireAvailable: { intent in
                 if let predecessor = selected.predecessor {
+                    try DAVClient.requireTaggedFileUploadETag(predecessor.strongETag)
                     try await client.verifyGenericFileUploadPredecessor(predecessor, for: intent, stream: stream, requireCurrent: requireCurrent)
                 } else {
                     try await requireAvailable(intent)
@@ -709,6 +711,60 @@ public actor DAVAccountService {
                 if forReplacement { try names.promoteAcknowledgedReplacement(proof, matching: reserved) }
             })
         }
+    }
+
+    func deletePublishedGenericFileUploadOriginal(named name: String, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileUploadNameStore.DeletionPhase {
+        try requireFileTransferProfile(profileDirectory)
+        guard direction.isUpload else { throw DAVError.resourceScopeRejected }
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+            folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, account, folder) = try fileFolderContext(authority, folders: folders)
+        guard configuration.kontoArt == .genericDAV, folder.applyDeletions else { throw DAVError.resourceScopeRejected }
+        let selection = DAVFileUploadSelection(folder: folder.local, grantID: folder.grantID, authority: authority, remote: folder.remote)
+        let profile = configurationStore.revisionNamespace
+        func currentDeletion() throws -> DAVFileUploadNameStore.Deletion {
+            let (_, _, current) = try fileFolderContext(authority, folders: folders)
+            guard current.applyDeletions, current.grantID == folder.grantID else { throw DAVError.resourceScopeRejected }
+            return try names.deletion(profile: profile, directory: profileDirectory, selection: selection, name: name)
+        }
+        let deletion = try currentDeletion()
+        let proof = deletion.proof
+        guard let witness = proof.localOriginal else { throw DAVFileOriginalStageError.held }
+        guard activeFileDeletions.insert(proof.stageID).inserted else { throw DAVFileOriginalStageError.busy }
+        defer { activeFileDeletions.remove(proof.stageID) }
+        func requireCurrent() throws {
+            try Task.checkCancellation()
+            guard try currentDeletion().proof == proof else { throw DAVFileOriginalStageError.held }
+        }
+        let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
+                                    accountType: configuration.kontoArt, transport: transport)
+        // Only the canonical final member selected by the native grant is used.
+        let intent = try client.genericFileUploadIntent(name: name, under: folder.remote, direction: direction, id: proof.stageID)
+        guard OpaqueUTF8Identity(intent.final.absoluteString) == OpaqueUTF8Identity(proof.finalURL) else { throw DAVError.resourceScopeRejected }
+        if deletion.phase == nil {
+            try await selection.requireOriginalMissing(witness, requireCurrent: requireCurrent)
+            try await client.verifyGenericFileUploadPredecessor(proof, for: intent, stream: stream, requireCurrent: requireCurrent)
+            try requireCurrent()
+            let begin = try names.beginDeletion(deletion)
+            if begin.newlyStarted {
+                try await selection.requireOriginalMissing(witness, requireCurrent: requireCurrent)
+                let active = try currentDeletion()
+                guard active.proof == proof, active.phase == .attempting else { throw DAVFileOriginalStageError.held }
+                try await client.deleteGenericFileUploadOriginal(proof, for: intent)
+                try requireCurrent()
+                _ = try names.acknowledgeDeletion(begin.operation)
+            }
+        }
+        try requireCurrent()
+        try await client.requireAvailableGenericFileUploadName(intent)
+        try requireCurrent()
+        let observed = try names.observeDeletionAbsence(try currentDeletion())
+        guard let phase = observed.phase else { throw DAVSyncJournalError.invalidTransition }
+        return phase
     }
 
     private func withGenericFileUploadStage<Result>(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
@@ -777,6 +833,7 @@ public actor DAVAccountService {
         let remote: [String]
         let grantID: UUID
         let local: DAVFileLocalFolder
+        let applyDeletions: Bool
     }
 
     private func withFileDownloadFolder<Result>(_ direction: DAVFileFolderDirection, expectedRevision: String,
@@ -808,7 +865,7 @@ public actor DAVAccountService {
         }
         guard status.folderAvailable else { throw DAVFileFolderError.directoryChanged }
         try validateFileFolderSelection(expectedRevision: authority.accountRevision, bookSession: authority.bookSession)
-        return (configuration, account, FileFolder(remote: components, grantID: grant, local: local))
+        return (configuration, account, FileFolder(remote: components, grantID: grant, local: local, applyDeletions: status.applyDeletions))
     }
 
     public func chooseAndSaveFileFolder(_ components: [String], direction: DAVFileFolderDirection,

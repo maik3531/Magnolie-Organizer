@@ -441,6 +441,9 @@ public final class DAVClient {
     }
 
     func requireGenericFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws {
+        // A tag which cannot be represented in a tagged DAV If list cannot
+        // authorize a later replacement, even if ordinary HEAD accepts it.
+        try Self.requireTaggedFileUploadETag(previous.strongETag)
         _ = try await genericFileUploadPredecessorHead(previous, for: intent)
     }
 
@@ -468,10 +471,14 @@ public final class DAVClient {
     private func genericFileUploadPredecessorTag(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) throws -> String {
         guard accountType == .genericDAV, OpaqueUTF8Identity(previous.finalURL) == OpaqueUTF8Identity(intent.final.absoluteString),
               try sameOriginURL(intent.final.absoluteString) == intent.final else { throw DAVError.resourceScopeRejected }
-        // A tag which cannot be represented in a tagged DAV If list cannot
-        // authorize a later replacement, even if ordinary HEAD accepts it.
-        try Self.requireTaggedFileUploadETag(previous.strongETag)
-        return previous.strongETag
+        guard let tag = Self.strongFileTag(previous.strongETag) else { throw DAVError.missingETag }
+        return tag
+    }
+
+    func deleteGenericFileUploadOriginal(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws {
+        let tag = try genericFileUploadPredecessorTag(previous, for: intent)
+        _ = try await request("DELETE", url: intent.final, headers: ["If-Match": tag],
+                              limit: 0, expected: [204], allowRedirect: false)
     }
 
     static func requireTaggedFileUploadETag(_ tag: String) throws {
@@ -515,6 +522,7 @@ public final class DAVClient {
         if let predecessor {
             try Self.requireTaggedFileUploadETag(stageTag)
             let previousTag = try genericFileUploadPredecessorTag(predecessor, for: intent)
+            try Self.requireTaggedFileUploadETag(previousTag)
             headers["Overwrite"] = "T"
             headers["If"] = "<\(intent.stage.absoluteString)> ([\(stageTag)]) <\(intent.final.absoluteString)> ([\(previousTag)])"
             expected = 204

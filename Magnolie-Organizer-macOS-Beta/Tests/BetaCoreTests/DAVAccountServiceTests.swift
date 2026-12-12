@@ -1895,6 +1895,129 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(allRequests, 22)
     }
 
+    func testNativePublishedDAVDeletionDispatchesOnceAndSeparatesLostAcknowledgement() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let bytes = Data("uploaded original".utf8)
+        let tag = "\"published-ack\""
+        let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(bytes.count), "ETag": tag])
+        let missing = BoundedHTTPResponse(status: 404)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        for loseReply in [false, true] {
+            let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+            let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+            let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+            let namesService = "test.names." + UUID().uuidString
+            let names = DAVFileUploadNameStore(operations: operations, service: namesService)
+            let configuration = AccountMemoryConfiguration()
+            let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+            configuration.value = config
+            try credentials.write("fixture-secret", for: config.identity)
+            var replies = [accountXML(collection), missing, missing, found, missing, .init(status: 201, headers: ["ETag": tag]), found, found]
+            if !loseReply { replies.append(.init(status: 204)) }
+            replies.append(contentsOf: [missing, missing])
+            let transport = AccountScriptTransport(replies)
+            let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+            let profile = try localFolderFixture()
+            let source = try localFolderFixture()
+            let name = "photo.jpg"
+            let file = source.appendingPathComponent(name)
+            try AtomicStore.write(bytes, to: file)
+            try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+            let ticket = try service.captureBookSession()
+            let account = await service.status()
+            let revision = try XCTUnwrap(account.revision)
+            let picker = AccountFolderPicker(source)
+            let grant = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+            let initialEditor = try XCTUnwrap(grant?.revision)
+            let originals = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision, expectedFolderRevision: initialEditor,
+                bookSession: ticket, folders: folders)
+            let original = try XCTUnwrap(originals.first)
+            let staged = try await service.stageNamedFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: initialEditor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys)
+            let intent = try await service.prepareGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: initialEditor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys)
+            let head = profile.appendingPathComponent("DAVUploadOriginal-\(staged.id.uuidString)/head.enc")
+            let writer = UnansweredGenericDAVPut(intent: intent, original: bytes, head: head, preparedHead: try Data(contentsOf: head), didOpen: {})
+            do {
+                try await service.sendGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                    expectedFolderRevision: initialEditor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, writer: writer)
+                XCTFail("Unanswered PUT returned an acknowledgement")
+            } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+            _ = try await service.publishGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: initialEditor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                names: names, keys: keys, stream: ScriptedDAVOriginalStream(response: found, blocks: [bytes]))
+
+            func delete(editor: UUID, names: DAVFileUploadNameStore) async throws -> DAVFileUploadNameStore.DeletionPhase {
+                try await service.deletePublishedGenericFileUploadOriginal(named: name, direction: .photoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names,
+                    stream: ScriptedDAVOriginalStream(response: found, blocks: [bytes]) { request in
+                        XCTAssertEqual(request.url, intent.final)
+                        XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+                    })
+            }
+            do {
+                _ = try await delete(editor: initialEditor, names: names)
+                XCTFail("Default policy allowed a DELETE")
+            } catch { XCTAssertEqual(error as? DAVError, .resourceScopeRejected) }
+            let consent = try await service.setFileFolderApplyDeletions(true, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: initialEditor, bookSession: ticket, folders: folders)
+            let editor = try XCTUnwrap(consent.revision)
+            do {
+                _ = try await delete(editor: editor, names: names)
+                XCTFail("A local original that still exists allowed a DELETE")
+            } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+            let beforeDelete = await transport.requestCount()
+            XCTAssertEqual(beforeDelete, 7)
+            try FileManager.default.removeItem(at: file)
+
+            let namespace = configuration.revisionNamespace
+            let authority = DAVFileFolderAuthority(direction: .photoUpload, accountRevision: revision, folderRevision: editor, bookSession: ticket)
+            let selection = DAVFileUploadSelection(folder: try XCTUnwrap(consent.localFolder), grantID: try XCTUnwrap(consent.grantID),
+                authority: authority, remote: ["Photos"])
+            await transport.beforeReply(9) {
+                let request = await transport.lastRequest()
+                let saved = DAVFileUploadNameStore(operations: operations, service: namesService)
+                XCTAssertEqual(try saved.deletion(profile: namespace, directory: profile, selection: selection, name: name).phase, .attempting)
+                XCTAssertEqual(request?.method, "DELETE")
+                XCTAssertEqual(request?.url, intent.final)
+                XCTAssertEqual(request?.headers["If-Match"], tag)
+                do {
+                    _ = try await service.deletePublishedGenericFileUploadOriginal(named: name, direction: .photoUpload, expectedRevision: revision,
+                        expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: saved)
+                    XCTFail("Recovery joined a still-active DELETE")
+                } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .busy) }
+                if loseReply { throw DAVError.timeout }
+                await transport.beforeReply(10) {
+                    let request = await transport.lastRequest()
+                    XCTAssertEqual(request?.method, "HEAD")
+                    XCTAssertEqual(request?.url, intent.final)
+                    let stored = DAVFileUploadNameStore(operations: operations, service: namesService)
+                    XCTAssertEqual(try stored.deletion(profile: namespace, directory: profile, selection: selection, name: name).phase, .acknowledged)
+                }
+            }
+            if loseReply {
+                do {
+                    _ = try await delete(editor: editor, names: names)
+                    XCTFail("An unanswered DELETE became acknowledged")
+                } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+                XCTAssertEqual(try names.deletion(profile: namespace, directory: profile, selection: selection, name: name).phase, .attempting)
+                let recovered = try await delete(editor: editor, names: DAVFileUploadNameStore(operations: operations, service: namesService))
+                XCTAssertEqual(recovered, .absentWithoutAcknowledgement)
+            } else {
+                let confirmed = try await delete(editor: editor, names: names)
+                XCTAssertEqual(confirmed, .confirmed)
+            }
+            let repeated = try await delete(editor: editor, names: names)
+            XCTAssertEqual(repeated, loseReply ? .absentWithoutAcknowledgement : .confirmed)
+            let last = await transport.lastRequest()
+            XCTAssertEqual(last?.method, "HEAD")
+            XCTAssertEqual(last?.url, intent.final)
+            let total = await transport.requestCount()
+            XCTAssertEqual(total, 11)
+        }
+    }
+
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)

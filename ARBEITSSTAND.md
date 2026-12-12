@@ -224,8 +224,16 @@ Das [Löschjournal im nativen Schlüsselbund](https://github.com/maik3531/Magnol
 reserviert einen Versuch exklusiv gegenüber einem ausstehenden Update.
 Eine Wiederöffnung erlaubt keinen zweiten Versuch. Eine bestätigte
 Antwort mit anschließender Abwesenheit und eine unbekannte Antwort mit
-beobachteter Abwesenheit bleiben getrennt. Alle 115 Intel-XCTest-Fälle
-sind bestanden; die Anbindung des HTTP-DELETE folgt separat.
+beobachteter Abwesenheit bleiben getrennt.
+
+Der [bedingte DELETE im nativen Intel-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48942924133/job/150531935347)
+prüft Freigabe, vollständige lokale Abwesenheit und den aktuellen
+Voll-SHA-Beleg, bevor es genau einen DELETE mit `If-Match` sendet. Der
+Testtransport bestätigte `204` und den getrennten `HEAD 404`. Bei verlorener
+Antwort wurde nur der Endname geprüft und keine Löschung als quittiert
+gewertet. Alle 116 Intel-XCTest-Fälle sind bestanden. Ein echter Serverlauf,
+die erneute Anlage, die Bedienoberfläche und die installierte Abnahme
+bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
