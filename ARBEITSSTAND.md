@@ -89,6 +89,15 @@ Auswahltest verhindert ein Widerruf während der Serverprüfung einen weiteren
 Dialogaufruf. Der sichtbare Dialog im installierten Paket und die
 Originaltransfers bleiben offen.
 
+Mit einer aktuellen Downloadfreigabe kann der Quellstand die unmittelbaren
+Foto- oder Videodateien im gewählten Serverordner auflisten. Buch, Konto,
+Freigabe und lokaler Ordner werden rund um die Antwort geprüft. Mehrdeutige
+oder fremde Pfade werden abgewiesen. Fehlende Einträge erteilen keine
+Löschrechte; schwache oder fehlende ETags reichen für eine Fortsetzung nicht.
+[89 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48906482371/job/150410587561)
+sind bestanden, darunter Größenangaben über 4 GiB für beide Providerpfade.
+Die Liste enthält Metadaten; ein Originaltransfer wurde damit noch nicht geprüft.
+
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
 Das Ein- und Ausschalten der Webcam-Verfügbarkeit hält auf derselben
