@@ -202,18 +202,26 @@ internal sealed partial class NextcloudDavClient
     private static async Task<bool> IsFreeUploadEndNameAsync(Uri final, NextcloudMailboxContext context,
         HttpClient transport, DavGenericUploadJournal journal, CancellationToken cancellationToken)
     {
+        var status = await ReadUploadHeadAsync(final, context, transport, () => journal.ReadMoveStatus(), cancellationToken).ConfigureAwait(false);
+        if (status == HttpStatusCode.NotFound) return true;
+        if (status != HttpStatusCode.OK) throw new InvalidDataException("dav_original_upload_final_not_free");
+        journal.RecordOccupiedEndName(final, HttpMethod.Head, status);
+        return false;
+    }
+
+    private static async Task<HttpStatusCode> ReadUploadHeadAsync(Uri resource, NextcloudMailboxContext context,
+        HttpClient transport, Action requireCurrent, CancellationToken cancellationToken)
+    {
         using var inactivity = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        using var head = Request(HttpMethod.Head, final, context);
-        _ = journal.ReadMoveStatus();
+        using var head = Request(HttpMethod.Head, resource, context);
+        requireCurrent();
         inactivity.CancelAfter(UploadInactivity);
         using var response = await transport.SendAsync(head, HttpCompletionOption.ResponseHeadersRead, inactivity.Token)
             .ConfigureAwait(false);
         RequireExactUploadResponse(response, head);
         inactivity.Token.ThrowIfCancellationRequested();
-        if (response.StatusCode == HttpStatusCode.NotFound) return true;
-        if (response.StatusCode != HttpStatusCode.OK) throw new InvalidDataException("dav_original_upload_final_not_free");
-        journal.RecordOccupiedEndName(final, head.Method, response.StatusCode);
-        return false;
+        requireCurrent();
+        return response.StatusCode;
     }
 
     private static async Task PutGenericOriginalAsync(DavFileFolderStore folders, DavFileUploadIntent intent,

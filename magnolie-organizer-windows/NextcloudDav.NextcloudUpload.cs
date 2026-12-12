@@ -17,6 +17,8 @@ internal sealed partial class NextcloudDavClient
         string privateRoot, ISecretProtector protector, CancellationToken cancellationToken)
     {
         using var journal = OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, cancellationToken);
+        if (journal.ReadAssembly() is not null)
+            throw new InvalidDataException("dav_nextcloud_upload_assembly_already_started");
         var collectionPhase = journal.ReadCollection();
         if (collectionPhase == DavNextcloudCollectionPhase.Started)
             throw new InvalidDataException("dav_nextcloud_upload_collection_unconfirmed");
@@ -72,6 +74,142 @@ internal sealed partial class NextcloudDavClient
         }
         source.Require();
         return parts.PartCount;
+    }
+
+    internal async Task<DavNextcloudAssemblyStatus> AssembleNextcloudUploadAsync(DavFileFolderStore folders, DavFileUploadIntent intent,
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken)
+    {
+        using var journal = OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, cancellationToken);
+        if (journal.ReadCollection() != DavNextcloudCollectionPhase.Created)
+            throw new InvalidDataException("dav_nextcloud_upload_collection_unconfirmed");
+        var parts = intent.Nextcloud ?? throw new InvalidDataException("dav_original_upload_scope_changed");
+        var original = intent.Original;
+        var context = settingsStore!.Context(mailbox: false, expectedRevision: original.AccountRevision);
+        using var streaming = CreateStreamingTransport();
+        var transport = streaming ?? http;
+        var assembly = journal.ReadAssembly();
+        if (assembly is null)
+        {
+            await MoveNextcloudAssemblyAsync(folders, intent, parts, context, transport, journal, cancellationToken).ConfigureAwait(false);
+            assembly = journal.ReadAssembly();
+        }
+        var observed = await ReadUploadResourceAsync(intent.Stage, original.Source.Size, assembly?.ReadbackETag ?? assembly?.AckETag,
+            context, transport, () => journal.ReadAssembly(), cancellationToken).ConfigureAwait(false);
+        return journal.RecordAssemblyReadback(intent.Stage, observed.Method, observed.Status, observed.Bytes, observed.Sha256, observed.StrongETag);
+    }
+
+    internal async Task<DavNextcloudPublicationStatus> PublishNextcloudOriginalAsync(DavFileFolderStore folders, DavFileUploadIntent intent,
+        string privateRoot, ISecretProtector protector, CancellationToken cancellationToken)
+    {
+        using var journal = OpenNextcloudUploadJournal(folders, intent, privateRoot, protector, cancellationToken);
+        if (journal.ReadAssembly() is not { Phase: DavNextcloudAssemblyPhase.Verified, ReadbackETag: { } stageTag })
+            throw new InvalidDataException("dav_nextcloud_upload_stage_without_strong_readback");
+
+        var original = intent.Original;
+        var context = settingsStore!.Context(mailbox: false, expectedRevision: original.AccountRevision);
+        using var streaming = CreateStreamingTransport();
+        var transport = streaming ?? http;
+        var publication = journal.ReadPublication();
+        if (publication is null)
+        {
+            await MoveNextcloudStageAsync(folders, intent, context, transport, journal, stageTag, cancellationToken).ConfigureAwait(false);
+            publication = journal.ReadPublication();
+        }
+        if (publication?.Phase == DavNextcloudPublicationPhase.Conflict) return publication;
+        var expectedTag = publication?.Phase == DavNextcloudPublicationPhase.Verified ? publication.AckETag : null;
+        var observed = await ReadUploadResourceAsync(original.Href, original.Source.Size, expectedTag, context, transport,
+            () => journal.ReadPublication(), cancellationToken).ConfigureAwait(false);
+        return journal.RecordPublicationReadback(original.Href, observed.Method, observed.Status, observed.Bytes,
+            observed.Sha256, observed.StrongETag);
+    }
+
+    private static async Task MoveNextcloudStageAsync(DavFileFolderStore folders, DavFileUploadIntent intent, NextcloudMailboxContext context,
+        HttpClient transport, DavNextcloudUploadJournal journal, string stageTag, CancellationToken cancellationToken)
+    {
+        var original = intent.Original;
+        var grant = RequireFileGrant(folders, original.AccountRevision, original.Direction, original.GrantRevision, cancellationToken);
+        using var directory = grant.Local.OpenCurrent(original.Direction);
+        void RequireCurrent()
+        {
+            _ = journal.ReadPublication();
+            if (directory.CurrentDirectoryWitness() != (grant.Local.Identity, grant.Local.CreationFileTime))
+                throw new InvalidDataException("dav_original_upload_source_changed");
+        }
+        using var source = directory.OpenDavUploadSource(original.Name, RequireCurrent);
+        if (source.ObserveCollection() != original.Source || HashNativeUploadSource(source) != original.Sha256)
+            throw new InvalidDataException("dav_original_upload_source_changed");
+
+        var status = await ReadUploadHeadAsync(original.Href, context, transport, source.Require, cancellationToken).ConfigureAwait(false);
+        if (status == HttpStatusCode.OK)
+        {
+            journal.RecordPublicationAdmission(intent.Stage, original.Href, stageTag, HttpMethod.Head, status);
+            return;
+        }
+        if (status != HttpStatusCode.NotFound) throw new InvalidDataException("dav_original_upload_final_not_free");
+        var stage = await ReadUploadResourceAsync(intent.Stage, original.Source.Size, stageTag, context, transport,
+            source.Require, cancellationToken).ConfigureAwait(false);
+        if (stage.Sha256 != original.Sha256) throw new InvalidDataException("dav_nextcloud_upload_stage_changed");
+
+        using var move = Request(UploadMove, intent.Stage, context);
+        move.Headers.Add("Destination", original.Href.AbsoluteUri);
+        move.Headers.Add("Overwrite", "F");
+        move.Headers.IfMatch.Add(RequireStrongTag(stageTag));
+        source.Require();
+        journal.RecordPublicationAdmission(intent.Stage, original.Href, stageTag, HttpMethod.Head, status);
+        source.Require();
+        using var inactivity = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        inactivity.CancelAfter(UploadInactivity);
+        using var response = await transport.SendAsync(move, HttpCompletionOption.ResponseHeadersRead, inactivity.Token)
+            .ConfigureAwait(false);
+        RequireExactUploadResponse(response, move);
+        inactivity.Token.ThrowIfCancellationRequested();
+        source.Require();
+        journal.RecordPublicationResponse(intent.Stage, original.Href, move.Method, response.StatusCode,
+            response.StatusCode == HttpStatusCode.Created ? StrongUploadTag(response) : null);
+    }
+
+    private static async Task MoveNextcloudAssemblyAsync(DavFileFolderStore folders, DavFileUploadIntent intent, DavNextcloudUploadParts parts,
+        NextcloudMailboxContext context, HttpClient transport, DavNextcloudUploadJournal journal, CancellationToken cancellationToken)
+    {
+        var original = intent.Original;
+        var grant = RequireFileGrant(folders, original.AccountRevision, original.Direction, original.GrantRevision, cancellationToken);
+        using var directory = grant.Local.OpenCurrent(original.Direction);
+        void RequireCurrent()
+        {
+            _ = journal.ReadAssembly();
+            if (directory.CurrentDirectoryWitness() != (grant.Local.Identity, grant.Local.CreationFileTime))
+                throw new InvalidDataException("dav_original_upload_source_changed");
+        }
+        using var source = directory.OpenDavUploadSource(original.Name, RequireCurrent);
+        if (source.ObserveCollection() != original.Source || HashNativeUploadSource(source) != original.Sha256)
+            throw new InvalidDataException("dav_original_upload_source_changed");
+        var observed = await ObserveNextcloudUploadPartsAsync(intent, parts, null, context, transport, source.Require, cancellationToken)
+            .ConfigureAwait(false);
+        if (observed is null || observed.Count != parts.PartCount)
+            throw new InvalidDataException("dav_nextcloud_upload_assembly_parts_missing");
+        foreach (var (number, current) in observed)
+        {
+            if (journal.ReadPart(number) is not { Phase: DavNextcloudPartPhase.Verified } saved ||
+                saved.ReadbackETag != current.StrongETag)
+                throw new InvalidDataException("dav_nextcloud_upload_assembly_part_changed");
+        }
+
+        if (await ReadUploadHeadAsync(intent.Stage, context, transport, source.Require, cancellationToken).ConfigureAwait(false)
+            != HttpStatusCode.NotFound)
+            throw new InvalidDataException("dav_nextcloud_upload_stage_not_free");
+        using var inactivity = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using var move = NextcloudUploadRequest(UploadMove, parts.AssemblySource, context, intent);
+        move.Headers.Add("Overwrite", "F");
+        source.Require();
+        journal.RecordAssemblyStarted(parts.AssemblySource, intent.Stage);
+        source.Require();
+        inactivity.CancelAfter(UploadInactivity);
+        using var response = await transport.SendAsync(move, HttpCompletionOption.ResponseHeadersRead, inactivity.Token)
+            .ConfigureAwait(false);
+        RequireExactUploadResponse(response, move);
+        inactivity.Token.ThrowIfCancellationRequested();
+        source.Require();
+        journal.RecordAssemblyCreated(parts.AssemblySource, intent.Stage, move.Method, response.StatusCode, StrongUploadTag(response));
     }
 
     private static async Task CreateNextcloudUploadCollectionAsync(DavFileUploadIntent intent, DavNextcloudUploadParts parts,

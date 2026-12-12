@@ -1163,8 +1163,13 @@ internal static class NextcloudDavTests
             var received = new Dictionary<int, byte[]>();
             var puts = new List<int>();
             var mkcolCount = 0;
+            var assemblyMoves = 0;
+            var finalMoves = 0;
+            var finalReads = 0;
             var fail = true;
             DavFileUploadIntent? active = null;
+            const string assemblyTag = "\"nextcloud-stage\"";
+            const string finalTag = "\"nextcloud-final\"";
             XNamespace dav = "DAV:";
             string Tag(int part) => $"\"part-{part}\"";
             XElement Row(Uri uri, int? number) => new(dav + "response", new XElement(dav + "href", uri.AbsolutePath),
@@ -1178,6 +1183,48 @@ internal static class NextcloudDavTests
                 var intent = active ?? throw new InvalidOperationException("No expected upload.");
                 var parts = intent.Nextcloud!;
                 var resource = request.RequestUri!;
+                if (resource == intent.Original.Href)
+                {
+                    if (request.Method == HttpMethod.Head)
+                        return new HttpResponseMessage(finalMoves == 0 ? HttpStatusCode.NotFound : HttpStatusCode.OK) { RequestMessage = request };
+                    TestAssert.That(request.Method == HttpMethod.Get && finalMoves == 1, "The final GET did not follow one MOVE.");
+                    finalReads++;
+                    var readback = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes), RequestMessage = request };
+                    readback.Headers.ETag = new(finalTag);
+                    return readback;
+                }
+                if (resource == intent.Stage)
+                {
+                    if (request.Method.Method == "MOVE")
+                    {
+                        TestAssert.That(finalMoves == 0 && assemblyMoves == 1 &&
+                            request.Headers.GetValues("Destination").Single() == intent.Original.Href.AbsoluteUri &&
+                            request.Headers.GetValues("Overwrite").Single() == "F" && request.Headers.IfMatch.Single().Tag == assemblyTag,
+                            "The final MOVE lacked conditional admission or used the wrong name.");
+                        finalMoves++;
+                        var finalMove = new HttpResponseMessage(HttpStatusCode.Created) { RequestMessage = request };
+                        finalMove.Headers.ETag = new(finalTag);
+                        return finalMove;
+                    }
+                    if (request.Method == HttpMethod.Head)
+                        return new HttpResponseMessage(assemblyMoves == 0 ? HttpStatusCode.NotFound : HttpStatusCode.OK) { RequestMessage = request };
+                    TestAssert.That(request.Method == HttpMethod.Get && assemblyMoves == 1 && request.Headers.IfMatch.Single().Tag == assemblyTag,
+                        "Assembly did not use an independent validator-bound stage readback.");
+                    var readback = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes), RequestMessage = request };
+                    readback.Headers.ETag = new(assemblyTag);
+                    return readback;
+                }
+                if (resource == parts.AssemblySource)
+                {
+                    TestAssert.That(request.Method.Method == "MOVE" && request.Headers.GetValues("Overwrite").Single() == "F" &&
+                        request.Headers.GetValues("Destination").Single() == intent.Stage.AbsoluteUri &&
+                        request.Headers.GetValues("OC-Total-Length").Single() == bytes.Length.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        "Assembly targeted the wrong resource or could overwrite a stage.");
+                    assemblyMoves++;
+                    var assemblyMove = new HttpResponseMessage(HttpStatusCode.Created) { RequestMessage = request };
+                    assemblyMove.Headers.ETag = new(assemblyTag);
+                    return assemblyMove;
+                }
                 var collection = resource == parts.Collection;
                 var number = collection ? 0 : int.Parse(resource.Segments[^1], System.Globalization.CultureInfo.InvariantCulture);
                 TestAssert.That(request.Headers.Authorization?.Scheme == "Basic" &&
@@ -1236,6 +1283,17 @@ internal static class NextcloudDavTests
             TestAssert.That(resumed == intent && count == 2 && mkcolCount == 1 && puts.SequenceEqual([1, 2, 2]) &&
                 received.OrderBy(part => part.Key).SelectMany(part => part.Value).SequenceEqual(bytes),
                 "Nextcloud did not resume only the missing part or original readback differed.");
+            var assembled = await client.AssembleNextcloudUploadAsync(folders, resumed, privateRoot, protector, default);
+            TestAssert.That(assembled == new DavNextcloudAssemblyStatus(DavNextcloudAssemblyPhase.Verified, assemblyTag, assemblyTag) &&
+                assemblyMoves == 1, "The complete verified parts did not produce one independently read stage.");
+            TestAssert.That(await client.AssembleNextcloudUploadAsync(folders, resumed, privateRoot, protector, default) == assembled &&
+                assemblyMoves == 1, "Reopening an assembled stage attempted a second MOVE.");
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Transfer(resumed), "A spent assembly allowed more part PUTs.");
+            var published = await client.PublishNextcloudOriginalAsync(folders, resumed, privateRoot, protector, default);
+            TestAssert.That(published == new DavNextcloudPublicationStatus(DavNextcloudPublicationPhase.Verified, finalTag) &&
+                finalMoves == 1 && finalReads == 1, "A final MOVE alone conferred ownership, or full readback failed.");
+            TestAssert.That(await client.PublishNextcloudOriginalAsync(folders, resumed, privateRoot, protector, default) == published &&
+                finalMoves == 1 && finalReads == 2, "A completed final reopened the publication instead of checking it.");
         }
         finally { root.Delete(true); }
     }

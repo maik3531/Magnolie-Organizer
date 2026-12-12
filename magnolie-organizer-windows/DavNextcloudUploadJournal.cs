@@ -13,15 +13,23 @@ internal sealed record DavNextcloudUploadScope(string Account, string Grant, str
 
 internal enum DavNextcloudCollectionPhase { Ready, Started, Created }
 internal enum DavNextcloudPartPhase { Started, Acknowledged, Verified }
+internal enum DavNextcloudAssemblyPhase { Started, Acknowledged, Verified, Matched }
+internal enum DavNextcloudPublicationPhase { Occupied, Started, Acknowledged, Conflict, Matched, Verified }
 
 internal sealed record DavNextcloudPartStatus(DavNextcloudPartPhase Phase, string? SentSha256 = null, string? PutETag = null,
     string? ReadbackETag = null);
+
+internal sealed record DavNextcloudAssemblyStatus(DavNextcloudAssemblyPhase Phase, string? AckETag = null, string? ReadbackETag = null);
+
+internal sealed record DavNextcloudPublicationStatus(DavNextcloudPublicationPhase Phase, string? AckETag = null);
 
 internal sealed class DavNextcloudUploadJournal : IDisposable
 {
     private const int HeadLimit = 64 * 1024, PartLimit = 8 * 1024;
     private static readonly JsonSerializerOptions RecordFormat = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
-    private sealed record Head(int Format, DavNextcloudUploadScope Scope, DavNextcloudCollectionPhase Collection);
+    private sealed record Head(int Format, DavNextcloudUploadScope Scope, DavNextcloudCollectionPhase Collection,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DavNextcloudAssemblyStatus? Assembly = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DavNextcloudPublicationStatus? Publication = null);
     private sealed record PartReceipt(int Format, string Binding, int Number, long Offset, int Bytes, DavNextcloudPartStatus Status);
     private readonly object gate = new();
     private readonly string directory;
@@ -35,6 +43,8 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     private Head head;
     private bool held;
     private bool ownsCollectionRequest;
+    private bool ownsAssemblyRequest;
+    private bool ownsPublicationRequest;
     private int? livePart;
 
     internal DavNextcloudUploadJournal(string privateRoot, DavNextcloudUploadScope scope, ISecretProtector protector,
@@ -80,6 +90,21 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
                     throw InvalidJournal();
                 var expected = resolveSavedScope is null ? scope : resolveSavedScope(saved.Id);
                 if (saved != expected) throw InvalidJournal();
+                if (stored.Assembly is { } assembly &&
+                    (stored.Collection != DavNextcloudCollectionPhase.Created || !Enum.IsDefined(assembly.Phase) ||
+                     !IsOptionalStrongTag(assembly.AckETag) || !IsOptionalStrongTag(assembly.ReadbackETag) ||
+                     (assembly.AckETag is not null && assembly.Phase is not (DavNextcloudAssemblyPhase.Acknowledged or DavNextcloudAssemblyPhase.Verified)) ||
+                     (assembly.ReadbackETag is not null && assembly.Phase != DavNextcloudAssemblyPhase.Verified) ||
+                     (assembly.Phase == DavNextcloudAssemblyPhase.Verified && assembly.AckETag is not null &&
+                      assembly.AckETag != assembly.ReadbackETag)))
+                    throw InvalidJournal();
+                if (stored.Publication is { } publication &&
+                    (stored.Assembly is not { Phase: DavNextcloudAssemblyPhase.Verified, ReadbackETag: not null } ||
+                     !Enum.IsDefined(publication.Phase) || !IsOptionalStrongTag(publication.AckETag) ||
+                     (publication.Phase == DavNextcloudPublicationPhase.Verified && publication.AckETag is null) ||
+                     (publication.AckETag is not null && publication.Phase is not
+                         (DavNextcloudPublicationPhase.Acknowledged or DavNextcloudPublicationPhase.Verified))))
+                    throw InvalidJournal();
                 head = stored;
             }
             plan = new(new Uri(head.Scope.Collection), new Uri(head.Scope.Assembly), head.Scope.Source.Size);
@@ -97,6 +122,16 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     internal Guid ReadAttemptId()
     {
         lock (gate) { RequireCurrent(); return head.Scope.Id; }
+    }
+
+    internal DavNextcloudAssemblyStatus? ReadAssembly()
+    {
+        lock (gate) { RequireCurrent(); return head.Assembly; }
+    }
+
+    internal DavNextcloudPublicationStatus? ReadPublication()
+    {
+        lock (gate) { RequireCurrent(); return head.Publication; }
     }
 
     internal void RecordCollectionStarted(Uri collection)
@@ -133,7 +168,7 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     {
         lock (gate)
         {
-            RequireParts();
+            RequireMutableParts();
             var part = plan.GetPart(number);
             if (livePart is not null || !ExactResource(resource, part.Href) ||
                 absenceMethod.Method != "PROPFIND" || absence != HttpStatusCode.NotFound)
@@ -151,7 +186,7 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     {
         lock (gate)
         {
-            RequireParts();
+            RequireMutableParts();
             var part = plan.GetPart(number);
             if (livePart != number || !ExactResource(resource, part.Href) || method != HttpMethod.Put ||
                 status != HttpStatusCode.Created || sentBytes != part.Bytes || !IsHex(sentSha256, 64) ||
@@ -167,7 +202,7 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     {
         lock (gate)
         {
-            RequireParts();
+            RequireMutableParts();
             var part = plan.GetPart(number);
             if (livePart == number || !ExactResource(resource, part.Href) || method.Method != "PROPFIND" ||
                 status != HttpStatusCode.MultiStatus || reportedBytes != part.Bytes || !IsStrongTag(strongETag) ||
@@ -175,6 +210,115 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
                 (receipt.PutETag is not null && receipt.PutETag != strongETag))
                 throw InvalidJournal();
             SetPart(number, part, receipt with { Phase = DavNextcloudPartPhase.Verified, ReadbackETag = strongETag });
+        }
+    }
+
+    internal void RecordAssemblyStarted(Uri source, Uri stage)
+    {
+        lock (gate)
+        {
+            RequireMutableParts();
+            if (livePart is not null || !ExactResource(source, plan.AssemblySource) || !ExactStage(stage))
+                throw InvalidJournal();
+            for (var number = 1; number <= plan.PartCount; number++)
+            {
+                if (ReadPart(number, plan.GetPart(number))?.Phase != DavNextcloudPartPhase.Verified)
+                    throw InvalidJournal();
+            }
+            SetAssembly(new(DavNextcloudAssemblyPhase.Started));
+            ownsAssemblyRequest = true;
+        }
+    }
+
+    internal void RecordAssemblyCreated(Uri source, Uri stage, HttpMethod method, HttpStatusCode status, string? strongETag)
+    {
+        lock (gate)
+        {
+            RequireCurrent();
+            if (!ownsAssemblyRequest || head.Assembly?.Phase != DavNextcloudAssemblyPhase.Started ||
+                !ExactResource(source, plan.AssemblySource) || !ExactStage(stage) ||
+                method.Method != "MOVE" || status != HttpStatusCode.Created || !IsOptionalStrongTag(strongETag))
+                throw InvalidJournal();
+            SetAssembly(new(DavNextcloudAssemblyPhase.Acknowledged, strongETag));
+            ownsAssemblyRequest = false;
+        }
+    }
+
+    internal DavNextcloudAssemblyStatus RecordAssemblyReadback(Uri stage, HttpMethod method, HttpStatusCode status,
+        long bytes, string sha256, string? strongETag)
+    {
+        lock (gate)
+        {
+            RequireCurrent();
+            if (ownsAssemblyRequest || head.Assembly is not { } prior || !ExactStage(stage) ||
+                method != HttpMethod.Get || status != HttpStatusCode.OK || bytes != head.Scope.Source.Size ||
+                sha256 != head.Scope.Sha256 || !IsOptionalStrongTag(strongETag) ||
+                (prior.AckETag is not null && prior.AckETag != strongETag) ||
+                (prior.ReadbackETag is not null && prior.ReadbackETag != strongETag))
+                throw InvalidJournal();
+            if (prior.Phase == DavNextcloudAssemblyPhase.Started)
+                SetAssembly(new(DavNextcloudAssemblyPhase.Matched));
+            else if (prior.Phase == DavNextcloudAssemblyPhase.Acknowledged)
+                SetAssembly(new(DavNextcloudAssemblyPhase.Verified, prior.AckETag, strongETag));
+            return head.Assembly!;
+        }
+    }
+
+    private bool ExactStage(Uri stage) => stage.IsAbsoluteUri && stage.AbsoluteUri == head.Scope.Stage;
+
+    internal void RecordPublicationAdmission(Uri stage, Uri final, string stageTag, HttpMethod method, HttpStatusCode status)
+    {
+        lock (gate)
+        {
+            RequireCurrent();
+            if (head.Publication is not null || head.Assembly is not { Phase: DavNextcloudAssemblyPhase.Verified, ReadbackETag: not null } assembly ||
+                assembly.ReadbackETag != stageTag || !ExactStage(stage) || !ExactResource(final, new Uri(head.Scope.Final)) ||
+                method != HttpMethod.Head || status is not (HttpStatusCode.OK or HttpStatusCode.NotFound))
+                throw InvalidJournal();
+            var start = status == HttpStatusCode.NotFound;
+            SetPublication(new(start ? DavNextcloudPublicationPhase.Started : DavNextcloudPublicationPhase.Occupied));
+            ownsPublicationRequest = start;
+        }
+    }
+
+    internal void RecordPublicationResponse(Uri stage, Uri final, HttpMethod method, HttpStatusCode status, string? ackTag)
+    {
+        lock (gate)
+        {
+            RequireCurrent();
+            if (!ownsPublicationRequest || head.Publication?.Phase != DavNextcloudPublicationPhase.Started ||
+                !ExactStage(stage) || !ExactResource(final, new Uri(head.Scope.Final)) ||
+                method.Method != "MOVE" || !IsOptionalStrongTag(ackTag) ||
+                (status != HttpStatusCode.Created && ackTag is not null))
+                throw InvalidJournal();
+            SetPublication(status == HttpStatusCode.Created
+                ? new(DavNextcloudPublicationPhase.Acknowledged, ackTag)
+                : new(DavNextcloudPublicationPhase.Conflict));
+            ownsPublicationRequest = false;
+        }
+    }
+
+    internal DavNextcloudPublicationStatus RecordPublicationReadback(Uri final, HttpMethod method, HttpStatusCode status,
+        long bytes, string sha256, string? tag)
+    {
+        lock (gate)
+        {
+            RequireCurrent();
+            if (ownsPublicationRequest || head.Publication is not { } prior || prior.Phase == DavNextcloudPublicationPhase.Conflict ||
+                !ExactResource(final, new Uri(head.Scope.Final)) || method != HttpMethod.Get || status != HttpStatusCode.OK ||
+                bytes != head.Scope.Source.Size || sha256 != head.Scope.Sha256 || !IsOptionalStrongTag(tag))
+                throw InvalidJournal();
+            if (prior.Phase == DavNextcloudPublicationPhase.Verified)
+            {
+                if (tag != prior.AckETag) throw InvalidJournal();
+                return prior;
+            }
+            if (prior.Phase == DavNextcloudPublicationPhase.Matched) return prior;
+            var result = prior.Phase == DavNextcloudPublicationPhase.Acknowledged && prior.AckETag is { } ack && ack == tag
+                ? new DavNextcloudPublicationStatus(DavNextcloudPublicationPhase.Verified, ack)
+                : new DavNextcloudPublicationStatus(DavNextcloudPublicationPhase.Matched);
+            SetPublication(result);
+            return result;
         }
     }
 
@@ -196,6 +340,20 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     private void SetCollection(DavNextcloudCollectionPhase phase)
     {
         var next = head with { Collection = phase };
+        Write(headPath, next, HeadLimit);
+        head = next;
+    }
+
+    private void SetAssembly(DavNextcloudAssemblyStatus status)
+    {
+        var next = head with { Assembly = status };
+        Write(headPath, next, HeadLimit);
+        head = next;
+    }
+
+    private void SetPublication(DavNextcloudPublicationStatus status)
+    {
+        var next = head with { Publication = status };
         Write(headPath, next, HeadLimit);
         head = next;
     }
@@ -269,6 +427,12 @@ internal sealed class DavNextcloudUploadJournal : IDisposable
     {
         RequireCurrent();
         if (head.Collection != DavNextcloudCollectionPhase.Created) throw InvalidJournal();
+    }
+
+    private void RequireMutableParts()
+    {
+        RequireParts();
+        if (head.Assembly is not null) throw InvalidJournal();
     }
 
     private static bool ExactResource(Uri value, Uri expected) => value.IsAbsoluteUri && value.AbsoluteUri == expected.AbsoluteUri;
