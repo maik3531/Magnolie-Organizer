@@ -601,14 +601,14 @@ public actor DAVAccountService {
 
     func stageNamedFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
-        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, forReplacement: Bool = false,
         names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVFileNamedUploadStage {
         try requireFileTransferProfile(profileDirectory)
         let selection = try fileUploadSelection(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
                                                 bookSession: bookSession, folders: folders)
         let reserved = try names.reservation(profile: configurationStore.revisionNamespace, directory: profileDirectory,
-                                             selection: selection, original: original, allowCreate: true)
+                                             selection: selection, original: original, allowCreate: true, forReplacement: forReplacement)
         let receipt: DAVFileOriginalRead
         if reserved.newlyReserved {
             receipt = try await stageFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,

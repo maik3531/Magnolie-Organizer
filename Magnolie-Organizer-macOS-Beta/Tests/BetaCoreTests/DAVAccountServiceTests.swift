@@ -1534,6 +1534,40 @@ final class DAVAccountServiceTests: XCTestCase {
             XCTAssertEqual(repeated, variant.actual == strong ? variant.expected : .matched)
             XCTAssertEqual(moves, 1)
             XCTAssertEqual(try reopenedNames.acknowledged(matching: restored), proof)
+
+            let sourceFile = source.appendingPathComponent(variant.name)
+            try AtomicStore.write(Data(repeating: 0x58, count: bytes.count), to: sourceFile)
+            func changedOriginal() async throws -> DAVFileUploadOriginal {
+                let updated = try await selection.originals(requireCurrent: {})
+                return try XCTUnwrap(updated.first { $0.name == variant.name })
+            }
+            let changed = try await changedOriginal()
+            if variant.actual == strong {
+                XCTAssertThrowsError(try names.reservation(profile: namespace, directory: profile, selection: selection, original: changed,
+                    allowCreate: false, forReplacement: true)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+                let pending = try names.reservation(profile: namespace, directory: profile, selection: selection, original: changed,
+                    allowCreate: true, forReplacement: true)
+                XCTAssertTrue(pending.newlyReserved)
+                XCTAssertNotEqual(pending.id, restored.id)
+                XCTAssertNil(try names.acknowledged(matching: pending))
+                let resumed = try namedReplacement(changed)
+                XCTAssertEqual(resumed.id, pending.id)
+                XCTAssertFalse(resumed.newlyReserved)
+                XCTAssertThrowsError(try names.reservation(profile: namespace, directory: profile, selection: selection, original: changed,
+                    allowCreate: true)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+
+                try AtomicStore.write(Data(repeating: 0x59, count: bytes.count), to: sourceFile)
+                let another = try await changedOriginal()
+                XCTAssertThrowsError(try namedReplacement(another)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+                XCTAssertEqual(try reopenedNames.acknowledged(matching: restored), proof)
+            } else {
+                XCTAssertThrowsError(try namedReplacement(changed)) { XCTAssertEqual($0 as? DAVFileOriginalStageError, .held) }
+            }
+
+            func namedReplacement(_ candidate: DAVFileUploadOriginal) throws -> DAVFileUploadNameStore.Reservation {
+                try reopenedNames.reservation(profile: namespace, directory: profile, selection: selection, original: candidate,
+                    allowCreate: true, forReplacement: true)
+            }
         }
     }
 
