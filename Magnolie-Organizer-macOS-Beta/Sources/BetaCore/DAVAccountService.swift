@@ -189,6 +189,7 @@ public actor DAVAccountService {
     private var activeReads: [UUID: UUID] = [:]
     private var activeFileDeletions = Set<UUID>()
     private var activeFilePass = false
+    private var activeFileCycle = false
     private var leaseGeneration: UInt64 = 0
     private var discoveryGeneration: UInt64 = 0
     private struct ActiveLease {
@@ -419,6 +420,26 @@ public actor DAVAccountService {
         var occupied = 0
         var held = 0
         var folderUnavailable = false
+    }
+
+    /// Host-only entry: a captured native book session and saved grants supply
+    /// all transfer authority; timer invocations carry no server paths or credentials.
+    public func syncFileFolders(bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore,
+                                profileDirectory: URL) async throws {
+        try Task.checkCancellation()
+        try bookAdmission.validate(bookSession, fileFolders: true)
+        try requireFileTransferProfile(profileDirectory)
+        guard !activeFileCycle else { throw DAVFileOriginalStageError.busy }
+        let current = try snapshot()
+        guard let configuration = current.configuration, try fileFolderAccount(current) != nil else { return }
+        activeFileCycle = true
+        defer { activeFileCycle = false }
+        _ = try await runFileDownloadPass(expectedRevision: current.revision, bookSession: bookSession,
+            folders: folders, profileDirectory: profileDirectory)
+        if configuration.kontoArt == .genericDAV {
+            _ = try await runFileUploadPass(expectedRevision: current.revision, bookSession: bookSession,
+                folders: folders, profileDirectory: profileDirectory)
+        }
     }
 
     func runFileDownloadPass(expectedRevision: String, bookSession: DAVBookSessionTicket,

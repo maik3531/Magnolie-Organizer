@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## macOS – Gespeicherte WebDAV-Dateiordner im laufenden Buch (#973)
+
+Die macOS-App nutzt gespeicherte Dateiordner-Freigaben des aktuellen Buchs
+für die unterstützten Original-Durchläufe. Der nächste automatische Versuch
+ist frühestens fünf monotone Minuten nach Ende des letzten Durchlaufs fällig.
+Bei Suspendierung, Restore oder Verlust des Buchkontexts endet die bisherige
+Zulassung. Eine verspätete Ordnerantwort kann dann keine Datei mehr anlegen.
+
+[131 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48963101623/job/150596628857)
+sind grün, einschließlich Suspendierung während einer laufenden Ordnerabfrage.
+Die installierte Zeitsteuerung und die Abnahme gegen echte Server bleiben offen.
+
 ## macOS – Native WebDAV-Dateifreigaben nach dem Buchstart (#1052)
 
 Nach normalem Öffnen oder Entsperren bestätigt die aktive Oberfläche die
