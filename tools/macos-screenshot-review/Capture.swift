@@ -198,7 +198,12 @@ final class CaptureHost: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         configuration.rect = web.bounds
         configuration.afterScreenUpdates = true
         configuration.snapshotWidth = NSNumber(value: fullscreen ? 1440 : 1200)
-        let image = try await web.takeSnapshot(with: configuration)
+        let image: NSImage = try await withCheckedThrowingContinuation { continuation in
+            web.takeSnapshot(with: configuration) { image, error in
+                if let image { continuation.resume(returning: image) }
+                else { continuation.resume(throwing: error ?? CaptureError("WebKit returned no image")) }
+            }
+        }
         guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff),
               let png = bitmap.representation(using: .png, properties: [:]),
               bitmap.pixelsWide >= 1000, bitmap.pixelsHigh >= 600, png.count >= 20_000 else {

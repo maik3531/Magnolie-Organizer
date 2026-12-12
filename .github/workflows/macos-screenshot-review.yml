@@ -18,10 +18,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
       - name: Materialize the checked macOS web interface
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$MACOS_INTERFACE_BASE"
           git diff --quiet "$MACOS_INTERFACE_BASE" HEAD -- Magnolie-Organizer-macOS-Beta magnolie-organizer port-adapters
           if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
           export PATH="$(brew --prefix gettext)/bin:$PATH"
