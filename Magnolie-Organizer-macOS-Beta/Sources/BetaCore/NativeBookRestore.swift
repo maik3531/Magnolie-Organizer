@@ -21,6 +21,35 @@ public enum NativeBookRestore {
         guard try store.restoreSnapshotBytes() == bytes else { throw BetaError("Encrypted profile changed during authentication.") }
         return AuthenticatedOrigin(plain: plain, encryption: encryption, ciphertext: bytes, owner: store)
     }
+    /// Proof for the initial presentation of an existing local book. It has no
+    /// restore epoch and can only open the native file-folder session.
+    public struct InitialFileBook {
+        public let presentationID: UUID
+        fileprivate let store: AtomicStore
+        fileprivate let bytes: Data
+        fileprivate init(store: AtomicStore, bytes: Data) {
+            presentationID = UUID()
+            self.store = store
+            self.bytes = bytes
+        }
+    }
+    @MainActor public static func prepareInitialFileBook(store: AtomicStore, loadedPlain: String,
+                                             authenticatedOrigin: AuthenticatedOrigin?) throws -> InitialFileBook {
+        _ = try Document.plain(loadedPlain)
+        guard let bytes = try store.restoreSnapshotBytes() else { throw DAVAccountLeaseError.bindingChanged }
+        if let origin = authenticatedOrigin {
+            guard origin.owner === store, origin.ciphertext == bytes,
+                  Data(origin.plain.utf8) == Data(loadedPlain.utf8) else { throw DAVAccountLeaseError.bindingChanged }
+        } else {
+            guard bytes == Data(loadedPlain.utf8) else { throw DAVAccountLeaseError.bindingChanged }
+        }
+        return InitialFileBook(store: store, bytes: bytes)
+    }
+    internal static func verifyInitialFileBook(_ book: InitialFileBook, presentationID: UUID, directory: URL) throws {
+        guard presentationID == book.presentationID,
+              OpaqueUTF8Identity(book.store.file.deletingLastPathComponent().path) == OpaqueUTF8Identity(directory.path),
+              try book.store.restoreSnapshotBytes() == book.bytes else { throw DAVAccountLeaseError.bindingChanged }
+    }
     public final class Prepared {
         public let operationID: String, plain: String, epoch: UUID
         public let encryption: Encryption?

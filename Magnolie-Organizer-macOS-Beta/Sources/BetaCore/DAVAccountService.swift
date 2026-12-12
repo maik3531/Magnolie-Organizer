@@ -177,6 +177,7 @@ public actor DAVAccountService {
     private let configurationStore: any DAVAccountConfigurationStore
     private let credentials: any DAVCredentialStore
     private let transport: any BoundedHTTPTransport
+    nonisolated private let fileBookDirectory: URL?
     private let revisionKey = SymmetricKey(size: .bits256)
     private var epoch: UInt64 = 0
     private var poisoned = false
@@ -208,12 +209,14 @@ public actor DAVAccountService {
                 transport: any BoundedHTTPTransport = URLSessionBoundedTransport(),
                 monotonicTime: (() -> TimeInterval)? = nil) {
         self.configurationStore = configuration; self.credentials = credentials; self.transport = transport
+        self.fileBookDirectory = (configuration as? DAVAccountFileStore)?.file.deletingLastPathComponent()
         if let monotonicTime { self.leaseClock = monotonicTime; self.readClock = nil }
         else { self.leaseClock = { DAVReadClock.system.now() }; self.readClock = .system }
     }
     internal init(configuration: any DAVAccountConfigurationStore, credentials: any DAVCredentialStore,
-                  transport: any BoundedHTTPTransport, readClock: DAVReadClock) {
+                   transport: any BoundedHTTPTransport, readClock: DAVReadClock) {
         self.configurationStore = configuration; self.credentials = credentials; self.transport = transport
+        self.fileBookDirectory = (configuration as? DAVAccountFileStore)?.file.deletingLastPathComponent()
         self.leaseClock = { readClock.now() }; self.readClock = readClock
     }
     deinit { for active in leases.values { active.gate?.revoke() } }
@@ -359,7 +362,7 @@ public actor DAVAccountService {
     private func prepareFileFolderSelection(_ components: [String], direction: DAVFileFolderDirection,
         expectedRevision: String, bookSession: DAVBookSessionTicket, validateEditor: () throws -> Void,
         select: @MainActor @Sendable () async throws -> URL?) async throws -> DAVFileFolderSelection? {
-        try bookAdmission.validate(bookSession)
+        try bookAdmission.validate(bookSession, fileFolders: true)
         try await verifyFileCollection(components, expectedRevision: expectedRevision)
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
         try validateEditor()
@@ -375,7 +378,7 @@ public actor DAVAccountService {
 
     private func validateFileFolderSelection(expectedRevision: String, bookSession: DAVBookSessionTicket) throws {
         try Task.checkCancellation()
-        try bookAdmission.validate(bookSession)
+        try bookAdmission.validate(bookSession, fileFolders: true)
         guard try snapshot().revision == expectedRevision else { throw DAVAccountError.conflict }
     }
 
@@ -387,7 +390,7 @@ public actor DAVAccountService {
 
     public func fileFolderStatus(_ direction: DAVFileFolderDirection, folders: DAVFileFolderGrantStore,
                                  bookSession: DAVBookSessionTicket) throws -> DAVFileFolderGrantStatus {
-        try bookAdmission.validate(bookSession)
+        try bookAdmission.validate(bookSession, fileFolders: true)
         let before = try snapshot()
         let status = try folders.status(namespace: configurationStore.revisionNamespace, direction: direction,
                                         account: fileFolderAccount(before))
@@ -397,7 +400,7 @@ public actor DAVAccountService {
 
     public func fileFolderStatuses(expectedRevision: String, bookSession: DAVBookSessionTicket,
                                    folders: DAVFileFolderGrantStore) throws -> [DAVFileFolderDirection: DAVFileFolderGrantStatus] {
-        try bookAdmission.validate(bookSession)
+        try bookAdmission.validate(bookSession, fileFolders: true)
         let before = try snapshot()
         guard before.revision == expectedRevision, let account = try fileFolderAccount(before) else { throw DAVAccountError.conflict }
         var result: [DAVFileFolderDirection: DAVFileFolderGrantStatus] = [:]
@@ -1103,7 +1106,7 @@ public actor DAVAccountService {
         throws -> (DAVAccountConfiguration, DAVFileFolderAccount, FileFolder) {
         let direction = authority.direction
         try Task.checkCancellation()
-        try bookAdmission.validate(authority.bookSession)
+        try bookAdmission.validate(authority.bookSession, fileFolders: true)
         let current = try snapshot()
         guard current.revision == authority.accountRevision, let configuration = current.configuration,
               let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
@@ -1130,7 +1133,7 @@ public actor DAVAccountService {
         let current = try snapshot()
         guard current.revision == selection.accountRevision,
               let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
-        let result = try bookAdmission.withCurrent(selection.bookSession) {
+        let result = try bookAdmission.withCurrent(selection.bookSession, fileFolders: true) {
             try folders.save(selection, namespace: namespace, account: account, expectedRevision: expectedFolderRevision)
         }
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
@@ -1142,7 +1145,7 @@ public actor DAVAccountService {
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
         let current = try snapshot()
         guard current.revision == expectedRevision, let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
-        let result = try bookAdmission.withCurrent(bookSession) {
+        let result = try bookAdmission.withCurrent(bookSession, fileFolders: true) {
             try folders.setApplyDeletions(enabled, namespace: configurationStore.revisionNamespace, direction: direction,
                                           account: account, expectedRevision: expectedFolderRevision)
         }
@@ -1153,7 +1156,7 @@ public actor DAVAccountService {
     public func revokeFileFolder(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
         bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileFolderGrantStatus {
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
-        let result = try bookAdmission.withCurrent(bookSession) {
+        let result = try bookAdmission.withCurrent(bookSession, fileFolders: true) {
             try folders.revoke(namespace: configurationStore.revisionNamespace, direction: direction, expectedRevision: expectedFolderRevision)
         }
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
@@ -1248,6 +1251,16 @@ public actor DAVAccountService {
     /// Must be called synchronously BEFORE native work is enqueued. Initially closed; account
     /// setup/status/discovery remain available without granting any integrated book admission.
     public nonisolated func captureBookSession() throws -> DAVBookSessionTicket { try bookAdmission.capture() }
+    public nonisolated func captureFileBookSession() throws -> DAVBookSessionTicket { try bookAdmission.capture(fileFolders: true) }
+
+    // AtomicStore is serialized by its native host on the main actor.
+    @MainActor public func completeInitialFileBook(_ book: NativeBookRestore.InitialFileBook, presentationID: UUID) throws {
+        try Task.checkCancellation()
+        guard let fileBookDirectory else { throw DAVAccountLeaseError.bindingChanged }
+        try NativeBookRestore.verifyInitialFileBook(book, presentationID: presentationID, directory: fileBookDirectory)
+        try Task.checkCancellation()
+        try bookAdmission.openInitialFileBook()
+    }
     /// Closes synchronously and revokes starts before any actor await. Caller then awaits the
     /// registry barrier before restore preparation/publication under its existing storage owner.
     public nonisolated func suspendBookAdmission() throws -> DAVBookTransitionTicket { try bookAdmission.suspend() }
