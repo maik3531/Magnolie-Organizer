@@ -9,6 +9,7 @@ on:
         type: boolean
         default: false
   push:
+    branches-ignore: [review/1101-windows-generic-stage-native]
     paths:
       - "magnolie-organizer-windows/**"
       - "magnolie-handbuch/**"
