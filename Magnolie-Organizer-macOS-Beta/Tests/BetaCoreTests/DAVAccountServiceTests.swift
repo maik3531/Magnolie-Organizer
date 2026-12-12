@@ -1188,7 +1188,7 @@ final class DAVAccountServiceTests: XCTestCase {
             .init(status: 200, headers: ["Content-Length": String(originalBytes.count), "ETag": "W/\(tag)"]),
             .init(status: 200, headers: ["Content-Length": "1", "ETag": tag]),
             currentStage, currentStage, currentStage, currentStage,
-            currentStage, .init(status: 404), .init(status: 201), currentStage])
+            currentStage, .init(status: 404), currentStage])
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
         let ticket = try service.captureBookSession()
