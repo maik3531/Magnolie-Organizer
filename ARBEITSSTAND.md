@@ -110,9 +110,13 @@ Die lesende Zielprüfung unterscheidet einen freien Namen, eine bytegleiche
 vorhandene Datei und ein belegtes Ziel. Ein Treffer erzeugt keine Rechte an
 der vorhandenen Datei. Symlinks und während der Prüfung ersetzte Dateien
 gelten nicht als Treffer.
-[101 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48914197549/job/150436935062)
-sind bestanden, darunter der Inode-Wechsel beim Lesen und die unveränderte
-vorhandene Datei nach positivem Voll-SHA-Vergleich.
+Für die Zielvorbereitung speichert der Quellstand zuerst einen geschützten
+Eintrag und legt dann eine private Datei exklusiv im freigegebenen Ordner
+an. Die vorbereitete Datei wird vollständig rückgelesen; der Endname
+bleibt frei. Nach einer Unterbrechung wird die Anlage nicht wiederholt.
+[103 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48915268709/job/150440580027)
+sind bestanden, darunter vollständiges privates Rücklesen und der
+gehaltene Zwischenstand nach Abbruch beim Anlegen.
 Übertragung an tatsächlichen WebDAV-Servern und Veröffentlichung im gewählten
 Ordner bleiben offen.
 
