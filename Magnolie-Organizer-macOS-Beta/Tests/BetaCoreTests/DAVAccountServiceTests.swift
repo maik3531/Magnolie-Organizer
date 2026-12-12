@@ -1026,6 +1026,14 @@ final class DAVAccountServiceTests: XCTestCase {
                 expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: lostDirectory.id, keys: keys)
             XCTFail("A missing but reserved stage opened a new target")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .unsafeStorage) }
+        do {
+            _ = try await service.stageFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: fresh.id,
+                keys: keys, stream: ScriptedDAVOriginalStream(response: exactHead, blocks: [whole]) { _ in
+                    XCTFail("An obsolete free lookup reached GET")
+                })
+            XCTFail("An obsolete free lookup recreated a reserved stage")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
         XCTAssertFalse(FileManager.default.fileExists(atPath: stage.path))
         let last = await transport.lastRequest()
         XCTAssertEqual(last?.method, "HEAD")

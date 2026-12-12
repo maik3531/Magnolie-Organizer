@@ -221,13 +221,7 @@ internal final class DAVFileOriginalStage {
                                keys: any DAVSyncJournalKeyStore) throws -> DAVFileDownloadStageLookup {
         guard scope.purpose == .download else { throw DAVFileOriginalStageError.held }
         let path = try checkedProfilePath(profileDirectory)
-        let name = OpaqueUTF8Identity(parts: ["Magnolie-DAV-download-stage-id-v1", path]).bytes + scope.identity
-        var bytes = Array(SHA256.hash(data: name).prefix(16))
-        // A custom UUID separates this stable address from existing v4 stage IDs.
-        bytes[6] = (bytes[6] & 0x0f) | 0x80
-        bytes[8] = (bytes[8] & 0x3f) | 0x80
-        let id = UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-                             bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
+        let id = downloadStageID(profilePath: path, scope: scope)
         let identity = stageIdentity(purpose: scope.purpose, profilePath: path, id: id)
         do {
             _ = try keys.load(namespace: hex(SHA256.hash(data: identity)), allowCreate: false)
@@ -237,6 +231,16 @@ internal final class DAVFileOriginalStage {
         } catch DAVSyncJournalError.missingKey {
             return DAVFileDownloadStageLookup(id: id, reserved: false)
         }
+    }
+
+    private static func downloadStageID(profilePath: String, scope: DAVFileOriginalStageScope) -> UUID {
+        let name = OpaqueUTF8Identity(parts: ["Magnolie-DAV-download-stage-id-v1", profilePath]).bytes + scope.identity
+        var bytes = Array(SHA256.hash(data: name).prefix(16))
+        // A custom UUID separates this stable address from existing v4 stage IDs.
+        bytes[6] = (bytes[6] & 0x0f) | 0x80
+        bytes[8] = (bytes[8] & 0x3f) | 0x80
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+                           bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
     }
 
     private static func stageIdentity(purpose: DAVFileOriginalStageScope.Purpose, profilePath: String, id: UUID) -> Data {
@@ -267,6 +271,22 @@ internal final class DAVFileOriginalStage {
         var profileInfo = stat()
         guard fstat(profileFD, &profileInfo) == 0, Self.privateDirectory(profileInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
 
+        let stageIdentity = Self.stageIdentity(purpose: scope.purpose, profilePath: profilePath, id: id)
+        let namespace = Self.hex(SHA256.hash(data: stageIdentity))
+        let stableDownload = scope.purpose == .download && id.uuid.6 >> 4 == 8
+        if stableDownload {
+            guard id == Self.downloadStageID(profilePath: profilePath, scope: scope) else { throw DAVFileOriginalStageError.held }
+        }
+        let reservedKey: DAVSyncJournalKey?
+        if stableDownload && create {
+            // A stale free lookup cannot reuse another writer's reservation.
+            // Keep the new key even if mkdir or the first head write fails.
+            let newKey = try keys.load(namespace: namespace, allowCreate: true)
+            guard newKey.newlyCreated else { throw DAVFileOriginalStageError.held }
+            reservedKey = newKey
+        } else {
+            reservedKey = nil
+        }
         let name = scope.purpose.directoryPrefix + id.uuidString
         folder = profileDirectory.appendingPathComponent(name, isDirectory: true)
         if create {
@@ -287,9 +307,7 @@ internal final class DAVFileOriginalStage {
         guard fstat(lease, &lockInfo) == 0, Self.privateFile(lockInfo) else { throw DAVFileOriginalStageError.unsafeStorage }
         guard flock(lease, LOCK_EX | LOCK_NB) == 0 else { throw DAVFileOriginalStageError.busy }
         guard !create || fsync(directory) == 0 else { throw DAVFileOriginalStageError.unsafeStorage }
-        let stageIdentity = Self.stageIdentity(purpose: scope.purpose, profilePath: profilePath, id: id)
-        let namespace = Self.hex(SHA256.hash(data: stageIdentity))
-        key = try keys.load(namespace: namespace, allowCreate: create)
+        key = try reservedKey ?? keys.load(namespace: namespace, allowCreate: create)
         domain = stageIdentity + key.id + Data(SHA256.hash(data: scope.identity))
         directoryFD = directory
         lockFD = lease
