@@ -79,6 +79,11 @@ internal struct DAVGenericFileUploadIntent: Equatable, Sendable {
     }
 }
 
+internal enum DAVGenericFileUploadObservation: Equatable, Sendable {
+    case missing
+    case verified(strongETag: String)
+}
+
 internal typealias DAVOriginalUploadBody = (_ write: (Data) async throws -> Void) async throws -> Void
 
 internal protocol DAVGenericFileUploadTransport {
@@ -540,6 +545,21 @@ internal final class DAVFileOriginalStage {
             held = true
             throw error
         }
+    }
+
+    func inspectStartedGenericUpload(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
+        inspect: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> DAVGenericFileUploadObservation
+    ) async throws -> DAVGenericFileUploadObservation {
+        guard scope.purpose == .upload, let saved = head.genericUpload, saved.started == true else {
+            throw DAVFileOriginalStageError.held
+        }
+        let intent = try makeIntent(saved.id)
+        guard intent.binding == saved.binding else { throw DAVFileOriginalStageError.held }
+        let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
+        let observation = try await inspect(intent, receipt)
+        try await requireCurrent()
+        try requireCurrentHead()
+        return observation
     }
 
     private func streamUploadBody(_ receipt: DAVFileOriginalRead, requireCurrent: () async throws -> Void,

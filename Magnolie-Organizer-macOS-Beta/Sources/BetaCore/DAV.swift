@@ -452,6 +452,25 @@ public final class DAVClient {
         return request
     }
 
+    func inspectGenericFileUploadStage(_ intent: DAVGenericFileUploadIntent, original: DAVFileOriginalRead,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
+        guard accountType == .genericDAV, try sameOriginURL(intent.stage.absoluteString) == intent.stage else {
+            throw DAVError.resourceScopeRejected
+        }
+        try await requireCurrent()
+        let (head, _) = try await request("HEAD", url: intent.stage, headers: ["Accept-Encoding": "identity"],
+                                          limit: 1, expected: [200, 404], allowRedirect: false)
+        try await requireCurrent()
+        guard head.body.isEmpty else { throw DAVError.invalidResponse }
+        if head.status == 404 { return .missing }
+        guard let tag = Self.strongFileTag(head.headers["etag"]) else { throw DAVError.missingETag }
+        try Self.checkOriginalFileResponse(head, status: 200, length: original.bytes, range: nil, tag: tag, requireLength: true)
+        let readBack = try await readOriginalFileRepresentation(intent.stage, length: original.bytes, tag: tag,
+                                                                stream: stream, requireCurrent: requireCurrent, receive: { _ in })
+        guard readBack == original else { throw DAVFileOriginalStageError.digestMismatch }
+        return .verified(strongETag: tag)
+    }
+
     private static func fileDownloadExtensions(_ direction: DAVFileFolderDirection) throws -> Set<String> {
         guard !direction.isUpload else { throw DAVError.resourceScopeRejected }
         return direction.originalExtensions
@@ -568,16 +587,26 @@ public final class DAVClient {
         let href = try fileDownloadMember(original, under: components, direction: direction)
         let tag = Self.strongFileTag(original.strongETag)
         if original.strongETag != nil && tag == nil { throw DAVError.missingETag }
+        if let continuation {
+            guard tag != nil else { throw DAVError.missingETag }
+            guard continuation.matches(original, direction: direction),
+                  continuation.bytes > 0, continuation.bytes < original.size else { throw DAVError.invalidResponse }
+        }
+        return try await readOriginalFileRepresentation(href, length: original.size, tag: tag, offset: continuation?.bytes ?? 0,
+            prefixHash: continuation?.hash ?? SHA256(), stream: stream, requireCurrent: requireCurrent, receive: receive)
+    }
+
+    // Both callers supply an exact member resolved inside the stored account.
+    // Only the download lane can supply an authenticated prefix.
+    private func readOriginalFileRepresentation(_ href: URL, length: Int64, tag: String?, offset: Int64 = 0,
+         prefixHash: SHA256 = SHA256(), stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void,
+         receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
         var headers = authenticatedHeaders(["Accept-Encoding": "identity"])
         headers["If-Match"] = tag
-        let offset = continuation?.bytes ?? 0
         let contentRange: String?
-        if let continuation {
-            guard let tag else { throw DAVError.missingETag }
-            guard continuation.matches(original, direction: direction),
-                  offset > 0, offset < original.size else { throw DAVError.invalidResponse }
-            let range = "\(offset)-\(original.size - 1)"
-            contentRange = "bytes \(range)/\(original.size)"
+        if offset > 0 {
+            let range = "\(offset)-\(length - 1)"
+            contentRange = "bytes \(range)/\(length)"
             headers["Range"] = "bytes=\(range)"
             headers["If-Range"] = tag
         } else {
@@ -589,16 +618,16 @@ public final class DAVClient {
 
         var admitted = false
         var bytes = offset
-        var hash = continuation?.hash ?? SHA256()
+        var hash = prefixHash
         try await requireCurrent()
         try await stream.stream(request, response: { response in
             try await requireCurrent()
             guard !admitted else { throw DAVError.invalidResponse }
-            try Self.checkOriginalFileResponse(response, status: contentRange == nil ? 200 : 206, length: original.size - offset,
+            try Self.checkOriginalFileResponse(response, status: contentRange == nil ? 200 : 206, length: length - offset,
                                                range: contentRange, tag: tag, requireLength: contentRange != nil)
             admitted = true
         }, receive: { block in
-            guard admitted, !block.isEmpty, Int64(block.count) <= original.size - bytes else { throw DAVError.invalidResponse }
+            guard admitted, !block.isEmpty, Int64(block.count) <= length - bytes else { throw DAVError.invalidResponse }
             try await requireCurrent()
             try await receive(block)
             try await requireCurrent()
@@ -606,7 +635,7 @@ public final class DAVClient {
             bytes += Int64(block.count)
         })
         try await requireCurrent()
-        guard admitted, bytes == original.size else { throw DAVError.invalidResponse }
+        guard admitted, bytes == length else { throw DAVError.invalidResponse }
         let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
         return DAVFileOriginalRead(bytes: bytes, sha256: digest)
     }
