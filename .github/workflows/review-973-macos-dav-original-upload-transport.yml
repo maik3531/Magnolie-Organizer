@@ -1,0 +1,32 @@
+name: Review native macOS generic WebDAV PUT over Apache TLS (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-original-upload-transport-ack]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-apache-put:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact product source and CI-only files
+        run: |
+          set -euo pipefail
+          expected=cd41feccbd41c4fee3368265b516893650f77ec3
+          test "$(git rev-parse HEAD^)" = "$expected"
+          test "$(git diff --name-only "$expected" HEAD)" = "$(printf '%s\n' \
+            .github/scripts/review-973-macos-dav-original-upload-transport.sh \
+            .github/workflows/review-973-macos-dav-original-upload-transport.yml \
+            Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVAccountServiceTests.swift)"
+      - name: Test one authenticated native upload and recovery over real TLS
+        run: bash .github/scripts/review-973-macos-dav-original-upload-transport.sh
