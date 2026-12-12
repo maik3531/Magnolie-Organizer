@@ -103,6 +103,28 @@ Der derzeitige Build 22 in !60603 verwendet die feste signierte Referenz und
 Reproduzierbarer F-Droid-Bau, installiertes Upgrade und Katalogaufnahme bleiben
 getrennte Prüfungen.
 
+## Tablet – sichere SAF-Zielprüfung für WebDAV-Downloads (#973)
+
+Die Downloadvorbereitung prüft den exakt freigegebenen nativen Baum vor und
+nach jeder Zieloperation. Pflichtspalten, typisierte Metadaten und vollständige
+Cursorantworten werden auch auf nicht ausgewählten Zeilen geprüft; späte
+Lade-, Fehler- oder Informationskennzeichen liefern keinen Abwesenheitsbeleg.
+Ein Dateitreffer benötigt übereinstimmende Einzelmetadaten vor/nach vollständigem
+Byte-Readback und eine erneute Namensprüfung. Der bestehende Namensschutz
+nach früherem lesendem Treffer bleibt erhalten.
+
+104/104 gezielte JVM-Fälle bestanden, darunter 27 neue SAF-Regressionen.
+33 Quell-/Testdateien wurden mit Kotlin 2.4.21 gegen SDK 37.2 kompiliert.
+Zusätzlich bestanden 8/8 getrennte Framework-Java-Hostproben mit echtem
+Android-API-34-`Bundle`/`MatrixCursor`; die geprüften Quellhashes sind unverändert.
+Dies ist kein regulärer Gradle-Gesamtbau und keine installierte Providerabnahme.
+
+Alle Prüfergebnisse tragen eine ausdrückliche Publikationssperre. Ein leerer
+Name und gewöhnliche SAF-Create-/Write-/Rename-Flags beweisen weiterhin keine
+atomare No-Replace-Operation. Native Zielpublikation und Downloadjobs bleiben
+unter [#973](https://github.com/maik3531/Magnolie-Organizer/issues/973) offen.
+[Prüfvertrag und Nachweis](Magnolie-Organizer-Android-Tablet-Beta/SAF-TARGET-CHECK.md).
+
 ## Tablet – geschützter Zielname nach lesendem WebDAV-Treffer (#1122, #973)
 
 Der Quellstand `ebbcacbe87ce60fb8f67da4a0800a79a00c2278d` hält eine
