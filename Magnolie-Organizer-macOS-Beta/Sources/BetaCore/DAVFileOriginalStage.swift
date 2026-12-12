@@ -189,7 +189,7 @@ internal final class DAVFileOriginalStage {
     }
 
     private let scope: DAVFileOriginalStageScope
-    private let id: UUID
+    let id: UUID
     private let folder: URL
     private let key: DAVSyncJournalKey
     private let domain: Data

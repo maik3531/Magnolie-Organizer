@@ -666,29 +666,44 @@ public actor DAVAccountService {
 
     func publishGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
-        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, forReplacement: Bool = false,
         names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadPublication {
         try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
-            names: names, keys: keys) { stage, selection, client, requireCurrent, makeIntent, requireAvailable in
-            try await stage.publishGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, verifySourceAndStage: { intent, receipt in
+            names: names, keys: keys, forReplacement: forReplacement) { stage, selection, client, requireCurrent, makeIntent, requireAvailable in
+            func currentReservation() throws -> DAVFileUploadNameStore.Reservation {
+                let reserved = try names.reservation(profile: self.configurationStore.revisionNamespace, directory: profileDirectory,
+                    selection: selection, original: original, allowCreate: false, forReplacement: forReplacement)
+                guard reserved.id == stage.id, !forReplacement || reserved.predecessor != nil else { throw DAVFileOriginalStageError.held }
+                return reserved
+            }
+            let selected = try currentReservation()
+            return try await stage.publishGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent, verifySourceAndStage: { intent, receipt in
                 let current = try await self.readFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
                     expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, receive: { _ in })
                 guard current == receipt else { throw DAVFileOriginalStageError.digestMismatch }
                 let observation = try await client.inspectGenericFileUploadStage(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
                 guard case .verified(let stageTag) = observation else { throw DAVFileOriginalStageError.held }
+                if forReplacement { try DAVClient.requireTaggedFileUploadETag(stageTag) }
                 return stageTag
-            }, requireAvailable: requireAvailable, move: { intent, stageTag in
+            }, requireAvailable: { intent in
+                if let predecessor = selected.predecessor {
+                    try await client.verifyGenericFileUploadPredecessor(predecessor, for: intent, stream: stream, requireCurrent: requireCurrent)
+                } else {
+                    try await requireAvailable(intent)
+                }
+            }, move: { intent, stageTag in
                 try await requireCurrent()
-                return try await client.moveGenericFileUploadStage(intent, stageTag: stageTag)
+                guard try currentReservation().predecessor == selected.predecessor else { throw DAVFileOriginalStageError.held }
+                return try await client.moveGenericFileUploadStage(intent, stageTag: stageTag, replacing: selected.predecessor)
             }, inspectFinal: { intent, receipt in
                 try await client.inspectGenericFileUploadFinal(intent, original: receipt, stream: stream, requireCurrent: requireCurrent)
             }, recordAcknowledged: { proof in
                 _ = try self.fileFolderContext(selection.authority, folders: folders)
-                let reserved = try names.reservation(profile: self.configurationStore.revisionNamespace, directory: profileDirectory,
-                                                     selection: selection, original: original, allowCreate: false)
+                let reserved = try currentReservation()
+                guard reserved.predecessor == selected.predecessor else { throw DAVFileOriginalStageError.held }
                 try names.recordAcknowledged(proof, matching: reserved)
             })
         }

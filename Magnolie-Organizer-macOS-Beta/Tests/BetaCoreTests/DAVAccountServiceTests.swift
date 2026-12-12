@@ -1571,6 +1571,17 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
+    private struct TaggedGenericDAVRead: DAVFileOriginalTransport {
+        let streams: [String: ScriptedDAVOriginalStream]
+
+        func stream(_ request: URLRequest, response: (BoundedHTTPResponse) async throws -> Void,
+                    receive: (Data) async throws -> Void) async throws {
+            let tag = try XCTUnwrap(request.value(forHTTPHeaderField: "If-Match"))
+            let selected = try XCTUnwrap(streams[tag])
+            try await selected.stream(request, response: response, receive: receive)
+        }
+    }
+
     func testNativePendingUploadChecksPredecessorAndRecoversOnlyFromItsPrivateStage() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
@@ -1586,15 +1597,19 @@ final class DAVAccountServiceTests: XCTestCase {
         let second = Data("original-B".utf8)
         let previousTag = "\"prior-ack\""
         let pendingTag = "\"pending-bytes\""
+        let replacementTag = "\"replacement-ack\""
         func version(_ tag: String) -> BoundedHTTPResponse {
             .init(status: 200, headers: ["Content-Length": String(first.count), "ETag": tag])
         }
         let prior = version(previousTag)
         let pendingVersion = version(pendingTag)
+        let replacementVersion = version(replacementTag)
         let missing = BoundedHTTPResponse(status: 404)
         let transport = AccountScriptTransport([accountXML(collection), missing, missing, prior, missing,
             .init(status: 201, headers: ["ETag": previousTag]), prior,
-            prior, version("\"foreign-edit\""), prior, pendingVersion])
+            prior, version("\"foreign-edit\""), prior, pendingVersion,
+            pendingVersion, prior, .init(status: 204, headers: ["ETag": replacementTag]),
+            replacementVersion, replacementVersion])
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
         let ticket = try service.captureBookSession()
@@ -1685,6 +1700,44 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: initialHead), savedInitialHead)
         let requests = await transport.requestCount()
         XCTAssertEqual(requests, 11)
+
+        let putStarted = try Data(contentsOf: pendingHead)
+        await transport.beforeReply(14) {
+            let request = await transport.lastRequest()
+            XCTAssertNotEqual(try Data(contentsOf: pendingHead), putStarted)
+            XCTAssertEqual(request?.method, "MOVE")
+            XCTAssertEqual(request?.url, pending.stage)
+            XCTAssertEqual(request?.headers["Destination"], pending.final.absoluteString)
+            XCTAssertEqual(request?.headers["Overwrite"], "T")
+            XCTAssertEqual(request?.headers["If-Match"], pendingTag)
+            XCTAssertEqual(request?.headers["If"],
+                "<\(pending.stage.absoluteString)> ([\(pendingTag)]) <\(pending.final.absoluteString)> ([\(previousTag)])")
+        }
+        var fullReads: [URL] = []
+        func read(_ response: BoundedHTTPResponse, bytes: Data, from expected: URL) -> ScriptedDAVOriginalStream {
+            ScriptedDAVOriginalStream(response: response, blocks: [bytes]) { request in
+                XCTAssertEqual(request.url, expected)
+                fullReads.append(expected)
+            }
+        }
+        func replace() async throws -> DAVGenericFileUploadPublication {
+            try await service.publishGenericFileUploadOriginal(changed, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, forReplacement: true, names: names, keys: keys,
+                stream: TaggedGenericDAVRead(streams: [
+                    pendingTag: read(pendingVersion, bytes: second, from: pending.stage),
+                    previousTag: read(prior, bytes: first, from: pending.final),
+                    replacementTag: read(replacementVersion, bytes: second, from: pending.final)
+                ]))
+        }
+        let replacement = try await replace()
+        XCTAssertEqual(replacement, .published(acknowledgedStrongETag: replacementTag))
+        XCTAssertEqual(fullReads, [pending.stage, pending.final, pending.final])
+        let reopened = try await replace()
+        XCTAssertEqual(reopened, replacement)
+        XCTAssertEqual(fullReads, [pending.stage, pending.final, pending.final, pending.final])
+        XCTAssertEqual(try Data(contentsOf: initialHead), savedInitialHead)
+        let allRequests = await transport.requestCount()
+        XCTAssertEqual(allRequests, 16)
     }
 
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
