@@ -941,8 +941,15 @@
     const b = document.createElement('button'); b.className = 'knopf'; b.textContent = label;
     b.type = 'button'; b.addEventListener('click',fn); return b;
   }
+  let settingsTabs;
   function applyCapabilities() {
-    revealActiveTab(document.querySelector('.einst-reiter'), '[aria-selected="true"]');
+    const strip = document.querySelector('.einst-reiter');
+    // The shared settings renderer replaces the strip when a tab is selected.
+    // Changes inside the current panel must not undo the user's swipe.
+    if (strip !== settingsTabs) {
+      settingsTabs = strip;
+      if (strip) requestAnimationFrame(() => revealActiveTab(strip, '[aria-selected="true"]'));
+    }
     const syncStart=document.getElementById('sync-jetzt'); if (syncStart) syncStart.disabled=true;
     for (const id of ['baum','sicherheit']) {
       const b = document.getElementById('einst-tab-'+id);
@@ -1029,6 +1036,7 @@
     new MutationObserver(keepActiveTabVisible).observe(tabs,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
     window.addEventListener('resize',()=>{
       revealActiveTab(tabs,'[aria-current="page"]');
+      revealActiveTab(settingsTabs, '[aria-selected="true"]');
       if (document.body.classList.contains('tablet-keyboard')) layoutKeyboardField();
     });
     for (const event of ['focusin','focusout']) document.addEventListener(event,()=>{

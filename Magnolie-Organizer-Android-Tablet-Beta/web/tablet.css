@@ -201,11 +201,15 @@ body [role=dialog] {
 /* A several-row settings tab strip consumes the editor when an IME or another
    app reduces window height. Keep every tab reachable by horizontal touch scroll. */
 @media (max-height: 780px), (max-width: 900px) {
-  #einstellungen-blatt .einst-reiter { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-    padding-bottom: 4px; scroll-padding-inline: 8px; }
+  #einstellungen-blatt .einst-reiter {
+    flex-wrap: nowrap; overflow: auto hidden; overscroll-behavior-x: contain;
+    padding-bottom: 4px; scroll-padding-inline: 8px;
+    scrollbar-width: thin; scrollbar-color: var(--braun-hell) transparent;
+  }
   #einstellungen-blatt .einst-reiter .einst-reiter-knopf {
     flex: 0 0 auto; max-width: none; width: auto; white-space: normal;
   }
+  #einstellungen-blatt .einst-reiter .einst-reiter-knopf:focus-visible { outline-offset: -3px; }
 }
 /* With the Android keyboard open, the existing note editor gets the available
    width. Preserve the active node, caret and composition when the book reflows. */
