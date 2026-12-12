@@ -10,12 +10,11 @@ internal object AndroidMapDestination {
         val contact = message.getJSONObject("kontakt")
         val locality = listOf(text(contact, "plz", 64), text(contact, "ort", 256))
             .filter(String::isNotEmpty).joinToString(" ")
-        val address = listOf(text(contact, "strasse", 512), locality)
-            .filter(String::isNotEmpty).joinToString(", ")
+        val street = text(contact, "strasse", 2048, formatted = true)
+        val address = appendAddressPart(appendAddressPart(street, locality), text(contact, "region", 256))
         require(address.isNotEmpty())
         val country = text(message, "land", 128)
-        val fullAddress = if (country.isEmpty() || address.equals(country, ignoreCase = true) ||
-            address.endsWith(", $country", ignoreCase = true)) address else "$address, $country"
+        val fullAddress = appendAddressPart(address, country)
 
         return when (message.getString("dienst")) {
             "auto", "gnome-maps" -> Uri.parse("geo:0,0?q=${Uri.encode(fullAddress)}")
@@ -28,9 +27,16 @@ internal object AndroidMapDestination {
         }
     }
 
-    private fun text(objectValue: JSONObject, field: String, limit: Int): String {
+    private fun appendAddressPart(address: String, part: String): String =
+        if (part.isEmpty() || address.split(',').any { it.trim().equals(part, ignoreCase = true) }) address
+        else listOf(address, part).filter(String::isNotEmpty).joinToString(", ")
+
+    private fun text(objectValue: JSONObject, field: String, limit: Int, formatted: Boolean = false): String {
         val raw = objectValue.opt(field) ?: return ""
-        require(raw is String && raw.length <= limit && raw.none(Char::isISOControl))
-        return raw.trim()
+        require(raw is String && raw.length <= limit)
+        val normalized = if (formatted) raw.lineSequence().map { it.trim() }
+            .filter(String::isNotEmpty).joinToString(", ") else raw.trim()
+        require(normalized.none(Char::isISOControl))
+        return normalized
     }
 }

@@ -170,6 +170,21 @@ regionalSource = regionalSource.replace(mapOptions, `/*TABLET_SETTINGS_MAP_OPTIO
   .replace(mapAction, `/*TABLET_SETTINGS_MAP_ACTION_BEGIN*/      const map = bildknopf("karte", _("Map"), () => zeigeKarte(k, true),
         _("Show this address on the map"));
       map.classList.add("tablet-map-action"); wege.append(map);/*TABLET_SETTINGS_MAP_ACTION_END*/`);
+const addressPicker = '    ab.append(holReihe);';
+const letterStart = '    const briefHak = document.createElement("input");';
+const letterEnd = '    const karteHak = document.createElement("input");';
+const letterAction = 'if (!eigenesProfil && ea.brief && anschriften.length) {';
+const letterSave = ' brief: briefHak.checked, briefLayout: briefLayout.value,\n       ';
+const letterListeners = 'briefHak, briefLayout, ';
+if ([addressPicker,letterStart,letterEnd,letterAction,letterSave,letterListeners].some(anchor=>regionalSource.split(anchor).length !== 2))
+  throw Error('Canonical desktop letter settings anchor changed');
+const letterControls = regionalSource.slice(regionalSource.indexOf(letterStart),regionalSource.indexOf(letterEnd));
+regionalSource = regionalSource.replace(addressPicker,
+  '/*TABLET_SETTINGS_CONTACT_ADDRESS_BEGIN*/    window.Tablet.renderContactAddressChoice(ab, absender, DATEN.kontakte.flatMap(kontaktKartenZiele));/*TABLET_SETTINGS_CONTACT_ADDRESS_END*/')
+  .replace(letterControls, '/*TABLET_SETTINGS_LETTER_CONTROLS_BEGIN*//*TABLET_SETTINGS_LETTER_CONTROLS_END*/')
+  .replace(letterSave, '/*TABLET_SETTINGS_LETTER_SAVE_BEGIN*//*TABLET_SETTINGS_LETTER_SAVE_END*/')
+  .replace(letterListeners, '/*TABLET_SETTINGS_LETTER_LISTENERS_BEGIN*//*TABLET_SETTINGS_LETTER_LISTENERS_END*/')
+  .replace(letterAction, 'if (/*TABLET_SETTINGS_LETTER_ACTION_BEGIN*/false && /*TABLET_SETTINGS_LETTER_ACTION_END*/!eigenesProfil && ea.brief && anschriften.length) {');
 // The actual shared DAV form and source-selection renderer remain authoritative.
 // Prefixes isolate Android account setup/discovery from desktop-only services.
 const davPatch = (name, body) => '/*TABLET_DAV_'+name+'_BEGIN*/'+body+'/*TABLET_DAV_'+name+'_END*/';

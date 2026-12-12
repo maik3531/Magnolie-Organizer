@@ -39,7 +39,12 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   const originalSettings = {
     ABOUT: 'baueSeiteUeber(blatt)',
     MAP_OPTIONS: canonical.match(/^      \["auto", _\("GNOME Maps, otherwise OpenStreetMap"\)\],\n[\s\S]*?^    \], a\.karten\);/m)[0],
-    MAP_ACTION: canonical.match(/^      wege\.append\(bildknopf\("karte",[\s\S]*?"Show this address on the map"\)\)\);/m)[0]
+    MAP_ACTION: canonical.match(/^      wege\.append\(bildknopf\("karte",[\s\S]*?"Show this address on the map"\)\)\);/m)[0],
+    CONTACT_ADDRESS: '    ab.append(holReihe);',
+    LETTER_CONTROLS: canonical.match(/^    const briefHak = document\.createElement\("input"\);[\s\S]*?(?=^    const karteHak)/m)[0],
+    LETTER_SAVE: ' brief: briefHak.checked, briefLayout: briefLayout.value,\n       ',
+    LETTER_LISTENERS: 'briefHak, briefLayout, ',
+    LETTER_ACTION: ''
   };
   const reviewed=withoutAlarmAdapter.replace(/\/\*TABLET_ICS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_ICS_\1_END\*\//g,'').replace(/\/\*TABLET_DAV_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_DAV_\1_END\*\//g,'')
     .replace(/\/\*TABLET_SETTINGS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_SETTINGS_\1_END\*\//g, (_, key) => originalSettings[key])
@@ -182,6 +187,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   assert.match(provider.selectedOptions[0].textContent, /Android/);
   assert.equal(addresses.karten, 'gnome-maps');
   assert.ok(w.document.querySelector('#adressen-route').closest('label').hidden);
+  assert.ok(!w.document.querySelector('#einst-seite-adressen').textContent.includes('LibreOffice'));
   addresses.karten = initialProvider;
   w.document.querySelector('#einstellungen-zu').click();
   ok(!!disk && w.document.querySelector('#buch.offen'),'real binder initializes through JSON bridge and saves');

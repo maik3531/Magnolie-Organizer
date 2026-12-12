@@ -15,7 +15,8 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
   const dom=new JSDOM(read('index.html'),{url:'https://appassets.androidplatform.net/assets/web/index.html',
     runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
   const w=dom.window,session=webcrypto.randomUUID();let revision=webcrypto.randomUUID(),disk=null,failSave=false,holdSave=false;
-  const messages=[],saves=[];let permissions={contacts:'authorized',events:'authorized'};
+  const messages=[],saves=[];let permissions={contacts:'authorized',events:'authorized'}, allSources=false;
+  const secondSource='android-contacts:'+'9'.repeat(64);
   w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;Object.defineProperty(w,'crypto',{value:webcrypto});
   w.Element.prototype.getAnimations=()=>[];
   const reply=(callback,payload)=>w.Tablet.receive({callback,payload});
@@ -26,7 +27,8 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
   function sources(extra={}){return {...extra,verfuegbar:true,buchOk:true,permissions:{...permissions},
     systemImportImplemented:{contacts:true,events:'instances-window'},
     kalender:[{uid:eventsSource,name:'Local calendar',art:'android-events'}],
-    adressbuecher:[{uid:contactsSource,name:'Local contacts',art:'android-contacts'}]};}
+    adressbuecher:[{uid:contactsSource,name:'Local contacts',art:'android-contacts'},
+      ...(allSources ? [{uid:secondSource,name:'Second contact account',art:'android-contacts'}] : [])]};}
   w.TabletNative={postMessage(text){const m=JSON.parse(text);messages.push(m);setTimeout(()=>{
     if(!w.document)return;
     if(m.cmd==='bereit')reply('init',{daten:disk,session,revision});
@@ -185,7 +187,37 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
     check(w.document.getElementById('tablet-status').textContent==='Unavailable','native rejection of an unsaved attachment stays visible');
     assert.throws(()=>w.webkit.messageHandlers.bridge.postMessage(JSON.stringify({...social,dienst:'email'})));
     check(!messages.some(m=>m.cmd==='sozial'&&m.dienst==='email'),'attachment path does not enable other communication commands');
+    allSources=true;
+    w.document.getElementById('tablet-system-refresh').click();await wait();await wait();
+    const additional=contact('1','Hedy'); delete additional.data.geburtstag;
+    additional.data.anschriften=[{typen:['HOME'],strasse:'Musterweg 1',plz:'12345',ort:'Musterstadt',land:'Deutschland'}];
+    async function readAll() {
+      const count=messages.filter(m=>m.cmd==='android_systemimport').length;
+      w.document.getElementById('tablet-system-import-all-contacts').click();await wait();await wait();
+      const first=messages.filter(m=>m.cmd==='android_systemimport');
+      assert.equal(first.length,count+1);assert.equal(first.at(-1).sourceUid,contactsSource);
+      reply('androidSystemImport',result(first.at(-1),[c]));await wait();
+      const next=messages.filter(m=>m.cmd==='android_systemimport');
+      assert.equal(next.length,count+2);assert.equal(next.at(-1).sourceUid,secondSource);
+      return next.at(-1);
+    }
+    before=JSON.stringify(disk);
+    request=await readAll();
+    check(JSON.stringify(disk)===before && T.daten().kontakte.length===2,'all-contact import waits for each account before changing the book');
+    reply('androidSystemImport',result(request,[additional],{ok:false,errorCode:'permission_required'}));await wait();await wait();
+    check(JSON.stringify(disk)===before && T.daten().kontakte.length===2,'denial on a later account leaves no partial import');
+    request=await readAll();reply('androidSystemImport',result(request,[additional]));await wait();await wait();
+    check(disk.kontakte.length===3 && disk.kontakte[0].notiz==='Locally edited' &&
+      disk.kontakte.find(row=>row.id===additional.recordId).androidSystemImport.sourceUid===secondSource,
+      'one all-contact action skips existing identities and saves the second account with its own provenance');
+    w.document.getElementById('einst-tab-adressen').click();await wait();
+    const choose=w.document.getElementById('tablet-choose-contact-address');
+    const option=[...choose.options].find(entry=>entry.textContent.includes('Musterweg 1'));
+    choose.value=option.value;choose.dispatchEvent(new w.Event('change',{bubbles:true}));
+    check(T.daten().einstellungen.adressen.absender.includes('Musterweg 1\n12345 Musterstadt') &&
+      !w.document.getElementById('einst-seite-adressen').textContent.includes('LibreOffice'),
+      'an imported contact can supply the own address and the settings omit LibreOffice');
     check(errors.length===0,'no uncaught generated-UI errors');
-    console.log(checks+' Android copy/attachment integration checks passed; synthetic provider and storage, no Android runtime.');
+    console.log(checks+' Android copy, address and attachment integration checks passed; synthetic provider and storage, no Android runtime.');
   } finally {dom.window.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
