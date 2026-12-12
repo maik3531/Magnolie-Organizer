@@ -1595,21 +1595,27 @@ final class DAVAccountServiceTests: XCTestCase {
         let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
         let first = Data("original-A".utf8)
         let second = Data("original-B".utf8)
+        let third = Data("original-C".utf8)
         let previousTag = "\"prior-ack\""
         let pendingTag = "\"pending-bytes\""
         let replacementTag = "\"replacement-ack\""
+        let nextStageTag = "\"next-stage\""
+        let nextFinalTag = "\"next-ack\""
         func version(_ tag: String) -> BoundedHTTPResponse {
             .init(status: 200, headers: ["Content-Length": String(first.count), "ETag": tag])
         }
         let prior = version(previousTag)
         let pendingVersion = version(pendingTag)
         let replacementVersion = version(replacementTag)
+        let nextStageVersion = version(nextStageTag)
+        let nextFinalVersion = version(nextFinalTag)
         let missing = BoundedHTTPResponse(status: 404)
         let transport = AccountScriptTransport([accountXML(collection), missing, missing, prior, missing,
             .init(status: 201, headers: ["ETag": previousTag]), prior,
             prior, version("\"foreign-edit\""), prior, pendingVersion,
             pendingVersion, prior, .init(status: 204, headers: ["ETag": replacementTag]),
-            replacementVersion, replacementVersion])
+            replacementVersion, replacementVersion, replacementVersion, replacementVersion,
+            nextStageVersion, replacementVersion, .init(status: 204, headers: ["ETag": nextFinalTag]), nextFinalVersion])
         let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
         let ticket = try service.captureBookSession()
@@ -1662,7 +1668,8 @@ final class DAVAccountServiceTests: XCTestCase {
 
         try AtomicStore.write(second, to: photo)
         let changed = try await candidate()
-        let pendingHead = stageHead(try await stage(changed, replacing: true))
+        let pendingStage = try await stage(changed, replacing: true)
+        let pendingHead = stageHead(pendingStage)
         do {
             _ = try await prepare(changed, replacing: false)
             XCTFail("The pending local version was admitted as a new name")
@@ -1736,8 +1743,45 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(reopened, replacement)
         XCTAssertEqual(fullReads, [pending.stage, pending.final, pending.final, pending.final])
         XCTAssertEqual(try Data(contentsOf: initialHead), savedInitialHead)
+        let firstUpdateRequests = await transport.requestCount()
+        XCTAssertEqual(firstUpdateRequests, 16)
+        let current = try await stage(changed, replacing: false)
+        XCTAssertEqual(current, pendingStage)
+        let savedCurrentHead = try Data(contentsOf: pendingHead)
+
+        try AtomicStore.write(third, to: photo)
+        let next = try await candidate()
+        let nextStage = try await stage(next, replacing: true)
+        XCTAssertNotEqual(nextStage.id, current.id)
+        let nextIntent = try await prepare(next, replacing: true)
+        let nextPrepare = await transport.lastRequest()
+        XCTAssertEqual(nextPrepare?.headers["If-Match"], replacementTag)
+        let nextHead = stageHead(nextStage)
+        do {
+            try await send(next, replacing: true, writer: UnansweredGenericDAVPut(intent: nextIntent, original: third, head: nextHead,
+                preparedHead: try Data(contentsOf: nextHead), didOpen: {}))
+            XCTFail("An unanswered PUT became acknowledged")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        await transport.beforeReply(21) {
+            let request = await transport.lastRequest()
+            XCTAssertEqual(request?.method, "MOVE")
+            XCTAssertEqual(request?.headers["If"],
+                "<\(nextIntent.stage.absoluteString)> ([\(nextStageTag)]) <\(nextIntent.final.absoluteString)> ([\(replacementTag)])")
+        }
+        let nextPublished = try await service.publishGenericFileUploadOriginal(next, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, forReplacement: true, names: names, keys: keys,
+            stream: TaggedGenericDAVRead(streams: [
+                nextStageTag: read(nextStageVersion, bytes: third, from: nextIntent.stage),
+                replacementTag: read(replacementVersion, bytes: second, from: nextIntent.final),
+                nextFinalTag: read(nextFinalVersion, bytes: third, from: nextIntent.final)
+            ]))
+        XCTAssertEqual(nextPublished, .published(acknowledgedStrongETag: nextFinalTag))
+        let nextCurrent = try await stage(next, replacing: false)
+        XCTAssertEqual(nextCurrent, nextStage)
+        XCTAssertEqual(try Data(contentsOf: pendingHead), savedCurrentHead)
+        XCTAssertEqual(try Data(contentsOf: initialHead), savedInitialHead)
         let allRequests = await transport.requestCount()
-        XCTAssertEqual(allRequests, 16)
+        XCTAssertEqual(allRequests, 22)
     }
 
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
