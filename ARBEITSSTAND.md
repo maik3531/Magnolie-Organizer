@@ -97,9 +97,13 @@ Löschrechte; schwache oder fehlende ETags reichen für eine Fortsetzung nicht.
 Ein bedingtes HTTPS-HEAD kann die Serverversion für eine spätere Fortsetzung
 bestätigen: dieselbe unmittelbare Datei, dieselbe vollständige Länge und
 dasselbe starke ETag. Beim Widerruf während der Anfrage wird der Nachweis
-verworfen. [92 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48907966539/job/150415701243)
-sind bestanden, auch mit einer Größenangabe über 4 GiB im nativen HTTP-Transport.
-Der lokale Präfixnachweis und die Übertragung der Originalbytes bleiben offen.
+verworfen. Der vollständige Abruf liest nach der Antwortprüfung in begrenzten
+Blöcken. Die Freigabe wird auch zwischen den Blöcken geprüft. Erst ein
+vollständiges Ende mit der erwarteten Bytezahl liefert einen SHA-256-Nachweis.
+[96 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48909394366/job/150420564565)
+sind bestanden, darunter ein getakteter Originalbyte-Test im nativen
+HTTP-Transport. Geschütztes Staging, Fortsetzung, Übertragung an tatsächlichen
+WebDAV-Servern und Veröffentlichung im gewählten Ordner bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
