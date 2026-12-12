@@ -1571,6 +1571,122 @@ final class DAVAccountServiceTests: XCTestCase {
         }
     }
 
+    func testNativePendingUploadChecksPredecessorAndRecoversOnlyFromItsPrivateStage() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let names = DAVFileUploadNameStore(operations: operations, service: "test.names." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let first = Data("original-A".utf8)
+        let second = Data("original-B".utf8)
+        let previousTag = "\"prior-ack\""
+        let pendingTag = "\"pending-bytes\""
+        func version(_ tag: String) -> BoundedHTTPResponse {
+            .init(status: 200, headers: ["Content-Length": String(first.count), "ETag": tag])
+        }
+        let prior = version(previousTag)
+        let pendingVersion = version(pendingTag)
+        let missing = BoundedHTTPResponse(status: 404)
+        let transport = AccountScriptTransport([accountXML(collection), missing, missing, prior, missing,
+            .init(status: 201, headers: ["ETag": previousTag]), prior,
+            prior, version("\"foreign-edit\""), prior, pendingVersion])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let source = try localFolderFixture()
+        let profile = try localFolderFixture()
+        let photo = source.appendingPathComponent("same.jpg")
+        try AtomicStore.write(first, to: photo)
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+
+        func candidate() async throws -> DAVFileUploadOriginal {
+            let originals = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+                bookSession: ticket, folders: folders)
+            return try XCTUnwrap(originals.first)
+        }
+        func stage(_ original: DAVFileUploadOriginal, replacing: Bool) async throws -> DAVFileNamedUploadStage {
+            try await service.stageNamedFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+                bookSession: ticket, folders: folders, profileDirectory: profile, forReplacement: replacing, names: names, keys: keys)
+        }
+        func prepare(_ original: DAVFileUploadOriginal, replacing: Bool) async throws -> DAVGenericFileUploadIntent {
+            try await service.prepareGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+                bookSession: ticket, folders: folders, profileDirectory: profile, forReplacement: replacing, names: names, keys: keys)
+        }
+        func send(_ original: DAVFileUploadOriginal, replacing: Bool, writer: UnansweredGenericDAVPut) async throws {
+            try await service.sendGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+                bookSession: ticket, folders: folders, profileDirectory: profile, forReplacement: replacing, names: names, keys: keys, writer: writer)
+        }
+        func stageHead(_ stage: DAVFileNamedUploadStage) -> URL {
+            profile.appendingPathComponent("DAVUploadOriginal-\(stage.id.uuidString)/head.enc")
+        }
+
+        let initial = try await candidate()
+        let initialHead = stageHead(try await stage(initial, replacing: false))
+        let initialIntent = try await prepare(initial, replacing: false)
+        let initialWriter = UnansweredGenericDAVPut(intent: initialIntent, original: first, head: initialHead,
+            preparedHead: try Data(contentsOf: initialHead), didOpen: {})
+        do {
+            try await send(initial, replacing: false, writer: initialWriter)
+            XCTFail("An unanswered PUT became acknowledged")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        let published = try await service.publishGenericFileUploadOriginal(initial, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile,
+            names: names, keys: keys, stream: ScriptedDAVOriginalStream(response: prior, blocks: [first]))
+        XCTAssertEqual(published, .published(acknowledgedStrongETag: previousTag))
+        let savedInitialHead = try Data(contentsOf: initialHead)
+
+        try AtomicStore.write(second, to: photo)
+        let changed = try await candidate()
+        let pendingHead = stageHead(try await stage(changed, replacing: true))
+        do {
+            _ = try await prepare(changed, replacing: false)
+            XCTFail("The pending local version was admitted as a new name")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        let pending = try await prepare(changed, replacing: true)
+        XCTAssertEqual(pending.final, initialIntent.final)
+        XCTAssertNotEqual(pending.stage, initialIntent.stage)
+        let prepareHead = await transport.lastRequest()
+        XCTAssertEqual(prepareHead?.url, pending.final)
+        XCTAssertEqual(prepareHead?.headers["If-Match"], previousTag)
+        var sends = 0
+        let pendingWriter = UnansweredGenericDAVPut(intent: pending, original: second, head: pendingHead,
+            preparedHead: try Data(contentsOf: pendingHead), didOpen: { sends += 1 })
+        do {
+            try await send(changed, replacing: true, writer: pendingWriter)
+            XCTFail("A foreign predecessor allowed a pending PUT")
+        } catch { XCTAssertEqual(error as? DAVError, .conflict(status: 412)) }
+        XCTAssertEqual(sends, 0)
+        do {
+            try await send(changed, replacing: true, writer: pendingWriter)
+            XCTFail("A pending PUT returned an ACK despite the lost reply")
+        } catch { XCTAssertEqual(error as? DAVError, .timeout) }
+        do {
+            try await send(changed, replacing: true, writer: pendingWriter)
+            XCTFail("A pending PUT opened the same private body twice")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertEqual(sends, 1)
+        let observed = try await service.inspectStartedGenericFileUploadOriginal(changed, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, forReplacement: true, names: names, keys: keys,
+            stream: ScriptedDAVOriginalStream(response: pendingVersion, blocks: [second]) { request in
+                XCTAssertEqual(request.url, pending.stage)
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), pendingTag)
+            })
+        XCTAssertEqual(observed, .verified(strongETag: pendingTag))
+        XCTAssertEqual(try Data(contentsOf: initialHead), savedInitialHead)
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 11)
+    }
+
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)

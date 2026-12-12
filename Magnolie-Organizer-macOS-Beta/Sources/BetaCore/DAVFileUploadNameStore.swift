@@ -11,6 +11,7 @@ internal final class DAVFileUploadNameStore {
     internal struct Reservation {
         let id: UUID
         let newlyReserved: Bool
+        let predecessor: DAVAcknowledgedFileUpload?
         fileprivate let scope: String
 
         fileprivate var acknowledgementAccount: String {
@@ -67,15 +68,15 @@ internal final class DAVFileUploadNameStore {
         }
 
         let account: String
-        let predecessor: UUID?
+        let predecessor: DAVAcknowledgedFileUpload?
         if forReplacement {
             guard let current = try read(scope), current.predecessor == nil, current.version != version else {
                 throw DAVFileOriginalStageError.held
             }
-            let currentReservation = Reservation(id: current.stage, newlyReserved: false, scope: scope)
-            guard try acknowledged(matching: currentReservation) != nil else { throw DAVFileOriginalStageError.held }
+            let currentReservation = Reservation(id: current.stage, newlyReserved: false, predecessor: nil, scope: scope)
+            guard let proof = try acknowledged(matching: currentReservation) else { throw DAVFileOriginalStageError.held }
             account = "pending.\(scope)"
-            predecessor = current.stage
+            predecessor = proof
         } else {
             account = scope
             predecessor = nil
@@ -83,18 +84,20 @@ internal final class DAVFileUploadNameStore {
 
         func readSelected() throws -> Record? {
             guard let record = try read(account) else { return nil }
-            guard record.predecessor == predecessor, record.version == version else {
+            guard record.predecessor == predecessor?.stageID, record.version == version else {
                 throw DAVFileOriginalStageError.held
             }
             return record
         }
-        if let record = try readSelected() { return Reservation(id: record.stage, newlyReserved: false, scope: scope) }
+        if let record = try readSelected() {
+            return Reservation(id: record.stage, newlyReserved: false, predecessor: predecessor, scope: scope)
+        }
         guard allowCreate else { throw DAVFileOriginalStageError.held }
         if !forReplacement, try read("pending.\(scope)") != nil {
             throw DAVFileOriginalStageError.held
         }
 
-        let proposed = Record(format: 1, scope: scope, version: version, stage: UUID(), predecessor: predecessor)
+        let proposed = Record(format: 1, scope: scope, version: version, stage: UUID(), predecessor: predecessor?.stageID)
         let status = try addValue(try JSONEncoder().encode(proposed), account: account,
             label: "Magnolie Organizer WebDAV original upload", revision: forReplacement ? proposed.stage : nil)
         guard let persisted = try readSelected(), status == errSecDuplicateItem || persisted.stage == proposed.stage else {
@@ -102,7 +105,7 @@ internal final class DAVFileUploadNameStore {
         }
         // Only the writer that created the binding can initialize the stage.
         // Reopening never guesses whether a missing stage had sent bytes.
-        return Reservation(id: persisted.stage, newlyReserved: status == errSecSuccess, scope: scope)
+        return Reservation(id: persisted.stage, newlyReserved: status == errSecSuccess, predecessor: predecessor, scope: scope)
     }
 
     func recordAcknowledged(_ proof: DAVAcknowledgedFileUpload, matching reservation: Reservation) throws {
