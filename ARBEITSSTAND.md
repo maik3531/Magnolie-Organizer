@@ -114,11 +114,14 @@ Für die Zielvorbereitung speichert der Quellstand zuerst einen geschützten
 Eintrag und legt dann eine private Datei exklusiv im freigegebenen Ordner
 an. Die vorbereitete Datei wird vollständig rückgelesen; der Endname
 bleibt frei. Nach einer Unterbrechung wird die Anlage nicht wiederholt.
-[103 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48915268709/job/150440580027)
-sind bestanden, darunter vollständiges privates Rücklesen und der
-gehaltene Zwischenstand nach Abbruch beim Anlegen.
-Übertragung an tatsächlichen WebDAV-Servern und Veröffentlichung im gewählten
-Ordner bleiben offen.
+Ein protokollierter Versuch übernimmt die verifizierte Datei atomar unter
+dem Endnamen, ohne eine vorhandene Datei zu ersetzen. Nach einer
+Unterbrechung wird nur die endgültige Datei anhand ihrer nativen Identität
+und des vollständigen SHA-256 geprüft.
+[105 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48916359418/job/150444250980)
+sind bestanden, darunter Endübernahme, späte Kollision und Rücklesen nach
+unterbrochener Bestätigung. Übertragung an tatsächlichen WebDAV-Servern
+und installierte Abnahme bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
