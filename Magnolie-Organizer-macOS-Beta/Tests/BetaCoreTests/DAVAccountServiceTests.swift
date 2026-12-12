@@ -2674,7 +2674,13 @@ final class DAVAccountServiceTests: XCTestCase {
         try await exerciseNextcloudPublication([(false, false), (false, true)])
     }
 
-    private func exerciseNextcloudPublication(_ scenarios: [(loseAssembly: Bool, loseFinal: Bool?)]) async throws {
+    func testNativeNextcloudReplacementPromotesOnlyTheConfirmedPendingVersion() async throws {
+        try await exerciseNextcloudPublication([(false, false)], replaceWithConflict: false)
+        try await exerciseNextcloudPublication([(false, false)], replaceWithConflict: true)
+    }
+
+    private func exerciseNextcloudPublication(_ scenarios: [(loseAssembly: Bool, loseFinal: Bool?)],
+        replaceWithConflict: Bool? = nil) async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: "https://cloud.example/cloud", benutzer: "person")
         let videos = accountRow("/cloud/remote.php/dav/files/person/Videos/", "<d:resourcetype><d:collection/></d:resourcetype>")
@@ -2802,6 +2808,83 @@ final class DAVAccountServiceTests: XCTestCase {
             let lastFinal = await transport.lastRequest()
             XCTAssertEqual(lastFinal?.method, "HEAD")
             XCTAssertEqual(lastFinal?.url.absoluteString, intent.final.absoluteString)
+            guard let replaceWithConflict else { continue }
+            let oldProof = try XCTUnwrap(proof)
+            let replacementBytes = Data([0, 0x81, 0x6a])
+            try AtomicStore.write(replacementBytes, to: source.appendingPathComponent("clip.mp4"))
+            let edited = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+            let replacement = try XCTUnwrap(edited.first)
+            let stageTag = "\"next-stage\""
+            let replacementTag = "\"edited\""
+            let stageFound = BoundedHTTPResponse(status: 200, headers: ["ETag": stageTag, "Content-Length": "3"])
+            let replacementFound = BoundedHTTPResponse(status: 200, headers: ["ETag": replacementTag, "Content-Length": "3"])
+            let update = replaceWithConflict ? BoundedHTTPResponse(status: 412) : .init(status: 204, headers: ["ETag": replacementTag])
+            await transport.enqueue([found, free, .init(status: 201)])
+            await transport.beforeReply(20) {
+                let request = await transport.lastRequest()
+                let collection = try XCTUnwrap(request?.url)
+                XCTAssertEqual(request?.method, "MKCOL")
+                XCTAssertNotEqual(collection, intent.collection)
+                let stage = try XCTUnwrap(request?.headers["Destination"])
+                XCTAssertNotEqual(stage, intent.stage.absoluteString)
+                let root = accountRow(collection.absoluteString, "<d:resourcetype><d:collection/></d:resourcetype>")
+                await transport.enqueue([accountXML(root), accountXML(part), accountXML(root + part), found, free,
+                    .init(status: 201, headers: ["ETag": stageTag]), stageFound, found, update])
+                await transport.enqueue(replaceWithConflict ? [found] : [replacementFound, replacementFound])
+                await transport.beforeReply(29) {
+                    let request = await transport.lastRequest()
+                    XCTAssertEqual(request?.method, "MOVE")
+                    XCTAssertEqual(request?.url.absoluteString, stage)
+                    XCTAssertEqual(request?.headers["Destination"], intent.final.absoluteString)
+                    XCTAssertEqual(request?.headers["Overwrite"], "T")
+                    XCTAssertEqual(request?.headers["If-Match"], stageTag)
+                    XCTAssertEqual(request?.headers["If"], "<\(stage)> ([\(stageTag)]) <\(intent.final.absoluteString)> ([\(tag)])")
+                }
+            }
+            var editedPuts = 0
+            func replace() async throws -> DAVFileOriginalJobResult {
+                try await service.publishNextcloudFileUploadOriginal(replacement, direction: .videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys,
+                    writer: NextcloudPartWriter { _, bytes in
+                        editedPuts += 1
+                        XCTAssertEqual(bytes, replacementBytes)
+                        return .init(status: 201)
+                    }, stream: FilePassStream { request in
+                        switch try XCTUnwrap(request.value(forHTTPHeaderField: "If-Match")) {
+                        case tag: return ScriptedDAVOriginalStream(response: found, blocks: [originalBytes])
+                        case stageTag: return ScriptedDAVOriginalStream(response: stageFound, blocks: [replacementBytes])
+                        case replacementTag: return ScriptedDAVOriginalStream(response: replacementFound, blocks: [replacementBytes])
+                        default: throw DAVError.invalidResponse
+                        }
+                    })
+            }
+            if replaceWithConflict {
+                do {
+                    _ = try await replace()
+                    XCTFail("A late collision was promoted")
+                } catch { XCTAssertEqual(error as? DAVError, .conflict(status: 412)) }
+                do {
+                    _ = try await replace()
+                    XCTFail("The unchanged predecessor matched the pending bytes")
+                } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .digestMismatch) }
+                let pending = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                    selection: selection, original: replacement, allowCreate: false, mode: .replace)
+                XCTAssertEqual(pending.predecessor, oldProof)
+                XCTAssertNil(try names.acknowledged(matching: pending))
+            } else {
+                let updated = try await replace()
+                let opened = try await replace()
+                XCTAssertEqual(updated, .published)
+                XCTAssertEqual(opened, .published)
+                let current = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                    selection: selection, original: replacement, allowCreate: false)
+                XCTAssertNotEqual(current.id, oldProof.stageID)
+                XCTAssertEqual(try names.acknowledged(matching: current)?.strongETag, replacementTag)
+            }
+            XCTAssertEqual(editedPuts, 1)
+            let updatedRequests = await transport.requestCount()
+            XCTAssertEqual(updatedRequests, replaceWithConflict ? 30 : 31)
         }
     }
 

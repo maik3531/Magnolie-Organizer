@@ -455,11 +455,18 @@ public final class DAVClient {
     }
 
     func requireAvailableNextcloudUploadNames(_ intent: DAVNextcloudFileUploadIntent,
+                                              replacing predecessor: DAVAcknowledgedFileUpload? = nil,
                                               requireCurrent: () async throws -> Void) async throws {
         _ = try requireCurrentNextcloudCollection(intent)
-        for target in [intent.final, intent.stage] {
-            try await requireAvailableNextcloudUploadTarget(target, requireCurrent: requireCurrent)
+        if let predecessor {
+            try requireNextcloudPredecessorIdentity(predecessor, for: intent)
+            try await requireCurrent()
+            _ = try await fileUploadPredecessorHead(predecessor, final: intent.final)
+            try await requireCurrent()
+        } else {
+            try await requireAvailableNextcloudUploadTarget(intent.final, requireCurrent: requireCurrent)
         }
+        try await requireAvailableNextcloudUploadTarget(intent.stage, requireCurrent: requireCurrent)
     }
 
     func requireAvailableNextcloudFinal(_ intent: DAVNextcloudFileUploadIntent,
@@ -528,16 +535,28 @@ public final class DAVClient {
         return try await inspectFileUploadResource(intent.stage, original: original, stream: stream, requireCurrent: requireCurrent)
     }
 
+    func verifyNextcloudFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, for intent: DAVNextcloudFileUploadIntent,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws {
+        _ = try requireCurrentNextcloudCollection(intent)
+        try requireNextcloudPredecessorIdentity(previous, for: intent)
+        try await verifyFileUploadPredecessor(previous, final: intent.final, stream: stream, requireCurrent: requireCurrent)
+    }
+
+    private func requireNextcloudPredecessorIdentity(_ previous: DAVAcknowledgedFileUpload, for intent: DAVNextcloudFileUploadIntent) throws {
+        guard previous.stageID != intent.id else { throw DAVError.resourceScopeRejected }
+        try Self.requireTaggedFileUploadETag(previous.strongETag)
+    }
+
     func moveNextcloudUploadStage(_ intent: DAVNextcloudFileUploadIntent, stageTag: String,
+                                  replacing predecessor: DAVAcknowledgedFileUpload? = nil,
                                   requireCurrent: () async throws -> Void) async throws -> String? {
         _ = try requireCurrentNextcloudCollection(intent)
         guard Self.strongFileTag(stageTag) != nil else { throw DAVError.missingETag }
+        guard predecessor?.stageID != intent.id else { throw DAVError.resourceScopeRejected }
         try await requireCurrent()
-        let (response, _) = try await request("MOVE", url: intent.stage,
-            headers: ["Destination": intent.final.absoluteString, "Overwrite": "F", "If-Match": stageTag],
-            limit: 8192, expected: [201], allowRedirect: false)
+        let tag = try await moveFileUploadStage(intent.stage, final: intent.final, stageTag: stageTag, replacing: predecessor)
         try await requireCurrent()
-        return Self.strongFileTag(response.headers["etag"])
+        return tag
     }
 
     func inspectNextcloudFinal(_ intent: DAVNextcloudFileUploadIntent, original: DAVFileOriginalRead,
@@ -642,22 +661,29 @@ public final class DAVClient {
     func requireGenericFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws {
         // A tag which cannot be represented in a tagged DAV If list cannot
         // authorize a later replacement, even if ordinary HEAD accepts it.
+        guard accountType == .genericDAV else { throw DAVError.resourceScopeRejected }
         try Self.requireTaggedFileUploadETag(previous.strongETag)
-        _ = try await genericFileUploadPredecessorHead(previous, for: intent)
+        _ = try await fileUploadPredecessorHead(previous, final: intent.final)
     }
 
     func verifyGenericFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent,
         stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws {
+        guard accountType == .genericDAV else { throw DAVError.resourceScopeRejected }
+        try await verifyFileUploadPredecessor(previous, final: intent.final, stream: stream, requireCurrent: requireCurrent)
+    }
+
+    private func verifyFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, final: URL,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws {
         try await requireCurrent()
-        let tag = try await genericFileUploadPredecessorHead(previous, for: intent)
-        let result = try await readOriginalFileRepresentation(intent.final, length: previous.bytes, tag: tag,
+        let tag = try await fileUploadPredecessorHead(previous, final: final)
+        let result = try await readOriginalFileRepresentation(final, length: previous.bytes, tag: tag,
             stream: stream, requireCurrent: requireCurrent, receive: { _ in })
         guard result.sha256 == previous.sha256 else { throw DAVError.conflict(status: 412) }
     }
 
-    private func genericFileUploadPredecessorHead(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws -> String {
-        let expected = try genericFileUploadPredecessorTag(previous, for: intent)
-        let (head, _) = try await request("HEAD", url: intent.final,
+    private func fileUploadPredecessorHead(_ previous: DAVAcknowledgedFileUpload, final: URL) async throws -> String {
+        let expected = try fileUploadPredecessorTag(previous, final: final)
+        let (head, _) = try await request("HEAD", url: final,
             headers: ["Accept-Encoding": "identity", "If-Match": expected],
             limit: 1, expected: [200, 404], allowRedirect: false)
         guard head.status == 200, let tag = Self.strongFileTag(head.headers["etag"]),
@@ -667,15 +693,16 @@ public final class DAVClient {
         return tag
     }
 
-    private func genericFileUploadPredecessorTag(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) throws -> String {
-        guard accountType == .genericDAV, OpaqueUTF8Identity(previous.finalURL) == OpaqueUTF8Identity(intent.final.absoluteString),
-              try sameOriginURL(intent.final.absoluteString) == intent.final else { throw DAVError.resourceScopeRejected }
+    private func fileUploadPredecessorTag(_ previous: DAVAcknowledgedFileUpload, final: URL) throws -> String {
+        guard OpaqueUTF8Identity(previous.finalURL) == OpaqueUTF8Identity(final.absoluteString),
+              try sameOriginURL(final.absoluteString) == final else { throw DAVError.resourceScopeRejected }
         guard let tag = Self.strongFileTag(previous.strongETag) else { throw DAVError.missingETag }
         return tag
     }
 
     func deleteGenericFileUploadOriginal(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws {
-        let tag = try genericFileUploadPredecessorTag(previous, for: intent)
+        guard accountType == .genericDAV else { throw DAVError.resourceScopeRejected }
+        let tag = try fileUploadPredecessorTag(previous, final: intent.final)
         _ = try await request("DELETE", url: intent.final, headers: ["If-Match": tag],
                               limit: 0, expected: [204], allowRedirect: false)
     }
@@ -711,26 +738,30 @@ public final class DAVClient {
 
     func moveGenericFileUploadStage(_ intent: DAVGenericFileUploadIntent, stageTag: String,
                                     replacing predecessor: DAVAcknowledgedFileUpload? = nil) async throws -> String? {
-        guard accountType == .genericDAV, Self.strongFileTag(stageTag) != nil,
-              try sameOriginURL(intent.stage.absoluteString) == intent.stage,
-              try sameOriginURL(intent.final.absoluteString) == intent.final else {
+        guard accountType == .genericDAV, Self.strongFileTag(stageTag) != nil else { throw DAVError.resourceScopeRejected }
+        return try await moveFileUploadStage(intent.stage, final: intent.final, stageTag: stageTag, replacing: predecessor)
+    }
+
+    private func moveFileUploadStage(_ stage: URL, final: URL, stageTag: String,
+                                     replacing predecessor: DAVAcknowledgedFileUpload?) async throws -> String? {
+        guard try sameOriginURL(stage.absoluteString) == stage, try sameOriginURL(final.absoluteString) == final else {
             throw DAVError.resourceScopeRejected
         }
         var headers = [
-            "Destination": intent.final.absoluteString, "Overwrite": "F", "If-Match": stageTag
+            "Destination": final.absoluteString, "Overwrite": "F", "If-Match": stageTag
         ]
         let expected: Int
         if let predecessor {
             try Self.requireTaggedFileUploadETag(stageTag)
-            let previousTag = try genericFileUploadPredecessorTag(predecessor, for: intent)
+            let previousTag = try fileUploadPredecessorTag(predecessor, final: final)
             try Self.requireTaggedFileUploadETag(previousTag)
             headers["Overwrite"] = "T"
-            headers["If"] = "<\(intent.stage.absoluteString)> ([\(stageTag)]) <\(intent.final.absoluteString)> ([\(previousTag)])"
+            headers["If"] = "<\(stage.absoluteString)> ([\(stageTag)]) <\(final.absoluteString)> ([\(previousTag)])"
             expected = 204
         } else {
             expected = 201
         }
-        let (response, _) = try await request("MOVE", url: intent.stage, headers: headers, limit: 8192,
+        let (response, _) = try await request("MOVE", url: stage, headers: headers, limit: 8192,
                                               expected: [expected], allowRedirect: false)
         return Self.strongFileTag(response.headers["etag"])
     }
