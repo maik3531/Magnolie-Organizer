@@ -203,6 +203,7 @@ internal final class DAVFileOriginalStage {
         var generation: UUID?
         var retired: RetiredBlocks?
         var genericUpload: GenericUploadReservation?
+        var genericUploadMatch: Data?
     }
 
     private struct MatchedTarget: Codable {
@@ -385,6 +386,8 @@ internal final class DAVFileOriginalStage {
         guard (0...scope.size).contains(decoded.bytes),
               decoded.target == nil || (scope.purpose == .download && decoded.sha256 != nil),
               decoded.matchedTarget == nil || (scope.purpose == .download && decoded.sha256 != nil && decoded.target == nil),
+              decoded.genericUploadMatch == nil || (scope.purpose == .upload && decoded.sha256 != nil &&
+                  decoded.genericUploadMatch?.count == 32 && decoded.genericUpload?.started != true),
               decoded.genericUpload == nil || (scope.purpose == .upload && decoded.sha256 != nil
                                                 && decoded.genericUpload?.binding.count == 32) else {
             throw DAVFileOriginalStageError.corrupt
@@ -638,7 +641,7 @@ internal final class DAVFileOriginalStage {
     func prepareGenericUpload(requireCurrent: () async throws -> Void,
         makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
         requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void) async throws -> DAVGenericFileUploadIntent {
-        guard scope.purpose == .upload else { throw DAVFileOriginalStageError.held }
+        guard scope.purpose == .upload, head.genericUploadMatch == nil else { throw DAVFileOriginalStageError.held }
         _ = try await verifiedOriginal(requireCurrent: requireCurrent)
         if let saved = head.genericUpload {
             let restored = try makeIntent(saved.id)
@@ -663,7 +666,7 @@ internal final class DAVFileOriginalStage {
     func sendGenericUpload(requireCurrent: @escaping @Sendable () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
         requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void,
         dispatch: (DAVGenericFileUploadIntent, Int64, DAVOriginalUploadBody) async throws -> BoundedHTTPResponse) async throws {
-        guard scope.purpose == .upload, let saved = head.genericUpload, saved.started != true else {
+        guard scope.purpose == .upload, head.genericUploadMatch == nil, let saved = head.genericUpload, saved.started != true else {
             throw DAVFileOriginalStageError.held
         }
         let intent = try makeIntent(saved.id)
@@ -701,6 +704,30 @@ internal final class DAVFileOriginalStage {
         try requireCurrentHead()
         guard scope.purpose == .upload else { throw DAVFileOriginalStageError.held }
         return head.genericUpload?.started != true
+    }
+
+    var hasGenericUploadMatch: Bool { head.genericUploadMatch != nil }
+
+    func matchGenericUploadFinal(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
+        inspect: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> DAVGenericFileUploadObservation
+    ) async throws -> DAVGenericFileUploadPublication {
+        guard scope.purpose == .upload, head.genericUpload?.started != true else { throw DAVFileOriginalStageError.held }
+        let intent = try makeIntent(head.genericUpload?.id ?? id)
+        if let saved = head.genericUpload, saved.binding != intent.binding { throw DAVFileOriginalStageError.held }
+        let binding = Self.tagDigest(intent.final.absoluteString)
+        guard head.genericUploadMatch == nil || head.genericUploadMatch == binding else { throw DAVFileOriginalStageError.held }
+        let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
+        guard case .verified = try await inspect(intent, receipt) else { throw DAVFileOriginalStageError.held }
+        try await requireCurrent()
+        try requireCurrentHead()
+        if head.genericUploadMatch == nil {
+            var matched = head
+            // Protected read-only evidence is intentionally unsuitable as a
+            // MOVE acknowledgement, a predecessor or a deletion candidate.
+            matched.genericUploadMatch = binding
+            try persist(matched)
+        }
+        return .matched
     }
 
     func inspectStartedGenericUpload(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,

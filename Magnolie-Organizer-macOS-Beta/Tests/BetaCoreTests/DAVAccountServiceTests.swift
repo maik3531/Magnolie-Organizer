@@ -2272,6 +2272,71 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(requests, 7)
     }
 
+    func testNativeGenericUploadJobRemembersEqualFinalWithoutMutationAuthority() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let namesService = "test.names." + UUID().uuidString
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let bytes = Data("existing equal original".utf8)
+        let tag = "\"foreign-original\""
+        let found = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(bytes.count), "ETag": tag])
+        let transport = AccountScriptTransport([accountXML(collection), found, found, found, .init(status: 404)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let status = await service.status()
+        let revision = try XCTUnwrap(status.revision)
+        let source = try localFolderFixture()
+        let profile = try localFolderFixture()
+        try AtomicStore.write(bytes, to: source.appendingPathComponent("photo.jpg"))
+        let picker = AccountFolderPicker(source)
+        let grant = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(grant?.revision)
+        let originals = try await service.listFileUploadOriginals(.photoUpload, expectedRevision: revision, expectedFolderRevision: editor,
+            bookSession: ticket, folders: folders)
+        let original = try XCTUnwrap(originals.first)
+        let final = try XCTUnwrap(URL(string: "https://cloud.example/files/Photos/photo.jpg"))
+        let writer = UnansweredGenericUploadJobPut(expected: bytes) { _ in XCTFail("An equal final admitted PUT") }
+        var reads: [URL] = []
+        func run() async throws -> DAVGenericFileUploadPublication {
+            try await service.runGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys, writer: writer,
+                stream: ScriptedDAVOriginalStream(response: found, blocks: [bytes]) { request in
+                    XCTAssertEqual(request.httpMethod, "GET")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
+                    if let url = request.url { reads.append(url) }
+                })
+        }
+        let initial = try await run()
+        let reopening = try await run()
+        XCTAssertEqual(initial, .matched)
+        XCTAssertEqual(reopening, .matched)
+        do {
+            _ = try await run()
+            XCTFail("A remembered match recreated a missing final")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        do {
+            _ = try await service.prepareGenericFileUploadOriginal(original, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                names: DAVFileUploadNameStore(operations: operations, service: namesService), keys: keys)
+            XCTFail("A remembered match admitted an upload reservation")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertEqual(reads, [final, final])
+        let lastRequest = await transport.lastRequest()
+        XCTAssertEqual(lastRequest?.method, "HEAD")
+        XCTAssertEqual(lastRequest?.url, final)
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 5)
+    }
+
     func testNativeGenericUploadDoesNotHandOffDamagedFinalBlock() async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
