@@ -1,0 +1,38 @@
+name: Review native macOS WebDAV pending original PUT (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-original-upload-pending-put]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-account:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact macOS product tree and CI-only difference
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^:Magnolie-Organizer-macOS-Beta)" = 490940c6fd961f916bb9f53983a9f7ed91826ba2
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-973-macos-dav-original-upload-pending-put.yml
+      - name: Test conditional predecessor HEAD, one private PUT and read-only recovery
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.7"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          swift --version
+          log="$RUNNER_TEMP/973-dav-original-upload-pending-put.log"
+          swift test -c release --jobs 2 --filter 'DAV(Tests|FileOriginalStreamTests|ResourceReadTests|Account(Service|Lease)Tests|CredentialStoreTests)' 2>&1 | tee "$log"
+          grep -E '^Test Case .*testNativePendingUploadChecksPredecessorAndRecoversOnlyFromItsPrivateStage.*passed' "$log"
