@@ -830,6 +830,19 @@ public actor DAVAccountService {
         return result
     }
 
+    public func setFileFolderApplyDeletions(_ enabled: Bool, direction: DAVFileFolderDirection, expectedRevision: String,
+        expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileFolderGrantStatus {
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        let current = try snapshot()
+        guard current.revision == expectedRevision, let account = try fileFolderAccount(current) else { throw DAVAccountError.conflict }
+        let result = try bookAdmission.withCurrent(bookSession) {
+            try folders.setApplyDeletions(enabled, namespace: configurationStore.revisionNamespace, direction: direction,
+                                          account: account, expectedRevision: expectedFolderRevision)
+        }
+        try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)
+        return result
+    }
+
     public func revokeFileFolder(_ direction: DAVFileFolderDirection, expectedRevision: String, expectedFolderRevision: UUID,
         bookSession: DAVBookSessionTicket, folders: DAVFileFolderGrantStore) throws -> DAVFileFolderGrantStatus {
         try validateFileFolderSelection(expectedRevision: expectedRevision, bookSession: bookSession)

@@ -458,7 +458,7 @@ final class DAVAccountServiceTests: XCTestCase {
         store.value = config
         try credentials.write("fixture-secret", for: config.identity)
         let reply = accountXML(accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>"))
-        let transport = AccountScriptTransport(Array(repeating: reply, count: 5))
+        let transport = AccountScriptTransport(Array(repeating: reply, count: 6))
         let service = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
         try await fixtureAdmitBook(service, namespace: store.revisionNamespace)
         let ticket = try service.captureBookSession()
@@ -488,10 +488,23 @@ final class DAVAccountServiceTests: XCTestCase {
         let savedUpload = try XCTUnwrap(upload)
         let savedDownload = try XCTUnwrap(download)
         XCTAssertTrue(savedUpload.configured && savedUpload.folderAvailable && savedDownload.configured && savedDownload.folderAvailable)
+        XCTAssertFalse(savedUpload.applyDeletions)
+        XCTAssertFalse(savedDownload.applyDeletions)
         XCTAssertNotEqual(savedUpload.grantID, savedDownload.grantID)
         let repeatUpload = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: revision,
             expectedFolderRevision: savedUpload.revision, bookSession: ticket, folders: folders, select: { await picker.select() })
         XCTAssertEqual(repeatUpload, savedUpload)
+        let savedEditor = try XCTUnwrap(savedUpload.revision)
+        let allowed = try await service.setFileFolderApplyDeletions(true, direction: .photoUpload, expectedRevision: revision,
+            expectedFolderRevision: savedEditor, bookSession: ticket, folders: folders)
+        XCTAssertTrue(allowed.applyDeletions)
+        XCTAssertEqual(allowed.grantID, savedUpload.grantID)
+        XCTAssertNotEqual(allowed.revision, savedEditor)
+        do {
+            _ = try await service.setFileFolderApplyDeletions(false, direction: .photoUpload, expectedRevision: revision,
+                expectedFolderRevision: savedEditor, bookSession: ticket, folders: folders)
+            XCTFail("An older editor removed the current deletion consent")
+        } catch { XCTAssertEqual(error as? DAVFileFolderGrantError, .staleEditor) }
 
         let reopened = DAVAccountService(configuration: store, credentials: credentials, transport: transport)
         let reopenedFolders = DAVFileFolderGrantStore(operations: operations, service: keychainService)
@@ -502,10 +515,27 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertNotEqual(reopenedRevision, revision)
         let reopenedUpload = try await reopened.fileFolderStatus(.photoUpload, folders: reopenedFolders, bookSession: reopenedTicket)
         let reopenedDownload = try await reopened.fileFolderStatus(.videoDownload, folders: reopenedFolders, bookSession: reopenedTicket)
-        XCTAssertEqual(reopenedUpload, savedUpload)
+        XCTAssertEqual(reopenedUpload, allowed)
         XCTAssertEqual(reopenedDownload, savedDownload)
 
-        let previousEditor = try XCTUnwrap(savedUpload.revision)
+        let newPath = try localFolderFixture()
+        let newPicker = AccountFolderPicker(newPath)
+        let changedFolder = try await reopened.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: reopenedRevision,
+            expectedFolderRevision: allowed.revision, bookSession: reopenedTicket, folders: reopenedFolders, select: { await newPicker.select() })
+        let replacement = try XCTUnwrap(changedFolder)
+        XCTAssertFalse(replacement.applyDeletions)
+        XCTAssertNotEqual(replacement.grantID, allowed.grantID)
+        let newAllowed = try await reopened.setFileFolderApplyDeletions(true, direction: .photoUpload, expectedRevision: reopenedRevision,
+            expectedFolderRevision: XCTUnwrap(replacement.revision), bookSession: reopenedTicket, folders: reopenedFolders)
+        let moved = newPath.deletingLastPathComponent().appendingPathComponent("moved-\(UUID())")
+        try FileManager.default.moveItem(at: newPath, to: moved)
+        defer { try? FileManager.default.removeItem(at: moved) }
+        let disabled = try await reopened.setFileFolderApplyDeletions(false, direction: .photoUpload, expectedRevision: reopenedRevision,
+            expectedFolderRevision: XCTUnwrap(newAllowed.revision), bookSession: reopenedTicket, folders: reopenedFolders)
+        XCTAssertFalse(disabled.applyDeletions)
+        XCTAssertFalse(disabled.folderAvailable)
+        XCTAssertEqual(disabled.grantID, replacement.grantID)
+        let previousEditor = try XCTUnwrap(disabled.revision)
         do {
             _ = try await reopened.chooseAndSaveFileFolder(["Photos"], direction: .photoUpload, expectedRevision: reopenedRevision,
                 expectedFolderRevision: previousEditor, bookSession: reopenedTicket, folders: reopenedFolders, select: {

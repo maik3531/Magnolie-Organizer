@@ -10,6 +10,7 @@ public struct DAVFileFolderGrantStatus: Equatable, Sendable {
     public let revision: UUID?
     public let configured: Bool
     public let folderAvailable: Bool
+    public let applyDeletions: Bool
     internal let grantID: UUID?
     public let remoteComponents: [String]?
     internal let localFolder: DAVFileLocalFolder?
@@ -28,6 +29,7 @@ public final class DAVFileFolderGrantStore: @unchecked Sendable {
         let binding: Data
         let remote: [String]
         let local: DAVFileLocalFolder
+        var applyDeletions: Bool?
     }
 
     private struct Record: Codable {
@@ -128,10 +130,12 @@ public final class DAVFileFolderGrantStore: @unchecked Sendable {
         let record = try read(slot, direction: direction)
         guard let record, let grant = record.grant, let account,
               binding(account, slot: slot, key: record.key) == grant.binding else {
-            return DAVFileFolderGrantStatus(revision: record?.revision, configured: false, folderAvailable: false, grantID: nil, remoteComponents: nil, localFolder: nil)
+            return DAVFileFolderGrantStatus(revision: record?.revision, configured: false, folderAvailable: false, applyDeletions: false,
+                                            grantID: nil, remoteComponents: nil, localFolder: nil)
         }
         let available = (try? grant.local.validate()) != nil
-        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available, grantID: grant.id,
+        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available,
+                                         applyDeletions: grant.applyDeletions == true, grantID: grant.id,
                                         remoteComponents: grant.remote, localFolder: grant.local)
     }
 
@@ -151,15 +155,36 @@ public final class DAVFileFolderGrantStore: @unchecked Sendable {
         let tag = binding(account, slot: slot, key: key)
         if let old, let grant = old.grant, grant.binding == tag, grant.local == selection.localFolder,
            OpaqueUTF8Identity(parts: grant.remote) == OpaqueUTF8Identity(parts: selection.remoteComponents) {
-            return DAVFileFolderGrantStatus(revision: old.revision, configured: true, folderAvailable: true, grantID: grant.id,
+            return DAVFileFolderGrantStatus(revision: old.revision, configured: true, folderAvailable: true,
+                                             applyDeletions: grant.applyDeletions == true, grantID: grant.id,
                                             remoteComponents: grant.remote, localFolder: grant.local)
         }
-        let grant = Grant(id: UUID(), binding: tag, remote: selection.remoteComponents, local: selection.localFolder)
+        let grant = Grant(id: UUID(), binding: tag, remote: selection.remoteComponents, local: selection.localFolder, applyDeletions: nil)
         let record = Record(format: 1, slot: slot, revision: UUID(), key: key, grant: grant)
         try write(record, replacing: old)
         let available = (try? selection.localFolder.validate()) != nil
-        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available, grantID: grant.id,
+        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available, applyDeletions: false, grantID: grant.id,
                                         remoteComponents: grant.remote, localFolder: grant.local)
+    }
+
+    internal func setApplyDeletions(_ enabled: Bool, namespace: String, direction: DAVFileFolderDirection,
+                                    account: DAVFileFolderAccount, expectedRevision: UUID) throws -> DAVFileFolderGrantStatus {
+        lock.lock(); defer { lock.unlock() }
+        let slot = Self.identity(namespace: namespace, direction: direction)
+        guard let old = try expected(expectedRevision, in: slot, direction: direction), var grant = old.grant,
+              grant.binding == binding(account, slot: slot, key: old.key) else { throw DAVFileFolderGrantError.staleEditor }
+        if enabled { try grant.local.validate() }
+        let record: Record
+        if (grant.applyDeletions == true) == enabled {
+            record = old
+        } else {
+            grant.applyDeletions = enabled
+            record = Record(format: 1, slot: old.slot, revision: UUID(), key: old.key, grant: grant)
+            try write(record, replacing: old)
+        }
+        let available = (try? grant.local.validate()) != nil
+        return DAVFileFolderGrantStatus(revision: record.revision, configured: true, folderAvailable: available, applyDeletions: enabled,
+            grantID: grant.id, remoteComponents: grant.remote, localFolder: grant.local)
     }
 
     internal func revoke(namespace: String, direction: DAVFileFolderDirection, expectedRevision: UUID) throws -> DAVFileFolderGrantStatus {
@@ -167,10 +192,12 @@ public final class DAVFileFolderGrantStore: @unchecked Sendable {
         let slot = Self.identity(namespace: namespace, direction: direction)
         guard let old = try expected(expectedRevision, in: slot, direction: direction) else { throw DAVFileFolderGrantError.staleEditor }
         guard old.grant != nil else {
-            return DAVFileFolderGrantStatus(revision: old.revision, configured: false, folderAvailable: false, grantID: nil, remoteComponents: nil, localFolder: nil)
+            return DAVFileFolderGrantStatus(revision: old.revision, configured: false, folderAvailable: false, applyDeletions: false,
+                                             grantID: nil, remoteComponents: nil, localFolder: nil)
         }
         let removed = Record(format: 1, slot: slot, revision: UUID(), key: old.key, grant: nil)
         try write(removed, replacing: old)
-        return DAVFileFolderGrantStatus(revision: removed.revision, configured: false, folderAvailable: false, grantID: nil, remoteComponents: nil, localFolder: nil)
+        return DAVFileFolderGrantStatus(revision: removed.revision, configured: false, folderAvailable: false, applyDeletions: false,
+                                         grantID: nil, remoteComponents: nil, localFolder: nil)
     }
 }
