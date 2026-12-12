@@ -46,17 +46,19 @@ internal struct DAVFileOriginalTargetIntent: Codable {
     let folder: DAVFileLocalFolder
     let finalName: String
     let privateName: String
+    let predecessor: DAVAcknowledgedFileDownload?
     var file: DAVFileOriginalTargetWitness?
     var publication: Publication?
 
-    init(folder: DAVFileLocalFolder, finalName: String) {
+    init(folder: DAVFileLocalFolder, finalName: String, predecessor: DAVAcknowledgedFileDownload? = nil) {
         self.folder = folder
         self.finalName = finalName
-        privateName = ".magnolie-dav-" + UUID().uuidString + ".pending"
+        self.predecessor = predecessor
+        privateName = ".magnolie-dav-" + UUID().uuidString + (predecessor == nil ? ".pending" : ".previous")
     }
 
     var hasPrivateName: Bool {
-        let prefix = ".magnolie-dav-", suffix = ".pending"
+        let prefix = ".magnolie-dav-", suffix = predecessor == nil ? ".pending" : ".previous"
         guard privateName.hasPrefix(prefix), privateName.hasSuffix(suffix),
               let id = UUID(uuidString: String(privateName.dropFirst(prefix.count).dropLast(suffix.count))) else { return false }
         return privateName == prefix + id.uuidString + suffix
@@ -94,8 +96,15 @@ extension DAVFileLocalFolder {
         try requireFinalName(intent.finalName, in: directory)
         guard fpathconf(directory, Int32(_PC_NAME_MAX)) >= intent.privateName.utf8.count else { throw DAVFileOriginalStageError.held }
         var existing = stat()
-        guard fstatat(directory, intent.finalName, &existing, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else {
-            throw DAVFileOriginalStageError.held
+        if let predecessor = intent.predecessor {
+            guard fstatat(directory, intent.finalName, &existing, AT_SYMLINK_NOFOLLOW) == 0,
+                  Self.privateFile(existing, size: predecessor.bytes), predecessor.target.hasIdentity(existing) else {
+                throw DAVFileOriginalStageError.held
+            }
+        } else {
+            guard fstatat(directory, intent.finalName, &existing, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else {
+                throw DAVFileOriginalStageError.held
+            }
         }
         let fd = openat(directory, intent.privateName, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode_t(0o600))
         guard fd >= 0 else { throw DAVFileOriginalStageError.held }
@@ -120,6 +129,15 @@ extension DAVFileLocalFolder {
         return DAVFileOriginalTargetWitness(finished)
     }
 
+    func verifyDownloadPredecessor(_ predecessor: DAVAcknowledgedFileDownload, name: String,
+                                  requireCurrent: () async throws -> Void) async throws {
+        try await requireCurrent()
+        let directory = try openCurrent()
+        defer { close(directory) }
+        try requireFinalName(name, in: directory)
+        _ = try await requirePredecessor(predecessor, named: name, in: directory, requireCurrent: requireCurrent)
+    }
+
     func publishPrivateOriginalTarget(_ intent: DAVFileOriginalTargetIntent, verified: DAVFileOriginalRead,
         requireCurrent: () async throws -> Void, recordPublication: () throws -> Void,
         requireCurrentPublication: () throws -> Void) async throws -> DAVFileOriginalPublication {
@@ -130,8 +148,14 @@ extension DAVFileLocalFolder {
         let directory = try openCurrent()
         defer { close(directory) }
         try requireFinalName(intent.finalName, in: directory)
-        var final = stat()
-        guard fstatat(directory, intent.finalName, &final, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else { return .occupied }
+        let oldTarget: stat?
+        if let predecessor = intent.predecessor {
+            oldTarget = try await requirePredecessor(predecessor, named: intent.finalName, in: directory, requireCurrent: requireCurrent)
+        } else {
+            var final = stat()
+            guard fstatat(directory, intent.finalName, &final, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else { return .occupied }
+            oldTarget = nil
+        }
         var pending = stat()
         guard fstatat(directory, intent.privateName, &pending, AT_SYMLINK_NOFOLLOW) == 0,
               Self.privateFile(pending, size: verified.bytes), witness.hasIdentity(pending), witness.bytes == verified.bytes else {
@@ -156,15 +180,28 @@ extension DAVFileLocalFolder {
               Self.privateFile(current, size: verified.bytes), Self.sameVersion(pending, current, size: verified.bytes) else {
             throw DAVFileOriginalStageError.held
         }
-        guard renameatx_np(directory, intent.privateName, directory, intent.finalName,
-                           UInt32(RENAME_EXCL | RENAME_NOFOLLOW_ANY)) == 0 else {
+        if let oldTarget {
+            var final = stat()
+            guard fstatat(directory, intent.finalName, &final, AT_SYMLINK_NOFOLLOW) == 0,
+                  Self.privateFile(final, size: oldTarget.st_size), Self.sameVersion(oldTarget, final, size: oldTarget.st_size) else {
+                throw DAVFileOriginalStageError.held
+            }
+        }
+        let renameMode = oldTarget == nil ? RENAME_EXCL : RENAME_SWAP
+        guard renameatx_np(directory, intent.privateName, directory, intent.finalName, UInt32(renameMode | RENAME_NOFOLLOW_ANY)) == 0 else {
             if errno == EEXIST { return .occupied }
             throw DAVFileOriginalStageError.held
         }
         // A failed sync or readback leaves the durable attempt for read-only
-        // recovery. No fallback rename or second attempt.
+        // recovery. Only a just-captured late conflict can be swapped back.
         try verifyPublicationDirectory(directory)
-        try await verifyFinalOriginal(intent, in: directory, verified: verified, requireCurrent: requireCurrent)
+        do {
+            try await verifyFinalOriginal(intent, in: directory, verified: verified, requireCurrent: requireCurrent)
+        } catch DAVFileOriginalStageError.held where intent.predecessor != nil {
+            try await restoreLateDownloadConflict(intent, in: directory, verified: verified,
+                requireCurrent: requireCurrent, requireCurrentPublication: requireCurrentPublication)
+            throw DAVFileOriginalStageError.held
+        }
         return .published
     }
 
@@ -182,14 +219,56 @@ extension DAVFileLocalFolder {
     private func verifyFinalOriginal(_ intent: DAVFileOriginalTargetIntent, in directory: Int32, verified: DAVFileOriginalRead,
                                      requireCurrent: () async throws -> Void) async throws {
         try await requireCurrent()
-        var pending = stat(), final = stat()
+        var final = stat()
         guard let witness = intent.file, witness.bytes == verified.bytes,
-              fstatat(directory, intent.privateName, &pending, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT,
               fstatat(directory, intent.finalName, &final, AT_SYMLINK_NOFOLLOW) == 0,
               Self.privateFile(final, size: verified.bytes), witness.hasIdentity(final),
               try await matchedOriginal(intent.finalName, in: directory, named: final, verified: verified, requireCurrent: requireCurrent) else {
             throw DAVFileOriginalStageError.held
         }
+        if let predecessor = intent.predecessor {
+            _ = try await requirePredecessor(predecessor, named: intent.privateName, in: directory, requireCurrent: requireCurrent)
+        } else {
+            var pending = stat()
+            guard fstatat(directory, intent.privateName, &pending, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else {
+                throw DAVFileOriginalStageError.held
+            }
+        }
+    }
+
+    private func requirePredecessor(_ predecessor: DAVAcknowledgedFileDownload, named name: String, in directory: Int32,
+                                    requireCurrent: () async throws -> Void) async throws -> stat {
+        var current = stat()
+        let expected = DAVFileOriginalRead(bytes: predecessor.bytes, sha256: predecessor.sha256)
+        guard predecessor.target.bytes == predecessor.bytes, fstatat(directory, name, &current, AT_SYMLINK_NOFOLLOW) == 0,
+              Self.privateFile(current, size: predecessor.bytes), predecessor.target.hasIdentity(current),
+              try await matchedOriginal(name, in: directory, named: current, verified: expected, requireCurrent: requireCurrent) else {
+            throw DAVFileOriginalStageError.held
+        }
+        return current
+    }
+
+    private func restoreLateDownloadConflict(_ intent: DAVFileOriginalTargetIntent, in directory: Int32, verified: DAVFileOriginalRead,
+        requireCurrent: () async throws -> Void, requireCurrentPublication: () throws -> Void) async throws {
+        var ours = stat(), captured = stat()
+        guard let witness = intent.file, fstatat(directory, intent.finalName, &ours, AT_SYMLINK_NOFOLLOW) == 0,
+              Self.privateFile(ours, size: verified.bytes), witness.hasIdentity(ours),
+              fstatat(directory, intent.privateName, &captured, AT_SYMLINK_NOFOLLOW) == 0,
+              captured.st_uid == getuid(), Self.matchable(captured, size: captured.st_size),
+              try await matchedOriginal(intent.finalName, in: directory, named: ours, verified: verified,
+                                       requireCurrent: requireCurrent) else { return }
+        try await requireCurrent()
+        try validate()
+        try requireCurrentPublication()
+        var current = stat(), retained = stat()
+        guard fstatat(directory, intent.finalName, &current, AT_SYMLINK_NOFOLLOW) == 0,
+              Self.sameVersion(ours, current, size: verified.bytes),
+              fstatat(directory, intent.privateName, &retained, AT_SYMLINK_NOFOLLOW) == 0,
+              Self.sameVersion(captured, retained, size: captured.st_size) else { return }
+        guard renameatx_np(directory, intent.privateName, directory, intent.finalName, UInt32(RENAME_SWAP | RENAME_NOFOLLOW_ANY)) == 0 else {
+            throw DAVFileOriginalStageError.held
+        }
+        try verifyPublicationDirectory(directory)
     }
 
     private func verifyPublicationDirectory(_ directory: Int32) throws {

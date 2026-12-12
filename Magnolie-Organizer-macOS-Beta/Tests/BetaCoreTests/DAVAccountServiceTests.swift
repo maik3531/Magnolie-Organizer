@@ -1391,22 +1391,57 @@ final class DAVAccountServiceTests: XCTestCase {
         let ownedName = DAVFileDownloadNameStore.Name(profile: configuration.revisionNamespace, directory: profile, grantID: grant,
             direction: .photoDownload, leaf: aligned.name)
         let previous = try XCTUnwrap(names.acknowledged(name: ownedName))
-        try FileManager.default.removeItem(at: alignedFinal)
         let newTag = "\"new-aligned-version\""
         let revised = DAVFileDownloadOriginal(name: aligned.name, href: aligned.href, size: aligned.size, strongETag: newTag)
         var newBytes = prefix
         newBytes[0] ^= 0xff
         let revisionResponse = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(newBytes.count), "ETag": newTag])
+        func runRevision(_ version: DAVFileDownloadOriginal, stream: ScriptedDAVOriginalStream) async throws -> DAVFileOriginalJobResult {
+            try await service.runFileDownloadOriginal(version, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys, stream: stream)
+        }
+        func writeThroughExistingFile(_ data: Data) throws {
+            let handle = try FileHandle(forWritingTo: alignedFinal)
+            defer { try? handle.close() }
+            try handle.write(contentsOf: data)
+        }
+        var foreignBytes = prefix
+        foreignBytes[0] ^= 0x01
+        try writeThroughExistingFile(foreignBytes)
+        let occupied = try await runRevision(revised, stream: ScriptedDAVOriginalStream(response: revisionResponse, blocks: [newBytes]))
+        XCTAssertEqual(occupied, .occupied)
+        XCTAssertEqual(try Data(contentsOf: alignedFinal), foreignBytes)
+        XCTAssertEqual(try names.acknowledged(name: ownedName), previous)
+
+        try writeThroughExistingFile(prefix)
+        let noAdditionalRead = ScriptedDAVOriginalStream(response: revisionResponse, blocks: [newBytes]) { _ in
+            XCTFail("Already verified replacement triggered another GET")
+        }
+        let replaced = try await runRevision(revised, stream: noAdditionalRead)
+        XCTAssertEqual(replaced, .published)
+        XCTAssertEqual(try Data(contentsOf: alignedFinal), newBytes)
+        let successor = try XCTUnwrap(names.acknowledged(name: ownedName))
+        XCTAssertNotEqual(successor.stageID, previous.stageID)
+        XCTAssertEqual(successor.sha256, Self.originalDigest(newBytes))
+        let retained = try XCTUnwrap(FileManager.default.contentsOfDirectory(atPath: destination.path).first { $0.hasSuffix(".previous") })
+        XCTAssertEqual(try Data(contentsOf: destination.appendingPathComponent(retained)), prefix)
+        let reopenedReplacement = try await runRevision(revised, stream: noAdditionalRead)
+        XCTAssertEqual(reopenedReplacement, .published)
+        XCTAssertEqual(try names.acknowledged(name: ownedName), successor)
+        XCTAssertEqual(try Data(contentsOf: destination.appendingPathComponent(retained)), prefix)
+
+        try FileManager.default.removeItem(at: alignedFinal)
+        let laterTag = "\"later-aligned-version\""
+        let later = DAVFileDownloadOriginal(name: aligned.name, href: aligned.href, size: aligned.size, strongETag: laterTag)
+        let laterResponse = BoundedHTTPResponse(status: 200, headers: ["Content-Length": String(prefix.count), "ETag": laterTag])
         do {
-            _ = try await service.runFileDownloadOriginal(revised, direction: .photoDownload, expectedRevision: revision,
-                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, names: names, keys: keys,
-                stream: ScriptedDAVOriginalStream(response: revisionResponse, blocks: [newBytes]) { request in
-                    XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), newTag)
-                })
+            _ = try await runRevision(later, stream: ScriptedDAVOriginalStream(response: laterResponse, blocks: [prefix]) { request in
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), laterTag)
+            })
             XCTFail("A revised DAV version recreated a removed owned download")
         } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
         XCTAssertFalse(FileManager.default.fileExists(atPath: alignedFinal.path))
-        XCTAssertEqual(try names.acknowledged(name: ownedName), previous)
+        XCTAssertEqual(try names.acknowledged(name: ownedName), successor)
     }
 
     func testNativeUploadOriginalsUseTypedReadOnlyGrantAndRejectSameMetadataEdit() async throws {

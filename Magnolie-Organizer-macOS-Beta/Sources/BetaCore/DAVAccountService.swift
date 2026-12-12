@@ -756,8 +756,11 @@ public actor DAVAccountService {
             let name = DAVFileDownloadNameStore.Name(profile: profile, directory: profileDirectory, grantID: folder.grantID,
                 direction: direction, leaf: original.name)
             let previous = try names?.acknowledged(name: name)
+            if let previous, OpaqueUTF8Identity(previous.href) != OpaqueUTF8Identity(original.href.absoluteString) {
+                return .occupied
+            }
             return try await stage.prepareTarget(in: folder.local, name: original.name, rememberMatching: rememberMatching,
-                previouslyPublished: previous != nil, requireCurrent: requireCurrent)
+                predecessor: previous, requireCurrent: requireCurrent)
         }
     }
 
@@ -775,13 +778,29 @@ public actor DAVAccountService {
             let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
             let name = DAVFileDownloadNameStore.Name(profile: profile, directory: profileDirectory, grantID: folder.grantID,
                 direction: direction, leaf: original.name)
-            if let previous = try names?.acknowledged(name: name), previous.stageID != stageID {
+            let predecessor = try stage.downloadReplacementPredecessor()
+            if predecessor == nil, let previous = try names?.acknowledged(name: name), previous.stageID != stageID {
                 return .occupied
             }
-            let result = try await stage.publishTarget(in: folder.local, name: original.name, requireCurrent: requireCurrent)
+            if let predecessor, OpaqueUTF8Identity(predecessor.href) != OpaqueUTF8Identity(original.href.absoluteString) {
+                throw DAVError.resourceScopeRejected
+            }
+            let result = try await stage.publishTarget(in: folder.local, name: original.name, requireCurrent: requireCurrent,
+                requireCurrentPredecessor: { expected in
+                    guard let current = try names?.acknowledged(name: name) else { throw DAVFileOriginalStageError.held }
+                    if current == expected { return }
+                    guard current.stageID == stageID, try current == stage.confirmedDownload(original, direction: direction) else {
+                        throw DAVFileOriginalStageError.held
+                    }
+                })
             if result == .published, let names {
                 try await requireCurrent()
-                try names.recordFirst(stage.confirmedDownload(original, direction: direction), name: name)
+                let proof = try stage.confirmedDownload(original, direction: direction)
+                if let predecessor {
+                    try names.promote(proof, replacing: predecessor, name: name)
+                } else {
+                    try names.recordFirst(proof, name: name)
+                }
             }
             return result
         }

@@ -460,6 +460,11 @@ internal final class DAVFileOriginalStage {
             guard target.hasPrivateName, target.publication == nil || target.file != nil else {
                 throw DAVFileOriginalStageError.corrupt
             }
+            if let predecessor = target.predecessor {
+                guard predecessor.stageID != id, predecessor.target.bytes == predecessor.bytes, predecessor.bytes >= 0 else {
+                    throw DAVFileOriginalStageError.corrupt
+                }
+            }
         }
         if let sha = decoded.sha256 {
             guard decoded.bytes == scope.size, sha.utf8.count == 64,
@@ -1153,7 +1158,8 @@ internal final class DAVFileOriginalStage {
         try requireCurrentHead()
     }
 
-    func prepareTarget(in folder: DAVFileLocalFolder, name: String, rememberMatching: Bool = false, previouslyPublished: Bool = false,
+    func prepareTarget(in folder: DAVFileLocalFolder, name: String, rememberMatching: Bool = false,
+                       predecessor: DAVAcknowledgedFileDownload? = nil,
                        requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPreparation {
         guard scope.purpose == .download, head.target == nil else { throw DAVFileOriginalStageError.held }
         let savedMatch = head.matchedTarget
@@ -1179,16 +1185,22 @@ internal final class DAVFileOriginalStage {
                 try persist(matching)
             }
             return .matched
-        case .occupied: return .occupied
+        case .occupied:
+            guard let predecessor, predecessor.stageID != id else { return .occupied }
+            do {
+                try await folder.verifyDownloadPredecessor(predecessor, name: name, requireCurrent: requireCurrent)
+            } catch DAVFileOriginalStageError.held {
+                return .occupied
+            }
         case .available:
             // A changed DAV version has a different stage ID. An absent
             // previously published name is still reserved by its old proof.
-            guard !previouslyPublished else { throw DAVFileOriginalStageError.held }
+            guard predecessor == nil else { throw DAVFileOriginalStageError.held }
         }
         try await requireCurrent()
         guard head.target == nil, head.matchedTarget == nil else { throw DAVFileOriginalStageError.held }
         var next = head
-        let intent = DAVFileOriginalTargetIntent(folder: folder, finalName: name)
+        let intent = DAVFileOriginalTargetIntent(folder: folder, finalName: name, predecessor: predecessor)
         next.target = intent
         do {
             // Reserve in the protected head before touching the destination.
@@ -1210,12 +1222,14 @@ internal final class DAVFileOriginalStage {
         }
     }
 
-    func publishTarget(in folder: DAVFileLocalFolder, name: String,
-                       requireCurrent: () async throws -> Void) async throws -> DAVFileOriginalPublication {
+    func publishTarget(in folder: DAVFileLocalFolder, name: String, requireCurrent: () async throws -> Void,
+                       requireCurrentPredecessor: (DAVAcknowledgedFileDownload) throws -> Void = { _ in throw DAVFileOriginalStageError.held }
+    ) async throws -> DAVFileOriginalPublication {
         guard scope.purpose == .download, let intent = head.target, intent.folder == folder, intent.file != nil,
               OpaqueUTF8Identity(intent.finalName) == OpaqueUTF8Identity(name) else { throw DAVFileOriginalStageError.held }
         let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
         do {
+            if let previous = intent.predecessor { try requireCurrentPredecessor(previous) }
             if intent.publication == nil {
                 let result = try await folder.publishPrivateOriginalTarget(intent, verified: receipt, requireCurrent: requireCurrent,
                     recordPublication: {
@@ -1223,13 +1237,15 @@ internal final class DAVFileOriginalStage {
                         var started = self.head
                         started.target?.publication = .started
                         try self.persist(started)
-                    }, requireCurrentPublication: {
-                        try self.requireCurrentHead()
+                     }, requireCurrentPublication: {
+                         try self.requireCurrentHead()
+                         if let previous = intent.predecessor { try requireCurrentPredecessor(previous) }
                     })
                 if result == .occupied { return .occupied }
             } else {
                 try await folder.recoverPublishedOriginalTarget(intent, verified: receipt, requireCurrent: requireCurrent)
             }
+            if let previous = intent.predecessor { try requireCurrentPredecessor(previous) }
             if head.target?.publication != .confirmed {
                 var confirmed = head
                 confirmed.target?.publication = .confirmed
@@ -1241,6 +1257,11 @@ internal final class DAVFileOriginalStage {
             held = true
             throw error
         }
+    }
+
+    func downloadReplacementPredecessor() throws -> DAVAcknowledgedFileDownload? {
+        try requireCurrentHead()
+        return head.target?.predecessor
     }
 
     func confirmedDownload(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection) throws -> DAVAcknowledgedFileDownload {

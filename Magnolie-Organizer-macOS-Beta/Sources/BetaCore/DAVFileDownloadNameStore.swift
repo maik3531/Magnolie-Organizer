@@ -58,11 +58,39 @@ internal final class DAVFileDownloadNameStore {
     }
 
     func acknowledged(name: Name) throws -> DAVAcknowledgedFileDownload? {
-        try read(scope(of: name))
+        let scope = try scope(of: name)
+        return try read(scope, account: "current." + scope) ?? read(scope)
     }
 
-    private func read(_ scope: String) throws -> DAVAcknowledgedFileDownload? {
-        var lookup = query(scope)
+    func promote(_ proof: DAVAcknowledgedFileDownload, replacing previous: DAVAcknowledgedFileDownload, name: Name) throws {
+        let scope = try scope(of: name)
+        let account = "current." + scope
+        let current = try read(scope, account: account)
+        if current == proof { return }
+        guard proof.stageID != previous.stageID, OpaqueUTF8Identity(proof.href) == OpaqueUTF8Identity(previous.href),
+              try (current ?? read(scope)) == previous else { throw DAVSyncJournalError.bindingChanged }
+        let data = try JSONEncoder().encode(Record(format: 1, scope: scope, proof: proof))
+        guard data.count <= 16_384 else { throw DAVSyncJournalError.capacity }
+        let newRevision = Data(proof.stageID.uuidString.utf8)
+        if current == nil {
+            var attributes = query(account)
+            attributes[kSecValueData as String] = data
+            attributes[kSecAttrGeneric as String] = newRevision
+            attributes[kSecAttrLabel as String] = "Magnolie Organizer current WebDAV download"
+            let status = operations.add(attributes)
+            guard status == errSecSuccess || status == errSecDuplicateItem else { throw DAVSyncJournalError.keychain(status) }
+        } else {
+            var lookup = query(account)
+            lookup[kSecAttrGeneric as String] = Data(previous.stageID.uuidString.utf8)
+            let attributes: [String: Any] = [kSecValueData as String: data, kSecAttrGeneric as String: newRevision]
+            let status = operations.update(lookup, attributes: attributes)
+            guard status == errSecSuccess || status == errSecItemNotFound else { throw DAVSyncJournalError.keychain(status) }
+        }
+        guard try read(scope, account: account) == proof else { throw DAVSyncJournalError.externalChange }
+    }
+
+    private func read(_ scope: String, account: String? = nil) throws -> DAVAcknowledgedFileDownload? {
+        var lookup = query(account ?? scope)
         lookup[kSecReturnData as String] = true
         lookup[kSecMatchLimit as String] = kSecMatchLimitOne
         let (status, data) = operations.copy(lookup)
