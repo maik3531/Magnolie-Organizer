@@ -69,6 +69,14 @@ internal struct DAVFileDownloadStageLookup: Equatable, Sendable {
     let reserved: Bool
 }
 
+internal enum DAVFileDownloadStageState: Equatable, Sendable {
+    case empty, receiving, verified, targetPrepared
+}
+
+internal enum DAVFileDownloadJobResult: Equatable, Sendable {
+    case matched, occupied, published
+}
+
 internal struct DAVFileOriginalTargetReservation {
     let intent: DAVFileOriginalTargetIntent
     fileprivate init(intent: DAVFileOriginalTargetIntent) { self.intent = intent }
@@ -601,6 +609,22 @@ internal final class DAVFileOriginalStage {
         let result = try await durablePrefix(requireCurrent: requireCurrent)
         guard result.sha256 == expectedDigest else { throw DAVFileOriginalStageError.digestMismatch }
         return DAVFileOriginalRead(bytes: result.bytes, sha256: result.sha256)
+    }
+
+    func downloadJobState() throws -> DAVFileDownloadStageState {
+        try requireCurrentHead()
+        guard scope.purpose == .download else { throw DAVFileOriginalStageError.held }
+        if head.sha256 == nil { return head.bytes == 0 ? .empty : .receiving }
+        guard let target = head.target else { return .verified }
+        guard target.file != nil else { throw DAVFileOriginalStageError.held }
+        return .targetPrepared
+    }
+
+    func enableEmptyDownload() throws {
+        guard try downloadJobState() == .empty, scope.hasTag, !writerEnabled else { throw DAVFileOriginalStageError.held }
+        // No discarded bytes or new durable rights: the caller still needs
+        // the actual full conditional response before any append.
+        writerEnabled = true
     }
 
     // The HEAD proves absence at one instant. This record only reserves a

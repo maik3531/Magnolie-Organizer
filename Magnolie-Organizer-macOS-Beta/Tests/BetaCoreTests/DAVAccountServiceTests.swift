@@ -934,7 +934,8 @@ final class DAVAccountServiceTests: XCTestCase {
         let ticket = try service.captureBookSession()
         let account = await service.status()
         let revision = try XCTUnwrap(account.revision)
-        let picker = AccountFolderPicker(try localFolderFixture())
+        let destination = try localFolderFixture()
+        let picker = AccountFolderPicker(destination)
         let selection = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
             expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
         let editor = try XCTUnwrap(selection?.revision)
@@ -1011,14 +1012,21 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: suffix.path))
         let partial = BoundedHTTPResponse(status: 206, headers: ["Content-Length": String(tail.count), "ETag": tag,
             "Content-Range": "bytes \(prefix.count)-\(whole.count - 1)/\(whole.count)"])
-        let receipt = try await resume(ScriptedDAVOriginalStream(response: partial, blocks: [tail]) { request in
+        let final = destination.appendingPathComponent(candidate.name)
+        try AtomicStore.write(whole, to: final)
+        func run(_ stream: ScriptedDAVOriginalStream) async throws -> DAVFileDownloadJobResult {
+            try await service.runFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, keys: keys, stream: stream)
+        }
+        let result = try await run(ScriptedDAVOriginalStream(response: partial, blocks: [tail]) { request in
             XCTAssertEqual(request.httpMethod, "GET")
             XCTAssertEqual(request.url, candidate.href)
             XCTAssertEqual(request.value(forHTTPHeaderField: "Range"), "bytes=\(prefix.count)-\(whole.count - 1)")
             XCTAssertEqual(request.value(forHTTPHeaderField: "If-Match"), tag)
             XCTAssertEqual(request.value(forHTTPHeaderField: "If-Range"), tag)
         })
-        XCTAssertEqual(receipt, DAVFileOriginalRead(bytes: Int64(whole.count), sha256: Self.originalDigest(whole)))
+        XCTAssertEqual(result, .matched)
+        let receipt = DAVFileOriginalRead(bytes: Int64(whole.count), sha256: Self.originalDigest(whole))
         XCTAssertEqual(try Data(contentsOf: first), originalCiphertext)
         let scope = try DAVFileOriginalStageScope(profile: configuration.revisionNamespace, grant: grant, direction: .photoDownload, original: candidate)
         do {
@@ -1026,6 +1034,14 @@ final class DAVAccountServiceTests: XCTestCase {
             let verified = try await stageReadback.verifiedOriginal(requireCurrent: {})
             XCTAssertEqual(verified, receipt)
         }
+        try FileManager.default.removeItem(at: final)
+        do {
+            _ = try await run(ScriptedDAVOriginalStream(response: exactHead, blocks: [whole]) { _ in
+                XCTFail("A remembered match restarted network I/O")
+            })
+            XCTFail("The automatic download recreated a manually removed match")
+        } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: final.path))
         try FileManager.default.moveItem(at: stage, to: profile.appendingPathComponent("held-stage"))
         let lostDirectory = try await lookup(candidate)
         XCTAssertEqual(lostDirectory, reserved)

@@ -458,16 +458,33 @@ public actor DAVAccountService {
         restartUnversioned: Bool = false,
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
         stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileOriginalRead {
+        try await writeFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            stageID: stageID, mode: restartUnversioned ? .restartUnversioned : .create, keys: keys, stream: stream)
+    }
+
+    private enum FileDownloadWriteMode: Equatable {
+        case create, restartUnversioned, emptyReserved
+    }
+
+    private func writeFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, stageID: UUID, mode: FileDownloadWriteMode,
+        keys: any DAVSyncJournalKeyStore, stream: any DAVFileOriginalTransport) async throws -> DAVFileOriginalRead {
         try requireFileTransferProfile(profileDirectory)
         let profile = configurationStore.revisionNamespace
         return try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
             bookSession: bookSession, folders: folders) { client, folder, requireCurrent in
             let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
             var stage: DAVFileOriginalStage?
-            if restartUnversioned {
+            if mode != .create {
                 _ = try client.fileDownloadMember(original, under: folder.remote, direction: direction)
                 let reopened = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
-                try await reopened.restartUnversioned(requireCurrent: requireCurrent)
+                switch mode {
+                case .restartUnversioned: try await reopened.restartUnversioned(requireCurrent: requireCurrent)
+                case .emptyReserved: try reopened.enableEmptyDownload()
+                case .create: break
+                }
                 stage = reopened
             }
             func openStage() throws -> DAVFileOriginalStage {
@@ -495,6 +512,58 @@ public actor DAVAccountService {
             try await completed.complete(receipt, requireCurrent: requireCurrent)
             return receipt
         }
+    }
+
+    func runFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVFileDownloadJobResult {
+        let lookup = try await lookupFileDownloadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory, keys: keys)
+        let stageID = lookup.id
+        let state: DAVFileDownloadStageState?
+        if lookup.reserved {
+            let profile = configurationStore.revisionNamespace
+            state = try await withFileDownloadFolder(direction, expectedRevision: expectedRevision, expectedFolderRevision: expectedFolderRevision,
+                bookSession: bookSession, folders: folders) { _, folder, _ in
+                let scope = try DAVFileOriginalStageScope(profile: profile, grant: folder.grantID, direction: direction, original: original)
+                let stage = try DAVFileOriginalStage(profileDirectory: profileDirectory, id: stageID, scope: scope, create: false, keys: keys)
+                return try stage.downloadJobState()
+            }
+        } else {
+            state = nil
+        }
+
+        switch state {
+        case .some(.receiving) where original.strongETag != nil:
+            _ = try await continueFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: stageID, keys: keys, stream: stream)
+        case .some(.empty), .some(.receiving), .none:
+            let mode: FileDownloadWriteMode
+            if !lookup.reserved { mode = .create }
+            else if original.strongETag == nil { mode = .restartUnversioned }
+            else { mode = .emptyReserved }
+            _ = try await writeFileDownloadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: stageID, mode: mode, keys: keys, stream: stream)
+        case .some(.verified), .some(.targetPrepared):
+            break
+        }
+        if state != .targetPrepared {
+            switch try await prepareFileDownloadTarget(original, direction: direction, expectedRevision: expectedRevision,
+                expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+                stageID: stageID, rememberMatching: true, keys: keys) {
+            case .matched: return .matched
+            case .occupied: return .occupied
+            case .prepared: break
+            }
+        }
+        let result = try await publishFileDownloadTarget(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            stageID: stageID, keys: keys)
+        return result == .published ? .published : .occupied
     }
 
     func continueFileDownloadOriginal(_ original: DAVFileDownloadOriginal, direction: DAVFileFolderDirection,
