@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Plattformgerechte Aktionen und Tastenkürzel (#1146–#1148)
+
+Der Mac verwendet Command für Reiter, Suche, Einstellungen, Druckauswahl und
+Textformatierung. Der Fokusrahmen lässt sich mit Command-Umschalt-H einschalten,
+ohne Control-Option für VoiceOver abzufangen. Mac und Tablet zeigen keine
+Desktop-ODS-/Fax-Aktionen an. Die Rechtschreib-Einstellungen enthalten keinen
+pauschalen APT-Befehl. Windows behält seinen Hinweis auf die Windows-Sprachoptionen.
+
+Android öffnet Kontakt-E-Mail und HTTPS-Webseiten über die entsprechenden
+Systemaktionen. Unter „Über“ zeigt Android das geschützte gebündelte QR-Bild an.
+Die Projektionen, Mac-Tastatur-/Einstellungsprüfungen, 222 Tablet-Webprüfungen
+und das authentifizierte Lesen des QR-Bilds im Speicher wurden geprüft.
+Der Android-Bildschirmnachweis und externe Systemdialoge bleiben eigene
+Prüfschritte.
+
 ## Mac- und Tablet-Oberfläche (#1137–#1144)
 
 macOS verwendet Apple Karten und stellt Synchronisation, Schulferienoptionen

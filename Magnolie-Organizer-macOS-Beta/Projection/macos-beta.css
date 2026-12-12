@@ -46,3 +46,6 @@
 }
 .macos-system-accounts button { white-space: normal; }
 #macos-system-status:empty { display: none; }
+
+/* These controls only have desktop Linux/Windows bridge handlers. */
+.ods-knopf, #auswahl-fax-wege, #notiz-versand-oeffnen { display: none; }

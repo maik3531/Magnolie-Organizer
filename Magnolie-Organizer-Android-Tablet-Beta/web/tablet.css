@@ -16,6 +16,8 @@ body { display: flex; flex-direction: column; min-width: 0; }
 #tablet-register-strip { display: contents; }
 #tablet-register-strip .registertext { font-size: var(--tablet-register-font, 12px); }
 #knopf-sicherung:disabled { display: none; }
+.kontakt-anruf:disabled, .kontakt-sms:disabled, .ods-knopf, #auswahl-fax-wege, #notiz-versand-oeffnen,
+label:has(> #adressen-soziale-symbole), label:has(> #adressen-soziale-symbole) + .einst-hinweis { display: none; }
 #schreibtisch { flex: 1; min-height: 0; height: auto; padding: 10px 132px 0;
   justify-content: safe center; overflow-y: auto; }
 #buch { width: var(--tablet-book-width); height: calc(var(--tablet-book-width) / 1.52); flex: 0 0 auto; }

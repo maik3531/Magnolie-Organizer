@@ -38,6 +38,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   }
   const originalSettings = {
     ABOUT: 'baueSeiteUeber(blatt)',
+    COFFEE_BLOCK: canonical.match(/^    const kaffee = el\("div", "kaffee-kasten"\);[\s\S]*?^    links\.append\(kaffee\);/m)[0],
+    COFFEE_BUILDER: '',
     MAP_OPTIONS: canonical.match(/^      \["auto", _\("GNOME Maps, otherwise OpenStreetMap"\)\],\n[\s\S]*?^    \], a\.karten\);/m)[0],
     MAP_ACTION: canonical.match(/^      wege\.append\(bildknopf\("karte",[\s\S]*?"Show this address on the map"\)\)\);/m)[0],
     CONTACT_ADDRESS: '    ab.append(holReihe);',
@@ -50,8 +52,18 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     DRAWING_DISPOSE: '',
     REGISTER_FONT: 'beschriftung.style.fontSize = schrift + "px";'
   };
+  const originalSystemUI = {
+    CONTEXT: '    document.addEventListener("contextmenu", beiRechtsklick);',
+    LANGUAGE: '    if (an) feld.setAttribute("lang", rechtschreibSprache());',
+    WEBSITE_CHOICE: 'for (const url of kontaktWebseiten(k)) {',
+    WEBSITE_ACTION: 'web.href = url; web.title = url;',
+    MAIL_ACTION: canonical.match(/^      wege\.append\(bildknopf\("post", _\("Email"\),[\s\S]+?address: ersteEmail \}\)\)\);/m)[0],
+    PROFILE_SEND: '    if (eigenesProfil) wege.append(bildknopf("post", _("Send"), eigenesProfilSenden));',
+    PROFILE_EDITOR: canonical.match(/^    const exportCard = \(\) => \{[\s\S]+?(?=^    registriereFormEditor\(form, store,)/m)[0]
+  };
   const reviewed=withoutAlarmAdapter.replace(/\/\*TABLET_ICS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_ICS_\1_END\*\//g,'').replace(/\/\*TABLET_DAV_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_DAV_\1_END\*\//g,'')
     .replace(/\/\*TABLET_SETTINGS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_SETTINGS_\1_END\*\//g, (_, key) => originalSettings[key])
+    .replace(/\/\*TABLET_SYSTEM_UI_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_SYSTEM_UI_\1_END\*\//g, (_, key) => originalSystemUI[key])
     .replace(/\/\*TABLET_SYSTEM_ACTIONS_BEGIN\*\/[\s\S]*?\/\*TABLET_SYSTEM_ACTIONS_END\*\//g,'');
   const orderedStartup=reviewed.replace('  if (document.readyState === "loading" || document.currentScript?.defer && document.readyState === "interactive") {', '  if (document.readyState === "loading") {');
   ok(orderedStartup.replace('  window.MagnolieTabletActions = { afterSave: (action, failed) => navigiereMitGuard(() => nachDauerhaftemSpeichern(action, failed)), persist: (action, failed) => nachDauerhaftemSpeichern(action, failed), exportCalendar: art => starteExport(art) };\n','').replace('    { id: "regional", name: msgid("Language and regional display") },\n','').replace('  async function aktualisiereAutomatischeZeitzone() { return;', '  async function aktualisiereAutomatischeZeitzone() {')===canonical,
@@ -139,7 +151,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
         }
       },0);
     }};
-    for(const f of ['normative-timezones.js','beta-i18n.js','tablet.js','i18n.js','i18n-active.js','i18n-start.js','mcp-protocol.js',...(fs.existsSync(path.join(web,'appearance.js'))?['appearance.js']:[]),'anwendung.js']) w.eval(read(f));
+    for (const script of w.document.querySelectorAll('script[src]')) w.eval(read(script.getAttribute('src')));
     await wait(); await wait();
     assert.equal(w.document.title,expectedTitle);
     ok(!w.document.querySelector('#tablet-bar'),'no duplicate Android action bar above the binder');
@@ -177,10 +189,19 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   }
   w.document.querySelector('#einst-tab-ueber').click(); await wait();
   assert.equal(w.document.querySelector('#tablet-about-title').textContent,expectedTitle);
+  const coffee = w.document.querySelector('#einst-seite-ueber img.kaffee-qr');
+  assert.equal(coffee.getAttribute('src'), 'kaffee-qr.png');
+  assert.equal(coffee.dataset.qrInteractive, 'true');
+  assert.deepEqual(fs.readFileSync(path.join(web,'kaffee-qr.mga')),
+    fs.readFileSync(path.join(root,'../magnolie-organizer/web/kaffee-qr.mga')));
+  assert.ok(!fs.existsSync(path.join(web,'kaffee-qr.png')));
   ok(w.document.querySelector('#tablet-limits').textContent===w.TabletStrings.en[1],
     'visible Tablet limits and all 20 web/Android translations match the selected edition');
   w.document.querySelector('#einst-tab-allgemein').click(); await wait();
   assert.ok(w.document.querySelector('#allgemein-gruppe-tray').hidden);
+  w.document.querySelector('#einst-tab-schrift').click(); await wait();
+  ok(!w.document.querySelector('#einst-seite-schrift').textContent.includes('sudo apt') &&
+    !w.document.querySelector('#schrift-pruefung').disabled, 'Android spelling does not advertise a Linux dictionary');
   const addresses = T.daten().einstellungen.adressen;
   const initialProvider = addresses.karten;
   addresses.karten = 'gnome-maps';
@@ -198,7 +219,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   ok(w.document.querySelector('#seite-links') && w.document.querySelector('#seite-rechts'),'both canonical binder pages present');
   T.daten().termine.push({id:'calendar-1',datum:'2030-05-10',zeit:'10:00',titel:'Calendar beta',wiederholung:{art:'none'}});
   T.daten().aufgaben.push({id:'task-1',faellig:'2030-05-10',faelligZeit:'11:00',titel:'Task beta',erinnern:true,erledigt:false});
-  T.daten().kontakte.push({id:'contact-1',vorname:'Beta',nachname:'Tablet',emails:['local@example.test'],
+  T.daten().kontakte.push({id:'contact-1',vorname:'Beta',nachname:'Tablet',emails:['local@example.test'],vcardRoundtrip:['URL:https://example.test/contact'],
     telefone:[{wert:'+12025550123',typen:['CELL']}],email:'local@example.test'});
   T.daten().notizen.push({id:'note-1',titel:'Beta note',text:'<b>Local</b>',notizbuchId:T.daten().notizbuecher[0].id,anhaenge:[]});
   T.daten().customOrganizer.modules.push({id:'module-1',type:'tasks',title:'Garden',reminders:true,
@@ -230,7 +251,13 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   sms.click(); call.click();
   sms.dispatchEvent(new w.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
   ok(sms.disabled && call.disabled && messages.length===priorMessages && !w.document.querySelector('#sms-plan-dialog'),
-    'actual contact SMS/call actions and SMS context planning are disabled without sending');
+     'actual contact SMS/call actions and SMS context planning are disabled without sending');
+  w.document.querySelector('.tablet-email-action').click();
+  ok(messages.at(-1)?.cmd==='mail' && messages.at(-1)?.email==='local@example.test',
+    'contact email is routed to the typed Android mail action');
+  w.document.querySelector('a.kontakt-web').click();
+  ok(messages.at(-1)?.cmd==='tablet_contact_website' && messages.at(-1)?.url==='https://example.test/contact',
+    'contact HTTPS website is routed to the Android browser action');
   await T.wechsel('notizen'); await wait();
   const pdfButtons=[...w.document.querySelectorAll('.notiz-zusatz-knopf')].filter(b=>b.textContent==='PDF');
   ok(pdfButtons.length===1 && pdfButtons[0].disabled,

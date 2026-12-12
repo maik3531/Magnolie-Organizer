@@ -4,7 +4,7 @@
   const document = window.document;
   const supported = new Set(['bereit','speichern','beenden_bereit','beenden_abgebrochen',
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
-    'feiertage','karte','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
+    'feiertage','karte','mail','tablet_contact_website','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
     'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
@@ -784,13 +784,13 @@
   }
   window.Tablet = {
     alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText,
-    renderAbout(page) {
+    renderAbout(page, coffeeCard) {
       const title = document.createElement('h3');
       title.id = 'tablet-about-title'; title.textContent = document.title;
       const limits = document.createElement('p');
       limits.id = 'tablet-limits'; limits.className = 'einst-hinweis'; limits.textContent = beta(1);
       const section = document.createElement('section');
-      section.className = 'einst-abschnitt'; section.append(title, limits);
+      section.className = 'einst-abschnitt'; section.append(title, limits, coffeeCard());
       page.append(section);
     },
     renderContactAddressChoice(section, sender, choices) {
@@ -856,6 +856,7 @@
       document.body.classList.toggle('tablet-keyboard', visible);
       layoutKeyboardField();
     },
+    openContactWebsite(url) { send({cmd:'tablet_contact_website',url}); },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
       if (typeof message === 'string') message = JSON.parse(message);
@@ -957,7 +958,7 @@
         const note=document.createElement('p'); note.textContent=beta(2); page.append(note);
       }
     }
-    const unsupportedIds = ['schrift-pruefung','erinnerung-wecken','knopf-sicherung',
+    const unsupportedIds = ['erinnerung-wecken','knopf-sicherung',
        'ort-zeitzonenmanagement',
        'adressen-route','adressen-soziale-symbole'];
     for (const id of unsupportedIds) {
@@ -970,7 +971,7 @@
     if (route) route.closest('label').hidden = true;
     const routeHint = document.getElementById('adressen-route-hinweis');
     if (routeHint) routeHint.hidden = true;
-    for (const b of document.querySelectorAll('.kontakt-sms,.kontakt-anruf,.post-anschrift,.k-wege button:not(.tablet-map-action)')) {
+    for (const b of document.querySelectorAll('.kontakt-sms,.kontakt-anruf,.k-wege button:not(.tablet-map-action,.tablet-email-action)')) {
       b.disabled=true; b.title=beta(0); b.setAttribute('aria-disabled','true');
     }
     const tray = document.getElementById('allgemein-gruppe-tray');

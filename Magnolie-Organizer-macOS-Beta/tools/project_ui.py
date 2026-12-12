@@ -882,9 +882,39 @@ def project(snapshot, target):
     text = text[:start] + callback + text[end:]
     # Bind the platform modifier to the canonical handlers (no duplicate editor implementation).
     text = replace_once(text, 'if (ev.ctrlKey && !ev.altKey && ev.key >= "1" && ev.key <= "8")',
-                        'if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key >= "1" && ev.key <= "8")')
+                        '''if (ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.shiftKey && !modalStapel.length &&
+          (ev.key === "," || String(ev.key).toLowerCase() === "p")) {
+        ev.preventDefault();
+        if (ev.key === ",") oeffneEinstellungen();
+        else $("#knopf-drucken").click();
+        return;
+      }
+      if (ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.shiftKey && ev.key >= "1" && ev.key <= "8")''')
+    text = replace_once(text, 'if (ev.ctrlKey && ev.altKey && !ev.metaKey &&',
+                        'if (ev.metaKey && ev.shiftKey && !ev.altKey && !ev.ctrlKey &&')
     text = replace_once(text, 'if (!ev.ctrlKey || ev.altKey || ev.metaKey) return;',
-                        'if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;')
+                        'if (!ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey || ev.isComposing) return;')
+    text = replace_once(text, 'if ((ev.ctrlKey || ev.metaKey) && !ev.altKey &&\n          String(ev.key).toLowerCase() === "f")',
+                        'if (ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.shiftKey &&\n          String(ev.key).toLowerCase() === "f")')
+    text = replace_once(text, '''const historie = (ev.ctrlKey || ev.metaKey) && !ev.altKey &&
+        (taste === "z" || taste === "y")
+        ? (taste === "y" || ev.shiftKey ? "redo" : "undo") : "";''',
+                        '''const historie = ev.metaKey && !ev.ctrlKey && !ev.altKey && taste === "z"
+        ? (ev.shiftKey ? "redo" : "undo") : "";''')
+    text = replace_once(text, 'if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z")',
+                        'if (event.metaKey && !event.ctrlKey && !event.altKey && event.key.toLowerCase() === "z")')
+    text = replace_once(text, 'b.title = uebersetzt("%(format)s (Ctrl+%(key)s)",\n        { format: _(a.name), key: a.taste.toUpperCase() });',
+                        'b.title = `${_(a.name)} (⌘${a.taste.toUpperCase()})`;')
+    for start, end in [
+        ('_("Accessibility: The helper frame', '"or off.")'),
+        ('_("The helper frame marks the control', 'at any time.")'),
+        ('_("When writing a note, a small toolbar', '"Ctrl+I, Ctrl+U and Ctrl+D.")'),
+        ('_("Tab: insert a tab stop.', 'Ctrl+Tab: next field.")'),
+    ]:
+        begin = text.index(start)
+        finish = text.index(end, begin) + len(end)
+        hint = text[begin:finish]
+        text = replace_once(text, hint, f'window.MacBeta.shortcutHelp({hint})')
     password_binding = "neu: neuFeld.value, sicherungen: true,"
     if text.count(password_binding) != 2:
         raise ValueError("Canonical password binding changed; review Beta's current-file-only encryption scope.")
@@ -1004,6 +1034,42 @@ def project(snapshot, target):
                         '["auto", _("Default") + " — Apple Maps"]')
     text = replace_once(text, '["gnome-maps", _("GNOME Maps only")]',
                         '["gnome-maps", _("Apple Maps")]')
+    # Keep portable settings in the document while removing entry points that
+    # only exist for the Linux/Windows office and device bridges.
+    address_begin = text.index('    const briefHak = document.createElement("input");')
+    address_end = text.index('    const karteHak = document.createElement("input");', address_begin)
+    text = replace_once(text, text[address_begin:address_end], "")
+    office_begin = text.index('    const holReihe = el("div", "knopfreihe");')
+    office_end = text.index("    ab.append(holReihe);", office_begin) + len("    ab.append(holReihe);\n")
+    text = replace_once(text, text[office_begin:office_end], "")
+    text = replace_once(text, "brief: briefHak.checked, briefLayout: briefLayout.value,\n        ", "")
+    text = replace_once(text, "briefHak, briefLayout, ", "")
+    for start, end in [
+        ("    if (!eigenesProfil && ea.brief && anschriften.length)", "    if (ea.karte"),
+        ("    const mobilnummern = smsNummern(k);", "    if (eigenesProfil) wege.append("),
+    ]:
+        begin = text.index(start, text.index('    const wege = el("div", "k-wege");'))
+        finish = text.index(end, begin)
+        text = replace_once(text, text[begin:finish], "")
+    text = replace_once(text, '    if (eigenesProfil) wege.append(bildknopf("post", _("Send"), eigenesProfilSenden));\n', "")
+    profile_begin = text.index("    const exportCard = () => {")
+    profile_end = text.index("    registriereFormEditor(form, store,", profile_begin)
+    text = replace_once(text, text[profile_begin:profile_end], '''    const buttons = el("div", "knopfreihe");
+    buttons.append(knopf(_("Save"), "haupt", store));
+    form.append(buttons);
+''')
+    text = replace_once(text, 'for (const url of kontaktWebseiten(k)) {',
+                        'for (const url of kontaktWebseiten(k).filter(url => url.startsWith("https://"))) {')
+    text = replace_once(text, 'web.href = url; web.title = url;',
+                        '''web.href = url; web.title = url;
+      web.addEventListener("click", event => {
+        event.preventDefault();
+        oeffneSozial({ dienst: "custom", wert: url });
+      });''')
+    text = replace_once(text, "    ziel.append(werkzeuge, tablet, zeichenflaeche, status, tabletHilfe);",
+                        '    status.textContent = ""; ziel.append(werkzeuge, zeichenflaeche, status);')
+    text = replace_once(text, '    document.addEventListener("contextmenu", beiRechtsklick);', "")
+    text = replace_once(text, '    if (an) feld.setAttribute("lang", rechtschreibSprache());', "")
     app.write_text(text)
     adapter = snapshot[str((BETA / "Projection/macos-beta.js").relative_to(REPO))].decode()
     adapter = replace_once(adapter, "/*GENERATED_COMMANDS*/[]", json.dumps(commands(snapshot)))

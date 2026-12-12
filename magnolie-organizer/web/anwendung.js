@@ -34634,13 +34634,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     pruefZeile.append(pruefHak,
       document.createTextNode(" " + _("Check spelling (red wavy lines)")));
     ab.append(pruefZeile);
-    ab.append(el("p", "einst-hinweis", uebersetzt(
-      "Misspelled words are marked with a red wavy underline while you type. " +
-        "Right-clicking a word opens a sheet with suggestions that can be applied " +
-        "with one click; you can add names to your personal dictionary in the same " +
-        "way. If the lines or suggestions are missing, install the dictionary with:  " +
-        "sudo apt install %(package)s", { package: rechtschreibPaket() })));
-
     ab.append(el("p", "einst-hinweis",
       _("When writing a note, a small toolbar above the sheet provides bold, italic, " +
         "underline and strikethrough. The same formatting is available with Ctrl+B, " +

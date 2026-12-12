@@ -35,6 +35,11 @@
     const translated = nativeText[locale]?.[text] ?? nativeText[locale.split("-")[0]]?.[text];
     return typeof translated === "string" && translated ? translated : window.MagnolieI18n.gettext(text);
   };
+  function shortcutHelp(text) {
+    return text.replace(/(?:Ctrl|Strg|Control)\+Alt\+H/g, "⌘⇧H")
+      .replace(/(?:Ctrl|Strg|Control)\+([BIUD])\b/g, "⌘$1")
+      .replace(/(?:Ctrl|Strg|Control)\+Tab/g, "⌃⇥");
+  }
 
   const fileFolderLanes = [
     ["photo_upload", "Photos", "Upload to the DAV folder"], ["photo_download", "Photos", "Download from the DAV folder"],
@@ -238,6 +243,7 @@
   window.MacBeta = Object.freeze({
     preserve,
     text: tr,
+    shortcutHelp,
     accountControls(account, refresh, send) {
       const form = document.getElementById("nextcloud-konto");
       addFileFolderControls(form, account, refresh, send);
