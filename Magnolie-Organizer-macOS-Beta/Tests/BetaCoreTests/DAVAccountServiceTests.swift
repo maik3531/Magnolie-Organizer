@@ -959,6 +959,94 @@ final class DAVAccountServiceTests: XCTestCase {
         XCTAssertEqual(requestCount, 6)
     }
 
+    func testNativeFileOriginalTargetReportsAvailableMatchedAndOccupiedWithoutWrites() async throws {
+        let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
+        let folders = DAVFileFolderGrantStore(operations: operations, service: "test.folder." + UUID().uuidString)
+        let credentials = KeychainDAVCredentialStore(operations: operations, service: "test.password." + UUID().uuidString)
+        let keys = KeychainDAVSyncJournalKeyStore(operations: operations, service: "test.stage." + UUID().uuidString)
+        let configuration = AccountMemoryConfiguration()
+        let config = try DAVAccountConfiguration(kontoArt: .genericDAV, davAktiv: true, server: "https://cloud.example/files", benutzer: "person")
+        configuration.value = config
+        try credentials.write("fixture-secret", for: config.identity)
+        let collection = accountRow("/files/Photos/", "<d:resourcetype><d:collection/></d:resourcetype>")
+        let payload = Data("fixture original".utf8)
+        let original = accountRow("/files/Photos/photo.jpg", "<d:resourcetype/><d:getcontentlength>\(payload.count)</d:getcontentlength>")
+        let transport = AccountScriptTransport([accountXML(collection), accountXML(collection + original)])
+        let service = DAVAccountService(configuration: configuration, credentials: credentials, transport: transport)
+        try await fixtureAdmitBook(service, namespace: configuration.revisionNamespace)
+        let ticket = try service.captureBookSession()
+        let account = await service.status()
+        let revision = try XCTUnwrap(account.revision)
+        let destination = try localFolderFixture()
+        let picker = AccountFolderPicker(destination)
+        let selection = try await service.chooseAndSaveFileFolder(["Photos"], direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: nil, bookSession: ticket, folders: folders, select: { await picker.select() })
+        let editor = try XCTUnwrap(selection?.revision)
+        let originals = try await service.listFileDownloadOriginals(.photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+        let candidate = try XCTUnwrap(originals.first)
+        let profile = try localFolderFixture()
+        let stage = UUID()
+        _ = try await service.stageFileDownloadOriginal(candidate, direction: .photoDownload, expectedRevision: revision,
+            expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: stage, keys: keys,
+            stream: ScriptedDAVOriginalStream(response: .init(status: 200), blocks: [payload]))
+        func inspect() async throws -> DAVFileOriginalTarget {
+            try await service.inspectFileDownloadTarget(candidate, direction: .photoDownload, expectedRevision: revision,
+                expectedFolderRevision: editor, bookSession: ticket, folders: folders, profileDirectory: profile, stageID: stage, keys: keys)
+        }
+        let file = destination.appendingPathComponent("photo.jpg")
+        let available = try await inspect()
+        XCTAssertEqual(available, .available)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), [])
+        try AtomicStore.write(payload, to: file)
+        var existing = stat(), after = stat()
+        XCTAssertEqual(lstat(file.path, &existing), 0)
+        let matched = try await inspect()
+        XCTAssertEqual(matched, .matched)
+        XCTAssertEqual(lstat(file.path, &after), 0)
+        XCTAssertEqual(existing.st_ino, after.st_ino)
+        XCTAssertEqual(try Data(contentsOf: file), payload)
+        let changed = Data(repeating: 0x31, count: payload.count)
+        try AtomicStore.write(changed, to: file)
+        let occupied = try await inspect()
+        XCTAssertEqual(occupied, .occupied)
+        XCTAssertEqual(try Data(contentsOf: file), changed)
+        let requests = await transport.requestCount()
+        XCTAssertEqual(requests, 2)
+    }
+
+    func testNativeFileOriginalTargetRejectsRacedNamesAndAliases() async throws {
+        let destination = try localFolderFixture()
+        let local = try DAVFileLocalFolder(selectedURL: destination, direction: .photoDownload)
+        let payload = Data("fixture original".utf8)
+        let receipt = DAVFileOriginalRead(bytes: Int64(payload.count), sha256: Self.originalDigest(payload))
+        let name = "photo.jpg"
+        let target = destination.appendingPathComponent(name)
+        let outside = try localFolderFixture().appendingPathComponent(name)
+        try AtomicStore.write(payload, to: outside)
+        try FileManager.default.createSymbolicLink(atPath: target.path, withDestinationPath: outside.path)
+        let alias = try await local.inspectOriginalTarget(name, verified: receipt, requireCurrent: {})
+        XCTAssertEqual(alias, .occupied)
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: target.path), outside.path)
+        try FileManager.default.removeItem(at: target)
+
+        var absentChecks = 0
+        let racedName = try await local.inspectOriginalTarget(name, verified: receipt) {
+            absentChecks += 1
+            if absentChecks == 2 { try AtomicStore.write(payload, to: target) }
+        }
+        XCTAssertEqual(racedName, .occupied, "A new file must not be reported as a free name")
+        let changed = Data(repeating: 0x75, count: payload.count)
+        var versionChecks = 0
+        let racedBytes = try await local.inspectOriginalTarget(name, verified: receipt) {
+            versionChecks += 1
+            if versionChecks == 2 { try AtomicStore.write(changed, to: target) }
+        }
+        XCTAssertEqual(racedBytes, .occupied, "Reading the old inode cannot prove equality of a replacement file")
+        XCTAssertEqual(try Data(contentsOf: target), changed)
+        XCTAssertEqual(try Data(contentsOf: outside), payload)
+    }
+
     private static func originalDigest(_ bytes: Data) -> String {
         SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
     }

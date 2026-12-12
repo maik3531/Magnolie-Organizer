@@ -43,12 +43,28 @@ internal struct DAVFileLocalFolder: Codable, Equatable, Sendable {
         }
         path = selectedURL.path
         self.direction = direction
-        identity = try Self.readIdentity(at: path, direction: direction)
+        let directory = try Self.openDirectory(at: path)
+        defer { close(directory) }
+        identity = try Self.readIdentity(directory, direction: direction)
     }
 
     func validate() throws {
-        guard try Self.readIdentity(at: path, direction: direction) == identity else {
-            throw DAVFileFolderError.directoryChanged
+        let directory = try openCurrent()
+        close(directory)
+    }
+
+    // The caller owns this descriptor; subsequent leaf operations can stay
+    // relative to the exact folder selected and verified by the native picker.
+    func openCurrent() throws -> Int32 {
+        let directory = try Self.openDirectory(at: path)
+        do {
+            guard try Self.readIdentity(directory, direction: direction) == identity else {
+                throw DAVFileFolderError.directoryChanged
+            }
+            return directory
+        } catch {
+            close(directory)
+            throw error
         }
     }
 
@@ -57,7 +73,7 @@ internal struct DAVFileLocalFolder: Codable, Equatable, Sendable {
             && left.direction == right.direction && left.identity == right.identity
     }
 
-    private static func readIdentity(at path: String, direction: DAVFileFolderDirection) throws -> Identity {
+    private static func openDirectory(at path: String) throws -> Int32 {
         guard path.hasPrefix("/"), !path.contains("\0"),
               !path.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) else {
             throw DAVFileFolderError.unsafeDirectory
@@ -66,8 +82,10 @@ internal struct DAVFileLocalFolder: Codable, Equatable, Sendable {
         // need search permission, but only the selected directory needs read.
         let directory = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
         guard directory >= 0 else { throw DAVFileFolderError.unsafeDirectory }
-        defer { close(directory) }
+        return directory
+    }
 
+    private static func readIdentity(_ directory: Int32, direction: DAVFileFolderDirection) throws -> Identity {
         var info = stat()
         guard fstat(directory, &info) == 0, info.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR),
               info.st_ino != 0 else { throw DAVFileFolderError.unsafeDirectory }

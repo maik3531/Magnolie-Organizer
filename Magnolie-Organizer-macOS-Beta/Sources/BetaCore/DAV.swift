@@ -488,8 +488,8 @@ public final class DAVClient {
                                            requireLength: true)
     }
 
-    private func fileDownloadMember(_ original: DAVFileDownloadOriginal, under components: [String],
-                                    direction: DAVFileFolderDirection) throws -> URL {
+    func fileDownloadMember(_ original: DAVFileDownloadOriginal, under components: [String],
+                            direction: DAVFileFolderDirection) throws -> URL {
         let extensions = try Self.fileDownloadExtensions(direction)
         let (_, folderPath) = try fileCollectionTarget(components)
         let rawHref = original.href.absoluteString
