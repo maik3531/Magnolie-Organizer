@@ -1,0 +1,40 @@
+name: Review macOS file WebDAV read-only target inspection (#973)
+
+on:
+  push:
+    branches: [review/973-macos-dav-original-target]
+
+permissions:
+  contents: read
+
+jobs:
+  dav-account:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify the exact product source and CI-only difference
+        run: |
+          set -euo pipefail
+          expected=1bf4f2c5d9bd01bc71cdc249eb3d7e022ca166bd
+          test "$(git rev-parse HEAD^)" = "$expected"
+          test "$(git diff --name-only "$expected" HEAD)" = .github/workflows/review-973-macos-dav-original-target.yml
+      - name: Test handle-relative target inspection and DAV authorization
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.7"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" != 0
+          swift --version
+          log="$RUNNER_TEMP/973-dav-original-target.log"
+          swift test -c release --jobs 2 --filter 'DAV(Tests|FileOriginalStreamTests|ResourceReadTests|Account(Service|Lease)Tests|CredentialStoreTests)' 2>&1 | tee "$log"
+          grep -E '^Test Case .*testNativeFileOriginalTargetReportsAvailableMatchedAndOccupiedWithoutWrites.*passed' "$log"
+          grep -E '^Test Case .*testNativeFileOriginalTargetRejectsRacedNamesAndAliases.*passed' "$log"
