@@ -140,7 +140,7 @@ extension DAVFileLocalFolder {
 
     func publishPrivateOriginalTarget(_ intent: DAVFileOriginalTargetIntent, verified: DAVFileOriginalRead,
         requireCurrent: () async throws -> Void, recordPublication: () throws -> Void,
-        requireCurrentPublication: () throws -> Void) async throws -> DAVFileOriginalPublication {
+        requireCurrentPublication: () throws -> Void, beforeReplacementExchange: () throws -> Void) async throws -> DAVFileOriginalPublication {
         guard intent.folder == self, intent.hasPrivateName, let witness = intent.file, intent.publication == nil else {
             throw DAVFileOriginalStageError.held
         }
@@ -186,6 +186,7 @@ extension DAVFileLocalFolder {
                   Self.privateFile(final, size: oldTarget.st_size), Self.sameVersion(oldTarget, final, size: oldTarget.st_size) else {
                 throw DAVFileOriginalStageError.held
             }
+            try beforeReplacementExchange()
         }
         let renameMode = oldTarget == nil ? RENAME_EXCL : RENAME_SWAP
         guard renameatx_np(directory, intent.privateName, directory, intent.finalName, UInt32(renameMode | RENAME_NOFOLLOW_ANY)) == 0 else {
@@ -227,7 +228,11 @@ extension DAVFileLocalFolder {
             throw DAVFileOriginalStageError.held
         }
         if let predecessor = intent.predecessor {
-            _ = try await requirePredecessor(predecessor, named: intent.privateName, in: directory, requireCurrent: requireCurrent)
+            // Before confirmation both files prove the exchange. Afterwards
+            // the retained inode can still be edited through an open handle.
+            if intent.publication != .confirmed {
+                _ = try await requirePredecessor(predecessor, named: intent.privateName, in: directory, requireCurrent: requireCurrent)
+            }
         } else {
             var pending = stat()
             guard fstatat(directory, intent.privateName, &pending, AT_SYMLINK_NOFOLLOW) != 0, errno == ENOENT else {

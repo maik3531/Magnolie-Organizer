@@ -1711,7 +1711,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                         documentsVisible = true
                         if (text == name || description == name) requestedVisible = true
                         if ((text.isNotEmpty() || description.isNotEmpty()) && labels.length() < 16) labels.put(JSONObject()
-                            .put("text", text.take(160)).put("description", description.take(160)).put("resource", resource.take(160))
+                            .put("text", text.take(160)).put("description", description.take(160)).put("resource", resource.take(160)))
                         if ((node.isSelected || node.isChecked || node.parent?.isSelected == true) && selectedNames.length() < 16 &&
                             (text.isNotEmpty() || description.isNotEmpty())) selectedNames.put(text.ifEmpty { description }.take(160))
                     }

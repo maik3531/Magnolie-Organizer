@@ -1222,8 +1222,9 @@ internal final class DAVFileOriginalStage {
         }
     }
 
-    func publishTarget(in folder: DAVFileLocalFolder, name: String, requireCurrent: () async throws -> Void,
-                       requireCurrentPredecessor: (DAVAcknowledgedFileDownload) throws -> Void = { _ in throw DAVFileOriginalStageError.held }
+    func publishTarget(in folder: DAVFileLocalFolder, name: String,
+                       requireCurrentPredecessor: (DAVAcknowledgedFileDownload) throws -> Void = { _ in throw DAVFileOriginalStageError.held },
+                       beforeReplacementExchange: () throws -> Void = {}, requireCurrent: () async throws -> Void
     ) async throws -> DAVFileOriginalPublication {
         guard scope.purpose == .download, let intent = head.target, intent.folder == folder, intent.file != nil,
               OpaqueUTF8Identity(intent.finalName) == OpaqueUTF8Identity(name) else { throw DAVFileOriginalStageError.held }
@@ -1240,7 +1241,7 @@ internal final class DAVFileOriginalStage {
                      }, requireCurrentPublication: {
                          try self.requireCurrentHead()
                          if let previous = intent.predecessor { try requireCurrentPredecessor(previous) }
-                    })
+                     }, beforeReplacementExchange: beforeReplacementExchange)
                 if result == .occupied { return .occupied }
             } else {
                 try await folder.recoverPublishedOriginalTarget(intent, verified: receipt, requireCurrent: requireCurrent)

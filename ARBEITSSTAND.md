@@ -38,12 +38,40 @@ die tatsächliche Originaldatei und alle vorhandenen Werte bleiben unverändert.
 Vier neue JVM-Testmethoden sichern diese Grenze und die Idempotenz ab; alle zehn
 Fixture- und fünf Checkpoint-Methoden sind im regulären Lauf bestanden. Der
 vollständige Original-/Erwartungs-/Readback-Vergleich ist nativ gesichert.
-Die nächste Fassung erfasst den Importzustand zusätzlich vor dem Cleanup:
+Die Diagnosefassung erfasst den Importzustand zusätzlich vor dem Cleanup:
 Dateiauswahl, Status/Quellschlüssel und native Anfrage-/Revisionsbindung.
 Produktlogik und Zeit-/Ressourcengrenzen bleiben unverändert. Die vollständige
 native Dateikette ist weiterhin offen; der nächste Quellkandidat enthält auch
 die inzwischen aktualisierten Main-Quellen für eine neue gemeinsame Bindung.
+Lauf [48974713377](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48974713377)
+auf `4fad69dd13a671e0c9fd94afe69c25491c8d76ab` stoppt vor dem nativen
+Dateilauf beim Kotlin-Bau der neuen Diagnose: Eine fehlende schließende
+Klammer im UI-Beobachtungsausdruck wird gezielt korrigiert. Aus diesem
+Lauf wird keine neue native Abnahme abgeleitet.
 Prüfvertrag und Wiedereinstieg: [native Dateiprüfung #947](contracts/android-tablet-ics-native-947.md).
+
+## macOS – Bestätigtes Download-Ziel bei späterem Vorgängeredit behalten (#1064)
+
+Vor der Bestätigung liest die App die neue Datei und den zurückgehaltenen
+Vorgänger vollständig zurück. Ist der Austausch bestätigt, prüft die
+Wiederöffnung die aktuelle Zieldatei. Änderungen, die später über einen
+bereits geöffneten Dateideskriptor am alten Inode eintreffen, bleiben in
+der Vorgängerdatei erhalten und lösen keinen weiteren Austausch aus.
+
+[142 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48974140894/job/150631521141)
+sind grün. Die Prüfung an echter Nextcloud und generischem WebDAV sowie
+mit installierter macOS-App läuft separat unter [#1069](https://github.com/maik3531/Magnolie-Organizer/issues/1069).
+
+## macOS – Konflikt und Unterbrechung beim Download-Austausch prüfen (#1064)
+
+Der native Test setzt eine unabhängige Datei nach dem letzten
+Namensvergleich ein. Beide Bytefolgen bleiben erhalten, die fremde Datei
+kehrt unter ihren Endnamen zurück, und der Versuch wird nicht wiederholt.
+Nach einer Unterbrechung direkt nach dem Austausch prüft die Wiederöffnung
+die vorhandenen End- und Vorgängerdateien ohne zweiten Austausch.
+
+[142 native Intel-DAV-Tests und der AppKit-Link](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48973368271/job/150629069319)
+sind grün. Echtserver und installierte Abnahme bleiben getrennt offen.
 
 ## macOS – Bestätigte eigene WebDAV-Downloads aktualisieren (#1064)
 
