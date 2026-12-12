@@ -846,6 +846,43 @@ public actor DAVAccountService {
         return DAVFileNamedUploadStage(id: reserved.id, receipt: receipt)
     }
 
+    func prepareNextcloudFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys()) async throws -> DAVNextcloudFileUploadIntent {
+        try requireFileTransferProfile(profileDirectory)
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+            folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, _, _) = try fileFolderContext(authority, folders: folders)
+        guard direction.isUpload, configuration.kontoArt == .nextcloud, original.bytes > 0,
+              original.bytes <= DAVNextcloudFileUploadIntent.maximumBytes else {
+            throw DAVError.resourceScopeRejected
+        }
+        let named = try await stageNamedFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders,
+            profileDirectory: profileDirectory, names: names, keys: keys)
+        return try await withFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            resolveStage: { selection in
+                let current = try names.reservation(profile: configurationStore.revisionNamespace, directory: profileDirectory,
+                    selection: selection, original: original, allowCreate: false)
+                guard current.id == named.id else { throw DAVFileOriginalStageError.held }
+                return current.id
+            }, create: false, keys: keys) { stage, selection, requireCurrent in
+                let (configuration, account, _) = try self.fileFolderContext(selection.authority, folders: folders)
+                let client = try DAVClient(server: configuration.server, username: configuration.benutzer, password: account.credential.secret,
+                    accountType: configuration.kontoArt, transport: self.transport)
+                return try await stage.prepareNextcloudUpload(requireCurrent: requireCurrent, makeIntent: { id, bytes in
+                    try client.nextcloudFileUploadIntent(name: original.name, under: selection.remote, direction: direction, id: id, bytes: bytes)
+                }, requireAvailable: { intent in
+                    try await client.requireAvailableNextcloudUploadNames(intent, requireCurrent: requireCurrent)
+                }, create: { intent in
+                    try await client.createNextcloudUploadCollection(intent, requireCurrent: requireCurrent)
+                })
+        }
+    }
+
     func prepareGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,

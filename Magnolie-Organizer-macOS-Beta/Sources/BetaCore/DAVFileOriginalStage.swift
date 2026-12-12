@@ -204,6 +204,12 @@ internal final class DAVFileOriginalStage {
         var retired: RetiredBlocks?
         var genericUpload: GenericUploadReservation?
         var genericUploadMatch: Data?
+        var nextcloudUpload: NextcloudUploadReservation?
+    }
+
+    private struct NextcloudUploadReservation: Codable {
+        let binding: Data
+        var acknowledged = false
     }
 
     private struct MatchedTarget: Codable {
@@ -388,6 +394,8 @@ internal final class DAVFileOriginalStage {
               decoded.matchedTarget == nil || (scope.purpose == .download && decoded.sha256 != nil && decoded.target == nil),
               decoded.genericUploadMatch == nil || (scope.purpose == .upload && decoded.sha256 != nil &&
                   decoded.genericUploadMatch?.count == 32 && decoded.genericUpload?.started != true),
+              decoded.nextcloudUpload == nil || (scope.purpose == .upload && decoded.sha256 != nil &&
+                  decoded.nextcloudUpload?.binding.count == 32 && decoded.genericUpload == nil && decoded.genericUploadMatch == nil),
               decoded.genericUpload == nil || (scope.purpose == .upload && decoded.sha256 != nil
                                                 && decoded.genericUpload?.binding.count == 32) else {
             throw DAVFileOriginalStageError.corrupt
@@ -638,10 +646,51 @@ internal final class DAVFileOriginalStage {
 
     // The HEAD proves absence at one instant. This record only reserves a
     // private stage identity; it cannot authorize writing the final name.
+    func prepareNextcloudUpload(requireCurrent: () async throws -> Void, makeIntent: (UUID, Int64) throws -> DAVNextcloudFileUploadIntent,
+        requireAvailable: (DAVNextcloudFileUploadIntent) async throws -> Void,
+        create: (DAVNextcloudFileUploadIntent) async throws -> Void) async throws -> DAVNextcloudFileUploadIntent {
+        guard scope.purpose == .upload, head.genericUpload == nil, head.genericUploadMatch == nil else {
+            throw DAVFileOriginalStageError.held
+        }
+        let receipt = try await verifiedOriginal(requireCurrent: requireCurrent)
+        let intent = try makeIntent(id, receipt.bytes)
+        guard intent.id == id, intent.bytes == receipt.bytes else { throw DAVFileOriginalStageError.held }
+        let identity = OpaqueUTF8Identity(parts: ["Magnolie-DAV-Nextcloud-collection-v1", id.uuidString,
+            String(receipt.bytes), receipt.sha256, intent.collection.absoluteString, intent.assemblySource.absoluteString,
+            intent.stage.absoluteString, intent.final.absoluteString])
+        let binding = Data(SHA256.hash(data: identity.bytes))
+        if let saved = head.nextcloudUpload {
+            guard saved.binding == binding, saved.acknowledged else { throw DAVFileOriginalStageError.held }
+            return intent
+        }
+        try await requireAvailable(intent)
+        try await requireCurrent()
+        guard head.nextcloudUpload == nil, head.genericUpload == nil, head.genericUploadMatch == nil else {
+            throw DAVFileOriginalStageError.held
+        }
+        var starting = head
+        starting.nextcloudUpload = NextcloudUploadReservation(binding: binding)
+        do {
+            try persist(starting)
+            try await requireCurrent()
+            try await create(intent)
+            try await requireCurrent()
+            var ready = head
+            ready.nextcloudUpload?.acknowledged = true
+            try persist(ready)
+        } catch {
+            held = true
+            throw error
+        }
+        return intent
+    }
+
     func prepareGenericUpload(requireCurrent: () async throws -> Void,
         makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
         requireAvailable: (DAVGenericFileUploadIntent) async throws -> Void) async throws -> DAVGenericFileUploadIntent {
-        guard scope.purpose == .upload, head.genericUploadMatch == nil else { throw DAVFileOriginalStageError.held }
+        guard scope.purpose == .upload, head.genericUploadMatch == nil, head.nextcloudUpload == nil else {
+            throw DAVFileOriginalStageError.held
+        }
         _ = try await verifiedOriginal(requireCurrent: requireCurrent)
         if let saved = head.genericUpload {
             let restored = try makeIntent(saved.id)
@@ -711,7 +760,9 @@ internal final class DAVFileOriginalStage {
     func matchGenericUploadFinal(requireCurrent: () async throws -> Void, makeIntent: (UUID) throws -> DAVGenericFileUploadIntent,
         inspect: (DAVGenericFileUploadIntent, DAVFileOriginalRead) async throws -> DAVGenericFileUploadObservation
     ) async throws -> DAVGenericFileUploadPublication {
-        guard scope.purpose == .upload, head.genericUpload?.started != true else { throw DAVFileOriginalStageError.held }
+        guard scope.purpose == .upload, head.genericUpload?.started != true, head.nextcloudUpload == nil else {
+            throw DAVFileOriginalStageError.held
+        }
         let intent = try makeIntent(head.genericUpload?.id ?? id)
         if let saved = head.genericUpload, saved.binding != intent.binding { throw DAVFileOriginalStageError.held }
         let binding = Self.tagDigest(intent.final.absoluteString)

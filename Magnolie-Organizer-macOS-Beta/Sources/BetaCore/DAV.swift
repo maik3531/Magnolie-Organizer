@@ -446,6 +446,36 @@ public final class DAVClient {
         return try exactFileTarget(server.absoluteString + "/remote.php/dav/uploads/\(user)/magnolie-original-\(id.uuidString.lowercased())/").url
     }
 
+    private func requireCurrentNextcloudCollection(_ intent: DAVNextcloudFileUploadIntent) throws -> URL {
+        let collection = try nextcloudUploadCollection(intent.id)
+        guard OpaqueUTF8Identity(collection.absoluteString) == OpaqueUTF8Identity(intent.collection.absoluteString) else {
+            throw DAVError.resourceScopeRejected
+        }
+        return collection
+    }
+
+    func requireAvailableNextcloudUploadNames(_ intent: DAVNextcloudFileUploadIntent,
+                                              requireCurrent: () async throws -> Void) async throws {
+        _ = try requireCurrentNextcloudCollection(intent)
+        for target in [intent.final, intent.stage] {
+            try await requireCurrent()
+            let (response, _) = try await request("HEAD", url: target, headers: ["Accept-Encoding": "identity"],
+                limit: 1, expected: [200, 404], allowRedirect: false)
+            guard response.status == 404 else { throw DAVError.conflict(status: 412) }
+        }
+        try await requireCurrent()
+    }
+
+    func createNextcloudUploadCollection(_ intent: DAVNextcloudFileUploadIntent,
+                                         requireCurrent: () async throws -> Void) async throws {
+        let collection = try requireCurrentNextcloudCollection(intent)
+        try await requireCurrent()
+        _ = try await request("MKCOL", url: collection,
+            headers: ["Destination": intent.stage.absoluteString, "OC-Total-Length": String(intent.bytes)],
+            expected: [201], allowRedirect: false)
+        try await requireCurrent()
+    }
+
     func nextcloudChunkReceipt(_ intent: DAVNextcloudFileUploadIntent, number: Int,
                                requireCurrent: () async throws -> Void) async throws -> DAVNextcloudChunkReceipt {
         let observed = try await observeNextcloudChunks(intent, number: number, requireCurrent: requireCurrent)
@@ -468,10 +498,7 @@ public final class DAVClient {
 
     private func observeNextcloudChunks(_ intent: DAVNextcloudFileUploadIntent, number: Int?,
         requireCurrent: () async throws -> Void) async throws -> [Int: DAVNextcloudChunkReceipt] {
-        let collection = try nextcloudUploadCollection(intent.id)
-        guard OpaqueUTF8Identity(collection.absoluteString) == OpaqueUTF8Identity(intent.collection.absoluteString) else {
-            throw DAVError.resourceScopeRejected
-        }
+        let collection = try requireCurrentNextcloudCollection(intent)
         let target = try number.map { try intent.chunk($0).url } ?? collection
         let root = try Self.recoveryPath(collection.absoluteString)
         let rootWithoutSlash = Data(root.dropLast())
