@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## macOS – Auftragswahl beim WebDAV-Upload (#973)
+
+Der native Einzelauftrag liest seine geschützte Historie. Eine Aktualisierung
+braucht eine passende Vorgängerquittung mit starkem ETag. Eine erneute Anlage
+braucht eine bestätigte eigene Löschung und die weiterhin aktive Löschfreigabe.
+Bytegleichheit, ein späterer fremder ETag und ein verlorenes DELETE-ACK
+verleihen diese Berechtigungen nicht.
+
+[119 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48955422234/job/150572158927)
+bestanden auf `c04038bf`, einschließlich der Auftragswahl bei bestätigtem,
+fehlendem oder abweichendem MOVE-ETag und nach bestätigter oder unbeantworteter
+Löschung. Zeitsteuerung, echter Server und Paketabnahme bleiben offen.
+
 ## macOS – Nativer WebDAV-Download-Durchlauf (#973)
 
 Der serielle Durchlauf liest die gespeicherten Foto- und Video-Empfangsfreigaben

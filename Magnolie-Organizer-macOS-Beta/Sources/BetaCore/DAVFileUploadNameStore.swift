@@ -63,6 +63,27 @@ internal final class DAVFileUploadNameStore {
         self.service = service
     }
 
+    func automaticMode(profile: String, directory: URL, selection: DAVFileUploadSelection, original: DAVFileUploadOriginal,
+                       applyDeletions: Bool) throws -> DAVFileUploadMode {
+        guard !profile.isEmpty, directory.isFileURL, selection.authority.direction.isUpload else {
+            throw DAVError.resourceScopeRejected
+        }
+        try selection.requireCurrentOriginal(original)
+        let scope = Self.scope(profile: profile, directory: directory, selection: selection, name: original.name)
+        guard let current = try currentRecord(scope: scope) else { return .newName }
+        let proof = try acknowledged(stage: current.stage, scope: scope)
+        if try readRecord(pendingAccount(after: current), scope: scope)?.deletion != nil {
+            guard applyDeletions, proof != nil, try deletionRecord(after: current)?.deletion == .confirmed else {
+                throw DAVFileOriginalStageError.held
+            }
+            return .recreate
+        }
+        guard current.version != Self.hash(original.stageVersion) else { return .newName }
+        guard let proof else { throw DAVFileOriginalStageError.held }
+        try DAVClient.requireTaggedFileUploadETag(proof.strongETag)
+        return .replace
+    }
+
     func reservation(profile: String, directory: URL, selection: DAVFileUploadSelection, original: DAVFileUploadOriginal,
                      allowCreate: Bool, mode: DAVFileUploadMode = .newName) throws -> Reservation {
         guard !profile.isEmpty, directory.isFileURL, selection.authority.direction.isUpload else {
