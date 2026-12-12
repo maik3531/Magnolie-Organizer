@@ -24,14 +24,240 @@ mit damals 222 Tablet-Checks. #954 bleibt für die weitere Übernahme offen;
 native Paket-, Buchschreiber- und Pixelabnahme bleiben gesondert. #458
 behandelt den Rasterbefund. Der Entwurfs-PR ist noch keine Produktfreigabe.
 
-## macOS – Datei-WebDAV-Kontoprüfung (#973)
+## Kalender – native EDS-Providerprüfungen (#156)
+
+Auf Basis `5e26fde4` sind die drei bereits geprüften ECal-Schreibquittungs-
+korrekturen und die acht integrierten Quittungstests übernommen. Die bisherigen
+72 Kalender-/Adressbuchregressionen bestehen erneut. Ergänzt sind eine
+rein lesende Inventur tatsächlicher Systemquellen und ein isolierter nativer
+Prüflauf mit 18 festen Prüfgruppen für echte lokale EDS-Quellen, Schreibschutz,
+regulären Sync, Quellenisolierung, Dateirücklesen und vollständiges Aufräumen.
+Der native Diagnoselauf bestätigte, dass EDS 3.52 trotz Readonly einen
+Cache-Schreibauftrag quittieren kann, ohne die Datei zu ändern. Vier
+ECal-Schreibwege prüfen deshalb jetzt die nativen Inhaltsrechte vor dem
+Aufruf. Auf `77bbd78c` bestehen 158 Hostfälle ohne Fehler/Skips und alle
+18 nativen EDS-Prüfgruppen einschließlich unveränderter Readonly-Baselines,
+Cursor-/Löschmarkenerhalt und bestätigtem Quellen-/Prozess-Cleanup.
+Der [native CI-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48870804067)
+und seine Originalbelege sind im Prüfvertrag gebunden. Die Hostumgebung hat
+weder EDS-Bindings noch einen startbaren privaten D-Bus; die nativen Belege
+stammen aus dem isolierten Linux-CI-Lauf.
+Echte Internetanbieter, unabhängiger Server-Rückabgleich und installierte
+Pakete bleiben separat abzunehmen. Aufbau und Grenzen stehen im
+[Prüfvertrag](contracts/eds-native-provider-156.md).
+
+## Linux – passive Desktop-Vorprüfung für ScreenCast (#915)
+
+Auf Basis `5e26fde491e6b5efdcd1f961379e42376b857628` ergänzt der Zweig
+`work/915-desktop-preflight` den ausdrücklichen Aufruf
+`magnolie-organizer --desktop-screen-preflight [--json] [--mode monitor|window]`.
+Der Launcher prüft vor Profil-/GTK-Initialisierung das tatsächlich angebotene
+ScreenCast-Interface. Fehlender Bus, fehlendes Portal/Interface, Version,
+Quellmodus, Abfragefehler und Ownerwechsel werden getrennt gemeldet.
+Screenshot oder ein Desktopname begründen keine ScreenCast-Unterstützung.
+
+Lokal bestanden 20 Portaltests und sieben CLI-Subprozessfälle. Anschließend
+bestand [CI-Lauf 48869269472](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48869269472)
+auf Quelle `2731cd224d30d2b500bfed80e083be99498e30e4` alle **37 Tests ohne
+Skips**, einschließlich zehn Fällen auf einem echten isolierten D-Bus.
+Die vier Linux-Paketlisten enthalten das neue Modul. [PR #1008](https://github.com/maik3531/Magnolie-Organizer/pull/1008)
+sichert die Quelle; [Aufruf, Prüfumfang und Grenzen](magnolie-organizer/pruefungen/desktop-screen-preflight-915.md)
+sind dokumentiert. Die private Sender-UI wird nicht aktiviert. Echte
+Desktop-/Notes-Portalwahl, sichtbare Übertragung, STOP/Drain und der
+KWin-Zusatzmonitor bleiben in #915 offen; keine Paketfreigabe.
+
+## Notes – lesende Webcam-Paketprüfung (#994)
+
+Der [Paketprüfer](tools/notes_webcam_package_check.py) bindet vorhandene
+Notes-Artefakte an die kanonische Bauprovenienz, das Produktionszertifikat
+und die beiden Webcam-Regressionen von #993. Linux, Windows Direct und
+Windows Store benötigen getrennte Paket- und Laufbelege. Der Prüfer liest
+tatsächliche Original-/Readback-Dateien und korreliert Angebot, Annahme,
+SAVED sowie vorhandene Notes-Quell-END-Nachrichten mit den Produktparsern.
+Geänderte Pakete, unvollständige Dateien und fremde Auftragsbelege werden
+abgewiesen; die CI prüft dieses Verhalten mit synthetischen Negativfällen.
+Die 52 gezielten Prüfertests sind bestanden. Die externen SDK-Antworten
+werden darin simuliert; ein neuer signierter Paketlauf ist damit nicht belegt.
+
+Die [Abnahmeanleitung](docs/NOTES-WEBCAM-PAKETPRUEFUNG-994.md) hält die
+noch erforderliche native Erfassung fest. Die vorhandenen Diagnosen belegen
+die ursprüngliche Intent-/Reader-Identität vor und nach Webcam-ACK sowie
+Duplikat und echten Widerruf nicht vollständig. Auch bei konsistenten
+Offline-Belegen bleibt die native Paketabnahme deshalb blockiert (Exit 3).
+#994 bleibt offen. Der nächste Schritt ist die native Erfassung auf einem
+ausdrücklich dafür freigegebenen, passenden Paketstand; Quellprüfung,
+Paketinstallation und Veröffentlichung bleiben getrennt.
+
+## macOS – Datei-WebDAV-Konto und Serverordner (#973)
 
 Die bestehende Kontoprüfung erkennt den konfigurierten HTTPS-Dateiordner,
 wenn CalDAV und CardDAV fehlen. Die Prüfung unterscheidet den Nextcloud-
 Dateiroot und den generischen WebDAV-Ordner, folgt keiner Weiterleitung und
-verwirft Antworten für eine überholte Kontorevision. Die gezielten
-Kontotests auf Intel-macOS sind bestanden. Native Ordnerfreigaben,
-Originaltransfers und die installierte Abnahme bleiben offen.
+verwirft Antworten für eine überholte Kontorevision. Ein konkret gewählter
+Serverordner wird mit `PROPFIND` und `Depth: 0` am selben gespeicherten
+Konto bestätigt. Die Prüfung deckt beide Providertypen, abweichende
+Pfadbytes und einen Kontowechsel während der Antwort ab.
+In den bestehenden Kontoeinstellungen öffnet die App den nativen Ordnerdialog
+einmal nach erfolgreicher Serverprüfung. Ein Konto-, Dokument- oder Seitenwechsel
+verwirft das Auswahlergebnis. Der geöffnete Ordner wird ohne Symlink-Verfolgung
+geprüft: Upload benötigt Lese- und Durchgangsrecht, Download zusätzlich Schreibrecht.
+Für Fotos und Videos speichert der Quellstand je eine getrennte Upload- und
+Downloadfreigabe in der Keychain. Lesen erzeugt keine Freigabe. Ein Widerruf
+verwirft ältere Auswahlergebnisse, und ein Kennwortwechsel bindet neue
+Freigaben an einen neuen Keychain-Stand. Auch beim Wechsel A→B→A bleibt
+eine alte Freigabe inaktiv.
+[53 Tests auf Intel-macOS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48904999695/job/150405500431)
+sind bestanden und die AppKit-Brücke wurde gelinkt. Der gezielte Webtest
+prüft die vier Richtungen in den erzeugten Kontoeinstellungen. Im gesteuerten
+Auswahltest verhindert ein Widerruf während der Serverprüfung einen weiteren
+Dialogaufruf. Der sichtbare Dialog im installierten Paket und die
+Originaltransfers bleiben offen.
+
+Mit einer aktuellen Downloadfreigabe kann der Quellstand die unmittelbaren
+Foto- oder Videodateien im gewählten Serverordner auflisten. Buch, Konto,
+Freigabe und lokaler Ordner werden rund um die Antwort geprüft. Mehrdeutige
+oder fremde Pfade werden abgewiesen. Fehlende Einträge erteilen keine
+Löschrechte; schwache oder fehlende ETags reichen für eine Fortsetzung nicht.
+Ein bedingtes HTTPS-HEAD kann die Serverversion für eine spätere Fortsetzung
+bestätigen: dieselbe unmittelbare Datei, dieselbe vollständige Länge und
+dasselbe starke ETag. Beim Widerruf während der Anfrage wird der Nachweis
+verworfen. Der vollständige Abruf liest nach der Antwortprüfung in begrenzten
+Blöcken. Die Freigabe wird auch zwischen den Blöcken geprüft. Erst ein
+vollständiges Ende mit der erwarteten Bytezahl liefert einen SHA-256-Nachweis.
+Ein privater Zwischenstand speichert vollständige Blöcke verschlüsselt und
+bestätigt den fertigen Abruf erst nach einem unabhängigen SHA-256-Rücklesen.
+Unbestätigte Blöcke zählen beim Wiederöffnen nicht als Fortschritt.
+Ein nachgewiesenes Präfix wird erst nach frischem HEAD und passender
+HTTP-206-Teilantwort fortgeschrieben. Ein Voll-200, anderer ETag oder
+beschädigter Präfixblock gibt den Zwischenstand nicht zum Schreiben frei.
+Die lesende Zielprüfung unterscheidet einen freien Namen, eine bytegleiche
+vorhandene Datei und ein belegtes Ziel. Ein Treffer erzeugt keine Rechte an
+der vorhandenen Datei. Symlinks und während der Prüfung ersetzte Dateien
+gelten nicht als Treffer.
+Für die Zielvorbereitung speichert der Quellstand zuerst einen geschützten
+Eintrag und legt dann eine private Datei exklusiv im freigegebenen Ordner
+an. Die vorbereitete Datei wird vollständig rückgelesen; der Endname
+bleibt frei. Nach einer Unterbrechung wird die Anlage nicht wiederholt.
+Ein protokollierter Versuch übernimmt die verifizierte Datei atomar unter
+dem Endnamen, ohne eine vorhandene Datei zu ersetzen. Nach einer
+Unterbrechung wird nur die endgültige Datei anhand ihrer nativen Identität
+und des vollständigen SHA-256 geprüft.
+Fehlt ein starkes ETag, beginnt ein unterbrochener Abruf mit einem
+vollständigen GET bei Byte null. Der geschützte Zwischenstand trennt alte
+und neue Blöcke; eine unterbrochene Bereinigung meldet null Fortschritt
+und gibt den Writer erst nach Abschluss wieder frei.
+[107 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48917571944/job/150448305979)
+sind bestanden, darunter Voll-GET mit geänderten Bytes gleicher Länge,
+Ablehnung alter verschlüsselter Blöcke und Wiederöffnen nach Abbruch.
+Am [Apache-WebDAV-Testserver über TLS 1.2](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48918595448/job/150451786277)
+stimmten beide Originale mit je 8.388.731 Byte am Ziel bytegenau überein.
+Mit starkem ETag wurde ab Byte 1.048.576 per HTTP 206 fortgesetzt. Ohne
+ETag wurde das gleich große geänderte Original vollständig per HTTP 200
+abgerufen. XCTest und Serverprotokoll bestätigten die Übertragungen vor
+dem Zeitlimit beim Abbau der Testumgebung. Die installierte Abnahme und
+der separate macOS-Test mit Nextcloud Docker/TLS bleiben offen.
+
+Für die Uploadrichtung werden direkte Originale im nativen Foto- oder
+Videoordner getrennt erfasst und blockweise gelesen. Die Prüfung bindet
+die konkrete Datei und die aktuelle Freigabe. Ein neuer Inhalt bei
+unverändertem Namen, Inode, Umfang und mtime erfordert eine neue Erfassung;
+ein Widerruf unterbricht das Lesen. Ein separater, verschlüsselter
+Upload-Zwischenstand bindet Quelle, Freigabe und Sammlung. Der Upload-Stand
+wird erst nach vollständigem Rücklesen bestätigt; Downloadblöcke lassen sich
+darin nicht als Uploadblöcke verwenden. Für generisches WebDAV speichert
+der Zwischenstand nach einem exakten HEAD 404 die Kennung und Bindung der
+privaten `.part`-Adresse. Beim Wiederöffnen bleibt dieselbe Kennung erhalten.
+Vor der Übergabe an den Transport prüft der Quellstand den Endnamen
+erneut und hält den Beginn des bedingten PUT dauerhaft fest. Ein
+fehlender ACK öffnet denselben Body nicht erneut; ein beschädigter
+letzter Block wird zurückgehalten. Nach unterbrochener Bestätigung prüft
+der Quellstand nur die gebundene `.part`-Datei. Ein starker ETag und der
+vollständige Vergleich per bedingtem GET belegen deren Inhalt; ein
+HEAD 404 bleibt eine Abwesenheitsbeobachtung. Der [native Apache-TLS-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48930152973/job/150490159356)
+bestätigt genau einen bedingten PUT und bytegleiches Rücklesen von 8.388.731
+Byte. Der URLSession-Fortschrittszähler dient der Inaktivitätsprüfung;
+die Dateibytes werden unabhängig vom HTTP-201-Beleg geprüft.
+Die [Endübernahme über Apache TLS](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48932200845/job/150496937454)
+legt das Original einmal mit `Overwrite: F` unter dem Endnamen an und
+bestätigt alle 8.388.731 Byte beim Rücklesen. Ein erst nach dem letzten
+HEAD belegtes Ziel blieb bei HTTP 412 unverändert. Ohne ETag im MOVE-ACK
+entstehen keine Rechte zum späteren Ersetzen oder Löschen. Alle 112
+Intel-XCTest-Fälle sind bestanden. Die installierte Abnahme bleibt offen.
+
+Die [dauerhafte Upload-Reservierung](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48933321213/job/150500613140)
+ordnet einem freigegebenen Dateinamen einen verschlüsselten Zwischenstand zu.
+Beim Wiederöffnen bleibt dessen Kennung erhalten. Fehlt der Zwischenstand
+oder wurde die Quelle geändert, bleibt der Vorgang ohne Serverzugriff
+zurückgestellt. Ein anderer Dateiname bleibt unabhängig. Der native
+Schlüsselbundtest und die übrigen 111 Intel-XCTest-Fälle sind bestanden.
+
+Die [generischen Serveroperationen](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48934264356/job/150503666858)
+öffnen nur den für den Namen gespeicherten Zwischenstand. Ein separat
+gespeichertes Original mit denselben Bytes führte ohne Namensreservierung zu
+keinem DAV-Request. Die registrierte Stage wurde nach verlorener MOVE-Antwort
+über den Endnamen zurückgelesen, ohne den MOVE zu wiederholen. Alle 112
+Intel-XCTest-Fälle sind bestanden.
+
+Der [Vorgängerbeleg im nativen Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48935223149/job/150506804121)
+entsteht erst, wenn der starke ETag aus der MOVE-Antwort zum vollständigen
+Rücklesen der Enddatei passt. Der Beleg hält Ziel, Zwischenstand, Länge
+und SHA-256 fest; ein fehlender oder abweichender ETag erzeugt keinen
+Beleg. Der native Test und die übrigen 112 Intel-XCTest-Fälle sind
+bestanden. Das tatsächliche Ersetzen und Löschen bleiben separat.
+
+Für eine geänderte lokale Datei reserviert der [native Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48936235886/job/150510122385)
+bei bestätigtem Vorgänger genau einen separaten Zwischenstand. Dessen
+Kennung bleibt beim Wiederöffnen erhalten; eine weitere Änderung wartet.
+Der Vorgängerbeleg bleibt unverändert. Ohne passenden Beleg entsteht kein
+zweiter Zwischenstand. Alle 113 Intel-XCTest-Fälle sind bestanden.
+
+Der [PUT der ausstehenden Version](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48936948930/job/150512449414)
+prüft vor dem Senden den quittierten ETag und die Länge des Vorgängers
+am Endnamen. Bei einem fremden ETag startet kein PUT. Bei verlorener
+Antwort wird nur die exakt reservierte private `.part` rückgelesen.
+Der [Update-MOVE im nativen Intel-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48938182125/job/150516482677)
+prüft Quelle, `.part` und Vorgänger vollständig und bindet beide DAV-Pfade
+an ihre starken ETags. Das Testtransport-Fixture bestätigt den einmaligen
+MOVE mit HTTP 204, gefolgt von vollständigem End-Rücklesen. Beim
+Wiederöffnen wird der MOVE nicht wiederholt. Alle 114 Intel-XCTest-Fälle
+sind bestanden; ein echter Serverlauf mit starkem MOVE-ACK und die
+installierte Abnahme bleiben offen.
+
+Der [native Vorgängerwechsel](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48939164346/job/150519691435)
+setzt den aktuellen Schlüsselbund-Eintrag erst nach passendem starkem
+MOVE-ACK und vollständigem Rücklesen auf die neue Version. Der nächste
+Upload verwendet deren ETag. Der Intel-Test bestätigte zwei aufeinanderfolgende
+Wechsel, unveränderte alte Belege und reines Rücklesen beim Wiederöffnen.
+
+Die [separate native Löschfreigabe](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48940251104/job/150523205171)
+ist für jeden freigegebenen Ordner und jede Richtung zunächst aus. Die
+Änderung behält die Freigabe-ID und weist veraltete Einstellungsstände
+zurück. Ein anderer Ordner übernimmt die Zustimmung nicht; Ausschalten
+ist auch bei nicht verfügbarem Ordner möglich. Alle 114 Intel-XCTest-Fälle
+sind bestanden. Die Bedienoberfläche und die eigentliche Löschung folgen
+separat.
+
+Der [native Abwesenheitstest](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48941178285/job/150526262063)
+prüft im freigegebenen Ordner sowohl den ursprünglichen Namen als auch
+die Dateiidentität. Eine umbenannte Originaldatei oder eine andere Datei
+am ursprünglichen Namen verhindert den Abwesenheitsnachweis. Alte
+MOVE-Belege erhalten nachträglich keinen lokalen Dateizeugen. Alle 115
+Intel-XCTest-Fälle sind bestanden.
+
+Das [Löschjournal im nativen Schlüsselbund](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48941973263/job/150528851182)
+reserviert einen Versuch exklusiv gegenüber einem ausstehenden Update.
+Eine Wiederöffnung erlaubt keinen zweiten Versuch. Eine bestätigte
+Antwort mit anschließender Abwesenheit und eine unbekannte Antwort mit
+beobachteter Abwesenheit bleiben getrennt.
+
+Der [bedingte DELETE im nativen Intel-Test](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48942924133/job/150531935347)
+prüft Freigabe, vollständige lokale Abwesenheit und den aktuellen
+Voll-SHA-Beleg, bevor es genau einen DELETE mit `If-Match` sendet. Der
+Testtransport bestätigte `204` und den getrennten `HEAD 404`. Bei verlorener
+Antwort wurde nur der Endname geprüft und keine Löschung als quittiert
+gewertet. Alle 116 Intel-XCTest-Fälle sind bestanden. Ein echter Serverlauf,
+die erneute Anlage, die Bedienoberfläche und die installierte Abnahme
+bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 

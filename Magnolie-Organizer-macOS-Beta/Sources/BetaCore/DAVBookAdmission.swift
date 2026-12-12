@@ -44,10 +44,10 @@ internal final class DAVBookAdmission: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         guard validLocked(ticket) else { throw DAVAccountLeaseError.bookAdmissionClosed }
     }
-    func withCurrent(_ ticket: DAVBookSessionTicket, start: () throws -> Void) throws {
+    func withCurrent<Value>(_ ticket: DAVBookSessionTicket, start: () throws -> Value) throws -> Value {
         lock.lock(); defer { lock.unlock() }
         guard validLocked(ticket) else { throw DAVAccountLeaseError.bookAdmissionClosed }
-        try start()
+        return try start()
     }
     func register(_ gate: DAVReadLeaseGate, ticket: DAVBookSessionTicket) throws {
         lock.lock(); defer { lock.unlock() }

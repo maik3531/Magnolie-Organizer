@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import BetaCore
 
@@ -10,6 +11,21 @@ private final class DAVScriptTransport: BoundedHTTPTransport {
         guard !replies.isEmpty else { throw DAVError.invalidResponse }
         return replies.removeFirst()
     }
+}
+
+private final class FileMetadataURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "dav-file-metadata-fixture.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        guard let url = request.url, let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+            headerFields: ["Content-Length": "4294967297", "ETag": "\"file-1\""]) else {
+            client?.urlProtocol(self, didFailWithError: DAVError.invalidResponse)
+            return
+        }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }
 
 final class DAVTests: XCTestCase {
@@ -86,6 +102,128 @@ final class DAVTests: XCTestCase {
         XCTAssertTrue(collections[0].uid.hasPrefix("generic-dav-addressbook:"))
         XCTAssertNotEqual(collections[0].uid, DAVClient.sourceID(kind: .addressbook, href: href))
         XCTAssertEqual(transport.requests[1].url.absoluteString, base + "/")
+    }
+
+    func testTypedFileDownloadListingRetainsLargeSizesAndOnlyStrongTags() async throws {
+        for provider in [DAVAccountType.nextcloud, .genericDAV] {
+            let folder = provider == .nextcloud ? "/nextcloud/remote.php/dav/files/person/Bilder/" : "/nextcloud/Bilder/"
+            let collection = "<d:resourcetype>\n<d:collection/>\n</d:resourcetype>"
+            let original = "<d:resourcetype/><d:getcontentlength>4294967297</d:getcontentlength>"
+            let noTag = "<d:propstat><d:prop><d:getetag/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat>"
+            let photos = row(folder, collection) + row(folder + "Unterordner/", collection)
+                + row(folder + "Caf%C3%A9.JPG", original + "<d:getetag>\"photo-1\"</d:getetag>")
+                + row(folder + "second.png", original).replacingOccurrences(of: "</d:response>", with: noTag + "</d:response>")
+                + row(folder + "third.heic", original + "<d:getetag>W/\"weak\"</d:getetag>")
+                + row(folder + "clip.mp4", original) + row(folder + ".magnolie-stage.jpg", original)
+            let transport = DAVScriptTransport([xml(photos), xml(photos)])
+            let account = try client(transport, type: provider)
+            let files = try await account.listFileDownloadOriginals(["Bilder"], direction: .photoDownload)
+            XCTAssertEqual(files.map(\.name), ["Café.JPG", "second.png", "third.heic"])
+            XCTAssertEqual(files.map(\.size), [4_294_967_297, 4_294_967_297, 4_294_967_297])
+            XCTAssertEqual(files.map(\.strongETag), ["\"photo-1\"", nil, nil])
+            XCTAssertEqual(files.first?.href.absoluteString, "https://cloud.example" + folder + "Caf%C3%A9.JPG")
+            let videos = try await account.listFileDownloadOriginals(["Bilder"], direction: .videoDownload)
+            XCTAssertEqual(videos.map(\.name), ["clip.mp4"])
+            XCTAssertTrue(transport.requests.allSatisfy {
+                $0.method == "PROPFIND" && $0.headers["Depth"] == "1" && $0.url.absoluteString == "https://cloud.example" + folder
+            })
+        }
+    }
+
+    func testFileDownloadListingRejectsAmbiguousOrForeignMembership() async throws {
+        let folder = "/nextcloud/Bilder/"
+        let root = row(folder, "<d:resourcetype><d:collection/></d:resourcetype>")
+        let photo = "<d:resourcetype/><d:getcontentlength>7</d:getcontentlength>"
+        let cases: [(String, DAVError)] = [
+            (row(folder + "missing-root.jpg", photo), .invalidResponse),
+            (root + root, .invalidResponse),
+            (root + row("/nextcloud/Andere/photo.jpg", photo), .resourceScopeRejected),
+            (root + row(folder + "sub/photo.jpg", photo), .resourceScopeRejected),
+            (root + row(folder + "sub%2Fphoto.jpg", photo), .resourceScopeRejected),
+            (root + row("https://other.example" + folder + "photo.jpg", photo), .originRejected),
+            (root + row(folder + "Caf%C3%A9.JPG", photo) + row(folder + "Cafe%CC%81.jpg", photo), .resourceScopeRejected),
+            (root + row(folder + "photo.jpg", photo + "<d:getcontentlength>7</d:getcontentlength>"), .invalidResponse),
+            (root + row(folder + "empty.jpg", "<d:resourcetype/>"), .invalidResponse),
+            (root + row(folder + "huge.jpg", "<d:resourcetype/><d:getcontentlength>9223372036854775808</d:getcontentlength>"), .invalidResponse)
+        ]
+        for (body, error) in cases {
+            let transport = DAVScriptTransport([xml(body)])
+            await expect(error) {
+                _ = try await self.client(transport, type: .genericDAV).listFileDownloadOriginals(["Bilder"], direction: .photoDownload)
+            }
+            XCTAssertEqual(transport.requests.count, 1)
+        }
+        let redirect = DAVScriptTransport([BoundedHTTPResponse(status: 307, headers: ["Location": folder + "sub/"])])
+        await expect(.httpStatus(307)) {
+            _ = try await self.client(redirect, type: .genericDAV).listFileDownloadOriginals(["Bilder"], direction: .photoDownload)
+        }
+        XCTAssertEqual(redirect.requests.count, 1)
+    }
+
+    func testFileDownloadHEADRequiresExactStrongTagAndWholeLength() async throws {
+        let target = URL(string: base + "/Bilder/photo.jpg")!
+        let original = DAVFileDownloadOriginal(name: "photo.jpg", href: target, size: 4_294_967_297, strongETag: "\"file-1\"")
+        let headers = ["Content-Length": "4294967297", "ETag": "\"file-1\"", "Content-Encoding": "identity"]
+        let transport = DAVScriptTransport([BoundedHTTPResponse(status: 200, headers: headers)])
+        try await client(transport, type: .genericDAV).confirmFileDownloadVersion(original, under: ["Bilder"], direction: .photoDownload)
+        XCTAssertEqual(transport.requests.count, 1)
+        let head = try XCTUnwrap(transport.requests.first)
+        XCTAssertEqual(head.method, "HEAD")
+        XCTAssertEqual(head.url, target)
+        XCTAssertEqual(head.headers["If-Match"], "\"file-1\"")
+        XCTAssertEqual(head.headers["Accept-Encoding"], "identity")
+        XCTAssertNil(head.headers["Range"])
+
+        let wrongHeaders: [([String: String], DAVError)] = [
+            (["Content-Length": "4294967296"], .invalidResponse),
+            (["Content-Range": "bytes 0-7/4294967297"], .invalidResponse),
+            (["ETag": "\"file-2\""], .invalidResponse),
+            (["ETag": "W/\"file-1\""], .missingETag),
+            (["Content-Encoding": "gzip"], .unexpectedContentEncoding)
+        ]
+        for (replacement, error) in wrongHeaders {
+            let attempt = DAVScriptTransport([BoundedHTTPResponse(status: 200, headers: headers.merging(replacement) { _, value in value })])
+            await expect(error) {
+                try await self.client(attempt, type: .genericDAV).confirmFileDownloadVersion(original, under: ["Bilder"], direction: .photoDownload)
+            }
+            XCTAssertEqual(attempt.requests.count, 1)
+        }
+        let wrongStatuses: [(Int, DAVError)] = [(307, .httpStatus(307)), (412, .conflict(status: 412)), (206, .httpStatus(206))]
+        for (status, error) in wrongStatuses {
+            let attempt = DAVScriptTransport([BoundedHTTPResponse(status: status, headers: ["Location": target.absoluteString])])
+            await expect(error) {
+                try await self.client(attempt, type: .genericDAV).confirmFileDownloadVersion(original, under: ["Bilder"], direction: .photoDownload)
+            }
+            XCTAssertEqual(attempt.requests.count, 1)
+        }
+        let blocked = DAVScriptTransport([])
+        let noTag = DAVFileDownloadOriginal(name: original.name, href: target, size: original.size, strongETag: nil)
+        await expect(.missingETag) {
+            try await self.client(blocked, type: .genericDAV).confirmFileDownloadVersion(noTag, under: ["Bilder"], direction: .photoDownload)
+        }
+        for path in ["/Bilder/Sibling/photo.jpg", "/Andere/photo.jpg", "/Bilder/different.jpg"] {
+            let wrong = DAVFileDownloadOriginal(name: original.name, href: URL(string: base + path)!,
+                                                size: original.size, strongETag: original.strongETag)
+            await expect(.resourceScopeRejected) {
+                try await self.client(blocked, type: .genericDAV).confirmFileDownloadVersion(wrong, under: ["Bilder"], direction: .photoDownload)
+            }
+        }
+        await expect(.resourceScopeRejected) {
+            try await self.client(blocked, type: .genericDAV).confirmFileDownloadVersion(original, under: ["Bilder"], direction: .videoDownload)
+        }
+        XCTAssertTrue(blocked.requests.isEmpty)
+    }
+
+    func testNativeHEADTransportAllowsLargeRepresentationWithoutRaisingBodyLimit() async throws {
+        let server = "https://dav-file-metadata-fixture.invalid/files"
+        let url = URL(string: server + "/Pictures/photo.jpg")!
+        let transport = URLSessionBoundedTransport(startProbe: nil, protocolClasses: [FileMetadataURLProtocol.self])
+        let original = DAVFileDownloadOriginal(name: "photo.jpg", href: url, size: 4_294_967_297, strongETag: "\"file-1\"")
+        let account = try DAVClient(server: server, username: "person", password: "fixture", accountType: .genericDAV, transport: transport)
+        try await account.confirmFileDownloadVersion(original, under: ["Pictures"], direction: .photoDownload)
+        await expect(.responseTooLarge) {
+            _ = try await transport.send(BoundedHTTPRequest(url: url, method: "GET", maximumResponseBytes: 1))
+        }
     }
 
     func testNextcloudFallbackUsesEncodedUsername() async throws {

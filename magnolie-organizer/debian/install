@@ -47,6 +47,7 @@ bin/magnolie_desktop_screen_encode.py        usr/bin
 bin/magnolie_desktop_screen_observer.py      usr/bin
 bin/magnolie_desktop_screen_output.py        usr/bin
 bin/magnolie_desktop_screen_portal.py        usr/bin
+bin/magnolie_desktop_screen_preflight.py     usr/bin
 bin/magnolie_desktop_screen_run.py           usr/bin
 bin/magnolie_desktop_screen_send.py          usr/bin
 bin/magnolie_contact_notes_session.py        usr/bin

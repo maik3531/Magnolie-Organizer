@@ -41,13 +41,20 @@ internal class DavAccountBridgeRequest private constructor(
                 .also { if (requestId != null) it.put("requestId",requestId) }
         }
         fun accountPayload(status: DavAccountStatus, requestId: String? = null, persisted: Boolean? = null,
-                           permissionCurrent: (DavOriginalsDirection, DavOriginalsFolderGrant) -> Boolean): JSONObject {
+                            permissionCurrent: (DavOriginalsDirection, DavOriginalsFolderGrant) -> Boolean,
+                            uploadScheduled: ((DavOriginalsDirection, DavOriginalsFolderGrant) -> Boolean)? = null): JSONObject {
             val originals = JSONObject()
             for ((direction, grant) in status.configuration?.originals.orEmpty()) {
-                originals.put(direction.wireName, JSONObject().put("remote", JSONArray(grant.remote))
-                    .put("delete", grant.applyDeletions).put("permissionCurrent", permissionCurrent(direction, grant)))
+                val permitted = permissionCurrent(direction, grant)
+                val row = JSONObject().put("remote", JSONArray(grant.remote))
+                    .put("delete", grant.applyDeletions).put("permissionCurrent", permitted)
+                if (uploadScheduled != null && direction.requiredRights == TREE_READ) {
+                    row.put("uploadScheduled", permitted && status.credentialPresent == true && uploadScheduled(direction, grant))
+                }
+                originals.put(direction.wireName, row)
             }
             return JSONObject(status.payload(requestId, persisted)).put("originals", originals)
+                .also { if (uploadScheduled != null) it.put("uploadJobsAvailable", true) }
         }
 
         fun failure(command: String, requestId: String?, status: DavAccountStatus?, code: String,

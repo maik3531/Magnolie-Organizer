@@ -38,6 +38,15 @@ internal enum class DavUploadJob(val id: Int, val direction: DavOriginalsDirecti
 }
 
 internal object AndroidDavUploadJobs {
+    fun isScheduled(context: Context, direction: DavOriginalsDirection, grant: DavOriginalsFolderGrant): Boolean {
+        val slot = DavUploadJob.entries.firstOrNull { it.direction == direction } ?: return false
+        val expectedService = ComponentName(context, AndroidDavUploadJobService::class.java)
+        val job = try { context.getSystemService(JobScheduler::class.java)?.getPendingJob(slot.id) } catch (_: RuntimeException) {
+            null
+        } ?: return false
+        return job.service == expectedService && job.extras.getString(GRANT_EXTRA) == grant.id
+    }
+
     fun restore(context: Context) {
         val status = try { AndroidDavAccounts.service(context).status() } catch (_: Exception) {
             Log.w("MagnolieDavUpload", "Could not read the saved upload selections")
@@ -92,6 +101,7 @@ class AndroidDavUploadJobService : JobService() {
         worker.execute {
             val retry = try {
                 AndroidDavUploadPreparation.runOnce(applicationContext, slot.direction, grant, run.cancellation)
+                AndroidDavUploadPreparation.runDeletionOnce(applicationContext, slot.direction, grant, run.cancellation)
                 false
             } catch (_: CancellationException) {
                 false

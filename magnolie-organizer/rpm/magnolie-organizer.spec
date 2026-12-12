@@ -188,6 +188,7 @@ install -Dpm 0644 bin/magnolie_desktop_screen_encode.py %{buildroot}%{_bindir}/m
 install -Dpm 0644 bin/magnolie_desktop_screen_observer.py %{buildroot}%{_bindir}/magnolie_desktop_screen_observer.py
 install -Dpm 0644 bin/magnolie_desktop_screen_output.py %{buildroot}%{_bindir}/magnolie_desktop_screen_output.py
 install -Dpm 0644 bin/magnolie_desktop_screen_portal.py %{buildroot}%{_bindir}/magnolie_desktop_screen_portal.py
+install -Dpm 0644 bin/magnolie_desktop_screen_preflight.py %{buildroot}%{_bindir}/magnolie_desktop_screen_preflight.py
 install -Dpm 0644 bin/magnolie_desktop_screen_run.py %{buildroot}%{_bindir}/magnolie_desktop_screen_run.py
 install -Dpm 0644 bin/magnolie_desktop_screen_send.py %{buildroot}%{_bindir}/magnolie_desktop_screen_send.py
 install -Dpm 0644 bin/magnolie_contact_notes_session.py %{buildroot}%{_bindir}/magnolie_contact_notes_session.py

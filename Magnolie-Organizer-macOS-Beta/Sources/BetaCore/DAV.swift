@@ -187,7 +187,8 @@ private final class BoundedHTTPOperation: NSObject, URLSessionDataDelegate, DAVR
         guard let http = response as? HTTPURLResponse else {
             completionHandler(.cancel); finish(.failure(DAVError.invalidResponse)); return
         }
-        guard response.expectedContentLength <= Int64(input.maximumResponseBytes) else {
+        // A HEAD Content-Length describes the representation, not a received body.
+        guard input.method == "HEAD" || response.expectedContentLength <= Int64(input.maximumResponseBytes) else {
             completionHandler(.cancel); finish(.failure(DAVError.responseTooLarge)); return
         }
         self.response = http
@@ -195,6 +196,7 @@ private final class BoundedHTTPOperation: NSObject, URLSessionDataDelegate, DAVR
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard input.method != "HEAD" || data.isEmpty else { finish(.failure(DAVError.invalidResponse)); return }
         guard data.count <= input.maximumResponseBytes - self.data.count else {
             finish(.failure(DAVError.responseTooLarge)); return
         }
@@ -314,9 +316,7 @@ public final class DAVClient {
                          allowRedirect: Bool = true) async throws -> (BoundedHTTPResponse, URL) {
         try validateDestination?(url.absoluteString, nil)
         var target = try sameOriginURL(url.absoluteString)
-        var headers = headers
-        headers["Authorization"] = "Basic " + Data("\(username):\(password)".utf8).base64EncodedString()
-        headers["User-Agent"] = "Magnolie-Organizer-macOS/2.0.30"
+        let headers = authenticatedHeaders(headers)
         let started = ProcessInfo.processInfo.systemUptime
         for attempt in 0...1 {
             try Task.checkCancellation()
@@ -347,6 +347,13 @@ public final class DAVClient {
         throw DAVError.invalidResponse
     }
 
+    private func authenticatedHeaders(_ headers: [String: String]) -> [String: String] {
+        var headers = headers
+        headers["Authorization"] = "Basic " + Data("\(username):\(password)".utf8).base64EncodedString()
+        headers["User-Agent"] = "Magnolie-Organizer-macOS/2.0.30"
+        return headers
+    }
+
     private func propfind(_ url: URL, properties: String, depth: String = "0") async throws -> ([DAVRow], URL) {
         let body = "<d:propfind xmlns:d=\"DAV:\" xmlns:c=\"\(Self.cal)\" xmlns:a=\"\(Self.card)\"><d:prop>\(properties)</d:prop></d:propfind>"
         let (response, target) = try await request("PROPFIND", url: url, body: Data(body.utf8),
@@ -355,32 +362,370 @@ public final class DAVClient {
     }
 
     func verifyFileRoot() async throws {
-        let path: String
+        try await verifyFileCollection([])
+    }
+
+    private static let filePathSegment = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+    static func encodedFileFolder(_ components: [String]) throws -> String {
+        guard components.count <= 32 else { throw DAVError.resourceScopeRejected }
+        let suffix = try components.map { component -> String in
+            guard !component.isEmpty, component != ".", component != "..", component.utf8.count <= 4096,
+                  !component.contains("/"), !component.contains("\\"),
+                  !component.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }),
+                   let encoded = component.addingPercentEncoding(withAllowedCharacters: filePathSegment) else {
+                throw DAVError.resourceScopeRejected
+            }
+            return encoded + "/"
+        }.joined()
+        guard suffix.utf8.count <= 4096 else { throw DAVError.resourceScopeRejected }
+        return suffix
+    }
+
+    private func fileCollectionTarget(_ components: [String]) throws -> (url: URL, path: Data) {
+        let suffix = try Self.encodedFileFolder(components)
+        let rootPath: String
         if accountType == .nextcloud {
-            let segment = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
             guard username != ".", username != "..", !username.contains("/"), !username.contains("\\"),
-                  let user = username.addingPercentEncoding(withAllowedCharacters: segment) else {
+                  let user = username.addingPercentEncoding(withAllowedCharacters: Self.filePathSegment) else {
                 throw DAVError.invalidConfiguration
             }
-            path = "/remote.php/dav/files/\(user)/"
+            rootPath = "/remote.php/dav/files/\(user)/"
         } else {
-            path = "/"
+            rootPath = "/"
         }
-        let root = try sameOriginURL(server.absoluteString + path)
+        let requested = server.absoluteString + rootPath + suffix
+        let requestedPath = try Self.recoveryPath(requested)
+        let target = try sameOriginURL(requested)
+        guard try Self.recoveryPath(target.absoluteString) == requestedPath else { throw DAVError.resourceScopeRejected }
+        return (target, requestedPath)
+    }
+
+    func verifyFileCollection(_ components: [String]) async throws {
+        let (target, requestedPath) = try fileCollectionTarget(components)
         let query = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
-        let (response, _) = try await request("PROPFIND", url: root, body: Data(query.utf8),
+        let (response, _) = try await request("PROPFIND", url: target, body: Data(query.utf8),
             headers: ["Depth": "0", "Content-Type": "application/xml; charset=utf-8"], expected: [207], allowRedirect: false)
         guard let row = try DAVXML.rows(response.body, strict: true, exactFileRoot: true).first,
               let type = row.properties[Self.dav + "|resourcetype"], type.children.count == 1,
               type.children.first?.key == Self.dav + "|collection" else {
             throw DAVError.invalidResponse
         }
-        let href = OpaqueUTF8Identity(try sameOriginURL(row.href, relativeTo: root).absoluteString)
-        let expected = root.absoluteString
-        let sansSlash = expected.hasSuffix("/") ? String(expected.dropLast()) : expected
-        guard href == OpaqueUTF8Identity(expected) || href == OpaqueUTF8Identity(sansSlash) else {
+        let returnedPath = try Self.rawResolvedRecoveryPath(row.href, relativeTo: target)
+        _ = try sameOriginURL(row.href, relativeTo: target)
+        guard returnedPath == requestedPath || returnedPath == Data(requestedPath.dropLast()) else {
             throw DAVError.invalidResponse
         }
+    }
+
+    func genericFileUploadIntent(name: String, under components: [String], direction: DAVFileFolderDirection,
+                                 id: UUID) throws -> DAVGenericFileUploadIntent {
+        guard accountType == .genericDAV, direction.isUpload, !name.lowercased().hasPrefix(".magnolie-"),
+              direction.originalExtensions.contains((name as NSString).pathExtension.lowercased()) else {
+            throw DAVError.resourceScopeRejected
+        }
+        let (collection, path) = try fileCollectionTarget(components)
+        func member(_ leaf: String) throws -> URL {
+            let encodedLeaf = String(try Self.encodedFileFolder([leaf]).dropLast())
+            let target = try sameOriginURL(collection.absoluteString + encodedLeaf)
+            guard try Self.recoveryPath(target.absoluteString) == path + Data(leaf.utf8) else { throw DAVError.resourceScopeRejected }
+            return target
+        }
+        let token = id.uuidString.lowercased().replacingOccurrences(of: "-", with: "")
+        return try DAVGenericFileUploadIntent(id: id, final: member(name), stage: member(".magnolie-upload-\(token).part"))
+    }
+
+    func requireAvailableGenericFileUploadName(_ intent: DAVGenericFileUploadIntent) async throws {
+        let (response, _) = try await request("HEAD", url: intent.final, headers: ["Accept-Encoding": "identity"],
+                                             limit: 1, expected: [200, 404], allowRedirect: false)
+        guard response.status == 404 else { throw DAVError.conflict(status: 412) }
+    }
+
+    func requireGenericFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws {
+        // A tag which cannot be represented in a tagged DAV If list cannot
+        // authorize a later replacement, even if ordinary HEAD accepts it.
+        try Self.requireTaggedFileUploadETag(previous.strongETag)
+        _ = try await genericFileUploadPredecessorHead(previous, for: intent)
+    }
+
+    func verifyGenericFileUploadPredecessor(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws {
+        try await requireCurrent()
+        let tag = try await genericFileUploadPredecessorHead(previous, for: intent)
+        let result = try await readOriginalFileRepresentation(intent.final, length: previous.bytes, tag: tag,
+            stream: stream, requireCurrent: requireCurrent, receive: { _ in })
+        guard result.sha256 == previous.sha256 else { throw DAVError.conflict(status: 412) }
+    }
+
+    private func genericFileUploadPredecessorHead(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws -> String {
+        let expected = try genericFileUploadPredecessorTag(previous, for: intent)
+        let (head, _) = try await request("HEAD", url: intent.final,
+            headers: ["Accept-Encoding": "identity", "If-Match": expected],
+            limit: 1, expected: [200, 404], allowRedirect: false)
+        guard head.status == 200, let tag = Self.strongFileTag(head.headers["etag"]),
+              OpaqueUTF8Identity(tag) == OpaqueUTF8Identity(expected) else { throw DAVError.conflict(status: 412) }
+        guard head.body.isEmpty else { throw DAVError.invalidResponse }
+        try Self.checkOriginalFileResponse(head, status: 200, length: previous.bytes, range: nil, tag: tag, requireLength: true)
+        return tag
+    }
+
+    private func genericFileUploadPredecessorTag(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) throws -> String {
+        guard accountType == .genericDAV, OpaqueUTF8Identity(previous.finalURL) == OpaqueUTF8Identity(intent.final.absoluteString),
+              try sameOriginURL(intent.final.absoluteString) == intent.final else { throw DAVError.resourceScopeRejected }
+        guard let tag = Self.strongFileTag(previous.strongETag) else { throw DAVError.missingETag }
+        return tag
+    }
+
+    func deleteGenericFileUploadOriginal(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws {
+        let tag = try genericFileUploadPredecessorTag(previous, for: intent)
+        _ = try await request("DELETE", url: intent.final, headers: ["If-Match": tag],
+                              limit: 0, expected: [204], allowRedirect: false)
+    }
+
+    static func requireTaggedFileUploadETag(_ tag: String) throws {
+        guard strongFileTag(tag) != nil,
+              tag.utf8.allSatisfy({ $0 <= 0x7e && $0 != 0x5b && $0 != 0x5d }) else { throw DAVError.missingETag }
+    }
+
+    func genericFileUploadRequest(_ intent: DAVGenericFileUploadIntent, bytes: Int64) throws -> URLRequest {
+        guard accountType == .genericDAV, bytes >= 0, try sameOriginURL(intent.stage.absoluteString) == intent.stage else {
+            throw DAVError.resourceScopeRejected
+        }
+        var request = URLRequest(url: intent.stage)
+        request.httpMethod = "PUT"
+        request.allHTTPHeaderFields = authenticatedHeaders([
+            "Content-Length": String(bytes), "Content-Type": "application/octet-stream", "If-None-Match": "*"
+        ])
+        return request
+    }
+
+    func inspectGenericFileUploadStage(_ intent: DAVGenericFileUploadIntent, original: DAVFileOriginalRead,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
+        try await inspectGenericFileUploadResource(intent.stage, original: original, stream: stream, requireCurrent: requireCurrent)
+    }
+
+    func inspectGenericFileUploadFinal(_ intent: DAVGenericFileUploadIntent, original: DAVFileOriginalRead,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
+        try await inspectGenericFileUploadResource(intent.final, original: original, stream: stream, requireCurrent: requireCurrent)
+    }
+
+    func moveGenericFileUploadStage(_ intent: DAVGenericFileUploadIntent, stageTag: String,
+                                    replacing predecessor: DAVAcknowledgedFileUpload? = nil) async throws -> String? {
+        guard accountType == .genericDAV, Self.strongFileTag(stageTag) != nil,
+              try sameOriginURL(intent.stage.absoluteString) == intent.stage,
+              try sameOriginURL(intent.final.absoluteString) == intent.final else {
+            throw DAVError.resourceScopeRejected
+        }
+        var headers = [
+            "Destination": intent.final.absoluteString, "Overwrite": "F", "If-Match": stageTag
+        ]
+        let expected: Int
+        if let predecessor {
+            try Self.requireTaggedFileUploadETag(stageTag)
+            let previousTag = try genericFileUploadPredecessorTag(predecessor, for: intent)
+            try Self.requireTaggedFileUploadETag(previousTag)
+            headers["Overwrite"] = "T"
+            headers["If"] = "<\(intent.stage.absoluteString)> ([\(stageTag)]) <\(intent.final.absoluteString)> ([\(previousTag)])"
+            expected = 204
+        } else {
+            expected = 201
+        }
+        let (response, _) = try await request("MOVE", url: intent.stage, headers: headers, limit: 8192,
+                                              expected: [expected], allowRedirect: false)
+        return Self.strongFileTag(response.headers["etag"])
+    }
+
+    private func inspectGenericFileUploadResource(_ href: URL, original: DAVFileOriginalRead,
+        stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void) async throws -> DAVGenericFileUploadObservation {
+        guard accountType == .genericDAV, try sameOriginURL(href.absoluteString) == href else { throw DAVError.resourceScopeRejected }
+        try await requireCurrent()
+        let (head, _) = try await request("HEAD", url: href, headers: ["Accept-Encoding": "identity"],
+                                          limit: 1, expected: [200, 404], allowRedirect: false)
+        try await requireCurrent()
+        guard head.body.isEmpty else { throw DAVError.invalidResponse }
+        if head.status == 404 { return .missing }
+        guard let tag = Self.strongFileTag(head.headers["etag"]) else { throw DAVError.missingETag }
+        try Self.checkOriginalFileResponse(head, status: 200, length: original.bytes, range: nil, tag: tag, requireLength: true)
+        let readBack = try await readOriginalFileRepresentation(href, length: original.bytes, tag: tag,
+                                                                stream: stream, requireCurrent: requireCurrent, receive: { _ in })
+        guard readBack == original else { throw DAVFileOriginalStageError.digestMismatch }
+        return .verified(strongETag: tag)
+    }
+
+    private static func fileDownloadExtensions(_ direction: DAVFileFolderDirection) throws -> Set<String> {
+        guard !direction.isUpload else { throw DAVError.resourceScopeRejected }
+        return direction.originalExtensions
+    }
+
+    // This view provides read candidates only. A missing or filtered row carries no deletion authority.
+    func listFileDownloadOriginals(_ components: [String], direction: DAVFileFolderDirection) async throws -> [DAVFileDownloadOriginal] {
+        let extensions = try Self.fileDownloadExtensions(direction)
+        let (target, requestedPath) = try fileCollectionTarget(components)
+        let query = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getcontentlength/><d:getetag/></d:prop></d:propfind>"
+        let (response, _) = try await request("PROPFIND", url: target, body: Data(query.utf8),
+            headers: ["Depth": "1", "Content-Type": "application/xml; charset=utf-8"], expected: [207], allowRedirect: false)
+        let rows = try DAVXML.rows(response.body, strict: true, fileListing: true)
+        let folderWithoutSlash = Data(requestedPath.dropLast())
+        var sawFolder = false
+        var names = Set<String>()
+        var originals: [DAVFileDownloadOriginal] = []
+        for row in rows {
+            try Task.checkCancellation()
+            let path = try Self.rawResolvedRecoveryPath(row.href, relativeTo: target)
+            let href = try sameOriginURL(row.href, relativeTo: target)
+            guard try Self.recoveryPath(href.absoluteString) == path,
+                  let type = row.properties[Self.dav + "|resourcetype"],
+                  type.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw DAVError.invalidResponse }
+            let collection = type.children.count == 1 && type.children.first?.key == Self.dav + "|collection"
+            if path == requestedPath || path == folderWithoutSlash {
+                guard collection, !sawFolder else { throw DAVError.invalidResponse }
+                sawFolder = true
+                continue
+            }
+            guard path.starts(with: requestedPath), collection || type.children.isEmpty else { throw DAVError.resourceScopeRejected }
+            var leaf = path.dropFirst(requestedPath.count)
+            if collection && leaf.last == 47 { leaf = leaf.dropLast() }
+            guard !leaf.isEmpty, !leaf.contains(47), let name = String(data: Data(leaf), encoding: .utf8),
+                  names.insert(name.precomposedStringWithCanonicalMapping.lowercased()).inserted else {
+                throw DAVError.resourceScopeRejected
+            }
+            guard !collection, !name.lowercased().hasPrefix(".magnolie-"),
+                  extensions.contains((name as NSString).pathExtension.lowercased()) else { continue }
+            guard let length = row.properties[Self.dav + "|getcontentlength"], length.children.isEmpty else { throw DAVError.invalidResponse }
+            let digits = length.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !digits.isEmpty, digits.utf8.allSatisfy({ (48...57).contains($0) }),
+                  let size = Int64(digits) else { throw DAVError.invalidResponse }
+            let etag = row.properties[Self.dav + "|getetag"]
+            guard etag?.children.isEmpty != false else { throw DAVError.invalidResponse }
+            let tag = etag?.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            originals.append(DAVFileDownloadOriginal(name: name, href: href, size: size, strongETag: Self.strongFileTag(tag)))
+        }
+        guard sawFolder else { throw DAVError.invalidResponse }
+        return originals
+    }
+
+    // A server-side version check only. Local prefix integrity and the actual
+    // GET response still need their own proofs before any bytes may be appended.
+    func confirmFileDownloadVersion(_ original: DAVFileDownloadOriginal, under components: [String],
+                                    direction: DAVFileFolderDirection) async throws {
+        guard original.size > 0 else { throw DAVError.invalidResponse }
+        guard let tag = Self.strongFileTag(original.strongETag) else { throw DAVError.missingETag }
+        let href = try fileDownloadMember(original, under: components, direction: direction)
+        let (response, _) = try await request("HEAD", url: href, headers: ["Accept-Encoding": "identity", "If-Match": tag],
+                                              limit: 1, expected: [200], allowRedirect: false)
+        try Self.checkOriginalFileResponse(response, status: 200, length: original.size, range: nil, tag: tag,
+                                           requireLength: true)
+    }
+
+    func fileDownloadMember(_ original: DAVFileDownloadOriginal, under components: [String],
+                            direction: DAVFileFolderDirection) throws -> URL {
+        let extensions = try Self.fileDownloadExtensions(direction)
+        let (_, folderPath) = try fileCollectionTarget(components)
+        let rawHref = original.href.absoluteString
+        let rawPath = try Self.recoveryPath(rawHref)
+        let href = try sameOriginURL(rawHref)
+        let member = original.name
+        guard !member.isEmpty, !member.contains("/"), !member.contains("\\"),
+              !member.lowercased().hasPrefix(".magnolie-"),
+              extensions.contains((member as NSString).pathExtension.lowercased()),
+              rawPath == folderPath + Data(member.utf8), try Self.recoveryPath(href.absoluteString) == rawPath else {
+            throw DAVError.resourceScopeRejected
+        }
+        return href
+    }
+
+    private static func checkOriginalFileResponse(_ response: BoundedHTTPResponse, status: Int, length: Int64,
+                                                  range: String?, tag: String?, requireLength: Bool) throws {
+        guard response.status == status else {
+            if response.status == 412 { throw DAVError.conflict(status: 412) }
+            throw DAVError.httpStatus(response.status)
+        }
+        guard response.body.isEmpty, response.headers["content-range"] == range else {
+            throw DAVError.invalidResponse
+        }
+        if let header = response.headers["content-length"] {
+            guard !header.isEmpty, header.utf8.allSatisfy({ (48...57).contains($0) }), Int64(header) == length else {
+                throw DAVError.invalidResponse
+            }
+        } else if requireLength {
+            throw DAVError.invalidResponse
+        }
+        if let encoding = response.headers["content-encoding"], encoding.lowercased() != "identity" {
+            throw DAVError.unexpectedContentEncoding
+        }
+        if let tag {
+            guard let current = Self.strongFileTag(response.headers["etag"]) else { throw DAVError.missingETag }
+            guard Data(current.utf8) == Data(tag.utf8) else { throw DAVError.invalidResponse }
+        }
+    }
+
+    // The receiver owns private staging. It cannot infer completion from an
+    // accepted block, even a block containing the last expected bytes.
+    func readFileDownloadOriginal(_ original: DAVFileDownloadOriginal, under components: [String], direction: DAVFileFolderDirection,
+        continuation: DAVFileOriginalStage.Continuation? = nil, stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void,
+        receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
+        guard original.size >= 0 else { throw DAVError.invalidResponse }
+        let href = try fileDownloadMember(original, under: components, direction: direction)
+        let tag = Self.strongFileTag(original.strongETag)
+        if original.strongETag != nil && tag == nil { throw DAVError.missingETag }
+        if let continuation {
+            guard tag != nil else { throw DAVError.missingETag }
+            guard continuation.matches(original, direction: direction),
+                  continuation.bytes > 0, continuation.bytes < original.size else { throw DAVError.invalidResponse }
+        }
+        return try await readOriginalFileRepresentation(href, length: original.size, tag: tag, offset: continuation?.bytes ?? 0,
+            prefixHash: continuation?.hash ?? SHA256(), stream: stream, requireCurrent: requireCurrent, receive: receive)
+    }
+
+    // Both callers supply an exact member resolved inside the stored account.
+    // Only the download lane can supply an authenticated prefix.
+    private func readOriginalFileRepresentation(_ href: URL, length: Int64, tag: String?, offset: Int64 = 0,
+         prefixHash: SHA256 = SHA256(), stream: any DAVFileOriginalTransport, requireCurrent: () async throws -> Void,
+         receive: (Data) async throws -> Void) async throws -> DAVFileOriginalRead {
+        var headers = authenticatedHeaders(["Accept-Encoding": "identity"])
+        headers["If-Match"] = tag
+        let contentRange: String?
+        if offset > 0 {
+            let range = "\(offset)-\(length - 1)"
+            contentRange = "bytes \(range)/\(length)"
+            headers["Range"] = "bytes=\(range)"
+            headers["If-Range"] = tag
+        } else {
+            contentRange = nil
+        }
+        var request = URLRequest(url: href)
+        request.httpMethod = "GET"
+        request.allHTTPHeaderFields = headers
+
+        var admitted = false
+        var bytes = offset
+        var hash = prefixHash
+        try await requireCurrent()
+        try await stream.stream(request, response: { response in
+            try await requireCurrent()
+            guard !admitted else { throw DAVError.invalidResponse }
+            try Self.checkOriginalFileResponse(response, status: contentRange == nil ? 200 : 206, length: length - offset,
+                                               range: contentRange, tag: tag, requireLength: contentRange != nil)
+            admitted = true
+        }, receive: { block in
+            guard admitted, !block.isEmpty, Int64(block.count) <= length - bytes else { throw DAVError.invalidResponse }
+            try await requireCurrent()
+            try await receive(block)
+            try await requireCurrent()
+            hash.update(data: block)
+            bytes += Int64(block.count)
+        })
+        try await requireCurrent()
+        guard admitted, bytes == length else { throw DAVError.invalidResponse }
+        let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
+        return DAVFileOriginalRead(bytes: bytes, sha256: digest)
+    }
+
+    static func strongFileTag(_ tag: String?) -> String? {
+        guard let tag else { return nil }
+        let bytes = tag.utf8
+        guard bytes.count >= 2, bytes.first == 34, bytes.last == 34,
+              bytes.dropFirst().dropLast().allSatisfy({ $0 == 33 || (35...126).contains($0) || $0 >= 128 }) else { return nil }
+        return tag
     }
 
     public func home(for kind: DAVKind) async throws -> URL {
@@ -622,6 +967,13 @@ private final class DAVXMLNode {
     init(key: String, attributes: [String: String]) { self.key = key; self.attributes = attributes }
     func child(_ namespace: String, _ name: String) -> DAVXMLNode? { children.first { $0.key == namespace + "|" + name } }
 }
+internal struct DAVFileDownloadOriginal: Equatable, Sendable {
+    let name: String
+    let href: URL
+    let size: Int64
+    let strongETag: String?
+}
+
 private struct DAVRow { let href: String; let properties: [String: DAVXMLNode] }
 
 private final class DAVXML: NSObject, XMLParserDelegate {
@@ -630,7 +982,7 @@ private final class DAVXML: NSObject, XMLParserDelegate {
     private var failed = false
     private var nodes = 0
     private var textBytes = 0
-    static func rows(_ data: Data, strict: Bool, exactFileRoot: Bool = false) throws -> [DAVRow] {
+    static func rows(_ data: Data, strict: Bool, exactFileRoot: Bool = false, fileListing: Bool = false) throws -> [DAVRow] {
         guard data.count <= DAVClient.itemLimit else { throw DAVError.responseTooLarge }
         // Only UTF-8 DAV XML is accepted. This also prevents alternate-encoding DTD bypasses.
         guard let text = String(data: data, encoding: .utf8), !text.contains("\0"),
@@ -646,28 +998,40 @@ private final class DAVXML: NSObject, XMLParserDelegate {
         let responses = root.children.filter { $0.key == "DAV:|response" }
         guard responses.count <= DAVClient.listLimit else { throw DAVError.responseTooLarge }
         if exactFileRoot && responses.count != 1 { throw DAVError.invalidResponse }
+        let exactFileFields = exactFileRoot || fileListing
+        let optionalListingFields: Set<String> = ["DAV:|getetag", "DAV:|getcontentlength"]
         var rows: [DAVRow] = []
         for response in responses {
-            if exactFileRoot && response.children.filter({ $0.key == "DAV:|href" }).count != 1 {
+            let hrefs = response.children.filter { $0.key == "DAV:|href" }
+            if exactFileFields && (hrefs.count != 1 || hrefs.first?.children.isEmpty != true) {
                 throw DAVError.invalidResponse
             }
             let href = response.child("DAV:", "href")?.text ?? ""
             let status = response.child("DAV:", "status")?.text
             let propstats = response.children.filter { $0.key == "DAV:|propstat" }
+            if fileListing && response.children.filter({ $0.key == "DAV:|status" }).count > 1 { throw DAVError.invalidResponse }
             if strict && (href.isEmpty || (status == nil && propstats.isEmpty) || (status != nil && !success(status!))) {
                 throw DAVError.partialMultistatus
             }
             var properties: [String: DAVXMLNode] = [:]
+            var seenFileFields = Set<String>()
             for propstat in propstats {
-                guard success(propstat.child("DAV:", "status")?.text ?? "") else {
+                if fileListing && (propstat.children.filter({ $0.key == "DAV:|status" }).count != 1 ||
+                    propstat.children.filter({ $0.key == "DAV:|prop" }).count != 1) { throw DAVError.invalidResponse }
+                let propertyStatus = propstat.child("DAV:", "status")?.text ?? ""
+                let accepted = success(propertyStatus)
+                guard accepted || (fileListing && code(propertyStatus) == "404") else {
                     if strict { throw DAVError.partialMultistatus }; continue
                 }
                 guard let prop = propstat.child("DAV:", "prop") else {
                     if strict { throw DAVError.partialMultistatus }; continue
                 }
                 for child in prop.children {
-                    if properties.updateValue(child, forKey: child.key) != nil && exactFileRoot {
-                        throw DAVError.invalidResponse
+                    if exactFileFields && !seenFileFields.insert(child.key).inserted { throw DAVError.invalidResponse }
+                    if accepted {
+                        properties[child.key] = child
+                    } else if !optionalListingFields.contains(child.key) {
+                        throw DAVError.partialMultistatus
                     }
                 }
             }
@@ -676,8 +1040,12 @@ private final class DAVXML: NSObject, XMLParserDelegate {
         return rows
     }
     private static func success(_ status: String) -> Bool {
+        code(status) == "200"
+    }
+    private static func code(_ status: String) -> Substring? {
         let parts = status.split(whereSeparator: { $0.isWhitespace })
-        return parts.count >= 2 && parts[0].hasPrefix("HTTP/") && parts[1] == "200"
+        guard parts.count >= 2, parts[0].hasPrefix("HTTP/") else { return nil }
+        return parts[1]
     }
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String]) {
         nodes += 1

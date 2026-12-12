@@ -381,6 +381,46 @@ class DavAccountServiceTest {
         assertEquals(3, tls.server.requestCount)
     }
 
+    @Test fun deletionUsesOnlyTheSavedOptInAndExactFileRootForEitherProvider() {
+        for (type in DavAccountType.entries) DAVTest.TlsFixture().use { tls ->
+            val service = DavAccountService(AccountConfigurationMemory(), AccountCredentialMemory(), tls.transport())
+            val account = DavAccountConfiguration(type, true, server = tls.uri("/account").toASCIIString(), user = "person")
+            val saved = service.save(service.status().revision!!, account, "fixture-secret")
+            val direction = DavOriginalsDirection.PHOTO_UPLOAD
+            val tree = "content://fixture.provider/tree/chosen"
+            val remote = listOf("Camera")
+            val path = if (type == DavAccountType.NEXTCLOUD) "/account/remote.php/dav/files/person/Camera/" else "/account/Camera/"
+            val collection = xml(row(path, "<d:resourcetype><d:collection/></d:resourcetype>")).body.decodeToString()
+            fun offerCollection() {
+                tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(207).setBody(collection))
+            }
+            fun captured(revision: String): DavAccountService.VerifiedOriginalsFolder {
+                offerCollection()
+                return service.captureOriginalsFolder(revision, remote, DavCancellation())
+            }
+            fun scope(status: DavAccountStatus) = DavUploadJournal.Scope(status.configuration!!.originals.getValue(direction).id,
+                direction, "image.jpg", "$tree/document/source", applyDeletions = true)
+            val upload = java.util.UUID.randomUUID()
+            val without = service.saveOriginalsFolder(captured(saved.revision!!), direction, tree, false) { true }
+            expect("dav_original_not_granted") {
+                service.originalsDeletionStage(scope(without), upload, DavCancellation()) { true }
+            }
+            assertEquals(1, tls.server.requestCount)
+            val withDeletion = service.saveOriginalsFolder(captured(without.revision!!), direction, tree, true) { true }
+            offerCollection()
+            val stage = service.originalsDeletionStage(scope(withDeletion), upload, DavCancellation()) { it.tree == tree }
+            tls.server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(404))
+            stage.readDeletion("image.jpg", DavCancellation())
+
+            service.revokeOriginalsFolder(withDeletion.revision!!, direction)
+            expect("conflict") { stage.readDeletion("image.jpg", DavCancellation()) }
+            assertEquals(4, tls.server.requestCount)
+            val requests = List(4) { requireNotNull(tls.server.takeRequest(2, java.util.concurrent.TimeUnit.SECONDS)) }
+            assertEquals(listOf("PROPFIND", "PROPFIND", "PROPFIND", "HEAD"), requests.map { it.method })
+            assertEquals(listOf(path, path, path, path + "image.jpg"), requests.map { it.path })
+        }
+    }
+
     private fun directory(action: (File) -> Unit) {
         val dir = Files.createTempDirectory("dav-account-test").toFile()
         try { action(dir) } finally { dir.deleteRecursively() }

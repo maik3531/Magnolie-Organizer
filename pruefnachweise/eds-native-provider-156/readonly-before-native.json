@@ -1,0 +1,229 @@
+{
+  "child_exit_code": 1,
+  "cloud_provider_acceptance": false,
+  "duration_seconds": 16.959,
+  "fixture_directory_removed": true,
+  "issue": 156,
+  "native": {
+    "cases": [
+      {
+        "details": {
+          "disabled_owned_sources": 1,
+          "enabled_owned_sources": 3
+        },
+        "elapsed_seconds": 0.0,
+        "name": "native_source_discovery",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "readonly_content": true,
+          "readonly_source_configuration_writable": true,
+          "rights_api": "EDataServer.Client.is_readonly"
+        },
+        "elapsed_seconds": 0.0,
+        "name": "source_rights_are_content_rights",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "readonly_count": 1,
+          "unselected_count": 1,
+          "write_count": 2
+        },
+        "elapsed_seconds": 0.005,
+        "name": "complete_native_baselines",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "assigned_uid_retained": true,
+          "independent_disk_readback": true
+        },
+        "elapsed_seconds": 0.003,
+        "name": "native_create_and_disk_readback",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "independent_disk_readback": true,
+          "new_client_readback": true
+        },
+        "elapsed_seconds": 0.006,
+        "name": "native_modify_and_new_client_readback",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "independent_disk_absence": true,
+          "typed_object_not_found": true
+        },
+        "elapsed_seconds": 0.004,
+        "name": "native_delete_and_typed_absence",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "refresh_completion_inferred": false,
+          "refresh_start_acknowledged": false,
+          "supported": false
+        },
+        "elapsed_seconds": 0.001,
+        "name": "native_refresh_contract",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "assigned_uid_retained": true,
+          "independent_disk_readback": true,
+          "regular_sync": true
+        },
+        "elapsed_seconds": 0.009,
+        "name": "regular_sync_create",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "independent_disk_readback": true,
+          "new_client_readback": true,
+          "regular_sync": true
+        },
+        "elapsed_seconds": 0.01,
+        "name": "regular_sync_modify",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "expired_marker_dropped_after_ack": true,
+          "independent_disk_absence": true
+        },
+        "elapsed_seconds": 0.009,
+        "name": "regular_sync_expired_delete",
+        "status": "passed"
+      },
+      {
+        "details": {
+          "independent_disk_readback": true,
+          "regular_sync": true,
+          "source_binding_confirmed": true
+        },
+        "elapsed_seconds": 0.008,
+        "name": "regular_sync_anniversary",
+        "status": "passed"
+      },
+      {
+        "code": "readonly_provider_accepted_write",
+        "error_type": "AssertionError",
+        "name": "readonly_native_write_rejections",
+        "status": "failed"
+      },
+      {
+        "name": "readonly_sync_create_preserves_identity",
+        "status": "not_run"
+      },
+      {
+        "name": "readonly_sync_modify_preserves_edit",
+        "status": "not_run"
+      },
+      {
+        "name": "readonly_sync_delete_preserves_tombstone",
+        "status": "not_run"
+      },
+      {
+        "name": "inventory_native_discovery",
+        "status": "not_run"
+      },
+      {
+        "name": "inventory_selected_readonly_baseline",
+        "status": "not_run"
+      },
+      {
+        "name": "untouched_sources_and_cleanup",
+        "status": "not_run"
+      }
+    ],
+    "cleanup": {
+      "failures": [],
+      "owned_sources_attempted": 4,
+      "sources_removed": true
+    },
+    "elapsed_seconds": 16.855,
+    "error": {
+      "code": "readonly_provider_accepted_write",
+      "error_type": "AssertionError"
+    },
+    "expected_cases": 18,
+    "independent_server_readback": false,
+    "isolation_verified": true,
+    "limitations": [
+      "No Google, Nextcloud, Exchange or Microsoft365 live account",
+      "No package or graphical save-path acceptance",
+      "Native readback and independent local ICS readback only"
+    ],
+    "live_provider_verified": false,
+    "native_versions": {
+      "ECal": {
+        "api": "2.0"
+      },
+      "EDataServer": {
+        "api": "1.2"
+      },
+      "ICalGLib": {
+        "api": "3.0"
+      },
+      "glib": "2.80.0",
+      "pygobject": "3.48.2",
+      "python": "3.12.3"
+    },
+    "passed": 11,
+    "probe_sha256": "300a9201547f023aa9e1727aaa76abd79982a3473473308bc0f4a895c6c5bfa2",
+    "product_sha256": "7447f3fe3a4a9d26969ebdce4e0cdac9cf11b6697f0618481ddd43456bbec468",
+    "readonly_write_observations": [
+      {
+        "attempted_uid_present_in_file": false,
+        "attempted_uid_present_in_native_snapshot": true,
+        "call_boundary": "original_product_wrapper",
+        "custom_file_matches_owned_fixture": true,
+        "custom_file_writable": false,
+        "disk_observation_seconds": 1.003,
+        "file_changed": false,
+        "file_event_count": 1,
+        "file_sha256_after": "0056bd0b7267db9cb90ed7ad473ad6e87cceca6ecaffa1335312137d909ec60d",
+        "file_sha256_before": "0056bd0b7267db9cb90ed7ad473ad6e87cceca6ecaffa1335312137d909ec60d",
+        "native_added_uids": [
+          "magnolie-native-156-25066c993de849e8bdddfb13e638303f-event-readonly-new"
+        ],
+        "native_changed_uids": [],
+        "native_count_after": 2,
+        "native_count_before": 1,
+        "native_removed_uids": [],
+        "native_snapshot_changed": true,
+        "online_after": true,
+        "online_before": true,
+        "operation": "create",
+        "readonly_after": true,
+        "readonly_after_disk_observation": true,
+        "readonly_before": true,
+        "source_configuration_writable": true,
+        "wrapper_return": "magnolie-native-156-25066c993de849e8bdddfb13e638303f-event-readonly-new",
+        "wrapper_return_type": "str",
+        "wrapper_returned_without_error": true
+      }
+    ],
+    "schema": "magnolie-eds-native-provider-156-v1",
+    "scope": "native-eds-local-fixtures-v1",
+    "status": "failed"
+  },
+  "private_processes_stopped": true,
+  "probe_sha256": "300a9201547f023aa9e1727aaa76abd79982a3473473308bc0f4a895c6c5bfa2",
+  "product_sha256": "7447f3fe3a4a9d26969ebdce4e0cdac9cf11b6697f0618481ddd43456bbec468",
+  "reason": "native_gate_not_satisfied",
+  "runner_sha256": "c0072ad464a415a8595c84920b4b40123a2f8ee4c78929e884f5a77f3d8a1d75",
+  "schema": "magnolie-eds-native-runner-v1",
+  "scope": "isolated-native-eds-fixtures",
+  "status": "failed",
+  "stderr_sha256": "b1fa9ad326df7d7dbc00739079a78eff635857217d7b89c93cdddcfee6541d80",
+  "stderr_tail": "dbus-daemon[3992]: [session uid=1001 pid=3992] Activating service name='org.gnome.evolution.dataserver.Sources5' requested by ':1.1' (uid=1001 pid=3993 comm=\"/usr/bin/python3 -B /home/runner/work/Magnolie-Org\" label=\"unconfined\")\ndbus-daemon[3992]: [session uid=1001 pid=3992] Successfully activated service 'org.gnome.evolution.dataserver.Sources5'\ndbus-daemon[3992]: [session uid=1001 pid=3992] Activating service name='org.gnome.evolution.dataserver.Calendar8' requested by ':1.1' (uid=1001 pid=3993 comm=\"/usr/bin/python3 -B /home/runner/work/Magnolie-Org\" label=\"unconfined\")\ndbus-daemon[3992]: [session uid=1001 pid=3992] Successfully activated service 'org.gnome.evolution.dataserver.Calendar8'\n",
+  "stdout_sha256": "f430707ed910781710500bd070ac0ed560ee2ed210b4b643d9668eb7b78cb931",
+  "stdout_tail": "EDS_NATIVE_CASE native_source_discovery passed\nEDS_NATIVE_CASE source_rights_are_content_rights passed\nEDS_NATIVE_CASE complete_native_baselines passed\nEDS_NATIVE_CASE native_create_and_disk_readback passed\nEDS_NATIVE_CASE native_modify_and_new_client_readback passed\nEDS_NATIVE_CASE native_delete_and_typed_absence passed\nEDS_NATIVE_CASE native_refresh_contract passed\nEDS_NATIVE_CASE regular_sync_create passed\nEDS_NATIVE_CASE regular_sync_modify passed\nEDS_NATIVE_CASE regular_sync_expired_delete passed\nEDS_NATIVE_CASE regular_sync_anniversary passed\n{\"status\": \"failed\", \"passed\": 11, \"expected_cases\": 18, \"error\": {\"error_type\": \"AssertionError\", \"code\": \"readonly_provider_accepted_write\"}}\n"
+}
