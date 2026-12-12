@@ -1,0 +1,36 @@
+name: Integration 392 Linux maintenance budget
+on:
+  push:
+    branches: [work/linux-392-integration-20261212]
+permissions:
+  contents: read
+jobs:
+  budget:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the integrated source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "304641b138a326bf132756a2a06a7af5f801fc3d"
+          test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_media_backups.py)" = "377177eb2fc7e4c118b962be7873b5da139b150c"
+          test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_media_backup_maintenance.py)" = "fe41ef837bb283715c779937696a2eecfb130efa"
+          git diff --check HEAD^
+      - name: Prepare disposable Linux test environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-pytest python3-cryptography python3-gi python3-dbus python3-pil gir1.2-gdkpixbuf-2.0 gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+          test ! -e /tmp/opencode
+          mkdir -m 700 /tmp/opencode
+      - name: Run real catalog regressions on the integrated source
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -m pytest -q -ra magnolie-organizer/pruefungen/test_media_backup_maintenance.py magnolie-organizer/pruefungen/test_media_backups.py magnolie-organizer/pruefungen/test_media_retention_policy.py
+          git diff --exit-code
