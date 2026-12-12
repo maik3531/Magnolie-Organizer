@@ -6,7 +6,7 @@ import XCTest
     var resolved: [URL] = []
     var opened: [(URL, URL)] = []
     var replies: [(Error?) -> Void] = []
-    func application(for destination: URL) -> URL? { resolved.append(destination); return handler }
+    func application(for target: CommunicationLaunchPolicy.Target) -> URL? { resolved.append(target.url); return handler }
     func open(_ destination: URL, with application: URL, completion: @escaping (Error?) -> Void) {
         opened.append((destination, application)); replies.append(completion)
     }

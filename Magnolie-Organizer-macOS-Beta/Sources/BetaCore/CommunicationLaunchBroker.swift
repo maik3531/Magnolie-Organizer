@@ -2,7 +2,7 @@ import Foundation
 
 /// Refs #121. Injected system boundary: test implementations never open apps.
 @MainActor public protocol CommunicationSystemOpening: AnyObject {
-    func application(for destination: URL) -> URL?
+    func application(for target: CommunicationLaunchPolicy.Target) -> URL?
     func open(_ destination: URL, with application: URL, completion: @escaping (Error?) -> Void)
 }
 
@@ -18,7 +18,7 @@ import Foundation
                       completion: @escaping ([String: Any]) -> Void) {
         let token = UUID(); pending = token
         guard isCurrent() else { pending = nil; return }
-        guard let application = system.application(for: target.url), application.isFileURL,
+        guard let application = system.application(for: target), application.isFileURL,
               application.pathExtension.lowercased() == "app" else {
             pending = nil
             completion(["ok": false, "fehler": "No application was found to open this address."])

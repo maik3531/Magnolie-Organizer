@@ -148,6 +148,78 @@ if (regionalSource.split(automaticZoneAnchor).length !== 2) throw Error('Desktop
 // Android Beta has no native source-bound detection. Preserve imported settings
 // while refusing to initiate the desktop-only background MCP transaction.
 regionalSource = regionalSource.replace(automaticZoneAnchor, automaticZoneAnchor+' return;');
+const aboutAnchor = '    else if (einstSeite === "ueber") baueSeiteUeber(blatt);';
+if (regionalSource.split(aboutAnchor).length !== 2) throw Error('Canonical About settings anchor changed');
+regionalSource = regionalSource.replace(aboutAnchor,
+  '    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/window.Tablet.renderAbout(blatt)/*TABLET_SETTINGS_ABOUT_END*/;');
+const mapOptions = `      ["auto", _("GNOME Maps, otherwise OpenStreetMap")],
+      ["gnome-maps", _("GNOME Maps only")],
+      ["openstreetmap", _("OpenStreetMap in the browser")],
+      ["google", _("Google Maps in the browser")]
+    ], a.karten);`;
+const mapAction = `      wege.append(bildknopf("karte", !eigenesProfil && ea.route ? _("Route") : _("Map"),
+        () => zeigeKarte(k, eigenesProfil),
+        ea.route ? _("Calculate the route to this address")
+          : _("Show this address on the map")));`;
+if ([mapOptions,mapAction].some(anchor=>regionalSource.split(anchor).length !== 2))
+  throw Error('Canonical map settings or action anchor changed');
+regionalSource = regionalSource.replace(mapOptions, `/*TABLET_SETTINGS_MAP_OPTIONS_BEGIN*/      ["auto", _("Map") + " (Android)"],
+      ["openstreetmap", _("OpenStreetMap in the browser")],
+      ["google", _("Google Maps in the browser")]
+    ], a.karten === "gnome-maps" ? "auto" : a.karten);/*TABLET_SETTINGS_MAP_OPTIONS_END*/`)
+  .replace(mapAction, `/*TABLET_SETTINGS_MAP_ACTION_BEGIN*/      const map = bildknopf("karte", _("Map"), () => zeigeKarte(k, true),
+        _("Show this address on the map"));
+      map.classList.add("tablet-map-action"); wege.append(map);/*TABLET_SETTINGS_MAP_ACTION_END*/`);
+const addressPicker = '    ab.append(holReihe);';
+const letterStart = '    const briefHak = document.createElement("input");';
+const letterEnd = '    const karteHak = document.createElement("input");';
+const letterAction = 'if (!eigenesProfil && ea.brief && anschriften.length) {';
+const letterSave = ' brief: briefHak.checked, briefLayout: briefLayout.value,\n       ';
+const letterListeners = 'briefHak, briefLayout, ';
+if ([addressPicker,letterStart,letterEnd,letterAction,letterSave,letterListeners].some(anchor=>regionalSource.split(anchor).length !== 2))
+  throw Error('Canonical desktop letter settings anchor changed');
+const letterControls = regionalSource.slice(regionalSource.indexOf(letterStart),regionalSource.indexOf(letterEnd));
+regionalSource = regionalSource.replace(addressPicker,
+  '/*TABLET_SETTINGS_CONTACT_ADDRESS_BEGIN*/    window.Tablet.renderContactAddressChoice(ab, absender, DATEN.kontakte.flatMap(kontaktKartenZiele));/*TABLET_SETTINGS_CONTACT_ADDRESS_END*/')
+  .replace(letterControls, '/*TABLET_SETTINGS_LETTER_CONTROLS_BEGIN*//*TABLET_SETTINGS_LETTER_CONTROLS_END*/')
+  .replace(letterSave, '/*TABLET_SETTINGS_LETTER_SAVE_BEGIN*//*TABLET_SETTINGS_LETTER_SAVE_END*/')
+  .replace(letterListeners, '/*TABLET_SETTINGS_LETTER_LISTENERS_BEGIN*//*TABLET_SETTINGS_LETTER_LISTENERS_END*/')
+  .replace(letterAction, 'if (/*TABLET_SETTINGS_LETTER_ACTION_BEGIN*/false && /*TABLET_SETTINGS_LETTER_ACTION_END*/!eigenesProfil && ea.brief && anschriften.length) {');
+const drawingTools = '    aktionen.append(dokumentZeile, zeichnenZeile); werkzeuge.append(einstellungen, aktionen);';
+const drawingPanel = '    ziel.append(werkzeuge, tablet, zeichenflaeche, status, tabletHilfe);';
+const drawingDispose = '  function beendeZeicheneingabe(erhalten = false) {';
+if ([drawingTools,drawingPanel,drawingDispose].some(anchor=>regionalSource.split(anchor).length !== 2))
+  throw Error('Canonical drawing controls anchor changed');
+regionalSource = regionalSource.replace(drawingTools, `/*TABLET_SETTINGS_DRAWING_TOOLS_BEGIN*/
+    const dateiMenue = el("details", "tablet-drawing-file"), dateiTitel = el("summary", "knopf", _("File"));
+    dateiMenue.append(dateiTitel, dokumentZeile);
+    dokumentZeile.addEventListener("click", event => {
+      if (!event.target.closest("button")) return;
+      const returnFocus = dokumentZeile.contains(document.activeElement);
+      dateiMenue.open = false;
+      if (returnFocus && dateiTitel.isConnected) dateiTitel.focus({preventScroll:true});
+    });
+    werkzeuge.classList.add("tablet-drawing-tools");
+    zeichnenZeile.tabIndex = 0;
+    zeichnenZeile.setAttribute("role", "group");
+    zeichnenZeile.setAttribute("aria-label", _("Drawing sheet"));
+    aktionen.append(zeichnenZeile);
+    werkzeuge.append(einstellungen, dateiMenue, aktionen);/*TABLET_SETTINGS_DRAWING_TOOLS_END*/`)
+  .replace(drawingPanel, `/*TABLET_SETTINGS_DRAWING_PANEL_BEGIN*/
+    status.textContent = "";
+    status.classList.add("tablet-drawing-status");
+    ziel.append(werkzeuge, tablet, zeichenflaeche, status);
+    window.Tablet.bindDrawingFocus({
+      owner: ziel, toolbar: werkzeuge, surface: zeichenflaeche, status, editor,
+      title: modul.title || _("Drawing sheet"), register: registriereModal, unregister: beendeModal,
+      back: () => modalTaste(new KeyboardEvent("keydown", {key: "Escape"}))
+    });/*TABLET_SETTINGS_DRAWING_PANEL_END*/`)
+  .replace(drawingDispose, drawingDispose +
+    '/*TABLET_SETTINGS_DRAWING_DISPOSE_BEGIN*/window.Tablet.dismissDrawingFocus();/*TABLET_SETTINGS_DRAWING_DISPOSE_END*/');
+const registerFont = 'beschriftung.style.fontSize = schrift + "px";';
+if (regionalSource.split(registerFont).length !== 3) throw Error('Canonical register font anchors changed');
+regionalSource = regionalSource.replaceAll(registerFont,
+  '/*TABLET_SETTINGS_REGISTER_FONT_BEGIN*/beschriftung.style.setProperty("--tablet-register-font", schrift + "px");/*TABLET_SETTINGS_REGISTER_FONT_END*/');
 // The actual shared DAV form and source-selection renderer remain authoritative.
 // Prefixes isolate Android account setup/discovery from desktop-only services.
 const davPatch = (name, body) => '/*TABLET_DAV_'+name+'_BEGIN*/'+body+'/*TABLET_DAV_'+name+'_END*/';

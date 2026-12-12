@@ -8,6 +8,7 @@
   function node(tag, text) {
     const item = document.createElement(tag);
     if (text !== undefined) item.textContent = text;
+    if (tag === "button") item.className = "knopf";
     return item;
   }
   function request(art) {
@@ -23,41 +24,49 @@
     const { root, tr: sharedText, settings, change } = view;
     const tr = text => window.MacBeta.text?.(text) || sharedText(text);
     root.textContent = "";
-    root.append(node("h3", tr("System internet accounts")), node("p", tr(note)));
+    const description = node("p", tr(note));
+    description.className = "einst-hinweis";
+    root.append(node("h3", tr("System internet accounts")), description);
     const state = node("p", snapshot?.fehler || (pending ? tr("Loading …") : ""));
     state.id = "macos-system-status"; state.setAttribute("role", "status"); root.append(state);
     const permissions = snapshot?.permissions || {};
+    const permissionRows = node("div");
+    permissionRows.className = "macos-system-permissions";
     for (const [art, label] of [["events", "Calendars"], ["reminders", "Tasks"], ["contacts", "Contacts"]]) {
       const row = node("p");
       row.append(node("span", `${tr(label)}: ${permissions[art] || "not_determined"} `));
       const button = node("button", `${tr("Allow access")}: ${tr(label)}`);
       button.type = "button"; button.dataset.systemAccess = art;
       button.disabled = !!pending || permissions[art] === "authorized";
-      button.addEventListener("click", () => request(art)); row.append(button); root.append(row);
+      button.addEventListener("click", () => request(art)); row.append(button); permissionRows.append(row);
     }
+    root.append(permissionRows);
+    const actions = node("div");
+    actions.className = "knopfreihe";
+    root.append(actions);
     const refresh = node("button", tr("Refresh")); refresh.type = "button";
     refresh.id = "macos-system-refresh"; refresh.disabled = !!pending;
-    refresh.addEventListener("click", () => request()); root.append(refresh);
+    refresh.addEventListener("click", () => request()); actions.append(refresh);
     const importCalendar = node("button", tr("Import") + ": macOS " + tr("Calendars"));
     importCalendar.type = "button"; importCalendar.id = "macos-system-calendar-import";
     importCalendar.disabled = !!pending;
     importCalendar.addEventListener("click", () => window.App.macOSBetaStartCalendarImport());
-    root.append(importCalendar);
+    actions.append(importCalendar);
     const importReminders = node("button", tr("Copy macOS reminders"));
     importReminders.type = "button"; importReminders.id = "macos-system-reminder-import";
     importReminders.disabled = !!pending;
     importReminders.addEventListener("click", () => window.App.macOSBetaStartReminderImport());
-    root.append(importReminders);
+    actions.append(importReminders);
     const importContacts = node("button", tr("Copy macOS contacts"));
     importContacts.type = "button"; importContacts.id = "macos-system-contact-import";
     importContacts.disabled = !!pending;
     importContacts.addEventListener("click", () => window.App.macOSBetaStartContactImport());
-    root.append(importContacts);
+    actions.append(importContacts);
     const importNotes = node("button", tr("Text copies from Apple Notes"));
     importNotes.type = "button"; importNotes.id = "macos-apple-notes-import";
     importNotes.disabled = !!pending;
     importNotes.addEventListener("click", () => window.App.macOSBetaStartAppleNotesImport());
-    root.append(importNotes);
+    actions.append(importNotes);
     const chosen = settings();
     const selected = [...new Set([...(chosen.kalenderUids || []), ...(chosen.kalenderUid ? [chosen.kalenderUid] : [])])];
     const calendars = Array.isArray(snapshot?.kalender) ? snapshot.kalender : [];
@@ -123,7 +132,10 @@
     const revoke = node("button", tr("Remove synchronization permission")); revoke.type = "button"; revoke.id = "macos-system-sync-revoke";
     revoke.disabled = sync.disabled;
     revoke.addEventListener("click", () => { const selection = syncSelection(); if (selection) window.App.macOSBetaStartSystemSync({ ...selection, action: "revoke" }); });
-    syncSection.append(sync, revoke); root.append(syncSection);
+    const syncActions = node("div");
+    syncActions.className = "knopfreihe";
+    syncActions.append(sync, revoke);
+    syncSection.append(syncActions); root.append(syncSection);
   }
   function syncSelection() {
     if (!syncChoice || snapshot?.systemAccountSyncImplemented !== true) return null;

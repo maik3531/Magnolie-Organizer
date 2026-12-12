@@ -663,7 +663,9 @@ class ProjectionTests(unittest.TestCase):
             target = Path(temp) / "UI"
             projection.project(self.snapshot, target)
             app = (target / "web/anwendung.js").read_text()
+            self.assertIn('["auto", _("Default") + " — Apple Maps"]', app)
             self.assertIn('["gnome-maps", _("Apple Maps")]', app)
+            self.assertNotIn('["auto", _("GNOME Maps, otherwise OpenStreetMap")]', app)
             self.assertNotIn('["gnome-maps", _("GNOME Maps only")]', app)
             phone = subprocess.run(args + [str(projection.REPO / "port-adapters/tests/communication-payloads.cjs"),
                                            str(target / "web"), "--phone-projection"], cwd=BETA,

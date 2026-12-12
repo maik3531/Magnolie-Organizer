@@ -43,7 +43,7 @@ module.exports=async function({web}) {
         w.TabletNative={postMessage(text) {
           const message=JSON.parse(text);messages.push(message.cmd);
           if(message.cmd==='bereit') {
-            assert.equal(w.__startupDCL,true);assert(w.document.getElementById('tablet-bar'));
+            assert.equal(w.__startupDCL,true);assert(w.document.getElementById('tablet-status'));
             assert.deepEqual(Array.from(w.__startupOrder),names);
             queueMicrotask(()=>w.Tablet.receive({callback:'init',payload:{daten:null,session,revision}}));
           }
@@ -59,7 +59,7 @@ module.exports=async function({web}) {
     assert.equal(messages.filter(x=>x==='tablet_loaded').length,1);
     assert(dom.window.OrganizerTest && dom.window.Tablet);
     assert(!messages.includes('speichern'),'No save before the withheld native ready callback');
-    assert.equal(dom.window.document.querySelectorAll('#tablet-bar').length,1);
+    assert.equal(dom.window.document.querySelectorAll('#tablet-status').length,1);
     assert.equal(errors.length,0,errors.map(x=>String(x)).join('\n'));
     globalThis.console.log('PASS deferred startup: actual complete script HTML, all requests before first response, reverse response order, DCL/adapter/native bootstrap ordering');
     return 1;

@@ -121,5 +121,27 @@
     require(bytes({...book,[collection]:book[collection].concat(normalized),jahrestage:book.jahrestage.concat(anniversaries)}) <= MAX_BOOK_BYTES, 'book_limit');
     return result;
   }
-  return Object.freeze({prepare, MAX_RECORDS, MAX_BYTES});
+  function prepareAllContacts(results, book, api) {
+    require(results.length > 0, 'invalid_result');
+    let working = {...book};
+    const rows = [], anniversaries = [];
+    let skipped = 0, count = 0, size = 0;
+    const sourceUids = new Set();
+    const first = results[0].request;
+    for (const {payload, request} of results) {
+      require(request.art === 'contacts' && request.session === first.session &&
+        request.revision === first.revision && !sourceUids.has(request.sourceUid), 'stale_request');
+      sourceUids.add(request.sourceUid);
+      require(Array.isArray(payload.records), 'invalid_result');
+      count += payload.records.length; size += bytes(payload);
+      require(count <= MAX_RECORDS && size <= MAX_BYTES, 'record_limit');
+      const source = prepare(payload, request, working, api);
+      rows.push(...source.rows); anniversaries.push(...source.anniversaries); skipped += source.skipped;
+      working = {...working, kontakte:working.kontakte.concat(source.rows),
+        jahrestage:working.jahrestage.concat(source.anniversaries)};
+    }
+    return {book, collection:'kontakte', before:JSON.stringify(book.kontakte),
+      anniversariesBefore:JSON.stringify(book.jahrestage), rows, anniversaries, added:rows.length, skipped};
+  }
+  return Object.freeze({prepare, prepareAllContacts, MAX_RECORDS, MAX_BYTES});
 });

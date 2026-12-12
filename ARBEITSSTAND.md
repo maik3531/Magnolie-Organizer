@@ -1,5 +1,29 @@
 # Aktueller Arbeitsstand
 
+## Mac- und Tablet-Oberfläche (#1137–#1144)
+
+macOS verwendet Apple Karten und stellt Synchronisation, Schulferienoptionen
+und den gebündelten QR-Code im WebKit-Fenster dar. Der native Menüleisteneintrag
+lässt sich bewusst zuschalten. Intel-Kompilierung, 14 Kommunikationstests und
+die WebKit-Sichtprüfung mit Beispielbuch sind bestanden. Die Bedienung des
+installierten Menüleisteneintrags und Dienste bei beendeter App bleiben offen.
+
+Android bündelt Import, Export und Benachrichtigungen in den Einstellungen.
+Freigegebene Android-Kontaktquellen lassen sich in einer Übernahme kopieren;
+vorhandene Kontaktanschriften können übernommen und an die Android-Karten-App
+übergeben werden. 52 Prüfungen mit synthetischen Kontakten und die Android-
+Laufzeitprüfung der Karten-URI waren erfolgreich. Reale Adressbücher und externe
+Karten-Apps sind eigene Abnahmeschritte.
+
+Die Tablet-Ansicht zeigt bei ausreichender Breite eine Buchdoppelseite mit
+kompakten Reitern. Im engen Fenster sind die Reiter in einer scrollbaren Leiste
+erreichbar. Einstellungen und die Leiste unter dem Buch behalten größere
+Schaltflächen. Das Zeichenblatt lässt sich aus dem Buch heraus vergrößern. Beim
+Schreiben bringt die Android-Tastatur die vorhandene Notizfläche ins Sichtfeld;
+beim Schließen der Tastatur erscheint die Buchansicht wieder. Die Geometrie
+und der Erhalt von Schreibposition und Zeichnung wurden in sechs Fenstergrößen
+mit Host-WebKit geprüft.
+
 ## Linux – KDE-Download- und Paketdarstellungstest aktualisiert (#1133)
 
 Der Quelltest liest die öffentliche Version aus `CHANGELOG.md` und prüft

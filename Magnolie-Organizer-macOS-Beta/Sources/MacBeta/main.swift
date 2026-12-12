@@ -24,6 +24,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var systemSyncRequestID: String?
     private var airPlay: AirPlayHost?
     private var window: NSWindow!
+    private var menuBarItem: NSStatusItem?
+    private static let menuBarPreference = "showOrganizerInMenuBar"
     private var web: WKWebView!
     private var store: AtomicStore!
     private var entry: URL!
@@ -66,6 +68,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             davAccounts = DAVAccountService(configuration: try DAVAccountFileStore(directory: store.file.deletingLastPathComponent()))
             let configuration = WKWebViewConfiguration()
             configuration.websiteDataStore = .nonPersistent()
+            do { try ProtectedCoffeeQR.install(in: configuration.userContentController, entry: entry) }
+            catch { NSLog("Bundled Organizer QR unavailable: %@", error.localizedDescription) }
             let bridge = "macOSBeta" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
             configuration.userContentController.add(self, name: bridge)
             configuration.userContentController.addUserScript(WKUserScript(
@@ -89,7 +93,11 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private func menu() {
         let root = NSMenu(), appItem = NSMenuItem(), appMenu = NSMenu()
         root.addItem(appItem); appItem.submenu = appMenu
+        refreshMenuBarItem()
         appMenu.addItem(withTitle: tr("About") + " " + name, action: #selector(about), keyEquivalent: "").target = self
+        let menuBar = appMenu.addItem(withTitle: tr("Show in menu bar"), action: #selector(toggleMenuBar(_:)), keyEquivalent: "")
+        menuBar.target = self
+        menuBar.state = menuBarItem == nil ? .off : .on
         appMenu.addItem(withTitle: "Enable in-app notifications...", action: #selector(consent), keyEquivalent: "").target = self
         appMenu.addItem(withTitle: "List macOS calendars (read-only)...", action: #selector(calendars), keyEquivalent: "").target = self
         appMenu.addItem(withTitle: tr("Import macOS calendar appointments") + "…", action: #selector(startSystemCalendarImport), keyEquivalent: "").target = self
@@ -116,6 +124,36 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         edit.addItem(withTitle: tr("Select all"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         NSApp.mainMenu = root
     }
+
+    @objc private func toggleMenuBar(_ sender: NSMenuItem) {
+        UserDefaults.standard.set(menuBarItem == nil, forKey: Self.menuBarPreference)
+        refreshMenuBarItem()
+        sender.state = menuBarItem == nil ? .off : .on
+    }
+
+    private func refreshMenuBarItem() {
+        guard UserDefaults.standard.bool(forKey: Self.menuBarPreference) else {
+            if let item = menuBarItem { NSStatusBar.system.removeStatusItem(item) }
+            menuBarItem = nil
+            return
+        }
+        let item = menuBarItem ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.button?.image = NSImage(systemSymbolName: "book.closed", accessibilityDescription: name)
+        item.button?.toolTip = name
+        let actions = NSMenu(title: name)
+        actions.addItem(withTitle: tr("Open organizer"), action: #selector(showOrganizerFromMenuBar), keyEquivalent: "").target = self
+        actions.addItem(.separator())
+        actions.addItem(withTitle: tr("Quit") + " " + name, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "").target = NSApp
+        item.menu = actions
+        menuBarItem = item
+    }
+
+    @objc private func showOrganizerFromMenuBar() {
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
     @objc private func about() {
         alert((Bundle.main.object(forInfoDictionaryKey: "MagnolieBetaVersion") as? String ?? "") + "\n" +
               "Development Beta. Native validation is still required. JSON backup/restore and recovery-backed local editing; " +
