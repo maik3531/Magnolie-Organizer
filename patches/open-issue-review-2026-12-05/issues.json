@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
+  "main": "0a5fc9103a42e887802e05fc1d6f91df85167626",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -33,16 +33,17 @@
   },
   "open_count": 112,
   "comparison": {
-    "previous_main": "801a9990d33b3fe77bf482a154ef63be3e4a5947",
-    "ahead_by": 3,
-    "changed_paths": 7,
+    "previous_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
+    "ahead_by": 20,
+    "changed_paths": 4,
     "metadata_changed": [
       973,
-      1044
+      941,
+      917
     ],
     "added": [],
     "removed": [],
-    "note": "REST-Seiten 1/2 vollständig abgeglichen; #1044 und #973 fachlich aktualisiert. Andere Einzelprüfungen nur wie zuvor dokumentiert."
+    "note": "REST-Seiten 1/2 vollständig abgeglichen; #941/#917/#973 fachlich aktualisiert. Andere Einzelprüfungen nur wie zuvor dokumentiert. main auf expliziten Prüfsnapshot gepinnt."
   },
   "issues": [
     {
@@ -1778,20 +1779,20 @@
       "number": 917,
       "title": "Notizenimport: korrigierte Titel-/Textgrenzen im installierten Windows-Paket abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/917",
-      "updated": "2026-12-06T22:21:48Z",
-      "comments": 1,
+      "updated": "2026-12-12T09:02:15Z",
+      "comments": 2,
       "priority": "P1",
-      "status": "#912 weiterhin geschlossen mit Folge #917; beide neuen main-Blobs enthalten noch die beiden kollidierenden Trennzeichen-Ausdrücke; Release unverändert. Kein neuer Produktpatch.",
-      "next": "Vorhandenen Patch auf neuen main-Blobs auf vollständige Anwendbarkeit prüfen, privaten Lieferstand nicht duplizieren; genaue Windows-Paketabnahme #917 bleibt offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7466067880",
-      "review_level": "Neue Quellprüfung auf vier vollständigen Dateien: Main Linux 320cbfd3c0e092135846cfe030646500ff7656d8 / Windows 36ee980611ee390eab78729a1411d4aacc86bb32; Release Linux f61b99afa2011f57b0d504378ef008bb3cbe2bd3 / Windows 234660842c215f55f3374da28e3821bf12de8b7f. Beide alten Ausdrücke je Datei vorhanden. Früherer Patch auf geänderten Blobs nicht erneut Git-apply-geprüft. Keine neue Reproduktion oder native Abnahme.",
-      "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Reservierung im gelesenen Thread",
+      "status": "#912 geschlossen, Folge #917 offen. Alter Korrekturpatch auf vier vollständigen Release/main-Quellen textuell anwendbar, exakte Rücknahme 4/4. Öffentliche Produktquellen noch ohne Fix.",
+      "next": "Vorhandenen Patch/private Codex-Lieferung nicht duplizieren; genaue Windows-Lotus-CSV-Dateiauswahl, SaveACK, Wiederöffnung und Paketabnahme nachweisen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7648800089",
+      "review_level": "4/4 eindeutige alte Hunks, 0 neue; textuelle Vorwärts-/Rückwärtsprüfung exakt, vier relevante Methoden unverändert zum 06.12. Keine erneute Git-Anwendung oder Laufzeitausführung.",
+      "ownership": "Lesender eigener Prüfumfang abgeschlossen.",
       "history": {
         "predecessor": 912,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7443390886"
       },
       "review_date": "2026-12-12",
-      "review_main": "ab2bd189debf3dc87150e83b02addb3b526c85bf",
+      "review_main": "6cb87df568a3321f30d13e107f3d3b43f66d64ad",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2035,18 +2036,19 @@
       "number": 941,
       "title": "Notes: SAVED nach langer MediaStore-Veröffentlichung an das Original binden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
-      "updated": "2026-12-07T22:26:04Z",
-      "comments": 3,
+      "updated": "2026-12-12T09:01:49Z",
+      "comments": 5,
       "priority": "P1",
-      "status": "Reproduzierender Testpatch bd8e1039 historisch geprüft, jetzt 1 vor/104 hinter main; kein Produktfix, aktuelle Anwendbarkeit nicht bestätigt.",
-      "next": "Nach Zuständigkeitsfreigabe Testpatch auf aktuellem main isoliert überprüfen; ausgehandelten Abschlussnachweis und Wiederaufnahme ohne vorausgesetztes SAVED-Peerwissen mit #936/#934/#914 koordinieren.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7498085397",
-      "review_level": "3/3 Transfer-Blob-Pins identisch, 10-Dateien-Diff ohne Produktänderung, 4 fremde JUnit-XMLs gelesen: 13/13, 0 Fehler/Skips, keine eigene Testausführung | Aktueller GitHub-Compare 1/104, 10 Dateien auf historischer Mergebase; keine erneute Patchanwendung.",
-      "ownership": "Testpatch geliefert; verwandte aktive Codex-Umfänge #936/#934/#914 nicht doppeln",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/bd8e1039fc256c6bf391f148274c227fbe1c0a9b.patch",
-      "review_date": "2026-12-11",
-      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "status": "Weiterhin relevant; alter reproduzierender Testpatch auf öffentlicher Basis isoliert aktualisiert, Git-Anwendung und Rücknahme erfolgreich; neue reguläre Unit-Tests laufen. Kein Produktfix.",
+      "next": "CI 48955399646/150572086109 im Original auswerten, bei Bedarf Testumgebung korrigieren. Eigene Teilreservierung danach beenden. Produktkorrektur und tatsächliche MediaStore-/APK-Abnahme mit #936/#934/#914 koordinieren.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7648794196",
+      "review_level": "3 vollständige Git-Trees, zwei unveränderte Test-Vorbilder und eine fehlende neue Datei; neun geprüfte Produkt-/Buildblobs unverändert, sechs andere Notes-Dateien geändert. 389+/3- nur Tests. CI-Schritt für exakte Baumrekonstruktion und Rücknahme sowie SDK/JDK-Vorbereitung success. Release UnitTest in_progress. 13/13 nur historischer Robolectric-Nachweis, keine neue Laufzeitaussage.",
+      "ownership": "Eigene Test-Teilreservierung aktiv, private Codex-Produktumfänge nicht berührt.",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/b17d76bb11d2963eb864a02590203c176835ec18.patch",
+      "review_date": "2026-12-12",
+      "review_main": "6cb87df568a3321f30d13e107f3d3b43f66d64ad",
+      "review_release": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7648770139"
     },
     {
       "number": 947,
@@ -2196,17 +2198,17 @@
       "number": 973,
       "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
-      "updated": "2026-12-12T08:02:32Z",
-      "comments": 179,
+      "updated": "2026-12-12T09:01:36Z",
+      "comments": 191,
       "priority": "P1",
-      "status": "Teilweise behoben: #1043 sichere erneute Anlage, #1045 native Löschfreigabe in main. #1045 Intel-Originalprotokoll 116/116, 0 Fehler; 2/2 Hosttests laut Fachbericht. Codex arbeitet an Upload-Gleichheitsbeleg.",
-      "next": "Keine Doppelarbeit am reservierten Umfang. Automatik, echter Serverlauf und installierte Abnahme bleiben offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7647806157",
-      "review_level": "Originaljob 150552043756: 116/116 Intel-XCTest; kein eigener Testlauf. Hosttests und Mergebaum laut Fachbericht.",
+      "status": "Teilweise behoben: #1046–#1050 in main. #1049 118/118 und #1050 119/119 Intel-XCTest, Originalprotokolle gelesen; Codex Upload-Pass aktiv.",
+      "next": "Keine Doppelarbeit am reservierten Umfang. Automatik/Terminierung, echter Server und installierte Abnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7648791114",
+      "review_level": "Originaljobs 150566768963 und 150569496179: 118/118 bzw. 119/119, 0 Fehler; überlappende Reihen, kein eigener Lauf. Merge-SHAs nachgelesen.",
       "ownership": "Codex aktiv.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7647621722",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7648782837",
       "review_date": "2026-12-12",
-      "review_main": "6d545554c5c97b24aa7fbe17f6b6049fcf62723b",
+      "review_main": "0a5fc9103a42e887802e05fc1d6f91df85167626",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
