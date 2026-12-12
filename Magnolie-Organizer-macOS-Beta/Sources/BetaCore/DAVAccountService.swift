@@ -669,12 +669,33 @@ public actor DAVAccountService {
         }
     }
 
+    func runGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
+        expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
+        folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,
+        names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
+        keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
+        writer: any DAVGenericFileUploadTransport = URLSessionDAVGenericFileUploadTransport(),
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadPublication {
+        // Check the saved provider before any local upload reservation.
+        let authority = DAVFileFolderAuthority(direction: direction, accountRevision: expectedRevision,
+            folderRevision: expectedFolderRevision, bookSession: bookSession)
+        let (configuration, _, _) = try fileFolderContext(authority, folders: folders)
+        guard direction.isUpload, configuration.kontoArt == .genericDAV else { throw DAVError.resourceScopeRejected }
+        _ = try await stageNamedFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            mode: mode, names: names, keys: keys)
+        return try await publishGenericFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,
+            expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
+            mode: mode, names: names, keys: keys, stream: stream, prepareAndSendWith: writer)
+    }
+
     func publishGenericFileUploadOriginal(_ original: DAVFileUploadOriginal, direction: DAVFileFolderDirection,
         expectedRevision: String, expectedFolderRevision: UUID, bookSession: DAVBookSessionTicket,
         folders: DAVFileFolderGrantStore, profileDirectory: URL, mode: DAVFileUploadMode = .newName,
         names: DAVFileUploadNameStore = DAVFileUploadNameStore(),
         keys: any DAVSyncJournalKeyStore = DAVFileOriginalStage.nativeKeys(),
-        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport()) async throws -> DAVGenericFileUploadPublication {
+        stream: any DAVFileOriginalTransport = URLSessionDAVFileOriginalTransport(),
+        prepareAndSendWith writer: (any DAVGenericFileUploadTransport)? = nil) async throws -> DAVGenericFileUploadPublication {
         try await withGenericFileUploadStage(original, direction: direction, expectedRevision: expectedRevision,
             expectedFolderRevision: expectedFolderRevision, bookSession: bookSession, folders: folders, profileDirectory: profileDirectory,
             names: names, keys: keys, mode: mode) { stage, selection, client, requireCurrent, makeIntent, requireAvailable in
@@ -685,6 +706,14 @@ public actor DAVAccountService {
                 return reserved
             }
             let selected = try currentReservation()
+            if let writer, try stage.needsGenericUploadSend() {
+                _ = try await stage.prepareGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
+                                                          requireAvailable: requireAvailable)
+                try await stage.sendGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
+                                                   requireAvailable: requireAvailable) { intent, count, body in
+                    try await writer.put(client.genericFileUploadRequest(intent, bytes: count), body: body)
+                }
+            }
             return try await stage.publishGenericUpload(requireCurrent: requireCurrent, makeIntent: makeIntent,
                 localOriginal: original.deletionWitness, verifySourceAndStage: { intent, receipt in
                 let current = try await self.readFileUploadOriginal(original, direction: direction, expectedRevision: expectedRevision,

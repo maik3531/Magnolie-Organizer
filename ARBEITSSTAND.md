@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS – Wiederaufnahme eines WebDAV-Uploads (#973)
+
+Der native Einzelauftrag verwendet die bereits geschützte Zwischenablage
+eines Originals. Ist der PUT bereits begonnen, prüft er die Bytes derselben
+Server-Zwischendatei. Nach begonnenem MOVE liest er das endgültige Ziel zurück.
+Ein verlorener MOVE mit gleicher Datei am Ziel ergibt einen Gleichheitsbefund
+ohne Besitzquittung.
+
+[117 native Intel-DAV-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48950164780/job/150555199729)
+bestanden auf `240b9df9`. Der neue Test verlor nacheinander PUT- und
+MOVE-Antwort und bestätigte je einen Schreibversuch sowie die passenden
+bedingten Leseprüfungen. Terminierung, realer Serverlauf und Paketabnahme
+bleiben offen.
+
 ## macOS – Löschfreigabe in den WebDAV-Ordner-Einstellungen (#973)
 
 Die bestehenden Kontoeinstellungen zeigen je Foto-/Videorichtung eine eigene,
