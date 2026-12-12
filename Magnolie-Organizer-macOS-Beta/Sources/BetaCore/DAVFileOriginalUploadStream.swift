@@ -44,6 +44,7 @@ internal struct URLSessionDAVGenericFileUploadTransport: DAVGenericFileUploadTra
                     supplied += Int64(data.count)
                 }
                 guard supplied == expected else { throw DAVFileOriginalStageError.incomplete }
+                print("upload-probe input-closed supplied=\(supplied)")
                 try await pipe.finishWriting()
                 return try await operation.waitForResponse()
             } catch {
@@ -88,6 +89,7 @@ private final class DAVUploadOutput: NSObject, StreamDelegate {
     }
 
     func finishWriting() throws {
+        print("upload-probe finish-writing closed=\(closed) pending=\(pending != nil) failed=\(failure != nil)")
         if let failure { throw failure }
         guard pending == nil, !closed else { throw DAVError.invalidResponse }
         close()
@@ -106,6 +108,7 @@ private final class DAVUploadOutput: NSObject, StreamDelegate {
         Task { @MainActor in
             guard !self.closed else { return }
             if event.contains(.errorOccurred) || event.contains(.endEncountered) {
+                print("upload-probe output-event end=\(event.contains(.endEncountered)) error=\(event.contains(.errorOccurred)) stream-error=\(self.output.streamError != nil) pending=\(self.pending != nil)")
                 self.abort(self.output.streamError ?? DAVError.invalidResponse)
             } else if event.contains(.hasSpaceAvailable) {
                 self.drain()
@@ -122,6 +125,7 @@ private final class DAVUploadOutput: NSObject, StreamDelegate {
                 return output.write(start.advanced(by: current.offset), maxLength: count)
             }
             guard written > 0, written <= count else {
+                print("upload-probe output-write written=\(written) requested=\(count) offset=\(current.offset)")
                 abort(output.streamError ?? DAVError.invalidResponse)
                 return
             }
@@ -188,7 +192,8 @@ private final class DAVStreamedUpload: NSObject, URLSessionDataDelegate, @unchec
         }
     }
 
-    func fail(_ error: Error) {
+    func fail(_ error: Error, line: UInt = #line) {
+        print("upload-probe failure line=\(line) reason=\(String(describing: error))")
         finish(.failure(error))
     }
 
@@ -206,6 +211,7 @@ private final class DAVStreamedUpload: NSObject, URLSessionDataDelegate, @unchec
             input = nil
             return first
         }
+        print("upload-probe body-request first=\(stream != nil)")
         if stream == nil { fail(DAVError.invalidResponse) }
         completionHandler(stream)
     }
@@ -219,7 +225,10 @@ private final class DAVStreamedUpload: NSObject, URLSessionDataDelegate, @unchec
                     totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
         let invalid = lock.withLock {
             guard result == nil else { return false }
-            guard totalBytesSent >= sent, totalBytesSent <= expected else { return true }
+            guard totalBytesSent >= sent, totalBytesSent <= expected else {
+                print("upload-probe invalid-progress previous=\(sent) current=\(totalBytesSent) expected=\(expected)")
+                return true
+            }
             if totalBytesSent > sent {
                 sent = totalBytesSent
                 renewDeadline()
@@ -231,6 +240,7 @@ private final class DAVStreamedUpload: NSObject, URLSessionDataDelegate, @unchec
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        print("upload-probe response status=\((response as? HTTPURLResponse)?.statusCode ?? 0) same-url=\(response.url == dataTask.originalRequest?.url)")
         guard let http = response as? HTTPURLResponse, http.url == dataTask.originalRequest?.url else {
             fail(DAVError.invalidResponse)
             completionHandler(.cancel)
@@ -262,6 +272,7 @@ private final class DAVStreamedUpload: NSObject, URLSessionDataDelegate, @unchec
             return
         }
         let receipt: BoundedHTTPResponse? = lock.withLock {
+            print("upload-probe completion stored-response=\(response?.statusCode ?? 0) task-response=\((task.response as? HTTPURLResponse)?.statusCode ?? 0) sent=\(sent) task-count=\(task.countOfBytesSent) expected=\(expected) body-supplied=\(input == nil)")
             guard let response, max(sent, task.countOfBytesSent) == expected, expected == 0 || input == nil else { return nil }
             let headers = response.allHeaderFields.reduce(into: [String: String]()) { fields, header in
                 fields[String(describing: header.key)] = String(describing: header.value)
