@@ -1092,7 +1092,10 @@ class MainActivity : Activity() {
     override fun onPause() { if (ready) web.evaluateJavascript("window.Tablet.flush()",null); super.onPause() }
     override fun onResume() { super.onResume(); if (ready) work { AndroidStore.vault(this).read()?.let {scheduleReminders(this,it)} } }
     @Deprecated("Delegate back to the canonical unsaved-editor guard")
-    override fun onBackPressed() { if(ready) web.evaluateJavascript("window.App.vorBeenden()",null) else super.onBackPressed() }
+    override fun onBackPressed() {
+        if (ready) web.evaluateJavascript("if (!window.Tablet.backFromDrawingFocus()) window.App.vorBeenden()", null)
+        else super.onBackPressed()
+    }
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt("nextDocumentCode",documentRequests.nextCode)
         outState.putInt("nextSystemAccessCode",systemPermissionGate.nextCode)

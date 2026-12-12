@@ -15,6 +15,7 @@
   let pendingAttachment = null;
   let session = null, revision = null, blocked = false;
   let statusTimer;
+  let drawingFocus = null;
   const tr = text => window.MagnolieI18n?.gettext(text) || text;
   function beta(index) {
     const lang = window.MagnolieI18n?.locale() || navigator.language;
@@ -748,6 +749,7 @@
     return normalized;
   }
   function blockStorage(payload) {
+    drawingFocus?.close();
     systemPermissions={}; systemPending=null;systemSnapshot={};pendingSystemImport=null;pendingAttachment=null;
     blocked=true; loaded=false; pendingAction=null; pendingCalendar=null; pendingCalendarExport=null;
     document.getElementById('schreibtisch').inert=true;
@@ -792,6 +794,39 @@
       });
       row.append(select);
       section.append(row);
+    },
+    bindDrawingFocus({owner, toolbar, surface, status: drawingStatus, editor, title, register, unregister, back}) {
+      const expand = button(tr('Zoom in'), () => {
+        if (drawingFocus || !owner.isConnected || blocked || replacement) return;
+        const veil = document.createElement('div'), panel = document.createElement('div');
+        veil.className='eingabe-schleier tablet-drawing-focus-shell';
+        panel.className='tablet-drawing-focus-view'; panel.setAttribute('aria-label',title);
+        const heading = document.createElement('header'), name = document.createElement('h2');
+        name.textContent=title;
+        const done = button(tr('Close'), close);
+        const nodes = [toolbar, surface, drawingStatus];
+        const observer = new MutationObserver(() => {if (!owner.isConnected) close();});
+        function close() {
+          if (drawingFocus?.close !== close) return;
+          drawingFocus=null; observer.disconnect(); editor.finish();
+          if (owner.isConnected) owner.append(...nodes);
+          unregister(veil); veil.remove();
+        }
+        heading.append(name,done);panel.append(heading);veil.append(panel);
+        editor.finish();document.body.append(veil);panel.append(...nodes);
+        drawingFocus={close,back};
+        observer.observe(document.body,{childList:true,subtree:true});
+        register(veil,panel,{vorher:expand,anfang:done,schliessen:close});
+      });
+      expand.classList.add('tablet-drawing-expand');
+      expand.setAttribute('aria-haspopup','dialog');
+      toolbar.insertBefore(expand,toolbar.querySelector('.zeichen-aktionen'));
+    },
+    dismissDrawingFocus() {drawingFocus?.close();},
+    backFromDrawingFocus() {
+      if (!drawingFocus) return false;
+      drawingFocus.back();
+      return true;
     },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
