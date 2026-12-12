@@ -125,8 +125,13 @@ und gibt den Writer erst nach Abschluss wieder frei.
 [107 Intel-XCTest-Fälle](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48917571944/job/150448305979)
 sind bestanden, darunter Voll-GET mit geänderten Bytes gleicher Länge,
 Ablehnung alter verschlüsselter Blöcke und Wiederöffnen nach Abbruch.
-Übertragung an tatsächlichen WebDAV-Servern und installierte Abnahme
-bleiben offen.
+Am [Apache-WebDAV-Testserver über TLS 1.2](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48918595448/job/150451786277)
+stimmten beide Originale mit je 8.388.731 Byte am Ziel bytegenau überein.
+Mit starkem ETag wurde ab Byte 1.048.576 per HTTP 206 fortgesetzt. Ohne
+ETag wurde das gleich große geänderte Original vollständig per HTTP 200
+abgerufen. XCTest und Serverprotokoll bestätigten die Übertragungen vor
+dem Zeitlimit beim Abbau der Testumgebung. Die installierte Abnahme und
+der separate macOS-Test mit Nextcloud Docker/TLS bleiben offen.
 
 ## Notes – Webcam-Verfügbarkeit und Medienabgleich (#991)
 
