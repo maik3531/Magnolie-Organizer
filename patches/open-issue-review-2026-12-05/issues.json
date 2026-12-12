@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-12",
-  "main": "70c5efb31d586957c837b6134bac8c43f6d7f709",
+  "date": "2026-12-13",
+  "main": "adfa7dfe100453e9a63b747bf0b3e206edddf60e",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -10,12 +10,12 @@
       "visible_version": "1.0.21",
       "version_code": 21,
       "published": "2026-11-04",
-      "checked": "2026-12-12",
+      "checked": "2026-12-13",
       "url": "https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes/",
       "source_commit": null,
-      "note": "Offizielle F-Droid-Paketlisting live am 12.12.2026 gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
+      "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 veröffentlichte GitHub-Releases und drei maßgebliche Tag-Commits am 12.12.2026 erneut gelesen; v2.0.34/v2.0.31/notes-v1.0.22 unverändert. F-Droid 1.0.21 live. Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.",
+    "verification_note": "17 veröffentlichte GitHub-Releases und drei maßgebliche Tag-Commits am 13.12.2026 erneut gelesen, unverändert; F-Droid 1.0.21 live. Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -33,30 +33,20 @@
   },
   "open_count": 118,
   "comparison": {
-    "previous_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
-    "ahead_by": 30,
-    "changed_paths_scope": "Mac/Tablet-Projektion, PAD, Linux-Webdatei und Arbeitsstand; Windows-Web-/Testblobs #192 unverändert",
+    "previous_main": "70c5efb31d586957c837b6134bac8c43f6d7f709",
+    "ahead_by": 2,
+    "changed_paths_scope": "Nur ARBEITSSTAND.md (#1147/#1157); keine Produktänderung im Delta zum Prüfpin.",
     "metadata_changed": [
-      192,
-      595,
-      860,
-      872,
+      1144,
+      1143,
       920,
-      1144
+      192
     ],
     "added": [
-      1146,
-      1147,
-      1151,
-      1152
+      1158
     ],
     "removed": [
-      1075,
-      1137,
-      1139,
-      1140,
-      1141,
-      1142
+      1147
     ],
     "note": "Vollständiger REST-Metadatenabgleich; fachliche Teilprüfungen nur wie bezeichnet. Unveränderte Einträge sind keine erneute Fachabnahme."
   },
@@ -296,22 +286,22 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-12T22:55:01Z",
-      "comments": 21,
+      "updated": "2026-12-12T23:57:18Z",
+      "comments": 23,
       "priority": "P1",
-      "status": "Call-Status-Teilpatch vollständig geliefert und im regulären Windows-Archiv 36/36 geprüft; Übernahme ausstehend; weitere Routing/SMS/KDE-Umfänge offen.",
-      "next": "Codex kann kombinierten Patch 50c5a212 übernehmen, nicht nochmals Einzelpatches. #161 getrennt; verbleibende Routing/SMS/KDE-Teilaufgaben nach Ownership-Abgleich.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7661521430",
+      "status": "Call-Patch zuvor geliefert; neuer KDE-Pairing-Terminalstatus-Teilpatch 6c859ed7: 2/12→12/12 V8-Methodenfälle, reguläre RPC-/Archivprüfung gestartet, Übernahme offen.",
+      "next": "Windows-Originalgate 49042884007 und Guard 49042883991 auswerten, mcp-kde-pairing-jobs.js für beide Webroots belegen; #161 getrennt. Danach ggf. pending→pending Reihenfolge und weitere Routing/SMS/Geräteaktionen, keine identische CI.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7662389355",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "Originaljob 150816066415: 603/603 CoreTests, 172 Notes-Actor, 36/36 Call-Actor in beiden Archivkopien, 155/157 Webprogramme; beide relevanten Linux-Funktionsabschnitte identisch, exakte Vor-/Rückersetzung; Windows-Basisblobs identisch. Keine physische/Installationsabnahme.",
-      "ownership": "Eigene Teilreservierung 7660675836 beendet; keine parallele Implementierung",
+      "review_level": "Vollständige tatsächliche Pairing-/Statusprojektion im V8-Methodenharness, synthetischer Transport/Job, 2/12→12/12; Release/main Pairing-Toolfunktion auf beiden Frontends textidentisch. Drei Kandidatenblobs rückgelesen; regulärer RPC-/DOM- und nativer Nachweis offen.",
+      "ownership": "Eigene eng begrenzte Teilreservierung 7662361518 bis integrierter Auswertung aktiv; Call-Teilreservierung beendet.",
       "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-nonterminal.patch",
-      "review_date": "2026-12-12",
-      "review_main": "70c5efb31d586957c837b6134bac8c43f6d7f709",
+      "review_date": "2026-12-13",
+      "review_main": "adfa7dfe100453e9a63b747bf0b3e206edddf60e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "terminal_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/87f87536804d4afe7884d410c0daaff866df4ccc/patches/review-192-integrated-terminal/192-call-terminal.patch",
       "test_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-combined-tests.patch",
@@ -1838,20 +1828,20 @@
       "number": 920,
       "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in aktuellen Paketkandidaten nativ prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/920",
-      "updated": "2026-12-12T22:39:29Z",
-      "comments": 1,
+      "updated": "2026-12-12T22:59:50Z",
+      "comments": 2,
       "priority": "P3",
-      "status": "Vorhandene Motivpatches zur Übernahme in PR #1155; laut PR 1083 Mac-Hostassertionen, 229 Tablet-Webprüfungen, je 14 sichtbare Wochenprüfungen. Nicht selbst ausgeführt.",
-      "next": "PR #1155 nicht doppeln; Übernahme und installierte Paketabnahmen prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/920#issuecomment-7661300354",
+      "status": "PR #1155 übernimmt drei vorhandene Motivpatches; Codex meldet 14 Host-Wochenansichtsfälle je Mac/Tablet und 44 Motiv-, 7 Advent-, 102 Nationaltagfälle im API34-WebView; keine Release-Paketabnahme.",
+      "next": "PR #1155 nicht doppeln; Mac-WKWebView und exakte Paketkandidaten nach Codex-Übergabe prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/920#issuecomment-7661588592",
       "history": {
         "predecessors": [
           909,
           910
         ]
       },
-      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
-      "ownership": "vor Arbeit vollständig neu lesen"
+      "review_level": "Fachbericht gelesen, keine eigene neue Laufzeitprüfung",
+      "ownership": "Codex-Übernahme aktiv."
     },
     {
       "number": 922,
@@ -2282,14 +2272,14 @@
       "number": 1143,
       "title": "Android-Tablet: Zeichenblatt bekommt bei Tablet-Größen ausreichend Platz",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1143",
-      "updated": "2026-12-12T21:46:29Z",
-      "comments": 0,
+      "updated": "2026-12-12T22:59:50Z",
+      "comments": 1,
       "priority": "P2",
-      "status": "Aktiv Codex: Zeichenblattfläche im 1280×800-API34-WebView laut Fachbericht zu klein.",
-      "next": "Nach Übergabe Quer-/Kompaktlayout, Touchziele mindestens 48 dp, sämtliche Zeichen-/Dokumentaktionen und reale DOM-Geometrie prüfen; #954 getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1143",
-      "ownership": "Codex-Reservierung im Issue-Text; keine Konkurrenz.",
-      "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene Quellreproduktion, Patchprüfung oder native Abnahme",
+      "status": "Codex aktiv; horizontale Werkzeugleiste, 44/48 CSS-Pixel, zehn Ziele bei vier Host-WebKit-Breiten laut Fachbericht.",
+      "next": "Native Wisch- und Stiftreaktion auf identischem Kandidaten prüfen lassen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1143#issuecomment-7661588573",
+      "ownership": "Codex aktiv; keine Konkurrenz.",
+      "review_level": "Fachbericht gelesen, keine eigene neue Laufzeitprüfung",
       "review_date": "2026-12-12",
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
@@ -2298,14 +2288,14 @@
       "number": 1144,
       "title": "Android-Tablet: Buch und Einstellungen in kleinen Fenstern übersichtlich darstellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1144",
-      "updated": "2026-12-12T22:09:26Z",
-      "comments": 2,
+      "updated": "2026-12-12T23:41:51Z",
+      "comments": 8,
       "priority": "P2",
-      "status": "Layoutkorrektur laut Arbeitsstand mit 6 Fenstergrößen im Host-WebKit geprüft; native Gesamtbedienung offen.",
-      "next": "Codex-Bearbeitung respektieren; IME, enge Fenster, Erhalt von Schreibposition/Zeichnung nativ prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1144#issuecomment-7660869962",
-      "ownership": "Codex-Reservierung im Issue-Text; keine Konkurrenz.",
-      "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene Quellreproduktion, Patchprüfung oder native Abnahme",
+      "status": "Codex aktiv; kompakte Fußleiste, optionaler Buchmodus, Hochformat-Detailseite und Rückwischen; Host-WebKit/Android-Teilbelege laut Fachberichten.",
+      "next": "PR #1159 und laufende native Hochformat-/Gestenprüfung nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1144#issuecomment-7662180723",
+      "ownership": "Codex aktiv; keine Konkurrenz.",
+      "review_level": "Fachbericht gelesen, keine eigene neue Laufzeitprüfung",
       "review_date": "2026-12-12",
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
@@ -2321,20 +2311,6 @@
       "ownership": "In Bearbeitung laut Issue/Codex-Kommentar; nicht doppeln",
       "title": "Mac und Android-Tablet: sichtbare Funktionen auf passende Systemaktionen prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1146",
-      "updated": "2026-12-12T22:23:22Z",
-      "comments": 1
-    },
-    {
-      "number": 1147,
-      "priority": "P2",
-      "status": "Quellumfang laut Codex in #1149 integriert; Android-WebView-Anzeige und Antippen offen.",
-      "next": "Echten WebView mit synthetischem Buch prüfen; vorhandenen geschützten Container beibehalten.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1147#issuecomment-7661072579",
-      "history": null,
-      "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene native Prüfung",
-      "ownership": "In Bearbeitung laut Issue/Codex-Kommentar; nicht doppeln",
-      "title": "Android-Tablet: geschützten Kaffee-QR in „Über“ anzeigen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1147",
       "updated": "2026-12-12T22:23:22Z",
       "comments": 1
     },
@@ -2365,6 +2341,22 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1152",
       "updated": "2026-12-12T22:30:55Z",
       "comments": 0
+    },
+    {
+      "number": 1158,
+      "title": "Tablet: Programmspalte der „Über“-Seite wie in der DEB-Ausgabe anzeigen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1158",
+      "updated": "2026-12-12T23:17:51Z",
+      "comments": 1,
+      "priority": "P2",
+      "status": "Codex aktiv; gemeinsame Programmspalte inkl. QR auf Tablet, 229 Webprüfungen je Beta/Produktionsprojektion, 1083 Mac-Hostregressionen laut Fachbericht; native Bilder offen.",
+      "next": "PR #1159 und native API34-Über-Seite bei schmaler/breiter Größe nach Codex-Übergabe prüfen.",
+      "ownership": "In Bearbeitung laut Issue und Fachbericht; keine Konkurrenz.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1158#issuecomment-7661848220",
+      "review_level": "Issue und Kommentar gelesen; keine eigene Quell-/Laufzeitprüfung",
+      "review_date": "2026-12-13",
+      "review_main": "adfa7dfe100453e9a63b747bf0b3e206edddf60e",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     }
   ],
   "closed_followups": [
@@ -3788,9 +3780,30 @@
       },
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1142#issuecomment-7661182030",
       "assessment": "Codex-Quellabschluss #1145; 52 Prüfungen laut Bericht, tatsächliche Provider-/Kartenabnahme #1151."
+    },
+    {
+      "number": 1147,
+      "title": "Android-Tablet: geschützten Kaffee-QR in „Über“ anzeigen",
+      "previous": {
+        "number": 1147,
+        "priority": "P2",
+        "status": "Quellumfang laut Codex in #1149 integriert; Android-WebView-Anzeige und Antippen offen.",
+        "next": "Echten WebView mit synthetischem Buch prüfen; vorhandenen geschützten Container beibehalten.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1147#issuecomment-7661072579",
+        "history": null,
+        "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene native Prüfung",
+        "ownership": "In Bearbeitung laut Issue/Codex-Kommentar; nicht doppeln",
+        "title": "Android-Tablet: geschützten Kaffee-QR in „Über“ anzeigen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1147",
+        "updated": "2026-12-12T22:23:22Z",
+        "comments": 1
+      },
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1147#issuecomment-7661768817",
+      "assessment": "Codex meldet API34-WebView-QR sichtbar, Antippen und Dekodierung; Arbeitsstand #1157 auf main. Privates Bild nicht unabhängig geprüft."
     }
   ],
   "open_prs": [
+    1159,
     1156,
     1155,
     1132,
