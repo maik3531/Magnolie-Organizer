@@ -464,19 +464,18 @@ public final class DAVClient {
             _ = try await fileUploadPredecessorHead(predecessor, final: intent.final)
             try await requireCurrent()
         } else {
-            try await requireAvailableNextcloudUploadTarget(intent.final, requireCurrent: requireCurrent)
+            try await requireAvailableFileUploadTarget(intent.final, requireCurrent: requireCurrent)
         }
-        try await requireAvailableNextcloudUploadTarget(intent.stage, requireCurrent: requireCurrent)
+        try await requireAvailableFileUploadTarget(intent.stage, requireCurrent: requireCurrent)
     }
 
     func requireAvailableNextcloudFinal(_ intent: DAVNextcloudFileUploadIntent,
                                        requireCurrent: () async throws -> Void) async throws {
         _ = try requireCurrentNextcloudCollection(intent)
-        try await requireAvailableNextcloudUploadTarget(intent.final, requireCurrent: requireCurrent)
+        try await requireAvailableFileUploadTarget(intent.final, requireCurrent: requireCurrent)
     }
 
-    private func requireAvailableNextcloudUploadTarget(_ target: URL,
-                                                       requireCurrent: () async throws -> Void) async throws {
+    private func requireAvailableFileUploadTarget(_ target: URL, requireCurrent: () async throws -> Void) async throws {
         try await requireCurrent()
         let (response, _) = try await request("HEAD", url: target, headers: ["Accept-Encoding": "identity"],
             limit: 1, expected: [200, 404], allowRedirect: false)
@@ -700,11 +699,40 @@ public final class DAVClient {
         return tag
     }
 
-    func deleteGenericFileUploadOriginal(_ previous: DAVAcknowledgedFileUpload, for intent: DAVGenericFileUploadIntent) async throws {
-        guard accountType == .genericDAV else { throw DAVError.resourceScopeRejected }
-        let tag = try fileUploadPredecessorTag(previous, final: intent.final)
+    func publishedFileDeletionIntent(_ proof: DAVAcknowledgedFileUpload, name: String, under components: [String],
+                                     direction: DAVFileFolderDirection) throws -> DAVPublishedFileDeletionIntent {
+        let final: URL
+        switch accountType {
+        case .genericDAV:
+            final = try genericFileUploadIntent(name: name, under: components, direction: direction, id: proof.stageID).final
+        case .nextcloud:
+            final = try nextcloudFileUploadIntent(name: name, under: components, direction: direction, id: proof.stageID, bytes: proof.bytes).final
+        }
+        _ = try fileUploadPredecessorTag(proof, final: final)
+        return DAVPublishedFileDeletionIntent(account: fileDeletionAccount, final: final, proof: proof)
+    }
+
+    func verifyPublishedFileBeforeDeletion(_ intent: DAVPublishedFileDeletionIntent, stream: any DAVFileOriginalTransport,
+                                           requireCurrent: () async throws -> Void) async throws {
+        guard intent.account == fileDeletionAccount else { throw DAVError.resourceScopeRejected }
+        try await verifyFileUploadPredecessor(intent.proof, final: intent.final, stream: stream, requireCurrent: requireCurrent)
+    }
+
+    func deletePublishedFile(_ intent: DAVPublishedFileDeletionIntent) async throws {
+        guard intent.account == fileDeletionAccount else { throw DAVError.resourceScopeRejected }
+        let tag = try fileUploadPredecessorTag(intent.proof, final: intent.final)
         _ = try await request("DELETE", url: intent.final, headers: ["If-Match": tag],
                               limit: 0, expected: [204], allowRedirect: false)
+    }
+
+    func requirePublishedFileAbsent(_ intent: DAVPublishedFileDeletionIntent, requireCurrent: () async throws -> Void) async throws {
+        guard intent.account == fileDeletionAccount else { throw DAVError.resourceScopeRejected }
+        _ = try fileUploadPredecessorTag(intent.proof, final: intent.final)
+        try await requireAvailableFileUploadTarget(intent.final, requireCurrent: requireCurrent)
+    }
+
+    private var fileDeletionAccount: OpaqueUTF8Identity {
+        OpaqueUTF8Identity(parts: [accountType.rawValue, server.absoluteString, username])
     }
 
     static func requireTaggedFileUploadETag(_ tag: String) throws {
@@ -1199,6 +1227,18 @@ private final class DAVXMLNode {
     init(key: String, attributes: [String: String]) { self.key = key; self.attributes = attributes }
     func child(_ namespace: String, _ name: String) -> DAVXMLNode? { children.first { $0.key == namespace + "|" + name } }
 }
+internal struct DAVPublishedFileDeletionIntent {
+    fileprivate let account: OpaqueUTF8Identity
+    fileprivate let final: URL
+    fileprivate let proof: DAVAcknowledgedFileUpload
+
+    fileprivate init(account: OpaqueUTF8Identity, final: URL, proof: DAVAcknowledgedFileUpload) {
+        self.account = account
+        self.final = final
+        self.proof = proof
+    }
+}
+
 internal struct DAVNextcloudChunkReceipt: Equatable, Sendable {
     let bytes: Int64
     let strongETag: String

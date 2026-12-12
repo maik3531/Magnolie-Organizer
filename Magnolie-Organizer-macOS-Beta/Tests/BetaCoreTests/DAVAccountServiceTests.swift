@@ -2679,8 +2679,13 @@ final class DAVAccountServiceTests: XCTestCase {
         try await exerciseNextcloudPublication([(false, false)], replaceWithConflict: true)
     }
 
+    func testNativeNextcloudDeletionRequiresOptInAndOwnReplyBeforeReadding() async throws {
+        try await exerciseNextcloudPublication([(false, false)], deleteWithLostReply: false)
+        try await exerciseNextcloudPublication([(false, false)], deleteWithLostReply: true)
+    }
+
     private func exerciseNextcloudPublication(_ scenarios: [(loseAssembly: Bool, loseFinal: Bool?)],
-        replaceWithConflict: Bool? = nil) async throws {
+        replaceWithConflict: Bool? = nil, deleteWithLostReply: Bool? = nil) async throws {
         let operations = SystemDAVKeychainOperations(keychain: try isolatedFolderKeychain())
         let config = try DAVAccountConfiguration(kontoArt: .nextcloud, davAktiv: true, server: "https://cloud.example/cloud", benutzer: "person")
         let videos = accountRow("/cloud/remote.php/dav/files/person/Videos/", "<d:resourcetype><d:collection/></d:resourcetype>")
@@ -2808,6 +2813,88 @@ final class DAVAccountServiceTests: XCTestCase {
             let lastFinal = await transport.lastRequest()
             XCTAssertEqual(lastFinal?.method, "HEAD")
             XCTAssertEqual(lastFinal?.url.absoluteString, intent.final.absoluteString)
+            if let deleteWithLostReply {
+                let oldProof = try XCTUnwrap(proof)
+                func remove(using folderEditor: UUID) async throws -> DAVFileUploadNameStore.DeletionPhase {
+                    try await service.deletePublishedNextcloudFileUploadOriginal(named: original.name, expectedStageID: oldProof.stageID,
+                        direction: .videoUpload, expectedRevision: revision, expectedFolderRevision: folderEditor, bookSession: ticket,
+                        folders: folders, profileDirectory: profile, names: names,
+                        stream: ScriptedDAVOriginalStream(response: found, blocks: [originalBytes]))
+                }
+                do {
+                    _ = try await remove(using: editor)
+                    XCTFail("The disabled deletion grant admitted a DELETE")
+                } catch { XCTAssertEqual(error as? DAVError, .resourceScopeRejected) }
+                let enabled = try await service.setFileFolderApplyDeletions(true, direction: .videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: editor, bookSession: ticket, folders: folders)
+                let deletionEditor = try XCTUnwrap(enabled.revision)
+                do {
+                    _ = try await remove(using: deletionEditor)
+                    XCTFail("The original was still present in the native folder")
+                } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+                let file = source.appendingPathComponent(original.name)
+                try FileManager.default.removeItem(at: file)
+                await transport.enqueue([found, .init(status: deleteWithLostReply ? 503 : 204), free])
+                await transport.beforeReply(19) {
+                    let request = await transport.lastRequest()
+                    XCTAssertEqual(request?.method, "DELETE")
+                    XCTAssertEqual(request?.url.absoluteString, intent.final.absoluteString)
+                    XCTAssertEqual(request?.headers["If-Match"], tag)
+                }
+                if deleteWithLostReply {
+                    do {
+                        _ = try await remove(using: deletionEditor)
+                        XCTFail("An unanswered DELETE gained re-add rights")
+                    } catch { XCTAssertEqual(error as? DAVError, .httpStatus(503)) }
+                }
+                let phase = try await remove(using: deletionEditor)
+                XCTAssertEqual(phase, deleteWithLostReply ? .absentWithoutAcknowledgement : .confirmed)
+                try AtomicStore.write(originalBytes, to: file)
+                let reappeared = try await service.listFileUploadOriginals(.videoUpload, expectedRevision: revision,
+                    expectedFolderRevision: deletionEditor, bookSession: ticket, folders: folders)
+                let fresh = try XCTUnwrap(reappeared.first)
+                var recreatedPuts = 0
+                func readd() async throws -> DAVFileOriginalJobResult {
+                    try await service.publishNextcloudFileUploadOriginal(fresh, direction: .videoUpload, expectedRevision: revision,
+                        expectedFolderRevision: deletionEditor, bookSession: ticket, folders: folders, profileDirectory: profile,
+                        names: names, keys: keys, writer: NextcloudPartWriter { _, bytes in
+                            recreatedPuts += 1
+                            XCTAssertEqual(bytes, originalBytes)
+                            return .init(status: 201)
+                        }, stream: ScriptedDAVOriginalStream(response: found, blocks: [originalBytes]))
+                }
+                if deleteWithLostReply {
+                    do {
+                        _ = try await readd()
+                        XCTFail("HEAD 404 stood in for the missing DELETE acknowledgement")
+                    } catch { XCTAssertEqual(error as? DAVFileOriginalStageError, .held) }
+                } else {
+                    await transport.enqueue([found, free, free, .init(status: 201)])
+                    do {
+                        _ = try await readd()
+                        XCTFail("An occupied file was adopted as the confirmed re-add")
+                    } catch { XCTAssertEqual(error as? DAVError, .conflict(status: 412)) }
+                    await transport.beforeReply(24) {
+                        let request = await transport.lastRequest()
+                        let collection = try XCTUnwrap(request?.url)
+                        XCTAssertEqual(request?.method, "MKCOL")
+                        XCTAssertNotEqual(collection, intent.collection)
+                        let root = accountRow(collection.absoluteString, "<d:resourcetype><d:collection/></d:resourcetype>")
+                        await transport.enqueue([accountXML(root), accountXML(part), accountXML(root + part), free, free,
+                            .init(status: 201, headers: ["ETag": tag]), found, free, .init(status: 201, headers: ["ETag": tag]), found])
+                    }
+                    let result = try await readd()
+                    XCTAssertEqual(result, .published)
+                    let current = try names.reservation(profile: configuration.revisionNamespace, directory: profile,
+                        selection: selection, original: fresh, allowCreate: false)
+                    XCTAssertNotEqual(current.id, oldProof.stageID)
+                    XCTAssertEqual(try names.acknowledged(matching: current)?.finalURL, intent.final.absoluteString)
+                }
+                XCTAssertEqual(recreatedPuts, deleteWithLostReply ? 0 : 1)
+                let deletionRequests = await transport.requestCount()
+                XCTAssertEqual(deletionRequests, deleteWithLostReply ? 20 : 34)
+                continue
+            }
             guard let replaceWithConflict else { continue }
             let oldProof = try XCTUnwrap(proof)
             let replacementBytes = Data([0, 0x81, 0x6a])
