@@ -128,6 +128,11 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         try await waitUntil("document.querySelectorAll('.registerknopf').length === 8")
         _ = try await evaluate("document.getElementById('deckel').click(); true")
         try await waitUntil("document.querySelector('#buch.offen #deckel.weg') !== null")
+        _ = try await evaluate("""
+          const reviewNotice = document.getElementById('macos-beta-capabilities');
+          if (reviewNotice) reviewNotice.style.setProperty('display', 'none', 'important');
+          true
+          """)
         let tabs = try await list("""
           [...document.querySelectorAll('.registerknopf')].map(button => ({
             id: button.dataset.fokus.split(':').at(-1), title: button.title
@@ -183,7 +188,6 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     func capture(folder: String, index: Int, entry: ViewEntry, page: Int, offset: Int, fullscreen: Bool) async throws {
-        _ = try await evaluate("if (document.getElementById('macos-beta-capabilities')) document.getElementById('macos-beta-capabilities').open = false; true")
         try await Task.sleep(nanoseconds: 160_000_000)
         let mode = fullscreen ? "Vollbild" : "Fenster"
         let folder = mode + "/" + folder
