@@ -1,0 +1,46 @@
+name: macOS Organizer native keyboard review
+
+on:
+  push:
+    branches: [review/1146-native-mac-keys]
+
+permissions:
+  contents: read
+
+jobs:
+  keyboard:
+    runs-on: macos-15-intel
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Materialize the native Organizer projection
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(uname -m)" = x86_64
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 -B Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
+          for project in magnolie-organizer magnolie-handbuch; do
+            while read -r language; do
+              python3 -B "$project/werkzeuge/po_zu_js.py" "$language" \
+                "$project/po/$language.po" "$project/web/i18n/$language.js"
+            done < "$project/po/LINGUAS"
+          done
+          cd Magnolie-Organizer-macOS-Beta
+          python3 -B - "$RUNNER_TEMP/mac-ui" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / 'tools'))
+          import project_ui
+          project_ui.project(project_ui.inputs(), Path(sys.argv[1]))
+          PY
+      - name: Exercise active-window AppKit key events in the projected organizer
+        run: |
+          set -euo pipefail
+          umask 077
+          swiftc -parse-as-library tools/macos-keyboard-review/Probe.swift -o "$RUNNER_TEMP/mac-keyboard-review"
+          "$RUNNER_TEMP/mac-keyboard-review" "$RUNNER_TEMP/mac-ui" | tee "$RUNNER_TEMP/mac-keyboard-review.log"
+          grep -Fx 'PASS native Mac organizer keyboard review' "$RUNNER_TEMP/mac-keyboard-review.log"
