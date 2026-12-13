@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "main": "2e3496d32a699a601193ee808e307561930ba3ee",
+  "main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und Tag-Refs 13.12.2026 erneut gelesen; bisherige F-Droid-/Store-Bindung unverändert als nicht erneut unabhängig bestätigt geführt.",
+    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid-/Store-Kanal nicht erneut unabhängig bestätigt.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,20 +31,21 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 124,
+  "open_count": 125,
   "comparison": {
-    "previous_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
-    "ahead_by": 5,
-    "changed_paths_scope": "31 Pfade laut Compare: Mac-Archiv/Thunderbird/Versionsprüfung, Linux-Launcher und Arbeitsstand; Tablet-Basispfade unverändert.",
+    "previous_main": "2e3496d32a699a601193ee808e307561930ba3ee",
+    "ahead_by": 2,
+    "changed_paths_scope": "19 Pfade: Mac Thunderbird-Kalender, Linux-Launcher und Arbeitsstand; keine Tablet-Testpfade.",
     "metadata_changed": [
       454,
       785,
-      923,
-      1186
+      810
     ],
-    "added": [],
+    "added": [
+      1192
+    ],
     "removed": [],
-    "note": "124 offene Fachissues, 12 PRs, 2 REST-Seiten. Metadatenabgleich; #454 gezielte Diagnose, #785 zwischenzeitliche Übernahme und native Jobs abgeglichen. Keine vollständige fachliche Einzelprüfung."
+    "note": "125 offene Fachissues, 13 PRs, zwei REST-Seiten; Metadatenabgleich, #454 Originalprotokoll, #785 Übernahme/CI und #1192 Issue-Text gelesen. Fachliche Einzelprüfung nicht vollständig."
   },
   "issues": [
     {
@@ -930,23 +931,23 @@
       "number": 454,
       "title": "Mac/Tablet: persistierte Sync-Epoche und Löschquarantäne bei Wiederherstellung ergänzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/454",
-      "updated": "2026-12-13T18:09:09Z",
-      "comments": 18,
+      "updated": "2026-12-13T18:54:07Z",
+      "comments": 19,
       "priority": "P1",
-      "status": "Teilweise geprüft: fünf Services-Faultfälle und normaler SAF-Kaltprozess belegt; Fault-Folgepfad vor Rename-Injektion rot. Neuer Testkandidat protokolliert Timeout-Ursache; CI offen.",
-      "next": "CI 49144924341 und Guard 49144924233 auswerten, Picker-Timeout-Beleg oder tatsächlich ausgeführte Fault-/Kaltstartchecks prüfen. Keine Frist-/Schutzlockerung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7677514731",
+      "status": "Teilweise behoben/nachgewiesen: fünf Services-Faultfälle und alle fünf nativen Tablet-SAF-/Fault-Kaltprozess-Stufen belegt; Mac-/Produktions-/physische Abnahme separat offen.",
+      "next": "Keine Wiederholung erfolgreicher Tablet-Stufen ohne Änderung; Mac-Restore/Crashgrenzen und physische/Produktions-/Live-DAV-Abnahme getrennt koordinieren. Unabhängige freie P1-Aufgabe als nächstes.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7678239933",
       "history": {
         "category": "native_acceptance_only",
         "patch": "c3fe0d99/535d2ee5 und Tablet 1196f3d2/38ce0e85 sind historische Implementierungsstände, deren Funktion im aktuellen Code steckt. Die ältere Formulierung einer fehlenden Vault-Integration ist überholt.",
-        "remaining": "Fault-Folgepfad und Kaltprozess nach Fault; gezielte Picker-Diagnose läuft. Mac-/Produktions-/physische Abnahme separat."
+        "remaining": "Mac-/Produktions-/physische Abnahme, Prozessabbruch mitten im Austausch und Live-DAV getrennt. Picker-Timeout Ursache nicht reproduziert; keine Wiederholung ohne neuen Befund."
       },
-      "review_level": "Fünf ursprüngliche Testbasispfade blob-identisch; neuer Kandidat 0f87bb9f45ada48eb60de173236cbac54149fbca auf aktuellem main, 2/2 exakte Text-Rückrekonstruktionen und Rücklesen; keine neue Kompilier-/Laufzeitprüfung. Originaljob 151132329416 erneut gelesen; Generation 2 native-ready, SAF-Weiterleitung unbewiesen.",
-      "ownership": "Eigene Teilreservierung 7677485470 bis Auswertung aktiv; keine Konkurrenz zu Mac/DAV/Paketarbeit.",
+      "review_level": "Originaljob 151178243707 auf 0f87bb9f: 479 JVM-PASSED, Debug-App/Test-APK-Gate, 5/5 native Stufen und 19/19 explizite Checks, Guard 2/2. Fault/Rename und Kaltprozess belegt. Picker-Timeout nicht erneut aufgetreten, Ursache offen. Kein Produktpatch.",
+      "ownership": "Eigene Teilreservierung 7677485470 beendet; keine Konkurrenz zu Mac/DAV/Paketarbeit.",
       "review_date": "2026-12-13",
-      "review_main": "2e3496d32a699a601193ee808e307561930ba3ee",
+      "review_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7677514731"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7678239933"
     },
     {
       "number": 458,
@@ -1461,22 +1462,22 @@
       "number": 785,
       "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
-      "updated": "2026-12-13T17:55:06Z",
-      "comments": 50,
+      "updated": "2026-12-13T18:29:31Z",
+      "comments": 52,
       "priority": "P1",
-      "status": "Teilweise behoben: Mac-Gesamtarchiv-Restore und ausgewähltes Thunderbird-Adressbuch durch Codex in main integriert; native Intel/ARM-Jobs für Thunderbird erfolgreich. Installierte Picker-/Passwort-/Wiederöffnungsabnahme, weitere Importquellen offen.",
-      "next": "Codex-Koordination: installierte Picker-/Passwort-/Wiederöffnung und verbleibende lokale Quellen (Kalendercache/Evolution/externe Fotos) getrennt prüfen; bereits integrierte Teile nicht duplizieren.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7677288341",
+      "status": "Teilweise behoben: Mac-Gesamtarchiv, Thunderbird-Adressbuch und ausgewählter Thunderbird-Kalender local.sqlite (Schema 23/24) durch Codex in main integriert; native Intel/ARM-Jobs erfolgreich. Installierte Picker und weitere Quellen offen.",
+      "next": "Codex-Koordination: installierte Picker-/Passwort-/Wiederöffnung und verbleibende lokale Quellen separat; keine doppelten integrierten Patches.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7677838425",
       "history": {
         "category": "implementation_remaining",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/tree/14610a2b5b97ab6925e22272265f4e9533f01b31/patches/review-785-archive-integrated-20261212",
-        "remaining": "Installierte Picker-/Passwort-/Wiederöffnungsabnahme sowie lokale Mac-Programmquellen; kein doppelter Restore-/Thunderbird-Patch."
+        "remaining": "Installierte Picker-/Passwort-/Wiederöffnung und verbleibende Quellen; Thunderbird-Kalenderdatei integriert, Netzcache getrennt."
       },
-      "review_level": "Compare belegt Integration 915621fb und 2e3496d3; Jobs 151171503900/151171503964 success; 18 native Fälle je Architektur laut Fachbericht, keine eigene erneute Ausführung. 12 Restore-Fälle je Architektur laut Codex.",
-      "ownership": "Codex-Übernahmen gelesen; verbleibende Zuständigkeit vor Arbeit frisch prüfen.",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7677288341",
+      "review_level": "Compare belegt 6c4ab7c4 und 4cecda9c; native Jobs 151182782939/151182783278 success, je 20 Fälle laut Codex; nicht unabhängig wiederholt.",
+      "ownership": "Codex-Übernahme gelesen; vor Restarbeit frisch prüfen.",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7677838425",
       "review_date": "2026-12-13",
-      "review_main": "2e3496d32a699a601193ee808e307561930ba3ee",
+      "review_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -1527,8 +1528,8 @@
       "number": 810,
       "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
-      "updated": "2026-12-13T16:34:54Z",
-      "comments": 184,
+      "updated": "2026-12-13T18:21:46Z",
+      "comments": 185,
       "priority": "P2",
       "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.; Codex meldet zusätzliche gemeinsame Mac-Buildnummernprüfung und Windows-Vorabvergleich mit Mac 2034.1 (12 Versionsfälle, 6 synthetische PowerShell-Aufrufe, 23 Tablet-Bauvorprüfungen), ohne Release-/Signier-/Paketnachweis.; 11 Hostfälle Mac-Upgrade-Vorbereitung und 85 Hosttests Port-Vorprüfung laut Codex, keine native Ausführung oder Produktionskandidaten.; 109 Hostfälle Tablet-Signierbeleg/Dateikollision und 30 Hostfälle Port-Tagbindung laut Codex, keine echte Signierung oder Veröffentlichung. | Codex meldet Mac-Handbuch-Paketbaumvergleich 40 Hosttests und Tablet-APK-Handbuchordner 115 Hosttests; keine signierten/installierten Pakete.",
       "next": "Exakte veröffentlichte APK 10c4ce5d… mit enthaltenen Web-/DEX-Quellen und privater Paketbasis abgleichen, IME/SaveACK/Kalt-Reopen gezielt abnehmen; Diagnosepatch/Privatwerkzeug auf Abdeckung prüfen. Mac Developer-ID/Notarisierung separat.",
@@ -1543,8 +1544,8 @@
       "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7674313310",
       "latest_read": {
         "date": "2026-12-13",
-        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7675150882",
-        "note": "Codex: 22 Hosttests zur architekturgebundenen Mac-Rohbelegprüfung; keine native Abnahme, keine unabhängige Wiederholung."
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7677714169",
+        "note": "Codex: unterschiedliche DMG-/Programmbytes für Intel/ARM und kopierter Executable-Hash, 29 Hosttests laut Bericht; nicht selbst wiederholt, keine native Paketabnahme."
       }
     },
     {
@@ -1927,8 +1928,8 @@
       "ownership": "Codex Text/Layout laut Fachthread; abgegrenzte lesende Neubewertung beendet, keine Implementierungsreservierung.",
       "latest_read": {
         "date": "2026-12-13",
-        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7676467342",
-        "note": "Codex meldet native A4-Quell-PDFs 199 DE/160 AR ohne Leerseiten, Notes-Hinweis je vier Stellen. Nicht unabhängig wiederholt."
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1191",
+        "note": "PR 1191: 19 MO-/20 JS-Paketkataloge, 25 Hosttests laut PR; vollständiges Paketgate und installierte Abnahme offen; keine Doppelarbeit."
       },
       "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7672439542"
     },
@@ -2535,6 +2536,22 @@
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7675120715",
         "note": "Codex: 15 Hostfälle je Desktop für Schlüsselwechsel und 32 JVM-/Robolectric-Tests für erneute Bearbeitung während bestätigter Konfliktlöschung; keine eigene Wiederholung oder Paketabnahme."
       }
+    },
+    {
+      "number": 1192,
+      "priority": "P2",
+      "status": "Weiterhin relevant laut neuem Fachissue; messbarer Handbuch-Suchaufwand, noch kein eigener Lauf oder Patch.",
+      "next": "Codex-Reservierung und #923/PRs prüfen; identische echte Kataloge für Vorher/Nachher, Cache-Invalidierung bei Sprach-/Kapitelwechsel und Suchreihenfolge testen. Kein Paketauftrag.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1192",
+      "review_level": "Issue-Text frisch gelesen: 5077 Textaufbereitungen für 22 Titelsuchen, rund 4,2 s laut Bericht; nicht unabhängig reproduziert.",
+      "ownership": "Neue Aufgabe; keine eigene Reservierung, vor Umsetzung frisch prüfen.",
+      "review_date": "2026-12-13",
+      "review_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "title": "Handbuchsuche bereitet denselben Kapiteltext bei jeder Anfrage erneut auf",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1192",
+      "updated": "2026-12-13T18:51:45Z",
+      "comments": 0
     }
   ],
   "closed_followups": [
@@ -4226,6 +4243,7 @@
     1132,
     1155,
     1156,
-    1189
+    1189,
+    1191
   ]
 }
