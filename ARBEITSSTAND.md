@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Linux-Handbuchkataloge folgen der gemeinsamen Version (#1193)
+
+Die Katalogwerkzeuge verwenden dieselbe Version wie die POT-Erzeugung.
+Die Standardprüfung akzeptiert die mit der vorhandenen Versionsroutine
+gestempelte synthetische Folgeversion und weist alte POT- und PO-Köpfe
+zurück. Die 19 vorhandenen Kataloge bleiben unverändert.
+
 ## Schnellere Suche im Handbuch (#1192)
 
 Der Reader verwendet normalisierte Kapiteltexte bei mehreren Suchanfragen
