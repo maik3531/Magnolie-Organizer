@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; keine neue unabhängige F-Droid-/Store-Kanalabnahme.",
+    "verification_note": "14.12.2026: 17 GitHub-Releases und drei Tag-Refs erneut gelesen, unverändert; keine neue unabhängige F-Droid-/Store-Kanalabnahme.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -33,18 +33,17 @@
   },
   "open_count": 125,
   "comparison": {
-    "previous_main": "816af29bc28a91f7f35fb4b7685b3e3352d58c07",
-    "ahead_by": 3,
-    "changed_paths_scope": "Mac-Handbuch/Website/Arbeitsstand (25 Pfade); keine Projektionsproduktpfade",
+    "previous_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+    "ahead_by": 0,
+    "changed_paths_scope": "main unverändert",
     "metadata_changed": [
       302,
-      810,
-      923,
-      1202
+      1165,
+      1185
     ],
     "added": [],
     "removed": [],
-    "note": "125 Fachissues, 13 PRs, 138 eindeutige REST-Objekte; fachliche Einzelprüfung weiterhin offen."
+    "note": "125 offene Fachissues, 13 PRs, 138 eindeutige REST-Objekte; fachliche Einzelprüfung nicht abgeschlossen."
   },
   "issues": [
     {
@@ -640,12 +639,12 @@
       "number": 302,
       "title": "Notes/Organizer: geschützter Restore ohne Papierkorb, historische Zielrechte und physische Gesamtabnahme – Rest #300",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/302",
-      "updated": "2026-12-13T22:57:48Z",
-      "comments": 39,
+      "updated": "2026-12-13T23:53:47Z",
+      "comments": 40,
       "priority": "P1",
-      "status": "107/140 reguläre Hostfälle auf exakt geliefertem Cleanup-Patch bestanden, 33 historische Fixture-Setupfehler fehlendes generiertes normative-timezones.js; Guard 2/2. Testworkflow ergänzt Generator beider Webroots, Folgelauf aktiv. Produktiver Restore-Handoff separat offen.",
-      "next": "Job von 49175660562 und Guard 49175660735 auswerten. Kein weiteres blindes Wiederholen; bei Erfolg Teilreservierung beenden. Produktiver Prepare→Writer→SaveACK/Confirm-Handoff bleibt eigener Umfang.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-7682119735",
+      "status": "Cleanup-Teilpatch regulär geprüft: 140/140 Host-/IPC-Fälle auf exakt gebundenem Kandidaten, Guard 2/2; kein Gesamtabschluss, Produktübernahme offen.",
+      "next": "Nächsten freien P1-Umfang nach aktueller Codex-Koordination prüfen; produktiver Prepare→Writer→SaveACK/Confirm-Handoff und Restore ohne Papierkorb/Target-only-Autorität bleiben separat offen. Keine unveränderte Wiederholung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-7682965236",
       "history": {
         "category": "partial_patch_delivered",
         "patch": "Frühere Source-Meilensteine bereits integriert. Neuer Cleanup-Teilpatch https://github.com/maik3531/Magnolie-Organizer/commit/9554614e8a8c3743920a142a1e741a0cd991f77c.patch; kein vollständiger Handoff.",
@@ -653,12 +652,13 @@
         "projection_cleanup_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/9554614e8a8c3743920a142a1e741a0cd991f77c.patch",
         "projection_cleanup_basis": "816af29bc28a91f7f35fb4b7685b3e3352d58c07",
         "projection_cleanup_result": "8/26→26/26 gezielte Hostfälle, 32-MiB-Puffer zusätzlicher close()-Peak 67.108.954→32.929 Bytes bzw. historisches Paar 67.108.955→32.930 Bytes; keine Produktiv-IPC-/Paketprüfung.",
-        "projection_cleanup_guard": "windows-update: completed/success; storage: completed/success"
+        "projection_cleanup_guard": "windows-update: completed/success; storage: completed/success",
+        "projection_ipc": "140/140 in 109,43 s, CI 49175660562 Job 151276476268, Kandidat d9d8c40d5795cb8b965ef3445105b2fbc311de98; Guard 49175660735 2/2. Produkt-/Testblobs identisch zur Lieferung 9554614e."
       },
-      "review_level": "140 reguläre Testfälle gesammelt, 107 erfolgreich, 33 vor Assert in Fixture abgebrochen, Originaljob gelesen. Keine native End-to-End-/Paketprüfung.",
-      "ownership": "Eigene Teilreservierung nur für reguläre IPC-Testauswertung aktiv, 7682065781; keine Reservierung des Writer-Handoffs.",
-      "review_date": "2026-12-13",
-      "review_main": "816af29bc28a91f7f35fb4b7685b3e3352d58c07",
+      "review_level": "140/140 reguläre Linux-Hostfälle einschließlich echter lokaler Unix-Sockets mit synthetischen Daten; keine native GTK-/Telefon-/Paket-End-to-End-Abnahme.",
+      "ownership": "Eigene Teilreservierung Testauswertung beendet (7682965236); vor neuem Umfang frisch koordinieren.",
+      "review_date": "2026-12-14",
+      "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2376,12 +2376,12 @@
       "number": 1165,
       "title": "Kontaktimport: Update-Rückruf und Sammelentscheidung in nativen Paketen abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1165",
-      "updated": "2026-12-13T08:35:43Z",
-      "comments": 0,
+      "updated": "2026-12-13T23:48:47Z",
+      "comments": 1,
       "priority": "P1",
-      "status": "Quellkorrektur der Sammelentscheidung #1168 in main integriert; native Restabnahme der ursprünglichen Update-/Snapshot- und neuen seitenübergreifenden Fälle offen.",
-      "next": "Exakt installierte Linux-/Windows-/Mac-Kandidaten, native Dateiauswahl mindestens 27 Konfliktkarten, Seitenwechsel, Einzelentscheidungen, SaveACK und Reopen; Abbruch/Revisionswechsel getrennt. #161 Katalogblocker.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1165",
+      "status": "Quellkorrektur der Sammelentscheidung #1168 in main integriert; native Restabnahme der ursprünglichen Update-/Snapshot- und neuen seitenübergreifenden Fälle offen. | Laut Codex Tablet-ICS/JSON bzw. Android-Systemkontaktpfad ohne Desktop-Dateivorschau; keine Tablet-Providerabnahme.",
+      "next": "Native Windows-/Mac-Paketfälle weiter prüfen; Tablet-Systemprovider separat, kein konkurrierender Dateivorschaupatch.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1165#issuecomment-7682889676",
       "ownership": "Codex-Integration beendet, native Paketabnahme separat; vor Arbeit neu lesen",
       "review_date": "2026-12-13",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
@@ -2498,12 +2498,12 @@
       "number": 1185,
       "title": "Android-Tablet: gemeinsames Handbuch im Organizer offline öffnen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1185",
-      "updated": "2026-12-13T08:28:22Z",
-      "comments": 3,
+      "updated": "2026-12-13T23:14:48Z",
+      "comments": 4,
       "priority": "P2",
-      "status": "Tablet-Handbuch: Codex meldet implementierten Offline-Leser, 234 Hostprüfungen je Projektion und native Debug-Emulatorabnahme. Öffentliche Integration und reguläre Veröffentlichung offen.",
-      "next": "Quellintegration aus #1186 abgleichen; installierten regulären Kandidaten nach #810 prüfen. Keine doppelte Umsetzung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1185#issuecomment-7668960439",
+      "status": "Tablet-Handbuch: Codex meldet implementierten Offline-Leser, 234 Hostprüfungen je Projektion und native Debug-Emulatorabnahme. Öffentliche Integration und reguläre Veröffentlichung offen. | Codex meldet 20/20 GTK/WebKit-Sprachprüfungen, RTL und EN-Fallback; nicht unabhängig wiederholt.",
+      "next": "Integration abhängig vom reservierten #161-Archivgate; #1205 Paketprüfer, #810 signierte Paketabnahme getrennt. Keine parallele Arbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1185#issuecomment-7682273068",
       "review_level": "Issue und aktuelle Codex-Fachberichte gelesen, native Prüfungen nicht unabhängig wiederholt.",
       "ownership": "Codex arbeitet an gemeinsamer Quellintegration #1186, nicht doppeln",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
