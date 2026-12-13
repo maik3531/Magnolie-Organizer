@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 veröffentlichte Releases und drei Git-Tag-Refs am 13.12.2026 erneut gelesen; unverändert. F-Droid 1.0.21 direkt gelesen. Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.",
+    "verification_note": "17 Releases, drei Tag-Refs 13.12.2026 erneut gelesen; Notes/F-Droid/Store-Provenienzgrenzen bleiben; F-Droid 1.0.21 direkt gelesen; notes-v1.0.21-Ref 404.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -36,14 +36,14 @@
     "previous_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
     "ahead_by": 0,
     "changed_paths_scope": "main unverändert",
-    "metadata_changed": [
-      192
+    "metadata_changed": [],
+    "added": [
+      1172
     ],
-    "added": [],
     "removed": [
-      1152
+      1151
     ],
-    "note": "REST 118 eindeutige Fachissues nach PR-Ausschluss; #1152 per Einzelabfrage geschlossen. Keine vollständige fachliche Einzelprüfung."
+    "note": "118 eindeutige REST-Fachissues, #1151 einzeln geschlossen, #1172 einzeln offen. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -165,10 +165,10 @@
         "patch": "Alle acht Artefakte erneut geladen, gehasht und mit git apply --numstat/--check/-R geprüft. Keines ist auf der heutigen Basis direkt einzuspielen. linux-128-grouped-attachment-manifest.patch ist darüber hinaus syntaktisch beschädigt (Hunk vor Zeile 22); sein exakter Gitblob e61bd39a… ist belegt. Die gültige Lösung steht bereits in 6e2550d1, ergänzt in fbce472e. Ersatzzuordnung aller acht Patches steht in review-notes-patches.json.",
         "remaining": "Codex arbeitet am vollständigen Voll-/Import-Vertrag einschließlich leerem Lauf, Rückantwort/Report, ursprünglichem Writer und Linux-GUI-/Daemon-Broker; installierte Paare und Funk bleiben offen. Im Thread privat gesicherte neuere Commits sind nicht ohne Nachweis Teil des öffentlichen e7175d1."
       },
-      "review_level": "Frischer Thread und Quellhistorie: übernommener Actor-Outbox-Fairness-Commit 17f9a79c54679d2e249082dbe26634f8541a6aa6 ist Merge-Basis zu aktuellem main (211 voraus, 0 hinter). Historische acht Patches nicht erneut anwenden; kein neuer Lauf oder vollständiger Transportnachweis.",
+      "review_level": "Frischer Thread und Quellhistorie: übernommener Actor-Outbox-Fairness-Commit 17f9a79c54679d2e249082dbe26634f8541a6aa6 ist Merge-Basis zu aktuellem main (211 voraus, 0 hinter). Historische acht Patches nicht erneut anwenden; kein neuer Lauf oder vollständiger Transportnachweis. | Frische Ancestry: 17f9a79c ist Vorfahr, 602 ahead/0 behind; neueste Nutzerpräzisierung im Thread gelesen.",
       "ownership": "Allgemeiner Automatikvertrag offen, neueste Nutzerpräzisierung WLAN ohne Magnolienbaum und Internet nur mit Freigabe; #938/Codex nicht doppeln.",
-      "review_date": "2026-12-10",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "review_date": "2026-12-13",
+      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -320,24 +320,32 @@
       "updated": "2026-12-07T11:46:10Z",
       "comments": 7,
       "priority": "P2",
-      "status": "Teilweise bewertet; P1-Teilbefund Buch-/Restorewechsel bei Notes-Diagnose reproduziert; Teilpatch geliefert; übrige MCP-Anbindung und native Abnahme offen",
-      "next": "Teilpatch einmal übernehmen und vollständigen DOM-/native Restore-/Sitzungs-/Gerätetest nachholen; verbleibende echte Kontaktduplikat-, Wetter-/Medikamenten-, Support-/Entwickler-, Thunderbird- und Transferhandler einzeln prüfen. Historischen Dokumentationspatch nicht doppeln.",
+      "status": "Weiterhin relevant, vorhandener Diagnose-Buch-/Restore-Teilpatch auf aktuellem main aktualisiert (nur Hunkpositionen); 28/36→36/36 V8; keine öffentliche Produktübernahme; übrige MCP-Anbindung offen.",
+      "next": "Aktualisierten Patch statt Altpatch genau einmal übernehmen; DOM-/native Restore-/Sitzungs-/Geräteabnahme getrennt; #192-KDE-Archiv nicht doppeln.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7481007627",
       "history": {
         "category": "patch_ready",
         "patch": "Kein alter direkter Patch in diesem Thread. Derselbe neue Dokumentationspatch wie #192 ergänzt organizer_phone_media_status_read und seine echten Grenzen in der Coverage-Liste.",
         "remaining": "Kontaktduplikat-Assistent, Wetter-/Medikamentensuche, Diagnostikvorgaben, Thunderbird-Setup und übrige Support-/Transferaktionen pro tatsächlichem Handler weiter abgleichen."
       },
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "eigene Teilreservierung abgeschlossen; vor Folgearbeit neu lesen",
+      "review_level": "6/6 vollständige Text-Hunks und exakte Rücknahme; tatsächliches Produkt-RPC im kontrollierten V8-Host 28/36→36/36; keine native/DOM/Paketabnahme",
+      "ownership": "Eigene ursprüngliche Teilreservierung abgeschlossen; kein neuer Produktzweig/CI; vor Übernahme #192-Änderungen berücksichtigen.",
       "current_patch": {
         "url": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/194-diagnostics-book.patch",
         "blob": "0b97cc6d52ccf281dd4bfaf778123010cf0b16a6",
         "basis": "e002438e3594f0102c76f7ca9370ab6602b55584",
         "report": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/MCP-DIAGNOSTICS-BOOK-194.md",
         "results": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/194-diagnostics-book-results.json",
-        "state": "Teilpatch, 56/72→72/72 V8 mit Produkt-RPC und kontrollierter Bridge; native Abnahme offen"
-      }
+        "state": "Teilpatch, 56/72→72/72 V8 mit Produkt-RPC und kontrollierter Bridge; native Abnahme offen",
+        "updated_path": "patches/open-issue-review-2026-12-05/194-diagnostics-book-current-20261213.patch",
+        "updated_blob": "79bcc5cae162d57731ba612830619614051b5c17",
+        "updated_basis": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+        "updated_report": "patches/open-issue-review-2026-12-05/194-diagnostics-book-current-20261213.md",
+        "updated_results": "patches/open-issue-review-2026-12-05/194-diagnostics-book-current-20261213.json"
+      },
+      "review_date": "2026-12-13",
+      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 242,
@@ -1338,11 +1346,11 @@
         "patch": "Verlinkter notes-691-outbox-route-quota.patch hat den bestätigten SHA-256 dd760e07…ff3b, ist historisch und auf aktuellem Baumwerk nicht direkt anwendbar. Aktueller Wartespezialzweig erstattet nur den LAN-Versuch. Keine erneute Übernahme.",
         "remaining": "Frischen Ziel37-Kandidaten mit WorkDatabase_Impl-Konstruktor in genau dessen DEX prüfen; native LAN-/Upgrade-/ältere-Android-Matrix und danach produktiven Zielwechsel/signierten Artefaktnachweis."
       },
-      "review_level": "Frisch 2/2 Notes-Quell-/Testblobs auf Notes-Quelltag und main identisch: Baumwerk.kt 788b40187c9a2e0c5e6974e0e15093a2254688f4, FernAbgleichTest.kt 24ff1e4d04ec1117678cc5ea41d337d1017df641; versucht-- und 70er-Fall vorhanden. a2db1de5 ist Merge-Basis zu main (212 voraus/0 hinter). Kein neuer JVM-/Gerätelauf.",
+      "review_level": "Frisch 2/2 Notes-Quell-/Testblobs auf Notes-Quelltag und main identisch: Baumwerk.kt 788b40187c9a2e0c5e6974e0e15093a2254688f4, FernAbgleichTest.kt 24ff1e4d04ec1117678cc5ea41d337d1017df641; versucht-- und 70er-Fall vorhanden. a2db1de5 ist Merge-Basis zu main (212 voraus/0 hinter). Kein neuer JVM-/Gerätelauf. | Frische Ancestry a2db1de5: 603 ahead/0 behind; Baumwerk auf main/Notes-Tag erneut blobidentisch, versucht--.",
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "review_date": "2026-12-10",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e"
+      "review_date": "2026-12-13",
+      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa"
     },
     {
       "number": 711,
@@ -1779,14 +1787,14 @@
       "status": "#912-Schlüssel in beiden vollständigen Tag- und main-Dateien weiterhin alt; Codex meldet regulären DOM-Test auf aktueller Basis vor Fix rot/nach Fix grün, noch nicht in main. #1132 Paketprüfer separat.",
       "next": "Codex-Quellintegration abgleichen; installierter Windows-Picker, SaveACK und Wiederöffnung mit exaktem korrigiertem Paket; #449 getrennt.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7663141675",
-      "review_level": "Vier vollständige Produktdateien frisch gelesen; alte Schlüssel vorhanden; Codex-Testbericht, keine eigene Laufzeitprüfung",
+      "review_level": "Vier vollständige Produktdateien frisch gelesen; alte Schlüssel vorhanden; Codex-Testbericht, keine eigene Laufzeitprüfung | Vier vollständige aktuelle Quellen erneut gelesen, beide alten Titel/Text-Trennzeichenausdrücke pro Datei vorhanden; kein neuer Lauf.",
       "ownership": "Codex-Integrationsarbeit nicht doppeln.",
       "history": {
         "predecessor": 912,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7443390886"
       },
       "review_date": "2026-12-13",
-      "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
+      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
@@ -2266,20 +2274,6 @@
       "comments": 1
     },
     {
-      "number": 1151,
-      "priority": "P1",
-      "status": "Native Android-Provider-/Kartenabnahme offen; Quellumfang aus #1141/#1142 integriert laut Fachbericht.",
-      "next": "Zwei freigegebene synthetische Android-Quellen, Abbruch/Entzug, keine Teilübernahme, Karten-App/kein Handler und Webanbieter; autorisierte Umgebung erforderlich.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1151",
-      "history": null,
-      "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene native Prüfung",
-      "ownership": "Nachfolgeumfang, kein Kommentar; vor eigener Arbeit erneut Zuständigkeit abgleichen",
-      "title": "Android-Tablet: Android-Kontaktprovider und Karten-App nativ abnehmen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1151",
-      "updated": "2026-12-12T22:30:55Z",
-      "comments": 0
-    },
-    {
       "number": 1160,
       "title": "Desktop: optionale Einseitenansicht für hochformatige Fenster",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1160",
@@ -2355,6 +2349,22 @@
       "comments": 1,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1170#issuecomment-7663502719",
       "ownership": "Codex-Fachbericht; keine Konkurrenz."
+    },
+    {
+      "number": 1172,
+      "title": "Android-Tablet: zwei freigegebene Kontaktquellen im echten Provider abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1172",
+      "updated": "2026-12-13T02:56:49Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Nachfolge #1151: echte Android-Provider-Mehrquellenabnahme offen, Karten-Teil separat laut Codex abgeschlossen.",
+      "next": "Zwei getrennte lokale synthetische Providerquellen mit eigener autorisierter Umgebung; echter Berechtigungsdialog, Import, Abbruch/Entzug, Quellenzuordnung und dauerhaftes Ergebnis; keine Teilübernahme, Providerdaten unabhängig vergleichen, Testkonten entfernen. #810 Paketabnahme separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1172",
+      "review_level": "Issue-Text und #1151-Fachbericht gelesen, keine eigene native Prüfung",
+      "ownership": "Codex-Nachfolge, keine konkurrierende native Umsetzung; vor Arbeit Ownership prüfen",
+      "review_date": "2026-12-13",
+      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     }
   ],
   "closed_followups": [
@@ -3950,6 +3960,25 @@
       "closed_at": "2026-12-13T02:13:46Z",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1152#issuecomment-7664214719",
       "assessment": "Codex-Fachbericht: unveränderter geschützter QR-Container in aktivem Intel-AppKit-Handbuchfenster geladen und Klick/Dekodierdialog ohne externen Request/separates PNG bestätigt. Signierte/installierte Pakete unter #810 separat; Originaljob hier nicht unabhängig ausgewertet."
+    },
+    {
+      "previous": {
+        "number": 1151,
+        "priority": "P1",
+        "status": "Native Android-Provider-/Kartenabnahme offen; Quellumfang aus #1141/#1142 integriert laut Fachbericht.",
+        "next": "Zwei freigegebene synthetische Android-Quellen, Abbruch/Entzug, keine Teilübernahme, Karten-App/kein Handler und Webanbieter; autorisierte Umgebung erforderlich.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1151",
+        "history": null,
+        "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene native Prüfung",
+        "ownership": "Nachfolgeumfang, kein Kommentar; vor eigener Arbeit erneut Zuständigkeit abgleichen",
+        "title": "Android-Tablet: Android-Kontaktprovider und Karten-App nativ abnehmen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1151",
+        "updated": "2026-12-12T22:30:55Z",
+        "comments": 0
+      },
+      "closed_at": "2026-12-13T02:56:53Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1151#issuecomment-7664754886",
+      "assessment": "Codex-Fachbericht Karten-Aktivität, kein Geo-Handler und OSM-Webanbieter abgenommen; zwei echte Providerquellen in #1172 weitergeführt; keine eigene native Prüfung."
     }
   ],
   "open_prs": [
