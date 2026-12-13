@@ -1,0 +1,135 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -39659,7 +39659,8 @@
+         }) }
+     ];
+   }
+-  const mcpNotesQuellen = new WeakMap();
++  const mcpNotesQuellen = new WeakMap();
++  const mcpKontaktGruppenDiagnoseQuellen = new WeakMap();
+   function mcpTerminWerte(args, base, creating = false) {
+     const normalized = normalisiereTermine([base], false)[0];
+     if (!normalized) throw new MagnolieMcp.ToolError("invalid_date", "Appointment start date is invalid");
+@@ -44952,7 +44953,8 @@
+       bound()?.deviceId === source?.deviceId && bound()?.fingerprint === source?.fingerprint && bound()?.uid === source?.uid &&
+       peer()?.own_device && peer()?.remote_own_device && peer()?.state === "online_wifi" &&
+       peer()?.contacts_fingerprint === source?.fingerprint && peer()?.capabilities?.items?.device_status?.versions?.includes(18);
+-    if (!source || !valid()) throw new MagnolieMcp.ToolError("diagnostics_unavailable", "A current bound own Notes phone with contact-group diagnostics is required");
++    if (!source || !valid()) throw new MagnolieMcp.ToolError("diagnostics_unavailable", "A current bound own Notes phone with contact-group diagnostics is required");
++    mcpKontaktGruppenDiagnoseQuellen.set(signal, valid);
+     const result = await mcpNativeAufruf("telefon_kontaktgruppen", { device_id: source.deviceId, fingerprint: source.fingerprint,
+       uid: source.uid, action: "diagnostics" }, "kontaktGruppenErgebnis", signal);
+     if (!valid()) throw new MagnolieMcp.ToolError("source_changed", "Contact diagnostic source changed");
+@@ -45560,7 +45562,10 @@
+         authorize: async (name, _args, signal) => {
+           if (name !== "organizer_status" && (!initialisiert || !antwortErhalten || gesperrt))
+             throw new MagnolieMcp.ToolError("locked_or_not_ready", "Open and unlock the Organizer first");
+-          if (name === "notes_diagnostics_read" && DATEN.einstellungen.allgemein.entwicklermodus !== true)
++          if (name === "notes_contact_groups_diagnostics_read" && mcpKontaktGruppenDiagnoseQuellen.has(signal) &&
++              !mcpKontaktGruppenDiagnoseQuellen.get(signal)())
++            throw new MagnolieMcp.ToolError("source_changed", "Contact diagnostic source changed");
++          if (name === "notes_diagnostics_read" && DATEN.einstellungen.allgemein.entwicklermodus !== true)
+             throw new MagnolieMcp.ToolError("developer_mode_disabled", "Enable Organizer developer mode first");
+           if (name === "notes_diagnostics_read" && mcpNotesQuellen.has(signal)) {
+             const expected = mcpNotesQuellen.get(signal), current = entwicklerDiagnoseQuelle();
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -38397,7 +38397,8 @@
+         }) }
+     ];
+   }
+-  const mcpNotesQuellen = new WeakMap();
++  const mcpNotesQuellen = new WeakMap();
++  const mcpKontaktGruppenDiagnoseQuellen = new WeakMap();
+   function mcpTerminWerte(args, base, creating = false) {
+     const normalized = normalisiereTermine([base], false)[0];
+     if (!normalized) throw new MagnolieMcp.ToolError("invalid_date", "Appointment start date is invalid");
+@@ -43706,7 +43707,8 @@
+       bound()?.deviceId === source?.deviceId && bound()?.fingerprint === source?.fingerprint && bound()?.uid === source?.uid &&
+       peer()?.own_device && peer()?.remote_own_device && peer()?.state === "online_wifi" &&
+       peer()?.contacts_fingerprint === source?.fingerprint && peer()?.capabilities?.items?.device_status?.versions?.includes(18);
+-    if (!source || !valid()) throw new MagnolieMcp.ToolError("diagnostics_unavailable", "A current bound own Notes phone with contact-group diagnostics is required");
++    if (!source || !valid()) throw new MagnolieMcp.ToolError("diagnostics_unavailable", "A current bound own Notes phone with contact-group diagnostics is required");
++    mcpKontaktGruppenDiagnoseQuellen.set(signal, valid);
+     const result = await mcpNativeAufruf("telefon_kontaktgruppen", { device_id: source.deviceId, fingerprint: source.fingerprint,
+       uid: source.uid, action: "diagnostics" }, "kontaktGruppenErgebnis", signal);
+     if (!valid()) throw new MagnolieMcp.ToolError("source_changed", "Contact diagnostic source changed");
+@@ -44314,7 +44316,10 @@
+         authorize: async (name, _args, signal) => {
+           if (name !== "organizer_status" && (!initialisiert || !antwortErhalten || gesperrt))
+             throw new MagnolieMcp.ToolError("locked_or_not_ready", "Open and unlock the Organizer first");
+-          if (name === "notes_diagnostics_read" && DATEN.einstellungen.allgemein.entwicklermodus !== true)
++          if (name === "notes_contact_groups_diagnostics_read" && mcpKontaktGruppenDiagnoseQuellen.has(signal) &&
++              !mcpKontaktGruppenDiagnoseQuellen.get(signal)())
++            throw new MagnolieMcp.ToolError("source_changed", "Contact diagnostic source changed");
++          if (name === "notes_diagnostics_read" && DATEN.einstellungen.allgemein.entwicklermodus !== true)
+             throw new MagnolieMcp.ToolError("developer_mode_disabled", "Enable Organizer developer mode first");
+           if (name === "notes_diagnostics_read" && mcpNotesQuellen.has(signal)) {
+             const expected = mcpNotesQuellen.get(signal), current = entwicklerDiagnoseQuelle();
+diff --git a/magnolie-organizer-windows/tests/mcp-contact-group-diagnostics.js b/magnolie-organizer-windows/tests/mcp-contact-group-diagnostics.js
+--- a/magnolie-organizer-windows/tests/mcp-contact-group-diagnostics.js
++++ b/magnolie-organizer-windows/tests/mcp-contact-group-diagnostics.js
+@@ -16,7 +16,8 @@
+     const peer = { device_id: device, state: "online_wifi", own_device: true, remote_own_device: true,
+       contacts_fingerprint: fingerprint, capabilities: { items: { device_status: { available: true, versions: mode === "old" ? [5, 17] : [5, 17, 18] } } } };
+     b.w.App.telefonStand({ enabled: true, peers: [peer], kdeconnect: {} });
+-    const requests = [];
++    const requests = [];
++    let explicitlyChangedBook = null;
+     const post = b.w.webkit.messageHandlers.regression.postMessage;
+     b.w.webkit.messageHandlers.regression.postMessage = text => {
+       post(text); const request = JSON.parse(text);
+@@ -35,7 +36,18 @@
+         if (mode === "bad-count") result.raw_count = true;
+         if (mode === "wrong-uid") result.uid = "other-native-uid";
+         if (mode === "fake-success") result.state = "available";
+-        b.w.App.kontaktGruppenErgebnis(result);
++        b.w.App.kontaktGruppenErgebnis(result);
++        if (mode.startsWith("late-")) queueMicrotask(() => {
++          assert.equal(JSON.stringify(b.t.daten()), before, "Diagnostic changed the book before the fixture change");
++          const book = b.t.daten(), contact = book.kontakte.find(value => value.id === "local");
++          if (mode === "late-source-changed") b.w.App.telefonStand({ enabled: true, peers: [{ ...peer, contacts_fingerprint: "b".repeat(64) }], kdeconnect: {} });
++          if (mode === "late-epoch") book.syncEpoch = book.syncEpoch + "-fixture";
++          if (mode === "late-developer") book.einstellungen.allgemein.entwicklermodus = false;
++          if (mode === "late-binding") contact.telefonGruppenStand.uid = "changed-native-uid";
++          if (mode === "late-contact") book.kontakte = book.kontakte.filter(value => value !== contact);
++          if (mode === "late-edit") contact.vorname = "Edited fixture";
++          explicitlyChangedBook = JSON.stringify(book);
++        });
+       });
+     };
+     let sequence = 0;
+@@ -49,7 +61,7 @@
+     await rpc("notifications/initialized", {});
+     const before = JSON.stringify(b.t.daten()), saves = b.saves().length;
+     const response = (await rpc("tools/call", { name: "notes_contact_groups_diagnostics_read", arguments: { id: "local" } })).result;
+-    if (mode === "valid") {
++    if (mode === "valid" || mode === "late-edit") {
+       assert.equal(response.isError, false, JSON.stringify(response));
+       assert.equal(response.structuredContent.diagnostics.stage, "groups");
+       assert.equal(response.structuredContent.diagnostics.raw_count, 1);
+@@ -57,17 +69,19 @@
+       assert.ok(!JSON.stringify(response).includes(stand.uid));
+     } else {
+       assert.equal(response.isError, true, mode);
+-      assert.equal(response.structuredContent.code, mode === "source-changed" ? "source_changed" : "diagnostics_unavailable");
++      assert.equal(response.structuredContent.code, mode === "source-changed" || mode.startsWith("late-") ? "source_changed" : "diagnostics_unavailable");
++      assert.ok(!("diagnostics" in response.structuredContent), "Rejected diagnostic returned old source data");
+     }
+     assert.equal(requests.length, ["disabled", "old"].includes(mode) ? 0 : 1);
+-    assert.equal(JSON.stringify(b.t.daten()), before, "Reading diagnostics changed contact content or pending intent");
++    assert.equal(JSON.stringify(b.t.daten()), explicitlyChangedBook ?? before, "Reading diagnostics changed contact content or pending intent");
+     assert.equal(b.saves().length, saves, "Reading diagnostics created a book save");
+     await tick();
+   } finally { b.close(); }
+ }
+ (async () => {
+   for (const web of harness.exports.roots) {
+-    for (const mode of ["valid", "disabled", "old", "source-changed", "bad-count", "wrong-uid", "fake-success"]) await run(web, mode);
++    for (const mode of ["valid", "disabled", "old", "source-changed", "bad-count", "wrong-uid", "fake-success",
++      "late-source-changed", "late-epoch", "late-developer", "late-binding", "late-contact", "late-edit"]) await run(web, mode);
+     console.log("MCP CONTACT GROUP DIAGNOSTICS PASS: " + web);
+   }
+ })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

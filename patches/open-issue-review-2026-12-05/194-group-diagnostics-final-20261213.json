@@ -1,0 +1,1604 @@
+{
+  "date": "2026-12-13",
+  "main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "patch_blob": "8f6b73ed653c12f9a4503535c8220f2dee5cb1f7",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "pin": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+      "source_blob": "2ec9b9cefa09372ca1d9b6b367c5f9367c16cb0e",
+      "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+      "before": [
+        {
+          "mode": "normal",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_edit",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_epoch",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_book",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_contact",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_binding",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_peer",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_dev",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_offline",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_capability",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_revoke",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "bad_result",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "wrong_request",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "cancel",
+          "want": "cancelled",
+          "actual": "cancelled",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "initial_dev",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "mode": "normal",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_edit",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "bad_result",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "wrong_request",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "cancel",
+          "want": "cancelled",
+          "actual": "cancelled",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "initial_dev",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        }
+      ],
+      "before_pass": 15,
+      "after_pass": 24
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "source_blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+      "before": [
+        {
+          "mode": "normal",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_edit",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_epoch",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_book",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_contact",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_binding",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_peer",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_dev",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_offline",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_capability",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_revoke",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "bad_result",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "wrong_request",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "cancel",
+          "want": "cancelled",
+          "actual": "cancelled",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "initial_dev",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "mode": "normal",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_edit",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "bad_result",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "wrong_request",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "cancel",
+          "want": "cancelled",
+          "actual": "cancelled",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "initial_dev",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        }
+      ],
+      "before_pass": 15,
+      "after_pass": 24
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "pin": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+      "source_blob": "36ee980611ee390eab78729a1411d4aacc86bb32",
+      "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+      "before": [
+        {
+          "mode": "normal",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_edit",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_epoch",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_book",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_contact",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_binding",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_peer",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_dev",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_offline",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_capability",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_revoke",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "bad_result",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "wrong_request",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "cancel",
+          "want": "cancelled",
+          "actual": "cancelled",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "initial_dev",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "mode": "normal",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_edit",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "bad_result",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "wrong_request",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "cancel",
+          "want": "cancelled",
+          "actual": "cancelled",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "initial_dev",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        }
+      ],
+      "before_pass": 15,
+      "after_pass": 24
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "source_blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+      "before": [
+        {
+          "mode": "normal",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_edit",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_epoch",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_book",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_contact",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_binding",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_peer",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_dev",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_offline",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_capability",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "before_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_revoke",
+          "want": "source_changed",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": false
+        },
+        {
+          "mode": "bad_result",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "wrong_request",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "cancel",
+          "want": "cancelled",
+          "actual": "cancelled",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "initial_dev",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "mode": "normal",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_edit",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_epoch",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_book",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_contact",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_binding",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_peer",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_dev",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_offline",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_capability",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "before_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "late_revoke",
+          "want": "source_changed",
+          "actual": "source_changed",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "bad_result",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "wrong_request",
+          "want": "ok",
+          "actual": "ok",
+          "containsDiagnostic": true,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "cancel",
+          "want": "cancelled",
+          "actual": "cancelled",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        },
+        {
+          "mode": "initial_dev",
+          "want": "diagnostics_unavailable",
+          "actual": "diagnostics_unavailable",
+          "containsDiagnostic": false,
+          "safe": true,
+          "pass": true
+        }
+      ],
+      "before_pass": 15,
+      "after_pass": 24
+    }
+  ],
+  "hunks": 10,
+  "roundtrip": true,
+  "old_patch_both_orders_equal": true,
+  "syntax": {
+    "product": 2,
+    "test": 1,
+    "probe": 1
+  },
+  "test_base_blob": "5f697f1be08c958bfb400fe64fb4bf4aeaaf536a",
+  "regular_dom": "prepared_not_run",
+  "native": "not_run",
+  "note": "Second evidence reconstruction after initial code-mode tool-call limit; identical protocol blob confirmed for all four pins in preceding execution. Counts are not accumulated across repeats."
+}
