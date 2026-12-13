@@ -37,10 +37,12 @@ PROGRESS = 30
 GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
           'calendar-occurrence-save', 'calendar-occurrence-reopen',
+          'calendar-metadata-save', 'calendar-metadata-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
           'print-lifecycle', 'print-renderer-loss', 'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'seed-reboot', 'verify-reboot')
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
+CALENDAR_METADATA_STAGES = frozenset(('calendar-metadata-save', 'calendar-metadata-reopen'))
 
 
 def stamp():
@@ -563,6 +565,8 @@ def wait_file_boot_ready(owner, state, deadline, checkpoint):
 
 
 def run_session(owner, opts, after_boot=None, run_tests=None):
+    if any(selector in CALENDAR_METADATA_STAGES for selector in opts.test):
+        calendar_metadata_candidate(owner.state)
     if any(selector in FILE_RUN_STAGES for selector in opts.test):
         # A new owner session must never reuse a prior round's file receipt.
         owner.state['fileRunToken'] = secrets.token_hex(16)
@@ -651,9 +655,40 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
 BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
 COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains',
                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
+                              'calendar-metadata-save', 'calendar-metadata-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
                               'print-contacts', 'print-tasks', 'print-calendar',
                               'print-anniversaries', 'print-planner-month'))
+
+
+def calendar_metadata_candidate(state):
+    expected = state.get('expectedCalendarMetadataBinding')
+    fields = {'sourceHash', 'applicationId', 'appSha256', 'testApkSha256'}
+    if not isinstance(expected, dict) or set(expected) != fields or \
+            expected.get('applicationId') != BETA_PACKAGE or \
+            expected.get('sourceHash') != state.get('expectedSourceHash') or \
+            any(not isinstance(expected.get(key), str) or not re.fullmatch(r'[0-9a-f]{64}', expected[key])
+                for key in ('sourceHash', 'appSha256', 'testApkSha256')):
+        raise ValueError('Calendar metadata stages require candidate-bound app/test APK hashes; '
+                         'use native-checks.py --suite calendar-metadata-reopen')
+    return expected.copy()
+
+
+def verify_calendar_metadata_receipt(proof, expected):
+    binding = proof.get('calendarMetadataBinding')
+    if not isinstance(binding, dict) or type(binding.get('schema')) is not int or binding['schema'] != 1 or \
+            not isinstance(binding.get('fixtureHash'), str) or not re.fullmatch(r'[0-9a-f]{64}', binding['fixtureHash']):
+        raise RuntimeError('Native calendar metadata stage did not report a valid APK/fixture binding')
+    if any(binding.get(key) != value for key, value in expected.items()) or \
+            proof.get('sourceHash') != expected['sourceHash'] or \
+            proof.get('applicationId') != expected['applicationId']:
+        raise RuntimeError('Native calendar metadata stage tested a different APK, source or application')
+    case = proof.get('case')
+    if case is None:
+        case = 'legacy'
+    if not isinstance(case, str) or binding.get('case') != case:
+        raise RuntimeError('Native calendar metadata stage reported a different test case')
+    return binding.copy()
 
 
 def target_processes(owner, state, timeout):
@@ -697,6 +732,7 @@ def prepare_test_process(owner, state, selector):
 def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
+    metadata_candidate = calendar_metadata_candidate(state) if selector in CALENDAR_METADATA_STAGES else None
     token = file_run_token(state) if selector in FILE_RUN_STAGES else None
     if selector in COLD_START_STAGES:
         prepare_test_process(owner, state, selector)
@@ -722,8 +758,10 @@ def run_test(owner, state, selector, timeout):
         raise RuntimeError('Native stage tested a different source snapshot')
     if token is not None and proof.get('fileRunToken') != token:
         raise RuntimeError('Native file stage did not report the current fileRunToken')
+    metadata_binding = verify_calendar_metadata_receipt(proof, metadata_candidate) if metadata_candidate is not None else None
     owner.record('test-passed', test=selector, sourceHash=proof.get('sourceHash'),
-                 **({'fileRunToken': token} if token is not None else {}))
+                 **({'fileRunToken': token} if token is not None else {}),
+                 **({'calendarMetadataBinding': metadata_binding} if metadata_binding is not None else {}))
 
 
 def request_stop(state, timeout=30):

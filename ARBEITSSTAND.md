@@ -1,5 +1,36 @@
 # Aktueller Arbeitsstand
 
+## Kalender – Tablet-Speichertest für Metadaten (#919)
+
+Die neue Suite `calendar-metadata-reopen` speichert ein synthetisches Buch mit
+drei festen Terminen zunächst über den verschlüsselten nativen Speicher. Sie
+prüft vollständige Provider-/Sync-Feldwerte gegen eine unabhängige JSON-Fixture,
+bearbeitet den Haupttermin im normalen Editor, wartet auf SaveACK und schließt
+über den regulären Back-/Speicherpfad. Erst nach dem abgeschlossenen
+Activity-Abbau und erneutem Rücklesen entsteht der Speicherbeleg.
+
+Die Wiederöffnung verlangt einen anderen Prozess und prüft das gespeicherte
+Buch vor dem WebView-Start. Anschließend müssen WebView und nativer Speicher
+weiterhin dasselbe vollständige Buch enthalten. Getrennte lokale IDs und
+Kalenderquellen bei gleicher UID sowie unbeteiligte Sammlungen bleiben erhalten.
+Fixture, Quellhash und beide tatsächlich installierten APK-Digests sind an
+den Beleg gebunden; der Runner vergleicht sie mit dem vorgesehenen Kandidaten.
+
+Auf Basis `551e5f64c35245d341fbef74cc0d1a7e71abe2c5` bestanden am 14.12.2026
+105 Python-Prüfungen (81 Owner-/Runner-Fälle und 24 Quellbindungsfälle).
+Die neue Host-Fixture erkennt den noch vorhandenen Metadatenfehler in beiden
+öffentlichen Webquellen mit 0/8 bestandenen Fällen. Mit dem unveränderten
+öffentlichen Zweimethodenpatch aus #911, ausschließlich auf isolierten
+Quellkopien angewendet, bestehen 8/8. JavaScript-/Python-Syntax und Diffprüfung
+sind bestanden. Die Produktquellen wurden dabei nicht geändert.
+
+Dies ergänzt den Test; es bestätigt weder den hier nicht abrufbaren vollständigen
+privaten kumulativen #911-Fix noch Kotlin-Kompilierung, Android-Laufzeit oder
+Paketabnahme. Nächster Schritt ist der Abgleich mit dem vollständigen #911-Fix,
+danach der vorhandene aktuelle Debug-Bau und die neue native Suite im bereits
+vorgesehenen Prüfslot. Die endgültige Produktions-APK bleibt gesondert abzunehmen.
+Die konkreten Prüfeinstiege stehen im Tablet-README.
+
 ## Downloadhinweis zur Handbuchsprache in macOS 1.0.1 (#1202)
 
 Die Downloadseite kennzeichnet die beiden betroffenen Mac-DMGs in allen

@@ -20,6 +20,7 @@ SUITES = {
     'files': ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'],
     'calendar-watermarks': ['calendar-watermarks'],
     'calendar-occurrence-reopen': ['calendar-occurrence-save', 'calendar-occurrence-reopen'],
+    'calendar-metadata-reopen': ['calendar-metadata-save', 'calendar-metadata-reopen'],
     'domains': ['domains'],
     'timezone': ['timezone-interop'],
     'system-records': ['system-records'],
@@ -42,7 +43,7 @@ def technical_failure_log(output):
     # runtime/crash diagnostics, never the captured DOM, records or full logcat.
     lines = [line for line in output.splitlines()
              if re.search(r'\s[EF]\s+(?:AndroidRuntime|chromium|libc|DEBUG)\s*:', line) or
-                 re.search(r'\sI\s+TabletNativeTest\s*:\s+(?:START (?:basics|restart|layout|time|navigation|services|calendar-files|calendar-detached-files-repeat|calendar-detached-files-reimport|calendar-detached-files|calendar-watermarks|domains|timezone-interop|system-records)\b|PASS |CALENDAR_RECEIPT |PHASE (?:navigation-fixture-(?:start|ready)|native-touch-probe-connected|trusted-tab-switch-\d+)\b)', line)]
+                 re.search(r'\sI\s+TabletNativeTest\s*:\s+(?:START (?:basics|restart|layout|time|navigation|services|calendar-files|calendar-detached-files-repeat|calendar-detached-files-reimport|calendar-detached-files|calendar-watermarks|calendar-metadata-save|calendar-metadata-reopen|domains|timezone-interop|system-records)\b|PASS |CALENDAR_RECEIPT |PHASE (?:navigation-fixture-(?:start|ready)|native-touch-probe-connected|trusted-tab-switch-\d+)\b)', line)]
     return '\n'.join(lines[-160:])[-16000:]
 
 
@@ -184,7 +185,10 @@ def main(argv=None):
                 raise RuntimeError('Packaged and current projections differ')
             candidate_files(candidate, projection)
             session.prepare(owner, config)
-            owner.record('suite-prepared', suite=opts.suite, cpuAffinity=cpus, expectedSourceHash=projection['sourceHash'])
+            owner.record('suite-prepared', suite=opts.suite, cpuAffinity=cpus, expectedSourceHash=projection['sourceHash'],
+                         **({'expectedCalendarMetadataBinding': dict(sourceHash=projection['sourceHash'],
+                             applicationId=candidate['applicationId'], appSha256=candidate['sha256'],
+                             testApkSha256=candidate['testApkSha256'])} if opts.suite == 'calendar-metadata-reopen' else {}))
 
             def install(owned, state):
                 # Check bytes again immediately before installation on our own new AVD.

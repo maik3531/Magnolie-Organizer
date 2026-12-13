@@ -36,6 +36,7 @@ class NativeTabletInstrumentation : Instrumentation() {
     private val checks=JSONArray()
     private var startupState:JSONObject?=null
     private var startupTiming:JSONObject?=null
+    private var calendarMetadataBinding:JSONObject?=null
     @Volatile private var observedMainResumed=false
     @Volatile private var observedMainDestroyed=false
     private var lastTouchTiming=JSONObject()
@@ -95,6 +96,8 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "calendar-watermarks" -> calendarWatermarks()
                 "calendar-occurrence-save" -> calendarOccurrence(reopen = false)
                 "calendar-occurrence-reopen" -> calendarOccurrence(reopen = true)
+                "calendar-metadata-save" -> calendarMetadata(reopen = false)
+                "calendar-metadata-reopen" -> calendarMetadata(reopen = true)
                 "timezone-interop" -> timezoneInterop()
                 "fault" -> fault()
                 "print" -> printPdf()
@@ -117,11 +120,14 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "verify-reboot" -> verifyReboot()
                 else -> error("Unknown stage")
             }
-            if (stage !in listOf("services", "system-records", "absolute-notifications")) capture(stage)
+            if (stage !in listOf("services", "system-records", "absolute-notifications", "calendar-metadata-save")) capture(stage)
         } catch(t: Throwable) {
             error=t
             android.util.Log.e("TabletNativeTest","FAIL $stage",t)
-            try {dump("failure-"+stage); if(::activity.isInitialized) capture("failure-"+stage)} catch(_:Throwable) {}
+            try {
+                dump("failure-"+stage)
+                if (::activity.isInitialized && !(stage == "calendar-metadata-save" && observedMainDestroyed)) capture("failure-"+stage)
+            } catch(_:Throwable) {}
         }
         val proof=JSONObject().put("stage",stage).put("checks",checks).put("passed",error==null)
             .put("injector",injector).put("case",options.getString("case"))
@@ -133,6 +139,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             .put("error",error?.stackTraceToString() ?: JSONObject.NULL)
         if (stage in listOf("calendar-detached-files", "calendar-detached-files-repeat", "calendar-detached-files-reimport")) {
             proof.put("fileRunToken", options.getString("fileRunToken") ?: JSONObject.NULL)
+        }
+        if (stage in listOf("calendar-metadata-save", "calendar-metadata-reopen")) {
+            proof.put("calendarMetadataBinding", calendarMetadataBinding ?: JSONObject.NULL)
         }
         File(out,"$stage.json").writeText(proof.toString(2))
         if(inputPort!=null) runOnMainSync {inputPort?.close()}
@@ -700,6 +709,133 @@ class NativeTabletInstrumentation : Instrumentation() {
 
     private fun requireOccurrenceRows(expected: JSONObject, actual: JSONObject, boundary: String) =
         NativeDomainAcceptance.requireEqual(expected, actual, "$boundary changed calendar or linked task rows")
+
+    /** Refs #919: the oracle is read from the test APK, never from normalized output. */
+    private fun calendarMetadata(reopen: Boolean) {
+        val fixture = context.assets.open("calendar-metadata-919.json").bufferedReader().use { JSONObject(it.readText()) }
+        check(fixture.getInt("schema") == 1)
+        val seed = fixture.getJSONObject("book")
+        val edit = fixture.getJSONObject("edit")
+        val editId = edit.getString("id")
+        val fixtureRows = seed.getJSONArray("termine")
+        val fixtureIds = (0 until fixtureRows.length()).map { fixtureRows.getJSONObject(it).getString("id") }
+        check(fixtureIds.size >= 3 && fixtureIds.toSet().size == fixtureIds.size && editId in fixtureIds)
+
+        fun requireFixture(book: JSONObject, edited: Boolean, boundary: String) {
+            val rows = book.getJSONArray("termine")
+            val actual = (0 until rows.length()).map(rows::getJSONObject)
+            check(actual.size == fixtureIds.size && actual.map { it.getString("id") }.toSet() == fixtureIds.toSet()) {
+                "$boundary changed calendar identities or merged separate appointments"
+            }
+            for (index in 0 until fixtureRows.length()) {
+                val expected = JSONObject(fixtureRows.getJSONObject(index).toString())
+                if (edited && expected.getString("id") == editId) expected.put("titel", edit.getString("title"))
+                val row = actual.single { it.getString("id") == expected.getString("id") }
+                val selected = JSONObject()
+                for (field in expected.keys()) selected.put(field, row.get(field))
+                NativeDomainAcceptance.requireEqual(expected, selected,
+                    "$boundary changed complete fixture values for ${expected.getString("id")}")
+            }
+        }
+        fun unaffected(book: JSONObject): JSONObject = JSONObject().apply {
+            val rows = book.getJSONArray("termine")
+            put("termine", JSONArray((0 until rows.length()).map(rows::getJSONObject).filter { it.getString("id") != editId }))
+            for (field in listOf("aufgaben", "kontakte", "notizen", "jahrestage")) put(field, book.getJSONArray(field))
+        }
+        fun apkDigest(path: String): String {
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            File(path).inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+        }
+        val sourceHash = targetContext.assets.open("projection.json").bufferedReader().use {
+            JSONObject(it.readText()).getString("sourceHash")
+        }
+        val binding = JSONObject().put("schema", 1).put("fixtureHash", NativeDomainAcceptance.hash(fixture))
+            .put("sourceHash", sourceHash).put("applicationId", targetContext.packageName)
+            .put("appSha256", apkDigest(targetContext.applicationInfo.sourceDir))
+            .put("testApkSha256", apkDigest(context.applicationInfo.sourceDir))
+            .put("case", options.getString("case") ?: "legacy")
+        calendarMetadataBinding = binding
+        val receipt = File(out, "calendar-metadata-saved.json")
+        if (reopen) {
+            val previous = JSONObject(receipt.readText())
+            NativeDomainAcceptance.requireEqual(binding, previous.getJSONObject("binding"),
+                "Metadata save receipt belongs to a different fixture, source or APK")
+            check(previous.getBoolean("saveAck") && previous.getBoolean("normalClose"))
+            check(previous.getInt("process") != android.os.Process.myPid()) { "Metadata reopen reused the save process" }
+            val expected = previous.getJSONObject("book")
+            // launch() itself requests a save. Inspect the disk BEFORE starting
+            // the WebView, so initialization cannot conceal lost persisted data.
+            val before = vault().read() ?: error("Metadata book is missing before reopen")
+            check(before.getString("revision") == previous.getString("revision")) { "Saved metadata revision changed before reopen" }
+            requireFixture(before.getJSONObject("data"), edited = true, "Before WebView startup")
+            NativeDomainAcceptance.requireEqual(expected, before.getJSONObject("data"),
+                "Cold native readback changed the complete saved book")
+            pass("fresh process reads the complete saved metadata book before WebView startup")
+            launch()
+            requireFixture(data(), edited = true, "Reopened WebView")
+            val persisted = vault().read()!!.getJSONObject("data")
+            requireFixture(persisted, edited = true, "After WebView startup SaveACK")
+            NativeDomainAcceptance.requireEqual(expected, persisted, "WebView startup changed the complete saved book")
+            NativeDomainAcceptance.requireSavedEqual(data(), persisted, "Reopened WebView differs from the native saved book")
+            pass("cold WebView preserves full provider and sync values on the same appointments", binding)
+            return
+        }
+
+        check(!receipt.exists()) { "Metadata suite requires a fresh save receipt" }
+        val initial = vault().openSession()
+        check(initial.value == null) { "Metadata fixture requires an empty disposable book; existing data is never replaced" }
+        vault().activate(initial.session)
+        // Seed an already saved book through the real encrypted native store.
+        // Passing it through normalisiere first would hide the original defect.
+        val seeded = vault().save(initial.session, seed.toString(), JSONArray())
+        requireFixture(seeded.getJSONObject("data"), edited = false, "Native fixture seed")
+        requireFixture(vault().read()!!.getJSONObject("data"), edited = false, "Native fixture readback")
+        launch()
+        requireFixture(data(), edited = false, "Initial WebView load")
+        requireFixture(vault().read()!!.getJSONObject("data"), edited = false, "Initial WebView SaveACK")
+        val untouched = unaffected(data())
+        scenario("""
+            (async () => {
+                const T = OrganizerTest;
+                const entry = T.daten().termine.find(item => item.id === ${JSONObject.quote(editId)});
+                if (!entry) throw Error('Missing metadata appointment');
+                await T.wechsel('kalender');
+                T.oeffneTerminBlatt(entry, entry.datum);
+                NativeScenario.set('#tb-titel', ${JSONObject.quote(edit.getString("title"))});
+                document.querySelector('#tb-fertig').click();
+                if (entry.titel !== ${JSONObject.quote(edit.getString("title"))}) throw Error('Metadata editor did not apply the title');
+                return {id: entry.id, title: entry.titel};
+            })()
+        """.trimIndent())
+        saved()
+        val renderer = data()
+        val stored = vault().read()!!.getJSONObject("data")
+        requireFixture(renderer, edited = true, "Edited WebView")
+        requireFixture(stored, edited = true, "Edited native SaveACK")
+        NativeDomainAcceptance.requireEqual(untouched, unaffected(stored), "Metadata edit changed another appointment or collection")
+        NativeDomainAcceptance.requireSavedEqual(renderer, stored, "Metadata editor SaveACK does not match the saved book")
+        capture("calendar-metadata-save")
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        waitFor("normal Back closes the metadata book after its save guard") { observedMainDestroyed }
+        // callActivityOnDestroy marks entry into the callback. This queued
+        // main-thread barrier also waits for the callback to finish.
+        runOnMainSync { check(activity.isDestroyed) { "Metadata activity has not completed normal close" } }
+        val closed = vault().read() ?: error("Metadata book disappeared after normal close")
+        requireFixture(closed.getJSONObject("data"), edited = true, "After normal close")
+        NativeDomainAcceptance.requireEqual(stored, closed.getJSONObject("data"), "Normal close changed the saved metadata book")
+        receipt.writeText(JSONObject().put("binding", binding).put("process", android.os.Process.myPid())
+            .put("saveAck", true).put("normalClose", true).put("revision", closed.getString("revision"))
+            .put("book", closed.getJSONObject("data")).toString())
+        pass("editor SaveACK and normal Back preserve complete provider and sync metadata", binding)
+    }
 
     private fun basics() {
         launch(); pass("real AssetLoader/WebMessage initialization")
