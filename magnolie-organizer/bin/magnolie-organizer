@@ -19461,6 +19461,9 @@ def _tb_zusatzzeilen(zusatz, props, parameter):
             if parameter_pro_index:
                 parameter_pro_index[min(index, len(parameter_pro_index) - 1)][key] = wert
         for index, wert in enumerate(werte):
+            if isinstance(wert, tuple):
+                prop_zeilen.extend(_ics_roundtrip([wert]))
+                continue
             roh = _tb_ical_zeile(name, wert, parameter_pro_index[index])
             prop = _prop_zerlegen(roh) if roh else None
             if prop:
@@ -19471,6 +19474,11 @@ def _tb_zusatzzeilen(zusatz, props, parameter):
         raise RuntimeError(_(
             "The Thunderbird calendar entry contains too many additional lines."))
     return ergebnis
+
+
+def _tb_eigenschaft(props, name):
+    wert = (props.get(name) or [""])[0]
+    return wert[2] if isinstance(wert, tuple) else wert
 
 
 def _tb_recurrence_ical(wert, tzid, ganztag=False):
@@ -19493,15 +19501,28 @@ def _tb_recurrence_ical(wert, tzid, ganztag=False):
     return "RECURRENCE-ID%s:%s" % (parameter, kompakt)
 
 
+def _tb_zeit_ical(name, wert, tzid, ganztag, serienmaster):
+    roh = _tb_recurrence_ical(wert, "" if ganztag else tzid, ganztag)
+    if not serienmaster and roh.startswith("RECURRENCE-ID;TZID="):
+        # A detached or standalone occurrence may be on either side of a DST
+        # fold. Its absolute timestamp is already known; keep that instant.
+        roh = _tb_recurrence_ical(wert, "UTC")
+    return roh.replace("RECURRENCE-ID", name, 1)
+
+
 def _tb_quelle(cal_id, kalender=None, profil=""):
+    namespace = _text_sha256(os.path.realpath(profil))[:20] if profil else ""
+    return _tb_quelle_namespace(cal_id, kalender, namespace)
+
+
+def _tb_quelle_namespace(cal_id, kalender, namespace):
     meta = (kalender or {}).get(cal_id, {})
     name = str(meta.get("name") or cal_id)
-    namespace = _text_sha256(os.path.realpath(profil))[:20] + ":" if profil else ""
-    return "Thunderbird: " + name, "thunderbird:" + namespace + cal_id
+    return "Thunderbird: " + name, "thunderbird:" + (namespace + ":" if namespace else "") + cal_id
 
 
 def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
-                                zusatzdaten, kalender=None, profil=""):
+                                zusatzdaten, kalender=None, namespace=""):
     """Wandelt genau eine cal_events-Zeile um."""
     flags = int(zeile["flags"] or 0) if "flags" in spalten else 0
     ganztag = bool(flags & 8)
@@ -19523,8 +19544,7 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
     props = eigenschaften.get(schluessel, {})
     zusatz = list(zusatzdaten.get(schluessel, []))
     prop_parameter = parameter.get(schluessel, {})
-    prop = lambda name, standard="", props=props: (
-        props.get(name) or [standard])[0]
+    prop = lambda name: _tb_eigenschaft(props, name)
     recurrence_id = zeile["recurrence_id"] if "recurrence_id" in spalten else None
     recurrence_tz = (zeile["recurrence_id_tz"]
                      if "recurrence_id_tz" in spalten else "")
@@ -19534,12 +19554,12 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
     if recurrence_zeile:
         zusatz.append(recurrence_zeile)
     zusatz_zeilen = _tb_zusatzzeilen(zusatz, props, prop_parameter)
-    if zusatz or recurrence_zeile:
+    if zusatz or not ganztag:
         for name, wert, tzid in (("DTSTART", zeile["event_start"], start_tz),
                                  ("DTEND", zeile["event_end"], ende_tz)):
-            roh = _tb_recurrence_ical(wert, tzid, ganztag)
+            roh = _tb_zeit_ical(name, wert, tzid, ganztag, bool(flags & 16) and recurrence_id is None)
             if roh:
-                zusatz_zeilen.append(roh.replace("RECURRENCE-ID", name, 1))
+                zusatz_zeilen.append(roh)
     if "ical_status" in spalten and str(zeile["ical_status"] or "").upper() == "CANCELLED":
         zusatz_zeilen.append("STATUS:CANCELLED")
     wiederholung = None
@@ -19565,8 +19585,7 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
     titel = str(zeile["title"] or _("Untitled appointment"))
     master_schluessel = (cal_id, str(zeile["id"] or ""), None, "")
     master_props = eigenschaften.get(master_schluessel, {}) if recurrence_id is not None else {}
-    master_prop = lambda name, standard="", props=master_props: (
-        props.get(name) or [standard])[0]
+    master_prop = lambda name: _tb_eigenschaft(master_props, name)
     kategorien = _ical_unescape(prop("CATEGORIES") or master_prop("CATEGORIES"))
     typ_feld = jahrestag_typ_id(prop("X-MAGNOLIE-TYPE-ID") or
                                  master_prop("X-MAGNOLIE-TYPE-ID"))
@@ -19579,7 +19598,7 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
         elif "anniversary" in kategorie_werte and re.search(r"(?:anniversary|jahrestag)$", titel_klein):
             jahrestag_markiert, jahrestag_typ = True, "anniversary"
     serien_uid = str(zeile["id"] or "")
-    quellen_name, quellen_id = _tb_quelle(cal_id, kalender, profil)
+    quellen_name, quellen_id = _tb_quelle_namespace(cal_id, kalender, namespace)
     if (recurrence_id is None and not ics_komplex and ganztag and not end_datum and jahrestag_markiert and
             (typ_feld or flags & 16) and
             (not (flags & 16) or (wiederholung and
@@ -19619,12 +19638,13 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
             recurrence_id, recurrence_tz, bool(flags & 512))[0]
                               if recurrence_id is not None else ""),
         "icsRoundtrip": zusatz_zeilen,
+        "icsAnzeigeZeitzone": _zeitzonenname(),
         "icsQuelleName": quellen_name, "icsQuelleId": quellen_id,
         "uid": uid, "geaendert": geaendert}, wiederholend
 
 
 def _tb_normalisierte_aufgabe(zeile, spalten, eigenschaften, parameter,
-                              zusatzdaten, kalender=None, profil=""):
+                              zusatzdaten, kalender=None, namespace=""):
     """Wandelt genau eine cal_todos-Zeile um."""
     faellig = faellig_zeit = start_datum = start_zeit = ""
     flags = int(zeile["flags"] or 0) if "flags" in spalten else 0
@@ -19637,8 +19657,7 @@ def _tb_normalisierte_aufgabe(zeile, spalten, eigenschaften, parameter,
     cal_id = str(zeile["cal_id"] or "") if "cal_id" in spalten else ""
     schluessel = _tb_speicherschluessel(zeile, spalten)
     props = eigenschaften.get(schluessel, {})
-    prop = lambda name, standard="", props=props: (
-        props.get(name) or [standard])[0]
+    prop = lambda name: _tb_eigenschaft(props, name)
     zusatz_zeilen = _tb_zusatzzeilen(
         zusatzdaten.get(schluessel, []), props, parameter.get(schluessel, {}))
     serien_uid = str(zeile["id"] or "")
@@ -19656,9 +19675,9 @@ def _tb_normalisierte_aufgabe(zeile, spalten, eigenschaften, parameter,
     for feld, name in (("todo_entry", "DTSTART"), ("todo_due", "DUE")):
         if feld in spalten and zeile[feld] is not None:
             tzid = str(zeile[feld + "_tz"] or "") if feld + "_tz" in spalten else ""
-            roh = _tb_recurrence_ical(zeile[feld], "" if flags & 8 else tzid, bool(flags & 8))
+            roh = _tb_zeit_ical(name, zeile[feld], tzid, bool(flags & 8), bool(flags & 16) and recurrence_id is None)
             if roh:
-                zusatz_zeilen.append(roh.replace("RECURRENCE-ID", name, 1))
+                zusatz_zeilen.append(roh)
     try:
         roh_prio = int(zeile["priority"] or 0) if "priority" in spalten else 0
     except (TypeError, ValueError):
@@ -19671,7 +19690,7 @@ def _tb_normalisierte_aufgabe(zeile, spalten, eigenschaften, parameter,
     prozent_feld = ("percent_complete" if "percent_complete" in spalten
                     else "todo_complete" if "todo_complete" in spalten else "")
     prozent = int(zeile[prozent_feld] or 0) if prozent_feld else 0
-    quellen_name, quellen_id = _tb_quelle(cal_id, kalender, profil)
+    quellen_name, quellen_id = _tb_quelle_namespace(cal_id, kalender, namespace)
     return {
         "titel": str(zeile["title"] or _("Untitled")),
         "faellig": faellig, "faelligZeit": faellig_zeit, "prio": prio,
@@ -19692,11 +19711,9 @@ def _tb_normalisierte_kalenderdaten(pfad, kalender=None, cache=False):
     Thunderbird speichert die Kernfelder dort einzeln; nur ältere oder
     vereinfachte Ablagen enthalten einen vollständigen icalString.
     """
-    ergebnis = {"termine": [], "jahrestage": [], "aufgaben": [],
-                "wiederholend": 0, "uebersprungen": 0}
     verbindung, aufraeumen = _sqlite_kopie_oeffnen(pfad)
     if verbindung is None:
-        return ergebnis
+        return _tb_kalenderzeilen(lambda _tabelle: (set(), ()), kalender, cache)
     try:
         verbindung.row_factory = sqlite3.Row
         zeiger = verbindung.cursor()
@@ -19704,162 +19721,151 @@ def _tb_normalisierte_kalenderdaten(pfad, kalender=None, cache=False):
             tabellen = {z[0] for z in zeiger.execute(
                 "SELECT name FROM sqlite_master WHERE type='table'")}
         except sqlite3.Error:
-            return ergebnis
+            tabellen = set()
 
-        eigenschaften = {}
-        def erlaubt(zeile, spalten, tombstones=False):
-            cal_id = str(zeile["cal_id"] or "") if "cal_id" in spalten else ""
-            if kalender is not None and cal_id not in kalender:
-                return False
-            if tombstones and "offline_journal" in spalten:
-                try:
-                    return int(zeile["offline_journal"] or 0) != 4
-                except (TypeError, ValueError):
-                    return False
-            return True
-
-        if "cal_properties" in tabellen:
-            try:
-                spalten = {z[1] for z in zeiger.execute(
-                    'PRAGMA table_info("cal_properties")')}
-                if {"item_id", "key", "value"}.issubset(spalten):
-                    for zeile in zeiger.execute(
-                            "SELECT * FROM cal_properties"):
-                        if not erlaubt(zeile, spalten):
-                            continue
-                        wert = zeile["value"]
-                        if isinstance(wert, bytes):
-                            wert = _text_dekodieren(wert)
-                        if isinstance(wert, str):
-                            schluessel = _tb_speicherschluessel(zeile, spalten)
-                            eigenschaften.setdefault(schluessel, {}).setdefault(
-                                str(zeile["key"]).upper(), []).append(wert)
-            except sqlite3.Error:
-                pass
-
-        parameter = {}
-        if "cal_parameters" in tabellen:
-            try:
-                spalten = {z[1] for z in zeiger.execute(
-                    'PRAGMA table_info("cal_parameters")')}
-                if {"item_id", "key1", "key2", "value"}.issubset(spalten):
-                    for zeile in zeiger.execute("SELECT * FROM cal_parameters"):
-                        if not erlaubt(zeile, spalten):
-                            continue
-                        wert = zeile["value"]
-                        if isinstance(wert, bytes):
-                            wert = _text_dekodieren(wert)
-                        if isinstance(wert, str):
-                            schluessel = _tb_speicherschluessel(zeile, spalten)
-                            parameter.setdefault(schluessel, {}).setdefault(
-                                str(zeile["key1"]).upper(), []).append((
-                                    str(zeile["key2"]).upper(), wert))
-            except sqlite3.Error:
-                pass
-
-        zusatzdaten = {}
-        for tabelle in ("cal_recurrence", "cal_alarms", "cal_attendees",
-                        "cal_attachments", "cal_relations"):
+        def lese_tabelle(tabelle, pflichtspalten, ausgeschlossen):
             if tabelle not in tabellen:
-                continue
+                return set(), ()
             try:
                 spalten = {z[1] for z in zeiger.execute(
                     'PRAGMA table_info("%s")' % tabelle)}
-                if {"item_id", "icalString"}.issubset(spalten):
-                    for zeile in zeiger.execute('SELECT * FROM "%s"' % tabelle):
-                        if not erlaubt(zeile, spalten):
-                            continue
-                        wert = zeile["icalString"]
-                        if isinstance(wert, bytes):
-                            wert = _text_dekodieren(wert)
-                        if not isinstance(wert, str):
-                            continue
-                        schluessel = _tb_speicherschluessel(zeile, spalten)
-                        zusatzdaten.setdefault(schluessel, []).append(wert)
+                if not pflichtspalten.issubset(spalten) or ausgeschlossen & spalten:
+                    return set(), ()
+                # The event/task parser needs the entire table for its master
+                # index. An unreadable table must not produce a partial index.
+                if tabelle in ("cal_events", "cal_todos"):
+                    return spalten, list(zeiger.execute('SELECT * FROM "%s"' % tabelle))
             except sqlite3.Error:
-                pass
+                return set(), ()
 
-        if "cal_events" in tabellen:
-            try:
-                spalten = {z[1] for z in zeiger.execute(
-                    'PRAGMA table_info("cal_events")')}
-                benoetigt = {"id", "title", "event_start", "event_end"}
-                if benoetigt.issubset(spalten) and "icalString" not in spalten:
-                    zeilen = [zeile for zeile in zeiger.execute(
-                        "SELECT * FROM cal_events") if erlaubt(zeile, spalten, cache)]
-                    master = {(str(z["cal_id"] or "") if "cal_id" in spalten else "",
-                               str(z["id"] or "")) for z in zeilen
-                              if "recurrence_id" not in spalten or z["recurrence_id"] is None}
-                    for zeile in zeilen:
-                        if cache and "recurrence_id" in spalten and \
-                                zeile["recurrence_id"] is not None and \
-                                ((str(zeile["cal_id"] or "") if "cal_id" in spalten else ""),
-                                 str(zeile["id"] or "")) not in master:
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        try:
-                            umgewandelt = _tb_normalisiertes_ereignis(
-                                zeile, spalten, eigenschaften, parameter,
-                                zusatzdaten, kalender, os.path.dirname(pfad))
-                        except (TypeError, ValueError):
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        if umgewandelt is None:
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        art, eintrag, wiederholend = umgewandelt
-                        ergebnis[art].append(eintrag)
-                        ergebnis["wiederholend"] += wiederholend
-            except sqlite3.Error:
-                pass
+            def zeilen():
+                try:
+                    yield from zeiger.execute('SELECT * FROM "%s"' % tabelle)
+                except sqlite3.Error:
+                    pass
+            return spalten, zeilen()
 
-            serien_ausnahmen = {}
-            for termin in ergebnis["termine"]:
-                serien_uid = str(termin.get("icsSerienUid") or "")
-                original = str(termin.get("icsOriginalDatum") or "")
-                if serien_uid and original:
-                    schluessel = (str(termin.get("icsQuelleId") or ""), serien_uid)
-                    serien_ausnahmen.setdefault(schluessel, []).append(original)
-            for termin in ergebnis["termine"]:
-                serien_uid = str(termin.get("icsSerienUid") or "")
-                if serien_uid and termin.get("uid") == serien_uid:
-                    vorhanden = list(termin.get("icsAusnahmen") or [])
-                    schluessel = (str(termin.get("icsQuelleId") or ""), serien_uid)
-                    termin["icsAusnahmen"] = list(dict.fromkeys(
-                        vorhanden + serien_ausnahmen.get(schluessel, [])))
-
-        if "cal_todos" in tabellen:
-            try:
-                spalten = {z[1] for z in zeiger.execute(
-                    'PRAGMA table_info("cal_todos")')}
-                if {"id", "title"}.issubset(spalten) and "icalString" not in spalten:
-                    zeilen = [zeile for zeile in zeiger.execute(
-                        "SELECT * FROM cal_todos") if erlaubt(zeile, spalten, cache)]
-                    master = {(str(z["cal_id"] or "") if "cal_id" in spalten else "",
-                               str(z["id"] or "")) for z in zeilen
-                              if "recurrence_id" not in spalten or z["recurrence_id"] is None}
-                    for zeile in zeilen:
-                        if cache and "recurrence_id" in spalten and \
-                                zeile["recurrence_id"] is not None and \
-                                ((str(zeile["cal_id"] or "") if "cal_id" in spalten else ""),
-                                 str(zeile["id"] or "")) not in master:
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        try:
-                            aufgabe = _tb_normalisierte_aufgabe(
-                                zeile, spalten, eigenschaften, parameter,
-                                zusatzdaten, kalender, os.path.dirname(pfad))
-                        except (TypeError, ValueError):
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        ergebnis["aufgaben"].append(aufgabe)
-            except sqlite3.Error:
-                pass
+        profil = os.path.dirname(pfad)
+        namespace = _text_sha256(os.path.realpath(profil))[:20] if profil else ""
+        return _tb_kalenderzeilen(lese_tabelle, kalender, cache, namespace)
     finally:
         try:
             verbindung.close()
         finally:
             aufraeumen()
+
+
+def _tb_kalenderzeilen(lese_tabelle, kalender=None, cache=False, namespace=""):
+    """Gemeinsame Umwandlung von Tabellenzeilen ohne Datenbank- oder Profilzugriff."""
+    ergebnis = {"termine": [], "jahrestage": [], "aufgaben": [],
+                "wiederholend": 0, "uebersprungen": 0}
+
+    def erlaubt(zeile, spalten, tombstones=False):
+        cal_id = str(zeile["cal_id"] or "") if "cal_id" in spalten else ""
+        if kalender is not None and cal_id not in kalender:
+            return False
+        if tombstones and "offline_journal" in spalten:
+            try:
+                return int(zeile["offline_journal"] or 0) != 4
+            except (TypeError, ValueError):
+                return False
+        return True
+
+    eigenschaften = {}
+    spalten, zeilen = lese_tabelle("cal_properties", {"item_id", "key", "value"}, set())
+    for zeile in zeilen:
+        if not erlaubt(zeile, spalten):
+            continue
+        schluessel = _tb_speicherschluessel(zeile, spalten)
+        name = str(zeile["key"]).upper()
+        listenroh = zeile["icalStringList"] if "icalStringList" in spalten else None
+        if listenroh:
+            werte = json.loads(listenroh)
+            if not isinstance(werte, list) or not all(isinstance(wert, str) for wert in werte):
+                raise ValueError("Invalid Thunderbird calendar property list.")
+            for roh in werte:
+                zeileninhalt = _entfalte_zeilen(roh)
+                prop = _prop_zerlegen(zeileninhalt[0]) if len(zeileninhalt) == 1 else None
+                if not prop or prop[0] != name or name in {"BEGIN", "END"}:
+                    raise ValueError("Invalid Thunderbird calendar property list.")
+                eigenschaften.setdefault(schluessel, {}).setdefault(name, []).append(prop)
+            continue
+        wert = zeile["value"]
+        if isinstance(wert, bytes):
+            wert = _text_dekodieren(wert)
+        if isinstance(wert, str):
+            eigenschaften.setdefault(schluessel, {}).setdefault(name, []).append(wert)
+
+    parameter = {}
+    spalten, zeilen = lese_tabelle("cal_parameters", {"item_id", "key1", "key2", "value"}, set())
+    for zeile in zeilen:
+        if not erlaubt(zeile, spalten):
+            continue
+        wert = zeile["value"]
+        if isinstance(wert, bytes):
+            wert = _text_dekodieren(wert)
+        if isinstance(wert, str):
+            schluessel = _tb_speicherschluessel(zeile, spalten)
+            parameter.setdefault(schluessel, {}).setdefault(
+                str(zeile["key1"]).upper(), []).append((str(zeile["key2"]).upper(), wert))
+
+    zusatzdaten = {}
+    for tabelle in ("cal_recurrence", "cal_alarms", "cal_attendees",
+                    "cal_attachments", "cal_relations"):
+        spalten, zeilen = lese_tabelle(tabelle, {"item_id", "icalString"}, set())
+        for zeile in zeilen:
+            if not erlaubt(zeile, spalten):
+                continue
+            wert = zeile["icalString"]
+            if isinstance(wert, bytes):
+                wert = _text_dekodieren(wert)
+            if isinstance(wert, str):
+                schluessel = _tb_speicherschluessel(zeile, spalten)
+                zusatzdaten.setdefault(schluessel, []).append(wert)
+
+    for tabelle, pflichtspalten in (("cal_events", {"id", "title", "event_start", "event_end"}),
+                                   ("cal_todos", {"id", "title"})):
+        spalten, zeilen = lese_tabelle(tabelle, pflichtspalten, {"icalString"})
+        zeilen = [zeile for zeile in zeilen if erlaubt(zeile, spalten, cache)]
+        identitaet = lambda z: (str(z["cal_id"] or "") if "cal_id" in spalten else "", str(z["id"] or ""))
+        master = {identitaet(z) for z in zeilen
+                  if "recurrence_id" not in spalten or z["recurrence_id"] is None}
+        for zeile in zeilen:
+            if (cache and "recurrence_id" in spalten and zeile["recurrence_id"] is not None
+                    and identitaet(zeile) not in master):
+                ergebnis["uebersprungen"] += 1
+                continue
+            try:
+                if tabelle == "cal_todos":
+                    aufgabe = _tb_normalisierte_aufgabe(
+                        zeile, spalten, eigenschaften, parameter, zusatzdaten, kalender, namespace)
+                    ergebnis["aufgaben"].append(aufgabe)
+                    continue
+                umgewandelt = _tb_normalisiertes_ereignis(
+                    zeile, spalten, eigenschaften, parameter, zusatzdaten, kalender, namespace)
+            except (TypeError, ValueError):
+                ergebnis["uebersprungen"] += 1
+                continue
+            if umgewandelt is None:
+                ergebnis["uebersprungen"] += 1
+                continue
+            art, eintrag, _wiederholend = umgewandelt
+            ergebnis[art].append(eintrag)
+
+    serien_ausnahmen = {}
+    for termin in ergebnis["termine"]:
+        serien_uid = str(termin.get("icsSerienUid") or "")
+        original = str(termin.get("icsOriginalDatum") or "")
+        if serien_uid and original:
+            schluessel = (str(termin.get("icsQuelleId") or ""), serien_uid)
+            serien_ausnahmen.setdefault(schluessel, []).append(original)
+    for termin in ergebnis["termine"]:
+        serien_uid = str(termin.get("icsSerienUid") or "")
+        if serien_uid and termin.get("uid") == serien_uid:
+            vorhanden = list(termin.get("icsAusnahmen") or [])
+            schluessel = (str(termin.get("icsQuelleId") or ""), serien_uid)
+            termin["icsAusnahmen"] = list(dict.fromkeys(
+                vorhanden + serien_ausnahmen.get(schluessel, [])))
     ergebnis["termine"] = _ics_serien_abstimmen(ergebnis["termine"])
     ergebnis["aufgaben"] = _ics_serien_abstimmen(ergebnis["aufgaben"])
     ergebnis["wiederholend"] = sum(bool(termin.get("icsKomplex")) and

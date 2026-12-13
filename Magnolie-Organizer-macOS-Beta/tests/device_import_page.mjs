@@ -172,12 +172,18 @@ const locales = ["en", "de", "fr", "es", "it", "nl", "pt", "ru", "cs", "pl", "hs
 const copyActions = actions.slice(2).map(([id, request]) => [id.replace("-device-", "-import-"), request]);
 const fileActions = [
   ["Calendar file (.ics/.vcs/.lcs) …", "ics"],
+  ["Calendar", "thunderbird_calendar"],
   ["Lotus Organizer (.or6 / .csv) …", "lotus"],
   ["Claws Mail XML (.xml) …", "claws"],
   ["vCard (.vcf), including iPhone/iCloud export …", "vcf"],
   ["LDIF address book (.ldif) …", "ldif"],
-  ["Thunderbird (.sqlite) …", "thunderbird_contacts"],
+  ["Address book", "thunderbird_contacts"],
 ];
+const fileLabel = ([label, art], tr) => {
+  if (art === "thunderbird_calendar") return `Thunderbird – ${tr(label)} (local.sqlite) …`;
+  if (art === "thunderbird_contacts") return `Thunderbird – ${tr(label)} (.sqlite) …`;
+  return art === "lotus" ? label : tr(label);
+};
 for (const locale of locales) {
   const b = await context(locale);
   try {
@@ -187,10 +193,10 @@ for (const locale of locales) {
     const page = b.page("import");
     const tr = b.w.MagnolieI18n.gettext;
     equal(b.w.MagnolieI18n.locale(), locale, "Correct catalog is active");
-    const fileButtons = [...page.querySelectorAll("button")].slice(1, 8).map(button => button.textContent);
+    const fileButtons = [...page.querySelectorAll("button")].slice(1, 9).map(button => button.textContent);
     equal(fileButtons.filter(label => label !== tr("School holiday calendar file (.ics/.vcs/.lcs) …")),
-      fileActions.map(([label, art]) => ["lotus", "thunderbird_contacts"].includes(art) ? label : tr(label)),
-      "The existing file actions and the selected Thunderbird book remain reachable");
+      fileActions.map(action => fileLabel(action, tr)),
+      "The existing file actions and both selected Thunderbird sources remain reachable");
     ok(fileButtons.includes(tr("School holiday calendar file (.ics/.vcs/.lcs) …")),
       "The separate school holiday import stays available");
     equal([...page.querySelectorAll("[id^='macos-import-'][data-macos-device-import]")].map(button => button.id),
@@ -249,9 +255,11 @@ for (const [id, request] of copyActions) {
   } finally { b.close(); }
 }
 
-for (const [label, art] of fileActions) {
+for (const action of fileActions) {
   const b = await context();
   try {
+    const [, art] = action;
+    const label = fileLabel(action, b.w.MagnolieI18n.gettext);
     const page = b.page("import");
     const button = [...page.querySelectorAll("button")].find(item => item.textContent === label);
     ok(button, "The classic file picker is accessible: " + art);

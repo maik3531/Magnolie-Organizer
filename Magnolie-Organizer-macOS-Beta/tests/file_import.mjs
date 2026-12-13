@@ -129,6 +129,64 @@ try {
     'grace.or6@example.test', 'Confirmed save contains the original accepted OR6 address');
 } finally { b.close(); }
 
+{
+  const b = await environment();
+  try {
+    const source = fixture.thunderbirdCalendarResponse;
+    const calendar = { ...source.result, art: source.format, datei: source.name };
+    const cancelToken = await b.prepare(source.format);
+    b.w.App.macOSBetaCancelFileImport(cancelToken);
+    await assert.rejects(b.w.App.macOSBetaCommitFileImport(calendar, cancelToken), /Conflict/); checks++;
+    equal(b.t.daten().termine.length, 0, 'Cancelling the Thunderbird picker leaves no dates');
+
+    const token = await b.prepare(source.format);
+    let outcome, error;
+    b.w.App.macOSBetaCommitFileImport(calendar, token).then(value => { outcome = value; }, value => { error = value; });
+    await b.until(() => b.messages.some(m => m.cmd === 'speichern' && JSON.parse(m.text).termine?.length === 2) || error, { saves: false });
+    assert.ifError(error); checks++;
+    equal(outcome, undefined, 'Thunderbird import waits for durable save');
+    await b.until(() => outcome || error);
+    assert.ifError(error); checks++;
+    equal(outcome, { ok: true, changed: true, saveConfirmed: true }, 'Two distinct appointments and one task are saved');
+
+    const saved = JSON.parse(b.messages.filter(m => m.cmd === 'speichern').at(-1).text);
+    b.w.MacBeta.receive('init', { daten: saved, neu: false, regional: { language: 'en', timeZone: 'Europe/Berlin' } });
+    await b.pump();
+    const appointments = b.t.daten().termine;
+    equal(appointments.map(t => [t.uid, t.icsQuelleId]).sort(), [
+      ['same-uid', 'thunderbird:aaaaaaaaaaaaaaaaaaaa:local-a'],
+      ['same-uid', 'thunderbird:aaaaaaaaaaaaaaaaaaaa:local-b'],
+    ], 'Sources with equal native UIDs survive readback');
+    const timed = appointments.find(t => t.titel === 'Second 02:30');
+    assert.ok(timed.icsRoundtrip.includes('DTSTART:20261025T013000Z')); checks++;
+    equal(timed.alarme.map(alarm => [alarm.offsetMinuten, alarm.related, alarm.quelle]),
+      [[15, 'START', 'ics']], 'The deliberate Thunderbird alarm survives reload');
+    equal(b.t.daten().aufgaben.map(t => [t.icsImportUid, t.faellig]), [['task-without-date', '']], 'An undated task remains undated');
+
+    const again = await b.prepare(source.format);
+    equal(await b.w.App.macOSBetaCommitFileImport(calendar, again),
+      { ok: true, changed: false, saveConfirmed: false }, 'Reimport publishes no duplicate rows');
+
+    const lateToken = await b.prepare(source.format);
+    const many = Array.from({ length: 1001 }, (_, index) => ({ ...calendar.termine[0], uid: 'new-' + index }));
+    let timerIndex = b.timers.length;
+    const late = b.w.App.macOSBetaCommitFileImport({ ...calendar, termine: many }, lateToken);
+    let settled = false;
+    const refused = assert.rejects(late, /Conflict/).finally(() => { settled = true; });
+    b.t.daten().futureRoot.duringNormalization = true;
+    for (let batch = 0; batch < 3; batch++) {
+      const timer = b.timers[timerIndex++];
+      equal(timer?.delay, 0, 'Calendar normalization yields between batches');
+      timer.fn();
+      await tick();
+    }
+    await b.until(() => settled);
+    await refused; checks++;
+    equal(b.t.daten().termine.length, 2, 'A change during batched import prevents the source merge');
+    equal(b.t.daten().futureRoot.duringNormalization, true, 'The late change is retained');
+  } finally { b.close(); }
+}
+
 for (const mode of ['save-rejected', 'renderer-threw']) {
   const b = await environment();
   try {

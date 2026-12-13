@@ -420,12 +420,13 @@ def project(snapshot, target):
       archivImport,
       knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
       knopf(_("School holiday calendar file (.ics/.vcs/.lcs) …"), "", starteSchulferienImport),
+      knopf("Thunderbird – " + _("Calendar") + " (local.sqlite) …", "", () => starteImport("thunderbird_calendar")),
       knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
     if (registerAktiv("adressen")) impReihe.append(
       knopf(_("Claws Mail XML (.xml) …"), "", () => starteImport("claws")),
       knopf(_("vCard (.vcf), including iPhone/iCloud export …"), "", () => starteImport("vcf")),
       knopf(_("LDIF address book (.ldif) …"), "", () => starteImport("ldif")),
-      knopf("Thunderbird (.sqlite) …", "", () => starteImport("thunderbird_contacts")));
+      knopf("Thunderbird – " + _("Address book") + " (.sqlite) …", "", () => starteImport("thunderbird_contacts")));
     imp.append(impReihe);
     wurzel.append(imp, macOSBetaLocalCopySection("macos-import"));
   }''')

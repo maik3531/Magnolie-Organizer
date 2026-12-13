@@ -67,11 +67,14 @@ def main():
         properties = [[thunderbird["card"], name, value] for name, value in thunderbird["properties"]]
         contacts["thunderbird_contacts"] = parse_file("abook.sqlite", "thunderbird_contacts",
             json.dumps({"book": "a" * 20, "properties": properties}, ensure_ascii=False).encode())
+        local_calendar = project_ui.REPO / "contracts/thunderbird-local-calendar-fixture.json"
+        thunderbird_calendar = parse_file("local.sqlite", "thunderbird_calendar", local_calendar.read_bytes())
         school_source = golden / "openholidays-schulferien-bw-2026.ics"
         school_response = parse_file(school_source.name, "ics", school_source.read_bytes())
         fixture = root / "fixture.json"
         fixture.write_text(json.dumps({"response": response, "expected": contract["expected"],
-                                       "validContactResponse": contact_response, "contacts": contacts,
+                                        "validContactResponse": contact_response, "contacts": contacts,
+                                        "thunderbirdCalendarResponse": thunderbird_calendar,
                                        "schoolCalendarResponse": school_response}, ensure_ascii=False))
         command = [args.js_runtime]
         if Path(args.js_runtime).name == "deno":

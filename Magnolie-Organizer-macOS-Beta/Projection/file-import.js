@@ -6,7 +6,15 @@
     return JSON.stringify(macOSBetaContactFileFormats.includes(format) ? kontaktDateiVergleichsstand(DATEN) : DATEN);
   }
   function macOSBetaFileImportWillApply() {
-    if (macOSBetaFileImport?.committing) macOSBetaFileImport.applyStarted = true;
+    const operation = macOSBetaFileImport;
+    if (!operation?.committing) return;
+    // Large calendars yield during normalization. Recheck at the shared
+    // mutation entry point so a late edit cannot be overwritten by the file.
+    if (operation.format === "thunderbird_calendar" &&
+        (DATEN !== operation.book || macOSBetaCalendarImportBlocked() ||
+          macOSBetaCalendarImportHasDraft() || macOSBetaCalendarImportHasSettingsDraft() ||
+          macOSBetaFileImportRevision(operation.format) !== operation.before)) throw new Error(_("Conflict"));
+    operation.applyStarted = true;
   }
   function macOSBetaFileImportSave() {
     return new Promise((resolve, reject) => {
@@ -30,7 +38,7 @@
         /[\x00-\x1f\x7f]/.test(schoolHolidayToken) || schoolHolidayToken && format !== "ics")
       throw new Error(window.MacBeta.text("Invalid file import request."));
     if (macOSBetaFileImport && macOSBetaFileImport.book !== DATEN) macOSBetaFileImport = null;
-    if (macOSBetaFileImport || !["ics", "lotus", "muell", ...macOSBetaContactFileFormats].includes(format) ||
+    if (macOSBetaFileImport || !["ics", "lotus", "muell", "thunderbird_calendar", ...macOSBetaContactFileFormats].includes(format) ||
         gesperrt || !initialisiert || !antwortErhalten || window.MacBeta.calendarImportBlocked()) {
       macOSBetaReleaseSchoolImport({ schoolHolidayToken });
       throw new Error(window.MacBeta.text("File import is not available right now."));

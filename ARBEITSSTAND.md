@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS: ausgewählte Thunderbird-Kalenderdatei importieren (#785)
+
+Der Kalenderimport liest `local.sqlite` (Schema 23/24) samt WAL aus einer
+privaten Kopie. Er übernimmt Termine, Jahrestage und Aufgaben über die
+vorhandene Zusammenführung und Speicherquittung. Termine verschiedener
+Kalender bleiben trotz gleicher Quell-UID unterscheidbar. Ein Netzcache
+benötigt eine eigene Kalenderfreigabe.
+
+183 projizierte Importprüfungen in 20 Sprachen und 174 Prüfungen des
+projizierten Dateipfads sind grün. Dazu gehören die zweite Zeit im Herbst-
+Zeitzonenwechsel, ganztägige Daten, ein absichtlicher Alarm, SaveACK,
+duplikatfreier Wiederimport und ein während der Verarbeitung erhaltener
+lokaler Edit. Native Prüfung und installierte Abnahme sind separat.
+
 ## macOS: ausgewähltes Thunderbird-Adressbuch übernehmen (#785)
 
 Der Import liest die gewählte SQLite-Datei samt WAL aus einer stabilen,

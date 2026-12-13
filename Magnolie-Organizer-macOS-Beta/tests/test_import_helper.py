@@ -193,6 +193,30 @@ class ImportHelperTests(unittest.TestCase):
         rejected = self.request(json.dumps({**source, "path": str(external)}).encode(), "thunderbird_contacts", "abook.sqlite")
         self.assertFalse(rejected["ok"])
 
+    def test_selected_thunderbird_local_calendar_preserves_fold_and_property_lists(self):
+        data = (REPO / "contracts/thunderbird-local-calendar-fixture.json").read_bytes()
+        result = self.parsed(data, "thunderbird_calendar", "local.sqlite")
+        timed, all_day = result["termine"]
+        self.assertEqual(timed["uid"], all_day["uid"])
+        self.assertNotEqual(timed["icsQuelleId"], all_day["icsQuelleId"])
+        self.assertEqual((timed["datum"], timed["zeit"]), ("2026-10-25", "02:30"))
+        self.assertIn("DTSTART:20261025T013000Z", timed["icsRoundtrip"])
+        self.assertIn("TRIGGER:-PT15M", timed["icsRoundtrip"])
+        self.assertIn("ATTENDEE;CN=Example One:mailto:one@example.test", timed["icsRoundtrip"])
+        self.assertIn("ATTENDEE;ROLE=OPT-PARTICIPANT:mailto:two@example.test", timed["icsRoundtrip"])
+        self.assertEqual(timed["notiz"], "Calendar description")
+        self.assertEqual((all_day["datum"], all_day["zeit"], all_day["endDatum"]), ("2026-10-25", "", ""))
+        task, = result["aufgaben"]
+        self.assertEqual((task["uid"], task["startDatum"], task["faellig"]), ("task-without-date", "", ""))
+
+        self.assertFalse(self.request(data, "thunderbird_calendar", "cache.sqlite")["ok"])
+        source = json.loads(data)
+        source["tables"]["cal_events"]["rows"][0][-1] = 4
+        self.assertFalse(self.request(json.dumps(source).encode(), "thunderbird_calendar", "local.sqlite")["ok"])
+        source = json.loads(data)
+        source["tables"]["cal_properties"]["rows"][1][-1] = '["BEGIN:VALARM"]'
+        self.assertFalse(self.request(json.dumps(source).encode(), "thunderbird_calendar", "local.sqlite")["ok"])
+
     def test_utf16_csv_bom_and_decoded_null_through_isolated_helper(self):
         text = 'ANFANGSDATUMZEIT,BESCHREIBUNG\r\n"27.11.2026 09:30","Prüfung 👩‍💻"\r\n'
         for encoding, bom in (("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff")):

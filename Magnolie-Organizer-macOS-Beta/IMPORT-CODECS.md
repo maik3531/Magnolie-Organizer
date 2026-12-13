@@ -17,6 +17,8 @@ getrennten Host-/UI-Anschluss desselben Issues.
 | `claws` | `claws_xml_lesen` oder `ldif_lesen` | Claws-XML, LDIF und LDI |
 | `ldif` | dieselbe Desktoproute mit internem Format `claws` | LDIF/LDI, einschließlich der bestehenden Claws-Erkennung |
 | `muell` | `muell_import_lesen` | eigene ICS-/CSV-Vorschau; noch kein gespeicherter Müllterminplan |
+| `thunderbird_contacts` | Thunderbird-Eigenschaften → `vcf_lesen` | ausgewähltes SQLite-Adressbuch, Kontakte und eingebettete Fotos |
+| `thunderbird_calendar` | `_tb_kalenderzeilen` | gewählte `local.sqlite` (Schema 23/24), Termine, Jahrestage und Aufgaben |
 
 Die ersten fünf Routen verwenden auch die vorhandene ZIP-Auswahl. Es wird kein
 Archiv ins Dateisystem entpackt. Die Desktopgrenzen bleiben erhalten: höchstens
@@ -40,7 +42,7 @@ zu importieren oder auszuführen. `ImportHelper/closure-policy.json` benennt
 die geprüften Entrypoints, Definitionen, globalen und lokalen Imports sowie
 die wenigen Mac-Kontextadapter. Die aktuelle Auswahl enthält:
 
-- 93 Definitionen aus `magnolie-organizer/bin/magnolie-organizer`;
+- die in der Closure festgehaltenen Definitionen aus `magnolie-organizer/bin/magnolie-organizer`;
 - 20 Definitionen aus `magnolie_recurrence.py`;
 - ausschließlich `normalize` aus `magnolie_phone_region.py`;
 - das unveränderte vollständige `magnolie_or6.py` und das reine
@@ -97,13 +99,14 @@ keinen wählbaren Interpreter und keinen System-Python-Fallback. Der private
 Runtimebau, das signierte Helper-App-Layout aus #802 und seine noch erforderliche Mac-Abnahme sind in
 [IMPORT-RUNTIME.md](IMPORT-RUNTIME.md) beschrieben.
 
-Stdin enthält eine UTF-8-JSON-Kopfzeile, LF und anschließend unveränderte
-Quelldateibytes. Die Kopfzeile hat **genau** diese Felder:
+Stdin enthält eine UTF-8-JSON-Kopfzeile, LF und anschließend die
+Quelldateibytes oder bei Thunderbird die nativ gelesenen, typisierten
+SQLite-Zeilen. Die Kopfzeile hat **genau** diese Felder:
 
 | Feld | Vertrag |
 | --- | --- |
 | `schema` | Integer `1`, kein Boolean |
-| `format` | eines der sechs oben genannten Formate |
+| `format` | eines der oben genannten Formate |
 | `name` | Anzeigename der ausgewählten Datei, kein Pfad; höchstens 1024 UTF-8-Bytes |
 | `language` | aufgelöster Sprachcode mit optionaler Region/Schrift, z.B. `de`, `en-us`, `zh-hant-de`; höchstens 64 Bytes |
 | `timeZone` | konkrete gebündelte IANA-Zone; höchstens 128 Bytes, kein `system` |
@@ -279,6 +282,12 @@ gelten auch für diesen Import. Paket-/Pickerabnahme ist separat.
 Thunderbird-Kalendercaches und Evolution-Speichern ist auf macOS nicht
 angebunden. Unterstützte Dateiexporte bleiben über die jeweiligen
 Importformate nutzbar.
+
+**Thunderbird-Kalender (#785):** Die separate Auswahl erwartet `local.sqlite`.
+Die stabile SQLite-/WAL-Kopie wird wie beim Adressbuch ohne Schreibzugriff auf
+das Original geöffnet. Der Helper erhält nur Zeilen aus den benötigten
+Tabellen und denselben Importvertrag für Termine, Jahrestage und Aufgaben.
+`cache.sqlite` und Daten mit Offline-Änderungsmarkern sind hier ausgeschlossen.
 
 **Systemkonto-Synchronisation:** Apple-Kontakte, -Kalender und -Erinnerungen
 benötigen einen eigenen, dauerhaft autorisierten Abgleich mit Konflikt- und

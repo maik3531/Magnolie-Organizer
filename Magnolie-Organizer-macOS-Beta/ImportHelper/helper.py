@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """One bounded header+binary request -> one bounded result; protocol #785 v1."""
+import base64
 import hashlib
 import io
 import json
@@ -13,7 +14,7 @@ MAX_HEADER_BYTES = 8192
 MAX_INPUT_BYTES = 32 * 1024 * 1024
 MAX_OUTPUT_BYTES = 96 * 1024 * 1024
 MAX_MANIFEST_BYTES = 512 * 1024
-FORMATS = frozenset({"ics", "lotus", "vcf", "claws", "ldif", "muell", "thunderbird_contacts"})
+FORMATS = frozenset({"ics", "lotus", "vcf", "claws", "ldif", "muell", "thunderbird_contacts", "thunderbird_calendar"})
 ARCHIVE_FORMAT = "archive_payload"  # Native-only validation; not a classic merge import.
 EXACT_BOOK_FORMAT = "archive_exact_book"  # Separate NativeBookJson hash domain.
 HEADER_FIELDS = frozenset({"schema", "format", "name", "language", "timeZone", "homeCountry", "byteLength", "sha256"})
@@ -67,6 +68,54 @@ def thunderbird_contacts(data, desktop_imports):
     result["geburtstage"] = []
     result["kontaktQuelle"] = "thunderbird"
     return result
+
+
+def thunderbird_calendar(data, desktop_imports):
+    source = read_json(data)
+    invalid = "The selected file is not a readable Thunderbird local calendar."
+    supported_tables = {"cal_events", "cal_todos", "cal_properties", "cal_parameters",
+                        "cal_recurrence", "cal_alarms", "cal_attendees", "cal_attachments", "cal_relations"}
+    if (not isinstance(source, dict) or set(source) != {"namespace", "version", "tables"}
+            or type(source["version"]) is not int or source["version"] not in (23, 24)
+            or not isinstance(source["namespace"], str) or not re.fullmatch(r"[a-f0-9]{20}", source["namespace"])
+            or not isinstance(source["tables"], dict)
+            or not {"cal_events", "cal_todos"} <= set(source["tables"]) <= supported_tables):
+        raise ValueError(invalid)
+
+    def decode_cell(value):
+        if value is None or type(value) in (str, int, float):
+            return value
+        if isinstance(value, dict) and set(value) == {"blob"} and isinstance(value["blob"], str):
+            return base64.b64decode(value["blob"], validate=True)
+        raise ValueError(invalid)
+
+    def read_table(name, required, excluded):
+        if name not in source["tables"]:
+            return set(), ()
+        table = source["tables"][name]
+        if not isinstance(table, dict) or set(table) != {"columns", "rows"}:
+            raise ValueError(invalid)
+        columns, rows = table["columns"], table["rows"]
+        if (not isinstance(columns, list) or not all(isinstance(col, str) for col in columns)
+                or not required.issubset(columns) or excluded.intersection(columns)
+                or len(set(columns)) != len(columns) or not isinstance(rows, list)):
+            raise ValueError(invalid)
+
+        def decoded_rows():
+            for row in rows:
+                if not isinstance(row, list) or len(row) != len(columns):
+                    raise ValueError(invalid)
+                item = dict(zip(columns, map(decode_cell, row)))
+                if name in {"cal_events", "cal_todos"}:
+                    if not all(isinstance(item.get(key), str) and item[key] for key in ("cal_id", "id")):
+                        raise ValueError(invalid)
+                    if item.get("offline_journal") not in (None, 0):
+                        raise ValueError("Select Thunderbird's local.sqlite calendar file.")
+                yield item
+
+        return set(columns), decoded_rows()
+
+    return desktop_imports._tb_kalenderzeilen(read_table, namespace=source["namespace"])
 
 
 def bundle_file(bundle, name):
@@ -242,6 +291,10 @@ def main():
             art = "claws" if header["format"] == "ldif" else header["format"]
             if art == "thunderbird_contacts":
                 result = thunderbird_contacts(data, desktop_imports)
+            elif art == "thunderbird_calendar" and header["name"] == "local.sqlite":
+                result = thunderbird_calendar(data, desktop_imports)
+            elif art == "thunderbird_calendar":
+                raise ValueError("Select Thunderbird's local.sqlite calendar file.")
             elif art == "muell":
                 result = desktop_imports.muell_import_lesen(data, header["name"])
             else:
