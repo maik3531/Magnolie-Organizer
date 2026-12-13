@@ -2490,13 +2490,17 @@ function knopfMit(text, wurzel) {
   assert.deepStrictEqual(Array.from(enSD.querySelector("#schrift-groesse").options,
     (option) => option.value), ["normal", "medium", "large"],
   "interne Schriftgrößen wurden übersetzt");
-  assert.ok(enSD.querySelector("#schrift-probe").textContent.includes(
-    "Preview of your entries") && enSD.querySelector("#schrift-probe").innerHTML
-      .includes("<b>bold</b>") && enSD.querySelector("#einstellungen-inhalt")
-      .textContent.includes("sudo apt install hunspell-en-us") &&
-      enST.rechtschreibSprache() === "en" &&
-      enST.rechtschreibPaket() === "hunspell-en-us",
-  "englische Vorschau oder passender Wörterbuchbefehl fehlt");
+  const enSchriftProbe = enSD.querySelector("#schrift-probe");
+  assert.ok(enSchriftProbe.textContent.includes("Preview of your entries"),
+    "englische Schriftvorschau fehlt");
+  assert.strictEqual(enSchriftProbe.querySelector("b").textContent, "bold",
+    "englische Schriftvorschau zeigt Fettdruck nicht");
+  assert.ok(enSD.querySelector("#schrift-pruefung").closest("label").textContent.includes("Check spelling"),
+    "englischer Schalter für die Rechtschreibprüfung fehlt");
+  assert.doesNotMatch(enSD.querySelector("#einstellungen-inhalt").textContent, /\bsudo\s+apt(?:-get)?\s+install\b/,
+    "die allgemeine Typografieseite darf keinen pauschalen APT-Befehl zeigen");
+  assert.strictEqual(enST.rechtschreibSprache(), "en", "englische Wörterbuchsprache fehlt");
+  assert.strictEqual(enST.rechtschreibPaket(), "hunspell-en-us", "englisches Wörterbuchpaket fehlt");
   enSD.querySelector("#schrift-art").value = "handwriting";
   enSD.querySelector("#schrift-art").dispatchEvent(new enSW.Event("change", { bubbles: true }));
   enSD.querySelector("#schrift-farbe").value = "blue";
@@ -5324,13 +5328,22 @@ function knopfMit(text, wurzel) {
   /* Seite „Übernehmen“ */
   $$(".einst-reiter-knopf").find((b) => b.textContent === "Übernehmen").click();
   let reihen = $$("#einstellungen-inhalt .knopfreihe");
-  assert.strictEqual(reihen[0].querySelectorAll("button").length, 9,
-    "explizite Importquellen einschließlich Gesamtarchiv fehlen");
-  assert.ok(reihen[0].textContent.includes("Evolution") &&
-    reihen[0].textContent.includes("Thunderbird"), "lokale Kontaktquellen sind nicht getrennt");
-  assert.ok(reihen[0].textContent.includes("Claws-Mail-XML") &&
-    reihen[0].textContent.includes("iPhone-/iCloud-Export") && reihen[0].textContent.includes("LDIF"),
-  "Kontaktdateiformate sind nicht explizit bezeichnet");
+  assert.ok(reihen[0].querySelector("button#gesamtarchiv-import"), "Importaktion für das Gesamtarchiv fehlt");
+  const importBeschriftungen = Array.from(reihen[0].querySelectorAll("button"), (knopf) => knopf.textContent);
+  for (const beschriftung of [
+    "Kalenderdatei (.ics/.vcs/.lcs) …",
+    "Kalenderdatei mit Schulferien (.ics/.vcs/.lcs) …",
+    "Lotus Organizer (.or6 / .csv) …",
+    "Evolution",
+    "Thunderbird",
+    "Claws-Mail-XML (.xml) …",
+    "vCard (.vcf), einschließlich iPhone-/iCloud-Export …",
+    "LDIF-Adressbuch (.ldif) …",
+    "Magnolie Notes / Android: auf ausstehenden Import prüfen",
+  ]) {
+    assert.strictEqual(importBeschriftungen.filter((text) => text === beschriftung).length, 1,
+      `Importaktion fehlt oder ist doppelt vorhanden: ${beschriftung}`);
+  }
 
   /* Seite „Weitergeben“ */
   $$(".einst-reiter-knopf").find((b) => b.textContent === "Weitergeben").click();
