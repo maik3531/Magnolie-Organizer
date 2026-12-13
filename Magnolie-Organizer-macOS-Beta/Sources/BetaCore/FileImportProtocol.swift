@@ -8,7 +8,9 @@ public enum FileImportProtocol {
     public static let maximumInputBytes = 32 * 1024 * 1024
     public static let maximumHeaderBytes = 8192
     public static let maximumOutputBytes = 96 * 1024 * 1024
-    public static let formats: Set<String> = ["ics", "lotus", "vcf", "claws", "ldif", "muell", "thunderbird_contacts"]
+    public static let formats: Set<String> = [
+        "ics", "lotus", "vcf", "claws", "ldif", "muell", "thunderbird_contacts", "thunderbird_calendar",
+    ]
 
     public struct Input {
         public let bytes: Data, header: Data
