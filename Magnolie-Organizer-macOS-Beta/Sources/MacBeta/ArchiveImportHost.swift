@@ -2,7 +2,7 @@
 import AppKit
 import BetaCore
 
-/// Native-only selection and verification. No bridge result, book write or restore.
+/// The user selects, unlocks and confirms a checked archive before restore admission closes.
 @MainActor final class ArchiveImportHost {
     private(set) var active = false
 
@@ -41,7 +41,8 @@ import BetaCore
         let password: String?
         if selection.encrypted {
             let prompt = NSAlert()
-            prompt.messageText = translate("Unlock complete archive")
+            prompt.messageText = translate("Backup password")
+            prompt.informativeText = translate("The archive is encrypted. Enter the password to check it completely before importing it.")
             let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
             field.setAccessibilityLabel(translate("Password")); prompt.accessoryView = field
             prompt.addButton(withTitle: translate("Import")); prompt.addButton(withTitle: translate("Cancel"))
@@ -61,7 +62,22 @@ import BetaCore
             }
         }
         try requireCurrent()
+        let confirmation = NSAlert()
+        confirmation.alertStyle = .warning
+        confirmation.messageText = translate("Replace completely")
+        confirmation.informativeText = translate("The current data will be backed up first and then completely replaced with this file:\n%(path)s")
+            .replacingOccurrences(of: "%(path)s", with: selection.name)
+        confirmation.addButton(withTitle: translate("Cancel"))
+        confirmation.addButton(withTitle: translate("Restore completely"))
+        guard confirmation.runModal() == .alertSecondButtonReturn else { return nil }
+        try requireCurrent()
         return checked
+    }
+
+    nonisolated static func readSelected(_ url: URL) throws -> Data {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try FileImportProcess.readSelected(url)
     }
 }
 #endif

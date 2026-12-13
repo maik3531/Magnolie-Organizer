@@ -11,6 +11,93 @@ final class NativeBookRestoreTests: XCTestCase {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
         addTeardownBlock { try? FileManager.default.removeItem(at: url) }; return url
     }
+
+    private func checkedArchive(_ book: [String: Any], at source: URL, exact: Bool) throws -> ArchiveImportSelection.Checked {
+        let archiveHash = String(repeating: "a", count: 64)
+        var archive: [String: Any] = ["magnolie": "magnolie-gesamtarchiv", "fassung": 1, "datenschema": 3,
+                                      "daten": book, "sha256": archiveHash]
+        if exact { archive["exactBook"] = true; archive["plattform"] = "windows" }
+        try Data(Document.encode(archive).utf8).write(to: source)
+        let read: (URL) throws -> Data = { try Data(contentsOf: $0) }
+        let selection = try ArchiveImportSelection(url: source, read: read)
+        return try selection.check(password: nil, language: "de", timeZone: "Europe/Berlin", homeCountry: "DE", read: read) { input in
+            // Fixture for the native parser boundary, not a second archive hash implementation.
+            XCTAssertEqual(input.kind, exact ? .exactBook : .ordinary)
+            return ArchiveImportProtocol.Receipt(sourceSHA256: input.sourceSHA256, parserManifestSHA256: archiveHash,
+                                               archiveSHA256: archiveHash, version: 1, dataSchema: 3, kind: input.kind)
+        }
+    }
+
+    func testArchiveRequestNeverSuppliesNativeAuthority() throws {
+        XCTAssertEqual(try Request(#"{"cmd":"macos_gesamtarchiv_importieren"}"#).command, .macos_gesamtarchiv_importieren)
+        for field in ["pfad", "kennwort", "confirmed", "receipt", "data"] {
+            let request = try Document.encode(["cmd": "macos_gesamtarchiv_importieren", field: "foreign"])
+            XCTAssertThrowsError(try Request(request), field)
+        }
+    }
+
+    func testArchiveRestoreUsesLocalSettingsAndEncryptionAndRetainsRecovery() throws {
+        for exact in [false, true] {
+            let directory = try temporary(), profile = directory.appendingPathComponent("profile")
+            let store = try AtomicStore(directory: profile); XCTAssertNil(try store.load())
+            var local = base
+            local["einstellungen"] = ["allgemein": ["tray": false], "sync": ["localSetting": true]]
+            let old = try Document.encode(local)
+            let encryption = exact ? try Encryption.create(password: "local-book-password") : nil
+            let saved = try encryption?.encrypt(old) ?? old
+            try store.commit(saved)
+            var incoming = base
+            incoming["futureRoot"] = ["imported": 42]
+            incoming["einstellungen"] = ["allgemein": ["tray": true, "sicherungsordner": "/foreign"], "sync": ["foreignSetting": true]]
+            let source = directory.appendingPathComponent("backup.magnolie")
+            let checked = try checkedArchive(incoming, at: source, exact: exact)
+            let read: (URL) throws -> Data = { try Data(contentsOf: $0) }
+            let prepared = try NativeBookRestore.prepareArchive(store: store, transition: transition, checked: checked, loadedPlain: old,
+                currentEncryption: encryption, authenticatedOrigin: nil, read: read)
+            XCTAssertThrowsError(try NativeBookRestore.commit(prepared, store: store))
+            XCTAssertFalse(prepared.publicationAttempted)
+            let receipt: [String: Any] = ["operationID": prepared.operationID, "snapshot": prepared.plain]
+            let expected = try NativeBookRestore.validatedExpectation(receipt, for: prepared)
+            let committed = try NativeBookRestore.commit(prepared, store: store)
+            _ = try NativeBookRestore.verifyApplied(receipt, expectedSnapshot: expected, committed: committed)
+            XCTAssertEqual(committed.evidence.epoch, prepared.epoch)
+            XCTAssertEqual(committed.evidence.encrypted, exact)
+            XCTAssertEqual((committed.evidence.book["futureRoot"] as? [String: Int])?["imported"], 42)
+            let settings = try XCTUnwrap(committed.evidence.book["einstellungen"] as? [String: Any])
+            let general = try XCTUnwrap(settings["allgemein"] as? [String: Any])
+            XCTAssertEqual(general["tray"] as? Bool, false)
+            XCTAssertNil(general["sicherungsordner"])
+            let sync = try XCTUnwrap(settings["sync"] as? [String: Any])
+            XCTAssertEqual(sync["localSetting"] as? Bool, true)
+            XCTAssertNil(sync["foreignSetting"])
+            let recovery = profile.appendingPathComponent("Recovery-macOS-Beta")
+            let recoveryFiles = try FileManager.default.contentsOfDirectory(at: recovery, includingPropertiesForKeys: nil)
+            XCTAssertEqual(recoveryFiles.count, 1)
+            XCTAssertEqual(try Data(contentsOf: XCTUnwrap(recoveryFiles.first)), Data(saved.utf8))
+            XCTAssertEqual(FileImportProtocol.digest(try read(source)), checked.originalSHA256)
+        }
+    }
+
+    func testArchiveRestoreRejectsStaleBookAndChangedArchiveBeforePublication() throws {
+        let directory = try temporary(), profile = directory.appendingPathComponent("profile")
+        let store = try AtomicStore(directory: profile); XCTAssertNil(try store.load())
+        let old = try Document.encode(base)
+        try store.commit(old)
+        let source = directory.appendingPathComponent("backup.magnolie")
+        let checked = try checkedArchive(base, at: source, exact: false)
+        let read: (URL) throws -> Data = { try Data(contentsOf: $0) }
+        XCTAssertThrowsError(try NativeBookRestore.prepareArchive(store: store, transition: transition, checked: checked, loadedPlain: old + " ",
+            currentEncryption: nil, authenticatedOrigin: nil, read: read))
+        let prepared = try NativeBookRestore.prepareArchive(store: store, transition: transition, checked: checked, loadedPlain: old,
+            currentEncryption: nil, authenticatedOrigin: nil, read: read)
+        _ = try NativeBookRestore.validatedExpectation(["operationID": prepared.operationID, "snapshot": prepared.plain], for: prepared)
+        try (read(source) + Data(" ".utf8)).write(to: source)
+        XCTAssertThrowsError(try NativeBookRestore.commit(prepared, store: store))
+        XCTAssertFalse(prepared.publicationAttempted)
+        XCTAssertEqual(try store.restoreSnapshotBytes(), Data(old.utf8))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: profile.appendingPathComponent("Recovery-macOS-Beta").path))
+    }
+
     func testAbsentAndSavedRestorePublishNewEpochAndRetainRecoverySource() throws {
         for saved in [false, true] {
             let directory = try temporary(), profile = directory.appendingPathComponent("profile")

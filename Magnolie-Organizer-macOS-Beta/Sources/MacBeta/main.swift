@@ -19,6 +19,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var contactImport: SystemContactImportHost?
     private var reminderImport: SystemReminderImportHost?
     private var fileImport: FileImportHost?
+    private var archivePickerActive = false
     private var systemSync: SystemAccountSyncHost?
     private var systemSyncBusy = false
     private var systemSyncCandidate: String?
@@ -257,9 +258,9 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             let command = fields["cmd"] as? String ?? "invalid"
             let message = command == "entsperren" ? "Unlock failed: wrong password or damaged/unsupported data." : tr(error.localizedDescription)
             var result: [String: Any] = ["ok": false, "fehler": message, "cmd": command]
-            if command == "sicherung_wiederherstellen" {
+            if command == Command.sicherung_wiederherstellen.rawValue || command == Command.macos_gesamtarchiv_importieren.rawValue {
                 if restoreState == .blockedRestartRequired { result["restartRequired"] = true }
-                else if restoreState == .activeIO { result["restoreInProgress"] = true }
+                else if restoreState == .activeIO || archivePickerActive { result["restoreInProgress"] = true }
             }
             if let id = fields["id"] as? NSNumber { result["id"] = id }
             if let token = fields["token"] as? String { result["token"] = token }
@@ -506,6 +507,20 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         guard plain != nil, !restoring, !closePending else { alert("Unlock first."); return }
         web.evaluateJavaScript("window.App?.macOSBetaStartReminderImport()")
     }
+    private func importSettings(database: NormativeTimeZoneDatabase) throws -> [String: String] {
+        let preferences = regional(plain)
+        var language = preferences["language"] as? String ?? "system"
+        if language == "system" { language = Locale.preferredLanguages.first ?? "en" }
+        language = language.replacingOccurrences(of: "_", with: "-").lowercased()
+        if language.hasPrefix("zh") { language = "zh-cn" }
+        let requestedZone = preferences["timeZone"] as? String ?? "system"
+        let zone = requestedZone == "system" || requestedZone.isEmpty ? TimeZone.current.identifier : requestedZone
+        _ = try database.named(zone)
+        let country = preferences["homeCountry"] as? String ?? "DE"
+        guard Locale.isoRegionCodes.contains(country) else { throw BetaError("Invalid home country for import.") }
+        return ["language": language, "timeZone": zone, "homeCountry": country]
+    }
+
     private func importFile(_ request: Request) throws {
         guard plain != nil, !restoring, !closePending, !systemSyncBusy, let database = calendarDatabase else {
             throw BetaError("File import is not available while the document is locked or closing.")
@@ -530,17 +545,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             await self.fileImport!.begin(format: format, wasteToken: request.fields["muellToken"] as? String,
                 bundle: Bundle.main.bundleURL, isCurrent: current, settings: {
                     guard current() else { throw BetaError("The document changed. Start the file import again.") }
-                    let preferences = self.regional(self.plain)
-                    var language = preferences["language"] as? String ?? "system"
-                    if language == "system" { language = Locale.preferredLanguages.first ?? "en" }
-                    language = language.replacingOccurrences(of: "_", with: "-").lowercased()
-                    if language.hasPrefix("zh") { language = "zh-cn" }
-                    let requestedZone = preferences["timeZone"] as? String ?? "system"
-                    let zone = requestedZone == "system" || requestedZone.isEmpty ? TimeZone.current.identifier : requestedZone
-                    _ = try database.named(zone)
-                    let country = preferences["homeCountry"] as? String ?? "DE"
-                    guard Locale.isoRegionCodes.contains(country) else { throw BetaError("Invalid home country for import.") }
-                    return ["language": language, "timeZone": zone, "homeCountry": country]
+                    return try self.importSettings(database: database)
                 }, prepare: {
                     guard current() else { throw BetaError("The document changed. Start the file import again.") }
                     return try await self.fileImportUI("return await window.App.macOSBetaPrepareFileImport(format, schulferienToken);",
@@ -552,6 +557,41 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                     guard self.documentGeneration == generation else { return }
                     _ = try? await self.fileImportUI("return window.App.macOSBetaCancelFileImport(token);", arguments: ["token": token])
                 }, translate: { self.tr($0) })
+        }
+    }
+
+    private func importArchive() throws {
+        guard let loaded = plain, let database = calendarDatabase, !closePending, !davFolderSelecting,
+              fileImport?.active != true, noteFileImport?.active != true, systemCalendarImport?.active != true,
+              appleNotesImport?.active != true, contactImport?.active != true, reminderImport?.active != true else {
+            throw BetaError("The complete archive import is not available while the book is locked, closing or busy.")
+        }
+        let generation = documentGeneration
+        archivePickerActive = true
+        Task { @MainActor in
+            defer { self.archivePickerActive = false }
+            let current = {
+                self.documentGeneration == generation && !self.restoring && !self.closePending &&
+                    self.plain.map { $0.utf8.elementsEqual(loaded.utf8) } == true
+            }
+            do {
+                let host = ArchiveImportHost()
+                let checked = try await host.begin(bundle: Bundle.main.bundleURL, isCurrent: current,
+                    settings: { try self.importSettings(database: database) }, translate: { self.tr($0) })
+                guard current() else { return }
+                guard let checked else {
+                    self.send("macOSBetaArchiveImportResult", ["cancelled": true]); return
+                }
+                try self.startBookRestore(command: .macos_gesamtarchiv_importieren) { transition in
+                    try NativeBookRestore.prepareArchive(store: self.store, transition: transition, checked: checked,
+                        loadedPlain: loaded, currentEncryption: self.encryption, authenticatedOrigin: self.authenticatedOrigin,
+                        read: ArchiveImportHost.readSelected)
+                }
+            } catch {
+                guard current() else { return }
+                self.send("failure", ["cmd": Command.macos_gesamtarchiv_importieren.rawValue, "ok": false,
+                                      "fehler": self.tr(error.localizedDescription)])
+            }
         }
     }
     @MainActor private func fileImportUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
@@ -821,6 +861,58 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         guard result as? Bool == true else { throw BetaError("Restore validation did not complete.") }
     }
 
+    private func startBookRestore(command: Command, prepare: @escaping (DAVBookTransitionTicket) throws -> NativeBookRestore.Prepared) throws {
+        // Close admission synchronously before enqueuing a task or awaiting IO.
+        let transition = try davAccounts.suspendBookAdmission()
+        davFileCycle?.cancel()
+        airPlay?.suspend()
+        restoreState = .activeIO; documentGeneration = UUID()
+        let generation = documentGeneration
+        Task { @MainActor in
+            var prepared: NativeBookRestore.Prepared?
+            var committed = false
+            do {
+                try await self.davAccounts.awaitBookSuspension(transition)
+                guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
+                let candidate = try prepare(transition)
+                prepared = candidate
+                try await self.validateRestoreCandidate(candidate.plain)
+                guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
+                let validation = try await NativeBookRestore.validateUI(candidate, in: self.web)
+                guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
+                let saved = try NativeBookRestore.commit(candidate, store: self.store)
+                committed = true
+                self.plain = candidate.plain; self.encryption = candidate.encryption; self.envelope = saved.envelope
+                self.authenticatedOrigin = nil
+                self.ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: candidate.plain)
+                self.selection = nil
+                self.localize(self.regional(candidate.plain))
+                let handoff = try await NativeBookRestore.applyUI(validation, committed: saved, in: self.web)
+                guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
+                try await self.davAccounts.completeRestoredBookTransition(transition, handoff: handoff)
+                guard self.documentGeneration == generation, self.restoreState == .activeIO, self.plain != nil else {
+                    self.invalidateRestoreUI(); throw BetaError("Restore UI session changed during admission handoff.")
+                }
+                try await NativeBookRestore.finishUI(validation, committed: saved, in: self.web)
+                guard self.documentGeneration == generation, self.restoreState == .activeIO, self.plain != nil else {
+                    self.invalidateRestoreUI(); throw BetaError("Restore UI session changed during editor release.")
+                }
+                self.restoreState = .idle
+                self.startDAVFileCycle()
+                if command == .macos_gesamtarchiv_importieren {
+                    self.send("macOSBetaArchiveImportResult", ["ok": true])
+                }
+            } catch {
+                self.davAccounts.invalidateBookAdmission()
+                self.restoreState = .blockedRestartRequired
+                let outcome = committed ? "Restore was saved, but its UI handoff failed. Restart is required." :
+                    (prepared?.publicationAttempted == true ? "Restore publication has an uncertain outcome. Restart and inspect the retained profile." : "Restore was not written. Restart is required before further editing.")
+                self.send("failure", ["cmd": command.rawValue, "ok": false, "restartRequired": true, "fehler": self.tr(outcome)])
+                self.alert(outcome + "\n" + error.localizedDescription)
+            }
+        }
+    }
+
     private func startSystemSync(_ request: Request) throws {
         guard !systemSyncBusy, fileImport?.active != true, noteFileImport?.active != true, systemCalendarImport?.active != true,
               appleNotesImport?.active != true, contactImport?.active != true, reminderImport?.active != true,
@@ -889,6 +981,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     }
     private func dispatch(_ request: Request) throws {
         guard !restoring || request.command == .contributor_pruefen else { throw BetaError("Please wait.") }
+        guard !archivePickerActive || request.command == .contributor_pruefen else { throw BetaError("Please wait.") }
         if systemSyncBusy && request.command != .contributor_pruefen {
             // An exact transport duplicate must not settle the active UI request
             // with a failure while its native transaction is still running.
@@ -900,6 +993,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         }
         switch request.command {
         case .macos_system_sync: try startSystemSync(request)
+        case .macos_gesamtarchiv_importieren: try importArchive()
         case .notiz_dateien_importieren:
             guard plain != nil, !restoring else { throw BetaError("Unlock first.") }
             importNoteFiles()
@@ -1028,52 +1122,10 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             send("sicherungAusgewaehlt", ["ok": true, "pfad": candidate.url.path, "verschluesselt": candidate.encrypted])
         case .sicherung_wiederherstellen:
             guard plain != nil, let selection else { throw BetaError("This backup cannot be used.") }
-            // The native latch closes synchronously, before Task enqueue or any await.
-            let transition = try davAccounts.suspendBookAdmission()
-            davFileCycle?.cancel()
-            airPlay?.suspend()
-            restoreState = .activeIO; documentGeneration = UUID()
-            let generation = documentGeneration, path = request.text("pfad"), password = request.text("kennwort")
-            Task { @MainActor in
-                var prepared: NativeBookRestore.Prepared?
-                var committed = false
-                do {
-                    try await self.davAccounts.awaitBookSuspension(transition)
-                    guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
-                    let candidate = try NativeBookRestore.prepare(store: self.store, transition: transition, selection: selection, path: path, password: password,
-                                                                 currentEncryption: self.encryption, authenticatedOrigin: self.authenticatedOrigin)
-                    prepared = candidate
-                    try await self.validateRestoreCandidate(candidate.plain)
-                    guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
-                    let validation = try await NativeBookRestore.validateUI(candidate, in: self.web)
-                    guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
-                    let saved = try NativeBookRestore.commit(candidate, store: self.store)
-                    committed = true
-                    self.plain = candidate.plain; self.encryption = candidate.encryption; self.envelope = saved.envelope
-                    self.authenticatedOrigin = nil
-                    self.ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: candidate.plain)
-                    self.selection = nil
-                    self.localize(self.regional(candidate.plain))
-                    let handoff = try await NativeBookRestore.applyUI(validation, committed: saved, in: self.web)
-                    guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
-                    try await self.davAccounts.completeRestoredBookTransition(transition, handoff: handoff)
-                    guard self.documentGeneration == generation, self.restoreState == .activeIO, self.plain != nil else {
-                        self.invalidateRestoreUI(); throw BetaError("Restore UI session changed during admission handoff.")
-                    }
-                    try await NativeBookRestore.finishUI(validation, committed: saved, in: self.web)
-                    guard self.documentGeneration == generation, self.restoreState == .activeIO, self.plain != nil else {
-                        self.invalidateRestoreUI(); throw BetaError("Restore UI session changed during editor release.")
-                    }
-                    self.restoreState = .idle
-                    self.startDAVFileCycle()
-                } catch {
-                    self.davAccounts.invalidateBookAdmission()
-                    self.restoreState = .blockedRestartRequired
-                    let outcome = committed ? "Restore was saved, but its UI handoff failed. Restart is required." :
-                        (prepared?.publicationAttempted == true ? "Restore publication has an uncertain outcome. Restart and inspect the retained profile." : "Restore was not written. Restart is required before further editing.")
-                    self.send("failure", ["cmd": "sicherung_wiederherstellen", "ok": false, "restartRequired": true, "fehler": self.tr(outcome)])
-                    self.alert(outcome + "\n" + error.localizedDescription)
-                }
+            let path = request.text("pfad"), password = request.text("kennwort")
+            try startBookRestore(command: request.command) { transition in
+                try NativeBookRestore.prepare(store: self.store, transition: transition, selection: selection, path: path, password: password,
+                                              currentEncryption: self.encryption, authenticatedOrigin: self.authenticatedOrigin)
             }
         case .baum_briefkasten_status, .baum_briefkasten_speichern, .baum_briefkasten_pruefen, .baum_dav_pruefen:
             guard plain != nil else { throw BetaError("Unlock first.") }
@@ -1252,7 +1304,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     }
     func windowShouldClose(_ sender: NSWindow) -> Bool { NSApp.terminate(nil); return false }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        if fileImport?.active == true { return .terminateCancel }
+        if fileImport?.active == true || archivePickerActive { return .terminateCancel }
         if systemSyncBusy { return .terminateCancel }
         if restoreState == .activeIO { return .terminateCancel }
         if restoreState == .blockedRestartRequired { return .terminateNow }

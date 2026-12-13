@@ -63,6 +63,15 @@ public struct ArchiveImportSelection {
         public let payload: Data
         public let originalSHA256: String
         public let receipt: ArchiveImportProtocol.Receipt
+        fileprivate let selection: ArchiveImportSelection
+
+        internal func confirm(notProfile profile: URL, read: (URL) throws -> Data) throws {
+            guard selection.url.standardizedFileURL.resolvingSymlinksInPath() !=
+                    profile.standardizedFileURL.resolvingSymlinksInPath() else {
+                throw BetaError("Choose a backup or recovery file, not the live profile.")
+            }
+            try selection.confirm(read: read)
+        }
     }
 
     /// Worker only: use the pinned original bytes, not any later file contents.
@@ -91,6 +100,7 @@ public struct ArchiveImportSelection {
             throw BetaError("The complete archive check did not match the selected payload.")
         }
         try confirm(read: read)
-        return Checked(payload: payload, originalSHA256: FileImportProtocol.digest(original), receipt: receipt)
+        return Checked(payload: payload, originalSHA256: FileImportProtocol.digest(original), receipt: receipt,
+                       selection: self)
     }
 }
