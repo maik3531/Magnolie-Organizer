@@ -45,6 +45,10 @@ ausschalten; dann lässt sich Normal oder Kompakt direkt in den Einstellungen
 oder über das Buchsymbol rechts unten auswählen.
 Die gewählte manuelle Ansicht bleibt beim Drehen erhalten. In Kompakt ist
 die andere Seite durch seitliches Wischen oder eine Pfeiltaste erreichbar.
+Android behält beim Drehen auch dann dasselbe Buch geöffnet, wenn sich
+die Bildschirmkonfiguration ändert (#1164). Der Android-API-34-Emulator
+bestätigt beide Drehrichtungen mit Automatik, die feste Kompaktansicht und
+das erneute Einschalten der Automatik am unveränderten Aufgabenblatt.
 Ein Tipp auf einen Kontakt, eine Notiz oder eine Aufgabe öffnet deren
 rechte Seite. Beim Zurückblättern bleibt der Eintrag ausgewählt.
 Die oberen Buchreiter stehen in höchstens zwei Zeilen mit bis zu vier Reitern.
