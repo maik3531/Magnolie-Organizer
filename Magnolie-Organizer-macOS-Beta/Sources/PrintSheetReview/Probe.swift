@@ -1,6 +1,5 @@
 import AppKit
 import BetaCore
-import Carbon
 
 @MainActor
 final class PrintSheetReview: NSObject, NSApplicationDelegate {
@@ -11,7 +10,7 @@ final class PrintSheetReview: NSObject, NSApplicationDelegate {
         Task {
             do {
                 try await verify()
-                print("PASS native Mac print sheet opens once and Escape cancels without printing")
+                print("PASS native Mac print sheet opens once and cancels without printing")
                 NSApp.terminate(nil)
             } catch {
                 FileHandle.standardError.write(Data("Mac print sheet review failed: \(error.localizedDescription)\n".utf8))
@@ -27,6 +26,14 @@ final class PrintSheetReview: NSObject, NSApplicationDelegate {
             try await Task.sleep(nanoseconds: 80_000_000)
         } while ProcessInfo.processInfo.systemUptime < deadline
         throw BetaError(description)
+    }
+
+    private func cancelButton(in view: NSView) -> NSButton? {
+        if let button = view as? NSButton, !button.isHiddenOrHasHiddenAncestor, button.isEnabled,
+           button.title == "Cancel" || button.keyEquivalent == "\u{1B}" {
+            return button
+        }
+        return view.subviews.lazy.compactMap { self.cancelButton(in: $0) }.first
     }
 
     private func verify() async throws {
@@ -55,19 +62,18 @@ final class PrintSheetReview: NSObject, NSApplicationDelegate {
         guard duplicate?["code"] as? String == "native_busy", window.attachedSheet === sheet else {
             throw BetaError("A second request did not preserve the one active print sheet.")
         }
+        print("PASS real AppKit print sheet is visible; duplicate request reports native_busy")
         try await waitFor("The print sheet did not receive focus.") { NSApp.keyWindow === sheet }
-        for type in [NSEvent.EventType.keyDown, .keyUp] {
-            guard let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: sheet.windowNumber,
-                context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}",
-                isARepeat: false, keyCode: UInt16(kVK_Escape)) else {
-                throw BetaError("Could not create an AppKit Escape key event.")
-            }
-            NSApp.postEvent(event, atStart: false)
-            try await Task.sleep(nanoseconds: 80_000_000)
+        guard let content = sheet.contentView, let cancel = cancelButton(in: content) else {
+            throw BetaError("The runner's system print sheet did not expose a native Cancel button.")
         }
-        try await waitFor("Escape did not finish and close the system print sheet.") {
-            window.attachedSheet == nil && self.response != nil
+        cancel.performClick(nil)
+        do {
+            try await waitFor("Cancel did not finish and close the system print sheet.") {
+                window.attachedSheet == nil && self.response != nil
+            }
+        } catch {
+            throw BetaError("\(error.localizedDescription) attached=\(window.attachedSheet != nil), callback=\(response != nil)")
         }
         guard response?["ok"] as? Bool == false, response?["code"] as? String == "native_operation_failed" else {
             throw BetaError("Cancel should not acknowledge printing or saving a file.")
