@@ -20,7 +20,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   passed+=await require('./deferred-startup.test.cjs')({web});
   for (const result of require('./startup-reminder-ready.test.cjs')(fs.readFileSync(path.join(root,'web/tablet.js'),'utf8')))
     ok(result.ok,'#1075 '+result.name+(result.error ? ': '+result.error : ''));
-  ok(Object.keys(beta).length===20 && Object.values(beta).every(x=>x.length===4 && x.every(Boolean)), '20 manual beta locales');
+  ok(Object.keys(beta).length===20 && Object.values(beta).every(x=>x.length===7 && x.every(Boolean)), '20 manual beta locales');
   const canonical=fs.readFileSync(path.join(root,'../magnolie-organizer/web/anwendung.js'),'utf8');
   const withoutTimezone=require(path.join(root,'../port-adapters/timezones/projection-patches.cjs'))(read('anwendung.js'),name=>fs.readFileSync(path.join(root,'../port-adapters/timezones',name)),true,canonical);
   const projected=require('../../port-adapters/occurrence-identity-projection.cjs')(withoutTimezone,
@@ -40,10 +40,11 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   }
   const originalSettings = {
     ABOUT: 'baueSeiteUeber(blatt)',
-    COFFEE_BLOCK: canonical.match(/^    const kaffee = el\("div", "kaffee-kasten"\);[\s\S]*?^    links\.append\(kaffee\);/m)[0],
-    COFFEE_BUILDER: '',
     MAP_OPTIONS: canonical.match(/^      \["auto", _\("GNOME Maps, otherwise OpenStreetMap"\)\],\n[\s\S]*?^    \], a\.karten\);/m)[0],
     MAP_ACTION: canonical.match(/^      wege\.append\(bildknopf\("karte",[\s\S]*?"Show this address on the map"\)\)\);/m)[0],
+    CONTACT_DETAIL: '          z.auswahlId = k.id;\n          z.modus = "ansehen";\n          zeichneAlles();',
+    NOTE_DETAIL: 'const auswaehlen = () => { z.auswahlId = n.id; zeichneAlles(); };',
+    TASK_DETAIL: 'const bearbeiten = () => navigiereMitGuard(() => { z.bearbeiteId = a.id; zeichneAlles(); });',
     CONTACT_ADDRESS: '    ab.append(holReihe);',
     LETTER_CONTROLS: canonical.match(/^    const briefHak = document\.createElement\("input"\);[\s\S]*?(?=^    const karteHak)/m)[0],
     LETTER_SAVE: ' brief: briefHak.checked, briefLayout: briefLayout.value,\n       ',
@@ -52,7 +53,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     DRAWING_TOOLS: '    aktionen.append(dokumentZeile, zeichnenZeile); werkzeuge.append(einstellungen, aktionen);',
     DRAWING_PANEL: '    ziel.append(werkzeuge, tablet, zeichenflaeche, status, tabletHilfe);',
     DRAWING_DISPOSE: '',
-    REGISTER_FONT: 'beschriftung.style.fontSize = schrift + "px";'
+     REGISTER_FONT: 'beschriftung.style.fontSize = schrift + "px";',
+     BOOK_TAB_ORDER: 'SEKTIONEN.filter((sektion) => registerAktiv(sektion.id))'
   };
   const originalSystemUI = {
     CONTEXT: '    document.addEventListener("contextmenu", beiRechtsklick);',
@@ -190,14 +192,22 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     for (const label of labels) assert.equal(buttons.filter(button=>button.textContent===label).length,1,label);
   }
   w.document.querySelector('#einst-tab-ueber').click(); await wait();
-  assert.equal(w.document.querySelector('#tablet-about-title').textContent,expectedTitle);
-  const coffee = w.document.querySelector('#einst-seite-ueber img.kaffee-qr');
+  const about = w.document.querySelector('#einst-seite-ueber');
+  const info = about.querySelector('.ueber-programmspalte');
+  const version = releaseVersion ?? '2.0.30Beta';
+  assert.equal(`${info.querySelector('.ueber-name').textContent} ${version}`, expectedTitle);
+  assert.equal(info.querySelector('.ueber-fassung').textContent, `Version ${version}`);
+  assert.ok(info.querySelector('.ueber-blume path') && info.querySelector('.ueber-beschreibung').textContent.trim());
+  assert.match(info.querySelector('.ueber-rechtliches').textContent, /Maik Walter.*GNU General Public License/);
+  assert.doesNotMatch(about.textContent, /\/usr\/share\/common-licenses|sudo apt/);
+  assert.equal(about.querySelector('.ueber-werkzeugspalte,#update-pruefen,#handbuch-oeffnen,#contributor-key'), null);
+  const coffee = info.querySelector('img.kaffee-qr');
   assert.equal(coffee.getAttribute('src'), 'kaffee-qr.png');
   assert.equal(coffee.dataset.qrInteractive, 'true');
   assert.deepEqual(fs.readFileSync(path.join(web,'kaffee-qr.mga')),
     fs.readFileSync(path.join(root,'../magnolie-organizer/web/kaffee-qr.mga')));
   assert.ok(!fs.existsSync(path.join(web,'kaffee-qr.png')));
-  ok(w.document.querySelector('#tablet-limits').textContent===w.TabletStrings.en[1],
+  ok(info.querySelector('.ueber-ausgabe-hinweis').textContent===w.TabletStrings.en[1],
     'visible Tablet limits and all 20 web/Android translations match the selected edition');
   w.document.querySelector('#einst-tab-allgemein').click(); await wait();
   assert.ok(w.document.querySelector('#allgemein-gruppe-tray').hidden);

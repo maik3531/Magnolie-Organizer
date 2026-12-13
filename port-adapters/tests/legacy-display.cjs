@@ -42,8 +42,16 @@ function run({web,platform}) {
     const modern=parse(css);
     const all=sheet=>Array.from(sheet.cssRules).flatMap(rule=>rule.cssRules?Array.from(rule.cssRules):[rule]);
     const style=(sheet,selector)=>all(sheet).find(rule=>rule.selectorText===selector).style;
-    assert.equal(style(legacy,'#seiten > .seite').height,'clamp(340px, 72vh, 860px)');
-    assert.equal(style(modern,'#seiten > .seite').height,'clamp(340px, 72dvh, 860px)');checks++;
+    // The compact book now fills its flex container and pages horizontally.
+    // Its page dimensions must survive without any dynamic viewport units.
+    const compactPage = ':where(.tablet-compact) #seiten > .seite';
+    const compactPages = ':where(.tablet-compact) #seiten';
+    for (const sheet of [legacy, modern]) {
+      assert.equal(style(sheet,compactPage).height,'100%');
+      assert.equal(style(sheet,compactPage).flex,'0 0 100%');
+      assert.equal(style(sheet,compactPages).getPropertyValue('scroll-snap-type'),'x mandatory');
+    }
+    checks++;
     for(const selector of ['body [role=dialog]','#einstellungen-blatt']) {
       assert.equal(style(legacy,selector).getPropertyValue('max-height'),'calc(100vh - 16px)');
       assert.equal(style(modern,selector).getPropertyValue('max-height'),'calc(100dvh - 16px)');

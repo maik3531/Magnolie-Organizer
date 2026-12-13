@@ -8,6 +8,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Insets
 import android.net.Uri
@@ -269,17 +270,20 @@ class MainActivity : Activity() {
                 dispatch(parseObject(raw))
             } catch (_: Exception) { respond("error", getString(R.string.failed)) }
         }
-        // Resize the actual WebView when the IME appears so the document can reflow.
+        // Observe the IME before the decor fits or consumes the insets for its content.
+        window.decorView.setOnApplyWindowInsetsListener { decor, insets ->
+            val visible = WindowInsetsCompat.toWindowInsetsCompat(insets, decor)
+                .isVisible(WindowInsetsCompat.Type.ime())
+            if (keyboardVisible != visible) {
+                keyboardVisible = visible
+                if (ready) web.evaluateJavascript("window.Tablet.setKeyboardVisible($visible)", null)
+            }
+            decor.onApplyWindowInsets(insets)
+        }
         // The padding belongs to the parent that measures the browser viewport.
         setContentView(FrameLayout(this).apply {
             setBackgroundColor(bookBackground)
             setOnApplyWindowInsetsListener { frame, insets ->
-                val visible = WindowInsetsCompat.toWindowInsetsCompat(insets, frame)
-                    .isVisible(WindowInsetsCompat.Type.ime())
-                if (keyboardVisible != visible) {
-                    keyboardVisible = visible
-                    if (ready) web.evaluateJavascript("window.Tablet.setKeyboardVisible($visible)", null)
-                }
                 if (Build.VERSION.SDK_INT >= 30) {
                     val handled = WindowInsets.Type.systemBars() or WindowInsets.Type.ime()
                     val occupied = insets.getInsets(handled)
@@ -295,6 +299,7 @@ class MainActivity : Activity() {
             }
             addView(web)
         })
+        window.decorView.requestApplyInsets()
         startupMark(StartupPhase.LOAD_URL)
         web.loadUrl(START)
         val app = applicationContext
@@ -563,7 +568,9 @@ class MainActivity : Activity() {
         if (cmd != "bereit") {
             // This timer only reschedules the current persisted state, never its supplied snapshot.
             // A save ACK may still be in transit when the same page's timer fires.
-            if (cmd == "erinnerung_einrichten" || cmd == "tablet_calendar_import_done" || cmd in DavAccountBridgeRequest.commands || cmd in SystemSourceRequest.commands) check(session?.id == documentSession?.id)
+            if (cmd == "erinnerung_einrichten" || cmd == "tablet_calendar_import_done" ||
+                cmd == "tablet_book_layout" || cmd == "tablet_book_tab_order" ||
+                cmd in DavAccountBridgeRequest.commands || cmd in SystemSourceRequest.commands) check(session?.id == documentSession?.id)
             else check(session == documentSession)
             check(!restoreFenced && (ready || cmd == "tablet_loaded"))
         }
@@ -601,10 +608,17 @@ class MainActivity : Activity() {
                     runOnUiThread { if (epoch == generation) {
                         startupReadyAtElapsed = android.os.SystemClock.elapsedRealtime()
                         ready = true
+                        updateBookOrientation(resources.configuration)
                         if (keyboardVisible) web.evaluateJavascript("window.Tablet.setKeyboardVisible(true)", null)
                         startupMark(StartupPhase.NATIVE_READY, epoch)
                     } }
-                    respond("ready",JSONObject().put("session",session.id).put("revision",session.revision),epoch)
+                    val layoutPreferences = getPreferences(MODE_PRIVATE)
+                    val tabOrder = runCatching { JSONArray(layoutPreferences.getString("book-tab-order","[]")) }
+                        .getOrElse { JSONArray() }
+                    respond("ready",JSONObject().put("session",session.id).put("revision",session.revision)
+                        .put("bookLayoutAutomatic",layoutPreferences.getBoolean("book-layout-automatic",true))
+                        .put("bookLayoutCompact",layoutPreferences.getBoolean("book-layout-compact",false))
+                        .put("bookTabOrder",tabOrder),epoch)
                 }
             }
             "speichern" -> {
@@ -623,6 +637,21 @@ class MainActivity : Activity() {
                         .put("expectedRevision",session.revision).put("revision",state.getString("revision")),epoch)
                     try { scheduleReminders(this,state) } catch (_: Exception) { respond("notice",getString(R.string.limits),epoch) }
                 }
+            }
+            "tablet_book_layout" -> {
+                val automatic = message.get("automatic")
+                val compact = message.get("compact")
+                require(automatic is Boolean && compact is Boolean)
+                getPreferences(MODE_PRIVATE).edit().putBoolean("book-layout-automatic",automatic)
+                    .putBoolean("book-layout-compact",compact).apply()
+            }
+            "tablet_book_tab_order" -> {
+                val order = message.getJSONArray("order")
+                val sections = setOf("kalender","aufgaben","adressen","notizen","jahrestage","planer","gesundheit","custom")
+                require(order.length() == sections.size)
+                val names = (0 until order.length()).map { order.get(it) }
+                require(names.toSet() == sections)
+                getPreferences(MODE_PRIVATE).edit().putString("book-tab-order",order.toString()).apply()
             }
             "feiertage" -> {
                 val authority = requireNotNull(session)
@@ -1128,6 +1157,20 @@ class MainActivity : Activity() {
             throw error
         }
     }
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (ready) updateBookOrientation(newConfig)
+    }
+
+    private fun updateBookOrientation(configuration: Configuration) {
+        val portrait = when (configuration.orientation) {
+            Configuration.ORIENTATION_PORTRAIT -> "true"
+            Configuration.ORIENTATION_LANDSCAPE -> "false"
+            else -> "undefined"
+        }
+        web.evaluateJavascript("window.Tablet.setBookOrientation($portrait)", null)
+    }
+
     override fun onPause() { if (ready) web.evaluateJavascript("window.Tablet.flush()",null); super.onPause() }
     override fun onResume() { super.onResume(); if (ready) work { AndroidStore.vault(this).read()?.let {scheduleReminders(this,it)} } }
     @Deprecated("Delegate back to the canonical unsaved-editor guard")

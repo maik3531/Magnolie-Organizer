@@ -17,6 +17,11 @@
   let session = null, revision = null, blocked = false;
   let statusTimer;
   let drawingFocus = null;
+  let nativeBookPortrait;
+  let automaticBookLayout = true, manualCompactBook = false;
+  let refreshBookLayout;
+  let bookTabOrder = [];
+  let renderBookTabs;
   const tr = text => window.MagnolieI18n?.gettext(text) || text;
   function beta(index) {
     const lang = window.MagnolieI18n?.locale() || navigator.language;
@@ -791,14 +796,31 @@
   }
   window.Tablet = {
     alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText,
-    renderAbout(page, coffeeCard) {
-      const title = document.createElement('h3');
-      title.id = 'tablet-about-title'; title.textContent = document.title;
-      const limits = document.createElement('p');
-      limits.id = 'tablet-limits'; limits.className = 'einst-hinweis'; limits.textContent = beta(1);
-      const section = document.createElement('section');
-      section.className = 'einst-abschnitt'; section.append(title, limits, coffeeCard());
-      page.append(section);
+    aboutLimits() { return beta(1); },
+    orderBookTabs(sections, render) {
+      renderBookTabs = render;
+      const byId = new Map(sections.map(section => [section.id, section]));
+      bookTabOrder = [...new Set([...bookTabOrder.filter(id => byId.has(id)), ...byId.keys()])];
+      return bookTabOrder.map(id => byId.get(id));
+    },
+    openBookDetail(render) {
+      if (!document.body.classList.contains('tablet-compact')) {
+        render();
+        return;
+      }
+      const pages = document.getElementById('seiten');
+      const overview = document.getElementById('inhalt-links');
+      const scrollTop = overview.scrollTop;
+      render();
+      overview.scrollTop = scrollTop;
+      const detail = document.getElementById('seite-rechts');
+      pages.scrollBy({left: detail.getBoundingClientRect().left - pages.getBoundingClientRect().left,
+        behavior:'instant'});
+      const heading = detail.querySelector('#kopf-rechts h2');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+      }
     },
     renderContactAddressChoice(section, sender, choices) {
       if (!choices.length) return;
@@ -863,6 +885,10 @@
       document.body.classList.toggle('tablet-keyboard', visible);
       layoutKeyboardField();
     },
+    setBookOrientation(portrait) {
+      nativeBookPortrait = portrait;
+      refreshBookLayout?.();
+    },
     openContactWebsite(url) { send({cmd:'tablet_contact_website',url}); },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
@@ -878,6 +904,13 @@
         case 'init': initialize(p); break;
         case 'ready': {
           if (blocked || p.session !== session || p.revision !== revision) break;
+          automaticBookLayout = p.bookLayoutAutomatic !== false;
+          manualCompactBook = p.bookLayoutCompact === true;
+          refreshBookLayout?.();
+          if (Array.isArray(p.bookTabOrder) && p.bookTabOrder.length > 0) {
+            bookTabOrder = p.bookTabOrder;
+            renderBookTabs?.();
+          }
           const refreshReminders = startupReminderPending;
           startupReminderPending=false;
           loaded=true; window.Tablet.flush();
@@ -941,8 +974,161 @@
     const b = document.createElement('button'); b.className = 'knopf'; b.textContent = label;
     b.type = 'button'; b.addEventListener('click',fn); return b;
   }
+  function chooseBookLayout(automatic, compact) {
+    if (!loaded || blocked || replacement) return;
+    automaticBookLayout = automatic;
+    manualCompactBook = compact;
+    native({cmd:'tablet_book_layout', automatic, compact});
+    refreshBookLayout();
+  }
+  function bindBookLayout(tabs, pages) {
+    const control = button('', () => chooseBookLayout(false, !manualCompactBook));
+    control.id = 'tablet-book-layout';
+    control.className = 'leisten-knopf';
+    control.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M3 5h18v14H3z M12 7v10"/><path/></svg>';
+    const indicator = control.querySelector('path:last-child');
+    const label = () => {
+      control.title = beta(4);
+      control.setAttribute('aria-label', control.title);
+      pages.setAttribute('aria-label', tr('Pages'));
+    };
+    document.querySelector('#statusleiste .status-rechts').append(control);
+    new MutationObserver(label).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+    label();
+    function update() {
+      const portrait = nativeBookPortrait ?? (window.innerHeight > window.innerWidth);
+      const compact = automaticBookLayout ? portrait : manualCompactBook;
+      document.body.classList.toggle('tablet-compact', compact);
+      pages.tabIndex = compact ? 0 : -1;
+      control.hidden = automaticBookLayout;
+      control.setAttribute('aria-pressed', String(compact));
+      indicator.setAttribute('d', compact ? 'M5 8h5 M14 8h5' : 'M1 9h2 M1 13h2 M21 9h2 M21 13h2');
+      const setting = document.getElementById('tablet-auto-book-layout');
+      if (setting) setting.checked = automaticBookLayout;
+      const choice = document.getElementById('tablet-manual-book-layout');
+      if (choice) {
+        choice.parentElement.hidden = automaticBookLayout;
+        choice.value = compact ? 'compact' : 'normal';
+      }
+      if (compact) revealActiveTab(tabs, '[aria-current="page"]');
+    }
+    update();
+    return update;
+  }
+  function bindBookTabDrag(tabs) {
+    let press;
+    let suppressClick = false;
+    const underPointer = event => {
+      const hit = document.elementFromPoint(event.clientX,event.clientY)?.closest('.registerknopf');
+      return hit && tabs.contains(hit) ? hit : null;
+    };
+    const clean = () => {
+      clearTimeout(press?.timer);
+      press?.source.removeAttribute('data-tablet-tab-dragging');
+      press?.target?.removeAttribute('data-tablet-tab-drop');
+      press = null;
+    };
+    tabs.addEventListener('pointerdown', event => {
+      suppressClick = false;
+      if (!loaded || blocked || replacement || press || !event.isPrimary || event.button !== 0 ||
+          !document.body.classList.contains('tablet-compact')) return;
+      const source = event.target.closest('.registerknopf');
+      if (!source) return;
+      const current = {source, id:event.pointerId, x:event.clientX, y:event.clientY};
+      current.timer = setTimeout(() => {
+        if (press !== current || !tabs.contains(source) || blocked || replacement ||
+            !document.body.classList.contains('tablet-compact')) return;
+        press.dragging = true;
+        source.setAttribute('data-tablet-tab-dragging','');
+        tabs.setPointerCapture(current.id);
+      }, 450);
+      press = current;
+    });
+    tabs.addEventListener('pointermove', event => {
+      if (event.pointerId !== press?.id) return;
+      if (!press.dragging) {
+        if (Math.hypot(event.clientX - press.x,event.clientY - press.y) > 10) clean();
+        return;
+      }
+      const target = underPointer(event);
+      if (target === press.target) return;
+      press.target?.removeAttribute('data-tablet-tab-drop');
+      press.target = target;
+      if (target && target !== press.source) target.setAttribute('data-tablet-tab-drop','');
+    });
+    tabs.addEventListener('pointerleave', () => { if (press && !press.dragging) clean(); });
+    tabs.addEventListener('pointercancel', event => { if (event.pointerId === press?.id) clean(); });
+    tabs.addEventListener('lostpointercapture', event => {
+      if (event.target === tabs && event.pointerId === press?.id) clean();
+    });
+    tabs.addEventListener('pointerup', event => {
+      if (event.pointerId !== press?.id) return;
+      const {source, dragging} = press;
+      const target = dragging ? underPointer(event) : null;
+      clean();
+      suppressClick = dragging === true;
+      if (!target || target === source || !tabs.contains(source) || blocked || replacement ||
+          !document.body.classList.contains('tablet-compact')) return;
+      const visible = [...tabs.querySelectorAll('.registerknopf')].map(tab => tab.dataset.fokus.slice(9));
+      const from = visible.indexOf(source.dataset.fokus.slice(9)), to = visible.indexOf(target.dataset.fokus.slice(9));
+      visible.splice(to,0,visible.splice(from,1)[0]);
+      const included = new Set(visible);
+      let index = 0;
+      bookTabOrder = bookTabOrder.map(id => included.has(id) ? visible[index++] : id);
+      native({cmd:'tablet_book_tab_order', order:bookTabOrder});
+      renderBookTabs();
+    });
+    tabs.addEventListener('click', event => {
+      if (!suppressClick || event.detail === 0) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    tabs.addEventListener('contextmenu', event => {
+      if (document.body.classList.contains('tablet-compact') && event.target.closest('.registerknopf')) event.preventDefault();
+    });
+  }
+  let settingsTabs;
   function applyCapabilities() {
-    revealActiveTab(document.querySelector('.einst-reiter'), '[aria-selected="true"]');
+    const strip = document.querySelector('.einst-reiter');
+    // The shared settings renderer replaces the strip when a tab is selected.
+    // Changes inside the current panel must not undo the user's swipe.
+    if (strip !== settingsTabs) {
+      settingsTabs = strip;
+      if (strip) requestAnimationFrame(() => revealActiveTab(strip, '[aria-selected="true"]'));
+    }
+    const general = document.getElementById('einst-seite-allgemein');
+    if (general && !general.querySelector('#tablet-auto-book-layout')) {
+      const option = document.createElement('label');
+      option.className = 'hak hakzeile';
+      const field = document.createElement('input');
+      field.id = 'tablet-auto-book-layout';
+      field.type = 'checkbox';
+      field.checked = automaticBookLayout;
+      field.addEventListener('change', () => {
+        const automatic = field.checked;
+        field.checked = automaticBookLayout;
+        chooseBookLayout(automatic, document.body.classList.contains('tablet-compact'));
+      });
+      option.append(field, document.createTextNode(' ' + beta(5)));
+      const manual = document.createElement('label');
+      manual.className = 'tablet-manual-layout';
+      manual.hidden = automaticBookLayout;
+      const choice = document.createElement('select');
+      choice.id = 'tablet-manual-book-layout';
+      choice.className = 'feld';
+      choice.append(new Option(tr('Normal'), 'normal'), new Option(beta(4), 'compact'));
+      choice.value = manualCompactBook ? 'compact' : 'normal';
+      choice.addEventListener('change', () => {
+        const compact = choice.value === 'compact';
+        choice.value = manualCompactBook ? 'compact' : 'normal';
+        if (!automaticBookLayout) chooseBookLayout(false, compact);
+      });
+      manual.append(document.createTextNode(beta(6)), choice);
+      general.prepend(option, manual);
+    }
     const syncStart=document.getElementById('sync-jetzt'); if (syncStart) syncStart.disabled=true;
     for (const id of ['baum','sicherheit']) {
       const b = document.getElementById('einst-tab-'+id);
@@ -1016,19 +1202,42 @@
   document.addEventListener('DOMContentLoaded',()=>{
     const tabs = document.createElement('nav');
     tabs.id = 'tablet-register-strip'; tabs.setAttribute('aria-label', tr('Tabs'));
+    const book = document.getElementById('buch');
     const leftTabs = document.getElementById('register-links');
     leftTabs.before(tabs);
     tabs.append(leftTabs, document.getElementById('register-rechts'));
+    const pages = document.getElementById('seiten');
+    pages.setAttribute('role', 'region');
+    refreshBookLayout = bindBookLayout(tabs, pages);
+    bindBookTabDrag(tabs);
+    pages.addEventListener('keydown', event => {
+      if ((event.target !== pages && !event.target.matches('#kopf-rechts h2')) ||
+          !document.body.classList.contains('tablet-compact') ||
+          !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      pages.focus({preventScroll:true});
+      const rtl = document.documentElement.dir === 'rtl';
+      const next = (event.key === 'ArrowRight') !== rtl;
+      pages.scrollTo({left: next ? (rtl ? -pages.clientWidth : pages.clientWidth) : 0, behavior:'instant'});
+    });
     let activeTab;
     const keepActiveTabVisible = () => {
+      const buttons = [...tabs.querySelectorAll('.registerknopf')];
+      book.style.setProperty('--tablet-tab-count', buttons.length);
+      const firstRow = buttons.length === 5 ? 2 : buttons.length === 7 ? 3 : 0;
+      buttons.forEach((tab, index) => tab.toggleAttribute('data-tablet-first-row', index < firstRow));
       const current = tabs.querySelector('[aria-current="page"]');
       if (current === activeTab) return;
+      if (current?.dataset.fokus !== activeTab?.dataset.fokus && document.body.classList.contains('tablet-compact')) {
+        pages.scrollLeft = 0;
+      }
       activeTab=current;
       revealActiveTab(tabs, '[aria-current="page"]');
     };
     new MutationObserver(keepActiveTabVisible).observe(tabs,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current']});
     window.addEventListener('resize',()=>{
-      revealActiveTab(tabs,'[aria-current="page"]');
+      refreshBookLayout();
+      revealActiveTab(settingsTabs, '[aria-selected="true"]');
       if (document.body.classList.contains('tablet-keyboard')) layoutKeyboardField();
     });
     for (const event of ['focusin','focusout']) document.addEventListener(event,()=>{

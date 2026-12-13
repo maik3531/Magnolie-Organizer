@@ -1,7 +1,8 @@
 /* Refs #792: use the available WebView window, including split-screen/IME resize.
    Preserve the canonical paper, leather, rings and tabs without fixing orientation. */
 body { display: flex; flex-direction: column; min-width: 0; }
-:root { --tablet-book-width: min(calc(100vw - 264px), max(880px, var(--buchbreite))); }
+:root { --tablet-book-gutter: 132px; }
+body { --tablet-book-width: min(calc(100vw - 2 * var(--tablet-book-gutter)), max(880px, var(--buchbreite))); }
 #tablet-feedback {
   position: fixed; z-index: 10002;
   inset-inline: 8px; inset-block-end: 8px;
@@ -18,9 +19,9 @@ body { display: flex; flex-direction: column; min-width: 0; }
 #knopf-sicherung:disabled { display: none; }
 .kontakt-anruf:disabled, .kontakt-sms:disabled, .ods-knopf, #auswahl-fax-wege, #notiz-versand-oeffnen,
 label:has(> #adressen-soziale-symbole), label:has(> #adressen-soziale-symbole) + .einst-hinweis { display: none; }
-#schreibtisch { flex: 1; min-height: 0; height: auto; padding: 10px 132px 0;
+#schreibtisch { flex: 1; min-height: 0; height: auto; padding: 10px var(--tablet-book-gutter) 0;
   justify-content: safe center; overflow-y: auto; }
-#buch { width: var(--tablet-book-width); height: calc(var(--tablet-book-width) / 1.52); flex: 0 0 auto; }
+#buch { width: var(--tablet-book-width); height: calc(var(--tablet-book-width) / 1.52); flex: 0 1 auto; min-height: 0; }
 #statusleiste { flex: none; width: var(--tablet-book-width); flex-wrap: wrap; height: auto; min-height: 48px; }
 .steg { width: 48px; }
 .ring { width: 38px; height: 38px; }
@@ -35,6 +36,15 @@ body :focus-visible { outline: 3px solid #ac5b8c; outline-offset: 2px; }
 body :where(#statusleiste, [role=dialog], #tablet-feedback) :is(button, summary, [role=button]) {
   min-width: 48px; min-height: 48px;
 }
+#tablet-book-layout {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-inline-start: auto; padding: 0;
+}
+#tablet-book-layout[hidden] { display: none; }
+#tablet-book-layout svg { width: 23px; height: 23px; }
+.tablet-manual-layout { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tablet-manual-layout[hidden] { display: none; }
+.tablet-manual-layout > .feld { width: auto; max-width: 100%; }
 body :where([role=dialog]) :is(select, input:not([type=checkbox]):not([type=radio])) { min-height: 48px; }
 body :is(button, summary) { touch-action: manipulation; }
 body :is(input, textarea, [contenteditable=true]) { font-size: max(16px,1em); }
@@ -72,6 +82,7 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
 .custom-modul-drawing > .tablet-drawing-tools,
 .tablet-drawing-tools {
   --tablet-drawing-control: 34px;
+  --tablet-drawing-tool-target: 44px;
   position: relative; display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: start; gap: 6px; margin-block: 4px; padding-block: 4px;
@@ -102,10 +113,13 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
   grid-column: 1 / -1; display: block; width: 100%; overflow: visible;
 }
 .tablet-drawing-tools .zeichen-stifte {
-  justify-content: start; flex-wrap: nowrap; gap: 4px; width: 100%; min-width: 0;
-  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-  scrollbar-width: thin; padding-block: 2px 6px;
+  --tablet-drawing-control: var(--tablet-drawing-tool-target);
+  justify-content: start; flex-wrap: nowrap; gap: 4px; box-sizing: border-box;
+  width: 100%; min-width: 0; max-width: 100%; padding-block: 3px;
+  overflow: auto hidden; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--braun-hell) transparent;
 }
+.tablet-drawing-tools .zeichen-stifte :focus-visible { outline-offset: -3px; }
 .tablet-drawing-tools .zeichen-zeile .zeichen-symbol,
 .tablet-drawing-tools .zeichen-stifte input[type="color"] {
   flex: 0 0 var(--tablet-drawing-control); width: var(--tablet-drawing-control); height: var(--tablet-drawing-control);
@@ -122,6 +136,7 @@ body :is(input, textarea, [contenteditable=true], button, summary) { scroll-marg
 .tablet-drawing-focus-view > header h2 { margin: 0; overflow-wrap: anywhere; }
 .tablet-drawing-focus-view .tablet-drawing-tools {
   --tablet-drawing-control: 48px;
+  --tablet-drawing-tool-target: 48px;
   grid-template-columns: minmax(0, 1fr) auto;
 }
 .tablet-drawing-focus-view .tablet-drawing-expand { display: none; }
@@ -140,73 +155,114 @@ body [role=dialog] {
 }
 #einstellungen-blatt header { flex: none; gap: 8px; }
 .einst-reiter .einst-reiter-knopf { white-space: normal; overflow-wrap: anywhere; }
+.ueber-nur-programm .einst-abschnitt { min-height: 0; }
+.ueber-nur-programm .ueber-raster { grid-template-columns: minmax(0, 1fr); max-width: 46rem; }
+.ueber-nur-programm .ueber-rechtliches { margin: 12px 0 0; }
+.ueber-nur-programm .ueber-programmspalte .kaffee-kasten { margin-top: 16px; }
+.ueber-nur-programm .ueber-kopf > div { min-width: 0; }
+.ueber-nur-programm :is(.ueber-name, .kaffee-anschrift) { overflow-wrap: anywhere; }
 
-/* Two useful page widths plus the binder's side tabs need more than a medium
-   tablet/split-screen window. Compact windows put the same tabs above the pages;
-   no section, action or page is removed and DOM/focus order stays unchanged. */
-@media (max-width: 1140px) {
-  #schreibtisch { display: block; padding: 10px 12px; }
-  #buch { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px;
-    width: 100%; min-height: 0; height: auto; padding: 10px; }
-  #tablet-register-strip {
-    position: sticky; inset-block-start: 0; z-index: 20;
-    display: flex; flex: 0 0 100%; gap: 4px; box-sizing: border-box;
-    min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
-    background: var(--leder); border-radius: 6px; padding: 3px 4px 5px;
-    scrollbar-width: thin;
-  }
-  #buch.geschlossen #tablet-register-strip, #buch[data-register-anzahl="1"] #tablet-register-strip { display: none; }
-  #register-links, #register-rechts { display: contents; }
-  #register-links[hidden], #register-rechts[hidden] { display: none; }
-  #buch #register-links .registerknopf, #buch #register-rechts .registerknopf {
-    position: relative; inset: auto; transform: none; flex: 0 0 auto;
-    width: max-content; max-width: 14rem; height: auto; min-width: 48px; min-height: 48px; padding: 8px 10px;
-    border-radius: 7px; justify-content: center;
-  }
-  #buch #register-links .registertext, #buch #register-rechts .registertext {
-    writing-mode: horizontal-tb; white-space: normal; overflow: visible;
-    overflow-wrap: anywhere; max-height: none; letter-spacing: .03em; line-height: 1.25;
-    font-size: max(12px, .82rem);
-  }
-  #seiten { position: relative; inset: auto; margin: 0; flex: 1 0 100%; width: 100%;
-    display: flex; flex-direction: column; gap: 10px; }
-  #seiten > .seite { flex: none; min-height: 340px;
-    height: clamp(340px, 72vh, 860px); height: clamp(340px, 72dvh, 860px);
-    padding: 14px 12px 56px; }
-  #seiten > .steg { display: none; }
-  .loecher { display: none; }
-  #deckel { min-height: 340px; }
-  #statusleiste, .status-rechts { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; }
-  /* Let a touch scroll reach the second page when the inner list reaches its end. */
-  .seiten-inhalt, .kontakt-form-inhalt { overscroll-behavior-y: auto; }
+/* Compact uses the same book with one full-width page and tabs above it. */
+:where(.tablet-compact) #schreibtisch { padding: 8px 8px 0; justify-content: start; }
+:where(.tablet-compact) #buch { display: flex; flex: 1 1 auto; flex-flow: column nowrap; gap: 5px;
+  width: 100%; height: auto; padding: 7px; }
+:where(.tablet-compact) #tablet-register-strip {
+  position: sticky; inset-block-start: 0; z-index: 20;
+  display: grid; flex: 0 0 auto; gap: 4px; box-sizing: border-box;
+  grid-template-columns: repeat(4, minmax(48px, 1fr));
+  min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
+  background: var(--leder); border-radius: 6px; padding: 3px 4px 5px; scrollbar-width: thin;
 }
+:where(.tablet-compact) #buch[data-register-anzahl="2"] #tablet-register-strip {
+  grid-template-columns: repeat(2, minmax(48px, 1fr));
+}
+:where(.tablet-compact) #buch:is([data-register-anzahl="3"], [data-register-anzahl="6"]) #tablet-register-strip {
+  grid-template-columns: repeat(3, minmax(48px, 1fr));
+}
+:where(.tablet-compact) #buch[data-register-anzahl="5"] #tablet-register-strip {
+  grid-template-columns: repeat(6, minmax(24px, 1fr));
+  --tablet-tab-span: 2;
+  --tablet-first-row-tab-span: 3;
+}
+:where(.tablet-compact) #buch[data-register-anzahl="7"] #tablet-register-strip {
+  grid-template-columns: repeat(12, minmax(16px, 1fr));
+  --tablet-tab-span: 3;
+  --tablet-first-row-tab-span: 4;
+}
+:where(.tablet-compact) #tablet-register-strip .registerknopf {
+  grid-column: span var(--tablet-tab-span, 1);
+}
+:where(.tablet-compact) #tablet-register-strip .registerknopf[data-tablet-first-row] {
+  grid-column: span var(--tablet-first-row-tab-span, 1);
+}
+@media (min-width: 260px) {
+  :where(.tablet-compact) #tablet-register-strip .registerknopf { touch-action: none; user-select: none; }
+}
+#tablet-register-strip .registerknopf[data-tablet-tab-dragging] { opacity: .65; }
+#tablet-register-strip .registerknopf[data-tablet-tab-drop] { outline: 2px solid var(--tinte); outline-offset: -3px; }
+:where(.tablet-compact) #buch.geschlossen #tablet-register-strip,
+:where(.tablet-compact) #buch[data-register-anzahl="1"] #tablet-register-strip { display: none; }
+:where(.tablet-compact) :is(#register-links, #register-rechts) { display: contents; }
+:where(.tablet-compact) :is(#register-links, #register-rechts)[hidden] { display: none; }
+:where(.tablet-compact) #buch[data-register-anzahl] :is(#register-links, #register-rechts) .registerknopf {
+  position: relative; inset: auto; transform: none;
+  width: 100%; height: auto; min-width: 48px; min-height: 48px; padding: 8px 10px;
+  border-radius: 7px; justify-content: center; text-align: center;
+}
+:where(.tablet-compact) #buch :is(#register-links, #register-rechts) .registertext {
+  writing-mode: horizontal-tb; white-space: normal; overflow: visible;
+  overflow-wrap: anywhere; max-height: none; letter-spacing: .03em; line-height: 1.25;
+  font-size: max(12px, .82rem);
+}
+:where(.tablet-compact) #seiten {
+  position: relative; inset: auto; margin: 0; flex: 1 1 0; width: 100%; min-height: 0; height: auto;
+  overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-behavior: auto;
+  scrollbar-width: thin; scrollbar-color: var(--braun-hell) transparent;
+}
+:where(.tablet-compact) #seiten > .seite {
+  flex: 0 0 100%; min-height: 0; height: 100%; padding: 14px 12px 56px; scroll-snap-align: start;
+}
+:where(.tablet-compact) :is(#seiten > .steg, .loecher) { display: none; }
+:where(.tablet-compact) #statusleiste { width: 100%; margin-block: 4px; }
+:where(body:not(.tablet-compact)) #buch .registerknopf { min-height: 48px; }
 @media (max-width: 520px) {
   #schreibtisch { padding-inline: 8px; }
   .seiten-kopf h2 { white-space: normal; font-size: 19px; }
   #einstellungen-blatt { padding: 10px; }
 }
-/* A smaller landscape tablet can keep a book spread once the tabs no longer
-   need space at both outer edges. Portrait and narrow split windows stack. */
-@media (orientation: landscape) and (min-width: 860px) and (max-width: 1140px) {
-  #seiten { flex-direction: row; gap: 0; height: clamp(340px, calc(100dvh - 135px), 650px); }
-  #seiten > .seite { flex: 1 1 0; min-height: 0; height: auto; padding-inline: 16px; }
-  #seiten > .steg { display: flex; width: 36px; }
-  .steg .ring { width: 30px; height: 30px; }
+@media (max-width: 1140px) {
+  body:not(.tablet-compact) { --tablet-book-gutter: 11vw; }
+  :where(body:not(.tablet-compact):not(.tablet-keyboard-writing)) #buch[data-register-anzahl]:not([data-register-anzahl="1"]) {
+    min-height: calc(12px + var(--tablet-tab-count, 0) * 50px);
+  }
+  :where(body:not(.tablet-compact)) #buch :is(#register-links, #register-rechts) .registerknopf {
+    top: calc(12px + var(--slot) * 50px); height: 48px;
+    width: calc(var(--tablet-book-gutter) + 22px); padding-inline: 6px; justify-content: center;
+  }
+  :where(body:not(.tablet-compact)) #buch #register-links .registerknopf { left: calc(12px - var(--tablet-book-gutter)); }
+  :where(body:not(.tablet-compact)) #buch #register-rechts .registerknopf { right: calc(12px - var(--tablet-book-gutter)); }
+}
+@media (max-height: 680px) {
+  .planer-raster { height: auto; grid-auto-rows: auto; }
 }
 /* A several-row settings tab strip consumes the editor when an IME or another
    app reduces window height. Keep every tab reachable by horizontal touch scroll. */
 @media (max-height: 780px), (max-width: 900px) {
-  #einstellungen-blatt .einst-reiter { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-    padding-bottom: 4px; scroll-padding-inline: 8px; }
+  #einstellungen-blatt .einst-reiter {
+    flex-wrap: nowrap; overflow: auto hidden; overscroll-behavior-x: contain;
+    padding-bottom: 4px; scroll-padding-inline: 8px;
+    scrollbar-width: thin; scrollbar-color: var(--braun-hell) transparent;
+  }
   #einstellungen-blatt .einst-reiter .einst-reiter-knopf {
     flex: 0 0 auto; max-width: none; width: auto; white-space: normal;
   }
+  #einstellungen-blatt .einst-reiter .einst-reiter-knopf:focus-visible { outline-offset: -3px; }
 }
 /* With the Android keyboard open, the existing note editor gets the available
    width. Preserve the active node, caret and composition when the book reflows. */
 .tablet-keyboard-writing #schreibtisch { padding: 6px; }
 .tablet-keyboard-writing #buch {
-  width: 100%; height: 100%; min-height: 0; padding: 0;
+  width: 100%; height: calc(100vh - 12px); height: calc(100dvh - 12px); min-height: 0; padding: 0;
 }
 .tablet-keyboard-writing #seiten {
   position: absolute; inset: 5px; width: auto; height: auto;
@@ -217,6 +273,16 @@ body [role=dialog] {
 ) { display: none; }
 .tablet-keyboard-writing #seiten > #seite-rechts {
   flex: 1 1 0; width: 100%; height: 100%; min-height: 0; padding: 8px 12px; border-radius: 6px;
+  animation: none;
+}
+@media (max-height: 220px) {
+  .tablet-keyboard-writing #inhalt-rechts { padding-block: 0; }
+  .tablet-keyboard-writing .notiz-editor > :is(
+    .schreib-werkzeug, .notiz-email-aktionen, .notiz-web-aktionen
+  ) { display: none; }
+  .tablet-keyboard-writing #notiz-titel {
+    font-size: 16px; padding-block: 2px; margin-block: 0 4px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

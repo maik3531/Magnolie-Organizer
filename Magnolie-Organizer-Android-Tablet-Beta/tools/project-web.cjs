@@ -14,8 +14,9 @@ const releaseVersion = process.env.MAGNOLIE_TABLET_WEB_RELEASE_VERSION || null;
 if (releaseVersion !== null && !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(releaseVersion)) {
   throw Error('Invalid production Tablet web version');
 }
-const editionTitle = releaseVersion === null ? 'Magnolie Organizer Android Tablet Beta 2.0.30Beta'
-  : `Magnolie Organizer Android Tablet ${releaseVersion}`;
+const editionName = releaseVersion === null ? 'Magnolie Organizer Android Tablet Beta' : 'Magnolie Organizer Android Tablet';
+const editionVersion = releaseVersion ?? '2.0.30Beta';
+const editionTitle = `${editionName} ${editionVersion}`;
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name, 'en'))
     .flatMap(e => { const p = path.join(dir, e.name);
@@ -150,21 +151,15 @@ if (regionalSource.split(automaticZoneAnchor).length !== 2) throw Error('Desktop
 regionalSource = regionalSource.replace(automaticZoneAnchor, automaticZoneAnchor+' return;');
 const aboutAnchor = '    else if (einstSeite === "ueber") baueSeiteUeber(blatt);';
 if (regionalSource.split(aboutAnchor).length !== 2) throw Error('Canonical About settings anchor changed');
-regionalSource = regionalSource.replace(aboutAnchor,
-  '    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/window.Tablet.renderAbout(blatt, baueKaffeeKasten)/*TABLET_SETTINGS_ABOUT_END*/;');
-const coffeeBlock = regionalSource.match(/^    const kaffee = el\("div", "kaffee-kasten"\);[\s\S]*?(?=^    links\.append\(kaffee\);)/m)?.[0];
-const aboutBuilder = '  function baueSeiteUeber(wurzel) {';
-if (!coffeeBlock || regionalSource.split(aboutBuilder).length !== 2 ||
-    regionalSource.split(coffeeBlock + '    links.append(kaffee);').length !== 2 ||
+if (regionalSource.split('  function baueSeiteUeber(wurzel, ausgabe = null) {').length !== 2 ||
+    regionalSource.split('    links.append(baueKaffeeKasten());').length !== 2 ||
     !generated.has('assets/web/kaffee-qr.mga') || generated.has('assets/web/kaffee-qr.png')) {
   throw Error('Canonical Tablet coffee QR inputs changed');
 }
-regionalSource = regionalSource
-  .replace(coffeeBlock + '    links.append(kaffee);',
-    '/*TABLET_SETTINGS_COFFEE_BLOCK_BEGIN*/    links.append(baueKaffeeKasten());/*TABLET_SETTINGS_COFFEE_BLOCK_END*/')
-  .replace(aboutBuilder,
-    '/*TABLET_SETTINGS_COFFEE_BUILDER_BEGIN*/  function baueKaffeeKasten() {\n'+
-    coffeeBlock+'    return kaffee;\n  }\n\n/*TABLET_SETTINGS_COFFEE_BUILDER_END*/'+aboutBuilder);
+regionalSource = regionalSource.replace(aboutAnchor,
+  `    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/baueSeiteUeber(blatt, {
+      name: ${JSON.stringify(editionName)}, version: ${JSON.stringify(editionVersion)}, hinweis: window.Tablet.aboutLimits()
+    })/*TABLET_SETTINGS_ABOUT_END*/;`);
 const mapOptions = `      ["auto", _("GNOME Maps, otherwise OpenStreetMap")],
       ["gnome-maps", _("GNOME Maps only")],
       ["openstreetmap", _("OpenStreetMap in the browser")],
@@ -183,6 +178,16 @@ regionalSource = regionalSource.replace(mapOptions, `/*TABLET_SETTINGS_MAP_OPTIO
   .replace(mapAction, `/*TABLET_SETTINGS_MAP_ACTION_BEGIN*/      const map = bildknopf("karte", _("Map"), () => zeigeKarte(k, true),
         _("Show this address on the map"));
       map.classList.add("tablet-map-action"); wege.append(map);/*TABLET_SETTINGS_MAP_ACTION_END*/`);
+const bookDetails = {
+  CONTACT_DETAIL: '          z.auswahlId = k.id;\n          z.modus = "ansehen";\n          zeichneAlles();',
+  NOTE_DETAIL: 'const auswaehlen = () => { z.auswahlId = n.id; zeichneAlles(); };',
+  TASK_DETAIL: 'const bearbeiten = () => navigiereMitGuard(() => { z.bearbeiteId = a.id; zeichneAlles(); });'
+};
+for (const [key, anchor] of Object.entries(bookDetails)) {
+  if (regionalSource.split(anchor).length !== 2) throw Error(`Canonical ${key} selection changed`);
+  const action = anchor.replace('zeichneAlles();', 'window.Tablet.openBookDetail(zeichneAlles);');
+  regionalSource = regionalSource.replace(anchor, `/*TABLET_SETTINGS_${key}_BEGIN*/${action}/*TABLET_SETTINGS_${key}_END*/`);
+}
 const addressPicker = '    ab.append(holReihe);';
 const letterStart = '    const briefHak = document.createElement("input");';
 const letterEnd = '    const karteHak = document.createElement("input");';
@@ -256,6 +261,10 @@ regionalSource = regionalSource.replace(drawingTools, `/*TABLET_SETTINGS_DRAWING
     });/*TABLET_SETTINGS_DRAWING_PANEL_END*/`)
   .replace(drawingDispose, drawingDispose +
     '/*TABLET_SETTINGS_DRAWING_DISPOSE_BEGIN*/window.Tablet.dismissDrawingFocus();/*TABLET_SETTINGS_DRAWING_DISPOSE_END*/');
+const visibleBookTabs = 'SEKTIONEN.filter((sektion) => registerAktiv(sektion.id))';
+if (regionalSource.split(visibleBookTabs).length !== 2) throw Error('Canonical register selection changed');
+regionalSource = regionalSource.replace(visibleBookTabs,
+  '/*TABLET_SETTINGS_BOOK_TAB_ORDER_BEGIN*/window.Tablet.orderBookTabs(SEKTIONEN, zeichneRegister).filter((sektion) => registerAktiv(sektion.id))/*TABLET_SETTINGS_BOOK_TAB_ORDER_END*/');
 const registerFont = 'beschriftung.style.fontSize = schrift + "px";';
 if (regionalSource.split(registerFont).length !== 3) throw Error('Canonical register font anchors changed');
 regionalSource = regionalSource.replaceAll(registerFont,

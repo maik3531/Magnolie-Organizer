@@ -32120,14 +32120,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     dialog.append(reihe);
   }
 
-  function baueSeiteUeber(wurzel) {
+  function baueUeberRechtliches(desktop) {
+    const zeile = (wort, wert) => {
+      const z = el("div", "ueber-zeile");
+      z.append(el("span", "ueber-wort", wort));
+      z.append(el("span", "ueber-wert", wert));
+      return z;
+    };
+    const rechtliches = el("div", "ueber-rechtliches");
+    rechtliches.append(zeile(_("Author"), "Maik Walter"));
+    rechtliches.append(zeile(_("License"),
+      _("GNU General Public License, version 3 or later")));
+    if (desktop) rechtliches.append(el("p", "einst-hinweis",
+      _("This program is free software: you may redistribute and modify it. It is " +
+        "published in the hope that it will be useful, but without any warranty. " +
+        "The full license text is available at /usr/share/common-licenses/GPL-3.")));
+    return rechtliches;
+  }
+
+  function baueSeiteUeber(wurzel, ausgabe = null) {
     wurzel.classList.add("ueber-seite");
     const ab = abschnitt(_("About the Magnolie Organizer"), "");
     const raster = el("div", "ueber-raster");
     const links = el("div", "ueber-spalte");
-    const rechts = el("div", "ueber-spalte");
     links.classList.add("ueber-programmspalte");
-    rechts.classList.add("ueber-werkzeugspalte");
 
     const kopf = el("div", "ueber-kopf");
     const blume = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -32149,14 +32165,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       blume.append(pfad);
     }
     const kopfText = el("div");
-    kopfText.append(el("div", "ueber-name", "Magnolie Organizer"));
-    const version = knopf(uebersetzt("Version %(version)s", { version: FASSUNG }), "ueber-fassung", () => {
+    kopfText.append(el("div", "ueber-name", ausgabe?.name ?? "Magnolie Organizer"));
+    const versionsText = uebersetzt("Version %(version)s", { version: ausgabe?.version ?? FASSUNG });
+    const version = ausgabe ? el("div", "ueber-fassung", versionsText) : knopf(versionsText, "ueber-fassung", () => {
       if (DATEN.einstellungen.allgemein.entwicklermodus === true) return;
       if (++entwicklerVersionsKlicks < 10) return;
       DATEN.einstellungen.allgemein.entwicklermodus = true; entwicklerVersionsKlicks = 0;
       planeSpeichern(); einstSeite = "entwickler"; baueEinstellungen();
     });
-    version.id = "entwickler-version"; kopfText.append(version);
+    if (!ausgabe) version.id = "entwickler-version";
+    kopfText.append(version);
     kopf.append(blume, kopfText);
     links.append(kopf);
 
@@ -32164,7 +32182,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     beschreibung.append(document.createTextNode(
       _("An appointment calendar, address book, task book and notepad in the " +
         "guise of a leather-bound organizer —").replace(/[—–-]\s*$/, ".")));
-    links.append(beschreibung);
+    links.append(beschreibung, baueUeberRechtliches(!ausgabe));
+    links.append(baueKaffeeKasten());
+    raster.append(links);
+    ab.append(raster);
+    wurzel.append(ab);
+    if (ausgabe) {
+      wurzel.classList.add("ueber-nur-programm");
+      beschreibung.after(el("p", "einst-hinweis ueber-ausgabe-hinweis", ausgabe.hinweis));
+      return;
+    }
+
+    const rechts = el("div", "ueber-spalte ueber-werkzeugspalte");
 
     const handbuchKasten = el("div", "update-kasten");
     handbuchKasten.append(el("div", "update-titel", _("Manual")));
@@ -32213,22 +32242,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const punkt of neuText.slice(1)) neuListe.append(el("li", null, punkt));
     neuKasten.append(neuListe);
     rechts.append(neuKasten);
-
-    const zeile = (wort, wert) => {
-      const z = el("div", "ueber-zeile");
-      z.append(el("span", "ueber-wort", wort));
-      z.append(el("span", "ueber-wert", wert));
-      return z;
-    };
-    const rechtliches = el("div", "ueber-rechtliches");
-    rechtliches.append(zeile(_("Author"), "Maik Walter"));
-    rechtliches.append(zeile(_("License"),
-      _("GNU General Public License, version 3 or later")));
-    rechtliches.append(el("p", "einst-hinweis",
-      _("This program is free software: you may redistribute and modify it. It is " +
-        "published in the hope that it will be useful, but without any warranty. " +
-        "The full license text is available at /usr/share/common-licenses/GPL-3.")));
-    links.append(rechtliches);
 
     const update = DATEN.einstellungen.update;
     const updateKasten = el("div", "update-kasten");
@@ -32319,26 +32332,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     });
     rechts.append(updateKasten);
 
-    /* Der Hinweis auf einen Kaffee – die Anschrift bleibt schlichter Text
-       und ist bewusst nicht anklickbar. */
-    const kaffee = el("div", "kaffee-kasten");
-    kaffee.append(el("div", "kaffee-zeichen", "☕"));
-    const kaffeeText = el("div", "kaffee-text");
-    kaffeeText.append(el("p", "kaffee-satz",
-      _("I would be very happy if you bought me a coffee.")));
-    const anschrift = el("p", "kaffee-anschrift", "maik3531@gmail.com");
-    anschrift.id = "kaffee-anschrift";
-    anschrift.title = _("This address can be selected and copied.");
-    kaffeeText.append(anschrift);
-    kaffee.append(kaffeeText);
-    const kaffeeQr = document.createElement("img");
-    kaffeeQr.className = "kaffee-qr";
-    kaffeeQr.src = "kaffee-qr.png";
-    kaffeeQr.alt = "QR-Code";
-    bindeQrInhalt(kaffeeQr, () => ({ coffee: true }));
-    kaffee.append(kaffeeQr);
-    links.append(kaffee);
-
     if (contributorAktiv &&
         !DATEN.einstellungen.allgemein.contributorFreigeschaltet) {
       const contributor = el("div", "contributor-kasten");
@@ -32377,9 +32370,28 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       links.append(contributor);
     }
 
-    raster.append(links, rechts);
-    ab.append(raster);
-    wurzel.append(ab);
+    raster.append(rechts);
+  }
+
+  function baueKaffeeKasten() {
+    /* Die Anschrift bleibt schlichter Text und ist bewusst nicht anklickbar. */
+    const kaffee = el("div", "kaffee-kasten");
+    kaffee.append(el("div", "kaffee-zeichen", "☕"));
+    const kaffeeText = el("div", "kaffee-text");
+    kaffeeText.append(el("p", "kaffee-satz",
+      _("I would be very happy if you bought me a coffee.")));
+    const anschrift = el("p", "kaffee-anschrift", "maik3531@gmail.com");
+    anschrift.id = "kaffee-anschrift";
+    anschrift.title = _("This address can be selected and copied.");
+    kaffeeText.append(anschrift);
+    kaffee.append(kaffeeText);
+    const kaffeeQr = document.createElement("img");
+    kaffeeQr.className = "kaffee-qr";
+    kaffeeQr.src = "kaffee-qr.png";
+    kaffeeQr.alt = "QR-Code";
+    bindeQrInhalt(kaffeeQr, () => ({ coffee: true }));
+    kaffee.append(kaffeeQr);
+    return kaffee;
   }
 
   function baueSeiteKalenderWahl(wurzel) {
