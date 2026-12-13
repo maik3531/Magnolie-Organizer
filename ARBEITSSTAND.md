@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Mac-Handbuch übernimmt geänderte Sprache beim Öffnen (#1203)
+
+Bei gleicher Sprache bleiben das Fenster und die aufgeschlagene Seite
+erhalten. Nach einem Sprachwechsel lädt dasselbe Fenster den Reader neu.
+Intel und Apple Silicon bestätigten mit AppKit und WKWebView den
+Sprachwechsel Deutsch/Englisch auch nach dem Schließen des Fensters.
+Die zusätzlichen Katalogprüfungen sind grün; die signierten
+Nachfolgepakete werden separat abgenommen (#1202).
+
 ## Kontenhelfer: Besitzerprüfung beim Beenden ohne Providerstart (#1195)
 
 Die Windows-Besitzerprüfung beim Beenden fragt nur Profil und Prozess-ID ab.

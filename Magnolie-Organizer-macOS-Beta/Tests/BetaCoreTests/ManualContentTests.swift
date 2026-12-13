@@ -51,13 +51,31 @@ import WebKit
         try await browser.load()
         var loaded = false
         for _ in 0..<200 {
-            if let ready = try? await web.evaluateJavaScript("!!document.getElementById('knopf-suche') && !!window.HANDBUCH_SEITEN && document.readyState === 'complete'"), ready as? Bool == true { loaded = true; break }
+            if let ready = try? await web.evaluateJavaScript("!!document.getElementById('knopf-suche') && !!window.Handbuch && document.readyState === 'complete'"), ready as? Bool == true { loaded = true; break }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
         XCTAssertTrue(loaded, "Actual bundled handbook scripts must initialize")
         guard loaded else { return }
         let language = try await web.evaluateJavaScript("document.documentElement.lang")
         XCTAssertEqual(language as? String, "en")
+        // The default English HTML can load and search without any catalogs.
+        // Check the rendered protected translation as well as a non-English chapter.
+        let handbookLanguages = try await web.evaluateJavaScript("""
+            (() => {
+                const book = window.Handbuch;
+                const hasHeading = title => [...document.querySelectorAll('#seiten h2')]
+                    .some(heading => heading.textContent === title);
+                book.oeffneBuch();
+                const english = book.blaettereZuId('support-with-a-coffee') &&
+                    hasHeading('Support Magnolie with a coffee');
+                const germanLocale = window.MagnolieI18n.setLocale('de');
+                const german = book.blaettereZuId('writing-letters') &&
+                    hasHeading('Briefe schreiben');
+                window.MagnolieI18n.setLocale('en');
+                return english + ':' + germanLocale + ':' + german;
+            })();
+            """)
+        XCTAssertEqual(handbookLanguages as? String, "true:de:true", "Bundled catalogs must change rendered handbook text")
         let bridges = try await web.evaluateJavaScript("typeof window.MacBeta + ':' + typeof window.TabletNative + ':' + typeof window.webkit?.messageHandlers?.bruecke")
         XCTAssertEqual(bridges as? String, "undefined:undefined:undefined")
         let found = try await web.evaluateJavaScript("""
