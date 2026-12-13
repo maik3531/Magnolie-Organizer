@@ -38,16 +38,11 @@
     "changed_paths_scope": "main unverändert",
     "metadata_changed": [
       192,
-      194,
-      1146,
-      1162,
-      1170
+      194
     ],
     "added": [],
-    "removed": [
-      1172
-    ],
-    "note": "117 eindeutige REST-Fachissues; #1172 einzeln geschlossen und Fachbericht gelesen. Keine vollständige fachliche Einzelprüfung."
+    "removed": [],
+    "note": "117 eindeutige offene Issues beim REST-Metadatenabgleich (100+28 Objekte einschließlich 11 PRs); keine vollständige fachliche Einzelprüfung. #192 und #194 Fachübergaben rückgelesen; übrige frühere Prüfbefunde nicht neu ausgeführt."
   },
   "issues": [
     {
@@ -288,19 +283,19 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-13T04:54:34Z",
-      "comments": 28,
+      "updated": "2026-12-13T05:58:02Z",
+      "comments": 30,
       "priority": "P1",
-      "status": "Reguläre Windows-Seitenbegrenzungs-/Terminalregression in beiden Archiv-Webroots bestanden (34 Fälle aus 17 Modi je Root). Kombinierter Kandidat auf aktuellem main, Guard und erneutes Windows-Gate ausstehend; übrige MCP-Teilaufgaben offen.",
-      "next": "Guard und Windows-Archiv auf ad28f4f3 auswerten, #161 getrennt. Keine konkurrierende CI. Danach Teilreservierung beenden bzw. konkreten verbleibenden Blocker bearbeiten.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7666267707",
+      "status": "Kombinierter KDE-Seiten-/Terminalpatch auf aktuellem main anwendbar, reguläre Windows-Archivregression beide Webroots PASS; 34 aus 17 Modi je Root abgeleitet. Guard 2/2; Gesamtarchiv ausschließlich #161 Katalogfehler. Übrige Teilaufgaben offen.",
+      "next": "Kombinierten geprüften Patch statt alter Einzeldeltas genau einmal durch Codex übernehmen lassen; vor weiterer Arbeit Zuständigkeiten und tatsächlichen Quellstand abgleichen. Native Geräte-/Paketabnahme getrennt; #161 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7667076691",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "Originaljob 150905530121, 34 Fälle aus Schleife und PASS in beiden Archiv-Webroots, 603/603 CoreTests, 172 Actor, 155/157 Programme. 13/13 Hunk-Anwendungen und exakte Rücknahme auf aktuellem main; Windows-Blobs identisch, Linux-Basisänderungen erhalten. Compare +1/-0, drei Pfade. Kein neuer Laufzeitnachweis auf kombiniertem Kandidaten.",
-      "ownership": "Eigene Teilreservierung 7664721015 bis integrierter Auswertung aktiv.",
+      "review_level": "Originaljob 150937711710, Checkout ad28f4f3; 603/603 CoreTests, 172 Actor, 155/157 Webprogramme, KDE PASS beider Webroots, Status 0/3979 ms, 34 Fälle aus Testschleife abgeleitet. Guard 2/2; keine ZIP-/Installer- oder native Kopplungsabnahme.",
+      "ownership": "Eigene Teilreservierung 7664721015 abgeschlossen; #192 insgesamt nicht erledigt.",
       "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-nonterminal.patch",
       "review_date": "2026-12-13",
       "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
@@ -308,7 +303,7 @@
       "terminal_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/87f87536804d4afe7884d410c0daaff866df4ccc/patches/review-192-integrated-terminal/192-call-terminal.patch",
       "test_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-combined-tests.patch",
       "test_log": "patches/open-issue-review-2026-12-05/192-final-1052-973-20261212.log",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7664721015",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7667076691",
       "combined_candidate": "https://github.com/maik3531/Magnolie-Organizer/commit/50c5a212a646891c6e88499a1bf1b8f16c1bbaf4",
       "ci_run": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49031417046",
       "guard_run": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49031417048",
@@ -318,25 +313,26 @@
       "kde_page_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49058894778",
       "kde_combined_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/ad28f4f3c2bf60108ffa2423b0d313587e9ec0ba.patch",
       "kde_combined_ci": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930951",
-      "kde_combined_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930990"
+      "kde_combined_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930990",
+      "kde_combined_job": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930951/job/150937711710"
     },
     {
       "number": 194,
       "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
-      "updated": "2026-12-13T03:58:14Z",
-      "comments": 8,
+      "updated": "2026-12-13T06:01:24Z",
+      "comments": 10,
       "priority": "P2",
-      "status": "Weiterhin relevant, vorhandener Diagnose-Buch-/Restore-Teilpatch auf aktuellem main aktualisiert (nur Hunkpositionen); 28/36→36/36 V8; keine öffentliche Produktübernahme; übrige MCP-Anbindung offen.",
-      "next": "Aktualisierten Patch statt Altpatch genau einmal übernehmen; DOM-/native Restore-/Sitzungs-/Geräteabnahme getrennt; #192-KDE-Archiv nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7481007627",
+      "status": "Teilweise bearbeitet: bisheriger Diagnose-Buchpatch aktuell; zusätzlicher isolierter Kontaktgruppendiagnose-Patch für zweite Autorisierungsprüfung geliefert, 60/96→96/96 V8. Keine Produktübernahme; übrige MCP-Anbindung offen.",
+      "next": "Beide #194-Teilpatches auf aktueller Basis nach Zuständigkeitsabgleich in regulärer DOM-Suite gemeinsam prüfen; sechs neue Modi je Root vorbereitet. Native Restore-/Sitzungs-/Geräteabnahme getrennt; dann unabhängige P1-Lücke.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7667117460",
       "history": {
         "category": "patch_ready",
         "patch": "Kein alter direkter Patch in diesem Thread. Derselbe neue Dokumentationspatch wie #192 ergänzt organizer_phone_media_status_read und seine echten Grenzen in der Coverage-Liste.",
         "remaining": "Kontaktduplikat-Assistent, Wetter-/Medikamentensuche, Diagnostikvorgaben, Thunderbird-Setup und übrige Support-/Transferaktionen pro tatsächlichem Handler weiter abgleichen."
       },
-      "review_level": "6/6 vollständige Text-Hunks und exakte Rücknahme; tatsächliches Produkt-RPC im kontrollierten V8-Host 28/36→36/36; keine native/DOM/Paketabnahme",
-      "ownership": "Eigene ursprüngliche Teilreservierung abgeschlossen; kein neuer Produktzweig/CI; vor Übernahme #192-Änderungen berücksichtigen.",
+      "review_level": "Linux/Windows × Release/main: je 15/24→24/24 im kontrollierten V8 mit realen Produktfunktionen und synthetischer Bridge; 10 eindeutige vollständige Kontexthunks, exakte Rücknahme, beide Reihenfolgen mit altem Patch bytegleich; Syntax bestanden. DOM/native/Paket nicht ausgeführt.",
+      "ownership": "Eigene Teilreservierung 7667047982 abgeschlossen; vor Weiterarbeit aktuelle Codex-Reservierungen erneut prüfen.",
       "current_patch": {
         "url": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/194-diagnostics-book.patch",
         "blob": "0b97cc6d52ccf281dd4bfaf778123010cf0b16a6",
@@ -352,7 +348,17 @@
       },
       "review_date": "2026-12-13",
       "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sub_priority": "P1: veraltete Kontaktgruppendiagnose nach Autorisierungswechsel",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7667117460",
+      "group_diagnostics_patch": {
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/71871f3f6a6f66666d64cc5a69cd9bd4d4182906/patches/open-issue-review-2026-12-05/194-group-diagnostics-final-20261213.patch",
+        "blob": "8f6b73ed653c12f9a4503535c8220f2dee5cb1f7",
+        "basis": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+        "report": "https://github.com/maik3531/Magnolie-Organizer/blob/71871f3f6a6f66666d64cc5a69cd9bd4d4182906/patches/open-issue-review-2026-12-05/194-group-diagnostics-final-20261213.md",
+        "results": "https://github.com/maik3531/Magnolie-Organizer/blob/71871f3f6a6f66666d64cc5a69cd9bd4d4182906/patches/open-issue-review-2026-12-05/194-group-diagnostics-final-20261213.json",
+        "probe": "https://github.com/maik3531/Magnolie-Organizer/blob/71871f3f6a6f66666d64cc5a69cd9bd4d4182906/patches/open-issue-review-2026-12-05/194-group-diagnostics-final-20261213.cjs"
+      }
     },
     {
       "number": 242,
