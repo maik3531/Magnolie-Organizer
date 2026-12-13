@@ -10,6 +10,21 @@ Paketlisten, alle 21 Startseiten und sichtbare Stichproben bei schmaler und
 breiter Ansicht sind geprüft. Für den Store fehlt noch der Nachweis am
 ausgelieferten Microsoft-signierten Paket (#901).
 
+## Linux-Handbuchkataloge folgen der gemeinsamen Version (#1193)
+
+Die Katalogwerkzeuge verwenden dieselbe Version wie die POT-Erzeugung.
+Die Standardprüfung akzeptiert die mit der vorhandenen Versionsroutine
+gestempelte synthetische Folgeversion und weist alte POT- und PO-Köpfe
+zurück. Die 19 vorhandenen Kataloge bleiben unverändert.
+
+## Schnellere Suche im Handbuch (#1192)
+
+Der Reader verwendet normalisierte Kapiteltexte bei mehreren Suchanfragen
+erneut. Auf dieser Standardbasis benötigten 22 identische Suchen nur
+noch 168 statt 5.001 HTML-Aufbereitungen. Treffer und Reihenfolge sind
+gleich; geänderter Kapiteltext und ein Sprachwechsel wurden im Reader
+geprüft.
+
 ## macOS: ausgewählte Thunderbird-Kalenderdatei importieren (#785)
 
 Der Kalenderimport liest `local.sqlite` (Schema 23/24) samt WAL aus einer
