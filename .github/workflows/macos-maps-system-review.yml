@@ -1,0 +1,32 @@
+name: macOS Organizer Apple Maps system launch review
+
+on:
+  push:
+    branches: [review/1146-macos-maps-launch]
+
+permissions:
+  contents: read
+
+jobs:
+  maps:
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Observe the native launch receipt and foreground Apple Maps application
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(uname -m)" = x86_64
+          product=bf5aa1297137e79c1960837402dfd5bd4ad1af3e
+          git merge-base --is-ancestor "$product" HEAD
+          git diff --quiet "$product" HEAD -- Sources/BetaCore Sources/MacBeta
+          launcher=Sources/MacBeta/CommunicationSystemLauncher.swift
+          cp "$launcher" Sources/MapsSystemReview/CommunicationSystemLauncher.swift
+          cmp "$launcher" Sources/MapsSystemReview/CommunicationSystemLauncher.swift
+          swift run --jobs 2 MapsSystemReview | tee "$RUNNER_TEMP/mac-maps-launch.log"
+          grep -Fx 'PASS NSWorkspace opened Apple Maps for the native organizer request' "$RUNNER_TEMP/mac-maps-launch.log"
