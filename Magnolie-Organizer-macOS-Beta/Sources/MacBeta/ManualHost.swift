@@ -5,15 +5,35 @@ import BetaCore
 @MainActor final class ManualHost {
     private var window: NSWindow?
     private var browser: ManualBrowser?
+    private var displayedLanguage: String?
+    private var latestRequest = UUID()
+
     func show(root: URL, language: String) async throws {
-        if let window { window.makeKeyAndOrderFront(nil); return }
+        let request = UUID()
+        latestRequest = request
+        if let window, displayedLanguage == language {
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
+
         let browser = try ManualBrowser(content: ManualContent(root: root), language: language, external: { NSWorkspace.shared.open($0) })
-        try await browser.load()
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        do {
+            try await browser.load()
+        } catch {
+            if request == latestRequest { throw error }
+            return
+        }
+        guard request == latestRequest else { return }
+
+        let window = self.window ?? NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 800),
+                                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                                              backing: .buffered, defer: false)
         window.title = "Magnolie Organizer — Handbook 2.0.30"
         window.isReleasedWhenClosed = false
         window.contentView = browser.webView
-        self.browser = browser; self.window = window
+        self.browser = browser
+        self.window = window
+        displayedLanguage = language
         window.makeKeyAndOrderFront(nil)
     }
 }

@@ -1,0 +1,74 @@
+name: macOS review 1203 handbook language
+
+on:
+  push:
+    branches: [review/1203-macos-manual-language]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-1203-macos-manual-language-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.7"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Materialize this checkout's handbook projection
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 -B Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
+          while read -r language; do
+            python3 -B magnolie-organizer/werkzeuge/po_zu_js.py "$language" \
+              "magnolie-organizer/po/$language.po" "magnolie-organizer/web/i18n/$language.js"
+          done < magnolie-organizer/po/LINGUAS
+          python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py
+          cd Magnolie-Organizer-macOS-Beta
+          PYTHONPATH="$PWD/tools" python3 -B - "$RUNNER_TEMP/mac-ui" <<'PY'
+          import sys
+          from pathlib import Path
+          import project_ui
+          project_ui.project(project_ui.inputs(), Path(sys.argv[1]))
+          PY
+      - name: Compare original and corrected AppKit window behavior with real WKWebView
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          umask 077
+          probe=Sources/ManualLanguageNativeProbe/ManualHost.swift
+          git show "$GITHUB_SHA^:Magnolie-Organizer-macOS-Beta/Sources/MacBeta/ManualHost.swift" > "$probe"
+          swift run --jobs 2 ManualLanguageNativeProbe "$RUNNER_TEMP/mac-ui/manual" --baseline | tee "$RUNNER_TEMP/manual-before.log"
+          grep -F 'BEFORE: the original host ignored the changed language and kept English' "$RUNNER_TEMP/manual-before.log"
+          cp Sources/MacBeta/ManualHost.swift "$probe"
+          cmp Sources/MacBeta/ManualHost.swift "$probe"
+          swift run --jobs 2 ManualLanguageNativeProbe "$RUNNER_TEMP/mac-ui/manual" | tee "$RUNNER_TEMP/manual-after.log"
+          grep -F 'PASS: same-language passage retained; translated headings after reopening in German and English' "$RUNNER_TEMP/manual-after.log"
+          export MACOS_BETA_UI_PATH="$RUNNER_TEMP/mac-ui"
+          swift test --jobs 2 --filter ManualWebKitTests 2>&1 | tee "$RUNNER_TEMP/manual-tests.log"
+          grep -E "Test Case '.*testBundledCanonicalManualLoadsSearchesAndHasNoNativeBridge.*' passed" "$RUNNER_TEMP/manual-tests.log"
+          swift build --jobs 2 --target MacBeta

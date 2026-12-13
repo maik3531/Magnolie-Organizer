@@ -9,6 +9,7 @@ let package = Package(
     targets: [
         .target(name: "BetaCore", linkerSettings: [.linkedLibrary("sqlite3", .when(platforms: [.macOS]))]),
         .executableTarget(name: "MacBeta", dependencies: ["BetaCore"]),
+        .executableTarget(name: "ManualLanguageNativeProbe", dependencies: ["BetaCore"]),
         .executableTarget(name: "TimezoneReferenceWorker", dependencies: ["BetaCore"]),
         .executableTarget(name: "PrintNativeProbe", dependencies: ["BetaCore"]),
         .executableTarget(name: "DomainsNativeProbe", dependencies: ["BetaCore"]),
