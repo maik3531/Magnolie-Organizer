@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid-Kanal nicht erneut unabhängig bestätigt. Store-Inhaltsnachweis laut #901, nicht selbst ausgeführt.",
+    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; keine neue unabhängige F-Droid-/Store-Kanalabnahme.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,17 +31,22 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 124,
+  "open_count": 125,
   "comparison": {
-    "previous_main": "ae099641c8a45a4493daa141823a7dac2fe6f8cd",
-    "ahead_by": 2,
-    "changed_paths_scope": "Windows-Kontenhelfer Stop-Identität, Thunderbird API/Background und Regression; Arbeitsstand",
-    "metadata_changed": [],
-    "added": [],
-    "removed": [
-      1195
+    "previous_main": "816af29bc28a91f7f35fb4b7685b3e3352d58c07",
+    "ahead_by": 0,
+    "changed_paths_scope": "main unverändert",
+    "metadata_changed": [
+      302,
+      919,
+      923,
+      1188
     ],
-    "note": "124 Fachissues, 13 PRs, 137 eindeutige REST-Objekte; #1195 fremd geschlossen und Quellkorrektur unabhängig geprüft. Vollständige fachliche Einzelprüfung bleibt offen."
+    "added": [
+      1202
+    ],
+    "removed": [],
+    "note": "125 Fachissues, 13 PRs, 138 eindeutige REST-Objekte; fachliche Einzelprüfung weiterhin offen."
   },
   "issues": [
     {
@@ -637,19 +642,26 @@
       "number": 302,
       "title": "Notes/Organizer: geschützter Restore ohne Papierkorb, historische Zielrechte und physische Gesamtabnahme – Rest #300",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/302",
-      "updated": "2026-12-05T17:35:17Z",
-      "comments": 34,
+      "updated": "2026-12-13T22:02:15Z",
+      "comments": 36,
       "priority": "P1",
-      "status": "Teilweise umgesetzt – bisherige Native-Prepare-/Writerbausteine bereits integriert; produktiver Restore-Handoff und Originalquelle ohne Papierkorb offen",
-      "next": "Geschützten Daemon-Prepare → einmaligen tatsächlichen Writer → SaveACK/Confirm-Handoff mit stabilen Owner-/Book-/Target-/Source-/Payloadbindungen und GUI-Mutationsgrenze vervollständigen; Originalquelle ohne Papierkorb und historische Ziel-only-Autorität bleiben offen. Keine Freigabe aus Helpertests.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-7442302964",
+      "status": "Teilweise umgesetzt; neuer geprüfter Teilpatch für begrenzte Nullsetz-Allokation beider Linux-Projektionspuffer geliefert. Produktiver Restore-Handoff und Originalquelle ohne Papierkorb offen.",
+      "next": "Geprüften Cleanup-Patch einmal übernehmen lassen, reguläre Projektions-/IPC-Regressionen auf integriertem Stand. Danach den produktiven Prepare→Writer→SaveACK/Confirm-Handoff mit stabilen Owner-/Book-/Target-/Source-/Payloadbindungen vervollständigen. Keine Freigabe aus Helpertests; Originalquelle ohne Papierkorb und Target-only-Autorität bleiben offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-7681241019",
       "history": {
-        "category": "implementation_remaining",
-        "patch": "Keine direkte Patchdatei im Thread. Frühere Source-Meilensteine sind schon Codebasis, kein Paket aus 33 alten Kommentaren zum erneuten Einspielen. Restore ohne nachgewiesene Quelle bleibt ausdrücklich gesperrt.",
-        "remaining": "Geschützter Restore ohne Papierkorb, historische Zielautorität, ActualSave/Confirm und vollständiger GUI-/Daemon-Handoff, vertiefte Fault-/Kapazitätsfälle und echtes gekoppeltes Telefon."
+        "category": "partial_patch_delivered",
+        "patch": "Frühere Source-Meilensteine bereits integriert. Neuer Cleanup-Teilpatch https://github.com/maik3531/Magnolie-Organizer/commit/9554614e8a8c3743920a142a1e741a0cd991f77c.patch; kein vollständiger Handoff.",
+        "remaining": "Geschützter Restore ohne Papierkorb, historische Zielautorität, ActualSave/Confirm und vollständiger GUI-/Daemon-Handoff, vertiefte Fault-/Kapazitätsfälle und echtes gekoppeltes Telefon.",
+        "projection_cleanup_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/9554614e8a8c3743920a142a1e741a0cd991f77c.patch",
+        "projection_cleanup_basis": "816af29bc28a91f7f35fb4b7685b3e3352d58c07",
+        "projection_cleanup_result": "8/26→26/26 gezielte Hostfälle, 32-MiB-Puffer zusätzlicher close()-Peak 67.108.954→32.929 Bytes bzw. historisches Paar 67.108.955→32.930 Bytes; keine Produktiv-IPC-/Paketprüfung.",
+        "projection_cleanup_guard": "windows-update: completed/success; storage: completed/success"
       },
-      "review_level": "Aktueller Quell-/Methoden-/Blob- und Dispatchvergleich, kein neuer Lauf oder vollständiger Patch",
-      "ownership": "33 bisherige Kommentare/Timeline gelesen; keine aktive Reservierung erkannt; eigene reine Neubewertung beendet"
+      "review_level": "Vollständiges Original-Projektionsmodul blobgebunden im CPython-Host, isolierter originaler Snapshot-Klassenblock, 26 gezielte pytest-Fälle und reale append-/close()-Messung, Git-Anwendung/Rücknahme; keine regulären Vollmodule, GTK/Daemon/IPC/Telefon.",
+      "ownership": "Eigene Teilreservierung 7681175597 beendet, Fachnachtrag 7681241019 rückgelesen; vor weiterem Handoff frisch koordinieren.",
+      "review_date": "2026-12-13",
+      "review_main": "816af29bc28a91f7f35fb4b7685b3e3352d58c07",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 306,
@@ -1858,8 +1870,8 @@
       "number": 919,
       "title": "Kalender-Metadaten: SaveACK und Wiederöffnung im freizugebenden Windows-, Mac- und Tablet-Paket prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/919",
-      "updated": "2026-12-13T19:56:09Z",
-      "comments": 1,
+      "updated": "2026-12-13T21:15:10Z",
+      "comments": 2,
       "priority": "P1",
       "status": "Öffentlicher Quellstand weiterhin fehlerhaft; enger vorhandener Patch aktuell/anwendbar, je 7/15→15/15 auf den neuen Desktopblobs. Vollständiger kumulativer Codex-Fix privat, öffentliche Übernahme und native Abnahme offen.",
       "next": "Codex kumulativen Fix einschließlich Jahrestags-/Lösch-Sync-Konsumenten auf aktuellem main abgleichen/integrieren lassen. Einzelpatch nicht doppeln; anschließend native SaveACK/Reopen an exakten Paketbytes.",
@@ -1918,8 +1930,8 @@
       "number": 923,
       "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
-      "updated": "2026-12-13T17:02:07Z",
-      "comments": 37,
+      "updated": "2026-12-13T21:59:23Z",
+      "comments": 39,
       "priority": "P3",
       "status": "Weiterhin relevant, begrenzt fachlich neu bewertet: 165 statisch geparste Grundthemen je Pin/Plattform in gleicher Reihenfolge; main/Release unterscheiden sich in Texten/Metadaten und Versionsangaben. Private Layout-/Editorial-Kandidaten nicht öffentlich abrufbar; Codex-Umfang nicht doppeln.; Codex: DAV-Ordnerprüfung in 20 Sprachen, arabischer Pfadumbruch korrigiert, native GTK-/PDF-Belege laut Bericht; nicht selbst wiederholt. | Codex meldet native A4-Druckprobe DE 199/AR 160 Seiten und Host-Reader-Korrektur gegen Abfangen von VoiceOver-Modifikatoren; echte VoiceOver-/Paketabnahme offen.",
       "next": "Nach freigegebener Codex-Übergabe kanonische Quelle und Windows-Projektion auf identische Kapitel/Verweise und Übersetzungsumfang prüfen, tatsächliche 20-Sprachen-Buch-/PDF- und Paketabnahme einschließlich Versions-/Dateinamenbindung. #892/#901 getrennt; keine pauschale Versionsersetzung oder Eingriffe in geschützte Inhalte.",
@@ -2529,13 +2541,31 @@
       "ownership": "Codex-Kandidat privat; keine Konkurrenz.",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_date": "2026-12-13",
-      "updated": "2026-12-13T16:00:52Z",
-      "comments": 10,
+      "updated": "2026-12-13T21:20:38Z",
+      "comments": 11,
       "latest_read": {
         "date": "2026-12-13",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7675120715",
         "note": "Codex: 15 Hostfälle je Desktop für Schlüsselwechsel und 32 JVM-/Robolectric-Tests für erneute Bearbeitung während bestätigter Konfliktlöschung; keine eigene Wiederholung oder Paketabnahme."
       }
+    },
+    {
+      "number": 1202,
+      "title": "macOS 1.0.1: Handbuchpakete enthalten keine Sprachkataloge",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1202",
+      "updated": "2026-12-13T22:01:56Z",
+      "comments": 0,
+      "priority": "P2",
+      "status": "Neuer bestätigter Auslieferungsbefund laut #1202: beide Mac-Beta-DMGs 1.0.1 ohne 20 Handbuch-JS-Sprachkataloge, Standardquellprüfung laut Issue bereits verschärft; keine eigene Paketprüfung.",
+      "next": "#810/#923/#1194 und tatsächliche Quell-/Paketbindung nach frischer Koordination prüfen; beide neue DMGs und sichtbarer Sprachwechsel auf Intel/ARM abnehmen, nicht alte Releasebytes ändern.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1202",
+      "history": {
+        "category": "native_acceptance_pending",
+        "remaining": "Neuer Paketbau samt tatsächlicher Katalogvollständigkeit und nativer sichtbarer Sprache."
+      },
+      "review_level": "Issue-Text gelesen, keine unabhängige Reproduktion/Quellprüfung",
+      "ownership": "Codex-Bericht; vor Folgearbeit Zuständigkeit abgleichen",
+      "review_date": "2026-12-13"
     }
   ],
   "closed_followups": [
