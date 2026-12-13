@@ -18,13 +18,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Materialize the checked macOS web interface
         run: |
           set -euo pipefail
           test "$(uname -m)" = x86_64
-          test "$(git rev-parse HEAD^)" = "$MACOS_INTERFACE_BASE"
-          git diff --quiet HEAD^ HEAD -- Magnolie-Organizer-macOS-Beta magnolie-organizer port-adapters
+          git merge-base --is-ancestor "$MACOS_INTERFACE_BASE" HEAD
+          git diff --quiet "$MACOS_INTERFACE_BASE" HEAD -- Magnolie-Organizer-macOS-Beta magnolie-organizer port-adapters
           if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
           export PATH="$(brew --prefix gettext)/bin:$PATH"
           python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
@@ -52,7 +52,7 @@ jobs:
           swiftc -parse-as-library tools/macos-screenshot-review/Capture.swift \
             Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ProtectedCoffeeQR.swift -o "$RUNNER_TEMP/mac-capture"
           "$RUNNER_TEMP/mac-capture" "$RUNNER_TEMP/mac-ui" "$RUNNER_TEMP/mac-images" tools/macos-screenshot-review/Demo.js --motifs-only
-          git rev-parse HEAD^ > "$RUNNER_TEMP/mac-images/Quellstand.txt"
+          git rev-parse "$MACOS_INTERFACE_BASE" > "$RUNNER_TEMP/mac-images/Quellstand.txt"
           tar -czf "$RUNNER_TEMP/mac-images.tar.gz" -C "$RUNNER_TEMP/mac-images" .
           openssl rand -hex 32 > "$RUNNER_TEMP/mac-images.key"
           openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \

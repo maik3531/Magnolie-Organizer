@@ -247,13 +247,15 @@ final class CaptureHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func captureMotifs(fullscreen: Bool) async throws {
         _ = try await evaluate("""
-          OrganizerTest.oeffneEinstellungen();
-          document.getElementById('einst-tab-ort').click();
-          const calendarCountry = document.getElementById('ort-land');
-          calendarCountry.value = 'DE';
-          calendarCountry.dispatchEvent(new Event('change', {bubbles:true}));
-          document.getElementById('einstellungen-zu').click();
-          true
+          (() => {
+            OrganizerTest.oeffneEinstellungen();
+            document.getElementById('einst-tab-ort').click();
+            const calendarCountry = document.getElementById('ort-land');
+            calendarCountry.value = 'DE';
+            calendarCountry.dispatchEvent(new Event('change', {bubbles:true}));
+            document.getElementById('einstellungen-zu').click();
+            return true;
+          })()
           """)
         try await waitUntil("OrganizerTest.daten().einstellungen.ort.motivLand === 'DE' && document.getElementById('einstellungen-schleier').classList.contains('verborgen')")
         let weeks = [
