@@ -27,6 +27,7 @@ SUITES = {
     # The separate interrupted stage has no successful instrumentation result.
     'permissions-active': ['permissions', 'permissions-revoked'],
     'storage': ['basics', 'saf', 'fault', 'print'],
+    'restore-restart': ['basics', 'saf', 'saf-restart', 'fault', 'fault-restart'],
     'print': ['basics', 'print'],
     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
     'print-lifecycle': ['print-lifecycle'],
