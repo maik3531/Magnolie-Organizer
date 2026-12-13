@@ -1,4 +1,7 @@
 
+**Nachtrag 13.12.2026 – Storage-Guard fehlgeschlagen:** [Originaljob 150905529853](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49058894778/job/150905529853) Exit 2: `Trusted base is not an ancestor of head; refresh the branch first`. Windows-Update-Guard 150905529704 erfolgreich. Ursache: der absichtlich als Delta auf 6c859ed7 aufgebaute Reviewzweig stammt aus älterer main-Basis; aktuelle drei betroffene Quellblobs zwar unverändert, aber kein aktueller main als Vorfahr. Keine Produktfreigabe. Windows-Archiv 49058894867 bei letzter Abfrage noch in_progress; keine konkurrierende CI. [Fachnachtrag](https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7664760920). Nächster Schritt nach Archivende: Originalprotokolle auswerten, aktuelle Ownership und main erneut lesen; beide KDE-Patches genau einmal auf frischem main isoliert zusammenführen, Blobs/Delta und regulären Guard prüfen. Teilreservierung 7664721015 bis integrierter Auswertung aktiv.
+
+
 ## 13.12.2026 – #192 KDE-Pairing: Status jenseits der Seitengrenze
 
 - Main `e64e69d45d37ee8f2f656468cf118742c83231aa` unverändert; 17 Releases und Tag-Refs erneut gelesen: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (Linux/Windows/KDE/Handbuch, Mac/Tablet 1.0.1 Beta als Assets), Notes 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live. Microsoft Store veröffentlicht, 2.0.34.0 laut Projektbericht, genaue Paketbindung offen; Google Play freiwillig offen.
