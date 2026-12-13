@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "main": "ae099641c8a45a4493daa141823a7dac2fe6f8cd",
+  "main": "816af29bc28a91f7f35fb4b7685b3e3352d58c07",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -31,22 +31,17 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 125,
+  "open_count": 124,
   "comparison": {
-    "previous_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
-    "ahead_by": 6,
-    "changed_paths_scope": "Handbuchsuche, Katalogwerkzeuge, Website/Store-Handbuchkennzeichnung und Mac-Notarisierung, Arbeitsstand",
-    "metadata_changed": [
-      919,
-      901
-    ],
-    "added": [
+    "previous_main": "ae099641c8a45a4493daa141823a7dac2fe6f8cd",
+    "ahead_by": 2,
+    "changed_paths_scope": "Windows-Kontenhelfer Stop-Identität, Thunderbird API/Background und Regression; Arbeitsstand",
+    "metadata_changed": [],
+    "added": [],
+    "removed": [
       1195
     ],
-    "removed": [
-      1192
-    ],
-    "note": "125 Fachissues, 13 PRs, 138 eindeutige REST-Objekte; fachliche Einzelprüfung nicht vollständig. #919 aktueller Quell-/Hostnachweis."
+    "note": "124 Fachissues, 13 PRs, 137 eindeutige REST-Objekte; #1195 fremd geschlossen und Quellkorrektur unabhängig geprüft. Vollständige fachliche Einzelprüfung bleibt offen."
   },
   "issues": [
     {
@@ -2541,19 +2536,6 @@
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7675120715",
         "note": "Codex: 15 Hostfälle je Desktop für Schlüsselwechsel und 32 JVM-/Robolectric-Tests für erneute Bearbeitung während bestätigter Konfliktlöschung; keine eigene Wiederholung oder Paketabnahme."
       }
-    },
-    {
-      "priority": "P1",
-      "status": "Neu: Store-Kontenhelfer-Beendehänger mit Mozilla-Bericht; früher shutdown bei providerReady=false im Host laut Codex reproduziert, nativer Hänger/ursprünglicher Aufrufer offen.",
-      "next": "Laufende Codex-Probe mit isoliertem Profil und Providerstart/Beenden abwarten, keine konkurrierende Arbeit oder persönliches Profil; #272/#256 abgrenzen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1195#issuecomment-7679220983",
-      "review_level": "Issue und vier Fachkommentare gelesen; keine eigene Reproduktion.",
-      "ownership": "Aktuelle Codex-Diagnose im Fachthread; nicht konkurrieren.",
-      "number": 1195,
-      "title": "Windows Store: Thunderbird-Kontenhelfer hängt beim Beenden während TbSync startet",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1195",
-      "updated": "2026-12-13T19:53:44Z",
-      "comments": 5
     }
   ],
   "closed_followups": [
@@ -4282,6 +4264,25 @@
       "closed_at": "2026-12-13T19:56:41Z",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1196",
       "assessment": "Fremde Schließung; main-Übernahme im aktuellen Compare belegt, Tests nicht unabhängig wiederholt."
+    },
+    {
+      "previous": {
+        "priority": "P1",
+        "status": "Neu: Store-Kontenhelfer-Beendehänger mit Mozilla-Bericht; früher shutdown bei providerReady=false im Host laut Codex reproduziert, nativer Hänger/ursprünglicher Aufrufer offen.",
+        "next": "Laufende Codex-Probe mit isoliertem Profil und Providerstart/Beenden abwarten, keine konkurrierende Arbeit oder persönliches Profil; #272/#256 abgrenzen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1195#issuecomment-7679220983",
+        "review_level": "Issue und vier Fachkommentare gelesen; keine eigene Reproduktion.",
+        "ownership": "Aktuelle Codex-Diagnose im Fachthread; nicht konkurrieren.",
+        "number": 1195,
+        "title": "Windows Store: Thunderbird-Kontenhelfer hängt beim Beenden während TbSync startet",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1195",
+        "updated": "2026-12-13T19:53:44Z",
+        "comments": 5
+      },
+      "closed_at": "2026-12-13T20:36:21Z",
+      "successor": 113,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1195#issuecomment-7680180909",
+      "assessment": "Fremde Schließung, öffentlicher Quellfix unabhängig 6/9→9/9 V8-Hostbedingungen geprüft; beide originalen Windows-Jobprotokolle gelesen, Patch-Pins vier Dateien auf main identisch. Keine Wiederöffnung oder eigene native Wiederholung. Tatsächlicher Nutzeraufrufer unbekannt, Paketfreigabe #113 offen."
     }
   ],
   "open_prs": [
