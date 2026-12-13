@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
+  "main": "ae099641c8a45a4493daa141823a7dac2fe6f8cd",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid-/Store-Kanal nicht erneut unabhängig bestätigt.",
+    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid-Kanal nicht erneut unabhängig bestätigt. Store-Inhaltsnachweis laut #901, nicht selbst ausgeführt.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -33,19 +33,20 @@
   },
   "open_count": 125,
   "comparison": {
-    "previous_main": "2e3496d32a699a601193ee808e307561930ba3ee",
-    "ahead_by": 2,
-    "changed_paths_scope": "19 Pfade: Mac Thunderbird-Kalender, Linux-Launcher und Arbeitsstand; keine Tablet-Testpfade.",
+    "previous_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
+    "ahead_by": 6,
+    "changed_paths_scope": "Handbuchsuche, Katalogwerkzeuge, Website/Store-Handbuchkennzeichnung und Mac-Notarisierung, Arbeitsstand",
     "metadata_changed": [
-      454,
-      785,
-      810
+      919,
+      901
     ],
     "added": [
+      1195
+    ],
+    "removed": [
       1192
     ],
-    "removed": [],
-    "note": "125 offene Fachissues, 13 PRs, zwei REST-Seiten; Metadatenabgleich, #454 Originalprotokoll, #785 Übernahme/CI und #1192 Issue-Text gelesen. Fachliche Einzelprüfung nicht vollständig."
+    "note": "125 Fachissues, 13 PRs, 138 eindeutige REST-Objekte; fachliche Einzelprüfung nicht vollständig. #919 aktueller Quell-/Hostnachweis."
   },
   "issues": [
     {
@@ -1735,19 +1736,19 @@
       "number": 901,
       "title": "Windows-Handbuch: Microsoft-Store-Installationsweg im aktuellen Paket prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/901",
-      "updated": "2026-12-08T04:13:45Z",
-      "comments": 6,
+      "updated": "2026-12-13T19:33:37Z",
+      "comments": 7,
       "priority": "P3",
-      "status": "Quellpatch bereits übernommen: 24/24 Dateien seit ae9d8123 in main identisch. v2.0.34-Quelltag divergiert; Windows-Store-/ZIP-/Updatehinweise dort 0/20, main 20/20. Native Paketabnahme offen.",
-      "next": "Exaktes installiertes Direct-Setup/ZIP- und Store-Handbuch (Hash, Version, tatsächliche Locale-Projektion) auf vier Kapitel prüfen; alten Patch nicht erneut anwenden; #892/#923/#913 getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/901#issuecomment-7505652994",
+      "status": "Installiertes Store-Paket 2.0.34.0 laut Codex: 69 Handbuchdateien/20 Sprachkataloge bytegleich zur zertifizierten MSIX; Setupname 20/20, Store-Link und Updatehinweis je 0/20. Korrigierte Texte auf main, nicht im veröffentlichten Paket.",
+      "next": "Native Sichtprobe und korrigierte Kapitel bei nächstem autorisierten Windows-Paket; Setup/ZIP getrennt. #1194 Website-Kennzeichnung integriert.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/901#issuecomment-7678930916",
       "history": {
         "category": "native_acceptance_remaining",
         "patch": "dd423e61387926aa24aad6ae8767c167a6f226d6 fachlich in ae9d8123967ad2643b274294e0db1874d884b53d übernommen; 24/24 Dateien dieses Commits in main erhalten.",
         "remaining": "Binärquellbindung/Installationsprüfung der tatsächlichen Windows-Ausgaben; Store-Seite im aktuellen Abruf nicht zugänglich."
       },
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "Codex-Quellübernahme dokumentiert; lesender Teilumfang beendet, native Restabnahme nicht übernommen."
+      "review_level": "Codex-Paketbeleg und aktueller main-Commit gelesen, nicht selbst ausgeführt.",
+      "ownership": "Keine Doppelarbeit am Codex-Paketumfang."
     },
     {
       "number": 908,
@@ -1862,19 +1863,23 @@
       "number": 919,
       "title": "Kalender-Metadaten: SaveACK und Wiederöffnung im freizugebenden Windows-, Mac- und Tablet-Paket prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/919",
-      "updated": "2026-12-06T00:24:11Z",
-      "comments": 0,
+      "updated": "2026-12-13T19:56:09Z",
+      "comments": 1,
       "priority": "P1",
-      "status": "Nachfolge #911 – Metadatenfix und Linux-SaveACK laut Codex belegt; native Paketabnahme offen",
-      "next": "Exakte Windows-/Mac-/Tablet-Pakete, Feldwerte, SaveACK, Wiederöffnung; vorhandene Methode nicht erneut patchen. #465 getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/911#issuecomment-7443566179",
+      "status": "Öffentlicher Quellstand weiterhin fehlerhaft; enger vorhandener Patch aktuell/anwendbar, je 7/15→15/15 auf den neuen Desktopblobs. Vollständiger kumulativer Codex-Fix privat, öffentliche Übernahme und native Abnahme offen.",
+      "next": "Codex kumulativen Fix einschließlich Jahrestags-/Lösch-Sync-Konsumenten auf aktuellem main abgleichen/integrieren lassen. Einzelpatch nicht doppeln; anschließend native SaveACK/Reopen an exakten Paketbytes.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/919#issuecomment-7679286921",
       "history": {
         "predecessors": [
           911
         ]
       },
-      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
-      "ownership": "vor Arbeit vollständig neu lesen"
+      "review_level": "V8-Original-IIFE-Harness 30/30 nach engem Patch, 14/30 vorher; vier Diff-Hunks und zwei Rückrekonstruktionen; weitere Konsumenten lesend, keine native Speicherung.",
+      "ownership": "Lesende/Host-Aktualitätsprüfung beendet; Codex-Kumulativintegration nicht duplizieren.",
+      "review_report": "919-metadata-current-20261213.md",
+      "review_date": "2026-12-13",
+      "review_main": "bd5d285841b9bc1d40a71e674e1a391e9df90f69",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 920,
@@ -2538,20 +2543,17 @@
       }
     },
     {
-      "number": 1192,
-      "priority": "P2",
-      "status": "Weiterhin relevant laut neuem Fachissue; messbarer Handbuch-Suchaufwand, noch kein eigener Lauf oder Patch.",
-      "next": "Codex-Reservierung und #923/PRs prüfen; identische echte Kataloge für Vorher/Nachher, Cache-Invalidierung bei Sprach-/Kapitelwechsel und Suchreihenfolge testen. Kein Paketauftrag.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1192",
-      "review_level": "Issue-Text frisch gelesen: 5077 Textaufbereitungen für 22 Titelsuchen, rund 4,2 s laut Bericht; nicht unabhängig reproduziert.",
-      "ownership": "Neue Aufgabe; keine eigene Reservierung, vor Umsetzung frisch prüfen.",
-      "review_date": "2026-12-13",
-      "review_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "title": "Handbuchsuche bereitet denselben Kapiteltext bei jeder Anfrage erneut auf",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1192",
-      "updated": "2026-12-13T18:51:45Z",
-      "comments": 0
+      "priority": "P1",
+      "status": "Neu: Store-Kontenhelfer-Beendehänger mit Mozilla-Bericht; früher shutdown bei providerReady=false im Host laut Codex reproduziert, nativer Hänger/ursprünglicher Aufrufer offen.",
+      "next": "Laufende Codex-Probe mit isoliertem Profil und Providerstart/Beenden abwarten, keine konkurrierende Arbeit oder persönliches Profil; #272/#256 abgrenzen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1195#issuecomment-7679220983",
+      "review_level": "Issue und vier Fachkommentare gelesen; keine eigene Reproduktion.",
+      "ownership": "Aktuelle Codex-Diagnose im Fachthread; nicht konkurrieren.",
+      "number": 1195,
+      "title": "Windows Store: Thunderbird-Kontenhelfer hängt beim Beenden während TbSync startet",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1195",
+      "updated": "2026-12-13T19:53:44Z",
+      "comments": 5
     }
   ],
   "closed_followups": [
@@ -4229,6 +4231,57 @@
       "successor": 1165,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1187",
       "assessment": "Merge 9d54ea9104cf677b214f495597ee5487c278b55f und Fachissue #1168 direkt geprüft; 14/14 Host-DOM laut Codex auf identischem Mergebaum, Windows-Archiv noch aktiv, native Abnahme #1165. Kein eigener Test/Merge."
+    },
+    {
+      "previous": {
+        "number": 1192,
+        "priority": "P2",
+        "status": "Weiterhin relevant laut neuem Fachissue; messbarer Handbuch-Suchaufwand, noch kein eigener Lauf oder Patch.",
+        "next": "Codex-Reservierung und #923/PRs prüfen; identische echte Kataloge für Vorher/Nachher, Cache-Invalidierung bei Sprach-/Kapitelwechsel und Suchreihenfolge testen. Kein Paketauftrag.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1192",
+        "review_level": "Issue-Text frisch gelesen: 5077 Textaufbereitungen für 22 Titelsuchen, rund 4,2 s laut Bericht; nicht unabhängig reproduziert.",
+        "ownership": "Neue Aufgabe; keine eigene Reservierung, vor Umsetzung frisch prüfen.",
+        "review_date": "2026-12-13",
+        "review_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+        "title": "Handbuchsuche bereitet denselben Kapiteltext bei jeder Anfrage erneut auf",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1192",
+        "updated": "2026-12-13T18:51:45Z",
+        "comments": 0
+      },
+      "closed_at": "2026-12-13T19:01:14Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1192",
+      "assessment": "Fremde Schließung; main-Übernahme im aktuellen Compare belegt, Tests nicht unabhängig wiederholt."
+    },
+    {
+      "previous": {
+        "number": 1193,
+        "title": "Linux-Handbuch: Katalogprüfung lehnt korrekt gestempelte Folgeversion ab",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1193"
+      },
+      "closed_at": "2026-12-13T19:13:49Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1193",
+      "assessment": "Fremde Schließung; main-Übernahme im aktuellen Compare belegt, Tests nicht unabhängig wiederholt."
+    },
+    {
+      "previous": {
+        "number": 1194,
+        "title": "Projektwebsite: Downloads mit enthaltenem Handbuch eindeutig kennzeichnen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1194"
+      },
+      "closed_at": "2026-12-13T19:42:20Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1194",
+      "assessment": "Fremde Schließung; main-Übernahme im aktuellen Compare belegt, Tests nicht unabhängig wiederholt."
+    },
+    {
+      "previous": {
+        "number": 1196,
+        "title": "Projektwebsite: notarisierten macOS-Paketpaaren passende Downloadlinks geben",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1196"
+      },
+      "closed_at": "2026-12-13T19:56:41Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1196",
+      "assessment": "Fremde Schließung; main-Übernahme im aktuellen Compare belegt, Tests nicht unabhängig wiederholt."
     }
   ],
   "open_prs": [
