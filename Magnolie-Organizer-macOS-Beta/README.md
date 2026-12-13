@@ -289,6 +289,7 @@ After the desktop source owner confirms the intended state is frozen:
 
 ```sh
 python3 tools/project_import_helper.py --prepare-dependencies
+python3 ../magnolie-handbuch/werkzeuge/kataloge_bauen.py
 python3 tools/project_ui.py freeze --confirm-desktop-frozen
 python3 tools/project_ui.py generate
 python3 tools/project_ui.py check

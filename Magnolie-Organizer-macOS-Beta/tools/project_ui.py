@@ -16,6 +16,7 @@ LINUX = REPO / "magnolie-organizer"
 FREEZE = BETA / "SourceFreeze.json"
 GENERATED = BETA / "Generated"
 CALENDAR_NOTICE = "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt"
+MANUAL_LANGUAGES = "magnolie-handbuch/po/LINGUAS"
 
 
 def digest(data):
@@ -43,7 +44,7 @@ def inputs():
               REPO / "magnolie-organizer-windows/LICENSE", REPO / CALENDAR_NOTICE,
               REPO / "magnolie-organizer-windows/BridgeDispatcherContract.cs",
               REPO / "magnolie-organizer-windows/EncryptionService.cs",
-              REPO / "magnolie-handbuch/web/mobile-downloads.json",
+               REPO / "magnolie-handbuch/web/mobile-downloads.json", REPO / MANUAL_LANGUAGES,
               BETA / "Package.swift", BETA / "tools/build_dev.py", BETA / "tools/airplay_bundle.py",
               BETA / "tools/import_python_bundle.py", Path(__file__).resolve()]
     snapshot = {str(file.relative_to(REPO)): file.read_bytes() for file in sorted(set(files))}
@@ -272,6 +273,12 @@ def project(snapshot, target):
     desktop_versions = re.findall(version_line, snapshot[prefix + "web/anwendung.js"].decode(), flags=re.M)
     if desktop_versions != [manual_version]:
         raise ValueError("Bundled manual must match the selected desktop version.")
+    manual_languages = ["en", *snapshot[MANUAL_LANGUAGES].decode().split()]
+    missing_catalogs = [language for language in manual_languages
+                        if not snapshot.get(manual_prefix + f"i18n/{language}.js", b"").strip()]
+    if missing_catalogs:
+        raise ValueError("Missing or empty handbook catalogs: " + ", ".join(missing_catalogs) +
+                         ". Run magnolie-handbuch/werkzeuge/kataloge_bauen.py before freezing the projection.")
     target.mkdir(parents=True)
     project_import_helper.project_snapshot(snapshot, target / "ImportHelper")
     for name, data in snapshot.items():
