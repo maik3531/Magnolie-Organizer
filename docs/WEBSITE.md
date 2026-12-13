@@ -71,6 +71,11 @@ Versionen und Paketlinks zusammen mit den deutschen und englischen
 Downloadkarten aktualisieren. Nur die tatsächlich veröffentlichten
 Release-Dateien verlinken; den Hinweis zu fehlender Apple-Notarisierung direkt
 bei den macOS-Downloads belassen.
+In `handbook_assets` die Releaseversion und die exakten Dateinamen der Pakete
+eintragen, deren Inhalt für diese Veröffentlichung geprüft wurde. `included`
+kennzeichnet ein enthaltenes Handbuch, `optional` eine auswählbare Installation.
+Der Generator übernimmt keine Kennzeichnungen von einer älteren Releaseversion.
+Das eigenständige Linux-Handbuch-DEB wird separat gekennzeichnet.
 Die Startseiten zeigen echte Programmaufnahmen der Linux-Ausgabe mit
 synthetischen Beispieldaten, jeweils unter `assets/screenshots/<Sprachcode>/`.
 Beim Austausch einer Wochenaufnahme auch die Bildmaße und Vorschauverweise

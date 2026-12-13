@@ -301,19 +301,61 @@ def release_port_assets(downloads):
     return assets
 
 
-def port_buttons(assets_url, port_assets, tablet_label):
+def package_button(url, label, handbook_label=""):
+    caption = f"<bdi>{escape(label)}</bdi>"
+    if handbook_label:
+        caption = f'<span>{caption} <span class="download-handbook">· {escape(handbook_label)}</span></span>'
+    return f'<a class="btn" href="{url}">{caption}</a>'
+
+
+def release_handbook_labels(downloads, version, languages):
+    labels = downloads["handbook_labels"]
+    fields = {"included", "optional", "standalone"}
+    if set(labels) != set(languages) or any(
+        set(messages) != fields or any(not isinstance(text, str) or not text.strip() for text in messages.values())
+        for messages in labels.values()
+    ):
+        raise ValueError("Handbook download labels must cover every homepage language")
+    checked = downloads["handbook_assets"]
+    status = checked["assets"]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", checked["release"]) or any(
+        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or state not in {"included", "optional"}
+        for name, state in status.items()
+    ):
+        raise ValueError("Invalid handbook package verification")
+    return labels, status if checked["release"] == version else {}
+
+
+def direct_package_buttons(assets_url, version, handbook_status, labels):
+    formats = {
+        "linux": (("AppImage · x86_64", f"Magnolie-Organizer-{version}-x86_64.AppImage"),
+                  ("Flatpak · x86_64", f"Magnolie-Organizer-{version}-x86_64.flatpak"),
+                  ("RPM", f"magnolie-organizer-{version}-1.fc42.noarch.rpm")),
+        "windows": (("Setup · EXE x64", f"Magnolie-Organizer-Windows-{version}-Setup-x64.exe"),
+                    ("ZIP · x64", f"Magnolie-Organizer-Windows-{version}-x64.zip")),
+    }
+    return {
+        platform: " ".join(
+            package_button(f"{assets_url}/{asset}", label, labels[handbook_status[asset]])
+            for label, asset in packages if asset in handbook_status
+        )
+        for platform, packages in formats.items()
+    }
+
+
+def port_buttons(assets_url, port_assets, tablet_label, handbook_status, labels):
     if not port_assets:
         return {}
     links = {
-        key: f'<a class="btn" href="{assets_url}/{port_assets[key]}"><bdi>{escape(label)}</bdi></a>'
+        key: package_button(f"{assets_url}/{port_assets[key]}", label, labels.get(handbook_status.get(port_assets[key]), ""))
         for key, label in (("arm64", "Apple Silicon · DMG"), ("x86_64", "Intel · DMG"), ("tablet", tablet_label))
     }
     return {"mac": links["arm64"] + " " + links["x86_64"], "tablet": links["tablet"]}
 
 
-def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tablet_final):
+def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tablet_final, handbook_status, labels):
     release = f"{RELEASE}/tag/v{version}"
-    links = port_buttons(f"{RELEASE}/download/v{version}", port_assets, tablet_final)
+    links = port_buttons(f"{RELEASE}/download/v{version}", port_assets, tablet_final, handbook_status, labels)
     for port, draft_label in (("mac", mac_draft), ("tablet", tablet_draft)):
         start, end = f"<!-- release-port:{port} -->", f"<!-- /release-port:{port} -->"
         anchor = links.get(port, f'<a class="btn" href="{release}">{escape(draft_label)}</a>')
@@ -323,17 +365,32 @@ def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tabl
     return text
 
 
-def linux_deb_button(version, organizer_version):
+def linux_deb_button(version, organizer_version, handbook_status, labels):
     if not version:
         return ""
     tag = f"v{version}" if version == organizer_version else f"v{version}-linux"
-    url = f"{RELEASE}/download/{tag}/magnolie-organizer_{version}_all.deb"
-    return f'<a class="btn" href="{url}"><bdi>DEB {version}</bdi></a>'
+    asset = f"magnolie-organizer_{version}_all.deb"
+    badge = labels.get(handbook_status.get(asset), "") if version == organizer_version else ""
+    return package_button(f"{RELEASE}/download/{tag}/{asset}", f"DEB {version}", badge)
 
 
-def primary_linux_deb_link(text, version, organizer_version):
+def primary_linux_deb_link(text, version, organizer_version, handbook_status, labels):
     return re.sub(r"(<!-- release-linux-deb -->).*?(<!-- /release-linux-deb -->)",
-                  lambda match: match[1] + linux_deb_button(version, organizer_version) + match[2], text, flags=re.S)
+                  lambda match: match[1] + linux_deb_button(version, organizer_version, handbook_status, labels)
+                  + match[2], text, flags=re.S)
+
+
+def primary_handbook_links(text, version, handbook_status, labels, standalone_caption):
+    assets_url = f"{RELEASE}/download/v{version}"
+    links = direct_package_buttons(assets_url, version, handbook_status, labels)
+    links["handbook"] = package_button(f"{assets_url}/magnolie-handbuch_{version}_all.deb",
+                                       standalone_caption, labels["standalone"])
+    for platform, buttons in links.items():
+        start, end = f"<!-- release-packages:{platform} -->", f"<!-- /release-packages:{platform} -->"
+        text, count = re.subn(start + ".*?" + end, lambda match: start + buttons + end, text, flags=re.S)
+        if count != 1:
+            raise ValueError(f"Missing or repeated primary package marker for {platform}")
+    return text
 
 
 def primary_store_link(text, store_button):
@@ -345,11 +402,12 @@ def primary_store_link(text, store_button):
 
 
 def release_downloads(text, locale, labels, organizer_version, notes_version, notes_url, port_assets, linux_deb,
-                      store_button):
+                      store_button, handbook_status, handbook_labels):
     release = f"{RELEASE}/tag/v{organizer_version}"
     assets = f"{RELEASE}/download/v{organizer_version}"
     download = labels["downloads"]
-    ports = port_buttons(assets, port_assets, f"APK · {download}")
+    ports = port_buttons(assets, port_assets, f"APK · {download}", handbook_status, handbook_labels)
+    direct = direct_package_buttons(assets, organizer_version, handbook_status, handbook_labels)
     cards = (
         ("Linux", organizer_version, "linux", release),
         ("Windows", organizer_version, "windows", release),
@@ -368,9 +426,13 @@ def release_downloads(text, locale, labels, organizer_version, notes_version, no
                    f'{escape(download)}</a>')
         buttons = ports.get("tablet" if detail == "tablet_info" else detail, default)
         if detail == "linux" and linux_deb:
-            buttons = linux_deb_button(linux_deb, organizer_version) + " " + buttons
+            buttons = linux_deb_button(linux_deb, organizer_version, handbook_status, handbook_labels) + " " + buttons
+        if direct.get(detail):
+            buttons = direct[detail] + " " + buttons
         if detail == "windows" and store_button:
             buttons += " " + store_button
+        if detail == "handbook_info":
+            buttons = package_button(link, download, handbook_labels["standalone"])
         rendered.append(
             f'   <article class="download"><h3><bdi>{escape(name)}</bdi></h3>'
             f'<p class="platform-detail"><bdi>{escape(version)}</bdi></p>'
@@ -401,6 +463,7 @@ def outputs():
     if linux_deb and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", linux_deb):
         raise ValueError("Invalid version for the Linux DEB hotfix")
     port_assets = release_port_assets(downloads)
+    handbook_labels, handbook_status = release_handbook_labels(downloads, organizer_version, translations)
     store_button = ""
     if "windows_store_product" in downloads:
         product = downloads["windows_store_product"]
@@ -415,8 +478,11 @@ def outputs():
 
     root_text = (ROOT / 'index.html').read_text(encoding='utf-8')
     root_text = primary_port_links(root_text, organizer_version, port_assets,
-                                   "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen")
-    root_text = primary_linux_deb_link(root_text, linux_deb, organizer_version)
+                                   "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen",
+                                   handbook_status, handbook_labels["de"])
+    root_text = primary_linux_deb_link(root_text, linux_deb, organizer_version, handbook_status, handbook_labels["de"])
+    root_text = primary_handbook_links(root_text, organizer_version, handbook_status, handbook_labels["de"],
+                                       "Handbuch-DEB herunterladen")
     root_text = primary_store_link(root_text, store_button)
     root_text = homepage(config, translations, 'de', 'index.html', root_text)
     if 'data-browser-language' not in root_text:
@@ -425,8 +491,11 @@ def outputs():
     result['de/index.html'] = german_home(root_text, config)
     english = (ROOT / 'en/index.html').read_text(encoding='utf-8')
     english = primary_port_links(english, organizer_version, port_assets,
-                                 "View Mac DMGs", "View the tablet APK", "Download the tablet APK")
-    english = primary_linux_deb_link(english, linux_deb, organizer_version)
+                                 "View Mac DMGs", "View the tablet APK", "Download the tablet APK",
+                                 handbook_status, handbook_labels["en"])
+    english = primary_linux_deb_link(english, linux_deb, organizer_version, handbook_status, handbook_labels["en"])
+    english = primary_handbook_links(english, organizer_version, handbook_status, handbook_labels["en"],
+                                    "Download the handbook DEB")
     english = primary_store_link(english, store_button)
     result['en/index.html'] = homepage(config, translations, 'en', 'en/index.html', english)
 
@@ -455,7 +524,8 @@ def outputs():
         else:
             text = (ROOT / path).read_text(encoding='utf-8')
         text = release_downloads(text, download_locales[code], translations[code]["labels"],
-                                 organizer_version, notes_version, notes_url, port_assets, linux_deb, store_button)
+                                  organizer_version, notes_version, notes_url, port_assets, linux_deb, store_button,
+                                  handbook_status, handbook_labels[code])
         result[path] = homepage(config, translations, code, path, text)
 
     press = (ROOT / 'presse/index.html').read_text(encoding='utf-8')
