@@ -318,7 +318,8 @@ def package_button(url, label, handbook_label=""):
 
 def release_handbook_labels(downloads, version, languages):
     labels = downloads["handbook_labels"]
-    fields = {"included", "optional", "standalone"}
+    package_states = {"included", "optional", "mostly_english"}
+    fields = package_states | {"standalone"}
     if set(labels) != set(languages) or any(
         set(messages) != fields or any(not isinstance(text, str) or not text.strip() for text in messages.values())
         for messages in labels.values()
@@ -327,7 +328,7 @@ def release_handbook_labels(downloads, version, languages):
     checked = downloads["handbook_assets"]
     status = checked["assets"]
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", checked["release"]) or any(
-        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or state not in {"included", "optional"}
+        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or state not in package_states
         for name, state in status.items()
     ):
         raise ValueError("Invalid handbook package verification")

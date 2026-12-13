@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Downloadhinweis zur Handbuchsprache in macOS 1.0.1 (#1202)
+
+Die Downloadseite kennzeichnet die beiden betroffenen Mac-DMGs in allen
+20 Sprachen mit „inkl. Handbuch (überwiegend auf Englisch)“. Der Hinweis
+ist an die geprüften Dateinamen und ihre Veröffentlichung gebunden.
+Die Links und die übrigen Handbuchkennzeichen sind unverändert; eine
+synthetische Folgeversion übernimmt den Hinweis nicht.
+
 ## Mac-Handbuch zeigt die geladene Handbuchversion im Titel (#1204)
 
 Der Fenstertitel verwendet die validierte Version aus dem eingebetteten
