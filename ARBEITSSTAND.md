@@ -1,5 +1,31 @@
 # Aktueller Arbeitsstand
 
+## Kontaktimport – Sammelentscheidung über Vorschauseiten (#1168)
+
+Der vorhandene Sammelpatch aus #566 ist unverändert in beide Desktopquellen
+und den regulären Kontaktimporttest übernommen. Die Option „Auf die verbleibenden
+Konflikte anwenden“ verwendet die bereits getroffene Entscheidung auch dann,
+wenn deren Zeile auf einer früheren Vorschauseite liegt. Einzelentscheidungen,
+eindeutige Zusammenführungsziele und die Snapshot-/Speicherlogik bleiben erhalten.
+
+Auf Standardbasis `e5e3f9e712a44e17b6e95f73346ba3abb4f3556c` bestanden vor
+der Produktänderung 12/14 Host-DOM-Fälle; ausschließlich die beiden
+seitenübergreifenden Fälle schlugen fehl. Nach Anwendung bestanden 14/14,
+je sieben für die Linux- und Windows-Webquelle mit jsdom 26.1.0.
+Syntaxprüfung, Diffprüfung und Rücknahmeprüfung des unveränderten Originalpatches
+sind bestanden. Der Test ist bereits in den regulären Windows-Quellarchivtest
+eingebunden; zusätzliche Workflowänderungen sind nicht erforderlich.
+
+Der erneute Integrationslauf am 13.12.2026 bestätigte für den unveränderten
+Sammelpatch alle 14 Fälle, die Syntax beider Webquellen und des Tests sowie
+die exakte Rücknahme des Originalpatches. Die entfernte Standardbasis war
+weiterhin unverändert.
+
+Die macOS-Projektion verwendet dieselbe korrigierte Linux-Webquelle. Ein neuer
+Mac-Dateiimport-Hostlauf ist hier nicht bestätigt; dem Prüfhost fehlt gettext
+für die generierten Sprachkataloge. Die Bedienung installierter Pakete
+einschließlich nativer Speicherung und erneutem Öffnen bleibt separat offen.
+
 ## Contributor-Branding für Tablet und macOS (#1182)
 
 Explizit konfigurierte Tablet- und Mac-Builds zeigen dasselbe kosmetische
