@@ -1,0 +1,58 @@
+name: macOS Organizer Contributor digest review
+
+on:
+  push:
+    branches: [review/1182-macos-contributor-digest]
+
+permissions:
+  contents: read
+
+jobs:
+  contributor:
+    runs-on: macos-15-intel
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cae73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Validate the product Swift sources and native branding digest
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          umask 077
+          product=a1bcba4d928baf5a908ebfe72b47d9b07e6b7c78
+          test "$(uname -s)" = Darwin
+          test "$(git rev-parse HEAD^)" = "$product"
+          git diff --quiet "$product" HEAD -- Sources Tests
+          work=$(mktemp -d "$RUNNER_TEMP/contributor.XXXXXXXX")
+          trap 'rm -f -- "$work/ContractLite.swift" "$work/main.swift" "$work/probe"; rmdir "$work"' EXIT
+          xcrun swiftc -frontend -parse Sources/BetaCore/Contract.swift Sources/MacBeta/main.swift \
+            Tests/BetaCoreTests/ContributorBrandingTests.swift
+          # Keep the exact non-bridge Contract declarations used by the real
+          # SHA-256 helper; this small program does not build the app bundle.
+          awk '/^public enum Command:/ { omit=1 } /^public enum Document / { omit=0 } !omit' \
+            Sources/BetaCore/Contract.swift > "$work/ContractLite.swift"
+          cat > "$work/main.swift" <<'SWIFT'
+          import Foundation
+
+          let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+          try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+          defer { try? FileManager.default.removeItem(at: folder) }
+          let file = folder.appendingPathComponent("build-config.json")
+          precondition(ContributorBranding.load(from: folder) == nil)
+          let hash = "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"
+          let config = try JSONSerialization.data(withJSONObject: ["contributorHash": hash])
+          try config.write(to: file)
+          let configured = ContributorBranding.load(from: folder)!
+          precondition(configured.verifies(key: "abc"))
+          precondition(!configured.verifies(key: "abc ") && !configured.verifies(key: ""))
+          precondition(!configured.verifies(key: String(repeating: "a", count: 1025)))
+          try (config + Data(repeating: 32, count: 4096)).write(to: file)
+          precondition(ContributorBranding.load(from: folder) == nil)
+          print("PASS macOS Foundation configuration and CryptoKit Contributor digest")
+          SWIFT
+          xcrun swiftc "$work/main.swift" "$work/ContractLite.swift" \
+            Sources/BetaCore/FileImportProtocol.swift Sources/BetaCore/ContributorBranding.swift \
+            -o "$work/probe"
+          "$work/probe"
