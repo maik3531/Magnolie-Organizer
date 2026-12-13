@@ -51,13 +51,13 @@ import BetaCore
             password = field.stringValue
         } else { password = nil }
         try requireCurrent()
-        let checked: ArchiveImportSelection.Checked = try await withCheckedThrowingContinuation { continuation in
+        let (checked, preview): (ArchiveImportSelection.Checked, ArchiveImportSelection.Preview) = try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
                     let value = try selection.check(password: password, language: language, timeZone: timeZone,
                         homeCountry: homeCountry, read: FileImportProcess.readSelected,
                         run: { try FileImportProcess.runArchive($0, bundle: bundle) })
-                    continuation.resume(returning: value)
+                    continuation.resume(returning: (value, try value.preview()))
                 } catch { continuation.resume(throwing: error) }
             }
         }
@@ -65,8 +65,13 @@ import BetaCore
         let confirmation = NSAlert()
         confirmation.alertStyle = .warning
         confirmation.messageText = translate("Replace completely")
-        confirmation.informativeText = translate("The current data will be backed up first and then completely replaced with this file:\n%(path)s")
-            .replacingOccurrences(of: "%(path)s", with: selection.name)
+        let summary = translate("Validated archive\nSource: %(source)s\nCreated: %(created)s\nApplication entries: %(entries)s\nPhotos: %(photos)s, Attachments: %(attachments)s\n\nThe current data will be backed up locally automatically and then completely replaced.")
+        confirmation.informativeText = selection.name + "\n\n" + summary
+            .replacingOccurrences(of: "%(source)s", with: preview.source)
+            .replacingOccurrences(of: "%(created)s", with: preview.created)
+            .replacingOccurrences(of: "%(entries)s", with: String(preview.entries))
+            .replacingOccurrences(of: "%(photos)s", with: String(preview.photos))
+            .replacingOccurrences(of: "%(attachments)s", with: String(preview.attachments))
         confirmation.addButton(withTitle: translate("Cancel"))
         confirmation.addButton(withTitle: translate("Restore completely"))
         guard confirmation.runModal() == .alertSecondButtonReturn else { return nil }

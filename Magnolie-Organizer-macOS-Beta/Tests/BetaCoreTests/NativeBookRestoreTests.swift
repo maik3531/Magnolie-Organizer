@@ -15,8 +15,9 @@ final class NativeBookRestoreTests: XCTestCase {
     private func checkedArchive(_ book: [String: Any], at source: URL, exact: Bool) throws -> ArchiveImportSelection.Checked {
         let archiveHash = String(repeating: "a", count: 64)
         var archive: [String: Any] = ["magnolie": "magnolie-gesamtarchiv", "fassung": 1, "datenschema": 3,
-                                      "daten": book, "sha256": archiveHash]
-        if exact { archive["exactBook"] = true; archive["plattform"] = "windows" }
+                                      "daten": book, "sha256": archiveHash, "erstellt": "2026-12-13T10:00:00Z",
+                                      "plattform": exact ? "windows" : "linux", "appversion": "2.0.34"]
+        if exact { archive["exactBook"] = true }
         try Data(Document.encode(archive).utf8).write(to: source)
         let read: (URL) throws -> Data = { try Data(contentsOf: $0) }
         let selection = try ArchiveImportSelection(url: source, read: read)
@@ -47,10 +48,17 @@ final class NativeBookRestoreTests: XCTestCase {
             let saved = try encryption?.encrypt(old) ?? old
             try store.commit(saved)
             var incoming = base
-            incoming["futureRoot"] = ["imported": 42]
+            incoming["futureRoot"] = ["imported": 42, "nested": [["foto": "data:image/png;base64,eA==", "daten": "data:text/plain;base64,eA=="]]]
+            incoming["feiertage"] = [["titel": "Fixture day"]]
             incoming["einstellungen"] = ["allgemein": ["tray": true, "sicherungsordner": "/foreign"], "sync": ["foreignSetting": true]]
             let source = directory.appendingPathComponent("backup.magnolie")
             let checked = try checkedArchive(incoming, at: source, exact: exact)
+            let preview = try checked.preview()
+            XCTAssertEqual(preview.source, exact ? "windows / 2.0.34" : "linux / 2.0.34")
+            XCTAssertEqual(preview.created, "2026-12-13T10:00:00Z")
+            XCTAssertEqual(preview.entries, 1)
+            XCTAssertEqual(preview.photos, 1)
+            XCTAssertEqual(preview.attachments, 1)
             let read: (URL) throws -> Data = { try Data(contentsOf: $0) }
             let prepared = try NativeBookRestore.prepareArchive(store: store, transition: transition, checked: checked, loadedPlain: old,
                 currentEncryption: encryption, authenticatedOrigin: nil, read: read)
@@ -62,7 +70,7 @@ final class NativeBookRestoreTests: XCTestCase {
             _ = try NativeBookRestore.verifyApplied(receipt, expectedSnapshot: expected, committed: committed)
             XCTAssertEqual(committed.evidence.epoch, prepared.epoch)
             XCTAssertEqual(committed.evidence.encrypted, exact)
-            XCTAssertEqual((committed.evidence.book["futureRoot"] as? [String: Int])?["imported"], 42)
+            XCTAssertEqual((committed.evidence.book["futureRoot"] as? [String: Any])?["imported"] as? Int, 42)
             let settings = try XCTUnwrap(committed.evidence.book["einstellungen"] as? [String: Any])
             let general = try XCTUnwrap(settings["allgemein"] as? [String: Any])
             XCTAssertEqual(general["tray"] as? Bool, false)
