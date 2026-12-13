@@ -40,6 +40,9 @@ internal static class EarlyManagedStopProbe
                         string.Equals(owner["profile"]?.GetValue<string>(), profile, StringComparison.OrdinalIgnoreCase),
                         "The observed helper does not own the synthetic profile.");
                     process = Process.GetProcessById(owner["pid"]!.GetValue<int>());
+                    // Retain a handle while the process still exists so .NET
+                    // can read its exit code after a PID-based attachment.
+                    _ = process.SafeHandle;
                 }
                 if (process is null) await Task.Delay(50, deadline.Token);
             }

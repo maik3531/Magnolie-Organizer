@@ -78,6 +78,8 @@ $addon = Join-Path $runtime 'magnolie-extensions\tbsync@jobisoft.de.xpi'
 Run-Checked py @('-3.12', '-c', "import hashlib,sys,zipfile; expected='2f6338042cfc414b14c0cdfe3d8a74c4ebe91bf273188b97a3f7182898df42da'; z=zipfile.ZipFile(sys.argv[1]); assert hashlib.sha256(z.read('background.mjs')).hexdigest()==expected", $addon)
 $delayed = Join-Path $scratch 'tbsync-delayed-fixture.xpi'
 $addonHash = (Get-FileHash -LiteralPath $addon).Hash.ToLowerInvariant()
+$originalAddon = Join-Path $scratch 'tbsync-original.xpi'
+Copy-Item -LiteralPath $addon -Destination $originalAddon
 Run-Checked py @('-3.12', (Join-Path $PSScriptRoot 'stage-delayed-tbsync.py'), $addon, $addonHash, $delayed)
 Copy-Item -LiteralPath $delayed -Destination $addon -Force
 
@@ -85,3 +87,19 @@ $earlyProfile = Join-Path $scratch 'early-1195-pending'
 $early = @(Run-Checked dotnet @($test, '--managed-early-stop-1195', $runtime, $earlyProfile, $native))
 if (-not ($early -like '1195 EARLY STOP PASS:*')) { throw 'The pending-start case did not reach clean exit' }
 $early | Write-Output
+
+$offline = Join-Path $scratch 'offline-fixture'
+$bridge = Join-Path $core 'thunderbird\api.js'
+Run-Checked py @('-3.12', (Join-Path $PSScriptRoot 'stage-offline-accounts.py'), $bridge, $originalAddon, $offline)
+Copy-Item -LiteralPath (Join-Path $offline 'api.js') -Destination $bridge -Force
+Copy-Item -LiteralPath (Join-Path $offline 'tbsync-offline-fixture.xpi') -Destination $addon -Force
+$offlineProfile = Join-Path $scratch ('accounts38-lifecycle-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $offlineProfile | Out-Null
+[IO.File]::WriteAllText((Join-Path $offlineProfile 'magnolie-managed.json'), '{"schema":1}')
+[IO.File]::WriteAllText((Join-Path $offlineProfile 'magnolie-1195-offline-accounts.json'), '{}')
+$accounts = @(Run-Checked dotnet @($test, '--managed-account-lifecycle', $runtime, $offlineProfile, $native))
+if (-not ($accounts -like 'Account lifecycle: renamed, restarted, selectively removed, restarted;*') -or
+    -not ($accounts -like 'Managed account helper shutdown confirmed.*')) {
+    throw 'The synthetic two-provider lifecycle did not reach its state and shutdown checks'
+}
+Write-Output '1195 OFFLINE ACCOUNTS PASS: synthetic Google and Microsoft records passed the scoped lifecycle and restart checks.'
