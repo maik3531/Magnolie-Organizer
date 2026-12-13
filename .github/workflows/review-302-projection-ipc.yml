@@ -18,17 +18,18 @@ jobs:
         with:
           persist-credentials: false
           lfs: false
-          fetch-depth: 3
+          fetch-depth: 4
       - name: Bind exact review source
         run: |
           set -euxo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "57f814c9eba50488c1c6faeca0e328eabe06639b"
-          test "$(git rev-parse HEAD^^)" = "551e5f64c35245d341fbef74cc0d1a7e71abe2c5"
+          test "$(git rev-parse HEAD^)" = "eb3174deb71800ae9e6964b1d37ee32f0a6e7a5a"
+          test "$(git rev-parse HEAD^^)" = "57f814c9eba50488c1c6faeca0e328eabe06639b"
+          test "$(git rev-parse HEAD^^^)" = "551e5f64c35245d341fbef74cc0d1a7e71abe2c5"
           test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_personal_actor_projection.py)" = "3760a6661a367cd7388c992ed90d4f816382c66b"
           test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_personal_actor_projection_cleanup.py)" = "2d54248f7b02f67d47b4182660b01fa70ad83466"
-          git diff --check HEAD^^ HEAD
-          git diff --stat HEAD^^ HEAD
+          git diff --check HEAD^^^ HEAD
+          git diff --stat HEAD^^^ HEAD
       - name: Prepare disposable host
         run: |
           set -euxo pipefail
@@ -38,6 +39,13 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/review302-node/node_modules" >> "$GITHUB_ENV"
           /usr/bin/python3 -V
           node -v
+      - name: Generate the existing source-bound timezone assets for both web fixtures
+        run: |
+          set -euxo pipefail
+          /usr/bin/python3 -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer/web
+          /usr/bin/python3 -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+          cmp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/normative-timezones.js
+          sha256sum magnolie-organizer/web/normative-timezones.js
       - name: Run existing projection and real Unix socket IPC regressions
         run: |
           set -euxo pipefail
