@@ -15,7 +15,8 @@ internal static class EarlyManagedStopProbe
         File.WriteAllText(Path.Combine(profile, "magnolie-managed.json"), "{\"schema\":1}");
         File.WriteAllText(Path.Combine(profile, "magnolie-1195-fixture.json"), "{}");
         var release = Path.Combine(profile, "magnolie-1195-release.json");
-        var trace = Path.Combine(profile, "browser-lifecycle.log");
+        var waiting = Path.Combine(profile, "magnolie-1195-waiting.json");
+        var continuing = Path.Combine(profile, "magnolie-1195-continuing.json");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(35));
         using var startup = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
         var starting = ManagedInternetAccounts.EnsureStartedAsync(startup.Token, profile, runtime, host, _ => { });
@@ -26,24 +27,19 @@ internal static class EarlyManagedStopProbe
             {
                 deadline.Token.ThrowIfCancellationRequested();
                 if (starting.IsFaulted) await starting;
-                if (File.Exists(trace))
+                TestAssert.That(!starting.IsCompletedSuccessfully,
+                    "The helper reached readiness before the fixture signaled its startup hold.");
+                TestAssert.That(!File.Exists(continuing),
+                    "The startup hold ended before the stop request could be observed.");
+                if (File.Exists(waiting))
                 {
-                    string transcript;
-                    using (var stream = new FileStream(trace, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                    using (var reader = new StreamReader(stream))
-                        transcript = await reader.ReadToEndAsync(deadline.Token);
-                    TestAssert.That(!transcript.Contains("magnolie-1195: provider continuing", StringComparison.Ordinal),
-                        "The startup hold ended before the stop request could be observed.");
-                    if (transcript.Contains("magnolie-1195: provider waiting", StringComparison.Ordinal))
-                    {
-                        var owner = await ThunderbirdBridge.CallAsync(
-                            new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
-                            deadline.Token, managed: true);
-                        TestAssert.That(owner["managed"]?.GetValue<bool>() == true &&
-                            string.Equals(owner["profile"]?.GetValue<string>(), profile, StringComparison.OrdinalIgnoreCase),
-                            "The observed helper does not own the synthetic profile.");
-                        process = Process.GetProcessById(owner["pid"]!.GetValue<int>());
-                    }
+                    var owner = await ThunderbirdBridge.CallAsync(
+                        new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
+                        deadline.Token, managed: true);
+                    TestAssert.That(owner["managed"]?.GetValue<bool>() == true &&
+                        string.Equals(owner["profile"]?.GetValue<string>(), profile, StringComparison.OrdinalIgnoreCase),
+                        "The observed helper does not own the synthetic profile.");
+                    process = Process.GetProcessById(owner["pid"]!.GetValue<int>());
                 }
                 if (process is null) await Task.Delay(50, deadline.Token);
             }
