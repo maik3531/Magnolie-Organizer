@@ -42,10 +42,9 @@ jobs:
           PY
           cmp ../magnolie-handbuch/web/kaffee-qr.mga "$RUNNER_TEMP/mac-ui/manual/kaffee-qr.mga"
           test ! -e "$RUNNER_TEMP/mac-ui/manual/kaffee-qr.png"
-      - name: Open and decode the protected image inside a native Mac window
+      - name: Decode the protected image in a foreground AppKit handbook window
         working-directory: Magnolie-Organizer-macOS-Beta
         run: |
           set -euo pipefail
-          export MACOS_BETA_UI_PATH="$RUNNER_TEMP/mac-ui"
-          swift test --jobs 2 --filter ManualWebKitTests/testProtectedCoffeeQRDecodesInNativeManualWindow | tee "$RUNNER_TEMP/proof.log"
-          grep -E 'Executed 1 test, with 0 failures' "$RUNNER_TEMP/proof.log"
+          swift run --jobs 2 ManualQRNativeProbe "$RUNNER_TEMP/mac-ui/manual" | tee "$RUNNER_TEMP/proof.log"
+          grep -F 'PASS native Mac handbook QR: trusted click, local decode, no external request' "$RUNNER_TEMP/proof.log"
