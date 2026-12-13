@@ -64,7 +64,7 @@ final class AddressReview: NSObject, NSApplicationDelegate, WKNavigationDelegate
         Task {
             do {
                 try await verifyPostalAddresses()
-                print("PASS native Mac Organizer address reproduction")
+                print("PASS native Mac Organizer postal addresses")
                 NSApp.terminate(nil)
             } catch {
                 FileHandle.standardError.write(Data("Mac address review failed: \(error.localizedDescription)\n".utf8))
@@ -146,17 +146,18 @@ final class AddressReview: NSObject, NSApplicationDelegate, WKNavigationDelegate
             }
             guard mapRequests.count == index + 1 else { throw ReviewFailure("The address did not reach the native request policy") }
         }
-        let structured = try mapRequests[0].get()
-        let query = URLComponents(url: structured.url, resolvingAgainstBaseURL: false)?.queryItems
-        guard structured.service == "apple-maps", structured.url.host == "maps.apple.com",
-              query?.first(where: { $0.name == "q" })?.value == "Fixture Street 42, 00000 Sample City, Germany" else {
-            throw ReviewFailure("The structured address did not produce the expected native Maps target")
+        for (index, expected) in ["Fixture Street 42, 00000 Sample City, Germany",
+                                  "Fixture House, Second Line, Germany"].enumerated() {
+            let target = try mapRequests[index].get()
+            let query = URLComponents(url: target.url, resolvingAgainstBaseURL: false)?.queryItems
+            guard target.service == "apple-maps", target.url.host == "maps.apple.com",
+                  query?.first(where: { $0.name == "q" })?.value == expected else {
+                throw ReviewFailure("Address \(index) did not produce the expected Apple Maps target")
+            }
         }
-        print("PASS structured address produces the Apple Maps target")
-        guard case let .failure(error) = mapRequests[1], error.localizedDescription == "Invalid communication text." else {
-            throw ReviewFailure("Could not reproduce rejection of the formatted multiline address")
-        }
-        print("REPRODUCED formatted multiline address is rejected by the native Mac map policy")
+        try await waitFor("original postal address still contains its newline", """
+            OrganizerTest.daten().kontakte[0].anschriften[1].strasse === 'Fixture House\\nSecond Line'
+            """)
     }
 
 }

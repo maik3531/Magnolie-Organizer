@@ -15,11 +15,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 5
       - name: Materialize the native Organizer projection
         run: |
           set -euo pipefail
           umask 077
           test "$(uname -m)" = x86_64
+          product=86f7c84051c1e1ab2de80191170b9d3d63680f59
+          git merge-base --is-ancestor "$product" HEAD
+          git diff --quiet "$product" HEAD -- Magnolie-Organizer-macOS-Beta/Sources/BetaCore \
+            Magnolie-Organizer-macOS-Beta/Sources/MacBeta Magnolie-Organizer-macOS-Beta/Tests \
+            magnolie-organizer port-adapters
           if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
           export PATH="$(brew --prefix gettext)/bin:$PATH"
           python3 -B Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
@@ -43,4 +49,10 @@ jobs:
           set -euo pipefail
           umask 077
           swift run --jobs 2 AddressReviewProbe "$RUNNER_TEMP/mac-ui" | tee "$RUNNER_TEMP/mac-address-review.log"
-          grep -Fx 'REPRODUCED formatted multiline address is rejected by the native Mac map policy' "$RUNNER_TEMP/mac-address-review.log"
+          grep -Fx 'PASS native Mac Organizer postal addresses' "$RUNNER_TEMP/mac-address-review.log"
+      - name: Verify the native request policy regression tests
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          swift test --jobs 2 --filter CommunicationLaunchPolicyTests | tee "$RUNNER_TEMP/map-policy.log"
+          grep -E 'testMapAcceptsFormattedStreetLines.*passed' "$RUNNER_TEMP/map-policy.log"
