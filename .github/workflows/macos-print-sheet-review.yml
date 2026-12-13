@@ -1,0 +1,32 @@
+name: macOS Organizer native print sheet review
+
+on:
+  push:
+    branches: [review/1146-macos-print-sheet]
+
+permissions:
+  contents: read
+
+jobs:
+  print-sheet:
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Open the real AppKit print sheet and cancel from the keyboard
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(uname -m)" = x86_64
+          product=bf5aa1297137e79c1960837402dfd5bd4ad1af3e
+          git merge-base --is-ancestor "$product" HEAD
+          git diff --quiet "$product" HEAD -- Sources/BetaCore Sources/MacBeta
+          host=Sources/MacBeta/PrintHost.swift
+          cp "$host" Sources/PrintSheetReview/PrintHost.swift
+          cmp "$host" Sources/PrintSheetReview/PrintHost.swift
+          swift run --jobs 2 PrintSheetReview | tee "$RUNNER_TEMP/mac-print-sheet.log"
+          grep -Fx 'PASS native Mac print sheet opens once and Escape cancels without printing' "$RUNNER_TEMP/mac-print-sheet.log"

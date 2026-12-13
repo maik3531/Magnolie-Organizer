@@ -11,6 +11,7 @@ let package = Package(
         .executableTarget(name: "MacBeta", dependencies: ["BetaCore"]),
         .executableTarget(name: "TimezoneReferenceWorker", dependencies: ["BetaCore"]),
         .executableTarget(name: "PrintNativeProbe", dependencies: ["BetaCore"]),
+        .executableTarget(name: "PrintSheetReview", dependencies: ["BetaCore"]),
         .executableTarget(name: "DomainsNativeProbe", dependencies: ["BetaCore"]),
         .testTarget(name: "BetaCoreTests", dependencies: ["BetaCore", "PrintNativeProbe", "DomainsNativeProbe"],
                     resources: [.copy("Fixtures")])
