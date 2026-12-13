@@ -34,6 +34,10 @@ ohne die Auswahl zu ändern. Im Android-Emulator wurden beide Wischrichtungen
 sowie die Eingabe mit der Systemtastatur und der Erhalt von Editor, Fokus und
 Schreibposition bestätigt.
 
+Die Werkzeugzeile am Buchblatt verwendet wie im vergrößerten Zeichenblatt
+48 CSS-Pixel pro Werkzeug (#1163). Die Android-Tap-Flächen bei 160 und 220 dpi
+werden separat geprüft.
+
 Die Buchansicht folgt standardmäßig der Ausrichtung: Hochformat zeigt
 Kompakt mit einer Seite unter den beschrifteten Reitern, Querformat zeigt
 Normal als Doppelseite. Die Automatik lässt sich unter „Allgemein“
