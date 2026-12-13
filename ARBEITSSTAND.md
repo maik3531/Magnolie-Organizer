@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Schnellere Suche im Handbuch (#1192)
+
+Der Reader verwendet normalisierte Kapiteltexte bei mehreren Suchanfragen
+erneut. Auf dieser Standardbasis benötigten 22 identische Suchen nur
+noch 168 statt 5.001 HTML-Aufbereitungen. Treffer und Reihenfolge sind
+gleich; geänderter Kapiteltext und ein Sprachwechsel wurden im Reader
+geprüft.
+
 ## macOS: ausgewählte Thunderbird-Kalenderdatei importieren (#785)
 
 Der Kalenderimport liest `local.sqlite` (Schema 23/24) samt WAL aus einer
