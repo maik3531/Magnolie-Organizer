@@ -54,13 +54,15 @@ public enum NativeBookRestore {
         internal let transition: DAVBookTransitionTicket
         fileprivate var expectedSnapshot: String?
         fileprivate var handoffIssued = false
-        fileprivate let source: BackupSelection, sourcePath: String, original: Data?, output: String
+        fileprivate let original: Data?, output: String
+        fileprivate let verifySource: () throws -> Void
         fileprivate let store: AtomicStore
         fileprivate var attempted = false
         public var publicationAttempted: Bool { attempted }
-        fileprivate init(store: AtomicStore, plain: String, epoch: UUID, encryption: Encryption?, transition: DAVBookTransitionTicket, source: BackupSelection, sourcePath: String, original: Data?) throws {
+        fileprivate init(store: AtomicStore, plain: String, epoch: UUID, encryption: Encryption?,
+                         transition: DAVBookTransitionTicket, original: Data?, verifySource: @escaping () throws -> Void) throws {
             self.store = store; self.operationID = UUID().uuidString.lowercased(); self.plain = plain; self.epoch = epoch
-            self.encryption = encryption; self.transition = transition; self.source = source; self.sourcePath = sourcePath; self.original = original
+            self.encryption = encryption; self.transition = transition; self.original = original; self.verifySource = verifySource
             output = try encryption?.encrypt(plain) ?? plain
         }
     }
@@ -72,14 +74,18 @@ public enum NativeBookRestore {
             self.prepared = prepared; self.evidence = evidence
         }
     }
-    public static func prepare(store: AtomicStore, transition: DAVBookTransitionTicket, selection: BackupSelection, path: String, password: String,
-                               currentEncryption: Encryption?, authenticatedOrigin: AuthenticatedOrigin?) throws -> Prepared {
-        guard selection.url.standardizedFileURL.path != store.file.standardizedFileURL.path else {
-            throw BetaError("Choose a backup or recovery file, not the live profile.")
-        }
+    private struct LiveBook {
+        let original: Data?
+        let text: String
+        let data: [String: Any]
+        let encryption: Encryption?
+    }
+
+    private static func liveBook(store: AtomicStore, currentEncryption: Encryption?,
+                                 authenticatedOrigin: AuthenticatedOrigin?) throws -> LiveBook {
         let original = try store.restoreSnapshotBytes()
         var liveEncryption = currentEncryption
-        let live: [String: Any]
+        let liveText: String
         if let original {
             guard let text = String(data: original, encoding: .utf8) else { throw BetaError("Invalid actual profile encoding.") }
             if try Document.object(text)["magnolie"] as? String == "magnolie-verschluesselt" {
@@ -91,29 +97,73 @@ public enum NativeBookRestore {
                     guard let currentEncryption else { throw BetaError("Actual encrypted profile is not authenticated.") }
                     decoded = try currentEncryption.openSnapshot(text)
                 }
-                live = try Document.plain(decoded)
+                liveText = decoded
             } else {
                 guard currentEncryption == nil else { throw BetaError("The live encryption policy changed.") }
-                live = try Document.plain(text)
+                liveText = text
             }
         } else {
             guard currentEncryption == nil else { throw BetaError("Absent profile unexpectedly has encryption.") }
-            live = ["termine": [], "aufgaben": [], "kontakte": [], "notizen": []]
+            return LiveBook(original: nil, text: "{}", data: ["termine": [], "aufgaben": [], "kontakte": [], "notizen": []],
+                            encryption: nil)
         }
+        return LiveBook(original: original, text: liveText, data: try Document.plain(liveText), encryption: liveEncryption)
+    }
+
+    public static func prepare(store: AtomicStore, transition: DAVBookTransitionTicket, selection: BackupSelection, path: String, password: String,
+                               currentEncryption: Encryption?, authenticatedOrigin: AuthenticatedOrigin?) throws -> Prepared {
+        guard selection.url.standardizedFileURL.path != store.file.standardizedFileURL.path else {
+            throw BetaError("Choose a backup or recovery file, not the live profile.")
+        }
+        let live = try liveBook(store: store, currentEncryption: currentEncryption, authenticatedOrigin: authenticatedOrigin)
         let sourceText = try selection.confirmed(path: path)
         let incoming: String, importedEncryption: Encryption?
         if selection.encrypted {
             let unlocked = try Encryption.unlock(sourceText, password: password)
             incoming = unlocked.0; importedEncryption = unlocked.1
         } else { incoming = sourceText; importedEncryption = nil }
+        return try prepare(store: store, transition: transition, live: live, incoming: Document.plain(incoming),
+                           encryption: live.encryption ?? importedEncryption) {
+            _ = try selection.confirmed(path: path)
+        }
+    }
+
+    /// Only a native parser receipt can supply archive data. The current book,
+    /// rather than the archive or its password, owns local settings and encryption.
+    public static func prepareArchive(store: AtomicStore, transition: DAVBookTransitionTicket,
+                                      checked: ArchiveImportSelection.Checked, loadedPlain: String,
+                                      currentEncryption: Encryption?, authenticatedOrigin: AuthenticatedOrigin?,
+                                      read: @escaping (URL) throws -> Data) throws -> Prepared {
+        let live = try liveBook(store: store, currentEncryption: currentEncryption, authenticatedOrigin: authenticatedOrigin)
+        guard Data(live.text.utf8) == Data(loadedPlain.utf8) else {
+            throw BetaError("The current book changed. Start the file import again.")
+        }
+        try checked.confirm(notProfile: store.file, read: read)
+        let incoming: [String: Any]
+        switch checked.receipt.kind {
+        case .ordinary:
+            incoming = try ArchiveDocumentNormalization.normalize(payload: checked.payload, checkedSchema: checked.receipt.dataSchema)
+        case .exactBook:
+            incoming = try ArchiveDocumentNormalization.exactBook(checked)
+        }
+        return try prepare(store: store, transition: transition, live: live,
+                           incoming: ArchiveDeviceSettings.preserve(incoming: incoming, live: live.data),
+                           encryption: live.encryption) {
+            try checked.confirm(notProfile: store.file, read: read)
+        }
+    }
+
+    private static func prepare(store: AtomicStore, transition: DAVBookTransitionTicket, live: LiveBook,
+                                incoming: [String: Any], encryption: Encryption?,
+                                verifySource: @escaping () throws -> Void) throws -> Prepared {
         let epoch = UUID()
-        let transformed = try DAVBookRestore.transform(incoming: Document.plain(incoming), live: live, newEpoch: epoch, restoredAt: Date())
+        let transformed = try DAVBookRestore.transform(incoming: incoming, live: live.data, newEpoch: epoch, restoredAt: Date())
         let plain = try Document.encode(transformed)
         _ = try Document.plain(plain)
-        guard try store.restoreSnapshotBytes() == original else { throw BetaError("Live profile changed while preparing restore.") }
-        _ = try selection.confirmed(path: path)
-        return try Prepared(store: store, plain: plain, epoch: epoch, encryption: liveEncryption ?? importedEncryption, transition: transition,
-                            source: selection, sourcePath: path, original: original)
+        guard try store.restoreSnapshotBytes() == live.original else { throw BetaError("Live profile changed while preparing restore.") }
+        try verifySource()
+        return try Prepared(store: store, plain: plain, epoch: epoch, encryption: encryption, transition: transition,
+                            original: live.original, verifySource: verifySource)
     }
     /// Only once; any thrown error after entering this function must leave admission closed.
     /// publicationAttempted distinguishes source/precondition rejection from a started write.
@@ -123,7 +173,7 @@ public enum NativeBookRestore {
     internal static func commit(_ prepared: Prepared, store: AtomicStore, writeCheckpoint: (String) throws -> Void) throws -> Committed {
         guard prepared.store === store, !prepared.attempted, prepared.expectedSnapshot != nil else { throw BetaError("Restore publication was already attempted.") }
         guard try store.restoreSnapshotBytes() == prepared.original else { throw BetaError("The live restore source changed.") }
-        _ = try prepared.source.confirmed(path: prepared.sourcePath)
+        try prepared.verifySource()
         prepared.attempted = true
         try store.commit(prepared.output, preservingCurrent: prepared.original != nil, writeCheckpoint: writeCheckpoint)
         let evidence = try DAVBookDiskSnapshot.read(store: store, encryption: prepared.encryption)

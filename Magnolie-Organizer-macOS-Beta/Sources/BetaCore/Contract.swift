@@ -16,6 +16,7 @@ public enum Command: String, CaseIterable {
     case macos_apple_notizen_importieren
     case macos_kontakte_importieren
     case macos_erinnerungen_importieren
+    case macos_gesamtarchiv_importieren
     case macos_system_sync
     case handbuch_oeffnen
     case `import`

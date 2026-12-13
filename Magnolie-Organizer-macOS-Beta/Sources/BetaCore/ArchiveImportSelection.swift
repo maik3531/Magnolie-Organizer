@@ -63,6 +63,55 @@ public struct ArchiveImportSelection {
         public let payload: Data
         public let originalSHA256: String
         public let receipt: ArchiveImportProtocol.Receipt
+        fileprivate let selection: ArchiveImportSelection
+
+        internal func confirm(notProfile profile: URL, read: (URL) throws -> Data) throws {
+            guard selection.url.standardizedFileURL.resolvingSymlinksInPath() !=
+                    profile.standardizedFileURL.resolvingSymlinksInPath() else {
+                throw BetaError("Choose a backup or recovery file, not the live profile.")
+            }
+            try selection.confirm(read: read)
+        }
+
+        public func preview() throws -> Preview {
+            guard let text = String(data: payload, encoding: .utf8) else {
+                throw BetaError("Invalid complete archive encoding.")
+            }
+            let root = try Document.object(text)
+            guard let book = root["daten"] as? [String: Any] else { throw BetaError("The complete archive has no book data.") }
+            let names = ["termine", "aufgaben", "kontakte", "notizen", "notizgruppen", "notizbuecher", "jahrestage",
+                         "feiertage", "urlaube", "muelltermine", "personen", "schichten", "zyklusmarker", "tagmarken",
+                         "papierkorb", "tombstones"]
+            let entries = names.reduce(0) { $0 + ((book[$1] as? [Any])?.count ?? 0) }
+            var photos = 0, attachments = 0
+            func countDataURLs(_ value: Any) {
+                if let object = value as? [String: Any] {
+                    if (object["foto"] as? String)?.prefix(5).lowercased() == "data:" { photos += 1 }
+                    if (object["daten"] as? String)?.prefix(5).lowercased() == "data:" { attachments += 1 }
+                    object.values.forEach(countDataURLs)
+                } else if let list = value as? [Any] {
+                    list.forEach(countDataURLs)
+                }
+            }
+            countDataURLs(book)
+            // Metadata outside the data hash is display text only. Bound it and
+            // show no control characters or translated placeholder syntax.
+            func label(_ name: String, allowed pattern: String) -> String {
+                guard let value = root[name] as? String, value.utf8.count <= 64,
+                      value.range(of: pattern, options: .regularExpression) != nil else { return "?" }
+                return value
+            }
+            let platform = label("plattform", allowed: #"\A(?:linux|windows)\z"#)
+            let version = label("appversion", allowed: #"\A[0-9A-Za-z._+-]+\z"#)
+            let created = label("erstellt", allowed: #"\A[0-9T Z:.,+-]+\z"#)
+            return Preview(source: platform + " / " + version, created: created, entries: entries,
+                           photos: photos, attachments: attachments)
+        }
+    }
+
+    public struct Preview {
+        public let source: String, created: String
+        public let entries: Int, photos: Int, attachments: Int
     }
 
     /// Worker only: use the pinned original bytes, not any later file contents.
@@ -91,6 +140,7 @@ public struct ArchiveImportSelection {
             throw BetaError("The complete archive check did not match the selected payload.")
         }
         try confirm(read: read)
-        return Checked(payload: payload, originalSHA256: FileImportProtocol.digest(original), receipt: receipt)
+        return Checked(payload: payload, originalSHA256: FileImportProtocol.digest(original), receipt: receipt,
+                       selection: self)
     }
 }

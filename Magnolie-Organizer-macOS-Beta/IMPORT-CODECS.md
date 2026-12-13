@@ -254,19 +254,16 @@ Interpreter setzt Codex `MACOS_BETA_IMPORT_PYTHON` auf dessen absoluten Pfad.
 
 ## Präzise offene Folgearbeiten für Codex
 
-**Vollarchiv `.magnolie`:** Der Befehl `gesamtarchiv_waehlen` und die vollständige
-Archivtransaktion sind von den oben implementierten Dateicodecs getrennt.
-Maßgebliche Quellen sind `gesamtarchiv_lesen_text`/`gesamtarchiv_lesen` und
-`gesamtarchiv_lokales_bewahren` im Linuxprogramm sowie
-`magnolie-organizer-windows/GesamtarchivService.cs`. Das Format ist ein
-schema-/hashgebundenes Gesamtarchiv, gegebenenfalls zusätzlich verschlüsselt;
-es darf nicht als gewöhnliche ZIP- oder OR6-Route behandelt werden. Codex muss
-einen nativen Picker, Passwort-/Integritätsprüfung, vollständige Vorschau,
-Recovery-Checkpoint, Buch-/Generation-Bindung und die bereits vorhandene
-Mac-Restore-Transaktion verbinden. Plattformfremde Integrationsgeheimnisse
-dürfen daraus keine Berechtigung erhalten. Prüfungen benötigen vollständige
-plattformübergreifende Archive, Fotos/Anhänge, unbekannte Felder, falsches
-Kennwort, Manipulation, Konflikt, NACK und tatsächliche Wiederöffnung.
+**Vollarchiv `.magnolie` (#785):** Die separate Mac-Route wartet auf die
+Speicherquittung des offenen Buchs. Nach nativer Auswahl und gegebenenfalls
+Passworteingabe zeigt sie die geprüfte Quelle, Zeit, Einträge, Fotos und
+Anhänge. Erst die bestätigte vollständige Ersetzung startet die vorhandene
+Mac-Restore-Transaktion. Sie erhält den lokalen Verschlüsselungszustand und
+die lokalen Integrationsfreigaben, legt eine Recovery-Kopie an und prüft
+Datei, Profilepoche und UI-Übernahme. Der aktuell begrenzte Archivpfad
+entspricht dem nativen Einleselimit von 32 MiB. Die Abnahme mit ausgewählten
+Linux-/Windows-Archiven, echtem Picker, Passwortdialog und Wiederöffnung
+des installierten Folgepakets bleibt offen.
 
 **Lokale Evolution-/Thunderbird-Erkennung:** `import_lokal` und Linux
 `_import_lokal_arbeit` sind ein anderer Adapter. Linux-Systemdienste und

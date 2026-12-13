@@ -9,7 +9,7 @@
     "printErgebnis", "exportErgebnis", "importErgebnis", "notizAnhangDateiErgebnis", "erinnerungStand", "vorBeenden", "mutationsSnapshot",
     "sicherungAusgewaehlt", "sicherungWiederhergestellt", "regionalErgebnis", "feiertageErgebnis", "edsStatus", "baumBriefkastenStatus",
     "baumBriefkastenGespeichert", "baumBriefkastenPruefung", "baumDavPruefung", "macOSBetaSystemSyncFinished", "davOriginaleErgebnis",
-    "contributorGeprueft"]);
+    "contributorGeprueft", "macOSBetaArchiveImportResult"]);
   const unsupported = "Not implemented in Magnolie Organizer macOS Beta. Nothing was changed.";
   const notice = "macOS Beta: local editing/deletion with pre-change recovery files; encrypted JSON backup and full JSON restore; calendar, task and anniversary ICS; " +
     "attachment Save; clipboard; reminders only while open; explicitly enabled macOS system-account field synchronization. No general DAV/phone sync, background " +
@@ -400,7 +400,8 @@
         queueMicrotask(() => failure(result));
         return true; // Request handled with a negative result, never a successful mutation ACK.
       }
-      if (request.cmd === "sicherung_wiederherstellen") lockNativeRestore();
+      if (request.cmd === "macos_gesamtarchiv_importieren" && nativeRestoreLocked) return true;
+      if (request.cmd === "sicherung_wiederherstellen" || request.cmd === "macos_gesamtarchiv_importieren") lockNativeRestore();
       if (request.cmd === "speichern" && (!ready || restorePending || nativeRestoreLocked)) {
         queueMicrotask(() => failure({ cmd: "speichern", id: request.id, ok: false, fehler: "Storage initialization has not succeeded." }));
         return true;
@@ -409,7 +410,8 @@
       return true;
     },
     receive(method, payload) {
-      if (method === "failure" && payload.cmd === "sicherung_wiederherstellen") {
+      if (method === "failure" && (payload.cmd === "sicherung_wiederherstellen" ||
+          payload.cmd === "macos_gesamtarchiv_importieren")) {
         if (payload.restartRequired === true) {
           nativeRestoreRestartRequired = true;
           restorePending = true; lockNativeRestore();
@@ -419,6 +421,11 @@
       } else if (method === "sicherungWiederhergestellt" && !nativeRestoreLocked) restorePending = false;
       if (method === "failure") { failure(payload); return; }
       if (!methods.has(method)) throw new Error("Invalid native callback.");
+      if (method === "macOSBetaArchiveImportResult") {
+        if (payload.cancelled === true) unlockNativeRestore();
+        else if (payload.ok === true) show(tr("Complete archive imported."));
+        return;
+      }
       if (method === "init") {
         ready = false;
         fileFolders = null;

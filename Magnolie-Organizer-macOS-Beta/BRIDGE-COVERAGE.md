@@ -76,7 +76,7 @@ Windows contract SHA-256: `e8d6c19d409e5e5a6ab86950ee9e08985d6ab55bc9030222f61d9
 | `graph_mcp_status` | — | yes | UNSUPPORTED: negative Beta response |
 | `handbuch_herunterladen` | yes | yes | UNSUPPORTED: negative Beta response |
 | `handbuch_oeffnen` | yes | yes | source: bundled canonical 2.0.30 manual; isolated local WKWebView/search; native validation pending |
-| `import` | yes | yes | source: selected ICS/VCS/LCS, OR6/CSV, vCard/CSV, Claws/LDIF, ZIP and waste files through current private parser; canonical merge/Save-ACK; archive/local discovery open; native runtime untested |
+| `import` | yes | yes | source: selected ICS/VCS/LCS, OR6/CSV, vCard/CSV, Claws/LDIF, ZIP and waste files through current private parser; canonical merge/Save-ACK; local discovery open; native runtime untested |
 | `import_lokal` | yes | yes | UNSUPPORTED: negative Beta response |
 | `internet_konten_mcp` | — | yes | UNSUPPORTED: negative Beta response |
 | `internet_konten_status` | — | yes | UNSUPPORTED: negative Beta response |
@@ -127,6 +127,7 @@ Windows contract SHA-256: `e8d6c19d409e5e5a6ab86950ee9e08985d6ab55bc9030222f61d9
 | `lo_benutzer` | yes | yes | UNSUPPORTED: negative Beta response |
 | `macos_apple_notizen_importieren` | — | — | source: explicit Apple Notes folder/note selection, reviewed additive plaintext copies + re-read + recovery + save ACK; no source writes or sync; native execution unverified (#772) |
 | `macos_erinnerungen_importieren` | — | — | source: explicit EventKit reminder list/item selection, reviewed standalone local task copies + re-read + recovery + save ACK; hierarchy unavailable, no source writes or sync; native execution unverified (#777) |
+| `macos_gesamtarchiv_importieren` | — | — | source: native checked archive selection, explicit replacement, local recovery and operation-bound restore handoff; installed acceptance pending (#785) |
 | `macos_kalender_importieren` | — | — | source: explicit EventKit calendar/date picker, reviewed additive local copies + recovery + save ACK; no sync; native execution unverified (#770) |
 | `macos_kontakte_importieren` | — | — | source: explicit Contacts container/contact selection, reviewed additive public-field copies + re-read + recovery + save ACK; no source writes or sync; native execution unverified (#775) |
 | `macos_system_sync` | — | — | source: explicit native source/book/window grant; additive first linking and bounded two-way field updates; encrypted intent/readback journal + actual saved-disk baseline commit; no create/delete/automatic schedule; Apple API execution unverified (#786) |

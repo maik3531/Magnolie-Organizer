@@ -191,14 +191,44 @@ for (const locale of locales) {
       fileActions.map(([label, art]) => art === "lotus" ? label : tr(label)), "The five existing file actions remain reachable");
     ok(fileButtons.includes(tr("School holiday calendar file (.ics/.vcs/.lcs) …")),
       "The separate school holiday import stays available");
-    equal([...page.querySelectorAll("[data-macos-device-import]")].map(button => button.id),
+    equal([...page.querySelectorAll("[id^='macos-import-'][data-macos-device-import]")].map(button => button.id),
       copyActions.map(([id]) => id), "Only the four supported Apple copy actions are offered");
     const archive = page.querySelector("#gesamtarchiv-import");
-    ok(archive.disabled && archive.textContent.endsWith(tr("Unavailable")), "Unavailable archive is explicit");
+    ok(!archive.disabled && archive.textContent === tr("Magnolie complete archive (.magnolie) …"),
+      "Archive replacement has the shared localized label");
+    await tick();
+    equal(b.messages.length, count, "Opening the import page starts no native work");
+    equal(JSON.stringify(b.t.daten()), before, "Viewing the new entry points changes no book data");
+  } finally { b.close(); }
+}
+
+for (const save of [true, false]) {
+  const b = await context();
+  try {
+    const archive = b.page("import").querySelector("#gesamtarchiv-import");
+    b.t.daten().futureRoot.pending = "archive";
+    const before = JSON.stringify(b.t.daten());
+    const starts = () => b.messages.filter(message => message.cmd === "macos_gesamtarchiv_importieren");
+    archive.click();
     archive.dispatchEvent(new b.w.MouseEvent("click", { bubbles: true }));
     await tick();
-    equal(b.messages.length, count, "Opening the import page and inactive archive start no native work");
-    equal(JSON.stringify(b.t.daten()), before, "Viewing the new entry points changes no book data");
+    equal(starts(), [], "Complete archive waits for the current book to save");
+    await b.pump(save);
+    if (save) {
+      equal(starts(), [{ cmd: "macos_gesamtarchiv_importieren" }], "One picker, without renderer path or password");
+      ok(b.w.document.body.inert, "Editing is fenced while the native archive review is open");
+      b.w.MacBeta.receive("macOSBetaArchiveImportResult", { cancelled: true });
+      ok(!b.w.document.body.inert, "Cancel releases the editor without replacing the book");
+      b.page("import").querySelector("#gesamtarchiv-import").click();
+      await b.pump();
+      equal(starts().length, 2, "A new deliberate selection is allowed after cancellation");
+      b.w.MacBeta.receive("failure", { cmd: "macos_gesamtarchiv_importieren", ok: false, restartRequired: true });
+      ok(b.w.document.body.inert, "An uncertain restore keeps editing fenced until a restart");
+    } else {
+      equal(starts(), [], "Failed save opens no archive picker");
+      ok(!b.w.document.body.inert, "Failed save leaves the book editable");
+    }
+    equal(JSON.stringify(b.t.daten()), before, "The synthetic picker and failure responses replace no data");
   } finally { b.close(); }
 }
 

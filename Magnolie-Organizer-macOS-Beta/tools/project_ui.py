@@ -381,7 +381,7 @@ def project(snapshot, target):
                         device_page + "\n  function baueSeiteBaum(wurzel) {\n"
                         "    macOSBetaDeviceImportPage(wurzel); return;")
     # #785: only implemented Mac import entry points, not the desktop discovery bridge.
-    # Reuse the existing guarded Apple copy section; do not fake archive support.
+    # Keep complete archive replacement separate from additive file imports.
     # BEGIN MAC_IMPORT_ENTRY_785
     text = replace_once(text, '''  function baueSeiteImport(wurzel) {
     const imp = abschnitt(_("Import once"),
@@ -414,9 +414,8 @@ def project(snapshot, target):
     const imp = abschnitt(_("Import once"),
       _("One-time imports are additive. They do not keep a source linked and do not delete contacts."));
     const impReihe = el("div", "knopfreihe");
-    const archivImport = knopf(_("Magnolie complete archive (.magnolie) …") + " — " + _("Unavailable"), "", () => {});
-    archivImport.disabled = true;
-    archivImport.id = "gesamtarchiv-import";
+    const archivImport = macOSBetaImportButton("gesamtarchiv-import", "Magnolie complete archive (.magnolie) …",
+      () => Bruecke.sende({ cmd: "macos_gesamtarchiv_importieren" }), true);
     impReihe.append(
       archivImport,
       knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),

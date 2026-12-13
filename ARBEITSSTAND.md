@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS-Gesamtarchiv: nativer Auswahl- und Wiederherstellungspfad (#785)
+
+Der Import wartet auf die Speicherquittung des offenen Buchs. Die native
+Vorschau zeigt Quelle, Zeit, Einträge, Fotos und Anhänge vor der ausdrücklichen
+vollständigen Ersetzung. Der Restore bindet Archiv und aktuelles Profil an
+erneute Byteprüfung, lokale Einstellungen, Recovery, neue Epoche und die
+bestätigte UI-Übernahme.
+
+Die selektive Übernahme auf der Standardbasis bestand 179 projizierte
+Importfälle und 118 Gerätefälle mit synthetischem Transport. Die native
+Restore-Serie vor Ergänzung der Vorschau bestand je 12 Fälle auf Intel und
+Apple Silicon. Der separate Vorschau-Review und die installierte
+Picker-/Passwort-/Wiederöffnungsabnahme werden getrennt geführt.
+
 ## macOS-Quellprüfung folgt der Paketidentität (#1186)
 
 Zwei Hostprüfungen erwarteten noch fest `1.0.0`, obwohl die eingecheckte

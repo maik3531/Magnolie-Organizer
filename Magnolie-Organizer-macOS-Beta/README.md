@@ -151,8 +151,9 @@ source checkpoint, not a completed native parity acceptance.
   ICS/VCS/LCS, OR6/CSV, vCard/CSV, Claws/LDIF, ZIP and waste dates. Parsing runs
   off the UI thread, with an app-owned interpreter, byte-bound protocol and
   manifest identity. The canonical importer still owns conflict previews and
-  merging. Full `.magnolie` archive import and discovery of local programs remain
-  separate documented work. The earlier native ICS evidence does not establish
+  merging. `.magnolie` replacement uses a separate native chooser, validation
+  and restore path; installed acceptance and discovery of local programs remain
+  open. The earlier native ICS evidence does not establish
   actual picker/import/save/reopen validation of this new pipeline. The private
   runtime's native build, isolation and helper tests passed in #104, together
   with the nine-check production Swift-to-packaged-Python process probe. That
@@ -213,7 +214,7 @@ source checkpoint, not a completed native parity acceptance.
   PDF-engine test does not establish manual print-panel or physical-paper acceptance.
 - No Graph sync, Magnolia tree, phone data sync/SMS/Bluetooth, weather download,
   tray/background service, autostart, scheduled backup, office export,
-  complete archive/local-program import, updater, manual downloader or
+  local-program import, updater, manual downloader or
   native protected-image rendering is implemented.
 - Contributor branding is optional in configured builds. The existing book
   setting records the result of a local key check and affects only branding.
