@@ -1,0 +1,170 @@
+{
+  "main": "9d54ea9104cf677b214f495597ee5487c278b55f",
+  "candidate": "4e65f8bba026c2b5f2e3d1ae53a4bd1ed816fbe1",
+  "test_base": "5c37e8af566a642945b7b8f4592c9294353a251e",
+  "scope": "Exact new test function executed against extracted actual MCP protocol, request, tool and authorization paths; synthetic book-init and native/DOM bridge; not jsdom. Candidate product diff text applied to main and reversed exactly.",
+  "counts": {
+    "main": {
+      "passed": 4,
+      "total": 12
+    },
+    "candidate": {
+      "passed": 12,
+      "total": 12
+    }
+  },
+  "results": [
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "main",
+      "mode": "valid",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "main",
+      "mode": "epoch-before",
+      "pass": false,
+      "error": "Error: epoch-before actual=false expected=true"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "main",
+      "mode": "epoch-after",
+      "pass": false,
+      "error": "Error: epoch-after actual=false expected=true"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "main",
+      "mode": "book-before",
+      "pass": false,
+      "error": "Error: book-before actual=false expected=true"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "main",
+      "mode": "book-after",
+      "pass": false,
+      "error": "Error: book-after actual=false expected=true"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "main",
+      "mode": "same-book-edit",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "candidate",
+      "mode": "valid",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "candidate",
+      "mode": "epoch-before",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "candidate",
+      "mode": "epoch-after",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "candidate",
+      "mode": "book-before",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "candidate",
+      "mode": "book-after",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "label": "candidate",
+      "mode": "same-book-edit",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "main",
+      "mode": "valid",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "main",
+      "mode": "epoch-before",
+      "pass": false,
+      "error": "Error: epoch-before actual=false expected=true"
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "main",
+      "mode": "epoch-after",
+      "pass": false,
+      "error": "Error: epoch-after actual=false expected=true"
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "main",
+      "mode": "book-before",
+      "pass": false,
+      "error": "Error: book-before actual=false expected=true"
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "main",
+      "mode": "book-after",
+      "pass": false,
+      "error": "Error: book-after actual=false expected=true"
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "main",
+      "mode": "same-book-edit",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "candidate",
+      "mode": "valid",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "candidate",
+      "mode": "epoch-before",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "candidate",
+      "mode": "epoch-after",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "candidate",
+      "mode": "book-before",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "candidate",
+      "mode": "book-after",
+      "pass": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "label": "candidate",
+      "mode": "same-book-edit",
+      "pass": true
+    }
+  ]
+}
