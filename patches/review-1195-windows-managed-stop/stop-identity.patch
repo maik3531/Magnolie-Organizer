@@ -1,0 +1,136 @@
+diff --git a/magnolie-organizer-windows/ManagedInternetAccounts.cs b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+index ff95f4af7..09bc57920 100644
+--- a/magnolie-organizer-windows/ManagedInternetAccounts.cs
++++ b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+@@ -383,7 +383,10 @@ internal static class ManagedInternetAccounts
+         try
+         {
+             if (ownedProcess is null && !Enabled) return;
+-            var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, deadline.Token, 500, managed: true);
++            // Verify ownership without starting a provider just before requesting shutdown.
++            var running = await ThunderbirdBridge.CallAsync(
++                new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
++                deadline.Token, 500, managed: true);
+             if (running["managed"]?.GetValue<bool>() != true ||
+                 !string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(ownedProfile ?? Profile), StringComparison.OrdinalIgnoreCase)) return;
+             var currentPid = running["pid"]!.GetValue<int>();
+diff --git a/magnolie-organizer-windows/app/thunderbird/api.js b/magnolie-organizer-windows/app/thunderbird/api.js
+index 3eebb043a..1397eea73 100644
+--- a/magnolie-organizer-windows/app/thunderbird/api.js
++++ b/magnolie-organizer-windows/app/thunderbird/api.js
+@@ -274,12 +274,17 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
+     return { magnolie: { request: async message => {
+       if (message.version !== 1 || !/^[a-f0-9]{32}$/.test(message.id || "")) throw new Error("protocol");
+       if (message.op === "managed-source-scope" && managed()) return { profile_id: sourceProfile() };
+-      if (message.op === "environment") { this.startManagedProviderBackgrounds(); return { managed: managed(), profile: PathUtils.profileDir, pid: Services.appinfo.processID,
+-        mailWindows: managed() ? Array.from(Services.wm.getEnumerator("mail:3pane"))
+-          .map(window => window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle)
+-          .filter(handle => handle !== null && handle !== undefined && handle !== "" &&
+-            !(typeof handle === "string" && /^(?:0x)?0+$/i.test(handle))) : [],
+-        probe: Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir }; }
++      if (message.op === "environment") {
++        const stopping = message.purpose === "shutdown";
++        const owned = managed();
++        if (!stopping) this.startManagedProviderBackgrounds();
++        return { managed: owned, profile: PathUtils.profileDir, pid: Services.appinfo.processID,
++          mailWindows: owned && !stopping ? Array.from(Services.wm.getEnumerator("mail:3pane"))
++            .map(window => window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle)
++            .filter(handle => handle !== null && handle !== undefined && handle !== "" &&
++              !(typeof handle === "string" && /^(?:0x)?0+$/i.test(handle))) : [],
++          probe: Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir };
++      }
+       if (message.op === "probe-phase" && managed() && Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir) {
+         if (!["received", "native-api-done", "tb-status-start", "tb-status-done", "reply-sent"].includes(message.phase)) throw new Error("phase");
+         const path = PathUtils.join(PathUtils.profileDir, "browser-transport.log");
+diff --git a/magnolie-organizer-windows/app/thunderbird/background.js b/magnolie-organizer-windows/app/thunderbird/background.js
+index 486c77a58..39f1b8a43 100644
+--- a/magnolie-organizer-windows/app/thunderbird/background.js
++++ b/magnolie-organizer-windows/app/thunderbird/background.js
+@@ -65,7 +65,7 @@ async function connect() {
+         } else {
+           response = await browser.magnolie.request(message);
+           await trace("native-api-done");
+-          if (message.op === "environment" && environment.managed) {
++          if (message.op === "environment" && environment.managed && message.purpose !== "shutdown") {
+             await trace("tb-status-start");
+             let status;
+             try { status = await accountControl("tbsync@jobisoft.de", { protocol: 1, op: "ping" }); }
+diff --git a/magnolie-organizer-windows/tests/thunderbird-environment.js b/magnolie-organizer-windows/tests/thunderbird-environment.js
+index bd8b4ddfa..d1dacc040 100644
+--- a/magnolie-organizer-windows/tests/thunderbird-environment.js
++++ b/magnolie-organizer-windows/tests/thunderbird-environment.js
+@@ -1,11 +1,12 @@
+ "use strict";
+ const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+ let managed = true, enumerations = 0, retained = 0, released = 0;
++let provider, providerStarts = 0;
+ const handles = ["0", "0x0", "0X0000", "", null, undefined, "0x1234", "3456", "malformed", 0];
+ const context = {
+   ChromeUtils: { importESModule: () => ({ ExtensionCommon: { ExtensionAPI: class {} },
+     XPCOMUtils: { defineLazyGlobalGetters() {} }, MailServices: {}, CardDAVDirectory: {}, cal: {}, CalDavGenericRequest: {},
+-    ExtensionParent: { GlobalManager: { getExtension: () => undefined } } }) },
++    ExtensionParent: { GlobalManager: { getExtension: id => id === "tbsync@jobisoft.de" ? provider : undefined } } }) },
+   Services: { prefs: { getBoolPref: () => managed, getStringPref: () => "11111111-1111-4111-8111-111111111111" }, appinfo: { processID: 42 }, env: { get: () => "" },
+     startup: { enterLastWindowClosingSurvivalArea() { retained++; }, exitLastWindowClosingSurvivalArea() { released++; } },
+     wm: { getEnumerator() { enumerations++; return handles.map(nativeHandle => ({
+@@ -35,17 +36,29 @@ const request = extension.getAPI().magnolie.request;
+   assert.equal(value.pid, 42); assert.equal(value.managed, true);
+   assert.equal((await request({ version: 1, id: "a".repeat(32), op: "managed-source-scope" })).profile_id,
+     "11111111-1111-4111-8111-111111111111", "Managed source RPC lost its persistent profile namespace");
++  provider = {
++    backgroundState: "stopped",
++    promiseBackgroundStarted() {},
++    emit(event) { assert.equal(event, "start-background-script"); providerStarts++; }
++  };
++  const stopping = await request({ version: 1, id: "a".repeat(32), op: "environment", purpose: "shutdown" });
++  assert.equal(stopping.managed, true); assert.equal(stopping.pid, 42);
++  assert.equal(stopping.profile, "owned-empty-profile");
++  assert.equal(providerStarts, 0, "Reading the owner at shutdown must not start a provider background");
++  assert.deepEqual(JSON.parse(JSON.stringify(stopping.mailWindows)), []);
++  await request({ version: 1, id: "a".repeat(32), op: "environment" });
++  assert.equal(providerStarts, 1, "The normal environment query still starts a dormant provider");
+   managed = false;
+   await assert.rejects(request({ version: 1, id: "a".repeat(32), op: "managed-source-scope" }));
+   const personal = await request({ version: 1, id: "b".repeat(32), op: "environment" });
+   assert.deepEqual(JSON.parse(JSON.stringify(personal.mailWindows)), []);
+-  assert.equal(enumerations, 1, "An ordinary personal profile must not enumerate managed mail windows");
++  assert.equal(enumerations, 2, "Neither shutdown nor a personal profile should enumerate managed mail windows");
+   const personalExtension = new context.magnolie(); personalExtension.onStartup(); personalExtension.getAPI(); personalExtension.onShutdown();
+   assert.equal(retained, 1); assert.equal(released, 0, "A personal profile must not alter the managed lifetime");
+   extension.onShutdown(); extension.onShutdown();
+   assert.equal(released, 1, "The managed lifetime must be released exactly once on shutdown");
+   const replies = [], nativeOperations = [];
+-  let listener, providerReady = false;
++  let listener, providerReady = false, providerPings = 0;
+   const port = { onMessage: { addListener(value) { listener = value; } }, onDisconnect: { addListener() {} },
+     postMessage(value) { replies.push(value); }, disconnect() { throw new Error("Unexpected disconnect"); } };
+   const background = {
+@@ -58,6 +71,7 @@ const request = extension.getAPI().magnolie.request;
+       } },
+       runtime: { connectNative() { return port; }, async sendMessage(id, message) {
+         assert.equal(id, "tbsync@jobisoft.de");
++        if (message.op === "ping") providerPings++;
+         if (message.op === "ping" && !providerReady) throw new Error("Provider has not started");
+         assert.ok(["ping", "status"].includes(message.op), "Reading settings invoked provider sign-in");
+         return { protocol: 1, ready: providerReady, accounts: [], login: { pending: false } };
+@@ -68,6 +82,12 @@ const request = extension.getAPI().magnolie.request;
+   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../app/thunderbird/background.js"), "utf8"), background);
+   const tick = () => new Promise(resolve => setImmediate(resolve));
+   await tick(); assert.equal(typeof listener, "function");
++  listener({ version: 1, id: "b".repeat(32), op: "environment", purpose: "shutdown" }); await tick();
++  const owner = replies.shift();
++  assert.equal(owner.ok, true);
++  assert.equal(owner.pid, 42);
++  assert.equal(owner.profile, "owned-profile");
++  assert.equal(providerPings, 0, "Reading the owner at shutdown must not wake TbSync through runtime messaging");
+   listener({ version: 1, id: "c".repeat(32), op: "environment" }); await tick();
+   assert.equal(replies[0].ok, true, "Provider failure must not hide the helper identity/window handles from the native owner");
+   assert.equal(replies[0].ready, false); assert.equal(replies[0].providerReady, false);
+@@ -75,6 +95,7 @@ const request = extension.getAPI().magnolie.request;
+   providerReady = true;
+   listener({ version: 1, id: "d".repeat(32), op: "environment" }); await tick();
+   assert.equal(replies[1].ok, true); assert.equal(replies[1].ready, true);
++  assert.equal(providerPings, 2, "Normal environment polling still checks provider readiness");
+   listener({ version: 1, id: "e".repeat(32), op: "status" }); await tick();
+   assert.equal(replies[2].ok, true);
+   assert.deepEqual(JSON.parse(JSON.stringify(replies[2].google.accounts)), ["cached@example.test"]);
