@@ -19,7 +19,7 @@ public enum Command: String, CaseIterable {
     case macos_system_sync
     case handbuch_oeffnen
     case `import`
-    case bereit, entsperren, speichern, kennwort_setzen
+    case bereit, entsperren, speichern, kennwort_setzen, contributor_pruefen
     case beenden, beenden_bereit, beenden_abgebrochen
     case ablage_kopieren, ablage_holen, sicherung, export
     case erinnerung_zeigen, erinnerung_einrichten, notiz_anhang_datei
@@ -40,6 +40,7 @@ public struct Request {
         var optional: Set<String> = []
         switch command {
         case .entsperren: schema["kennwort"] = "string"
+        case .contributor_pruefen: schema["key"] = "string"
         case .speichern:
             // Canonical desktop saves include a null tree-sync context for
             // ordinary local writes. A real sync context is still unsupported.

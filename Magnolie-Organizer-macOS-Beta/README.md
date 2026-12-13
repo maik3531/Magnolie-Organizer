@@ -213,8 +213,10 @@ source checkpoint, not a completed native parity acceptance.
   PDF-engine test does not establish manual print-panel or physical-paper acceptance.
 - No Graph sync, Magnolia tree, phone data sync/SMS/Bluetooth, weather download,
   tray/background service, autostart, scheduled backup, office export,
-  complete archive/local-program import, updater, manual downloader, contributor validation or
+  complete archive/local-program import, updater, manual downloader or
   native protected-image rendering is implemented.
+- Contributor branding is optional in configured builds. The existing book
+  setting records the result of a local key check and affects only branding.
 - The separately developed iPhone AirPlay receiver requires the explicit
   [AirPlay bundle build](AIRPLAY-BUILD.md). Its source integration does not imply
   a native build or iPhone acceptance. AirPlay supplies screen/audio; calendar,

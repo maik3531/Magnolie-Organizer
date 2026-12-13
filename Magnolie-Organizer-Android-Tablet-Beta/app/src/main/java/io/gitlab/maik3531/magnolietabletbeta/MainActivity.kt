@@ -35,6 +35,7 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 
 class MainActivity : Activity() {
+    private val contributorBranding = ContributorBranding(BuildConfig.CONTRIBUTOR_HASH)
     private lateinit var web: WebView
     private var proxy: JavaScriptReplyProxy? = null
     @Volatile private var generation = 0
@@ -596,7 +597,8 @@ class MainActivity : Activity() {
                     startupMark(StartupPhase.VAULT_OPEN_END, epoch)
                     runOnUiThread { if (epoch == generation) documentSession = loaded.session }
                     respond("init",JSONObject().put("daten",loaded.value?.getJSONObject("data") ?: JSONObject.NULL)
-                        .put("session",loaded.session.id).put("revision",loaded.session.revision),epoch)
+                        .put("session",loaded.session.id).put("revision",loaded.session.revision)
+                        .put("contributorAktiv",contributorBranding.enabled),epoch)
                 }
             }
             "tablet_loaded" -> {
@@ -620,6 +622,11 @@ class MainActivity : Activity() {
                         .put("bookLayoutCompact",layoutPreferences.getBoolean("book-layout-compact",false))
                         .put("bookTabOrder",tabOrder),epoch)
                 }
+            }
+            "contributor_pruefen" -> {
+                respond("contributorGeprueft", JSONObject()
+                    .put("session", requireNotNull(session).id)
+                    .put("ok", contributorBranding.verifies(message.opt("key") as? String)), epoch)
             }
             "speichern" -> {
                 val id = message.getLong("id")

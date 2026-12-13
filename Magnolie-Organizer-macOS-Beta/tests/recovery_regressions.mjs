@@ -153,4 +153,31 @@ try {
   reopened.w.MacBeta.receive("gespeichert", { id: save.id, ok: true });
   equal(reopened.messages.at(-1).cmd, "beenden_bereit", "reopened native close follows durable-save acknowledgment");
 } finally { await tick(); reopened.close(); }
+const branded = await boot(process.argv[2]);
+try {
+  const { w, t, messages } = branded;
+  const init = { daten: {}, neu: false, regional: { language: "en", timeZone: "UTC" }, contributorAktiv: true };
+  w.MacBeta.receive("init", init);
+  t.oeffneEinstellungen();
+  w.document.getElementById("einst-tab-ueber").click();
+  const key = w.document.getElementById("contributor-key");
+  const unlock = w.document.getElementById("contributor-freischalten");
+  assert.ok(w.document.getElementById("contributor-wasserzeichen") && key.type === "password"); checks++;
+  key.value = "abc"; unlock.click();
+  equal(messages.at(-1), { cmd: "contributor_pruefen", key: "abc" }, "key stays in the native validation request");
+  w.MacBeta.receive("contributorGeprueft", { ok: false });
+  equal(unlock.disabled, false, "an invalid key permits another attempt");
+  equal(t.daten().einstellungen.allgemein.contributorFreigeschaltet, false, "invalid response does not unlock");
+  unlock.click();
+  w.MacBeta.receive("contributorGeprueft", { ok: true });
+  const save = messages.filter(message => message.cmd === "speichern").at(-1);
+  const data = JSON.parse(save.text);
+  equal(data.einstellungen.allgemein.contributorFreigeschaltet, true, "only the unlock choice persists");
+  assert.ok(!save.text.includes('"key":"abc"')); checks++;
+  w.MacBeta.receive("gespeichert", { id: save.id, ok: true });
+  w.MacBeta.receive("init", { ...init, daten: data });
+  t.oeffneEinstellungen();
+  w.document.getElementById("einst-tab-ueber").click();
+  equal(w.document.querySelector("#contributor-wasserzeichen,#contributor-key"), null, "reopen retains unbranded book");
+} finally { await tick(); branded.close(); }
 console.log(`macOS Beta recovery/regional/keyboard: ${checks} host checks. Fake native transport, NOT WKWebView validation.`);

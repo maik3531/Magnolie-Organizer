@@ -5,6 +5,7 @@ import json
 import os
 import platform
 import plistlib
+import re
 import shutil
 import subprocess
 import sys
@@ -39,6 +40,9 @@ def main():
     parser.add_argument("--retry-live-holidays", type=Path,
                         help="Private CI proof of a release suite completed except for the live holiday timeout")
     arguments = parser.parse_args()
+    contributor_hash = os.environ.get("MAGNOLIE_CONTRIBUTOR_HASH", "").strip()
+    if contributor_hash and not re.fullmatch(r"[a-fA-F0-9]{64}", contributor_hash):
+        parser.error("Invalid Contributor branding digest")
     candidate = arguments.non_notarized_output is not None
     if candidate != (arguments.expected_commit is not None):
         parser.error("--non-notarized-output and --expected-commit must be supplied together")
@@ -137,6 +141,10 @@ def main():
     assert info["CFBundleVersion"] == identity["bundleVersion"]
     assert info["LSMinimumSystemVersion"] == minimum
     shutil.copytree(GENERATED, contents / "Resources/UI")
+    if contributor_hash:
+        (contents / "Resources/build-config.json").write_text(json.dumps({
+            "contributorHash": contributor_hash
+        }) + "\n", encoding="ascii")
     # The helper is not web-readable and runs only via bounded native stdio.
     helper = contents / "Resources/UI/ImportHelper"
     if not (helper / "manifest.json").is_file() or not (helper / "helper.py").is_file():
