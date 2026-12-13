@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## macOS-Quellprüfung folgt der Paketidentität (#1186)
+
+Zwei Hostprüfungen erwarteten noch fest `1.0.0`, obwohl die eingecheckte
+macOS-Identität `1.0.1` trägt. Sie vergleichen nun Versionsformat,
+Paketmetadaten und den erzeugten Web-Versionsstempel. Beide Prüfungen
+bestanden; keine Produktversionsangabe geändert.
+
 ## Kontaktimport – Sammelentscheidung über Vorschauseiten (#1168)
 
 Der vorhandene Sammelpatch aus #566 ist unverändert in beide Desktopquellen

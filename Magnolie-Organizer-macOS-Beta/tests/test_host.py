@@ -183,7 +183,8 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(info["CFBundleIdentifier"], "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta")
         identity = json.loads((BETA / "Resources/BetaIdentity.json").read_text())
         self.assertEqual(identity["name"], info["CFBundleName"])
-        self.assertEqual(identity["version"], "1.0.0")
+        self.assertRegex(identity["version"], r"^\d+\.\d+\.\d+$")
+        self.assertEqual(identity["version"], identity["bundleShortVersion"])
         self.assertEqual(info["MagnolieBetaVersion"], identity["version"])
         self.assertEqual(info["CFBundleShortVersionString"], identity["bundleShortVersion"])
         self.assertEqual(info["CFBundleVersion"], identity["bundleVersion"])
@@ -235,7 +236,11 @@ class ProjectionTests(unittest.TestCase):
             self.assertIn("connect-src 'none'", html)
             app = (a / "web/anwendung.js").read_text()
             self.assertIn('const SPEICHER_SCHLUESSEL = "magnolie-organizer-macOSBeta-daten";', app)
-            self.assertIn('const FASSUNG = "1.0.0";', app)
+            identity_key = (BETA / "Resources/BetaIdentity.json").relative_to(projection.REPO).as_posix()
+            version = json.loads(self.snapshot[identity_key])["version"]
+            stamp = re.search(r'^const FASSUNG = "([^"]+)";$', app, re.MULTILINE)
+            self.assertIsNotNone(stamp, "The generated UI must carry a version stamp")
+            self.assertEqual(stamp[1], version)
             self.assertFalse(any(file.suffix.lower() in {".pem", ".key", ".pub", ".p12", ".mobileprovision"} for file in a.rglob("*")))
             for src in re.findall(r'<script src="([^"]+)"', html):
                 self.assertTrue((a / "web" / src).is_file(), src)
