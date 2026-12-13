@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Kontenhelfer: Besitzerprüfung beim Beenden ohne Providerstart (#1195)
+
+Die Windows-Besitzerprüfung beim Beenden fragt nur Profil und Prozess-ID ab.
+Der normale Startpfad prüft die Bereitschaft weiterhin. Die gezielten
+Bridge-Prüfungen sind grün. Die native Prüfung bei schon laufendem
+Providerstart bleibt offen.
+
 ## Downloadseite für ein notarisiertes macOS-Paketpaar vorbereitet (#1196)
 
 Die Website kann die Produktivnamen beider Mac-DMGs ohne

@@ -274,12 +274,17 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
     return { magnolie: { request: async message => {
       if (message.version !== 1 || !/^[a-f0-9]{32}$/.test(message.id || "")) throw new Error("protocol");
       if (message.op === "managed-source-scope" && managed()) return { profile_id: sourceProfile() };
-      if (message.op === "environment") { this.startManagedProviderBackgrounds(); return { managed: managed(), profile: PathUtils.profileDir, pid: Services.appinfo.processID,
-        mailWindows: managed() ? Array.from(Services.wm.getEnumerator("mail:3pane"))
-          .map(window => window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle)
-          .filter(handle => handle !== null && handle !== undefined && handle !== "" &&
-            !(typeof handle === "string" && /^(?:0x)?0+$/i.test(handle))) : [],
-        probe: Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir }; }
+      if (message.op === "environment") {
+        const stopping = message.purpose === "shutdown";
+        const owned = managed();
+        if (!stopping) this.startManagedProviderBackgrounds();
+        return { managed: owned, profile: PathUtils.profileDir, pid: Services.appinfo.processID,
+          mailWindows: owned && !stopping ? Array.from(Services.wm.getEnumerator("mail:3pane"))
+            .map(window => window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle)
+            .filter(handle => handle !== null && handle !== undefined && handle !== "" &&
+              !(typeof handle === "string" && /^(?:0x)?0+$/i.test(handle))) : [],
+          probe: Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir };
+      }
       if (message.op === "probe-phase" && managed() && Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir) {
         if (!["received", "native-api-done", "tb-status-start", "tb-status-done", "reply-sent"].includes(message.phase)) throw new Error("phase");
         const path = PathUtils.join(PathUtils.profileDir, "browser-transport.log");
