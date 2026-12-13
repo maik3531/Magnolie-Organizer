@@ -153,6 +153,18 @@ class ProjectionTests(unittest.TestCase):
             self.assertIn("manual/index.html", hashes)
             self.assertIn("manual/handbuch.js", hashes)
             self.assertIn("manual/version.json", hashes)
+            for language in ["en", *self.snapshot[projection.MANUAL_LANGUAGES].decode().split()]:
+                self.assertIn(f"manual/i18n/{language}.js", hashes)
+
+    def test_incomplete_manual_catalogs_are_refused(self):
+        incomplete = dict(self.snapshot)
+        incomplete.pop("magnolie-handbuch/web/i18n/en.js")
+        incomplete["magnolie-handbuch/web/i18n/de.js"] = b" \n"
+        with tempfile.TemporaryDirectory() as temp:
+            target = canonical_temporary_root(temp) / "UI"
+            with self.assertRaisesRegex(ValueError, "Missing or empty handbook catalogs: en, de"):
+                projection.project(incomplete, target)
+            self.assertFalse(target.exists())
 
     def test_manual_from_a_different_desktop_version_is_refused(self):
         mismatched = dict(self.snapshot)

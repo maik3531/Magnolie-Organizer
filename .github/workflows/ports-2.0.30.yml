@@ -97,6 +97,7 @@ jobs:
           while read -r language; do
             python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
           done < po/LINGUAS
+          python3 ../magnolie-handbuch/werkzeuge/kataloge_bauen.py
       - name: Verify the standalone Swift time-zone engine against independent references
         working-directory: Magnolie-Organizer-macOS-Beta
         timeout-minutes: 12
