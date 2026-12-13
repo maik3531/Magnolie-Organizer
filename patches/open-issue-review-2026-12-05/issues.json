@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 Releases, drei Tag-Refs 13.12.2026 erneut gelesen; Notes/F-Droid/Store-Provenienzgrenzen bleiben; F-Droid 1.0.21 direkt gelesen; notes-v1.0.21-Ref 404.",
+    "verification_note": "17 Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid 1.0.21 direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,19 +31,23 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 118,
+  "open_count": 117,
   "comparison": {
     "previous_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
     "ahead_by": 0,
     "changed_paths_scope": "main unverändert",
-    "metadata_changed": [],
-    "added": [
+    "metadata_changed": [
+      192,
+      194,
+      1146,
+      1162,
+      1170
+    ],
+    "added": [],
+    "removed": [
       1172
     ],
-    "removed": [
-      1151
-    ],
-    "note": "118 eindeutige REST-Fachissues, #1151 einzeln geschlossen, #1172 einzeln offen. Keine vollständige fachliche Einzelprüfung."
+    "note": "117 eindeutige REST-Fachissues; #1172 einzeln geschlossen und Fachbericht gelesen. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -284,18 +288,18 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-13T02:57:23Z",
-      "comments": 27,
+      "updated": "2026-12-13T04:54:34Z",
+      "comments": 28,
       "priority": "P1",
-      "status": "KDE-Seitengrenzen-Fehler reproduziert und isolierter Folgepatch geliefert (nach 6c859ed7); Host-V8 14/16→16/16, integrierte CI läuft. Weitere MCP-Teilaufgaben offen. Storage-Guard-Basisblocker (aktueller main kein Vorfahr).",
-      "next": "Aktiven Windows-Archivlauf auswerten, dann auf aktuellem main beide KDE-Patches genau einmal zusammenführen und Guard prüfen; keine konkurrierende CI.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7664750376 | https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7664760920",
+      "status": "Reguläre Windows-Seitenbegrenzungs-/Terminalregression in beiden Archiv-Webroots bestanden (34 Fälle aus 17 Modi je Root). Kombinierter Kandidat auf aktuellem main, Guard und erneutes Windows-Gate ausstehend; übrige MCP-Teilaufgaben offen.",
+      "next": "Guard und Windows-Archiv auf ad28f4f3 auswerten, #161 getrennt. Keine konkurrierende CI. Danach Teilreservierung beenden bzw. konkreten verbleibenden Blocker bearbeiten.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7666267707",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "Vollständige Produktmethoden aus main/Vorgänger und rückgelesenem Kandidaten im kontrollierten V8-Host mit synthetischem Transport; jeweils 7/8→8/8 je Frontend, 3/3 exakte Text-Rücknahme und Quellsyntax. Reguläre RPC-/DOM-Tests noch nicht ausgewertet; keine echte Geräteabnahme. Storage-Guard Originaljob 150905529853 Exit 2 wegen Basis, Update-Guard grün.",
+      "review_level": "Originaljob 150905530121, 34 Fälle aus Schleife und PASS in beiden Archiv-Webroots, 603/603 CoreTests, 172 Actor, 155/157 Programme. 13/13 Hunk-Anwendungen und exakte Rücknahme auf aktuellem main; Windows-Blobs identisch, Linux-Basisänderungen erhalten. Compare +1/-0, drei Pfade. Kein neuer Laufzeitnachweis auf kombiniertem Kandidaten.",
       "ownership": "Eigene Teilreservierung 7664721015 bis integrierter Auswertung aktiv.",
       "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-nonterminal.patch",
       "review_date": "2026-12-13",
@@ -311,14 +315,17 @@
       "kde_terminal_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/6c859ed759f8d37e0180981911cb7df428fccce5.patch",
       "kde_page_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/380b6cd2babb3259dc2f0084ca14cd2897837f11.patch",
       "kde_page_ci": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49058894867",
-      "kde_page_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49058894778"
+      "kde_page_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49058894778",
+      "kde_combined_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/ad28f4f3c2bf60108ffa2423b0d313587e9ec0ba.patch",
+      "kde_combined_ci": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930951",
+      "kde_combined_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930990"
     },
     {
       "number": 194,
       "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
-      "updated": "2026-12-07T11:46:10Z",
-      "comments": 7,
+      "updated": "2026-12-13T03:58:14Z",
+      "comments": 8,
       "priority": "P2",
       "status": "Weiterhin relevant, vorhandener Diagnose-Buch-/Restore-Teilpatch auf aktuellem main aktualisiert (nur Hunkpositionen); 28/36→36/36 V8; keine öffentliche Produktübernahme; übrige MCP-Anbindung offen.",
       "next": "Aktualisierten Patch statt Altpatch genau einmal übernehmen; DOM-/native Restore-/Sitzungs-/Geräteabnahme getrennt; #192-KDE-Archiv nicht doppeln.",
@@ -2262,16 +2269,16 @@
     {
       "number": 1146,
       "priority": "P1",
-      "status": "Quellumfang laut Codex in #1149 integriert; native externe Aktionen und vollständige Mac-Tastaturabnahme offen.",
+      "status": "Codex: 8 native Intel-Mac-Tastaturfälle im aktiven AppKit/WKWebView bestätigt; Android-Übergaben #1151/#1172. VoiceOver und nachgelagerter Systemdruckdialog nicht gestartet; installierte Abnahme offen.",
       "next": "Gezielte native Systemaktionen/Konten-/Tastaturprobe in autorisierter Umgebung; keine konkurrierende Arbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1146#issuecomment-7661072582",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1146#issuecomment-7666266439",
       "history": null,
-      "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene native Prüfung",
+      "review_level": "Aktueller Codex-Fachbericht gelesen, keine unabhängige native Ausführung.",
       "ownership": "In Bearbeitung laut Issue/Codex-Kommentar; nicht doppeln",
       "title": "Mac und Android-Tablet: sichtbare Funktionen auf passende Systemaktionen prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1146",
-      "updated": "2026-12-12T22:23:22Z",
-      "comments": 1
+      "updated": "2026-12-13T04:54:28Z",
+      "comments": 2
     },
     {
       "number": 1160,
@@ -2293,17 +2300,17 @@
       "number": 1162,
       "title": "Handbuch: Einseitenansicht am PC und Wischbedienung auf dem Tablet erklären",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1162",
-      "updated": "2026-12-13T01:18:20Z",
-      "comments": 3,
+      "updated": "2026-12-13T04:49:16Z",
+      "comments": 4,
       "priority": "P3",
-      "status": "Codex meldet Handbuch-Kataloge, GTK-WebKit und deutschen A4-PDF-Druck geprüft; Quellübernahme/Paket offen.",
+      "status": "Codex: 40 Handbuchkombinationen (20 Sprachen × eingebettet/eigenständig) und Katalog/Editorial-Prüfung laut Fachbericht. Standardintegration und Paketabnahme offen.",
       "next": "Mit #1170 reguläre Übernahme prüfen, keine parallele Handbuchänderung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1162#issuecomment-7663502948",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1162#issuecomment-7666196026",
       "ownership": "Codex arbeitet am zusammenhängenden Handbuchstand.",
       "review_date": "2026-12-13",
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "review_level": "Issue-Text/Fachberichte gelesen; keine unabhängige Laufzeit- oder Paketabnahme"
+      "review_level": "Aktueller Codex-Fachbericht gelesen, keine unabhängige native Ausführung."
     },
     {
       "number": 1165,
@@ -2339,32 +2346,16 @@
     },
     {
       "priority": "P2",
-      "status": "Codex meldet Einblatt-Hochformat und Lesestellenerhalt in GTK-WebKit sowie 9 Katalogprüfungen und A4-PDF bestanden; reguläre Übernahme offen.",
+      "status": "Codex: Handbuchstand 609d4a1b, 40 Sprach-/Moduskombinationen; 19 Katalogaufrufe und Editorial separat nach korrigiertem Node-Pfad. GTK/A4 früher belegt; Windows #161 blockiert Integration.",
       "next": "Quellübernahme mit #1162 und Paketprüfung abgleichen; keine parallele Bearbeitung.",
-      "review_level": "Fachbericht gelesen, nicht unabhängig ausgeführt",
+      "review_level": "Aktueller Codex-Fachbericht gelesen, keine unabhängige native Ausführung.",
       "number": 1170,
       "title": "Handbuch: im Hochformat ein Blatt über die verfügbare Breite anzeigen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1170",
-      "updated": "2026-12-13T01:18:19Z",
-      "comments": 1,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1170#issuecomment-7663502719",
+      "updated": "2026-12-13T04:49:16Z",
+      "comments": 2,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1170#issuecomment-7666195809",
       "ownership": "Codex-Fachbericht; keine Konkurrenz."
-    },
-    {
-      "number": 1172,
-      "title": "Android-Tablet: zwei freigegebene Kontaktquellen im echten Provider abnehmen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1172",
-      "updated": "2026-12-13T02:56:49Z",
-      "comments": 0,
-      "priority": "P1",
-      "status": "Nachfolge #1151: echte Android-Provider-Mehrquellenabnahme offen, Karten-Teil separat laut Codex abgeschlossen.",
-      "next": "Zwei getrennte lokale synthetische Providerquellen mit eigener autorisierter Umgebung; echter Berechtigungsdialog, Import, Abbruch/Entzug, Quellenzuordnung und dauerhaftes Ergebnis; keine Teilübernahme, Providerdaten unabhängig vergleichen, Testkonten entfernen. #810 Paketabnahme separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1172",
-      "review_level": "Issue-Text und #1151-Fachbericht gelesen, keine eigene native Prüfung",
-      "ownership": "Codex-Nachfolge, keine konkurrierende native Umsetzung; vor Arbeit Ownership prüfen",
-      "review_date": "2026-12-13",
-      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     }
   ],
   "closed_followups": [
@@ -3979,6 +3970,27 @@
       "closed_at": "2026-12-13T02:56:53Z",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1151#issuecomment-7664754886",
       "assessment": "Codex-Fachbericht Karten-Aktivität, kein Geo-Handler und OSM-Webanbieter abgenommen; zwei echte Providerquellen in #1172 weitergeführt; keine eigene native Prüfung."
+    },
+    {
+      "previous": {
+        "number": 1172,
+        "title": "Android-Tablet: zwei freigegebene Kontaktquellen im echten Provider abnehmen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1172",
+        "updated": "2026-12-13T02:56:49Z",
+        "comments": 0,
+        "priority": "P1",
+        "status": "Nachfolge #1151: echte Android-Provider-Mehrquellenabnahme offen, Karten-Teil separat laut Codex abgeschlossen.",
+        "next": "Zwei getrennte lokale synthetische Providerquellen mit eigener autorisierter Umgebung; echter Berechtigungsdialog, Import, Abbruch/Entzug, Quellenzuordnung und dauerhaftes Ergebnis; keine Teilübernahme, Providerdaten unabhängig vergleichen, Testkonten entfernen. #810 Paketabnahme separat.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1172",
+        "review_level": "Issue-Text und #1151-Fachbericht gelesen, keine eigene native Prüfung",
+        "ownership": "Codex-Nachfolge, keine konkurrierende native Umsetzung; vor Arbeit Ownership prüfen",
+        "review_date": "2026-12-13",
+        "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-13T04:38:44Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1172#issuecomment-7666050964",
+      "assessment": "Codex-Fachbericht: native Android-34-Quellabnahme zweier synthetischer Providerquellen inkl. Ablehnung/Zulassung, Abbruch, Entzug, kaltem Neustart, Identität und unverändertem Provider-Readback. Keine eigene native Ausführung; installierte/signierte Paketabnahme #810."
     }
   ],
   "open_prs": [
