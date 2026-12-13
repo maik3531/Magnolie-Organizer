@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "main": "3111d7fdab3d328f414d775490b78561e890ec0e",
+  "main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 veröffentlichte Releases und drei Git-Tag-Refs am 13.12.2026 erneut gelesen, unverändert; F-Droid 1.0.21 live. Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.",
+    "verification_note": "17 veröffentlichte Releases und drei Git-Tag-Refs am 13.12.2026 erneut gelesen; unverändert. F-Droid 1.0.21 live. Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,34 +31,24 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 120,
+  "open_count": 119,
   "comparison": {
-    "previous_main": "adfa7dfe100453e9a63b747bf0b3e206edddf60e",
-    "ahead_by": 24,
-    "changed_paths_scope": "10 Dateien wie voriger Vergleich; danach nur ARBEITSSTAND.md und Tablet-CSS (#1169)",
+    "previous_main": "3111d7fdab3d328f414d775490b78561e890ec0e",
+    "ahead_by": 3,
+    "changed_paths_scope": "ARBEITSSTAND.md und Tablet AndroidManifest.xml (#1171), keine Desktop-Pfade",
     "metadata_changed": [
-      121,
-      192,
-      566,
-      892,
-      917,
-      973
+      1162,
+      920,
+      192
     ],
     "added": [
-      1160,
-      1162,
-      1163,
-      1164,
-      1165,
-      1168
+      1170
     ],
     "removed": [
-      898,
-      1143,
-      1144,
-      1158
+      1163,
+      1164
     ],
-    "note": "Zunächst REST 119 Fachissues/12 PRs, später 11 PRs nach #1169-Merge; zusätzlich einzeln als offen bestätigtes #1165 fehlt in den Listen (120 bekannte offene Fachissues); Vollständigkeit des serverseitigen Listings nicht belegt. Keine vollständige fachliche Einzelprüfung."
+    "note": "REST 119 Fachissues; #1165 einzeln offen, ggf. ergänzt. 119 bekannte offene Fachissues; keine vollständige erneute Einzelprüfung."
   },
   "issues": [
     {
@@ -299,22 +289,22 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-12T23:57:18Z",
-      "comments": 23,
+      "updated": "2026-12-13T01:54:23Z",
+      "comments": 24,
       "priority": "P1",
-      "status": "KDE-Terminalpatch 6c859ed7: auf main 8fb48a0d 3/3 eindeutige Textanwendungen und exakte Rücknahme; Windows Produkt/Testblobs unverändert, Linux betroffener Funktionsabschnitt unverändert. Guard 2/2; Archivbuild weiter laufend.",
-      "next": "Originaljob 150853255176 nach Abschluss auswerten, mcp-kde-pairing-jobs.js beide Webroots, #161 getrennt. Keine neue CI oder parallele Änderung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49042884007",
+      "status": "KDE-Terminalstatus-Teilpatch regulär im Windows-Archiv auf beiden Webroots bestanden, aktuelle Basisblobs unverändert; weitere MCP-Teilaufgaben offen.",
+      "next": "Codex kann isolierten 6c859ed7 übernehmen; pending→pending, Routing/SMS/Geräteaktionen separat nach neuer Ownership-Prüfung; keine identische CI; physische Kopplung/Installationsabnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7663970633",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "3/3 Textanwendung/Rücknahme auf vollständigen Quellblobs; Guard und Jobstatus gelesen, kein neuer Lauf",
-      "ownership": "Eigene Teilreservierung 7662361518 bleibt aktiv.",
+      "review_level": "Original Windows-Archivjob 150853255176: Testprogramm beide Webroots erfolgreich, 12 neue Race- und 8 bestehende Modi aus Testschleife abgeleitet; drei aktuelle Basisblobs unverändert, kein neuer Lauf auf main.",
+      "ownership": "Eigene Teilreservierung 7662361518 beendet; vor weiteren Arbeiten neu prüfen.",
       "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-nonterminal.patch",
       "review_date": "2026-12-13",
-      "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
+      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "terminal_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/87f87536804d4afe7884d410c0daaff866df4ccc/patches/review-192-integrated-terminal/192-call-terminal.patch",
       "test_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-combined-tests.patch",
@@ -1822,12 +1812,12 @@
       "number": 920,
       "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in aktuellen Paketkandidaten nativ prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/920",
-      "updated": "2026-12-12T22:59:50Z",
-      "comments": 2,
+      "updated": "2026-12-13T01:30:10Z",
+      "comments": 3,
       "priority": "P3",
-      "status": "PR #1155 übernimmt drei vorhandene Motivpatches; Codex meldet 14 Host-Wochenansichtsfälle je Mac/Tablet und 44 Motiv-, 7 Advent-, 102 Nationaltagfälle im API34-WebView; keine Release-Paketabnahme.",
-      "next": "PR #1155 nicht doppeln; Mac-WKWebView und exakte Paketkandidaten nach Codex-Übergabe prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/920#issuecomment-7661588592",
+      "status": "Codex meldet Intel-WKWebView-Motivprüfung grün; PR #1155 noch offen; installierte Pakete offen.",
+      "next": "Bestehende Motivübernahme #1155 und installierte Paketprüfung respektieren; keine parallele Entwicklung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/920#issuecomment-7663655759",
       "history": {
         "predecessors": [
           909,
@@ -1835,7 +1825,7 @@
         ]
       },
       "review_level": "Fachbericht gelesen, keine eigene neue Laufzeitprüfung",
-      "ownership": "Codex-Übernahme aktiv."
+      "ownership": "Codex-Facharbeit/PR #1155, nicht doppeln."
     },
     {
       "number": 922,
@@ -2324,45 +2314,13 @@
       "number": 1162,
       "title": "Handbuch: Einseitenansicht am PC und Wischbedienung auf dem Tablet erklären",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1162",
-      "updated": "2026-12-13T00:32:49Z",
-      "comments": 2,
+      "updated": "2026-12-13T01:18:20Z",
+      "comments": 3,
       "priority": "P3",
-      "status": "Codex meldet zwei wechselseitig verlinkte Anleitungen und 20 Sprachen, neun Katalogchecks, GTK-WebKit in vier Sprachen. Quellübernahme/Paket offen.",
-      "next": "Geprüfte Quelle nach Übernahme verifizieren, Paket/Druck getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1162#issuecomment-7662887406",
-      "ownership": "Codex Handbucharbeit nicht doppeln.",
-      "review_date": "2026-12-13",
-      "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "review_level": "Issue-Text/Fachberichte gelesen; keine unabhängige Laufzeit- oder Paketabnahme"
-    },
-    {
-      "number": 1163,
-      "title": "Tablet: direkte Zeichenwerkzeuge auf mindestens 48 dp prüfen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1163",
-      "updated": "2026-12-13T00:55:55Z",
-      "comments": 1,
-      "priority": "P2",
-      "status": "#1169 in main 3111d7fd: 48 CSS-Pixel an direkter Werkzeugleiste; 229 Tablet-Webtests und Hit-Tests laut Codex grün; native Messung bleibt offen.",
-      "next": "Native Tap-Flächen und Wischgesten bei 160/220 dpi auf genau diesem Kandidaten prüfen; keine Wiederholung der Hosttests.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1163#issuecomment-7663199736",
-      "ownership": "Codex-Folgeabnahme nicht doppeln.",
-      "review_date": "2026-12-13",
-      "review_main": "3111d7fdab3d328f414d775490b78561e890ec0e",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "review_level": "Merge und Delta bestätigt; Tests laut Codex, keine eigene native Ausführung"
-    },
-    {
-      "number": 1164,
-      "title": "Android-Tablet: Buchansicht beim Drehen der laufenden App nativ prüfen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1164",
-      "updated": "2026-12-13T00:38:02Z",
-      "comments": 0,
-      "priority": "P1",
-      "status": "Rest aus #1144: laufende Drehung endete mit WebView evaluation timed out; keine belegte Produktursache.",
-      "next": "Nur nativen laufenden Orientierungswechsel in beide Richtungen mit unverändertem Seitenknoten/Ansicht, Renderer/Activity trennen; freigegebenen Slot beachten.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1164",
-      "ownership": "Nachfolge aus #1159; vor eigener Arbeit Ownership neu klären.",
+      "status": "Codex meldet Handbuch-Kataloge, GTK-WebKit und deutschen A4-PDF-Druck geprüft; Quellübernahme/Paket offen.",
+      "next": "Mit #1170 reguläre Übernahme prüfen, keine parallele Handbuchänderung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1162#issuecomment-7663502948",
+      "ownership": "Codex arbeitet am zusammenhängenden Handbuchstand.",
       "review_date": "2026-12-13",
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
@@ -2399,6 +2357,19 @@
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "review_level": "Issue-Text/Fachberichte gelesen; keine unabhängige Laufzeit- oder Paketabnahme"
+    },
+    {
+      "priority": "P2",
+      "status": "Codex meldet Einblatt-Hochformat und Lesestellenerhalt in GTK-WebKit sowie 9 Katalogprüfungen und A4-PDF bestanden; reguläre Übernahme offen.",
+      "next": "Quellübernahme mit #1162 und Paketprüfung abgleichen; keine parallele Bearbeitung.",
+      "review_level": "Fachbericht gelesen, nicht unabhängig ausgeführt",
+      "number": 1170,
+      "title": "Handbuch: im Hochformat ein Blatt über die verfügbare Breite anzeigen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1170",
+      "updated": "2026-12-13T01:18:19Z",
+      "comments": 1,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1170#issuecomment-7663502719",
+      "ownership": "Codex-Fachbericht; keine Konkurrenz."
     }
   ],
   "closed_followups": [
@@ -3933,6 +3904,48 @@
       },
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1158#issuecomment-7662961722",
       "assessment": "Codex: #1159 in main ca2e107b, API34-Anzeige; Paketfreigabe getrennt."
+    },
+    {
+      "previous": {
+        "number": 1163,
+        "title": "Tablet: direkte Zeichenwerkzeuge auf mindestens 48 dp prüfen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1163",
+        "updated": "2026-12-13T00:55:55Z",
+        "comments": 1,
+        "priority": "P2",
+        "status": "#1169 in main 3111d7fd: 48 CSS-Pixel an direkter Werkzeugleiste; 229 Tablet-Webtests und Hit-Tests laut Codex grün; native Messung bleibt offen.",
+        "next": "Native Tap-Flächen und Wischgesten bei 160/220 dpi auf genau diesem Kandidaten prüfen; keine Wiederholung der Hosttests.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1163#issuecomment-7663199736",
+        "ownership": "Codex-Folgeabnahme nicht doppeln.",
+        "review_date": "2026-12-13",
+        "review_main": "3111d7fdab3d328f414d775490b78561e890ec0e",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+        "review_level": "Merge und Delta bestätigt; Tests laut Codex, keine eigene native Ausführung"
+      },
+      "closed_at": "2026-12-13T01:46:09Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1163#issuecomment-7663867501",
+      "assessment": "Codex-Bericht: 10 echte 48-dp-Ziele je 160/220 dpi und native Gesten; keine Produktionspaketabnahme."
+    },
+    {
+      "previous": {
+        "number": 1164,
+        "title": "Android-Tablet: Buchansicht beim Drehen der laufenden App nativ prüfen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1164",
+        "updated": "2026-12-13T00:38:02Z",
+        "comments": 0,
+        "priority": "P1",
+        "status": "Rest aus #1144: laufende Drehung endete mit WebView evaluation timed out; keine belegte Produktursache.",
+        "next": "Nur nativen laufenden Orientierungswechsel in beide Richtungen mit unverändertem Seitenknoten/Ansicht, Renderer/Activity trennen; freigegebenen Slot beachten.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1164",
+        "ownership": "Nachfolge aus #1159; vor eigener Arbeit Ownership neu klären.",
+        "review_date": "2026-12-13",
+        "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+        "review_level": "Issue-Text/Fachberichte gelesen; keine unabhängige Laufzeit- oder Paketabnahme"
+      },
+      "closed_at": "2026-12-13T01:10:49Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1171",
+      "assessment": "#1171 in main, Manifest ergänzt screenLayout; native Rotation laut Arbeitsstand, nicht unabhängig ausgeführt."
     }
   ],
   "open_prs": [
