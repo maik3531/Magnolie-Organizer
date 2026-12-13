@@ -382,6 +382,7 @@ class BuildWiringTests(unittest.TestCase):
             "files": ["calendar-files", "calendar-detached-files", "calendar-detached-files-repeat", "calendar-detached-files-reimport"],
             "calendar-watermarks": ["calendar-watermarks"],
             "calendar-occurrence-reopen": ["calendar-occurrence-save", "calendar-occurrence-reopen"],
+            "calendar-metadata-reopen": ["calendar-metadata-save", "calendar-metadata-reopen"],
             "domains": ["domains"],
             "timezone": ["timezone-interop"],
             "system-records": ["system-records"],

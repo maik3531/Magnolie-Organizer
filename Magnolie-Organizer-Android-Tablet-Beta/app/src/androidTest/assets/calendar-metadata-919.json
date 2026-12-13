@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "edit": {
+    "id": "metadata-919-primary",
+    "title": "Metadata storage – edited Ω"
+  },
+  "book": {
+    "version": 6,
+    "termine": [
+      {
+        "id": "metadata-919-primary",
+        "uid": "metadata-919-shared@example.test",
+        "datum": "2031-02-14",
+        "endDatum": "",
+        "zeit": "10:00",
+        "endZeit": "11:00",
+        "titel": "Metadata storage – original Ω",
+        "notiz": "Synthetic calendar fixture: ä, ł, ž, 日本語.",
+        "ort": "Synthetic room 7",
+        "wiederholung": { "art": "none", "bis": "" },
+        "alarme": [],
+        "sync": true,
+        "syncKalenderUid": "metadata-919-source-a",
+        "kalenderQuelle": {
+          "id": "metadata-919-source-a",
+          "name": "Synthetic calendar A",
+          "gruppe": "Storage test",
+          "farbe": "#336699",
+          "anbieter": "Synthetic provider"
+        },
+        "icsQuelleId": "metadata-919-source-a",
+        "icsQuelleName": "Synthetic calendar A",
+        "icsSerienUid": "metadata-919-series-a@example.test",
+        "icsSequence": 7,
+        "icsAenderungszeitFehlt": true,
+        "icsEndeFehlt": false,
+        "icsNullDauer": false,
+        "icsReadOnly": false,
+        "providerMetadaten": {
+          "calendar": {
+            "eventId": "remote-ä-42",
+            "__proto__": {
+              "label": "Own JSON field Ω",
+              "revision": 7,
+              "enabled": true,
+              "values": [false, 0, "ž", 1.25]
+            },
+            "constructor": "calendar constructor value",
+            "toString": "calendar display value",
+            "items": [
+              { "id": "first", "__proto__": "array own field", "rank": 1 },
+              { "id": "second", "constructor": false, "toString": 2.5 }
+            ],
+            "nested": { "branch": { "leaf": "日本語", "enabled": false } }
+          },
+          "constructor": { "id": "own namespace", "toString": "namespace label" }
+        },
+        "syncQuellen": {
+          "metadata-919-source-a": {
+            "id": "/synthetic/calendar-a/event-42.ics",
+            "etag": "\"revision-a-7\"",
+            "eigen": true,
+            "constructor": "source constructor value",
+            "toString": "source display value",
+            "__proto__": { "reference": "Own source field ł", "revision": 7 },
+            "observations": ["first", 7, false, { "label": "last Ω" }]
+          },
+          "__proto__": {
+            "id": "synthetic-own-source-name",
+            "etag": "\"own-name-3\"",
+            "eigen": false
+          }
+        },
+        "syncKonflikte": [
+          { "id": "conflict-a", "source": "metadata-919-source-a", "revision": 6,
+            "values": ["local", true, 0] },
+          { "id": "conflict-b", "source": "metadata-919-source-a", "revision": 7,
+            "values": ["remote Ω", false, 1] }
+        ]
+      },
+      {
+        "id": "metadata-919-other-source",
+        "uid": "metadata-919-shared@example.test",
+        "datum": "2031-02-14",
+        "endDatum": "",
+        "zeit": "10:00",
+        "endZeit": "11:00",
+        "titel": "Metadata storage – original Ω",
+        "notiz": "Same UID and visible appointment, separate source and local ID.",
+        "wiederholung": { "art": "none", "bis": "" },
+        "alarme": [],
+        "sync": true,
+        "syncKalenderUid": "metadata-919-source-b",
+        "kalenderQuelle": {
+          "id": "metadata-919-source-b",
+          "name": "Synthetic calendar B",
+          "gruppe": "Storage test",
+          "farbe": "#884422",
+          "anbieter": "Synthetic provider"
+        },
+        "icsQuelleId": "metadata-919-source-b",
+        "icsQuelleName": "Synthetic calendar B",
+        "icsSerienUid": "metadata-919-series-b@example.test",
+        "icsSequence": 3,
+        "icsAenderungszeitFehlt": false,
+        "icsEndeFehlt": true,
+        "icsNullDauer": true,
+        "icsReadOnly": false,
+        "providerMetadaten": {
+          "calendar": { "eventId": "remote-b", "constructor": "independent source",
+            "__proto__": { "label": "Unchanged B", "values": [3, false, "ß"] } }
+        },
+        "syncQuellen": {
+          "metadata-919-source-b": { "id": "/synthetic/calendar-b/event-42.ics",
+            "etag": "\"revision-b-3\"", "eigen": false, "toString": "Unchanged B" }
+        },
+        "syncKonflikte": [{ "id": "conflict-source-b", "revision": 3 }]
+      },
+      {
+        "id": "metadata-919-control",
+        "uid": "metadata-919-control@example.test",
+        "datum": "2031-02-15",
+        "endDatum": "",
+        "zeit": "",
+        "endZeit": "",
+        "titel": "Unchanged local control",
+        "notiz": "This appointment must remain independent.",
+        "wiederholung": { "art": "none", "bis": "" },
+        "alarme": [],
+        "sync": false,
+        "syncKalenderUid": "",
+        "kalenderQuelle": { "id": "", "name": "", "gruppe": "", "farbe": "", "anbieter": "" },
+        "icsQuelleId": "",
+        "icsQuelleName": "",
+        "icsSerienUid": "",
+        "icsSequence": 0,
+        "icsAenderungszeitFehlt": false,
+        "icsEndeFehlt": false,
+        "icsNullDauer": false,
+        "icsReadOnly": false,
+        "providerMetadaten": {
+          "local": { "label": "Control Ω", "enabled": false, "count": 0,
+            "items": ["first", "second", false] }
+        },
+        "syncQuellen": {},
+        "syncKonflikte": []
+      }
+    ],
+    "aufgaben": [],
+    "kontakte": [],
+    "notizen": [],
+    "jahrestage": [],
+    "einstellungen": {
+      "regional": { "language": "en", "timeZone": "UTC" },
+      "sync": { "kalenderUid": "", "kalenderUids": [], "adressbuchUid": "", "beimStart": false },
+      "erinnerung": { "an": false },
+      "allgemein": { "wetter": false },
+      "update": { "automatisch": false }
+    }
+  }
+}
