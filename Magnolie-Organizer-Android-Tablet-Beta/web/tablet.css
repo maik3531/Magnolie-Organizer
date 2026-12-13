@@ -44,6 +44,7 @@ body :where(#statusleiste, [role=dialog], #tablet-feedback) :is(button, summary,
 #tablet-book-layout svg { width: 23px; height: 23px; }
 .tablet-manual-layout { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .tablet-manual-layout[hidden] { display: none; }
+.tablet-manual-layout > .feld { width: auto; max-width: 100%; }
 body :where([role=dialog]) :is(select, input:not([type=checkbox]):not([type=radio])) { min-height: 48px; }
 body :is(button, summary) { touch-action: manipulation; }
 body :is(input, textarea, [contenteditable=true]) { font-size: max(16px,1em); }

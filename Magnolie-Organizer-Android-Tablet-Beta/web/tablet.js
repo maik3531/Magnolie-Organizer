@@ -1102,7 +1102,7 @@
     const general = document.getElementById('einst-seite-allgemein');
     if (general && !general.querySelector('#tablet-auto-book-layout')) {
       const option = document.createElement('label');
-      option.className = 'hakzeile';
+      option.className = 'hak hakzeile';
       const field = document.createElement('input');
       field.id = 'tablet-auto-book-layout';
       field.type = 'checkbox';
@@ -1118,6 +1118,7 @@
       manual.hidden = automaticBookLayout;
       const choice = document.createElement('select');
       choice.id = 'tablet-manual-book-layout';
+      choice.className = 'feld';
       choice.append(new Option(tr('Normal'), 'normal'), new Option(beta(4), 'compact'));
       choice.value = manualCompactBook ? 'compact' : 'normal';
       choice.addEventListener('change', () => {
