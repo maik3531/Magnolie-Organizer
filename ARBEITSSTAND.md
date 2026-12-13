@@ -9,6 +9,9 @@ Desktop-ODS-/Fax-Aktionen an. Die Rechtschreib-Einstellungen enthalten keinen
 pauschalen APT-Befehl. Windows behält seinen Hinweis auf die Windows-Sprachoptionen.
 Der Linux-Webtest prüft die englische Vorschau, die Wörterbuchwahl und das
 Fehlen eines pauschalen APT-Befehls getrennt (#1161).
+Die Prüfung der Importübersicht unterscheidet den Kalender- vom
+Schulferien-Dateiimport und prüft die vorhandenen Aktionen einzeln (#1166).
+Mit beiden Korrekturen bestand der vollständige Linux-Webtest.
 
 Android öffnet Kontakt-E-Mail und HTTPS-Webseiten über die entsprechenden
 Systemaktionen. Unter „Über“ zeigt Android das geschützte gebündelte QR-Bild an.

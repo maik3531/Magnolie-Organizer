@@ -5328,13 +5328,22 @@ function knopfMit(text, wurzel) {
   /* Seite „Übernehmen“ */
   $$(".einst-reiter-knopf").find((b) => b.textContent === "Übernehmen").click();
   let reihen = $$("#einstellungen-inhalt .knopfreihe");
-  assert.strictEqual(reihen[0].querySelectorAll("button").length, 9,
-    "explizite Importquellen einschließlich Gesamtarchiv fehlen");
-  assert.ok(reihen[0].textContent.includes("Evolution") &&
-    reihen[0].textContent.includes("Thunderbird"), "lokale Kontaktquellen sind nicht getrennt");
-  assert.ok(reihen[0].textContent.includes("Claws-Mail-XML") &&
-    reihen[0].textContent.includes("iPhone-/iCloud-Export") && reihen[0].textContent.includes("LDIF"),
-  "Kontaktdateiformate sind nicht explizit bezeichnet");
+  assert.ok(reihen[0].querySelector("button#gesamtarchiv-import"), "Importaktion für das Gesamtarchiv fehlt");
+  const importBeschriftungen = Array.from(reihen[0].querySelectorAll("button"), (knopf) => knopf.textContent);
+  for (const beschriftung of [
+    "Kalenderdatei (.ics/.vcs/.lcs) …",
+    "Kalenderdatei mit Schulferien (.ics/.vcs/.lcs) …",
+    "Lotus Organizer (.or6 / .csv) …",
+    "Evolution",
+    "Thunderbird",
+    "Claws-Mail-XML (.xml) …",
+    "vCard (.vcf), einschließlich iPhone-/iCloud-Export …",
+    "LDIF-Adressbuch (.ldif) …",
+    "Magnolie Notes / Android: auf ausstehenden Import prüfen",
+  ]) {
+    assert.strictEqual(importBeschriftungen.filter((text) => text === beschriftung).length, 1,
+      `Importaktion fehlt oder ist doppelt vorhanden: ${beschriftung}`);
+  }
 
   /* Seite „Weitergeben“ */
   $$(".einst-reiter-knopf").find((b) => b.textContent === "Weitergeben").click();
