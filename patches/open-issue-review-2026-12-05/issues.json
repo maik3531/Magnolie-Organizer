@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+  "main": "bc336972a18c2207b5659a19e8f3616b042c8de8",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -34,15 +34,18 @@
   "open_count": 117,
   "comparison": {
     "previous_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
-    "ahead_by": 0,
-    "changed_paths_scope": "main unverändert",
+    "ahead_by": 4,
+    "changed_paths_scope": "Nur Mac-Port/Workflows; keine Desktop-Diagnose-/Importquellen geändert",
     "metadata_changed": [
-      192,
       194
     ],
-    "added": [],
-    "removed": [],
-    "note": "117 eindeutige offene Issues beim REST-Metadatenabgleich (100+28 Objekte einschließlich 11 PRs); keine vollständige fachliche Einzelprüfung. #192 und #194 Fachübergaben rückgelesen; übrige frühere Prüfbefunde nicht neu ausgeführt."
+    "added": [
+      1175
+    ],
+    "removed": [
+      1146
+    ],
+    "note": "117 offene Issues, 11 PRs im zweitseitigen REST-Abgleich; kein vollständiger fachlicher Einzelreview."
   },
   "issues": [
     {
@@ -320,19 +323,19 @@
       "number": 194,
       "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
-      "updated": "2026-12-13T06:01:24Z",
-      "comments": 10,
+      "updated": "2026-12-13T06:55:20Z",
+      "comments": 12,
       "priority": "P2",
-      "status": "Teilweise bearbeitet: bisheriger Diagnose-Buchpatch aktuell; zusätzlicher isolierter Kontaktgruppendiagnose-Patch für zweite Autorisierungsprüfung geliefert, 60/96→96/96 V8. Keine Produktübernahme; übrige MCP-Anbindung offen.",
-      "next": "Beide #194-Teilpatches auf aktueller Basis nach Zuständigkeitsabgleich in regulärer DOM-Suite gemeinsam prüfen; sechs neue Modi je Root vorbereitet. Native Restore-/Sitzungs-/Geräteabnahme getrennt; dann unabhängige P1-Lücke.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7667117460",
+      "status": "Beide Diagnose-Teilpatches auf aktueller Basis kombiniert, regulärer Archivnachweis läuft",
+      "next": "Originalprotokolle 49079056884 und 49079056886 auf exakten Checkout prüfen; Buchguard weiterhin eigener DOM-Nachweis offen; übrige MCP-Arbeit getrennt",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7667788436",
       "history": {
         "category": "patch_ready",
         "patch": "Kein alter direkter Patch in diesem Thread. Derselbe neue Dokumentationspatch wie #192 ergänzt organizer_phone_media_status_read und seine echten Grenzen in der Coverage-Liste.",
         "remaining": "Kontaktduplikat-Assistent, Wetter-/Medikamentensuche, Diagnostikvorgaben, Thunderbird-Setup und übrige Support-/Transferaktionen pro tatsächlichem Handler weiter abgleichen."
       },
-      "review_level": "Linux/Windows × Release/main: je 15/24→24/24 im kontrollierten V8 mit realen Produktfunktionen und synthetischer Bridge; 10 eindeutige vollständige Kontexthunks, exakte Rücknahme, beide Reihenfolgen mit altem Patch bytegleich; Syntax bestanden. DOM/native/Paket nicht ausgeführt.",
-      "ownership": "Eigene Teilreservierung 7667047982 abgeschlossen; vor Weiterarbeit aktuelle Codex-Reservierungen erneut prüfen.",
+      "review_level": "16 Kontexthunks, drei exakte Rückrekonstruktionen, beide Reihenfolgen gleich; keine neue Laufzeitaussage",
+      "ownership": "Eigene Teilreservierung 7667770575 bis Auswertung aktiv",
       "current_patch": {
         "url": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/194-diagnostics-book.patch",
         "blob": "0b97cc6d52ccf281dd4bfaf778123010cf0b16a6",
@@ -2273,20 +2276,6 @@
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
-      "number": 1146,
-      "priority": "P1",
-      "status": "Codex: 8 native Intel-Mac-Tastaturfälle im aktiven AppKit/WKWebView bestätigt; Android-Übergaben #1151/#1172. VoiceOver und nachgelagerter Systemdruckdialog nicht gestartet; installierte Abnahme offen.",
-      "next": "Gezielte native Systemaktionen/Konten-/Tastaturprobe in autorisierter Umgebung; keine konkurrierende Arbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1146#issuecomment-7666266439",
-      "history": null,
-      "review_level": "Aktueller Codex-Fachbericht gelesen, keine unabhängige native Ausführung.",
-      "ownership": "In Bearbeitung laut Issue/Codex-Kommentar; nicht doppeln",
-      "title": "Mac und Android-Tablet: sichtbare Funktionen auf passende Systemaktionen prüfen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1146",
-      "updated": "2026-12-13T04:54:28Z",
-      "comments": 2
-    },
-    {
       "number": 1160,
       "title": "Desktop: optionale Einseitenansicht für hochformatige Fenster",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1160",
@@ -2362,6 +2351,19 @@
       "comments": 2,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1170#issuecomment-7666195809",
       "ownership": "Codex-Fachbericht; keine Konkurrenz."
+    },
+    {
+      "number": 1175,
+      "title": "Mac und Android-Tablet: verbleibende externe Systemübergaben abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1175",
+      "priority": "P2",
+      "status": "Native Restabnahme, kein neuer bestätigter Produktfehler",
+      "next": "Sichtbares Verfassen/Kontoeinrichtung, VoiceOver und Teilen/Telefon über autorisierte Gegenstellen; Codex nicht duplizieren",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1175#issuecomment-7667754897",
+      "review_level": "Fachbericht gelesen, nicht selbst nativ wiederholt",
+      "ownership": "Codex-Fortsetzung, keine konkurrierende Arbeit",
+      "updated": "2026-12-13T06:52:41Z",
+      "comments": 3
     }
   ],
   "closed_followups": [
@@ -3997,6 +3999,26 @@
       "closed_at": "2026-12-13T04:38:44Z",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1172#issuecomment-7666050964",
       "assessment": "Codex-Fachbericht: native Android-34-Quellabnahme zweier synthetischer Providerquellen inkl. Ablehnung/Zulassung, Abbruch, Entzug, kaltem Neustart, Identität und unverändertem Provider-Readback. Keine eigene native Ausführung; installierte/signierte Paketabnahme #810."
+    },
+    {
+      "previous": {
+        "number": 1146,
+        "priority": "P1",
+        "status": "Codex: 8 native Intel-Mac-Tastaturfälle im aktiven AppKit/WKWebView bestätigt; Android-Übergaben #1151/#1172. VoiceOver und nachgelagerter Systemdruckdialog nicht gestartet; installierte Abnahme offen.",
+        "next": "Gezielte native Systemaktionen/Konten-/Tastaturprobe in autorisierter Umgebung; keine konkurrierende Arbeit.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1146#issuecomment-7666266439",
+        "history": null,
+        "review_level": "Aktueller Codex-Fachbericht gelesen, keine unabhängige native Ausführung.",
+        "ownership": "In Bearbeitung laut Issue/Codex-Kommentar; nicht doppeln",
+        "title": "Mac und Android-Tablet: sichtbare Funktionen auf passende Systemaktionen prüfen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1146",
+        "updated": "2026-12-13T04:54:28Z",
+        "comments": 2
+      },
+      "closed_at": "2026-12-13T06:27:25Z",
+      "successor": 1175,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1146#issuecomment-7667439624",
+      "assessment": "Codex-Teilabschluss; native Berichte gelesen, nicht unabhängig wiederholt"
     }
   ],
   "open_prs": [
