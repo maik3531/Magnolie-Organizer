@@ -51,6 +51,9 @@ bestätigt beide Drehrichtungen mit Automatik, die feste Kompaktansicht und
 das erneute Einschalten der Automatik am unveränderten Aufgabenblatt.
 Ein Tipp auf einen Kontakt, eine Notiz oder eine Aufgabe öffnet deren
 rechte Seite. Beim Zurückblättern bleibt der Eintrag ausgewählt.
+Auch einzeln lässt jedes Blatt seine sieben Lochpunkte am inneren Rand
+sichtbar, mit Abstand zum Seiteninhalt. Mittelsteg und Tastaturansicht
+bleiben wie bisher. Die Lochleisten wurden in GTK-WebKit geprüft (#1180).
 Die oberen Buchreiter stehen in höchstens zwei Zeilen mit bis zu vier Reitern.
 Bei fünf Reitern sind es 2+3, bei sechs 3+3, bei sieben 3+4 und bei acht 4+4.
 Durch langes Drücken und Ziehen lässt sich ihre Reihenfolge ändern; das Tablet

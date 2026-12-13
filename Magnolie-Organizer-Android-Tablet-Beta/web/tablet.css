@@ -221,7 +221,9 @@ body [role=dialog] {
 :where(.tablet-compact) #seiten > .seite {
   flex: 0 0 100%; min-height: 0; height: 100%; padding: 14px 12px 56px; scroll-snap-align: start;
 }
-:where(.tablet-compact) :is(#seiten > .steg, .loecher) { display: none; }
+:where(.tablet-compact) #seiten > .seite.links { padding-right: 24px; }
+:where(.tablet-compact) #seiten > .seite.rechts { padding-left: 24px; }
+:where(.tablet-compact) #seiten > .steg { display: none; }
 :where(.tablet-compact) #statusleiste { width: 100%; margin-block: 4px; }
 :where(body:not(.tablet-compact)) #buch .registerknopf { min-height: 48px; }
 @media (max-width: 520px) {
@@ -267,7 +269,7 @@ body [role=dialog] {
   position: absolute; inset: 5px; width: auto; height: auto;
 }
 .tablet-keyboard-writing #schreibtisch :is(
-  #tablet-register-strip, #statusleiste, #seite-links, .steg, #kopf-rechts, #seite-rechts > .ecke,
+  #tablet-register-strip, #statusleiste, #seite-links, .steg, .loecher, #kopf-rechts, #seite-rechts > .ecke,
   .notiz-editor > .notiz-ordnung, .notiz-editor > .notiz-einfuegen, .notiz-editor > .notiz-anhaenge
 ) { display: none; }
 .tablet-keyboard-writing #seiten > #seite-rechts {
