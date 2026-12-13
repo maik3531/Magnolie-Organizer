@@ -17,6 +17,46 @@ einschließlich typisierter WAL-Zeilen, unveränderter Originaldateien und
 Ablehnung einer Cache-Auswahl oder eines Fremdschemas. MacBeta kompilierte
 auf beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
 
+## Handbuch – vollständige Linux-Paketkatalogprüfung (#923)
+
+Der bestehende DEB-Pakettest prüft unmittelbar nach dem Entpacken zusätzlich
+alle 20 JavaScript-Kataloge der Buchansicht. Die 19 nativen MO-Kataloge bleiben
+verbindlich. Beide Formate werden gegen frisch aus den PO-Dateien erzeugte
+Ausgaben von `msgfmt` beziehungsweise dem unveränderten `po_zu_js.py` verglichen.
+Englisch wird aus `po/english/protected.po` erzeugt und benötigt keine `en.mo`.
+Bereits erzeugte Kataloge im Quellverzeichnis dienen nicht als Referenz.
+
+Der gemeinsame Prüfer `werkzeuge/paket_kataloge.js` kontrolliert auch die
+installierten Dateien `index.html`, `i18n.js` und `i18n-start.js`. Die bestehende
+Quellarchivprüfung bindet Sprachliste, alle PO-Dateien, Generator und neuen
+Prüfer samt Regressionstest bytegenau; ihr Lesepuffer berücksichtigt die
+vollständigen PO-Dateien oberhalb von einem Megabyte. Die neuen Tests sind in
+die bestehenden Debian- und RPM-Testaufrufe eingebunden. Die beiden speziellen
+DEB-Archivfälle benötigen `dpkg-deb`; die übrigen Prüfungen funktionieren auch
+auf einem RPM-Bauhost.
+
+Geprüft auf der Standardbasis `2e3496d32a699a601193ee808e307561930ba3ee`:
+15 neue Regressionstests bestanden; gemeinsam mit den bisherigen Asset- und
+Quellarchivtests bestanden 25 Tests ohne übersprungene Fälle. Die Gegenproben
+weisen fehlende und veraltete JS-Dateien für jede der 20 Sprachen sowie fehlende
+und veränderte MO-Dateien für alle 19 Übersetzungen ab. Weitere Fälle prüfen
+fehlende Übersetzungsschlüssel, falsche Sprachregistrierung, den chinesischen
+Paketdateinamen, MO-/JS-Abweichungen, unveränderte Quellen und die Sprachladung.
+Ein echtes synthetisches DEB-Archiv bestand die Katalogprüfung; der vollständige
+DEB-Prüfeinstieg wies den fehlenden englischen JS-Katalog vor unabhängigen
+PDF-/Inhaltsprüfungen ab.
+
+Ein zusätzlicher Lauf mit den tatsächlichen 19 PO-Dateien und der englischen
+Sonderquelle bestand für alle 20 JS- und 19 MO-Dateien. Die 25 Eingabedateien
+blieben dabei unverändert. JavaScript-Syntax und Diffprüfung sind bestanden.
+Die nachgelagerte Quellarchivbindung ist im Code geprüft; der vollständige
+Pakettest einschließlich PDF-Laufzeit und Quelltar wurde hier nicht ausgeführt.
+Dies ist keine Abnahme veröffentlichter oder installierter DEB-/RPM-Pakete.
+
+Die Übernahme auf `4cecda9c74b4613a4c4bb198427840e60b37df3a` erhält die
+zwischenzeitlichen Thunderbird-Änderungen. Handbuchquellen und Prüfeingaben
+sind zwischen den beiden Standardständen unverändert.
+
 ## macOS: ausgewähltes Thunderbird-Adressbuch übernehmen (#785)
 
 Der Import liest die gewählte SQLite-Datei samt WAL aus einer stabilen,

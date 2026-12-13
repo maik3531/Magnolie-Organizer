@@ -6,6 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { handbookData } = require("../werkzeuge/handbook_data.js");
+const { verifyPackageCatalogs } = require("../werkzeuge/paket_kataloge.js");
 
 const root = path.resolve(__dirname, "..");
 const archive = process.argv[2];
@@ -23,6 +24,7 @@ const pages = (file) => {
 
 try {
   childProcess.execFileSync("dpkg-deb", ["-x", archive, temporary]);
+  const catalogs = verifyPackageCatalogs({ sourceRoot: root, prefix: path.join(temporary, "usr") });
   const source = path.join(root, "web", "inhalt.js");
   const installed = path.join(temporary, "usr", "share", "magnolie-handbuch", "web", "inhalt.js");
   assert.ok(fs.existsSync(installed), "built package does not contain web/inhalt.js");
@@ -73,18 +75,6 @@ try {
   }
   assert.deepStrictEqual(installedPages, sourcePages, "built package slug list differs from source");
 
-  const languages = fs.readFileSync(path.join(root, "po", "LINGUAS"), "utf8").trim().split(/\s+/);
-  for (const language of languages) {
-    const expected = path.join(temporary, `${language}.mo`);
-    childProcess.execFileSync("msgfmt", ["--check", "--check-format", "-o", expected,
-      path.join(root, "po", `${language}.po`)]);
-    const installedMo = path.join(temporary, "usr", "share", "locale", language,
-      "LC_MESSAGES", "magnolie-handbuch.mo");
-    assert.ok(fs.existsSync(installedMo), `built package does not contain ${language} MO catalog`);
-    assert.strictEqual(digest(installedMo), digest(expected),
-      `built package contains stale ${language} MO catalog`);
-  }
-
   const sourceEntries = childProcess.execFileSync("tar", ["-tf", sourceArchive],
     { encoding: "utf8" }).trim().split("\n");
   for (const relative of [...printModules.map(name => "bin/" + name), "werkzeuge/pdf_runtime.py",
@@ -94,12 +84,15 @@ try {
       `source archive lacks offline PDF rebuild input ${relative}`);
   }
   for (const relative of [...printModules.map(name => "bin/" + name), "werkzeuge/pdf_runtime.py",
-    "pruefungen/paket_inhalt_test.js"]) {
+    "pruefungen/paket_inhalt_test.js", "pruefungen/test_package_catalogs.py", ...catalogs.sourceFiles]) {
     const member = sourceEntries.find(entry => entry.endsWith("/" + relative));
-    assert.ok(member, `source archive lacks current check or PDF source ${relative}`);
-    const content = childProcess.execFileSync("tar", ["-xOf", sourceArchive, member]);
-    assert.strictEqual(crypto.createHash("sha256").update(content).digest("hex"), digest(path.join(root, relative)),
-      `source archive contains stale PDF/check source ${relative}`);
+    assert.ok(member, `source archive lacks current check, catalog or PDF source ${relative}`);
+    const sourceFile = path.join(root, relative);
+    // Complete PO catalogs exceed execFileSync's default one-megabyte buffer.
+    const content = childProcess.execFileSync("tar", ["-xOf", sourceArchive, member],
+      { maxBuffer: Math.max(1024 * 1024, fs.statSync(sourceFile).size + 1) });
+    assert.strictEqual(crypto.createHash("sha256").update(content).digest("hex"), digest(sourceFile),
+      `source archive contains stale PDF/check/catalog source ${relative}`);
   }
   assert.ok(sourceEntries.some((entry) => entry.endsWith("/web/kaffee-qr.mga")) &&
     sourceEntries.some((entry) => entry.endsWith("/web/maik-walter.mga")),
@@ -109,7 +102,7 @@ try {
   assert.ok(!sourceEntries.some((entry) => path.basename(entry) ===
     "Magnolie-Handbuch-PRUEFSUMMEN.sha256"),
   "source archive contains the external release checksum file");
-  console.log(`PACKAGE CONTENT PASSED (${sourcePages.count} pages; ${languages.length} MO catalogs; ${digest(source)})`);
+  console.log(`PACKAGE CONTENT PASSED (${sourcePages.count} pages; ${catalogs.languages.length} MO catalogs; ${catalogs.jsLanguages.length} JS catalogs; ${digest(source)})`);
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
 }

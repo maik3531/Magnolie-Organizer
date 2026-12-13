@@ -29,7 +29,7 @@ ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	test -n "$(JS_LAUFER)"
 	TZ=Europe/Berlin $(JS_LAUFER) pruefungen/handbuch_test.js
 	python3 pruefungen/druck_test.py --cli-only
-	python3 -m pytest -q pruefungen/test_asset_container.py pruefungen/test_source_packaging.py
+	python3 -m pytest -q pruefungen/test_asset_container.py pruefungen/test_source_packaging.py pruefungen/test_package_catalogs.py
 	PYTHONPATH=bin/pdf-runtime PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -q pruefungen/test_print_pdf.py pruefungen/test_pdf_runtime.py pruefungen/test_pillow_compat.py
 	@if { [ -n "$${DISPLAY:-}" ] || [ -n "$${WAYLAND_DISPLAY:-}" ]; } && \
 		command -v pdfinfo >/dev/null && command -v pdftotext >/dev/null && \
