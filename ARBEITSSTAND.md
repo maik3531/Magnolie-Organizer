@@ -12,7 +12,10 @@ benötigt eine eigene Kalenderfreigabe.
 projizierten Dateipfads sind grün. Dazu gehören die zweite Zeit im Herbst-
 Zeitzonenwechsel, ganztägige Daten, ein absichtlicher Alarm, SaveACK,
 duplikatfreier Wiederimport und ein während der Verarbeitung erhaltener
-lokaler Edit. Native Prüfung und installierte Abnahme sind separat.
+lokaler Edit. Je 20 native Tests bestanden auf Intel und Apple Silicon,
+einschließlich typisierter WAL-Zeilen, unveränderter Originaldateien und
+Ablehnung einer Cache-Auswahl oder eines Fremdschemas. MacBeta kompilierte
+auf beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
 
 ## macOS: ausgewähltes Thunderbird-Adressbuch übernehmen (#785)
 
