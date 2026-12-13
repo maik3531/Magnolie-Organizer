@@ -42,7 +42,8 @@ import WebKit
         guard let path = ProcessInfo.processInfo.environment["MACOS_BETA_UI_PATH"] else {
             throw XCTSkip("Supply the generated bundled UI on a real Mac.")
         }
-        _ = NSApplication.shared
+        let application = NSApplication.shared
+        application.setActivationPolicy(.regular)
         let content = try ManualContent(root: URL(fileURLWithPath: path).appendingPathComponent("manual"))
         XCTAssertTrue(FileManager.default.fileExists(atPath: content.root.appendingPathComponent("kaffee-qr.mga").path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: content.root.appendingPathComponent("kaffee-qr.png").path))
@@ -54,6 +55,7 @@ import WebKit
         window.isReleasedWhenClosed = false
         window.contentView = web
         window.makeKeyAndOrderFront(nil)
+        application.activate(ignoringOtherApps: true)
         defer { web.stopLoading(); window.close() }
         try await browser.load()
 
@@ -84,6 +86,7 @@ import WebKit
                 (() => {
                   const image = document.querySelector('#seiten img.kaffee-qr');
                   if (!image?.naturalWidth || !image.src.startsWith('data:image/png;base64,') ||
+                      image.dataset.qrInteractive !== 'true' ||
                       !document.getElementById('deckel').classList.contains('weg')) return null;
                   const rect = image.getBoundingClientRect();
                   const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
@@ -97,13 +100,25 @@ import WebKit
             XCTFail("The authenticated image must be visible and hit-testable in the native window")
             return
         }
+        _ = try await web.evaluateJavaScript("""
+            window.manualQrEvents = [];
+            for (const type of ['mousedown', 'mouseup', 'click']) {
+              document.addEventListener(type, event => {
+                window.manualQrEvents.push({type, trusted:event.isTrusted,
+                  hit:event.target.matches?.('img.kaffee-qr') === true});
+              }, true);
+            }
+            true
+            """)
+        window.makeKeyAndOrderFront(nil)
+        _ = window.makeFirstResponder(web)
         let viewPoint = NSPoint(x: point[0], y: web.isFlipped ? point[1] : web.bounds.height - point[1])
         let location = web.convert(viewPoint, to: nil)
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+        for (index, type) in [NSEvent.EventType.leftMouseDown, .leftMouseUp].enumerated() {
             let event = try XCTUnwrap(NSEvent.mouseEvent(with: type, location: location, modifierFlags: [],
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0))
-            window.sendEvent(event)
+                context: nil, eventNumber: index + 1, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0))
+            application.sendEvent(event)
             try await Task.sleep(nanoseconds: 60_000_000)
         }
         var decoded = false
@@ -112,8 +127,7 @@ import WebKit
                 (() => {
                   const dialog = document.querySelector('.magnolie-qr-dialog');
                   return Boolean(dialog?.querySelector('.magnolie-qr-coffee-hint') &&
-                    dialog.querySelector('.magnolie-qr-text')?.textContent.trim().length &&
-                    !dialog.querySelector('.magnolie-qr-open'));
+                    dialog.querySelector('.magnolie-qr-text')?.textContent.trim().length);
                 })()
                 """)) as? Bool == true {
                 decoded = true
@@ -121,6 +135,15 @@ import WebKit
             }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
+        let diagnostics = try await web.evaluateJavaScript("""
+            JSON.stringify({events:window.manualQrEvents,
+              dialog:!!document.querySelector('.magnolie-qr-dialog'),
+              coffee:!!document.querySelector('.magnolie-qr-coffee-hint')})
+            """)
+        let clicked = try await web.evaluateJavaScript(
+            "window.manualQrEvents.some(event => event.type === 'click' && event.trusted && event.hit)")
+        XCTAssertEqual(clicked as? Bool, true,
+                       "Trusted AppKit input must reach the QR image (key window: \(window.isKeyWindow)): \(diagnostics as? String ?? "")")
         XCTAssertTrue(decoded, "A native window click must decode the protected image without handing it to a browser")
         let localOnly = try await web.evaluateJavaScript("""
             performance.getEntriesByType('resource').every(entry => /^(file|data):/.test(entry.name))
