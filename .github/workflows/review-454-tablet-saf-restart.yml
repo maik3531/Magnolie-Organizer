@@ -43,6 +43,7 @@ jobs:
           # The published tag remains an independent codec oracle, not the build source.
           test "$(git rev-parse v2.0.30^{commit})" = "$DESKTOP_COMMIT"
           python3 -B Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_proof.py
+          python3 -B Magnolie-Organizer-Android-Tablet-Beta/tests/test_emulator_session.py LifecycleTest.test_cold_start_applies_only_to_ui_stages_not_alarm_or_reboot_stages LifecycleTest.test_native_suites_execute_through_owner_stage_contract
           python3 -B Magnolie-Organizer-Android-Tablet-Beta/tools/source-proof.py capture \
             --expected-commit "$GITHUB_SHA" \
             --output Magnolie-Organizer-Android-Tablet-Beta/artifacts/source-checkout.json

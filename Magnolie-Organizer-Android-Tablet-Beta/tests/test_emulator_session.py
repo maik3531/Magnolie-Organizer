@@ -427,7 +427,7 @@ class LifecycleTest(unittest.TestCase):
             for stage in session.STAGES: session.run_test(session.Owner(),{'fileRunToken':token},stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
-                          'calendar-occurrence-save','calendar-occurrence-reopen',
+                          'calendar-occurrence-save','calendar-occurrence-reopen','saf-restart','fault-restart',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month'])
 
