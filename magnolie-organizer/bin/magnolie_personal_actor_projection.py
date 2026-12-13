@@ -18,6 +18,15 @@ from magnolie_personal_actor_store import NativeProducerBookSnapshot
 HEX = re.compile(r'^[a-f0-9]{64}$')
 MAX_BYTES = 256 * 1024 * 1024
 CHUNK_BYTES = 32768
+_WIPE_CHUNK = bytes(CHUNK_BYTES)
+
+
+def _wipe_and_clear(buffer):
+    """Zero the mutable transport copy without a second full-size allocation."""
+    for start in range(0, len(buffer), CHUNK_BYTES):
+        end = min(start + CHUNK_BYTES, len(buffer))
+        buffer[start:end] = _WIPE_CHUNK[:end - start]
+    buffer.clear()
 
 
 class NativeBookProjection:
@@ -86,8 +95,7 @@ class NativeBookProjection:
     def close(self):
         # Wipe the only mutable transport copy and release it immediately. The
         # caller must also discard a consumed immutable snapshot after Prepare.
-        self._buffer[:] = b'\0' * len(self._buffer)
-        self._buffer.clear()
+        _wipe_and_clear(self._buffer)
         self._closed = True
 
     def append(self, token, offset, data_base64):
@@ -183,8 +191,7 @@ class NativeHistoricalPrepareProjection:
 
     def close(self):
         self._before.close()
-        self._candidate[:] = b'\0' * len(self._candidate)
-        self._candidate.clear()
+        _wipe_and_clear(self._candidate)
         self._closed = True
 
     def append(self, token, channel, offset, data_base64):

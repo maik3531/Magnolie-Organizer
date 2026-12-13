@@ -1,0 +1,64 @@
+name: Review 302 projection IPC regressions
+on:
+  push:
+    branches: ['review/302-projection-ipc-20261213']
+permissions:
+  contents: read
+concurrency:
+  group: review-302-projection-ipc
+  cancel-in-progress: false
+jobs:
+  projection-ipc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          lfs: false
+      - name: Bind exact review source
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "551e5f64c35245d341fbef74cc0d1a7e71abe2c5"
+          test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_personal_actor_projection.py)" = "3760a6661a367cd7388c992ed90d4f816382c66b"
+          test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_personal_actor_projection_cleanup.py)" = "2d54248f7b02f67d47b4182660b01fa70ad83466"
+          git diff --check HEAD^ HEAD
+          git diff --stat HEAD^ HEAD
+      - name: Prepare disposable host
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-pytest python3-cryptography python3-gi python3-dbus python3-pil python3-requests gir1.2-gtk-3.0
+          npm install --prefix "$RUNNER_TEMP/review302-node" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          echo "NODE_PATH=$RUNNER_TEMP/review302-node/node_modules" >> "$GITHUB_ENV"
+          /usr/bin/python3 -V
+          node -v
+      - name: Run existing projection and real Unix socket IPC regressions
+        run: |
+          set -euxo pipefail
+          export PYTHONPATH="$PWD/magnolie-organizer/bin"
+          /usr/bin/python3 -B -m pytest -v --junitxml="$RUNNER_TEMP/review302.xml" \
+            magnolie-organizer/pruefungen/test_personal_actor_projection.py \
+            magnolie-organizer/pruefungen/test_personal_actor_projection_cleanup.py \
+            magnolie-organizer/pruefungen/test_personal_actor_historical_prepare_projection.py \
+            magnolie-organizer/pruefungen/test_personal_actor_producer_ipc.py \
+            magnolie-organizer/pruefungen/test_personal_actor_historical_review_ipc.py \
+            magnolie-organizer/pruefungen/test_personal_actor_historical_prepare_ipc.py
+          /usr/bin/python3 - "$RUNNER_TEMP/review302.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1])
+          cases = root.findall('.//testcase')
+          assert cases and not any(root.findall('.//' + tag) for tag in ('failure', 'error', 'skipped'))
+          print('Complete projection/IPC cases:', len(cases))
+          PY
+      - name: Preserve test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review302-projection-ipc
+          path: ${{ runner.temp }}/review302.xml
+          if-no-files-found: warn
+          retention-days: 7
