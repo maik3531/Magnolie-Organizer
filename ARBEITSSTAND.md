@@ -7,6 +7,8 @@ Textformatierung. Der Fokusrahmen lässt sich mit Command-Umschalt-H einschalten
 ohne Control-Option für VoiceOver abzufangen. Mac und Tablet zeigen keine
 Desktop-ODS-/Fax-Aktionen an. Die Rechtschreib-Einstellungen enthalten keinen
 pauschalen APT-Befehl. Windows behält seinen Hinweis auf die Windows-Sprachoptionen.
+Der Linux-Webtest prüft die englische Vorschau, die Wörterbuchwahl und das
+Fehlen eines pauschalen APT-Befehls getrennt (#1161).
 
 Android öffnet Kontakt-E-Mail und HTTPS-Webseiten über die entsprechenden
 Systemaktionen. Unter „Über“ zeigt Android das geschützte gebündelte QR-Bild an.
