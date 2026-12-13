@@ -942,7 +942,7 @@
         "patch": "c3fe0d99/535d2ee5 und Tablet 1196f3d2/38ce0e85 sind historische Implementierungsstände, deren Funktion im aktuellen Code steckt. Die ältere Formulierung einer fehlenden Vault-Integration ist überholt.",
         "remaining": "Native Mac-Dateidialog-/Crashgrenzen und die verbleibende aktuelle OS-Fehlerinjektionsmatrix. API-35-SAF/Restore/Backup- und zwei Recovery-Belege in #121 sind bereits vorhanden; sie decken nicht automatisch sämtliche fünf historischen OS-Faultpunkte ab."
       },
-      "review_level": "Historische Originaljobs 128991245478 und 128994879592 ausgewertet; JVM-Restoretests bestanden, keine damalige native Faultausführung. Aktuelle Git-Blobs und fünf Vorläuferdeltas geprüft; Compare Reviewcommit genau ein Workflowpfad. Neuer Lauf in_progress, keine neue Laufzeitaussage.",
+      "review_level": "Historische Originaljobs 128991245478 und 128994879592 ausgewertet; JVM-Restoretests bestanden, keine damalige native Faultausführung. Aktuelle Git-Blobs und fünf Vorläuferdeltas geprüft; Compare Reviewcommit genau ein Workflowpfad. Neuer Lauf in_progress, keine neue Laufzeitaussage. | Sechs vollständige Restore-/Schutzabschnitte Release/main/historischer Pin exakt textgleich; Quellbindung im neuen CI-Job grün, Debugbau läuft, Guard success.",
       "ownership": "Eigene Tablet-Services-Teilreservierung 7672582328 aktiv bis Auswertung. #1052 geschlossen; #471 separat, keine parallele Fontdiagnose.",
       "review_date": "2026-12-13",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
@@ -1530,7 +1530,7 @@
       "updated": "2026-12-13T12:56:56Z",
       "comments": 165,
       "priority": "P2",
-      "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.",
+      "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.; Codex meldet zusätzliche gemeinsame Mac-Buildnummernprüfung und Windows-Vorabvergleich mit Mac 2034.1 (12 Versionsfälle, 6 synthetische PowerShell-Aufrufe, 23 Tablet-Bauvorprüfungen), ohne Release-/Signier-/Paketnachweis.",
       "next": "Exakte veröffentlichte APK 10c4ce5d… mit enthaltenen Web-/DEX-Quellen und privater Paketbasis abgleichen, IME/SaveACK/Kalt-Reopen gezielt abnehmen; Diagnosepatch/Privatwerkzeug auf Abdeckung prüfen. Mac Developer-ID/Notarisierung separat.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7494791737",
       "history": {
@@ -1539,7 +1539,8 @@
         "remaining": "Separate reproduzierbare Produktionspipeline: Developer-ID/Notarisierung und App-/Helper-Abschluss für beide Mac-Architekturen; beständiger eigener Tablet-Schlüssel/Upgradeidentität und Abnahme exakt signierter Bytes."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "Eigener lesender Umfang beendet; keine Übernahme/Installation; private native Nachweise getrennt."
+      "ownership": "Eigener lesender Umfang beendet; keine Übernahme/Installation; private native Nachweise getrennt.",
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7672596681"
     },
     {
       "number": 849,
