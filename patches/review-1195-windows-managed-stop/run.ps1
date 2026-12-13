@@ -57,7 +57,7 @@ $scratch = Join-Path $env:RUNNER_TEMP ("managed-stop-1195-" + [Guid]::NewGuid().
 $core = Join-Path $scratch 'core'
 $app = Join-Path $scratch 'app'
 $runtime = Join-Path $scratch 'account-runtime'
-$cache = Join-Path $scratch 'runtime-cache'
+$cache = Join-Path $scratch 'upstream-downloads'
 New-Item -ItemType Directory -Path $scratch | Out-Null
 Run-Checked dotnet @('build', "$source/tests/CoreTests.csproj", '-c', 'Release', '-p:RestoreLockedMode=true', '-o', $core)
 Run-Checked dotnet @('build', "$source/MagnolieOrganizer.Windows.csproj", '-c', 'Release', '-p:RestoreLockedMode=true', '-o', $app)
