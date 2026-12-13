@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 veröffentlichte Releases und drei Git-Tag-Refs am 13.12.2026 erneut gelesen; unverändert. F-Droid 1.0.21 live. Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.",
+    "verification_note": "17 veröffentlichte Releases und drei Git-Tag-Refs am 13.12.2026 erneut gelesen; unverändert. F-Droid 1.0.21 direkt gelesen. Store laut Bericht, Mac/Tablet 1.0.1 Beta. Paketprovenienzgrenzen bleiben.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,24 +31,19 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 119,
+  "open_count": 118,
   "comparison": {
-    "previous_main": "3111d7fdab3d328f414d775490b78561e890ec0e",
-    "ahead_by": 3,
-    "changed_paths_scope": "ARBEITSSTAND.md und Tablet AndroidManifest.xml (#1171), keine Desktop-Pfade",
+    "previous_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+    "ahead_by": 0,
+    "changed_paths_scope": "main unverändert",
     "metadata_changed": [
-      1162,
-      920,
       192
     ],
-    "added": [
-      1170
-    ],
+    "added": [],
     "removed": [
-      1163,
-      1164
+      1152
     ],
-    "note": "REST 119 Fachissues; #1165 einzeln offen, ggf. ergänzt. 119 bekannte offene Fachissues; keine vollständige erneute Einzelprüfung."
+    "note": "REST 118 eindeutige Fachissues nach PR-Ausschluss; #1152 per Einzelabfrage geschlossen. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -289,19 +284,19 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-13T01:54:23Z",
-      "comments": 24,
+      "updated": "2026-12-13T02:56:30Z",
+      "comments": 26,
       "priority": "P1",
-      "status": "KDE-Terminalstatus-Teilpatch regulär im Windows-Archiv auf beiden Webroots bestanden, aktuelle Basisblobs unverändert; weitere MCP-Teilaufgaben offen.",
-      "next": "Codex kann isolierten 6c859ed7 übernehmen; pending→pending, Routing/SMS/Geräteaktionen separat nach neuer Ownership-Prüfung; keine identische CI; physische Kopplung/Installationsabnahme offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7663970633",
+      "status": "KDE-Seitengrenzen-Fehler reproduziert und isolierter Folgepatch geliefert (nach 6c859ed7); Host-V8 14/16→16/16, integrierte CI läuft. Weitere MCP-Teilaufgaben offen.",
+      "next": "Originalprotokolle der bereits ausgelösten CI 49058894867/49058894778 lesen; Folgepatch nur nach Terminalstatuspatch 6c859ed7 übernehmen. Pending→pending, Routing/SMS/Geräteaktionen separat; keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7664750376",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "Original Windows-Archivjob 150853255176: Testprogramm beide Webroots erfolgreich, 12 neue Race- und 8 bestehende Modi aus Testschleife abgeleitet; drei aktuelle Basisblobs unverändert, kein neuer Lauf auf main.",
-      "ownership": "Eigene Teilreservierung 7662361518 beendet; vor weiteren Arbeiten neu prüfen.",
+      "review_level": "Vollständige Produktmethoden aus main/Vorgänger und rückgelesenem Kandidaten im kontrollierten V8-Host mit synthetischem Transport; jeweils 7/8→8/8 je Frontend, 3/3 exakte Text-Rücknahme und Quellsyntax. Reguläre RPC-/DOM-Tests noch nicht ausgewertet; keine echte Geräteabnahme.",
+      "ownership": "Eigene Teilreservierung 7664721015 bis integrierter Auswertung aktiv.",
       "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-nonterminal.patch",
       "review_date": "2026-12-13",
       "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
@@ -309,10 +304,14 @@
       "terminal_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/87f87536804d4afe7884d410c0daaff866df4ccc/patches/review-192-integrated-terminal/192-call-terminal.patch",
       "test_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-combined-tests.patch",
       "test_log": "patches/open-issue-review-2026-12-05/192-final-1052-973-20261212.log",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7660675836",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7664721015",
       "combined_candidate": "https://github.com/maik3531/Magnolie-Organizer/commit/50c5a212a646891c6e88499a1bf1b8f16c1bbaf4",
       "ci_run": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49031417046",
-      "guard_run": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49031417048"
+      "guard_run": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49031417048",
+      "kde_terminal_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/6c859ed759f8d37e0180981911cb7df428fccce5.patch",
+      "kde_page_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/380b6cd2babb3259dc2f0084ca14cd2897837f11.patch",
+      "kde_page_ci": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49058894867",
+      "kde_page_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49058894778"
     },
     {
       "number": 194,
@@ -2281,20 +2280,6 @@
       "comments": 0
     },
     {
-      "number": 1152,
-      "priority": "P2",
-      "status": "Native Mac-Handbuch-QR-Abnahme offen; gemeinsamer Organizer-Quellumfang in #1145 laut Fachbericht.",
-      "next": "Handbuchfenster laden/antippen; keine externe Anfrage/Klartextdatei; native Paketabnahme getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1152",
-      "history": null,
-      "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene native Prüfung",
-      "ownership": "Nachfolgeumfang, kein Kommentar; vor eigener Arbeit erneut Zuständigkeit abgleichen",
-      "title": "macOS-Handbuch: geschützten Kaffee-QR im nativen Fenster abnehmen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1152",
-      "updated": "2026-12-12T22:30:55Z",
-      "comments": 0
-    },
-    {
       "number": 1160,
       "title": "Desktop: optionale Einseitenansicht für hochformatige Fenster",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1160",
@@ -3946,6 +3931,25 @@
       "closed_at": "2026-12-13T01:10:49Z",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1171",
       "assessment": "#1171 in main, Manifest ergänzt screenLayout; native Rotation laut Arbeitsstand, nicht unabhängig ausgeführt."
+    },
+    {
+      "previous": {
+        "number": 1152,
+        "priority": "P2",
+        "status": "Native Mac-Handbuch-QR-Abnahme offen; gemeinsamer Organizer-Quellumfang in #1145 laut Fachbericht.",
+        "next": "Handbuchfenster laden/antippen; keine externe Anfrage/Klartextdatei; native Paketabnahme getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1152",
+        "history": null,
+        "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene native Prüfung",
+        "ownership": "Nachfolgeumfang, kein Kommentar; vor eigener Arbeit erneut Zuständigkeit abgleichen",
+        "title": "macOS-Handbuch: geschützten Kaffee-QR im nativen Fenster abnehmen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1152",
+        "updated": "2026-12-12T22:30:55Z",
+        "comments": 0
+      },
+      "closed_at": "2026-12-13T02:13:46Z",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1152#issuecomment-7664214719",
+      "assessment": "Codex-Fachbericht: unveränderter geschützter QR-Container in aktivem Intel-AppKit-Handbuchfenster geladen und Klick/Dekodierdialog ohne externen Request/separates PNG bestätigt. Signierte/installierte Pakete unter #810 separat; Originaljob hier nicht unabhängig ausgewertet."
     }
   ],
   "open_prs": [
