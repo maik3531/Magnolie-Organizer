@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid 1.0.21 direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen. #1186 betrifft künftige gemeinsame Veröffentlichung.",
+    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid 1.0.21 erneut direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen. #1186 betrifft künftige gemeinsame Veröffentlichung.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -37,14 +37,16 @@
     "ahead_by": 0,
     "changed_paths_scope": "main unverändert",
     "metadata_changed": [
-      1188,
-      994,
+      454,
+      810,
+      892,
       923,
-      276
+      924,
+      928
     ],
     "added": [],
     "removed": [],
-    "note": "Vollständige REST-Metadaten-Paginierung; 124 Fachissues, 12 PRs inkl. neuer isolierter #1189. #994 konkrete Teilkorrektur; #276/#923/#1188 Codex-Berichte rückgelesen. Keine vollständige fachliche Einzelprüfung."
+    "note": "Vollständige REST-Metadaten-Paginierung; 124 Fachissues, 12 PRs; #454 historische Originaljobs und aktuelle Quellbasis geprüft, native Prüfung gestartet, kein neuer Laufzeitnachweis. Neue Codex-Berichte #924/#928/#923/#892 und PR #951/#952/#953/#963/#965/#1006 rückgelesen, nicht unabhängig wiederholt. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -929,22 +931,23 @@
       "number": 454,
       "title": "Mac/Tablet: persistierte Sync-Epoche und Löschquarantäne bei Wiederherstellung ergänzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/454",
-      "updated": "2026-12-05T15:40:54Z",
-      "comments": 8,
+      "updated": "2026-12-13T12:57:57Z",
+      "comments": 10,
       "priority": "P1",
-      "status": "Quellintegration und fünf Faulttests vorhanden; native Restabnahme offen",
-      "next": "Keine alten Patches erneut anwenden; tatsächliche fünf Faultfälle, SAF, Mac-Dateidialog, Neustart auf passendem Paket nachweisen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7440642755",
+      "status": "Quellintegration vorhanden; fünf offene native Restore-Faultfälle unverändert. Historischen ADB-Abbruch im Originalprotokoll identifiziert; isolierter regulärer API34-Services-Lauf gestartet, Ergebnis offen.",
+      "next": "Job 151074642651 und Guard auswerten, konkrete fünf native JSON-Outcomes, exakte Backupbytes und Stale-Save-Sperre nachweisen; bei Infrastrukturfehler Ursache trennen. SAF-/Mac-/installierte Abnahme separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7672615822",
       "history": {
         "category": "native_acceptance_only",
         "patch": "c3fe0d99/535d2ee5 und Tablet 1196f3d2/38ce0e85 sind historische Implementierungsstände, deren Funktion im aktuellen Code steckt. Die ältere Formulierung einer fehlenden Vault-Integration ist überholt.",
         "remaining": "Native Mac-Dateidialog-/Crashgrenzen und die verbleibende aktuelle OS-Fehlerinjektionsmatrix. API-35-SAF/Restore/Backup- und zwei Recovery-Belege in #121 sind bereits vorhanden; sie decken nicht automatisch sämtliche fünf historischen OS-Faultpunkte ab."
       },
-      "review_level": "Quellvergleich; kein neuer native Lauf; b9e9e4fb push-Workflowliste leer",
-      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren; vor Arbeit neu lesen",
-      "review_date": "2026-12-05",
-      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_level": "Historische Originaljobs 128991245478 und 128994879592 ausgewertet; JVM-Restoretests bestanden, keine damalige native Faultausführung. Aktuelle Git-Blobs und fünf Vorläuferdeltas geprüft; Compare Reviewcommit genau ein Workflowpfad. Neuer Lauf in_progress, keine neue Laufzeitaussage.",
+      "ownership": "Eigene Tablet-Services-Teilreservierung 7672582328 aktiv bis Auswertung. #1052 geschlossen; #471 separat, keine parallele Fontdiagnose.",
+      "review_date": "2026-12-13",
+      "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7672582328"
     },
     {
       "number": 458,
@@ -1524,8 +1527,8 @@
       "number": 810,
       "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
-      "updated": "2026-12-07T20:15:02Z",
-      "comments": 163,
+      "updated": "2026-12-13T12:56:56Z",
+      "comments": 165,
       "priority": "P2",
       "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.",
       "next": "Exakte veröffentlichte APK 10c4ce5d… mit enthaltenen Web-/DEX-Quellen und privater Paketbasis abgleichen, IME/SaveACK/Kalt-Reopen gezielt abnehmen; Diagnosepatch/Privatwerkzeug auf Abdeckung prüfen. Mac Developer-ID/Notarisierung separat.",
@@ -1689,10 +1692,10 @@
       "number": 892,
       "title": "Handbuch: kleine Programmabbildungen lesbar darstellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/892",
-      "updated": "2026-12-13T00:30:12Z",
-      "comments": 13,
+      "updated": "2026-12-13T11:59:26Z",
+      "comments": 14,
       "priority": "P3",
-      "status": "Sprachneutrale nummerierte Grafik und Texte laut Codex geprüft; Screenshot-Lesbarkeit in installierten Paketen noch offen.",
+      "status": "Sprachneutrale nummerierte Grafik und Texte laut Codex geprüft; Screenshot-Lesbarkeit in installierten Paketen noch offen.; Codex: SMS-Ausschnitt im GTK-Leser 99→508 px, A4 29,9→120 mm, Windows 72 Dateien bytegleich laut Bericht; installierte Pakete offen.",
       "next": "Konkrete Screenshot-Lesbarkeit in exakten Handbuchpaketen, #1162 nicht doppeln.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/892#issuecomment-7662851268",
       "history": {
@@ -1704,7 +1707,8 @@
       "ownership": "Codex Handbuchumfang nicht doppeln.",
       "review_date": "2026-12-13",
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/892#issuecomment-7671783374"
     },
     {
       "number": 899,
@@ -1907,10 +1911,10 @@
       "number": 923,
       "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
-      "updated": "2026-12-13T11:55:15Z",
-      "comments": 32,
+      "updated": "2026-12-13T12:46:17Z",
+      "comments": 33,
       "priority": "P3",
-      "status": "Weiterhin relevant, begrenzt fachlich neu bewertet: 165 statisch geparste Grundthemen je Pin/Plattform in gleicher Reihenfolge; main/Release unterscheiden sich in Texten/Metadaten und Versionsangaben. Private Layout-/Editorial-Kandidaten nicht öffentlich abrufbar; Codex-Umfang nicht doppeln.",
+      "status": "Weiterhin relevant, begrenzt fachlich neu bewertet: 165 statisch geparste Grundthemen je Pin/Plattform in gleicher Reihenfolge; main/Release unterscheiden sich in Texten/Metadaten und Versionsangaben. Private Layout-/Editorial-Kandidaten nicht öffentlich abrufbar; Codex-Umfang nicht doppeln.; Codex: DAV-Ordnerprüfung in 20 Sprachen, arabischer Pfadumbruch korrigiert, native GTK-/PDF-Belege laut Bericht; nicht selbst wiederholt.",
       "next": "Nach freigegebener Codex-Übergabe kanonische Quelle und Windows-Projektion auf identische Kapitel/Verweise und Übersetzungsumfang prüfen, tatsächliche 20-Sprachen-Buch-/PDF- und Paketabnahme einschließlich Versions-/Dateinamenbindung. #892/#901 getrennt; keine pauschale Versionsersetzung oder Eingriffe in geschützte Inhalte.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7454259480",
       "review_level": "Statische JSON-Extraktion der 165 Grundobjekte (nicht 170 Laufzeitthemen), vier Quellfassungen: gleiche Titelreihenfolge, Linux/Windows main 156/165 identisch, Tag 162/165; Release/main Linux 157/165, Windows 155/165. Beide main version.json 2.0.30, Tag 2.0.31; veröffentlichte 2.0.34-Artefakte nicht entpackt; Windows PortHandbook.js projiziert Versionswerte. Drei private Codex-Pins HTTP 422. Keine native/JS-Laufzeit-/PDF-Prüfung, kein Patch.",
@@ -1919,16 +1923,17 @@
         "date": "2026-12-13",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7671728150",
         "note": "Codex meldet DE/EN/AR-PDF ohne Leerseiten und 20 Sprachen redaktionell geprüft, Kontaktimport/Automatik/Papierkorb. Nicht unabhängig wiederholt; keine installierte Abnahme."
-      }
+      },
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7672439542"
     },
     {
       "number": 924,
       "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
-      "updated": "2026-12-12T18:43:50Z",
-      "comments": 7,
+      "updated": "2026-12-13T12:25:19Z",
+      "comments": 8,
       "priority": "P1",
-      "status": "Fehler nativ auf Windows-Quellrunner reproduziert und durch Codex korrigiert; Patch aktuell/anwendbar auf main, noch nicht übernommen",
+      "status": "Fehler nativ auf Windows-Quellrunner reproduziert und durch Codex korrigiert; Patch aktuell/anwendbar auf main, noch nicht übernommen; gemeinsame portable Codex-Zusatzabnahme 27/27, Standard-/Medienbuild ohne Warnungen berichtet; öffentliche Übernahme nicht belegt.",
       "next": "Vor Codex-Übernahme Basis und Reservierung erneut lesen; geprüften 6-Dateien-Patch nicht doppeln. Direct-/Store-Installation und Gesamtmedienabnahme separat; #931 anderer Befund.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7454936849",
       "review_level": "Eigene strikte Textanwendung 11/11 Hunks, 6/6 Kandidatentexte identisch; CI-API Rot/Grün verifiziert, 37/37 Windows und 27/27 Ubuntu laut Codex; kein eigener C#-Lauf",
@@ -1944,16 +1949,17 @@
         "remaining": "Produktübernahme, installierte Direct-/Store-Abnahme und Gesamtmedienkette.",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/f96d7798053c2a450cdccd38ef83310d6e8741e9/patches/issue-924/windows-media-grants-924.patch"
       },
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7657667209"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7657667209",
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7672147419"
     },
     {
       "number": 928,
       "title": "Ein Termin oder Anlass, eine Benachrichtigung in allen Organizer-Ausgaben",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/928",
-      "updated": "2026-12-12T18:11:21Z",
-      "comments": 13,
+      "updated": "2026-12-13T12:21:03Z",
+      "comments": 14,
       "priority": "P1",
-      "status": "Codex: Mac-/Tablet-/Windows-Quellteilkorrekturen auf main laut Arbeitsstand; Advent-Alias-Entwurf separat, isolierter Linux-D-Bus-Fremdtest 2→1; native Paketabnahme offen",
+      "status": "Codex: Mac-/Tablet-/Windows-Quellteilkorrekturen auf main laut Arbeitsstand; Advent-Alias-Entwurf separat, isolierter Linux-D-Bus-Fremdtest 2→1; native Paketabnahme offen; gemeinsamer Advent-Datensatz laut Codex im gemeinsamen Quellstand: 40 Desktop-, 60 Linux-, 332 Mac-, 29 Tablet-Fälle plus Windows-Gruppe/Projektionscheck; OS-Zustellung offen.",
       "next": "Codex aktiv; #908/#853 abgleichen, finalen C#-/Tablet-Vault-Lauf und Alias-/Paketnachweise abwarten, keine Doppelarbeit.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7461645199",
       "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
@@ -1969,7 +1975,8 @@
         ],
         "commit": "9655e347355384fc30429ccccb41bded9f43ddbd"
       },
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7657166559"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7657166559",
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7672087295"
     },
     {
       "number": 930,
