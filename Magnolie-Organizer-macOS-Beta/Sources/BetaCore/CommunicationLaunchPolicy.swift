@@ -40,7 +40,11 @@ public enum CommunicationLaunchPolicy {
             let service = try text(fields, "dienst", limit: 32, fallback: "auto")
             guard ["auto", "gnome-maps", "openstreetmap", "google"].contains(service) else { throw BetaError("Unsupported map service.") }
             let country = try text(fields, "land", limit: 128)
-            let street = try text(contact, "strasse", limit: 512, fallback: "")
+            let street = try text(contact, "strasse", limit: 512, fallback: "", multiline: true)
+                .components(separatedBy: .newlines)
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+                .joined(separator: ", ")
             let postcode = try text(contact, "plz", limit: 64, fallback: "")
             let city = try text(contact, "ort", limit: 256, fallback: "")
             var address = [street, [postcode, city].filter { !$0.isEmpty }.joined(separator: " ")].filter { !$0.isEmpty }.joined(separator: ", ")

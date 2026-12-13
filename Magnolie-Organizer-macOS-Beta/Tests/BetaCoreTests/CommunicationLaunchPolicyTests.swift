@@ -69,6 +69,29 @@ final class CommunicationLaunchPolicyTests: XCTestCase {
         XCTAssertEqual(URLComponents(url: nested.url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "https://t.me/Ada%20%26%20Bob")
         XCTAssertEqual(try social("custom", "+49 123456789", ["aktionArt": "website", "aktionZiel": "https://example.org/?number={nummer}"]).url.absoluteString, "https://example.org/?number=+49123456789")
     }
+    func testMapAcceptsFormattedStreetLines() throws {
+        let contact = ["strasse": " Fixture House\r\n\r\n Second Line\r Third Line\n ", "ort": "Sample City"]
+        let expected = "Fixture House, Second Line, Third Line, Sample City, Germany"
+        for (service, parameter) in [("auto", "q"), ("gnome-maps", "q"),
+                                     ("openstreetmap", "query"), ("google", "query")] {
+            let target = try prepare("karte", ["kontakt": contact, "land": "Germany", "dienst": service])
+            let query = URLComponents(url: target.url, resolvingAgainstBaseURL: false)?.queryItems
+            XCTAssertEqual(query?.first { $0.name == parameter }?.value, expected, service)
+        }
+
+        let route = try prepare("karte", ["kontakt": contact, "land": "Germany",
+                                         "route": true, "absender": "Example Person\nStart Street 5"])
+        let routeQuery = URLComponents(url: route.url, resolvingAgainstBaseURL: false)?.queryItems
+        XCTAssertEqual(routeQuery?.first { $0.name == "daddr" }?.value, expected)
+        XCTAssertEqual(routeQuery?.first { $0.name == "saddr" }?.value, "Start Street 5, Germany")
+
+        for street in ["Fixture House\tSecond Line", "Fixture House\u{0000}Second Line", "\r\n \n",
+                       String(repeating: "a", count: 512) + "\n"] {
+            XCTAssertThrowsError(try prepare("karte", ["kontakt": ["strasse": street], "land": "Germany"]))
+        }
+        XCTAssertThrowsError(try prepare("karte", ["kontakt": ["strasse": "Fixture House", "ort": "First\nSecond"],
+                                                   "land": "Germany"]))
+    }
     func testActualProjectedCanonicalNationalAndExtensionPayloads() throws {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "communication-phone-payloads", withExtension: "json", subdirectory: "Fixtures"))
         let rows = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [[String: Any]])
