@@ -406,7 +406,7 @@ def build(snapshot):
         "schema": 1, "kind": "magnolie-macos-import-helper", "protocol": 1,
         "sourcePolicy": "current-checkout-files", "nativeValidation": False,
         "maximumInputBytes": 32 * 1024 * 1024, "maximumOutputBytes": 96 * 1024 * 1024,
-        "formats": ["ics", "lotus", "vcf", "claws", "ldif", "muell"],
+        "formats": ["ics", "lotus", "vcf", "claws", "ldif", "muell", "thunderbird_contacts"],
         "archivePayloadProtocol": 1, "archiveExactBookProtocol": 1,
         "timezones": registry, "timezoneVersion": "2026egtz", "projections": descriptions,
         "homeCountries": home_countries(inputs.read(PHONE)), "dependencies": {"phonenumbers": dependency},

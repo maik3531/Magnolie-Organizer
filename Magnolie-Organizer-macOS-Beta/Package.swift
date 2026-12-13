@@ -7,7 +7,7 @@ let package = Package(
     products: [.executable(name: "Magnolie Organizer macOS Beta", targets: ["MacBeta"]),
                .executable(name: "TimezoneReferenceWorker", targets: ["TimezoneReferenceWorker"])],
     targets: [
-        .target(name: "BetaCore"),
+        .target(name: "BetaCore", linkerSettings: [.linkedLibrary("sqlite3", .when(platforms: [.macOS]))]),
         .executableTarget(name: "MacBeta", dependencies: ["BetaCore"]),
         .executableTarget(name: "TimezoneReferenceWorker", dependencies: ["BetaCore"]),
         .executableTarget(name: "PrintNativeProbe", dependencies: ["BetaCore"]),

@@ -424,7 +424,8 @@ def project(snapshot, target):
     if (registerAktiv("adressen")) impReihe.append(
       knopf(_("Claws Mail XML (.xml) …"), "", () => starteImport("claws")),
       knopf(_("vCard (.vcf), including iPhone/iCloud export …"), "", () => starteImport("vcf")),
-      knopf(_("LDIF address book (.ldif) …"), "", () => starteImport("ldif")));
+      knopf(_("LDIF address book (.ldif) …"), "", () => starteImport("ldif")),
+      knopf("Thunderbird (.sqlite) …", "", () => starteImport("thunderbird_contacts")));
     imp.append(impReihe);
     wurzel.append(imp, macOSBetaLocalCopySection("macos-import"));
   }''')

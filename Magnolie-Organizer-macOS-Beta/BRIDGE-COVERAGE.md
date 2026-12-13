@@ -76,7 +76,7 @@ Windows contract SHA-256: `e8d6c19d409e5e5a6ab86950ee9e08985d6ab55bc9030222f61d9
 | `graph_mcp_status` | — | yes | UNSUPPORTED: negative Beta response |
 | `handbuch_herunterladen` | yes | yes | UNSUPPORTED: negative Beta response |
 | `handbuch_oeffnen` | yes | yes | source: bundled canonical 2.0.30 manual; isolated local WKWebView/search; native validation pending |
-| `import` | yes | yes | source: selected ICS/VCS/LCS, OR6/CSV, vCard/CSV, Claws/LDIF, ZIP and waste files through current private parser; canonical merge/Save-ACK; local discovery open; native runtime untested |
+| `import` | yes | yes | source: selected calendar/contact/Lotus/waste files and Thunderbird SQLite address book; canonical merge/Save-ACK; local discovery open; installed acceptance pending |
 | `import_lokal` | yes | yes | UNSUPPORTED: negative Beta response |
 | `internet_konten_mcp` | — | yes | UNSUPPORTED: negative Beta response |
 | `internet_konten_status` | — | yes | UNSUPPORTED: negative Beta response |

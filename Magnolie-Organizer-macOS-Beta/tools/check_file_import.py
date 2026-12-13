@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real OR6, VCF, LDIF and school ICS files through the isolated helper and projected Mac UI."""
+"""Real parsers and projected Mac UI for file and Thunderbird contact imports."""
 import argparse
 import base64
 import gzip
@@ -63,6 +63,10 @@ def main():
         for file_format in ("vcf", "ldif"):
             selected = golden / ("golden-kontakt." + file_format)
             contacts[file_format] = parse_file(selected.name, file_format, selected.read_bytes())
+        thunderbird = json.loads((project_ui.REPO / "contracts/thunderbird-addressbook-fixture.json").read_text())
+        properties = [[thunderbird["card"], name, value] for name, value in thunderbird["properties"]]
+        contacts["thunderbird_contacts"] = parse_file("abook.sqlite", "thunderbird_contacts",
+            json.dumps({"book": "a" * 20, "properties": properties}, ensure_ascii=False).encode())
         school_source = golden / "openholidays-schulferien-bw-2026.ics"
         school_response = parse_file(school_source.name, "ics", school_source.read_bytes())
         fixture = root / "fixture.json"

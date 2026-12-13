@@ -17,7 +17,8 @@ const checksum = '8'.repeat(64);
 const url = 'https://example.test/update';
 const expected = {
   vcf: ['Jörg', 'Müller', 'joerg@example.org', '--02-29'],
-  ldif: ['Änne', 'Bei,spiel', 'aenne@example.org', '1980-04-03']
+  ldif: ['Änne', 'Bei,spiel', 'aenne@example.org', '1980-04-03'],
+  thunderbird_contacts: ['', 'Van Dame', 'embedded@example.org', '1980-04-03']
 };
 
 async function scenario(format, when) {
@@ -163,12 +164,14 @@ async function scenario(format, when) {
 }
 
 let cases = 0;
-for (const format of ['vcf', 'ldif']) {
-  const stages = ['picker', 'preview', 'snapshot', 'cancel', 'snapshot-nack', 'settings'];
+for (const format of Object.keys(contacts)) {
+  const stages = format === 'thunderbird_contacts'
+    ? ['preview', 'cancel', 'snapshot-nack', 'contact', 'book']
+    : ['picker', 'preview', 'snapshot', 'cancel', 'snapshot-nack', 'settings'];
   if (format === 'vcf') stages.push('contact', 'birthday', 'mapping', 'lock', 'book');
   for (const when of stages) {
     await scenario(format, when);
     cases++;
   }
 }
-console.log(`Mac contact import: ${cases} VCF/LDIF cases passed with real parsers, projected review, tokened checkpoints, matching save ACK and synthetic disk readback/reopen.`);
+console.log(`Mac contact import: ${cases} cases passed with real parsers, projected review, tokened checkpoints, matching save ACK and synthetic disk readback/reopen.`);

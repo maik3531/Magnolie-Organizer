@@ -32,7 +32,8 @@ import BetaCore
             }
             let types = ["ics": ["ics", "vcs", "lcs", "zip"], "lotus": ["or6", "csv", "zip"],
                          "vcf": ["vcf", "csv", "zip"], "claws": ["xml", "ldif", "ldi", "zip"],
-                         "ldif": ["ldif", "ldi", "zip"], "muell": ["ics", "csv"]]
+                         "ldif": ["ldif", "ldi", "zip"], "muell": ["ics", "csv"],
+                         "thunderbird_contacts": ["sqlite"]]
             let panel = NSOpenPanel()
             panel.title = translate("Import")
             panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
@@ -44,7 +45,8 @@ import BetaCore
             let response: [String: Any] = try await withCheckedThrowingContinuation { continuation in
                 DispatchQueue.global(qos: .userInitiated).async {
                     do {
-                        let bytes = try FileImportProcess.readSelected(url)
+                        let bytes = try (format == "thunderbird_contacts"
+                            ? ThunderbirdAddressBook.read(url) : FileImportProcess.readSelected(url))
                         let request = try FileImportProtocol.Input(bytes: bytes, format: format, name: url.lastPathComponent,
                             language: language, timeZone: timeZone, homeCountry: homeCountry)
                         var result = try FileImportProcess.run(request, bundle: bundle)

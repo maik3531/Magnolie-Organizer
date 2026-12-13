@@ -265,14 +265,20 @@ entspricht dem nativen Einleselimit von 32 MiB. Die Abnahme mit ausgewählten
 Linux-/Windows-Archiven, echtem Picker, Passwortdialog und Wiederöffnung
 des installierten Folgepakets bleibt offen.
 
-**Lokale Evolution-/Thunderbird-Erkennung:** `import_lokal` und Linux
-`_import_lokal_arbeit` sind ein anderer Adapter. Linux-Systemdienste und
-Profilpfade sind keine Mac-Berechtigung. Codex muss tatsächlich verfügbare
-Mac-Quellen und deren konkrete Auswahl prüfen, Leserechte an den ausgewählten
-Quellen binden und danach denselben Vorschau-/Speichervertrag verwenden.
-Dateiexporte dieser Programme können bereits über die passenden neuen
-Dateirouten importiert werden. Es wird keine funktionierende Mac-Profilsuche
-behauptet.
+**Thunderbird-Adressbuch (#785):** Über Import lässt sich eine einzelne
+`.sqlite`-Adressbuchdatei wählen. Der Mac liest die Datei und ihren
+gegebenenfalls vorhandenen WAL zweimal und fragt `properties` nur in einer
+privaten temporären Kopie ab. Ein aktives Rollback-Journal erfordert erneute
+Auswahl nach dem Schließen des Adressbuchs. Die gemeinsame Thunderbird-
+Umwandlung übernimmt moderne vCards sowie ergänzende Legacy-Felder in die
+vorhandene Kontaktvorschau. Eingebettete Fotos werden übernommen; Verweise
+auf andere Dateien werden nicht geöffnet. Die Vorschau und die Speicherquittung
+gelten auch für diesen Import. Paket-/Pickerabnahme ist separat.
+
+**Lokale Quellenerkennung:** Eine automatische Suche in Thunderbird-Profilen,
+Thunderbird-Kalendercaches und Evolution-Speichern ist auf macOS nicht
+angebunden. Unterstützte Dateiexporte bleiben über die jeweiligen
+Importformate nutzbar.
 
 **Systemkonto-Synchronisation:** Apple-Kontakte, -Kalender und -Erinnerungen
 benötigen einen eigenen, dauerhaft autorisierten Abgleich mit Konflikt- und

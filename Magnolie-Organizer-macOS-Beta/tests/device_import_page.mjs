@@ -176,6 +176,7 @@ const fileActions = [
   ["Claws Mail XML (.xml) …", "claws"],
   ["vCard (.vcf), including iPhone/iCloud export …", "vcf"],
   ["LDIF address book (.ldif) …", "ldif"],
+  ["Thunderbird (.sqlite) …", "thunderbird_contacts"],
 ];
 for (const locale of locales) {
   const b = await context(locale);
@@ -186,9 +187,10 @@ for (const locale of locales) {
     const page = b.page("import");
     const tr = b.w.MagnolieI18n.gettext;
     equal(b.w.MagnolieI18n.locale(), locale, "Correct catalog is active");
-    const fileButtons = [...page.querySelectorAll("button")].slice(1, 7).map(button => button.textContent);
+    const fileButtons = [...page.querySelectorAll("button")].slice(1, 8).map(button => button.textContent);
     equal(fileButtons.filter(label => label !== tr("School holiday calendar file (.ics/.vcs/.lcs) …")),
-      fileActions.map(([label, art]) => art === "lotus" ? label : tr(label)), "The five existing file actions remain reachable");
+      fileActions.map(([label, art]) => ["lotus", "thunderbird_contacts"].includes(art) ? label : tr(label)),
+      "The existing file actions and the selected Thunderbird book remain reachable");
     ok(fileButtons.includes(tr("School holiday calendar file (.ics/.vcs/.lcs) …")),
       "The separate school holiday import stays available");
     equal([...page.querySelectorAll("[id^='macos-import-'][data-macos-device-import]")].map(button => button.id),

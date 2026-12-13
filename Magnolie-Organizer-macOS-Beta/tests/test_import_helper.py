@@ -166,6 +166,33 @@ class ImportHelperTests(unittest.TestCase):
         self.assertEqual(result["kontakte"][0]["vorname"], "Ada")
         self.same_as_desktop((directory / "golden-kontakt.ldif").read_bytes(), "claws", "source.ldi")
 
+    def test_selected_thunderbird_properties_use_canonical_mapping_and_embedded_photos(self):
+        fixture = json.loads((REPO / "contracts/thunderbird-addressbook-fixture.json").read_text())
+        png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+        external = self.directory / "fixture-external-photo.png"
+        external.write_bytes(base64.b64decode(png))
+        properties = [[fixture["card"], name, value] for name, value in fixture["properties"]]
+        properties.append([fixture["card"], "PhotoURI", external.as_uri()])
+        source = {"book": "a" * 20, "properties": properties}
+        data = json.dumps(source).encode()
+        result = self.parsed(data, "thunderbird_contacts", "abook.sqlite")
+        contact, = result["kontakte"]
+        expected = fixture["expected"]
+        self.assertEqual((contact["vorname"], contact["nachname"]), (expected["firstName"], expected["lastName"]))
+        self.assertEqual(len(contact["emailEintraege"]), expected["emailCount"])
+        self.assertEqual(len(contact["telefone"]), expected["phoneCount"])
+        self.assertEqual(len(contact["anschriften"]), expected["addressCount"])
+        self.assertEqual((contact["geburtstag"], contact["jubilaeum"]), (expected["birthday"], expected["anniversary"]))
+        self.assertEqual(contact["uid"], "thunderbird:" + source["book"] + ":" + fixture["card"])
+        self.assertFalse(contact.get("foto"))
+        self.assertEqual(result["geburtstage"], [])
+        properties.append([fixture["card"], "Photo", "data:image/png;base64," + png])
+        embedded = self.parsed(json.dumps(source).encode(), "thunderbird_contacts", "abook.sqlite")
+        self.assertEqual(embedded["kontakte"][0]["foto"], "data:image/png;base64," + png)
+        self.assertEqual(embedded["kontakte"][0]["uid"], contact["uid"])
+        rejected = self.request(json.dumps({**source, "path": str(external)}).encode(), "thunderbird_contacts", "abook.sqlite")
+        self.assertFalse(rejected["ok"])
+
     def test_utf16_csv_bom_and_decoded_null_through_isolated_helper(self):
         text = 'ANFANGSDATUMZEIT,BESCHREIBUNG\r\n"27.11.2026 09:30","Prüfung 👩‍💻"\r\n'
         for encoding, bom in (("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff")):

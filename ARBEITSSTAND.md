@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## macOS: ausgewähltes Thunderbird-Adressbuch übernehmen (#785)
+
+Der Import liest die gewählte SQLite-Datei samt WAL aus einer stabilen,
+privaten Kopie. Die gemeinsame Thunderbird-Feldumwandlung liefert die
+vorhandene Kontaktvorschau und übernimmt erst nach Bestätigung und
+Speicherquittung. Externe Fotopfade werden nicht geöffnet.
+
+181 projizierte Importfälle, 118 Gerätefälle und 22 Kontaktvorschau-/
+Speicherfälle mit synthetischem Transport sind auf der Standardbasis
+grün. Native SQLite-Prüfung und installierte Abnahme bleiben getrennt.
+
 ## macOS-Gesamtarchiv: nativer Auswahl- und Wiederherstellungspfad (#785)
 
 Der Import wartet auf die Speicherquittung des offenen Buchs. Die native

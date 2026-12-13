@@ -19244,8 +19244,26 @@ def _tb_karten_vcards(pfad):
         finally:
             aufraeumen()
 
-    vcards = []
     quellenteil = hashlib.sha256(os.path.realpath(pfad).encode("utf-8")).hexdigest()[:20]
+    return _tb_eigenschaften_vcards(karten, quellenteil, lambda wert: _tb_karten_foto(pfad, wert))
+
+
+def _tb_karten_foto(pfad, wert):
+    foto = _vcard_foto(wert("PhotoURI"), {}, True)
+    if not foto:
+        name = wert("PhotoName").strip()
+        if name:
+            profil = os.path.dirname(pfad)
+            for kandidat in (name, os.path.join(profil, "Photos", name), os.path.join(profil, name)):
+                foto = _vcard_foto(kandidat, {}, True)
+                if foto:
+                    break
+    return foto or _vcard_foto(wert("Photo"), {}, True)
+
+
+def _tb_eigenschaften_vcards(karten, quellenteil, foto_laden):
+    """Map Thunderbird properties without acquiring any filesystem access."""
+    vcards = []
     for karten_uid, eigenschaften in karten.items():
         def e(name, standard="", eigenschaften=eigenschaften):
             werte = eigenschaften.get(name, [])
@@ -19298,18 +19316,7 @@ def _tb_karten_vcards(pfad):
         notiz = e("Notes", "").strip()
         if notiz:
             zeilen.append("NOTE:" + _vcard_escape(notiz))
-        foto = _vcard_foto(e("PhotoURI", ""), {}, True)
-        if not foto:
-            name = e("PhotoName", "").strip()
-            if name:
-                profil = os.path.dirname(pfad)
-                for kandidat in (name, os.path.join(profil, "Photos", name),
-                                  os.path.join(profil, name)):
-                    foto = _vcard_foto(kandidat, {}, True)
-                    if foto:
-                        break
-        if not foto:
-            foto = _vcard_foto(e("Photo", ""), {}, True)
+        foto = foto_laden(e)
         if foto:
             # Der vorhandene vCard-Parser prüft und übernimmt Datenadressen.
             zeilen.append("PHOTO:" + foto)

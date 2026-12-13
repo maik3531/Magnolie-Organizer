@@ -13,7 +13,7 @@ MAX_HEADER_BYTES = 8192
 MAX_INPUT_BYTES = 32 * 1024 * 1024
 MAX_OUTPUT_BYTES = 96 * 1024 * 1024
 MAX_MANIFEST_BYTES = 512 * 1024
-FORMATS = frozenset({"ics", "lotus", "vcf", "claws", "ldif", "muell"})
+FORMATS = frozenset({"ics", "lotus", "vcf", "claws", "ldif", "muell", "thunderbird_contacts"})
 ARCHIVE_FORMAT = "archive_payload"  # Native-only validation; not a classic merge import.
 EXACT_BOOK_FORMAT = "archive_exact_book"  # Separate NativeBookJson hash domain.
 HEADER_FIELDS = frozenset({"schema", "format", "name", "language", "timeZone", "homeCountry", "byteLength", "sha256"})
@@ -43,6 +43,30 @@ def read_json(data):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def thunderbird_contacts(data, desktop_imports):
+    source = read_json(data)
+    if (not isinstance(source, dict) or set(source) != {"book", "properties"}
+            or not isinstance(source["book"], str) or not re.fullmatch(r"[a-f0-9]{20}", source["book"])
+            or not isinstance(source["properties"], list)):
+        raise ValueError("Invalid selected Thunderbird address book.")
+    cards = {}
+    for row in source["properties"]:
+        if not isinstance(row, list) or len(row) != 3 or not all(isinstance(value, str) and value for value in row):
+            raise ValueError("Invalid selected Thunderbird address book.")
+        card, name, value = row
+        cards.setdefault(card, {}).setdefault(name, []).append(value)
+
+    def embedded_photo(value):
+        return desktop_imports._vcard_foto(value("PhotoURI"), {}) or desktop_imports._vcard_foto(value("Photo"), {})
+
+    vcards = desktop_imports._tb_eigenschaften_vcards(cards, source["book"], embedded_photo)
+    result = desktop_imports.vcf_lesen("".join(vcards))
+    # The contact merge creates linked anniversaries from the contact itself.
+    result["geburtstage"] = []
+    result["kontaktQuelle"] = "thunderbird"
+    return result
 
 
 def bundle_file(bundle, name):
@@ -216,8 +240,12 @@ def main():
             translate = import_context.translate
             import desktop_imports
             art = "claws" if header["format"] == "ldif" else header["format"]
-            result = (desktop_imports.muell_import_lesen(data, header["name"]) if art == "muell"
-                      else desktop_imports.import_rohdaten_lesen(art, data, header["name"]))
+            if art == "thunderbird_contacts":
+                result = thunderbird_contacts(data, desktop_imports)
+            elif art == "muell":
+                result = desktop_imports.muell_import_lesen(data, header["name"])
+            else:
+                result = desktop_imports.import_rohdaten_lesen(art, data, header["name"])
             if art == "ics":
                 from calendar_evidence import with_calendar_evidence
                 result = with_calendar_evidence(result, data, source_digest, desktop_imports)

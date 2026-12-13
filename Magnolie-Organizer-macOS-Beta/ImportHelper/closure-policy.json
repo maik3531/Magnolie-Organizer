@@ -71,6 +71,8 @@
           "_NEXTCLOUD_GEBURTSTAG_FELDER",
           "_NEXTCLOUD_GEBURTSTAG_SERIE",
           "_TELEFON_STANDARDTYPEN",
+          "_VCARD_ESCAPE_CACHE",
+          "_VCARD_ESCAPE_ZEICHEN",
           "_VCARD_KOPF_CACHE",
           "_anschrift_liste",
           "_anschriften_setzen",
@@ -127,6 +129,7 @@
           "_soziale_medien_liste",
           "_spaltenname_norm",
           "_stempel_zu_ms",
+          "_tb_eigenschaften_vcards",
           "_telefon_liste",
           "_telefon_schluessel",
           "_telefon_typ_gruppe",
@@ -138,6 +141,8 @@
           "_text_dekodieren",
           "_text_sha256",
           "_typen_von",
+          "_vcard_escape",
+          "_vcard_escape_text",
           "_vcard_foto",
           "_vcard_karten",
           "_vcard_parameter_liste",
@@ -248,6 +253,7 @@
         ]
       },
       "roots": [
+        "_tb_eigenschaften_vcards",
         "import_rohdaten_lesen",
         "muell_import_lesen"
       ],

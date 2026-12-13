@@ -182,7 +182,8 @@ public final class AtomicStore {
         return path
     }
 
-    public static func read(_ url: URL, requirePrivate: Bool = true, maximumBytes: Int = Document.maximumBytes) throws -> Data? {
+    public static func read(_ url: URL, requirePrivate: Bool = true, maximumBytes: Int = Document.maximumBytes,
+                            allowEmpty: Bool = false) throws -> Data? {
         guard maximumBytes > 0, maximumBytes <= Document.maximumBytes else { throw BetaError("Invalid read limit.") }
         let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
         if fd < 0 {
@@ -193,7 +194,7 @@ public final class AtomicStore {
         var info = stat()
         guard fstat(fd, &info) == 0, (info.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG),
               info.st_nlink == 1, (!requirePrivate || (info.st_uid == getuid() && info.st_mode & 0o077 == 0)),
-              info.st_size > 0, info.st_size <= maximumBytes else {
+               info.st_size > 0 || allowEmpty, info.st_size <= maximumBytes else {
             throw BetaError("File is empty, oversized, linked or not private (0600). Original retained.")
         }
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: false)

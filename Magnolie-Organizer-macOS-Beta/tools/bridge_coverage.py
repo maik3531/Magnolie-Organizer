@@ -32,7 +32,7 @@ SCOPES = {
     "sicherung_wiederherstellen": "partial: full JSON replacement + checkpoint + UI preflight; no additive/section restore",
     "mutations_snapshot": "partial: durable exact file checkpoint; no desktop journal index/retention",
     "regional_einstellungen": "source: validated durable preferences; native locale handling untested",
-    "import": "source: selected ICS/VCS/LCS, OR6/CSV, vCard/CSV, Claws/LDIF, ZIP and waste files through current private parser; canonical merge/Save-ACK; local discovery open; native runtime untested",
+    "import": "source: selected calendar/contact/Lotus/waste files and Thunderbird SQLite address book; canonical merge/Save-ACK; local discovery open; installed acceptance pending",
     "export": "partial: source-preserving appointment/task/anniversary ICS; eight native extended roundtrips passed",
     "baum_briefkasten_status": "partial: native DAV configuration and Keychain availability; no sync",
     "baum_briefkasten_speichern": "partial: revision-bound config/credential transaction; Nextcloud mailbox unsupported",
