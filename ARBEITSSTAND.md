@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Downloadseite für ein notarisiertes macOS-Paketpaar vorbereitet (#1196)
+
+Die Website kann die Produktivnamen beider Mac-DMGs ohne
+`-not-notarized` erzeugen, sobald die Release-Metadaten die geprüfte
+Notarisierung ausdrücklich bestätigen. Die bisherige Ausgabe zeigt
+weiterhin dieselben Links und Hinweise. Eine synthetische Folgeversion
+und sieben widersprüchliche Eingaben wurden in der statischen Erzeugung
+geprüft; die tatsächliche macOS-Freigabe bleibt separat.
+
 ## Handbuchhinweise direkt am Download (#1194)
 
 Alle 20 Website-Sprachen kennzeichnen das enthaltene Handbuch beim AppImage,

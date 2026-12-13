@@ -284,16 +284,24 @@ def german_home(text, config):
 RELEASE = "https://github.com/maik3531/Magnolie-Organizer/releases"
 
 
-def release_port_assets(downloads):
+def release_port_assets(downloads, macos_notarized):
     if "port_assets" not in downloads:
+        if macos_notarized:
+            raise ValueError("Verified macOS notarization requires both Mac downloads")
         return {}
     assets = downloads["port_assets"]
     if not isinstance(assets, dict) or set(assets) != {"arm64", "x86_64", "tablet"}:
         raise ValueError("Port downloads require both Mac architectures and the Tablet APK")
+    suffix = "" if macos_notarized else "-not-notarized"
+    versions = set()
     for arch in ("arm64", "x86_64"):
-        pattern = rf"Magnolie-Organizer-macOS-[0-9][A-Za-z0-9.-]*-{arch}-not-notarized\.dmg"
-        if not isinstance(assets[arch], str) or not re.fullmatch(pattern, assets[arch]):
+        pattern = rf"Magnolie-Organizer-macOS-([0-9][A-Za-z0-9.-]*)-{arch}{suffix}\.dmg"
+        match = re.fullmatch(pattern, assets[arch]) if isinstance(assets[arch], str) else None
+        if not match:
             raise ValueError(f"Invalid macOS {arch} download")
+        versions.add(match[1])
+    if len(versions) != 1:
+        raise ValueError("Mac downloads must have the same version on both architectures")
     tablet = assets["tablet"]
     if (not isinstance(tablet, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.apk", tablet)
             or tablet.startswith("Magnolie-Notes")):
@@ -356,7 +364,8 @@ def port_buttons(assets_url, port_assets, tablet_label, handbook_status, labels)
     return {"mac": links["arm64"] + " " + links["x86_64"], "tablet": links["tablet"]}
 
 
-def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tablet_final, handbook_status, labels):
+def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tablet_final, handbook_status, labels,
+                       mac_note):
     release = f"{RELEASE}/tag/v{version}"
     links = port_buttons(f"{RELEASE}/download/v{version}", port_assets, tablet_final, handbook_status, labels)
     for port, draft_label in (("mac", mac_draft), ("tablet", tablet_draft)):
@@ -365,6 +374,11 @@ def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tabl
         text, count = re.subn(start + ".*?" + end, lambda match: start + anchor + end, text, flags=re.S)
         if count != 1:
             raise ValueError(f"Missing or repeated primary download marker for {port}")
+    start, end = "<!-- release-mac-note -->", "<!-- /release-mac-note -->"
+    note = f"<p>{escape(mac_note)}</p>" if mac_note else ""
+    text, count = re.subn(start + ".*?" + end, lambda match: start + note + end, text, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing or repeated primary Mac download note marker")
     return text
 
 
@@ -412,7 +426,7 @@ def primary_store_link(text, store_button):
 
 
 def release_downloads(text, locale, labels, organizer_version, notes_version, notes_url, port_assets, linux_deb,
-                      store_button, handbook_status, handbook_labels):
+                      store_button, handbook_status, handbook_labels, macos_notarized):
     release = f"{RELEASE}/tag/v{organizer_version}"
     assets = f"{RELEASE}/download/v{organizer_version}"
     download = labels["downloads"]
@@ -429,7 +443,7 @@ def release_downloads(text, locale, labels, organizer_version, notes_version, no
     )
     rendered = []
     for name, version, detail, link in cards:
-        note = f'<p>{escape(locale["mac_note"])}</p>' if detail == "mac" else ""
+        note = f'<p>{escape(locale["mac_note"])}</p>' if detail == "mac" and not macos_notarized else ""
         fdroid = ('<a class="text-link" href="https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes/"'
                   ' aria-label="Magnolie Notes · F-Droid">F-Droid</a>') if detail == "notes" else ""
         default = (f'<a class="btn" href="{link}" aria-label="{escape(name + " · " + download, quote=True)}">'
@@ -472,7 +486,10 @@ def outputs():
     linux_deb = downloads.get("linux_deb_hotfix", "")
     if linux_deb and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", linux_deb):
         raise ValueError("Invalid version for the Linux DEB hotfix")
-    port_assets = release_port_assets(downloads)
+    macos_notarized = downloads.get("macos_notarized", False)
+    if not isinstance(macos_notarized, bool):
+        raise ValueError("Verified macOS notarization must be a boolean")
+    port_assets = release_port_assets(downloads, macos_notarized)
     handbook_labels, checked_handbooks = release_handbook_labels(downloads, organizer_version, translations)
     handbook_status = checked_handbooks.get("assets", {})
     product = downloads.get("windows_store_product")
@@ -484,9 +501,11 @@ def outputs():
             result[str(page_path(code, kind))] = legal_page(config, operator, translations, code, kind)
 
     root_text = (ROOT / 'index.html').read_text(encoding='utf-8')
+    mac_note_de = ("Für Magnolie gibt es kein Apple-Entwicklerkonto. Deshalb hat die App keine Apple-Developer-ID-Signatur "
+                   "und ist nicht von Apple notarisiert. macOS kann beim ersten Start warnen oder den Start blockieren.")
     root_text = primary_port_links(root_text, organizer_version, port_assets,
                                    "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen",
-                                   handbook_status, handbook_labels["de"])
+                                   handbook_status, handbook_labels["de"], "" if macos_notarized else mac_note_de)
     root_text = primary_linux_deb_link(root_text, linux_deb, organizer_version, handbook_status, handbook_labels["de"])
     root_text = primary_handbook_links(root_text, organizer_version, handbook_status, handbook_labels["de"],
                                        "Handbuch-DEB herunterladen")
@@ -497,9 +516,11 @@ def outputs():
     result['index.html'] = root_text
     result['de/index.html'] = german_home(root_text, config)
     english = (ROOT / 'en/index.html').read_text(encoding='utf-8')
+    mac_note_en = ("Magnolie does not have an Apple Developer account. The app therefore has no Apple Developer ID "
+                   "signature and has not been notarized by Apple. macOS may show a warning or block the first launch.")
     english = primary_port_links(english, organizer_version, port_assets,
                                  "View Mac DMGs", "View the tablet APK", "Download the tablet APK",
-                                 handbook_status, handbook_labels["en"])
+                                 handbook_status, handbook_labels["en"], "" if macos_notarized else mac_note_en)
     english = primary_linux_deb_link(english, linux_deb, organizer_version, handbook_status, handbook_labels["en"])
     english = primary_handbook_links(english, organizer_version, handbook_status, handbook_labels["en"],
                                     "Download the handbook DEB")
@@ -533,7 +554,7 @@ def outputs():
         store_button = store_download_button(product, checked_handbooks, handbook_labels[code])
         text = release_downloads(text, download_locales[code], translations[code]["labels"],
                                   organizer_version, notes_version, notes_url, port_assets, linux_deb, store_button,
-                                  handbook_status, handbook_labels[code])
+                                  handbook_status, handbook_labels[code], macos_notarized)
         result[path] = homepage(config, translations, code, path, text)
 
     press = (ROOT / 'presse/index.html').read_text(encoding='utf-8')
