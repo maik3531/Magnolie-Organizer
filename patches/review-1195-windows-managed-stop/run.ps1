@@ -7,7 +7,12 @@ function Run-Checked([string]$Executable, [string[]]$Arguments) {
 }
 
 $base = 'ae099641c8a45a4493daa141823a7dac2fe6f8cd'
-if ((git rev-parse 'HEAD^').Trim() -ne $base) { throw 'Unexpected review source base' }
+Run-Checked git @('merge-base', '--is-ancestor', $base, 'HEAD')
+$reviewPaths = @(Run-Checked git @('diff', '--name-only', $base, 'HEAD'))
+if ($reviewPaths | Where-Object {
+    $_ -ne '.github/workflows/review-1195-windows-managed-stop.yml' -and
+    -not $_.StartsWith('patches/review-1195-windows-managed-stop/', [StringComparison]::Ordinal)
+}) { throw 'Unexpected tracked changes in review source' }
 $registry = 'HKCU:\Software\Mozilla\NativeMessagingHosts\org.magnolie.accounts'
 $accountDirectory = Join-Path $env:LOCALAPPDATA 'Magnolie Internet Accounts'
 $bridgeDirectory = Join-Path $env:LOCALAPPDATA 'Magnolie Organizer\thunderbird'
@@ -22,7 +27,8 @@ $pins = @{
     "$source/app/thunderbird/background.js" = '39f1b8a435b5ffc7cbe3e45ad103d33f28ed8244'
     "$source/tests/thunderbird-environment.js" = 'd1dacc040f9744c9d5dcfa863fd834c0776ff279'
 }
-$patch = Join-Path $PSScriptRoot 'stop-identity.patch'
+$patch = Join-Path $env:RUNNER_TEMP ('stop-identity-' + [Guid]::NewGuid().ToString('N') + '.patch')
+Run-Checked py @('-3.12', '-c', "from pathlib import Path; import subprocess,sys; Path(sys.argv[1]).write_bytes(subprocess.check_output(['git','show','HEAD:patches/review-1195-windows-managed-stop/stop-identity.patch']))", $patch)
 if ((Get-FileHash -LiteralPath $patch).Hash -ine 'fe5673a46d0036b5edc58116c643b26ed3c26695520e12409cb204e75db77f84') {
     throw 'Unexpected verified source patch'
 }
