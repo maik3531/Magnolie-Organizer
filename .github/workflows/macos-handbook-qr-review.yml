@@ -1,0 +1,51 @@
+name: macOS native handbook QR review
+
+on:
+  push:
+    branches: [review/1152-native-handbook-qr]
+
+permissions:
+  contents: read
+
+jobs:
+  handbook-qr:
+    runs-on: macos-15-intel
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Materialize the native handbook projection
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(uname -m)" = x86_64
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 -B Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
+          while read -r language; do
+            python3 -B magnolie-organizer/werkzeuge/po_zu_js.py "$language" \
+              "magnolie-organizer/po/$language.po" "magnolie-organizer/web/i18n/$language.js"
+          done < magnolie-organizer/po/LINGUAS
+          while read -r language; do
+            python3 -B magnolie-handbuch/werkzeuge/po_zu_js.py "$language" \
+              "magnolie-handbuch/po/$language.po" "magnolie-handbuch/web/i18n/$language.js"
+          done < magnolie-handbuch/po/LINGUAS
+          cd Magnolie-Organizer-macOS-Beta
+          python3 -B - "$RUNNER_TEMP/mac-ui" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / 'tools'))
+          import project_ui
+          sources = project_ui.inputs()
+          project_ui.project(sources, Path(sys.argv[1]))
+          PY
+          cmp ../magnolie-handbuch/web/kaffee-qr.mga "$RUNNER_TEMP/mac-ui/manual/kaffee-qr.mga"
+          test ! -e "$RUNNER_TEMP/mac-ui/manual/kaffee-qr.png"
+      - name: Open and decode the protected image inside a native Mac window
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          export MACOS_BETA_UI_PATH="$RUNNER_TEMP/mac-ui"
+          swift test --jobs 2 --filter ManualWebKitTests/testProtectedCoffeeQRDecodesInNativeManualWindow | tee "$RUNNER_TEMP/proof.log"
+          grep -E 'Executed 1 test, with 0 failures' "$RUNNER_TEMP/proof.log"
