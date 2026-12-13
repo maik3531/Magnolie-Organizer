@@ -103,6 +103,11 @@ android {
     // Compiler preparation does not raise the product's behavior target.
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion = "36.0.0"
+    val contributorHash = providers.environmentVariable("MAGNOLIE_CONTRIBUTOR_HASH").orNull.orEmpty().trim()
+    require(contributorHash.isEmpty() || contributorHash.matches(Regex("[0-9a-fA-F]{64}"))) {
+        "Invalid Contributor branding digest"
+    }
+    buildFeatures { buildConfig = true }
     defaultConfig {
         applicationId = if (productionRelease) "io.gitlab.maik3531.magnolieorganizer.tablet"
             else "io.gitlab.maik3531.magnolieorganizer.tablet.beta"
@@ -111,6 +116,7 @@ android {
         versionCode = productionVersionCode
         versionName = productionVersionName
         manifestPlaceholders["tabletReleaseVersionName"] = productionVersionName
+        buildConfigField("String", "CONTRIBUTOR_HASH", "\"$contributorHash\"")
         testInstrumentationRunner = "io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation"
     }
     compileOptions {

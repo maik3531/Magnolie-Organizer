@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Contributor-Branding für Tablet und macOS (#1182)
+
+Explizit konfigurierte Tablet- und Mac-Builds zeigen dasselbe kosmetische
+Organizer-Branding und dasselbe Eingabefeld unter „Über“. Der jeweilige native
+Port prüft nur lokal; im Buch wird wie am Desktop ausschließlich die erfolgte
+Freischaltung gespeichert. Unkonfigurierte Builds zeigen kein Branding. Andere
+Funktionen und Freigaben sind unabhängig davon.
+
+Mit synthetischen Testdaten sind Tablet-Kotlin/JVM, die projizierten
+Weboberflächen einschließlich Speichern und erneutem Öffnen sowie der
+Linux-Webtest geprüft. Die gebauten nativen Programmpakete stehen zur Abnahme
+noch aus.
+
 ## Plattformgerechte Aktionen und Tastenkürzel (#1146–#1148)
 
 Der Mac verwendet Command für Reiter, Suche, Einstellungen, Druckauswahl und

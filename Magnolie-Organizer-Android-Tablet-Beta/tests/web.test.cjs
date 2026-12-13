@@ -106,7 +106,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     ok(forwarded===expected,label);
   }
   const browserErrors=[];
-  async function open({holdReady=false}={}) {
+  async function open({holdReady=false, contributor=false}={}) {
     const session=webcrypto.randomUUID(); let revision=webcrypto.randomUUID();
     const console=new VirtualConsole(); console.on('jsdomError',error=>browserErrors.push(error));
     const dom=new JSDOM(read('index.html'),{url:'https://appassets.androidplatform.net/assets/web/index.html',
@@ -120,7 +120,11 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
       const m=JSON.parse(text); messages.push(m);
       setTimeout(()=>{
         if (!w.document) return;
-        if(m.cmd==='bereit') w.Tablet.receive({callback:'init',payload:{daten:disk,session,revision}});
+        if(m.cmd==='bereit') w.Tablet.receive({callback:'init',payload:{daten:disk,session,revision,contributorAktiv:contributor}});
+        if(m.cmd==='contributor_pruefen') {
+          assert.equal(m.session,session); assert.equal(m.revision,revision);
+          w.Tablet.receive({callback:'contributorGeprueft',payload:{session,ok:contributor && m.key==='abc'}});
+        }
         if(['baum_briefkasten_status','baum_briefkasten_speichern','baum_briefkasten_pruefen','baum_dav_pruefen','eds_status','android_systemzugriff'].includes(m.cmd)) {
           assert.equal(m.session,session); assert.equal(m.revision,revision);
           if(m.cmd==='baum_briefkasten_status') w.Tablet.receive({callback:'baumBriefkastenStatus',payload:{...account}});
@@ -979,6 +983,34 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     assert.ok(!messages.slice(prior).some(message=>message.cmd==='feiertage'||/tray_darstellung_test/.test(message.cmd)));
     ok(true,'projected Week motifs follow calendar date and explicit country/state without changing holiday data');
   } finally { dom.window.close(); }
+  disk=null;
+  const branded=await open({contributor:true});
+  try {
+    const bw=branded.window;
+    const bd=bw.document;
+    bw.OrganizerTest.oeffneEinstellungen();
+    bd.querySelector('#einst-tab-ueber').click();
+    const key=bd.querySelector('#contributor-key');
+    const unlock=bd.querySelector('#contributor-freischalten');
+    assert.ok(bd.querySelector('#contributor-wasserzeichen') && key.type==='password' && !unlock.disabled);
+    key.value='wrong'; unlock.click();
+    await wait();
+    assert.ok(bd.querySelector('#contributor-wasserzeichen') && !unlock.disabled);
+    assert.equal(disk?.einstellungen.allgemein.contributorFreigeschaltet ?? false,false);
+    key.value='abc'; unlock.click();
+    await wait(); await wait();
+    assert.equal(bd.querySelector('#contributor-wasserzeichen,#contributor-key'),null);
+    assert.equal(disk.einstellungen.allgemein.contributorFreigeschaltet,true);
+    assert.ok(!JSON.stringify(disk).includes('"key":"abc"'));
+    ok(true,'configured Tablet branding uses the About column and persists only the verified unlock flag');
+  } finally { branded.window.close(); }
+  const reopened=await open({contributor:true});
+  try {
+    reopened.window.OrganizerTest.oeffneEinstellungen();
+    reopened.window.document.querySelector('#einst-tab-ueber').click();
+    ok(!reopened.window.document.querySelector('#contributor-wasserzeichen,#contributor-key'),
+       'Tablet branding remains removed after reopening the saved book');
+  } finally { reopened.window.close(); }
   await wait();
   assert.equal(browserErrors.length,0,browserErrors.map(e=>String(e)).join('\n'));
   ok(true,'no uncaught browser errors, including teardown');

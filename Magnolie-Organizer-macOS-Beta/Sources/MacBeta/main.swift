@@ -10,6 +10,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
         ?? "Magnolie Organizer macOS"
     private let printing = PrintHost()
+    private let contributorBranding = ContributorBranding.load(from: Bundle.main.resourceURL)
     private lazy var communication = CommunicationLaunchBroker(system: CommunicationSystemLauncher())
     private var manual: ManualHost?
     private var noteFileImport: NoteFileImportHost?
@@ -432,7 +433,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         var payload: [String: Any] = [
             "neu": new, "echterErststart": new, "gesperrt": locked,
             "kennwort": encryption != nil, "trayVerfuegbar": false,
-            "handbuchInstalliert": manualVersion != nil, "contributorAktiv": false
+            "handbuchInstalliert": manualVersion != nil, "contributorAktiv": contributorBranding != nil
         ]
         payload["daten"] = data
         payload["regional"] = regionalPayload
@@ -887,8 +888,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         }
     }
     private func dispatch(_ request: Request) throws {
-        guard !restoring else { throw BetaError("Please wait.") }
-        if systemSyncBusy {
+        guard !restoring || request.command == .contributor_pruefen else { throw BetaError("Please wait.") }
+        if systemSyncBusy && request.command != .contributor_pruefen {
             // An exact transport duplicate must not settle the active UI request
             // with a failure while its native transaction is still running.
             if request.command == .macos_system_sync, request.text("requestId") == systemSyncRequestID { return }
@@ -973,6 +974,12 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 closePending = false; NSApp.reply(toApplicationShouldTerminate: false)
                 startDAVFileCycle()
             }
+        case .contributor_pruefen:
+            let available = plain != nil && !restoring && !systemSyncBusy && contributorBranding != nil
+            send("contributorGeprueft", [
+                "ok": available && contributorBranding?.verifies(key: request.text("key")) == true,
+                "unavailable": !available
+            ])
         case .ablage_kopieren:
             guard plain != nil else { throw BetaError("Unlock first.") }
             NSPasteboard.general.clearContents()

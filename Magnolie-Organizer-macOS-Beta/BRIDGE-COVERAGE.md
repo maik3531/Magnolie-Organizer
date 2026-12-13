@@ -5,7 +5,7 @@ This is a command inventory, **not a passed-feature count or a native validation
 Static literal calls are compared with the Windows typed contract. Computed command names
 and native-only menu actions need the separate feature matrix; absence here is not support.
 
-Frontend SHA-256: `2dc6226f690c822d6bd6f533d08cd7e7c71c28ed0deb0306b785165b8808a1a7`
+Frontend SHA-256: `82df0d136cf7c1773e45a48c444dff517f88b710806f3e593390c9326cadb832`
 Windows contract SHA-256: `e8d6c19d409e5e5a6ab86950ee9e08985d6ab55bc9030222f61d9494e67e7803`
 
 | Command | Shared frontend literal | Windows contract | macOS Beta scope |
@@ -47,7 +47,7 @@ Windows contract SHA-256: `e8d6c19d409e5e5a6ab86950ee9e08985d6ab55bc9030222f61d9
 | `cloud_sicherung_kennwort` | yes | yes | UNSUPPORTED: negative Beta response |
 | `cloud_sicherung_status` | yes | yes | UNSUPPORTED: negative Beta response |
 | `cloud_sicherung_test` | yes | yes | UNSUPPORTED: negative Beta response |
-| `contributor_pruefen` | yes | yes | UNSUPPORTED: negative Beta response |
+| `contributor_pruefen` | yes | yes | source: local cosmetic branding check with a package-provided digest; installed acceptance pending |
 | `dav_originale_freigabe` | — | — | source: confirm server folder, choose one local directory with AppKit, or revoke its typed grant; installed dialog and transfer acceptance pending |
 | `dav_originale_freigaben_status` | — | — | source: read four current file WebDAV grants from Keychain without creating rights |
 | `debug_startphase` | yes | — | UNSUPPORTED: negative Beta response |

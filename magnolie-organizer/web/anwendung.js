@@ -32184,6 +32184,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         "guise of a leather-bound organizer —").replace(/[—–-]\s*$/, ".")));
     links.append(beschreibung, baueUeberRechtliches(!ausgabe));
     links.append(baueKaffeeKasten());
+    baueContributorEingabe(links);
     raster.append(links);
     ab.append(raster);
     wurzel.append(ab);
@@ -32331,7 +32332,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (update.automatisch) starteUpdatePruefung(false);
     });
     rechts.append(updateKasten);
+    raster.append(rechts);
+  }
 
+  function baueContributorEingabe(links) {
     if (contributorAktiv &&
         !DATEN.einstellungen.allgemein.contributorFreigeschaltet) {
       const contributor = el("div", "contributor-kasten");
@@ -32353,7 +32357,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         contributorStatus.textContent = _("Checking Contributor Key …");
         contributorStatus.classList.remove("fehler");
         contributorKnopf.disabled = true;
-        Bruecke.sende({ cmd: "contributor_pruefen", key: contributorFeld.value });
+        if (!Bruecke.sende({ cmd: "contributor_pruefen", key: contributorFeld.value })) {
+          contributorPruefungLaeuft = false;
+          contributorKnopf.disabled = false;
+          contributorStatus.textContent = _("Unavailable");
+        }
       });
       contributorKnopf.id = "contributor-freischalten";
       const contributorStatus = el("p", "contributor-status");
@@ -32369,8 +32377,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       contributor.append(contributorZeile, contributorStatus);
       links.append(contributor);
     }
-
-    raster.append(rechts);
   }
 
   function baueKaffeeKasten() {
@@ -39347,7 +39353,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return;
       }
       if (status) {
-        status.textContent = _("The Contributor Key is invalid.");
+        status.textContent = nutzlast?.unavailable === true ? _("Unavailable") : _("The Contributor Key is invalid.");
         status.classList.add("fehler");
       }
       if (knopfElement) knopfElement.disabled = false;

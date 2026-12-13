@@ -4,7 +4,8 @@
   const document = window.document;
   const supported = new Set(['bereit','speichern','beenden_bereit','beenden_abgebrochen',
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
-    'feiertage','karte','mail','tablet_contact_website','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
+    'feiertage','karte','mail','tablet_contact_website','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded',
+    'contributor_pruefen']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
     'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
@@ -610,6 +611,7 @@
       action('tablet_import','ics',message.schulferienToken || ''); return;
     }
     if (davCommands.has(message.cmd) && (!loaded || blocked || replacement)) throw Error(tr('Warning: The data could not be saved.'));
+    if (message.cmd === 'contributor_pruefen' && (!loaded || blocked || replacement)) throw Error(beta(0));
     if (!supported.has(message.cmd)) {
       rejected.add(message.cmd);
       status(beta(0)+' '+message.cmd);
@@ -751,7 +753,8 @@
     try { if (payload.daten !== null) validateImport(JSON.stringify(data)); }
     catch (_) { blockStorage({text:tr('Import failed.'),outcome:'load-validation'}); return; }
     window.App.init({daten:data,neu:false,regional:data.einstellungen.regional,
-      trayVerfuegbar:false,handbuchInstalliert:false,datenPfad:'Android / AES-GCM / Keystore'});
+      trayVerfuegbar:false,handbuchInstalliert:false,datenPfad:'Android / AES-GCM / Keystore',
+      contributorAktiv:payload.contributorAktiv === true});
     T.oeffneBuch();
     native({cmd:'tablet_loaded'});
     applyCapabilities();
@@ -922,6 +925,9 @@
           if (p.reloadRequired) { blockStorage({text:p.fehler,outcome:p.outcome}); break; }
           if (p.ok) revision=p.revision; else pendingAction=null;
           window.App.gespeichert(p); break;
+        case 'contributorGeprueft':
+          if (loaded && !blocked && !replacement && p.session === session) window.App.contributorGeprueft(p);
+          break;
         case 'exportErgebnis':
           if (!loaded || blocked || replacement || !pendingCalendarExport || pendingCalendarExport.requestId!==p.requestId || p.session!==session) break;
           pendingCalendarExport=null;
@@ -1180,7 +1186,7 @@
     const davControlIds=new Set(['dav-konto-art','nextcloud-dav-an','briefkasten-url','briefkasten-benutzer','briefkasten-kennwort']);
     for (const b of document.querySelectorAll('button[id],input[id],select[id]')) {
       if (b.closest('#nextcloud-konto') && davControlIds.has(b.id)) continue;
-      if (/(?:sicherung|cloud|journal|telefon|sms|handbuch|wetter|eds|contributor|medikament-such)/.test(b.id)) {
+      if (/(?:sicherung|cloud|journal|telefon|sms|handbuch|wetter|eds|medikament-such)/.test(b.id)) {
         b.disabled=true; b.title=beta(0);
       }
     }

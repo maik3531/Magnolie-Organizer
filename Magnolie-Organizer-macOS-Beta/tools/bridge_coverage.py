@@ -25,6 +25,7 @@ SCOPES = {
     "beenden_abgebrochen": "source: cancel pending quit",
     "ablage_kopieren": "source: text clipboard; native pasteboard untested",
     "ablage_holen": "source: text clipboard; native pasteboard untested",
+    "contributor_pruefen": "source: local cosmetic branding check with a package-provided digest; installed acceptance pending",
     "sicherung": "partial: encrypted whole JSON, native picker; no Gesamtarchiv",
     "sicherung_waehlen": "source: native JSON picker pins selected path/bytes",
     "sicherung_wiederherstellen": "partial: full JSON replacement + checkpoint + UI preflight; no additive/section restore",
