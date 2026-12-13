@@ -97,7 +97,7 @@ final class ArchiveImportProtocolTests: XCTestCase {
         XCTAssertThrowsError(try ArchiveImportProtocol.response(wire(failure), input: source, manifestSHA256: manifest)) {
             XCTAssertFalse($0.localizedDescription.contains("PRIVATE_ARCHIVE_DATA"))
         }
-        XCTAssertEqual(FileImportProtocol.formats, Set(["ics", "lotus", "vcf", "claws", "ldif", "muell"]))
+        XCTAssertEqual(FileImportProtocol.formats, Set(["ics", "lotus", "vcf", "claws", "ldif", "muell", "thunderbird_contacts"]))
         XCTAssertThrowsError(try FileImportProtocol.Input(bytes: source.bytes, format: "archive_payload", name: source.name,
             language: "de", timeZone: "Europe/Berlin", homeCountry: "DE"))
         for format in FileImportProtocol.formats {

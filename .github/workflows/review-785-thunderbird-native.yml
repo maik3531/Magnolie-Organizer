@@ -1,0 +1,64 @@
+name: macOS review 785 Thunderbird address book
+
+on:
+  push:
+    branches: [review/785-thunderbird-native]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-785-thunderbird-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: Magnolie-Organizer-macOS-Beta
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.7"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - name: Verify the selected SQLite address book and native file import contracts
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          git rev-parse HEAD
+          swift --version
+          swift test --jobs 2 --filter 'ThunderbirdAddressBookTests|FileImportProtocolTests|ArchiveImportProtocolTests' \
+            2>&1 | tee "$RUNNER_TEMP/thunderbird.log"
+          swift build --jobs 2 --target MacBeta
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          text = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "thunderbird.log").read_text()
+          tests = re.findall(r"Test Case '-\[BetaCoreTests\.(\w+) (\w+)\]' (passed|failed|skipped)", text)
+          assert tests and all(status == "passed" for _, _, status in tests), tests
+          cases = {name for suite, name, _ in tests if suite == "ThunderbirdAddressBookTests"}
+          assert cases == {
+              "testReadCurrentWALWithoutWritingTheSelectedFiles",
+              "testRejectsActiveRollbackJournalAndLinkedWAL",
+              "testRejectsAnUnrelatedDatabaseAndAPropertiesView",
+          }, cases
+          assert {"FileImportProtocolTests", "ArchiveImportProtocolTests"} <= {suite for suite, _, _ in tests}, tests
+          print(f"{len(tests)} native tests passed including all 3 Thunderbird cases; MacBeta target compiled.")
+          PY
