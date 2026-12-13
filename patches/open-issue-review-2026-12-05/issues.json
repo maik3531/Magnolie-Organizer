@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid 1.0.21 direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen. #1186 betrifft künftige gemeinsame Veröffentlichung.",
+    "verification_note": "17 GitHub-Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid 1.0.21 direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen. #1186 betrifft künftige gemeinsame Veröffentlichung.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -38,15 +38,13 @@
     "changed_paths_scope": "main unverändert",
     "metadata_changed": [
       1188,
+      994,
       923,
-      276,
-      194
+      276
     ],
-    "added": [
-      1188
-    ],
+    "added": [],
     "removed": [],
-    "note": "Zwei REST-Seiten vollständig abgerufen; 124 Fachissues, 11 PRs. #194 kombinierter DOM-Nachweis abgeschlossen, #1188 neuer Folgeauftrag, #276/#923 neue Fachberichte. Keine vollständige fachliche Einzelprüfung."
+    "note": "Vollständige REST-Metadaten-Paginierung; 124 Fachissues, 12 PRs inkl. neuer isolierter #1189. #994 konkrete Teilkorrektur; #276/#923/#1188 Codex-Berichte rückgelesen. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -522,8 +520,8 @@
       "number": 276,
       "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/276",
-      "updated": "2026-12-13T10:38:39Z",
-      "comments": 11,
+      "updated": "2026-12-13T11:44:56Z",
+      "comments": 15,
       "priority": "P1",
       "status": "v19-Teilumfang aktuell; allgemeiner Providerfallback und weitere Felder offen",
       "next": "Vorhandenen v19-Vertrag erhalten; produktiven Konto-/UID-gebundenen Providerkoordinator abgrenzen und Offline-Reedit/Wiederverbindung/Fremdkonto/Readback prüfen; native Abnahme offen.",
@@ -534,11 +532,11 @@
         "remaining": "Weitere Kontaktfelder/Fotos, allgemeine quellübergreifende Abgleichkoordination und native Provider-/Fallbackabnahme."
       },
       "review_level": "17 Methoden je Desktopfrontend auf drei Pins identisch; 6 native/Testblobs identisch; 40/40 V8-Guardbedingungen mit Doubles; kein nativer Lauf",
-      "ownership": "8 bisherige Kommentare vor eigenem Audit gelesen; kein neuer aktiver Vermerk im Thread; keine Implementierungsreservierung",
+      "ownership": "Codex arbeitet am lokalen Kontakt-Papierkorb und an den automatischen Änderungen; vor unabhängiger Providerarbeit Koordination erneut prüfen.",
       "latest_read": {
         "date": "2026-12-13",
-        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7670697841",
-        "note": "Nutzerpräzisierung: normale eindeutig gebundene Änderungen automatisch nach einmaliger Freigabe; optionale endgültige Löschbestätigung, vor dieser wiederherstellbar, Provider ohne Papierkorb getrennt; #1188 getrennt. Keine konkurrierende Arbeit."
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7671561191",
+        "note": "Codex privater Folgeumfang: lokale Kontakt-Papierkorbwiederherstellung mit Jahrestagen und freien Verweisen, optionale endgültige Bestätigung, je 11 Desktopfälle; 58/62 State-Fälle, native Provider-/Geräteabnahme offen. Nicht unabhängig wiederholt; nicht doppeln."
       }
     },
     {
@@ -1909,8 +1907,8 @@
       "number": 923,
       "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
-      "updated": "2026-12-13T10:20:48Z",
-      "comments": 29,
+      "updated": "2026-12-13T11:55:15Z",
+      "comments": 32,
       "priority": "P3",
       "status": "Weiterhin relevant, begrenzt fachlich neu bewertet: 165 statisch geparste Grundthemen je Pin/Plattform in gleicher Reihenfolge; main/Release unterscheiden sich in Texten/Metadaten und Versionsangaben. Private Layout-/Editorial-Kandidaten nicht öffentlich abrufbar; Codex-Umfang nicht doppeln.",
       "next": "Nach freigegebener Codex-Übergabe kanonische Quelle und Windows-Projektion auf identische Kapitel/Verweise und Übersetzungsumfang prüfen, tatsächliche 20-Sprachen-Buch-/PDF- und Paketabnahme einschließlich Versions-/Dateinamenbindung. #892/#901 getrennt; keine pauschale Versionsersetzung oder Eingriffe in geschützte Inhalte.",
@@ -1919,8 +1917,8 @@
       "ownership": "Codex Text/Layout laut Fachthread; abgegrenzte lesende Neubewertung beendet, keine Implementierungsreservierung.",
       "latest_read": {
         "date": "2026-12-13",
-        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7670456616",
-        "note": "Codex meldet Vertiefungen Handybestand/eigenes Profil in 20 Sprachen, je 9 Katalog-/Extraktionstests und Editorial 20×2; Zeichnen-Vertiefung offen. Nicht unabhängig wiederholt."
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7671728150",
+        "note": "Codex meldet DE/EN/AR-PDF ohne Leerseiten und 20 Sprachen redaktionell geprüft, Kontaktimport/Automatik/Papierkorb. Nicht unabhängig wiederholt; keine installierte Abnahme."
       }
     },
     {
@@ -2226,18 +2224,18 @@
     {
       "number": 994,
       "priority": "P1",
-      "status": "Lesender Paketbelegprüfer #1007 in main; 52 Prüfertests grün. Native Ereigniserfassung fehlt; native Paketabnahme bewusst blockiert.",
-      "next": "Native Collector für Intent/Reader vor/nach ACK, Replay und echten Widerruf an autorisiertem Linux/Windows Direct/Store-Paar entwickeln bzw. koordinieren. Offline-Konsistenz nicht als Paketabnahme werten.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1007 | https://github.com/maik3531/Magnolie-Organizer/blob/c1e37727c8241102e1f6c8054413a8ef08a66ac0/docs/NOTES-WEBCAM-PAKETPRUEFUNG-994.md",
-      "review_level": "Merged PR #1007, Originaljob 150280116715: Ran 52 tests in 4.435s, OK. Dokumentation ausdrücklich native Erfassung nicht implementiert, Exit 3 trotz konsistenter Offlinebelege. Keine eigene Testausführung.",
-      "ownership": "Vor Collector-Folge aktuelle Zuständigkeit abgleichen.",
-      "review_date": "2026-12-11",
-      "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
+      "status": "Offline-Belegprüfer #1007 in main: bestätigter Kreuzgruppen-ID-Fehler, isolierter Korrekturpatch #1189 mit regulären 53/53 Prüfertests geliefert, Produkt-main unverändert. Native Erfassung und Paketabnahme weiter offen.",
+      "next": "#1189 einmal durch Codex übernehmen lassen; danach separat native Collector-/Intent-/Reader-/ACK-/Replay-/Widerrufsprüfung bei autorisierten Linux/Windows Direct/Store-Paaren; vor Arbeit Zuständigkeit abgleichen. Offline-Konsistenz nicht als Paketabnahme werten.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/994#issuecomment-7671750366 | https://github.com/maik3531/Magnolie-Organizer/commit/26ac5c37aaf4d11b4d807c4877ab827e90c77635.patch | https://github.com/maik3531/Magnolie-Organizer/actions/runs/49106498351/job/151056218177",
+      "review_level": "5/5 Kontexthunks vorwärts/rückwärts exakt; lokale textgebundene Python-Probe verify_source_end mit Parser-/Dateidoubles 0/12→12/12 Kollisionsablehnungen und je 2 Kontrollen; reguläre Prüfer-CI 53/53 inkl. 12 Kreuzgruppen-Subtests (3,514 s); Branch- und PR-Guard je 2/2; keine Geräte-/Paketabnahme.",
+      "ownership": "Teilreservierung 7671709500 beendet, Fachübergabe 7671750366; #1189 Draft zur Codex-Übernahme, native Collector separat offen.",
+      "review_date": "2026-12-13",
+      "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "title": "Paketabnahme: Notes-Medienauftrag bei Webcam-Start und -Stop auf Linux und Windows",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/994",
-      "updated": "2026-12-11T13:37:50Z",
-      "comments": 0
+      "updated": "2026-12-13T11:56:56Z",
+      "comments": 2
     },
     {
       "number": 1069,
@@ -2517,8 +2515,13 @@
       "ownership": "Codex-Kandidat privat; keine Konkurrenz.",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_date": "2026-12-13",
-      "updated": "2026-12-13T10:37:51Z",
-      "comments": 1
+      "updated": "2026-12-13T11:06:21Z",
+      "comments": 2,
+      "latest_read": {
+        "date": "2026-12-13",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7670922721",
+        "note": "Codex berichtet Notes JVM/Robolectric 5/5, Linux 38/38, Windows-Core Telefonverträge 1/1; native Geräte/Pakete offen. Kein eigener Wiederholungslauf."
+      }
     }
   ],
   "closed_followups": [
@@ -4199,6 +4202,7 @@
     }
   ],
   "open_prs": [
+    1189,
     1156,
     1155,
     1132,
