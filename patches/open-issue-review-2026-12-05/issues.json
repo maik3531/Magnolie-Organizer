@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid 1.0.21 direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen. #1186 betrifft künftige gemeinsame Veröffentlichung, nicht bereits veröffentlichte Version.",
+    "verification_note": "17 Releases und drei Tag-Refs 13.12.2026 erneut gelesen; F-Droid 1.0.21 direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen. #1186 betrifft künftige gemeinsame Veröffentlichung.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,20 +31,22 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 123,
+  "open_count": 124,
   "comparison": {
     "previous_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
     "ahead_by": 0,
     "changed_paths_scope": "main unverändert",
     "metadata_changed": [
-      194,
-      917,
+      1188,
       923,
-      1186
+      276,
+      194
     ],
-    "added": [],
+    "added": [
+      1188
+    ],
     "removed": [],
-    "note": "123 Fachissues und 11 PRs per zwei REST-Seiten abgeglichen; keine vollständige Einzelprüfung. #194 neuer kombinierter DOM-Kandidat; #917/#923/#1186 Fachberichte gelesen."
+    "note": "Zwei REST-Seiten vollständig abgerufen; 124 Fachissues, 11 PRs. #194 kombinierter DOM-Nachweis abgeschlossen, #1188 neuer Folgeauftrag, #276/#923 neue Fachberichte. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -322,19 +324,19 @@
       "number": 194,
       "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
-      "updated": "2026-12-13T09:54:58Z",
-      "comments": 17,
+      "updated": "2026-12-13T10:53:49Z",
+      "comments": 18,
       "priority": "P2",
-      "status": "Kombinierter Diagnose-/Buch-DOM-Kandidat auf aktueller Basis bereit; reguläre Windows-/Guard-Läufe aktiv; bisherige Teilbelege getrennt, Rest offen.",
-      "next": "Originalprotokolle der neuen CI auswerten, Buch- und Gruppenmodi getrennt bestätigen, Fehler ggf. gezielt korrigieren. Keine Konkurrenz oder Doppelpatches.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670108922",
+      "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch regulär geprüft; übrige MCP-Produktwerkzeuge offen.",
+      "next": "Nächste unabhängige P1-Patchlücke wählen, übrige #194-Produktwerkzeuge einzeln abgleichen; keine Wiederholung bei identischer Basis.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621",
       "history": {
         "category": "patch_ready",
         "patch": "Kein alter direkter Patch in diesem Thread. Derselbe neue Dokumentationspatch wie #192 ergänzt organizer_phone_media_status_read und seine echten Grenzen in der Coverage-Liste.",
         "remaining": "Kontaktduplikat-Assistent, Wetter-/Medikamentensuche, Diagnostikvorgaben, Thunderbird-Setup und übrige Support-/Transferaktionen pro tatsächlichem Handler weiter abgleichen."
       },
-      "review_level": "13 kombinierte Hunks + 1 Testhunk eindeutig angewandt; 3 Dateien exakt rückrekonstruiert. Fehlender letzter Leerzeilenkontext korrigiert, Testsyntax geprüft, drei Kandidatenblobs rückgelesen. Kein neuer Laufzeitnachweis.",
-      "ownership": "Teilreservierung 7670098093 bis CI-Auswertung aktiv.",
+      "review_level": "Originaljob 151020678896: 26/26 Kontaktgruppen, 12/12 Buch-/Epochenmodi aus Testschleifen und separaten PASS-Zeilen beider Archiv-Webroots; 603/603 CoreTests, 172 Actor, 155/157 Webprogramme; Guard 2/2. #161 Katalogblocker, kein ZIP/Installer/physischer Nachweis.",
+      "ownership": "Eigene Teilreservierung 7670098093 beendet; übrige Fachumfänge offen.",
       "current_patch": {
         "url": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/194-diagnostics-book.patch",
         "blob": "0b97cc6d52ccf281dd4bfaf778123010cf0b16a6",
@@ -352,7 +354,7 @@
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "sub_priority": "P1: veraltete Kontaktgruppendiagnose nach Autorisierungswechsel",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7667117460",
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621",
       "group_diagnostics_patch": {
         "url": "https://github.com/maik3531/Magnolie-Organizer/blob/71871f3f6a6f66666d64cc5a69cd9bd4d4182906/patches/open-issue-review-2026-12-05/194-group-diagnostics-final-20261213.patch",
         "blob": "8f6b73ed653c12f9a4503535c8220f2dee5cb1f7",
@@ -365,7 +367,7 @@
         "url": "https://github.com/maik3531/Magnolie-Organizer/commit/4e65f8bba026c2b5f2e3d1ae53a4bd1ed816fbe1.patch",
         "basis": "bc336972a18c2207b5659a19e8f3616b042c8de8",
         "job": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49079056884/job/150969674329",
-        "state": "Kontaktgruppen-Teil regulär geprüft; Buchguard-DOM offen; alte Einzelpatches nicht zusätzlich anwenden"
+        "state": "Historischer Zwischenkandidat; durch vollständig geprüften Gesamtpatch bfa3b667 ersetzt, nicht zusätzlich anwenden"
       },
       "book_dom_regression": {
         "patch": "patches/open-issue-review-2026-12-05/194-notes-book-dom-regression-20261213.patch",
@@ -374,7 +376,7 @@
         "results_blob": "d6efef9802d8e76c96ad2c67fb9f15f3b5475904",
         "report": "patches/open-issue-review-2026-12-05/194-notes-book-dom-regression-20261213.md",
         "required_product_candidate": "4e65f8bba026c2b5f2e3d1ae53a4bd1ed816fbe1",
-        "state": "Testzusatz vorbereitet; kontrollierter Host grün, regulärer DOM-Nachweis offen"
+        "state": "Regulär auf kombiniertem Kandidaten geprüft: 12/12"
       },
       "combined_book_candidate": {
         "commit": "bfa3b66797d78539e17eb8d650372c6215f994dc",
@@ -382,7 +384,9 @@
         "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/bfa3b66797d78539e17eb8d650372c6215f994dc.patch",
         "windows_run": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49095256193",
         "guard_run": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49095256206",
-        "state": "in_progress bei Abruf"
+        "state": "Reguläre DOM-Prüfung abgeschlossen, Teilpatch geprüft; #161 Paketblocker getrennt",
+        "job": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49095256193/job/151020678896",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621"
       }
     },
     {
@@ -518,8 +522,8 @@
       "number": 276,
       "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/276",
-      "updated": "2026-12-05T19:30:48Z",
-      "comments": 9,
+      "updated": "2026-12-13T10:38:39Z",
+      "comments": 11,
       "priority": "P1",
       "status": "v19-Teilumfang aktuell; allgemeiner Providerfallback und weitere Felder offen",
       "next": "Vorhandenen v19-Vertrag erhalten; produktiven Konto-/UID-gebundenen Providerkoordinator abgrenzen und Offline-Reedit/Wiederverbindung/Fremdkonto/Readback prüfen; native Abnahme offen.",
@@ -530,7 +534,12 @@
         "remaining": "Weitere Kontaktfelder/Fotos, allgemeine quellübergreifende Abgleichkoordination und native Provider-/Fallbackabnahme."
       },
       "review_level": "17 Methoden je Desktopfrontend auf drei Pins identisch; 6 native/Testblobs identisch; 40/40 V8-Guardbedingungen mit Doubles; kein nativer Lauf",
-      "ownership": "8 bisherige Kommentare vor eigenem Audit gelesen; kein neuer aktiver Vermerk im Thread; keine Implementierungsreservierung"
+      "ownership": "8 bisherige Kommentare vor eigenem Audit gelesen; kein neuer aktiver Vermerk im Thread; keine Implementierungsreservierung",
+      "latest_read": {
+        "date": "2026-12-13",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7670697841",
+        "note": "Nutzerpräzisierung: normale eindeutig gebundene Änderungen automatisch nach einmaliger Freigabe; optionale endgültige Löschbestätigung, vor dieser wiederherstellbar, Provider ohne Papierkorb getrennt; #1188 getrennt. Keine konkurrierende Arbeit."
+      }
     },
     {
       "number": 278,
@@ -1900,8 +1909,8 @@
       "number": 923,
       "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
-      "updated": "2026-12-13T09:54:30Z",
-      "comments": 21,
+      "updated": "2026-12-13T10:20:48Z",
+      "comments": 29,
       "priority": "P3",
       "status": "Weiterhin relevant, begrenzt fachlich neu bewertet: 165 statisch geparste Grundthemen je Pin/Plattform in gleicher Reihenfolge; main/Release unterscheiden sich in Texten/Metadaten und Versionsangaben. Private Layout-/Editorial-Kandidaten nicht öffentlich abrufbar; Codex-Umfang nicht doppeln.",
       "next": "Nach freigegebener Codex-Übergabe kanonische Quelle und Windows-Projektion auf identische Kapitel/Verweise und Übersetzungsumfang prüfen, tatsächliche 20-Sprachen-Buch-/PDF- und Paketabnahme einschließlich Versions-/Dateinamenbindung. #892/#901 getrennt; keine pauschale Versionsersetzung oder Eingriffe in geschützte Inhalte.",
@@ -1910,8 +1919,8 @@
       "ownership": "Codex Text/Layout laut Fachthread; abgegrenzte lesende Neubewertung beendet, keine Implementierungsreservierung.",
       "latest_read": {
         "date": "2026-12-13",
-        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7670103043",
-        "note": "Codex meldet 20-Sprachen-Lokalisierung des Telefon-/Medien-Zielordnerabschnitts, 9 Katalog-/Extraktionstests und Editorial 20×2, weiterer Medienrest offen; nicht selbst wiederholt."
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7670456616",
+        "note": "Codex meldet Vertiefungen Handybestand/eigenes Profil in 20 Sprachen, je 9 Katalog-/Extraktionstests und Editorial 20×2; Zeichnen-Vertiefung offen. Nicht unabhängig wiederholt."
       }
     },
     {
@@ -2495,6 +2504,21 @@
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1186#issuecomment-7669380606",
         "note": "Codex meldet privat vorbereiteten gemeinsamen Versionsgate, kein neuer Tag und kein Windows-Lauf; keine Konkurrenz."
       }
+    },
+    {
+      "number": 1188,
+      "title": "Notes-Abgleich: Löschungen einmal am Zielgerät bestätigen, auch gesammelt",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1188",
+      "priority": "P1",
+      "status": "Neuer eigenständiger Folgeauftrag zu #144/#923; Codex-Kandidat privat vorbereitet, keine nachgewiesene main-Übernahme; native Zielgeräte-/Paketprüfung offen.",
+      "next": "Codex-Integration abgleichen; Einzel-/Sammelbestätigung ausschließlich am Ziel, unveränderte Kopien, Konflikt, Abbruch, SaveACK/Readback, Altgeräte und Handybestandsrichtung prüfen. Keine parallele Implementierung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7670687715",
+      "review_level": "Issue-Text, geschlossenen Vorgänger #144 und Codex-Fachbericht gelesen; 33 Einträge je Desktop-Oberfläche, 47 Python-Tests und 12 Statusfälle laut Codex, nicht unabhängig wiederholt.",
+      "ownership": "Codex-Kandidat privat; keine Konkurrenz.",
+      "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
+      "review_date": "2026-12-13",
+      "updated": "2026-12-13T10:37:51Z",
+      "comments": 1
     }
   ],
   "closed_followups": [
