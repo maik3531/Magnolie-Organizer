@@ -9,7 +9,10 @@ Speicherquittung. Externe Fotopfade werden nicht geöffnet.
 
 181 projizierte Importfälle, 118 Gerätefälle und 22 Kontaktvorschau-/
 Speicherfälle mit synthetischem Transport sind auf der Standardbasis
-grün. Native SQLite-Prüfung und installierte Abnahme bleiben getrennt.
+grün. Auf Intel und Apple Silicon bestanden jeweils 18 native Tests,
+darunter WAL-Lesen ohne Änderung der Originaldateien, Journal-/Link-
+Ablehnung und Prüfung des SQLite-Schemas. Der Mac-Host kompilierte auf
+beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
 
 ## macOS-Gesamtarchiv: nativer Auswahl- und Wiederherstellungspfad (#785)
 
