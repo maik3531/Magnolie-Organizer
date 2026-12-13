@@ -36567,27 +36567,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           zielWahl.addEventListener("change", () => { entscheidungsVersion++; plan.gewaehlt = true; plan.eindeutig = false; neuer.disabled = true; plan.zielId = zielWahl.value; plan.modus = ""; plan.geburtsname = false; plan.auswahl = { felder: {}, listen: {} }; wahl.value = ""; aktualisieren(); });
           wahl.addEventListener("change", () => {
             entscheidungsVersion++; plan.gewaehlt = true; plan.modus = wahl.value;
-            // Creating a separate person needs no inferred existing target.
-            // All target-dependent decisions still require unique identity.
-            if (rest.checked && hashesFertig && (plan.eindeutig || plan.modus === "new") && plan.modus) {
-              for (const anderer of plaene) if ((anderer.eindeutig || plan.modus === "new") && (!anderer.modus || providerIds.length && anderer.modus === "skip") && !anderer.gewaehlt &&
-                  (plan.modus !== "newer" || anderer.neuereEntscheidung)) {
-                anderer.modus = plan.modus; anderer.gewaehlt = true;
-                anderer.auswahl.felder = kopie(plan.auswahl.felder);
-                if (plan.modus === "merge") for (const feld of Object.keys(BAUM_KONTAKT_LISTEN)) {
-                  const regel = BAUM_KONTAKT_LISTEN[feld], ziel = anderer.kandidaten.find(k => k.id === anderer.zielId);
-                  const vorgaben = Object.values(plan.auswahl.listen[feld] || {});
-                  const vorgabe = vorgaben.length && vorgaben.every(wert => wert === vorgaben[0]) && ["keep", "add"].includes(vorgaben[0]) ? vorgaben[0] : null;
-                  if (vorgabe && ziel) regel.lesen(anderer.karte).forEach((eintrag, nr) => {
-                    if (!regel.lesen(ziel).some(wert => kanonischerEntwurf(wert) === kanonischerEntwurf(eintrag)))
-                      (anderer.auswahl.listen[feld] ||= {})[nr] = vorgabe;
-                  });
-                }
-              }
-              zeilen.querySelectorAll("[data-import-entscheidung]").forEach(feld => {
-                feld.value = plaene[Number(feld.dataset.importEntscheidung)].modus;
-              });
-            }
+            uebertrageRestentscheidung(plan);
             zeichnen();
           });
           zeile.open = !plan.modus;
@@ -36599,6 +36579,29 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         const zurueck = knopf(_("Previous page"), "", () => { seite--; zeichnen(); }); zurueck.disabled = seite === 0;
         const weiter = knopf(_("Next"), "", () => { seite++; zeichnen(); }); weiter.disabled = (seite + 1) * 25 >= plaene.length;
         navigation.append(zurueck, weiter); zeilen.append(navigation);
+      };
+      const uebertrageRestentscheidung = plan => {
+        // Creating a separate person needs no inferred existing target.
+        // All target-dependent decisions still require unique identity.
+        if (rest.checked && hashesFertig && (plan.eindeutig || plan.modus === "new") && plan.modus) {
+          for (const anderer of plaene) if ((anderer.eindeutig || plan.modus === "new") && (!anderer.modus || providerIds.length && anderer.modus === "skip") && !anderer.gewaehlt &&
+              (plan.modus !== "newer" || anderer.neuereEntscheidung)) {
+            anderer.modus = plan.modus; anderer.gewaehlt = true;
+            anderer.auswahl.felder = kopie(plan.auswahl.felder);
+            if (plan.modus === "merge") for (const feld of Object.keys(BAUM_KONTAKT_LISTEN)) {
+              const regel = BAUM_KONTAKT_LISTEN[feld], ziel = anderer.kandidaten.find(k => k.id === anderer.zielId);
+              const vorgaben = Object.values(plan.auswahl.listen[feld] || {});
+              const vorgabe = vorgaben.length && vorgaben.every(wert => wert === vorgaben[0]) && ["keep", "add"].includes(vorgaben[0]) ? vorgaben[0] : null;
+              if (vorgabe && ziel) regel.lesen(anderer.karte).forEach((eintrag, nr) => {
+                if (!regel.lesen(ziel).some(wert => kanonischerEntwurf(wert) === kanonischerEntwurf(eintrag)))
+                  (anderer.auswahl.listen[feld] ||= {})[nr] = vorgabe;
+              });
+            }
+          }
+          zeilen.querySelectorAll("[data-import-entscheidung]").forEach(feld => {
+            feld.value = plaene[Number(feld.dataset.importEntscheidung)].modus;
+          });
+        }
       };
       const anwenden = knopf(_("Apply"), "hauptknopf", async () => {
         if (!gueltig()) { schliessen(null); zettel(_("Conflict")); return; }
@@ -36618,8 +36621,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       rest.addEventListener("change", () => {
         if (!rest.checked || !hashesFertig) return;
         const index = plaene.findIndex(plan => plan.gewaehlt && (plan.eindeutig || plan.modus === "new") && plan.modus && plan.modus !== "skip");
-        const feld = zeilen.querySelector('[data-import-entscheidung="' + index + '"]');
-        if (feld) feld.dispatchEvent(new Event("change"));
+        if (index < 0) return;
+        entscheidungsVersion++;
+        uebertrageRestentscheidung(plaene[index]);
+        zeichnen();
       });
       knoepfe.append(anwenden, knopf(_("Cancel"), "", () => schliessen(null)));
       dialog.append(el("h2", null, _("Contacts")), el("p", null,
