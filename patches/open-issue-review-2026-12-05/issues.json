@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "17 GitHub-Releases und drei Tag-Commits 13.12.2026 erneut gelesen; F-Droid 1.0.21 erneut direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen. #1186 betrifft künftige gemeinsame Veröffentlichung.",
+    "verification_note": "17 veröffentlichte GitHub-Releases und drei Tag-Commits 13.12.2026 erneut gelesen; F-Droid 1.0.21 erneut direkt gelesen; Store-/F-Droid-Commitbindung bleibt offen.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -37,13 +37,14 @@
     "ahead_by": 0,
     "changed_paths_scope": "main unverändert",
     "metadata_changed": [
+      1188,
+      1186,
       810,
-      454,
-      276
+      454
     ],
     "added": [],
     "removed": [],
-    "note": "2 REST-Seiten, 124 Fachissues/12 PRs. #454 SAF-/Kaltstart-Testkandidat, korrigierter CI-Lauf noch nicht vollständig ausgewertet; #276/#810 Codex-Fachberichte gelesen. Keine vollständige fachliche Einzelprüfung."
+    "note": "2 REST-Seiten; 124 offene Fachissues, 12 PRs; Metadatenabgleich, keine vollständige Einzelprüfung. #454 externer Buildabbruch, einmaliger unveränderter Wiederholungsversuch; #1188/#1186/#810 aktuelle Codex-Fachberichte gelesen."
   },
   "issues": [
     {
@@ -929,23 +930,23 @@
       "number": 454,
       "title": "Mac/Tablet: persistierte Sync-Epoche und Löschquarantäne bei Wiederherstellung ergänzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/454",
-      "updated": "2026-12-13T14:57:46Z",
-      "comments": 14,
+      "updated": "2026-12-13T15:53:57Z",
+      "comments": 15,
       "priority": "P1",
-      "status": "Quellintegration vorhanden; fünf Services-Faultfälle 5/5 bereits belegt. SAF-Abbruch/Kaltprozess-Testlücke: Kandidat a92c1dec auf Reviewzweig; erster Source-Proof-Test 23/24, Soll-Liste korrigiert, neuer Lauf gestartet. Kein neuer nativer Erfolg.",
-      "next": "Originaljob 151113419044 auf a92c1dec prüfen: 24 Source-Proof-Tests, zwei Owner-Vertragstests, Debugbau und fünf Stufen basics/saf/saf-restart/fault/fault-restart. Genaue Fehlerstufe auswerten, keine Schutz- oder Ressourcengrenzen lockern. Mac/Produktionspaket separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7674537059",
+      "status": "Quellintegration vorhanden, fünf Services-Faultfälle 5/5 bereits belegt; SAF-/Kaltstart-Testkandidat a92c1dec: Vorprüfungen erfolgreich, nativer Lauf durch Maven Central HTTP 429 vor JVM-/APK-Bau blockiert. Ein unveränderter zweiter Versuch gestartet; keine neue native Abnahme.",
+      "next": "Versuch 2, Job 151132329416, Originalprotokolle für basics/saf/saf-restart/fault/fault-restart auswerten. Bei erneutem 429 keine Retry-Schleife; unabhängig freie P1-Aufgabe bearbeiten. Mac/Produktionspaket getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7675411681",
       "history": {
         "category": "native_acceptance_only",
         "patch": "c3fe0d99/535d2ee5 und Tablet 1196f3d2/38ce0e85 sind historische Implementierungsstände, deren Funktion im aktuellen Code steckt. Die ältere Formulierung einer fehlenden Vault-Integration ist überholt.",
         "remaining": "Vollständiger SAF-Restore mit Abbruch/Prozessneustart, Mac-Dateidialog-/Crashgrenzen und veröffentlichte Paketbindung. Die fünf nativen Tablet-OS-Faultfälle sind auf aktueller Debugbasis nachgewiesen."
       },
-      "review_level": "11 eindeutige Textsubstitutionen mit Rückrekonstruktion über zwei Commits; sechs Test-/Prüfpfade, kein Produktpatch. Erste CI vor APK-Bau abgebrochen, neuer Lauf: korrigierter Job 151113419044: in_progress/offen, Quellbindungs-/Hostvorprüfung completed/success; Guard windows-update completed/success, storage completed/success.",
-      "ownership": "Eigene Teilreservierung 7674491521 aktiv bis Auswertung; #973/#810/#1186 nicht berührt.",
+      "review_level": "Originaljob 151113419044 auf a92c1dec: 24/24 Source-Proof, 2/2 zusätzliche Owner-Verträge, 77/77 Lifecycle und 18/18 weitere Owner-Tests erfolgreich; Gradle-Konfiguration HTTP 429, kein JVM-/APK-/Emulatorergebnis. Guard des Kandidaten bereits grün. Versuch 2 beim Rücklesen in_progress.",
+      "ownership": "Eigene Teilreservierung 7674491521 bis Auswertung aktiv; #973/#810/#1186 nicht berührt.",
       "review_date": "2026-12-13",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7674537059"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7675411681"
     },
     {
       "number": 458,
@@ -1526,8 +1527,8 @@
       "number": 810,
       "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
-      "updated": "2026-12-13T14:43:04Z",
-      "comments": 181,
+      "updated": "2026-12-13T15:37:04Z",
+      "comments": 182,
       "priority": "P2",
       "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.; Codex meldet zusätzliche gemeinsame Mac-Buildnummernprüfung und Windows-Vorabvergleich mit Mac 2034.1 (12 Versionsfälle, 6 synthetische PowerShell-Aufrufe, 23 Tablet-Bauvorprüfungen), ohne Release-/Signier-/Paketnachweis.; 11 Hostfälle Mac-Upgrade-Vorbereitung und 85 Hosttests Port-Vorprüfung laut Codex, keine native Ausführung oder Produktionskandidaten.; 109 Hostfälle Tablet-Signierbeleg/Dateikollision und 30 Hostfälle Port-Tagbindung laut Codex, keine echte Signierung oder Veröffentlichung.",
       "next": "Exakte veröffentlichte APK 10c4ce5d… mit enthaltenen Web-/DEX-Quellen und privater Paketbasis abgleichen, IME/SaveACK/Kalt-Reopen gezielt abnehmen; Diagnosepatch/Privatwerkzeug auf Abdeckung prüfen. Mac Developer-ID/Notarisierung separat.",
@@ -1539,7 +1540,12 @@
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "Eigener lesender Umfang beendet; keine Übernahme/Installation; private native Nachweise getrennt.",
-      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7674313310"
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7674313310",
+      "latest_read": {
+        "date": "2026-12-13",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7675150882",
+        "note": "Codex: 22 Hosttests zur architekturgebundenen Mac-Rohbelegprüfung; keine native Abnahme, keine unabhängige Wiederholung."
+      }
     },
     {
       "number": 849,
@@ -2494,8 +2500,8 @@
       "number": 1186,
       "title": "macOS und Android-Tablet als reguläre Organizer-Ausgaben führen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1186",
-      "updated": "2026-12-13T09:00:20Z",
-      "comments": 3,
+      "updated": "2026-12-13T15:40:15Z",
+      "comments": 4,
       "priority": "P1",
       "status": "Nutzerentscheidung reguläre Mac-/Tablet-Ausgaben mit gemeinsamer sichtbarer Organizer-Version und gemeinsamem Tag. Codex-Kandidat privat vorbereitet; Integration und Release-/Paketnachweise offen. Veröffentlichte Ports weiterhin 1.0.1 Beta.",
       "next": "Codex-Quellintegration der Ordner-/Build-/Versionsbindung abgleichen; Paket- und UI-Versionen pro Plattform sowie bestehende IDs/Upgradezähler erhalten; reguläre signierte native Abnahme #810.",
@@ -2506,8 +2512,8 @@
       "review_date": "2026-12-13",
       "latest_read": {
         "date": "2026-12-13",
-        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1186#issuecomment-7669380606",
-        "note": "Codex meldet privat vorbereiteten gemeinsamen Versionsgate, kein neuer Tag und kein Windows-Lauf; keine Konkurrenz."
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1186#issuecomment-7675199374",
+        "note": "Codex: Versionsgate > 2.0.34 auf privaten Produktionspfaden, 94 Hosttests und 5 synthetische PowerShell-Fälle; keine neue Versionsnummer/Veröffentlichung, keine unabhängige Wiederholung."
       }
     },
     {
@@ -2522,12 +2528,12 @@
       "ownership": "Codex-Kandidat privat; keine Konkurrenz.",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_date": "2026-12-13",
-      "updated": "2026-12-13T11:06:21Z",
-      "comments": 2,
+      "updated": "2026-12-13T15:35:05Z",
+      "comments": 9,
       "latest_read": {
         "date": "2026-12-13",
-        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7670922721",
-        "note": "Codex berichtet Notes JVM/Robolectric 5/5, Linux 38/38, Windows-Core Telefonverträge 1/1; native Geräte/Pakete offen. Kein eigener Wiederholungslauf."
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7675120715",
+        "note": "Codex: 15 Hostfälle je Desktop für Schlüsselwechsel und 32 JVM-/Robolectric-Tests für erneute Bearbeitung während bestätigter Konfliktlöschung; keine eigene Wiederholung oder Paketabnahme."
       }
     }
   ],
