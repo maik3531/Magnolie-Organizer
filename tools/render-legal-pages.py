@@ -323,7 +323,10 @@ def release_handbook_labels(downloads, version, languages):
         for name, state in status.items()
     ):
         raise ValueError("Invalid handbook package verification")
-    return labels, status if checked["release"] == version else {}
+    store = checked.get("store_product")
+    if "store_product" in checked and (not isinstance(store, str) or not re.fullmatch(r"[A-Z0-9]{12}", store)):
+        raise ValueError("Invalid verified Windows Store product ID")
+    return labels, checked if checked["release"] == version else {}
 
 
 def direct_package_buttons(assets_url, version, handbook_status, labels):
@@ -391,6 +394,13 @@ def primary_handbook_links(text, version, handbook_status, labels, standalone_ca
         if count != 1:
             raise ValueError(f"Missing or repeated primary package marker for {platform}")
     return text
+
+
+def store_download_button(product, checked_handbooks, labels):
+    if not product:
+        return ""
+    badge = labels["included"] if checked_handbooks.get("store_product") == product else ""
+    return package_button(f"https://apps.microsoft.com/detail/{product}", "Microsoft Store", badge)
 
 
 def primary_store_link(text, store_button):
@@ -463,14 +473,11 @@ def outputs():
     if linux_deb and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", linux_deb):
         raise ValueError("Invalid version for the Linux DEB hotfix")
     port_assets = release_port_assets(downloads)
-    handbook_labels, handbook_status = release_handbook_labels(downloads, organizer_version, translations)
-    store_button = ""
-    if "windows_store_product" in downloads:
-        product = downloads["windows_store_product"]
-        if not isinstance(product, str) or not re.fullmatch(r"[A-Z0-9]{12}", product):
-            raise ValueError("Invalid Windows Store product ID")
-        store_button = (f'<a class="btn" href="https://apps.microsoft.com/detail/{product}">'
-                        '<bdi>Microsoft Store</bdi></a>')
+    handbook_labels, checked_handbooks = release_handbook_labels(downloads, organizer_version, translations)
+    handbook_status = checked_handbooks.get("assets", {})
+    product = downloads.get("windows_store_product")
+    if product is not None and (not isinstance(product, str) or not re.fullmatch(r"[A-Z0-9]{12}", product)):
+        raise ValueError("Invalid Windows Store product ID")
     result = {}
     for code in translations:
         for kind in ("imprint", "privacy"):
@@ -483,7 +490,7 @@ def outputs():
     root_text = primary_linux_deb_link(root_text, linux_deb, organizer_version, handbook_status, handbook_labels["de"])
     root_text = primary_handbook_links(root_text, organizer_version, handbook_status, handbook_labels["de"],
                                        "Handbuch-DEB herunterladen")
-    root_text = primary_store_link(root_text, store_button)
+    root_text = primary_store_link(root_text, store_download_button(product, checked_handbooks, handbook_labels["de"]))
     root_text = homepage(config, translations, 'de', 'index.html', root_text)
     if 'data-browser-language' not in root_text:
         root_text = root_text.replace('<head>', '<head>\n<script src="assets/language.js" data-browser-language></script>', 1)
@@ -496,7 +503,7 @@ def outputs():
     english = primary_linux_deb_link(english, linux_deb, organizer_version, handbook_status, handbook_labels["en"])
     english = primary_handbook_links(english, organizer_version, handbook_status, handbook_labels["en"],
                                     "Download the handbook DEB")
-    english = primary_store_link(english, store_button)
+    english = primary_store_link(english, store_download_button(product, checked_handbooks, handbook_labels["en"]))
     result['en/index.html'] = homepage(config, translations, 'en', 'en/index.html', english)
 
     sorbian = json.loads((DATA / 'hsb-home.json').read_text(encoding='utf-8'))
@@ -523,6 +530,7 @@ def outputs():
                 raise ValueError('Unresolved Sorbian homepage text')
         else:
             text = (ROOT / path).read_text(encoding='utf-8')
+        store_button = store_download_button(product, checked_handbooks, handbook_labels[code])
         text = release_downloads(text, download_locales[code], translations[code]["labels"],
                                   organizer_version, notes_version, notes_url, port_assets, linux_deb, store_button,
                                   handbook_status, handbook_labels[code])

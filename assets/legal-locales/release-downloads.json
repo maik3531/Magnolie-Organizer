@@ -11,6 +11,7 @@
   },
   "handbook_assets": {
     "release": "2.0.34",
+    "store_product": "9PGN3T53HJD3",
     "assets": {
       "Magnolie-Organizer-2.0.34-x86_64.AppImage": "included",
       "Magnolie-Organizer-Windows-2.0.34-Setup-x64.exe": "optional",

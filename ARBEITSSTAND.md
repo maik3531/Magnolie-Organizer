@@ -3,12 +3,13 @@
 ## Handbuchhinweise direkt am Download (#1194)
 
 Alle 20 Website-Sprachen kennzeichnen das enthaltene Handbuch beim AppImage,
-beim portablen Windows-ZIP und bei beiden Mac-DMGs. Beim Windows-Setup steht
-der Hinweis auf die optionale Installation; das Handbuch-DEB ist ein
-eigenständiger Linux-Download. Die vorhandenen Links sind erhalten.
-Paketlisten, alle 21 Startseiten und sichtbare Stichproben bei schmaler und
-breiter Ansicht sind geprüft. Für den Store fehlt noch der Nachweis am
-ausgelieferten Microsoft-signierten Paket (#901).
+beim portablen Windows-ZIP, im Microsoft Store und bei beiden Mac-DMGs.
+Beim Windows-Setup steht der Hinweis auf die optionale Installation; das
+Handbuch-DEB ist ein eigenständiger Linux-Download. Die vorhandenen Links
+sind erhalten. In der installierten Store-signierten Ausgabe 2.0.34.0
+stimmen alle 69 Handbuchdateien samt 20 Sprachkatalogen bytegenau mit der
+zertifizierten Einreichung überein. Paketinhalt und sichtbare Website-Hinweise
+sind geprüft; der native Handbuchstart wird separat verfolgt (#901).
 
 ## Linux-Handbuchkataloge folgen der gemeinsamen Version (#1193)
 

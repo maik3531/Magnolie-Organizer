@@ -74,6 +74,8 @@ bei den macOS-Downloads belassen.
 In `handbook_assets` die Releaseversion und die exakten Dateinamen der Pakete
 eintragen, deren Inhalt für diese Veröffentlichung geprüft wurde. `included`
 kennzeichnet ein enthaltenes Handbuch, `optional` eine auswählbare Installation.
+`store_product` nur eintragen, wenn das veröffentlichte Store-Paket für diese
+Releaseversion als Store-signierte Installation mit Handbuch geprüft wurde.
 Der Generator übernimmt keine Kennzeichnungen von einer älteren Releaseversion.
 Das eigenständige Linux-Handbuch-DEB wird separat gekennzeichnet.
 Die Startseiten zeigen echte Programmaufnahmen der Linux-Ausgabe mit
