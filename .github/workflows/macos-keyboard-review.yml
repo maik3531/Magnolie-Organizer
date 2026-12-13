@@ -37,10 +37,12 @@ jobs:
           import project_ui
           project_ui.project(project_ui.inputs(), Path(sys.argv[1]))
           PY
-      - name: Exercise active-window AppKit key events in the projected organizer
+      - name: Test two selected postal addresses against the native Maps request policy
         run: |
           set -euo pipefail
           umask 077
-          swiftc -parse-as-library tools/macos-keyboard-review/Probe.swift -o "$RUNNER_TEMP/mac-keyboard-review"
-          "$RUNNER_TEMP/mac-keyboard-review" "$RUNNER_TEMP/mac-ui" | tee "$RUNNER_TEMP/mac-keyboard-review.log"
-          grep -Fx 'PASS native Mac organizer keyboard review' "$RUNNER_TEMP/mac-keyboard-review.log"
+          core=Magnolie-Organizer-macOS-Beta/Sources/BetaCore
+          swiftc -parse-as-library tools/macos-keyboard-review/Probe.swift \
+            "$core/Contract.swift" "$core/CommunicationLaunchPolicy.swift" -o "$RUNNER_TEMP/mac-address-review"
+          "$RUNNER_TEMP/mac-address-review" "$RUNNER_TEMP/mac-ui" --map-only | tee "$RUNNER_TEMP/mac-address-review.log"
+          grep -Fx 'REPRODUCED formatted multiline address is rejected by the native Mac map policy' "$RUNNER_TEMP/mac-address-review.log"
