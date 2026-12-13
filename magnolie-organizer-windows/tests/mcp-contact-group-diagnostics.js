@@ -17,6 +17,7 @@ async function run(web, mode) {
       contacts_fingerprint: fingerprint, capabilities: { items: { device_status: { available: true, versions: mode === "old" ? [5, 17] : [5, 17, 18] } } } };
     b.w.App.telefonStand({ enabled: true, peers: [peer], kdeconnect: {} });
     const requests = [];
+    let explicitlyChangedBook = null;
     const post = b.w.webkit.messageHandlers.regression.postMessage;
     b.w.webkit.messageHandlers.regression.postMessage = text => {
       post(text); const request = JSON.parse(text);
@@ -36,6 +37,17 @@ async function run(web, mode) {
         if (mode === "wrong-uid") result.uid = "other-native-uid";
         if (mode === "fake-success") result.state = "available";
         b.w.App.kontaktGruppenErgebnis(result);
+        if (mode.startsWith("late-")) queueMicrotask(() => {
+          assert.equal(JSON.stringify(b.t.daten()), before, "Diagnostic changed the book before the fixture change");
+          const book = b.t.daten(), contact = book.kontakte.find(value => value.id === "local");
+          if (mode === "late-source-changed") b.w.App.telefonStand({ enabled: true, peers: [{ ...peer, contacts_fingerprint: "b".repeat(64) }], kdeconnect: {} });
+          if (mode === "late-epoch") book.syncEpoch = book.syncEpoch + "-fixture";
+          if (mode === "late-developer") book.einstellungen.allgemein.entwicklermodus = false;
+          if (mode === "late-binding") contact.telefonGruppenStand.uid = "changed-native-uid";
+          if (mode === "late-contact") book.kontakte = book.kontakte.filter(value => value !== contact);
+          if (mode === "late-edit") contact.vorname = "Edited fixture";
+          explicitlyChangedBook = JSON.stringify(book);
+        });
       });
     };
     let sequence = 0;
@@ -49,7 +61,7 @@ async function run(web, mode) {
     await rpc("notifications/initialized", {});
     const before = JSON.stringify(b.t.daten()), saves = b.saves().length;
     const response = (await rpc("tools/call", { name: "notes_contact_groups_diagnostics_read", arguments: { id: "local" } })).result;
-    if (mode === "valid") {
+    if (mode === "valid" || mode === "late-edit") {
       assert.equal(response.isError, false, JSON.stringify(response));
       assert.equal(response.structuredContent.diagnostics.stage, "groups");
       assert.equal(response.structuredContent.diagnostics.raw_count, 1);
@@ -57,17 +69,19 @@ async function run(web, mode) {
       assert.ok(!JSON.stringify(response).includes(stand.uid));
     } else {
       assert.equal(response.isError, true, mode);
-      assert.equal(response.structuredContent.code, mode === "source-changed" ? "source_changed" : "diagnostics_unavailable");
+      assert.equal(response.structuredContent.code, mode === "source-changed" || mode.startsWith("late-") ? "source_changed" : "diagnostics_unavailable");
+      assert.ok(!("diagnostics" in response.structuredContent), "Rejected diagnostic returned old source data");
     }
     assert.equal(requests.length, ["disabled", "old"].includes(mode) ? 0 : 1);
-    assert.equal(JSON.stringify(b.t.daten()), before, "Reading diagnostics changed contact content or pending intent");
+    assert.equal(JSON.stringify(b.t.daten()), explicitlyChangedBook ?? before, "Reading diagnostics changed contact content or pending intent");
     assert.equal(b.saves().length, saves, "Reading diagnostics created a book save");
     await tick();
   } finally { b.close(); }
 }
 (async () => {
   for (const web of harness.exports.roots) {
-    for (const mode of ["valid", "disabled", "old", "source-changed", "bad-count", "wrong-uid", "fake-success"]) await run(web, mode);
+    for (const mode of ["valid", "disabled", "old", "source-changed", "bad-count", "wrong-uid", "fake-success",
+      "late-source-changed", "late-epoch", "late-developer", "late-binding", "late-contact", "late-edit"]) await run(web, mode);
     console.log("MCP CONTACT GROUP DIAGNOSTICS PASS: " + web);
   }
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

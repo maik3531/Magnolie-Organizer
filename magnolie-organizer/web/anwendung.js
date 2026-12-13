@@ -39660,6 +39660,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     ];
   }
   const mcpNotesQuellen = new WeakMap();
+  const mcpKontaktGruppenDiagnoseQuellen = new WeakMap();
   function mcpTerminWerte(args, base, creating = false) {
     const normalized = normalisiereTermine([base], false)[0];
     if (!normalized) throw new MagnolieMcp.ToolError("invalid_date", "Appointment start date is invalid");
@@ -44911,7 +44912,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (!peer || DATEN.einstellungen.allgemein.entwicklermodus !== true)
       throw new MagnolieMcp.ToolError("diagnostics_unavailable", "Enable developer mode and connect your confirmed own Notes phone over Wi-Fi");
     const device = peer.device_id, fingerprint = peer.fingerprint, requestId = crypto.randomUUID();
-    mcpNotesQuellen.set(signal, { device, fingerprint });
+    const book = DATEN, epoch = DATEN.syncEpoch;
+    mcpNotesQuellen.set(signal, { device, fingerprint, book, epoch });
     return new Promise((resolve, reject) => {
       let timer;
       const finish = (value, error) => {
@@ -44922,7 +44924,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const abort = () => finish(null, new MagnolieMcp.ToolError("cancelled", "Notes diagnostics cancelled"));
       mcpNativeAnfragen.set(requestId, { callback: "telefonEntwicklerDiagnose", receive: value => {
         const current = entwicklerDiagnoseQuelle();
-        if (gesperrt || DATEN.einstellungen.allgemein.entwicklermodus !== true || !current ||
+        if (DATEN !== book || DATEN.syncEpoch !== epoch || gesperrt ||
+            DATEN.einstellungen.allgemein.entwicklermodus !== true || !current ||
             current.device_id !== device || current.fingerprint !== fingerprint || value.kennung !== device)
           return finish(null, new MagnolieMcp.ToolError("source_changed", "Notes diagnostic source changed"));
         if (value.ok !== true || !value.diagnose) return finish(null,
@@ -44953,6 +44956,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       peer()?.own_device && peer()?.remote_own_device && peer()?.state === "online_wifi" &&
       peer()?.contacts_fingerprint === source?.fingerprint && peer()?.capabilities?.items?.device_status?.versions?.includes(18);
     if (!source || !valid()) throw new MagnolieMcp.ToolError("diagnostics_unavailable", "A current bound own Notes phone with contact-group diagnostics is required");
+    mcpKontaktGruppenDiagnoseQuellen.set(signal, valid);
     const result = await mcpNativeAufruf("telefon_kontaktgruppen", { device_id: source.deviceId, fingerprint: source.fingerprint,
       uid: source.uid, action: "diagnostics" }, "kontaktGruppenErgebnis", signal);
     if (!valid()) throw new MagnolieMcp.ToolError("source_changed", "Contact diagnostic source changed");
@@ -45560,11 +45564,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         authorize: async (name, _args, signal) => {
           if (name !== "organizer_status" && (!initialisiert || !antwortErhalten || gesperrt))
             throw new MagnolieMcp.ToolError("locked_or_not_ready", "Open and unlock the Organizer first");
+          if (name === "notes_contact_groups_diagnostics_read" && mcpKontaktGruppenDiagnoseQuellen.has(signal) &&
+              !mcpKontaktGruppenDiagnoseQuellen.get(signal)())
+            throw new MagnolieMcp.ToolError("source_changed", "Contact diagnostic source changed");
           if (name === "notes_diagnostics_read" && DATEN.einstellungen.allgemein.entwicklermodus !== true)
             throw new MagnolieMcp.ToolError("developer_mode_disabled", "Enable Organizer developer mode first");
           if (name === "notes_diagnostics_read" && mcpNotesQuellen.has(signal)) {
             const expected = mcpNotesQuellen.get(signal), current = entwicklerDiagnoseQuelle();
-            if (!current || current.device_id !== expected.device || current.fingerprint !== expected.fingerprint)
+            if (DATEN !== expected.book || DATEN.syncEpoch !== expected.epoch ||
+                !current || current.device_id !== expected.device || current.fingerprint !== expected.fingerprint)
               throw new MagnolieMcp.ToolError("source_changed", "Notes diagnostic source changed");
           }
         } });
