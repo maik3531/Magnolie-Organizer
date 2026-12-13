@@ -9,6 +9,8 @@
 
 [Prüfbericht](open-issue-review-2026-12-05/192-rebase-1168-917-20261213.md) · [Inventar](open-issue-review-2026-12-05/issues.json).
 
+Nachtrag desselben Laufs: #1169 wurde während des Abgleichs integriert, neuer main `3111d7fdab3d328f414d775490b78561e890ec0e` (+24 seit Vorlauf). Letzte zwei Commits ändern ausschließlich Tablet-CSS und ARBEITSSTAND.md, somit bleiben die zuvor vollständig gelesenen Desktopdateien unverändert. #1163: 48 CSS-Pixel, 229 Webprüfungen und GTK-Hit-Tests laut [Fachbericht](https://github.com/maik3531/Magnolie-Organizer/issues/1163#issuecomment-7663199736); native 160-/220-dpi-Prüfung offen. Jetzt 11 offene PRs; kein eigener Merge. Die 3/3 KDE-Textanwendungen wurden auf dem vorherigen Pin 8fb48a0d ausgeführt, nicht erneut auf unveränderten Dateien.
+
 ## 13.12.2026 – #192 KDE-Pairing-Terminalstatus: neuer isolierter Teilpatch
 
 - Main `adfa7dfe100453e9a63b747bf0b3e206edddf60e` (+2 Commits, nur ARBEITSSTAND.md / #1157). 17 GitHub-Releases und drei Tag-Commits frisch gelesen: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (Linux, Windows, KDE, Handbuch; Mac/Tablet 1.0.1 Beta als Assets); Notes direkt 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; F-Droid 1.0.21 live; Store bereits veröffentlicht, 2.0.34.0 laut Projektbericht, exakte Paketbindung offen.

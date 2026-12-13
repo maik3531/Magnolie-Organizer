@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
+  "main": "3111d7fdab3d328f414d775490b78561e890ec0e",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -34,8 +34,8 @@
   "open_count": 120,
   "comparison": {
     "previous_main": "adfa7dfe100453e9a63b747bf0b3e206edddf60e",
-    "ahead_by": 22,
-    "changed_paths_scope": "10 Dateien: Tablet-Projektion/Activity, Linux-Web und Tests, Arbeitsstand und Adaptertest",
+    "ahead_by": 24,
+    "changed_paths_scope": "10 Dateien wie voriger Vergleich; danach nur ARBEITSSTAND.md und Tablet-CSS (#1169)",
     "metadata_changed": [
       121,
       192,
@@ -58,7 +58,7 @@
       1144,
       1158
     ],
-    "note": "REST-Listen 119 Fachissues/12 PRs, zusätzlich einzeln als offen bestätigtes #1165 fehlt in beiden Listen (120 bekannte offene Fachissues); Vollständigkeit des serverseitigen Listings nicht belegt. Keine vollständige fachliche Einzelprüfung."
+    "note": "Zunächst REST 119 Fachissues/12 PRs, später 11 PRs nach #1169-Merge; zusätzlich einzeln als offen bestätigtes #1165 fehlt in den Listen (120 bekannte offene Fachissues); Vollständigkeit des serverseitigen Listings nicht belegt. Keine vollständige fachliche Einzelprüfung."
   },
   "issues": [
     {
@@ -2343,14 +2343,14 @@
       "updated": "2026-12-13T00:55:55Z",
       "comments": 1,
       "priority": "P2",
-      "status": "Rest aus #1143; direkter Werkzeugstreifen 44 CSS-Pixel statt geforderter 48 dp; PR #1169 vorhanden.",
-      "next": "PR #1169 und native Tap-Flächen bei 160/220 dpi; Scroll und Platzgewinn erhalten.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1169",
-      "ownership": "Verknüpfter Codex-PR, keine Konkurrenz.",
+      "status": "#1169 in main 3111d7fd: 48 CSS-Pixel an direkter Werkzeugleiste; 229 Tablet-Webtests und Hit-Tests laut Codex grün; native Messung bleibt offen.",
+      "next": "Native Tap-Flächen und Wischgesten bei 160/220 dpi auf genau diesem Kandidaten prüfen; keine Wiederholung der Hosttests.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1163#issuecomment-7663199736",
+      "ownership": "Codex-Folgeabnahme nicht doppeln.",
       "review_date": "2026-12-13",
-      "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
+      "review_main": "3111d7fdab3d328f414d775490b78561e890ec0e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "review_level": "Issue-Text/Fachberichte gelesen; keine unabhängige Laufzeit- oder Paketabnahme"
+      "review_level": "Merge und Delta bestätigt; Tests laut Codex, keine eigene native Ausführung"
     },
     {
       "number": 1164,
