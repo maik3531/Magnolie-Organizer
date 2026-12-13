@@ -53,6 +53,7 @@ jobs:
           print("PASS macOS Foundation configuration and CryptoKit Contributor digest")
           SWIFT
           xcrun swiftc "$work/main.swift" "$work/ContractLite.swift" \
-            Sources/BetaCore/FileImportProtocol.swift Sources/BetaCore/ContributorBranding.swift \
+            Sources/BetaCore/OpaqueUTF8Identity.swift Sources/BetaCore/FileImportProtocol.swift \
+            Sources/BetaCore/ContributorBranding.swift \
             -o "$work/probe"
           "$work/probe"
