@@ -41307,7 +41307,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         !["uebersprungen", "wiederholend"].every(key => Number.isSafeInteger(value[key]) && value[key] >= 0)) throw new MagnolieMcp.ToolError("invalid_result", "Native local import snapshot or selected collections were incomplete");
     return value;
   }
-  function mcpKdeVerbindungStatus(value, offset = 0, limit = 100) {
+  function mcpKdeVerbindungStatus(value, offset = 0, limit = 100, inspect = null) {
     if (value.ok !== true) throw new MagnolieMcp.ToolError(["profile_locked", "native_busy", "native_unavailable", "unsupported_feature", "conflict", "verification_failed", "cancelled"].includes(value.code) ? value.code : "native_operation_failed", "Native KDE integration state was unavailable; inspect the selected integration before retrying");
     const state = value.status, object = item => item && typeof item === "object" && !Array.isArray(item);
     const text = (item, min = 0, max = 256) => typeof item === "string" && item.length >= min && item.length <= max;
@@ -41329,6 +41329,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (!object(item) || !text(item.id, 1) || !text(item.name) || typeof item.fingerprint !== "string" || !fingerprint(item.fingerprint) || !text(item.attempt_id, 1) || !text(item.code, 1) || !Number.isSafeInteger(item.expires_ms) || item.expires_ms < 0 || typeof item.local_confirmed !== "boolean" || typeof item.remote_confirmed !== "boolean") invalid();
       return Object.fromEntries(["id", "name", "fingerprint", "attempt_id", "code", "expires_ms", "local_confirmed", "remote_confirmed"].map(key => [key, item[key]]));
     });
+    // Pairing decisions inspect the complete validated snapshot, not the public page.
+    if (inspect) inspect(peers, pending);
     return { ...Object.fromEntries(["revision", "integration", "running", "owned_listener", "listening", "listen_port", "local_id", "local_fingerprint", "error_present"].map(key => [key, state[key]])),
       capabilities: Object.fromEntries(["refresh", "pairing", "remove", "receive_preferences"].map(key => [key, state.capabilities[key]])),
       peer_total: peers.length, peers: peers.slice(offset, offset + limit), candidate_total: candidates.length, candidates: candidates.slice(offset, offset + limit), pending_total: pending.length, pending: pending.slice(offset, offset + limit), offset,
@@ -41387,10 +41389,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           mcpKdePaarungsLauf(owner, args.operation_id);
           // A concurrent poll may already have recorded the terminal observation.
           if (job.phase !== "pending") return mcpKdePaarungsLaufWert(job);
-          const state = mcpKdeVerbindungStatus(value); job.state = state;
-          const pending = state.pending.find(item => item.id === job.target && item.attempt_id === job.attempt && item.fingerprint === job.fingerprint);
+          let pending, paired;
+          const state = mcpKdeVerbindungStatus(value, 0, 100, (peers, attempts) => {
+            pending = attempts.find(item => item.id === job.target && item.attempt_id === job.attempt && item.fingerprint === job.fingerprint);
+            paired = peers.some(peer => peer.id === job.target && peer.paired && peer.fingerprint === job.fingerprint);
+          });
+          job.state = state;
           if (!pending) {
-            if (state.peers.some(peer => peer.id === job.target && peer.paired && peer.fingerprint === job.fingerprint)) job.phase = "paired";
+            if (paired) job.phase = "paired";
             else { job.phase = "failed"; job.error = "pairing_no_longer_pending"; }
           }
         }

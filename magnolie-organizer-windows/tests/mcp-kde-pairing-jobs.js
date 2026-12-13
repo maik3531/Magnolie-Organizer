@@ -7,7 +7,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed out"); process.exit(1); }, 15000);
 (async () => {
   for (const web of harness.exports.roots) {
-    for (const mode of ["close", "timeout", "unsupported", "false_persistence", "race_paired_failed", "race_paired_pending", "race_failed_paired", "race_wrong_pin", "race_paired_invalid", "race_pending_paired"]) {
+    for (const mode of ["close", "timeout", "unsupported", "false_persistence", "race_paired_failed", "race_paired_pending", "race_failed_paired", "race_wrong_pin", "race_paired_invalid", "race_pending_paired", "page_exact_100", "page_exact_101", "page_wrong_pin", "page_unpaired", "page_wrong_id", "page_pending", "page_missing"]) {
       const b = await harness.exports.boot(web, {});
       try {
         if (b.saves().length) b.ack(); await tick();
@@ -67,6 +67,28 @@ const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed ou
             const final = ok(await call("organizer_kde_pairing_status", args));
             assert.equal(JSON.stringify(final), JSON.stringify(first)); assert.equal(reads.length, 2);
           }
+        } else if (mode.startsWith("page_")) {
+          const reply = (message, snapshot) => b.w.App.kdeMcpErgebnis({ requestId: message.requestId, ok: true, status: snapshot, action: message.request.action, localVerified: true, persisted: false, pairedVerified: false, deliveryConfirmed: false });
+          reply(held, state); await tick();
+          const target = { id: "owned-candidate", name: "Owned candidate", fingerprint: hash, paired: true, reachable: false, type: "phone" };
+          // Native direct backends sort the full known peer list by ID.
+          const prefix = Array.from({ length: mode === "page_exact_100" ? 99 : 100 }, (_, i) => ({ ...target, id: "a" + String(i).padStart(3, "0"), fingerprint: "c".repeat(64) }));
+          const tail = ({
+            page_wrong_pin: { ...target, fingerprint: "b".repeat(64) },
+            page_unpaired: { ...target, paired: false },
+            page_wrong_id: { ...target, id: "z-other" },
+            page_missing: null
+          })[mode];
+          const peers = prefix.concat(mode === "page_missing" ? [] : [tail || target]);
+          const poll = call("organizer_kde_pairing_status", { operation_id: job.operation_id });
+          await tick(); assert.equal(reads.length, 1);
+          reply(reads[0], { ...state, peers, pending: mode === "page_pending" ? state.pending : [] });
+          const observed = ok(await poll), phase = ["page_exact_100", "page_exact_101"].includes(mode) ? "paired" : mode === "page_pending" ? "pending" : "failed";
+          assert.equal(observed.phase, phase);
+          assert.equal(observed.paired_verified, phase === "paired");
+          assert.equal(observed.state.peer_total, peers.length);
+          assert.equal(observed.state.peers.length, Math.min(100, peers.length));
+          assert.equal(observed.state.next_offset, peers.length > 100 ? 100 : undefined);
         } else if (mode === "close") {
           const toast = b.w.document.querySelector("#zettel").textContent;
           b.w.App.mcpClose(owner); await tick();
