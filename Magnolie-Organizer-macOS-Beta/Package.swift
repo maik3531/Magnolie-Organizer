@@ -12,7 +12,7 @@ let package = Package(
         .executableTarget(name: "TimezoneReferenceWorker", dependencies: ["BetaCore"]),
         .executableTarget(name: "PrintNativeProbe", dependencies: ["BetaCore"]),
         .executableTarget(name: "DomainsNativeProbe", dependencies: ["BetaCore"]),
-        .executableTarget(name: "MapsSystemReview", dependencies: ["BetaCore"]),
+        .executableTarget(name: "MailSystemReview", dependencies: ["BetaCore"]),
         .testTarget(name: "BetaCoreTests", dependencies: ["BetaCore", "PrintNativeProbe", "DomainsNativeProbe"],
                     resources: [.copy("Fixtures")])
     ]
