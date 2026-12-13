@@ -18,15 +18,17 @@ jobs:
         with:
           persist-credentials: false
           lfs: false
+          fetch-depth: 3
       - name: Bind exact review source
         run: |
           set -euxo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "551e5f64c35245d341fbef74cc0d1a7e71abe2c5"
+          test "$(git rev-parse HEAD^)" = "57f814c9eba50488c1c6faeca0e328eabe06639b"
+          test "$(git rev-parse HEAD^^)" = "551e5f64c35245d341fbef74cc0d1a7e71abe2c5"
           test "$(git rev-parse HEAD:magnolie-organizer/bin/magnolie_personal_actor_projection.py)" = "3760a6661a367cd7388c992ed90d4f816382c66b"
           test "$(git rev-parse HEAD:magnolie-organizer/pruefungen/test_personal_actor_projection_cleanup.py)" = "2d54248f7b02f67d47b4182660b01fa70ad83466"
-          git diff --check HEAD^ HEAD
-          git diff --stat HEAD^ HEAD
+          git diff --check HEAD^^ HEAD
+          git diff --stat HEAD^^ HEAD
       - name: Prepare disposable host
         run: |
           set -euxo pipefail
