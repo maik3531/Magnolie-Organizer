@@ -3,9 +3,11 @@
 ## Kontenhelfer: Besitzerprüfung beim Beenden ohne Providerstart (#1195)
 
 Die Windows-Besitzerprüfung beim Beenden fragt nur Profil und Prozess-ID ab.
-Der normale Startpfad prüft die Bereitschaft weiterhin. Die gezielten
-Bridge-Prüfungen sind grün. Die native Prüfung bei schon laufendem
-Providerstart bleibt offen.
+Der normale Startpfad prüft die Bereitschaft weiterhin. Auf isoliertem
+Windows beendet sich der Helfer sowohl beim Providerstart als auch nach
+Bereitschaft sauber. Synthetische Google- und Microsoft-Konten bestanden
+die Offline-Prüfung mit Neustart. Die installierte Store-Ausgabe bleibt
+unverändert; die Paketfreigabe wird separat geprüft.
 
 ## Downloadseite für ein notarisiertes macOS-Paketpaar vorbereitet (#1196)
 
