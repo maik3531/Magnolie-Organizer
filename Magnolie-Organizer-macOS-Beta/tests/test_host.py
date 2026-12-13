@@ -156,6 +156,11 @@ class ProjectionTests(unittest.TestCase):
             for language in ["en", *self.snapshot[projection.MANUAL_LANGUAGES].decode().split()]:
                 self.assertIn(f"manual/i18n/{language}.js", hashes)
 
+    def test_manual_window_title_uses_the_loaded_manual_version(self):
+        source = (BETA / "Sources/MacBeta/ManualHost.swift").read_text(encoding="utf-8")
+        title = next(line for line in source.splitlines() if line.strip().startswith("window.title ="))
+        self.assertIn(r"\(browser.content.version)", title)
+
     def test_incomplete_manual_catalogs_are_refused(self):
         incomplete = dict(self.snapshot)
         incomplete.pop("magnolie-handbuch/web/i18n/en.js")

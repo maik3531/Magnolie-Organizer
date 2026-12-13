@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Mac-Handbuch zeigt die geladene Handbuchversion im Titel (#1204)
+
+Der Fenstertitel verwendet die validierte Version aus dem eingebetteten
+Handbuch. Die schon gemeinsame Titelzeile ist jetzt auch im
+Standardquellstand vorhanden. Der Hosttest weist den früheren festen
+Titel zurück und besteht mit der übernommenen Zeile.
+
 ## Mac-Handbuch übernimmt geänderte Sprache beim Öffnen (#1203)
 
 Bei gleicher Sprache bleiben das Fenster und die aufgeschlagene Seite

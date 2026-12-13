@@ -28,7 +28,7 @@ import BetaCore
         let window = self.window ?? NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 800),
                                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                                               backing: .buffered, defer: false)
-        window.title = "Magnolie Organizer — Handbook 2.0.30"
+        window.title = "Magnolie Organizer — Handbook \(browser.content.version)"
         window.isReleasedWhenClosed = false
         window.contentView = browser.webView
         self.browser = browser
