@@ -11,3 +11,17 @@
 Weitere Codex-Berichte (nur gelesen): #924 27/27 portable Gruppen; #928 gemeinsamer Advent-Testdatensatz, OS-Zustellung offen; #923 DAV-Handbuch, #892 Screenshot; PR #951 10 KDE-Gruppen, #952 16 Backup-Gruppen, #953 30 Gruppen, #963 17 Retry-Fälle, #965 20/20 Speicherfälle und 246 Tablet-Webprüfungen, #1006 fünf DAV-Gruppen. Öffentliche PR-Übernahmen/Pakete nicht behauptet, keine Doppelarbeit.
 
 **Nachtrag Quellbindung:** Sechs vollständige Wiederherstellungs-/Schutzabschnitte auf aktuellem main, v2.0.34 und historischem Pin exakt textgleich: Tablet replace (2086 Zeichen), commit (1291), openSession/activate/requireSession-Block (1465), native restoreDurabilityChecks (4246), Mac NativeBookRestore ab Prepared (11613), DAVBookRestore vollständig (12639). Tablet NativeDavAccountSmoke 3/3 Blob-identisch. Damit sind ältere Funktionspatches nicht erneut anzuwenden; der neue native Faultlauf bleibt erforderlich. Guard 49112295933 abgeschlossen/success; Quellbindungs- und Vorbereitungsschritte des Servicesjobs success, Debugbau noch in_progress. Keine neue Runtime- oder Paketabnahme.
+
+## Ergebnis – Originalprotokoll vom 13.12.2026
+
+[Originaljob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49112295972/job/151074642651), success. Zweifache Current-checkout-Proof auf 2a3feaf12b7cd02c39adb4a01837da2f59fc501f; Vergleich zu main +1/-0, genau ein Workflowpfad. API34/google_apis x86_64, Debug-APK SHA256 82241faaa3921278c6cb8c8b12de2e426a42d1423b864030cb55c91409f88d57 installiert. 479 unterschiedliche JVM-PASS-Zeilen, 0 FAILED; beide Debugbauten erfolgreich, Guard success. Native Instrumentation JSON 13:02:46 UTC:
+
+| Fault | Outcome | completeBookReopened | backupPlaintextExact | oldPageRevoked | staleSaveRejected |
+|---|---|---|---|---|---|
+| backup-sync | before-commit | true | true | true | true |
+| file-sync | before-commit | true | true | true | true |
+| rename | uncertain | true | true | true | true |
+| directory-sync | committed | true | true | true | true |
+| commit-readback | committed | true | true | true | true |
+
+Native Epochrotation und übereinstimmende gespeicherte Epochen ebenfalls true. 5/5 Faultfälle und 20/20 Invarianten. [Artefakt](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49112295972/artifacts/16674804571) ZIP-SHA256 laut Uploadlog 0fbcf0a4ba72f7def3649557b946b581c8a85ea7edcee1aa1234bee54d180699 (nicht separat heruntergeladen). [Fachabschluss](https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7673539140) rückgelesen; Teilreservierung beendet. Kein neuer Produktpatch. SAF-/UI-/Files-/Provider-Stufen übersprungen, vollständiger SAF-Restore mit Abbruch/Prozessneustart sowie Mac-Dateidialog/Crashgrenzen weiter offen. Synthetisches Buch, Debug-Emulator, keine physische/Produktionspaket-/Live-Netz-/Vollsync-Abnahme. Hardlink-Erstellung durch OS verweigert, Adapter-Multilink-Rejection nicht ausgeführt. Legacy-Zeitzonen-Offsetdiagnose 10/30 Abweichungen ausdrücklich nicht autoritativ; kein Restore-Fehler daraus abgeleitet. Keine erneute Ausführung in diesem Auswertungslauf.
