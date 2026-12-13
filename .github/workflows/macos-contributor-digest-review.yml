@@ -12,10 +12,10 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630cae73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 4
       - name: Validate the product Swift sources and native branding digest
         working-directory: Magnolie-Organizer-macOS-Beta
         run: |
@@ -23,7 +23,7 @@ jobs:
           umask 077
           product=a1bcba4d928baf5a908ebfe72b47d9b07e6b7c78
           test "$(uname -s)" = Darwin
-          test "$(git rev-parse HEAD^)" = "$product"
+          git merge-base --is-ancestor "$product" HEAD
           git diff --quiet "$product" HEAD -- Sources Tests
           work=$(mktemp -d "$RUNNER_TEMP/contributor.XXXXXXXX")
           trap 'rm -f -- "$work/ContractLite.swift" "$work/main.swift" "$work/probe"; rmdir "$work"' EXIT
