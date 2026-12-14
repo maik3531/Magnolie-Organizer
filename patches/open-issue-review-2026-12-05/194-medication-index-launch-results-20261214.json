@@ -1,0 +1,83 @@
+{
+  "base": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+  "files": {
+    "magnolie-organizer/web/anwendung.js": "4f51bac17e7a5a4f9c595df2ce181c58c4bb4482",
+    "magnolie-organizer-windows/app/web/anwendung.js": "b9deef4c3cc5a1b1a7e43f4533c6889c0219311c",
+    "magnolie-organizer/bin/magnolie-organizer": "575364cedc72417733be188fc8c87e281caaacfd",
+    "magnolie-organizer-windows/BridgeDispatcher.cs": "8a1517b03b9df34d8eb8852184881b082e71b935",
+    "magnolie-organizer-windows/tests/mcp-ui.js": "fd7f6199238e894a2f12dc4e64ef75504dfde3a2",
+    "contracts/mcp-coverage.md": "336f03692bc556b4e688d2f78fc1a24a7e412ebf"
+  },
+  "hunks": 15,
+  "reversibleExistingFiles": 6,
+  "jsSyntax": [
+    "Linux web",
+    "Windows web",
+    "MCP DOM test"
+  ],
+  "methodTests": {
+    "magnolie-organizer/web/anwendung.js": [
+      "explicit input only",
+      "wrong id and callback ignored",
+      "typed success no page assertion",
+      "reject malformed native {\"ok\":false,\"launched\":false}",
+      "reject malformed native {\"ok\":true,\"launched\":false}",
+      "reject malformed native {\"ok\":true}",
+      "reject malformed native {\"ok\":\"true\",\"launched\":true}",
+      "no launch invalid {}",
+      "no launch invalid {\"name\":5}",
+      "no launch invalid {\"name\":\"\"}",
+      "no launch invalid {\"name\":\" \"}",
+      "no launch invalid {\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "no launch invalid {\"name\":\"..\"}",
+      "no launch invalid {\"name\":\"a\\u0000b\"}",
+      "no launch invalid {\"name\":\"\\ud800\"}",
+      "no launch invalid {\"name\":\"Synthetic\",\"url\":\"https://example.test\"}",
+      "lock guard",
+      "editor guard invoked",
+      "bridge failure",
+      "book switch",
+      "cancel settles",
+      "late reply ignored",
+      "native timeout"
+    ],
+    "magnolie-organizer-windows/app/web/anwendung.js": [
+      "explicit input only",
+      "wrong id and callback ignored",
+      "typed success no page assertion",
+      "reject malformed native {\"ok\":false,\"launched\":false}",
+      "reject malformed native {\"ok\":true,\"launched\":false}",
+      "reject malformed native {\"ok\":true}",
+      "reject malformed native {\"ok\":\"true\",\"launched\":true}",
+      "no launch invalid {}",
+      "no launch invalid {\"name\":5}",
+      "no launch invalid {\"name\":\"\"}",
+      "no launch invalid {\"name\":\" \"}",
+      "no launch invalid {\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "no launch invalid {\"name\":\"..\"}",
+      "no launch invalid {\"name\":\"a\\u0000b\"}",
+      "no launch invalid {\"name\":\"\\ud800\"}",
+      "no launch invalid {\"name\":\"Synthetic\",\"url\":\"https://example.test\"}",
+      "lock guard",
+      "editor guard invoked",
+      "bridge failure",
+      "book switch",
+      "cancel settles",
+      "late reply ignored",
+      "native timeout"
+    ]
+  },
+  "linuxPython": {
+    "count": 14,
+    "passed": 14,
+    "scope": "Extracted exact existing and new functions with fake launcher; pytest local; no browser",
+    "fixtureSha256": "aea9758905c5bc472ab88746f32c25eda5b683dcc8ea6e59b259460dc943b445",
+    "testSha256": "5fa2928d5d53bf7f504d556cedebd370dde9c1285dfc718dfad0386c011e4e02"
+  },
+  "limitations": [
+    "No C# compiler, integrated DOM runner, actual browser/provider or installed package tested",
+    "No health record access or live external query",
+    "Existing Linux and Windows provider URL shapes deliberately preserved",
+    "Standalone patch against public main; does not include unrelated #194 diagnostics"
+  ]
+}

@@ -1,0 +1,384 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -39105,5 +39105,8 @@
+       setupImportBeenden();
+     },
+-    printErgebnis(nutzlast) {
++    medikamentSuchErgebnis(nutzlast) {
++      if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "medikamentSuchErgebnis");
++    },
++    printErgebnis(nutzlast) {
+       if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "printErgebnis");
+     },
+@@ -40140,5 +40143,31 @@
+       } }];
+   }
+-  function mcpAnhangOeffnenWerkzeuge() {
++  function mcpMedikamentSucheWerkzeuge() {
++    return [{ name: "organizer_medication_index_open",
++      description: "Open the existing external medication index in the system browser using only the explicitly supplied name. This sends that name to the external provider through the browser; it never reads stored health data, retrieves medical results or confirms page loading. Cancellation or timeout after dispatch may leave the browser open; check before retrying.",
++      inputSchema: { type: "object", properties: { name: { type: "string", minLength: 1, maxLength: 120, pattern: "\\S" } }, required: ["name"], additionalProperties: false },
++      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
++      call: async ({ name }, signal) => {
++        if (typeof name !== "string" || name.length > 120)
++          throw new MagnolieMcp.ToolError("invalid_name", "Provide a nonempty explicit medication name of at most 120 characters");
++        const query = name.trim();
++        if (!query || query === "." || query === ".." || /[\u0000-\u001f\u007f]/.test(query))
++          throw new MagnolieMcp.ToolError("invalid_name", "Provide a valid explicit medication name");
++        try { encodeURIComponent(query); } catch (_error) {
++          throw new MagnolieMcp.ToolError("invalid_name", "Provide a valid Unicode medication name");
++        }
++        if (signal.aborted || gesperrt || !initialisiert || !antwortErhalten)
++          throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the Organizer before requesting a launch");
++        mcpEditorPruefen();
++        const book = DATEN;
++        const value = await mcpNativeAufruf("medikament_suchen", { name: query }, "medikamentSuchErgebnis", signal);
++        if (value?.ok !== true || value?.launched !== true)
++          throw new MagnolieMcp.ToolError("native_operation_failed", "Native medication index launcher did not confirm acceptance");
++        if (gesperrt || !initialisiert || !antwortErhalten || DATEN !== book)
++          throw new MagnolieMcp.ToolError("source_changed", "Browser launch may already have occurred; the active book changed");
++        return { launcher_accepted: true, page_load_confirmed: false };
++      } }];
++  }
++  function mcpAnhangOeffnenWerkzeuge() {
+     const id = { type: "string", minLength: 1, maxLength: 256 };
+     return [{ name: "organizer_attachment_open", description: "Ask the native operating-system launcher to open an existing revision-bound note attachment using the registered application. Success confirms native launcher acceptance, not that the viewer rendered the document. Linux waits for the launcher exit with a bounded timeout.",
+@@ -45312,5 +45341,6 @@
+     if (name === "organizer_backup_test") return shape({ path: text, verified: yes, last_success: text, persisted: yes }, ["path", "verified", "last_success", "persisted"]);
+     if (name === "organizer_attachment_save") return shape({ path: text, confirmed: yes, bytes: { type: "integer", minimum: 1, maximum: 8 * 1024 * 1024 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["path", "confirmed", "bytes", "sha256"]);
+-    if (name === "organizer_attachment_open") return shape({ launched: yes }, ["launched"]);
++    if (name === "organizer_medication_index_open") return shape({ launcher_accepted: yes, page_load_confirmed: { type: "boolean", enum: [false] } }, ["launcher_accepted", "page_load_confirmed"]);
++    if (name === "organizer_attachment_open") return shape({ launched: yes }, ["launched"]);
+     if (name === "organizer_holidays_read") return shape({ settings: object, total: { type: "integer", minimum: 0 }, countries: { type: "array", items: object }, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["settings", "total", "countries", "revision"]);
+     if (name === "organizer_holidays_clear") return shape({ deleted_count: { type: "integer", minimum: 0 }, persisted: yes }, ["deleted_count", "persisted"]);
+@@ -45442,5 +45472,6 @@
+       ...mcpEigenprofilWerkzeuge(),
+       ...mcpAnhangDateiWerkzeuge(),
+-      ...mcpAnhangOeffnenWerkzeuge(),
++      ...mcpAnhangOeffnenWerkzeuge(),
++      ...mcpMedikamentSucheWerkzeuge(),
+       ...mcpFeiertagWerkzeuge(),
+       ...mcpSicherungsdateienWerkzeuge(),
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -37819,5 +37819,8 @@
+       setupImportBeenden();
+     },
+-    printErgebnis(nutzlast) {
++    medikamentSuchErgebnis(nutzlast) {
++      if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "medikamentSuchErgebnis");
++    },
++    printErgebnis(nutzlast) {
+       if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "printErgebnis");
+     },
+@@ -38872,5 +38875,31 @@
+       } }];
+   }
+-  function mcpAnhangOeffnenWerkzeuge() {
++  function mcpMedikamentSucheWerkzeuge() {
++    return [{ name: "organizer_medication_index_open",
++      description: "Open the existing external medication index in the system browser using only the explicitly supplied name. This sends that name to the external provider through the browser; it never reads stored health data, retrieves medical results or confirms page loading. Cancellation or timeout after dispatch may leave the browser open; check before retrying.",
++      inputSchema: { type: "object", properties: { name: { type: "string", minLength: 1, maxLength: 120, pattern: "\\S" } }, required: ["name"], additionalProperties: false },
++      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
++      call: async ({ name }, signal) => {
++        if (typeof name !== "string" || name.length > 120)
++          throw new MagnolieMcp.ToolError("invalid_name", "Provide a nonempty explicit medication name of at most 120 characters");
++        const query = name.trim();
++        if (!query || query === "." || query === ".." || /[\u0000-\u001f\u007f]/.test(query))
++          throw new MagnolieMcp.ToolError("invalid_name", "Provide a valid explicit medication name");
++        try { encodeURIComponent(query); } catch (_error) {
++          throw new MagnolieMcp.ToolError("invalid_name", "Provide a valid Unicode medication name");
++        }
++        if (signal.aborted || gesperrt || !initialisiert || !antwortErhalten)
++          throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the Organizer before requesting a launch");
++        mcpEditorPruefen();
++        const book = DATEN;
++        const value = await mcpNativeAufruf("medikament_suchen", { name: query }, "medikamentSuchErgebnis", signal);
++        if (value?.ok !== true || value?.launched !== true)
++          throw new MagnolieMcp.ToolError("native_operation_failed", "Native medication index launcher did not confirm acceptance");
++        if (gesperrt || !initialisiert || !antwortErhalten || DATEN !== book)
++          throw new MagnolieMcp.ToolError("source_changed", "Browser launch may already have occurred; the active book changed");
++        return { launcher_accepted: true, page_load_confirmed: false };
++      } }];
++  }
++  function mcpAnhangOeffnenWerkzeuge() {
+     const id = { type: "string", minLength: 1, maxLength: 256 };
+     return [{ name: "organizer_attachment_open", description: "Ask the native operating-system launcher to open an existing revision-bound note attachment using the registered application. Success confirms native launcher acceptance, not that the viewer rendered the document. Linux waits for the launcher exit with a bounded timeout.",
+@@ -44060,5 +44089,6 @@
+     if (name === "organizer_backup_test") return shape({ path: text, verified: yes, last_success: text, persisted: yes }, ["path", "verified", "last_success", "persisted"]);
+     if (name === "organizer_attachment_save") return shape({ path: text, confirmed: yes, bytes: { type: "integer", minimum: 1, maximum: 8 * 1024 * 1024 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["path", "confirmed", "bytes", "sha256"]);
+-    if (name === "organizer_attachment_open") return shape({ launched: yes }, ["launched"]);
++    if (name === "organizer_medication_index_open") return shape({ launcher_accepted: yes, page_load_confirmed: { type: "boolean", enum: [false] } }, ["launcher_accepted", "page_load_confirmed"]);
++    if (name === "organizer_attachment_open") return shape({ launched: yes }, ["launched"]);
+     if (name === "organizer_holidays_read") return shape({ settings: object, total: { type: "integer", minimum: 0 }, countries: { type: "array", items: object }, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["settings", "total", "countries", "revision"]);
+     if (name === "organizer_holidays_clear") return shape({ deleted_count: { type: "integer", minimum: 0 }, persisted: yes }, ["deleted_count", "persisted"]);
+@@ -44190,5 +44220,6 @@
+       ...mcpEigenprofilWerkzeuge(),
+       ...mcpAnhangDateiWerkzeuge(),
+-      ...mcpAnhangOeffnenWerkzeuge(),
++      ...mcpAnhangOeffnenWerkzeuge(),
++      ...mcpMedikamentSucheWerkzeuge(),
+       ...mcpFeiertagWerkzeuge(),
+       ...mcpSicherungsdateienWerkzeuge(),
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -18644,27 +18644,42 @@
+ 
+ 
+-def medikament_suche_oeffnen(name, starter=None):
+-    """Öffnet eine feste Arzneimittelsuche ohne frei wählbare Zieladresse."""
+-    from urllib.parse import quote
+-    suchtext = str(name or "").strip()[:120]
+-    if not suchtext:
+-        return False
+-    url = "https://www.gelbe-liste.de/suche/" + quote(suchtext, safe="")
+-    if starter is None:
+-        def starter(argumente):
+-            subprocess.Popen(argumente, start_new_session=True,
+-                             stdout=subprocess.DEVNULL,
+-                             stderr=subprocess.DEVNULL)
+-    for programm in ("xdg-open", "gio"):
+-        werkzeug = shutil.which(programm)
+-        if not werkzeug:
+-            continue
+-        argumente = [werkzeug, "open", url] if programm == "gio" else [werkzeug, url]
+-        try:
+-            starter(argumente)
+-            return True
+-        except OSError:
+-            continue
+-    return False
++def medikament_suche_oeffnen(name, starter=None):
++    """Öffnet eine feste Arzneimittelsuche ohne frei wählbare Zieladresse."""
++    from urllib.parse import quote
++    suchtext = str(name or "").strip()[:120]
++    if not suchtext:
++        return False
++    url = "https://www.gelbe-liste.de/suche/" + quote(suchtext, safe="")
++    if starter is None:
++        def starter(argumente):
++            subprocess.Popen(argumente, start_new_session=True,
++                             stdout=subprocess.DEVNULL,
++                             stderr=subprocess.DEVNULL)
++    for programm in ("xdg-open", "gio"):
++        werkzeug = shutil.which(programm)
++        if not werkzeug:
++            continue
++        argumente = [werkzeug, "open", url] if programm == "gio" else [werkzeug, url]
++        try:
++            starter(argumente)
++            return True
++        except OSError:
++            continue
++    return False
++
++
++def medikament_mcp_suche_oeffnen(name, starter=None):
++    if not isinstance(name, str):
++        return False
++    suchtext = name.strip()
++    if (not suchtext or len(suchtext) > 120 or suchtext in (".", "..") or
++            any(ord(zeichen) < 32 or ord(zeichen) == 127 for zeichen in suchtext)):
++        return False
++    try:
++        if len(suchtext.encode("utf-16-le")) > 240:
++            return False
++        return medikament_suche_oeffnen(suchtext, starter)
++    except UnicodeError:
++        return False
+ 
+ 
+@@ -24317,7 +24332,15 @@
+                     nachricht.get("url") or "")), daemon=True).start()
+ 
+-        elif befehl == "medikament_suchen":
+-            threading.Thread(target=medikament_suche_oeffnen,
+-                             args=(nachricht.get("name") or "",), daemon=True).start()
++        elif befehl == "medikament_suchen":
++            request_id = nachricht.get("requestId")
++            if isinstance(request_id, str) and request_id:
++                def medikament_mcp_antwort():
++                    ok = medikament_mcp_suche_oeffnen(nachricht.get("name"))
++                    self.antwort("App.medikamentSuchErgebnis",
++                                 {"requestId": request_id, "ok": ok, "launched": ok})
++                threading.Thread(target=medikament_mcp_antwort, daemon=True).start()
++            else:
++                threading.Thread(target=medikament_suche_oeffnen,
++                                 args=(nachricht.get("name") or "",), daemon=True).start()
+ 
+         elif befehl == "handbuch_oeffnen":
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -247,5 +247,5 @@
+                     case "handbuch_oeffnen": await OpenManualAsync(); break;
+                     case "protokoll_zeigen": await OpenLogsAsync(); break;
+-                    case "medikament_suchen": OpenMedicine(Text(message, "name")); break;
++                    case "medikament_suchen": await OpenMedicineResultAsync(message); break;
+                     case "mail": await OpenAddressResultAsync(MailUri(message)); break;
+                     case "karte": await OpenAddressResultAsync(MapUri(message)); break;
+@@ -2233,9 +2233,29 @@
+     }
+ 
+-    private static void OpenMedicine(string name)
+-    {
+-        if (string.IsNullOrWhiteSpace(name)) return;
+-        ShellLauncher.OpenWebUri("https://www.gelbe-liste.de/suche?query=" + Uri.EscapeDataString(name.Trim()));
+-    }
++    private static bool OpenMedicine(string name)
++    {
++        if (string.IsNullOrWhiteSpace(name)) return false;
++        return ShellLauncher.OpenWebUri("https://www.gelbe-liste.de/suche?query=" + Uri.EscapeDataString(name.Trim()));
++    }
++
++    private async Task OpenMedicineResultAsync(JsonElement message)
++    {
++        var requestId = Text(message, "requestId");
++        var name = Text(message, "name");
++        if (string.IsNullOrEmpty(requestId))
++        {
++            OpenMedicine(name);
++            return;
++        }
++        name = name.Trim();
++        var ok = false;
++        if (name.Length is > 0 and <= 120 && name != "." && name != ".." &&
++            !name.Any(c => c < 32 || c == 127))
++        {
++            try { ok = OpenMedicine(name); }
++            catch (Exception error) when (error is UriFormatException or ArgumentException) { }
++        }
++        await form.SendAsync("App.medikamentSuchErgebnis", new { requestId, ok, launched = ok });
++    }
+ 
+     private async Task CheckUpdateAsync()
+diff --git a/magnolie-organizer-windows/tests/mcp-ui.js b/magnolie-organizer-windows/tests/mcp-ui.js
+--- a/magnolie-organizer-windows/tests/mcp-ui.js
++++ b/magnolie-organizer-windows/tests/mcp-ui.js
+@@ -1750,5 +1750,57 @@
+         b.w.document.querySelector("#einstellungen-zu").click(); onPasswordWrite = null;
+       }
+-      b.w.App.init({ gesperrt: true });
++      {
++        const before = JSON.stringify(b.t.daten());
++        const handler = b.w.webkit.messageHandlers.regression, previousPost = handler.postMessage;
++        let native, onLookup = () => {};
++        handler.postMessage = raw => {
++          previousPost(raw);
++          const message = JSON.parse(raw);
++          if (message.cmd === "medikament_suchen" && message.requestId) {
++            native = message;
++            onLookup(message);
++          }
++        };
++        try {
++          const lookup = (args, id = 12100) => call(request(id, "tools/call", {
++            name: "organizer_medication_index_open", arguments: args }));
++          const reply = (message, extra = {}) => b.w.App.medikamentSuchErgebnis({
++            requestId: message.requestId, ok: true, launched: true, ...extra });
++          let dispatched;
++          const ready = new Promise(resolve => { dispatched = resolve; });
++          onLookup = dispatched;
++          let settled = false;
++          const pending = lookup({ name: "  Synthetic / ?  " }).then(value => { settled = true; return value; });
++          await ready;
++          assert.equal(native.name, "Synthetic / ?");
++          assert.deepEqual(Object.keys(native).sort(), ["cmd", "name", "requestId"]);
++          reply({ requestId: "unrelated" });
++          await new Promise(resolve => setImmediate(resolve));
++          assert.equal(settled, false);
++          reply(native);
++          const result = await pending;
++          assert.equal(result.result.isError, false);
++          assert.deepEqual(JSON.parse(JSON.stringify(result.result.structuredContent)),
++            { launcher_accepted: true, page_load_confirmed: false });
++          onLookup = message => reply(message, { ok: false, launched: false });
++          assert.equal((await lookup({ name: "Synthetic" })).result.structuredContent.code, "native_operation_failed");
++          onLookup = message => reply(message, { launched: false });
++          assert.equal((await lookup({ name: "Synthetic" })).result.structuredContent.code, "native_operation_failed");
++          native = null;
++          for (const name of ["", " ", "..", "a\u0000b", "a".repeat(121), "\ud800"]) {
++            const invalid = await lookup({ name });
++            assert.ok(invalid.error || invalid.result.isError);
++            assert.equal(native, null);
++          }
++          const late = new Promise(resolve => { onLookup = resolve; });
++          const cancelled = lookup({ name: "Synthetic" }, 12101);
++          await late;
++          await call({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 12101 } });
++          assert.equal((await cancelled).result.structuredContent.code, "cancelled");
++          reply(native);
++          assert.equal(JSON.stringify(b.t.daten()), before);
++        } finally { handler.postMessage = previousPost; }
++      }
++      b.w.App.init({ gesperrt: true });
+       const locked = await call(request(6, "tools/call", { name: "organizer_data_read", arguments: { section: "notizen" } }));
+       assert.equal(locked.result.isError, true);
+diff --git a/contracts/mcp-coverage.md b/contracts/mcp-coverage.md
+--- a/contracts/mcp-coverage.md
++++ b/contracts/mcp-coverage.md
+@@ -108,5 +108,6 @@
+ | Communications | Remaining route/notification preference changes and SMS send/history/planning through existing supported adapters; configured preference reads, local SMS notification duration and call context/dial/answer/end are connected above | Existing call/command references, source/fingerprint checks, receipt versus delivery distinction |
+ | Other offered KDE actions | Existing drawing/input/device actions not already covered by media/filesystem tools | Current capability/source validation, existing permission handlers, truthful unsupported results |
+-| Remaining utilities/preferences | Existing contact-duplicate assistant, weather/medication lookup, developer/preferences, Thunderbird extension setup and application-support actions not represented by current settings/export tools | Shared product handlers, bounded typed results and actual launch/write outcomes |
++| Remaining utilities/preferences | Existing contact-duplicate assistant, weather lookup, developer/preferences, Thunderbird extension setup and application-support actions not represented by current settings/export tools | Shared product handlers, bounded typed results and actual launch/write outcomes |
++| Medication index launch | `organizer_medication_index_open` | Explicit bounded name only, existing native browser handler, correlated acceptance; no stored health-data access, medical retrieval, or confirmed page load. |
+ 
+ Running timer control (#191) targets the existing native Notes timer owner. The
+diff --git a/magnolie-organizer/pruefungen/test_mcp_medication_launch.py b/magnolie-organizer/pruefungen/test_mcp_medication_launch.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_mcp_medication_launch.py
+@@ -0,0 +1,49 @@
++"""Exercise the actual Linux launch helpers without starting a browser."""
++import ast
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import Mock
++
++import pytest
++
++
++def helpers(which):
++    path = Path(__file__).resolve().parents[1] / "bin/magnolie-organizer"
++    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
++    names = {"medikament_suche_oeffnen", "medikament_mcp_suche_oeffnen"}
++    functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)
++                 and node.name in names]
++    assert {node.name for node in functions} == names
++    scope = {"shutil": SimpleNamespace(which=which)}
++    exec(compile(ast.Module(body=functions, type_ignores=[]), str(path), "exec"), scope)
++    return scope["medikament_mcp_suche_oeffnen"]
++
++
++@pytest.mark.parametrize("value", [None, 42, "", "  ", ".", "..", "a\x00b", "a\x7fb", "a" * 121,
++                                  "\U0001f338" * 61, "\ud800"])
++def test_rejects_invalid_explicit_input(value):
++    starter = Mock()
++    assert helpers(lambda _: "/fixture/open")(value, starter) is False
++    starter.assert_not_called()
++
++
++def test_fixed_origin_and_single_encoded_argument():
++    starter = Mock()
++    assert helpers(lambda _: "/fixture/xdg-open")("  A/B?x=# ü  ", starter) is True
++    starter.assert_called_once_with(["/fixture/xdg-open", "https://www.gelbe-liste.de/suche/A%2FB%3Fx%3D%23%20%C3%BC"])
++
++
++def test_fallback_to_gio_after_start_failure():
++    starter = Mock(side_effect=[OSError("synthetic"), None])
++    assert helpers(lambda name: "/fixture/" + name)("Synthetic", starter) is True
++    assert [call.args[0][:2] for call in starter.call_args_list] == [
++        ["/fixture/xdg-open", "https://www.gelbe-liste.de/suche/Synthetic"],
++        ["/fixture/gio", "open"]]
++
++
++def test_no_launcher_and_all_launchers_fail():
++    starter = Mock(side_effect=OSError("synthetic"))
++    assert helpers(lambda _: None)("Synthetic", starter) is False
++    starter.assert_not_called()
++    assert helpers(lambda name: "/fixture/" + name)("Synthetic", starter) is False
++    assert starter.call_count == 2
