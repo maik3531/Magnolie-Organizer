@@ -456,6 +456,28 @@ class BuildWiringTests(unittest.TestCase):
         artifact = re.search(r"\$\{\{(.*?)\}\}", self.steps["Preserve build diagnostics even when a gate fails"])[1]
         self.assertEqual(self.expression(artifact, target), "lockscreen-notifications-API35-debug-only")
 
+    def test_lockscreen_workflow_collects_only_the_designated_receipt(self):
+        body = self.steps["Collect synthetic native evidence"].split("python3 - <<'PY'\n", 1)[1]
+        script = textwrap.dedent(body.rsplit("\n          PY", 1)[0])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runs = root / ".local/share/magnolie-testing/tablet-beta"
+            for name in ("completed", "interrupted"):
+                evidence = runs / name / "evidence"
+                (evidence / "lockscreen").mkdir(parents=True)
+                (evidence / "raw-ui.json").write_text("private fixture text")
+                (evidence / "lockscreen/raw-screen.png").write_bytes(b"raw picture")
+            receipt = runs / "completed/evidence/lockscreen/lockscreen-notifications.json"
+            receipt.write_text('{"passed":false}\n')
+            subprocess.run(
+                ["python3", "-B", "-c", script], cwd=root, check=True,
+                env=dict(os.environ, HOME=temporary, TABLET_COMPONENT_SUITE="lockscreen-notifications"),
+            )
+            target = root / "Magnolie-Organizer-Android-Tablet-Beta/artifacts/native-evidence"
+            self.assertEqual([path.relative_to(target).as_posix() for path in target.rglob("*") if path.is_file()],
+                             ["completed/lockscreen-notifications.json"])
+            self.assertEqual((target / "completed/lockscreen-notifications.json").read_bytes(), receipt.read_bytes())
+
     def test_lockscreen_suite_rejects_missing_slot_or_wrong_runtime_before_host_side_effects(self):
         spec = importlib.util.spec_from_file_location("lockscreen_native_checks", ROOT / "tools/native-checks.py")
         native = importlib.util.module_from_spec(spec)

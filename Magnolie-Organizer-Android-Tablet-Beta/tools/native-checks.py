@@ -274,12 +274,16 @@ def main(argv=None):
             code = 124
             owner.record('timeout', reason=str(exc))
         except Exception as exc:
-            owner.record('failed', reason=str(exc), output=str(getattr(exc, 'output', ''))[-8000:])
+            if opts.suite == 'lockscreen-notifications':
+                owner.record('failed', errorType=type(exc).__name__)
+            else:
+                owner.record('failed', reason=str(exc), output=str(getattr(exc, 'output', ''))[-8000:])
         finally:
             try:
                 if code:
                     owner.record('native-failure-resources', **session.memory_usage())
-                if owner.state.get('booted') and not owner.signal and session.time.monotonic() < owner.deadline:
+                if opts.suite != 'lockscreen-notifications' and owner.state.get('booted') and \
+                        not owner.signal and session.time.monotonic() < owner.deadline:
                     for name, command in {
                         'android-test-log': ['logcat', '-b', 'all', '-d', '-v', 'threadtime', '-s',
                             'AndroidRuntime:E', 'chromium:E', 'libc:F', 'DEBUG:F', 'ActivityManager:I', 'WebViewUpdateService:I', 'TabletNativeTest:I', 'MagnolieStartup:D',

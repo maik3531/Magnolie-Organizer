@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Sperrbildschirmprüfung ohne Klartextartefakte (#1258)
+
+Der API-35-Test prüft auf Basis `9f769f37…` weiterhin die echte SystemUI,
+die sichere Sperre und dieselbe Erinnerung nach normaler PIN-Entsperrung.
+Der Runner sammelt nur den quellgebundenen Ergebnisbeleg mit Prüfwerten,
+Bildmaßen und SHA-256. Accessibility-Texte und Bilddaten bleiben im Speicher.
+Bei Fehlern sammelt diese Stufe keine Fensterdumps oder Gerätelogs.
+
+Offline bestanden die vollständige Kotlin-/Java-Instrumentationskompilierung,
+78 Runner- und 29 Quellen-/Workflowtests. Die native Abnahme auf einem
+ausdrücklich freigegebenen API-35-Debug-Paar bleibt in #680/#1240 offen.
+
 ## Notes: lokale Telefonverbindung an Android-WLAN binden (#938)
 
 Lokale Einladungen und Wiederverbindungen verwenden das passende

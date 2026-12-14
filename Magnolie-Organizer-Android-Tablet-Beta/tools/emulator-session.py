@@ -708,17 +708,26 @@ def run_test(owner, state, selector, timeout):
     try:
         output = adb(owner, state, command, timeout)
     except (Deadline, Stopped) as failure:
-        print('PARTIAL_INSTRUMENTATION_OUTPUT\n'+str(getattr(failure, 'output', ''))[-16000:], flush=True)
+        if selector != 'lockscreen-notifications':
+            print('PARTIAL_INSTRUMENTATION_OUTPUT\n'+str(getattr(failure, 'output', ''))[-16000:], flush=True)
         raise
-    print(output, flush=True)
+    if selector != 'lockscreen-notifications':
+        print(output, flush=True)
     marker = 'INSTRUMENTATION_RESULT: stream='
     try:
         proof, _ = json.JSONDecoder().raw_decode(output.split(marker, 1)[1].lstrip())
     except (ValueError, IndexError) as exc:
         raise RuntimeError('Native stage did not report a JSON result') from exc
+    expected_source = state.get('expectedSourceHash')
+    if selector == 'lockscreen-notifications' and expected_source:
+        if proof.get('sourceHash') != expected_source or proof.get('stage') != selector:
+            raise RuntimeError('Lock-screen result did not match the current stage and source snapshot')
+        evidence = Path(state['run']) / 'evidence' / 'lockscreen'
+        evidence.mkdir(exist_ok=True)
+        (evidence / 'lockscreen-notifications.json').write_text(json.dumps(proof, indent=2)+'\n')
     if proof.get('stage') != selector or proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
         raise RuntimeError('Native stage did not report success')
-    if state.get('expectedSourceHash') and proof.get('sourceHash') != state['expectedSourceHash']:
+    if expected_source and proof.get('sourceHash') != expected_source:
         raise RuntimeError('Native stage tested a different source snapshot')
     if token is not None and proof.get('fileRunToken') != token:
         raise RuntimeError('Native file stage did not report the current fileRunToken')

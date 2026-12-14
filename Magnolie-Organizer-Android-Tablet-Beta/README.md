@@ -336,6 +336,11 @@ notification or an unsecured/absent keyguard cannot pass. Temporary lock setting
 the test credential and the test notification are cleaned up; the owner also
 removes the disposable emulator on failure.
 
+For this suite, the run artifact contains only the source-bound result:
+check outcomes, technical metadata, screenshot dimensions and SHA-256 digests.
+The accessibility text and screenshot pixels are checked in memory; raw UI,
+images and device diagnostic logs are excluded even when the probe fails.
+
 This suite retains the 120-second native-stage limit and existing owner, locks
 and resource limits. It does not change application code, manifests, channel IDs,
 channel importance or `FLAG_SECURE`. The debug label includes the version, so
