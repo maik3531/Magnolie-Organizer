@@ -171,6 +171,58 @@ class ProjectionTests(unittest.TestCase):
                 projection.project(incomplete, target)
             self.assertFalse(target.exists())
 
+    def test_shortened_manual_inventory_is_refused_even_when_sources_agree(self):
+        incomplete = dict(self.snapshot)
+        incomplete.pop("magnolie-handbuch/web/i18n/hsb.js")
+        incomplete[projection.MANUAL_LANGUAGES] = (b"\n".join(
+            item for item in incomplete[projection.MANUAL_LANGUAGES].split() if item != b"hsb") + b"\n")
+        entry = "magnolie-handbuch/web/index.html"
+        script = b'<script src="i18n/hsb.js"></script>'
+        for remove_reference in (False, True):
+            with self.subTest(remove_reference=remove_reference), tempfile.TemporaryDirectory() as temp:
+                invalid = dict(incomplete)
+                if remove_reference:
+                    invalid[entry] = invalid[entry].replace(script, b"")
+                target = canonical_temporary_root(temp) / "UI"
+                with self.assertRaisesRegex(ValueError, "exactly 20 distinct catalogs"):
+                    projection.project(invalid, target)
+                self.assertFalse(target.exists())
+
+    def test_wrong_manual_references_and_extra_catalogs_are_refused(self):
+        entry = "magnolie-handbuch/web/index.html"
+        script = b'<script src="i18n/hsb.js"></script>'
+        defects = (
+            (entry, self.snapshot[entry].replace(script, b""), "relative catalog scripts"),
+            (entry, self.snapshot[entry] + script, "relative catalog scripts"),
+            ("magnolie-handbuch/web/i18n/extra.js", b"synthetic extra catalog", "Unexpected handbook catalog"),
+        )
+        for name, value, message in defects:
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as temp:
+                invalid = dict(self.snapshot)
+                invalid[name] = value
+                target = canonical_temporary_root(temp) / "UI"
+                with self.assertRaisesRegex(ValueError, message):
+                    projection.project(invalid, target)
+                self.assertFalse(target.exists())
+
+    def test_invalid_manual_catalog_content_is_refused_before_projection(self):
+        prefix = "magnolie-handbuch/web/i18n/"
+        registration = b'window.MagnolieI18n.registerCatalog("hsb", '
+        defects = (
+            (self.snapshot[prefix + "de.js"], "does not register its own language"),
+            (registration + b'{"messages":{}});', "has no translated messages"),
+            (registration + b'{"messages":["not a table"]});', "has no translated messages"),
+            (registration + b'{"messages":);', "contains invalid JSON"),
+        )
+        for contents, message in defects:
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as temp:
+                invalid = dict(self.snapshot)
+                invalid[prefix + "hsb.js"] = contents
+                target = canonical_temporary_root(temp) / "UI"
+                with self.assertRaisesRegex(ValueError, message + r": hsb\.js"):
+                    projection.project(invalid, target)
+                self.assertFalse(target.exists())
+
     def test_manual_from_a_different_desktop_version_is_refused(self):
         mismatched = dict(self.snapshot)
         mismatched["magnolie-handbuch/web/version.json"] = b'{"version":"9999.0.0"}'

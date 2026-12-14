@@ -274,11 +274,36 @@ def project(snapshot, target):
     if desktop_versions != [manual_version]:
         raise ValueError("Bundled manual must match the selected desktop version.")
     manual_languages = ["en", *snapshot[MANUAL_LANGUAGES].decode().split()]
+    if (len(manual_languages) != 20 or len(set(manual_languages)) != 20
+            or any(not re.fullmatch(r"[A-Za-z_]+", language) for language in manual_languages)):
+        raise ValueError("The handbook requires exactly 20 distinct catalogs before macOS projection.")
+    catalog_paths = {f"i18n/{language}.js" for language in manual_languages}
+    scripts = re.findall(r'<script src="(i18n/[^"]*)"></script>',
+                         snapshot[manual_prefix + "index.html"].decode())
+    if sorted(scripts) != sorted(catalog_paths):
+        raise ValueError("Handbook relative catalog scripts must match the reviewed language list.")
     missing_catalogs = [language for language in manual_languages
                         if not snapshot.get(manual_prefix + f"i18n/{language}.js", b"").strip()]
     if missing_catalogs:
         raise ValueError("Missing or empty handbook catalogs: " + ", ".join(missing_catalogs) +
                          ". Run magnolie-handbuch/werkzeuge/kataloge_bauen.py before freezing the projection.")
+    bundled_catalogs = {name.removeprefix(manual_prefix) for name in snapshot
+                        if name.startswith(manual_prefix + "i18n/")}
+    if bundled_catalogs != catalog_paths:
+        raise ValueError("Unexpected handbook catalog files in the macOS projection source.")
+    for language in manual_languages:
+        filename = f"{language}.js"
+        script = snapshot[manual_prefix + "i18n/" + filename].rstrip()
+        registration = f'window.MagnolieI18n.registerCatalog("{language}", '.encode()
+        if not script.startswith(registration) or not script.endswith(b");"):
+            raise ValueError(f"Handbook catalog does not register its own language: {filename}")
+        try:
+            catalog = json.loads(script[len(registration):-2])
+        except (json.JSONDecodeError, UnicodeError) as error:
+            raise ValueError(f"Handbook catalog contains invalid JSON: {filename}") from error
+        messages = catalog.get("messages") if isinstance(catalog, dict) else None
+        if not isinstance(messages, dict) or not messages:
+            raise ValueError(f"Handbook catalog has no translated messages: {filename}")
     target.mkdir(parents=True)
     project_import_helper.project_snapshot(snapshot, target / "ImportHelper")
     for name, data in snapshot.items():
