@@ -1,4 +1,12 @@
 
+## 14.12.2026 – #128/#146 und zweitältester PR #952
+
+- Main `437fd8f0a619d1e2025267d279219c09a03551a6`, alle 17 Releases/drei Tags unverändert. [Prüfbericht](open-issue-review-2026-12-05/oldest-128-146-952-20261214.md): Notes-Release und main divergieren (513/26), #938 Fernroute reserviert, #128 alte Actor-Patches nicht erneut anwenden; #691 Baumwerk blobidentisch mit Quotenfix.
+- #146 vier vollständige Webblobs, 36/36 tatsächliche V8-Writer-Schutzbedingungen; normale Providerbindungsfelder absichtlich entfernt, kein expliziter bestätigter Eigenidentitätsvertrag im geprüften Writer. Native generische Geburtstagsansprache Linux/Windows frisch gelesen. #158/#159 konsolidiert; kein OEM-Bypass oder neuer Produktpatch. Nächster ältester freier Teil: bestätigter Quellenidentitäts-/Geburtstagsvertrag, sonst #168; #194 nicht doppeln.
+- #952 24/28 Pfade unveränderte Basis; 7/7 Code-/Testhunks eindeutig auf main/reversibel, Arbeitsstandkontext geändert; 26/28 Headpfade identisch zum Testcommit. Historischer Windows-Job 146653033381 57/57, beide Builds 0 Warnungen/Fehler. Private Integration vorbereitet, nicht doppeln; #161 Archivgate offen. Kein neuer Compiler-/nativer Lauf.
+- [Inventar](open-issue-review-2026-12-05/issues.json): 139 Fachissues/15 PRs; fremde neue #1226/#1227/#1228; Metadaten 153,810,936,1185,1222. Keine eigene Neuanlage/Schließung, kein Produkt-main-Merge/Release. Abschluss offen; keine neue Automation. Älteste freie Aufgaben zuerst, keine neuen Issues oder PRs.
+
+
 ## 14.12.2026 – Älteste offene Issues/PRs zuerst; #951 Anwendbarkeit
 
 **Vorrangige Nutzerregel 14.12.:** Keine neuen Issues oder PRs, bis der vorhandene Bestand abgearbeitet ist und eine ausdrückliche neue Freigabe vorliegt. Neue unabhängige Befunde intern vormerken. Älteste offene Issues/PRs nach ursprünglichem Erstellungsdatum zuerst; aktiv reservierte Umfänge und belegte Blocker zurückstellen, bei akuten schwerwiegenden Fehlern/Abhängigkeiten begründet vorziehen. Codex durch eigenständige Tests, geprüfte Patches in bestehenden Fachissues, Prüfung und Vorbereitung bestehender PRs sowie belegte Konsolidierung entlasten. Keine Schließung allein nach Alter oder Versionsnummer, keine Übernahme fremder Arbeit; kein Produkt-main-Merge/Release. Abschluss-/Pause bleibt unverändert. Diese Regel ersetzt alle früheren Neuanlagefreigaben.

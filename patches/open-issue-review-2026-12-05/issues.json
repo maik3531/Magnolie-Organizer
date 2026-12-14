@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "14.12.2026: 17 GitHub-Releases und drei Tag-Refs erneut direkt gelesen; unverändert; Mac/Tablet 1.0.1 Beta, keine stabile Version belegt. Keine neue Store-/F-Droid-Abnahme.",
+    "verification_note": "14.12.2026: 17 GitHub-Releases und drei Tag-Refs erneut direkt gelesen, unverändert; Mac/Tablet 1.0.1 Beta. Keine neue Store-/F-Droid-Abnahme.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,22 +31,24 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 136,
+  "open_count": 139,
   "comparison": {
     "previous_main": "437fd8f0a619d1e2025267d279219c09a03551a6",
     "ahead_by": 0,
     "metadata_changed": [
+      153,
       810,
       936,
-      1127
+      1185,
+      1222
     ],
     "added": [
-      1223,
-      1224,
-      1225
+      1226,
+      1227,
+      1228
     ],
     "removed": [],
-    "note": "136 Fachissues, 15 PRs; Erstellungsdatum aufsteigend; Metadatenabgleich ist keine vollständige Einzelprüfung."
+    "note": "139 Fachissues, 15 PRs; Metadatenabgleich ist keine vollständige Einzelprüfung."
   },
   "issues": [
     {
@@ -183,8 +185,8 @@
       "updated": "2026-12-06T14:29:12Z",
       "comments": 314,
       "priority": "P1",
-      "status": "Historische Hostmatrix und Quoten-/Outbox-Folgearbeiten; echte Funk-/Paketmatrix offen",
-      "next": "Aktuellen vollständigen Thread und tatsächlichen Transportvertrag vor Folgearbeit prüfen; historische Patches nicht blind anwenden.",
+      "status": "Automatikvertrag vorhanden, aber veröffentlichte Notes-Basis divergiert (513 main-only/26 Release-only); #938 eigene autorisierte Internetroute aktiv reserviert.",
+      "next": "#938 nicht doppeln; Release-/main-Varianten getrennt erhalten, nach Freigabe auf tatsächlichem WLAN/Fernweg und gleicher Paarung prüfen; historische Actor-Patches nicht erneut anwenden.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7253237478",
       "history": {
         "category": "implementation_remaining",
@@ -199,7 +201,10 @@
       "created": "2026-10-09T21:39:36Z",
       "latest_age_review": {
         "date": "2026-12-14",
-        "note": "Letzte 14 Kommentare (Seite 4) gelesen; #938 verbindliche Netzfreigabe. Alte acht Patches nicht erneut anwenden; nächster freier Teilumfang erst nach frischem #938-/Codex-Abgleich."
+        "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+        "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+        "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+        "note": "314 Kommentare, #938 13 Kommentare, Notes TelefonWerk-Blobs unterschiedlich; auto_connection-Vertrag in beiden. Actor 17f9a79c ist Vorfahr (633/0). Keine neue Implementierung oder native Route. #691 Baumwerk in beiden blobidentisch."
       }
     },
     {
@@ -209,8 +214,8 @@
       "updated": "2026-12-14T03:57:43Z",
       "comments": 15,
       "priority": "P3",
-      "status": "Negativcache-Teilpatch weiterhin exakt anwendbar auf Linux/Windows main und 2.0.34 (8 eindeutige Hunk-Anwendungen, 4 Rückrekonstruktionen); zusätzliche Lebenszyklusmatrix 44/52→52/52. Automatisches Eigenprofil, bestätigte Eigenidentität, Geburtstag und medizinischer Rest nicht abgeschlossen.",
-      "next": "Vorhandenen Patch nach Codex-Abgleich einmal übernehmen; reguläre DOM-/native Profil-/OEM-Geräteprüfung und restliche bestätigte Eigenidentität separat. Keine Wiederholung unveränderter V8-Fälle.",
+      "status": "Negativcache-Teilpatch weiterhin exakt anwendbar auf Linux/Windows main und 2.0.34 (8 eindeutige Hunk-Anwendungen, 4 Rückrekonstruktionen); zusätzliche Lebenszyklusmatrix 44/52→52/52. Automatisches Eigenprofil, bestätigte Eigenidentität, Geburtstag und medizinischer Rest nicht abgeschlossen. | 36/36 unabhängige Modellbedingungen zur getrennten Profilpersistenz; kein expliziter Providerbindungsvertrag im geprüften Writer; generischer nativer Geburtstagstext unverändert.",
+      "next": "Vorhandenen Negativcache-Patch einmal durch Codex übernehmen lassen. Nächster eigener freier Umfang: dedizierten bestätigten Quellen-/Geburtstagsidentitätsvertrag ohne Wiederverwendung unbestätigter Kontaktmetadaten prüfen; keine Namensheuristik, keine neue Pflichtbestätigung. Native und OEM-Grenze separat.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-7502266820",
       "history": {
         "category": "implementation_remaining",
@@ -224,14 +229,21 @@
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-7687025551",
       "lifecycle_report": "patches/open-issue-review-2026-12-05/146-profile-lifecycle-20261214.json",
-      "created": "2026-10-11T13:10:40Z"
+      "created": "2026-10-11T13:10:40Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+        "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+        "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+        "note": "4 vollständige Webblobs, echte wendeEigenprofilDatenAn im V8-Host mit kopie/uid/Uhr-Doubles: je 9/9 Schutzbedingungen, 0/4 behalten übergebene normale Providerbindung. Separates Profil und Geburtstag bleiben erhalten, normale Kontakte/Kalender unverändert. #158/#159 korrekt in #146 konsolidiert, #194 nicht doppeln. Linux/Windows native generische Texte gelesen, kein C#/Python-Lauf."
+      }
     },
     {
       "number": 153,
       "title": "KDE Connect: Ferneingabe, Präsentationsmodus und konfigurierte Befehle abschließen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/153",
-      "updated": "2026-12-12T19:43:35Z",
-      "comments": 7,
+      "updated": "2026-12-14T08:57:01Z",
+      "comments": 8,
       "priority": "P2",
       "status": "Linux-Eingabeowner-Teilpatch durch Codex über #1134 in main integriert; 38/38 Eingabe- und 97/97 KDE-Connect-Hosttests laut Fachbericht. Windows #951, Presenter/Runcommand und native Geräte/Pakete offen.",
       "next": "Linux-Patch nicht doppeln; Windows-Draft #951 und restliche Aktionen nach Ownership-Abgleich; tatsächliche native Eingabe/Geräte-/Paketprüfung.",
@@ -930,8 +942,8 @@
       "updated": "2026-12-12T19:15:36Z",
       "comments": 20,
       "priority": "P2",
-      "status": "Linux-Wartungsbudget-Fix #1130 in main; 121/121 früheres Originalprotokoll. Zusätzliche private Codex-Gegenprobe 1/1 mit zwei echten Katalogen/Originalschutz laut Fachbericht. Windows/GC/Rückweg offen.",
-      "next": "Linux-Budgetfix nicht erneut anwenden; Windows #952 und automatische Ablauf-/GC-Bereinigung sowie Rückweg separat prüfen. Keine CPU-/Paketabnahme aus Hosttests.",
+      "status": "Linux-Wartungsbudget-Fix #1130 in main; 121/121 früheres Originalprotokoll. Zusätzliche private Codex-Gegenprobe 1/1 mit zwei echten Katalogen/Originalschutz laut Fachbericht. Windows/GC/Rückweg offen. | #952: 24/28 Pfade auf unveränderter PR-Basis, 7/7 Hunks der 3 übrigen Code-/Testdateien eindeutig rückrekonstruierbar; Arbeitsstand-Kontext geändert. Alter nativer Windows-Lauf 57/57 bestätigt.",
+      "next": "Privat vorbereiteten #952-Stand nicht doppeln; bei tatsächlicher Übernahme alle neuen Runner-/Coordinator-Änderungen erhalten, ARBEITSSTAND zusammenführen und #161 reguläres Archivgate abwarten. Linux-Ein-Versuch-Fix nicht doppeln.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7658143914",
       "history": {
         "category": "implementation_remaining",
@@ -944,7 +956,15 @@
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7651124959",
-      "created": "2026-11-05T11:00:17Z"
+      "created": "2026-11-05T11:00:17Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+        "pr": 952,
+        "head": "622c328e78ad5382b21fb10507891c1626f9dda6",
+        "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+        "note": "4 vollständige geänderte Pfade: 8/8 Hunks auf historischer Basis exakt PR-Head, 7/7 Codehunks auf main eindeutig und rückrekonstruiert; nur ARBEITSSTAND-Kontext fehlt. 26/28 PR-Head-Pfade identisch zum nativen Testcommit, 2 Markdown unterschiedlich. Originaljob 146653033381 57/57, 0 Warnungen/Fehler in beiden Builds; kein eigener Compilerlauf."
+      }
     },
     {
       "number": 395,
@@ -1505,7 +1525,14 @@
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "review_date": "2026-12-13",
       "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
-      "created": "2026-11-16T18:08:17Z"
+      "created": "2026-11-16T18:08:17Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+        "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+        "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+        "note": "Baumwerk.kt in main und veröffentlichter Notes-Quelle blobidentisch 788b40187c9a2e0c5e6974e0e15093a2254688f4; versucht++ und LAN-Wartezweig versucht-- vorhanden. Alte Quotenpatches nicht doppeln; target37 native Abnahme offen."
+      }
     },
     {
       "number": 711,
@@ -1642,8 +1669,8 @@
       "number": 810,
       "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
-      "updated": "2026-12-14T08:05:11Z",
-      "comments": 190,
+      "updated": "2026-12-14T09:07:04Z",
+      "comments": 191,
       "priority": "P2",
       "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.; Codex meldet zusätzliche gemeinsame Mac-Buildnummernprüfung und Windows-Vorabvergleich mit Mac 2034.1 (12 Versionsfälle, 6 synthetische PowerShell-Aufrufe, 23 Tablet-Bauvorprüfungen), ohne Release-/Signier-/Paketnachweis.; 11 Hostfälle Mac-Upgrade-Vorbereitung und 85 Hosttests Port-Vorprüfung laut Codex, keine native Ausführung oder Produktionskandidaten.; 109 Hostfälle Tablet-Signierbeleg/Dateikollision und 30 Hostfälle Port-Tagbindung laut Codex, keine echte Signierung oder Veröffentlichung. | Codex meldet Mac-Handbuch-Paketbaumvergleich 40 Hosttests und Tablet-APK-Handbuchordner 115 Hosttests; keine signierten/installierten Pakete. | Codex: Tablet-Offline-Handbuchnachweis an endgültige APK gebunden, 71 Gate-/27 Native-Harness-Hostprüfungen; Produktionspaket fehlt. | 14.12.: Codex: 166d8d66, Tablet-Nachweiswerkzeuge 99 Hostfälle; kein signierter Kandidat gebaut/installiert. Fremdbericht, nicht unabhängig wiederholt. | 14.12.: Codex meldet Produktionsanleitungen und Nachweisfelder auf Standard 56aac9d1 abgeglichen; kein Build, keine Signatur/Installation.",
       "next": "Exakte veröffentlichte APK 10c4ce5d… mit enthaltenen Web-/DEX-Quellen und privater Paketbasis abgleichen, IME/SaveACK/Kalt-Reopen gezielt abnehmen; Diagnosepatch/Privatwerkzeug auf Abdeckung prüfen. Mac Developer-ID/Notarisierung separat.",
@@ -1664,7 +1691,13 @@
       "review_date": "2026-12-13",
       "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7685328916",
       "metadata_recheck_required": true,
-      "created": "2026-11-27T03:42:39Z"
+      "created": "2026-11-27T03:42:39Z",
+      "latest_foreign_followup": {
+        "date": "2026-12-14",
+        "note": "Codex meldet acht Tablet-Suiten, 266 Web, 18 Fotoauswahl, 88 Runner, 24 JVM; keine APK/Installation.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7693259658",
+        "independent": false
+      }
     },
     {
       "number": 849,
@@ -2205,8 +2238,8 @@
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-14T08:51:16Z",
-      "comments": 274,
+      "updated": "2026-12-14T09:46:19Z",
+      "comments": 276,
       "priority": "P1",
       "status": "Codex meldet zusätzlichen Host-/Datenträgernachweis >4 GiB mit gezielter Wiederaufnahme zweier Blöcke; nicht unabhängig wiederholt. Native WLAN-/Internet-/MediaStore/SAVED/END-Paketprüfung offen.",
       "next": "Private Quelle und reale WLAN-/Internetübertragung bei freier Zuständigkeit nachweisen; keine erneute Hostwiederholung ohne konkrete Änderung.",
@@ -2222,7 +2255,13 @@
         "patch": "undefinedCodex-Bericht b4ddfc643 privat, keine öffentliche Übernahme verifiziert."
       },
       "metadata_recheck_required": true,
-      "created": "2026-12-06T14:05:01Z"
+      "created": "2026-12-06T14:05:01Z",
+      "latest_foreign_followup": {
+        "date": "2026-12-14",
+        "note": "Codex meldet unabhängigen Linux-Host-Rückleser >4 GiB; letztes Byte geändert ergibt conflict_preserved, kein Publish/Transport.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7694316870",
+        "independent": false
+      }
     },
     {
       "number": 937,
@@ -2679,8 +2718,8 @@
       "number": 1185,
       "title": "Android-Tablet: gemeinsames Handbuch im Organizer offline öffnen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1185",
-      "updated": "2026-12-14T01:26:23Z",
-      "comments": 6,
+      "updated": "2026-12-14T09:41:43Z",
+      "comments": 7,
       "priority": "P2",
       "status": "Tablet-Handbuch: Codex meldet implementierten Offline-Leser, 234 Hostprüfungen je Projektion und native Debug-Emulatorabnahme. Öffentliche Integration und reguläre Veröffentlichung offen. | Codex meldet 20/20 GTK/WebKit-Sprachprüfungen, RTL und EN-Fallback; nicht unabhängig wiederholt. | 14.12.: Codex meldet Konflikt des alten Zweigs in 55 Handbuchpfaden; aktuelle kanonische Integration vorgesehen, nicht blind mergen. | 14.12. Folge: Standardvorbereitung 53967797: 246 Web- und 163 Release-/Runner-/Quellbindungsfälle, GTK/WebKit 20/20 Überschriften inkl. RTL laut Codex, keine APK. Nicht unabhängig wiederholt.",
       "next": "Integration abhängig vom reservierten #161-Archivgate; #1205 Paketprüfer, #810 signierte Paketabnahme getrennt. Keine parallele Arbeit.",
@@ -2690,7 +2729,13 @@
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_date": "2026-12-13",
       "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1185#issuecomment-7683715830",
-      "created": "2026-12-13T08:03:04Z"
+      "created": "2026-12-13T08:03:04Z",
+      "latest_foreign_followup": {
+        "date": "2026-12-14",
+        "note": "Codex meldet 20 Kataloge und Stop bei beidseitiger 19er-Kürzung im Tablet-Produktionsprojektor; keine APK.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1185#issuecomment-7694191071",
+        "independent": false
+      }
     },
     {
       "number": 1186,
@@ -2898,8 +2943,8 @@
       "number": 1222,
       "title": "Windows CoreTests: abgelaufene manuelle Medienanfrage kann zufällig die Schema-Grenze überschreiten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1222",
-      "updated": "2026-12-14T07:44:28Z",
-      "comments": 3,
+      "updated": "2026-12-14T09:12:15Z",
+      "comments": 4,
       "priority": "P1",
       "status": "Weiterhin relevant: zeitabhängige Testfixture (nicht Produktprotokoll), identischer unbereinigter Testblob auf PR und main. Codex-Testpatch privat; Main-Übernahme und Windows-DPAPI-Test offen.",
       "next": "Codex reservierten Testpatch einmal übernehmen und echten ManualGuardsAsync auf Windows prüfen, danach reguläres Archivgate; keine Produktfrist ändern.",
@@ -2913,7 +2958,13 @@
       "ownership": "Codex-Teilumfang laut jüngsten drei Kommentaren; kein konkurrierender Patch.",
       "review_date": "2026-12-14",
       "review_main": "437fd8f0a619d1e2025267d279219c09a03551a6",
-      "created": "2026-12-14T07:32:35Z"
+      "created": "2026-12-14T07:32:35Z",
+      "latest_foreign_followup": {
+        "date": "2026-12-14",
+        "note": "Codex meldet vorbereiteten isolierten Windows-1/1-Startpfad mit 50 Prüfsummen; nativer Lauf offen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1222#issuecomment-7693391312",
+        "independent": false
+      }
     },
     {
       "number": 1223,
@@ -2950,6 +3001,48 @@
       "created": "2026-12-14T08:39:03Z",
       "updated": "2026-12-14T08:41:39Z",
       "comments": 1
+    },
+    {
+      "number": 1226,
+      "title": "Handbuch: Paketprüfung muss eine auf 19 Sprachen verkürzte Katalogliste ablehnen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1226",
+      "priority": "P2",
+      "status": "Fremder Katalogwächter mit 4 Gegenproben und 20 bytegleichen Katalogen laut Codex; private Übernahme, Paketabnahme offen.",
+      "next": "Nicht doppeln; mit #1202/#810/#1185 und #1227/#1228 koordinieren, erst tatsächliche Übernahme und jeweilige Eintrittsprüfung belegen.",
+      "review_level": "Fremde jüngste Berichte gelesen, nicht unabhängig wiederholt.",
+      "ownership": "Private Codex-Korrektur nicht doppeln.",
+      "created": "2026-12-14T09:18:00Z",
+      "updated": "2026-12-14T09:20:10Z",
+      "comments": 1,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1226#issuecomment-7693597590"
+    },
+    {
+      "number": 1227,
+      "title": "Windows-Quellarchiv: vollständige Handbuchkataloge auch im Standalone-Pfad prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1227",
+      "priority": "P2",
+      "status": "Fremder Windows-Standalone-Katalogfix laut Codex geprüft; kein Archiv/Installer.",
+      "next": "#161 und privater Integrationsstand; nach Übernahme regulären Archivlauf prüfen, nicht doppeln.",
+      "review_level": "Fremde jüngste Berichte gelesen, nicht unabhängig wiederholt.",
+      "ownership": "Private Codex-Korrektur nicht doppeln.",
+      "created": "2026-12-14T09:25:15Z",
+      "updated": "2026-12-14T09:28:00Z",
+      "comments": 1,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1227#issuecomment-7693801469"
+    },
+    {
+      "number": 1228,
+      "title": "macOS: unvollständiges Handbuchinventar bereits vor dem DMG-Bau abweisen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1228",
+      "priority": "P2",
+      "status": "Fremder Mac-Projektionswächter, 5 Hosttests und bytegleiche vollständige Projektion laut Codex; keine DMG-Abnahme.",
+      "next": "Nicht doppeln; #1226 gemeinsamer Vertrag, eigene frühere Projektionseintrittsprüfung erhalten.",
+      "review_level": "Fremde jüngste Berichte gelesen, nicht unabhängig wiederholt.",
+      "ownership": "Private Codex-Korrektur nicht doppeln.",
+      "created": "2026-12-14T09:34:25Z",
+      "updated": "2026-12-14T09:36:39Z",
+      "comments": 1,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1228#issuecomment-7694044709"
     }
   ],
   "closed_followups": [
@@ -4737,7 +4830,13 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/952",
       "created": "2026-12-07T12:51:19Z",
       "updated": "2026-12-13T23:58:19Z",
-      "comments": 2
+      "comments": 2,
+      "latest_review": {
+        "date": "2026-12-14",
+        "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+        "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+        "status": "Weiterhin relevant, dirty/draft, private Integration bereits vorbereitet; 24/28 Basis gleich, 7/7 Codehunks auf main, Arbeitsstand-Konflikt."
+      }
     },
     {
       "number": 953,
@@ -4847,6 +4946,6 @@
   "review_order": {
     "key": "created",
     "direction": "asc",
-    "rule": "Keine neuen Issues oder PRs. Aktive Reservierungen und belegte externe/native Blocker vorläufig zurückstellen. Bei Abhängigkeit oder akutem schwerem Fehler begründete Ausnahme. Nächster ältester freier Teilumfang #128 nach frischem #938-Abgleich, sonst #146 offene Eigenidentität/Teilpatchkoordination; #951 private Integration nicht doppeln."
+    "rule": "Keine neuen Issues oder PRs. #128/#938 reservierte Fernroute zurückstellen. #146 nächster freier Teil: bestätigte Eigenidentität/Geburtstagsvertrag, keine erneute Negativcacheprüfung; sonst #168 und nächste freie alte PR #953. #951/#952 private Integration nicht doppeln. Akute schwere Fehler/Abhängigkeiten begründet vorziehen."
   }
 }
