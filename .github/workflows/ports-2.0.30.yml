@@ -477,14 +477,22 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
+          import os
           from pathlib import Path
           import shutil
           source = Path.home()/'.local/share/magnolie-testing/tablet-beta'
           target = Path('Magnolie-Organizer-Android-Tablet-Beta/artifacts/native-evidence')
           if source.exists():
               for run in source.iterdir():
-                  if (run/'evidence').is_dir():
-                      shutil.copytree(run/'evidence', target/run.name)
+                  evidence = run/'evidence'
+                  if os.environ['TABLET_COMPONENT_SUITE'] == 'lockscreen-notifications':
+                      receipt = evidence/'lockscreen/lockscreen-notifications.json'
+                      if receipt.is_file():
+                          directory = target/run.name
+                          directory.mkdir(parents=True)
+                          shutil.copyfile(receipt, directory/receipt.name)
+                  elif evidence.is_dir():
+                      shutil.copytree(evidence, target/run.name)
           PY
       - name: Preserve build diagnostics even when a gate fails
         if: always()

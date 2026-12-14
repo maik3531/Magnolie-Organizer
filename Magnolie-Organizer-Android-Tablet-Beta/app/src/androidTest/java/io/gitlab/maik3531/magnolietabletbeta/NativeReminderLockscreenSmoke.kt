@@ -13,9 +13,10 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
-import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
+import java.io.OutputStream
+import java.security.DigestOutputStream
+import java.security.MessageDigest
 
 /** #680: real SystemUI redaction, only in the owner's fresh API-35 debug emulator.
  * This never posts a replacement notification or changes the app's FLAG_SECURE.
@@ -23,10 +24,13 @@ import java.io.File
  */
 internal class NativeReminderLockscreenSmoke(
     private val instrumentation:Instrumentation,
-    private val out:File,
     private val record:(String,Any)->Unit
 ) {
     data class Fixture(val at:Long,val id:Int,val delivered:()->Boolean)
+    private data class UiObservation(val systemUiActive:Boolean,val matchingNode:Boolean,val privateTextVisible:Boolean)
+    private data class ScreenshotProof(val width:Int,val height:Int,val sha256:String) {
+        fun metadata()=JSONObject().put("width",width).put("height",height).put("pngSha256",sha256)
+    }
     private val context get()=instrumentation.targetContext
     private val automation get()=instrumentation.uiAutomation
     private val keyguard get()=context.getSystemService(KeyguardManager::class.java)
@@ -106,53 +110,45 @@ internal class NativeReminderLockscreenSmoke(
             }
             record("actual receiver notification has the installed label and no private public-version text",
                 JSONObject().put("notificationId",posted.id).put("postTime",posted.postTime).put("lockedAt",lockedAt)
-                    .put("publicTitle",label).put("privateTextPresentInMainVersion",true).put("channelImportance",3))
+                    .put("publicTitleMatchesInstalledLabel",true).put("privateTextPresentInMainVersion",true)
+                    .put("channelImportance",NotificationManager.IMPORTANCE_DEFAULT))
 
             // The keyguard may have turned its display off while waiting for
             // the alarm. Waking it must not dismiss the secure credential gate.
             shell("input keyevent KEYCODE_WAKEUP")
             await("awake locked notification",3_000) {securelyLocked() && interactive()}
-            var locked=JSONObject()
             await("visible public notification on secure lock screen",10_000) {
                 check(securelyLocked() && interactive()) {"Secure visible lock screen lost"}
-                locked=snapshot()
-                check(!visibleText(locked).any {it.contains(marker)}) {"Private reminder is visible on the lock screen"}
-                locked.optString("activePackage")==systemUi && hasNode(locked,"android:id/title",label)
+                val observation=observeUi(marker,"android:id/title",label)
+                check(!observation.privateTextVisible) {"Private reminder is visible on the lock screen"}
+                observation.systemUiActive && observation.matchingNode
             }
             // Recheck the state on both sides of the actual SystemUI screenshot.
             check(securelyLocked() && manager.activeNotifications.single().id==fixture.id)
-            val dimensions=capture("lockscreen-public",locked)
+            val locked=capture()
             check(securelyLocked())
-            record("secure SystemUI shows the public content title and hides every visible private marker",locked)
+            record("secure SystemUI shows the public content title and hides every visible private marker",locked.metadata())
 
             // A real bouncer/PIN interaction proves the following marker is in
             // the unlocked notification shade, not merely in our app's WebView.
-            val (width,height)=dimensions
+            val (width,height)=locked
             shell("input swipe ${width/2} ${height*3/4} ${width/2} ${height/4} 200")
-            await("PIN bouncer",5_000) {hasNode(snapshot(),"$systemUi:id/pinEntry",null)}
+            await("PIN bouncer",5_000) {observeUi(marker,"$systemUi:id/pinEntry").matchingNode}
             for(digit in pin) clickSystemControl("$systemUi:id/key$digit")
             if(keyguard.isDeviceLocked) clickSystemControl("$systemUi:id/key_enter")
             await("normal PIN unlock",5_000) {!keyguard.isDeviceLocked && !keyguard.isKeyguardLocked}
             check(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS))
-            var unlocked=JSONObject()
             await("private text visible after unlocking",5_000) {
                 check(!keyguard.isDeviceLocked && !keyguard.isKeyguardLocked)
-                unlocked=snapshot()
-                unlocked.optString("activePackage")==systemUi && hasNode(unlocked,"android:id/text",marker)
+                val observation=observeUi(marker,"android:id/text",marker)
+                observation.systemUiActive && observation.matchingNode
             }
             check(manager.activeNotifications.single().id==fixture.id)
-            capture("lockscreen-unlocked-control",unlocked)
-            record("same notification reveals the private marker only after normal PIN unlock",unlocked)
+            val unlocked=capture()
+            check(!keyguard.isDeviceLocked && !keyguard.isKeyguardLocked)
+            record("same notification reveals the private marker only after normal PIN unlock",unlocked.metadata())
         } catch(t:Throwable) {
             failure=t
-            // Preserve the actual failed screen before cleanup changes keyguard
-            // or dismisses the synthetic notification. Never capture the app by
-            // disabling FLAG_SECURE, even on a failed assertion.
-            try {
-                val observed=snapshot()
-                File(out,"lockscreen-failure.json").writeText(observed.toString(2))
-                if(observed.optString("activePackage")==systemUi) capture("lockscreen-failure",observed)
-            } catch(diagnosticFailure:Throwable) {t.addSuppressed(diagnosticFailure)}
         } finally {
             fun cleanup(action:()->Unit) {
                 try {action()} catch(t:Throwable) {if(failure==null) failure=t else failure.addSuppressed(t)}
@@ -229,36 +225,30 @@ internal class NativeReminderLockscreenSmoke(
         is List<*> -> value.flatMap(::bundleText)
         else -> emptyList()
     }
-    private fun snapshot():JSONObject {
+    private fun observeUi(marker:String,id:String,expectedText:String?=null):UiObservation {
         val active=automation.rootInActiveWindow
-        val result=JSONObject().put("activePackage",active?.packageName?.toString() ?: JSONObject.NULL)
-            .put("timestampMs",System.currentTimeMillis()).put("deviceSecure",keyguard.isDeviceSecure)
-            .put("deviceLocked",keyguard.isDeviceLocked).put("keyguardLocked",keyguard.isKeyguardLocked)
-        val rows=JSONArray()
+        val systemUiActive=active?.packageName?.toString()==systemUi
+        var matchingNode=false
+        var privateTextVisible=false
         fun visit(node:AccessibilityNodeInfo?) {
             if(node==null) return
             try {
-                if(node.isVisibleToUser) rows.put(JSONObject().put("package",node.packageName?.toString())
-                    .put("id",node.viewIdResourceName).put("text",node.text?.toString() ?: "")
-                    .put("description",node.contentDescription?.toString() ?: ""))
+                if(node.isVisibleToUser) {
+                    val text=node.text?.toString()
+                    if(text?.contains(marker)==true || node.contentDescription?.contains(marker)==true) {
+                        privateTextVisible=true
+                    }
+                    if(node.packageName?.toString()==systemUi && node.viewIdResourceName==id &&
+                        (expectedText==null || text==expectedText)) {
+                        matchingNode=true
+                    }
+                }
                 for(index in 0 until node.childCount) visit(node.getChild(index))
             } finally {@Suppress("DEPRECATION") node.recycle()}
         }
         visit(active)
         for(window in automation.windows) visit(window.root)
-        return result.put("visibleNodes",rows)
-    }
-    private fun visibleText(snapshot:JSONObject):List<String> {
-        val rows=snapshot.getJSONArray("visibleNodes")
-        return (0 until rows.length()).flatMap {index -> rows.getJSONObject(index).let {
-            listOf(it.optString("text"),it.optString("description"))
-        }}
-    }
-    private fun hasNode(snapshot:JSONObject,id:String,text:String?):Boolean {
-        val rows=snapshot.getJSONArray("visibleNodes")
-        return (0 until rows.length()).any {index -> rows.getJSONObject(index).let {
-            it.optString("package")==systemUi && it.optString("id")==id && (text==null || it.optString("text")==text)
-        }}
+        return UiObservation(systemUiActive,matchingNode,privateTextVisible)
     }
     private fun clickSystemControl(id:String) {
         var clicked=false
@@ -278,13 +268,18 @@ internal class NativeReminderLockscreenSmoke(
         }
         check(clicked)
     }
-    private fun capture(name:String,snapshot:JSONObject):Pair<Int,Int> {
-        check(snapshot.optString("activePackage")==systemUi) {"SystemUI capture requires a SystemUI window"}
-        File(out,"$name.json").writeText(snapshot.toString(2))
+    private fun capture():ScreenshotProof {
+        val active=automation.rootInActiveWindow
+        try {
+            check(active?.packageName?.toString()==systemUi) {"SystemUI capture requires a SystemUI window"}
+        } finally {@Suppress("DEPRECATION") active?.recycle()}
         val bitmap=requireNotNull(automation.takeScreenshot()) {"SystemUI screenshot unavailable"}
         try {
-            File(out,"$name.png").outputStream().use {check(bitmap.compress(Bitmap.CompressFormat.PNG,100,it))}
-            return bitmap.width to bitmap.height
+            val digest=MessageDigest.getInstance("SHA-256")
+            DigestOutputStream(OutputStream.nullOutputStream(),digest).use {
+                check(bitmap.compress(Bitmap.CompressFormat.PNG,100,it))
+            }
+            return ScreenshotProof(bitmap.width,bitmap.height,digest.digest().joinToString("") {"%02x".format(it)})
         } finally {bitmap.recycle()}
     }
 }

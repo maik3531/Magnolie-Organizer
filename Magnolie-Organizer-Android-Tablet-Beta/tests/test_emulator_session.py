@@ -439,12 +439,46 @@ class LifecycleTest(unittest.TestCase):
             stage = args[args.index('stage')+1]
             token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
             return self.native_receipt(stage, token)
-        with patch.object(session, 'prepare_test_process'), patch.object(session, 'adb', side_effect=proof):
+        with tempfile.TemporaryDirectory() as temporary, patch.object(session, 'prepare_test_process'), \
+             patch.object(session, 'adb', side_effect=proof):
+            (Path(temporary) / 'evidence').mkdir()
             for stages in native.SUITES.values():
                 for stage in stages:
                     owner = session.Owner()
-                    session.run_test(owner, {'expectedSourceHash':'current', 'fileRunToken':'a'*32}, stage, 120)
+                    state = {'expectedSourceHash': 'current', 'fileRunToken': 'a'*32, 'run': temporary}
+                    session.run_test(owner, state, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
+
+    def test_lockscreen_writes_only_bound_results_and_omits_raw_instrumentation_output(self):
+        stage = 'lockscreen-notifications'
+        for outcome in ('passed', 'failed', 'stale', 'timeout'):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary) / 'evidence'
+                root.mkdir()
+                state = {'run': temporary, 'expectedSourceHash': 'current'}
+                proof = {'stage': stage, 'sourceHash': 'old' if outcome == 'stale' else 'current',
+                         'passed': outcome == 'passed', 'checks': []}
+                code = -1 if outcome == 'passed' else 0
+                raw = f'private debug output\nINSTRUMENTATION_RESULT: stream={json.dumps(proof)}\nINSTRUMENTATION_CODE: {code}\n'
+                timeout = session.Deadline('timed out')
+                timeout.output = raw
+                stdout = io.StringIO()
+                with patch.object(session, 'prepare_test_process'), \
+                     patch.object(session, 'adb', return_value=raw,
+                                  side_effect=timeout if outcome == 'timeout' else None), \
+                     contextlib.redirect_stdout(stdout):
+                    if outcome == 'passed':
+                        session.run_test(session.Owner(), state, stage, 120)
+                    else:
+                        error = session.Deadline if outcome == 'timeout' else RuntimeError
+                        with self.assertRaises(error):
+                            session.run_test(session.Owner(), state, stage, 120)
+                self.assertNotIn('private debug output', stdout.getvalue())
+                receipt = root / 'lockscreen/lockscreen-notifications.json'
+                if outcome in ('passed', 'failed'):
+                    self.assertEqual(json.loads(receipt.read_text()), proof)
+                else:
+                    self.assertFalse(receipt.exists())
 
     @staticmethod
     def home_input(window='a123 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity'):

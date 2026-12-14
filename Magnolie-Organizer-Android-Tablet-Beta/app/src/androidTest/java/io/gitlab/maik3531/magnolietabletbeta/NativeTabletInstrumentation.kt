@@ -121,9 +121,17 @@ class NativeTabletInstrumentation : Instrumentation() {
             if (stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
         } catch(t: Throwable) {
             error=t
-            android.util.Log.e("TabletNativeTest","FAIL $stage",t)
-            try {dump("failure-"+stage); if(::activity.isInitialized && stage!="lockscreen-notifications") capture("failure-"+stage)} catch(_:Throwable) {}
+            if(stage=="lockscreen-notifications") {
+                android.util.Log.e("TabletNativeTest","FAIL $stage: ${t.javaClass.simpleName}")
+            } else {
+                android.util.Log.e("TabletNativeTest","FAIL $stage",t)
+                try {dump("failure-"+stage); if(::activity.isInitialized) capture("failure-"+stage)} catch(_:Throwable) {}
+            }
         }
+        // An exception message can contain the reminder or the document picker label.
+        val errorProof=if(stage=="lockscreen-notifications") error?.let {
+            JSONObject().put("type",it.javaClass.simpleName).put("location",it.stackTrace.firstOrNull()?.toString())
+        } else error?.stackTraceToString()
         val proof=JSONObject().put("stage",stage).put("checks",checks).put("passed",error==null)
             .put("injector",injector).put("case",options.getString("case"))
             .put("sdk",android.os.Build.VERSION.SDK_INT).put("model",android.os.Build.MODEL)
@@ -131,11 +139,11 @@ class NativeTabletInstrumentation : Instrumentation() {
             .put("applicationLabel",targetContext.applicationInfo.loadLabel(targetContext.packageManager).toString())
             .put("sourceHash",JSONObject(targetContext.assets.open("projection.json").bufferedReader().readText()).getString("sourceHash"))
             .put("webview",androidx.webkit.WebViewCompat.getCurrentWebViewPackage(targetContext)?.versionName).put("startup",startupState ?: JSONObject.NULL)
-            .put("error",error?.stackTraceToString() ?: JSONObject.NULL)
+            .put("error",errorProof ?: JSONObject.NULL)
         if (stage in listOf("calendar-detached-files", "calendar-detached-files-repeat", "calendar-detached-files-reimport")) {
             proof.put("fileRunToken", options.getString("fileRunToken") ?: JSONObject.NULL)
         }
-        File(out,"$stage.json").writeText(proof.toString(2))
+        if(stage!="lockscreen-notifications") File(out,"$stage.json").writeText(proof.toString(2))
         if(inputPort!=null) runOnMainSync {inputPort?.close()}
         val result=Bundle().apply {putString("stream",proof.toString(2)+"\n")}
         finish(if(error==null) Activity.RESULT_OK else Activity.RESULT_CANCELED,result)
@@ -154,7 +162,10 @@ class NativeTabletInstrumentation : Instrumentation() {
     }
     private fun pass(name:String,detail:Any=true) {
         checks.put(JSONObject().put("name",name).put("detail",detail))
-        File(out,"progress-${options.getString("stage")}.json").writeText(JSONObject().put("complete",false).put("checks",checks).toString(2))
+        val stage=options.getString("stage")
+        if(stage!="lockscreen-notifications") {
+            File(out,"progress-$stage.json").writeText(JSONObject().put("complete",false).put("checks",checks).toString(2))
+        }
         android.util.Log.i("TabletNativeTest","PASS $name")
         sendStatus(1,Bundle().apply {putString("stream","PASS $name\n")})
     }
@@ -172,6 +183,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         try {
             observeNativeReadiness(activityReturnedAt-activityStartedAt)
         } catch (failure: IllegalStateException) {
+            if(options.getString("stage")=="lockscreen-notifications") throw failure
             startupState=try {startupDiagnostics()} catch (diagnosticsFailure: Exception) {
                 JSONObject().put("diagnosticError",diagnosticsFailure.javaClass.simpleName)
             }
@@ -2306,7 +2318,7 @@ class NativeTabletInstrumentation : Instrumentation() {
     private fun lockscreenNotifications() {
         var original:JSONObject?=null
         var document:String?=null
-        NativeReminderLockscreenSmoke(this,out,::pass).run(seed={ marker ->
+        NativeReminderLockscreenSmoke(this,::pass).run(seed={ marker ->
             launch(); saved()
             val before=requireNotNull(vault().read())
             check(before.getJSONArray("alarms").length()==0 &&
