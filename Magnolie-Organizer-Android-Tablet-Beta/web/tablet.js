@@ -943,6 +943,18 @@
       switch (message.callback) {
         case 'davOriginaleOrdnerPruefung': finishDavFileFolder(p); break;
         case 'davOriginaleFreigabe': finishDavOriginalsGrant(p); break;
+        case 'calendarRepairPreview': {
+          if (session || blocked) break;
+          let valid = false;
+          try {
+            const checked = validateImport(JSON.stringify(p.daten));
+            valid = checked.termine.some(row => row.id === p.retainedId);
+          } catch (_) {}
+          window.TabletNative?.postMessage(JSON.stringify({
+            cmd:'tablet_calendar_repair_preview', session:p.session, revision:p.revision, valid,
+          }));
+          break;
+        }
         case 'init': initialize(p); break;
         case 'ready': {
           if (blocked || p.session !== session || p.revision !== revision) break;

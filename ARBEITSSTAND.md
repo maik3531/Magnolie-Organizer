@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Tablet: eindeutig identifizierte alte ICS-Doppelpaare reparieren (#465)
+
+Das Tablet bietet eine Reparatur nur für ein eindeutig identifiziertes altes
+ICS-Ausnahmepaar an. Erst nach ausdrücklicher Bestätigung sichert es den exakten
+verschlüsselten Vorstand getrennt von Kontakt- und Fotovorständen. Die Reparatur
+erhält den ursprünglichen Termineintrag, bestätigte Aufgabenbezüge und die
+geprüften Erinnerungen. Abbruch lässt das Buch unverändert.
+
+249 Web- und 44 JVM-Hostprüfungen einschließlich Alarm-, ICS- und
+Vault-Gegenfällen bestanden. Der native Startdialog und die Wiederöffnung
+des installierten Pakets bleiben offen.
+
 ## Tablet: Fotoauswahl in Kontakt- und Profilentwürfen (#1219)
 
 Beide Entwürfe verwenden den typisierten Android-Bildauswahldialog. Die

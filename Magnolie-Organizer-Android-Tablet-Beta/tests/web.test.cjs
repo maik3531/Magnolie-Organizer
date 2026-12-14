@@ -111,7 +111,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     ok(forwarded===expected,label);
   }
   const browserErrors=[];
-  async function open({holdReady=false, contributor=false}={}) {
+  async function open({holdReady=false, contributor=false, repairPreview=null}={}) {
     const session=webcrypto.randomUUID(); let revision=webcrypto.randomUUID();
     const console=new VirtualConsole(); console.on('jsdomError',error=>browserErrors.push(error));
     const dom=new JSDOM(read('index.html'),{url:'https://appassets.androidplatform.net/assets/web/index.html',
@@ -125,7 +125,10 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
       const m=JSON.parse(text); messages.push(m);
       setTimeout(()=>{
         if (!w.document) return;
-        if(m.cmd==='bereit') w.Tablet.receive({callback:'init',payload:{daten:disk,session,revision,contributorAktiv:contributor}});
+        if(m.cmd==='bereit') {
+          if (repairPreview) w.Tablet.receive({callback:'calendarRepairPreview',payload:{...repairPreview,session,revision}});
+          else w.Tablet.receive({callback:'init',payload:{daten:disk,session,revision,contributorAktiv:contributor}});
+        }
         if(m.cmd==='contributor_pruefen') {
           assert.equal(m.session,session); assert.equal(m.revision,revision);
           w.Tablet.receive({callback:'contributorGeprueft',payload:{session,ok:contributor && m.key==='abc'}});
@@ -171,6 +174,23 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     return dom;
   }
   let dom=await open(), w=dom.window, T=w.OrganizerTest;
+  const previewId = 'repair-preview-retained';
+  const previewBook = T.normalisiere(T.normalisiere({...T.leereDaten(),
+    termine:[{id:previewId,titel:'Confirmed original',datum:'2030-03-17'}]}));
+  for (const [fixture, expected] of [[previewBook,true],[{...previewBook,termine:[]},false]]) {
+    const start = messages.length;
+    const preview = await open({holdReady:true, repairPreview:{daten:fixture,retainedId:previewId}});
+    const authority = preview.authority();
+    assert.deepEqual(messages.slice(start), [{cmd:'bereit'},
+      {cmd:'tablet_calendar_repair_preview',...authority,valid:expected}]);
+    if (expected) {
+      preview.window.Tablet.receive({callback:'init',payload:{daten:fixture,...authority}});
+      await wait(); await wait();
+      assert.deepEqual(messages.slice(start + 2), [{cmd:'tablet_loaded',...authority}]);
+    }
+    preview.window.close();
+  }
+  ok(true,'calendar repair preview validates the exact retained row without starting or saving the book');
   for (const [locale, betaCopy] of Object.entries(beta)) {
     const copy = Array.from(w.TabletStrings[locale]);
     if (releaseVersion === null) {
