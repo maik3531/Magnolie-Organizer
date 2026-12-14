@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## macOS: Buchbereich ohne veraltete Beta-Funktionsliste (#1253)
+
+Der Bereich behält Paketname, Version, Status und Importknopf. Abgewiesene
+Aktionen verwenden den Namen der Edition und melden weiterhin, dass nichts
+geändert wurde. Der projizierte Hosttest prüft beide Wege.
+
 ## Notes: Gradle-Launcher vor dem Releasebau prüfen (#1251)
 
 Der Eingabecheck verlangt den unveränderten, ausführbaren Gradle-Launcher.

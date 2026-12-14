@@ -10,10 +10,7 @@
     "sicherungAusgewaehlt", "sicherungWiederhergestellt", "regionalErgebnis", "feiertageErgebnis", "edsStatus", "baumBriefkastenStatus",
     "baumBriefkastenGespeichert", "baumBriefkastenPruefung", "baumDavPruefung", "macOSBetaSystemSyncFinished", "davOriginaleErgebnis",
     "contributorGeprueft", "macOSBetaArchiveImportResult"]);
-  const unsupported = "Not implemented in Magnolie Organizer macOS Beta. Nothing was changed.";
-  const notice = "macOS Beta: local editing/deletion with pre-change recovery files; encrypted JSON backup and full JSON restore; calendar, task and anniversary ICS; " +
-    "attachment Save; clipboard; reminders only while open; explicitly enabled macOS system-account field synchronization. No general DAV/phone sync, background " +
-    "wake, auto-update, password change/removal or office export. Printing uses the system print dialog, including Save as PDF. Native feature acceptance remains incomplete.";
+  const unsupported = `Not implemented in ${identity.name}. Nothing was changed.`;
   let ready = false, restorePending = false, nativeRestoreLocked = false, systemSyncActive = false;
   let nativeRestoreOperation = null, nativeRestoreApplied = null, nativeRestoreRestartRequired = false;
   function lockNativeRestore() {
@@ -447,13 +444,12 @@
     const details = document.createElement("details");
     details.id = "macos-beta-capabilities";
     const summary = document.createElement("summary"); summary.textContent = identity.name + " " + identity.version;
-    const info = document.createElement("p"); info.textContent = notice;
     const status = document.createElement("p"); status.id = "macos-beta-status";
     status.setAttribute("role", "status"); status.textContent = "Waiting for native storage.";
     const noteImport = document.createElement("button"); noteImport.type = "button";
     noteImport.id = "macos-note-file-import"; noteImport.textContent = "Import note files…";
     noteImport.addEventListener("click", () => window.App.macOSBetaStartNoteImport());
     details.append(noteImport);
-    details.append(summary, info, status); document.body.prepend(details);
+    details.append(summary, status); document.body.prepend(details);
   }, { once: true });
 })();
