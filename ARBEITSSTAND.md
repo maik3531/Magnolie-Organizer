@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Paketname in Erinnerungsbenachrichtigungen (#1240)
+
+Die öffentliche Sperrbildschirm-Ansicht und die Fehlerbenachrichtigung
+verwenden den von Android gelieferten Namen des installierten Pakets.
+Der gezielte Quelltest besteht auch auf der öffentlichen Standardbasis.
+Die Produktions-Kompilierung und der Manifest-Merge wurden mit bytegleichen
+Receiver- und Manifest-Eingaben im Folgerelease-Stand geprüft. Die Anzeige
+auf dem Gerät bleibt Teil der nativen Benachrichtigungsabnahme.
+
 ## Kontaktabgleich – Namensmodell im Windows-Gate (#1213)
 
 Der vorhandene Korrekturstand `4fb74a1d8053a63bf736a0b2000324f769fbce86`

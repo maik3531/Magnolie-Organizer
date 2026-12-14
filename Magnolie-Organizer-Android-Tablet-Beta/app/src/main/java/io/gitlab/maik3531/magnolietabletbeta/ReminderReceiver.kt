@@ -55,7 +55,8 @@ class ReminderReceiver : BroadcastReceiver() {
                             .setContentText(alarm.getString("title")).setContentIntent(open).setAutoCancel(true)
                             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                             .setPublicVersion(NotificationCompat.Builder(context, "tablet-beta-reminders")
-                                .setSmallIcon(R.drawable.beta_icon).setContentTitle("Magnolie Organizer Android Tablet Beta").build())
+                                .setSmallIcon(R.drawable.beta_icon)
+                                .setContentTitle(context.applicationInfo.loadLabel(context.packageManager)).build())
                             .build()
                         // Stable notification IDs make a crash between delivery and receipt idempotent.
                         manager.notify(id, notification)
@@ -72,7 +73,8 @@ class ReminderReceiver : BroadcastReceiver() {
                     if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("tablet-beta-errors",
                         context.getString(R.string.failed), NotificationManager.IMPORTANCE_DEFAULT))
                     manager.notify(0, NotificationCompat.Builder(context, "tablet-beta-errors")
-                        .setSmallIcon(R.drawable.beta_icon).setContentTitle("Magnolie Organizer Android Tablet Beta")
+                        .setSmallIcon(R.drawable.beta_icon)
+                        .setContentTitle(context.applicationInfo.loadLabel(context.packageManager))
                         .setContentText(context.getString(R.string.save_failed)).build())
                 }
             } finally { pending.finish() }
