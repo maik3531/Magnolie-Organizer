@@ -32494,8 +32494,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   function dublettenSchluessel(k) {
     const schluessel = [];
-    const name = kanonischerText(k.nachname) + "|" + kanonischerText(k.vorname);
-    if (name !== "|") schluessel.push("n:" + name);
+    const nachname = kanonischerText(k.nachname), vorname = kanonischerText(k.vorname);
+    if (nachname || vorname) schluessel.push("n:" + JSON.stringify([nachname, vorname]));
     for (const post of emailListe(k)) schluessel.push("e:" + kanonischerText(post));
     for (const telefon of telefonListe(k)) {
       const key = telefonSchluessel(telefon.wert);
