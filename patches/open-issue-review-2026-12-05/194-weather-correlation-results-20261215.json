@@ -1,0 +1,802 @@
+[
+  {
+    "ref": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "4f51bac17e7a5a4f9c595df2ce181c58c4bb4482",
+    "methodLength": 1546,
+    "methodFNV": "e4e6740d",
+    "candidateMethodFNV": "990d7f14",
+    "before": {
+      "pass": 7,
+      "total": 17,
+      "fail": [
+        [
+          "missing",
+          false
+        ],
+        [
+          "zero",
+          false
+        ],
+        [
+          "null",
+          false
+        ],
+        [
+          "empty",
+          false
+        ],
+        [
+          "nan",
+          false
+        ],
+        [
+          "numeric-string",
+          false
+        ],
+        [
+          "array",
+          false
+        ],
+        [
+          "no pending",
+          false
+        ],
+        [
+          "duplicate after positive",
+          false
+        ],
+        [
+          "zero without pending",
+          false
+        ]
+      ],
+      "results": [
+        [
+          "missing",
+          false
+        ],
+        [
+          "zero",
+          false
+        ],
+        [
+          "null",
+          false
+        ],
+        [
+          "empty",
+          false
+        ],
+        [
+          "nan",
+          false
+        ],
+        [
+          "numeric-string",
+          false
+        ],
+        [
+          "array",
+          false
+        ],
+        [
+          "old",
+          true
+        ],
+        [
+          "future",
+          true
+        ],
+        [
+          "fraction",
+          true
+        ],
+        [
+          "no pending",
+          false
+        ],
+        [
+          "positive",
+          true
+        ],
+        [
+          "provider failure",
+          true
+        ],
+        [
+          "no location",
+          true
+        ],
+        [
+          "no forecast",
+          true
+        ],
+        [
+          "duplicate after positive",
+          false
+        ],
+        [
+          "zero without pending",
+          false
+        ]
+      ]
+    },
+    "after": {
+      "pass": 17,
+      "total": 17,
+      "fail": [],
+      "results": [
+        [
+          "missing",
+          true
+        ],
+        [
+          "zero",
+          true
+        ],
+        [
+          "null",
+          true
+        ],
+        [
+          "empty",
+          true
+        ],
+        [
+          "nan",
+          true
+        ],
+        [
+          "numeric-string",
+          true
+        ],
+        [
+          "array",
+          true
+        ],
+        [
+          "old",
+          true
+        ],
+        [
+          "future",
+          true
+        ],
+        [
+          "fraction",
+          true
+        ],
+        [
+          "no pending",
+          true
+        ],
+        [
+          "positive",
+          true
+        ],
+        [
+          "provider failure",
+          true
+        ],
+        [
+          "no location",
+          true
+        ],
+        [
+          "no forecast",
+          true
+        ],
+        [
+          "duplicate after positive",
+          true
+        ],
+        [
+          "zero without pending",
+          true
+        ]
+      ]
+    },
+    "syntax": "V8 full source parse passed"
+  },
+  {
+    "ref": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "b9deef4c3cc5a1b1a7e43f4533c6889c0219311c",
+    "methodLength": 1546,
+    "methodFNV": "e4e6740d",
+    "candidateMethodFNV": "990d7f14",
+    "before": {
+      "pass": 7,
+      "total": 17,
+      "fail": [
+        [
+          "missing",
+          false
+        ],
+        [
+          "zero",
+          false
+        ],
+        [
+          "null",
+          false
+        ],
+        [
+          "empty",
+          false
+        ],
+        [
+          "nan",
+          false
+        ],
+        [
+          "numeric-string",
+          false
+        ],
+        [
+          "array",
+          false
+        ],
+        [
+          "no pending",
+          false
+        ],
+        [
+          "duplicate after positive",
+          false
+        ],
+        [
+          "zero without pending",
+          false
+        ]
+      ],
+      "results": [
+        [
+          "missing",
+          false
+        ],
+        [
+          "zero",
+          false
+        ],
+        [
+          "null",
+          false
+        ],
+        [
+          "empty",
+          false
+        ],
+        [
+          "nan",
+          false
+        ],
+        [
+          "numeric-string",
+          false
+        ],
+        [
+          "array",
+          false
+        ],
+        [
+          "old",
+          true
+        ],
+        [
+          "future",
+          true
+        ],
+        [
+          "fraction",
+          true
+        ],
+        [
+          "no pending",
+          false
+        ],
+        [
+          "positive",
+          true
+        ],
+        [
+          "provider failure",
+          true
+        ],
+        [
+          "no location",
+          true
+        ],
+        [
+          "no forecast",
+          true
+        ],
+        [
+          "duplicate after positive",
+          false
+        ],
+        [
+          "zero without pending",
+          false
+        ]
+      ]
+    },
+    "after": {
+      "pass": 17,
+      "total": 17,
+      "fail": [],
+      "results": [
+        [
+          "missing",
+          true
+        ],
+        [
+          "zero",
+          true
+        ],
+        [
+          "null",
+          true
+        ],
+        [
+          "empty",
+          true
+        ],
+        [
+          "nan",
+          true
+        ],
+        [
+          "numeric-string",
+          true
+        ],
+        [
+          "array",
+          true
+        ],
+        [
+          "old",
+          true
+        ],
+        [
+          "future",
+          true
+        ],
+        [
+          "fraction",
+          true
+        ],
+        [
+          "no pending",
+          true
+        ],
+        [
+          "positive",
+          true
+        ],
+        [
+          "provider failure",
+          true
+        ],
+        [
+          "no location",
+          true
+        ],
+        [
+          "no forecast",
+          true
+        ],
+        [
+          "duplicate after positive",
+          true
+        ],
+        [
+          "zero without pending",
+          true
+        ]
+      ]
+    },
+    "syntax": "V8 full source parse passed"
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "methodLength": 1546,
+    "methodFNV": "e4e6740d",
+    "candidateMethodFNV": "990d7f14",
+    "before": {
+      "pass": 7,
+      "total": 17,
+      "fail": [
+        [
+          "missing",
+          false
+        ],
+        [
+          "zero",
+          false
+        ],
+        [
+          "null",
+          false
+        ],
+        [
+          "empty",
+          false
+        ],
+        [
+          "nan",
+          false
+        ],
+        [
+          "numeric-string",
+          false
+        ],
+        [
+          "array",
+          false
+        ],
+        [
+          "no pending",
+          false
+        ],
+        [
+          "duplicate after positive",
+          false
+        ],
+        [
+          "zero without pending",
+          false
+        ]
+      ],
+      "results": [
+        [
+          "missing",
+          false
+        ],
+        [
+          "zero",
+          false
+        ],
+        [
+          "null",
+          false
+        ],
+        [
+          "empty",
+          false
+        ],
+        [
+          "nan",
+          false
+        ],
+        [
+          "numeric-string",
+          false
+        ],
+        [
+          "array",
+          false
+        ],
+        [
+          "old",
+          true
+        ],
+        [
+          "future",
+          true
+        ],
+        [
+          "fraction",
+          true
+        ],
+        [
+          "no pending",
+          false
+        ],
+        [
+          "positive",
+          true
+        ],
+        [
+          "provider failure",
+          true
+        ],
+        [
+          "no location",
+          true
+        ],
+        [
+          "no forecast",
+          true
+        ],
+        [
+          "duplicate after positive",
+          false
+        ],
+        [
+          "zero without pending",
+          false
+        ]
+      ]
+    },
+    "after": {
+      "pass": 17,
+      "total": 17,
+      "fail": [],
+      "results": [
+        [
+          "missing",
+          true
+        ],
+        [
+          "zero",
+          true
+        ],
+        [
+          "null",
+          true
+        ],
+        [
+          "empty",
+          true
+        ],
+        [
+          "nan",
+          true
+        ],
+        [
+          "numeric-string",
+          true
+        ],
+        [
+          "array",
+          true
+        ],
+        [
+          "old",
+          true
+        ],
+        [
+          "future",
+          true
+        ],
+        [
+          "fraction",
+          true
+        ],
+        [
+          "no pending",
+          true
+        ],
+        [
+          "positive",
+          true
+        ],
+        [
+          "provider failure",
+          true
+        ],
+        [
+          "no location",
+          true
+        ],
+        [
+          "no forecast",
+          true
+        ],
+        [
+          "duplicate after positive",
+          true
+        ],
+        [
+          "zero without pending",
+          true
+        ]
+      ]
+    },
+    "syntax": "not run"
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "methodLength": 1546,
+    "methodFNV": "e4e6740d",
+    "candidateMethodFNV": "990d7f14",
+    "before": {
+      "pass": 7,
+      "total": 17,
+      "fail": [
+        [
+          "missing",
+          false
+        ],
+        [
+          "zero",
+          false
+        ],
+        [
+          "null",
+          false
+        ],
+        [
+          "empty",
+          false
+        ],
+        [
+          "nan",
+          false
+        ],
+        [
+          "numeric-string",
+          false
+        ],
+        [
+          "array",
+          false
+        ],
+        [
+          "no pending",
+          false
+        ],
+        [
+          "duplicate after positive",
+          false
+        ],
+        [
+          "zero without pending",
+          false
+        ]
+      ],
+      "results": [
+        [
+          "missing",
+          false
+        ],
+        [
+          "zero",
+          false
+        ],
+        [
+          "null",
+          false
+        ],
+        [
+          "empty",
+          false
+        ],
+        [
+          "nan",
+          false
+        ],
+        [
+          "numeric-string",
+          false
+        ],
+        [
+          "array",
+          false
+        ],
+        [
+          "old",
+          true
+        ],
+        [
+          "future",
+          true
+        ],
+        [
+          "fraction",
+          true
+        ],
+        [
+          "no pending",
+          false
+        ],
+        [
+          "positive",
+          true
+        ],
+        [
+          "provider failure",
+          true
+        ],
+        [
+          "no location",
+          true
+        ],
+        [
+          "no forecast",
+          true
+        ],
+        [
+          "duplicate after positive",
+          false
+        ],
+        [
+          "zero without pending",
+          false
+        ]
+      ]
+    },
+    "after": {
+      "pass": 17,
+      "total": 17,
+      "fail": [],
+      "results": [
+        [
+          "missing",
+          true
+        ],
+        [
+          "zero",
+          true
+        ],
+        [
+          "null",
+          true
+        ],
+        [
+          "empty",
+          true
+        ],
+        [
+          "nan",
+          true
+        ],
+        [
+          "numeric-string",
+          true
+        ],
+        [
+          "array",
+          true
+        ],
+        [
+          "old",
+          true
+        ],
+        [
+          "future",
+          true
+        ],
+        [
+          "fraction",
+          true
+        ],
+        [
+          "no pending",
+          true
+        ],
+        [
+          "positive",
+          true
+        ],
+        [
+          "provider failure",
+          true
+        ],
+        [
+          "no location",
+          true
+        ],
+        [
+          "no forecast",
+          true
+        ],
+        [
+          "duplicate after positive",
+          true
+        ],
+        [
+          "zero without pending",
+          true
+        ]
+      ]
+    },
+    "syntax": "not run"
+  }
+]

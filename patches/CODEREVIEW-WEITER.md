@@ -1,4 +1,11 @@
 
+## 15.12.2026 – #194 Wetter-Antwortkorrelation (Teilpatch)
+
+- Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases/drei maßgebliche Tags neu bestätigt, Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta. 141 Fachissues/15 PRs; Abschluss offen.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-194-weather-20261215.md), [Teilpatch](open-issue-review-2026-12-05/194-weather-correlation-20261215.patch), [Probe](open-issue-review-2026-12-05/194-weather-correlation-probe-20261215.cjs) und [Matrix](open-issue-review-2026-12-05/194-weather-correlation-results-20261215.json): echter textgleicher Callback in Release/main beider Webroots, je 7/17→17/17 (28/68→68/68, gleiche Methode), zwei eindeutige reversible Hunks und 2/2 vollständige V8-Syntaxprüfungen. Fehlende/ungültige Kennung und doppelte Antwort dürfen nicht in den Wettercache übernommen werden. Keine echte Orts-/Providerabfrage, kein regulärer DOM-/nativer Lauf; Mac-/Tablet-Projektion separat. Keine Änderung an früheren Teilpatches. Eigene Teilreservierung 7717987327 nach Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 tatsächliche MCP-Wetteranbindung mit aktueller Buch-/Freigabebindung, typisiertem native ACK und Abbruch, danach übrige Werkzeuge/#258 UX/Ersteinrichtung/#272 Vertrauensbindung nach Koordination. Offene PR-Restkonflikte und alte Lieferlücken erhalten. Keine neuen Issues/PRs, kein Produkt-main-Merge, kein Release; neue unabhängige Befunde intern vormerken.
+
+
 ## 14.12.2026 – #1217 / PR #1221 APK-Paar-Beleg
 
 - Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases/drei Tags unverändert, Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta; 141 Fachissues/15 PRs. Abschluss offen.

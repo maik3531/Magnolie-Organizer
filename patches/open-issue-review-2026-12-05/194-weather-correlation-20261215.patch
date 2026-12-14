@@ -1,0 +1,26 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -38838,7 +38838,7 @@
+     wetterErgebnis(nutzlast) {
+       nutzlast = nutzlast || {};
+-      if (Number(nutzlast.kennung) &&
+-        Number(nutzlast.kennung) !== wetterStand.kennung) return;
++      if (!wetterStand.laeuft || !Number.isSafeInteger(nutzlast.kennung) ||
++        nutzlast.kennung <= 0 || nutzlast.kennung !== wetterStand.kennung) return;
+       wetterStand.laeuft = false;
+       wetterStand.schluessel = wetterStand.angefragt;
+       wetterStand.zeit = Date.now();
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -37549,7 +37549,7 @@
+     wetterErgebnis(nutzlast) {
+       nutzlast = nutzlast || {};
+-      if (Number(nutzlast.kennung) &&
+-        Number(nutzlast.kennung) !== wetterStand.kennung) return;
++      if (!wetterStand.laeuft || !Number.isSafeInteger(nutzlast.kennung) ||
++        nutzlast.kennung <= 0 || nutzlast.kennung !== wetterStand.kennung) return;
+       wetterStand.laeuft = false;
+       wetterStand.schluessel = wetterStand.angefragt;
+       wetterStand.zeit = Date.now();
