@@ -361,7 +361,7 @@ def assert_result(runner, source, before, after, version, commit, count, label):
 
 
 def check_scandelete(source, build):
-    from fdroidserver.common import getpaths_map
+    from fdroidserver.common import getpaths
     from fdroidserver.exception import FDroidException
 
     paths = build.get("scandelete", [])
@@ -372,7 +372,7 @@ def check_scandelete(source, build):
         require(not relative.is_absolute() and ".." not in relative.parts,
                 "scandelete must list paths relative to the Notes source checkout")
     try:
-        getpaths_map(source, paths)
+        getpaths(source, paths)
     except FDroidException as error:
         raise GateError(f"scandelete no longer matches the selected Notes source: {error}") from error
 
