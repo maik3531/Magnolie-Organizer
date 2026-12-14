@@ -164,9 +164,9 @@ Reproduzierbarkeitsprüfungen.
 Der kanonische Notes-Prüfer besitzt eine eigene F-Droid-Phase. Der normale
 Aufruf von `werkzeuge/release-gate.sh` prüft den Produktionsbau und das
 installierte Paket; `--signing-only` endet nach den Eingabe- und
-Signierprüfungen. `--inputs-only` kontrolliert Wrapper-JAR, Wrapper-Properties,
-Verification Metadata, Lockdateien und feste Abhängigkeitseinträge ohne Gradle
-oder Schlüssel.
+Signierprüfungen. `--inputs-only` kontrolliert den ausführbaren Gradle-Launcher,
+Wrapper-JAR, Wrapper-Properties, Verification Metadata, Lockdateien und feste
+Abhängigkeitseinträge ohne Gradle oder Schlüssel.
 Bei geprüften Änderungen dieser Eingaben die festen Hashes im selben
 Quellpatch aktualisieren; CI prüft die Bindung vor den F-Droid-Proben.
 `--fdroid-updates` baut und signiert nichts und benötigt keinen privaten Schlüssel.
