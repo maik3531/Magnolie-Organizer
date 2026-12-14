@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Tablet: PDF-Inhalt nach SAF-Rücklesen prüfen (#1280, #922)
+
+Die optionale API-35-Stufe prüft nach Druckabbruch und erneutem Druck den
+Termintitel in der zurückgelesenen PDF-Textschicht. Nach Back, frischer
+Activity und SaveACK vergleicht sie den vollständigen normalisierten Termin.
+Der Runner speichert nur den quell- und laufgebundenen Prüfbeleg mit PDF-Hash,
+Größe und Laufzeitversionen.
+
+97 Runner- und 29 Quellen-/Workflow-Hostprüfungen sowie die Kotlin-/Java-
+Instrumentationskompilierung bestanden. Der native Lauf am exakten Debug-Paar
+und die separate Abnahme des signierten Pakets stehen aus.
+
 ## Tablet: lokale Bilddateiauswahl mit gebundenen Prüfbelegen (#1275, #1218, #1219)
 
 Die optionalen Tests prüfen die Android-Dateiauswahl auf der Kontaktkarte

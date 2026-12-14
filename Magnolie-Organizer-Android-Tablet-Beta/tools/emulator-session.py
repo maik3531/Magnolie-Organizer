@@ -41,7 +41,7 @@ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', '
           'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
           'contact-photo-choice-save', 'contact-photo-choice-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
-          'print-lifecycle', 'print-renderer-loss', 'print-late-finish', 'print-anniversaries', 'print-planner-month',
+          'print-lifecycle', 'print-saf-readback', 'print-renderer-loss', 'print-late-finish', 'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'lockscreen-notifications', 'seed-reboot', 'verify-reboot')
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
 CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
@@ -51,6 +51,7 @@ CHECKPOINT_RECEIPT_TOKENS = {
     **dict.fromkeys(('contact-photo-save', 'contact-photo-reopen'), 'contactPhotoRunToken'),
     **dict.fromkeys(('contact-photo-draft-save', 'contact-photo-draft-reopen'), 'contactPhotoDraftRunToken'),
     'calendar-pair-repair': 'calendarRepairRunToken',
+    'print-saf-readback': 'printSafRunToken',
 }
 
 
@@ -588,6 +589,8 @@ def wait_file_boot_ready(owner, state, deadline, checkpoint):
 
 
 def run_session(owner, opts, after_boot=None, run_tests=None):
+    if 'print-saf-readback' in opts.test and opts.api != 35:
+        raise ValueError('print-saf-readback requires API35')
     checkpoint_tokens = dict.fromkeys(CHECKPOINT_RECEIPT_TOKENS[stage] for stage in opts.test
                                       if stage in CHECKPOINT_RECEIPT_TOKENS)
     print_receipt_only = 'print-late-finish' in opts.test
@@ -695,7 +698,7 @@ COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigatio
                               'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
                               'contact-photo-choice-save', 'contact-photo-choice-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
-                              'print-contacts', 'print-tasks', 'print-calendar',
+                              'print-contacts', 'print-tasks', 'print-calendar', 'print-saf-readback',
                               'print-anniversaries', 'print-planner-month', 'lockscreen-notifications'))
 
 
@@ -766,6 +769,11 @@ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
     if proof.get(token_name) != token:
         raise RuntimeError(f'Native stage did not report the current {token_name}')
     receipt[token_name] = token
+    if selector == 'print-saf-readback':
+        if receipt['passed']:
+            receipt['pdfReadback'] = print_saf_metadata(proof.get('pdfReadback'), receipt['checksCompleted'])
+        save_restricted_receipt(state, selector, receipt)
+        return
     if receipt['passed']:
         digest_name = 'draftPhotosSHA256' if token_name == 'contactPhotoDraftRunToken' else 'checkpointSHA256'
         digest = proof.get(digest_name)
@@ -774,6 +782,19 @@ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
         receipt[digest_name] = digest
     suite = selector.removesuffix('-save').removesuffix('-reopen')
     save_restricted_receipt(state, suite, receipt)
+
+
+def print_saf_metadata(proof, checks):
+    if not isinstance(proof, dict) or checks < 5:
+        raise RuntimeError('Native SAF PDF readback did not complete')
+    digest, size, api = (proof.get(key) for key in ('pdfSHA256', 'pdfBytes', 'androidApi'))
+    webview, app = proof.get('webViewVersion'), proof.get('appVersion')
+    if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) or \
+            type(size) is not int or not 5 <= size < 750000 or type(api) is not int or api != 35 or \
+            not isinstance(webview, str) or not re.fullmatch(r'\d{1,6}(?:\.\d{1,6}){3}', webview) or \
+            not isinstance(app, str) or not re.fullmatch(r'[0-9][0-9A-Za-z.+-]{0,63}', app):
+        raise RuntimeError('Native SAF PDF readback has invalid metadata')
+    return dict(pdfSHA256=digest, pdfBytes=size, androidApi=api, webViewVersion=webview, appVersion=app)
 
 
 def late_print_source_hash(state):

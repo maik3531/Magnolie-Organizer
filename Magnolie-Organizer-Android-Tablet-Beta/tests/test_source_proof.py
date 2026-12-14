@@ -422,6 +422,7 @@ class BuildWiringTests(unittest.TestCase):
             "print": ["basics", "print"],
             "print-domains": ["print-contacts", "print-tasks", "print-calendar"],
             "print-lifecycle": ["print-lifecycle"],
+            "print-saf-readback": ["print-saf-readback"],
             "print-renderer-loss": ["print-renderer-loss"],
             "print-late-finish": ["print-late-finish"],
             "print-planner": ["print-anniversaries", "print-planner-month"],
