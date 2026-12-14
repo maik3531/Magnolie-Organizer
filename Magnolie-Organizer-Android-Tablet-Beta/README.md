@@ -437,6 +437,10 @@ Suite `calendar-pair-repair`: decline and then approve the repair in the
 Android dialog, verify the encrypted checkpoint and reopen the saved book.
 The runner retains only the source- and run-bound result and the verified
 checkpoint hash, without raw screens, UI or device reports.
+Suite `contact-merge`: confirm a real duplicate in the review, verify the
+separate encrypted checkpoint, and reopen the saved result in a cold process.
+The runner keeps only source- and run-bound stage receipts, with the verified
+checkpoint hash on success. It stores no raw screenshots, UI or device reports.
 There is a full stop/resource recheck between suites. Reboot/Doze, portrait/large
 text/RTL/TalkBack remain additional native acceptance work. Optional coexistence
 testing with an installed Notes app does not make Notes a runtime prerequisite.
