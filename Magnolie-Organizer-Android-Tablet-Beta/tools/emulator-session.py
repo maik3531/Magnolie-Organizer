@@ -36,13 +36,17 @@ TEST = 120
 PROGRESS = 30
 GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
-          'calendar-occurrence-save', 'calendar-occurrence-reopen',
+          'calendar-occurrence-save', 'calendar-occurrence-reopen', 'calendar-pair-repair',
           'contact-photo-choice-save', 'contact-photo-choice-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
           'print-lifecycle', 'print-renderer-loss', 'print-late-finish', 'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'lockscreen-notifications', 'seed-reboot', 'verify-reboot')
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
 CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
+CHECKPOINT_RECEIPT_TOKENS = {
+    **dict.fromkeys(CONTACT_PHOTO_CHOICE_STAGES, 'contactPhotoChoiceRunToken'),
+    'calendar-pair-repair': 'calendarRepairRunToken',
+}
 
 
 def stamp():
@@ -481,17 +485,17 @@ def file_run_token(state):
     return token
 
 
-def contact_photo_choice_run_token(state):
-    token = state.get('contactPhotoChoiceRunToken')
+def checkpoint_receipt_run_token(state, name):
+    token = state.get(name)
     if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{32}', token):
-        raise ValueError('Contact photo choice stages require a valid 32-character contactPhotoChoiceRunToken')
+        raise ValueError(f'Checkpoint stages require a valid 32-character {name}')
     return token
 
 
-def contact_photo_choice_source_hash(state):
+def checkpoint_receipt_source_hash(state):
     source = state.get('expectedSourceHash')
     if not isinstance(source, str) or not re.fullmatch(r'[0-9a-f]{64}', source):
-        raise ValueError('Contact photo choice stages require a valid expectedSourceHash')
+        raise ValueError('Checkpoint stages require a valid expectedSourceHash')
     return source
 
 
@@ -579,17 +583,18 @@ def wait_file_boot_ready(owner, state, deadline, checkpoint):
 
 
 def run_session(owner, opts, after_boot=None, run_tests=None):
-    photo_receipts_only = any(selector in CONTACT_PHOTO_CHOICE_STAGES for selector in opts.test)
+    checkpoint_tokens = dict.fromkeys(CHECKPOINT_RECEIPT_TOKENS[stage] for stage in opts.test
+                                      if stage in CHECKPOINT_RECEIPT_TOKENS)
     print_receipt_only = 'print-late-finish' in opts.test
     if print_receipt_only:
         late_print_source_hash(owner.state)
         owner.state['printLateFinishReceiptOnly'] = True
-    if photo_receipts_only:
-        contact_photo_choice_source_hash(owner.state)
-        # A cold reopen must belong to this session's completed save, not an
-        # older app-data receipt left by a previous test invocation.
-        owner.state['contactPhotoChoiceRunToken'] = secrets.token_hex(16)
-        contact_photo_choice_run_token(owner.state)
+    if checkpoint_tokens:
+        checkpoint_receipt_source_hash(owner.state)
+        # A cold reopen must belong to this session's completed save.
+        for name in checkpoint_tokens:
+            owner.state[name] = secrets.token_hex(16)
+            checkpoint_receipt_run_token(owner.state, name)
     if any(selector in FILE_RUN_STAGES for selector in opts.test):
         # A new owner session must never reuse a prior round's file receipt.
         owner.state['fileRunToken'] = secrets.token_hex(16)
@@ -653,7 +658,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
         actual_api = adb(owner, owner.state, ['shell', 'getprop', 'ro.build.version.sdk'], 20).strip()
         actual_abi = adb(owner, owner.state, ['shell', 'getprop', 'ro.product.cpu.abi'], 20).strip()
         runtime = dict(runtimeApi=int(actual_api), runtimeAbi=actual_abi)
-        if not (photo_receipts_only or print_receipt_only):
+        if not (checkpoint_tokens or print_receipt_only):
             webview = adb(owner, owner.state, ['shell', 'dumpsys', 'webviewupdate'], 20)
             properties = adb(owner, owner.state, ['shell', 'getprop'], 20)
             (run / 'evidence/webview-runtime.txt').write_text(webview)
@@ -749,17 +754,18 @@ def save_restricted_receipt(state, directory, receipt):
         (evidence / (receipt['stage'] + '.json')).write_text(json.dumps(receipt, indent=2)+'\n')
 
 
-def record_contact_photo_choice(state, selector, token, proof, codes):
-    receipt = restricted_stage_receipt(selector, contact_photo_choice_source_hash(state), proof, codes)
-    if proof.get('contactPhotoChoiceRunToken') != token:
-        raise RuntimeError('Native contact photo stage did not report the current contactPhotoChoiceRunToken')
-    receipt['contactPhotoChoiceRunToken'] = token
+def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
+    receipt = restricted_stage_receipt(selector, checkpoint_receipt_source_hash(state), proof, codes)
+    if proof.get(token_name) != token:
+        raise RuntimeError(f'Native stage did not report the current {token_name}')
+    receipt[token_name] = token
     if receipt['passed']:
         digest = proof.get('checkpointSHA256')
         if receipt['checksCompleted'] == 0 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
-            raise RuntimeError('Native contact photo success lacks its checkpoint fingerprint')
+            raise RuntimeError('Native success lacks its checkpoint fingerprint')
         receipt['checkpointSHA256'] = digest
-    save_restricted_receipt(state, 'contact-photo-choice', receipt)
+    suite = selector.removesuffix('-save').removesuffix('-reopen')
+    save_restricted_receipt(state, suite, receipt)
 
 
 def late_print_source_hash(state):
@@ -800,13 +806,14 @@ def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
     token = file_run_token(state) if selector in FILE_RUN_STAGES else None
-    photo_token = None
-    if selector in CONTACT_PHOTO_CHOICE_STAGES:
-        photo_token = contact_photo_choice_run_token(state)
-        contact_photo_choice_source_hash(state)
+    checkpoint_token_name = CHECKPOINT_RECEIPT_TOKENS.get(selector)
+    checkpoint_token = None
+    if checkpoint_token_name is not None:
+        checkpoint_token = checkpoint_receipt_run_token(state, checkpoint_token_name)
+        checkpoint_receipt_source_hash(state)
     if selector == 'print-late-finish':
         late_print_source_hash(state)
-    restricted_receipt = photo_token is not None or selector == 'print-late-finish'
+    restricted_receipt = checkpoint_token is not None or selector == 'print-late-finish'
     receipt_only = restricted_receipt or selector == 'lockscreen-notifications'
     if selector in COLD_START_STAGES:
         prepare_test_process(owner, state, selector)
@@ -814,8 +821,8 @@ def run_test(owner, state, selector, timeout):
     command = ['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', selector]
     if token is not None:
         command.extend(['-e', 'fileRunToken', token])
-    if photo_token is not None:
-        command.extend(['-e', 'contactPhotoChoiceRunToken', photo_token])
+    if checkpoint_token is not None:
+        command.extend(['-e', checkpoint_token_name, checkpoint_token])
     command.append('io.gitlab.maik3531.magnolieorganizer.tablet.beta.test/io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation')
     try:
         output = adb(owner, state, command, timeout)
@@ -845,8 +852,8 @@ def run_test(owner, state, selector, timeout):
         (evidence / 'lockscreen-notifications.json').write_text(json.dumps(proof, indent=2)+'\n')
     if restricted_receipt:
         codes = re.findall(r'(?m)^INSTRUMENTATION_CODE:[ \t]*(-?\d+)[ \t]*\r?$', output)
-        if photo_token is not None:
-            record_contact_photo_choice(state, selector, photo_token, proof, codes)
+        if checkpoint_token is not None:
+            record_checkpoint_receipt(state, selector, checkpoint_token_name, checkpoint_token, proof, codes)
         else:
             record_print_late_finish(state, proof, codes)
     if not isinstance(proof, dict) or proof.get('stage') != selector or proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
@@ -857,7 +864,7 @@ def run_test(owner, state, selector, timeout):
         raise RuntimeError('Native file stage did not report the current fileRunToken')
     owner.record('test-passed', test=selector, sourceHash=proof.get('sourceHash'),
                  **({'fileRunToken': token} if token is not None else {}),
-                 **({'contactPhotoChoiceRunToken': photo_token} if photo_token is not None else {}))
+                 **({checkpoint_token_name: checkpoint_token} if checkpoint_token is not None else {}))
 
 
 def request_stop(state, timeout=30):
@@ -940,7 +947,8 @@ def main(argv=None):
                         for selector in opts.args:
                             run_test(owner, external, selector, opts.test_timeout)
                     elif opts.action == 'collect':
-                        if external.get('contactPhotoChoiceRunToken') or external.get('printLateFinishReceiptOnly'):
+                        if any(external.get(name) for name in CHECKPOINT_RECEIPT_TOKENS.values()) \
+                                or external.get('printLateFinishReceiptOnly'):
                             raise RuntimeError('Native evidence is limited to the stage receipts')
                         out = Path(external['run']) / 'evidence'
                         for name, args in {'alarms': ['shell', 'dumpsys', 'alarm'], 'notifications': ['shell', 'dumpsys', 'notification'],

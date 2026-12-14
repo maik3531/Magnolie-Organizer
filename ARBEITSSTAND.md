@@ -1,5 +1,15 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Kalenderpaar-Reparatur mit quellgebundenem Prüfbeleg (#1276, #465)
+
+Die optionale Stufe prüft Ablehnung und Zustimmung im Android-Dialog,
+den bytegleichen verschlüsselten Vorstand, den Aufgabenbezug und die
+Wiederöffnung nach SaveACK. Der Runner speichert nur das an Quelle und Lauf
+gebundene Resultat und den Sicherungs-Hash; Rohberichte werden nicht erzeugt.
+
+93 Runner- und 29 Quellen-/Workflow-Hostprüfungen sowie die Kotlin-/Java-
+Instrumentationskompilierung bestanden. Die native Abnahme steht aus.
+
 ## Tablet: nur gebundene Belege für verspätete Druckcallbacks (#1268, #922)
 
 Die optionale Stufe `print-late-finish` prüft den realen Druckdialog, den

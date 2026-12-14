@@ -424,6 +424,9 @@ class LifecycleTest(unittest.TestCase):
             if stage == 'print-late-finish':
                 self.assertEqual(len(args), 9)
                 return self.late_print_receipt()
+            if stage == 'calendar-pair-repair':
+                self.assertEqual(args[8:11], ['-e', 'calendarRepairRunToken', token])
+                return self.calendar_repair_receipt(stage, token)
             if stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
                 self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
                 return self.native_receipt(stage, token)
@@ -434,7 +437,9 @@ class LifecycleTest(unittest.TestCase):
             (Path(temporary) / 'evidence').mkdir()
             for stage in session.STAGES:
                 state = {'fileRunToken':token, 'contactPhotoChoiceRunToken':token, 'run':temporary,
-                         'expectedSourceHash':'c'*64 if stage in (*session.CONTACT_PHOTO_CHOICE_STAGES, 'print-late-finish') else 'current'}
+                         'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current'}
+                if stage == 'calendar-pair-repair':
+                    state['calendarRepairRunToken'] = token
                 session.run_test(session.Owner(),state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
@@ -453,6 +458,8 @@ class LifecycleTest(unittest.TestCase):
                 return self.photo_choice_receipt(stage, args[args.index('contactPhotoChoiceRunToken')+1])
             if stage == 'print-late-finish':
                 return self.late_print_receipt()
+            if stage == 'calendar-pair-repair':
+                return self.calendar_repair_receipt(stage, args[args.index('calendarRepairRunToken')+1])
             token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
             return self.native_receipt(stage, token)
         with tempfile.TemporaryDirectory() as temporary, patch.object(session, 'prepare_test_process'), \
@@ -461,8 +468,10 @@ class LifecycleTest(unittest.TestCase):
             for stages in native.SUITES.values():
                 for stage in stages:
                     owner = session.Owner()
-                    state = {'expectedSourceHash':'c'*64 if stage in (*session.CONTACT_PHOTO_CHOICE_STAGES, 'print-late-finish') else 'current',
+                    state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current',
                              'fileRunToken':'a'*32, 'contactPhotoChoiceRunToken':'b'*32, 'run':temporary}
+                    if stage == 'calendar-pair-repair':
+                        state['calendarRepairRunToken'] = 'a'*32
                     session.run_test(owner, state, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
 
@@ -918,6 +927,53 @@ class LifecycleTest(unittest.TestCase):
                      process=42, checksCompleted=6, checkpointSHA256='d'*64)
         proof.update(changes)
         return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
+
+    @staticmethod
+    def calendar_repair_receipt(stage, token, **changes):
+        proof = dict(stage=stage, passed=True, sourceHash='c'*64, process=42, checksCompleted=6,
+                     calendarRepairRunToken=token, checkpointSHA256='d'*64)
+        proof.update(changes)
+        code = -1 if proof['passed'] else 0
+        return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+f'\nINSTRUMENTATION_CODE: {code}\n'
+
+    def test_calendar_repair_exports_only_a_source_and_run_bound_checkpoint_receipt(self):
+        stage = 'calendar-pair-repair'
+        token_name = 'calendarRepairRunToken'
+        private = 'synthetic calendar UI or image payload'
+        for outcome in ('passed', 'failed', 'stale-source', 'timeout'):
+            def reported(stage, token):
+                raw = private+'\n'+self.calendar_repair_receipt(
+                    stage, token, passed=outcome != 'failed', failureLine=123, screenshot=private,
+                    sourceHash='e'*64 if outcome == 'stale-source' else 'c'*64)
+                if outcome == 'timeout':
+                    failure = session.Deadline('calendar repair deadline')
+                    failure.output = raw
+                    return failure
+                return raw
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, stages=[stage], token_name=token_name,
+                    source_hash='c'*64) as (owner, opts, calls, _), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'passed':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    error = session.Deadline if outcome == 'timeout' else RuntimeError
+                    with self.assertRaises(error):
+                        session.run_session(owner, opts)
+                token = owner.state[token_name]
+                self.assertEqual(calls, [(stage, 120, token)])
+                self.assertNotIn(private, stdout.getvalue())
+                root = Path(owner.state['run']) / 'evidence'
+                self.assertFalse((root / 'device-runtime.txt').exists())
+                self.assertFalse((root / 'webview-runtime.txt').exists())
+                file = root / stage / (stage+'.json')
+                if outcome in ('passed', 'failed'):
+                    passed = outcome == 'passed'
+                    self.assertEqual(json.loads(file.read_text()), dict(
+                        stage=stage, sourceHash='c'*64, passed=passed, process=42, checksCompleted=6,
+                        **{token_name:token}, **({'checkpointSHA256':'d'*64} if passed else {'failureLine':123})))
+                else:
+                    self.assertFalse(file.exists())
 
     @staticmethod
     def late_print_receipt(**changes):
