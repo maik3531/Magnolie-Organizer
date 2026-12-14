@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## macOS: Handbuchkataloge vor der Projektion prüfen (#1228, #1231)
+
+Die Projektion verlangt alle 20 relativen Kataloge, einschließlich der
+passenden Sprachregistrierung und einer nichtleeren Meldungstabelle.
+Fehlerhafte Eingaben werden vor der ersten Ausgabe abgewiesen. Vollständige
+Kataloge bleiben bytegleich. Die Prüfung der signierten Folgerelease-DMGs
+bleibt separat in #1202 und #810.
+
 ## Notes: F-Droid-Vorabprüfung und öffentlicher Tagbeleg (#1127)
 
 Der Prüfer kontrolliert die genehmigten Gradle-Eingaben ohne Build.
