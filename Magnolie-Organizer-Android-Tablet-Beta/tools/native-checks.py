@@ -32,6 +32,7 @@ SUITES = {
     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
     'print-lifecycle': ['print-lifecycle'],
     'print-renderer-loss': ['print-renderer-loss'],
+    'print-late-finish': ['print-late-finish'],
     'print-planner': ['print-anniversaries', 'print-planner-month'],
     'notifications': ['notifications'],
     'absolute-notifications': ['absolute-notifications'],
@@ -174,7 +175,8 @@ def main(argv=None):
     config = session.parser().parse_args(['run', '--main-slot-granted', '--runtime', '600',
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
-    restricted_evidence = opts.suite in ('lockscreen-notifications', 'contact-photo-choice')
+    private_receipts_only = opts.suite in ('contact-photo-choice', 'print-late-finish')
+    restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
     owner = session.Owner(runtime=600, progress=30)
     code = 1
     with owner.signals(), session.locks(session.lock_paths(config)):
@@ -198,7 +200,7 @@ def main(argv=None):
                     if 'Success' not in output.splitlines():
                         raise RuntimeError('APK installation did not report success: ' + output)
                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'])
-                if opts.suite == 'contact-photo-choice':
+                if private_receipts_only:
                     return
                 for name, command in {
                     'device-runtime': ['shell', 'getprop'],

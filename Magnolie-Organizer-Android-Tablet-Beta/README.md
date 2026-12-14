@@ -439,6 +439,14 @@ testing with an installed Notes app does not make Notes a runtime prerequisite.
 
 ## Test Proof
 
+The optional `print-late-finish` suite observes the real Android print UI and
+verifies that Android calls Finish after the renderer is gone, the Organizer
+has released the print job and the user has cancelled with Back. It verifies
+the saved calendar entry and retains only a source-bound result and the
+allowlisted monotonic callback timeline. The suite does not export raw
+screenshots, UI dumps or device logs, including on failure or interruption.
+The existing renderer-loss and PDF suites remain separate.
+
 ### Direct contact-photo variant acceptance (#1217)
 
 The opt-in native suite `contact-photo-choice` uses the existing bounded
