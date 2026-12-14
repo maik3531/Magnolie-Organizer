@@ -67,11 +67,17 @@ class NativeTabletInstrumentation : Instrumentation() {
     private val calendarRepairReceiptOnly get() = options.getString("stage") == "calendar-pair-repair"
     private val contactMergeReceiptOnly get() = options.getString("stage") in
         listOf("contact-merge-save", "contact-merge-reopen")
+    private val contactPhotoReceiptOnly get() = options.getString("stage") in
+        listOf("contact-photo-save", "contact-photo-reopen")
+    private val contactPhotoDraftReceiptOnly get() = options.getString("stage") in
+        listOf("contact-photo-draft-save", "contact-photo-draft-reopen")
     private val receiptOnly get() =
-        photoChoiceReceiptOnly || latePrintReceiptOnly || calendarRepairReceiptOnly || contactMergeReceiptOnly
+        photoChoiceReceiptOnly || latePrintReceiptOnly || calendarRepairReceiptOnly ||
+            contactMergeReceiptOnly || contactPhotoReceiptOnly || contactPhotoDraftReceiptOnly
     private var photoCheckpointSha256: String? = null
     private var calendarRepairCheckpointSha256: String? = null
     private var contactMergeCheckpointSha256: String? = null
+    private var localPhotoSha256: String? = null
     private var latePrintEvents: JSONArray? = null
     private var latePrintCancelledAtNs: Long? = null
     override fun onCreate(arguments: Bundle?) {super.onCreate(arguments); options=arguments ?: Bundle(); start()}
@@ -111,6 +117,10 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "calendar-pair-repair" -> calendarPairRepair()
                 "contact-merge-save" -> contactMerge(reopen = false)
                 "contact-merge-reopen" -> contactMerge(reopen = true)
+                "contact-photo-save" -> contactPhoto(reopen = false)
+                "contact-photo-reopen" -> contactPhoto(reopen = true)
+                "contact-photo-draft-save" -> contactPhotoDraft(reopen = false)
+                "contact-photo-draft-reopen" -> contactPhotoDraft(reopen = true)
                 "contact-photo-choice-save" -> contactPhotoChoice(reopen = false)
                 "contact-photo-choice-reopen" -> contactPhotoChoice(reopen = true)
                 "timezone-interop" -> timezoneInterop()
@@ -161,6 +171,12 @@ class NativeTabletInstrumentation : Instrumentation() {
             } else if (contactMergeReceiptOnly) {
                 proof.put("contactMergeRunToken", options.getString("contactMergeRunToken") ?: JSONObject.NULL)
                     .put("checkpointSHA256", contactMergeCheckpointSha256 ?: JSONObject.NULL)
+            } else if (contactPhotoReceiptOnly) {
+                proof.put("contactPhotoRunToken", options.getString("contactPhotoRunToken") ?: JSONObject.NULL)
+                    .put("checkpointSHA256", localPhotoSha256 ?: JSONObject.NULL)
+            } else if (contactPhotoDraftReceiptOnly) {
+                proof.put("contactPhotoDraftRunToken", options.getString("contactPhotoDraftRunToken") ?: JSONObject.NULL)
+                    .put("draftPhotosSHA256", localPhotoSha256 ?: JSONObject.NULL)
             } else if (error == null) {
                 proof.put("events", latePrintEvents).put("cancelledAtNs", latePrintCancelledAtNs)
             }
@@ -953,6 +969,252 @@ class NativeTabletInstrumentation : Instrumentation() {
         pass("native SaveACK preserves both notes, linked task and independent encrypted merge checkpoint")
     }
 
+    private fun contactPhoto(reopen: Boolean) {
+        val runToken = options.getString("contactPhotoRunToken") ?: error("Missing local photo run token")
+        check(runToken.matches(Regex("[0-9a-f]{32}")))
+        val directory = targetContext.noBackupFilesDir
+        val receipt = File(directory, "native-contact-photo-receipt.json")
+        val backup = File(directory, "before-contact-photo.enc")
+        val pid = android.os.Process.myPid()
+        val source = targetContext.assets.open("projection.json").bufferedReader().use {
+            JSONObject(it.readText()).getString("sourceHash")
+        }
+        fun openPhotoDialog() {
+            raw("OrganizerTest.wechsel('adressen')")
+            waitFor("the address register is available") {
+                value("!!document.querySelector('[data-fokus=\"kontakt-register:P\"]')") == "true"
+            }
+            raw("document.querySelector('[data-fokus=\"kontakt-register:P\"]').click()")
+            waitFor("the synthetic contact appears in the address list") {
+                value("!!document.querySelector('[data-fokus=\"kontakt:synthetic-photo\"]')") == "true"
+            }
+            raw("document.querySelector('[data-fokus=\"kontakt:synthetic-photo\"]').click()")
+            waitFor("the synthetic contact card exposes its photo action") {
+                value("!!document.querySelector('.kontakt-karte .kontakt-foto-auswahl')") == "true"
+            }
+            raw("document.querySelector('.kontakt-karte .kontakt-foto-auswahl').click()")
+        }
+        if (reopen) {
+            val proof = JSONObject(receipt.readText())
+            check(proof.getString("sourceHash") == source && proof.getInt("pid") != pid)
+            check(proof.getString("runToken") == runToken) { "Local photo receipt belongs to a different run" }
+            val page = requireNotNull(vault().read())
+            check(page.getString("revision") == proof.getString("revision"))
+            check(contactRecordsHash(page.getJSONObject("data")) == proof.getString("recordsHash"))
+            check(contactBackupHash(backup) == proof.getString("backupSHA256"))
+            launch()
+            check(contactRecordsHash(data()) == proof.getString("recordsHash"))
+            openPhotoDialog()
+            waitFor("WebView actually displays the restored contact photo") {
+                value("""
+                    (() => {
+                        const image = document.querySelector('.kontakt-karte .kontakt-foto-auswahl img');
+                        return image?.getAttribute('src') === OrganizerTest.daten().kontakte[0].foto &&
+                            image.naturalWidth === 48;
+                    })()
+                """.trimIndent()) == "true"
+            }
+            localPhotoSha256 = proof.getString("backupSHA256")
+            pass("a cold Tablet process reads and displays the saved photo with its old alternative")
+            return
+        }
+
+        check(!receipt.exists() && !backup.exists() && vault().read() == null) {
+            "A fresh disposable test book is required"
+        }
+        val oldPhoto = "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARUlEQVR4nO3OsQEAEADAMPz/M7slI0NzQeYef1mvA7dCUkgKSSEpJIWkkBSSQlJICkkhKSSFpJAUkkJSSApJISkkhaSQHEnhAV+0eRpfAAAAAElFTkSuQmCC"
+        val newPhoto = "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARklEQVR4nO3OsQEAEADAMFzudLulI0NyQebY4yvrdeAmVISKUBEqQkWoCBWhIlSEilARKkJFqAgVoSJUhIpQESpCRagIlQPMPgDgNw6LvQAAAABJRU5ErkJggg=="
+        val imagePrefix = "data:image/png;base64,"
+        val name = "synthetic-contact-photo.png"
+        val damaged = "synthetic-damaged-photo.png"
+        val validBytes = android.util.Base64.decode(newPhoto, android.util.Base64.DEFAULT)
+        val invalidBytes = "not a PNG".toByteArray()
+        try {
+            check(documentControl(name, photo = validBytes).contentEquals(validBytes))
+            check(documentControl(damaged, photo = invalidBytes).contentEquals(invalidBytes))
+            launch()
+            scenario("""
+                (() => {
+                    const T = OrganizerTest, book = T.daten();
+                    book.kontakte = T.normalisiere({kontakte:[{
+                        id:'synthetic-photo', uid:'synthetic-photo-uid', vorname:'Synthetic',
+                        nachname:'Photo', foto:'$imagePrefix$oldPhoto'
+                    }]}).kontakte;
+                    book.einstellungen.adressen.foto = true;
+                    T.planeSpeichern();
+                    return {};
+                })()
+            """.trimIndent())
+            saved()
+            val original = requireNotNull(vault().read())
+            val live = File(directory, "tablet-vault.enc")
+            val originalBytes = live.readBytes()
+            fun requireOriginal() {
+                check(!backup.exists() && originalBytes.contentEquals(live.readBytes()))
+                check(data().getJSONArray("kontakte").getJSONObject(0).getString("foto") == imagePrefix + oldPhoto)
+            }
+            fun pick() {
+                raw("NativeScenario.click('.kontakt-foto-dialog button', 'Choose local image…')")
+                waitFor("contact photo ACTION_OPEN_DOCUMENT") { nodes().any { it.packageName?.toString()?.contains("documentsui") == true } }
+            }
+            openPhotoDialog()
+            waitFor("no unrestricted HTML file chooser") {
+                value("document.querySelector('.kontakt-foto-dialog input[type=file]')?.disabled === true") == "true"
+            }
+            pick()
+            check(uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+            val busy = MainActivity::class.java.getDeclaredField("documentBusy").apply { isAccessible = true }
+            waitFor("Android chooser cancellation completes") {
+                var idle = false
+                runOnMainSync { idle = !busy.getBoolean(activity) }
+                idle
+            }
+            requireOriginal()
+            pick()
+            selectProvider(); clickNode(damaged)
+            waitFor("the malformed selection is reported by the normal photo dialog") {
+                value("document.querySelector('.kontakt-foto-dialog .einst-warnung')?.textContent.includes('The photo could not be read.')") == "true"
+            }
+            requireOriginal()
+            pick()
+            selectProvider(); clickNode(name)
+            waitFor("photo choice has completed its save and closed the dialog") {
+                value("document.querySelector('.kontakt-foto-dialog') === null") == "true"
+            }
+            saved()
+            val persisted = requireNotNull(vault().read())
+            val book = persisted.getJSONObject("data")
+            val contact = book.getJSONArray("kontakte").getJSONObject(0)
+            check(contact.getString("foto") == imagePrefix + newPhoto && contact.getBoolean("fotoManuell"))
+            check(contact.getJSONArray("fotoAlternativen").getJSONObject(0).getString("foto") == imagePrefix + oldPhoto)
+            check(book.getJSONArray("papierkorb").length() == 0)
+            val revision = persisted.getString("revision")
+            check(revision != original.getString("revision") && originalBytes.contentEquals(backup.readBytes()))
+            val backupSha256 = contactBackupHash(backup)
+            receipt.writeText(JSONObject().put("sourceHash", source).put("runToken", runToken).put("pid", pid)
+                .put("revision", revision).put("recordsHash", contactRecordsHash(book)).put("backupSHA256", backupSha256).toString())
+            localPhotoSha256 = backupSha256
+            pass("DocumentsUI cancellation and an invalid file preserve the original; native SaveACK preserves the chosen PNG")
+        } finally {
+            documentControl(name, delete = true)
+            documentControl(damaged, delete = true)
+        }
+    }
+
+    private fun contactPhotoDraft(reopen: Boolean) {
+        val runToken = options.getString("contactPhotoDraftRunToken") ?: error("Missing draft photo run token")
+        check(runToken.matches(Regex("[0-9a-f]{32}")))
+        val directory = targetContext.noBackupFilesDir
+        val receipt = File(directory, "native-contact-photo-draft-receipt.json")
+        val backup = File(directory, "before-contact-photo.enc")
+        val source = targetContext.assets.open("projection.json").bufferedReader().use {
+            JSONObject(it.readText()).getString("sourceHash")
+        }
+        val pid = android.os.Process.myPid()
+        val contactPhoto = "OrganizerTest.daten().kontakte[0]?.foto"
+        val profilePhoto = "OrganizerTest.daten().eigenesProfil?.data?.foto"
+        fun photosHash(book: JSONObject): String {
+            val contact = book.getJSONArray("kontakte").getJSONObject(0)
+            val profile = book.getJSONObject("eigenesProfil")
+            return NativeDomainAcceptance.hash(JSONObject()
+                .put("contactId", contact.getString("id")).put("contactPhoto", contact.getString("foto"))
+                .put("profileId", profile.getString("id")).put("profilePhoto", profile.getJSONObject("data").getString("foto")))
+        }
+        if (reopen) {
+            val saved = JSONObject(receipt.readText())
+            check(saved.getString("sourceHash") == source && saved.getInt("pid") != pid)
+            check(saved.getString("runToken") == runToken) { "Draft photo receipt belongs to a different run" }
+            val persisted = requireNotNull(vault().read())
+            check(saved.getString("revision") == persisted.getString("revision"))
+            check(saved.getString("photosHash") == photosHash(persisted.getJSONObject("data")))
+            launch()
+            check(saved.getString("photosHash") == photosHash(data()))
+            check(value("$contactPhoto?.startsWith('data:image/jpeg;base64,') === true") == "true")
+            check(value("$profilePhoto?.startsWith('data:image/jpeg;base64,') === true") == "true")
+            check(!backup.exists())
+            localPhotoSha256 = saved.getString("photosHash")
+            pass("a cold process reloads both scaled draft photos from the durable book")
+            return
+        }
+
+        check(!receipt.exists() && !backup.exists() && vault().read() == null) {
+            "A fresh disposable test book is required"
+        }
+        val filename = "synthetic-contact-draft.png"
+        val bitmap = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888)
+        val bytes = try {
+            bitmap.eraseColor(android.graphics.Color.rgb(50, 100, 160))
+            java.io.ByteArrayOutputStream().use {
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+                it.toByteArray()
+            }
+        } finally { bitmap.recycle() }
+        try {
+            check(documentControl(filename, photo = bytes).contentEquals(bytes))
+            launch()
+            raw("OrganizerTest.daten().einstellungen.adressen.foto = true; OrganizerTest.speichereJetzt()")
+            saved()
+            val live = File(directory, "tablet-vault.enc")
+            val original = live.readBytes()
+            fun pick(selector: String, label: String) {
+                raw("NativeScenario.click('$selector', '$label')")
+                waitFor("DocumentsUI image picker for the draft") {
+                    nodes().any { it.packageName?.toString()?.contains("documentsui") == true }
+                }
+                selectProvider()
+                clickNode(filename)
+                waitFor("draft WebView displays the resized image") {
+                    value("""
+                        (() => {
+                            const photo = document.querySelector('.kontakt-formular img.kontakt-foto.vorschau');
+                            return photo?.naturalWidth === 480 && photo.naturalHeight === 270;
+                        })()
+                    """.trimIndent()) == "true"
+                }
+            }
+
+            raw("OrganizerTest.wechsel('adressen')")
+            waitFor("New action appears in the address tab") {
+                value("Array.from(document.querySelectorAll('#kopf-links button')).some(btn => btn.textContent.trim() === 'New')") == "true"
+            }
+            raw("NativeScenario.click('#kopf-links button', 'New')")
+            waitFor("contact draft is visible") { value("!!document.querySelector('.kontakt-formular.neu')") == "true" }
+            raw("NativeScenario.set('#kontakt-nachname', 'Abel')")
+            pick(".kontakt-formular button", "Choose photo…")
+            check(original.contentEquals(live.readBytes()) && !backup.exists())
+            check(value("OrganizerTest.daten().kontakte.length === 0") == "true")
+            raw("NativeScenario.click('.kontakt-formular button', 'Remove photo')")
+            check(value("document.querySelector('.kontakt-formular img.kontakt-foto.vorschau').classList.contains('verborgen')") == "true")
+            pick(".kontakt-formular button", "Choose photo…")
+            raw("NativeScenario.click('.kontakt-formular button', 'Create contact')")
+            saved()
+            check(value("$contactPhoto?.startsWith('data:image/jpeg;base64,') === true") == "true")
+            val withContact = live.readBytes()
+
+            raw("NativeScenario.click('#kopf-links button', 'Own profile')")
+            waitFor("own-profile draft is visible") { value("!!document.querySelector('.kontakt-formular.eigenes-profil')") == "true" }
+            raw("NativeScenario.set('#kontakt-nachname', 'Synthetic'); NativeScenario.click('.kontakt-formular button', 'Choose photo…')")
+            waitFor("the regular own-profile photo dialog is visible") {
+                value("!!document.querySelector('.kontakt-foto-dialog')") == "true"
+            }
+            pick(".kontakt-foto-dialog button", "Choose local image…")
+            check(withContact.contentEquals(live.readBytes()) && !backup.exists())
+            raw("NativeScenario.click('.kontakt-formular button', 'Save')")
+            saved()
+            val persisted = requireNotNull(vault().read())
+            val book = persisted.getJSONObject("data")
+            val contact = book.getJSONArray("kontakte").getJSONObject(0).getString("foto")
+            check(contact.startsWith("data:image/jpeg;base64,"))
+            check(book.getJSONObject("eigenesProfil").getJSONObject("data").getString("foto").startsWith("data:image/jpeg;base64,"))
+            check(book.getJSONArray("papierkorb").length() == 0 && !backup.exists())
+            val savedPhotosHash = photosHash(book)
+            receipt.writeText(JSONObject().put("sourceHash", source).put("runToken", runToken).put("pid", pid)
+                .put("revision", persisted.getString("revision")).put("photosHash", savedPhotosHash).toString())
+            localPhotoSha256 = savedPhotosHash
+            pass("both contact and own-profile photos stay in the draft until its normal SaveACK")
+        } finally { documentControl(filename, delete = true) }
+    }
+
     private fun contactPhotoChoice(reopen: Boolean) {
         val token = options.getString("contactPhotoChoiceRunToken") ?: error("Missing photo-choice run token")
         check(token.matches(Regex("[0-9a-f]{32}")))
@@ -1533,12 +1795,13 @@ class NativeTabletInstrumentation : Instrumentation() {
         check(key.encoded==null)
         pass("real non-exportable Android Keystore key and encrypted profile restart",JSONObject().put("ciphertextBytes",encrypted.size).put("calendars",d.getJSONArray("termine").length()))
     }
-    private fun documentControl(name:String,text:String?=null,delete:Boolean=false,seconds:Long=20):ByteArray {
+    private fun documentControl(name:String,text:String?=null,delete:Boolean=false,seconds:Long=20,photo:ByteArray?=null):ByteArray {
         val done=CountDownLatch(1); var bytes:ByteArray?=null
         val intent=Intent().setComponent(android.content.ComponentName(context.packageName,SyntheticDocumentControl::class.java.name))
             .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES or Intent.FLAG_RECEIVER_FOREGROUND)
             .putExtra("name",name).putExtra("delete",delete)
         if(text!=null) intent.putExtra("text",text)
+        if(photo!=null) intent.putExtra("photo",photo)
         targetContext.sendOrderedBroadcast(intent,null,object:android.content.BroadcastReceiver() {
             override fun onReceive(c:android.content.Context,i:Intent) {
                 if(resultCode==Activity.RESULT_OK) bytes=getResultExtras(false)?.getByteArray("bytes")

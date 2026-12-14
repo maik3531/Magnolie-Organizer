@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Tablet: lokale Bilddateiauswahl mit gebundenen Prüfbelegen (#1275, #1218, #1219)
+
+Die optionalen Tests prüfen die Android-Dateiauswahl auf der Kontaktkarte
+und in Kontakt- und Profilentwürfen. Der Runner speichert nur an Quelle und
+Lauf gebundene Prüfergebnisse: bei der Karte den Hash des verschlüsselten
+Vorstands, bei den Entwürfen den Hash der gespeicherten Fotos.
+
+95 Runner- und 29 Quellen-/Workflow-Hostprüfungen, die Karten-DOM-Fixture,
+die WebKit-Entwurfsprobe und Kotlin-/Java-Instrumentation bestanden. Die
+Android-Dateiauswahl und Kaltöffnung am exakten App-/Testpaar stehen aus.
+
 ## Tablet: Dublettenabnahme mit gebundenem Runner-Beleg (#1274, #1216)
 
 Die optionale Suite prüft beide Notizen, Aufgabenbeziehung, archivierte

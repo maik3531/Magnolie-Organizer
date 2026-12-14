@@ -38,6 +38,7 @@ GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
           'calendar-occurrence-save', 'calendar-occurrence-reopen', 'calendar-pair-repair',
           'contact-merge-save', 'contact-merge-reopen',
+          'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
           'contact-photo-choice-save', 'contact-photo-choice-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
           'print-lifecycle', 'print-renderer-loss', 'print-late-finish', 'print-anniversaries', 'print-planner-month',
@@ -47,6 +48,8 @@ CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-p
 CHECKPOINT_RECEIPT_TOKENS = {
     **dict.fromkeys(CONTACT_PHOTO_CHOICE_STAGES, 'contactPhotoChoiceRunToken'),
     **dict.fromkeys(('contact-merge-save', 'contact-merge-reopen'), 'contactMergeRunToken'),
+    **dict.fromkeys(('contact-photo-save', 'contact-photo-reopen'), 'contactPhotoRunToken'),
+    **dict.fromkeys(('contact-photo-draft-save', 'contact-photo-draft-reopen'), 'contactPhotoDraftRunToken'),
     'calendar-pair-repair': 'calendarRepairRunToken',
 }
 
@@ -689,6 +692,7 @@ BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
 COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains',
                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
                               'contact-merge-save', 'contact-merge-reopen',
+                              'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
                               'contact-photo-choice-save', 'contact-photo-choice-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
                               'print-contacts', 'print-tasks', 'print-calendar',
@@ -763,10 +767,11 @@ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
         raise RuntimeError(f'Native stage did not report the current {token_name}')
     receipt[token_name] = token
     if receipt['passed']:
-        digest = proof.get('checkpointSHA256')
+        digest_name = 'draftPhotosSHA256' if token_name == 'contactPhotoDraftRunToken' else 'checkpointSHA256'
+        digest = proof.get(digest_name)
         if receipt['checksCompleted'] == 0 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
-            raise RuntimeError('Native success lacks its checkpoint fingerprint')
-        receipt['checkpointSHA256'] = digest
+            raise RuntimeError(f'Native success lacks its {digest_name}')
+        receipt[digest_name] = digest
     suite = selector.removesuffix('-save').removesuffix('-reopen')
     save_restricted_receipt(state, suite, receipt)
 
