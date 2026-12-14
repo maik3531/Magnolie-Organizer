@@ -31,26 +31,26 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 127,
+  "open_count": 130,
   "comparison": {
     "previous_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
     "ahead_by": 0,
     "changed_paths_scope": "main unverändert",
     "metadata_changed": [
-      1214,
-      1202,
-      1119,
-      973,
-      928,
-      923,
-      922,
+      302,
       465,
-      146,
-      121
+      1213,
+      276,
+      1214,
+      923
     ],
-    "added": [],
+    "added": [
+      1217,
+      1216,
+      1215
+    ],
     "removed": [],
-    "note": "127 Fachissues, 14 PRs, 141 REST-Objekte; fachliche Einzelprüfung nicht abgeschlossen."
+    "note": "130 Fachissues, 14 PRs, 144 eindeutige REST-Objekte; fachliche Einzelprüfung nicht abgeschlossen."
   },
   "issues": [
     {
@@ -528,8 +528,8 @@
       "number": 276,
       "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/276",
-      "updated": "2026-12-14T02:03:58Z",
-      "comments": 20,
+      "updated": "2026-12-14T05:17:47Z",
+      "comments": 21,
       "priority": "P1",
       "status": "v19-Teilumfang aktuell; allgemeiner Providerfallback und weitere Felder offen; Codex meldet Schutz lokaler Kontakt-Sammellöschung bei asynchron geänderten Karten und ausgeschaltetem/voll belegtem Papierkorb, 16 Hostfälle je Desktop; native Provider-/installierte Abnahme offen. | Codex meldet beide lokalen Kontaktlösch-Absicherungen im vorbereiteten gemeinsamen Freigabequellstand, je 16 Hostfälle durch identische Eingaben gebunden; Provider-/Paketabnahme offen. | 14.12.: Codex: 1114e536; 16 Hostfälle je Desktop, 51 Notes JVM/Robolectric; Provider/Telefon nativ offen. | 14.12.: Codex: 5a002257, kanonische Anleitung zur Automatik, Importvorschau, wiederherstellbaren Löschung; zehn Katalogtests, kein neuer Provider-/Paketnachweis. Fremdbericht, nicht unabhängig wiederholt.",
       "next": "Vorhandenen v19-Vertrag erhalten; produktiven Konto-/UID-gebundenen Providerkoordinator abgrenzen und Offline-Reedit/Wiederverbindung/Fremdkonto/Readback prüfen; native Abnahme offen.",
@@ -537,7 +537,8 @@
       "history": {
         "category": "implementation_remaining",
         "patch": "Der alte Kommentar „noch kein Transport-/GUI-Aufrufer“ ist überholt. ContactValueWrite.FIELDS begrenzt v19 ausdrücklich auf telefone/emailEintraege; vollständiger beliebiger Kontaktwrite ist damit nicht erledigt.",
-        "remaining": "Weitere Kontaktfelder/Fotos, allgemeine quellübergreifende Abgleichkoordination und native Provider-/Fallbackabnahme."
+        "remaining": "Weitere Kontaktfelder/Fotos, allgemeine quellübergreifende Abgleichkoordination und native Provider-/Fallbackabnahme.",
+        "2026-12-14_followup": "Lokaler Papierkorb-Checkpoint jetzt separat #1215; keine neuen Provider-Rechte."
       },
       "review_level": "17 Methoden je Desktopfrontend auf drei Pins identisch; 6 native/Testblobs identisch; 40/40 V8-Guardbedingungen mit Doubles; kein nativer Lauf | Aktueller Fachnachtrag gelesen; fremde Tests nicht als eigene ausgegeben.",
       "ownership": "Codex arbeitet am lokalen Kontakt-Papierkorb und an den automatischen Änderungen; vor unabhängiger Providerarbeit Koordination erneut prüfen.",
@@ -650,12 +651,12 @@
       "number": 302,
       "title": "Notes/Organizer: geschützter Restore ohne Papierkorb, historische Zielrechte und physische Gesamtabnahme – Rest #300",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/302",
-      "updated": "2026-12-13T23:53:47Z",
-      "comments": 40,
+      "updated": "2026-12-14T05:59:37Z",
+      "comments": 41,
       "priority": "P1",
-      "status": "Cleanup-Teilpatch regulär geprüft: 140/140 Host-/IPC-Fälle auf exakt gebundenem Kandidaten, Guard 2/2; kein Gesamtabschluss, Produktübernahme offen.",
-      "next": "Nächsten freien P1-Umfang nach aktueller Codex-Koordination prüfen; produktiver Prepare→Writer→SaveACK/Confirm-Handoff und Restore ohne Papierkorb/Target-only-Autorität bleiben separat offen. Keine unveränderte Wiederholung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-7682965236",
+      "status": "Aktueller lesender Abgleich: 8 vollständige Release/main-Dateipaare, 4 blobidentisch, 7 Python-Methoden textgleich. Privater Writer-Entry, Daemon-Prepare und Windows-Writer vorhanden, produktive durchgehende Übergabe nicht nachgewiesen; bestehender Worker-Test ruft private Schritte selbst auf. Kein neuer Laufzeittest/Patch.",
+      "next": "Echten produktiven GUI-/Daemon-Owner bzw. Windows-Aufrufer mit einmaligem gebundenen Writer, tatsächlichem SaveACK/Readback und terminalem Confirm entwickeln; gespeicherten Kandidaten bei verzögertem Confirm erhalten; keine zweite Speicherung oder Rechteausweitung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-7689223545",
       "history": {
         "category": "partial_patch_delivered",
         "patch": "Frühere Source-Meilensteine bereits integriert. Neuer Cleanup-Teilpatch https://github.com/maik3531/Magnolie-Organizer/commit/9554614e8a8c3743920a142a1e741a0cd991f77c.patch; kein vollständiger Handoff.",
@@ -664,10 +665,11 @@
         "projection_cleanup_basis": "816af29bc28a91f7f35fb4b7685b3e3352d58c07",
         "projection_cleanup_result": "8/26→26/26 gezielte Hostfälle, 32-MiB-Puffer zusätzlicher close()-Peak 67.108.954→32.929 Bytes bzw. historisches Paar 67.108.955→32.930 Bytes; keine Produktiv-IPC-/Paketprüfung.",
         "projection_cleanup_guard": "windows-update: completed/success; storage: completed/success",
-        "projection_ipc": "140/140 in 109,43 s, CI 49175660562 Job 151276476268, Kandidat d9d8c40d5795cb8b965ef3445105b2fbc311de98; Guard 49175660735 2/2. Produkt-/Testblobs identisch zur Lieferung 9554614e."
+        "projection_ipc": "140/140 in 109,43 s, CI 49175660562 Job 151276476268, Kandidat d9d8c40d5795cb8b965ef3445105b2fbc311de98; Guard 49175660735 2/2. Produkt-/Testblobs identisch zur Lieferung 9554614e.",
+        "handoff_source_review": "Aktueller lesender Abgleich: 8 vollständige Release/main-Dateipaare, 4 blobidentisch, 7 Python-Methoden textgleich. Privater Writer-Entry, Daemon-Prepare und Windows-Writer vorhanden, produktive durchgehende Übergabe nicht nachgewiesen; bestehender Worker-Test ruft private Schritte selbst auf. Kein neuer Laufzeittest/Patch."
       },
-      "review_level": "140/140 reguläre Linux-Hostfälle einschließlich echter lokaler Unix-Sockets mit synthetischen Daten; keine native GTK-/Telefon-/Paket-End-to-End-Abnahme.",
-      "ownership": "Eigene Teilreservierung Testauswertung beendet (7682965236); vor neuem Umfang frisch koordinieren.",
+      "review_level": "Lesender Quellabgleich, keine neuen Tests; früherer 140/140-Nachweis nur für seinen Teilpatch.",
+      "ownership": "Kein eigener aktiver Implementierungsumfang; vor neuer Arbeit frisch koordinieren.",
       "review_date": "2026-12-14",
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
@@ -991,8 +993,8 @@
       "number": 465,
       "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/465",
-      "updated": "2026-12-14T04:36:21Z",
-      "comments": 29,
+      "updated": "2026-12-14T05:56:52Z",
+      "comments": 31,
       "priority": "P1",
       "status": "Teilweise geprüft; autorisierte Altbestandsreparatur und native Wiederöffnung offen; Schutzablehnung auf 2.0.34 dokumentiert | 14.12.: Codex: 9c711576 vorbereiteter Tablet-Reparaturpfad, 249 Web-, 77 Runner-, 50 JVM-Fälle, Instrumentierung kompiliert; nativer Dialog/SaveACK/Kaltstart offen. Nicht unabhängig wiederholt.",
       "next": "Nur mit geeigneter nativer Grundlage Reparatur vor Normalisierung und exakte Sicherung; keine globale Deduplizierung.",
@@ -1000,7 +1002,8 @@
       "history": {
         "category": "patch_ready",
         "patch": "Die früheren Mac-Teilpatches 52a22ff8/4e4de890 sind im aktuellen Code enthalten. Zusätzlich ist jetzt der enge Prüffolgepatch d91913d9 erforderlich: aktuelles leeres icsCalendarColor-Feld ausdrücklich erwarten und den seit #867 früher greifenden Brückenanker berücksichtigen. Historische Fixture bleibt unverändert. Öffentliche Übernahme: Commit 6a7f13bb890b719cd7a5e63f1ef0364bbf49f9a0 beziehungsweise 01-macos-occurrence-oracle.patch; d91913d9 bezeichnet ausschließlich den ursprünglichen identischen Prüffix auf der Testbasis.",
-        "remaining": "Der Prüffix repariert keine bereits gespeicherten Ausnahme-Doppelpaare. Ein exakter, bestätigter verlustfreier Paar-/Referenzpfad und die Tablet-Anbindung der vom Kotlin-Codec vorbereiteten Belege sowie native Save/Reopen-Abnahme bleiben offen."
+        "remaining": "Der Prüffix repariert keine bereits gespeicherten Ausnahme-Doppelpaare. Ein exakter, bestätigter verlustfreier Paar-/Referenzpfad und die Tablet-Anbindung der vom Kotlin-Codec vorbereiteten Belege sowie native Save/Reopen-Abnahme bleiben offen.",
+        "2026-12-14_followup": "Codex meldet 3 getrennte verschlüsselte Altstände delete/merge/calendar, 32 JVM/257 Web/77 Runner, Instrumentierungen kompiliert; native Abnahme offen."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
@@ -1945,8 +1948,8 @@
       "number": 923,
       "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
-      "updated": "2026-12-14T04:43:57Z",
-      "comments": 58,
+      "updated": "2026-12-14T05:06:33Z",
+      "comments": 59,
       "priority": "P3",
       "status": "Weiterhin relevant, begrenzt fachlich neu bewertet: 165 statisch geparste Grundthemen je Pin/Plattform in gleicher Reihenfolge; main/Release unterscheiden sich in Texten/Metadaten und Versionsangaben. Private Layout-/Editorial-Kandidaten nicht öffentlich abrufbar; Codex-Umfang nicht doppeln.; Codex: DAV-Ordnerprüfung in 20 Sprachen, arabischer Pfadumbruch korrigiert, native GTK-/PDF-Belege laut Bericht; nicht selbst wiederholt. | Codex meldet native A4-Druckprobe DE 199/AR 160 Seiten und Host-Reader-Korrektur gegen Abfangen von VoiceOver-Modifikatoren; echte VoiceOver-/Paketabnahme offen. | Codex: native A4-Quellprüfung 20/20 und Paketinhaltvergleich Linux/Windows; keine neue installierte Bedienprüfung. | 14.12. Folge: Standardvorbereitung 97970707: isoliertes DEB-/Quelltar-Paar und Negativproben laut Codex; keine Installation. Nicht unabhängig wiederholt. | 14.12.: Codex: 13f7c348, Profilkartenanleitung 20 Sprachen × Linux/Windows, zehn Katalogtests, bytegleiche Projektion. Fremdbericht, nicht unabhängig wiederholt. | 14.12.: Codex meldet Windows-Quell-Release-Audit und Linux synthetische Paketprüfung auf gemeinsamer Quelle 63055417 grün; keine Release-/Archiv-/Installationsabnahme. | 14.12.: Codex: 6286e515 synthetischer Linux-Handbuchprüfsatz 172 Kapitel, 20 JS-/19 MO-Kataloge, exakte Quellarchivprüfung, GTK/WebKit EN/DE/AR; kein installiertes Paket. Nicht unabhängig wiederholt.",
       "next": "Nach freigegebener Codex-Übergabe kanonische Quelle und Windows-Projektion auf identische Kapitel/Verweise und Übersetzungsumfang prüfen, tatsächliche 20-Sprachen-Buch-/PDF- und Paketabnahme einschließlich Versions-/Dateinamenbindung. #892/#901 getrennt; keine pauschale Versionsersetzung oder Eingriffe in geschützte Inhalte.",
@@ -1960,7 +1963,10 @@
       },
       "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7672439542",
       "review_date": "2026-12-13",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7685985986"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7685985986",
+      "history": {
+        "2026-12-14_followup": "Codex meldet A4-GTK/WebKit-Dateidruck DE/AR/ZH mit 199/161/144 Seiten, keine Leerseite; keine unabhängige Wiederholung."
+      }
     },
     {
       "number": 924,
@@ -2009,7 +2015,8 @@
           853,
           903
         ],
-        "commit": "9655e347355384fc30429ccccb41bded9f43ddbd"
+        "commit": "9655e347355384fc30429ccccb41bded9f43ddbd",
+        "2026-12-14_followup": "Codex meldet Linux-Archivgate für Advent-Fixture und nativen Scheduler registriert; kein eigener erneuter Lauf."
       },
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7657166559",
       "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7672087295"
@@ -2607,15 +2614,16 @@
       "history": {
         "category": "patch_delivered",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/4fb74a1d8053a63bf736a0b2000324f769fbce86.patch",
-        "remaining": "Regulärer DOM-/Port-/Paketnachweis."
+        "remaining": "Regulärer DOM-/Port-/Paketnachweis.",
+        "2026-12-14_followup": "Codex-Portnachtrag: negativer Namensgrenzfall, echter Kontrollfall Tablet verweist auf separates Merge-Checkpoint-Issue #1216; nicht unabhängig wiederholt."
       },
       "review_level": "Neue unabhängige Hostmatrix, kein vollständiger Abschluss",
       "ownership": "Eigene unabhängige Grenzmatrix-Reservierung 7685008874 beendet; private Codex-Standardintegration separat.",
       "review_date": "2026-12-14",
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "updated": "2026-12-14T02:04:55Z",
-      "comments": 6
+      "updated": "2026-12-14T05:39:38Z",
+      "comments": 7
     },
     {
       "number": 1214,
@@ -2629,12 +2637,76 @@
         "category": "patch_delivered",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/5581c4cc8087cfb766544b7f9a55a34bc8f26010.patch",
         "remaining": "Reguläre Node/Bun-/Archiv-/native SaveACK- und Portprüfung offen; #161 reserviert.",
-        "test_followup": "https://github.com/maik3531/Magnolie-Organizer/commit/76bb5811d038efbe803170b1656089d98483df9a.patch"
+        "test_followup": "https://github.com/maik3531/Magnolie-Organizer/commit/76bb5811d038efbe803170b1656089d98483df9a.patch",
+        "2026-12-14_followup": "Codex-Portnachtrag: Speicher-JSON und Wiederöffnung nach simuliertem ACK, kein physischer Nachweis."
       },
       "review_level": "reproduziert und auf vier gepinnten Produktquellen hostgeprüft, kein Gesamtabschluss",
       "ownership": "Eigene Testteilreservierung beendet, vor Codex-Übernahme neu koordinieren.",
-      "updated": "2026-12-14T04:56:20Z",
-      "comments": 5
+      "updated": "2026-12-14T05:09:12Z",
+      "comments": 6
+    },
+    {
+      "number": 1215,
+      "title": "Tablet: lokale Kontaktlöschung erreicht den Papierkorb nicht",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1215",
+      "priority": "P1",
+      "status": "Lokale Kontaktlöschung erreicht Papierkorb nicht; fehlender pre-contact-delete-Checkpoint. Codex meldet private Korrektur 2a3863e8ba4b9ea11f76eb1d2155544310b384ac, 250 Web-/24 Vault-JVM-Tests; native contact-trash-Suite 62fd7cb0 vorbereitet, 77 Runner-Hostfälle und Instrumentierung kompiliert, nicht nativ ausgeführt.",
+      "next": "Native contact-trash-Suite auf autorisiertem gebundenem Tablet-Kandidaten; Integration und reale Wiederöffnung, ohne zweite Implementierung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1215#issuecomment-7688753807",
+      "history": {
+        "category": "codex_active_native_pending",
+        "patch": "Privater Codex-Stand laut Issue; keine eigene Patchlieferung.",
+        "remaining": "Native Abnahme, öffentliche Übernahme und Paketbindung offen."
+      },
+      "review_level": "Issue/Kommentare gelesen; öffentlicher Adapter/Activity ohne entsprechenden Snapshot-Pfad, keine eigene GUI-/native Reproduktion.",
+      "ownership": "Codex bearbeitet; keine konkurrierende Arbeit.",
+      "review_date": "2026-12-14",
+      "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "updated": "2026-12-14T05:34:27Z",
+      "comments": 2
+    },
+    {
+      "number": 1216,
+      "title": "Tablet: bestätigter Dublettenabgleich bleibt ohne Zusammenführung",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1216",
+      "priority": "P1",
+      "status": "Bestätigter Kontaktmerge scheitert an fehlendem pre-contact-merge-Checkpoint. Codex meldet private Korrektur 58e0cf7087a7a10e5490ee36f17baa349b2d956b, 254 Web-/24 Vault-JVM-Tests; contact-merge-Suite fb4f9320 vorbereitet, 77 Runner-Hostfälle, kein nativer Lauf.",
+      "next": "Native contact-merge-Suite, Persistenz/Reopen und Paketbindung abnehmen; Codex-Umfang nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1216#issuecomment-7689098366",
+      "history": {
+        "category": "codex_active_native_pending",
+        "patch": "Privater Codex-Stand laut Issue; keine eigene Patchlieferung.",
+        "remaining": "Native Abnahme, öffentliche Übernahme und Paketbindung offen."
+      },
+      "review_level": "Issue/Kommentare gelesen; öffentlicher Adapter/Activity ohne entsprechenden Snapshot-Pfad, keine eigene GUI-/native Reproduktion.",
+      "ownership": "Codex bearbeitet; keine konkurrierende Arbeit.",
+      "review_date": "2026-12-14",
+      "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "updated": "2026-12-14T05:52:49Z",
+      "comments": 2
+    },
+    {
+      "number": 1217,
+      "title": "Tablet: direkte Kontaktfoto-Auswahl speichert die gewählte Variante nicht",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1217",
+      "priority": "P1",
+      "status": "Direkte Kontaktfoto-Variantenwahl scheitert am fehlenden pre-contact-Checkpoint. Codex meldet private Korrektur 305034fd2ac845c8d13fbfa2516e1895a0bc1d93, 258 Web-/24 Vault-JVM-Tests einschließlich dreier getrennter Kontakt-Checkpoints; kein nativer Nachweis.",
+      "next": "Native Foto-/Dateiauswahl und Save/Reopen auf autorisiertem Kandidaten prüfen; Codex-Umfang nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1217#issuecomment-7689250211",
+      "history": {
+        "category": "codex_active_native_pending",
+        "patch": "Privater Codex-Stand laut Issue; keine eigene Patchlieferung.",
+        "remaining": "Native Abnahme, öffentliche Übernahme und Paketbindung offen."
+      },
+      "review_level": "Issue/Kommentare gelesen; öffentlicher Adapter/Activity ohne entsprechenden Snapshot-Pfad, keine eigene GUI-/native Reproduktion.",
+      "ownership": "Codex bearbeitet; keine konkurrierende Arbeit.",
+      "review_date": "2026-12-14",
+      "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "updated": "2026-12-14T06:00:49Z",
+      "comments": 1
     }
   ],
   "closed_followups": [
