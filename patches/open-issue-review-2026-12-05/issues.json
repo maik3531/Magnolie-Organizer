@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "14.12.2026: 17 GitHub-Releases und drei maßgebliche Tag-Refs erneut direkt gelesen; unverändert; Mac/Tablet 1.0.1 Beta, keine stabile Version belegt; keine neue Store-/F-Droid-Abnahme.",
+    "verification_note": "14.12.2026: 17 GitHub-Releases und drei Tag-Refs erneut direkt gelesen; unverändert; Mac/Tablet 1.0.1 Beta, keine stabile Version belegt. Keine neue Store-/F-Droid-Abnahme.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,22 +31,22 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 133,
+  "open_count": 136,
   "comparison": {
     "previous_main": "437fd8f0a619d1e2025267d279219c09a03551a6",
     "ahead_by": 0,
     "metadata_changed": [
-      1222,
-      1213,
+      810,
       936,
-      923,
-      922
+      1127
     ],
     "added": [
-      1222
+      1223,
+      1224,
+      1225
     ],
     "removed": [],
-    "note": "133 Fachissues, 15 PRs, 148 eindeutige REST-Objekte; fachliche Einzelprüfung offen. #1221 Draft separat, #1220 geschlossen/integriert."
+    "note": "136 Fachissues, 15 PRs; Erstellungsdatum aufsteigend; Metadatenabgleich ist keine vollständige Einzelprüfung."
   },
   "issues": [
     {
@@ -65,7 +65,14 @@
         "remaining": "Symbolisierter physischer GPU-/Abortnachweis und anschließend identischer korrigierter Paketpfad."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "kein aktiver Vermerk im gelesenen Thread; vor weiterer Arbeit neu lesen"
+      "ownership": "kein aktiver Vermerk im gelesenen Thread; vor weiterer Arbeit neu lesen",
+      "created": "2026-09-26T18:07:45Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+        "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+        "note": "2 Methoden (_grafik_kompatibilitaet_einrichten 10 Zeilen, _webkit_einrichten 45 Zeilen) trotz geänderten Hauptprogrammblobs identisch zu Release. Debian/control und Desktop-Starter identisch. Kein web-process-terminated Handler. Git-DNS blockiert, keine vorhandene native TUXEDO-VM in dieser Umgebung belegt, physischer Befund weiterhin offen. Keine Grafikabschaltung oder Diagnoseänderung auf Verdacht."
+      }
     },
     {
       "number": 64,
@@ -83,11 +90,12 @@
         "remaining": "Provider-eigene, erlaubte Aufgaben-Datenwege, Persistenz, bidirektionale Änderungen und Löschungen; echte Anbieterprüfung."
       },
       "review_level": "8/8 Release/main-Dateipaare identisch; 12/12 V8-Bedingungen an Original-JS mit synthetischen Moduldoubles; keine native Abnahme",
-      "ownership": "Aktiver separater EAS-Implementierungsvermerk vom 07.12.2026 (7482001842), keine parallele Arbeit; Google-Tasks-Umfang getrennt.",
+      "ownership": "EAS-Reservierung 7482001842 im vollständigen Thread weiterhin ohne Abschluss; Google Tasks separate zulässige Provideranbindung nicht belegt.",
       "review_date": "2026-12-06",
       "review_main": "a85dd5c394a9097d9b8e688bddb8e187139c700b",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/64#issuecomment-7482001842"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/64#issuecomment-7482001842",
+      "created": "2026-09-29T08:27:12Z"
     },
     {
       "number": 75,
@@ -108,7 +116,12 @@
       "ownership": "Diagnose abgeschlossen, keine aktive Reservierung; #928 nicht doppeln.",
       "review_date": "2026-12-09",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-10-01T19:16:04Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "note": "Alle 3 Kommentare gelesen; #962 Diagnose bereits in main, 9/9 historische native Proben laut Fachbericht; kein selektiver Vorabvertrag. Nicht als implementiert behandeln oder fremde Erinnerungen abschalten."
+      }
     },
     {
       "number": 113,
@@ -129,7 +142,12 @@
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
       "review_date": "2026-12-11",
       "review_main": "33744c36c8595ee1947ebb71cfe0e3a5cdbddd12",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-10-08T18:00:23Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "note": "Letzte Kommentar-Seite gelesen; #161 blockiert Archiv/Paket; #113 Sammelissue nicht schließen."
+      }
     },
     {
       "number": 121,
@@ -151,7 +169,12 @@
       "latest_followup": "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7660130982",
       "review_date": "2026-12-13",
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-10-08T19:15:17Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "note": "53 Kommentare vollständig abgerufen; jüngste Dokumentationsberichte, fachliche Portrestarbeiten in bestehenden verknüpften Issues, nicht doppeln."
+      }
     },
     {
       "number": 128,
@@ -172,7 +195,12 @@
       "ownership": "Allgemeiner Automatikvertrag offen, neueste Nutzerpräzisierung WLAN ohne Magnolienbaum und Internet nur mit Freigabe; #938/Codex nicht doppeln.",
       "review_date": "2026-12-13",
       "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-10-09T21:39:36Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "note": "Letzte 14 Kommentare (Seite 4) gelesen; #938 verbindliche Netzfreigabe. Alte acht Patches nicht erneut anwenden; nächster freier Teilumfang erst nach frischem #938-/Codex-Abgleich."
+      }
     },
     {
       "number": 146,
@@ -195,7 +223,8 @@
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-7687025551",
-      "lifecycle_report": "patches/open-issue-review-2026-12-05/146-profile-lifecycle-20261214.json"
+      "lifecycle_report": "patches/open-issue-review-2026-12-05/146-profile-lifecycle-20261214.json",
+      "created": "2026-10-11T13:10:40Z"
     },
     {
       "number": 153,
@@ -217,7 +246,15 @@
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/153#issuecomment-7658572745",
       "review_date": "2026-12-12",
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-10-11T21:58:45Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+        "pr": 951,
+        "head": "58769d8ff81ff256e7570ff3a7ab80d812f206b2",
+        "note": "Unabhängige exakte Textprüfung 10 Hunks in 5 modifizierten Dateien eindeutig, 5/5 bytegenaue Rückrekonstruktionen. 4/5 nach Anwendung identisch PR-Head, Program.cs erhält zwischenzeitliche Änderungen. Neue Testdatei fehlt auf main (404), 379 hinzugefügte Zeilen exakt PR-Datei. PR mergeable_state dirty; private Vorbereitung und #161 abwarten. Kein eigener C#-Lauf."
+      }
     },
     {
       "number": 156,
@@ -242,7 +279,8 @@
       "review_date": "2026-12-11",
       "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "test_log": "patches/open-issue-review-2026-12-05/156-integrated-48818864195.log"
+      "test_log": "patches/open-issue-review-2026-12-05/156-integrated-48818864195.log",
+      "created": "2026-10-12T07:53:37Z"
     },
     {
       "number": 161,
@@ -264,7 +302,8 @@
       "review_date": "2026-12-12",
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7579609907"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7579609907",
+      "created": "2026-10-12T11:58:38Z"
     },
     {
       "number": 168,
@@ -283,7 +322,8 @@
       },
       "review_level": "Vier hashgebundene Produktmethoden; 20/22→22/22 pytest-Bedingungen im Host mit Doubles; vier Release/main-Blobs identisch; kein nativer Lauf",
       "ownership": "eigene Teilreservierung 7479130269 beendet; vor Folgearbeit neu lesen",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/a53178b1febe3a0b366d7916bacfeeb2fa7f8e70/patches/open-issue-review-2026-12-05/168-digitizer-reconnect.patch"
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/a53178b1febe3a0b366d7916bacfeeb2fa7f8e70/patches/open-issue-review-2026-12-05/168-digitizer-reconnect.patch",
+      "created": "2026-10-13T07:38:08Z"
     },
     {
       "number": 192,
@@ -320,7 +360,8 @@
       "kde_combined_patch": "https://github.com/maik3531/Magnolie-Organizer/commit/ad28f4f3c2bf60108ffa2423b0d313587e9ec0ba.patch",
       "kde_combined_ci": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930951",
       "kde_combined_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930990",
-      "kde_combined_job": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930951/job/150937711710"
+      "kde_combined_job": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930951/job/150937711710",
+      "created": "2026-10-20T15:42:10Z"
     },
     {
       "number": 194,
@@ -389,7 +430,8 @@
         "state": "Reguläre DOM-Prüfung abgeschlossen, Teilpatch geprüft; #161 Paketblocker getrennt",
         "job": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49095256193/job/151020678896",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621"
-      }
+      },
+      "created": "2026-10-20T15:43:51Z"
     },
     {
       "number": 242,
@@ -410,7 +452,8 @@
       "ownership": "Keine eigene Implementierungsreservierung; persönliche Abnahmen getrennt",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-10-27T05:55:48Z"
     },
     {
       "number": 243,
@@ -428,7 +471,8 @@
         "remaining": "Unabhängige synthetische Sollbelege zu verbleibenden Meeting-/Container-/Metadatenvarianten, Anhängen und Formatierung."
       },
       "review_level": "11/11 identische Blobs auf Release/main/historischem #616; 7/7 neue synthetische Python-Methodenbedingungen; keine native Abnahme",
-      "ownership": "Eigene Diagnose abgeschlossen; keine Implementierungsreservierung. Vor Folgearbeit Zuständigkeit erneut prüfen."
+      "ownership": "Eigene Diagnose abgeschlossen; keine Implementierungsreservierung. Vor Folgearbeit Zuständigkeit erneut prüfen.",
+      "created": "2026-10-27T11:29:00Z"
     },
     {
       "number": 258,
@@ -453,7 +497,8 @@
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/21aacd4d489ad88e775a2e9f4fb265db79602a83/patches/review-258-integrated-20261212/258-mac-zone-cumulative.patch",
       "patch_sha256": "fc646baf8eba96c6a889a58963ac55328b626e5678e84df8f4e8597ec2b8944b",
       "patch_basis": "23f4715018ffe0a40c43549b0fb1a45f84591373",
-      "patch_source_blob": "ebb7007e8128daf2597ed5570b55ea823ee1f620"
+      "patch_source_blob": "ebb7007e8128daf2597ed5570b55ea823ee1f620",
+      "created": "2026-10-28T06:08:18Z"
     },
     {
       "number": 272,
@@ -477,7 +522,8 @@
       "review_main": "4ad6d45392e2ece4bbce612e9655311f8fbae84c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7615436073",
-      "review_report": "272-trust-boundary-2026-12-11.md"
+      "review_report": "272-trust-boundary-2026-12-11.md",
+      "created": "2026-10-28T22:06:13Z"
     },
     {
       "number": 273,
@@ -495,7 +541,8 @@
         "remaining": "Bewusste Import-/Synchronisieren-Wahl mit Persistenz erst nach erfolgreicher Vorschau/SaveACK und vorhandenem Quellvertrag."
       },
       "review_level": "11 Release/main-Dateipaare, 6 identisch; 26/26 kontrollierte V8-Methodenbedingungen; kein vollständiger Produktpatch oder nativer Lauf",
-      "ownership": "kein aktiver Vermerk im gelesenen Thread; eigene Prüfung beendet; vor Implementierung neu lesen"
+      "ownership": "kein aktiver Vermerk im gelesenen Thread; eigene Prüfung beendet; vor Implementierung neu lesen",
+      "created": "2026-10-28T22:41:56Z"
     },
     {
       "number": 275,
@@ -518,7 +565,8 @@
       "review_date": "2026-12-12",
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7537712208"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7537712208",
+      "created": "2026-10-29T00:09:52Z"
     },
     {
       "number": 276,
@@ -545,7 +593,8 @@
       },
       "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7674526965",
       "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7683880922",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7685160712"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7685160712",
+      "created": "2026-10-30T03:17:01Z"
     },
     {
       "number": 278,
@@ -566,7 +615,8 @@
       "ownership": "Keine aktive Reservierung in gelesenen Kommentaren; vor Arbeit neu lesen",
       "review_date": "2026-12-05",
       "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-10-30T18:32:49Z"
     },
     {
       "number": 290,
@@ -584,7 +634,8 @@
         "remaining": "Legitim beauftragter tatsächlicher Providerwrite mit Rücklesequittung sowie erreichbare historische Verursachernachweise."
       },
       "review_level": "5 vollständige Dateipaare, 3 blobidentisch, 19/19 statische Textbedingungen je Pin; keine neuen Laufzeittests",
-      "ownership": "Lesende Prüfung abgeschlossen, keine Implementierungsreservierung."
+      "ownership": "Lesende Prüfung abgeschlossen, keine Implementierungsreservierung.",
+      "created": "2026-10-31T22:13:55Z"
     },
     {
       "number": 292,
@@ -602,7 +653,8 @@
         "remaining": "Echte Outlook/M365-Lese-/Schreibpipeline, Quellen-/Ordnerbindung, vollständiger Rücklauf, Offline/Rechte und Plattformbelege."
       },
       "review_level": "Aktueller Quell-/Blobvergleich und 20/20 kontrollierte V8-Setupbedingungen; Datenpipeline und native Abnahme offen",
-      "ownership": "kein aktiver Vermerk im vor Veröffentlichung erneut gelesenen Thread; keine Implementierungsreservierung"
+      "ownership": "kein aktiver Vermerk im vor Veröffentlichung erneut gelesenen Thread; keine Implementierungsreservierung",
+      "created": "2026-11-01T03:51:32Z"
     },
     {
       "number": 294,
@@ -623,7 +675,8 @@
       "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Reservierung im gelesenen Thread",
       "review_date": "2026-12-06",
       "review_main": "6d8f35f0a3172c51178ba6a7f3e7e889edd820b9",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-01T04:15:51Z"
     },
     {
       "number": 295,
@@ -641,7 +694,8 @@
         "remaining": "Vorhandene private Belege rein lesend korrelieren; keine persönliche Wiederholungsmutation."
       },
       "review_level": "Aktueller Quell-/Blobabgleich; keine neue native Ausführung",
-      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren"
+      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren",
+      "created": "2026-11-01T04:15:52Z"
     },
     {
       "number": 302,
@@ -668,7 +722,8 @@
       "ownership": "Kein eigener aktiver Implementierungsumfang; vor neuer Arbeit frisch koordinieren.",
       "review_date": "2026-12-14",
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-01T12:02:52Z"
     },
     {
       "number": 306,
@@ -690,7 +745,8 @@
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
       "review_release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
-      "review_report": "https://github.com/maik3531/Magnolie-Organizer/blob/3bb5fa0109c4ead99ebbf9686d37cbddef266eed/patches/open-issue-review-2026-12-05/NOTES-TIME-306.md"
+      "review_report": "https://github.com/maik3531/Magnolie-Organizer/blob/3bb5fa0109c4ead99ebbf9686d37cbddef266eed/patches/open-issue-review-2026-12-05/NOTES-TIME-306.md",
+      "created": "2026-11-01T13:27:37Z"
     },
     {
       "number": 322,
@@ -711,7 +767,8 @@
       "ownership": "Eigener Prüfumfang beendet; keine private Gerätearbeit übernommen",
       "review_date": "2026-12-12",
       "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-02T07:14:45Z"
     },
     {
       "number": 326,
@@ -729,7 +786,8 @@
         "remaining": "GUI/Installed/Portable-Prüfungen im dafür vorgesehenen Konto mit tatsächlicher Zugriffstrennung und Cleanup."
       },
       "review_level": "Aktueller Quell-/Blobabgleich; keine neue native Ausführung",
-      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren"
+      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren",
+      "created": "2026-11-02T09:09:21Z"
     },
     {
       "number": 336,
@@ -750,7 +808,8 @@
       "ownership": "Eigene begrenzte Reservierung 7619571674 beendet, Abschluss 7621100209.",
       "review_date": "2026-12-11",
       "review_main": "72b6e9f6c70eeb6381f66502aafc93222bdb33e9",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-03T04:00:32Z"
     },
     {
       "number": 337,
@@ -768,7 +827,8 @@
         "remaining": "Lokale nachvollziehbare Klassifikation mit unklar-Fall, fremde echte Kameraaufnahmen zulassen, bestehende Dateien nur nach bewusster Ja/Nein-Entscheidung verlustfrei verschieben; Recovery/PendingHead-/Windows-/Gerätegrenzen."
       },
       "review_level": "Fünf identische Quellauszüge beider Pins, 7/10 Sollbedingungen, 10/10 Animation-Präfix; vier vollständige Begleitblobs identisch; keine echten Fotos/Transfer/Native",
-      "ownership": "Eigener lesender Prüfumfang beendet; keine Implementierungsreservierung; fremde Medienumfänge nicht doppeln."
+      "ownership": "Eigener lesender Prüfumfang beendet; keine Implementierungsreservierung; fremde Medienumfänge nicht doppeln.",
+      "created": "2026-11-03T04:09:23Z"
     },
     {
       "number": 338,
@@ -791,7 +851,8 @@
       "ownership": "Lesende Prüfung beendet; #914/#930/#931 Codex aktiv, vor Folgearbeit koordinieren",
       "review_date": "2026-12-06",
       "review_main": "9655e347355384fc30429ccccb41bded9f43ddbd",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-03T04:53:01Z"
     },
     {
       "number": 375,
@@ -812,7 +873,8 @@
       "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Reservierung, Geräte-/Installationspause beachten",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-04T13:22:19Z"
     },
     {
       "number": 380,
@@ -833,7 +895,8 @@
       "ownership": "Unabhängige Projektionsprüfung beendet; separate frühere Label-Reservierung nicht überschrieben",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-04T17:28:48Z"
     },
     {
       "number": 382,
@@ -857,7 +920,8 @@
       "review_date": "2026-12-11",
       "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7633366605"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7633366605",
+      "created": "2026-11-04T17:41:51Z"
     },
     {
       "number": 392,
@@ -879,7 +943,8 @@
       "review_date": "2026-12-12",
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7651124959"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7651124959",
+      "created": "2026-11-05T11:00:17Z"
     },
     {
       "number": 395,
@@ -897,7 +962,8 @@
         "remaining": "30 ununterbrochene aktive Tage benötigen einen dauerhaft verfügbaren isolierten Host; kein laufender Monatsversuch belegt. N100, Windows, Paketabnahme, Speicherstabilität und die im Prüfumfang ausgeschlossenen Transport-/Erinnerungs-/Suspend-/physischen Tray-/Monitorpfade bleiben getrennte Abnahmen."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
+      "created": "2026-11-05T19:45:49Z"
     },
     {
       "number": 441,
@@ -919,7 +985,8 @@
       "review_date": "2026-12-08",
       "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7532425462"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7532425462",
+      "created": "2026-11-08T16:05:31Z"
     },
     {
       "number": 449,
@@ -940,7 +1007,8 @@
       "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Reservierung im gelesenen Thread",
       "review_date": "2026-12-06",
       "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-08T19:47:36Z"
     },
     {
       "number": 454,
@@ -962,7 +1030,8 @@
       "review_date": "2026-12-13",
       "review_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7678239933"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7678239933",
+      "created": "2026-11-08T21:00:03Z"
     },
     {
       "number": 458,
@@ -983,7 +1052,8 @@
       "ownership": "Eigene lesende Prüfung abgeschlossen; kein aktueller konkurrierender Fix begonnen",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-08T22:37:41Z"
     },
     {
       "number": 465,
@@ -1002,7 +1072,8 @@
         "2026-12-14_followup": "Codex meldet 3 getrennte verschlüsselte Altstände delete/merge/calendar, 32 JVM/257 Web/77 Runner, Instrumentierungen kompiliert; native Abnahme offen."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "Codex-Umfang; native Prüfung offen."
+      "ownership": "Codex-Umfang; native Prüfung offen.",
+      "created": "2026-11-09T01:26:34Z"
     },
     {
       "number": 471,
@@ -1027,7 +1098,8 @@
       "review_date": "2026-12-12",
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7658791836"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7658791836",
+      "created": "2026-11-09T05:01:37Z"
     },
     {
       "number": 500,
@@ -1045,7 +1117,8 @@
         "remaining": "Aktiver Auswahlowner, dauerhaft ungültige alte Livekontexte, IO-Drain und tatsächlicher Root1-Datenlebenszyklus."
       },
       "review_level": "6/6 relevante Produkt-/Testblobs zu 8aee0aae auf Tag/main identisch; aktiven Getter vollständig gelesen, kein nativer Neulauf",
-      "ownership": "Letzter Codex-Vermerk 6754692015 weiterhin aktiv; keine eigene Implementierungsreservierung."
+      "ownership": "Letzter Codex-Vermerk 6754692015 weiterhin aktiv; keine eigene Implementierungsreservierung.",
+      "created": "2026-11-09T20:54:46Z"
     },
     {
       "number": 503,
@@ -1066,7 +1139,8 @@
       "ownership": "eigene Teilreservierung 7482696077 beendet; vor Folgearbeit neu lesen",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-10T02:48:27Z"
     },
     {
       "number": 511,
@@ -1085,7 +1159,8 @@
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "Neuer lokaler Folgepatch laut Kommentar 7453138312; Freigabe und native Prüfung offen; keine Doppelarbeit.",
-      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/511#issuecomment-7453138312"
+      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/511#issuecomment-7453138312",
+      "created": "2026-11-10T11:01:25Z"
     },
     {
       "number": 536,
@@ -1103,7 +1178,8 @@
         "remaining": "Isolierte Ursachen-/Normalverbraucherabnahme gemäß #538; keine verändernden Alltags-PC-Proben."
       },
       "review_level": "Aktueller Quell-/Blobvergleich und historischer Prüfnachweis; keine neue native Ausführung",
-      "ownership": "eigener lesender Aktualitätsabgleich beendet; keine Implementierungsreservierung; vor weiterer Arbeit neu lesen"
+      "ownership": "eigener lesender Aktualitätsabgleich beendet; keine Implementierungsreservierung; vor weiterer Arbeit neu lesen",
+      "created": "2026-11-11T06:22:59Z"
     },
     {
       "number": 538,
@@ -1124,7 +1200,8 @@
       "ownership": "Lesende Prüfung beendet; kein neuer VM-/Implementierungsumfang reserviert",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-11T07:46:56Z"
     },
     {
       "number": 566,
@@ -1147,7 +1224,8 @@
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/25d6323de96522e2f9cf05b5deeea6650a1f533b/patches/open-issue-review-2026-12-05/566-bulk-page.patch",
-      "patch_sha256": "aec9b806e01b6cf66f47c5538a9705a89912937da9601de8818741c72c5ab8e1"
+      "patch_sha256": "aec9b806e01b6cf66f47c5538a9705a89912937da9601de8818741c72c5ab8e1",
+      "created": "2026-11-13T03:07:00Z"
     },
     {
       "number": 569,
@@ -1168,7 +1246,8 @@
       "ownership": "Kein aktiver Vermerk im gelesenen Thread; kein Produktpatch für den Original-LCS-Verlust",
       "review_date": "2026-12-06",
       "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-13T03:24:23Z"
     },
     {
       "number": 571,
@@ -1189,7 +1268,8 @@
       "ownership": "kein aktiver Vermerk im gelesenen Thread; vor weiterer Arbeit neu lesen",
       "review_date": "2026-12-06",
       "review_main": "ae9d8123967ad2643b274294e0db1874d884b53d",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-13T03:25:40Z"
     },
     {
       "number": 578,
@@ -1207,7 +1287,8 @@
         "remaining": "Unabhängige Sollwerte für wirklich verbleibende Quellinformationen sowie native Gesamtmigration; ausgeschlossene private Rubriken bleiben ausgeschlossen."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "keine eigene Implementierungsreservierung; vor Folgearbeit Fachissue frisch lesen"
+      "ownership": "keine eigene Implementierungsreservierung; vor Folgearbeit Fachissue frisch lesen",
+      "created": "2026-11-13T04:02:58Z"
     },
     {
       "number": 595,
@@ -1228,7 +1309,8 @@
       "ownership": "Vorhandener PR #959, keine konkurrierende Arbeit.",
       "review_date": "2026-12-10",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-13T14:30:17Z"
     },
     {
       "number": 611,
@@ -1249,7 +1331,8 @@
       "ownership": "keine aktive Implementierungsreservierung erkennbar; vor Arbeit neu lesen",
       "review_date": "2026-12-06",
       "review_main": "1621618ce8307cc862e476506546d058cfd73833",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-13T22:32:44Z"
     },
     {
       "number": 615,
@@ -1267,7 +1350,8 @@
         "remaining": "Kontrollierter synthetischer Offline-Verfügbarkeitsvergleich oder unabhängiger Feld-/Exportnachweis."
       },
       "review_level": "7 vollständige Tag/main-Dateipaare blobidentisch, vier Linux-ICS-Funktionen textgleich; 18/18 neue Python-Methodenfälle, keine vollständige Import-/Exportkette",
-      "ownership": "Lesende Prüfung abgeschlossen; keine eigene Implementierungsreservierung."
+      "ownership": "Lesende Prüfung abgeschlossen; keine eigene Implementierungsreservierung.",
+      "created": "2026-11-13T23:16:53Z"
     },
     {
       "number": 641,
@@ -1288,7 +1372,8 @@
       "ownership": "Keine aktive Fremdreservierung im gelesenen Thread; native Freigabegrenze bleibt verbindlich, kein konkurrierender Implementierungsstart",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-15T07:53:45Z"
     },
     {
       "number": 647,
@@ -1308,7 +1393,8 @@
       "review_level": "21 Quell-/Testpfade verglichen: 20/21 Release/main, 19/21 auch #560-Quellabschluss identisch; zwei Release-Asset-Metadaten an fremden nativen Direct-Bericht gebunden; keine neue Laufzeitausführung",
       "ownership": "kein aktiver Vermerk im gelesenen Thread; rein lesende Prüfung beendet; bestehende Freigabepausen erhalten",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-15T12:15:32Z"
     },
     {
       "number": 680,
@@ -1329,7 +1415,8 @@
       "ownership": "Vor nativer Arbeit Codex-/Umgebungsabgleich",
       "review_date": "2026-12-08",
       "review_main": "70a604472e15420cc06be216391fb8e9c52ca368",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-16T14:01:59Z"
     },
     {
       "number": 682,
@@ -1351,7 +1438,8 @@
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/14d2ae9fc4596a55558bebdf1376c8dacd65337e/patches/open-issue-review-2026-12-05/682-mac-attachment-url.patch"
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/14d2ae9fc4596a55558bebdf1376c8dacd65337e/patches/open-issue-review-2026-12-05/682-mac-attachment-url.patch",
+      "created": "2026-11-16T14:35:09Z"
     },
     {
       "number": 683,
@@ -1375,7 +1463,8 @@
       "ownership": "Eigene native Teilreservierung beendet; #958 separat reserviert.",
       "review_date": "2026-12-11",
       "review_main": "a8bcac2376200a886537e0f38230f3ffcc6665f0",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-16T14:43:37Z"
     },
     {
       "number": 689,
@@ -1393,7 +1482,8 @@
         "remaining": "Identifizierter korrigierter Paketstand und echte Schlüssel-/ACL-/Konto-/Netz-/Monitor-/Schutznegative samt Providerupdate-/Readback-/SaveACK-Kette."
       },
       "review_level": "Aktueller Quell-/Blobvergleich und historischer Prüfbericht, keine neue native Ausführung",
-      "ownership": "keine aktive Implementierungsreservierung im Fachissue beim Abgleich; vor Arbeit erneut prüfen"
+      "ownership": "keine aktive Implementierungsreservierung im Fachissue beim Abgleich; vor Arbeit erneut prüfen",
+      "created": "2026-11-16T16:53:33Z"
     },
     {
       "number": 691,
@@ -1414,7 +1504,8 @@
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "review_date": "2026-12-13",
-      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa"
+      "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
+      "created": "2026-11-16T18:08:17Z"
     },
     {
       "number": 711,
@@ -1433,7 +1524,8 @@
       },
       "review_level": "6/6 ausgewählte vollständige Git-Blobs auf #709-Merge, Release und main identisch; privater Codex-Bericht gelesen, keine neuen Laufzeittests",
       "ownership": "Private Anbindung durch Codex koordiniert; keine konkurrierende Arbeit.",
-      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/711#issuecomment-7673451544"
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/711#issuecomment-7673451544",
+      "created": "2026-11-20T01:26:22Z"
     },
     {
       "number": 721,
@@ -1454,7 +1546,8 @@
       "ownership": "Eigene Teilprüfung beendet, kein aktiver fremder Vermerk im gelesenen Thread; vor weiterer Arbeit neu lesen",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-20T11:01:28Z"
     },
     {
       "number": 749,
@@ -1472,7 +1565,8 @@
         "remaining": "Weitere konkrete Varianten in regulären Sende-/Empfangspfaden, native Windows/Mac/iPhone-Fähigkeiten und bytegleiche Übertragung/Restore; animiertes WebP bleibt im normalen Sender bewusst abgewiesen."
       },
       "review_level": "2/2 vollständige Desktop-Quellpaare Release/main blobidentisch; 15/15 erwartete Ist-Quellbeobachtungen an hashgebundenen Python-Produktmethoden, unabhängige Pillow/libheif-Dekodierung; C# statisch; keine native Abnahme",
-      "ownership": "eigener abgegrenzter Prüfteil beendet (7485860139); vor Folgearbeit neu lesen; aktive #936/#937-Umfänge getrennt"
+      "ownership": "eigener abgegrenzter Prüfteil beendet (7485860139); vor Folgearbeit neu lesen; aktive #936/#937-Umfänge getrennt",
+      "created": "2026-11-21T08:04:17Z"
     },
     {
       "number": 785,
@@ -1495,7 +1589,8 @@
       "review_date": "2026-12-13",
       "review_main": "4cecda9c74b4613a4c4bb198427840e60b37df3a",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7685253765"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7685253765",
+      "created": "2026-11-26T06:32:09Z"
     },
     {
       "number": 786,
@@ -1518,7 +1613,8 @@
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/97d5557b4760139ffdb07144b3a4600b2688cf56/patches/open-issue-review-2026-12-05/786-candidate-index.patch",
-      "report": "https://github.com/maik3531/Magnolie-Organizer/blob/97d5557b4760139ffdb07144b3a4600b2688cf56/patches/open-issue-review-2026-12-05/MAC-SYSTEM-SYNC-786.md"
+      "report": "https://github.com/maik3531/Magnolie-Organizer/blob/97d5557b4760139ffdb07144b3a4600b2688cf56/patches/open-issue-review-2026-12-05/MAC-SYSTEM-SYNC-786.md",
+      "created": "2026-11-26T06:32:44Z"
     },
     {
       "number": 791,
@@ -1539,14 +1635,15 @@
       "ownership": "Eigener Teilumfang beendet (7475904596), keine aktive fremde Teilreservierung im frisch gelesenen Thread; vor Weiterarbeit neu lesen",
       "review_date": "2026-12-07",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-26T09:15:27Z"
     },
     {
       "number": 810,
       "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
-      "updated": "2026-12-14T03:16:07Z",
-      "comments": 189,
+      "updated": "2026-12-14T08:05:11Z",
+      "comments": 190,
       "priority": "P2",
       "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.; Codex meldet zusätzliche gemeinsame Mac-Buildnummernprüfung und Windows-Vorabvergleich mit Mac 2034.1 (12 Versionsfälle, 6 synthetische PowerShell-Aufrufe, 23 Tablet-Bauvorprüfungen), ohne Release-/Signier-/Paketnachweis.; 11 Hostfälle Mac-Upgrade-Vorbereitung und 85 Hosttests Port-Vorprüfung laut Codex, keine native Ausführung oder Produktionskandidaten.; 109 Hostfälle Tablet-Signierbeleg/Dateikollision und 30 Hostfälle Port-Tagbindung laut Codex, keine echte Signierung oder Veröffentlichung. | Codex meldet Mac-Handbuch-Paketbaumvergleich 40 Hosttests und Tablet-APK-Handbuchordner 115 Hosttests; keine signierten/installierten Pakete. | Codex: Tablet-Offline-Handbuchnachweis an endgültige APK gebunden, 71 Gate-/27 Native-Harness-Hostprüfungen; Produktionspaket fehlt. | 14.12.: Codex: 166d8d66, Tablet-Nachweiswerkzeuge 99 Hostfälle; kein signierter Kandidat gebaut/installiert. Fremdbericht, nicht unabhängig wiederholt. | 14.12.: Codex meldet Produktionsanleitungen und Nachweisfelder auf Standard 56aac9d1 abgeglichen; kein Build, keine Signatur/Installation.",
       "next": "Exakte veröffentlichte APK 10c4ce5d… mit enthaltenen Web-/DEX-Quellen und privater Paketbasis abgleichen, IME/SaveACK/Kalt-Reopen gezielt abnehmen; Diagnosepatch/Privatwerkzeug auf Abdeckung prüfen. Mac Developer-ID/Notarisierung separat.",
@@ -1565,7 +1662,9 @@
         "note": "Codex: unterschiedliche DMG-/Programmbytes für Intel/ARM und kopierter Executable-Hash, 29 Hosttests laut Bericht; nicht selbst wiederholt, keine native Paketabnahme."
       },
       "review_date": "2026-12-13",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7685328916"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7685328916",
+      "metadata_recheck_required": true,
+      "created": "2026-11-27T03:42:39Z"
     },
     {
       "number": 849,
@@ -1583,7 +1682,8 @@
         "remaining": "Echte RFCOMM-Geräte, isolierter Zwei-Rechner-Wechsel mit getrennten Warteschlangen und Fernziel-Rotation einschließlich Widerruf/Ablauf."
       },
       "review_level": "Sechs Methoden auf vier Pins textgleich; 13/13 Kotlin-Hostbedingungen an drei Produktmethoden; 648 Blobs zur historischen Basis identisch; kein nativer Lauf",
-      "ownership": "Codex-Handoff abgeschlossen; aktuelle Neubewertung ohne Produktänderung; vor Folgearbeit neu lesen"
+      "ownership": "Codex-Handoff abgeschlossen; aktuelle Neubewertung ohne Produktänderung; vor Folgearbeit neu lesen",
+      "created": "2026-11-28T06:25:30Z"
     },
     {
       "number": 853,
@@ -1602,7 +1702,8 @@
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
-      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/853#issuecomment-7453562085"
+      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/853#issuecomment-7453562085",
+      "created": "2026-11-28T07:48:03Z"
     },
     {
       "number": 860,
@@ -1620,7 +1721,8 @@
         "remaining": "Öffentliche Anbieterübernahme/Deployment; vollständiger 36-Länder-Nachweis noch offen. Lauf 46241418516: Build und Import erfolgreich, Datenrückvergleich gescheitert trotz 13.931/13.931 UUIDs und keiner fehlenden/zusätzlichen Kennung; mindestens eine Wertabweichung muss getrennt geklärt werden. Die aktuell bereits begonnene Länder-/Spracherweiterung ist ein anderer Bearbeitungsumfang."
       },
       "review_level": "6/6 ausgewählte Release/main-Blobs identisch; 58/58 Daten-/Policybedingungen am tatsächlichen JSON; kein neuer Produktregressionstest oder nativer Lauf",
-      "ownership": "Codex DK-Übernahmen aktiv; eigener lesender Teilabgleich beendet"
+      "ownership": "Codex DK-Übernahmen aktiv; eigener lesender Teilabgleich beendet",
+      "created": "2026-11-28T15:20:44Z"
     },
     {
       "number": 864,
@@ -1638,7 +1740,8 @@
         "remaining": "Korrigierte öffentliche Anbieterantwort und gebundene Produktabdeckung nachhalten."
       },
       "review_level": "PR-Basis und Kopf frisch bestätigt; tatsächlicher Diff mit acht historischen Zuordnungsfehlern; keine neue Git-Anwendung oder Live-API-Abnahme",
-      "ownership": "eigener lesender Teilabgleich beendet; keine konkurrierende Upstream-Änderung"
+      "ownership": "eigener lesender Teilabgleich beendet; keine konkurrierende Upstream-Änderung",
+      "created": "2026-11-28T17:30:39Z"
     },
     {
       "number": 872,
@@ -1660,7 +1763,8 @@
       "review_date": "2026-12-08",
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/872#issuecomment-7546590970"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/872#issuecomment-7546590970",
+      "created": "2026-11-29T00:55:47Z"
     },
     {
       "number": 873,
@@ -1677,7 +1781,8 @@
       "ownership": "Codex-Übernahme dokumentiert, nicht doppeln",
       "review_date": "2026-12-05",
       "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-11-29T10:25:30Z"
     },
     {
       "number": 884,
@@ -1691,7 +1796,8 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/884#issuecomment-7454468898",
       "history": null,
       "review_level": "Aktueller Quell-/Tree-/Release-Metadatenvergleich; keine eigene native Ausführung",
-      "ownership": "Lesende Prüfung abgeschlossen; einmalige Codex-Abnahme abgeschlossen, vor Folgearbeit neu lesen"
+      "ownership": "Lesende Prüfung abgeschlossen; einmalige Codex-Abnahme abgeschlossen, vor Folgearbeit neu lesen",
+      "created": "2026-11-30T16:27:24Z"
     },
     {
       "number": 891,
@@ -1712,7 +1818,8 @@
       "ownership": "Codex integrierter Review markiert, geprüfter Kandidat gesichert; vor Arbeit erneut abgleichen.",
       "review_date": "2026-12-12",
       "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-01T07:01:29Z"
     },
     {
       "number": 892,
@@ -1735,7 +1842,8 @@
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/892#issuecomment-7671783374",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/892#issuecomment-7685211443"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/892#issuecomment-7685211443",
+      "created": "2026-12-01T14:11:35Z"
     },
     {
       "number": 899,
@@ -1749,7 +1857,8 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/899#issuecomment-7437263820",
       "history": null,
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
+      "created": "2026-12-04T05:11:45Z"
     },
     {
       "number": 901,
@@ -1767,7 +1876,8 @@
         "remaining": "Binärquellbindung/Installationsprüfung der tatsächlichen Windows-Ausgaben; Store-Seite im aktuellen Abruf nicht zugänglich."
       },
       "review_level": "Codex-Paketbeleg und aktueller main-Commit gelesen, nicht selbst ausgeführt.",
-      "ownership": "Keine Doppelarbeit am Codex-Paketumfang."
+      "ownership": "Keine Doppelarbeit am Codex-Paketumfang.",
+      "created": "2026-12-04T12:45:32Z"
     },
     {
       "number": 908,
@@ -1782,7 +1892,8 @@
       "history": null,
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
-      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/908#issuecomment-7453561860"
+      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/908#issuecomment-7453561860",
+      "created": "2026-12-05T06:10:00Z"
     },
     {
       "number": 913,
@@ -1796,7 +1907,8 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/913#issuecomment-7439023962",
       "history": null,
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
+      "created": "2026-12-05T13:44:26Z"
     },
     {
       "number": 914,
@@ -1813,7 +1925,8 @@
       "history": {
         "predecessor": 330,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7442830414"
-      }
+      },
+      "created": "2026-12-05T18:06:27Z"
     },
     {
       "number": 915,
@@ -1834,7 +1947,8 @@
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7617264692",
       "review_date": "2026-12-11",
       "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-05T18:22:54Z"
     },
     {
       "number": 916,
@@ -1851,7 +1965,8 @@
       "history": {
         "predecessor": 756,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/756#issuecomment-7443316815"
-      }
+      },
+      "created": "2026-12-05T18:39:24Z"
     },
     {
       "number": 917,
@@ -1877,7 +1992,8 @@
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7669350499",
         "note": "Codex meldet private Release-Quellprüfung des Lotus-Imports, native Windows-Paketabnahme offen; nicht selbst wiederholt."
       },
-      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7683652073"
+      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7683652073",
+      "created": "2026-12-05T18:44:26Z"
     },
     {
       "number": 919,
@@ -1900,7 +2016,8 @@
       "review_date": "2026-12-13",
       "review_main": "bd5d285841b9bc1d40a71e674e1a391e9df90f69",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/919#issuecomment-7684130822"
+      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/919#issuecomment-7684130822",
+      "created": "2026-12-05T18:56:20Z"
     },
     {
       "number": 920,
@@ -1919,7 +2036,8 @@
         ]
       },
       "review_level": "Fachbericht gelesen, keine eigene neue Laufzeitprüfung",
-      "ownership": "Codex-Facharbeit/PR #1155, nicht doppeln."
+      "ownership": "Codex-Facharbeit/PR #1155, nicht doppeln.",
+      "created": "2026-12-05T19:01:43Z"
     },
     {
       "number": 922,
@@ -1938,7 +2056,8 @@
           918,
           907
         ]
-      }
+      },
+      "created": "2026-12-05T21:58:41Z"
     },
     {
       "number": 923,
@@ -1962,7 +2081,8 @@
       "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7685985986",
       "history": {
         "2026-12-14_followup": "Codex meldet A4-GTK/WebKit-Dateidruck DE/AR/ZH mit 199/161/144 Seiten, keine Leerseite; keine unabhängige Wiederholung."
-      }
+      },
+      "created": "2026-12-06T00:32:47Z"
     },
     {
       "number": 924,
@@ -1988,7 +2108,8 @@
         "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/f96d7798053c2a450cdccd38ef83310d6e8741e9/patches/issue-924/windows-media-grants-924.patch"
       },
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7657667209",
-      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7672147419"
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7672147419",
+      "created": "2026-12-06T02:51:47Z"
     },
     {
       "number": 928,
@@ -2015,7 +2136,8 @@
         "2026-12-14_followup": "Codex meldet Linux-Archivgate für Advent-Fixture und nativen Scheduler registriert; kein eigener erneuter Lauf."
       },
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7657166559",
-      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7672087295"
+      "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7672087295",
+      "created": "2026-12-06T07:16:30Z"
     },
     {
       "number": 930,
@@ -2030,7 +2152,8 @@
       "history": null,
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "In Bearbeitung durch Codex; öffentliche Quellprüfung nur lesend, keine konkurrierende Implementierung/Testausführung",
-      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md"
+      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md",
+      "created": "2026-12-06T08:15:59Z"
     },
     {
       "number": 931,
@@ -2051,7 +2174,8 @@
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "In Bearbeitung durch Codex; öffentliche Quellprüfung nur lesend, keine konkurrierende Implementierung/Testausführung",
-      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md"
+      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md",
+      "created": "2026-12-06T08:40:02Z"
     },
     {
       "number": 934,
@@ -2074,14 +2198,15 @@
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7626136916",
       "review_date": "2026-12-11",
       "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-06T11:15:23Z"
     },
     {
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-14T07:52:08Z",
-      "comments": 272,
+      "updated": "2026-12-14T08:51:16Z",
+      "comments": 274,
       "priority": "P1",
       "status": "Codex meldet zusätzlichen Host-/Datenträgernachweis >4 GiB mit gezielter Wiederaufnahme zweier Blöcke; nicht unabhängig wiederholt. Native WLAN-/Internet-/MediaStore/SAVED/END-Paketprüfung offen.",
       "next": "Private Quelle und reale WLAN-/Internetübertragung bei freier Zuständigkeit nachweisen; keine erneute Hostwiederholung ohne konkrete Änderung.",
@@ -2095,7 +2220,9 @@
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "history": {
         "patch": "undefinedCodex-Bericht b4ddfc643 privat, keine öffentliche Übernahme verifiziert."
-      }
+      },
+      "metadata_recheck_required": true,
+      "created": "2026-12-06T14:05:01Z"
     },
     {
       "number": 937,
@@ -2115,7 +2242,8 @@
       "history": {
         "patch": "undefinedPrivat 5393ff0c3 / c412e7f3a laut Codex; öffentliche Integration nicht bestätigt.",
         "latest_2026_12_11": "Laut Codex 35 Linux-Hostfälle und Mischlauf 51,124 s (Bildhinweis während Video, Video bis SAVED/END, dann Folge), Neuaufnahme 35,199 s (kein Hinweis/Open bei is_pending=1, einmalig nach Fertigstellung). #953 head 5fdcfea1032f020c47960aa45dafb1112eee5f8e, API mergeable=false/dirty, base e002438e3594f0102c76f7ca9370ab6602b55584. CI-Jobs Windows/Ubuntu success, Original-Windowslog mit Checkout und late edits/HOLD 16,58 s gelesen, 50/50 und 13/13 laut PR. Keine eigene Ausführung der privaten Tests."
-      }
+      },
+      "created": "2026-12-06T14:09:16Z"
     },
     {
       "number": 938,
@@ -2135,7 +2263,8 @@
       },
       "review_level": "Neuer Fachkommentar gelesen; keine Implementierung oder native Abnahme behauptet.",
       "ownership": "Aktiv Codex, #936 zuerst; neue Nutzeranforderung im Fachissue bereits erfasst.",
-      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md"
+      "review_report": "MEDIA-TRANSPORT-930-931-934-936-938-20261208.md",
+      "created": "2026-12-06T14:26:57Z"
     },
     {
       "number": 941,
@@ -2153,7 +2282,8 @@
       "review_date": "2026-12-12",
       "review_main": "6cb87df568a3321f30d13e107f3d3b43f66d64ad",
       "review_release": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7649491464"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7649491464",
+      "created": "2026-12-06T18:13:49Z"
     },
     {
       "number": 950,
@@ -2174,7 +2304,8 @@
       "ownership": "Codex-Nachfolgeumfang #914/#934; vor Arbeit Zuständigkeit abgleichen",
       "review_date": "2026-12-11",
       "review_main": "b4e12c4e37eb6bb0aae7b2e766820285fd86a912",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-07T04:48:19Z"
     },
     {
       "number": 954,
@@ -2197,7 +2328,8 @@
       "review_main": "801a9990d33b3fe77bf482a154ef63be3e4a5947",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "artifact_blob": "00d11bb3c2b858bfc8dc6c76544130ad1641029f",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7660154981"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7660154981",
+      "created": "2026-12-07T16:25:54Z"
     },
     {
       "number": 958,
@@ -2210,7 +2342,8 @@
       "next": "Reservierte Einzelwertprüfung und dokumentierte Testlieferung abwarten, dann aktuelle Basis/Tests sowie Überschneidungsfreiheit zum #683-Legacy-Absence-Teilpatch prüfen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/958",
       "review_level": "Issue-Text und Reservierung gelesen, dort 19/33→33/33 Linux-Methodenbedingungen berichtet; hier nicht neu ausgeführt",
-      "ownership": "Aktive Bearbeitungsreservierung ChatGPT-Code-Monitoring vom 08.12. im Issue-Text; nicht doppeln."
+      "ownership": "Aktive Bearbeitungsreservierung ChatGPT-Code-Monitoring vom 08.12. im Issue-Text; nicht doppeln.",
+      "created": "2026-12-08T07:11:46Z"
     },
     {
       "number": 964,
@@ -2232,7 +2365,8 @@
       "review_date": "2026-12-10",
       "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7573848911"
+      "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7573848911",
+      "created": "2026-12-09T07:56:05Z"
     },
     {
       "number": 973,
@@ -2249,7 +2383,8 @@
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7658095975",
       "review_date": "2026-12-13",
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-11T06:03:12Z"
     },
     {
       "number": 992,
@@ -2265,7 +2400,8 @@
       "ownership": "Explizit Codex reserviert.",
       "review_date": "2026-12-11",
       "review_main": "04b09f62cb556c8d9bf653990191798d824a8938",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-11T12:53:20Z"
     },
     {
       "number": 994,
@@ -2281,7 +2417,8 @@
       "title": "Paketabnahme: Notes-Medienauftrag bei Webcam-Start und -Stop auf Linux und Windows",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/994",
       "updated": "2026-12-13T11:56:56Z",
-      "comments": 2
+      "comments": 2,
+      "created": "2026-12-11T13:37:50Z"
     },
     {
       "number": 1069,
@@ -2296,7 +2433,8 @@
       "comments": 0,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1069",
       "review_date": "2026-12-12",
-      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
+      "review_main": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+      "created": "2026-12-12T12:33:20Z"
     },
     {
       "number": 1102,
@@ -2311,7 +2449,8 @@
       "ownership": "Codex prüft; keine konkurrierende Arbeit.",
       "review_date": "2026-12-12",
       "review_main": "bae3930cf20e34ebae8bf2ca2a5bc7f8b18c963c",
-      "review_level": "Fachtext/Kommentare gelesen, kein eigener Lauf"
+      "review_level": "Fachtext/Kommentare gelesen, kein eigener Lauf",
+      "created": "2026-12-12T14:50:10Z"
     },
     {
       "number": 1119,
@@ -2327,7 +2466,8 @@
       "ownership": "Codex-Reservierung; nicht konkurrieren.",
       "review_main": "13f994a04bca0ab7d96e9979c42eccea04de96b1",
       "review_date": "2026-12-12",
-      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1119#issuecomment-7683925352"
+      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1119#issuecomment-7683925352",
+      "created": "2026-12-12T15:57:46Z"
     },
     {
       "priority": "P2",
@@ -2339,10 +2479,12 @@
       "number": 1127,
       "title": "F-Droid: Notes-Katalogaufnahme und automatische Folgeversion getrennt nachweisen (Refs #955)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1127",
-      "updated": "2026-12-12T17:48:19Z",
-      "comments": 1,
+      "updated": "2026-12-14T08:30:55Z",
+      "comments": 3,
       "review_date": "2026-12-12",
-      "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d"
+      "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d",
+      "metadata_recheck_required": true,
+      "created": "2026-12-12T17:44:31Z"
     },
     {
       "number": 1138,
@@ -2359,7 +2501,8 @@
       "review_level": "Issue-Text und vorhandene Kommentare gelesen; keine eigene Quellreproduktion, Patchprüfung oder native Abnahme",
       "review_date": "2026-12-12",
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-12T21:19:01Z"
     },
     {
       "number": 1160,
@@ -2376,7 +2519,8 @@
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "review_level": "Issue-Text/Fachberichte gelesen; keine unabhängige Laufzeit- oder Paketabnahme | Aktueller Fachnachtrag gelesen; fremde Tests nicht als eigene ausgegeben.",
-      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1160#issuecomment-7683696406"
+      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1160#issuecomment-7683696406",
+      "created": "2026-12-13T00:05:33Z"
     },
     {
       "number": 1162,
@@ -2392,7 +2536,8 @@
       "review_date": "2026-12-13",
       "review_main": "8fb48a0d6955956680ca298b403552a66cacf2e5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "review_level": "Aktueller Codex-Fachbericht gelesen, keine unabhängige native Ausführung."
+      "review_level": "Aktueller Codex-Fachbericht gelesen, keine unabhängige native Ausführung.",
+      "created": "2026-12-13T00:17:02Z"
     },
     {
       "number": 1165,
@@ -2408,7 +2553,8 @@
       "review_date": "2026-12-13",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "review_level": "Issue-Ergänzung und tatsächlichen Merge #1187 gelesen; 14/14 identische Host-DOM-Fälle laut Codex, kein eigener nativer Lauf."
+      "review_level": "Issue-Ergänzung und tatsächlichen Merge #1187 gelesen; 14/14 identische Host-DOM-Fälle laut Codex, kein eigener nativer Lauf.",
+      "created": "2026-12-13T00:40:08Z"
     },
     {
       "priority": "P2",
@@ -2421,7 +2567,8 @@
       "updated": "2026-12-14T01:07:57Z",
       "comments": 3,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1170#issuecomment-7684238802",
-      "ownership": "Codex-Fachbericht; keine Konkurrenz."
+      "ownership": "Codex-Fachbericht; keine Konkurrenz.",
+      "created": "2026-12-13T01:09:14Z"
     },
     {
       "number": 1175,
@@ -2434,7 +2581,8 @@
       "review_level": "Fachbericht gelesen, nicht selbst nativ wiederholt",
       "ownership": "Codex-Fortsetzung, keine konkurrierende Arbeit",
       "updated": "2026-12-13T06:52:41Z",
-      "comments": 3
+      "comments": 3,
+      "created": "2026-12-13T06:27:24Z"
     },
     {
       "number": 1178,
@@ -2452,7 +2600,8 @@
       "review_main": "e5e3f9e712a44e17b6e95f73346ba3abb4f3556c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1178#issuecomment-7683592574",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1178#issuecomment-7685068480"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1178#issuecomment-7685068480",
+      "created": "2026-12-13T06:58:47Z"
     },
     {
       "number": 1179,
@@ -2470,7 +2619,8 @@
       "review_main": "e5e3f9e712a44e17b6e95f73346ba3abb4f3556c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1179#issuecomment-7683616209",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1179#issuecomment-7685090593"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1179#issuecomment-7685090593",
+      "created": "2026-12-13T07:04:32Z"
     },
     {
       "number": 1180,
@@ -2486,7 +2636,8 @@
       "ownership": "Codex-Facharbeit; keine konkurrierende Bearbeitung",
       "review_date": "2026-12-13",
       "review_main": "e5e3f9e712a44e17b6e95f73346ba3abb4f3556c",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-13T07:17:16Z"
     },
     {
       "number": 1182,
@@ -2502,7 +2653,8 @@
       "ownership": "Codex-Facharbeit; keine konkurrierende Bearbeitung",
       "review_date": "2026-12-13",
       "review_main": "e5e3f9e712a44e17b6e95f73346ba3abb4f3556c",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "created": "2026-12-13T07:21:00Z"
     },
     {
       "number": 1184,
@@ -2520,7 +2672,8 @@
       "review_main": "e5e3f9e712a44e17b6e95f73346ba3abb4f3556c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1184#issuecomment-7683548403",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1184#issuecomment-7685116792"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1184#issuecomment-7685116792",
+      "created": "2026-12-13T07:31:19Z"
     },
     {
       "number": 1185,
@@ -2536,7 +2689,8 @@
       "ownership": "Codex arbeitet an gemeinsamer Quellintegration #1186, nicht doppeln",
       "review_main": "9d54ea9104cf677b214f495597ee5487c278b55f",
       "review_date": "2026-12-13",
-      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1185#issuecomment-7683715830"
+      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1185#issuecomment-7683715830",
+      "created": "2026-12-13T08:03:04Z"
     },
     {
       "number": 1186,
@@ -2556,7 +2710,8 @@
         "date": "2026-12-13",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1186#issuecomment-7676903765",
         "note": "Zwei alte Mac-Versionsprüfungen in main korrigiert (Paketidentität 1.0.1 statt fest 1.0.0); laut Codex 2/2 grün, keine neue Veröffentlichung."
-      }
+      },
+      "created": "2026-12-13T08:25:51Z"
     },
     {
       "number": 1188,
@@ -2578,7 +2733,8 @@
         "note": "Codex: 15 Hostfälle je Desktop für Schlüsselwechsel und 32 JVM-/Robolectric-Tests für erneute Bearbeitung während bestätigter Konfliktlöschung; keine eigene Wiederholung oder Paketabnahme."
       },
       "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7683792462",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7686026304"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7686026304",
+      "created": "2026-12-13T10:21:51Z"
     },
     {
       "number": 1202,
@@ -2597,7 +2753,8 @@
       "review_level": "Issue/Kommentare und main-Compare gelesen, keine unabhängige Paket-/native Reproduktion.",
       "ownership": "Codex-Bericht; vor Folgearbeit Zuständigkeit abgleichen",
       "review_date": "2026-12-13",
-      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1202#issuecomment-7685344823"
+      "latest_comment_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1202#issuecomment-7685344823",
+      "created": "2026-12-13T22:01:56Z"
     },
     {
       "number": 1213,
@@ -2619,7 +2776,8 @@
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "updated": "2026-12-14T07:54:50Z",
-      "comments": 9
+      "comments": 9,
+      "created": "2026-12-14T00:57:34Z"
     },
     {
       "number": 1214,
@@ -2639,7 +2797,8 @@
       "review_level": "reproduziert und auf vier gepinnten Produktquellen hostgeprüft, kein Gesamtabschluss",
       "ownership": "Eigene Testteilreservierung beendet, vor Codex-Übernahme neu koordinieren.",
       "updated": "2026-12-14T05:09:12Z",
-      "comments": 6
+      "comments": 6,
+      "created": "2026-12-14T02:54:54Z"
     },
     {
       "number": 1215,
@@ -2660,7 +2819,8 @@
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "updated": "2026-12-14T05:34:27Z",
-      "comments": 2
+      "comments": 2,
+      "created": "2026-12-14T05:10:38Z"
     },
     {
       "number": 1216,
@@ -2681,7 +2841,8 @@
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "updated": "2026-12-14T05:52:49Z",
-      "comments": 2
+      "comments": 2,
+      "created": "2026-12-14T05:39:44Z"
     },
     {
       "number": 1217,
@@ -2702,7 +2863,8 @@
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "updated": "2026-12-14T06:21:12Z",
-      "comments": 2
+      "comments": 2,
+      "created": "2026-12-14T05:57:37Z"
     },
     {
       "priority": "P1",
@@ -2715,7 +2877,8 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1218",
       "updated": "2026-12-14T06:25:35Z",
       "comments": 2,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1218#issuecomment-7689730614"
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1218#issuecomment-7689730614",
+      "created": "2026-12-14T06:12:16Z"
     },
     {
       "priority": "P1",
@@ -2728,7 +2891,8 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1219",
       "updated": "2026-12-14T06:46:02Z",
       "comments": 2,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1219#issuecomment-7690136855"
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1219#issuecomment-7690136855",
+      "created": "2026-12-14T06:35:37Z"
     },
     {
       "number": 1222,
@@ -2748,7 +2912,44 @@
       "review_level": "Originaljob 602/603, invalid_schema Z. 227; öffentlich identischer Blob 75f24bf0 in PR und main, zwei Uhrablesungen Z. 226. Kein eigener C#-Lauf.",
       "ownership": "Codex-Teilumfang laut jüngsten drei Kommentaren; kein konkurrierender Patch.",
       "review_date": "2026-12-14",
-      "review_main": "437fd8f0a619d1e2025267d279219c09a03551a6"
+      "review_main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+      "created": "2026-12-14T07:32:35Z"
+    },
+    {
+      "number": 1223,
+      "priority": "offen – fachlich prüfen",
+      "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
+      "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
+      "review_level": "Inventar, fachlich offen",
+      "title": "Notes-F-Droid-Gate verwirft den erwarteten Fehler bei deutscher LANGUAGE",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1223",
+      "created": "2026-12-14T08:15:55Z",
+      "updated": "2026-12-14T08:18:53Z",
+      "comments": 1
+    },
+    {
+      "number": 1224,
+      "priority": "offen – fachlich prüfen",
+      "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
+      "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
+      "review_level": "Inventar, fachlich offen",
+      "title": "Notes-Produktionsprüfung erkennt Zertifikatsausgabe von Android Build Tools 37 nicht",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1224",
+      "created": "2026-12-14T08:35:46Z",
+      "updated": "2026-12-14T08:38:43Z",
+      "comments": 1
+    },
+    {
+      "number": 1225,
+      "priority": "offen – fachlich prüfen",
+      "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
+      "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
+      "review_level": "Inventar, fachlich offen",
+      "title": "Notes-Releasegate: vier veraltete Gradle-Prüfsummen stoppen den Produktionsprüfer",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1225",
+      "created": "2026-12-14T08:39:03Z",
+      "updated": "2026-12-14T08:41:39Z",
+      "comments": 1
     }
   ],
   "closed_followups": [
@@ -4520,28 +4721,13 @@
       "assessment": "Fremde Schließung; entsprechender main-Commit im Compare belegt, Codex-Tests nicht unabhängig wiederholt. Neue signierte DMG-Abnahme offen."
     }
   ],
-  "open_prs": [
-    951,
-    952,
-    953,
-    963,
-    965,
-    966,
-    1006,
-    1010,
-    1132,
-    1155,
-    1156,
-    1189,
-    1191,
-    1212,
-    1221
-  ],
+  "open_prs": 15,
   "open_pr_metadata": [
     {
       "number": 951,
       "title": "Windows: KDE-Eingabepartner bei jedem Paket neu prüfen (Refs #153)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/951",
+      "created": "2026-12-07T12:45:43Z",
       "updated": "2026-12-13T23:55:46Z",
       "comments": 3
     },
@@ -4549,6 +4735,7 @@
       "number": 952,
       "title": "Windows #392: Leerlaufprüfung an verifizierte Backup-Wartung anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/952",
+      "created": "2026-12-07T12:51:19Z",
       "updated": "2026-12-13T23:58:19Z",
       "comments": 2
     },
@@ -4556,6 +4743,7 @@
       "number": 953,
       "title": "Windows: Medienautomatik durch native Quellereignisse wecken (#937)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/953",
+      "created": "2026-12-07T13:10:25Z",
       "updated": "2026-12-14T03:43:40Z",
       "comments": 5
     },
@@ -4563,6 +4751,7 @@
       "number": 963,
       "title": "Windows: integrierte Regressionstests für Status-Retry (#275)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/963",
+      "created": "2026-12-09T03:49:38Z",
       "updated": "2026-12-13T23:53:57Z",
       "comments": 4
     },
@@ -4570,6 +4759,7 @@
       "number": 965,
       "title": "Refs #954: Speichertests für Zeichenblatt-Undo/Redo",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/965",
+      "created": "2026-12-09T20:25:20Z",
       "updated": "2026-12-14T00:01:06Z",
       "comments": 4
     },
@@ -4577,6 +4767,7 @@
       "number": 966,
       "title": "Windows #964: sporadischen Kontakt-Testabbruch messen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/966",
+      "created": "2026-12-10T03:21:29Z",
       "updated": "2026-12-10T03:21:29Z",
       "comments": 0
     },
@@ -4584,6 +4775,7 @@
       "number": 1006,
       "title": "Windows: ausgewählten Datei-WebDAV-Serverordner im DAV-Konto prüfen (#973)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1006",
+      "created": "2026-12-11T20:25:33Z",
       "updated": "2026-12-13T12:27:27Z",
       "comments": 3
     },
@@ -4591,6 +4783,7 @@
       "number": 1010,
       "title": "Kalender: zeitgenaue Einzelaktion für alte Terminserien (Refs #382)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1010",
+      "created": "2026-12-11T21:33:07Z",
       "updated": "2026-12-11T21:33:07Z",
       "comments": 0
     },
@@ -4598,6 +4791,7 @@
       "number": 1132,
       "title": "Windows #917: native Paketprüfung des Notizenimports ergänzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1132",
+      "created": "2026-12-12T19:17:43Z",
       "updated": "2026-12-14T00:49:20Z",
       "comments": 4
     },
@@ -4605,6 +4799,7 @@
       "number": 1155,
       "title": "Geprüfte Weihnachts-, Faschings- und Totensonntagmotive übernehmen (#920)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1155",
+      "created": "2026-12-12T22:48:12Z",
       "updated": "2026-12-14T00:20:18Z",
       "comments": 3
     },
@@ -4612,6 +4807,7 @@
       "number": 1156,
       "title": "Sechs bereits geprüfte dänische Schulferien-Kataloge übernehmen (#860)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1156",
+      "created": "2026-12-12T22:50:32Z",
       "updated": "2026-12-14T03:19:43Z",
       "comments": 3
     },
@@ -4619,6 +4815,7 @@
       "number": 1189,
       "title": "Refs #994: Paketbeleg – Message-ID-Kollisionen über beide Nachrichtengruppen ablehnen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1189",
+      "created": "2026-12-13T11:56:07Z",
       "updated": "2026-12-13T11:57:15Z",
       "comments": 0
     },
@@ -4626,6 +4823,7 @@
       "number": 1191,
       "title": "Handbuch: Linux-Paketkataloge vollständig prüfen (#923)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1191",
+      "created": "2026-12-13T18:39:55Z",
       "updated": "2026-12-14T00:15:06Z",
       "comments": 4
     },
@@ -4633,6 +4831,7 @@
       "number": 1212,
       "title": "Test Tablet calendar metadata SaveACK and cold reopen (Refs #919)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1212",
+      "created": "2026-12-13T23:58:57Z",
       "updated": "2026-12-14T04:51:44Z",
       "comments": 3
     },
@@ -4640,8 +4839,14 @@
       "number": 1221,
       "title": "Tablet #1217: native Kontaktfoto-Auswahl und Wiederöffnung prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1221",
+      "created": "2026-12-14T07:06:17Z",
       "updated": "2026-12-14T07:18:07Z",
       "comments": 1
     }
-  ]
+  ],
+  "review_order": {
+    "key": "created",
+    "direction": "asc",
+    "rule": "Keine neuen Issues oder PRs. Aktive Reservierungen und belegte externe/native Blocker vorläufig zurückstellen. Bei Abhängigkeit oder akutem schwerem Fehler begründete Ausnahme. Nächster ältester freier Teilumfang #128 nach frischem #938-Abgleich, sonst #146 offene Eigenidentität/Teilpatchkoordination; #951 private Integration nicht doppeln."
+  }
 }

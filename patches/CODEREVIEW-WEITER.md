@@ -1,4 +1,13 @@
 
+## 14.12.2026 – Älteste offene Issues/PRs zuerst; #951 Anwendbarkeit
+
+**Vorrangige Nutzerregel 14.12.:** Keine neuen Issues oder PRs, bis der vorhandene Bestand abgearbeitet ist und eine ausdrückliche neue Freigabe vorliegt. Neue unabhängige Befunde intern vormerken. Älteste offene Issues/PRs nach ursprünglichem Erstellungsdatum zuerst; aktiv reservierte Umfänge und belegte Blocker zurückstellen, bei akuten schwerwiegenden Fehlern/Abhängigkeiten begründet vorziehen. Codex durch eigenständige Tests, geprüfte Patches in bestehenden Fachissues, Prüfung und Vorbereitung bestehender PRs sowie belegte Konsolidierung entlasten. Keine Schließung allein nach Alter oder Versionsnummer, keine Übernahme fremder Arbeit; kein Produkt-main-Merge/Release. Abschluss-/Pause bleibt unverändert. Diese Regel ersetzt alle früheren Neuanlagefreigaben.
+
+- Main `437fd8f0a619d1e2025267d279219c09a03551a6`, Releases/Tags unverändert; Linux/Windows/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Nachweis.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-951-20261214.md): #53 relevante Methoden weiterhin textgleich (Hardware-Nachweis fehlt), #64 EAS reserviert, #75 selektive Schnittstelle fehlt, #113/#121/#128 Zuständigkeiten geprüft. Ältester PR #951 auf main: 10/10 Hunks eindeutig, 5/5 Rückrekonstruktionen exakt, 4/5 resultierende modifizierte Dateien identisch PR-Head; zusätzliche Testdatei exakt rekonstruiert. Runner-Änderungen erhalten. GitHub dirty; fremde vorbereitete Integration nach #161 nicht doppeln. Kein eigener nativer/Compiler-/Git-Apply-Lauf.
+- [Inventar](open-issue-review-2026-12-05/issues.json): 136 Fachissues und 15 PRs, nach Erstellungsdatum; Änderungen 810, 936, 1127, neue fremde Einträge 1223, 1224, 1225. Nächster ältester freier Teilumfang #128 nach frischem #938-Abgleich, sonst #146 Rest; keine Wiederholung unveränderter Nachweise. Abschlussbedingung offen. Keine eigene Issue-/PR-Neuanlage, Schließung, main-Übernahme, Release oder neue Automation.
+
+
 ## 14.12.2026 – #1213 reguläre Archivtests bestätigt, #1222 getrennt
 
 - Main `437fd8f0a619d1e2025267d279219c09a03551a6` unverändert; 17 Releases/drei Tags frisch gelesen, Linux/Windows/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ v2.0.31 3d3a9682 / notes-v1.0.22 0a3a981a; Mac/Tablet 1.0.1 Beta. Keine neue Store-/F-Droid-Abnahme.
