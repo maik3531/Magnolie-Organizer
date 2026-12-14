@@ -66,6 +66,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     PHOTO_READER: canonical.match(/^    datei\.addEventListener\("change", \(\) => \{\n      const bilddatei = datei\.files\?\.\[0\];[\s\S]*?^    \}\);/m)[0],
     PHOTO_PICK: 'knopf(_("Choose local image…"), "hauptknopf", () => datei.click())',
     PHOTO_DECODE: 'kontaktFotoSkalieren(roh, wert => fertig(wert, ""));',
+    DRAFT_PHOTO_READER: canonical.match(/^      datei\.addEventListener\("change", \(\) => \{\n        const bilddatei = datei\.files && datei\.files\[0\];[\s\S]*?^      \}\);/m)[0],
+    DRAFT_PHOTO_PICK: '        } else {\n          datei.click();\n        }\n      });\n      fotoKnopf.id = "kontakt-foto-knopf";',
     PROFILE_EDITOR: canonical.match(/^    const exportCard = \(\) => \{[\s\S]+?(?=^    registriereFormEditor\(form, store,)/m)[0]
   };
   const reviewed=withoutAlarmAdapter.replace(/\/\*TABLET_ICS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_ICS_\1_END\*\//g,'').replace(/\/\*TABLET_DAV_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_DAV_\1_END\*\//g,'')
@@ -1204,6 +1206,112 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     assert.equal(disk.papierkorb.length, 0);
     ok(true,'typed photo result goes through FileReader and the durable contact checkpoint before saving');
   } finally { reopenedPhoto.window.close(); }
+  disk = null;
+  const draftPhotos = await open();
+  try {
+    const w = draftPhotos.window, doc = w.document, book = w.OrganizerTest;
+    const data = book.daten();
+    data.einstellungen.adressen.foto = true;
+    book.speichereJetzt();
+    await wait();
+    const until = async (test, label) => {
+      for (let attempt=0; attempt<40; attempt++) {
+        const found = test();
+        if (found) return found;
+        await wait();
+      }
+      assert.fail(label);
+    };
+    const click = (scope, label) => {
+      const button = [...scope.querySelectorAll('button')].find(item => item.textContent.trim() === label);
+      assert.ok(button && !button.disabled, label);
+      button.click();
+    };
+    const start = messages.length;
+    const pick = action => {
+      const after = messages.length;
+      action();
+      const request = messages.slice(after).find(message => message.cmd === 'tablet_contact_photo');
+      assert.ok(request, 'draft must use the native image picker');
+      return request;
+    };
+    const reply = (request, payload) => w.Tablet.receive({callback:'contactPhotoPicked', payload:{...request, ...payload}});
+    const selected = {ok:true, mimeType:'image/png', base64:firstPhoto.split(',')[1]};
+    w.Image = class {
+      constructor() { this.width = this.height = 48; }
+      set src(value) { if (value) queueMicrotask(() => this.onload?.()); }
+    };
+    const beginContact = async () => {
+      click(doc.querySelector('#kopf-links'), 'New');
+      return until(() => doc.querySelector('.kontakt-formular.neu'), 'new contact editor');
+    };
+    await book.wechsel('adressen');
+    let form = await beginContact();
+    assert.ok(form.querySelector('#kontakt-foto-datei').disabled);
+    reply(pick(() => click(form, 'Choose photo…')), {cancelled:true});
+    assert.ok(form.querySelector('.kontakt-foto.vorschau').classList.contains('verborgen'));
+    const late = pick(() => click(form, 'Choose photo…'));
+    click(form, 'Cancel');
+    await until(() => !form.isConnected, 'unmodified draft closes');
+    reply(late, selected);
+    assert.equal(data.kontakte.length, 0);
+
+    form = await beginContact();
+    const lastName = form.querySelector('#kontakt-nachname');
+    lastName.value = 'Abel';
+    lastName.dispatchEvent(new w.Event('input', {bubbles:true}));
+    const preview = form.querySelector('.kontakt-foto.vorschau');
+    const choose = () => pick(() => click(form, 'Choose photo…'));
+    reply(choose(), {ok:false});
+    assert.ok(preview.classList.contains('verborgen'));
+    reply(choose(), selected);
+    await until(() => preview.getAttribute('src') === firstPhoto, 'local image displayed in contact draft');
+    assert.equal(data.kontakte.length, 0);
+    assert.equal(disk.kontakte.length, 0);
+    click(form, 'Remove photo');
+    assert.ok(preview.classList.contains('verborgen'));
+    reply(choose(), selected);
+    await until(() => preview.getAttribute('src') === firstPhoto, 'second choice after removal');
+    click(form, 'Create contact');
+    book.speichereJetzt();
+    await until(() => disk.kontakte.some(card => card.foto === firstPhoto), 'normal contact save persists photo');
+
+    click(doc.querySelector('#kopf-links'), 'Own profile');
+    const profile = await until(() => doc.querySelector('.kontakt-formular.eigenes-profil'), 'first own-profile editor');
+    const profileName = profile.querySelector('#kontakt-nachname');
+    profileName.value = 'Synthetic';
+    profileName.dispatchEvent(new w.Event('input', {bubbles:true}));
+    const chooseProfile = async (profileForm, image) => {
+      click(profileForm, 'Choose photo…');
+      const dialog = await until(() => doc.querySelector('.kontakt-foto-dialog'), 'own-profile draft dialog');
+      reply(pick(() => click(dialog, 'Choose local image…')),
+        {ok:true, mimeType:'image/png', base64:image.split(',')[1]});
+      await until(() => profileForm.querySelector('.kontakt-foto.vorschau')?.src === image, 'own-profile draft preview');
+    };
+    await chooseProfile(profile, firstPhoto);
+    assert.ok(!disk.eigenesProfil?.data?.foto);
+    click(profile, 'Save');
+    book.speichereJetzt();
+    await until(() => disk.eigenesProfil?.data?.foto === firstPhoto, 'first profile save persists the image');
+    const savedProfileCard = await until(() => doc.querySelector('.kontakt-karte'), 'saved own-profile card');
+    click(savedProfileCard, 'Edit');
+    const editProfile = await until(() => doc.querySelector('.kontakt-formular.eigenes-profil'), 'existing own-profile editor');
+    await chooseProfile(editProfile, secondPhoto);
+    assert.equal(disk.eigenesProfil.data.foto, firstPhoto);
+    click(editProfile, 'Cancel');
+    click(await until(() => doc.querySelector('.aenderungen-dialog'), 'discard choice'), 'Discard');
+    await until(() => !editProfile.isConnected, 'own-profile draft discarded');
+    assert.equal(data.eigenesProfil.data.foto, firstPhoto);
+    assert.ok(!messages.slice(start).some(message => message.cmd === 'mutations_snapshot'));
+    ok(true,'normal contact and own-profile editors use the scoped picker and save only on explicit submission');
+  } finally { draftPhotos.window.close(); }
+  const reopenedDraftPhotos = await open();
+  try {
+    const data = reopenedDraftPhotos.window.OrganizerTest.daten();
+    assert.equal(data.kontakte[0].foto, firstPhoto);
+    assert.equal(data.eigenesProfil.data.foto, firstPhoto);
+    ok(data.papierkorb.length === 0,'saved contact and profile pictures reopen without a Trash entry');
+  } finally { reopenedDraftPhotos.window.close(); }
   await wait();
   assert.equal(browserErrors.length,0,browserErrors.map(e=>String(e)).join('\n'));
   ok(true,'no uncaught browser errors, including teardown');

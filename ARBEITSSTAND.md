@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Fotoauswahl in Kontakt- und Profilentwürfen (#1219)
+
+Beide Entwürfe verwenden den typisierten Android-Bildauswahldialog. Die
+Vorschau kann das Bild anzeigen und wieder entfernen, ohne das Buch zu
+ändern. Gespeichert wird das Foto erst beim normalen Speichern des Entwurfs.
+
+246 Webprüfungen bestanden. Eine GTK/WebKit-Hostprobe mit simulierter
+Dateiauswahl hat ein 1600 × 900 großes Bild für die Vorschau auf
+480 × 270 skaliert und mit dem neuen Kontakt gespeichert.
+Der native Tablet-Auswahldialog bleibt separat zu prüfen.
+
 ## Tablet: lokale Datei im Kontaktfoto-Dialog auswählen (#1218)
 
 Der Kontaktfoto-Dialog öffnet die native Android-Dateiauswahl für JPEG,
