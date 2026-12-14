@@ -33,17 +33,13 @@
   },
   "open_count": 141,
   "comparison": {
-    "previous_main": "4693e995b5844c6d7589aed3e0cdf7f4b18e4c2d",
-    "ahead_by": 4,
+    "previous_main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+    "ahead_by": 0,
     "added": [],
-    "removed": [
-      1275
-    ],
-    "pr_removed": [
-      1279
-    ],
+    "removed": [],
     "pr_added": [],
-    "note": "REST-Aufnahme, keine vollständige Einzelprüfung. Main-Delta ausschließlich Tablet-Prüf-/Runnerdateien, README und Arbeitsstand. #1010 42/42 Code-/Test-/Runner-Hunks, 30/30 V8-Methodenbedingungen; Arbeitsstandkontext ersetzt. Keine eigene Neuanlage/Schließung."
+    "pr_removed": [],
+    "note": "REST-Aufnahme ohne Bestandsänderung; #194 Medikamentenindex-Teilpatch 46 V8-/14 Python-Prüfungen; #1132 historische CI unabhängig bestätigt. Keine eigene Neuanlage/Schließung."
   },
   "issues": [
     {
@@ -389,11 +385,11 @@
       "number": 194,
       "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
-      "updated": "2026-12-14T13:00:14Z",
-      "comments": 20,
+      "updated": "2026-12-14T17:01:20Z",
+      "comments": 22,
       "priority": "P2",
-      "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch noch nicht übernommen; aktualisierter Kontext auf main, 13/13 Hunks und 30/48→48/48 Kontaktgruppen-Proben.",
-      "next": "Nach Zuständigkeitsabgleich enger nativer Launch-/Rückmeldevertrag der vorhandenen Medikamentenrecherche (medikament_suchen), dann typisierte MCP-Anbindung; übrige Werkzeuge weiter prüfen. Historischen Diagnosepatch nicht doppeln.",
+      "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch noch nicht übernommen; aktualisierter Kontext auf main, 13/13 Hunks und 30/48→48/48 Kontaktgruppen-Proben. | Medikamentenindex-Teilpatch entwickelt und in vorhandenes Issue geliefert, Übernahme/DOM/C# offen.",
+      "next": "Nach Zuständigkeitsabgleich übrige MCP-Werkzeuge (Kontaktduplikat-Assistent, Wetter, danach Entwickler-/Support-/Thunderbird-Aktionen) prüfen. Medikamentenindex und Diagnosepatch zusammen anwendbar, reguläre integrierte Abnahme offen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621",
       "history": {
         "category": "patch_ready",
@@ -401,7 +397,7 @@
         "remaining": "Kontaktduplikat-Assistent, Wetter-/Medikamentensuche, Diagnostikvorgaben, Thunderbird-Setup und übrige Support-/Transferaktionen pro tatsächlichem Handler weiter abgleichen."
       },
       "review_level": "Originaljob 151020678896: 26/26 Kontaktgruppen, 12/12 Buch-/Epochenmodi aus Testschleifen und separaten PASS-Zeilen beider Archiv-Webroots; 603/603 CoreTests, 172 Actor, 155/157 Webprogramme; Guard 2/2. #161 Katalogblocker, kein ZIP/Installer/physischer Nachweis.",
-      "ownership": "Eigene Teilreservierung 7670098093 beendet; übrige Fachumfänge offen.",
+      "ownership": "Eigene Teilreservierung 7706927064 beendet, andere Teilumfänge vor Arbeit frisch prüfen.",
       "current_patch": {
         "url": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/194-diagnostics-book.patch",
         "blob": "0b97cc6d52ccf281dd4bfaf778123010cf0b16a6",
@@ -456,10 +452,17 @@
       "created": "2026-10-20T15:43:51Z",
       "latest_age_review": {
         "date": "2026-12-14",
-        "main": "3f39555a6c8fa82b4fed657ce8ad779be58ed1f4",
-        "report": "patches/open-issue-review-2026-12-05/oldest-194-965-20261214.md",
-        "patch": "patches/open-issue-review-2026-12-05/194-diagnostics-combined-current-20261214.patch",
-        "note": "Keine neue Produktlogik; 3/3 Rückrekonstruktionen und Syntax. V8 tatsächliche Methoden und RPC auf unveränderten Blobs von 9f769f37b088eac3e182af14bc32fc90ac8b3ba5; keine native Prüfung."
+        "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "report": "patches/open-issue-review-2026-12-05/oldest-194-1132-20261214.md",
+        "note": "Medikamentenindex-Teilpatch neu; bestehender Diagnose-Gesamtpatch je 5+4 gemeinsame Hunks in beiden Reihenfolgen textgleich/Syntax grün."
+      },
+      "medication_index_patch": {
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/561aa8c01e22be3b98c52055095ccd3ac0053bba/patches/open-issue-review-2026-12-05/194-medication-index-launch-20261214.patch",
+        "blob": "b908e6cc7b19de5dd75d5a1e4c7bc030a5ecfd92",
+        "basis": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "matrix": "https://github.com/maik3531/Magnolie-Organizer/blob/561aa8c01e22be3b98c52055095ccd3ac0053bba/patches/open-issue-review-2026-12-05/194-medication-index-launch-results-20261214.json",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7707069460",
+        "state": "46/46 V8 mit kontrollierten Schnittstellen, 14/14 Python mit Launcher-Double; DOM/C#/echte Geräte-/Paketprüfung offen."
       }
     },
     {
@@ -942,8 +945,8 @@
       "number": 382,
       "title": "Termin-Einzellöschung: native Providerabnahme und alte Mehrfach-Uhrzeiten nach #379",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/382",
-      "updated": "2026-12-11T20:16:14Z",
-      "comments": 7,
+      "updated": "2026-12-14T16:12:39Z",
+      "comments": 10,
       "priority": "P1",
       "status": "PR #1010 weiterhin dirty, ursprünglicher Arbeitsstandhunk konfliktbehaftet; Kontextkorrektur geliefert. Code-/Test-/Runner-Hunks anwendbar, keine vollständige integrierte Abnahme.",
       "next": "Zuständigen PR-Verfasser aktualisieren lassen; alte Projektionspatches nicht zusätzlich; regulärer DOM-/Python-/C#-Gegenlauf auf endgültiger Basis und native Restabnahme.",
@@ -2042,8 +2045,8 @@
       "number": 917,
       "title": "Notizenimport: korrigierte Titel-/Textgrenzen im installierten Windows-Paket abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/917",
-      "updated": "2026-12-14T00:32:12Z",
-      "comments": 6,
+      "updated": "2026-12-14T17:01:59Z",
+      "comments": 7,
       "priority": "P1",
       "status": "#912: alte Trennzeichenschlüssel weiterhin in Release und öffentlichem main, alle vier vollständigen Dateien erneut gelesen; Codex-Kandidat nicht duplizieren. | 14.12.: Codex: 78eb9f6e vorbereiteter Lotus-/Anhangs-/Save-Reopen-Fix; Mac 206 Datei- und 22 Kontaktfälle; öffentliche Release/main-Schlüssel weiterhin alt; #1132 getrennt. | 14.12.: #912-Alt-Schlüssel in beiden aktuellen Desktoproots und Release erneut direkt gelesen; #1213-Merge ändert ausschließlich Kontaktnamensschlüssel. Kein erneuter Importpatch.",
       "next": "Codex-Quellintegration abgleichen; installierter Windows-Picker, SaveACK, Wiederöffnung mit korrigiertem Paket; #449 getrennt.",
@@ -2062,8 +2065,14 @@
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7669350499",
         "note": "Codex meldet private Release-Quellprüfung des Lotus-Imports, native Windows-Paketabnahme offen; nicht selbst wiederholt."
       },
-      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7683652073",
-      "created": "2026-12-05T18:44:26Z"
+      "latest_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7707088806",
+      "created": "2026-12-05T18:44:26Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "report": "patches/open-issue-review-2026-12-05/oldest-194-1132-20261214.md",
+        "note": "#1132 15 neue Pfade kollisionsfrei, Program.cs exakt, 17/17 PR-Pfade historischer CI-Checkout gleich. 91/91 Host und 3/3 native Prozessprüfungen historisch, kein neuer Lauf/keine Paketabnahme."
+      }
     },
     {
       "number": 919,
@@ -2275,8 +2284,8 @@
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-14T10:11:00Z",
-      "comments": 277,
+      "updated": "2026-12-14T17:02:50Z",
+      "comments": 282,
       "priority": "P1",
       "status": "Codex meldet zusätzlichen Host-/Datenträgernachweis >4 GiB mit gezielter Wiederaufnahme zweier Blöcke; nicht unabhängig wiederholt. Native WLAN-/Internet-/MediaStore/SAVED/END-Paketprüfung offen.",
       "next": "Private Quelle und reale WLAN-/Internetübertragung bei freier Zuständigkeit nachweisen; keine erneute Hostwiederholung ohne konkrete Änderung.",
@@ -2540,8 +2549,8 @@
       "number": 1119,
       "title": "Windows-Datei-WebDAV: geprüften Gesamtstand für die Standardintegration abgleichen (Refs #1006, #1116, #1118, #973)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1119",
-      "updated": "2026-12-14T14:58:41Z",
-      "comments": 7,
+      "updated": "2026-12-14T16:08:30Z",
+      "comments": 8,
       "priority": "P1",
       "status": "Gebündelter Codex-Hostbericht auf a62befa9: 20/20 Datei-DAV, 9/9 KDE, 1/1 Kalenderkopie, Linux-Quellbuild des Windows-x64-Ziels ohne Medien erfolgreich. Reguläres Windows-Archivgate wegen #161 offen, nicht in main. | 14.12.: Codex: 893a3063, 38 Pfade, Receive.cs-Konflikt, 20 DAV-/16 Backup-Gruppen; native Server-/Dateisystem-/Paketprüfung offen. | 14.12.: Codex meldet neu gebundenen 38-Dateien-Review 6f00dadd; 20/20 DAV, 16/16 Backup, 2/2 Monitor, Builds grün; #953-Überlappung erhalten. Kein eigener Test, native Server/Paket offen. | 14.12.: Codex: Review a30bc1c8, 38 DAV-Dateien unverändert, Handbuch DAV+iPhone; 10 Katalogfälle, Editorial 20×4 und 15×20 Windows-Varianten; keine native Abnahme, nicht unabhängig wiederholt.",
       "next": "Vorhandenen Codex-Gesamtstand bewahren; optionalen Testzusatz auf endgültiger Basis regulär laufen lassen, #161 und echte Server-/Paketabnahme getrennt.",
@@ -3108,8 +3117,8 @@
       "title": "Tablet-Kalender-Metadatenabnahme: Wiederöffnungsbeleg verschlüsselt in der App halten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1272",
       "created": "2026-12-14T14:13:51Z",
-      "updated": "2026-12-14T14:20:34Z",
-      "comments": 2
+      "updated": "2026-12-14T16:17:31Z",
+      "comments": 3
     },
     {
       "priority": "offen – fachlich einstufen",
@@ -5286,7 +5295,13 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1132",
       "created": "2026-12-12T19:17:43Z",
       "updated": "2026-12-14T00:49:20Z",
-      "comments": 4
+      "comments": 4,
+      "latest_review": {
+        "date": "2026-12-14",
+        "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "report": "patches/open-issue-review-2026-12-05/oldest-194-1132-20261214.md",
+        "status": "Weiterhin relevant, dirty/draft, 15 neue Pfade kollisionsfrei, Program.cs 1/1 exakt, nur Arbeitsstandkonflikt; vorbereitete Codex-Integration nicht duplizieren; 17/17 CI-Blobbindung, 91+3 historische Tests."
+      }
     },
     {
       "number": 1155,
@@ -5340,6 +5355,6 @@
   "review_order": {
     "key": "created",
     "direction": "asc",
-    "rule": "Älteste freie Issues/PRs; #194 Medikamentenrecherche Launch-/Rückmeldevertrag, dann #258 Ersteinrichtungs-/UX-Rest, #272 Vertrauensbindung nur bei belegter Identität. Nächster noch nicht geprüfter PR #1132. Reservierte und blockierte Umfänge nicht doppeln; keine Neuanlage."
+    "rule": "Älteste freie Issues/PRs; #194 übrige MCP-Werkzeuge nach neuer Medikamentenindex-Lieferung, dann #258 Ersteinrichtungs-/UX-Rest, #272 Vertrauensbindung nur bei belegter Identität. Nächster noch nicht geprüfter PR #1155. Reservierte und blockierte Umfänge nicht doppeln; keine Neuanlage."
   }
 }
