@@ -421,6 +421,9 @@ class LifecycleTest(unittest.TestCase):
             if stage in ('contact-photo-choice-save', 'contact-photo-choice-reopen'):
                 self.assertEqual(args[8:11], ['-e', 'contactPhotoChoiceRunToken', token])
                 return self.photo_choice_receipt(stage, token)
+            if stage == 'print-late-finish':
+                self.assertEqual(len(args), 9)
+                return self.late_print_receipt()
             if stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
                 self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
                 return self.native_receipt(stage, token)
@@ -431,7 +434,7 @@ class LifecycleTest(unittest.TestCase):
             (Path(temporary) / 'evidence').mkdir()
             for stage in session.STAGES:
                 state = {'fileRunToken':token, 'contactPhotoChoiceRunToken':token, 'run':temporary,
-                         'expectedSourceHash':'c'*64 if stage in session.CONTACT_PHOTO_CHOICE_STAGES else 'current'}
+                         'expectedSourceHash':'c'*64 if stage in (*session.CONTACT_PHOTO_CHOICE_STAGES, 'print-late-finish') else 'current'}
                 session.run_test(session.Owner(),state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
@@ -448,6 +451,8 @@ class LifecycleTest(unittest.TestCase):
             stage = args[args.index('stage')+1]
             if 'contactPhotoChoiceRunToken' in args:
                 return self.photo_choice_receipt(stage, args[args.index('contactPhotoChoiceRunToken')+1])
+            if stage == 'print-late-finish':
+                return self.late_print_receipt()
             token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
             return self.native_receipt(stage, token)
         with tempfile.TemporaryDirectory() as temporary, patch.object(session, 'prepare_test_process'), \
@@ -456,7 +461,7 @@ class LifecycleTest(unittest.TestCase):
             for stages in native.SUITES.values():
                 for stage in stages:
                     owner = session.Owner()
-                    state = {'expectedSourceHash':'c'*64 if stage in session.CONTACT_PHOTO_CHOICE_STAGES else 'current',
+                    state = {'expectedSourceHash':'c'*64 if stage in (*session.CONTACT_PHOTO_CHOICE_STAGES, 'print-late-finish') else 'current',
                              'fileRunToken':'a'*32, 'contactPhotoChoiceRunToken':'b'*32, 'run':temporary}
                     session.run_test(owner, state, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
@@ -913,6 +918,67 @@ class LifecycleTest(unittest.TestCase):
                      process=42, checksCompleted=6, checkpointSHA256='d'*64)
         proof.update(changes)
         return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
+
+    @staticmethod
+    def late_print_receipt(**changes):
+        events = [dict(event=event, elapsedNs=when) for event, when in (
+            ('write-owned', 10), ('renderer-gone', 20), ('owner-released', 30), ('finish-retired', 60))]
+        proof = dict(stage='print-late-finish', sourceHash='c'*64, passed=True, process=42,
+                     checksCompleted=6, events=events, cancelledAtNs=50)
+        proof.update(changes)
+        code = -1 if proof['passed'] else 0
+        return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+f'\nINSTRUMENTATION_CODE: {code}'
+
+    def test_late_print_exports_only_ordered_callback_metadata(self):
+        private = 'synthetic UI text or image payload'
+        stage = 'print-late-finish'
+        for outcome in ('passed', 'failed', 'stale', 'wrong-order', 'timeout'):
+            def reported(_stage, _token):
+                raw = private+'\n'+self.late_print_receipt(
+                    sourceHash='e'*64 if outcome == 'stale' else 'c'*64, passed=outcome != 'failed',
+                    cancelledAtNs=65 if outcome == 'wrong-order' else 50, failureLine=123, screenshot=private)
+                if outcome == 'timeout':
+                    failure = session.Deadline('print deadline')
+                    failure.output = raw
+                    return failure
+                return raw
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, stages=[stage], source_hash='c'*64) as (owner, opts, _, _):
+                stdout = io.StringIO()
+                with contextlib.redirect_stdout(stdout):
+                    if outcome == 'passed':
+                        session.run_session(owner, opts)
+                    else:
+                        error = session.Deadline if outcome == 'timeout' else RuntimeError
+                        with self.assertRaises(error):
+                            session.run_session(owner, opts)
+                self.assertNotIn(private, stdout.getvalue())
+                root = Path(owner.state['run']) / 'evidence'
+                self.assertFalse((root / 'device-runtime.txt').exists())
+                self.assertFalse((root / 'webview-runtime.txt').exists())
+                self.assertNotIn('webviewRuntime', owner.state)
+                self.assertIs(json.loads(opts.state.read_text())['printLateFinishReceiptOnly'], True)
+                evidence = root / stage / (stage+'.json')
+                if outcome in ('passed', 'failed'):
+                    summary = json.loads(evidence.read_text())
+                    self.assertNotIn(private, evidence.read_text())
+                    self.assertIs(summary['passed'], outcome == 'passed')
+                    self.assertEqual(summary['sourceHash'], 'c'*64)
+                    if summary['passed']:
+                        self.assertEqual(summary['cancelledAtNs'], 50)
+                        self.assertEqual([item['elapsedNs'] for item in summary['events']], [10, 20, 30, 60])
+                    else:
+                        self.assertEqual(summary['failureLine'], 123)
+                        self.assertNotIn('events', summary)
+                else:
+                    self.assertFalse(evidence.exists())
+
+    def test_late_print_requires_source_binding_before_starting(self):
+        with self.files_suite_session(self.late_print_receipt, stages=['print-late-finish']) as (owner, opts, _, _):
+            with self.assertRaisesRegex(ValueError, 'bound source snapshot'):
+                session.run_session(owner, opts)
+            owner.spawn.assert_not_called()
 
     def photo_choice_session(self, result_for_stage=None, **options):
         return self.files_suite_session(result_for_stage or self.photo_choice_receipt,

@@ -39,7 +39,7 @@ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', '
           'calendar-occurrence-save', 'calendar-occurrence-reopen',
           'contact-photo-choice-save', 'contact-photo-choice-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
-          'print-lifecycle', 'print-renderer-loss', 'print-anniversaries', 'print-planner-month',
+          'print-lifecycle', 'print-renderer-loss', 'print-late-finish', 'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'lockscreen-notifications', 'seed-reboot', 'verify-reboot')
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
 CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
@@ -580,6 +580,10 @@ def wait_file_boot_ready(owner, state, deadline, checkpoint):
 
 def run_session(owner, opts, after_boot=None, run_tests=None):
     photo_receipts_only = any(selector in CONTACT_PHOTO_CHOICE_STAGES for selector in opts.test)
+    print_receipt_only = 'print-late-finish' in opts.test
+    if print_receipt_only:
+        late_print_source_hash(owner.state)
+        owner.state['printLateFinishReceiptOnly'] = True
     if photo_receipts_only:
         contact_photo_choice_source_hash(owner.state)
         # A cold reopen must belong to this session's completed save, not an
@@ -649,7 +653,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
         actual_api = adb(owner, owner.state, ['shell', 'getprop', 'ro.build.version.sdk'], 20).strip()
         actual_abi = adb(owner, owner.state, ['shell', 'getprop', 'ro.product.cpu.abi'], 20).strip()
         runtime = dict(runtimeApi=int(actual_api), runtimeAbi=actual_abi)
-        if not photo_receipts_only:
+        if not (photo_receipts_only or print_receipt_only):
             webview = adb(owner, owner.state, ['shell', 'dumpsys', 'webviewupdate'], 20)
             properties = adb(owner, owner.state, ['shell', 'getprop'], 20)
             (run / 'evidence/webview-runtime.txt').write_text(webview)
@@ -721,32 +725,75 @@ def prepare_test_process(owner, state, selector):
         time.sleep(min(0.1, max(0, deadline-time.monotonic())))
 
 
-def record_contact_photo_choice(state, selector, token, proof, codes):
-    source = contact_photo_choice_source_hash(state)
+def restricted_stage_receipt(selector, source, proof, codes):
     if not isinstance(proof, dict) or proof.get('stage') != selector:
-        raise RuntimeError('Native contact photo result belongs to a different stage')
+        raise RuntimeError('Native result belongs to a different stage')
     if proof.get('sourceHash') != source:
-        raise RuntimeError('Native contact photo stage tested a different source snapshot')
-    if proof.get('contactPhotoChoiceRunToken') != token:
-        raise RuntimeError('Native contact photo stage did not report the current contactPhotoChoiceRunToken')
+        raise RuntimeError('Native stage tested a different source snapshot')
     passed = proof.get('passed')
     process, checks = proof.get('process'), proof.get('checksCompleted')
-    digest, failure_line = proof.get('checkpointSHA256'), proof.get('failureLine')
+    failure_line = proof.get('failureLine')
     if type(passed) is not bool or codes != (['-1'] if passed else ['0']) \
             or type(process) is not int or process <= 0 or type(checks) is not int or checks < 0:
-        raise RuntimeError('Native contact photo stage did not report a valid result')
-    if passed and (checks == 0 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)):
-        raise RuntimeError('Native contact photo success lacks its checkpoint fingerprint')
-    receipt = dict(stage=selector, sourceHash=source, contactPhotoChoiceRunToken=token,
-                   passed=passed, process=process, checksCompleted=checks)
-    if passed:
-        receipt['checkpointSHA256'] = digest
-    elif type(failure_line) is int and failure_line > 0:
+        raise RuntimeError('Native stage did not report a valid result')
+    receipt = dict(stage=selector, sourceHash=source, passed=passed, process=process, checksCompleted=checks)
+    if not passed and type(failure_line) is int and failure_line > 0:
         receipt['failureLine'] = failure_line
+    return receipt
+
+
+def save_restricted_receipt(state, directory, receipt):
     if state.get('run'):
-        evidence = Path(state['run']) / 'evidence' / 'contact-photo-choice'
+        evidence = Path(state['run']) / 'evidence' / directory
         evidence.mkdir(exist_ok=True)
-        (evidence / (selector + '.json')).write_text(json.dumps(receipt, indent=2)+'\n')
+        (evidence / (receipt['stage'] + '.json')).write_text(json.dumps(receipt, indent=2)+'\n')
+
+
+def record_contact_photo_choice(state, selector, token, proof, codes):
+    receipt = restricted_stage_receipt(selector, contact_photo_choice_source_hash(state), proof, codes)
+    if proof.get('contactPhotoChoiceRunToken') != token:
+        raise RuntimeError('Native contact photo stage did not report the current contactPhotoChoiceRunToken')
+    receipt['contactPhotoChoiceRunToken'] = token
+    if receipt['passed']:
+        digest = proof.get('checkpointSHA256')
+        if receipt['checksCompleted'] == 0 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
+            raise RuntimeError('Native contact photo success lacks its checkpoint fingerprint')
+        receipt['checkpointSHA256'] = digest
+    save_restricted_receipt(state, 'contact-photo-choice', receipt)
+
+
+def late_print_source_hash(state):
+    source = state.get('expectedSourceHash')
+    if not isinstance(source, str) or not re.fullmatch(r'[0-9a-f]{64}', source):
+        raise ValueError('Native print result requires a bound source snapshot')
+    return source
+
+
+def record_print_late_finish(state, proof, codes):
+    receipt = restricted_stage_receipt('print-late-finish', late_print_source_hash(state), proof, codes)
+    if receipt['passed']:
+        events = proof.get('events')
+        cancel = proof.get('cancelledAtNs')
+        allowed = ('layout-owned', 'write-owned', 'renderer-gone', 'owner-released',
+                   'write-retired', 'write-rejected', 'finish-retired')
+        if receipt['checksCompleted'] == 0 or type(cancel) is not int or cancel <= 0 or \
+                not isinstance(events, list) or not 1 <= len(events) <= 800:
+            raise RuntimeError('Native print success lacks its callback timeline')
+        approved = []
+        for item in events:
+            if not isinstance(item, dict) or item.get('event') not in allowed or \
+                    type(item.get('elapsedNs')) is not int or item['elapsedNs'] <= 0:
+                raise RuntimeError('Native print timeline contains an invalid event')
+            approved.append(dict(event=item['event'], elapsedNs=item['elapsedNs']))
+        def times(event):
+            return [item['elapsedNs'] for item in approved if item['event'] == event]
+        renderer, released, finish = (times(event) for event in ('renderer-gone', 'owner-released', 'finish-retired'))
+        if len(renderer) != 1 or len(released) != 1 or len(finish) != 1 or \
+                not renderer[0] < released[0] < cancel <= finish[0] or \
+                not any(written < renderer[0] for written in times('write-owned')):
+            raise RuntimeError('Native print timeline did not show a late Finish after release and cancellation')
+        receipt.update(events=approved, cancelledAtNs=cancel)
+    save_restricted_receipt(state, 'print-late-finish', receipt)
 
 
 def run_test(owner, state, selector, timeout):
@@ -757,7 +804,10 @@ def run_test(owner, state, selector, timeout):
     if selector in CONTACT_PHOTO_CHOICE_STAGES:
         photo_token = contact_photo_choice_run_token(state)
         contact_photo_choice_source_hash(state)
-    receipt_only = photo_token is not None or selector == 'lockscreen-notifications'
+    if selector == 'print-late-finish':
+        late_print_source_hash(state)
+    restricted_receipt = photo_token is not None or selector == 'print-late-finish'
+    receipt_only = restricted_receipt or selector == 'lockscreen-notifications'
     if selector in COLD_START_STAGES:
         prepare_test_process(owner, state, selector)
     owner.record('test', test=selector, testTimeoutSeconds=timeout)
@@ -774,14 +824,14 @@ def run_test(owner, state, selector, timeout):
             print('PARTIAL_INSTRUMENTATION_OUTPUT\n'+str(getattr(failure, 'output', ''))[-16000:], flush=True)
         raise
     except subprocess.CalledProcessError:
-        if photo_token is not None:
-            raise RuntimeError('Native contact photo instrumentation command failed') from None
+        if restricted_receipt:
+            raise RuntimeError('Native instrumentation command failed') from None
         raise
     if not receipt_only:
         print(output, flush=True)
     marker = 'INSTRUMENTATION_RESULT: stream='
-    if photo_token is not None and output.count(marker) != 1:
-        raise RuntimeError('Native contact photo stage did not report one result')
+    if restricted_receipt and output.count(marker) != 1:
+        raise RuntimeError('Native stage did not report one result')
     try:
         proof, _ = json.JSONDecoder().raw_decode(output.split(marker, 1)[1].lstrip())
     except (ValueError, IndexError) as exc:
@@ -793,9 +843,12 @@ def run_test(owner, state, selector, timeout):
         evidence = Path(state['run']) / 'evidence' / 'lockscreen'
         evidence.mkdir(exist_ok=True)
         (evidence / 'lockscreen-notifications.json').write_text(json.dumps(proof, indent=2)+'\n')
-    if photo_token is not None:
+    if restricted_receipt:
         codes = re.findall(r'(?m)^INSTRUMENTATION_CODE:[ \t]*(-?\d+)[ \t]*\r?$', output)
-        record_contact_photo_choice(state, selector, photo_token, proof, codes)
+        if photo_token is not None:
+            record_contact_photo_choice(state, selector, photo_token, proof, codes)
+        else:
+            record_print_late_finish(state, proof, codes)
     if not isinstance(proof, dict) or proof.get('stage') != selector or proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
         raise RuntimeError('Native stage did not report success')
     if expected_source and proof.get('sourceHash') != expected_source:
@@ -887,8 +940,8 @@ def main(argv=None):
                         for selector in opts.args:
                             run_test(owner, external, selector, opts.test_timeout)
                     elif opts.action == 'collect':
-                        if external.get('contactPhotoChoiceRunToken'):
-                            raise RuntimeError('Contact photo evidence is limited to the stage receipts')
+                        if external.get('contactPhotoChoiceRunToken') or external.get('printLateFinishReceiptOnly'):
+                            raise RuntimeError('Native evidence is limited to the stage receipts')
                         out = Path(external['run']) / 'evidence'
                         for name, args in {'alarms': ['shell', 'dumpsys', 'alarm'], 'notifications': ['shell', 'dumpsys', 'notification'],
                                            'webview': ['shell', 'dumpsys', 'webviewupdate'], 'logcat': ['logcat', '-d', '-v', 'threadtime']}.items():

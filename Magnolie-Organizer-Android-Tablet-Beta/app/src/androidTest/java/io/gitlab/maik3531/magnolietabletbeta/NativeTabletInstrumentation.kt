@@ -63,7 +63,11 @@ class NativeTabletInstrumentation : Instrumentation() {
     private val out get()=File(targetContext.getExternalFilesDir(null),"native-evidence/"+(options.getString("case") ?: "legacy")).apply {mkdirs()}
     private val photoChoiceReceiptOnly get() = options.getString("stage") in
         listOf("contact-photo-choice-save", "contact-photo-choice-reopen")
+    private val latePrintReceiptOnly get() = options.getString("stage") == "print-late-finish"
+    private val receiptOnly get() = photoChoiceReceiptOnly || latePrintReceiptOnly
     private var photoCheckpointSha256: String? = null
+    private var latePrintEvents: JSONArray? = null
+    private var latePrintCancelledAtNs: Long? = null
     override fun onCreate(arguments: Bundle?) {super.onCreate(arguments); options=arguments ?: Bundle(); start()}
     override fun onStart() {
         val stage=options.getString("stage") ?: "basics"
@@ -105,6 +109,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "print" -> printPdf()
                 "print-lifecycle" -> printLifecycle()
                 "print-renderer-loss" -> printRendererLoss()
+                "print-late-finish" -> printRendererLoss(observeLateFinish = true)
                 "print-contacts" -> printAreaPdf("adressen", "contacts", "Tablet, Synthetic", "NativeScenario.contact()")
                 "print-tasks" -> printAreaPdf("aufgaben", "tasks", "Synthetic PDF task",
                     "NativeScenario.task('Synthetic PDF task', OrganizerTest.isoHeute(), '11:00')")
@@ -123,10 +128,10 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "verify-reboot" -> verifyReboot()
                 else -> error("Unknown stage")
             }
-            if (!photoChoiceReceiptOnly && stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
+            if (!receiptOnly && stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
         } catch(t: Throwable) {
             error=t
-            if (photoChoiceReceiptOnly || stage == "lockscreen-notifications") {
+            if (receiptOnly || stage == "lockscreen-notifications") {
                 android.util.Log.e("TabletNativeTest","FAIL $stage: ${t.javaClass.simpleName}")
             } else {
                 android.util.Log.e("TabletNativeTest","FAIL $stage",t)
@@ -135,11 +140,15 @@ class NativeTabletInstrumentation : Instrumentation() {
         }
         val proof=JSONObject().put("stage",stage).put("passed",error==null)
             .put("sourceHash",JSONObject(targetContext.assets.open("projection.json").bufferedReader().readText()).getString("sourceHash"))
-        if (photoChoiceReceiptOnly) {
-            proof.put("contactPhotoChoiceRunToken", options.getString("contactPhotoChoiceRunToken") ?: JSONObject.NULL)
-                .put("process", android.os.Process.myPid()).put("checksCompleted", checks.length())
-                .put("checkpointSHA256", photoCheckpointSha256 ?: JSONObject.NULL)
+        if (receiptOnly) {
+            proof.put("process", android.os.Process.myPid()).put("checksCompleted", checks.length())
                 .put("failureLine", error?.stackTrace?.firstOrNull()?.lineNumber ?: JSONObject.NULL)
+            if (photoChoiceReceiptOnly) {
+                proof.put("contactPhotoChoiceRunToken", options.getString("contactPhotoChoiceRunToken") ?: JSONObject.NULL)
+                    .put("checkpointSHA256", photoCheckpointSha256 ?: JSONObject.NULL)
+            } else if (error == null) {
+                proof.put("events", latePrintEvents).put("cancelledAtNs", latePrintCancelledAtNs)
+            }
         } else {
             // An exception message can contain the reminder or the document picker label.
             val errorProof = if (stage == "lockscreen-notifications") error?.let {
@@ -174,7 +183,7 @@ class NativeTabletInstrumentation : Instrumentation() {
     }
     private fun pass(name:String,detail:Any=true) {
         checks.put(JSONObject().put("name",name).put("detail",detail))
-        if (photoChoiceReceiptOnly) return
+        if (receiptOnly) return
         val stage=options.getString("stage")
         if(stage!="lockscreen-notifications") {
             File(out,"progress-$stage.json").writeText(JSONObject().put("complete",false).put("checks",checks).toString(2))
@@ -196,7 +205,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         try {
             observeNativeReadiness(activityReturnedAt-activityStartedAt)
         } catch (failure: IllegalStateException) {
-            if (photoChoiceReceiptOnly || options.getString("stage") == "lockscreen-notifications") throw failure
+            if (receiptOnly || options.getString("stage") == "lockscreen-notifications") throw failure
             startupState=try {startupDiagnostics()} catch (diagnosticsFailure: Exception) {
                 JSONObject().put("diagnosticError",diagnosticsFailure.javaClass.simpleName)
             }
@@ -432,7 +441,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         val location=IntArray(2); var scale=1f; runOnMainSync {web.getLocationOnScreen(location); scale=web.resources.displayMetrics.density}
         val x=location[0]+rect.getDouble("x").toFloat()*scale
         val y=location[1]+rect.getDouble("y").toFloat()*scale
-        if (!photoChoiceReceiptOnly) {
+        if (!receiptOnly) {
             val probe=JSONObject(value("(()=>{const e=$expression;return {node:__nativeProbeTarget(e),dpr:devicePixelRatio,viewport:{scale:visualViewport.scale,x:visualViewport.offsetLeft,y:visualViewport.offsetTop},rect:e.getBoundingClientRect().toJSON(),touchAction:getComputedStyle(e).touchAction}})()"))
             File(out,"last-touch.json").writeText(JSONObject().put("target",expression)
                 .put("probe",probe)
@@ -2319,7 +2328,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         pass("the same calendar appointment is visible and stored after normal Back and reopen")
     }
 
-    private fun printRendererLoss() {
+    private fun printRendererLoss(observeLateFinish: Boolean = false) {
         check(android.os.Build.VERSION.SDK_INT >= 29) { "WebViewRenderProcess.terminate requires Android API 29" }
         launch()
         val title = "Synthetic print renderer calendar"
@@ -2357,6 +2366,11 @@ class NativeTabletInstrumentation : Instrumentation() {
         fun spooler() = nodes().filter { it.isVisibleToUser && it.packageName?.toString() == "com.android.printspooler" }
 
         val spoolerId = "com.android.printspooler:id/"
+        val printOpenedAt = SystemClock.elapsedRealtimeNanos()
+        val printEvent = Regex("""job=([a-f0-9-]{36}) event=([a-z-]+) elapsedNs=(\d+)""")
+        fun trace() = printEvent.findAll(shell("logcat -d -t 800 --pid ${android.os.Process.myPid()} -v raw MagnoliePrint:D '*:S'"))
+            .map { result -> Triple(result.groupValues[1], result.groupValues[2], result.groupValues[3].toLong()) }
+            .filter { it.third >= printOpenedAt }.toList()
         openAreaPrint("kalender", title, "NativeScenario.click('#druck-schleier button', 'All')")
         waitFor("Android print spooler before PDF destination selection") { spooler().isNotEmpty() }
         if (spooler().none { it.text?.toString() == "Save as PDF" }) {
@@ -2419,25 +2433,54 @@ class NativeTabletInstrumentation : Instrumentation() {
         check(observed.getBoolean("mainReady") == !observed.getJSONObject("callbacks").has("main"))
         pass("actual print renderer loss and owner retirement", observed)
         requireOriginal("renderer loss leaves the saved calendar row intact")
-        clickNode(spoolerId + "expand_collapse_handle", 6)
-        clickNode(spoolerId + "orientation_spinner", 6)
-        clickNode("Landscape", 6)
-        waitFor("PrintSpooler rejects the layout after renderer loss", 12) {
-            val visible = spooler()
-            visible.any { it.viewIdResourceName == spoolerId + "action_button" } &&
-                visible.any { it.viewIdResourceName == spoolerId + "message" && !it.text.isNullOrBlank() }
-        }
-        pass("new native layout request after renderer loss fails without a PDF")
-        dump("print-renderer-loss-spooler")
-        if (spooler().any { it.viewIdResourceName == spoolerId + "orientation_spinner" }) {
-            // Android PrintSpooler consumes the first Back to close its expanded options.
+        if (observeLateFinish) {
+            val before = trace()
+            val renderer = before.single { it.second == "renderer-gone" }
+            val owned = before.filter { it.first == renderer.first }
+            val released = owned.single { it.second == "owner-released" }
+            check(owned.any { it.second == "write-owned" && it.third < renderer.third })
+            check(renderer.third < released.third)
+            check(owned.none { it.second in setOf("finish-owned", "finish-retired", "submission-failed") })
+            check(spooler().isNotEmpty()) { "The real PrintSpooler job closed before the test's native cancellation" }
+            val cancelAt = SystemClock.elapsedRealtimeNanos()
             sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-            waitFor("print options close before dismissing the failed job", 8) {
-                spooler().none { it.viewIdResourceName == spoolerId + "orientation_spinner" }
+            waitFor("PrintSpooler leaves after normal Back") { spooler().isEmpty() && (observedMainResumed || observedMainDestroyed) }
+            var finished = emptyList<Triple<String, String, Long>>()
+            waitFor("actual Android adapter Finish after cancellation and owner release", 15) {
+                finished = trace().filter { it.first == renderer.first }
+                finished.any { it.second == "finish-retired" }
             }
+            val finish = finished.single { it.second == "finish-retired" }
+            check(finished.count { it.second == "owner-released" } == 1)
+            check(finished.none { it.second in setOf("finish-owned", "submission-failed") })
+            check(released.third < cancelAt && cancelAt <= finish.third)
+            val traceProof = JSONArray(finished.map {
+                JSONObject().put("event", it.second).put("elapsedNs", it.third)
+            })
+            latePrintEvents = traceProof
+            latePrintCancelledAtNs = cancelAt
+            pass("late Android Finish entered the retired adapter after normal cancellation without releasing again", traceProof)
+        } else {
+            clickNode(spoolerId + "expand_collapse_handle", 6)
+            clickNode(spoolerId + "orientation_spinner", 6)
+            clickNode("Landscape", 6)
+            waitFor("PrintSpooler rejects the layout after renderer loss", 12) {
+                val visible = spooler()
+                visible.any { it.viewIdResourceName == spoolerId + "action_button" } &&
+                    visible.any { it.viewIdResourceName == spoolerId + "message" && !it.text.isNullOrBlank() }
+            }
+            pass("new native layout request after renderer loss fails without a PDF")
+            dump("print-renderer-loss-spooler")
+            if (spooler().any { it.viewIdResourceName == spoolerId + "orientation_spinner" }) {
+                // Android PrintSpooler consumes the first Back to close its expanded options.
+                sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                waitFor("print options close before dismissing the failed job", 8) {
+                    spooler().none { it.viewIdResourceName == spoolerId + "orientation_spinner" }
+                }
+            }
+            if (spooler().isNotEmpty()) sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            waitFor("normal dismissal of the failed print job") { observedMainResumed || observedMainDestroyed }
         }
-        if (spooler().isNotEmpty()) sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        waitFor("normal dismissal of the failed print job") { observedMainResumed || observedMainDestroyed }
 
         if (!observedMainDestroyed) sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         waitFor("normal Back destroys the Activity after renderer loss") { observedMainDestroyed }

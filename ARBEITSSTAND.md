@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Tablet: nur gebundene Belege für verspätete Druckcallbacks (#1268, #922)
+
+Die optionale Stufe `print-late-finish` prüft den realen Druckdialog, den
+gespeicherten Kalendereintrag und die Reihenfolge bis zum verspäteten
+Finish-Aufruf nach Freigabe und Abbruch. Der Runner speichert nur das
+quellgebundene Prüfergebnis und feste Callback-Ereignisse mit monotonen
+Zeiten. Auch bei Fehlern werden keine Rohbilder oder UI-/Gerätedumps erfasst.
+
+92 Runner- und 29 Quellen-/Workflow-Hostprüfungen sowie die Kotlin-/Java-
+Instrumentationskompilierung bestanden. Der native Lauf steht aus.
+
 ## Tablet: Kontaktfoto-Abnahme mit gebundenen Runner-Belegen (#1263, #1221)
 
 Die optionale Suite prüft Auswahl, Sicherung und Wiederöffnung einer
