@@ -1076,6 +1076,57 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     assert.equal(book.aufgaben[0].kontaktId, book.kontakte[0].id);
     ok(book.papierkorb.length === 1,'fresh Tablet projection loads the merged card, task link and archived duplicate');
   } finally { mergedContacts.window.close(); }
+  const firstPhoto = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARUlEQVR4nO3OsQEAEADAMPz/M7slI0NzQeYef1mvA7dCUkgKSSEpJIWkkBSSQlJICkkhKSSFpJAUkkJSSApJISkkhaSQHEnhAV+0eRpfAAAAAElFTkSuQmCC';
+  const secondPhoto = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAARklEQVR4nO3OsQEAEADAMFzudLulI0NyQebY4yvrdeAmVISKUBEqQkWoCBWhIlSEilARKkJFqAgVoSJUhIpQESpCRagIlQPMPgDgNw6LvQAAAABJRU5ErkJggg==';
+  disk=null;
+  const photoBook = await open();
+  try {
+    const {document: doc, OrganizerTest: book, Tablet} = photoBook.window;
+    const data = book.daten();
+    data.kontakte = book.normalisiere({kontakte:[{
+      id:'photo-card', uid:'photo-card-uid', vorname:'Synthetic', nachname:'Abel', foto:firstPhoto,
+      fotoAlternativen:[{foto:secondPhoto, quellen:['local']}]
+    }]}).kontakte;
+    data.einstellungen.adressen.foto = true;
+    await book.wechsel('adressen');
+    doc.querySelector('[data-fokus="kontakt:photo-card"]').click();
+    await wait();
+    doc.querySelector('.kontakt-karte .kontakt-foto-auswahl').click();
+    const photoOption = [...doc.querySelectorAll('.kontakt-foto-option')]
+      .find(button => button.querySelector('img')?.getAttribute('src') === secondPhoto);
+    assert.ok(photoOption, 'stored contact photo must be selectable from the normal card');
+    const start = messages.length;
+    const selectPhoto = async () => {
+      const after = messages.length;
+      photoOption.click();
+      await wait(); await wait();
+      const request = messages.slice(after).findLast(message => message.cmd === 'mutations_snapshot');
+      assert.equal(request?.reason, 'pre-contact');
+      assert.deepEqual({session:request.session, revision:request.revision}, photoBook.authority());
+      assert.equal(data.kontakte[0].foto, firstPhoto, 'photo change must wait for the checkpoint');
+      return request;
+    };
+    const failed = await selectPhoto();
+    Tablet.receive({callback:'mutationsSnapshot', payload:{...failed, ok:false}});
+    assert.ok(doc.querySelector('.kontakt-foto-dialog .einst-warnung').textContent);
+    assert.equal(data.kontakte[0].foto, firstPhoto);
+    const allowed = await selectPhoto();
+    Tablet.receive({callback:'mutationsSnapshot', payload:{...allowed, ok:true}});
+    for (let attempt=0; attempt<30 && doc.querySelector('.kontakt-foto-dialog'); attempt++) await wait();
+    assert.equal(doc.querySelector('.kontakt-foto-dialog'), null);
+    assert.equal(disk.kontakte[0].foto, secondPhoto);
+    assert.equal(disk.kontakte[0].fotoManuell, true);
+    assert.deepEqual(disk.kontakte[0].fotoAlternativen.map(item => item.foto), [firstPhoto]);
+    assert.equal(disk.papierkorb.length, 0);
+    assert.ok(!messages.slice(start).some(message => /^(telefon_kontakt|android_systemimport|sync_)/.test(message.cmd)));
+    ok(true,'contact photo selection retains its alternative and avoids Trash or provider commands after the checkpoint');
+  } finally { photoBook.window.close(); }
+  const reopenedPhoto = await open();
+  try {
+    const data = reopenedPhoto.window.OrganizerTest.daten();
+    assert.equal(data.kontakte[0].foto, secondPhoto);
+    ok(data.papierkorb.length === 0,'fresh Tablet projection retains the contact photo without a Trash item');
+  } finally { reopenedPhoto.window.close(); }
   await wait();
   assert.equal(browserErrors.length,0,browserErrors.map(e=>String(e)).join('\n'));
   ok(true,'no uncaught browser errors, including teardown');

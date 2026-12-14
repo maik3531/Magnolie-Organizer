@@ -649,13 +649,14 @@ class MainActivity : Activity() {
                 val document = requireNotNull(session)
                 val token = message.get("token")
                 require(token is String && token.matches(Regex("[a-z0-9]{1,32}")))
-                require(message.getString("reason") == "pre-contact-merge")
+                val reason = message.getString("reason")
+                val kind = requireNotNull(ContactCheckpoint.entries.find { it.reason == reason })
                 fun reply(ok: Boolean) {
                     respond("mutationsSnapshot", JSONObject().put("token", token).put("ok", ok)
                         .put("session", document.id).put("revision", document.revision), epoch)
                 }
                 work({ reply(false) }) {
-                    AndroidStore.vault(this).checkpointContactMerge(document)
+                    AndroidStore.vault(this).checkpointContacts(document, kind)
                     reply(true)
                 }
             }

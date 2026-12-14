@@ -81,36 +81,47 @@ class VaultTest {
         } finally {dir.deleteRecursively()}
     }
 
-    @Test fun contactMergeCheckpointKeepsTheExactEncryptedRevision() {
+    @Test fun contactCheckpointsKeepSeparateExactEncryptedRevisions() {
         val directory = Files.createTempDirectory("tablet-contact-checkpoint").toFile()
         try {
             val identity = key()
             val vault = Vault(directory, { identity })
             val first = vault.session()
-            val backup = directory.resolve("before-contact-merge.enc")
-            reject { vault.checkpointContactMerge(first) }
+            val merge = directory.resolve("before-contact-merge.enc")
+            val photo = directory.resolve("before-contact-photo.enc")
+            reject { vault.checkpointContacts(first, ContactCheckpoint.MERGE) }
             val saved = vault.save(first, data("Original record").toString(), JSONArray())
             val current = first.copy(revision = saved.getString("revision"))
-            reject { vault.checkpointContactMerge(first) }
-            assertFalse(backup.exists())
+            reject { vault.checkpointContacts(first, ContactCheckpoint.MERGE) }
+            assertFalse(merge.exists())
 
             val live = directory.resolve("tablet-vault.enc")
             val original = live.readBytes()
-            vault.checkpointContactMerge(current)
-            assertArrayEquals(original, backup.readBytes())
+            vault.checkpointContacts(current, ContactCheckpoint.MERGE)
+            assertArrayEquals(original, merge.readBytes())
             assertArrayEquals(original, live.readBytes())
-            vault.save(current, data("Later revision").toString(), JSONArray())
-            assertArrayEquals(original, backup.readBytes())
+            val updated = vault.save(current, data("Later revision").toString(), JSONArray())
+            val later = current.copy(revision = updated.getString("revision"))
+            reject { vault.checkpointContacts(current, ContactCheckpoint.PHOTO) }
+            assertFalse(photo.exists())
+            val updatedBytes = live.readBytes()
+            assertFalse(original.contentEquals(updatedBytes))
+            vault.checkpointContacts(later, ContactCheckpoint.PHOTO)
+            assertArrayEquals(original, merge.readBytes())
+            assertArrayEquals(updatedBytes, photo.readBytes())
+            assertArrayEquals(updatedBytes, live.readBytes())
 
             assertTrue(live.delete())
             val fresh = Vault(directory, { identity })
             reject { fresh.openSession() }
-            NioStorageFileOps.writeAndSync(live, backup.readBytes(), MAX_BYTES + 1024)
-            assertEquals(current.revision, fresh.openSession().session.revision)
+            assertTrue(merge.delete())
+            reject { fresh.openSession() }
+            NioStorageFileOps.writeAndSync(live, photo.readBytes(), MAX_BYTES + 1024)
+            assertEquals(later.revision, fresh.openSession().session.revision)
         } finally { directory.deleteRecursively() }
     }
 
-    @Test fun contactMergeCheckpointFailureLeavesTheLiveBookWritable() {
+    @Test fun contactCheckpointFailureLeavesTheLiveBookWritable() {
         val directory = Files.createTempDirectory("tablet-contact-checkpoint-failure").toFile()
         try {
             var failCheckpoint = true
@@ -123,12 +134,12 @@ class VaultTest {
             val current = first.copy(revision = saved.getString("revision"))
             val live = directory.resolve("tablet-vault.enc")
             val original = live.readBytes()
-            reject { vault.checkpointContactMerge(current) }
+            reject { vault.checkpointContacts(current, ContactCheckpoint.PHOTO) }
             assertArrayEquals(original, live.readBytes())
             assertTrue(vault.isWritable(current))
             failCheckpoint = false
-            vault.checkpointContactMerge(current)
-            assertArrayEquals(original, directory.resolve("before-contact-merge.enc").readBytes())
+            vault.checkpointContacts(current, ContactCheckpoint.PHOTO)
+            assertArrayEquals(original, directory.resolve("before-contact-photo.enc").readBytes())
         } finally { directory.deleteRecursively() }
     }
 

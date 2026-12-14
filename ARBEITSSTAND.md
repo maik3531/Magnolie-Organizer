@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Sicherung vor der Wahl einer vorhandenen Kontaktfoto-Variante (#1217)
+
+Vor der direkten Wahl einer vorhandenen Variante sichert das Tablet die
+aktuelle verschlüsselte Buchrevision getrennt vom Dublettenabgleich.
+Ein fehlgeschlagener Sicherungs-ACK erhält das aktuelle Foto. Nach
+erfolgreichem Speichern bleiben die gewählte Variante und die frühere
+Alternative erhalten, ohne Papierkorbeintrag oder Provider-Schreibaktion.
+
+241 Web- und 21 Vault-Hostprüfungen bestanden. Native Auswahl und
+Kaltstart bleiben separat zu prüfen.
+
 ## Tablet: Sicherung vor bestätigtem Dublettenabgleich (#1216)
 
 Vor dem Zusammenführen sichert das Tablet die aktuelle verschlüsselte

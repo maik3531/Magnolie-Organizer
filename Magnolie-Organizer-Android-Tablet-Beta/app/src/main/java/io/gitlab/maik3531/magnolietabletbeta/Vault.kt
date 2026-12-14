@@ -60,6 +60,11 @@ internal data class DocumentSession(val id: String, val revision: String)
 internal data class LoadedDocument(val session: DocumentSession, val value: JSONObject?)
 internal class CommitFailure(val outcome: String, cause: Exception) : Exception(outcome, cause)
 
+internal enum class ContactCheckpoint(val reason: String, val filename: String) {
+    MERGE("pre-contact-merge", "before-contact-merge.enc"),
+    PHOTO("pre-contact", "before-contact-photo.enc")
+}
+
 internal class Vault(directory: File, key: () -> SecretKey,
     private val checkpoint: (String) -> Unit = {},
     syncDirectory: ((File) -> Unit)? = null,
@@ -68,7 +73,6 @@ internal class Vault(directory: File, key: () -> SecretKey,
     private val syncDirectory = syncDirectory ?: fileOps::syncDirectory
     private val crypto = DatenDateiKrypto(key)
     private val file = File(directory, "tablet-vault.enc")
-    private val contactMergeBackup = File(directory, "before-contact-merge.enc")
     private var currentSession: DocumentSession? = null
     private var activated = false
     private var poisoned = false
@@ -116,7 +120,9 @@ internal class Vault(directory: File, key: () -> SecretKey,
         if (encrypted == null) {
             check(fileOps.stat(File(directory, "tablet-vault.enc.pending")) == null &&
                 fileOps.stat(File(directory, "before-import.enc")) == null &&
-                fileOps.stat(contactMergeBackup) == null) { "Incomplete vault; recovery required" }
+                ContactCheckpoint.entries.none { fileOps.stat(File(directory, it.filename)) != null }) {
+                "Incomplete vault; recovery required"
+            }
             return null
         }
         val plaintext=crypto.entschluesseln(encrypted,file.name)
@@ -128,23 +134,24 @@ internal class Vault(directory: File, key: () -> SecretKey,
         } catch(error:Exception) {plaintext.fill(0);throw error}
     }
 
-    @Synchronized fun checkpointContactMerge(session: DocumentSession) {
+    @Synchronized fun checkpointContacts(session: DocumentSession, kind: ContactCheckpoint) {
         check(isWritable(session)) { "Stale or unacknowledged document session" }
         val original = readSnapshot() ?: error("Initial state not saved")
         original.plaintext.fill(0)
         check(original.value.getString("revision") == session.revision) { "Stale document revision" }
         // Keep the exact encrypted preimage under the original vault's authentication context.
-        val pending = fileOps.temporary(directory, "before-contact-merge-")
+        val backup = File(directory, kind.filename)
+        val pending = fileOps.temporary(directory, kind.reason + "-")
         try {
             fileOps.writeAndSync(pending, original.ciphertext, MAX_BYTES + 1024)
-            fileOps.atomicReplace(pending, contactMergeBackup)
+            fileOps.atomicReplace(pending, backup)
             syncDirectory(directory)
             checkpoint("contact-backup-sync")
-            check(fileOps.read(contactMergeBackup, MAX_BYTES + 1024)?.contentEquals(original.ciphertext) == true) {
-                "Contact merge backup failed readback"
+            check(fileOps.read(backup, MAX_BYTES + 1024)?.contentEquals(original.ciphertext) == true) {
+                "Contact backup failed readback"
             }
             check(fileOps.read(file, MAX_BYTES + 1024)?.contentEquals(original.ciphertext) == true) {
-                "Live vault changed during contact merge checkpoint"
+                "Live vault changed during contact checkpoint"
             }
         } finally { fileOps.delete(pending) }
     }
