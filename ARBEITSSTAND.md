@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Notes: WLAN-Wiederverbindung zum ausgewählten Organizer (#938)
+
+Die automatische Wiederverbindung sucht nur den gespeicherten Organizer,
+den der Nutzer ausgewählt hat. Ein anderer gespeicherter Organizer wird
+weiterhin ausdrücklich ausgewählt. Die bestehende Schlüsselprüfung bleibt
+Teil des Verbindungsaufbaus.
+
 ## macOS: Buchbereich ohne veraltete Beta-Funktionsliste (#1253)
 
 Der Bereich behält Paketname, Version, Status und Importknopf. Abgewiesene
