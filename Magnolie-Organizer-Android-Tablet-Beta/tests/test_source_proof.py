@@ -433,6 +433,17 @@ class BuildWiringTests(unittest.TestCase):
         gate = (ROOT / "tools/offline-checks.py").read_text()
         self.assertIn("magnolie-notes/gradlew", gate)
 
+    def test_public_reminder_and_error_use_the_installed_app_label(self):
+        manifest = (ROOT / "app/src/release/AndroidManifest.xml").read_text()
+        self.assertIn('android:label="Magnolie Organizer Android Tablet ${tabletReleaseVersionName}"', manifest)
+        receiver = (ROOT / "app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ReminderReceiver.kt").read_text()
+        title = ".setContentTitle(context.applicationInfo.loadLabel(context.packageManager))"
+        public_reminder = receiver.split(".setPublicVersion(", 1)[1].split(".build()", 1)[0]
+        error_notification = receiver.split("manager.notify(0,", 1)[1]
+        self.assertIn(title, public_reminder)
+        self.assertIn(title, error_notification)
+        self.assertNotIn('.setContentTitle("Magnolie Organizer Android Tablet Beta")', receiver)
+
     def test_sdk_preparation_keeps_minimum_and_behavior_target(self):
         app = (ROOT / "app/build.gradle.kts").read_text()
         self.assertIn("minSdk = 26", app)
