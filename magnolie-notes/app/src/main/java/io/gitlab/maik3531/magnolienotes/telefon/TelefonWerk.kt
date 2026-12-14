@@ -23,8 +23,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.put
-import java.net.InetSocketAddress
-import java.net.Socket
 import java.util.UUID
 import java.util.Base64
 import java.io.ByteArrayOutputStream
@@ -2892,7 +2890,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
             selectComputer(desktop.deviceId)
             if (desktop.token.isBlank()) return
         }
-        beginPairing(desktop) { TelefonTcpRoehre(desktop.host, localAddress = desktop.localAddress) }
+        beginPairing(desktop) { TelefonTcpRoehre.wlan(context, desktop.host, localAddress = desktop.localAddress) }
     }
 
     internal fun beginPairing(desktop: GefundenerDesktop, bluetoothAddress: String = "", open: () -> TelefonRoehre): Boolean {
@@ -3152,7 +3150,8 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 if (peer.state == "paired_unverified" && !peer.bluetooth_inbound && retryFinish(peer, host)) peer = safePeer() ?: return@thread
                 if (peer.bluetooth_inbound && (peer.state == "paired_unverified" || !wifiAvailable || !LanFreigabe.erlaubt() || System.nanoTime() < bluetoothFirstSessionUntil)) return@thread
                 var direct: TelefonRoehre? = null
-                if (wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank()) direct = runCatching { TelefonTcpRoehre(host, 1_200) }.getOrNull()
+                if (wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank())
+                    direct = runCatching { TelefonTcpRoehre.wlan(context, host, 1_200) }.getOrNull()
                 if (direct == null && wifiAvailable && LanFreigabe.erlaubt()) {
                     // Discovery refreshes the selected pairing's address only. The
                     // existing secure handshake still verifies its stored key.
@@ -3162,7 +3161,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 val selected = if (direct != null) TelefonTransportArt.WIFI to direct else
                     TelefonTransportwahl.oeffnen(wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank(), peer.bluetooth_address,
                         !peer.bluetooth_inbound && storage.bluetoothEnabled() && bluetooth.erlaubt(),
-                        wifi = { TelefonTcpRoehre(host) }, bluetooth = bluetooth::verbinden)
+                        wifi = { TelefonTcpRoehre.wlan(context, host) }, bluetooth = bluetooth::verbinden)
                 session(peer, selected.first, selected.second,
                     wifiHost = if (selected.first == TelefonTransportArt.WIFI) host else "",
                     authenticated = { authenticated = true })
@@ -3186,20 +3185,17 @@ class TelefonWerk private constructor(private val context: Context, private val 
     private fun retryFinish(peer: TelefonPeer, host: String): Boolean = runCatching {
         if (peer.pending_finish.isBlank() || !pendingFinishCurrent(peer)) return@runCatching false
         val sent = TelefonKanonisch.json.parseToJsonElement(peer.pending_finish) as JsonObject
-        LanFreigabe.pruefen()
-        Socket().use { socket ->
-            LanFreigabe.beobachten(socket).use {
-            socket.connect(InetSocketAddress(host, TelefonParameter.PORT), 10_000); socket.soTimeout = 10_000
+        TelefonTcpRoehre.wlan(context, host).use { pipe ->
+            pipe.setReadTimeout(10_000)
             check(pendingFinishCurrent(peer))
-            TelefonRahmen.schreiben(socket.getOutputStream(), sent)
-            val finish = TelefonRahmen.lesen(socket.getInputStream())
+            TelefonRahmen.schreiben(pipe.output, sent)
+            val finish = TelefonRahmen.lesen(pipe.input)
             requireExact(finish, setOf("p", "type", "side", "transcript", "proof"))
             if (finish.string("p") != TelefonParameter.PROTOKOLL || finish.string("type") != "pair_finish" ||
                 finish.string("side") != "desktop" || finish.string("transcript") != sent.string("transcript"))
                 throw TelefonProtokollFehler("Ungültiger Pairing-Abschluss.")
             TelefonKrypto.b64(finish.string("proof"), 32)
-            LanFreigabe.pruefen()
-            }
+            pipe.pruefen()
         }
         // Erst der anschließende gepinnte FS-Reconnect bestätigt den Abschluss lokal.
         true

@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Notes: lokale Telefonverbindung an Android-WLAN binden (#938)
+
+Lokale Einladungen und Wiederverbindungen verwenden das passende
+WLAN-Netzwerk. Geht dessen direkter Weg verloren, schließt Notes die
+Verbindung. Beim erneuten Paarungsabschluss bleibt die Prüfung des
+Gültigkeitsfensters vor der Verbindung und vor dem Senden erhalten.
+
 ## Notes: WLAN-Wiederverbindung zum ausgewählten Organizer (#938)
 
 Die automatische Wiederverbindung sucht nur den gespeicherten Organizer,
