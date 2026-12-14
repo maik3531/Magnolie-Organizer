@@ -80,6 +80,58 @@ class VaultTest {
             reject {Vault(dir,{key}).read()}
         } finally {dir.deleteRecursively()}
     }
+
+    @Test fun contactMergeCheckpointKeepsTheExactEncryptedRevision() {
+        val directory = Files.createTempDirectory("tablet-contact-checkpoint").toFile()
+        try {
+            val identity = key()
+            val vault = Vault(directory, { identity })
+            val first = vault.session()
+            val backup = directory.resolve("before-contact-merge.enc")
+            reject { vault.checkpointContactMerge(first) }
+            val saved = vault.save(first, data("Original record").toString(), JSONArray())
+            val current = first.copy(revision = saved.getString("revision"))
+            reject { vault.checkpointContactMerge(first) }
+            assertFalse(backup.exists())
+
+            val live = directory.resolve("tablet-vault.enc")
+            val original = live.readBytes()
+            vault.checkpointContactMerge(current)
+            assertArrayEquals(original, backup.readBytes())
+            assertArrayEquals(original, live.readBytes())
+            vault.save(current, data("Later revision").toString(), JSONArray())
+            assertArrayEquals(original, backup.readBytes())
+
+            assertTrue(live.delete())
+            val fresh = Vault(directory, { identity })
+            reject { fresh.openSession() }
+            NioStorageFileOps.writeAndSync(live, backup.readBytes(), MAX_BYTES + 1024)
+            assertEquals(current.revision, fresh.openSession().session.revision)
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test fun contactMergeCheckpointFailureLeavesTheLiveBookWritable() {
+        val directory = Files.createTempDirectory("tablet-contact-checkpoint-failure").toFile()
+        try {
+            var failCheckpoint = true
+            val identity = key()
+            val vault = Vault(directory, { identity }, { step ->
+                if (failCheckpoint && step == "contact-backup-sync") error("snapshot readback interrupted")
+            })
+            val first = vault.session()
+            val saved = vault.save(first, data().toString(), JSONArray())
+            val current = first.copy(revision = saved.getString("revision"))
+            val live = directory.resolve("tablet-vault.enc")
+            val original = live.readBytes()
+            reject { vault.checkpointContactMerge(current) }
+            assertArrayEquals(original, live.readBytes())
+            assertTrue(vault.isWritable(current))
+            failCheckpoint = false
+            vault.checkpointContactMerge(current)
+            assertArrayEquals(original, directory.resolve("before-contact-merge.enc").readBytes())
+        } finally { directory.deleteRecursively() }
+    }
+
     @Test fun importKeepsEncryptedBackupAndRevokesAllNotificationConsent() {
         val dir=Files.createTempDirectory("tablet-test").toFile()
         try {

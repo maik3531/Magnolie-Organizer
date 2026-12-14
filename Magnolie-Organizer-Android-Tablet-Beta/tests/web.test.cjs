@@ -1011,6 +1011,71 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     ok(!reopened.window.document.querySelector('#contributor-wasserzeichen,#contributor-key'),
        'Tablet branding remains removed after reopening the saved book');
   } finally { reopened.window.close(); }
+  disk=null;
+  const duplicates = await open();
+  try {
+    const {document: doc, OrganizerTest: book, Tablet, webkit} = duplicates.window;
+    const data = book.daten();
+    const fixture = book.normalisiere({
+      kontakte: [
+        {id:'duplicate-a', uid:'duplicate-a-uid', vorname:'Same', nachname:'Person',
+          notiz:'Local note', email:'same@example.test'},
+        {id:'duplicate-b', uid:'duplicate-b-uid', vorname:'Same', nachname:'Person',
+          notiz:'Other note', firma:'Source Office', email:'same@example.test'}
+      ],
+      aufgaben: [{id:'duplicate-task', uid:'duplicate-task-uid', titel:'Keep the task link', kontaktId:'duplicate-b'}]
+    });
+    data.kontakte = fixture.kontakte;
+    data.aufgaben = fixture.aufgaben;
+    data.einstellungen.papierkorb.an = true;
+    const startMerge = async () => {
+      book.oeffneEinstellungen();
+      doc.querySelector('#einst-tab-adressen').click();
+      [...doc.querySelectorAll('button')].find(button => button.textContent === 'Merge duplicate contact cards').click();
+      await wait(); await wait();
+      const decision = doc.querySelector('[data-import-entscheidung]');
+      assert.ok(decision, 'true duplicate must open the regular review');
+      decision.value = 'merge';
+      decision.dispatchEvent(new duplicates.window.Event('change'));
+      const start = messages.length;
+      doc.querySelector('[data-import-anwenden]').click();
+      await wait(); await wait();
+      const request = messages.slice(start).findLast(message => message.cmd === 'mutations_snapshot');
+      assert.equal(request?.reason, 'pre-contact-merge');
+      assert.deepEqual({session:request.session, revision:request.revision}, duplicates.authority());
+      assert.equal(data.kontakte.length, 2, 'merge must wait for its checkpoint');
+      return request;
+    };
+    const start = messages.length;
+    assert.throws(() => webkit.messageHandlers.bridge.postMessage(JSON.stringify(
+      {cmd:'mutations_snapshot', reason:'pre-contact-delete', token:'other'}
+    )));
+    assert.equal(messages.length, start, 'unrelated deletion checkpoints stay unavailable');
+    const failed = await startMerge();
+    Tablet.receive({callback:'mutationsSnapshot', payload:{...failed, ok:false}});
+    assert.equal(data.kontakte.length, 2);
+    assert.equal(data.papierkorb.length, 0);
+    const stale = await startMerge();
+    Tablet.receive({callback:'mutationsSnapshot', payload:{...stale, revision:webcrypto.randomUUID(), ok:true}});
+    assert.equal(data.kontakte.length, 2);
+    assert.equal(data.papierkorb.length, 0);
+    const confirmed = await startMerge();
+    Tablet.receive({callback:'mutationsSnapshot', payload:{...confirmed, ok:true}});
+    book.speichereJetzt();
+    await wait(); await wait();
+    assert.equal(disk.kontakte.length, 1);
+    assert.equal(disk.aufgaben[0].kontaktId, disk.kontakte[0].id);
+    assert.ok(disk.kontakte[0].notiz.includes('Local note') && disk.kontakte[0].notiz.includes('Other note'));
+    assert.equal(disk.papierkorb.length, 1);
+    ok(true,'an explicit duplicate merge waits for the current Tablet checkpoint and keeps notes and links');
+  } finally { duplicates.window.close(); }
+  const mergedContacts = await open();
+  try {
+    const book = mergedContacts.window.OrganizerTest.daten();
+    assert.equal(book.kontakte.length, 1);
+    assert.equal(book.aufgaben[0].kontaktId, book.kontakte[0].id);
+    ok(book.papierkorb.length === 1,'fresh Tablet projection loads the merged card, task link and archived duplicate');
+  } finally { mergedContacts.window.close(); }
   await wait();
   assert.equal(browserErrors.length,0,browserErrors.map(e=>String(e)).join('\n'));
   ok(true,'no uncaught browser errors, including teardown');
