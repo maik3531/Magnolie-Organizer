@@ -97,12 +97,6 @@ internal fun <T> replayPendingPersonalDeletions(
 internal fun organizerPairingAllowed(current: TelefonPeer?, deviceId: String): Boolean =
     current == null || current.device_id == deviceId
 
-internal fun knownReconnectTarget(current: TelefonPeer, saved: List<TelefonPeer>, found: List<GefundenerDesktop>, explicitSelection: String? = null): GefundenerDesktop? {
-    val known = found.filter { desktop -> (explicitSelection == null || desktop.deviceId == explicitSelection) &&
-        saved.any { it.device_id == desktop.deviceId && it.state == "paired" } }
-    return known.firstOrNull { it.deviceId == current.device_id } ?: known.firstOrNull()
-}
-
 internal fun negotiatedPersonalNotesFormat(peer: TelefonPeer): Int =
     when { 14 in peer.remote_personal_notes_sync_versions -> 14
         3 in peer.remote_personal_notes_sync_versions -> 3
@@ -3096,18 +3090,15 @@ class TelefonWerk private constructor(private val context: Context, private val 
         _state.value = _state.value.copy(peer = null, pairedComputers = savedComputers(), connection = TelefonVerbindungsstatus.OFFLINE)
     }
 
-    @Volatile private var explicitlySelectedComputer: String? = null
-
     @Synchronized internal fun disconnectComputer(expected: TelefonPeer) {
         val current = safePeer() ?: return
         if (current.device_id == expected.device_id && current.static_public == expected.static_public)
             selectComputer(null)
     }
 
-    @Synchronized fun selectComputer(id: String?, explicit: Boolean = true) {
+    @Synchronized fun selectComputer(id: String?) {
         val target = id?.let { wanted -> storage.peers().all().firstOrNull { it.device_id == wanted } }
         if (id != null && target == null) return
-        if (explicit) explicitlySelectedComputer = id
         val current = safePeer()
         if (current?.device_id == id && pending.get() == null) return
         pairingGeneration++; lifecycleGeneration++; identifierEpoch++
@@ -3163,19 +3154,9 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 var direct: TelefonRoehre? = null
                 if (wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank()) direct = runCatching { TelefonTcpRoehre(host, 1_200) }.getOrNull()
                 if (direct == null && wifiAvailable && LanFreigabe.erlaubt()) {
-                    val saved = if (peer.state == "paired" && explicitlySelectedComputer != peer.device_id) savedComputers() else listOf(peer)
-                    val found = TelefonEntdeckung.suchen(context, peerId = peer.device_id,
-                        pairedIds = saved.filter { it.state == "paired" }.map { it.device_id }.toSet())
-                    val target = knownReconnectTarget(peer, saved, found, explicitlySelectedComputer)
-                        ?: found.firstOrNull { it.deviceId == peer.device_id }
-                    if (target != null && target.deviceId != peer.device_id) {
-                        synchronized(this) {
-                            if (generation == pairingGeneration && safePeer()?.device_id == peer.device_id)
-                                selectComputer(target.deviceId, explicit = false)
-                        }
-                        return@thread
-                    }
-                    host = target?.host.orEmpty()
+                    // Discovery refreshes the selected pairing's address only. The
+                    // existing secure handshake still verifies its stored key.
+                    host = TelefonEntdeckung.suchen(context, peerId = peer.device_id).firstOrNull()?.host.orEmpty()
                 }
                 if (generation != pairingGeneration) { direct?.close(); return@thread }
                 val selected = if (direct != null) TelefonTransportArt.WIFI to direct else

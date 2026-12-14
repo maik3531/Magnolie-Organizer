@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Notes: WLAN-Wiederverbindung zum ausgewählten Organizer (#938)
+
+Die automatische Wiederverbindung sucht nur den gespeicherten Organizer,
+den der Nutzer ausgewählt hat. Ein anderer gespeicherter Organizer wird
+weiterhin ausdrücklich ausgewählt. Die bestehende Schlüsselprüfung bleibt
+Teil des Verbindungsaufbaus.
+
 ## KDE-Kopplung: Digitizer-Wiederverbindung unter Linux (#168)
 
 Der vorhandene Teilpatch aus `a53178b1febe3a0b366d7916bacfeeb2fa7f8e70`

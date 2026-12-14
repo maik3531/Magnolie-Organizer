@@ -12,8 +12,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 object TelefonEntdeckung {
-    fun suchen(context: Context, waitMs: Long = 3000, peerId: String? = null,
-               pairedIds: Set<String> = emptySet()): List<GefundenerDesktop> {
+    fun suchen(context: Context, waitMs: Long = 3000, peerId: String? = null): List<GefundenerDesktop> {
         LanFreigabe.pruefen()
         val lanMarke = LanFreigabe.marke()
         val aktiv = java.util.concurrent.atomic.AtomicBoolean(true)
@@ -43,9 +42,9 @@ object TelefonEntdeckung {
                         fun attribute(name: String) = resolved.attributes?.get(name)?.toString(Charsets.UTF_8).orEmpty()
                         val id = attribute("id")
                         val token = attribute("token")
-                        val pairing = peerId == null && pairedIds.isEmpty()
+                        val pairing = peerId == null
                         if (attribute("v") != "1" || attribute("role") != "desktop" ||
-                            (pairing && attribute("pair") != "1") || (!pairing && id != peerId && id !in pairedIds) ||
+                            (pairing && attribute("pair") != "1") || (!pairing && id != peerId) ||
                             runCatching { UUID.fromString(id) }.isFailure || (pairing && runCatching { TelefonKrypto.b64(token, 16) }.isFailure) ||
                             resolved.port != TelefonParameter.PORT) return
                         found += GefundenerDesktop(id.lowercase(), attribute("name").take(60),

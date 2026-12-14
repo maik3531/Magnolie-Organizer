@@ -29,7 +29,7 @@ class ComputerDiscoveryShadow {
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class, shadows = [ComputerDiscoveryShadow::class])
 class TelefonComputerDiscoveryTest {
-    @Test fun knownComputersReconnectWithoutOpeningPairingAndUnknownInvitationsStaySeparate() {
+    @Test fun reconnectDiscoveryOnlyFindsTheSelectedComputerAndKeepsInvitationsSeparate() {
         val home = "11111111-1111-4111-8111-111111111111"
         val office = "22222222-2222-4222-8222-222222222222"
         val unknown = "33333333-3333-4333-8333-333333333333"
@@ -40,14 +40,16 @@ class TelefonComputerDiscoveryTest {
             setAttribute("pair", if (pairing) "1" else "0")
             if (pairing) setAttribute("token", TelefonKrypto.b64(ByteArray(16)))
         }
-        ComputerDiscoveryShadow.services = listOf(service(unknown, true), service(home, false), service(office, false))
+        ComputerDiscoveryShadow.services = listOf(service(office, false), service(unknown, true), service(home, false))
         ComputerDiscoveryShadow.stops = 0
         try {
             val context = ApplicationProvider.getApplicationContext<Context>()
-            val known = TelefonEntdeckung.suchen(context, waitMs = 1, peerId = home, pairedIds = setOf(home, office))
-            assertEquals(setOf(home, office), known.map { it.deviceId }.toSet())
+            assertEquals(listOf(home), TelefonEntdeckung.suchen(context, waitMs = 1, peerId = home).map { it.deviceId })
             assertEquals(listOf(unknown), TelefonEntdeckung.suchen(context, waitMs = 1).map { it.deviceId })
-            assertEquals(2, ComputerDiscoveryShadow.stops)
+            ComputerDiscoveryShadow.services = listOf(service(office, false), service(unknown, true))
+            assertTrue(TelefonEntdeckung.suchen(context, waitMs = 1, peerId = home).isEmpty())
+            assertEquals(listOf(office), TelefonEntdeckung.suchen(context, waitMs = 1, peerId = office).map { it.deviceId })
+            assertEquals(4, ComputerDiscoveryShadow.stops)
         } finally { ComputerDiscoveryShadow.services = emptyList() }
     }
 }
