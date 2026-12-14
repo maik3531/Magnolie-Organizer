@@ -1,0 +1,472 @@
+{
+  "date": "2026-12-14",
+  "main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "patchBlob": "7ebf43427434f5822119c973aef58dbf91572f38",
+  "results": [
+    {
+      "platform": "linux",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "ref": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+      "sha": "02405db081f5221aa63aa41a4ce550f9e66de08d",
+      "exactHunks": 2,
+      "reverse": true,
+      "before": [
+        {
+          "name": "timeout_then_late_reply_and_timer",
+          "ok": true
+        },
+        {
+          "name": "peer_switch_isolated_cache_then_return_after_deadline",
+          "ok": false
+        },
+        {
+          "name": "revoked_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "revoked_remote_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "fingerprint_change_before_reply",
+          "ok": true
+        },
+        {
+          "name": "wrong_device_reply_does_not_consume_pending",
+          "ok": true
+        },
+        {
+          "name": "force_does_not_duplicate_pending_request",
+          "ok": true
+        },
+        {
+          "name": "replacement_profile_rejects_old_response",
+          "ok": true
+        },
+        {
+          "name": "connected_editor_merge_not_direct_write",
+          "ok": true
+        },
+        {
+          "name": "successful_other_peer_not_suppressed_by_negative_cache",
+          "ok": true
+        },
+        {
+          "name": "unavailable_new_book_does_not_inherit_cache",
+          "ok": true
+        },
+        {
+          "name": "repeated_unavailable_renews_deadline",
+          "ok": false
+        },
+        {
+          "name": "duplicate_late_reply_after_success_is_ignored",
+          "ok": true
+        }
+      ],
+      "after": [
+        {
+          "name": "timeout_then_late_reply_and_timer",
+          "ok": true
+        },
+        {
+          "name": "peer_switch_isolated_cache_then_return_after_deadline",
+          "ok": true
+        },
+        {
+          "name": "revoked_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "revoked_remote_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "fingerprint_change_before_reply",
+          "ok": true
+        },
+        {
+          "name": "wrong_device_reply_does_not_consume_pending",
+          "ok": true
+        },
+        {
+          "name": "force_does_not_duplicate_pending_request",
+          "ok": true
+        },
+        {
+          "name": "replacement_profile_rejects_old_response",
+          "ok": true
+        },
+        {
+          "name": "connected_editor_merge_not_direct_write",
+          "ok": true
+        },
+        {
+          "name": "successful_other_peer_not_suppressed_by_negative_cache",
+          "ok": true
+        },
+        {
+          "name": "unavailable_new_book_does_not_inherit_cache",
+          "ok": true
+        },
+        {
+          "name": "repeated_unavailable_renews_deadline",
+          "ok": true
+        },
+        {
+          "name": "duplicate_late_reply_after_success_is_ignored",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "platform": "linux",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "exactHunks": 2,
+      "reverse": true,
+      "before": [
+        {
+          "name": "timeout_then_late_reply_and_timer",
+          "ok": true
+        },
+        {
+          "name": "peer_switch_isolated_cache_then_return_after_deadline",
+          "ok": false
+        },
+        {
+          "name": "revoked_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "revoked_remote_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "fingerprint_change_before_reply",
+          "ok": true
+        },
+        {
+          "name": "wrong_device_reply_does_not_consume_pending",
+          "ok": true
+        },
+        {
+          "name": "force_does_not_duplicate_pending_request",
+          "ok": true
+        },
+        {
+          "name": "replacement_profile_rejects_old_response",
+          "ok": true
+        },
+        {
+          "name": "connected_editor_merge_not_direct_write",
+          "ok": true
+        },
+        {
+          "name": "successful_other_peer_not_suppressed_by_negative_cache",
+          "ok": true
+        },
+        {
+          "name": "unavailable_new_book_does_not_inherit_cache",
+          "ok": true
+        },
+        {
+          "name": "repeated_unavailable_renews_deadline",
+          "ok": false
+        },
+        {
+          "name": "duplicate_late_reply_after_success_is_ignored",
+          "ok": true
+        }
+      ],
+      "after": [
+        {
+          "name": "timeout_then_late_reply_and_timer",
+          "ok": true
+        },
+        {
+          "name": "peer_switch_isolated_cache_then_return_after_deadline",
+          "ok": true
+        },
+        {
+          "name": "revoked_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "revoked_remote_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "fingerprint_change_before_reply",
+          "ok": true
+        },
+        {
+          "name": "wrong_device_reply_does_not_consume_pending",
+          "ok": true
+        },
+        {
+          "name": "force_does_not_duplicate_pending_request",
+          "ok": true
+        },
+        {
+          "name": "replacement_profile_rejects_old_response",
+          "ok": true
+        },
+        {
+          "name": "connected_editor_merge_not_direct_write",
+          "ok": true
+        },
+        {
+          "name": "successful_other_peer_not_suppressed_by_negative_cache",
+          "ok": true
+        },
+        {
+          "name": "unavailable_new_book_does_not_inherit_cache",
+          "ok": true
+        },
+        {
+          "name": "repeated_unavailable_renews_deadline",
+          "ok": true
+        },
+        {
+          "name": "duplicate_late_reply_after_success_is_ignored",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "platform": "windows",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "ref": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+      "sha": "b7d016c7a121abe6c6f31d57ed02ae28700d9d41",
+      "exactHunks": 2,
+      "reverse": true,
+      "before": [
+        {
+          "name": "timeout_then_late_reply_and_timer",
+          "ok": true
+        },
+        {
+          "name": "peer_switch_isolated_cache_then_return_after_deadline",
+          "ok": false
+        },
+        {
+          "name": "revoked_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "revoked_remote_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "fingerprint_change_before_reply",
+          "ok": true
+        },
+        {
+          "name": "wrong_device_reply_does_not_consume_pending",
+          "ok": true
+        },
+        {
+          "name": "force_does_not_duplicate_pending_request",
+          "ok": true
+        },
+        {
+          "name": "replacement_profile_rejects_old_response",
+          "ok": true
+        },
+        {
+          "name": "connected_editor_merge_not_direct_write",
+          "ok": true
+        },
+        {
+          "name": "successful_other_peer_not_suppressed_by_negative_cache",
+          "ok": true
+        },
+        {
+          "name": "unavailable_new_book_does_not_inherit_cache",
+          "ok": true
+        },
+        {
+          "name": "repeated_unavailable_renews_deadline",
+          "ok": false
+        },
+        {
+          "name": "duplicate_late_reply_after_success_is_ignored",
+          "ok": true
+        }
+      ],
+      "after": [
+        {
+          "name": "timeout_then_late_reply_and_timer",
+          "ok": true
+        },
+        {
+          "name": "peer_switch_isolated_cache_then_return_after_deadline",
+          "ok": true
+        },
+        {
+          "name": "revoked_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "revoked_remote_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "fingerprint_change_before_reply",
+          "ok": true
+        },
+        {
+          "name": "wrong_device_reply_does_not_consume_pending",
+          "ok": true
+        },
+        {
+          "name": "force_does_not_duplicate_pending_request",
+          "ok": true
+        },
+        {
+          "name": "replacement_profile_rejects_old_response",
+          "ok": true
+        },
+        {
+          "name": "connected_editor_merge_not_direct_write",
+          "ok": true
+        },
+        {
+          "name": "successful_other_peer_not_suppressed_by_negative_cache",
+          "ok": true
+        },
+        {
+          "name": "unavailable_new_book_does_not_inherit_cache",
+          "ok": true
+        },
+        {
+          "name": "repeated_unavailable_renews_deadline",
+          "ok": true
+        },
+        {
+          "name": "duplicate_late_reply_after_success_is_ignored",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "platform": "windows",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "exactHunks": 2,
+      "reverse": true,
+      "before": [
+        {
+          "name": "timeout_then_late_reply_and_timer",
+          "ok": true
+        },
+        {
+          "name": "peer_switch_isolated_cache_then_return_after_deadline",
+          "ok": false
+        },
+        {
+          "name": "revoked_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "revoked_remote_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "fingerprint_change_before_reply",
+          "ok": true
+        },
+        {
+          "name": "wrong_device_reply_does_not_consume_pending",
+          "ok": true
+        },
+        {
+          "name": "force_does_not_duplicate_pending_request",
+          "ok": true
+        },
+        {
+          "name": "replacement_profile_rejects_old_response",
+          "ok": true
+        },
+        {
+          "name": "connected_editor_merge_not_direct_write",
+          "ok": true
+        },
+        {
+          "name": "successful_other_peer_not_suppressed_by_negative_cache",
+          "ok": true
+        },
+        {
+          "name": "unavailable_new_book_does_not_inherit_cache",
+          "ok": true
+        },
+        {
+          "name": "repeated_unavailable_renews_deadline",
+          "ok": false
+        },
+        {
+          "name": "duplicate_late_reply_after_success_is_ignored",
+          "ok": true
+        }
+      ],
+      "after": [
+        {
+          "name": "timeout_then_late_reply_and_timer",
+          "ok": true
+        },
+        {
+          "name": "peer_switch_isolated_cache_then_return_after_deadline",
+          "ok": true
+        },
+        {
+          "name": "revoked_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "revoked_remote_own_device_before_reply",
+          "ok": true
+        },
+        {
+          "name": "fingerprint_change_before_reply",
+          "ok": true
+        },
+        {
+          "name": "wrong_device_reply_does_not_consume_pending",
+          "ok": true
+        },
+        {
+          "name": "force_does_not_duplicate_pending_request",
+          "ok": true
+        },
+        {
+          "name": "replacement_profile_rejects_old_response",
+          "ok": true
+        },
+        {
+          "name": "connected_editor_merge_not_direct_write",
+          "ok": true
+        },
+        {
+          "name": "successful_other_peer_not_suppressed_by_negative_cache",
+          "ok": true
+        },
+        {
+          "name": "unavailable_new_book_does_not_inherit_cache",
+          "ok": true
+        },
+        {
+          "name": "repeated_unavailable_renews_deadline",
+          "ok": true
+        },
+        {
+          "name": "duplicate_late_reply_after_success_is_ignored",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}
