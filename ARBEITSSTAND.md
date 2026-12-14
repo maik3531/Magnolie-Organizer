@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## macOS: Name in Erinnerungshinweisen (#1249)
+
+Die Erinnerungs- und Fehlermeldungen nennen macOS ohne Beta-Zusatz.
+Der Hinweis auf die geöffnete, entsperrte Sitzung und die ausdrückliche
+Einwilligung bleibt erhalten. Der Quelltest prüft alle drei Meldungen.
+
 ## macOS: Handbuchkataloge vor der Projektion prüfen (#1228, #1231)
 
 Die Projektion verlangt alle 20 relativen Kataloge, einschließlich der

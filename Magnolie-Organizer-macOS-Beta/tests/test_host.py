@@ -161,6 +161,16 @@ class ProjectionTests(unittest.TestCase):
         title = next(line for line in source.splitlines() if line.strip().startswith("window.title ="))
         self.assertIn(r"\(browser.content.version)", title)
 
+    def test_reminder_messages_use_the_regular_macos_name(self):
+        source = (BETA / "Sources/MacBeta/main.swift").read_text(encoding="utf-8")
+        status = next(line for line in source.splitlines() if 'send("erinnerungStand", ["fehler":' in line)
+        consent = next(line for line in source.splitlines() if "Native notifications require explicit permission" in line)
+        adapter = (BETA / "Projection/macos-beta.js").read_text(encoding="utf-8")
+        error = next(line for line in adapter.splitlines() if "reminderError()" in line)
+        self.assertIn("macOS: reminders only while open and unlocked", status)
+        self.assertIn("explicit permission in the application menu", consent)
+        self.assertIn("macOS: a task notification has unsupported or contradictory date/time data", error)
+
     def test_incomplete_manual_catalogs_are_refused(self):
         incomplete = dict(self.snapshot)
         incomplete.pop("magnolie-handbuch/web/i18n/en.js")
