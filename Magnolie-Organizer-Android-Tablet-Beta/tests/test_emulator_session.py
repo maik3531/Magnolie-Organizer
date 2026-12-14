@@ -430,6 +430,9 @@ class LifecycleTest(unittest.TestCase):
             if stage in ('contact-merge-save', 'contact-merge-reopen'):
                 self.assertEqual(args[8:11], ['-e', 'contactMergeRunToken', token])
                 return self.contact_merge_receipt(stage, token)
+            if stage == 'print-saf-readback':
+                self.assertEqual(args[8:11], ['-e', 'printSafRunToken', token])
+                return self.print_saf_receipt(token)
             if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                 self.assertEqual(args[8:11], ['-e', session.CHECKPOINT_RECEIPT_TOKENS[stage], token])
                 return self.contact_picker_receipt(stage, token)
@@ -453,7 +456,7 @@ class LifecycleTest(unittest.TestCase):
                           'contact-merge-save','contact-merge-reopen',
                           'contact-photo-save','contact-photo-reopen','contact-photo-draft-save','contact-photo-draft-reopen',
                           'contact-photo-choice-save','contact-photo-choice-reopen',
-                          'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
+                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar','print-saf-readback',
                           'print-anniversaries','print-planner-month','lockscreen-notifications'])
 
     def test_native_suites_execute_through_owner_stage_contract(self):
@@ -470,6 +473,8 @@ class LifecycleTest(unittest.TestCase):
                 return self.calendar_repair_receipt(stage, args[args.index('calendarRepairRunToken')+1])
             if stage in ('contact-merge-save', 'contact-merge-reopen'):
                 return self.contact_merge_receipt(stage, args[args.index('contactMergeRunToken')+1])
+            if stage == 'print-saf-readback':
+                return self.print_saf_receipt(args[args.index('printSafRunToken')+1])
             if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                 name = session.CHECKPOINT_RECEIPT_TOKENS[stage]
                 return self.contact_picker_receipt(stage, args[args.index(name)+1])
@@ -1154,6 +1159,72 @@ class LifecycleTest(unittest.TestCase):
     def test_late_print_requires_source_binding_before_starting(self):
         with self.files_suite_session(self.late_print_receipt, stages=['print-late-finish']) as (owner, opts, _, _):
             with self.assertRaisesRegex(ValueError, 'bound source snapshot'):
+                session.run_session(owner, opts)
+            owner.spawn.assert_not_called()
+
+    print_saf_metadata = dict(pdfSHA256='d'*64, pdfBytes=10042, androidApi=35,
+                              webViewVersion='124.0.6367.219', appVersion='2.0.30')
+
+    def print_saf_receipt(self, token, **changes):
+        proof = dict(stage='print-saf-readback', passed=True, process=42, checksCompleted=5, sourceHash='c'*64,
+                     printSafRunToken=token, pdfReadback=self.print_saf_metadata)
+        proof.update(changes)
+        code = -1 if proof['passed'] else 0
+        return f'INSTRUMENTATION_RESULT: stream={json.dumps(proof)}\nINSTRUMENTATION_CODE: {code}\n'
+
+    def test_saf_print_exports_only_a_source_and_run_bound_pdf_receipt(self):
+        stage, token_name = 'print-saf-readback', 'printSafRunToken'
+        metadata = self.print_saf_metadata
+        private = 'synthetic PDF text or screenshot'
+        for outcome in ('passed', 'failed', 'stale', 'wrong-source', 'missing-hash', 'bad-api',
+                        'invalid-version', 'timeout'):
+            def reported(_selector, token):
+                readback = dict(metadata, text=private)
+                if outcome == 'missing-hash':
+                    del readback['pdfSHA256']
+                if outcome == 'bad-api':
+                    readback['androidApi'] = 34
+                if outcome == 'invalid-version':
+                    readback['webViewVersion'] = private
+                reported_token = ('f' if token[0] != 'f' else 'e')+token[1:] if outcome == 'stale' else token
+                raw = private+'\n'+self.print_saf_receipt(
+                    reported_token, passed=outcome != 'failed', failureLine=123,
+                    sourceHash=('e' if outcome == 'wrong-source' else 'c')*64, pdfReadback=readback, screenshot=private)
+                if outcome == 'timeout':
+                    failure = session.Deadline('print readback deadline')
+                    failure.output = raw
+                    return failure
+                return raw
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, api=35, stages=[stage], token_name=token_name,
+                    source_hash='c'*64) as (owner, opts, calls, cold), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'passed':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    error = session.Deadline if outcome == 'timeout' else RuntimeError
+                    with self.assertRaises(error):
+                        session.run_session(owner, opts)
+                token = owner.state[token_name]
+                self.assertEqual(calls, [(stage, 120, token)])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], [stage])
+                self.assertNotIn(private, stdout.getvalue())
+                root = Path(owner.state['run']) / 'evidence'
+                self.assertFalse((root / 'device-runtime.txt').exists())
+                self.assertFalse((root / 'webview-runtime.txt').exists())
+                summary = root / stage / (stage+'.json')
+                if outcome in ('passed', 'failed'):
+                    passed = outcome == 'passed'
+                    self.assertEqual(json.loads(summary.read_text()), dict(
+                        stage=stage, sourceHash='c'*64, passed=passed, process=42, checksCompleted=5,
+                        printSafRunToken=token, **({'pdfReadback':metadata} if passed else {'failureLine':123})))
+                else:
+                    self.assertFalse(summary.exists())
+
+    def test_saf_print_rejects_api34_before_starting(self):
+        with self.files_suite_session(None, api=34, stages=['print-saf-readback'],
+                                      source_hash='c'*64) as (owner, opts, _, _):
+            with self.assertRaisesRegex(ValueError, 'requires API35'):
                 session.run_session(owner, opts)
             owner.spawn.assert_not_called()
 

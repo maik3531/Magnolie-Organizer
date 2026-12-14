@@ -462,6 +462,14 @@ allowlisted monotonic callback timeline. The suite does not export raw
 screenshots, UI dumps or device logs, including on failure or interruption.
 The existing renderer-loss and PDF suites remain separate.
 
+The optional `print-saf-readback` suite uses `--api 35` and an exact verified
+debug app/test pair. It cancels the real print UI, prints again through SAF,
+reads the synthetic PDF back and checks for the appointment in its text layer.
+After normal Back, a fresh Activity and SaveACK, it compares the full stored
+and displayed appointment. The runner keeps the source- and run-bound result,
+the PDF hash and size, app version, API and WebView version. It retains no raw
+PDF, UI or device reports. This does not certify the signed production package.
+
 ### Direct contact-photo variant acceptance (#1217)
 
 The opt-in native suite `contact-photo-choice` uses the existing bounded

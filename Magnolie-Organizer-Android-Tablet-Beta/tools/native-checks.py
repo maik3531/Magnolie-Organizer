@@ -35,6 +35,7 @@ SUITES = {
     'print': ['basics', 'print'],
     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
     'print-lifecycle': ['print-lifecycle'],
+    'print-saf-readback': ['print-saf-readback'],
     'print-renderer-loss': ['print-renderer-loss'],
     'print-late-finish': ['print-late-finish'],
     'print-planner': ['print-anniversaries', 'print-planner-month'],
@@ -168,6 +169,8 @@ def main(argv=None):
         raise SystemExit('permission checks require their explicit API35 google_apis target')
     if opts.suite == 'lockscreen-notifications' and (opts.api != 35 or opts.image != 'google_apis'):
         raise SystemExit('lockscreen-notifications requires its explicit API35 google_apis target')
+    if opts.suite == 'print-saf-readback' and opts.api != 35:
+        raise SystemExit('print-saf-readback requires API35')
     os.chdir(ROOT)
     os.umask(0o077)
     cpus = session.pin_two_cpus()
@@ -180,7 +183,8 @@ def main(argv=None):
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
     private_receipts_only = opts.suite in ('contact-photo-choice', 'contact-merge', 'contact-photo',
-                                          'contact-photo-draft', 'print-late-finish', 'calendar-pair-repair')
+                                          'contact-photo-draft', 'print-late-finish', 'calendar-pair-repair',
+                                          'print-saf-readback')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
     owner = session.Owner(runtime=600, progress=30)
     code = 1
@@ -204,7 +208,8 @@ def main(argv=None):
                     output = session.adb(owned, state, ['install', '-t', str(apk)], 120)
                     if 'Success' not in output.splitlines():
                         raise RuntimeError('APK installation did not report success: ' + output)
-                owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'])
+                owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
+                             **({'testApkSha256': candidate['testApkSha256']} if opts.suite == 'print-saf-readback' else {}))
                 if private_receipts_only:
                     return
                 for name, command in {

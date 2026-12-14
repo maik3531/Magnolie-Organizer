@@ -64,6 +64,7 @@ class NativeTabletInstrumentation : Instrumentation() {
     private val photoChoiceReceiptOnly get() = options.getString("stage") in
         listOf("contact-photo-choice-save", "contact-photo-choice-reopen")
     private val latePrintReceiptOnly get() = options.getString("stage") == "print-late-finish"
+    private val printSafReceiptOnly get() = options.getString("stage") == "print-saf-readback"
     private val calendarRepairReceiptOnly get() = options.getString("stage") == "calendar-pair-repair"
     private val contactMergeReceiptOnly get() = options.getString("stage") in
         listOf("contact-merge-save", "contact-merge-reopen")
@@ -72,7 +73,7 @@ class NativeTabletInstrumentation : Instrumentation() {
     private val contactPhotoDraftReceiptOnly get() = options.getString("stage") in
         listOf("contact-photo-draft-save", "contact-photo-draft-reopen")
     private val receiptOnly get() =
-        photoChoiceReceiptOnly || latePrintReceiptOnly || calendarRepairReceiptOnly ||
+        photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || calendarRepairReceiptOnly ||
             contactMergeReceiptOnly || contactPhotoReceiptOnly || contactPhotoDraftReceiptOnly
     private var photoCheckpointSha256: String? = null
     private var calendarRepairCheckpointSha256: String? = null
@@ -80,6 +81,7 @@ class NativeTabletInstrumentation : Instrumentation() {
     private var localPhotoSha256: String? = null
     private var latePrintEvents: JSONArray? = null
     private var latePrintCancelledAtNs: Long? = null
+    private var printSafResult: JSONObject? = null
     override fun onCreate(arguments: Bundle?) {super.onCreate(arguments); options=arguments ?: Bundle(); start()}
     override fun onStart() {
         val stage=options.getString("stage") ?: "basics"
@@ -126,7 +128,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "timezone-interop" -> timezoneInterop()
                 "fault" -> fault()
                 "print" -> printPdf()
-                "print-lifecycle" -> printLifecycle()
+                "print-lifecycle", "print-saf-readback" -> printLifecycle()
                 "print-renderer-loss" -> printRendererLoss()
                 "print-late-finish" -> printRendererLoss(observeLateFinish = true)
                 "print-contacts" -> printAreaPdf("adressen", "contacts", "Tablet, Synthetic", "NativeScenario.contact()")
@@ -177,6 +179,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             } else if (contactPhotoDraftReceiptOnly) {
                 proof.put("contactPhotoDraftRunToken", options.getString("contactPhotoDraftRunToken") ?: JSONObject.NULL)
                     .put("draftPhotosSHA256", localPhotoSha256 ?: JSONObject.NULL)
+            } else if (printSafReceiptOnly) {
+                proof.put("printSafRunToken", options.getString("printSafRunToken") ?: JSONObject.NULL)
+                if (error == null) proof.put("pdfReadback", requireNotNull(printSafResult))
             } else if (error == null) {
                 proof.put("events", latePrintEvents).put("cancelledAtNs", latePrintCancelledAtNs)
             }
@@ -2758,6 +2763,10 @@ class NativeTabletInstrumentation : Instrumentation() {
     }
 
     private fun printLifecycle() {
+        if (printSafReceiptOnly) {
+            check(android.os.Build.VERSION.SDK_INT >= 35) { "PDF text inspection requires Android API 35" }
+            check(options.getString("printSafRunToken")?.matches(Regex("[0-9a-f]{32}")) == true)
+        }
         launch()
         val title = "Synthetic print lifecycle calendar"
         val displayedMonthDate = """(() => {
@@ -2767,6 +2776,16 @@ class NativeTabletInstrumentation : Instrumentation() {
         val appointment = scenario("NativeScenario.calendar($displayedMonthDate, ${JSONObject.quote(title)})")
         val id = appointment.getString("id")
         saved()
+        fun storedAppointment(): JSONObject {
+            val rows = requireNotNull(vault().read()).getJSONObject("data").getJSONArray("termine")
+            return (0 until rows.length()).map(rows::getJSONObject).single { it.getString("id") == id }
+        }
+        val original = if (printSafReceiptOnly) {
+            // Compare against a normally loaded and saved record, rather than a pre-normalization draft.
+            reloadVerified()
+            saved()
+            BookRestore.canonical(storedAppointment())
+        } else null
         val printViews = MainActivity::class.java.getDeclaredField("printViews").apply { isAccessible = true }
         val printing = MainActivity::class.java.getDeclaredField("printing").apply { isAccessible = true }
         fun waitForPrintRelease() {
@@ -2789,8 +2808,19 @@ class NativeTabletInstrumentation : Instrumentation() {
         val filename = "tablet-print-lifecycle.pdf"
         documentControl(filename, delete = true)
         openAreaPrint("kalender", title, selection)
-        savePrintedPdf(filename)
-        waitForPrintRelease()
+        val pdf = try {
+            savePrintedPdf(filename) {
+                if (printSafReceiptOnly) waitForPrintRelease()
+            }
+        } finally {
+            if (printSafReceiptOnly) documentControl(filename, delete = true)
+        }
+        if (printSafReceiptOnly) {
+            verifyPrintedAppointment(pdf, title)
+            pass("the SAF PDF text layer contains the printed appointment")
+        } else {
+            waitForPrintRelease()
+        }
         saved()
         val originalActivity = activity
         sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
@@ -2803,7 +2833,47 @@ class NativeTabletInstrumentation : Instrumentation() {
             row.optString("id") == id && row.optString("titel") == title
         } == 1) { "Print cancellation and PDF completion changed the stored calendar appointment" }
         check(value("OrganizerTest.daten().termine.some(t=>t.id===${JSONObject.quote(id)} && t.titel===${JSONObject.quote(title)})") == "true")
+        if (printSafReceiptOnly) {
+            saved()
+            check(BookRestore.canonical(storedAppointment()) == original)
+            val displayed = data().getJSONArray("termine")
+            val row = (0 until displayed.length()).map(displayed::getJSONObject).single { it.getString("id") == id }
+            check(BookRestore.canonical(row) == original)
+            pass("SaveACK and the fresh Activity retain the entire normalized appointment")
+            val webview = requireNotNull(androidx.webkit.WebViewCompat.getCurrentWebViewPackage(targetContext))
+            val app = targetContext.packageManager.getPackageInfo(targetContext.packageName, 0)
+            printSafResult = JSONObject()
+                .put("pdfSHA256", java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(pdf).joinToString("") { "%02x".format(it) })
+                .put("pdfBytes", pdf.size)
+                .put("androidApi", android.os.Build.VERSION.SDK_INT)
+                .put("webViewVersion", webview.versionName)
+                .put("appVersion", app.versionName)
+        }
         pass("the same calendar appointment is visible and stored after normal Back and reopen")
+    }
+
+    @androidx.annotation.RequiresApi(35)
+    private fun verifyPrintedAppointment(pdf: ByteArray, title: String) {
+        // PdfRenderer requires a seekable descriptor. The readback copy stays in memory.
+        val fd = android.system.Os.memfd_create("tablet-print-proof", android.system.OsConstants.MFD_CLOEXEC)
+        try {
+            android.os.ParcelFileDescriptor.AutoCloseOutputStream(android.os.ParcelFileDescriptor.dup(fd))
+                .use { it.write(pdf) }
+            android.system.Os.lseek(fd, 0, android.system.OsConstants.SEEK_SET)
+            android.os.ParcelFileDescriptor.dup(fd).use { reader ->
+                android.graphics.pdf.PdfRenderer(reader).use { document ->
+                    val whitespace = Regex("\\s+")
+                    check((0 until document.pageCount).any { index ->
+                        document.openPage(index).use { page ->
+                            page.textContents.joinToString(" ") { it.text }.replace(whitespace, " ").contains(title)
+                        }
+                    }) { "The returned PDF does not contain the appointment title" }
+                }
+            }
+        } finally {
+            android.system.Os.close(fd)
+        }
     }
 
     private fun printRendererLoss(observeLateFinish: Boolean = false) {
@@ -2972,9 +3042,11 @@ class NativeTabletInstrumentation : Instrumentation() {
         pass("the original calendar row survives renderer loss and normal reopen")
     }
 
-    private fun savePrintedPdf(filename: String) {
+    private fun savePrintedPdf(filename: String, beforeRead: () -> Unit = {}): ByteArray {
         waitFor("Android print spooler") {nodes().any {it.packageName?.toString()?.contains("printspooler")==true}}
-        dump("print-spooler"); capture("print-spooler")
+        if (!printSafReceiptOnly) {
+            dump("print-spooler"); capture("print-spooler")
+        }
         val printer=nodes().firstOrNull {it.text?.toString()?.contains("Save as PDF")==true}
         if(printer==null) {clickNode("Select a printer"); clickNode("Save as PDF")}
         var save: AccessibilityNodeInfo? = null
@@ -2998,10 +3070,12 @@ class NativeTabletInstrumentation : Instrumentation() {
         waitFor("Android print flow returned to Organizer", 25) {
             uiAutomation.rootInActiveWindow?.packageName?.toString() == targetContext.packageName
         }
+        beforeRead()
         val bytes=documentControl(filename)
         check(bytes.size >= 5 && String(bytes.copyOfRange(0,5))=="%PDF-") {"Invalid PDF output (${bytes.size} bytes)"}
-        File(out,filename).writeBytes(bytes)
+        if (!printSafReceiptOnly) File(out,filename).writeBytes(bytes)
         pass("actual PrintManager/Print UI/SAF PDF file",bytes.size)
+        return bytes
     }
 
     private fun checkPrintSpoolerError(snapshot: List<AccessibilityNodeInfo>) {
