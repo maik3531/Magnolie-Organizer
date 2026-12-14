@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Kontaktfoto-Abnahme mit gebundenen Runner-Belegen (#1263, #1221)
+
+Die optionale Suite prüft Auswahl, Sicherung und Wiederöffnung einer
+Kontaktfotovarianten in zwei getrennten Android-Prozessen. Der Runner speichert
+pro Stufe nur das an Quelle und Lauf gebundene Ergebnis mit Prüfanzahl und
+Sicherungs-Hash oder Fehlerzeile. Der verschlüsselte Wiederöffnungsbeleg bleibt
+im privaten App-Verzeichnis. Die isolierte Sperrbildschirmprüfung bleibt
+weiterhin verfügbar.
+
+90 Runner-, 29 Quellen-/Workflow-, 18 Web- und 16 JVM-Hostprüfungen bestanden;
+die Kotlin-/Java-Instrumentierung kompiliert. Der native Lauf mit dem exakten
+App-/Testpaar steht aus.
+
 ## Notes: Kontaktfreigaben pro Kopplung ausdrücklich wählen (#276)
 
 Kontaktlesen und -schreiben bleiben aus, bis für den gekoppelten Rechner

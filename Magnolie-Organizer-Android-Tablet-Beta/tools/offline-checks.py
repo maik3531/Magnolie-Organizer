@@ -59,6 +59,7 @@ def main():
                                      ([runtime, 'tests/touch-channel.test.cjs'], 30),
                                      ([runtime, 'tools/project-web.cjs'], 60),
                                       ([runtime, 'tests/web.test.cjs'], 120),
+                                      ([runtime, 'tests/contact-photo-choice.test.cjs'], 60),
                                       ([runtime, 'tests/system-import.test.cjs'], 120),
                                       ([runtime, str(ROOT.parent / 'magnolie-organizer-windows/tests/setup-holidays.js')], 120),
                                       ([runtime, 'tests/reminders.test.cjs'], 120)]:
