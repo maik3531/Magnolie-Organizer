@@ -56,7 +56,17 @@ function testEmergencyKeys(source) {
 if (typeof module !== "undefined" && require.main === module) {
   const fs = require("node:fs"), path = require("node:path");
   const roots = process.argv.slice(2);
-  if (!roots.length) roots.push(path.resolve(__dirname,"../app/web"),path.resolve(__dirname,"../../magnolie-organizer/web"));
+  if (!roots.length) {
+    if (process.env.MAGNOLIE_WEB) {
+      roots.push(process.env.MAGNOLIE_WEB);
+    } else {
+      const primary = path.resolve(__dirname, "../app/web");
+      const checkout = path.resolve(__dirname, "../../magnolie-organizer/web");
+      const archive = path.resolve(__dirname, "../shared/magnolie-organizer/web");
+      const secondary = fs.existsSync(path.join(checkout, "anwendung.js")) ? checkout : archive;
+      roots.push(primary, secondary);
+    }
+  }
   let fail = false;
   for (const root of roots) {
     const result = testEmergencyKeys(fs.readFileSync(path.join(root,"anwendung.js"),"utf8"));
