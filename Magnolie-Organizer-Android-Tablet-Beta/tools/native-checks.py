@@ -20,6 +20,7 @@ SUITES = {
     'files': ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'],
     'calendar-watermarks': ['calendar-watermarks'],
     'calendar-occurrence-reopen': ['calendar-occurrence-save', 'calendar-occurrence-reopen'],
+    'calendar-pair-repair': ['calendar-pair-repair'],
     'contact-photo-choice': ['contact-photo-choice-save', 'contact-photo-choice-reopen'],
     'domains': ['domains'],
     'timezone': ['timezone-interop'],
@@ -175,7 +176,7 @@ def main(argv=None):
     config = session.parser().parse_args(['run', '--main-slot-granted', '--runtime', '600',
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
-    private_receipts_only = opts.suite in ('contact-photo-choice', 'print-late-finish')
+    private_receipts_only = opts.suite in ('contact-photo-choice', 'print-late-finish', 'calendar-pair-repair')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
     owner = session.Owner(runtime=600, progress=30)
     code = 1

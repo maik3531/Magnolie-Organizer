@@ -433,6 +433,10 @@ Suite `ui`: basics (editors/keyboard/persistence), restart,
 layout (including all 40 touch-tab switches), time. The navigation stress assertions
 are preserved in their own existing 120-second stage budget.
 Suite `storage`: basics, SAF, fault, print. Suite `notifications`: notifications.
+Suite `calendar-pair-repair`: decline and then approve the repair in the
+Android dialog, verify the encrypted checkpoint and reopen the saved book.
+The runner retains only the source- and run-bound result and the verified
+checkpoint hash, without raw screens, UI or device reports.
 There is a full stop/resource recheck between suites. Reboot/Doze, portrait/large
 text/RTL/TalkBack remain additional native acceptance work. Optional coexistence
 testing with an installed Notes app does not make Notes a runtime prerequisite.
