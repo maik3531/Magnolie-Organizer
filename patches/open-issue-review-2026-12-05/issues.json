@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "14.12.2026: 17 GitHub-Releases und drei Tag-Refs erneut gelesen, unverändert; Mac/Tablet 1.0.1 Beta, keine stabile Version belegt; keine neue Store-/F-Droid-Kanalabnahme.",
+    "verification_note": "14.12.2026: 17 GitHub-Releases und drei maßgebliche Tag-Refs erneut direkt gelesen; unverändert; Mac/Tablet 1.0.1 Beta, keine stabile Version belegt; keine neue Store-/F-Droid-Abnahme.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,22 +31,22 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 132,
+  "open_count": 133,
   "comparison": {
-    "previous_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
-    "ahead_by": 3,
-    "changed_paths_scope": "#1213 zwei Webroots, Modell-/Dialogtest, Runner, ARBEITSSTAND",
+    "previous_main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+    "ahead_by": 0,
     "metadata_changed": [
-      1217,
+      1222,
       1213,
-      465
+      936,
+      923,
+      922
     ],
     "added": [
-      1219,
-      1218
+      1222
     ],
     "removed": [],
-    "note": "132 Fachissues, 14 PRs, 146 eindeutige REST-Objekte; fachliche Einzelprüfung offen."
+    "note": "133 Fachissues, 15 PRs, 148 eindeutige REST-Objekte; fachliche Einzelprüfung offen. #1221 Draft separat, #1220 geschlossen/integriert."
   },
   "issues": [
     {
@@ -1925,12 +1925,12 @@
       "number": 922,
       "title": "Tablet-Druck: späte Adapter-Callbacks und aktuellen Paketkandidaten abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922",
-      "updated": "2026-12-14T04:38:31Z",
-      "comments": 3,
+      "updated": "2026-12-14T07:20:17Z",
+      "comments": 4,
       "priority": "P1",
-      "status": "Nachfolge #918 – tatsächlicher Renderer-Verlust am Debug-Kandidaten laut Codex belegt; späte Adaptercallbacks und exaktes Folgepaket offen | 14.12.: Codex: 572d2cca Debug-Beobachtung print-late-finish, 77 Runner-Hostfälle und Instrumentierung kompiliert; tatsächliche späte Finish-/Write- und Paketprüfung offen. Nicht unabhängig wiederholt.",
+      "status": "Codex meldet 88 Runner-Hostfälle und Instrumentierung kompiliert; echte späte onWrite/onFinish und unveränderte SAF-PDF-Paketabnahme offen.",
       "next": "Native späte onWrite/onFinish und unveränderte signierte Folge-APK mit PDF/SaveACK/Reopen prüfen; keine Wiederholung alter Druckfixes.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/922#issuecomment-7687773453",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/922#issuecomment-7690834420",
       "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
       "ownership": "vor Arbeit vollständig neu lesen",
       "history": {
@@ -1944,12 +1944,12 @@
       "number": 923,
       "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
-      "updated": "2026-12-14T05:06:33Z",
-      "comments": 59,
+      "updated": "2026-12-14T07:13:53Z",
+      "comments": 60,
       "priority": "P3",
-      "status": "Weiterhin relevant, begrenzt fachlich neu bewertet: 165 statisch geparste Grundthemen je Pin/Plattform in gleicher Reihenfolge; main/Release unterscheiden sich in Texten/Metadaten und Versionsangaben. Private Layout-/Editorial-Kandidaten nicht öffentlich abrufbar; Codex-Umfang nicht doppeln.; Codex: DAV-Ordnerprüfung in 20 Sprachen, arabischer Pfadumbruch korrigiert, native GTK-/PDF-Belege laut Bericht; nicht selbst wiederholt. | Codex meldet native A4-Druckprobe DE 199/AR 160 Seiten und Host-Reader-Korrektur gegen Abfangen von VoiceOver-Modifikatoren; echte VoiceOver-/Paketabnahme offen. | Codex: native A4-Quellprüfung 20/20 und Paketinhaltvergleich Linux/Windows; keine neue installierte Bedienprüfung. | 14.12. Folge: Standardvorbereitung 97970707: isoliertes DEB-/Quelltar-Paar und Negativproben laut Codex; keine Installation. Nicht unabhängig wiederholt. | 14.12.: Codex: 13f7c348, Profilkartenanleitung 20 Sprachen × Linux/Windows, zehn Katalogtests, bytegleiche Projektion. Fremdbericht, nicht unabhängig wiederholt. | 14.12.: Codex meldet Windows-Quell-Release-Audit und Linux synthetische Paketprüfung auf gemeinsamer Quelle 63055417 grün; keine Release-/Archiv-/Installationsabnahme. | 14.12.: Codex: 6286e515 synthetischer Linux-Handbuchprüfsatz 172 Kapitel, 20 JS-/19 MO-Kataloge, exakte Quellarchivprüfung, GTK/WebKit EN/DE/AR; kein installiertes Paket. Nicht unabhängig wiederholt.",
+      "status": "Codex meldet GTK/WebKit-A4-Hostdruck aller 20 Sprachen einschließlich aktualisiertem iPhone-Abschnitt; keine unabhängige Wiederholung, native Paketabnahme offen.",
       "next": "Nach freigegebener Codex-Übergabe kanonische Quelle und Windows-Projektion auf identische Kapitel/Verweise und Übersetzungsumfang prüfen, tatsächliche 20-Sprachen-Buch-/PDF- und Paketabnahme einschließlich Versions-/Dateinamenbindung. #892/#901 getrennt; keine pauschale Versionsersetzung oder Eingriffe in geschützte Inhalte.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7687865921",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7690704492",
       "review_level": "Statische JSON-Extraktion der 165 Grundobjekte (nicht 170 Laufzeitthemen), vier Quellfassungen: gleiche Titelreihenfolge, Linux/Windows main 156/165 identisch, Tag 162/165; Release/main Linux 157/165, Windows 155/165. Beide main version.json 2.0.30, Tag 2.0.31; veröffentlichte 2.0.34-Artefakte nicht entpackt; Windows PortHandbook.js projiziert Versionswerte. Drei private Codex-Pins HTTP 422. Keine native/JS-Laufzeit-/PDF-Prüfung, kein Patch.",
       "ownership": "Codex Text/Layout laut Fachthread; abgegrenzte lesende Neubewertung beendet, keine Implementierungsreservierung.",
       "latest_read": {
@@ -2080,12 +2080,12 @@
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-11T13:33:47Z",
-      "comments": 271,
+      "updated": "2026-12-14T07:52:08Z",
+      "comments": 272,
       "priority": "P1",
-      "status": "Teilweise behoben laut Codex; optimierter gekoppelter Groß-Resume erfolgreich, echte >2/>4 GiB und Geräte-/Paketpfade offen",
-      "next": "Nicht erneut unveränderte Loopbacks ausführen. Geeigneter autorisierter nativer Runner und reale WLAN-/Fern-Gegenstellen, exaktes Paketpaar und vollständige >2/>4-GiB-Nutzlast erforderlich; Codex-Koordination prüfen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7591863275 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7593181608 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7595061695 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7596963447 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7598317911 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7599447609 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7601333080 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7602913818 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7604396737 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7606003874 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7606738767 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7607193830 | https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7622126872",
+      "status": "Codex meldet zusätzlichen Host-/Datenträgernachweis >4 GiB mit gezielter Wiederaufnahme zweier Blöcke; nicht unabhängig wiederholt. Native WLAN-/Internet-/MediaStore/SAVED/END-Paketprüfung offen.",
+      "next": "Private Quelle und reale WLAN-/Internetübertragung bei freier Zuständigkeit nachweisen; keine erneute Hostwiederholung ohne konkrete Änderung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7691513109",
       "review_level": "Privater Codex-Bericht 1352,563 s: 800 DURABLE, TCP getrennt, frisches ACCEPT nur letztes Byte von 52.428.801 B, SHA256 unverändert, ein Publish, SAVED/Readback/Backup/Format-4-END und deduplizierte Wiederholung. 1800-s Runnerkappe reicht bei gemessenem Tempo nicht für echte >2/>4 GiB. Nicht selbst ausgeführt. | Codex: private Release-Testuhr korrekt now benannt, zwei Testaufrufe, 2/2 erneut grün; 176 unveränderte Ergebnisse, keine eigene Ausführung oder Mehr-GiB-Abnahme.",
       "ownership": "Codex verlagert Quellarbeit auf #937; #936 offen für separate Abnahmen; vor neuer Arbeit frisch koordinieren.",
       "review_report": "7605040032: Gekoppelter langsamer Groß-Readback grün: `f095454c1…` privat gesichert/rückgelesen, 52.428.801 B, 801 DURABLE, genau ein Notes-Publish, zwei tatsächlich je 35 s verzögerte Provider-Opens; Readback nach 106,792 s ab erster Verzögerung. SHA-256 `c3c524bd66f954ce51b63fbe9a8bb01e5717eb6614e0f6060195a0b37c4ed7c0`, SAVED, Linux-Backup/Format-4-END und deduplizierte Wiederholung. In Bearbeitung durch Codex: Linux-Timer für den gesonderten Provider-Publish/Readback-Fortschritt auf genau diesem Großvideo-ACCEPT; keine Heartbeats oder Duplikate als Fortschritt, kein Eingriff in kürzere Altpfade. Hardware, größere Payloads und reale Routen offen. | 7605699453: Der neue beidseitige Fortschrittspfad ist gekoppelt grün (`b1a5c9aa0…` privat gesichert/rückgelesen): frische ACKs des Child auf dem Großvideo-Reader, echte Verify/Publish/Readback-Frames im aktuellen ACCEPT, zwei je 35 s verzögerte Provider-Opens, 107,470 s bis Readback bei aktivem Linux-Stillstandswächter. 52.428.801 B mit unverändertem SHA-256 `c3c524bd66f954ce51b63fbe9a8bb01e5717eb6614e0f6060195a0b37c4ed7c0`, 801 DURABLE, einmal veröffentlicht, SAVED/Backup/Archiv/END und Wiederholung ohne neue Kopie. In Bearbeitung durch Codex: die separaten Linux-Mixed-Gesamtzeitgrenzen für echte lokal bestätigte DATA-Fortschritte, die alten kurzen Zulassungsfenster bleiben eigenständig. Kein Nachweis für reale Routen, Geräte oder Pakete. | 7605794476: Linux-Mixed nutzt auf `d8a3d05a5…` privat gesichert/rückgelesen denselben lokalen Buch-Zeitwächter in Zulassung und Worker. Geschütztes DURABLE, neue exakt gebundene Abschlussbeobachtungen und tatsächlich geprüfte Cache-Bytes verlängern ihn; Replay verlängert ihn nicht. Sieben Hostfälle einschließlich simulierter ehemaliger Zwei-Stunden-Grenze, V1/V2, Queue und Legacy-Originalen grün. Zwei Queue-Testdoubles mussten zunächst die bereits bestehende `pending_segment_video_origin`-Abfrage abbilden. In Bearbeitung durch Codex: dieselbe Trennung für Linux-Großvideo-Quellvorbereitung und ihren separaten Sicherungsbuch-Cutoff. Keine neue Geräte- oder Paketabnahme. | 7605872665: Linux-Großvideo-Quellvorbereitung auf `0725e4aa9…` privat gesichert/rückgelesen: 5 Hostfälle, echte geprüfte Cipher-Blöcke tragen die Vorbereitung über die alte Buchgrenze, 60 s Stillstand halten, exakter Resume und Legacy-Fälle grün. In Bearbeitung durch Codex: eigenes lokales Fortschritts-/Stillstandsfenster für Raw-Backup, unabhängige Verifikation und END unter demselben Buch, ohne Änderungen an der verhandelten Übertragung. | 7605942384: Linux Raw-Backup und Format-4-END auf `6470aec54…` privat gesichert/rückgelesen: acht Hostfälle, echte geprüfte Raw-/Cipher-Reads tragen den Abschluss über die frühere Buchgrenze; 60 s ohne neue Bytes halten vor dem Archiv, geschützter Readback bleibt erhalten. Rename-Recovery und Altformate bleiben geprüft. In Bearbeitung durch Codex: dieselbe Trennung für die Notes-Mixed-Zulassung eines bereits tatsächlich angenommenen Großoriginals, aktuelle Buch-, Reader- und Größenprofilrechte bleiben erforderlich. | 7606003874: Notes-Mixed-Zulassung auf `0cbc39735…` privat gesichert/rückgelesen: zwei echte bestätigte 64-KiB-Blöcke im geschützten Stage eines 4-GiB+1-Manifests, der zweite hinter der simulierten alten 7.200-s-Grenze; ohne aktuelles Größenprofil bleibt die Zulassung gesperrt. Kein vollständiger 4-GiB-Transfer. In Bearbeitung durch Codex: gemeinsamer Lauf der geänderten Linux- und Notes-Quellen mit echtem DATA/Readback/Backup/END über einen gezielt kurz gesetzten anfänglichen Linux-Buchendpunkt, ohne Systemuhränderung.",
@@ -2604,22 +2604,22 @@
       "title": "Kontakt-Dublettenabgleich: Trennzeichen in Namensfeldern können verschiedene Karten zusammenführen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1213",
       "priority": "P1",
-      "status": "Desktop-Korrektur und Modelltest nachweislich in öffentlichem main 437fd8f0; Release 2.0.34 weiterhin betroffen. Integrierter Modelltest unabhängig V8: Release und alter main je 7/14 pro Root, neuer main je 14/14. Windows-CI läuft, Guard grün; Port-/native Abnahme offen.",
-      "next": "Originaljob 49229037527 auswerten, keine Doppelkorrektur. Native GUI-/Paket-/Portabnahme getrennt; #1216 separater Tablet-Sicherungsgrund.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1213#issuecomment-7690326568",
+      "status": "Desktop-Korrektur in main integriert; reguläre Windows-Archiv-Modell- und Dialogtests bestanden; Gesamtgate #161 rot, native Paket-/Portabnahme offen.",
+      "next": "#161 reserviert; nach Katalogkorrektur Paketgate. Keine neue Desktop-Implementierung, Port-/Paketnachweise separat; #1216 separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1213#issuecomment-7691570015",
       "history": {
         "category": "patch_delivered",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/4fb74a1d8053a63bf736a0b2000324f769fbce86.patch",
         "remaining": "Regulärer DOM-/Port-/Paketnachweis.",
         "2026-12-14_followup": "Codex-Portnachtrag: negativer Namensgrenzfall, echter Kontrollfall Tablet verweist auf separates Merge-Checkpoint-Issue #1216; nicht unabhängig wiederholt."
       },
-      "review_level": "Neue unabhängige Hostmatrix, kein vollständiger Abschluss",
+      "review_level": "Originaljobs unabhängig gelesen: GUI-Preflight grün, 603/603 CoreTests, 156/158 JS-Programme; beide #1213-Tests Exit 0. Kein eigener Lauf.",
       "ownership": "Eigene Teilprüfung beendet; Codex-Übernahme belegt; keine neue Implementierung.",
       "review_date": "2026-12-14",
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "updated": "2026-12-14T06:55:14Z",
-      "comments": 8
+      "updated": "2026-12-14T07:54:50Z",
+      "comments": 9
     },
     {
       "number": 1214,
@@ -2729,6 +2729,26 @@
       "updated": "2026-12-14T06:46:02Z",
       "comments": 2,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1219#issuecomment-7690136855"
+    },
+    {
+      "number": 1222,
+      "title": "Windows CoreTests: abgelaufene manuelle Medienanfrage kann zufällig die Schema-Grenze überschreiten",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1222",
+      "updated": "2026-12-14T07:44:28Z",
+      "comments": 3,
+      "priority": "P1",
+      "status": "Weiterhin relevant: zeitabhängige Testfixture (nicht Produktprotokoll), identischer unbereinigter Testblob auf PR und main. Codex-Testpatch privat; Main-Übernahme und Windows-DPAPI-Test offen.",
+      "next": "Codex reservierten Testpatch einmal übernehmen und echten ManualGuardsAsync auf Windows prüfen, danach reguläres Archivgate; keine Produktfrist ändern.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1222#issuecomment-7691349366",
+      "history": {
+        "category": "test_gate",
+        "patch": "Codex meldet Ein-Uhrablesung in privaten Ständen 9e580000… / 258b9172…; 9e580000… per Contents HTTP 404, kein eigener Patch.",
+        "remaining": "Tatsächlicher Windows-CoreTest und Integration; #161 getrennt."
+      },
+      "review_level": "Originaljob 602/603, invalid_schema Z. 227; öffentlich identischer Blob 75f24bf0 in PR und main, zwei Uhrablesungen Z. 226. Kein eigener C#-Lauf.",
+      "ownership": "Codex-Teilumfang laut jüngsten drei Kommentaren; kein konkurrierender Patch.",
+      "review_date": "2026-12-14",
+      "review_main": "437fd8f0a619d1e2025267d279219c09a03551a6"
     }
   ],
   "closed_followups": [
@@ -4514,7 +4534,8 @@
     1156,
     1189,
     1191,
-    1212
+    1212,
+    1221
   ],
   "open_pr_metadata": [
     {
@@ -4614,6 +4635,13 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1212",
       "updated": "2026-12-14T04:51:44Z",
       "comments": 3
+    },
+    {
+      "number": 1221,
+      "title": "Tablet #1217: native Kontaktfoto-Auswahl und Wiederöffnung prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1221",
+      "updated": "2026-12-14T07:18:07Z",
+      "comments": 1
     }
   ]
 }

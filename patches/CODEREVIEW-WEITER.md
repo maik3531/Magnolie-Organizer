@@ -1,4 +1,11 @@
 
+## 14.12.2026 – #1213 reguläre Archivtests bestätigt, #1222 getrennt
+
+- Main `437fd8f0a619d1e2025267d279219c09a03551a6` unverändert; 17 Releases/drei Tags frisch gelesen, Linux/Windows/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ v2.0.31 3d3a9682 / notes-v1.0.22 0a3a981a; Mac/Tablet 1.0.1 Beta. Keine neue Store-/F-Droid-Abnahme.
+- [Originaljob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49229037527/job/151448340565) 603/603 CoreTests, beide #1213-Archivtests Exit 0, 156/158 Webprogramme, nur bekannte #161-Katalogfehler. [Fachnachtrag](https://github.com/maik3531/Magnolie-Organizer/issues/1213#issuecomment-7691570015) rückgelesen. Separater PR-Job 602/603 wegen #1222-Zeitfixture; identischer öffentlicher Testblob, privater Fix nicht abrufbar, keine Konkurrenz. Kein eigener neuer Lauf, kein Produktpatch. #936 zusätzlicher >4-GiB-Staging-Hostbeleg laut Codex, kein eigener Test; #922/#923 und PR #1221 abgeglichen. [Bericht](open-issue-review-2026-12-05/1213-archive-result-20261214.md).
+- [Inventar](open-issue-review-2026-12-05/issues.json): 133 Fachissues, 15 PRs, 148 REST-Objekte; neu #1222, Metadaten 1222, 1213, 936, 923, 922. Abschluss offen. Nächster Schritt unabhängiger freier P1-Umfang nach frischer Koordination; #161/#1222 nicht doppeln. Kein Produkt-main-Merge, Release, eigene Issue-Schließung oder neue Automation.
+
+
 ## 14.12.2026 – #1213 öffentliche Desktop-Übernahme unabhängig bestätigt
 
 - Main `437fd8f0a619d1e2025267d279219c09a03551a6` (+3 gegen `551e5f64c35245d341fbef74cc0d1a7e71abe2c5`), sechs Pfade ausschließlich #1213/Arbeitsstand. 17 Releases und drei maßgebliche Tag-Refs frisch gelesen: Linux/Windows/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Mac/Tablet 1.0.1 Beta (keine stabile Ausgabe belegt); Notes 1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c. Keine neue F-Droid-/Store-Abnahme.
