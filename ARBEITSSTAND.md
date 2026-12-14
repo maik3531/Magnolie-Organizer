@@ -1,5 +1,28 @@
 # Aktueller Arbeitsstand
 
+## KDE-Kopplung: Digitizer-Wiederverbindung unter Linux (#168)
+
+Der vorhandene Teilpatch aus `a53178b1febe3a0b366d7916bacfeeb2fa7f8e70`
+ist unverändert in Produktquelle und Regressionstest übernommen. Das
+Linux-Direct-Backend akzeptiert nach authentifizierter Verbindung auch ein
+bestätigt gekoppeltes Gerät, das ausschließlich beide ausgehenden
+Digitizer-Fähigkeiten anbietet. Einzelfähigkeiten, falsche Paketrichtung und
+unbestätigte Paarungen erhalten dadurch keine zusätzliche Freigabe.
+Der neue Test läuft in den vorhandenen DEB-, RPM- und Release-Testlisten mit
+und wird von der bestehenden Quellpaketauswahl aufgenommen.
+
+Auf Standardbasis `e0835363c9c6325875036b63164db57b3147d5f6` scheiterten vor
+der Produktkorrektur genau die beiden Digitizer-Wiederverbindungsfälle
+(20/22 bestanden). Danach bestanden am vollständigen Produktmodul alle
+135 gezielten Hosttests: 22 Wiederverbindungs-, 97 KDE-Connect- und
+16 Digitizer-Fälle. Python-Syntax, Release-Shellsyntax, Diffprüfung und
+Rücknahmeprüfung des Originalpatches sind bestanden.
+
+Die tatsächliche Erstkopplung mit Linux-System-KDE/Direct gegenüber Windows,
+der Android-Pluginzustand und die installierte Geräteabnahme bleiben unter
+#168 offen. Nächster Schritt ist deren native Prüfung; dieser Quellstand
+enthält keine neue Paketfreigabe.
+
 ## macOS: Buchbereich ohne veraltete Beta-Funktionsliste (#1253)
 
 Der Bereich behält Paketname, Version, Status und Importknopf. Abgewiesene
