@@ -1,0 +1,863 @@
+{
+  "basis": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "kind": "V8 exact product function extracts with fixed DE region; no native save or UI",
+  "reports": [
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "before": [
+        {
+          "name": "valid-phone-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "valid-phone-boundary-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "fallback-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "linked-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "linked-boundary-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "manual-link-namespace",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "manual-link-namespace-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "exact-duplicate",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "canonical-name-status-phone",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-same-id-role",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-distinct-roles",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-distinct-ids",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-extra-fields",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-phone",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "name": "legacy-first-mirror",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "quotes-and-escaped-values",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        }
+      ],
+      "after": [
+        {
+          "name": "valid-phone-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "valid-phone-boundary-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "fallback-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-boundary-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "manual-link-namespace",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "manual-link-namespace-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "exact-duplicate",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "canonical-name-status-phone",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-same-id-role",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-distinct-roles",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-distinct-ids",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-extra-fields",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-phone",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "name": "legacy-first-mirror",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "quotes-and-escaped-values",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        }
+      ],
+      "reverse": true
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "before": [
+        {
+          "name": "valid-phone-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "valid-phone-boundary-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "fallback-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "linked-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "linked-boundary-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "manual-link-namespace",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "manual-link-namespace-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "exact-duplicate",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "canonical-name-status-phone",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-same-id-role",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-distinct-roles",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-distinct-ids",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-extra-fields",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-phone",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "name": "legacy-first-mirror",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "quotes-and-escaped-values",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        }
+      ],
+      "after": [
+        {
+          "name": "valid-phone-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "valid-phone-boundary-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "fallback-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-boundary-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "manual-link-namespace",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "manual-link-namespace-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "exact-duplicate",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "canonical-name-status-phone",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-same-id-role",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-distinct-roles",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-distinct-ids",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-extra-fields",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-phone",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "name": "legacy-first-mirror",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "quotes-and-escaped-values",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        }
+      ],
+      "reverse": true
+    },
+    {
+      "ref": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "02405db081f5221aa63aa41a4ce550f9e66de08d",
+      "before": [
+        {
+          "name": "valid-phone-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "valid-phone-boundary-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "fallback-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "linked-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "linked-boundary-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "manual-link-namespace",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "manual-link-namespace-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "exact-duplicate",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "canonical-name-status-phone",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-same-id-role",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-distinct-roles",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-distinct-ids",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-extra-fields",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-phone",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "name": "legacy-first-mirror",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "quotes-and-escaped-values",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        }
+      ],
+      "after": [
+        {
+          "name": "valid-phone-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "valid-phone-boundary-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "fallback-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-boundary-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "manual-link-namespace",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "manual-link-namespace-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "exact-duplicate",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "canonical-name-status-phone",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-same-id-role",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-distinct-roles",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-distinct-ids",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-extra-fields",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-phone",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "name": "legacy-first-mirror",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "quotes-and-escaped-values",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        }
+      ],
+      "reverse": true
+    },
+    {
+      "ref": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "b7d016c7a121abe6c6f31d57ed02ae28700d9d41",
+      "before": [
+        {
+          "name": "valid-phone-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "valid-phone-boundary-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "fallback-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "linked-boundary",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "linked-boundary-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "manual-link-namespace",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "manual-link-namespace-reverse",
+          "ok": false,
+          "expected": 2,
+          "actual": 1
+        },
+        {
+          "name": "exact-duplicate",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "canonical-name-status-phone",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-same-id-role",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-distinct-roles",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-distinct-ids",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-extra-fields",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-phone",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "name": "legacy-first-mirror",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "quotes-and-escaped-values",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        }
+      ],
+      "after": [
+        {
+          "name": "valid-phone-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "valid-phone-boundary-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "fallback-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-boundary",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-boundary-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "manual-link-namespace",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "manual-link-namespace-reverse",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "exact-duplicate",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "canonical-name-status-phone",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-same-id-role",
+          "ok": true,
+          "expected": 1,
+          "actual": 1
+        },
+        {
+          "name": "linked-distinct-roles",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "linked-distinct-ids",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-extra-fields",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "distinct-phone",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "name": "legacy-first-mirror",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        },
+        {
+          "name": "quotes-and-escaped-values",
+          "ok": true,
+          "expected": 2,
+          "actual": 2
+        }
+      ],
+      "reverse": true
+    }
+  ]
+}

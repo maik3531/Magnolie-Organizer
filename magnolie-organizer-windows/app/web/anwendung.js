@@ -5176,9 +5176,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       if (Array.isArray(roh.sozialeMedien)) eintrag.sozialeMedien = sozialeMedienListe(roh);
       if (sauberesFoto(roh.foto)) eintrag.foto = sauberesFoto(roh.foto);
       if (!eintrag.name && !eintrag.telefon && !eintrag.status && !eintrag.kontaktId && !eintrag.firma && !eintrag.anschriften?.length) continue;
-      const schluessel = eintrag.kontaktId ? "link:" + eintrag.kontaktId + "|" + kanonischerText(eintrag.status) : [kanonischerText(eintrag.name),
-        telefonSchluessel(eintrag.telefon) || eintrag.telefon,
-        kanonischerText(eintrag.status), kanonischerEntwurf(Object.fromEntries(Object.entries(eintrag).filter(([f]) => !["name", "telefon", "status"].includes(f))))].join("|");
+      const schluessel = JSON.stringify(eintrag.kontaktId
+        ? ["link", eintrag.kontaktId, kanonischerText(eintrag.status)]
+        : ["manual", kanonischerText(eintrag.name),
+          telefonSchluessel(eintrag.telefon) || eintrag.telefon,
+          kanonischerText(eintrag.status), kanonischerEntwurf(Object.fromEntries(Object.entries(eintrag).filter(([f]) => !["name", "telefon", "status"].includes(f))))]);
       if (gesehen.has(schluessel)) continue;
       gesehen.add(schluessel);
       aus.push(eintrag);
