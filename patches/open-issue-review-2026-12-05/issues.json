@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "main": "030b434aede9dcdf71633449c1d968884e95fed6",
+  "main": "3f39555a6c8fa82b4fed657ce8ad779be58ed1f4",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "14.12.2026: 17 GitHub-Releases und drei maßgebliche Tag-Refs erneut direkt gelesen, unverändert; Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Kanalnachweis.",
+    "verification_note": "14.12.2026: 17 Releases und 3 maßgebliche Tag-Refs erneut gelesen, unverändert; Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Kanalnachweis.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -33,42 +33,18 @@
   },
   "open_count": 138,
   "comparison": {
-    "previous_main": "437fd8f0a619d1e2025267d279219c09a03551a6",
-    "ahead_by": 13,
+    "previous_main": "030b434aede9dcdf71633449c1d968884e95fed6",
+    "ahead_by": 16,
     "metadata_changed": [
-      168,
-      192,
-      275,
-      276,
-      680,
-      810,
-      937,
-      1127,
-      1238
+      194,
+      938,
+      1214
     ],
     "added": [],
-    "removed": [
-      1223,
-      1224,
-      1225,
-      1228,
-      1231,
-      1232,
-      1233,
-      1234,
-      1235,
-      1236,
-      1237
-    ],
+    "removed": [],
     "pr_added": [],
-    "note": "138 Fachissues und 15 PRs; 11 fremde Schließungen separat bestätigt. #1248 während des Laufs geöffnet und gemergt; Delta nur Mac-Handbuchprojektion/Test/Arbeitsstand. Modelltests unverändert an 9112d7e0 gebunden; Produkt-/Testpfade unberührt. Metadatenabgleich ist keine vollständige Einzelprüfung.",
-    "tested_main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
-    "pr_observed_merged": [
-      {
-        "number": 1248,
-        "merge_commit": "030b434aede9dcdf71633449c1d968884e95fed6"
-      }
-    ]
+    "note": "REST-Metadaten, keine vollständige Einzelprüfung. #168 Produkt-/Testblob in main bestätigt; #194 Gesamtpatch aktualisiert; #965 aktuelle Kontextprüfung. Während Lauf #1258/#1259 extern hinzugekommen und fremd integriert; Delta ausschließlich Tablet-Test/Workflow/Arbeitsstand. Kein eigener Merge, keine Neuanlage.",
+    "tested_main": "9f769f37b088eac3e182af14bc32fc90ac8b3ba5"
   },
   "issues": [
     {
@@ -346,8 +322,8 @@
       "updated": "2026-12-14T10:58:14Z",
       "comments": 5,
       "priority": "P2",
-      "status": "Vorhandener Digitizer-Reconnect-Teilpatch weiterhin erforderlich und auf aktuellem Linux-main sowie Release exakt anwendbar; bisheriger nativer Erstkopplungsbefund offen.",
-      "next": "Codex kann den bestehenden engen Patch einmalig übernehmen; tatsächliche Linux-System-KDE-/Direct- und Windows-Erst-/Wiederkopplung mit isoliertem Gerät getrennt prüfen. Kein Eingriff in fremde Paarungen.",
+      "status": "Digitizer-Reconnect-Teilpatch in main fc96ea53 nachweislich übernommen; native Erst-/Wiederkopplung offen.",
+      "next": "Linux-System-KDE/Direct und Windows nativ mit isoliertem Gerät; keine erneute Patchanwendung.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/168#issuecomment-7479239843",
       "history": {
         "category": "native_acceptance_only",
@@ -360,10 +336,11 @@
       "created": "2026-10-13T07:38:08Z",
       "latest_age_review": {
         "date": "2026-12-14",
-        "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
-        "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-        "note": "Aktualisierter main-Blob dd381e07d4db6edada0aa992c2095322b502ddff; unveränderte Methode _peer_useful; ein eindeutiger Produkt-Hunk je Basis und zwei exakte Rückrekonstruktionen. Testpfad fehlt in main. Kein neuer Laufzeittest; voriger Patch nicht duplizieren.",
-        "report": "https://github.com/maik3531/Magnolie-Organizer/blob/work/open-issues-audit-20261127/patches/open-issue-review-2026-12-05/oldest-168-953-20261214.md"
+        "main": "9f769f37b088eac3e182af14bc32fc90ac8b3ba5",
+        "report": "patches/open-issue-review-2026-12-05/oldest-194-965-20261214.md",
+        "product_blob": "4a441809e516fcb5ad934b28a81408220409c60a",
+        "test_blob": "12982927b90384bff9300171b1d297c55fc29f0f",
+        "note": "beide Blobs identisch mit Übernahmecommit; 135 Hosttests laut Arbeitsstand, nicht selbst wiederholt"
       }
     },
     {
@@ -413,11 +390,11 @@
       "number": 194,
       "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
-      "updated": "2026-12-13T10:53:49Z",
-      "comments": 18,
+      "updated": "2026-12-14T12:55:23Z",
+      "comments": 19,
       "priority": "P2",
-      "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch regulär geprüft; übrige MCP-Produktwerkzeuge offen.",
-      "next": "Nächste unabhängige P1-Patchlücke wählen, übrige #194-Produktwerkzeuge einzeln abgleichen; keine Wiederholung bei identischer Basis.",
+      "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch noch nicht übernommen; aktualisierter Kontext auf main, 13/13 Hunks und 30/48→48/48 Kontaktgruppen-Proben.",
+      "next": "Aktualisierten Gesamtpatch einmal anwenden, reguläre DOM-/Archivabnahme auf endgültiger Basis nach #161; übrige MCP-Produktwerkzeuge einzeln abgleichen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621",
       "history": {
         "category": "patch_ready",
@@ -477,7 +454,14 @@
         "job": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49095256193/job/151020678896",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621"
       },
-      "created": "2026-10-20T15:43:51Z"
+      "created": "2026-10-20T15:43:51Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "3f39555a6c8fa82b4fed657ce8ad779be58ed1f4",
+        "report": "patches/open-issue-review-2026-12-05/oldest-194-965-20261214.md",
+        "patch": "patches/open-issue-review-2026-12-05/194-diagnostics-combined-current-20261214.patch",
+        "note": "Keine neue Produktlogik; 3/3 Rückrekonstruktionen und Syntax. V8 tatsächliche Methoden und RPC auf unveränderten Blobs von 9f769f37b088eac3e182af14bc32fc90ac8b3ba5; keine native Prüfung."
+      }
     },
     {
       "number": 242,
@@ -2329,8 +2313,8 @@
       "number": 938,
       "title": "Magnolienbaum: Internetweg im WLAN für bereits gekoppelte eigene Geräte freigeben",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/938",
-      "updated": "2026-12-11T03:33:04Z",
-      "comments": 13,
+      "updated": "2026-12-14T12:46:15Z",
+      "comments": 15,
       "priority": "P1",
       "status": "Aktiv durch Codex; falscher Organizer-Fallback und WLAN-Socketbindung laut Fachberichten korrigiert, eigener autoritativer Fernendpoint und Paarfreigabe offen.",
       "next": "Keine konkurrierende Arbeit. Autoritative eigene Gegenstelle am persistenten Telefontransport, Widerruf/Paarbindung, Mobilfunkwahl und tatsächliche WLAN↔Fern-Nachweise prüfen.",
@@ -2394,8 +2378,8 @@
       "updated": "2026-12-12T21:21:18Z",
       "comments": 11,
       "priority": "P1",
-      "status": "Codex-Bericht auf a62befa9: 230 Tablet-Webchecks, 11 Mac-Historygruppen/10 Werkzeuge, Mock-Canvas, zusätzlich 332 Kalender-/Advent-Prüfungen. Kein neuer nativer Pixel-/Buchschreiber-/Paketnachweis. Neue private synthetische Mac-WKWebView-Sichtprobe wird vorbereitet; keine neue native Paketabnahme.",
-      "next": "Konfliktstand erst bei nächster sinnvoller Übernahme erneut prüfen, keine stündliche Rebase-Schleife; native Schreiber-/Pixel-/Paketabnahme und #458 getrennt. #1044 separat.",
+      "status": "PR #965 weiterhin erforderlich; 6/6 Code-/Testhunks auf geprüftem main eindeutig, 2/22→22/22 kanonische Modellgruppen; private Integration nicht doppeln.",
+      "next": "Codex vorbereiteten Stand abgleichen; aktuelle Mac-Host-/Runneränderungen erhalten; #161 und native Abnahmen getrennt.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7659451384",
       "history": {
         "category": "patch_delivered",
@@ -2409,7 +2393,14 @@
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "artifact_blob": "00d11bb3c2b858bfc8dc6c76544130ad1641029f",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7660154981",
-      "created": "2026-12-07T16:25:54Z"
+      "created": "2026-12-07T16:25:54Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "9f769f37b088eac3e182af14bc32fc90ac8b3ba5",
+        "report": "patches/open-issue-review-2026-12-05/oldest-194-965-20261214.md",
+        "head": "013b9a74c94be34b369211d695e0813dd9971d91",
+        "note": "V8 Mock-Canvas, keine Pixel-/SaveACK-/Paketabnahme."
+      }
     },
     {
       "number": 958,
@@ -2882,8 +2873,8 @@
       },
       "review_level": "reproduziert und auf vier gepinnten Produktquellen hostgeprüft, kein Gesamtabschluss",
       "ownership": "Eigene Testteilreservierung beendet, vor Codex-Übernahme neu koordinieren.",
-      "updated": "2026-12-14T05:09:12Z",
-      "comments": 6,
+      "updated": "2026-12-14T12:57:00Z",
+      "comments": 7,
       "created": "2026-12-14T02:54:54Z"
     },
     {
@@ -5112,7 +5103,15 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/965",
       "created": "2026-12-09T20:25:20Z",
       "updated": "2026-12-14T00:01:06Z",
-      "comments": 4
+      "comments": 4,
+      "latest_review": {
+        "main": "9f769f37b088eac3e182af14bc32fc90ac8b3ba5",
+        "head": "013b9a74c94be34b369211d695e0813dd9971d91",
+        "hunks": "6/6",
+        "reverse": "6/6",
+        "report": "patches/open-issue-review-2026-12-05/oldest-194-965-20261214.md",
+        "ownership": "Codex private Integration 50b4b873; öffentlicher Entwurf unverändert"
+      }
     },
     {
       "number": 966,
@@ -5198,6 +5197,6 @@
   "review_order": {
     "key": "created",
     "direction": "asc",
-    "rule": "Älteste freie Issues und PRs zuerst, ursprüngliches Erstellungsdatum. #192 und #275/PR #963 Teilprüfung geliefert, vorhandene private Integrationen nicht doppeln. Nächster ältester freier Teil: #194 vorhandenen Diagnose-/Buch-DOM-Kandidaten auf Aktualität/Übernahme abgleichen und anschließend einen tatsächlichen offenen Restpfad wählen; PR #965 (Zeichenblatt) nach Zuständigkeitsabgleich. #146 Quellenidentitätsvertrag ohne Namensheuristik, #153/#156/#161 Reservierungen und #168 bestehende Lieferung erhalten. Keine neuen Issues oder PRs."
+    "rule": "Älteste freie Issues/PRs zuerst nach Erstellungsdatum. #194 Diagnosepatch aktualisiert; restliche Werkzeuge einzeln prüfen. #168 Teilpatch inzwischen in main, native Erstkopplung offen. #965 bestehende private Integration nicht doppeln. Nächster ältester freier Produktumfang nach #194-Rest-/ #242-Abnahmeabgleich: #243 OR6, PR #966 nach Koordination. Keine Neuanlage."
   }
 }

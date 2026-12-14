@@ -1,4 +1,11 @@
 
+## 14.12.2026 – #194 Gesamtpatch auf neuer Basis / PR #965 / #168 übernommen
+
+- Main `3f39555a6c8fa82b4fed657ce8ad779be58ed1f4` (+16); Prüfbasis `9f769f37b088eac3e182af14bc32fc90ac8b3ba5`, nachfolgend ausschließlich Tablet-Test/Workflow/Arbeitsstand (#1258/#1259). 17 Releases/drei Tags unverändert, Desktop 2.0.34 @ a70e3f2e, Notes 1.0.22 @ v2.0.31 3d3a9682 / notes-v1.0.22 0a3a981a, Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Kanalnachweis.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-194-965-20261214.md): [#194 Gesamtpatch](open-issue-review-2026-12-05/194-diagnostics-combined-current-20261214.patch) auf aktuellem main 13/13 Hunks, 3/3 Rückrekonstruktionen und Syntax, V8-Kontaktgruppentest je 15/24→24/24, gesamt 30/48→48/48; alte Teilpatches nicht zusätzlich. Reguläre DOM-/Archivabnahme der neuen Basis offen, #161 getrennt. #965 sechs Code-/Testhunks eindeutig/reversibel, Modellgruppen 2/22→22/22; private Codex-Integration nicht doppeln. #168 Produkt-/Testblob der fremden Übernahme fc96ea53 exakt bestätigt, native Erstkopplung offen. #912 geschlossen, #917 Nachfolge; alte Import-Schlüssel weiterhin in Release/main, bestehende Korrektur nicht doppeln.
+- [Inventar](open-issue-review-2026-12-05/issues.json): 138 Fachissues und 15 PRs. Nächster ältester freier Umfang #194 übrige Werkzeuge, #242 Abnahmegrenzen, danach #243 und PR #966. Keine neuen Issues/PRs, kein eigener Merge/Release. Abschluss offen.
+
+
 ## 14.12.2026 – Schlussabgleich desselben Laufs
 
 
