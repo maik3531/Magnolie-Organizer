@@ -1,0 +1,31 @@
+diff --git a/magnolie-organizer-windows/tests/mcp-dav-account.js b/magnolie-organizer-windows/tests/mcp-dav-account.js
+--- a/magnolie-organizer-windows/tests/mcp-dav-account.js
++++ b/magnolie-organizer-windows/tests/mcp-dav-account.js
+@@ -196,6 +196,27 @@
+         check.click();
+         respond(request()); await tick();
+         assert.equal(result.textContent, "Ready.");
++
++        // A cancelled request can still receive a late native reply after a new check starts.
++        folder.value = "/Old"; folder.dispatchEvent(new b.w.Event("input", { bubbles: true }));
++        check.click(); const first = request();
++        check.click(); assert.equal(request().requestId, first.requestId);
++        folder.value = "/New"; folder.dispatchEvent(new b.w.Event("input", { bubbles: true }));
++        check.click(); const second = request();
++        assert.notEqual(second.requestId, first.requestId);
++        respond(first); await tick();
++        assert.equal(result.textContent, "Testing…"); assert.equal(check.disabled, true);
++        respond(second, { ok: false }); await tick();
++        assert.equal(result.textContent, "Unavailable"); assert.equal(check.disabled, false);
++
++        folder.value = "/First"; folder.dispatchEvent(new b.w.Event("input", { bubbles: true }));
++        check.click(); const third = request();
++        folder.value = "/Second"; folder.dispatchEvent(new b.w.Event("input", { bubbles: true }));
++        check.click(); const fourth = request();
++        assert.notEqual(fourth.requestId, third.requestId);
++        respond(fourth); await tick();
++        respond(third, { ok: false }); await tick();
++        assert.equal(result.textContent, "Ready."); assert.equal(check.disabled, false);
+       }
+       await rpc("notifications/cancelled", { requestId: 7750 }); fail(await lateGraphWrite, "cancelled");
+       const graphWriteRefreshes = b.messages.filter(message => message.cmd === "eds_status").length;

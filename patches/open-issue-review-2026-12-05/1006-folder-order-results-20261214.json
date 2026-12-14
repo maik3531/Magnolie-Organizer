@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-14",
+  "main": "264bd5cac270377e3587ddf1a593bc91a294f956",
+  "head": "b28021873fe74b4a042089818341b302f35f0d58",
+  "sourceBlob": "d9f20a0f267fe835373c214a8c72e58b14b2fb15",
+  "testBlob": "bf992f2c1cdfca6eac391594b530ea6c6e844288",
+  "environment": "V8 with controlled doubles; not actual DOM or native",
+  "tests": [
+    {
+      "name": "inactive/invalid account cannot create action",
+      "pass": true
+    },
+    {
+      "name": "one request for simultaneous repeated activation",
+      "pass": true
+    },
+    {
+      "name": "root both blank and slash",
+      "pass": true
+    },
+    {
+      "name": "old positive response while newer request is pending",
+      "pass": true
+    },
+    {
+      "name": "new positive response then old negative response",
+      "pass": true
+    },
+    {
+      "name": "wrong revision",
+      "pass": true
+    },
+    {
+      "name": "missing verified flag",
+      "pass": true
+    },
+    {
+      "name": "non-boolean verified",
+      "pass": true
+    },
+    {
+      "name": "non-boolean ok",
+      "pass": true
+    },
+    {
+      "name": "empty response",
+      "pass": true
+    },
+    {
+      "name": "transport rejection allows retry",
+      "pass": true
+    },
+    {
+      "name": "password edit aborts and prevents request",
+      "pass": true
+    },
+    {
+      "name": "unsaved account edit prevents request",
+      "pass": true
+    },
+    {
+      "name": "changed saved revision prevents stale success",
+      "pass": true
+    },
+    {
+      "name": "detached panel cannot receive success",
+      "pass": true
+    }
+  ],
+  "passed": 15,
+  "total": 15,
+  "domPatch": {
+    "uniqueHunks": 1,
+    "reverseExact": true,
+    "fullTestSyntax": true,
+    "integratedDOMRun": false
+  }
+}
