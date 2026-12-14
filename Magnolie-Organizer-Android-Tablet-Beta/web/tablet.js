@@ -5,7 +5,7 @@
   const supported = new Set(['bereit','speichern','beenden_bereit','beenden_abgebrochen',
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
     'feiertage','karte','mail','tablet_contact_website','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded',
-    'contributor_pruefen']);
+    'contributor_pruefen','mutations_snapshot']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
     'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
@@ -612,6 +612,8 @@
     }
     if (davCommands.has(message.cmd) && (!loaded || blocked || replacement)) throw Error(tr('Warning: The data could not be saved.'));
     if (message.cmd === 'contributor_pruefen' && (!loaded || blocked || replacement)) throw Error(beta(0));
+    if (message.cmd === 'mutations_snapshot' &&
+        (!loaded || blocked || replacement || message.reason !== 'pre-contact-merge')) throw Error(beta(0));
     if (!supported.has(message.cmd)) {
       rejected.add(message.cmd);
       status(beta(0)+' '+message.cmd);
@@ -925,6 +927,12 @@
           if (p.reloadRequired) { blockStorage({text:p.fehler,outcome:p.outcome}); break; }
           if (p.ok) revision=p.revision; else pendingAction=null;
           window.App.gespeichert(p); break;
+        case 'mutationsSnapshot': {
+          if (!loaded || blocked || p.session !== session) break;
+          const ok = p.ok === true && p.revision === revision && !replacement;
+          window.App.mutationsSnapshot({token:p.token, ok});
+          break;
+        }
         case 'contributorGeprueft':
           if (loaded && !blocked && !replacement && p.session === session) window.App.contributorGeprueft(p);
           break;

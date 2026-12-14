@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Sicherung vor bestätigtem Dublettenabgleich (#1216)
+
+Vor dem Zusammenführen sichert das Tablet die aktuelle verschlüsselte
+Buchrevision und liest die Sicherung zurück. Eine fehlgeschlagene oder
+veraltete Bestätigung lässt beide Karten erhalten. Nach erfolgreicher
+Sicherung speichert der vorhandene Dialog die Zusammenführung mit Notizen,
+Aufgabenbezug und Papierkorbeintrag.
+
+237 Web- und 21 Vault-Hostprüfungen einschließlich Fehler, Wiederholung
+und erneutem Öffnen bestanden. Die native Abnahme bleibt offen.
+
 ## Tablet: Sperrbildschirmprüfung ohne Klartextartefakte (#1258)
 
 Der API-35-Test prüft auf Basis `9f769f37…` weiterhin die echte SystemUI,

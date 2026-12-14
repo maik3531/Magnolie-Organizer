@@ -645,6 +645,20 @@ class MainActivity : Activity() {
                     try { scheduleReminders(this,state) } catch (_: Exception) { respond("notice",getString(R.string.limits),epoch) }
                 }
             }
+            "mutations_snapshot" -> {
+                val document = requireNotNull(session)
+                val token = message.get("token")
+                require(token is String && token.matches(Regex("[a-z0-9]{1,32}")))
+                require(message.getString("reason") == "pre-contact-merge")
+                fun reply(ok: Boolean) {
+                    respond("mutationsSnapshot", JSONObject().put("token", token).put("ok", ok)
+                        .put("session", document.id).put("revision", document.revision), epoch)
+                }
+                work({ reply(false) }) {
+                    AndroidStore.vault(this).checkpointContactMerge(document)
+                    reply(true)
+                }
+            }
             "tablet_book_layout" -> {
                 val automatic = message.get("automatic")
                 val compact = message.get("compact")
