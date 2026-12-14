@@ -1,5 +1,15 @@
 # Aktueller Arbeitsstand
 
+## Notes: F-Droid-Vorabprüfung und öffentlicher Tagbeleg (#1127)
+
+Der Prüfer kontrolliert die genehmigten Gradle-Eingaben ohne Build.
+Vor dem öffentlichen Tag prüft er die geplante Version und das nächste
+automatische F-Droid-Rezept. Danach prüft er den öffentlichen Tag erneut.
+Beide Läufe verlangen die genehmigte Prüfsumme der signierten Referenz-APK.
+Die Einreichung von 1.0.22 bleibt offen, solange die versionierte Referenz fehlt.
+Fehlende `scandelete`-Pfade weist der Prüfer mit beiden abgesicherten
+F-Droid-Werkzeugständen ab (#1247).
+
 ## Notes: persönlichen Bericht nur anzeigen, wenn er vorliegt (#1239)
 
 Ohne Bericht erscheint im persönlichen Bereich kein veralteter Hinweis
