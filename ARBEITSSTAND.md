@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Dublettenabnahme mit gebundenem Runner-Beleg (#1274, #1216)
+
+Die optionale Suite prüft beide Notizen, Aufgabenbeziehung, archivierte
+Dublette, verschlüsselten Merge-Vorstand und Kaltöffnung. Der Runner speichert
+nur an Quelle und Lauf gebundene Prüfergebnisse und die verifizierte
+Sicherungs-Prüfsumme, auch bei Fehlern ohne Rohberichte.
+
+94 Runner- und 29 Quellen-/Workflow-Hostprüfungen, die Dubletten-Fixture
+der öffentlichen Tablet-Projektion und Kotlin-/Java-Instrumentation
+bestanden. Die native Abnahme steht aus.
+
 ## Tablet: Kalenderpaar-Reparatur mit quellgebundenem Prüfbeleg (#1276, #465)
 
 Die optionale Stufe prüft Ablehnung und Zustimmung im Android-Dialog,

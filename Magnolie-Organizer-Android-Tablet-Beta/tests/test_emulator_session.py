@@ -427,6 +427,9 @@ class LifecycleTest(unittest.TestCase):
             if stage == 'calendar-pair-repair':
                 self.assertEqual(args[8:11], ['-e', 'calendarRepairRunToken', token])
                 return self.calendar_repair_receipt(stage, token)
+            if stage in ('contact-merge-save', 'contact-merge-reopen'):
+                self.assertEqual(args[8:11], ['-e', 'contactMergeRunToken', token])
+                return self.contact_merge_receipt(stage, token)
             if stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
                 self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
                 return self.native_receipt(stage, token)
@@ -440,10 +443,13 @@ class LifecycleTest(unittest.TestCase):
                          'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current'}
                 if stage == 'calendar-pair-repair':
                     state['calendarRepairRunToken'] = token
+                if stage in ('contact-merge-save', 'contact-merge-reopen'):
+                    state['contactMergeRunToken'] = token
                 session.run_test(session.Owner(),state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
                           'calendar-occurrence-save','calendar-occurrence-reopen',
+                          'contact-merge-save','contact-merge-reopen',
                           'contact-photo-choice-save','contact-photo-choice-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month','lockscreen-notifications'])
@@ -460,6 +466,8 @@ class LifecycleTest(unittest.TestCase):
                 return self.late_print_receipt()
             if stage == 'calendar-pair-repair':
                 return self.calendar_repair_receipt(stage, args[args.index('calendarRepairRunToken')+1])
+            if stage in ('contact-merge-save', 'contact-merge-reopen'):
+                return self.contact_merge_receipt(stage, args[args.index('contactMergeRunToken')+1])
             token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
             return self.native_receipt(stage, token)
         with tempfile.TemporaryDirectory() as temporary, patch.object(session, 'prepare_test_process'), \
@@ -472,6 +480,8 @@ class LifecycleTest(unittest.TestCase):
                              'fileRunToken':'a'*32, 'contactPhotoChoiceRunToken':'b'*32, 'run':temporary}
                     if stage == 'calendar-pair-repair':
                         state['calendarRepairRunToken'] = 'a'*32
+                    if stage in ('contact-merge-save', 'contact-merge-reopen'):
+                        state['contactMergeRunToken'] = 'a'*32
                     session.run_test(owner, state, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
 
@@ -927,6 +937,56 @@ class LifecycleTest(unittest.TestCase):
                      process=42, checksCompleted=6, checkpointSHA256='d'*64)
         proof.update(changes)
         return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
+
+    @staticmethod
+    def contact_merge_receipt(stage, token, **changes):
+        proof = dict(stage=stage, passed=True, sourceHash='c'*64, contactMergeRunToken=token,
+                     process=43 if stage.endswith('reopen') else 42, checksCompleted=6, checkpointSHA256='d'*64)
+        proof.update(changes)
+        code = -1 if proof['passed'] else 0
+        return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+f'\nINSTRUMENTATION_CODE: {code}\n'
+
+    def test_contact_merge_keeps_bound_receipts_and_never_opens_after_a_failed_save(self):
+        stages = ['contact-merge-save', 'contact-merge-reopen']
+        private = 'synthetic merged contact fields or image'
+        for outcome in ('passed', 'failed', 'stale', 'timeout'):
+            def reported(stage, token):
+                raw = private+'\n'+self.contact_merge_receipt(
+                    stage, token, passed=outcome != 'failed', failureLine=123, screenshot=private,
+                    contactMergeRunToken=('f' if token[0] != 'f' else 'e')+token[1:] if outcome == 'stale' else token)
+                if outcome == 'timeout':
+                    failure = session.Deadline('contact merge deadline')
+                    failure.output = raw
+                    return failure
+                return raw
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, stages=stages, token_name='contactMergeRunToken',
+                    source_hash='c'*64) as (owner, opts, calls, cold), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'passed':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    error = session.Deadline if outcome == 'timeout' else RuntimeError
+                    with self.assertRaises(error):
+                        session.run_session(owner, opts)
+                completed = stages if outcome == 'passed' else stages[:1]
+                token = owner.state['contactMergeRunToken']
+                self.assertEqual(calls, [(stage, 120, token) for stage in completed])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], completed)
+                self.assertNotIn(private, stdout.getvalue())
+                root = Path(owner.state['run']) / 'evidence'
+                self.assertFalse((root / 'device-runtime.txt').exists())
+                self.assertFalse((root / 'webview-runtime.txt').exists())
+                summaries = {file.stem: json.loads(file.read_text())
+                             for file in (root / 'contact-merge').glob('*.json')}
+                expected = completed if outcome in ('passed', 'failed') else []
+                self.assertEqual(set(summaries), set(expected))
+                for index, stage in enumerate(expected):
+                    passed = outcome == 'passed'
+                    self.assertEqual(summaries[stage], dict(
+                        stage=stage, sourceHash='c'*64, contactMergeRunToken=token,
+                        passed=passed, process=42+index, checksCompleted=6,
+                        **({'checkpointSHA256':'d'*64} if passed else {'failureLine':123})))
 
     @staticmethod
     def calendar_repair_receipt(stage, token, **changes):
