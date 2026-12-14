@@ -507,7 +507,7 @@
       const binary = atob(payload.base64);
       const bytes = new Uint8Array(binary.length);
       for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-      file = new File([bytes], 'contact-photo', {type:payload.mimeType});
+      file = new File([bytes], '', {type:payload.mimeType});
     } catch (_) {
       request.onError(tr('The photo could not be read.'));
       return;
@@ -1245,7 +1245,7 @@
     for (const b of document.querySelectorAll('input[type=file],.eingabe-datei-knopf,.notiz-anhang-symbol,.notiz-anhang-bild,.notiz-anhang-name')) {
       b.disabled=true; b.title=beta(0);
     }
-    for (const b of document.querySelectorAll('.notiz-zusatz-knopf,#kontakt-foto-knopf')) {
+    for (const b of document.querySelectorAll('.notiz-zusatz-knopf')) {
       if ([tr('Image'),'PDF',tr('Choose photo…')].includes(b.textContent.trim())) {
         b.disabled=true; b.title=beta(0);
       }

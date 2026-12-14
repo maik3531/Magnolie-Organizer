@@ -212,6 +212,15 @@ const photoReader = photoListener?.replace(
     'if (!gueltig() || folge !== leseFolge) return;\n        if (!istAktuell()) { melden(_("The photo could not be read.")); return; }')
   .replace(/\n    \}\);$/, '\n    };');
 if (!photoReader?.includes('if (!istAktuell())')) throw Error('Canonical contact photo reader changed');
+const draftPhotoListener = regionalSource.match(/^      datei\.addEventListener\("change", \(\) => \{\n        const bilddatei = datei\.files && datei\.files\[0\];[\s\S]*?^      \}\);/m)?.[0];
+const draftPhotoReader = draftPhotoListener?.replace(
+  /^      datei\.addEventListener\("change", \(\) => \{\n        const bilddatei = datei\.files && datei\.files\[0\];\n/,
+  '      const leseEntwurfsfoto = (bilddatei, istAktuell) => {\n')
+  .replace('if (leseFolge !== fotoLeseFolge || !fotoKasten.isConnected) return;',
+    'if (leseFolge !== fotoLeseFolge || !fotoKasten.isConnected) return;\n          if (!istAktuell()) { zettel(_("The photo could not be read.")); return; }')
+  .replace(/\n      \}\);$/, '\n      };');
+if (!draftPhotoReader?.includes('if (!istAktuell())')) throw Error('Canonical contact draft photo reader changed');
+const draftPhotoButton = '        } else {\n          datei.click();\n        }\n      });\n      fotoKnopf.id = "kontakt-foto-knopf";';
 const systemControls = {
   CONTEXT: ['    document.addEventListener("contextmenu", beiRechtsklick);', ''],
   LANGUAGE: ['    if (an) feld.setAttribute("lang", rechtschreibSprache());', ''],
@@ -233,6 +242,10 @@ const systemControls = {
     'knopf(_("Choose local image…"), "hauptknopf", () => window.Tablet.chooseContactPhoto(leseKontaktFotoDatei, melden))'],
   PHOTO_DECODE: ['kontaktFotoSkalieren(roh, wert => fertig(wert, ""));',
     'kontaktFotoSkalieren(roh, wert => fertig(wert, wert ? "" : _("This image format cannot be used.")), true);'],
+  DRAFT_PHOTO_READER: [draftPhotoListener, draftPhotoReader],
+  DRAFT_PHOTO_PICK: [draftPhotoButton,
+    draftPhotoButton.replace('datei.click();',
+      'window.Tablet.chooseContactPhoto(leseEntwurfsfoto, fehler => { if (fotoKasten.isConnected) zettel(fehler); });')],
   PROFILE_EDITOR: [regionalSource.slice(regionalSource.indexOf('    const exportCard = () => {'),
     regionalSource.indexOf('    registriereFormEditor(form, store,')), `    const buttons = el("div", "knopfreihe");
     buttons.append(knopf(_("Save"), "haupt", store));
