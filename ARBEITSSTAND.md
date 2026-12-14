@@ -1,5 +1,38 @@
 # Aktueller Arbeitsstand
 
+## Kontaktabgleich – Namensmodell im Windows-Gate (#1213)
+
+Der vorhandene Korrekturstand `4fb74a1d8053a63bf736a0b2000324f769fbce86`
+auf Standardbasis `551e5f64c35245d341fbef74cc0d1a7e71abe2c5` ist mit
+unveränderten Desktopquellen, Modell- und Dialogtest übernommen.
+`magnolie-organizer-windows/tests/run.js` führt
+`contact-duplicate-name-keys.js` jetzt vor dem zugehörigen Dialogtest aus.
+Der Modelltest erhält keine Versions-/Installerargumente, weil sein optionales
+erstes Argument einen ausdrücklich gewählten Produktquellpfad bezeichnet.
+Fehler bleiben Teil der regulären Ergebnisliste und des Gate-Exitstatus.
+Der bestehende Windows-Workflow und die Quellarchivaufnahme decken den Test ab.
+
+Unter Node 24.24.0 und der CI-Laufzeit Bun 1.4.4 bestanden jeweils 28/28
+Modellfälle für die Linux-/Windows-Webquellen sowie der bestehende Dialogtest
+mit jsdom 26.1.0 nach der regulären Zeitzonenerzeugung. Acht gezielte
+Runnerprüfungen führten den tatsächlichen Modellprozess und die unveränderte
+Fehlerweitergabe aus: je Laufzeit 28/28 im Checkout und 14/14 im isolierten,
+aus ZIP entpackten Windows-Testlayout. Der exakte alte Windows-Produktblob
+liefert jeweils nur 7/14 und Kind-/Gate-Exit 1; eine fehlende Testdatei liefert
+ebenfalls Kind-/Gate-Exit 1. Jeder Aufruf enthält ausschließlich den Testpfad.
+Die übrigen Testprogramme waren in diesen gezielten Runnerproben ausdrücklich
+ausgeschlossen und sind dadurch nicht als bestanden nachgewiesen.
+Syntax- und Diffprüfung sind bestanden; der vorhandene Produktpatch blieb
+bytegleich. Diese Prüfungen liefen auf dem Linux-Host und ersetzen keinen
+vollständigen Windows-Quellarchiv- oder installierten Paketlauf.
+
+Der vollständige Windows-Lauf dieses Integrationsstands steht noch aus.
+Im rückgelesenen bisherigen Lauf
+[49188614586](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49188614586)
+auf dem ursprünglichen Korrekturstand bestand der Dialogtest; die Gesamtprüfung
+blieb wegen der beiden bereits bekannten Katalogfehler unter #161 bei 155/157.
+Native Paketabnahme und die übrigen offenen Plattformprüfungen bleiben separat.
+
 ## Downloadhinweis zur Handbuchsprache in macOS 1.0.1 (#1202)
 
 Die Downloadseite kennzeichnet die beiden betroffenen Mac-DMGs in allen
