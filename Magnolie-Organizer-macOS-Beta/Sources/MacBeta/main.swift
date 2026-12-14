@@ -1272,9 +1272,9 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                                     "anzahl": records.count,
                                     "bericht": "Calendar export completed. Application metadata and global reminder preferences are not ICS fields; use JSON backup for a complete profile copy."])
         case .erinnerung_einrichten:
-            send("erinnerungStand", ["fehler": "macOS Beta: reminders only while open and unlocked; no wake or background scheduler. Enable notifications in the application menu."])
+            send("erinnerungStand", ["fehler": "macOS: reminders only while open and unlocked; no wake or background scheduler. Enable notifications in the application menu."])
         case .erinnerung_zeigen:
-            guard plain != nil, notificationConsent else { throw BetaError("Native notifications require explicit permission in the Beta application menu.") }
+            guard plain != nil, notificationConsent else { throw BetaError("Native notifications require explicit permission in the application menu.") }
             guard ["notification", "sound", "both"].contains(request.text("art")) else { throw BetaError("Unsupported notification mode.") }
             let content = UNMutableNotificationContent()
             if request.text("art") != "sound" {

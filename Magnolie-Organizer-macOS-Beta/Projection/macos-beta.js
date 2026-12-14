@@ -388,7 +388,7 @@
       }
       return result;
     },
-    reminderError() { show("macOS Beta: a task notification has unsupported or contradictory date/time data; it was not sent."); },
+    reminderError() { show("macOS: a task notification has unsupported or contradictory date/time data; it was not sent."); },
     platformNotice(root, text) {
       const paragraph = document.createElement("p");
       paragraph.className = "einst-hinweis"; paragraph.textContent = text;
