@@ -1,0 +1,103 @@
+{
+  "head": "9c5af7ada6e5861bc4f9eff8e90a16c3ae199d74",
+  "baseBlobs": [
+    "9c2247882da07fa58baaf5b30870f798932252d9",
+    "52b2ee4fa660e4edea2e368316b742efc33ad62a"
+  ],
+  "syntheticMonotonicClock": true,
+  "syntheticTimeoutCallbacksNotDispatched": true,
+  "results": [
+    {
+      "version": "PR",
+      "name": "pump-49",
+      "outcome": "fulfilled",
+      "settledAfterMs": 0,
+      "elapsedMs": 49,
+      "value": "ok",
+      "pass": true
+    },
+    {
+      "version": "PR",
+      "name": "pump-50",
+      "outcome": "fulfilled",
+      "settledAfterMs": 0,
+      "elapsedMs": 50,
+      "value": "ok",
+      "pass": true
+    },
+    {
+      "version": "PR",
+      "name": "pump-51",
+      "outcome": "fulfilled",
+      "settledAfterMs": 0,
+      "elapsedMs": 51,
+      "value": "ok",
+      "pass": false
+    },
+    {
+      "version": "PR",
+      "name": "settlement-51",
+      "outcome": "timeout",
+      "settledAfterMs": 51,
+      "elapsedMs": 51,
+      "error": "CONTACT_COPY_TIMEOUT",
+      "pass": true
+    },
+    {
+      "version": "PR",
+      "name": "legacy-51",
+      "outcome": "fulfilled",
+      "settledAfterMs": 0,
+      "elapsedMs": 51,
+      "value": "ok",
+      "pass": true
+    },
+    {
+      "version": "candidate",
+      "name": "pump-49",
+      "outcome": "fulfilled",
+      "settledAfterMs": 0,
+      "elapsedMs": 49,
+      "value": "ok",
+      "pass": true
+    },
+    {
+      "version": "candidate",
+      "name": "pump-50",
+      "outcome": "fulfilled",
+      "settledAfterMs": 0,
+      "elapsedMs": 50,
+      "value": "ok",
+      "pass": true
+    },
+    {
+      "version": "candidate",
+      "name": "pump-51",
+      "outcome": "timeout",
+      "settledAfterMs": 0,
+      "elapsedMs": 51,
+      "error": "CONTACT_COPY_TIMEOUT",
+      "pass": true
+    },
+    {
+      "version": "candidate",
+      "name": "settlement-51",
+      "outcome": "timeout",
+      "settledAfterMs": 51,
+      "elapsedMs": 51,
+      "error": "CONTACT_COPY_TIMEOUT",
+      "pass": true
+    },
+    {
+      "version": "candidate",
+      "name": "legacy-51",
+      "outcome": "fulfilled",
+      "settledAfterMs": 0,
+      "elapsedMs": 51,
+      "value": "ok",
+      "pass": true
+    }
+  ],
+  "syntaxChecks": 2,
+  "limitations": "V8 with simulated clock, timers, process and perf_hooks. No real Node/Bun/Windows/DOM run."
+}

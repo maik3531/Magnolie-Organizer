@@ -1,4 +1,11 @@
 
+## 14.12.2026 – PR #966 / #964 enger Deadline-Nachtrag
+
+- Main `7594786ed1d3d328afc72a1c9ef4b6caadc1649f` (+12), 17 Releases/drei Tags unverändert, Desktop 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Nachweis.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-966-20261214.md): PR #966 9/9 Code-/Testhunks auf aktuellem main eindeutig, 3/3 exakte Rückrekonstruktionen, Syntax 3/3. Arbeitsstand neu platzieren. [Zusatzpatch](open-issue-review-2026-12-05/966-pump-deadline-20261214.patch) auf PR-Head 9c5af7ad (nicht auf unmodifiziertem main), 4/4 Hunks exakt und reversibel, Syntax 2/2. Tatsächlicher Helper mit synthetischer Uhr/ausgesetztem Timeoutcallback: 4/5→5/5, verspätete Pumpe nach rechtzeitiger Operation muss timeout ergeben. Keine reale Zeitmessung, keine reguläre Node/Bun-/Windows-/Archivabnahme. Historische Ursache offen. Keine direkte Änderung am PR-Branch.
+- [Inventar](open-issue-review-2026-12-05/issues.json): 141 Fachissues und 15 PRs; fremde neue 1260, 1263, 1268. #194 Restwerkzeuge noch offen; #242/#243 konkrete Original-/Live-Abnahmegrenzen gelesen, keine spekulative Änderung. Nächster freier Produktumfang nach #194-Abgleich #258, nächster PR #1006. Keine eigene Neuanlage/Schließung, kein Produkt-main-Merge/Release, Abschluss offen.
+
+
 ## 14.12.2026 – #194 Gesamtpatch auf neuer Basis / PR #965 / #168 übernommen
 
 - Main `3f39555a6c8fa82b4fed657ce8ad779be58ed1f4` (+16); Prüfbasis `9f769f37b088eac3e182af14bc32fc90ac8b3ba5`, nachfolgend ausschließlich Tablet-Test/Workflow/Arbeitsstand (#1258/#1259). 17 Releases/drei Tags unverändert, Desktop 2.0.34 @ a70e3f2e, Notes 1.0.22 @ v2.0.31 3d3a9682 / notes-v1.0.22 0a3a981a, Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Kanalnachweis.

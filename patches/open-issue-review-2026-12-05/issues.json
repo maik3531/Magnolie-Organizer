@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "main": "3f39555a6c8fa82b4fed657ce8ad779be58ed1f4",
+  "main": "7594786ed1d3d328afc72a1c9ef4b6caadc1649f",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -31,20 +31,18 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 138,
+  "open_count": 141,
   "comparison": {
-    "previous_main": "030b434aede9dcdf71633449c1d968884e95fed6",
-    "ahead_by": 16,
-    "metadata_changed": [
-      194,
-      938,
-      1214
+    "previous_main": "3f39555a6c8fa82b4fed657ce8ad779be58ed1f4",
+    "ahead_by": 12,
+    "added": [
+      1260,
+      1263,
+      1268
     ],
-    "added": [],
     "removed": [],
     "pr_added": [],
-    "note": "REST-Metadaten, keine vollständige Einzelprüfung. #168 Produkt-/Testblob in main bestätigt; #194 Gesamtpatch aktualisiert; #965 aktuelle Kontextprüfung. Während Lauf #1258/#1259 extern hinzugekommen und fremd integriert; Delta ausschließlich Tablet-Test/Workflow/Arbeitsstand. Kein eigener Merge, keine Neuanlage.",
-    "tested_main": "9f769f37b088eac3e182af14bc32fc90ac8b3ba5"
+    "note": "REST-Aufnahme, keine vollständige Einzelprüfung. Main-Delta nur Tablet und Arbeitsstand. #966 9/9 Testhunks auf main, eigenständiger enger Grenztest und Zusatzpatch auf PR-Head; #194 Rest, #242/#243 Abnahmegrenzen. Keine eigene Neuanlage/Schließung."
   },
   "issues": [
     {
@@ -319,8 +317,8 @@
       "number": 168,
       "title": "KDE-Kopplung: Zeichenblatt bei erster und erneuter Kopplung automatisch bereitstellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/168",
-      "updated": "2026-12-14T10:58:14Z",
-      "comments": 5,
+      "updated": "2026-12-14T13:00:36Z",
+      "comments": 6,
       "priority": "P2",
       "status": "Digitizer-Reconnect-Teilpatch in main fc96ea53 nachweislich übernommen; native Erst-/Wiederkopplung offen.",
       "next": "Linux-System-KDE/Direct und Windows nativ mit isoliertem Gerät; keine erneute Patchanwendung.",
@@ -390,8 +388,8 @@
       "number": 194,
       "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
-      "updated": "2026-12-14T12:55:23Z",
-      "comments": 19,
+      "updated": "2026-12-14T13:00:14Z",
+      "comments": 20,
       "priority": "P2",
       "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch noch nicht übernommen; aktualisierter Kontext auf main, 13/13 Hunks und 30/48→48/48 Kontaktgruppen-Proben.",
       "next": "Aktualisierten Gesamtpatch einmal anwenden, reguläre DOM-/Archivabnahme auf endgültiger Basis nach #161; übrige MCP-Produktwerkzeuge einzeln abgleichen.",
@@ -1103,8 +1101,8 @@
       "number": 465,
       "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/465",
-      "updated": "2026-12-14T06:29:09Z",
-      "comments": 32,
+      "updated": "2026-12-14T13:33:52Z",
+      "comments": 33,
       "priority": "P1",
       "status": "Teilweise geprüft; Codex meldet gemeinsamen Vault-Test auf 7ae058c0 mit vier bytegenauen verschlüsselten Vorständen, 42 JVM/262 Web/77 Runner, Instrumentierung kompiliert. Geräteabnahmen offen.",
       "next": "Freigegebenes App-/Testpaar für getrennte native Suiten; keine Doppelimplementierung, keine globale Deduplizierung.",
@@ -2100,8 +2098,8 @@
       "number": 922,
       "title": "Tablet-Druck: späte Adapter-Callbacks und aktuellen Paketkandidaten abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922",
-      "updated": "2026-12-14T07:20:17Z",
-      "comments": 4,
+      "updated": "2026-12-14T13:38:07Z",
+      "comments": 5,
       "priority": "P1",
       "status": "Codex meldet 88 Runner-Hostfälle und Instrumentierung kompiliert; echte späte onWrite/onFinish und unveränderte SAF-PDF-Paketabnahme offen.",
       "next": "Native späte onWrite/onFinish und unveränderte signierte Folge-APK mit PDF/SaveACK/Reopen prüfen; keine Wiederholung alter Druckfixes.",
@@ -2375,8 +2373,8 @@
       "number": 954,
       "title": "Zeichenblatt: Undo nach Blattdrehung entfernt Strich nicht, Redo dupliziert ihn",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/954",
-      "updated": "2026-12-12T21:21:18Z",
-      "comments": 11,
+      "updated": "2026-12-14T13:00:34Z",
+      "comments": 12,
       "priority": "P1",
       "status": "PR #965 weiterhin erforderlich; 6/6 Code-/Testhunks auf geprüftem main eindeutig, 2/22→22/22 kanonische Modellgruppen; private Integration nicht doppeln.",
       "next": "Codex vorbereiteten Stand abgleichen; aktuelle Mac-Host-/Runneränderungen erhalten; #161 und native Abnahmen getrennt.",
@@ -2420,21 +2418,21 @@
       "number": 964,
       "title": "Windows-Archivgate: Kontaktgeburtstags-MCP-Test bricht im synthetischen Transport-Wartebudget ab",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/964",
-      "updated": "2026-12-10T04:59:08Z",
-      "comments": 7,
+      "updated": "2026-12-14T13:55:11Z",
+      "comments": 8,
       "priority": "P1",
-      "status": "P1 weiterhin relevant: Codex-Messpatch #966 auch im Archivgate positiv, Gesamtgate durch #161 blockiert; historische sporadische Ursache offen.",
-      "next": "Bei tatsächlichem Wiederholungsfehler Messdaten auswerten; keine identischen erneuten Tests und keine parallele Entwicklung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7575588728",
+      "status": "Messpatch #966 weiterhin relevant; reproduzierte falsche Erfolgsdiagnose bei spät zurückkehrender Pumpe; enger Zusatzpatch 4/5→5/5 synthetische Grenzproben. Historischer CI-Ausfall weiterhin ungeklärt.",
+      "next": "Zusatzpatch einmal auf PR #966 anwenden; reguläre Node/Bun-Harness- und Archivprüfungen nach Koordination; echten Wiederholungsfehler auswerten. Kein Produktfix.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/blob/work/open-issues-audit-20261127/patches/open-issue-review-2026-12-05/oldest-966-20261214.md",
       "history": {
         "category": "implementation_remaining",
         "patch": "Testdiff https://github.com/maik3531/Magnolie-Organizer/commit/75497c3e876be843a643d64279ba2a744b33b55c; Produktcode unverändert, Reviewworkflow/Delaydatei nicht übernehmen. | Ziel-CI 48256582154 / 148139727453 success auf exakt 75497c3e. | Gegenbeleg: unveränderter Originaltest auf e8800f54469b8e86db06f12572f527fff40c1fc8 im Archivjob 148174472620 Exit 0 (2988 ms), Originalblob 10b4dad44f84e74cacf50cc97999eaeeedb0f2e0 identisch main. Kein Kausalnachweis aus Einzelpass.",
         "remaining": "Vollständiges Windows-Archivgate und exakte Ursache des ursprünglichen Ausfalls noch offen."
       },
       "review_level": "Testblob 10b4dad44 auf main/v2.0.34/Reviewcommit identisch; originaler Windows-Logabbruch im zweiten MCP-Test, 160/160 erste Wurzel; lokaler Node-Methodenhost 5/5, keine Produktabnahme; Ziel-CI in_progress. | Windows-Ziel-CI completed/success, tatsächliche Logs 3 x 321/321 + 5/5 unter Bun 1.4.4, Node und Node mit 25-ms-Digest-Preload; zwei echte Quellwurzeln, keine native GUI. Guard 48256581751 success. | Reguläre Windows-CI 48256581762 / 148139726234 @ 75497c3e completed/failure: 599/599 CoreTests, contact-copy-birthday.js status=0 3208 ms, 155/157 Webprogramme; nur localization-completeness.js und web-smoke.js rot. GUI-Preflight grün. Kein neuer eigener Testlauf bei Logauswertung. | Originaltestpass im weiteren vollständigen Archivgate; 155/157, nur #161-Katalogfehler. Keine neue eigene Testausführung. | Zweiter zusätzlicher Originaltestpass: 148242309831 @ 116df45c, unveränderter Blob 10b4dad44, Exit 0 / 3814 ms; 155/157 nur #161. Keine neue Ursachenreproduktion. | Archivgate 48318498199 / 148354329176 @ bb619a79 completed/failure: 155/157 Webprogramme, nur #161 localization-completeness und web-smoke (sechs fehlende Schlüssel); #964 Originaltest Exit 0, 3320 ms; GUI-Preflight success, kein Paketbau. Keine neue Ursachenreproduktion. Nur lesender Nachweis, keine konkurrierende Arbeit. | Codex-Messpatch PR #966 @ 9c5af7ada6e5861bc4f9eff8e90a16c3ae199d74, Basis main 63cfe4b, Draft. Windows-CI 48462917349/148867540371 @ 07a1f643081b54c0dc9ffbdcfbd83febd8c21374: je Node/Bun drei 321-Assertion-Läufe erfolgreich, verzögerte Legacy-Läufe erwarteter Exit 1; echte Digest-Auslieferung absichtlich 25 ms verzögert. 20/20 Helper je Runtime laut Codex-Bericht; tatsächliche sechs positiven und zwei negativen JSON-Zeilen rückgelesen. Kein Beweis der historischen Ursache. Archiv 48462916861 GUI-Preflight grün, Build in_progress. Keine eigene parallele Implementierung. | Archivgate 48462916861/148867540050 @ 07a1f643081b54c0dc9ffbdcfbd83febd8c21374 completed/failure: 599/599 CoreTests, 156/158 Webprogramme; contact-copy-birthday.js Exit 0 (3838 ms, je 160 Prüfungen beider Webwurzeln), mcp-sync-run.js Exit 0 (2894 ms), GUI-Preflight success. Nur die bekannten #161-Fehler localization-completeness und web-smoke rot; Paketbau übersprungen. 5/5 Testblobs identisch mit Draft-PR #966 @ 9c5af7ada6e5861bc4f9eff8e90a16c3ae199d74. Synthetische Timer, nativeHostAcceptance:false; kein historischer Ausfall oder Kausalnachweis, keine neue eigene Testausführung.",
-      "ownership": "Codex-Teilreservierung 7573495253 beendet laut 7573848911; Draft #966 vorhanden, keine parallele Entwicklung.",
-      "review_date": "2026-12-10",
-      "review_main": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+      "ownership": "Eigene Teilprüfung und Zusatzlieferung abgeschlossen; vorhandener PR bleibt zur Übernahme, keine direkte Branchänderung.",
+      "review_date": "2026-12-14",
+      "review_main": "7594786ed1d3d328afc72a1c9ef4b6caadc1649f",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/964#issuecomment-7573848911",
       "created": "2026-12-09T07:56:05Z"
@@ -2917,8 +2915,8 @@
       "review_date": "2026-12-14",
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "updated": "2026-12-14T05:52:49Z",
-      "comments": 2,
+      "updated": "2026-12-14T13:10:56Z",
+      "comments": 3,
       "created": "2026-12-14T05:39:44Z"
     },
     {
@@ -2939,8 +2937,8 @@
       "review_date": "2026-12-14",
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "updated": "2026-12-14T06:21:12Z",
-      "comments": 2,
+      "updated": "2026-12-14T13:15:52Z",
+      "comments": 3,
       "created": "2026-12-14T05:57:37Z"
     },
     {
@@ -2952,8 +2950,8 @@
       "number": 1218,
       "title": "Tablet: lokale Bilddatei lässt sich im Kontaktfoto-Dialog nicht auswählen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1218",
-      "updated": "2026-12-14T06:25:35Z",
-      "comments": 2,
+      "updated": "2026-12-14T13:20:11Z",
+      "comments": 3,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1218#issuecomment-7689730614",
       "created": "2026-12-14T06:12:16Z"
     },
@@ -2966,8 +2964,8 @@
       "number": 1219,
       "title": "Tablet: Kontakteditor deaktiviert die Fotoauswahl im Entwurf",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1219",
-      "updated": "2026-12-14T06:46:02Z",
-      "comments": 2,
+      "updated": "2026-12-14T13:23:20Z",
+      "comments": 3,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1219#issuecomment-7690136855",
       "created": "2026-12-14T06:35:37Z"
     },
@@ -3064,6 +3062,42 @@
       "created": "2026-12-14T10:57:01Z",
       "updated": "2026-12-14T11:00:34Z",
       "comments": 1
+    },
+    {
+      "number": 1260,
+      "title": "Windows-Quellarchiv: Dublettennamentest muss die eingebettete Linux-Webquelle prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1260",
+      "created": "2026-12-14T12:59:39Z",
+      "updated": "2026-12-14T13:00:23Z",
+      "comments": 1,
+      "priority": "offen – fachlich bewerten",
+      "status": "Extern neu aufgenommen; noch keine eigene fachliche Prüfung",
+      "next": "Nach Alter und Zuständigkeit einordnen; keine Neuanlage.",
+      "review_level": "REST-Metadaten"
+    },
+    {
+      "number": 1263,
+      "title": "Tablet-Kontaktfoto-Abnahme: keine Rohbilder oder UI-Dumps im Runner-Beleg",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1263",
+      "created": "2026-12-14T13:14:35Z",
+      "updated": "2026-12-14T13:27:55Z",
+      "comments": 1,
+      "priority": "offen – fachlich bewerten",
+      "status": "Extern neu aufgenommen; noch keine eigene fachliche Prüfung",
+      "next": "Nach Alter und Zuständigkeit einordnen; keine Neuanlage.",
+      "review_level": "REST-Metadaten"
+    },
+    {
+      "number": 1268,
+      "title": "Tablet-Druckcallback-Test: nur Ereignisbelege im Runner speichern",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1268",
+      "created": "2026-12-14T13:39:16Z",
+      "updated": "2026-12-14T13:43:44Z",
+      "comments": 1,
+      "priority": "offen – fachlich bewerten",
+      "status": "Extern neu aufgenommen; noch keine eigene fachliche Prüfung",
+      "next": "Nach Alter und Zuständigkeit einordnen; keine Neuanlage.",
+      "review_level": "REST-Metadaten"
     }
   ],
   "closed_followups": [
@@ -5119,7 +5153,15 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/966",
       "created": "2026-12-10T03:21:29Z",
       "updated": "2026-12-10T03:21:29Z",
-      "comments": 0
+      "comments": 0,
+      "latest_review": {
+        "date": "2026-12-14",
+        "main": "7594786ed1d3d328afc72a1c9ef4b6caadc1649f",
+        "head": "9c5af7ada6e5861bc4f9eff8e90a16c3ae199d74",
+        "status": "dirty/draft; 9/9 Testhunks eindeutig, 3/3 reversible, Syntax 3/3; Arbeitsstandkontext neu platzieren. Zusatzpatch wegen falscher Deadline-Freigabe, 4/5→5/5 synthetische Proben.",
+        "report": "patches/open-issue-review-2026-12-05/oldest-966-20261214.md",
+        "next": "Zusatzpatch mit bestehendem PR kombinieren, reguläre Tests ausführen; #964 offen."
+      }
     },
     {
       "number": 1006,
@@ -5197,6 +5239,6 @@
   "review_order": {
     "key": "created",
     "direction": "asc",
-    "rule": "Älteste freie Issues/PRs zuerst nach Erstellungsdatum. #194 Diagnosepatch aktualisiert; restliche Werkzeuge einzeln prüfen. #168 Teilpatch inzwischen in main, native Erstkopplung offen. #965 bestehende private Integration nicht doppeln. Nächster ältester freier Produktumfang nach #194-Rest-/ #242-Abnahmeabgleich: #243 OR6, PR #966 nach Koordination. Keine Neuanlage."
+    "rule": "Älteste freie Issues/PRs nach Erstellungsdatum; #194 übrige MCP-Werkzeuge einzeln prüfen, #242/#243 native Abnahmegrenzen respektieren; nächster freier Produktumfang #258 nach frischer Koordination, nächster PR #1006; #966 Zusatzpatch geliefert. Keine Neuanlage."
   }
 }
