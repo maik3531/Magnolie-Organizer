@@ -1,4 +1,11 @@
 
+## 14.12.2026 – PR #1156 / #860 unabhängige Daten- und Integrationsprüfung
+
+- Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases und drei maßgebliche Tag-Refs unverändert (Desktop 2.0.34, Notes 1.0.22; Mac/Tablet 1.0.1 Beta nach bisherigem Stand).
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-860-1156-20261214.md): PR-Head e9c4c251, 5/8 Basisblobs unverändert, drei übrige Dateien 3/3 eindeutige und exakt rücknehmbare Textänderungen; ursprüngliche Heads exakt rekonstruiert. GitHub mergeable=false; keine echte Git-Zusammenführung. An tatsächlichen JSON-Quellen Release/main/PR 618/618 Datenbedingungen (115 neue kommunale Intervalle, Quellenreferenzen, Datumsgrenzen, Erhalt sämtlicher alter DK-Einträge und anderer Länder, keine öffentliche Feiertagsänderung oder Schuljahres-Löschautorität). Kein neuer Provider-/Generator-/Compiler-/nativer Lauf; private vorbereitete Codex-Integration nicht doppeln. #860 offen.
+- 141 Fachissues/15 PRs unverändert laut zwei REST-Seiten. Nächster ältester freier Produktumfang #194 übrige MCP-Werkzeuge nach Koordination, #258 UX/Ersteinrichtung, #272 Vertrauensbindung; nächster noch ungeprüfter PR #1189. Keine eigene Neuanlage/Schließung, kein Produkt-main-Merge/Release. Abschluss offen.
+
+
 ## 14.12.2026 – PR #1155 / #920 unabhängige Integrations- und Motivprüfung
 
 - Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases/drei Tags unverändert, Desktop 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Nachweis.
