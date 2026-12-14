@@ -418,16 +418,23 @@ class LifecycleTest(unittest.TestCase):
         token = 'a' * 32
         def proof(owner,state,args,timeout):
             stage=args[args.index('stage')+1]
+            if stage in ('contact-photo-choice-save', 'contact-photo-choice-reopen'):
+                self.assertEqual(args[8:11], ['-e', 'contactPhotoChoiceRunToken', token])
+                return self.native_receipt(stage, sourceHash='c'*64, contactPhotoChoiceRunToken=token)
             if stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
                 self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
                 return self.native_receipt(stage, token)
             self.assertEqual(len(args), 9)
             return self.native_receipt(stage)
         with patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
-            for stage in session.STAGES: session.run_test(session.Owner(),{'fileRunToken':token},stage,12)
+            for stage in session.STAGES:
+                state = {'fileRunToken':token, 'contactPhotoChoiceRunToken':token,
+                         'expectedSourceHash':'c'*64 if stage in session.CONTACT_PHOTO_CHOICE_STAGES else 'current'}
+                session.run_test(session.Owner(),state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
                           'calendar-occurrence-save','calendar-occurrence-reopen',
+                          'contact-photo-choice-save','contact-photo-choice-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month'])
 
@@ -437,13 +444,18 @@ class LifecycleTest(unittest.TestCase):
         spec.loader.exec_module(native)
         def proof(owner, state, args, timeout):
             stage = args[args.index('stage')+1]
+            if 'contactPhotoChoiceRunToken' in args:
+                return self.native_receipt(stage, sourceHash='c'*64,
+                    contactPhotoChoiceRunToken=args[args.index('contactPhotoChoiceRunToken')+1])
             token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
             return self.native_receipt(stage, token)
         with patch.object(session, 'prepare_test_process'), patch.object(session, 'adb', side_effect=proof):
             for stages in native.SUITES.values():
                 for stage in stages:
                     owner = session.Owner()
-                    session.run_test(owner, {'expectedSourceHash':'current', 'fileRunToken':'a'*32}, stage, 120)
+                    state = {'expectedSourceHash':'c'*64 if stage in session.CONTACT_PHOTO_CHOICE_STAGES else 'current',
+                             'fileRunToken':'a'*32, 'contactPhotoChoiceRunToken':'b'*32}
+                    session.run_test(owner, state, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
 
     @staticmethod
@@ -461,7 +473,8 @@ class LifecycleTest(unittest.TestCase):
                 "  TouchStates: <none>\n")
 
     @contextlib.contextmanager
-    def files_suite_session(self, result_for_stage, *, device_response=None, api=34, stages=None):
+    def files_suite_session(self, result_for_stage, *, device_response=None, api=34, stages=None,
+                            token_name='fileRunToken', source_hash='current'):
         """Use the real suite loop and receipt parser; replace SDK processes only."""
         spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
         native = importlib.util.module_from_spec(spec)
@@ -474,7 +487,7 @@ class LifecycleTest(unittest.TestCase):
                                             adbPort=5039, requestedApi=api, image='google_apis')))
             opts = session.parser().parse_args(['run', '--state', str(state), '--runtime', '600', '--api', str(api)])
             opts.test = native.SUITES['files'] if stages is None else stages
-            owner = session.Owner(runtime=600, state={'expectedSourceHash':'current'})
+            owner = session.Owner(runtime=600, state={'expectedSourceHash':source_hash})
             calls = []
 
             def adb(_owner, _state, args, timeout=30):
@@ -487,10 +500,10 @@ class LifecycleTest(unittest.TestCase):
                 if args[:3] == ['shell', 'am', 'instrument']:
                     stage = args[args.index('stage')+1]
                     token = None
-                    if 'fileRunToken' in args:
-                        index = args.index('fileRunToken')
+                    if token_name in args:
+                        index = args.index(token_name)
                         self.assertEqual(args[index-1], '-e')
-                        self.assertEqual(args.count('fileRunToken'), 1)
+                        self.assertEqual(args.count(token_name), 1)
                         token = args[index+1]
                     calls.append((stage, timeout, token))
                     result = result_for_stage(stage, token)
@@ -860,6 +873,219 @@ class LifecycleTest(unittest.TestCase):
                                   if event['phase'] == 'file-boot-ready'], ['before-unlock', 'before-native-tests'])
                 self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
 
+    @staticmethod
+    def photo_choice_receipt(stage, token, **changes):
+        proof = dict(stage=stage, passed=True, sourceHash='c'*64, contactPhotoChoiceRunToken=token)
+        proof.update(changes)
+        return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
+
+    def photo_choice_session(self, result_for_stage=None, **options):
+        return self.files_suite_session(result_for_stage or self.photo_choice_receipt,
+            stages=['contact-photo-choice-save', 'contact-photo-choice-reopen'],
+            token_name='contactPhotoChoiceRunToken', source_hash='c'*64, **options)
+
+    def test_contact_photo_choice_suite_is_explicit_and_runs_two_bound_stages(self):
+        spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        expected = ['contact-photo-choice-save', 'contact-photo-choice-reopen']
+        self.assertEqual(native.SUITES['contact-photo-choice'], expected)
+        self.assertTrue(all(not set(expected).intersection(stages) for name, stages in native.SUITES.items()
+                            if name != 'contact-photo-choice'))
+        with self.photo_choice_session() as (owner, opts, calls, cold):
+            self.assertEqual(session.run_session(owner, opts), 0)
+            token = owner.state['contactPhotoChoiceRunToken']
+            self.assertRegex(token, r'^[0-9a-f]{32}$')
+            self.assertEqual(calls, [(stage, 120, token) for stage in expected])
+            self.assertEqual([call.args[2] for call in cold.call_args_list], expected)
+            receipts = [event for event in owner.state['events'] if event['phase'] == 'test-passed']
+            self.assertEqual([event['test'] for event in receipts], expected)
+            self.assertTrue(all(event['sourceHash'] == 'c'*64 and
+                                event['contactPhotoChoiceRunToken'] == token for event in receipts))
+            self.assertEqual(json.loads(opts.state.read_text())['contactPhotoChoiceRunToken'], token)
+            self.assertEqual(owner.state['runtimeSeconds'], 600)
+            self.assertNotIn('fileRunToken', owner.state)
+
+    def test_contact_photo_choice_each_stage_uses_verified_cold_process_without_data_reset(self):
+        calls = []
+        counts = {}
+        token = 'a'*32
+        def adb(owner, state, args, timeout):
+            calls.append(tuple(args))
+            if args[:2] == ['shell', 'ps']:
+                counts['ps'] = counts.get('ps', 0) + 1
+                return ('PID NAME\n42 '+session.BETA_PACKAGE+'\n43 '+session.BETA_PACKAGE+':worker\n'
+                        if counts['ps'] % 2 else 'PID NAME\n99 unrelated.app\n')
+            if args[:3] == ['shell', 'am', 'force-stop']:
+                return ''
+            self.assertEqual(args[:3], ['shell', 'am', 'instrument'])
+            self.assertEqual(calls[-2][:2], ('shell', 'ps'))
+            self.assertEqual(counts['ps'] % 2, 0)
+            return self.photo_choice_receipt(args[args.index('stage')+1], token)
+        owner = session.Owner()
+        state = {'expectedSourceHash':'c'*64, 'contactPhotoChoiceRunToken':token}
+        with patch.object(session, 'adb', side_effect=adb):
+            for stage in ('contact-photo-choice-save', 'contact-photo-choice-reopen'):
+                session.run_test(owner, state, stage, 120)
+        self.assertEqual([args[1:3] for args in calls],
+            [('ps', '-A'), ('am', 'force-stop'), ('ps', '-A'), ('am', 'instrument')]*2)
+        stopped = [event for event in owner.state['events'] if event['phase'] == 'stage-process-stopped']
+        self.assertEqual([event['test'] for event in stopped],
+                         ['contact-photo-choice-save', 'contact-photo-choice-reopen'])
+        self.assertTrue(all(event['targetPidsAfter'] == [] for event in stopped))
+        self.assertNotIn('clear', str(calls))
+
+    def test_contact_photo_choice_rejects_bad_receipts_before_following_stage(self):
+        receipt = self.photo_choice_receipt
+        rejected = [
+            ('missing', lambda stage, token: ''),
+            ('wrong stage', lambda stage, token: receipt('calendar-occurrence-save', token)),
+            ('failed', lambda stage, token: receipt(stage, token, passed=False)),
+            ('nonboolean success', lambda stage, token: receipt(stage, token, passed='true')),
+            ('stale source', lambda stage, token: receipt(stage, token, sourceHash='d'*64)),
+            ('null source', lambda stage, token: receipt(stage, token, sourceHash=None)),
+            ('wrong exit', lambda stage, token: receipt(stage, token).replace('CODE: -1', 'CODE: 0')),
+            ('extra exit', lambda stage, token: receipt(stage, token)+'\nINSTRUMENTATION_CODE: 0'),
+            ('duplicate result', lambda stage, token: receipt(stage, token)+'\n'+receipt(stage, token)),
+            ('missing token', lambda stage, token: self.native_receipt(stage, sourceHash='c'*64)),
+            ('wrong token field', lambda stage, token: self.native_receipt(stage, token, sourceHash='c'*64)),
+            ('null token', lambda stage, token: receipt(stage, token, contactPhotoChoiceRunToken=None)),
+            ('invalid token', lambda stage, token: receipt(stage, token, contactPhotoChoiceRunToken='invalid')),
+            ('other run token', lambda stage, token: receipt(stage, token,
+                contactPhotoChoiceRunToken=('f' if token[0] != 'f' else 'e')+token[1:])),
+            ('nonobject result', lambda stage, token: 'INSTRUMENTATION_RESULT: stream=[]\nINSTRUMENTATION_CODE: -1'),
+        ]
+        for failed_stage in ('contact-photo-choice-save', 'contact-photo-choice-reopen'):
+            for label, rejected_receipt in rejected:
+                with self.subTest(stage=failed_stage, result=label), self.photo_choice_session(
+                        lambda stage, token: rejected_receipt(stage, token) if stage == failed_stage
+                        else receipt(stage, token)) as (owner, opts, calls, cold):
+                    expected = opts.test[:opts.test.index(failed_stage)+1]
+                    opts.test = opts.test + ['domains']
+                    with self.assertRaises(RuntimeError):
+                        session.run_session(owner, opts)
+                    self.assertEqual([call[0] for call in calls], expected)
+                    self.assertTrue(all(call[1] == 120 for call in calls))
+                    self.assertEqual([event['test'] for event in owner.state['events']
+                                      if event['phase'] == 'test-passed'], expected[:-1])
+
+    def test_contact_photo_choice_tokens_are_new_per_session_and_ignore_old_state(self):
+        tokens = []
+        with patch.object(session.secrets, 'token_hex', wraps=session.secrets.token_hex) as generated:
+            for _ in range(2):
+                with self.photo_choice_session() as (owner, opts, calls, cold):
+                    owner.state['contactPhotoChoiceRunToken'] = '0'*32
+                    prepared = json.loads(opts.state.read_text())
+                    prepared['contactPhotoChoiceRunToken'] = '0'*32
+                    opts.state.write_text(json.dumps(prepared))
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                    tokens.append(owner.state['contactPhotoChoiceRunToken'])
+                    self.assertEqual([call[2] for call in calls], [tokens[-1], tokens[-1]])
+            self.assertEqual([call.args for call in generated.call_args_list], [(16,), (16,)])
+        self.assertEqual(len(set(tokens)), 2)
+        self.assertNotIn('0'*32, tokens)
+
+    def test_contact_photo_choice_does_not_add_tokens_to_unrelated_stages(self):
+        with self.photo_choice_session(self.native_receipt) as (owner, opts, calls, cold), \
+             patch.object(session.secrets, 'token_hex') as generated:
+            opts.test = ['domains']
+            owner.state['expectedSourceHash'] = 'current'
+            self.assertEqual(session.run_session(owner, opts), 0)
+            generated.assert_not_called()
+            self.assertNotIn('contactPhotoChoiceRunToken', owner.state)
+            self.assertEqual(calls, [('domains', 120, None)])
+
+    def test_contact_photo_choice_requires_token_and_source_before_any_adb_operation(self):
+        invalid_values = (None, '', 'a'*31, 'a'*33, 'A'*32, 'g'*32, 'a'*32+'\n', 123, [], {})
+        states = [('contactPhotoChoiceRunToken', {'expectedSourceHash':'c'*64})]
+        states += [('contactPhotoChoiceRunToken', {'expectedSourceHash':'c'*64,
+                    'contactPhotoChoiceRunToken':value}) for value in invalid_values]
+        states += [('expectedSourceHash', {'contactPhotoChoiceRunToken':'a'*32})]
+        states += [('expectedSourceHash', {'contactPhotoChoiceRunToken':'a'*32,
+                    'expectedSourceHash':value}) for value in
+                    (None, '', 'c'*63, 'c'*65, 'C'*64, 'g'*64, 'c'*64+'\n', 123, [], {})]
+        for stage in ('contact-photo-choice-save', 'contact-photo-choice-reopen'):
+            for field, state in states:
+                with self.subTest(stage=stage, field=field, state=state):
+                    owner = session.Owner()
+                    with patch.object(session, 'prepare_test_process') as cold, \
+                         patch.object(session, 'adb') as adb, patch.object(owner, 'record') as record:
+                        with self.assertRaisesRegex(ValueError, field):
+                            session.run_test(owner, state, stage, 120)
+                        cold.assert_not_called()
+                        adb.assert_not_called()
+                        record.assert_not_called()
+
+    def test_contact_photo_choice_session_requires_source_before_starting(self):
+        for invalid in (None, '', 'current', 'c'*63, 'C'*64):
+            with self.subTest(source=invalid), self.photo_choice_session() as (owner, opts, calls, cold), \
+                 patch.object(session.secrets, 'token_hex') as generated, \
+                 patch.object(session, 'idle') as idle, patch.object(owner, 'record') as record:
+                owner.state['expectedSourceHash'] = invalid
+                with self.assertRaisesRegex(ValueError, 'expectedSourceHash'):
+                    session.run_session(owner, opts)
+                generated.assert_not_called()
+                idle.assert_not_called()
+                owner.spawn.assert_not_called()
+                cold.assert_not_called()
+                record.assert_not_called()
+                self.assertEqual(calls, [])
+
+    def test_contact_photo_choice_session_rejects_invalid_generated_token(self):
+        for invalid in (None, '', 'invalid'):
+            with self.subTest(token=invalid), self.photo_choice_session() as (owner, opts, calls, cold), \
+                 patch.object(session.secrets, 'token_hex', return_value=invalid) as generated, \
+                 patch.object(session, 'idle') as idle, patch.object(owner, 'record') as record:
+                with self.assertRaisesRegex(ValueError, 'contactPhotoChoiceRunToken'):
+                    session.run_session(owner, opts)
+                generated.assert_called_once_with(16)
+                idle.assert_not_called()
+                owner.spawn.assert_not_called()
+                cold.assert_not_called()
+                record.assert_not_called()
+                self.assertEqual(calls, [])
+
+    def test_contact_photo_choice_timeout_preserves_failure_and_stops_followups(self):
+        for failed_stage in ('contact-photo-choice-save', 'contact-photo-choice-reopen'):
+            for failure in (session.Deadline('photo timeout'), session.Stopped('photo interruption')):
+                failure.output = 'INSTRUMENTATION_STATUS: stream=START '+failed_stage+'\n'
+                with self.subTest(stage=failed_stage, failure=type(failure)), self.photo_choice_session(
+                        lambda stage, token: failure if stage == failed_stage
+                        else self.photo_choice_receipt(stage, token)) as (owner, opts, calls, cold):
+                    expected = opts.test[:opts.test.index(failed_stage)+1]
+                    opts.test = opts.test + ['domains']
+                    with self.assertRaises(type(failure)) as raised:
+                        session.run_session(owner, opts)
+                    self.assertIs(raised.exception, failure)
+                    self.assertEqual([call[0] for call in calls], expected)
+                    self.assertEqual([event['test'] for event in owner.state['events']
+                                      if event['phase'] == 'test-passed'], expected[:-1])
+
+    def test_contact_photo_choice_cannot_start_if_target_process_stop_is_unverified(self):
+        for output in ('Security exception', 'Permission denied'):
+            with self.subTest(output=output), patch.object(session, 'adb', side_effect=[
+                    'PID NAME\n42 '+session.BETA_PACKAGE+'\n', output]) as adb:
+                owner = session.Owner()
+                with self.assertRaisesRegex(RuntimeError, 'force-stop'):
+                    session.run_test(owner, {'expectedSourceHash':'c'*64,
+                        'contactPhotoChoiceRunToken':'a'*32}, 'contact-photo-choice-save', 120)
+                self.assertEqual(adb.call_count, 2)
+                self.assertNotIn('instrument', str(adb.call_args_list))
+                self.assertFalse(any(event['phase'] == 'test' for event in owner.state['events']))
+
+    def test_contact_photo_choice_isolated_reopen_cannot_reuse_previous_receipt(self):
+        with self.photo_choice_session(lambda stage, token:
+                self.photo_choice_receipt(stage, '0'*32)) as (owner, opts, calls, cold):
+            opts.test = ['contact-photo-choice-reopen']
+            owner.state['contactPhotoChoiceRunToken'] = '0'*32
+            with self.assertRaisesRegex(RuntimeError, 'contactPhotoChoiceRunToken'):
+                session.run_session(owner, opts)
+            token = owner.state['contactPhotoChoiceRunToken']
+            self.assertRegex(token, r'^[0-9a-f]{32}$')
+            self.assertNotEqual(token, '0'*32)
+            self.assertEqual(calls, [('contact-photo-choice-reopen', 120, token)])
+            self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
+
     def test_timeout_preserves_partial_tempfile_output_and_original_exception(self):
         for failure in (session.Deadline('original deadline'), session.Stopped('original stop')):
             owner=session.Owner(); child=object(); item={'identity': {'pid': 42}}
@@ -1045,7 +1271,7 @@ class LifecycleTest(unittest.TestCase):
         native = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(native)
         with patch.object(native.session.subprocess, 'Popen') as process, patch.object(native.session, 'locks') as locks:
-            for suite in ('ui', 'services'):
+            for suite in ('ui', 'services', 'contact-photo-choice'):
                 with self.assertRaises(SystemExit):
                     native.main(['--suite', suite])
             process.assert_not_called()
