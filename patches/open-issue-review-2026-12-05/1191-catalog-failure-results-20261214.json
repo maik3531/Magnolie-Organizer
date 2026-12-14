@@ -1,0 +1,119 @@
+{
+  "node": "v22.16.0",
+  "checker": "487f58b9f0777075ee42695bff8ba845338567bd",
+  "list": "2d4fdc5cb25f99b81004a287cb9500845c9a1500",
+  "passed": 22,
+  "total": 22,
+  "results": [
+    {
+      "name": "canonical language list and compiler argument binding",
+      "pass": true,
+      "calls": 39
+    },
+    {
+      "name": "whitespace around canonical identifiers",
+      "pass": true,
+      "calls": 39
+    },
+    {
+      "name": "reject empty before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "reject duplicate before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "reject english before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "reject traversal before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "reject absolute before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "reject leading hyphen before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "reject punctuation before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "reject leading number before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "missing boot before any compiler",
+      "pass": true,
+      "calls": 0
+    },
+    {
+      "name": "compiler failure propagates and scratch removed at 1",
+      "pass": true,
+      "calls": 1
+    },
+    {
+      "name": "compiler failure propagates and scratch removed at 19",
+      "pass": true,
+      "calls": 19
+    },
+    {
+      "name": "compiler failure propagates and scratch removed at 20",
+      "pass": true,
+      "calls": 20
+    },
+    {
+      "name": "compiler failure propagates and scratch removed at 39",
+      "pass": true,
+      "calls": 39
+    },
+    {
+      "name": "successful compiler without output rejected and scratch removed at 1",
+      "pass": true,
+      "calls": 1
+    },
+    {
+      "name": "successful compiler without output rejected and scratch removed at 20",
+      "pass": true,
+      "calls": 20
+    },
+    {
+      "name": "successful compiler without output rejected and scratch removed at 39",
+      "pass": true,
+      "calls": 39
+    },
+    {
+      "name": "stale output rejected and scratch removed at 1",
+      "pass": true,
+      "calls": 1
+    },
+    {
+      "name": "stale output rejected and scratch removed at 20",
+      "pass": true,
+      "calls": 20
+    },
+    {
+      "name": "stale output rejected and scratch removed at 39",
+      "pass": true,
+      "calls": 39
+    },
+    {
+      "name": "known limitation: extra JS not rejected by this PR alone",
+      "pass": true,
+      "calls": 39
+    }
+  ]
+}

@@ -1,4 +1,12 @@
 
+## 14.12.2026 – PR #1191 / #923 unabhängige Fehlerpfad- und Integrationsprüfung
+
+- Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert, 17 Releases/drei Tags erneut gelesen. Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a; Mac/Tablet 1.0.1 Beta. Kein neuer Kanalnachweis. 141 Fachissues/15 PRs.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-923-1191-20261214.md): PR-Head 12662ecf, 8/8 originale Kontexthunks (7 Code/Test + 1 Arbeitsstand), 4/4 exakte Rückrekonstruktionen und ursprüngliche Head-Rekonstruktionen, zwei neue Dateien exakt/kollisionsfrei. PO-Baum identisch; nur vier andere Handbuchpfade zwischen Basis und main geändert, alle erhalten. GitHub mergeable=true/unstable; kein eigener Merge. Original-CI 49148197936 am PR-Head GUI grün, Build/Archiv rot, #161 laut früherem Kommentar. Kein neuer CI-Lauf.
+- [Probe](open-issue-review-2026-12-05/1191-catalog-failure-probe-20261214.cjs) / [Original-Ausgabe](open-issue-review-2026-12-05/1191-catalog-failure-results-20261214.json): Node 22.16.0, tatsächlicher Checker und LINGUAS blobidentisch, echtes Dateisystem, Compiler-Subprozesse simuliert. 22/22 einschließlich 8 ungültiger Sprachlisten, 10 Fehlerpfad-/Cleanup-Fälle, Argumentbindung und unveränderte Quell-/Paketbytes; bekannte Zusatz-JS-Grenze absichtlich reproduziert, laut PR-Kommentar 7683345140 in gemeinsamer Linie bereits berücksichtigt. Kein neuer Compiler-/Paketlauf; msgfmt fehlt, lokaler Git-DNS-Fehler. Keine konkurrierende Produktänderung. #923 offen, exakte Katalogliste und DEB-/Quelltar-/RPM-Abnahme bei Übernahme erhalten.
+- Nächste älteste freie Produktaufgaben #194 Wetter/native Antwort-/Buchbindung, #258 UX/Ersteinrichtung, #272 Vertrauensbindung nach Koordination; nächster noch ungeprüfter PR #1212. Keine eigene Neuanlage/Schließung, kein Produkt-main-Merge/Release, Abschluss offen.
+
+
 ## 14.12.2026 – PR #1189 / #994 aktuelle Integrationsprüfung
 
 - Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` und 17 Releases/drei Tags unverändert, Desktop/KDE/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta im v2.0.34-Release. 141 Fachissues/15 PRs unverändert.

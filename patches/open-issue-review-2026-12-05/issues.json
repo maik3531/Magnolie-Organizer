@@ -39,7 +39,7 @@
     "removed": [],
     "pr_added": [],
     "pr_removed": [],
-    "note": "REST ohne Bestandsänderung; #1155 gezielte Modell-/Kontextprüfung, #194 neuer Codex-Testnachtrag. Keine eigene Neuanlage/Schließung."
+    "note": "REST 141 Fachissues/15 PRs unverändert; #1191 unabhängig geprüft, keine eigene Neuanlage/Schließung."
   },
   "issues": [
     {
@@ -2157,9 +2157,9 @@
       "review_level": "Statische JSON-Extraktion der 165 Grundobjekte (nicht 170 Laufzeitthemen), vier Quellfassungen: gleiche Titelreihenfolge, Linux/Windows main 156/165 identisch, Tag 162/165; Release/main Linux 157/165, Windows 155/165. Beide main version.json 2.0.30, Tag 2.0.31; veröffentlichte 2.0.34-Artefakte nicht entpackt; Windows PortHandbook.js projiziert Versionswerte. Drei private Codex-Pins HTTP 422. Keine native/JS-Laufzeit-/PDF-Prüfung, kein Patch.",
       "ownership": "Codex Text/Layout laut Fachthread; abgegrenzte lesende Neubewertung beendet, keine Implementierungsreservierung.",
       "latest_read": {
-        "date": "2026-12-13",
+        "date": "2026-12-14",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1191",
-        "note": "PR 1191: 19 MO-/20 JS-Paketkataloge, 25 Hosttests laut PR; vollständiges Paketgate und installierte Abnahme offen; keine Doppelarbeit."
+        "note": "8/8 bestehende Hunks + zwei Neudateien exakt rekonstruierbar, 22/22 neue Node-Dateisystem-/Compilerdouble-Prüfbedingungen, Zusatz-JS-Grenze bereits dokumentiert, kein Paketlauf. Bericht oldest-923-1191-20261214.md."
       },
       "latest_codex_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7672439542",
       "review_date": "2026-12-13",
@@ -5346,7 +5346,14 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1191",
       "created": "2026-12-13T18:39:55Z",
       "updated": "2026-12-14T00:15:06Z",
-      "comments": 4
+      "comments": 4,
+      "review": {
+        "date": "2026-12-14",
+        "head": "12662ecf0242eefea6faf021cc915bb0021aee5a",
+        "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "status": "Anwendbar; 22/22 unabhängige Kontrollflussbedingungen; bekannte Zusatz-JS-Grenze, integrierte Paketabnahme und #161 offen.",
+        "report": "oldest-923-1191-20261214.md"
+      }
     },
     {
       "number": 1212,
@@ -5368,6 +5375,6 @@
   "review_order": {
     "key": "created",
     "direction": "asc",
-    "rule": "Älteste freie Issues/PRs: #194 Restwerkzeuge nach Koordination, #258 UX/Ersteinrichtung, #272 Vertrauensbindung nur bei belegter Identität. Nächster noch nicht geprüfter PR #1156. Keine Neuanlage."
+    "rule": "Älteste freie Issues/PRs: #194 Restwerkzeuge (Wetter/native Antwort-/Buchbindung), #258 UX/Ersteinrichtung, #272 Vertrauensbindung nach Koordination. Nächster ungeprüfter PR #1212. Keine Neuanlage."
   }
 }
