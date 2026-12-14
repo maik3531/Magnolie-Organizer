@@ -1,6 +1,6 @@
 package io.gitlab.maik3531.magnolietabletbeta
 
-internal enum class ImportFormat { JSON, ICS }
+internal enum class ImportFormat { JSON, ICS, CONTACT_PHOTO }
 internal enum class ExportFormat { JSON, ICS }
 
 /** One-use SAF result routing, including the selected file's background decode lifetime.

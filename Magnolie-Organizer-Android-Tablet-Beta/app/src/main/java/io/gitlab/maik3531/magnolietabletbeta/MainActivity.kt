@@ -358,7 +358,16 @@ class MainActivity : Activity() {
         try {
             val request = documentRequests.begin(export,epoch,session,format,requestId)
             startActivityForResult(intent,request.code)
-        } catch (_: Exception) { cancelDocument(); respond("error",getString(R.string.unavailable),epoch) }
+        } catch (_: Exception) {
+            if (format == ImportFormat.CONTACT_PHOTO) {
+                documentRequests.cancel()
+                documentBusy = false
+                contactPhotoReply(session, epoch, requestId)
+            } else {
+                cancelDocument()
+                respond("error",getString(R.string.unavailable),epoch)
+            }
+        }
     }
     private fun work(onError: (Exception) -> Unit = { error ->
         if (error is CommitFailure && error.outcome != "before-commit") {
@@ -570,7 +579,7 @@ class MainActivity : Activity() {
             // This timer only reschedules the current persisted state, never its supplied snapshot.
             // A save ACK may still be in transit when the same page's timer fires.
             if (cmd == "erinnerung_einrichten" || cmd == "tablet_calendar_import_done" ||
-                cmd == "tablet_book_layout" || cmd == "tablet_book_tab_order" ||
+                cmd == "tablet_book_layout" || cmd == "tablet_book_tab_order" || cmd == "tablet_contact_photo" ||
                 cmd in DavAccountBridgeRequest.commands || cmd in SystemSourceRequest.commands) check(session?.id == documentSession?.id)
             else check(session == documentSession)
             check(!restoreFenced && (ready || cmd == "tablet_loaded"))
@@ -704,6 +713,21 @@ class MainActivity : Activity() {
                             }
                         } catch (error: Exception) { runOnUiThread { failure(error) } }
                     }
+                }
+            }
+            "tablet_contact_photo" -> {
+                val document = requireNotNull(session)
+                val id = message.getString("requestId")
+                require(java.util.UUID.fromString(id).toString() == id)
+                if (documentBusy || !currentPage(epoch, document)) contactPhotoReply(document, epoch, id)
+                else {
+                    documentBusy = true
+                    openDocument(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                        putExtra(Intent.EXTRA_MIME_TYPES, ContactPhotoInput.mimeTypes)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }, false, epoch, document, ImportFormat.CONTACT_PHOTO, id)
                 }
             }
             "tablet_import" -> {
@@ -890,7 +914,20 @@ class MainActivity : Activity() {
         val matched = documentRequests.matches(requestCode)
         val pendingRequest = if (matched) documentRequests.active() else null
         val selectedRequestId = pendingRequest?.requestId
-        val request = documentRequests.take(requestCode,generation,documentSession) ?: run {
+        val request = documentRequests.take(requestCode,generation,documentSession)
+        val uri = data?.data
+        if (pendingRequest?.format == ImportFormat.CONTACT_PHOTO) {
+            if (request == null) {
+                documentBusy = false
+                contactPhotoReply(pendingRequest.session, pendingRequest.generation, pendingRequest.requestId)
+            } else if (resultCode != RESULT_OK || uri == null) {
+                finishContactPhoto(request, cancelled = resultCode == RESULT_CANCELED)
+            } else {
+                readContactPhoto(uri, request)
+            }
+            return
+        }
+        if (request == null) {
             if (matched) {
                 cancelDocument(selectedRequestId)
                 if (pendingRequest?.exportFormat == ExportFormat.ICS) calendarExportReply(pendingRequest,false,true)
@@ -898,7 +935,6 @@ class MainActivity : Activity() {
             return
         }
         if (!documentBusy || !currentPage(request.generation,request.session)) return
-        val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) {
             cancelDocument()
             if (request.exportFormat == ExportFormat.ICS) calendarExportReply(request,false,true)
@@ -944,6 +980,44 @@ class MainActivity : Activity() {
             } else { validateData(obj); offerImport(text,request) }
         }
     }
+    private fun contactPhotoReply(session: DocumentSession, epoch: Int, id: String?,
+                                 photo: ContactPhotoInput.Photo? = null, cancelled: Boolean = false) {
+        if (!accountCurrent(epoch, session)) return
+        val currentPhoto = photo?.takeIf { currentPage(epoch, session) }
+        val payload = JSONObject().put("requestId", id).put("session", session.id)
+            .put("revision", session.revision).put("ok", currentPhoto != null).put("cancelled", cancelled)
+        if (currentPhoto != null) payload.put("mimeType", currentPhoto.mimeType).put("base64", currentPhoto.base64)
+        respond("contactPhotoPicked", payload, epoch)
+    }
+
+    private fun finishContactPhoto(request: DocumentRequests.Request, photo: ContactPhotoInput.Photo? = null,
+                                   cancelled: Boolean = false) {
+        runOnUiThread {
+            if (!documentRequests.finish(request.code)) return@runOnUiThread
+            documentBusy = false
+            contactPhotoReply(request.session, request.generation, request.requestId, photo, cancelled)
+        }
+    }
+
+    private fun readContactPhoto(uri: Uri, request: DocumentRequests.Request) {
+        try {
+            calendarImportWorker.execute {
+                val photo = try {
+                    fun checkCurrent() {
+                        check(currentPage(request.generation, request.session) &&
+                            documentRequests.isActive(request) && !Thread.currentThread().isInterrupted)
+                    }
+                    checkCurrent()
+                    require(uri.scheme == "content" && !uri.authority.isNullOrEmpty())
+                    val mime = contentResolver.getType(uri)
+                    val input = contentResolver.openInputStream(uri) ?: error("No photo input")
+                    ContactPhotoInput.read(input, mime, ::checkCurrent)
+                } catch (_: Exception) { null }
+                finishContactPhoto(request, photo)
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) { finishContactPhoto(request) }
+    }
+
     private fun calendarExportReply(request: DocumentRequests.Request, ok: Boolean, cancelled: Boolean = false, count: Int = 0) {
         runOnUiThread {
             if (!accountCurrent(request.generation,request.session)) return@runOnUiThread
