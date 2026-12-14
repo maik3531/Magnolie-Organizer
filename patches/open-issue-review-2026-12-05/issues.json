@@ -140,9 +140,9 @@
       "updated": "2026-12-14T01:54:36Z",
       "comments": 52,
       "priority": "P2",
-      "status": "Paritätsumfang nach #1159 aufgeteilt; #1143/#1144/#1158 abgeschlossen laut Codex, Rest #1163/#1164/#1151/#791/#1138/#1152/#810.",
+      "status": "Paritätsumfang nach #1159 aufgeteilt; #1143/#1144/#1158 abgeschlossen laut Codex, Rest #1163/#1164/#1151/#791/#1138/#1152/#810. | 14.12.: Codex meldet Dokumentationsabgleich der vier Editionen und direkte Notes-Kopplung nur Linux/Windows, 20 Sprachen/4 Laufzeitvarianten und zehn Katalogtests auf privater Standardvorbereitung ee35d839; keine neue Transportimplementierung, nicht unabhängig wiederholt.",
       "next": "Native und funktionale Restprüfungen in Fachissues, keine Wiederholung belegter Teilbereiche.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7662997052",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7685008319",
       "history": {
         "category": "patch_ready",
         "patch": "24 Mac-Originalpatches samt komprimiertem Patch sind gegen ihr Manifest bytegenau geprüft. 9 vollständige Tablet-Kommentarlieferungen mit 8 unterschiedlichen Patchinhalten sind rekonstruierbar und hashgleich. Alter Patchindex ist historische Wiederherstellung, keine erneute Übernahmeliste. Ein zusätzlicher enger Mac-Prüffix ist als d91913d9 vorbereitet. Öffentliche Übernahme: Commit 6a7f13bb890b719cd7a5e63f1ef0364bbf49f9a0 beziehungsweise 01-macos-occurrence-oracle.patch; d91913d9 bezeichnet ausschließlich den ursprünglichen identischen Prüffix auf der Testbasis.",
