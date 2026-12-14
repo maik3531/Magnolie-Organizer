@@ -439,6 +439,44 @@ testing with an installed Notes app does not make Notes a runtime prerequisite.
 
 ## Test Proof
 
+### Direct contact-photo variant acceptance (#1217)
+
+The opt-in native suite `contact-photo-choice` uses the existing bounded
+`tools/native-checks.py` entry point and the exact verified debug app/test APK
+pair. It runs `contact-photo-choice-save` and `contact-photo-choice-reopen`,
+each after a verified process stop, preserving app data and the Keystore.
+The existing resource limits and actual sole-slot assignment remain required.
+
+The two stages keep images, UI contents and the encrypted reopen receipt inside
+the test app. The runner retains only source- and run-bound stage receipts
+with result, process, check count and a checkpoint hash. For a failed stage it
+can also retain a source line number. No raw image, UI dump or device log is
+collected on success, failure or interruption.
+
+The installed test selects one of three distinct existing PNG variants through
+the real contact card and Android touchscreen input. It checks dialog cancellation,
+injected native checkpoint-write and readback failures, stale sessions and stale
+disk revisions before the successful selection. The successful checkpoint must
+be a byte-for-byte copy and decrypt under the live vault's filename to the
+exact pre-change envelope. A new process then verifies
+the selected decoded image, both unchanged alternatives, their sources and the
+complete saved book. Fresh run/source bindings reject older evidence. No fixture
+is reseeded during reopening. Provider commands and unrelated book changes fail
+the suite. The cold-process receipt remains encrypted in the test book's
+private directory. Local file selection is covered separately by #1218.
+
+`tests/contact-photo-choice.test.cjs` runs in the regular host build gate. It
+exercises the actual shared contact UI with explicitly synthetic host replies;
+its success does not establish Android acceptance. The optional
+`--expect-unpatched-projection` mode is a one-time negative control for the
+public adapter before the #1217 source fix, not a required future gate.
+The JUnit `ContactPhotoChoiceEvidenceTest` checks counterexamples to the native
+evidence oracle and likewise does not execute Android.
+
+An installed run requires a candidate built with the #1217 product fix and
+these tests. Compilation, host checks, installed execution
+and release acceptance must be reported separately.
+
 After a successful complete gate:
 
 - `artifacts/candidate.json`: exact APK identity/hash, source hash and unaccepted status.

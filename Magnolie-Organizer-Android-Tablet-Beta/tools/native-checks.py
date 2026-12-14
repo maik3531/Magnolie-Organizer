@@ -20,6 +20,7 @@ SUITES = {
     'files': ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'],
     'calendar-watermarks': ['calendar-watermarks'],
     'calendar-occurrence-reopen': ['calendar-occurrence-save', 'calendar-occurrence-reopen'],
+    'contact-photo-choice': ['contact-photo-choice-save', 'contact-photo-choice-reopen'],
     'domains': ['domains'],
     'timezone': ['timezone-interop'],
     'system-records': ['system-records'],
@@ -173,6 +174,7 @@ def main(argv=None):
     config = session.parser().parse_args(['run', '--main-slot-granted', '--runtime', '600',
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
+    restricted_evidence = opts.suite in ('lockscreen-notifications', 'contact-photo-choice')
     owner = session.Owner(runtime=600, progress=30)
     code = 1
     with owner.signals(), session.locks(session.lock_paths(config)):
@@ -196,6 +198,8 @@ def main(argv=None):
                     if 'Success' not in output.splitlines():
                         raise RuntimeError('APK installation did not report success: ' + output)
                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'])
+                if opts.suite == 'contact-photo-choice':
+                    return
                 for name, command in {
                     'device-runtime': ['shell', 'getprop'],
                     'webview-runtime': ['shell', 'dumpsys', 'webviewupdate'],
@@ -274,7 +278,7 @@ def main(argv=None):
             code = 124
             owner.record('timeout', reason=str(exc))
         except Exception as exc:
-            if opts.suite == 'lockscreen-notifications':
+            if restricted_evidence:
                 owner.record('failed', errorType=type(exc).__name__)
             else:
                 owner.record('failed', reason=str(exc), output=str(getattr(exc, 'output', ''))[-8000:])
@@ -282,7 +286,7 @@ def main(argv=None):
             try:
                 if code:
                     owner.record('native-failure-resources', **session.memory_usage())
-                if opts.suite != 'lockscreen-notifications' and owner.state.get('booted') and \
+                if not restricted_evidence and owner.state.get('booted') and \
                         not owner.signal and session.time.monotonic() < owner.deadline:
                     for name, command in {
                         'android-test-log': ['logcat', '-b', 'all', '-d', '-v', 'threadtime', '-s',

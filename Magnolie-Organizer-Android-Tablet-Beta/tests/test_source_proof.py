@@ -408,6 +408,7 @@ class BuildWiringTests(unittest.TestCase):
             "files": ["calendar-files", "calendar-detached-files", "calendar-detached-files-repeat", "calendar-detached-files-reimport"],
             "calendar-watermarks": ["calendar-watermarks"],
             "calendar-occurrence-reopen": ["calendar-occurrence-save", "calendar-occurrence-reopen"],
+            "contact-photo-choice": ["contact-photo-choice-save", "contact-photo-choice-reopen"],
             "domains": ["domains"],
             "timezone": ["timezone-interop"],
             "system-records": ["system-records"],

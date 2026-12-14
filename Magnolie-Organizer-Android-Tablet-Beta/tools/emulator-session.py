@@ -37,10 +37,12 @@ PROGRESS = 30
 GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
           'calendar-occurrence-save', 'calendar-occurrence-reopen',
+          'contact-photo-choice-save', 'contact-photo-choice-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
           'print-lifecycle', 'print-renderer-loss', 'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'lockscreen-notifications', 'seed-reboot', 'verify-reboot')
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
+CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
 
 
 def stamp():
@@ -479,6 +481,20 @@ def file_run_token(state):
     return token
 
 
+def contact_photo_choice_run_token(state):
+    token = state.get('contactPhotoChoiceRunToken')
+    if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{32}', token):
+        raise ValueError('Contact photo choice stages require a valid 32-character contactPhotoChoiceRunToken')
+    return token
+
+
+def contact_photo_choice_source_hash(state):
+    source = state.get('expectedSourceHash')
+    if not isinstance(source, str) or not re.fullmatch(r'[0-9a-f]{64}', source):
+        raise ValueError('Contact photo choice stages require a valid expectedSourceHash')
+    return source
+
+
 def android_component(value):
     match = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)/(\.?[A-Za-z_$][A-Za-z0-9_.$]*)', value)
     if not match:
@@ -563,6 +579,13 @@ def wait_file_boot_ready(owner, state, deadline, checkpoint):
 
 
 def run_session(owner, opts, after_boot=None, run_tests=None):
+    photo_receipts_only = any(selector in CONTACT_PHOTO_CHOICE_STAGES for selector in opts.test)
+    if photo_receipts_only:
+        contact_photo_choice_source_hash(owner.state)
+        # A cold reopen must belong to this session's completed save, not an
+        # older app-data receipt left by a previous test invocation.
+        owner.state['contactPhotoChoiceRunToken'] = secrets.token_hex(16)
+        contact_photo_choice_run_token(owner.state)
     if any(selector in FILE_RUN_STAGES for selector in opts.test):
         # A new owner session must never reuse a prior round's file receipt.
         owner.state['fileRunToken'] = secrets.token_hex(16)
@@ -624,12 +647,15 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
             timeout=boot_budget(owner, boot_deadline, 10) if file_readiness else 10)
         owner.record('ready', booted=True)
         actual_api = adb(owner, owner.state, ['shell', 'getprop', 'ro.build.version.sdk'], 20).strip()
-        webview = adb(owner, owner.state, ['shell', 'dumpsys', 'webviewupdate'], 20)
-        properties = adb(owner, owner.state, ['shell', 'getprop'], 20)
-        (run / 'evidence/webview-runtime.txt').write_text(webview)
-        (run / 'evidence/device-runtime.txt').write_text(properties)
         actual_abi = adb(owner, owner.state, ['shell', 'getprop', 'ro.product.cpu.abi'], 20).strip()
-        owner.record('actual-runtime', runtimeApi=int(actual_api), runtimeAbi=actual_abi, webviewRuntime=webview)
+        runtime = dict(runtimeApi=int(actual_api), runtimeAbi=actual_abi)
+        if not photo_receipts_only:
+            webview = adb(owner, owner.state, ['shell', 'dumpsys', 'webviewupdate'], 20)
+            properties = adb(owner, owner.state, ['shell', 'getprop'], 20)
+            (run / 'evidence/webview-runtime.txt').write_text(webview)
+            (run / 'evidence/device-runtime.txt').write_text(properties)
+            runtime['webviewRuntime'] = webview
+        owner.record('actual-runtime', **runtime)
         if actual_abi != 'x86_64':
             raise RuntimeError('Actual runtime ABI differs from requested x86_64')
         if int(actual_api) != opts.api:
@@ -651,6 +677,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
 BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
 COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains',
                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
+                              'contact-photo-choice-save', 'contact-photo-choice-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
                               'print-contacts', 'print-tasks', 'print-calendar',
                               'print-anniversaries', 'print-planner-month', 'lockscreen-notifications'))
@@ -694,45 +721,90 @@ def prepare_test_process(owner, state, selector):
         time.sleep(min(0.1, max(0, deadline-time.monotonic())))
 
 
+def record_contact_photo_choice(state, selector, token, proof, codes):
+    source = contact_photo_choice_source_hash(state)
+    if not isinstance(proof, dict) or proof.get('stage') != selector:
+        raise RuntimeError('Native contact photo result belongs to a different stage')
+    if proof.get('sourceHash') != source:
+        raise RuntimeError('Native contact photo stage tested a different source snapshot')
+    if proof.get('contactPhotoChoiceRunToken') != token:
+        raise RuntimeError('Native contact photo stage did not report the current contactPhotoChoiceRunToken')
+    passed = proof.get('passed')
+    process, checks = proof.get('process'), proof.get('checksCompleted')
+    digest, failure_line = proof.get('checkpointSHA256'), proof.get('failureLine')
+    if type(passed) is not bool or codes != (['-1'] if passed else ['0']) \
+            or type(process) is not int or process <= 0 or type(checks) is not int or checks < 0:
+        raise RuntimeError('Native contact photo stage did not report a valid result')
+    if passed and (checks == 0 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)):
+        raise RuntimeError('Native contact photo success lacks its checkpoint fingerprint')
+    receipt = dict(stage=selector, sourceHash=source, contactPhotoChoiceRunToken=token,
+                   passed=passed, process=process, checksCompleted=checks)
+    if passed:
+        receipt['checkpointSHA256'] = digest
+    elif type(failure_line) is int and failure_line > 0:
+        receipt['failureLine'] = failure_line
+    if state.get('run'):
+        evidence = Path(state['run']) / 'evidence' / 'contact-photo-choice'
+        evidence.mkdir(exist_ok=True)
+        (evidence / (selector + '.json')).write_text(json.dumps(receipt, indent=2)+'\n')
+
+
 def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
     token = file_run_token(state) if selector in FILE_RUN_STAGES else None
+    photo_token = None
+    if selector in CONTACT_PHOTO_CHOICE_STAGES:
+        photo_token = contact_photo_choice_run_token(state)
+        contact_photo_choice_source_hash(state)
+    receipt_only = photo_token is not None or selector == 'lockscreen-notifications'
     if selector in COLD_START_STAGES:
         prepare_test_process(owner, state, selector)
     owner.record('test', test=selector, testTimeoutSeconds=timeout)
     command = ['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', selector]
     if token is not None:
         command.extend(['-e', 'fileRunToken', token])
+    if photo_token is not None:
+        command.extend(['-e', 'contactPhotoChoiceRunToken', photo_token])
     command.append('io.gitlab.maik3531.magnolieorganizer.tablet.beta.test/io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation')
     try:
         output = adb(owner, state, command, timeout)
     except (Deadline, Stopped) as failure:
-        if selector != 'lockscreen-notifications':
+        if not receipt_only:
             print('PARTIAL_INSTRUMENTATION_OUTPUT\n'+str(getattr(failure, 'output', ''))[-16000:], flush=True)
         raise
-    if selector != 'lockscreen-notifications':
+    except subprocess.CalledProcessError:
+        if photo_token is not None:
+            raise RuntimeError('Native contact photo instrumentation command failed') from None
+        raise
+    if not receipt_only:
         print(output, flush=True)
     marker = 'INSTRUMENTATION_RESULT: stream='
+    if photo_token is not None and output.count(marker) != 1:
+        raise RuntimeError('Native contact photo stage did not report one result')
     try:
         proof, _ = json.JSONDecoder().raw_decode(output.split(marker, 1)[1].lstrip())
     except (ValueError, IndexError) as exc:
         raise RuntimeError('Native stage did not report a JSON result') from exc
     expected_source = state.get('expectedSourceHash')
     if selector == 'lockscreen-notifications' and expected_source:
-        if proof.get('sourceHash') != expected_source or proof.get('stage') != selector:
+        if not isinstance(proof, dict) or proof.get('sourceHash') != expected_source or proof.get('stage') != selector:
             raise RuntimeError('Lock-screen result did not match the current stage and source snapshot')
         evidence = Path(state['run']) / 'evidence' / 'lockscreen'
         evidence.mkdir(exist_ok=True)
         (evidence / 'lockscreen-notifications.json').write_text(json.dumps(proof, indent=2)+'\n')
-    if proof.get('stage') != selector or proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
+    if photo_token is not None:
+        codes = re.findall(r'(?m)^INSTRUMENTATION_CODE:[ \t]*(-?\d+)[ \t]*\r?$', output)
+        record_contact_photo_choice(state, selector, photo_token, proof, codes)
+    if not isinstance(proof, dict) or proof.get('stage') != selector or proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
         raise RuntimeError('Native stage did not report success')
     if expected_source and proof.get('sourceHash') != expected_source:
         raise RuntimeError('Native stage tested a different source snapshot')
     if token is not None and proof.get('fileRunToken') != token:
         raise RuntimeError('Native file stage did not report the current fileRunToken')
     owner.record('test-passed', test=selector, sourceHash=proof.get('sourceHash'),
-                 **({'fileRunToken': token} if token is not None else {}))
+                 **({'fileRunToken': token} if token is not None else {}),
+                 **({'contactPhotoChoiceRunToken': photo_token} if photo_token is not None else {}))
 
 
 def request_stop(state, timeout=30):
@@ -815,6 +887,8 @@ def main(argv=None):
                         for selector in opts.args:
                             run_test(owner, external, selector, opts.test_timeout)
                     elif opts.action == 'collect':
+                        if external.get('contactPhotoChoiceRunToken'):
+                            raise RuntimeError('Contact photo evidence is limited to the stage receipts')
                         out = Path(external['run']) / 'evidence'
                         for name, args in {'alarms': ['shell', 'dumpsys', 'alarm'], 'notifications': ['shell', 'dumpsys', 'notification'],
                                            'webview': ['shell', 'dumpsys', 'webviewupdate'], 'logcat': ['logcat', '-d', '-v', 'threadtime']}.items():
