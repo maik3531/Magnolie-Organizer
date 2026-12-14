@@ -550,14 +550,36 @@ class ReleaseGateDispatchTests(unittest.TestCase):
     @staticmethod
     def copy_release_inputs(root):
         project = Path(gate.__file__).resolve().parents[1]
-        for entry in ("werkzeuge/release-gate.sh", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties",
+        for entry in ("werkzeuge/release-gate.sh", "gradlew", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties",
                       "gradle/verification-metadata.xml", "gradle/libs.versions.toml",
                       "settings-gradle.lockfile", "app/gradle.lockfile", "build.gradle.kts",
                       "settings.gradle.kts", "app/build.gradle.kts"):
             target = root / entry
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(project / entry, target)
+            shutil.copy(project / entry, target)
         return root / "werkzeuge/release-gate.sh"
+
+    def test_input_gate_requires_the_approved_executable_launcher(self):
+        with tempfile.TemporaryDirectory(prefix="notes-launcher-test-") as name:
+            root = Path(name)
+            script = self.copy_release_inputs(root)
+            launcher = root / "gradlew"
+            command = ["bash", str(script), "--inputs-only"]
+            original = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(original.returncode, 0, original.stdout + original.stderr)
+            launcher.chmod(0o644)
+            not_executable = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(not_executable.returncode, 1, not_executable.stdout + not_executable.stderr)
+            self.assertIn("gradlew ist nicht ausfuehrbar", not_executable.stderr)
+            launcher.chmod(0o755)
+            launcher.write_bytes(launcher.read_bytes() + b"\n# synthetic test bytes\n")
+            changed = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(changed.returncode, 1, changed.stdout + changed.stderr)
+            self.assertIn("gradlew wurde", changed.stderr)
+            launcher.unlink()
+            missing = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(missing.returncode, 1, missing.stdout + missing.stderr)
+            self.assertIn("gradlew fehlt", missing.stderr)
 
     def test_input_gate_requires_the_approved_wrapper_jar(self):
         with tempfile.TemporaryDirectory(prefix="notes-wrapper-test-") as name:
@@ -601,7 +623,9 @@ class ReleaseGateDispatchTests(unittest.TestCase):
             sdk = root / "sdk"
             signer = sdk / "build-tools/37.0.0/apksigner"
             signer.parent.mkdir(parents=True)
-            for path, body in ((root / "gradlew", "exit 0\n"),
+            java = root / "jdk/bin/java"
+            java.parent.mkdir(parents=True)
+            for path, body in ((java, "exit 0\n"),
                                (root / "werkzeuge/installed-smoke.sh", "echo smoke-reached\n"),
                                (signer, 'if [[ "${@: -1}" == "$FIXTURE_PREDECESSOR" ]]; then\n'
                                         '    printf "%s\\n" "$PREDECESSOR_OUTPUT"\n'
@@ -632,7 +656,8 @@ class ReleaseGateDispatchTests(unittest.TestCase):
             )
             for label, output, status, previous_output, previous_status, expected in cases:
                 with self.subTest(label=label):
-                    env = dict(os.environ, ANDROID_SDK_ROOT=str(sdk), MAGNOLIE_RELEASE_CERT_SHA256=gate.SIGNER,
+                    env = dict(os.environ, JAVA_HOME=str(java.parent.parent), ANDROID_SDK_ROOT=str(sdk),
+                               MAGNOLIE_RELEASE_CERT_SHA256=gate.SIGNER,
                                MAGNOLIE_PREDECESSOR_APK=str(predecessor), MAGNOLIE_PREDECESSOR_CERT_SHA256=gate.SIGNER,
                                FIXTURE_PREDECESSOR=str(predecessor), APK_OUTPUT=output, APK_EXIT=str(status),
                                PREDECESSOR_OUTPUT=previous_output, PREDECESSOR_EXIT=str(previous_status))

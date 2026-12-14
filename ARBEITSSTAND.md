@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## Notes: Gradle-Launcher vor dem Releasebau prüfen (#1251)
+
+Der Eingabecheck verlangt den unveränderten, ausführbaren Gradle-Launcher.
+Änderungen an dieser Datei lösen die Prüfung in CI aus. Die eingecheckten
+Launcher- und Wrapper-Dateien bleiben unverändert.
+
 ## macOS: Name in Erinnerungshinweisen (#1249)
 
 Die Erinnerungs- und Fehlermeldungen nennen macOS ohne Beta-Zusatz.

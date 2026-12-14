@@ -34,7 +34,12 @@ pruefe_hash() {
     fi
 }
 
-# Pin the released Wrapper JAR independently of the distribution it starts.
+# Pin the released launcher and Wrapper JAR independently of the distribution.
+pruefe_hash "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933" "gradlew"
+if [[ ! -x gradlew ]]; then
+    printf '%s\n' 'Release abgewiesen: gradlew ist nicht ausfuehrbar.' >&2
+    exit 1
+fi
 pruefe_hash "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f" "gradle/wrapper/gradle-wrapper.jar"
 pruefe_hash "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0" "gradle/wrapper/gradle-wrapper.properties"
 pruefe_hash "49c3787f8264fd3e57f733a5d8d5fb2a5439fd722f08eaeb8e5c103b6a898a0c" "gradle/verification-metadata.xml"
