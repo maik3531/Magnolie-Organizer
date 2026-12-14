@@ -39,6 +39,8 @@ REQUIRED = (
     TABLET + "/app/build.gradle.kts",
     ".github/workflows/ports-2.0.30.yml",
     "magnolie-organizer/web/anwendung.js",
+    "magnolie-notes/gradlew",
+    "magnolie-notes/gradle/wrapper/gradle-wrapper.jar",
     "magnolie-notes/gradle/wrapper/gradle-wrapper.properties",
 )
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -102,8 +104,9 @@ def snapshot(repo: Path, expected_commit: str) -> dict:
         if algorithm(framed).hexdigest() != blob:
             raise ValueError("Source bytes do not match their Git blob: " + name)
         entries[name] = dict(gitBlob=blob, mode=mode, bytes=len(data), sha256=digest(data))
-    if any(name not in entries for name in REQUIRED):
-        raise ValueError("Required tablet build inputs are missing from Git")
+    missing = [name for name in REQUIRED if name not in entries]
+    if missing:
+        raise ValueError("Required tablet build inputs are missing from Git: " + ", ".join(missing))
     if git(repo, "rev-parse", "HEAD").decode().strip() != head:
         raise ValueError("Checkout changed while reading source inputs")
     entries = dict(sorted(entries.items()))

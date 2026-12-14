@@ -105,6 +105,23 @@ class SourceProofTests(unittest.TestCase):
         self.assertFalse(result["productionRelease"])
         self.assertEqual(result["projectionSourceHash"], proof.read_json(manifest)["sourceHash"])
 
+    def test_clean_commit_must_include_both_gradle_wrapper_files(self):
+        names = ("magnolie-notes/gradlew", "magnolie-notes/gradle/wrapper/gradle-wrapper.jar")
+        for name in names:
+            self.write(name, "synthetic wrapper input\n")
+        self.commit()
+        complete = proof.snapshot(self.repo, self.git("rev-parse", "HEAD").strip())
+        self.assertTrue(set(names) <= complete["inputs"].keys())
+        for name in names:
+            with self.subTest(name=name):
+                self.git("rm", "--", name)
+                self.commit()
+                self.assertEqual(self.git("status", "--porcelain"), "")
+                with self.assertRaisesRegex(ValueError, "missing from Git: " + re.escape(name)):
+                    proof.snapshot(self.repo, self.git("rev-parse", "HEAD").strip())
+                self.write(name, "synthetic wrapper input\n")
+                self.commit()
+
     def test_committed_tablet_additions_bind_without_historical_git_objects(self):
         additions = ("web/system-import.js", "web/system-import-i18n.json",
                      "tests/system-import.test.cjs")
