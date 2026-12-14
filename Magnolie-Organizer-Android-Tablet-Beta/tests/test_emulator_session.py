@@ -414,7 +414,7 @@ class LifecycleTest(unittest.TestCase):
         with patch.object(session,'adb',side_effect=subprocess.CalledProcessError(1,['ps'])):
             with self.assertRaises(subprocess.CalledProcessError): session.prepare_test_process(session.Owner(),{},'layout')
 
-    def test_cold_start_applies_only_to_ui_stages_not_alarm_or_reboot_stages(self):
+    def test_cold_start_applies_to_self_contained_stages_not_existing_alarm_or_reboot_stages(self):
         token = 'a' * 32
         def proof(owner,state,args,timeout):
             stage=args[args.index('stage')+1]
@@ -429,7 +429,7 @@ class LifecycleTest(unittest.TestCase):
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
                           'calendar-occurrence-save','calendar-occurrence-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
-                          'print-anniversaries','print-planner-month'])
+                          'print-anniversaries','print-planner-month','lockscreen-notifications'])
 
     def test_native_suites_execute_through_owner_stage_contract(self):
         spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')

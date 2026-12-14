@@ -34,6 +34,7 @@ SUITES = {
     'print-planner': ['print-anniversaries', 'print-planner-month'],
     'notifications': ['notifications'],
     'absolute-notifications': ['absolute-notifications'],
+    'lockscreen-notifications': ['lockscreen-notifications'],
 }
 
 
@@ -159,6 +160,8 @@ def main(argv=None):
         raise SystemExit('system-records requires its explicit API34 google_apis target')
     if opts.suite in ('permissions', 'permissions-active') and (opts.api != 35 or opts.image != 'google_apis'):
         raise SystemExit('permission checks require their explicit API35 google_apis target')
+    if opts.suite == 'lockscreen-notifications' and (opts.api != 35 or opts.image != 'google_apis'):
+        raise SystemExit('lockscreen-notifications requires its explicit API35 google_apis target')
     os.chdir(ROOT)
     os.umask(0o077)
     cpus = session.pin_two_cpus()

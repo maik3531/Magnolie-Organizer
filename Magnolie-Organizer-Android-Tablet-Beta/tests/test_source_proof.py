@@ -292,11 +292,13 @@ class BuildWiringTests(unittest.TestCase):
         options = re.search(r"^        options: \[([^\]]+)\]$", self.workflow, re.M)[1].split(", ")
         self.assertEqual(options, ["all", "macos", "macos-dmg", "tablet", "tablet-aosp", "tablet-components",
                                    "tablet-api26-components", "tablet-timezone-interop", "tablet-build-only",
-                                   "tablet-system-records"])
+                                   "tablet-system-records", "tablet-lockscreen-notifications"])
         self.assertIn("        default: all\n", self.workflow)
         matrix = re.search(r"^        suite: (.+)$", self.tablet, re.M)[1]
         macos_if = re.search(r"^    if: (.+)$", self.macos, re.M)[1]
         tablet_if = re.search(r"^    if: (.+)$", self.tablet, re.M)[1]
+        api = re.search(r"^      TABLET_RUNTIME_API: (.+)$", self.tablet, re.M)[1]
+        image = re.search(r"^      TABLET_SYSTEM_IMAGE: (.+)$", self.tablet, re.M)[1]
         for target in ["", *options]:
             for component in ("all", "services", "files", "domains"):
                 with self.subTest(target=target, component=component):
@@ -305,11 +307,16 @@ class BuildWiringTests(unittest.TestCase):
                     expected = ["build"] if target == "tablet-build-only" else ["timezone"] if target == "tablet-timezone-interop" else ["ui"]
                     if target == "tablet-system-records":
                         expected = ["system-records"]
+                    if target == "tablet-lockscreen-notifications":
+                        expected = ["lockscreen-notifications"]
                     if target in ("tablet-components", "tablet-api26-components"):
                         expected = ["services", "files", "domains"] if component == "all" else [component]
                     self.assertEqual(self.expression(matrix, context), expected)
                     self.assertEqual(self.expression(macos_if, context), target in ("", "all", "macos", "macos-dmg"))
                     self.assertEqual(self.expression(tablet_if, context), target not in ("macos", "macos-dmg"))
+                    self.assertEqual(self.expression(api, context), "26" if target == "tablet-api26-components" else
+                                     "35" if target == "tablet-lockscreen-notifications" else "34")
+                    self.assertEqual(self.expression(image, context), "default" if target == "tablet-aosp" else "google_apis")
 
     def test_build_only_retains_full_gate_and_skips_every_native_step(self):
         build = "Build and verify debug APKs within the original locks and resource limits"
@@ -318,7 +325,7 @@ class BuildWiringTests(unittest.TestCase):
             self.assertIn(command, self.steps[build])
         runtime_steps = {name for name, body in self.steps.items()
                          if any(token in body for token in ("/dev/kvm", "system-images;", "tools/native-checks.py", "artifacts/native-evidence"))}
-        self.assertEqual(len(runtime_steps), 8)
+        self.assertEqual(len(runtime_steps), 9)
         for outcome in ("success", "failure"):
             for cancelled in (False, True):
                 context = {"matrix.suite": "build", "steps.tablet_build.outcome": outcome, "cancelled": cancelled}
@@ -331,7 +338,7 @@ class BuildWiringTests(unittest.TestCase):
         prepare = "Prepare the official Android runtime image"
         collect = "Collect synthetic native evidence"
         native = {suite: next(name for name, body in self.steps.items() if "--suite " + suite + " " in body)
-                  for suite in ("ui", "services", "files", "domains", "timezone", "system-records")}
+                  for suite in ("ui", "services", "files", "domains", "timezone", "system-records", "lockscreen-notifications")}
         for suite in native:
             context = {"matrix.suite": suite, "steps.tablet_build.outcome": "success"}
             expected = {prepare, collect, native[suite]}
@@ -345,10 +352,11 @@ class BuildWiringTests(unittest.TestCase):
         script = textwrap.dedent(re.search(r"          python3 - <<'PY'\n(.*?)\n          PY(?:\n|$)", build, re.S)[1])
         for suite, image in (("build", "google_apis"), ("build", "default"), ("ui", "google_apis"),
                              ("ui", "default"), ("services", "google_apis"), ("timezone", "google_apis"),
-                             ("system-records", "google_apis")):
+                             ("system-records", "google_apis"), ("lockscreen-notifications", "google_apis")):
+            api = 35 if suite == "lockscreen-notifications" else 34
             with self.subTest(suite=suite, image=image), patch.dict(os.environ, {
                 "TABLET_COMPONENT_SUITE": suite, "TABLET_SYSTEM_IMAGE": image,
-                "TABLET_RUNTIME_API": "34", "DESKTOP_COMMIT": "historical-reference"}, clear=True), \
+                "TABLET_RUNTIME_API": str(api), "DESKTOP_COMMIT": "historical-reference"}, clear=True), \
                  patch("pathlib.Path") as path, patch("builtins.print"):
                 path.return_value.read_text.return_value = json.dumps({"nativeAcceptance": False, "productionRelease": False})
                 exec(compile(script, "workflow-proof-metadata", "exec"), {})
@@ -357,11 +365,12 @@ class BuildWiringTests(unittest.TestCase):
                 self.assertFalse(result["nativeAcceptance"])
                 self.assertFalse(result["productionRelease"])
                 self.assertFalse(result["googleAcceptance"])
-                self.assertEqual(result["runtimeApi"], None if suite == "build" else 34)
+                self.assertEqual(result["runtimeApi"], None if suite == "build" else api)
                 self.assertEqual(result["systemImage"], None if suite == "build" else image)
                 self.assertEqual(result["componentSuite"], None if suite == "build" else suite)
                 self.assertEqual(result["componentOnly"], suite not in ("ui", "build"))
                 self.assertEqual(result["systemProviderOnly"], suite == "system-records")
+                self.assertEqual(result["debugLockscreenOnly"], suite == "lockscreen-notifications")
                 self.assertEqual(result["diagnosticComparison"], suite != "build" and image == "default")
         artifact = self.steps["Preserve build diagnostics even when a gate fails"]
         expression = re.search(r"\$\{\{(.*?)\}\}", artifact)[1]
@@ -376,7 +385,7 @@ class BuildWiringTests(unittest.TestCase):
         self.assertEqual(self.expression(image, target), "google_apis")
         name = "Verify local Android contacts and calendar providers in an isolated API34 session"
         step = self.steps[name]
-        for suite in ("build", "ui", "services", "files", "domains", "timezone", "system-records"):
+        for suite in ("build", "ui", "services", "files", "domains", "timezone", "system-records", "lockscreen-notifications"):
             for outcome in ("success", "failure"):
                 for cancelled in (False, True):
                     context = {"matrix.suite": suite, "steps.tablet_build.outcome": outcome, "cancelled": cancelled}
@@ -412,6 +421,7 @@ class BuildWiringTests(unittest.TestCase):
             "print-planner": ["print-anniversaries", "print-planner-month"],
             "notifications": ["notifications"],
             "absolute-notifications": ["absolute-notifications"],
+            "lockscreen-notifications": ["lockscreen-notifications"],
         })
         self.assertIn("system-records", native.session.STAGES)
         # Like the existing services stage this probe starts no Activity and issues no input.
@@ -424,6 +434,52 @@ class BuildWiringTests(unittest.TestCase):
                 with self.subTest(api=api, image=image), self.assertRaisesRegex(SystemExit, "explicit API34"):
                     native.main(["--main-slot-granted", "--suite", "system-records", "--api", str(api), "--image", image])
             pin.assert_not_called()
+            locks.assert_not_called()
+            process.assert_not_called()
+
+    def test_lockscreen_dispatch_is_isolated_debug_evidence_with_original_limits(self):
+        target = {"inputs.target": "tablet-lockscreen-notifications", "matrix.suite": "lockscreen-notifications"}
+        job_name = re.search(r"^    name: (.+)$", self.tablet, re.M)[1]
+        self.assertEqual(self.expression(job_name, target), "tablet-lockscreen-notifications-API35-debug-only")
+        name = "Verify reminder privacy on the API35 debug lock screen"
+        for suite in ("build", "ui", "services", "files", "domains", "timezone", "system-records", "lockscreen-notifications"):
+            for outcome in ("success", "failure"):
+                for cancelled in (False, True):
+                    context = {"matrix.suite": suite, "steps.tablet_build.outcome": outcome, "cancelled": cancelled}
+                    with self.subTest(suite=suite, outcome=outcome, cancelled=cancelled):
+                        self.assertEqual(self.step_enabled(name, context),
+                                         suite == "lockscreen-notifications" and outcome == "success" and not cancelled)
+        for required in ("systemd-run --user --wait --pipe --collect", "MemoryMax=6G", "MemorySwapMax=0",
+                         "CPUQuota=200%", "RuntimeMaxSec=620", "TimeoutStopSec=10", "KillMode=control-group",
+                         "UMask=0077", "--main-slot-granted --suite lockscreen-notifications", "35:google_apis"):
+            self.assertIn(required, self.steps[name])
+        artifact = re.search(r"\$\{\{(.*?)\}\}", self.steps["Preserve build diagnostics even when a gate fails"])[1]
+        self.assertEqual(self.expression(artifact, target), "lockscreen-notifications-API35-debug-only")
+
+    def test_lockscreen_suite_rejects_missing_slot_or_wrong_runtime_before_host_side_effects(self):
+        spec = importlib.util.spec_from_file_location("lockscreen_native_checks", ROOT / "tools/native-checks.py")
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        self.assertEqual(native.SUITES["lockscreen-notifications"], ["lockscreen-notifications"])
+        self.assertIn("lockscreen-notifications", native.session.STAGES)
+        self.assertIn("lockscreen-notifications", native.session.COLD_START_STAGES)
+        self.assertEqual(native.session.TEST, 120)
+        with patch.object(native.session, "pin_two_cpus") as pin, \
+             patch.object(native.session, "locks") as locks, patch.object(native.session.subprocess, "Popen") as process, \
+             patch.object(native.os, "chdir") as chdir:
+            with self.assertRaisesRegex(SystemExit, "grant the sole slot"):
+                native.main(["--suite", "lockscreen-notifications", "--api", "35"])
+            for api, image in ((26, "google_apis"), (34, "google_apis"), (26, "default"),
+                               (34, "default"), (35, "default")):
+                with self.subTest(api=api, image=image), self.assertRaisesRegex(SystemExit, "explicit API35"):
+                    native.main(["--main-slot-granted", "--suite", "lockscreen-notifications", "--api", str(api), "--image", image])
+            for effect in (pin, locks, process, chdir):
+                effect.assert_not_called()
+            # The accepted runtime enters the same bounded host path; no SDK is invoked here.
+            pin.side_effect = RuntimeError("reached the resource-limit path")
+            with self.assertRaisesRegex(RuntimeError, "resource-limit path"):
+                native.main(["--main-slot-granted", "--suite", "lockscreen-notifications", "--api", "35"])
+            pin.assert_called_once_with()
             locks.assert_not_called()
             process.assert_not_called()
 

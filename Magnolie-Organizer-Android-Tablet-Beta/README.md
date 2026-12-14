@@ -322,6 +322,29 @@ Its job/artifact name says `API34-provider-only`, and the source metadata record
 `systemProviderOnly:true`; full native/Google-runtime acceptance remains false.
 Existing targets and resource/owner gates retain their prior behavior.
 
+For the notification regression in **#680 / #1240**, dispatch
+**`target: tablet-lockscreen-notifications`**. The dedicated
+`lockscreen-notifications` suite uses a fresh API 35/google_apis emulator after
+the same debug APK build and source binding. It imports a synthetic ICS reminder
+and waits for the real AlarmManager/ReminderReceiver delivery. It checks the
+private notification and its public version, then verifies an actually locked,
+secure keyguard with private notification content hidden. The visible SystemUI
+notification title must equal the installed application's label, while the
+synthetic private reminder text must be absent. Unlocking with the temporary
+test PIN must reveal the same reminder text as a positive control. A missing
+notification or an unsecured/absent keyguard cannot pass. Temporary lock settings,
+the test credential and the test notification are cleaned up; the owner also
+removes the disposable emulator on failure.
+
+This suite retains the 120-second native-stage limit and existing owner, locks
+and resource limits. It does not change application code, manifests, channel IDs,
+channel importance or `FLAG_SECURE`. The debug label includes the version, so
+the former hard-coded Beta title also fails this label comparison. A successful
+run proves only the tested debug app/test pair. The public lock-screen title in
+the exact signed production APK, the optional error-notification case, sound,
+Heads-up behavior and TalkBack require their respective native evidence; this
+suite does not close the broader #680 acceptance.
+
 For the existing native targets, the owned emulator suites test the exact
 hash-checked app/test pair. Candidate metadata, checksums and applicable runtime
 evidence are retained as Actions artifacts for 14 days, including diagnostics
