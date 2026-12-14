@@ -1274,9 +1274,18 @@ class MainActivity : Activity() {
         val documentUrl = "$ORIGIN/print/${java.util.UUID.randomUUID()}"
         printViews.add(view)
         var printStarted = false
+        val tracePrint = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val traceId = documentUrl.substringAfterLast('/')
+        fun trace(event: String) {
+            if (tracePrint) android.util.Log.d("MagnoliePrint",
+                "job=$traceId event=$event elapsedNs=${android.os.SystemClock.elapsedRealtimeNanos()}")
+        }
         fun release() {
             if (!printViews.remove(view)) return
-            try { view.destroy() } finally { printing = false }
+            try { view.destroy() } finally {
+                printing = false
+                trace("owner-released")
+            }
         }
         fun documentFailed(request: WebResourceRequest) {
             if (request.isForMainFrame && !printStarted && view in printViews) {
@@ -1297,6 +1306,7 @@ class MainActivity : Activity() {
                 override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
                     if (v !== view) return false
                     if (v in printViews) {
+                        trace("renderer-gone")
                         release()
                         respond("error", getString(R.string.failed))
                     }
@@ -1312,21 +1322,34 @@ class MainActivity : Activity() {
                         override fun onStart() { if (view in printViews) delegate.onStart() }
                         override fun onLayout(old: android.print.PrintAttributes?, new: android.print.PrintAttributes?,
                             signal: android.os.CancellationSignal?, callback: LayoutResultCallback?, extras: Bundle?) {
-                            if (view in printViews) delegate.onLayout(old,new,signal,callback,extras)
-                            else callback?.onLayoutFailed(getString(R.string.failed))
+                            if (view in printViews) {
+                                trace("layout-owned")
+                                delegate.onLayout(old,new,signal,callback,extras)
+                            } else callback?.onLayoutFailed(getString(R.string.failed))
                         }
                         override fun onWrite(pages: Array<out android.print.PageRange>?, destination: android.os.ParcelFileDescriptor?,
                             signal: android.os.CancellationSignal?, callback: WriteResultCallback?) {
-                            if (view in printViews) delegate.onWrite(pages,destination,signal,callback)
-                            else callback?.onWriteFailed(getString(R.string.failed))
+                            if (view in printViews) {
+                                trace("write-owned")
+                                delegate.onWrite(pages,destination,signal,callback)
+                            } else if (callback != null) {
+                                trace("write-retired")
+                                callback.onWriteFailed(getString(R.string.failed))
+                                trace("write-rejected")
+                            }
                         }
                         override fun onFinish() {
-                            if (view !in printViews) return
+                            if (view !in printViews) {
+                                trace("finish-retired")
+                                return
+                            }
+                            trace("finish-owned")
                             try { delegate.onFinish() } finally { release() }
                         }
                     }
                     try { getSystemService(PrintManager::class.java).print(appName,adapter,null) }
                     catch (_: Exception) {
+                        trace("submission-failed")
                         try { adapter.onFinish() } finally { respond("error",getString(R.string.failed)) }
                     }
                 }

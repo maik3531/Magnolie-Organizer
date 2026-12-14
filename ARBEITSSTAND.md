@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Tablet: verspätete Druckcallbacks im Debug-Build untersuchen (#922)
+
+Der Druckadapter protokolliert nur im Debug-Build eine zufällige Jobkennung,
+das Callback-Ereignis und eine monotone Zeit. Damit sind Freigabe und später
+eintreffende Schreib-/Finish-Callbacks auseinanderzuhalten, ohne Druckinhalt
+oder Seiteneinstellungen auszugeben. App- und Instrumentations-Kotlin
+kompiliert; der reale Android-Drucklauf und die Paketabnahme bleiben offen.
+
 ## Tablet: eindeutig identifizierte alte ICS-Doppelpaare reparieren (#465)
 
 Das Tablet bietet eine Reparatur nur für ein eindeutig identifiziertes altes
