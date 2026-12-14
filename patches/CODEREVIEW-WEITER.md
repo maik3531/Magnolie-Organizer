@@ -1,4 +1,12 @@
 
+## 14.12.2026 – #168 und drittältester PR #953 unabhängig abgeglichen
+
+- Main `437fd8f0a619d1e2025267d279219c09a03551a6`, alle 17 Releases/drei Tags unverändert. Linux/Windows/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Notes 1.0.22 v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a / notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; Mac/Tablet 1.0.1 Beta. Kein neuer Kanalnachweis.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-168-953-20261214.md): #168 bestehender Reconnect-Patch auf geändertem main-Blob und Release eindeutig/reversibel; Testpfad fehlt in main. Kein neuer pytest-/nativer Lauf. #146 Quellenidentitätsvertrag weiterhin offen, keine Namensheuristik.
+- PR #953: 19/23 Pfade unveränderte Basis, 5/5 Code-/Testhunks in drei geänderten Dateien eindeutig, 3/3 exakte Rückrekonstruktionen; nur Arbeitsstandkopf neu platzieren. Original-CI 48702840757 am exakten Head unabhängig gelesen: Windows 50/50, Ubuntu 13/13, beide Builds 0/0. Private vorbereitete Codex-Integration nicht doppeln. Kein neuer Compiler-/Produktmerge.
+- [Inventar](open-issue-review-2026-12-05/issues.json): 149 Fachissues, 15 PRs, fremde neue Einträge 1229, 1230, 1231, 1232, 1233, 1234, 1235, 1236, 1237, 1238; Metadatenänderungen 936. Nächste älteste freie Aufgabe nach #153/#156/#161-Abgleich #192, PR #963. Keine neue Issue-/PR-Anlage, keine Schließung, keine Automation-Änderung. Abschluss offen.
+
+
 ## 14.12.2026 – #128/#146 und zweitältester PR #952
 
 - Main `437fd8f0a619d1e2025267d279219c09a03551a6`, alle 17 Releases/drei Tags unverändert. [Prüfbericht](open-issue-review-2026-12-05/oldest-128-146-952-20261214.md): Notes-Release und main divergieren (513/26), #938 Fernroute reserviert, #128 alte Actor-Patches nicht erneut anwenden; #691 Baumwerk blobidentisch mit Quotenfix.
