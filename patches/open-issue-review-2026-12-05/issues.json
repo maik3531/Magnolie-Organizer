@@ -182,8 +182,8 @@
       "number": 128,
       "title": "Notes: automatischen Abgleich auf freigegebene aktive Transporte erweitern",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/128",
-      "updated": "2026-12-06T14:29:12Z",
-      "comments": 314,
+      "updated": "2026-12-14T10:00:20Z",
+      "comments": 315,
       "priority": "P1",
       "status": "Automatikvertrag vorhanden, aber veröffentlichte Notes-Basis divergiert (513 main-only/26 Release-only); #938 eigene autorisierte Internetroute aktiv reserviert.",
       "next": "#938 nicht doppeln; Release-/main-Varianten getrennt erhalten, nach Freigabe auf tatsächlichem WLAN/Fernweg und gleicher Paarung prüfen; historische Actor-Patches nicht erneut anwenden.",
@@ -204,15 +204,16 @@
         "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
         "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
         "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
-        "note": "314 Kommentare, #938 13 Kommentare, Notes TelefonWerk-Blobs unterschiedlich; auto_connection-Vertrag in beiden. Actor 17f9a79c ist Vorfahr (633/0). Keine neue Implementierung oder native Route. #691 Baumwerk in beiden blobidentisch."
+        "note": "314 Kommentare, #938 13 Kommentare, Notes TelefonWerk-Blobs unterschiedlich; auto_connection-Vertrag in beiden. Actor 17f9a79c ist Vorfahr (633/0). Keine neue Implementierung oder native Route. #691 Baumwerk in beiden blobidentisch.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7694697880"
       }
     },
     {
       "number": 146,
       "title": "Eigenprofil: automatische Quelle, bestätigte Eigenidentität und optionale medizinische Angaben vervollständigen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/146",
-      "updated": "2026-12-14T03:57:43Z",
-      "comments": 15,
+      "updated": "2026-12-14T10:00:27Z",
+      "comments": 16,
       "priority": "P3",
       "status": "Negativcache-Teilpatch weiterhin exakt anwendbar auf Linux/Windows main und 2.0.34 (8 eindeutige Hunk-Anwendungen, 4 Rückrekonstruktionen); zusätzliche Lebenszyklusmatrix 44/52→52/52. Automatisches Eigenprofil, bestätigte Eigenidentität, Geburtstag und medizinischer Rest nicht abgeschlossen. | 36/36 unabhängige Modellbedingungen zur getrennten Profilpersistenz; kein expliziter Providerbindungsvertrag im geprüften Writer; generischer nativer Geburtstagstext unverändert.",
       "next": "Vorhandenen Negativcache-Patch einmal durch Codex übernehmen lassen. Nächster eigener freier Umfang: dedizierten bestätigten Quellen-/Geburtstagsidentitätsvertrag ohne Wiederverwendung unbestätigter Kontaktmetadaten prüfen; keine Namensheuristik, keine neue Pflichtbestätigung. Native und OEM-Grenze separat.",
@@ -235,7 +236,8 @@
         "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
         "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
         "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
-        "note": "4 vollständige Webblobs, echte wendeEigenprofilDatenAn im V8-Host mit kopie/uid/Uhr-Doubles: je 9/9 Schutzbedingungen, 0/4 behalten übergebene normale Providerbindung. Separates Profil und Geburtstag bleiben erhalten, normale Kontakte/Kalender unverändert. #158/#159 korrekt in #146 konsolidiert, #194 nicht doppeln. Linux/Windows native generische Texte gelesen, kein C#/Python-Lauf."
+        "note": "4 vollständige Webblobs, echte wendeEigenprofilDatenAn im V8-Host mit kopie/uid/Uhr-Doubles: je 9/9 Schutzbedingungen, 0/4 behalten übergebene normale Providerbindung. Separates Profil und Geburtstag bleiben erhalten, normale Kontakte/Kalender unverändert. #158/#159 korrekt in #146 konsolidiert, #194 nicht doppeln. Linux/Windows native generische Texte gelesen, kein C#/Python-Lauf.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-7694701322"
       }
     },
     {
@@ -939,8 +941,8 @@
       "number": 392,
       "title": "PC-Mediensicherungen: inhaltsbasierte Versionierung und geprüfte Leerlauf-Komprimierung",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/392",
-      "updated": "2026-12-12T19:15:36Z",
-      "comments": 20,
+      "updated": "2026-12-14T10:00:29Z",
+      "comments": 21,
       "priority": "P2",
       "status": "Linux-Wartungsbudget-Fix #1130 in main; 121/121 früheres Originalprotokoll. Zusätzliche private Codex-Gegenprobe 1/1 mit zwei echten Katalogen/Originalschutz laut Fachbericht. Windows/GC/Rückweg offen. | #952: 24/28 Pfade auf unveränderter PR-Basis, 7/7 Hunks der 3 übrigen Code-/Testdateien eindeutig rückrekonstruierbar; Arbeitsstand-Kontext geändert. Alter nativer Windows-Lauf 57/57 bestätigt.",
       "next": "Privat vorbereiteten #952-Stand nicht doppeln; bei tatsächlicher Übernahme alle neuen Runner-/Coordinator-Änderungen erhalten, ARBEITSSTAND zusammenführen und #161 reguläres Archivgate abwarten. Linux-Ein-Versuch-Fix nicht doppeln.",
@@ -963,7 +965,8 @@
         "pr": 952,
         "head": "622c328e78ad5382b21fb10507891c1626f9dda6",
         "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
-        "note": "4 vollständige geänderte Pfade: 8/8 Hunks auf historischer Basis exakt PR-Head, 7/7 Codehunks auf main eindeutig und rückrekonstruiert; nur ARBEITSSTAND-Kontext fehlt. 26/28 PR-Head-Pfade identisch zum nativen Testcommit, 2 Markdown unterschiedlich. Originaljob 146653033381 57/57, 0 Warnungen/Fehler in beiden Builds; kein eigener Compilerlauf."
+        "note": "4 vollständige geänderte Pfade: 8/8 Hunks auf historischer Basis exakt PR-Head, 7/7 Codehunks auf main eindeutig und rückrekonstruiert; nur ARBEITSSTAND-Kontext fehlt. 26/28 PR-Head-Pfade identisch zum nativen Testcommit, 2 Markdown unterschiedlich. Originaljob 146653033381 57/57, 0 Warnungen/Fehler in beiden Builds; kein eigener Compilerlauf.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7694702601"
       }
     },
     {
