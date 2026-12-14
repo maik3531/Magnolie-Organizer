@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## macOS: natives Über-Fenster aus dem App-Bundle (#1242)
+
+Der Eintrag im Anwendungsmenü öffnet das AppKit-Standardfenster mit Name
+und Version des laufenden Bundles. Die Quellprüfung bestätigt den Aufruf
+und die vorhandenen Versionsangaben. Die sichtbare Anzeige im nächsten
+signierten Paket bleibt Teil der nativen Abnahme.
+
 ## Tablet: Paketname in Erinnerungsbenachrichtigungen (#1240)
 
 Die öffentliche Sperrbildschirm-Ansicht und die Fehlerbenachrichtigung

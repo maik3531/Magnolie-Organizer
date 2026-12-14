@@ -193,6 +193,11 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(info["MagnolieBetaVersion"], identity["version"])
         self.assertEqual(info["CFBundleShortVersionString"], identity["bundleShortVersion"])
         self.assertEqual(info["CFBundleVersion"], identity["bundleVersion"])
+        source = (BETA / "Sources/MacBeta/main.swift").read_text()
+        self.assertRegex(source, r'withTitle: tr\("About"\) \+ " " \+ name,\s*'
+                                 r'action: #selector\(NSApplication\.orderFrontStandardAboutPanel\(_:\)\), '
+                                 r'keyEquivalent: ""\)\.target = NSApp')
+        self.assertNotIn("Development Beta. Native validation", source)
         self.assertEqual(identity["minimumSystemVersion"], "12.7")
         self.assertEqual(info["LSMinimumSystemVersion"], identity["minimumSystemVersion"])
         self.assertIn('.macOS("12.7")', (BETA / "Package.swift").read_text())

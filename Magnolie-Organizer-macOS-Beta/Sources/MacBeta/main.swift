@@ -96,7 +96,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         let root = NSMenu(), appItem = NSMenuItem(), appMenu = NSMenu()
         root.addItem(appItem); appItem.submenu = appMenu
         refreshMenuBarItem()
-        appMenu.addItem(withTitle: tr("About") + " " + name, action: #selector(about), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: tr("About") + " " + name,
+                        action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "").target = NSApp
         let menuBar = appMenu.addItem(withTitle: tr("Show in menu bar"), action: #selector(toggleMenuBar(_:)), keyEquivalent: "")
         menuBar.target = self
         menuBar.state = menuBarItem == nil ? .off : .on
@@ -156,11 +157,6 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    @objc private func about() {
-        alert((Bundle.main.object(forInfoDictionaryKey: "MagnolieBetaVersion") as? String ?? "") + "\n" +
-              "Development Beta. Native validation is still required. JSON backup/restore and recovery-backed local editing; " +
-              "local copies and explicitly enabled macOS system-account field synchronization; no general DAV/phone sync, background wake or auto-update.")
-    }
     private func tr(_ text: String) -> String { catalog[text] ?? text }
     @objc private func showAirPlay() {
         guard plain != nil, !restoring, !closePending else { alert("Unlock first."); return }
