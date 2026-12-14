@@ -1,4 +1,12 @@
 
+## 14.12.2026 – PR #1212 / #919 unabhängige Integrations- und Beleggrenzenprüfung
+
+- Main `75ce6b70d26f993d978f3fb1b94567f1353af47d`, 17 Releases/drei Tags unverändert, Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a; Mac/Tablet 1.0.1 Beta. 141 Fachissues/15 PRs.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-919-1212-20261214.md): PR-Head 0fd5676b, 7/7 originale vollständige Rekonstruktionen, zwei neue Dateien exakt/kollisionsfrei. Auf öffentlichem main 5/21 Originalkontexthunks eindeutig/reversibel, 16 nicht eindeutig/unpassend; GitHub mergeable=false. Öffentlich weiterhin alter Tablet-Pfad, private vorbereitete Codex-Basen nicht doppeln. Aktuellen eingeschränkten Belegpfad, laufgebundene Identität, privaten verschlüsselten Wiederöffnungsbeleg und Rohdatenverzicht bei Integration erhalten.
+- [Hostprobe](open-issue-review-2026-12-05/1212-receipt-probe-20261214.py): tatsächliche zwei Validatoren aus PR-Blob 9f18c3d0, Funktions-SHA-256 fb5c6a902bdfa38a871ed2577e4dbddd64f1f4f54533442b20f4f5be0638ff84 unabhängig rückgebunden. Python 3.13.5, synthetische Daten 18/19→19/19 mit isolierter erlaubter Feldauswahl, Original nimmt beliebiges verschachteltes Zusatzfeld in Rückgabe auf. Kein tatsächlicher Rohdatenabfluss, kein konkurrierender Patch, keine neue native/Kotlin-/Paketabnahme. #919 / kumulativer #911-Fix und echte SaveACK-/Kaltöffnung offen, #161 getrennt.
+- Nächste älteste freie Produktaufgaben #194 Wetter/native Antwort-/Buchbindung, #258 UX/Ersteinrichtung, #272 Vertrauensbindung nach Koordination; nächster noch ungeprüfter PR zur nativen Kontaktfotoauswahl #1217. Keine eigene Neuanlage/Schließung, keine Produkt-main-Übernahme/Release. Abschluss offen.
+
+
 ## 14.12.2026 – PR #1191 / #923 unabhängige Fehlerpfad- und Integrationsprüfung
 
 - Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert, 17 Releases/drei Tags erneut gelesen. Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a; Mac/Tablet 1.0.1 Beta. Kein neuer Kanalnachweis. 141 Fachissues/15 PRs.
