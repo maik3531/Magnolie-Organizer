@@ -1,4 +1,11 @@
 
+## 14.12.2026 – PR #1189 / #994 aktuelle Integrationsprüfung
+
+- Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` und 17 Releases/drei Tags unverändert, Desktop/KDE/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta im v2.0.34-Release. 141 Fachissues/15 PRs unverändert.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-994-1189-20261214.md): PR-Head 26ac5c37, beide Basisblobs unverändert, 5/5 eindeutige Originalhunks, 2/2 exakte vollständige Head- und Rückrekonstruktionen, kein Ersatzpatch nötig. Originaljob 151056218177 auf 5f948927 53/53 (35+18) bestätigt, neuerer Main-Originaljob 151652691723 auf 9f769f37 52/52 (34+18), 192/192 ausgewählte Quell-/Test-/Workflowblobs zwischen diesem Main-Job und heutigem main identisch. Historischer PR-CI-Stand 188/192 identisch, zwei beabsichtigte Patchdateien und TelefonWerk/KDE geändert. Kotlin-Quellvoraussetzung observeMediaSupportControl 637 Tokens sowie mediaControlBody 98 Tokens exakt gleich, Testdatei blobidentisch. Kein neuer Python-/Kotlin-/Paketlauf; gepatchter aktueller integrierter CI-Lauf noch offen. GitHub mergeable zuerst false, erneut true; keine tatsächliche Zusammenführung. Native Akzeptanz/Collector #994 offen.
+- #194 Wetter-Bridge beider Webroots textgleich; bestehende Freigabe, Cache und Anfragekennung erhalten, native Antwort-/Buchbindung und MCP-Vertrag zuerst prüfen. #194 Restwerkzeuge, #258 UX/Ersteinrichtung, #272 Vertrauensbindung bleiben nächste ältere freie Produktaufgaben nach Koordination; nächster noch ungeprüfter PR #1191. Keine neue Issue-/PR-Anlage, keine Schließung, kein Produkt-main-Merge/Release. Abschluss offen.
+
+
 ## 14.12.2026 – PR #1156 / #860 unabhängige Daten- und Integrationsprüfung
 
 - Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases und drei maßgebliche Tag-Refs unverändert (Desktop 2.0.34, Notes 1.0.22; Mac/Tablet 1.0.1 Beta nach bisherigem Stand).
