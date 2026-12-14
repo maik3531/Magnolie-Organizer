@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+  "main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "14.12.2026: 17 GitHub-Releases und drei Tag-Refs erneut direkt gelesen, unverändert; Mac/Tablet 1.0.1 Beta. Keine neue Store-/F-Droid-Abnahme.",
+    "verification_note": "14.12.2026: 17 GitHub-Releases und drei maßgebliche Tag-Refs erneut direkt gelesen, unverändert; Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Kanalnachweis.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,27 +31,37 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 149,
+  "open_count": 138,
   "comparison": {
     "previous_main": "437fd8f0a619d1e2025267d279219c09a03551a6",
-    "ahead_by": 0,
+    "ahead_by": 11,
     "metadata_changed": [
-      936
+      168,
+      192,
+      275,
+      276,
+      680,
+      810,
+      937,
+      1127,
+      1238
     ],
-    "added": [
-      1229,
-      1230,
+    "added": [],
+    "removed": [
+      1223,
+      1224,
+      1225,
+      1228,
       1231,
       1232,
       1233,
       1234,
       1235,
       1236,
-      1237,
-      1238
+      1237
     ],
-    "removed": [],
-    "note": "149 Fachissues, 15 PRs; Metadatenabgleich ist keine vollständige Einzelprüfung."
+    "pr_added": [],
+    "note": "138 Fachissues, 15 PRs; Metadatenabgleich ist keine vollständige Einzelprüfung. Neun fremde Schließungen separat bestätigt."
   },
   "issues": [
     {
@@ -326,8 +336,8 @@
       "number": 168,
       "title": "KDE-Kopplung: Zeichenblatt bei erster und erneuter Kopplung automatisch bereitstellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/168",
-      "updated": "2026-12-07T10:33:25Z",
-      "comments": 4,
+      "updated": "2026-12-14T10:58:14Z",
+      "comments": 5,
       "priority": "P2",
       "status": "Vorhandener Digitizer-Reconnect-Teilpatch weiterhin erforderlich und auf aktuellem Linux-main sowie Release exakt anwendbar; bisheriger nativer Erstkopplungsbefund offen.",
       "next": "Codex kann den bestehenden engen Patch einmalig übernehmen; tatsächliche Linux-System-KDE-/Direct- und Windows-Erst-/Wiederkopplung mit isoliertem Gerät getrennt prüfen. Kein Eingriff in fremde Paarungen.",
@@ -353,19 +363,19 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-12-13T05:58:02Z",
-      "comments": 30,
+      "updated": "2026-12-14T11:58:07Z",
+      "comments": 32,
       "priority": "P1",
-      "status": "Kombinierter KDE-Seiten-/Terminalpatch auf aktuellem main anwendbar, reguläre Windows-Archivregression beide Webroots PASS; 34 aus 17 Modi je Root abgeleitet. Guard 2/2; Gesamtarchiv ausschließlich #161 Katalogfehler. Übrige Teilaufgaben offen.",
-      "next": "Kombinierten geprüften Patch statt alter Einzeldeltas genau einmal durch Codex übernehmen lassen; vor weiterer Arbeit Zuständigkeiten und tatsächlichen Quellstand abgleichen. Native Geräte-/Paketabnahme getrennt; #161 nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7667076691",
+      "status": "Kombinierter KDE-Teilpatch weiterhin anwendbar, unabhängig auf aktuellem main geprüft; übrige MCP-Geräteaktionen offen",
+      "next": "Vorhandenen Patch genau einmal durch Codex übernehmen lassen; weitere freie native Geräteaktions-/Routing-Restaufgaben und echte Geräteabnahme getrennt prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7697990549",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
       "review_level": "Originaljob 150937711710, Checkout ad28f4f3; 603/603 CoreTests, 172 Actor, 155/157 Webprogramme, KDE PASS beider Webroots, Status 0/3979 ms, 34 Fälle aus Testschleife abgeleitet. Guard 2/2; keine ZIP-/Installer- oder native Kopplungsabnahme.",
-      "ownership": "Eigene Teilreservierung 7664721015 abgeschlossen; #192 insgesamt nicht erledigt.",
+      "ownership": "Eigene Teilreservierung 7697948334 beendet; vor weiteren Arbeiten frisch prüfen",
       "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/1a11ed2b079d91acfa8186425678bd77f9a872c3/patches/review-192-nonterminal-20261212/192-call-nonterminal.patch",
       "review_date": "2026-12-13",
       "review_main": "e64e69d45d37ee8f2f656468cf118742c83231aa",
@@ -385,7 +395,12 @@
       "kde_combined_ci": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930951",
       "kde_combined_guard": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930990",
       "kde_combined_job": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49068930951/job/150937711710",
-      "created": "2026-10-20T15:42:10Z"
+      "created": "2026-10-20T15:42:10Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
+        "note": "9/9 Hunks, 3/3 Rückrekonstruktionen; beide Windows-Patchreihenfolgen bytegleich. Je Linux/Windows 4/7→7/7 extrahierte Methodenprüfungen, synthetische Bridge. Keine native/DOM-Abnahme."
+      }
     },
     {
       "number": 194,
@@ -572,12 +587,12 @@
       "number": 275,
       "title": "Internetkonten: Offlinebetrieb, erforderliche Anmeldung und Providerfehler einheitlich führen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/275",
-      "updated": "2026-12-12T19:17:55Z",
-      "comments": 11,
+      "updated": "2026-12-14T11:58:09Z",
+      "comments": 12,
       "priority": "P1",
-      "status": "Kumulativer Retry-Teilpatch PR #963 privat auf 723105b9 erneut geprüft: 4/17→17/17 Windows-DOM-/Bridge-Fälle laut Codex, kein Katalog- oder nativer Kontolaufzeitfix. Gesamtarchivgate #161 offen.",
-      "next": "Unveränderte Retry-Korrektur nicht doppeln; nach Katalogkorrektur #161 vollständiges reguläres Archivgate und native Provider-/Paketabnahme.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7658179077",
+      "status": "PR #963: 5/5 Code-/Testhunks anwendbar, 3/7→7/7 Callback-Proben auf aktuellem main; private Integration vorbereitet, #161-Gate offen",
+      "next": "Codex-Übernahme nach #161, dann vollständiges Archivgate; echte Offline/Auth/Provider-/Paketpfade offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7697991290",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kumulativer Patch aus 0913c2617 ist exakt im offenen PR #963 @ 0318c28 enthalten, ersetzt früheren Pending-Patch. Nicht doppelt anwenden.",
@@ -590,14 +605,19 @@
       "review_main": "a62befa9c1c165df680c441f2f1da169fa603c8c",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7537712208",
-      "created": "2026-10-29T00:09:52Z"
+      "created": "2026-10-29T00:09:52Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
+        "note": "Zwei Dateien exakt rückrekonstruierbar, neue Vertragsdatei exakt, Arbeitsstandkopf neu platzieren. Kombinierbar mit #192."
+      }
     },
     {
       "number": 276,
       "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/276",
-      "updated": "2026-12-14T05:17:47Z",
-      "comments": 21,
+      "updated": "2026-12-14T11:08:09Z",
+      "comments": 22,
       "priority": "P1",
       "status": "v19-Teilumfang aktuell; allgemeiner Providerfallback und weitere Felder offen; Codex meldet Schutz lokaler Kontakt-Sammellöschung bei asynchron geänderten Karten und ausgeschaltetem/voll belegtem Papierkorb, 16 Hostfälle je Desktop; native Provider-/installierte Abnahme offen. | Codex meldet beide lokalen Kontaktlösch-Absicherungen im vorbereiteten gemeinsamen Freigabequellstand, je 16 Hostfälle durch identische Eingaben gebunden; Provider-/Paketabnahme offen. | 14.12.: Codex: 1114e536; 16 Hostfälle je Desktop, 51 Notes JVM/Robolectric; Provider/Telefon nativ offen. | 14.12.: Codex: 5a002257, kanonische Anleitung zur Automatik, Importvorschau, wiederherstellbaren Löschung; zehn Katalogtests, kein neuer Provider-/Paketnachweis. Fremdbericht, nicht unabhängig wiederholt.",
       "next": "Vorhandenen v19-Vertrag erhalten; produktiven Konto-/UID-gebundenen Providerkoordinator abgrenzen und Offline-Reedit/Wiederverbindung/Fremdkonto/Readback prüfen; native Abnahme offen.",
@@ -1433,8 +1453,8 @@
       "number": 680,
       "title": "Zeitzonen: aktuelle native Linux-/Windows-/Mac-/Tablet-Abnahme und Benachrichtigungszustellung",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/680",
-      "updated": "2026-12-05T00:31:40Z",
-      "comments": 65,
+      "updated": "2026-12-14T11:25:48Z",
+      "comments": 66,
       "priority": "P1",
       "status": "Teilweise fachlich neu bewertet – aktuelle native Mac-Einwilligung/Banner/Ton nicht belegt; Mac-Einwilligungs-/Zustell-/Delegatepfad textgleich auf beiden Quellpins. Tablet-Empfänger blobidentisch, Standardkanal IMPORTANCE_DEFAULT. #161 ändert Alarmquittungsalias und Projektion, keine nachgewiesene neue Zeitzonenregression.",
       "next": "Keine unveränderte Mac-Dialogprobe wiederholen. Geeignete native Umgebung mit tatsächlicher Einwilligung und Zustellung, aktuelle Paketbindung, 37-Uhren-Restmatrix und Save/Restore prüfen; #161-Alarmquellen und #928-Zustellidentität nicht doppeln.",
@@ -1682,8 +1702,8 @@
       "number": 810,
       "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
-      "updated": "2026-12-14T09:07:04Z",
-      "comments": 191,
+      "updated": "2026-12-14T11:30:56Z",
+      "comments": 192,
       "priority": "P2",
       "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.; Codex meldet zusätzliche gemeinsame Mac-Buildnummernprüfung und Windows-Vorabvergleich mit Mac 2034.1 (12 Versionsfälle, 6 synthetische PowerShell-Aufrufe, 23 Tablet-Bauvorprüfungen), ohne Release-/Signier-/Paketnachweis.; 11 Hostfälle Mac-Upgrade-Vorbereitung und 85 Hosttests Port-Vorprüfung laut Codex, keine native Ausführung oder Produktionskandidaten.; 109 Hostfälle Tablet-Signierbeleg/Dateikollision und 30 Hostfälle Port-Tagbindung laut Codex, keine echte Signierung oder Veröffentlichung. | Codex meldet Mac-Handbuch-Paketbaumvergleich 40 Hosttests und Tablet-APK-Handbuchordner 115 Hosttests; keine signierten/installierten Pakete. | Codex: Tablet-Offline-Handbuchnachweis an endgültige APK gebunden, 71 Gate-/27 Native-Harness-Hostprüfungen; Produktionspaket fehlt. | 14.12.: Codex: 166d8d66, Tablet-Nachweiswerkzeuge 99 Hostfälle; kein signierter Kandidat gebaut/installiert. Fremdbericht, nicht unabhängig wiederholt. | 14.12.: Codex meldet Produktionsanleitungen und Nachweisfelder auf Standard 56aac9d1 abgeglichen; kein Build, keine Signatur/Installation.",
       "next": "Exakte veröffentlichte APK 10c4ce5d… mit enthaltenen Web-/DEX-Quellen und privater Paketbasis abgleichen, IME/SaveACK/Kalt-Reopen gezielt abnehmen; Diagnosepatch/Privatwerkzeug auf Abdeckung prüfen. Mac Developer-ID/Notarisierung separat.",
@@ -2281,8 +2301,8 @@
       "number": 937,
       "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
-      "updated": "2026-12-11T08:07:46Z",
-      "comments": 32,
+      "updated": "2026-12-14T10:58:17Z",
+      "comments": 33,
       "priority": "P1",
       "status": "Codex aktiv: private Windows-Integration von #953-Quellordner-Watcher und V2-Notes-Hinweisen in serieller Dienstschleife hostgeprüft; Windows-DPAPI/Notes-Dateikette und Pakete offen.",
       "next": "Kombinierte native Windows-/Notes-Prüfung mit DPAPI/Katalog, echte Originalübertragung bis SAVED/readback/END, WLAN-Rückkehr und installierte Direct-/Store-Pakete verfolgen; keine parallele Implementierung.",
@@ -2532,8 +2552,8 @@
       "number": 1127,
       "title": "F-Droid: Notes-Katalogaufnahme und automatische Folgeversion getrennt nachweisen (Refs #955)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1127",
-      "updated": "2026-12-14T08:30:55Z",
-      "comments": 3,
+      "updated": "2026-12-14T11:52:31Z",
+      "comments": 4,
       "review_date": "2026-12-12",
       "review_main": "304641b138a326bf132756a2a06a7af5f801fc3d",
       "metadata_recheck_required": true,
@@ -2981,42 +3001,6 @@
       }
     },
     {
-      "number": 1223,
-      "priority": "offen – fachlich prüfen",
-      "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
-      "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
-      "review_level": "Inventar, fachlich offen",
-      "title": "Notes-F-Droid-Gate verwirft den erwarteten Fehler bei deutscher LANGUAGE",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1223",
-      "created": "2026-12-14T08:15:55Z",
-      "updated": "2026-12-14T08:18:53Z",
-      "comments": 1
-    },
-    {
-      "number": 1224,
-      "priority": "offen – fachlich prüfen",
-      "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
-      "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
-      "review_level": "Inventar, fachlich offen",
-      "title": "Notes-Produktionsprüfung erkennt Zertifikatsausgabe von Android Build Tools 37 nicht",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1224",
-      "created": "2026-12-14T08:35:46Z",
-      "updated": "2026-12-14T08:38:43Z",
-      "comments": 1
-    },
-    {
-      "number": 1225,
-      "priority": "offen – fachlich prüfen",
-      "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
-      "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
-      "review_level": "Inventar, fachlich offen",
-      "title": "Notes-Releasegate: vier veraltete Gradle-Prüfsummen stoppen den Produktionsprüfer",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1225",
-      "created": "2026-12-14T08:39:03Z",
-      "updated": "2026-12-14T08:41:39Z",
-      "comments": 1
-    },
-    {
       "number": 1226,
       "title": "Handbuch: Paketprüfung muss eine auf 19 Sprachen verkürzte Katalogliste ablehnen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1226",
@@ -3045,20 +3029,6 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1227#issuecomment-7693801469"
     },
     {
-      "number": 1228,
-      "title": "macOS: unvollständiges Handbuchinventar bereits vor dem DMG-Bau abweisen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1228",
-      "priority": "P2",
-      "status": "Fremder Mac-Projektionswächter, 5 Hosttests und bytegleiche vollständige Projektion laut Codex; keine DMG-Abnahme.",
-      "next": "Nicht doppeln; #1226 gemeinsamer Vertrag, eigene frühere Projektionseintrittsprüfung erhalten.",
-      "review_level": "Fremde jüngste Berichte gelesen, nicht unabhängig wiederholt.",
-      "ownership": "Private Codex-Korrektur nicht doppeln.",
-      "created": "2026-12-14T09:34:25Z",
-      "updated": "2026-12-14T09:36:39Z",
-      "comments": 1,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1228#issuecomment-7694044709"
-    },
-    {
       "number": 1229,
       "priority": "offen – fachlich einstufen",
       "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
@@ -3085,97 +3055,6 @@
       "comments": 1
     },
     {
-      "number": 1231,
-      "priority": "offen – fachlich einstufen",
-      "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
-      "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
-      "review_level": "Metadaten, keine Einzelprüfung",
-      "ownership": "Thread vor Arbeit frisch lesen",
-      "title": "macOS-Handbuchprojektion: tatsächliche Katalogregistrierung und Meldungen prüfen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1231",
-      "created": "2026-12-14T10:18:12Z",
-      "updated": "2026-12-14T10:19:23Z",
-      "comments": 1
-    },
-    {
-      "number": 1232,
-      "priority": "offen – fachlich einstufen",
-      "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
-      "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
-      "review_level": "Metadaten, keine Einzelprüfung",
-      "ownership": "Thread vor Arbeit frisch lesen",
-      "title": "Notes-F-Droid-CI: bei Änderungen an allen geprüften Gradle-Eingaben starten",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1232",
-      "created": "2026-12-14T10:25:38Z",
-      "updated": "2026-12-14T10:26:27Z",
-      "comments": 1
-    },
-    {
-      "number": 1233,
-      "priority": "offen – fachlich einstufen",
-      "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
-      "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
-      "review_level": "Metadaten, keine Einzelprüfung",
-      "ownership": "Thread vor Arbeit frisch lesen",
-      "title": "Notes-Releasegate: dynamische TOML-Versionen auch mit einfachen Anführungszeichen abweisen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1233",
-      "created": "2026-12-14T10:27:20Z",
-      "updated": "2026-12-14T10:28:49Z",
-      "comments": 1
-    },
-    {
-      "number": 1234,
-      "priority": "offen – fachlich einstufen",
-      "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
-      "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
-      "review_level": "Metadaten, keine Einzelprüfung",
-      "ownership": "Thread vor Arbeit frisch lesen",
-      "title": "F-Droid-Nachprüfung für öffentliche Notes-Tags an freigegebene APK-Prüfsumme binden",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1234",
-      "created": "2026-12-14T10:33:18Z",
-      "updated": "2026-12-14T10:34:48Z",
-      "comments": 1
-    },
-    {
-      "number": 1235,
-      "priority": "offen – fachlich einstufen",
-      "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
-      "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
-      "review_level": "Metadaten, keine Einzelprüfung",
-      "ownership": "Thread vor Arbeit frisch lesen",
-      "title": "F-Droid-Notes-Gate: öffentlichen Tagstand vor dem Erfolgsbeleg erneut prüfen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1235",
-      "created": "2026-12-14T10:36:37Z",
-      "updated": "2026-12-14T10:41:41Z",
-      "comments": 1
-    },
-    {
-      "number": 1236,
-      "priority": "offen – fachlich einstufen",
-      "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
-      "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
-      "review_level": "Metadaten, keine Einzelprüfung",
-      "ownership": "Thread vor Arbeit frisch lesen",
-      "title": "Notes-Releasegate: die ausführbare Gradle-Wrapper-JAR vor Gradle prüfen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1236",
-      "created": "2026-12-14T10:48:08Z",
-      "updated": "2026-12-14T10:49:24Z",
-      "comments": 1
-    },
-    {
-      "number": 1237,
-      "priority": "offen – fachlich einstufen",
-      "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
-      "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
-      "review_level": "Metadaten, keine Einzelprüfung",
-      "ownership": "Thread vor Arbeit frisch lesen",
-      "title": "Tablet-Quellprüfung: ausführbare Gradle-Wrapper-Dateien im freigegebenen Commit verlangen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1237",
-      "created": "2026-12-14T10:50:22Z",
-      "updated": "2026-12-14T10:51:15Z",
-      "comments": 1
-    },
-    {
       "number": 1238,
       "priority": "offen – fachlich einstufen",
       "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
@@ -3185,8 +3064,8 @@
       "title": "Linux/Windows: Hinweise zum Notes-Löschabgleich an die bestätigte Gerätefunktion anpassen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1238",
       "created": "2026-12-14T10:57:01Z",
-      "updated": "2026-12-14T10:57:01Z",
-      "comments": 0
+      "updated": "2026-12-14T11:00:34Z",
+      "comments": 1
     }
   ],
   "closed_followups": [
@@ -4956,6 +4835,213 @@
       "successor": 1202,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1204",
       "assessment": "Fremde Schließung; entsprechender main-Commit im Compare belegt, Codex-Tests nicht unabhängig wiederholt. Neue signierte DMG-Abnahme offen."
+    },
+    {
+      "previous": {
+        "number": 1223,
+        "priority": "offen – fachlich prüfen",
+        "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
+        "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
+        "review_level": "Inventar, fachlich offen",
+        "title": "Notes-F-Droid-Gate verwirft den erwarteten Fehler bei deutscher LANGUAGE",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1223",
+        "created": "2026-12-14T08:15:55Z",
+        "updated": "2026-12-14T08:18:53Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:52:11Z",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1223",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
+    },
+    {
+      "previous": {
+        "number": 1224,
+        "priority": "offen – fachlich prüfen",
+        "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
+        "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
+        "review_level": "Inventar, fachlich offen",
+        "title": "Notes-Produktionsprüfung erkennt Zertifikatsausgabe von Android Build Tools 37 nicht",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1224",
+        "created": "2026-12-14T08:35:46Z",
+        "updated": "2026-12-14T08:38:43Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:52:13Z",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1224",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
+    },
+    {
+      "previous": {
+        "number": 1225,
+        "priority": "offen – fachlich prüfen",
+        "status": "Neu im externen Bestand; kein eigener neuer Eintrag",
+        "next": "Text, Kommentare, Zuständigkeit und Quellstand prüfen",
+        "review_level": "Inventar, fachlich offen",
+        "title": "Notes-Releasegate: vier veraltete Gradle-Prüfsummen stoppen den Produktionsprüfer",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1225",
+        "created": "2026-12-14T08:39:03Z",
+        "updated": "2026-12-14T08:41:39Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:52:15Z",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1225",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
+    },
+    {
+      "previous": {
+        "number": 1228,
+        "title": "macOS: unvollständiges Handbuchinventar bereits vor dem DMG-Bau abweisen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1228",
+        "priority": "P2",
+        "status": "Fremder Mac-Projektionswächter, 5 Hosttests und bytegleiche vollständige Projektion laut Codex; keine DMG-Abnahme.",
+        "next": "Nicht doppeln; #1226 gemeinsamer Vertrag, eigene frühere Projektionseintrittsprüfung erhalten.",
+        "review_level": "Fremde jüngste Berichte gelesen, nicht unabhängig wiederholt.",
+        "ownership": "Private Codex-Korrektur nicht doppeln.",
+        "created": "2026-12-14T09:34:25Z",
+        "updated": "2026-12-14T09:36:39Z",
+        "comments": 1,
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1228#issuecomment-7694044709"
+      },
+      "closed_at": null,
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1228",
+      "assessment": "Nicht mehr im offenen REST-Bestand; Abschlussursache separat nachprüfen."
+    },
+    {
+      "previous": {
+        "number": 1231,
+        "priority": "offen – fachlich einstufen",
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
+        "review_level": "Metadaten, keine Einzelprüfung",
+        "ownership": "Thread vor Arbeit frisch lesen",
+        "title": "macOS-Handbuchprojektion: tatsächliche Katalogregistrierung und Meldungen prüfen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1231",
+        "created": "2026-12-14T10:18:12Z",
+        "updated": "2026-12-14T10:19:23Z",
+        "comments": 1
+      },
+      "closed_at": null,
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1231",
+      "assessment": "Nicht mehr im offenen REST-Bestand; Abschlussursache separat nachprüfen."
+    },
+    {
+      "previous": {
+        "number": 1232,
+        "priority": "offen – fachlich einstufen",
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
+        "review_level": "Metadaten, keine Einzelprüfung",
+        "ownership": "Thread vor Arbeit frisch lesen",
+        "title": "Notes-F-Droid-CI: bei Änderungen an allen geprüften Gradle-Eingaben starten",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1232",
+        "created": "2026-12-14T10:25:38Z",
+        "updated": "2026-12-14T10:26:27Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:52:18Z",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1232",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
+    },
+    {
+      "previous": {
+        "number": 1233,
+        "priority": "offen – fachlich einstufen",
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
+        "review_level": "Metadaten, keine Einzelprüfung",
+        "ownership": "Thread vor Arbeit frisch lesen",
+        "title": "Notes-Releasegate: dynamische TOML-Versionen auch mit einfachen Anführungszeichen abweisen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1233",
+        "created": "2026-12-14T10:27:20Z",
+        "updated": "2026-12-14T10:28:49Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:52:20Z",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1233",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
+    },
+    {
+      "previous": {
+        "number": 1234,
+        "priority": "offen – fachlich einstufen",
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
+        "review_level": "Metadaten, keine Einzelprüfung",
+        "ownership": "Thread vor Arbeit frisch lesen",
+        "title": "F-Droid-Nachprüfung für öffentliche Notes-Tags an freigegebene APK-Prüfsumme binden",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1234",
+        "created": "2026-12-14T10:33:18Z",
+        "updated": "2026-12-14T10:34:48Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:52:22Z",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1234",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
+    },
+    {
+      "previous": {
+        "number": 1235,
+        "priority": "offen – fachlich einstufen",
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
+        "review_level": "Metadaten, keine Einzelprüfung",
+        "ownership": "Thread vor Arbeit frisch lesen",
+        "title": "F-Droid-Notes-Gate: öffentlichen Tagstand vor dem Erfolgsbeleg erneut prüfen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1235",
+        "created": "2026-12-14T10:36:37Z",
+        "updated": "2026-12-14T10:41:41Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:52:24Z",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1235",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
+    },
+    {
+      "previous": {
+        "number": 1236,
+        "priority": "offen – fachlich einstufen",
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
+        "review_level": "Metadaten, keine Einzelprüfung",
+        "ownership": "Thread vor Arbeit frisch lesen",
+        "title": "Notes-Releasegate: die ausführbare Gradle-Wrapper-JAR vor Gradle prüfen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1236",
+        "created": "2026-12-14T10:48:08Z",
+        "updated": "2026-12-14T10:49:24Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:52:27Z",
+      "successor": 1127,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1236",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
+    },
+    {
+      "previous": {
+        "number": 1237,
+        "priority": "offen – fachlich einstufen",
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
+        "review_level": "Metadaten, keine Einzelprüfung",
+        "ownership": "Thread vor Arbeit frisch lesen",
+        "title": "Tablet-Quellprüfung: ausführbare Gradle-Wrapper-Dateien im freigegebenen Commit verlangen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1237",
+        "created": "2026-12-14T10:50:22Z",
+        "updated": "2026-12-14T10:51:15Z",
+        "comments": 1
+      },
+      "closed_at": "2026-12-14T11:34:15Z",
+      "successor": 810,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1237",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; öffentliche Quellübernahme der Gates/Tablet-Wrapper dokumentiert. Nicht selbst geschlossen; keine unabhängige vollständige Einzel-/Nativeabnahme."
     }
   ],
   "open_prs": 15,
@@ -5004,7 +5090,14 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/963",
       "created": "2026-12-09T03:49:38Z",
       "updated": "2026-12-13T23:53:57Z",
-      "comments": 4
+      "comments": 4,
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
+        "head": "0318c28fb2df18fe7f4c166a138db12a6be371f9",
+        "status": "5/5 Code-/Testhunks, 2/2 Rückrekonstruktionen, Vertrag exakt; Arbeitsstandkopf neu platzieren; 7/7 Callback-Fälle auf kombiniertem Kandidaten",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7697991290"
+      }
     },
     {
       "number": 965,
@@ -5098,6 +5191,6 @@
   "review_order": {
     "key": "created",
     "direction": "asc",
-    "rule": "Älteste freie Issues und PRs zuerst. #146 bestätigte Eigenidentitäts-/Geburtstagsbindung weiter offen; ohne bestätigten Quellenvertrag nicht per Namensheuristik implementieren. #153/#156/#161 vorhandene Reservierungen und Restumfang frisch abgleichen, #168 bestehenden Patch einmalig übernehmen lassen. Nächster freie Umsetzungsschritt #192 bzw. PR #963, keine neuen Issues oder PRs. #951–#953 vorbereitete Integration nicht doppeln."
+    "rule": "Älteste freie Issues und PRs zuerst, ursprüngliches Erstellungsdatum. #192 und #275/PR #963 Teilprüfung geliefert, vorhandene private Integrationen nicht doppeln. Nächster ältester freier Teil: #194 vorhandenen Diagnose-/Buch-DOM-Kandidaten auf Aktualität/Übernahme abgleichen und anschließend einen tatsächlichen offenen Restpfad wählen; PR #965 (Zeichenblatt) nach Zuständigkeitsabgleich. #146 Quellenidentitätsvertrag ohne Namensheuristik, #153/#156/#161 Reservierungen und #168 bestehende Lieferung erhalten. Keine neuen Issues oder PRs."
   }
 }
