@@ -1,4 +1,12 @@
 
+## 14.12.2026 – #1217 / PR #1221 APK-Paar-Beleg
+
+- Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases/drei Tags unverändert, Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta; 141 Fachissues/15 PRs. Abschluss offen.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-1217-1221-20261214.md): fremde #1270-Übernahme bestätigt; 5/12 ursprüngliche Draft-Dateien exakt, sieben weiterentwickelt, alte Draft-Revision nicht zusätzlich anwenden. #1263 geschlossen; private/verschlüsselte Kaltstart- und Runner-Belege erhalten. Native Auswahl/SaveACK/Kaltöffnung #1221 offen; #1218/#1219 getrennt.
+- [Enger Belegpatch](open-issue-review-2026-12-05/1221-test-apk-receipt-20261214.patch) / [Probe](open-issue-review-2026-12-05/1221-test-apk-receipt-probe-20261214.py): beide APKs bereits hashgeprüft, Test-APK-Hash für contact-photo-choice fehlte im candidate-installed-Beleg. 8/9→9/9 tatsächlich ausgeführte Python-Hosttests mit exakt rückgebundenen Funktionen, echten temporären Dateien und simuliertem ADB; 1/1 Hunk reversibel. Keine neue native/Paketabnahme oder Geräteaktion. Eigene Teilreservierung nach Fachübergabe beenden.
+- Nächste älteste freie Produktaufgaben #194 Wetter/native Antwort-/Buchbindung, #258 UX/Ersteinrichtung, #272 Vertrauensbindung nach Koordination; alle 15 aktuellen offenen PRs mindestens einmal geprüft, vorhandene Restkonflikte und vollständige Lieferlücken nach Alter abarbeiten, nicht unveränderte Tests wiederholen. Keine eigenen neuen Issues/PRs, keine Produkt-main-Übernahme, kein Release.
+
+
 ## 14.12.2026 – PR #1212 / #919 unabhängige Integrations- und Beleggrenzenprüfung
 
 - Main `75ce6b70d26f993d978f3fb1b94567f1353af47d`, 17 Releases/drei Tags unverändert, Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a; Mac/Tablet 1.0.1 Beta. 141 Fachissues/15 PRs.

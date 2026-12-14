@@ -1,0 +1,12 @@
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/tools/native-checks.py b/Magnolie-Organizer-Android-Tablet-Beta/tools/native-checks.py
+--- a/Magnolie-Organizer-Android-Tablet-Beta/tools/native-checks.py
++++ b/Magnolie-Organizer-Android-Tablet-Beta/tools/native-checks.py
+@@ -209,7 +209,7 @@
+                     if 'Success' not in output.splitlines():
+                         raise RuntimeError('APK installation did not report success: ' + output)
+                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
+-                             **({'testApkSha256': candidate['testApkSha256']} if opts.suite == 'print-saf-readback' else {}))
++                             **({'testApkSha256': candidate['testApkSha256']} if opts.suite in ('print-saf-readback', 'contact-photo-choice') else {}))
+                 if private_receipts_only:
+                     return
+                 for name, command in {
