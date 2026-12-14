@@ -1,9 +1,15 @@
 
+## 14.12.2026 – Schlussabgleich desselben Laufs
+
+
+**Nachtrag nach erneutem Rücklesen:** Während des Laufs wurde PR #1248 (Mac-Handbuchkataloge) durch Codex in `030b434aede9dcdf71633449c1d968884e95fed6` übernommen. #1228 und #1231 separat mit `closed/completed` bestätigt; zusammen mit den neun zuvor gelesenen Schließungen insgesamt elf. Das Delta seit geprüfter Basis `9112d7e0` enthält ausschließlich ARBEITSSTAND.md und zwei Mac-Projektions-/Testdateien, somit keine der getesteten Produkt-/Testdateien. Prüfmatrix bleibt exakt an 9112d7e0 gebunden; kein neuer Test vorgetäuscht. Offener Bestand 138 Issues und 15 PRs (letzte REST-Aufnahme); #1248 nicht mehr offen. Kein eigener Merge, keine eigene Schließung. Beide Fachkommentare und Skript/Matrix rückgelesen.
+
+
 ## 14.12.2026 – #192 und PR #963 gemeinsam auf aktuellem main geprüft
 
 - Main `9112d7e0c76cbdcc819c961a88ea6536159fed4b` (+11), 17 Releases/drei Tags unverändert. Linux/Windows/KDE/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Notes 1.0.22 v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a / notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; Mac/Tablet 1.0.1 Beta. Kein neuer Kanalnachweis.
 - [Prüfbericht](open-issue-review-2026-12-05/oldest-192-963-20261214.md): #192 9/9 Hunks und 3/3 Rückrekonstruktionen, #963 5/5 Code-/Testhunks und 2/2 Rückrekonstruktionen, Vertrag exakt, Arbeitsstandkopf neu platzieren. Beide Reihenfolgen ergeben dieselbe gesamte Windows-Webdatei. Tatsächliche Methodenproben mit kontrollierter Bridge/Timer: Linux KDE 4/7→7/7, Windows KDE 4/7→7/7, Windows Accountstatus 3/7→7/7. [Skript](open-issue-review-2026-12-05/oldest-192-963-probe-20261214.js), [Matrix](open-issue-review-2026-12-05/oldest-192-963-results-20261214.json). Kein vollständiger DOM-/Windows-/nativer Lauf; 101 Pending nur synthetisch, #161 bleibt offen. [#192](https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7697990549), [#275](https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7697991290); eigene Teilreservierung beendet.
-- [Inventar](open-issue-review-2026-12-05/issues.json): 138 Fachissues und 15 PRs; 11 fremde Schließungen separat bestätigt, neuer fremder PR . Nächste älteste freie Aufgabe #194 und PR #965 nach Zuständigkeitsabgleich. Keine neue Issue-/PR-Anlage, keine eigene Schließung, keine Produkt-main-Übernahme oder Release. Abschluss offen.
+- [Inventar](open-issue-review-2026-12-05/issues.json): 138 Fachissues und 15 PRs; 11 fremde Schließungen separat bestätigt, PR #1248 zwischenzeitlich beobachtet und fremd übernommen. Nächste älteste freie Aufgabe #194 und PR #965 nach Zuständigkeitsabgleich. Keine neue Issue-/PR-Anlage, keine eigene Schließung, keine Produkt-main-Übernahme oder Release. Abschluss offen.
 
 
 ## 14.12.2026 – #168 und drittältester PR #953 unabhängig abgeglichen

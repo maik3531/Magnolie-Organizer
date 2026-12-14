@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
+  "main": "030b434aede9dcdf71633449c1d968884e95fed6",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -34,7 +34,7 @@
   "open_count": 138,
   "comparison": {
     "previous_main": "437fd8f0a619d1e2025267d279219c09a03551a6",
-    "ahead_by": 11,
+    "ahead_by": 13,
     "metadata_changed": [
       168,
       192,
@@ -61,7 +61,14 @@
       1237
     ],
     "pr_added": [],
-    "note": "138 Fachissues, 15 PRs; Metadatenabgleich ist keine vollständige Einzelprüfung. Neun fremde Schließungen separat bestätigt."
+    "note": "138 Fachissues und 15 PRs; 11 fremde Schließungen separat bestätigt. #1248 während des Laufs geöffnet und gemergt; Delta nur Mac-Handbuchprojektion/Test/Arbeitsstand. Modelltests unverändert an 9112d7e0 gebunden; Produkt-/Testpfade unberührt. Metadatenabgleich ist keine vollständige Einzelprüfung.",
+    "tested_main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
+    "pr_observed_merged": [
+      {
+        "number": 1248,
+        "merge_commit": "030b434aede9dcdf71633449c1d968884e95fed6"
+      }
+    ]
   },
   "issues": [
     {
@@ -4905,10 +4912,10 @@
         "comments": 1,
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1228#issuecomment-7694044709"
       },
-      "closed_at": null,
-      "successor": 1127,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1228",
-      "assessment": "Nicht mehr im offenen REST-Bestand; Abschlussursache separat nachprüfen."
+      "closed_at": "2026-12-14T11:58:01Z",
+      "successor": null,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1248",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; PR #1248 nachweislich in main 030b434a übernommen, keine eigene unabhängige native/Handbuch-Abnahme."
     },
     {
       "previous": {
@@ -4924,10 +4931,10 @@
         "updated": "2026-12-14T10:19:23Z",
         "comments": 1
       },
-      "closed_at": null,
-      "successor": 1127,
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1231",
-      "assessment": "Nicht mehr im offenen REST-Bestand; Abschlussursache separat nachprüfen."
+      "closed_at": "2026-12-14T11:58:03Z",
+      "successor": null,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1248",
+      "assessment": "Fremder Abschlussstatus completed separat im Einzelissue rückgelesen; PR #1248 nachweislich in main 030b434a übernommen, keine eigene unabhängige native/Handbuch-Abnahme."
     },
     {
       "previous": {
