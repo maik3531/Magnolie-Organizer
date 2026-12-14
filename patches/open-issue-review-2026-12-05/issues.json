@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+  "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -15,7 +15,7 @@
       "source_commit": null,
       "note": "Offizielle F-Droid-Paketlisting am 13.12.2026 erneut gelesen: 1.0.21 (21), hinzugefügt 04.11.2026. Exakte Git-Commit-/APK-Bindung nicht belegt."
     },
-    "verification_note": "14.12.2026: 17 GitHub-Releases und drei maßgebliche Tag-Refs erneut gelesen, unverändert; Mac/Tablet 1.0.1 Beta, keine stabile Version belegt; keine neue unabhängige F-Droid-/Store-Kanalabnahme.",
+    "verification_note": "14.12.2026: 17 GitHub-Releases und drei Tag-Refs erneut gelesen, unverändert; Mac/Tablet 1.0.1 Beta, keine stabile Version belegt; keine neue Store-/F-Droid-Kanalabnahme.",
     "microsoft_store": {
       "listed": true,
       "reported_version": "2.0.34.0",
@@ -31,26 +31,22 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 130,
+  "open_count": 132,
   "comparison": {
     "previous_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
-    "ahead_by": 0,
-    "changed_paths_scope": "main unverändert",
+    "ahead_by": 3,
+    "changed_paths_scope": "#1213 zwei Webroots, Modell-/Dialogtest, Runner, ARBEITSSTAND",
     "metadata_changed": [
-      302,
-      465,
+      1217,
       1213,
-      276,
-      1214,
-      923
+      465
     ],
     "added": [
-      1217,
-      1216,
-      1215
+      1219,
+      1218
     ],
     "removed": [],
-    "note": "130 Fachissues, 14 PRs, 144 eindeutige REST-Objekte; fachliche Einzelprüfung nicht abgeschlossen."
+    "note": "132 Fachissues, 14 PRs, 146 eindeutige REST-Objekte; fachliche Einzelprüfung offen."
   },
   "issues": [
     {
@@ -993,12 +989,12 @@
       "number": 465,
       "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/465",
-      "updated": "2026-12-14T05:56:52Z",
-      "comments": 31,
+      "updated": "2026-12-14T06:29:09Z",
+      "comments": 32,
       "priority": "P1",
-      "status": "Teilweise geprüft; autorisierte Altbestandsreparatur und native Wiederöffnung offen; Schutzablehnung auf 2.0.34 dokumentiert | 14.12.: Codex: 9c711576 vorbereiteter Tablet-Reparaturpfad, 249 Web-, 77 Runner-, 50 JVM-Fälle, Instrumentierung kompiliert; nativer Dialog/SaveACK/Kaltstart offen. Nicht unabhängig wiederholt.",
-      "next": "Nur mit geeigneter nativer Grundlage Reparatur vor Normalisierung und exakte Sicherung; keine globale Deduplizierung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/465#issuecomment-7687736261",
+      "status": "Teilweise geprüft; Codex meldet gemeinsamen Vault-Test auf 7ae058c0 mit vier bytegenauen verschlüsselten Vorständen, 42 JVM/262 Web/77 Runner, Instrumentierung kompiliert. Geräteabnahmen offen.",
+      "next": "Freigegebenes App-/Testpaar für getrennte native Suiten; keine Doppelimplementierung, keine globale Deduplizierung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/465#issuecomment-7689800711",
       "history": {
         "category": "patch_ready",
         "patch": "Die früheren Mac-Teilpatches 52a22ff8/4e4de890 sind im aktuellen Code enthalten. Zusätzlich ist jetzt der enge Prüffolgepatch d91913d9 erforderlich: aktuelles leeres icsCalendarColor-Feld ausdrücklich erwarten und den seit #867 früher greifenden Brückenanker berücksichtigen. Historische Fixture bleibt unverändert. Öffentliche Übernahme: Commit 6a7f13bb890b719cd7a5e63f1ef0364bbf49f9a0 beziehungsweise 01-macos-occurrence-oracle.patch; d91913d9 bezeichnet ausschließlich den ursprünglichen identischen Prüffix auf der Testbasis.",
@@ -1006,7 +1002,7 @@
         "2026-12-14_followup": "Codex meldet 3 getrennte verschlüsselte Altstände delete/merge/calendar, 32 JVM/257 Web/77 Runner, Instrumentierungen kompiliert; native Abnahme offen."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "ownership": "Codex-Umfang; native Prüfung offen."
     },
     {
       "number": 471,
@@ -1864,7 +1860,7 @@
       "updated": "2026-12-14T00:32:12Z",
       "comments": 6,
       "priority": "P1",
-      "status": "#912: alte Trennzeichenschlüssel weiterhin in Release und öffentlichem main, alle vier vollständigen Dateien erneut gelesen; Codex-Kandidat nicht duplizieren. | 14.12.: Codex: 78eb9f6e vorbereiteter Lotus-/Anhangs-/Save-Reopen-Fix; Mac 206 Datei- und 22 Kontaktfälle; öffentliche Release/main-Schlüssel weiterhin alt; #1132 getrennt.",
+      "status": "#912: alte Trennzeichenschlüssel weiterhin in Release und öffentlichem main, alle vier vollständigen Dateien erneut gelesen; Codex-Kandidat nicht duplizieren. | 14.12.: Codex: 78eb9f6e vorbereiteter Lotus-/Anhangs-/Save-Reopen-Fix; Mac 206 Datei- und 22 Kontaktfälle; öffentliche Release/main-Schlüssel weiterhin alt; #1132 getrennt. | 14.12.: #912-Alt-Schlüssel in beiden aktuellen Desktoproots und Release erneut direkt gelesen; #1213-Merge ändert ausschließlich Kontaktnamensschlüssel. Kein erneuter Importpatch.",
       "next": "Codex-Quellintegration abgleichen; installierter Windows-Picker, SaveACK, Wiederöffnung mit korrigiertem Paket; #449 getrennt.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7668412525",
       "review_level": "4/4 vollständige Release-/main-Quellen enthalten jeweils beide alten Titel/Text-Trennzeichenausdrücke. Kein erneuter identischer Methodenlauf; Mac-Lotus-Hostnachweis aus Fachbericht, keine eigene Wiederholung. | Aktueller Fachnachtrag gelesen; fremde Tests nicht als eigene ausgegeben.",
@@ -2608,9 +2604,9 @@
       "title": "Kontakt-Dublettenabgleich: Trennzeichen in Namensfeldern können verschiedene Karten zusammenführen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1213",
       "priority": "P1",
-      "status": "Reproduziert; unveränderter hostgeprüfter Patch geliefert, 1.600-Karten-Grenzmatrix 0/6→6/6. Regulärer Windows-Archivjob 151318191681 auf 4fb74a1d: 603/603 CoreTests, contact-duplicate-review.js PASS, 155/157 Webprogramme; genau bekannte #161-Katalogfehler. GUI-Preflight grün. Gesamtarchiv und installierte Abnahme offen.",
-      "next": "Keine unveränderte CI-Wiederholung, #161 reservierten Katalogfix abgleichen; Codex-Übernahme und native Paketabnahme separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/49188614586/job/151318191681",
+      "status": "Desktop-Korrektur und Modelltest nachweislich in öffentlichem main 437fd8f0; Release 2.0.34 weiterhin betroffen. Integrierter Modelltest unabhängig V8: Release und alter main je 7/14 pro Root, neuer main je 14/14. Windows-CI läuft, Guard grün; Port-/native Abnahme offen.",
+      "next": "Originaljob 49229037527 auswerten, keine Doppelkorrektur. Native GUI-/Paket-/Portabnahme getrennt; #1216 separater Tablet-Sicherungsgrund.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1213#issuecomment-7690326568",
       "history": {
         "category": "patch_delivered",
         "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/4fb74a1d8053a63bf736a0b2000324f769fbce86.patch",
@@ -2618,12 +2614,12 @@
         "2026-12-14_followup": "Codex-Portnachtrag: negativer Namensgrenzfall, echter Kontrollfall Tablet verweist auf separates Merge-Checkpoint-Issue #1216; nicht unabhängig wiederholt."
       },
       "review_level": "Neue unabhängige Hostmatrix, kein vollständiger Abschluss",
-      "ownership": "Eigene unabhängige Grenzmatrix-Reservierung 7685008874 beendet; private Codex-Standardintegration separat.",
+      "ownership": "Eigene Teilprüfung beendet; Codex-Übernahme belegt; keine neue Implementierung.",
       "review_date": "2026-12-14",
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "updated": "2026-12-14T05:39:38Z",
-      "comments": 7
+      "updated": "2026-12-14T06:55:14Z",
+      "comments": 8
     },
     {
       "number": 1214,
@@ -2692,21 +2688,47 @@
       "title": "Tablet: direkte Kontaktfoto-Auswahl speichert die gewählte Variante nicht",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1217",
       "priority": "P1",
-      "status": "Direkte Kontaktfoto-Variantenwahl scheitert am fehlenden pre-contact-Checkpoint. Codex meldet private Korrektur 305034fd2ac845c8d13fbfa2516e1895a0bc1d93, 258 Web-/24 Vault-JVM-Tests einschließlich dreier getrennter Kontakt-Checkpoints; kein nativer Nachweis.",
-      "next": "Native Foto-/Dateiauswahl und Save/Reopen auf autorisiertem Kandidaten prüfen; Codex-Umfang nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1217#issuecomment-7689250211",
+      "status": "Teilweise behoben laut Codex; lokaler Bildpicker als separates #1218 abgegrenzt; gemeinsamer Vault-Hosttest laut #465, native SaveACK/Kaltstart offen.",
+      "next": "Codex-Paket-/Geräteabnahme mit #1218/#465 koordinieren; kein konkurrierender Patch.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1217#issuecomment-7689644401",
       "history": {
         "category": "codex_active_native_pending",
         "patch": "Privater Codex-Stand laut Issue; keine eigene Patchlieferung.",
         "remaining": "Native Abnahme, öffentliche Übernahme und Paketbindung offen."
       },
       "review_level": "Issue/Kommentare gelesen; öffentlicher Adapter/Activity ohne entsprechenden Snapshot-Pfad, keine eigene GUI-/native Reproduktion.",
-      "ownership": "Codex bearbeitet; keine konkurrierende Arbeit.",
+      "ownership": "Codex-Umfang, private Integration; nicht unabhängig geprüft.",
       "review_date": "2026-12-14",
       "review_main": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-      "updated": "2026-12-14T06:00:49Z",
-      "comments": 1
+      "updated": "2026-12-14T06:21:12Z",
+      "comments": 2
+    },
+    {
+      "priority": "P1",
+      "status": "Weiterhin relevant in veröffentlichtem Tablet; Codex meldet privaten Picker-Fix 7e805648/67998a19, 259 Web/31 JVM; native Suite a89180bb vorbereitet, 77 Runner-Hostfälle. Nicht unabhängig wiederholt.",
+      "next": "Freigegebenes App-/Test-APK-Paar und autorisierter Slot: echter DocumentsUI-Abbruch, kaputte/gültige PNG, verschlüsselter Vorstand, SaveACK/Kaltstart. Keine konkurrierende Arbeit.",
+      "ownership": "Aktiver Codex-Umfang; private Quellkorrektur, keine unabhängige native Abnahme.",
+      "review_level": "Metadatenabgleich; kein Abschlussurteil",
+      "number": 1218,
+      "title": "Tablet: lokale Bilddatei lässt sich im Kontaktfoto-Dialog nicht auswählen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1218",
+      "updated": "2026-12-14T06:25:35Z",
+      "comments": 2,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1218#issuecomment-7689730614"
+    },
+    {
+      "priority": "P1",
+      "status": "Weiterhin relevant in veröffentlichtem Tablet laut Codex; private Korrektur cdeeb2d2/b52c04da, 263 Web und echtes Host-WebKit mit simuliertem Android-Rücklauf; native Suite a7c411c5 vorbereitet, 77 Runner-Hostfälle. Nicht unabhängig wiederholt.",
+      "next": "Native contact-photo-draft-Suite mit zugeordnetem freigegebenem App-/Testpaar; unveränderte Live-Chiffre bis SaveACK, Kontakt/Eigenprofil nach Kaltstart. Keine Doppelarbeit.",
+      "ownership": "Aktiver Codex-Umfang; private Quellkorrektur, keine unabhängige native Abnahme.",
+      "review_level": "Metadatenabgleich; kein Abschlussurteil",
+      "number": 1219,
+      "title": "Tablet: Kontakteditor deaktiviert die Fotoauswahl im Entwurf",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1219",
+      "updated": "2026-12-14T06:46:02Z",
+      "comments": 2,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1219#issuecomment-7690136855"
     }
   ],
   "closed_followups": [
