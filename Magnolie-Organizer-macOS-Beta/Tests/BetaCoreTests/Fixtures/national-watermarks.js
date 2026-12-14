@@ -31,6 +31,18 @@ window.MacNationalWatermarkProbe = async function (inspectGeometry = false) {
     ["PL", "1936-11-11", null], ["PL", "1937-11-11", "polish-banner"], ["PL", "1938-11-11", "polish-banner"],
     ["PL", "1939-11-11", null], ["PL", "1988-11-11", null], ["PL", "1989-11-11", "polish-banner"]
   ];
+  const festiveDays = [
+    ["DE", "2026-12-24", "santa"], ["DE", "2026-12-25", "christmas-tree"],
+    ["DE", "2026-12-26", "christmas-tree"], ["FR", "2026-12-26", null],
+    ["", "2026-12-25", null], ["RU", "2026-12-24", null],
+    ["RU", "2026-01-06", "santa"], ["RU", "2026-01-07", "christmas-tree"],
+    ["DE", "2028-02-28", "carnival-streamers"], ["DE", "2028-02-29", "carnival-mask"],
+    ["DE", "2028-03-01", "carnival-streamers"], ["FR", "2028-02-29", null],
+    ["DE", "2040-02-14", "valentine-carnival"], ["DE", "2024-02-14", "valentine-carnival-streamers"],
+    ["DE", "2026-11-22", "memorial-gravestone"], ["AT", "2026-11-22", null],
+    ["DE", "2026-11-29", "advent"], ["", "2026-11-29", null],
+    ["DE", "2026-04-30", "walpurgis-broom", "DE-SN"], ["DE", "2026-04-30", null, "DE-BE"]
+  ];
   let assertions = 0, cases = 0, measuredCases = 0;
   const require = (condition, message) => {
     assertions++;
@@ -39,6 +51,8 @@ window.MacNationalWatermarkProbe = async function (inspectGeometry = false) {
   const t = window.OrganizerTest;
   window.MacBeta.receive("init", {
     daten: { notizen: [{ id: "national-watermark-note", titel: "Synthetic unchanged note" }],
+      termine: [{ id: "watermark-appointment", datum: "2026-12-25", zeit: "13:00",
+        titel: "Synthetic unchanged appointment" }],
       feiertage: [{ id: "national-watermark-holiday", von: "2027-10-03", bis: "2027-10-03",
         country: "DE", art: "public-holiday", name: "Synthetic saved holiday",
         region: "", regions: [], nationwide: true }],
@@ -67,14 +81,16 @@ window.MacNationalWatermarkProbe = async function (inspectGeometry = false) {
   document.getElementById("einst-tab-ort").click();
   const savedHolidays = JSON.stringify(t.daten().feiertage);
   const savedNotes = JSON.stringify(t.daten().notizen);
-  function choose(country) {
-    const input = document.getElementById("ort-land");
-    require(!!input, "country selector exists");
-    input.value = country;
+  const savedAppointments = JSON.stringify(t.daten().termine);
+  function choose(id, value) {
+    const input = document.getElementById(id);
+    require(!!input, id + " selector exists");
+    input.value = value;
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
-  async function check(country, date, expected) {
-    choose(country);
+  async function check(country, date, expected, region = "") {
+    choose("ort-land", country);
+    if (region) choose("ort-region", region);
     t.zustand().kalender.tag = date;
     await t.wechsel("aufgaben");
     await t.wechsel("kalender");
@@ -118,7 +134,11 @@ window.MacNationalWatermarkProbe = async function (inspectGeometry = false) {
   }
   for (const vector of nationalBoundaries) await check(...vector);
   require(cases === 102, "complete 102-case acceptance matrix");
+  const nationalCases = cases;
+  for (const vector of festiveDays) await check(...vector);
   require(JSON.stringify(t.daten().feiertage) === savedHolidays, "saved holiday data unchanged");
   require(JSON.stringify(t.daten().notizen) === savedNotes, "saved note unchanged");
-  return { countries: nationalDays.length, cases, assertions, measuredCases, geometry: inspectGeometry };
+  require(JSON.stringify(t.daten().termine) === savedAppointments, "saved appointment unchanged");
+  return { countries: nationalDays.length, cases: nationalCases, festiveCases: cases - nationalCases,
+    assertions, measuredCases, geometry: inspectGeometry };
 };

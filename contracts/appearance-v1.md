@@ -35,11 +35,12 @@ kopiert oder als Programmbestandteil übernommen.
   und das Datum, unabhängig von Kalenderanbieterlisten und deren Namen.
 - Gemeinsame Weihnachtsidentitäten sind in
   [holiday-festival-identities.json](holiday-festival-identities.json) mit eigenen
-  Quellen und Datums-/Bereichsregeln hinterlegt (Refs #860). `christmas` und
-  `christmas-eve` bleiben unterscheidbare Fest- bzw. Vorabendidentitäten und
-  verwenden dasselbe vorhandene Weihnachts-SVG (`santa`). Damit erscheint dasselbe
-  Fest unabhängig von seiner örtlichen Bezeichnung oder einem anderen Festdatum
-  mit demselben Wasserzeichen: beispielsweise Weihnachten am 25. Dezember in
+  Quellen und Datums-/Bereichsregeln hinterlegt (Refs #860/#909). `christmas-eve`
+  verwendet den Weihnachtsmann (`santa`), `christmas` einen eigenen geschmückten
+  Tannenbaum (`christmas-tree`) ohne Weihnachtsmann. In Deutschland erscheinen
+  damit am 24. Dezember der Weihnachtsmann und am 25./26. Dezember nur der Baum.
+  Dasselbe Fest erscheint unabhängig von seiner örtlichen Bezeichnung oder einem
+  anderen Festdatum mit demselben Wasserzeichen: beispielsweise Weihnachten am 25. Dezember in
   Deutschland, Japan und den USA, am 7. Januar in Russland und Ägypten sowie am
   6. Januar im libanesischen Kalender. Die Kennung steht am SVG als
   `data-festival-id`, auch bei der Kombination von Heiligabend und viertem Advent.
@@ -47,6 +48,10 @@ kopiert oder als Programmbestandteil übernommen.
   2026–2028 begrenzt; jahresbezogene IQ-/PS-Regeln gelten nur 2026. Die jeweiligen
   expliziten Bereichseinschränkungen bleiben erhalten. Die übrigen bisherigen
   Motivregeln behalten ihre eigenen Länder- und Jahresgrenzen.
+  Bei gewähltem Kalenderland gibt es außerhalb dieser belegten Weihnachtsregeln
+  kein aus dem deutschen Datum abgeleitetes Weihnachtsmotiv. Ohne Länderauswahl
+  bleibt der allgemeine Weihnachtsmann am 24. Dezember erhalten. Nikolaus und
+  Advent verwenden weiterhin ihre eigenen Regeln.
 - Ein arbeitsfreier Ersatztermin verschiebt keine Festidentität. Der
   US-Bundesbeschäftigten-Ersatzruhetag am 24. Dezember 2027 bleibt kulturell der
   Weihnachtsabend; Weihnachten bleibt am 25. Dezember. Der britische
@@ -104,12 +109,27 @@ kopiert oder als Programmbestandteil übernommen.
   belegt die Verbreitung seit den 1990er-Jahren. Der Reformationstag am
   selben Datum und Allerheiligen am 1. November behalten ihre eigenen
   Kalendereinträge.
-- Bei gewähltem Deutschland erscheint am Rosenmontag eine Faschingsmaske.
-  Der bewegliche Termin liegt nach dem gregorianischen Kalender 48 Tage vor
-  Ostersonntag. Das Motiv gilt für die heutige Landesauswahl ab 1991 und
-  bezeichnet keinen örtlichen Umzug oder arbeitsfreien Tag. Das
+- Bei gewähltem Deutschland zeigen Rosenmontag und Aschermittwoch
+  Luftschlangen und Konfetti ohne Maske; am Faschingsdienstag erscheint eine
+  eigene Harlekinmaske mit Gesichtskontur, Augen und Mund (Nutzerwunsch #910).
+  Die beweglichen Termine liegen nach dem gregorianischen Kalender 48, 47
+  und 46 Tage vor Ostersonntag. Diese Darstellung gilt weiter nur für die
+  heutige deutsche Landesauswahl ab 1991. Sie bezeichnet keinen örtlichen
+  Umzug oder arbeitsfreien Tag und wird nicht auf andere Länder oder deren
+  abweichende regionale Termine übertragen. Das
   [Virtuelle Fastnachtsmuseum](https://virtuelles-fastnachtsmuseum.de/themenbereiche/datum-und-termine/)
   belegt den Termin und die regionalen Bräuche, darunter den Fasnetmentig.
+- Bei gewähltem Deutschland erscheint am Totensonntag (Ewigkeitssonntag)
+  ein schlichter Grabstein mit Kreuz. Der Termin ist der Sonntag vor dem
+  1. Advent, also der Sonntag zwischen dem 20. und 26. November; der letzte
+  Novembersonntag kann bereits zum Advent gehören. Die Anzeige folgt dem
+  vorhandenen modernen Darstellungsbereich deutscher Kulturmotive ab 1991;
+  dies ist keine Aussage über den historischen Beginn des Gedenktags.
+  Ohne ausdrückliche Länderwahl und für andere Länder wird daraus kein
+  deutsches Motiv abgeleitet. Kalenderdaten und Adventskerzen bleiben erhalten.
+  Quellen: [EKD zur stillen Zeit](https://www.ekd.de/stille-zeit-51980.htm),
+  [Berlin – Evangelisch zum Ewigkeitssonntag](https://www.berlin-evangelisch.de/beten-und-feiern/kirchliche-festtage/ewigkeitssonntag)
+  und [EKD zum 22. November 2026](https://www.ekd.de/fehrs-zum-ewigkeitssonntag-2026-99462.htm).
 - Bei gewähltem Deutschland erscheint ab 1991 am zweiten Sonntag im Mai
   eine Rose mit einem kleinen Herz zum Muttertag. Der Vatertag erhält einen
   Bollerwagen an Christi Himmelfahrt, 39 Tage nach Ostersonntag. Die
@@ -125,8 +145,10 @@ kopiert oder als Programmbestandteil übernommen.
   Motiv nicht ([UNICEF](https://www.unicef.de/informieren/aktuelles/blog/einfach-erklaert/weltkindertag/392588)).
 - Am 14. Februar erscheinen bei gewähltem Deutschland ab 1991 zwei Herzen
   als Valentinstagsmotiv. Fällt Rosenmontag auf denselben Tag, etwa 1994
-  oder 2056, erscheinen die beiden Herzen und die Faschingsmaske im selben
-  Wasserzeichen. Der [BR](https://www.br.de/nachrichten/wissen/woher-kommt-der-valentinstag-liebe-geschenke-ursprung,Rom7tSn)
+  oder 2056, erscheinen die beiden Herzen mit Luftschlangen und Konfetti.
+  Dasselbe gilt beim Zusammentreffen mit Aschermittwoch, etwa 2024 oder 2029.
+  Fällt der Faschingsdienstag auf den 14. Februar, etwa 2040, werden beide
+  Herzen mit der Maske kombiniert. Der [BR](https://www.br.de/nachrichten/wissen/woher-kommt-der-valentinstag-liebe-geschenke-ursprung,Rom7tSn)
   belegt den Termin und die moderne Verbreitung des Brauchs.
 - Quellen Italien: [Dekret 387/1947](https://www.gazzettaufficiale.it/eli/id/1947/05/31/047U0387/sg),
   [Festgeschichte des Verteidigungsministeriums](https://www.difesa.it/primopiano/verso-il-2-giugno-la-storia-dello-sfilamento-su-via-dei-fori-imperiali/34716.html),
