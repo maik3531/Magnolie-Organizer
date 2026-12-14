@@ -115,7 +115,7 @@ export XDG_CACHE_HOME="$test_root/cache"
 /usr/bin/python3 pruefungen/test_import_export_vertrag.py
 /usr/bin/python3 pruefungen/test_gesamtarchiv.py
 /usr/bin/python3 pruefungen/test_telefon.py
-/usr/bin/python3 -m pytest -q pruefungen/test_kdeconnect.py
+/usr/bin/python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_kde_digitizer_reconnect.py
 /usr/bin/python3 -m pytest -q pruefungen/test_eds_adressbuch_sync.py
 /usr/bin/python3 pruefungen/test_wiederherstellungsjournal.py
 /usr/bin/python3 pruefungen/test_paketinhalt.py

@@ -180,7 +180,7 @@ DISPLAY= WAYLAND_DISPLAY= HOME="$STAGE/test-home" XDG_DATA_HOME="$STAGE/test-dat
 XDG_CONFIG_HOME="$STAGE/test-config" XDG_CACHE_HOME="$STAGE/test-cache" \
 XDG_STATE_HOME="$STAGE/test-state" XDG_RUNTIME_DIR="$STAGE/test-runtime" TZ=Europe/Berlin \
     dbus-run-session -- python3 pruefungen/test_parser.py
-python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_personal_sync.py \
+python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_kde_digitizer_reconnect.py pruefungen/test_personal_sync.py \
     pruefungen/test_nextcloud.py pruefungen/test_hintergrunddienst.py \
     pruefungen/test_naechster_weckzeitpunkt.py pruefungen/test_eds_adressbuch_sync.py \
     pruefungen/test_chromium_fallback.py pruefungen/test_eds_calendar_dedup.py \
