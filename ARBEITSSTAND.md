@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Notes: lokale Telefonverbindung an Android-WLAN binden (#938)
+
+Lokale Einladungen und Wiederverbindungen verwenden das passende
+WLAN-Netzwerk. Geht dessen direkter Weg verloren, schließt Notes die
+Verbindung. Beim erneuten Paarungsabschluss bleibt die Prüfung des
+Gültigkeitsfensters vor der Verbindung und vor dem Senden erhalten.
+
 ## Tablet: eigener nativer Sperrbildschirmtest (#680, #1240)
 
 Die neue Stufe `lockscreen-notifications` prüft eine echte Erinnerung über

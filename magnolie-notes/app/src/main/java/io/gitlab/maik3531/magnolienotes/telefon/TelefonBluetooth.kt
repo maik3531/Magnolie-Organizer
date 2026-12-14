@@ -26,24 +26,41 @@ internal interface TelefonRoehre : AutoCloseable {
     fun setReadTimeout(timeoutMs: Int) = Unit
 }
 
-internal class TelefonTcpRoehre(host: String, connectTimeoutMs: Int = 10_000,
-    port: Int = TelefonParameter.PORT, localAddress: java.net.InetAddress? = null) : TelefonRoehre {
+internal class TelefonTcpRoehre private constructor(destination: InetSocketAddress, connectTimeoutMs: Int,
+    localAddress: java.net.InetAddress?, wlanRoute: TelefonWlanRoute?) : TelefonRoehre {
+    internal constructor(host: String, connectTimeoutMs: Int = 10_000, port: Int = TelefonParameter.PORT) :
+        this(InetSocketAddress(host, port), connectTimeoutMs, null, null)
+
+    companion object {
+        internal fun wlan(context: Context, host: String, connectTimeoutMs: Int = 10_000,
+            localAddress: java.net.InetAddress? = null): TelefonTcpRoehre {
+            LanFreigabe.pruefen()
+            val route = TelefonWlanRoute.find(context, host, localAddress)
+            return TelefonTcpRoehre(InetSocketAddress(route.address, TelefonParameter.PORT), connectTimeoutMs, localAddress, route)
+        }
+    }
+
     private val lanMarke = LanFreigabe.marke()
     private val socket = Socket()
     private val lanWache = try { LanFreigabe.beobachten(socket) }
         catch (error: Exception) { runCatching { socket.close() }; throw error }
+    private val wlanWatch: AutoCloseable?
     init {
+        var bound: AutoCloseable? = null
         try {
             pruefen()
+            bound = wlanRoute?.bind(socket)
             if (localAddress != null) socket.bind(InetSocketAddress(localAddress, 0))
-            socket.connect(InetSocketAddress(host, port), connectTimeoutMs)
+            socket.connect(destination, connectTimeoutMs)
             socket.soTimeout = 75_000
             pruefen()
         } catch (error: Exception) {
+            runCatching { bound?.close() }
             runCatching { lanWache.close() }
             runCatching { socket.close() }
             throw error
         }
+        wlanWatch = bound
     }
     override fun aktuell(): Boolean = !socket.isClosed && LanFreigabe.aktuell(lanMarke)
     override fun pruefen() {
@@ -75,7 +92,11 @@ internal class TelefonTcpRoehre(host: String, connectTimeoutMs: Int = 10_000,
     internal val localAddress: java.net.InetAddress get() = socket.localAddress
     internal val isClosed: Boolean get() = socket.isClosed
     override fun setReadTimeout(timeoutMs: Int) { socket.soTimeout = timeoutMs }
-    override fun close() { try { lanWache.close() } finally { socket.close() } }
+    override fun close() {
+        try {
+            try { wlanWatch?.close() } finally { lanWache.close() }
+        } finally { socket.close() }
+    }
 }
 
 // RFCOMM has no read timeout. Closing the owned pipe enforces the same absolute
