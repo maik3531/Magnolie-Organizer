@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## Notes: persönlichen Bericht nur anzeigen, wenn er vorliegt (#1239)
+
+Ohne Bericht erscheint im persönlichen Bereich kein veralteter Hinweis
+zum Löschabgleich. Vorhandene Berichte und der separate Medienhinweis
+bleiben erhalten.
+
 ## Tablet: verwendete Gradle-Wrapper-Dateien im Quellbeleg (#1237)
 
 Der Tablet-Quellcheck verlangt neben den Wrapper-Properties auch den
