@@ -7,12 +7,14 @@ import org.json.JSONTokener
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.UUID
 import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 
 internal const val MAX_BYTES = 32 * 1024 * 1024
+private const val CALENDAR_REPAIR_BACKUP_PREFIX = "before-calendar-pair-repair-"
 
 internal fun trustedOrigin(value: String): Boolean = try {
     val uri = java.net.URI(value)
@@ -57,7 +59,10 @@ internal fun validateData(data: JSONObject) {
 }
 
 internal data class DocumentSession(val id: String, val revision: String)
-internal data class LoadedDocument(val session: DocumentSession, val value: JSONObject?)
+internal data class CalendarPairRepairOffer(val token: String, val preview: JSONObject, val retainedId: String)
+internal data class LoadedDocument(
+    val session: DocumentSession, val value: JSONObject?, val calendarRepair: CalendarPairRepairOffer? = null
+)
 internal class CommitFailure(val outcome: String, cause: Exception) : Exception(outcome, cause)
 
 internal enum class ContactCheckpoint(val reason: String, val filename: String) {
@@ -79,26 +84,34 @@ internal class Vault(directory: File, key: () -> SecretKey,
     private var newDocument = false
     private data class Import(val token: String, val session: DocumentSession, val text: String)
     private var pendingImport: Import? = null
+    private data class CalendarRepairApproval(val token: String, val session: DocumentSession, val originalDigest: ByteArray)
+    private var pendingCalendarRepair: CalendarRepairApproval? = null
 
-    @Synchronized fun openSession(): LoadedDocument {
-        currentSession = null; activated = false; pendingImport = null
+    @Synchronized @JvmOverloads fun openSession(offerCalendarRepair: Boolean = false): LoadedDocument {
+        currentSession = null; activated = false; pendingImport = null; pendingCalendarRepair = null
         // A new page must verify the actual disk outcome, not reuse the old in-memory snapshot.
         syncDirectory(directory)
         checkpoint("load-readback")
-        val value = read()
+        val snapshot = readSnapshot()
+        snapshot?.plaintext?.fill(0)
+        val value = snapshot?.value
         newDocument = value == null
         poisoned = false
-        val revision = value?.optString("revision")?.takeIf { it.isNotEmpty() } ?: UUID.randomUUID().toString()
+        val originalRevision = value?.optString("revision")?.takeIf { it.isNotEmpty() }
+        val revision = originalRevision ?: UUID.randomUUID().toString()
         // Existing debug-beta format-1 vaults predate native revisions.
         if (value != null && !value.has("revision")) commit(value.put("revision", revision))
         val session = DocumentSession(UUID.randomUUID().toString(), revision)
         currentSession = session
-        return LoadedDocument(session, value)
+        val offer = if (offerCalendarRepair && snapshot != null && originalRevision != null)
+            prepareCalendarPairRepair(session, snapshot) else null
+        return LoadedDocument(session, value, offer)
     }
 
     @Synchronized fun activate(session: DocumentSession) {
         check(!poisoned && session == currentSession)
         check(read()?.getString("revision")?.let { it == session.revision } ?: newDocument)
+        pendingCalendarRepair = null
         activated = true
     }
 
@@ -120,7 +133,8 @@ internal class Vault(directory: File, key: () -> SecretKey,
         if (encrypted == null) {
             check(fileOps.stat(File(directory, "tablet-vault.enc.pending")) == null &&
                 fileOps.stat(File(directory, "before-import.enc")) == null &&
-                ContactCheckpoint.entries.none { fileOps.stat(File(directory, it.filename)) != null }) {
+                ContactCheckpoint.entries.none { fileOps.stat(File(directory, it.filename)) != null } &&
+                fileOps.children(directory).none { it.name.startsWith(CALENDAR_REPAIR_BACKUP_PREFIX) }) {
                 "Incomplete vault; recovery required"
             }
             return null
@@ -239,6 +253,69 @@ internal class Vault(directory: File, key: () -> SecretKey,
         currentSession = DocumentSession(session.id, value.getString("revision"))
         pendingImport = null
         return value
+    }
+
+    private fun prepareCalendarPairRepair(session: DocumentSession, original: Snapshot): CalendarPairRepairOffer? {
+        val repair = calendarPairRepair(original.value) ?: return null
+        val token = UUID.randomUUID().toString()
+        val digest = MessageDigest.getInstance("SHA-256").digest(original.ciphertext)
+        pendingCalendarRepair = CalendarRepairApproval(token, session, digest)
+        return CalendarPairRepairOffer(token, repair.book, repair.retainedId)
+    }
+
+    @Synchronized fun cancelCalendarPairRepair(session: DocumentSession, token: String) {
+        check(pendingCalendarRepair?.let { it.session == session && it.token == token } == true)
+        pendingCalendarRepair = null
+    }
+
+    @Synchronized fun repairCalendarPair(session: DocumentSession, token: String): LoadedDocument {
+        check(!poisoned && !activated && currentSession == session)
+        val approval = pendingCalendarRepair
+        check(approval != null && approval.session == session && approval.token == token)
+        pendingCalendarRepair = null
+        val original = readSnapshot() ?: error("Original vault is missing")
+        original.plaintext.fill(0)
+        val current = original.value
+        val digest = MessageDigest.getInstance("SHA-256").digest(original.ciphertext)
+        check(current.getString("revision") == session.revision && MessageDigest.isEqual(digest, approval.originalDigest)) {
+            "The original book or its native state changed"
+        }
+        val repair = calendarPairRepair(current) ?: error("The pair is no longer qualified")
+        val next = DocumentSession(session.id, UUID.randomUUID().toString())
+        current.put("data", repair.book).put("revision", next.revision)
+        if (current.has("alarms") || repair.alarmState.alarms.length() > 0) current.put("alarms", repair.alarmState.alarms)
+        if (current.has("delivered") || repair.alarmState.delivered.length() > 0) current.put("delivered", repair.alarmState.delivered)
+        validateData(repair.book)
+        VaultJson.encode(current, MAX_BYTES)
+        preserveCalendarRepairOriginal(original.ciphertext, digest)
+        commit(current)
+        currentSession = next
+        return LoadedDocument(next, current)
+    }
+
+    private fun calendarPairRepair(value: JSONObject): CalendarPairRepair? {
+        if (value.has("alarms") && value.optJSONArray("alarms") == null ||
+            value.has("delivered") && value.optJSONObject("delivered") == null) return null
+        return proposeCalendarPairRepair(value.getJSONObject("data"),
+            value.optJSONArray("alarms") ?: JSONArray(), value.optJSONObject("delivered") ?: JSONObject())
+    }
+
+    private fun preserveCalendarRepairOriginal(ciphertext: ByteArray, digest: ByteArray) {
+        val hash = digest.joinToString("") { "%02x".format(it.toInt() and 255) }
+        // Keep the exact encrypted preimage, authenticated under the original vault filename.
+        val backup = File(directory, "$CALENDAR_REPAIR_BACKUP_PREFIX$hash.enc")
+        if (fileOps.stat(backup) == null) {
+            val pending = fileOps.temporary(directory, "${CALENDAR_REPAIR_BACKUP_PREFIX}pending-")
+            try {
+                fileOps.writeAndSync(pending, ciphertext, MAX_BYTES + 1024)
+                fileOps.atomicReplace(pending, backup)
+            } finally { fileOps.delete(pending) }
+        }
+        syncDirectory(directory)
+        check(fileOps.read(backup, MAX_BYTES + 1024)?.contentEquals(ciphertext) == true) {
+            "Calendar repair backup failed readback"
+        }
+        checkpoint("calendar-repair-backup-sync")
     }
 
     @Synchronized fun prepareImport(session: DocumentSession, text: String): String {

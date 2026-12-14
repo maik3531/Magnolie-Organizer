@@ -181,6 +181,47 @@ object ICalendarImport {
         }
         return roots
     }
+
+    internal data class StoredAliasPair(
+        val source: String, val legacyUid: String, val canonicalUid: String
+    )
+
+    /** Recognize the historical quoting difference from the stored, raw recurrence property. */
+    internal fun storedAliasPair(row: JSONObject): StoredAliasPair? {
+        val source = (row.opt("icsQuelleId") as? String)?.takeIf(String::isNotEmpty) ?: return null
+        val wireUid = (row.opt("icsSerienUid") as? String)?.takeIf(String::isNotEmpty) ?: return null
+        val raw = row.optJSONArray("icsRoundtrip") ?: return null
+        val lines = (0 until raw.length()).map { raw.opt(it) as? String ?: return null }
+        return try {
+            val component = parse(listOf("BEGIN:VEVENT") + lines + "END:VEVENT") {}.singleOrNull() ?: return null
+            val recurrence = component.property("RECURRENCE-ID") ?: return null
+            val uid = component.property("UID")
+            if (uid != null && (uid.parameters.isNotEmpty() || !matches(uid.value, """(?:[^\\]|\\[nN\\,;])*""") ||
+                    component.value("UID") != wireUid)) return null
+            if (component.children.any { child ->
+                    child.property("UID") != null || child.property("RECURRENCE-ID") != null ||
+                        Property(child.lines.first()).parameters.isNotEmpty() ||
+                        Property(child.lines.last()).parameters.isNotEmpty()
+                }) return null
+            val params = recurrence.parameters
+            if (params.values.any { it.isEmpty() || '"' in it }) return null
+            val value = recurrence.value
+            val type = upper(params["VALUE"] ?: if (value.length == 8) "DATE" else "DATE-TIME")
+            if (type == "DATE") {
+                if (!matches(value, "[0-9]{8}") || params.containsKey("TZID")) return null
+            } else if (type != "DATE-TIME" || !matches(value, "[0-9]{8}T[0-9]{6}Z?") ||
+                value.endsWith('Z') && params.containsKey("TZID")) return null
+            if (params["RANGE"]?.let(::upper)?.let { it != "THISANDFUTURE" } == true) return null
+            naive(value.removeSuffix("Z"))
+            val prefix = "$wireUid-magnolie-instanz-"
+            val current = prefix + hash(CalendarIdentity.recurrenceKey(params, value)).take(16)
+            val legacy = prefix + hash(CalendarIdentity.legacyAndroidRecurrenceKey(params, value)).take(16)
+            if (current == legacy) null else StoredAliasPair(source, legacy, current)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
     private val dayNames = listOf("SU", "MO", "TU", "WE", "TH", "FR", "SA")
     private data class Clock(val instant: Long, val wall: LocalDateTime, val dateOnly: Boolean, val source: String?)
     private fun naive(text: String): LocalDateTime {

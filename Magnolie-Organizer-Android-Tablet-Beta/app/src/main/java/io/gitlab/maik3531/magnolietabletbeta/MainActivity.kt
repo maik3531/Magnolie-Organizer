@@ -41,6 +41,9 @@ class MainActivity : Activity() {
     @Volatile private var generation = 0
     @Volatile private var documentSession: DocumentSession? = null
     private var bootstrapStarted = false
+    private data class CalendarRepairPrompt(val original: LoadedDocument, val token: String, val detail: String)
+    private var calendarRepairPreview: CalendarRepairPrompt? = null
+    private var calendarRepairDialog: AlertDialog? = null
     @Volatile private var restoreFenced = false
     private var exporting: String? = null
     private var calendarExportCount = 0
@@ -238,6 +241,7 @@ class MainActivity : Activity() {
             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) = handler.cancel()
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                 cancelHolidayFetch(); cancelAccountDiscovery(); cancelSystemSources()
+                clearCalendarRepairUi()
                 generation++; proxy = null; ready = false; startupReadyAtElapsed = 0L
                 documentSession = null; bootstrapStarted = false; restoreFenced = false
                 exporting = null; importToken = null; documentBusy = false
@@ -248,6 +252,7 @@ class MainActivity : Activity() {
             override fun onPageFinished(view: WebView, url: String) { startupMark(StartupPhase.PAGE_FINISHED) }
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 cancelHolidayFetch(); cancelAccountDiscovery(); cancelSystemSources()
+                clearCalendarRepairUi()
                 generation++; ready = false; startupReadyAtElapsed = 0L; proxy = null; documentSession = null
                 clearDavTree(); view.destroy(); fatal(); return true
             }
@@ -571,10 +576,93 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun clearCalendarRepairUi() {
+        calendarRepairPreview = null
+        calendarRepairDialog?.dismiss()
+        calendarRepairDialog = null
+    }
+
+    private fun initializePage(loaded: LoadedDocument, epoch: Int) {
+        runOnUiThread {
+            if (epoch != generation || isDestroyed || isFinishing) return@runOnUiThread
+            documentSession = loaded.session
+            respond("init", JSONObject().put("daten", loaded.value?.getJSONObject("data") ?: JSONObject.NULL)
+                .put("session", loaded.session.id).put("revision", loaded.session.revision)
+                .put("contributorAktiv", contributorBranding.enabled), epoch)
+        }
+    }
+
+    private fun previewCalendarRepair(loaded: LoadedDocument, epoch: Int) {
+        val offer = loaded.calendarRepair ?: return initializePage(loaded, epoch)
+        val rows = offer.preview.getJSONArray("termine")
+        val retained = (0 until rows.length()).asSequence().map(rows::getJSONObject)
+            .first { it.optString("id") == offer.retainedId }
+        val detail = listOf(retained.optString("titel").take(150), retained.optString("datum").take(16),
+            retained.optString("zeit").take(12)).joinToString(" ").filterNot(Char::isISOControl).trim()
+        val prompt = CalendarRepairPrompt(loaded.copy(calendarRepair = null), offer.token, detail)
+        runOnUiThread {
+            if (epoch != generation || isDestroyed || isFinishing) return@runOnUiThread
+            val session = loaded.session
+            calendarRepairPreview = prompt
+            respond("calendarRepairPreview", JSONObject().put("daten", offer.preview)
+                .put("session", session.id).put("revision", session.revision)
+                .put("retainedId", offer.retainedId), epoch)
+            web.postDelayed({
+                val pending = calendarRepairPreview
+                if (epoch == generation && pending != null && pending.original.session == session) {
+                    calendarRepairPreview = null
+                    finishCalendarRepair(pending, epoch, false)
+                }
+            }, 10_000L)
+        }
+    }
+
+    private fun receiveCalendarRepairPreview(message: JSONObject, epoch: Int, session: DocumentSession) {
+        val prompt = calendarRepairPreview ?: return
+        if (prompt.original.session != session || documentSession != null || restoreFenced) return
+        calendarRepairPreview = null
+        if (message.opt("valid") != true) {
+            finishCalendarRepair(prompt, epoch, false)
+            return
+        }
+        calendarRepairDialog = AlertDialog.Builder(this).setTitle(R.string.calendar_pair_repair_title)
+            .setMessage(listOf(prompt.detail, getString(R.string.calendar_pair_repair_message))
+                .filter(String::isNotEmpty).joinToString("\n\n"))
+            .setNegativeButton(R.string.cancel) { _, _ -> finishCalendarRepair(prompt, epoch, false) }
+            .setOnCancelListener { finishCalendarRepair(prompt, epoch, false) }
+            .setPositiveButton(R.string.calendar_pair_repair_confirm) { _, _ -> finishCalendarRepair(prompt, epoch, true) }
+            .show()
+    }
+
+    private fun finishCalendarRepair(prompt: CalendarRepairPrompt, epoch: Int, approved: Boolean) {
+        if (epoch != generation || isDestroyed || isFinishing || documentSession != null) return
+        calendarRepairDialog = null
+        work({ error ->
+            respond("storageBlocked", JSONObject().put("text", getString(R.string.save_failed))
+                .put("outcome", (error as? CommitFailure)?.outcome ?: "rejected"), epoch)
+        }) {
+            val vault = AndroidStore.vault(this)
+            val session = prompt.original.session
+            if (approved) {
+                val repaired = vault.repairCalendarPair(session, prompt.token)
+                initializePage(repaired, epoch)
+                try { scheduleReminders(this, requireNotNull(repaired.value)) }
+                catch (_: Exception) { respond("notice", getString(R.string.limits), epoch) }
+            } else {
+                vault.cancelCalendarPairRepair(session, prompt.token)
+                initializePage(prompt.original, epoch)
+            }
+        }
+    }
+
     private fun dispatch(message: JSONObject) {
         val epoch = generation
         val cmd = message.getString("cmd")
         val session = if (cmd == "bereit") null else DocumentSession(message.getString("session"),message.getString("revision"))
+        if (cmd == "tablet_calendar_repair_preview") {
+            receiveCalendarRepairPreview(message, epoch, requireNotNull(session))
+            return
+        }
         if (cmd != "bereit") {
             // This timer only reschedules the current persisted state, never its supplied snapshot.
             // A save ACK may still be in transit when the same page's timer fires.
@@ -602,12 +690,9 @@ class MainActivity : Activity() {
                 startupMark(StartupPhase.BOOTSTRAP_REQUEST, epoch)
                 work({ fatal() }) {
                     startupMark(StartupPhase.VAULT_OPEN_BEGIN, epoch)
-                    val loaded = AndroidStore.vault(this).openSession()
+                    val loaded = AndroidStore.vault(this).openSession(offerCalendarRepair = true)
                     startupMark(StartupPhase.VAULT_OPEN_END, epoch)
-                    runOnUiThread { if (epoch == generation) documentSession = loaded.session }
-                    respond("init",JSONObject().put("daten",loaded.value?.getJSONObject("data") ?: JSONObject.NULL)
-                        .put("session",loaded.session.id).put("revision",loaded.session.revision)
-                        .put("contributorAktiv",contributorBranding.enabled),epoch)
+                    previewCalendarRepair(loaded, epoch)
                 }
             }
             "tablet_loaded" -> {
@@ -1284,6 +1369,7 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
     }
     override fun onDestroy() {
+        clearCalendarRepairUi()
         cancelHolidayFetch(); cancelAccountDiscovery(); cancelSystemSources(); network.shutdownNow(); accountNetwork.shutdownNow(); systemSourceWorker.shutdownNow(); calendarImportWorker.shutdownNow()
         generation++; ready=false; startupReadyAtElapsed=0L; proxy=null; documentSession=null; clearDavTree()
         val closingPrintViews = printViews.toList()
