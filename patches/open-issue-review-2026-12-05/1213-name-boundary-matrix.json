@@ -1,0 +1,118 @@
+[
+  {
+    "ref": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "02405db081f5221aa63aa41a4ce550f9e66de08d",
+    "cards": 1600,
+    "cases": [
+      {
+        "expectedGroups": 274,
+        "actualGroups": 269,
+        "mixedGroups": 13,
+        "cardsInMixed": 79,
+        "exact": false
+      },
+      {
+        "expectedGroups": 274,
+        "actualGroups": 269,
+        "mixedGroups": 13,
+        "cardsInMixed": 79,
+        "exact": false
+      },
+      {
+        "expectedGroups": 274,
+        "actualGroups": 269,
+        "mixedGroups": 13,
+        "cardsInMixed": 79,
+        "exact": false
+      }
+    ]
+  },
+  {
+    "ref": "551e5f64c35245d341fbef74cc0d1a7e71abe2c5",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "b7d016c7a121abe6c6f31d57ed02ae28700d9d41",
+    "cards": 1600,
+    "cases": [
+      {
+        "expectedGroups": 274,
+        "actualGroups": 269,
+        "mixedGroups": 13,
+        "cardsInMixed": 79,
+        "exact": false
+      },
+      {
+        "expectedGroups": 274,
+        "actualGroups": 269,
+        "mixedGroups": 13,
+        "cardsInMixed": 79,
+        "exact": false
+      },
+      {
+        "expectedGroups": 274,
+        "actualGroups": 269,
+        "mixedGroups": 13,
+        "cardsInMixed": 79,
+        "exact": false
+      }
+    ]
+  },
+  {
+    "ref": "4fb74a1d8053a63bf736a0b2000324f769fbce86",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "4f51bac17e7a5a4f9c595df2ce181c58c4bb4482",
+    "cards": 1600,
+    "cases": [
+      {
+        "expectedGroups": 274,
+        "actualGroups": 274,
+        "mixedGroups": 0,
+        "cardsInMixed": 0,
+        "exact": true
+      },
+      {
+        "expectedGroups": 274,
+        "actualGroups": 274,
+        "mixedGroups": 0,
+        "cardsInMixed": 0,
+        "exact": true
+      },
+      {
+        "expectedGroups": 274,
+        "actualGroups": 274,
+        "mixedGroups": 0,
+        "cardsInMixed": 0,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "ref": "4fb74a1d8053a63bf736a0b2000324f769fbce86",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "b9deef4c3cc5a1b1a7e43f4533c6889c0219311c",
+    "cards": 1600,
+    "cases": [
+      {
+        "expectedGroups": 274,
+        "actualGroups": 274,
+        "mixedGroups": 0,
+        "cardsInMixed": 0,
+        "exact": true
+      },
+      {
+        "expectedGroups": 274,
+        "actualGroups": 274,
+        "mixedGroups": 0,
+        "cardsInMixed": 0,
+        "exact": true
+      },
+      {
+        "expectedGroups": 274,
+        "actualGroups": 274,
+        "mixedGroups": 0,
+        "cardsInMixed": 0,
+        "exact": true
+      }
+    ]
+  }
+]
