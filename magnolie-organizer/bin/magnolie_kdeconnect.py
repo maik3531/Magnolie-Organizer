@@ -3724,6 +3724,9 @@ class KDEConnectSMSBackend(_KdeMcpControl):
     def _peer_useful(self, identity):
         if SMS_REQUEST_TYPE in identity["incomingCapabilities"]:
             return True
+        if (self._is_confirmed(identity["deviceId"]) and
+                {DIGITIZER_SESSION, DIGITIZER_EVENT} <= set(identity['outgoingCapabilities'])):
+            return True
         if (MEDIA_REQUEST in identity['incomingCapabilities'] and
                 MEDIA_PACKET in identity['outgoingCapabilities']):
             return True
