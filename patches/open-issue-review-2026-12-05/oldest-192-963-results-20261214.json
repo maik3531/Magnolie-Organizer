@@ -1,0 +1,71 @@
+{
+  "main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
+  "sourceBlobs": {
+    "windows": "b9deef4c3cc5a1b1a7e43f4533c6889c0219311c",
+    "linux": "4f51bac17e7a5a4f9c595df2ce181c58c4bb4482"
+  },
+  "patch192": "ad28f4f3c2bf60108ffa2423b0d313587e9ec0ba",
+  "pr963": "0318c28fb2df18fe7f4c166a138db12a6be371f9",
+  "method": "V8 extracted actual methods, mock bridge, no full native/DOM test",
+  "results": {
+    "commute": true,
+    "windows": {
+      "original": {
+        "paired_after_page": false,
+        "pending_after_page_synthetic": false,
+        "wrong_fingerprint_rejected": true,
+        "invalid_hidden_peer_rejected": true,
+        "late_invalid_after_terminal": false,
+        "owner_removed_during_read": true,
+        "wrong_attempt_no_false_pending": true
+      },
+      "combined": {
+        "paired_after_page": true,
+        "pending_after_page_synthetic": true,
+        "wrong_fingerprint_rejected": true,
+        "invalid_hidden_peer_rejected": true,
+        "late_invalid_after_terminal": true,
+        "owner_removed_during_read": true,
+        "wrong_attempt_no_false_pending": true
+      },
+      "accountOriginal": {
+        "login_read_failure": false,
+        "login_recovery": true,
+        "terminal_once": false,
+        "runtime_read_failure": false,
+        "runtime_recovery": false,
+        "idle_read_failure": true,
+        "start_guard": true
+      },
+      "accountCombined": {
+        "login_read_failure": true,
+        "login_recovery": true,
+        "terminal_once": true,
+        "runtime_read_failure": true,
+        "runtime_recovery": true,
+        "idle_read_failure": true,
+        "start_guard": true
+      }
+    },
+    "linux": {
+      "original": {
+        "paired_after_page": false,
+        "pending_after_page_synthetic": false,
+        "wrong_fingerprint_rejected": true,
+        "invalid_hidden_peer_rejected": true,
+        "late_invalid_after_terminal": false,
+        "owner_removed_during_read": true,
+        "wrong_attempt_no_false_pending": true
+      },
+      "patched": {
+        "paired_after_page": true,
+        "pending_after_page_synthetic": true,
+        "wrong_fingerprint_rejected": true,
+        "invalid_hidden_peer_rejected": true,
+        "late_invalid_after_terminal": true,
+        "owner_removed_during_read": true,
+        "wrong_attempt_no_false_pending": true
+      }
+    }
+  }
+}
