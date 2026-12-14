@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Notes: Kontaktfreigaben pro Kopplung ausdrücklich wählen (#276)
+
+Kontaktlesen und -schreiben bleiben aus, bis für den gekoppelten Rechner
+und seinen Schlüssel eine Freigabe gespeichert ist. Beim Laden alter
+Kopplungen entfernt Notes implizite Kontaktfreigaben und erhöht die
+Freigaberevisionen einmal. Ausdrückliche Entscheidungen sowie die Freigaben
+für Notizen und Aufgaben bleiben erhalten.
+
+51 Notes-Hosttests und 11 Transporttests mit Linux- und Windows-Testhosts
+bestanden. Die Prüfung mit einem echten Android-Kontaktanbieter und
+gekoppelten Geräten sowie die Organizer-Importvorschau und der Papierkorb
+bleiben offen.
+
 ## Tablet: verspätete Druckcallbacks im Debug-Build untersuchen (#922)
 
 Der Druckadapter protokolliert nur im Debug-Build eine zufällige Jobkennung,
