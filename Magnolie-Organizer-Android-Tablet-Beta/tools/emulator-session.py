@@ -39,7 +39,7 @@ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', '
           'calendar-occurrence-save', 'calendar-occurrence-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
           'print-lifecycle', 'print-renderer-loss', 'print-anniversaries', 'print-planner-month',
-          'notifications', 'absolute-notifications', 'seed-reboot', 'verify-reboot')
+          'notifications', 'absolute-notifications', 'lockscreen-notifications', 'seed-reboot', 'verify-reboot')
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
 
 
@@ -653,7 +653,7 @@ COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigatio
                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
                               'print-contacts', 'print-tasks', 'print-calendar',
-                              'print-anniversaries', 'print-planner-month'))
+                              'print-anniversaries', 'print-planner-month', 'lockscreen-notifications'))
 
 
 def target_processes(owner, state, timeout):

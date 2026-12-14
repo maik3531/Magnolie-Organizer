@@ -113,15 +113,16 @@ class NativeTabletInstrumentation : Instrumentation() {
                         "NativeScenario.set('#planer-druck-monat', String(Number(OrganizerTest.isoHeute().slice(5,7)) - 1))")
                 "notifications" -> notifications(false)
                 "absolute-notifications" -> absoluteNotifications()
+                "lockscreen-notifications" -> lockscreenNotifications()
                 "seed-reboot" -> notifications(true)
                 "verify-reboot" -> verifyReboot()
                 else -> error("Unknown stage")
             }
-            if (stage !in listOf("services", "system-records", "absolute-notifications")) capture(stage)
+            if (stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
         } catch(t: Throwable) {
             error=t
             android.util.Log.e("TabletNativeTest","FAIL $stage",t)
-            try {dump("failure-"+stage); if(::activity.isInitialized) capture("failure-"+stage)} catch(_:Throwable) {}
+            try {dump("failure-"+stage); if(::activity.isInitialized && stage!="lockscreen-notifications") capture("failure-"+stage)} catch(_:Throwable) {}
         }
         val proof=JSONObject().put("stage",stage).put("checks",checks).put("passed",error==null)
             .put("injector",injector).put("case",options.getString("case"))
@@ -1029,7 +1030,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         check(key.encoded==null)
         pass("real non-exportable Android Keystore key and encrypted profile restart",JSONObject().put("ciphertextBytes",encrypted.size).put("calendars",d.getJSONArray("termine").length()))
     }
-    private fun documentControl(name:String,text:String?=null,delete:Boolean=false):ByteArray {
+    private fun documentControl(name:String,text:String?=null,delete:Boolean=false,seconds:Long=20):ByteArray {
         val done=CountDownLatch(1); var bytes:ByteArray?=null
         val intent=Intent().setComponent(android.content.ComponentName(context.packageName,SyntheticDocumentControl::class.java.name))
             .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES or Intent.FLAG_RECEIVER_FOREGROUND)
@@ -1041,7 +1042,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 done.countDown()
             }
         },null,Activity.RESULT_CANCELED,null,null)
-        check(done.await(20,TimeUnit.SECONDS)) {"Synthetic provider fixture control timed out"}
+        check(done.await(seconds,TimeUnit.SECONDS)) {"Synthetic provider fixture control timed out"}
         return requireNotNull(bytes) {"Synthetic fixture control failed"}
     }
     private fun seedDocument(name:String,text:String) {documentControl(name,text)}
@@ -2230,8 +2231,9 @@ class NativeTabletInstrumentation : Instrumentation() {
         check(data().getJSONObject("customOrganizer").toString().contains("13:45"))
         pass("touchscreen native time picker plus real hardware key events; no wheel emulation")
     }
-    private fun enableTestNotifications() {
-        launch(); shell("pm grant ${targetContext.packageName} android.permission.POST_NOTIFICATIONS")
+    private fun enableTestNotifications(launchApp:Boolean=true) {
+        if(launchApp) launch()
+        shell("pm grant ${targetContext.packageName} android.permission.POST_NOTIFICATIONS")
         raw("Tablet.action('tablet_notifications')"); waitFor("native notification consent") {nodes().any {it.className?.toString()=="android.widget.CheckBox"}}
         val boxes=nodes().filter {it.className?.toString()=="android.widget.CheckBox"}
         if(!boxes[0].isChecked) boxes[0].performAction(AccessibilityNodeInfo.ACTION_CLICK)
@@ -2300,6 +2302,79 @@ class NativeTabletInstrumentation : Instrumentation() {
         }
         check(manager.activeNotifications.none { it.notification.extras.getCharSequence("android.text")?.toString() == confidential })
         pass("native receiver posted both public reminders and stored both delivery receipts; confidential task stayed silent")
+    }
+    private fun lockscreenNotifications() {
+        var original:JSONObject?=null
+        var document:String?=null
+        NativeReminderLockscreenSmoke(this,out,::pass).run(seed={ marker ->
+            launch(); saved()
+            val before=requireNotNull(vault().read())
+            check(before.getJSONArray("alarms").length()==0 &&
+                before.getJSONObject("data").getJSONArray("termine").length()==0 &&
+                before.getJSONObject("data").getJSONArray("aufgaben").length()==0) {
+                "Lock-screen suite requires its fresh synthetic book"
+            }
+            original=JSONObject(before.toString())
+            enableTestNotifications(launchApp=false)
+            val at=(System.currentTimeMillis()/1000+25)*1000
+            val instant=org.threeten.bp.Instant.ofEpochMilli(at)
+            val utc=org.threeten.bp.format.DateTimeFormatter.ofPattern("uuuuMMdd'T'HHmmss'Z'",java.util.Locale.ROOT)
+                .withZone(org.threeten.bp.ZoneOffset.UTC)
+            val file="$marker.ics"
+            document=file
+            seedDocument(file,listOf("BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Magnolie//Lockscreen test//EN",
+                "BEGIN:VEVENT","UID:$marker@example.test","DTSTART:${utc.format(instant.plusSeconds(86400))}",
+                "SUMMARY:$marker","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Reminder",
+                "TRIGGER;VALUE=DATE-TIME:${utc.format(instant)}","END:VALARM","END:VEVENT","END:VCALENDAR")
+                .joinToString("\r\n",postfix="\r\n"))
+            openCalendarPicker(); selectProvider(); clickNode(file)
+            waitFor("lock-screen fixture imported",10) {
+                value("OrganizerTest.daten().termine.some(x=>x.titel==='$marker')")=="true"
+            }
+            saved()
+            val state=requireNotNull(vault().read())
+            val alarms=state.getJSONArray("alarms")
+            check(state.getBoolean("enabled") && alarms.length()==1)
+            val alarm=alarms.getJSONObject(0)
+            check(alarm.getString("title")==marker && alarm.getLong("at")==at &&
+                alarm.getString("id").contains(":absolute:"))
+            val key=alarmDeliveryKey(alarm)
+            val digest=java.security.MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
+            val id=java.nio.ByteBuffer.wrap(digest).int and Int.MAX_VALUE
+            pass("regular ICS import and durable save scheduled one lock-screen reminder",JSONObject().put("at",at).put("id",id))
+            NativeReminderLockscreenSmoke.Fixture(at,id) {
+                vault().read()?.optJSONObject("delivered")?.has(key)==true
+            }
+        },cleanupFixture={
+            // All writes were made to the new suite's empty synthetic book. Close
+            // its page before restoring the original native state on the real I/O
+            // queue, so no pending WebView save can rearm our test alarm afterwards.
+            var failure:Throwable?=null
+            fun cleanup(action:()->Unit) {
+                try {action()} catch(t:Throwable) {if(failure==null) failure=t else failure!!.addSuppressed(t)}
+            }
+            cleanup {if(::activity.isInitialized) {
+                runOnMainSync {activity.finish()}
+                waitFor("lock-screen fixture activity destroyed before restoring its book",3) {
+                    var destroyed=false
+                    // This main-thread barrier is after onDestroy, not merely
+                    // after the asynchronous finish request or callback entry.
+                    runOnMainSync {destroyed=activity.isDestroyed && observedMainDestroyed}
+                    destroyed
+                }
+            }}
+            original?.let {before -> cleanup {
+                AndroidStore.io.submit {
+                    val current=requireNotNull(vault().read())
+                    val restored=JSONObject(before.toString()).put("revision",current.getString("revision"))
+                    vault().write(restored)
+                    scheduleReminders(targetContext,restored)
+                    check(requireNotNull(vault().read()).getJSONArray("alarms").length()==0)
+                }.get(3,TimeUnit.SECONDS)
+            }}
+            document?.let {file -> cleanup {documentControl(file,delete=true,seconds=2)}}
+            failure?.let {throw it}
+        })
     }
     private fun notifications(reboot:Boolean) {
         enableTestNotifications()

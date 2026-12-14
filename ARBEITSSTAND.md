@@ -1,5 +1,33 @@
 # Aktueller Arbeitsstand
 
+## Tablet: eigener nativer Sperrbildschirmtest (#680, #1240)
+
+Die neue Stufe `lockscreen-notifications` prüft eine echte Erinnerung über
+ICS-Import, Speichern, AlarmManager und ReminderReceiver. Sie verlangt den
+Paketnamen in der öffentlichen Benachrichtigung, einen tatsächlich sicher
+gesperrten Bildschirm mit sichtbarer SystemUI-Benachrichtigung ohne privaten
+Erinnerungstext sowie denselben sichtbaren Text nach der PIN-Entsperrung.
+Temporäre Sperreinstellungen, Test-PIN und Testbenachrichtigung werden auch
+bei Fehlern aufgeräumt. Produktcode, Kanal und Android-Berechtigungen bleiben
+unverändert.
+
+Der vorhandene Workflow hat dafür den manuellen Einstieg
+`tablet-lockscreen-notifications`: API 35/google_apis, vorhandener Debug-Bau,
+Quell-/APK-Bindung und unveränderte Owner-/Ressourcen-/120-Sekunden-Grenzen.
+28 Quellbindungs-/Workflowtests und 77 Emulatorsteuerungsprüfungen bestanden
+auf dem Linux-Host; auch die YAML- und Shellsyntaxprüfung besteht.
+Der neue Sperrbildschirm-Helfer wurde zusätzlich isoliert mit Kotlin 2.4.21
+gegen die echten Android-37.2-APIs für JVM 17 kompiliert. Das ist ein Typcheck
+des Helfers, kein vollständiger Gradle-/APK-Bau oder Android-Lauf.
+Der vollständige APK-Bau und der native Durchlauf sind hier noch offen:
+Die reguläre Bauvorprüfung meldet ein fehlendes vollständiges JDK 21; SDK,
+Emulator und KVM stehen auf diesem Host ebenfalls nicht bereit.
+
+Nächster Schritt ist der neue Workflow-Einstieg auf genau dem gesicherten
+Quellstand. Ein bestandener Debuglauf ersetzt weder die Anzeigeprobe der
+exakten signierten Produktions-APK noch die optionale Fehlerbenachrichtigung,
+Ton-/TalkBack-Abnahme oder die übrigen offenen Teile von #680.
+
 ## Notes: WLAN-Wiederverbindung zum ausgewählten Organizer (#938)
 
 Die automatische Wiederverbindung sucht nur den gespeicherten Organizer,
