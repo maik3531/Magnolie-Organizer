@@ -39,7 +39,7 @@
     "removed": [],
     "pr_added": [],
     "pr_removed": [],
-    "note": "REST-Aufnahme ohne Bestandsänderung; #194 Medikamentenindex-Teilpatch 46 V8-/14 Python-Prüfungen; #1132 historische CI unabhängig bestätigt. Keine eigene Neuanlage/Schließung."
+    "note": "REST ohne Bestandsänderung; #1155 gezielte Modell-/Kontextprüfung, #194 neuer Codex-Testnachtrag. Keine eigene Neuanlage/Schließung."
   },
   "issues": [
     {
@@ -388,7 +388,7 @@
       "updated": "2026-12-14T17:01:20Z",
       "comments": 22,
       "priority": "P2",
-      "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch noch nicht übernommen; aktualisierter Kontext auf main, 13/13 Hunks und 30/48→48/48 Kontaktgruppen-Proben. | Medikamentenindex-Teilpatch entwickelt und in vorhandenes Issue geliefert, Übernahme/DOM/C# offen.",
+      "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch noch nicht übernommen; aktualisierter Kontext auf main, 13/13 Hunks und 30/48→48/48 Kontaktgruppen-Proben. | Medikamentenindex-Teilpatch entwickelt und in vorhandenes Issue geliefert, Übernahme/DOM/C# offen. | Neuer Codex-Nachtrag bestätigt DOM beider Roots und Linux-.NET-8-Build; Originalprotokolle nicht unabhängig gelesen.",
       "next": "Nach Zuständigkeitsabgleich übrige MCP-Werkzeuge (Kontaktduplikat-Assistent, Wetter, danach Entwickler-/Support-/Thunderbird-Aktionen) prüfen. Medikamentenindex und Diagnosepatch zusammen anwendbar, reguläre integrierte Abnahme offen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621",
       "history": {
@@ -462,7 +462,7 @@
         "basis": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
         "matrix": "https://github.com/maik3531/Magnolie-Organizer/blob/561aa8c01e22be3b98c52055095ccd3ac0053bba/patches/open-issue-review-2026-12-05/194-medication-index-launch-results-20261214.json",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7707069460",
-        "state": "46/46 V8 mit kontrollierten Schnittstellen, 14/14 Python mit Launcher-Double; DOM/C#/echte Geräte-/Paketprüfung offen."
+        "state": "46/46 V8 mit kontrollierten Schnittstellen, 14/14 Python mit Launcher-Double; DOM/C#/echte Geräte-/Paketprüfung offen. | Codex-Nachtrag 7707506789: reguläres mcp-ui.js für beide Roots und .NET-8-Release-Build auf Linux grün laut Bearbeiter; echter Browser/Windows/Paket offen."
       }
     },
     {
@@ -2105,7 +2105,7 @@
       "updated": "2026-12-13T07:36:03Z",
       "comments": 4,
       "priority": "P3",
-      "status": "Codex meldet Intel-WKWebView-Motivprüfung grün; PR #1155 noch offen; installierte Pakete offen.",
+      "status": "PR #1155 aktuelle Integrationsbasis geprüft; Modell 30/72→72/72, Advent-Kombination 60/60 über drei Stände. Native installierte Paketabnahme offen.",
       "next": "Bestehende Motivübernahme #1155 und installierte Paketprüfung respektieren; keine parallele Entwicklung.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/920#issuecomment-7663655759",
       "history": {
@@ -2116,7 +2116,13 @@
       },
       "review_level": "Fachbericht gelesen, keine eigene neue Laufzeitprüfung",
       "ownership": "Codex-Facharbeit/PR #1155, nicht doppeln.",
-      "created": "2026-12-05T19:01:43Z"
+      "created": "2026-12-05T19:01:43Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "report": "patches/open-issue-review-2026-12-05/oldest-920-1155-20261214.md",
+        "note": "12/16 Basisblobs gleich; 11/11 Hunks der vier geänderten Pfade, 4/4 Rückrekonstruktionen; Original-WKWebView-Job bestätigt."
+      }
     },
     {
       "number": 922,
@@ -5309,7 +5315,14 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1155",
       "created": "2026-12-12T22:48:12Z",
       "updated": "2026-12-14T00:20:18Z",
-      "comments": 3
+      "comments": 3,
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "head": "4207fecb5f055a787758cf55da0d147e1102b42a",
+        "report": "patches/open-issue-review-2026-12-05/oldest-920-1155-20261214.md",
+        "note": "12/16 Basisblobs, 11/11 Hunks auf vier abweichenden Pfaden, Modell 72/72, Codex-Integration nicht doppeln."
+      }
     },
     {
       "number": 1156,
@@ -5355,6 +5368,6 @@
   "review_order": {
     "key": "created",
     "direction": "asc",
-    "rule": "Älteste freie Issues/PRs; #194 übrige MCP-Werkzeuge nach neuer Medikamentenindex-Lieferung, dann #258 Ersteinrichtungs-/UX-Rest, #272 Vertrauensbindung nur bei belegter Identität. Nächster noch nicht geprüfter PR #1155. Reservierte und blockierte Umfänge nicht doppeln; keine Neuanlage."
+    "rule": "Älteste freie Issues/PRs: #194 Restwerkzeuge nach Koordination, #258 UX/Ersteinrichtung, #272 Vertrauensbindung nur bei belegter Identität. Nächster noch nicht geprüfter PR #1156. Keine Neuanlage."
   }
 }

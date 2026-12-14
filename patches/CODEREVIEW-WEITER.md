@@ -1,4 +1,12 @@
 
+## 14.12.2026 – PR #1155 / #920 unabhängige Integrations- und Motivprüfung
+
+- Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases/drei Tags unverändert, Desktop 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Nachweis.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-920-1155-20261214.md): PR-Head 4207fecb, 12/16 Basisblobs unverändert, vier geänderte Pfade 11/11 Hunks eindeutig und 4/4 vollständige Rückrekonstruktionen und ursprüngliche Head-Rekonstruktionen. REST mergeable=true/unstable. V8 tatsächlicher Modellcode Linux/Windows je 15/36→36/36; 10/10 synthetische DOM-Bedingungen pro Root und Stand (Release/main/PR) für Advent+Heiligabend, Länderwechsel, Sperre, 60/60. [Probe](open-issue-review-2026-12-05/920-1155-motif-probe-20261214.cjs). Historischer Original-WKWebView-Job 150878454136 mit exaktem Produktpin und 1 XCTest/0 Fehler bestätigt. Keine neue native/Paketabnahme, private Integration nicht doppeln.
+- #194 [Codex-Nachtrag](https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7707506789): unveränderter Medikamentenindexpatch, reguläre DOM-Prüfung beider Roots und .NET-8-Release-Build auf Linux grün laut anderem Bearbeiter; keine unabhängigen Originalprotokolle. Echter Browser/Provider, Windows-Archiv/Paket und restliche Werkzeuge offen. #258 UX/Ersteinrichtung und #272 Vertrauensbindung weiter offen.
+- [Inventar](open-issue-review-2026-12-05/issues.json): 141 Fachissues/15 PRs unverändert. Nächster ältester freier Umfang #194 übrige MCP-Werkzeuge nach Koordination, danach #258/#272, nächster ungeprüfter PR #1156. Keine eigene Neuanlage/Schließung/Produkt-main-Merge/Release; Abschluss offen.
+
+
 ## 14.12.2026 – #194 Medikamentenindex-Teilpatch und PR #1132
 
 - Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases/drei Tags unverändert, Desktop 2.0.34 @ a70e3f2e, Notes 1.0.22 @ v2.0.31 3d3a9682 / notes-v1.0.22 0a3a981a, Mac/Tablet 1.0.1 Beta. Kein neuer Store-/F-Droid-Kanalnachweis.
