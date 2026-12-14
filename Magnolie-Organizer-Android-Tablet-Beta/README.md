@@ -411,6 +411,37 @@ testing with an installed Notes app does not make Notes a runtime prerequisite.
 
 ## Test Proof
 
+### Direct contact-photo variant acceptance (#1217)
+
+The opt-in native suite `contact-photo-choice` uses the existing bounded
+`tools/native-checks.py` entry point and the exact verified debug app/test APK
+pair. It runs `contact-photo-choice-save` and `contact-photo-choice-reopen`,
+each after a verified process stop, preserving app data and the Keystore.
+The existing resource limits and actual sole-slot assignment remain required.
+
+The installed test selects one of three distinct existing PNG variants through
+the real contact card and Android touchscreen input. It checks dialog cancellation,
+injected native checkpoint-write and readback failures, stale sessions and stale
+disk revisions before the successful selection. The successful checkpoint must
+decrypt to the exact pre-change native envelope. A new process then verifies
+the selected decoded image, both unchanged alternatives, their sources and the
+complete saved book. Fresh run/source bindings reject older evidence. No fixture
+is reseeded during reopening. Provider commands and unrelated book changes fail
+the suite. Local file selection is covered separately by #1218.
+
+`tests/contact-photo-choice.test.cjs` runs in the regular host build gate. It
+exercises the actual shared contact UI with explicitly synthetic host replies;
+its success does not establish Android acceptance. The optional
+`--expect-unpatched-projection` mode is a one-time negative control for the
+public adapter before the #1217 source fix, not a required future gate.
+The JUnit `ContactPhotoChoiceEvidenceTest` checks counterexamples to the native
+evidence oracle and likewise does not execute Android.
+
+This test addition does not include the private product fixes referenced by
+#1217/#1218. An installed run requires a candidate built with the corresponding
+product fix as well as these tests. Compilation, host checks, installed execution
+and release acceptance must be reported separately.
+
 After a successful complete gate:
 
 - `artifacts/candidate.json`: exact APK identity/hash, source hash and unaccepted status.

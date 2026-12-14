@@ -1,5 +1,38 @@
 # Aktueller Arbeitsstand
 
+## Tablet – native Prüfung vorhandener Kontaktfoto-Varianten (#1217)
+
+Die neue optionale Suite `contact-photo-choice` ergänzt die vorhandene native
+Instrumentierung um direkte Fotoauswahl und Wiederöffnung in einem neuen
+Android-Prozess. Drei unterschiedliche PNG-Varianten und unbeteiligte Testdaten
+prüfen den kompletten Buchbestand. Abbruch, native Sicherungs-Schreib- und
+Readbackfehler sowie veraltete Sitzung und Datenträgerrevision müssen das
+bisherige Bild erhalten. Der Erfolgsweg prüft den fertig berechneten
+Kontaktzeitstempel, die native Speicherquittung und die mit ihrem eigenen
+Dateinamen entschlüsselte, bytegleiche Sicherung des ursprünglichen Datenstands.
+Beide Stufen sind an einen frischen Lauf und denselben Quellhash gebunden;
+der zweite Prozess setzt keine Fotos oder Kontakte neu. Providerbefehle,
+verlorene Alternativen und Änderungen an sonstigen Daten führen zum Fehler.
+
+Auf Standardbasis `437fd8f0a619d1e2025267d279219c09a03551a6` bestanden
+88 Runner-Hosttests und 15 gezielt kompilierte JVM-Tests des gemeinsamen
+Prüforakels mit vollständigen unveränderten Produktions-Hilfsquellen.
+18 Hostgruppen prüfen das echte gemeinsame Kontakt-UI mit ausdrücklich
+synthetischen Antworten. Die zusätzliche Negativkontrolle der erzeugten
+Tablet-Projektion bestätigt weiterhin die Ablehnung vor dem Android-Eintritt.
+Die Projektionsprüfung bindet den Stand an
+`c2efae3d0d6539d7e6b6de50de6faae5847c4a68dc77b6815f6cb9f5f95b0489`.
+Der neue Host-Szenariotest ist in den bestehenden Prüflauf vor dem Bau aufgenommen.
+
+Die in #1217 genannten 258 Webtests und 24 Vault-JVM-Tests gehören zum dort
+beschriebenen privaten Produktfix und wurden hier nicht erneut bestätigt.
+Dieser Testpatch enthält den Produktfix nicht. Der native Dateiauswahlweg
+bleibt separat in #1218. Ein vollständiger Androidbau und der installierte
+Lauf sind nicht nachgewiesen: Die lokale Bereitschaftsprüfung scheitert am
+fehlenden vollständigen JDK; auch Android-SDK und passende Kandidaten fehlen.
+Die native Abnahme benötigt den zusammengeführten Produktfix und das zugehörige
+App-/Test-APK-Paar im vorhandenen koordinierten Prüfweg.
+
 ## Kontaktabgleich – Namensmodell im Windows-Gate (#1213)
 
 Der vorhandene Korrekturstand `4fb74a1d8053a63bf736a0b2000324f769fbce86`

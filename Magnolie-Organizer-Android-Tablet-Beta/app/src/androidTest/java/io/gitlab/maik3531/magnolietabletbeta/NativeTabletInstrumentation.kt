@@ -95,6 +95,8 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "calendar-watermarks" -> calendarWatermarks()
                 "calendar-occurrence-save" -> calendarOccurrence(reopen = false)
                 "calendar-occurrence-reopen" -> calendarOccurrence(reopen = true)
+                "contact-photo-choice-save" -> contactPhotoChoice(reopen = false)
+                "contact-photo-choice-reopen" -> contactPhotoChoice(reopen = true)
                 "timezone-interop" -> timezoneInterop()
                 "fault" -> fault()
                 "print" -> printPdf()
@@ -133,6 +135,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             .put("error",error?.stackTraceToString() ?: JSONObject.NULL)
         if (stage in listOf("calendar-detached-files", "calendar-detached-files-repeat", "calendar-detached-files-reimport")) {
             proof.put("fileRunToken", options.getString("fileRunToken") ?: JSONObject.NULL)
+        }
+        if (stage in listOf("contact-photo-choice-save", "contact-photo-choice-reopen")) {
+            proof.put("contactPhotoChoiceRunToken", options.getString("contactPhotoChoiceRunToken") ?: JSONObject.NULL)
         }
         File(out,"$stage.json").writeText(proof.toString(2))
         if(inputPort!=null) runOnMainSync {inputPort?.close()}
@@ -700,6 +705,246 @@ class NativeTabletInstrumentation : Instrumentation() {
 
     private fun requireOccurrenceRows(expected: JSONObject, actual: JSONObject, boundary: String) =
         NativeDomainAcceptance.requireEqual(expected, actual, "$boundary changed calendar or linked task rows")
+
+    private fun contactPhotoChoice(reopen: Boolean) {
+        val token = options.getString("contactPhotoChoiceRunToken") ?: error("Missing photo-choice run token")
+        check(token.matches(Regex("[0-9a-f]{32}")))
+        val source = JSONObject(targetContext.assets.open("projection.json").bufferedReader().use { it.readText() })
+            .getString("sourceHash")
+        val receiptFile = File(out, "contact-photo-choice-saved.json")
+        val live = File(targetContext.noBackupFilesDir, "tablet-vault.enc")
+        fun hash(bytes: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        fun key(): SecretKey = (KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            .getKey("magnolie-organizer-tablet-beta-vault-v1", null) as SecretKey).also {
+            check(it.encoded == null) { "Contact-photo test requires the real non-exportable Keystore key" }
+        }
+        fun plaintext(file: File): ByteArray =
+            io.gitlab.maik3531.magnolienotes.daten.DatenDateiKrypto({ key() }).entschluesseln(file.readBytes(), file.name)
+        fun inspect() = JSONObject(value("NativeContactPhotoChoice.inspect()"))
+        fun load(fixture: JSONObject) {
+            raw(context.assets.open("contact-photo-choice.js").bufferedReader().use { it.readText() })
+            raw("NativeContactPhotoChoice.load($fixture)")
+        }
+        fun visible(foto: String) {
+            waitFor("decoded saved contact photo") {
+                val state = inspect()
+                state.getString("contactFoto") == foto && state.getString("cardPhoto") == foto &&
+                    state.getBoolean("cardDecoded") && state.getBoolean("cardVisible")
+            }
+        }
+        fun gallery(fixture: JSONObject, selected: String) {
+            waitFor("three distinct decoded native photo alternatives") {
+                val state = inspect()
+                val rows = state.getJSONArray("gallery")
+                val expected = fixture.getJSONArray("variants")
+                state.getBoolean("dialogOpen") && rows.length() == 3 && (0 until expected.length()).all { index ->
+                    val foto = expected.getJSONObject(index).getString("foto")
+                    val matches = (0 until rows.length()).map(rows::getJSONObject).filter { it.getString("foto") == foto }
+                    matches.size == 1 && matches.single().getBoolean("decoded") && matches.single().getBoolean("visible") &&
+                        matches.single().getBoolean("pressed") == (foto == selected)
+                }
+            }
+        }
+        fun commands(requireCheckpoint: Boolean) {
+            val names = JSONArray(value("NativeContactPhotoChoice.commands()"))
+            val nativeNames = JSONArray(value("NativeContactPhotoChoice.nativeCommands()"))
+            val allowed = setOf("mutations_snapshot", "speichern", "erinnerung_einrichten")
+            for (stream in listOf(names, nativeNames)) {
+                check((0 until stream.length()).all { stream.getString(it) in allowed }) {
+                    "Ordinary photo choice issued a provider command or another unrelated command: $stream"
+                }
+                check((0 until stream.length()).count { stream.getString(it) == "mutations_snapshot" } ==
+                    if (requireCheckpoint) 1 else 0) {
+                    "The direct contact dialog did not forward the expected checkpoint to Android"
+                }
+            }
+        }
+        fun stopObserving() { raw("NativeContactPhotoChoice.stopObservation()") }
+        if (reopen) {
+            val receipt = JSONObject(receiptFile.readText())
+            ContactPhotoChoiceEvidence.receipt(receipt, token, source, android.os.Process.myPid())
+            val checkpoint = File(targetContext.noBackupFilesDir, receipt.getString("checkpoint"))
+            check(hash(live.readBytes()) == receipt.getString("liveCipherSHA256")) { "Saved live bytes changed before cold startup" }
+            check(hash(checkpoint.readBytes()) == receipt.getString("checkpointCipherSHA256"))
+            val decoded = plaintext(checkpoint)
+            try { check(hash(decoded) == receipt.getString("checkpointPlainSHA256")) } finally { decoded.fill(0) }
+            ContactPhotoChoiceEvidence.equal(receipt.getJSONObject("saved"), vault().read()!!,
+                "Cold native storage differs from the acknowledged photo save")
+            launch()
+            val fixture = receipt.getJSONObject("fixture")
+            load(fixture)
+            scenario("NativeContactPhotoChoice.showContact()")
+            visible(fixture.getString("selectedFoto"))
+            ContactPhotoChoiceEvidence.equal(receipt.getJSONObject("saved").getJSONObject("data"), data(),
+                "Cold WebView changed the saved photo, variants or unrelated book data")
+            ContactPhotoChoiceEvidence.equal(receipt.getJSONObject("saved").getJSONObject("data"),
+                vault().read()!!.getJSONObject("data"), "Cold startup changed the persisted contact book")
+            raw("NativeContactPhotoChoice.startObservation()")
+            try {
+                tapExpression("NativeContactPhotoChoice.photoButton()")
+                gallery(fixture, fixture.getString("selectedFoto"))
+                tapExpression("NativeContactPhotoChoice.cancelButton()")
+                waitFor("reopened photo dialog closed") { !inspect().getBoolean("dialogOpen") }
+                commands(requireCheckpoint = false)
+            } finally { stopObserving() }
+            check(hash(checkpoint.readBytes()) == receipt.getString("checkpointCipherSHA256"))
+            pass("cold Android process preserves the selected decoded photo, both alternatives and the entire saved book",
+                JSONObject().put("previousProcess", receipt.getInt("process")).put("process", android.os.Process.myPid())
+                    .put("runToken", token).put("checkpointSHA256", receipt.getString("checkpointCipherSHA256")))
+            return
+        }
+
+        launch()
+        raw(context.assets.open("contact-photo-choice.js").bufferedReader().use { it.readText() })
+        val fixture = scenario("NativeContactPhotoChoice.seed(${JSONObject.quote(token)})")
+        saved()
+        val probe = NativeContactPhotoCheckpoint(targetContext.noBackupFilesDir)
+        val nativeVault = Vault(targetContext.noBackupFilesDir, { key() }, fileOps = probe)
+        AndroidStore.io.submit {
+            AndroidStore::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(AndroidStore, nativeVault)
+        }.get(10, TimeUnit.SECONDS)
+        fun reload() {
+            reloadVerified()
+            load(fixture)
+            scenario("NativeContactPhotoChoice.showContact()")
+            saved()
+            ContactPhotoChoiceEvidence.original(data(), fixture)
+            ContactPhotoChoiceEvidence.equal(data(), vault().read()!!.getJSONObject("data"), "Fixture was not saved natively")
+        }
+        // Establish the oracle only after ordinary startup normalization and the
+        // real native activation of the instrumented Vault, never after the choice.
+        reload()
+        fun open() {
+            scenario("NativeContactPhotoChoice.showContact()")
+            saved()
+            visible(fixture.getString("originalFoto"))
+            tapExpression("NativeContactPhotoChoice.photoButton()")
+            gallery(fixture, fixture.getString("originalFoto"))
+            raw("NativeContactPhotoChoice.startObservation()")
+        }
+        fun unchanged(cipher: ByteArray, book: JSONObject, boundary: String) {
+            check(live.readBytes().contentEquals(cipher)) { "$boundary changed the live ciphertext" }
+            ContactPhotoChoiceEvidence.equal(book, data(), "$boundary changed the visible book")
+            ContactPhotoChoiceEvidence.equal(book, vault().read()!!.getJSONObject("data"), "$boundary changed the native book")
+            ContactPhotoChoiceEvidence.original(data(), fixture)
+        }
+        open()
+        val cancelledCipher = live.readBytes()
+        val cancelledBook = data()
+        try {
+            tapExpression("NativeContactPhotoChoice.cancelButton()")
+            waitFor("cancelled direct photo dialog") { !inspect().getBoolean("dialogOpen") }
+            unchanged(cancelledCipher, cancelledBook, "Dialog cancellation")
+            commands(requireCheckpoint = false)
+            pass("native direct-photo dialog cancellation preserves the encrypted and visible book")
+        } finally { stopObserving() }
+
+        fun rejected(name: String, mode: NativeContactPhotoCheckpoint.Failure, invalidate: () -> Unit = {}) {
+            open()
+            probe.reset(mode)
+            invalidate()
+            val cipher = live.readBytes()
+            val book = data()
+            try {
+                tapExpression("NativeContactPhotoChoice.option()")
+                waitFor("explicit contact-photo checkpoint rejection") {
+                    val state = inspect()
+                    state.getBoolean("dialogOpen") && state.getString("dialogError").isNotEmpty() &&
+                        state.getBoolean("controlsEnabled")
+                }
+                unchanged(cipher, book, name)
+                commands(requireCheckpoint = true)
+                when (mode) {
+                    NativeContactPhotoCheckpoint.Failure.WRITE -> check(probe.writeFailures.get() > 0) {
+                        "A frontend refusal cannot stand in for the native checkpoint write failure"
+                    }
+                    NativeContactPhotoCheckpoint.Failure.READBACK -> check(probe.writes.get() > 0 && probe.readFailures.get() > 0) {
+                        "The actual encrypted checkpoint was not read back before acknowledgement"
+                    }
+                    NativeContactPhotoCheckpoint.Failure.NONE -> check(probe.writes.get() == 0) {
+                        "A stale session or revision still created a checkpoint"
+                    }
+                }
+                pass(name, JSONObject().put("nativeCheckpointWrites", probe.writes.get()).put("nativeCheckpointReads", probe.reads.get())
+                    .put("writeFailures", probe.writeFailures.get()).put("readFailures", probe.readFailures.get()))
+            } finally {
+                probe.failure = NativeContactPhotoCheckpoint.Failure.NONE
+                stopObserving()
+            }
+            reload()
+        }
+        rejected("native checkpoint write failure preserves the previous contact photo", NativeContactPhotoCheckpoint.Failure.WRITE)
+        rejected("native checkpoint readback failure preserves the previous contact photo", NativeContactPhotoCheckpoint.Failure.READBACK)
+        rejected("stale native session cannot change the contact photo", NativeContactPhotoCheckpoint.Failure.NONE) {
+            AndroidStore.io.submit { nativeVault.openSession() }.get(10, TimeUnit.SECONDS)
+        }
+        rejected("stale native disk revision cannot change the contact photo", NativeContactPhotoCheckpoint.Failure.NONE) {
+            AndroidStore.io.submit {
+                // A separate real writer changes only the native revision. The
+                // Activity's Vault deliberately retains its old active session.
+                val other = Vault(targetContext.noBackupFilesDir, { key() }, fileOps = AndroidOsStorageFileOps)
+                val loaded = other.openSession()
+                other.activate(loaded.session)
+                val current = loaded.value!!
+                other.save(loaded.session, VaultJson.encode(current.getJSONObject("data"), MAX_BYTES / 2), current.getJSONArray("alarms"))
+            }.get(10, TimeUnit.SECONDS)
+        }
+
+        open()
+        probe.reset()
+        val beforeCipher = live.readBytes()
+        val beforePlain = plaintext(live)
+        val beforeEnvelope = JSONObject(String(beforePlain, Charsets.UTF_8))
+        val previousFiles = targetContext.noBackupFilesDir.listFiles()!!.filter { it.isFile && it.name.endsWith(".enc") && it != live }
+            .associate { it.name to hash(it.readBytes()) }
+        try {
+            tapExpression("NativeContactPhotoChoice.option()")
+            waitFor("direct photo choice, dialog close and completed contact timestamp") {
+                val state = inspect()
+                !state.getBoolean("dialogOpen") && state.getString("contactFoto") == fixture.getString("selectedFoto") &&
+                    state.getBoolean("contactTimestampReady")
+            }
+            // kontaktZeit is calculated asynchronously and queues another save.
+            // Wait for that work, then demand a new native durable-save ACK.
+            saved()
+            scenario("""(async () => {
+                const contact = OrganizerTest.daten().kontakte.find(row => row.id === ${JSONObject.quote(fixture.getString("contactId"))});
+                if (await OrganizerTest.kontaktInhaltszeit(contact) !== contact.geaendert)
+                    throw Error('Saved contact timestamp does not describe the selected image');
+                return {contactTimestampVerified: true};
+            })()""".trimIndent())
+            visible(fixture.getString("selectedFoto"))
+            AndroidStore.io.submit {}.get(10, TimeUnit.SECONDS)
+            val saved = vault().read()!!
+            ContactPhotoChoiceEvidence.nativeSave(beforeEnvelope, saved, fixture)
+            ContactPhotoChoiceEvidence.equal(saved.getJSONObject("data"), data(), "The displayed choice differs from the native save")
+            check(!live.readBytes().contentEquals(beforeCipher))
+            check(probe.writes.get() > 0 && probe.reads.get() > 0)
+            val checkpoint = probe.checkpoints().single()
+            val checkpointPlain = plaintext(checkpoint)
+            try {
+                check(checkpointPlain.contentEquals(beforePlain)) { "Photo checkpoint is not the exact native pre-change envelope" }
+            } finally { checkpointPlain.fill(0) }
+            val currentFiles = targetContext.noBackupFilesDir.listFiles()!!.filter { it.isFile && it.name.endsWith(".enc") && it != live }
+                .associate { it.name to hash(it.readBytes()) }
+            check(currentFiles.keys == previousFiles.keys + checkpoint.name)
+            check(previousFiles.all { (name, digest) -> name == checkpoint.name || currentFiles[name] == digest })
+            check(targetContext.noBackupFilesDir.listFiles()!!.none { it.name.endsWith(".pending") })
+            commands(requireCheckpoint = true)
+            receiptFile.writeText(JSONObject().put("schema", 1).put("runToken", token).put("sourceHash", source)
+                .put("process", android.os.Process.myPid()).put("fixture", fixture).put("before", beforeEnvelope).put("saved", saved)
+                .put("liveCipherSHA256", hash(live.readBytes())).put("checkpoint", checkpoint.name)
+                .put("checkpointCipherSHA256", hash(checkpoint.readBytes())).put("checkpointPlainSHA256", hash(beforePlain)).toString(2))
+            pass("real Android checkpoint, durable photo selection and unchanged alternatives, providers, trash and other fields",
+                JSONObject().put("checkpoint", checkpoint.name).put("nativeCheckpointWrites", probe.writes.get())
+                    .put("nativeCheckpointReads", probe.reads.get()).put("runToken", token))
+        } finally {
+            beforePlain.fill(0)
+            probe.failure = NativeContactPhotoCheckpoint.Failure.NONE
+            stopObserving()
+        }
+    }
 
     private fun basics() {
         launch(); pass("real AssetLoader/WebMessage initialization")
