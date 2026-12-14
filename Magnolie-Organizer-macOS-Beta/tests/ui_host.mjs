@@ -11,7 +11,17 @@ try {
   const { w, messages, t } = a;
   assert.equal(w.document.title, "Magnolie Organizer macOS"); assertions++;
   assert.ok(w.document.getElementById("buch")); assertions++;
-  assert.ok(w.document.getElementById("macos-beta-capabilities")); assertions++;
+  const panel = w.document.getElementById("macos-beta-capabilities");
+  assert.match(panel.querySelector("summary").textContent, /^Magnolie Organizer macOS \d+\.\d+\.\d+$/); assertions++;
+  assert.ok(panel.querySelector("#macos-note-file-import")); assertions++;
+  const portStatus = panel.querySelector("#macos-beta-status[role='status']");
+  assert.ok(portStatus); assertions++;
+  assert.equal(panel.querySelectorAll("p").length, 1, "The status is the only descriptive paragraph"); assertions++;
+  const nativeMessageCount = messages.length;
+  assert.equal(w.MacBeta.send({ cmd: "synthetic-unsupported-command" }, "hostTest"), true); assertions++;
+  await tick();
+  assert.match(portStatus.textContent, /Not implemented in Magnolie Organizer macOS\. Nothing was changed\.$/); assertions++;
+  assert.equal(messages.length, nativeMessageCount); assertions++;
   w.MacBeta.send({ cmd: "speichern", id: 7, text: "{}" }, "hostTest");
   await tick();
   assert.equal(messages.some(m => m.cmd === "speichern"), false); assertions++;
