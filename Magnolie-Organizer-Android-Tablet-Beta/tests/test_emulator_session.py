@@ -430,6 +430,9 @@ class LifecycleTest(unittest.TestCase):
             if stage in ('contact-merge-save', 'contact-merge-reopen'):
                 self.assertEqual(args[8:11], ['-e', 'contactMergeRunToken', token])
                 return self.contact_merge_receipt(stage, token)
+            if stage in session.CHECKPOINT_RECEIPT_TOKENS:
+                self.assertEqual(args[8:11], ['-e', session.CHECKPOINT_RECEIPT_TOKENS[stage], token])
+                return self.contact_picker_receipt(stage, token)
             if stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
                 self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
                 return self.native_receipt(stage, token)
@@ -439,17 +442,16 @@ class LifecycleTest(unittest.TestCase):
              patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
             (Path(temporary) / 'evidence').mkdir()
             for stage in session.STAGES:
-                state = {'fileRunToken':token, 'contactPhotoChoiceRunToken':token, 'run':temporary,
+                state = {'fileRunToken':token, 'run':temporary,
                          'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current'}
-                if stage == 'calendar-pair-repair':
-                    state['calendarRepairRunToken'] = token
-                if stage in ('contact-merge-save', 'contact-merge-reopen'):
-                    state['contactMergeRunToken'] = token
+                if stage in session.CHECKPOINT_RECEIPT_TOKENS:
+                    state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = token
                 session.run_test(session.Owner(),state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
                           'calendar-occurrence-save','calendar-occurrence-reopen',
                           'contact-merge-save','contact-merge-reopen',
+                          'contact-photo-save','contact-photo-reopen','contact-photo-draft-save','contact-photo-draft-reopen',
                           'contact-photo-choice-save','contact-photo-choice-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month','lockscreen-notifications'])
@@ -468,6 +470,9 @@ class LifecycleTest(unittest.TestCase):
                 return self.calendar_repair_receipt(stage, args[args.index('calendarRepairRunToken')+1])
             if stage in ('contact-merge-save', 'contact-merge-reopen'):
                 return self.contact_merge_receipt(stage, args[args.index('contactMergeRunToken')+1])
+            if stage in session.CHECKPOINT_RECEIPT_TOKENS:
+                name = session.CHECKPOINT_RECEIPT_TOKENS[stage]
+                return self.contact_picker_receipt(stage, args[args.index(name)+1])
             token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
             return self.native_receipt(stage, token)
         with tempfile.TemporaryDirectory() as temporary, patch.object(session, 'prepare_test_process'), \
@@ -477,11 +482,9 @@ class LifecycleTest(unittest.TestCase):
                 for stage in stages:
                     owner = session.Owner()
                     state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current',
-                             'fileRunToken':'a'*32, 'contactPhotoChoiceRunToken':'b'*32, 'run':temporary}
-                    if stage == 'calendar-pair-repair':
-                        state['calendarRepairRunToken'] = 'a'*32
-                    if stage in ('contact-merge-save', 'contact-merge-reopen'):
-                        state['contactMergeRunToken'] = 'a'*32
+                             'fileRunToken':'a'*32, 'run':temporary}
+                    if stage in session.CHECKPOINT_RECEIPT_TOKENS:
+                        state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = 'a'*32
                     session.run_test(owner, state, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
 
@@ -945,6 +948,64 @@ class LifecycleTest(unittest.TestCase):
         proof.update(changes)
         code = -1 if proof['passed'] else 0
         return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+f'\nINSTRUMENTATION_CODE: {code}\n'
+
+    @staticmethod
+    def contact_picker_receipt(stage, token, **changes):
+        token_name = session.CHECKPOINT_RECEIPT_TOKENS[stage]
+        digest_name = 'draftPhotosSHA256' if stage.startswith('contact-photo-draft-') else 'checkpointSHA256'
+        proof = dict(stage=stage, passed=True, sourceHash='c'*64,
+                     process=43 if stage.endswith('reopen') else 42, checksCompleted=6,
+                     **{token_name:token, digest_name:'d'*64})
+        proof.update(changes)
+        code = -1 if proof['passed'] else 0
+        return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+f'\nINSTRUMENTATION_CODE: {code}\n'
+
+    def test_local_contact_picker_suites_keep_only_their_own_bound_photo_proof(self):
+        private = 'synthetic image or contact UI'
+        for suite, digest_name in (('contact-photo', 'checkpointSHA256'),
+                                   ('contact-photo-draft', 'draftPhotosSHA256')):
+            stages = [suite+'-save', suite+'-reopen']
+            token_name = session.CHECKPOINT_RECEIPT_TOKENS[stages[0]]
+            other_digest = 'checkpointSHA256' if digest_name == 'draftPhotosSHA256' else 'draftPhotosSHA256'
+            for outcome in ('passed', 'failed', 'other-digest', 'timeout'):
+                def reported(stage, token):
+                    changes = dict(passed=outcome != 'failed', failureLine=123, screenshot=private,
+                                   **{other_digest:'e'*64})
+                    if outcome == 'other-digest':
+                        changes[digest_name] = None
+                    raw = private+'\n'+self.contact_picker_receipt(stage, token, **changes)
+                    if outcome == 'timeout':
+                        failure = session.Deadline('photo picker deadline')
+                        failure.output = raw
+                        return failure
+                    return raw
+
+                with self.subTest(suite=suite, outcome=outcome), self.files_suite_session(
+                        reported, stages=stages, token_name=token_name,
+                        source_hash='c'*64) as (owner, opts, calls, cold), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    if outcome == 'passed':
+                        self.assertEqual(session.run_session(owner, opts), 0)
+                    else:
+                        error = session.Deadline if outcome == 'timeout' else RuntimeError
+                        with self.assertRaises(error):
+                            session.run_session(owner, opts)
+                    token = owner.state[token_name]
+                    completed = stages if outcome == 'passed' else stages[:1]
+                    self.assertEqual(calls, [(stage, 120, token) for stage in completed])
+                    self.assertEqual([call.args[2] for call in cold.call_args_list], completed)
+                    self.assertNotIn(private, stdout.getvalue())
+                    root = Path(owner.state['run']) / 'evidence'
+                    self.assertFalse((root / 'device-runtime.txt').exists())
+                    self.assertFalse((root / 'webview-runtime.txt').exists())
+                    receipts = {file.stem: json.loads(file.read_text())
+                                for file in (root / suite).glob('*.json')}
+                    expected = completed if outcome in ('passed', 'failed') else []
+                    self.assertEqual(set(receipts), set(expected))
+                    for index, stage in enumerate(expected):
+                        passed = outcome == 'passed'
+                        self.assertEqual(receipts[stage], dict(
+                            stage=stage, sourceHash='c'*64, passed=passed, process=42+index, checksCompleted=6,
+                            **{token_name:token}, **({digest_name:'d'*64} if passed else {'failureLine':123})))
 
     def test_contact_merge_keeps_bound_receipts_and_never_opens_after_a_failed_save(self):
         stages = ['contact-merge-save', 'contact-merge-reopen']

@@ -410,6 +410,8 @@ class BuildWiringTests(unittest.TestCase):
             "calendar-occurrence-reopen": ["calendar-occurrence-save", "calendar-occurrence-reopen"],
             "calendar-pair-repair": ["calendar-pair-repair"],
             "contact-merge": ["contact-merge-save", "contact-merge-reopen"],
+            "contact-photo": ["contact-photo-save", "contact-photo-reopen"],
+            "contact-photo-draft": ["contact-photo-draft-save", "contact-photo-draft-reopen"],
             "contact-photo-choice": ["contact-photo-choice-save", "contact-photo-choice-reopen"],
             "domains": ["domains"],
             "timezone": ["timezone-interop"],

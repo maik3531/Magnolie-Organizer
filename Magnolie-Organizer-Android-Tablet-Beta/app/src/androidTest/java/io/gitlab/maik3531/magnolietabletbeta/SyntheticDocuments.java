@@ -33,7 +33,7 @@ public final class SyntheticDocuments extends DocumentsProvider {
             if (column.equals(Root.COLUMN_ROOT_ID)||column.equals(Root.COLUMN_DOCUMENT_ID)) value="root";
             else if (column.equals(Root.COLUMN_TITLE)) value="Tablet Beta Test Documents";
             else if (column.equals(Root.COLUMN_FLAGS)) value=Root.FLAG_SUPPORTS_CREATE|Root.FLAG_LOCAL_ONLY;
-            else if (column.equals(Root.COLUMN_MIME_TYPES)) value="application/json\napplication/pdf\ntext/calendar";
+            else if (column.equals(Root.COLUMN_MIME_TYPES)) value="application/json\napplication/pdf\ntext/calendar\nimage/png";
             else if (column.equals(Root.COLUMN_AVAILABLE_BYTES)) value=100000000L;
             row.add(column,value);
         }
@@ -48,7 +48,7 @@ public final class SyntheticDocuments extends DocumentsProvider {
                 Object value=null;
                 if (column.equals(Document.COLUMN_DOCUMENT_ID)) value=id;
                 else if (column.equals(Document.COLUMN_DISPLAY_NAME)) value=id.equals("root") ? "Tablet Beta Test Documents" : id;
-                else if (column.equals(Document.COLUMN_MIME_TYPE)) value=id.equals("root") ? Document.MIME_TYPE_DIR : id.endsWith(".pdf") ? "application/pdf" : id.endsWith(".ics") ? "text/calendar" : "application/json";
+                else if (column.equals(Document.COLUMN_MIME_TYPE)) value=mimeType(id);
                 else if (column.equals(Document.COLUMN_FLAGS)) value=id.equals("root") ? Document.FLAG_DIR_SUPPORTS_CREATE : Document.FLAG_SUPPORTS_WRITE|Document.FLAG_SUPPORTS_DELETE;
                 else if (column.equals(Document.COLUMN_SIZE)) value=document.length();
                 else if (column.equals(Document.COLUMN_LAST_MODIFIED)) value=document.lastModified();
@@ -56,6 +56,13 @@ public final class SyntheticDocuments extends DocumentsProvider {
             }
         }
         return cursor;
+    }
+    private static String mimeType(String id) {
+        if (id.equals("root")) return Document.MIME_TYPE_DIR;
+        if (id.endsWith(".pdf")) return "application/pdf";
+        if (id.endsWith(".ics")) return "text/calendar";
+        if (id.endsWith(".png")) return "image/png";
+        return "application/json";
     }
     @Override public Cursor queryDocument(String id,String[] projection) { return cursor(Collections.singletonList(id),projection); }
     @Override public Cursor queryChildDocuments(String parent,String[] projection,String sortOrder) {

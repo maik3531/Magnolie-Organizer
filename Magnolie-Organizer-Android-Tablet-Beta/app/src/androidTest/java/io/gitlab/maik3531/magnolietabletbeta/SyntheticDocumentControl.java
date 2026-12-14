@@ -26,7 +26,12 @@ public final class SyntheticDocumentControl extends BroadcastReceiver {
                 if (file.exists() && !file.delete()) throw new IllegalStateException("Synthetic deletion failed");
                 complete(new byte[0]); return;
             }
-            if (intent.hasExtra("text")) {
+            if (intent.hasExtra("photo")) {
+                byte[] photo=intent.getByteArrayExtra("photo");
+                if (!name.endsWith(".png") || photo==null || photo.length>65536)
+                    throw new IllegalArgumentException("Invalid synthetic photo fixture");
+                try (FileOutputStream output=new FileOutputStream(file)) { output.write(photo); }
+            } else if (intent.hasExtra("text")) {
                 String text=intent.getStringExtra("text");
                 if (text==null || text.length()>=500000) throw new IllegalArgumentException("Synthetic text limit");
                 byte[] bytes=text.getBytes(StandardCharsets.UTF_8);

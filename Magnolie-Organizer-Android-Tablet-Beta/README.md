@@ -441,6 +441,13 @@ Suite `contact-merge`: confirm a real duplicate in the review, verify the
 separate encrypted checkpoint, and reopen the saved result in a cold process.
 The runner keeps only source- and run-bound stage receipts, with the verified
 checkpoint hash on success. It stores no raw screenshots, UI or device reports.
+Suite `contact-photo`: cancel DocumentsUI, reject a damaged synthetic image,
+choose a valid PNG, then reopen the saved photo and retained alternative.
+Suite `contact-photo-draft`: choose a synthetic image in contact and own-profile
+drafts, verify that both drafts leave the encrypted book untouched until Save,
+and verify both photos in a cold process. Both suites keep only source- and
+run-bound receipts: the verified checkpoint hash for the card or the hash of
+the saved photos for the drafts. They do not retain raw images, UI or device reports.
 There is a full stop/resource recheck between suites. Reboot/Doze, portrait/large
 text/RTL/TalkBack remain additional native acceptance work. Optional coexistence
 testing with an installed Notes app does not make Notes a runtime prerequisite.
