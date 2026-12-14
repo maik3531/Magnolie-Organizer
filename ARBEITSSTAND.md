@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Tablet: verwendete Gradle-Wrapper-Dateien im Quellbeleg (#1237)
+
+Der Tablet-Quellcheck verlangt neben den Wrapper-Properties auch den
+Launcher und die Wrapper-JAR. Fehlt eine Datei im geprüften Commit,
+nennt der Check ihren Pfad. Die Git-Bindung und die vorhandenen
+Wrapper-Dateien bleiben erhalten.
+
 ## macOS: natives Über-Fenster aus dem App-Bundle (#1242)
 
 Der Eintrag im Anwendungsmenü öffnet das AppKit-Standardfenster mit Name
