@@ -63,6 +63,9 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     WEBSITE_ACTION: 'web.href = url; web.title = url;',
     MAIL_ACTION: canonical.match(/^      wege\.append\(bildknopf\("post", _\("Email"\),[\s\S]+?address: ersteEmail \}\)\)\);/m)[0],
     PROFILE_SEND: '    if (eigenesProfil) wege.append(bildknopf("post", _("Send"), eigenesProfilSenden));',
+    PHOTO_READER: canonical.match(/^    datei\.addEventListener\("change", \(\) => \{\n      const bilddatei = datei\.files\?\.\[0\];[\s\S]*?^    \}\);/m)[0],
+    PHOTO_PICK: 'knopf(_("Choose local image…"), "hauptknopf", () => datei.click())',
+    PHOTO_DECODE: 'kontaktFotoSkalieren(roh, wert => fertig(wert, ""));',
     PROFILE_EDITOR: canonical.match(/^    const exportCard = \(\) => \{[\s\S]+?(?=^    registriereFormEditor\(form, store,)/m)[0]
   };
   const reviewed=withoutAlarmAdapter.replace(/\/\*TABLET_ICS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_ICS_\1_END\*\//g,'').replace(/\/\*TABLET_DAV_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_DAV_\1_END\*\//g,'')
@@ -1123,9 +1126,83 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   } finally { photoBook.window.close(); }
   const reopenedPhoto = await open();
   try {
-    const data = reopenedPhoto.window.OrganizerTest.daten();
+    const w = reopenedPhoto.window, doc = w.document, book = w.OrganizerTest, data = book.daten();
     assert.equal(data.kontakte[0].foto, secondPhoto);
     ok(data.papierkorb.length === 0,'fresh Tablet projection retains the contact photo without a Trash item');
+    await book.wechsel('adressen');
+    doc.querySelector('[data-fokus="kontakt:photo-card"]').click();
+    await wait();
+    doc.querySelector('.kontakt-karte .kontakt-foto-auswahl').click();
+    const dialog = doc.querySelector('.kontakt-foto-dialog');
+    const choose = [...dialog.querySelectorAll('button')].find(button => button.textContent === 'Choose local image…');
+    assert.ok(choose);
+    await wait();
+    assert.ok(dialog.querySelector('input[type="file"]').disabled, 'generic file input stays disabled');
+    const pick = () => {
+      const start = messages.length;
+      choose.click();
+      const request = messages.slice(start).find(message => message.cmd === 'tablet_contact_photo');
+      assert.ok(request, 'the contact action must open the typed native picker');
+      assert.deepEqual({session:request.session, revision:request.revision}, reopenedPhoto.authority());
+      return request;
+    };
+    const finish = payload => w.Tablet.receive({callback:'contactPhotoPicked', payload});
+    const cancelled = pick();
+    finish({...cancelled, cancelled:true});
+    assert.equal(data.kontakte[0].foto, secondPhoto);
+    const stale = pick();
+    finish({...stale, revision:'old-revision', ok:true, mimeType:'image/png', base64:firstPhoto.split(',')[1]});
+    assert.equal(data.kontakte[0].foto, secondPhoto);
+    assert.ok(dialog.querySelector('.einst-warnung').textContent);
+
+    // Keep File and FileReader real; jsdom does not decode images.
+    w.Image = class { set src(value) { if (value) queueMicrotask(() => this.onerror?.()); } };
+    const damaged = pick();
+    const beforeFailure = messages.length;
+    finish({...damaged, ok:true, mimeType:'image/png', base64:firstPhoto.split(',')[1]});
+    for (let attempt=0; attempt<30 && !dialog.querySelector('.einst-warnung').textContent.includes('image format'); attempt++) await wait();
+    assert.match(dialog.querySelector('.einst-warnung').textContent, /image format/);
+    assert.equal(data.kontakte[0].foto, secondPhoto);
+    assert.ok(!messages.slice(beforeFailure).some(message => message.cmd === 'mutations_snapshot'));
+
+    let finishDecoding;
+    w.Image = class {
+      constructor() { this.width = this.height = 48; }
+      set src(value) { if (value) finishDecoding = () => this.onload?.(); }
+    };
+    const pendingDecode = pick();
+    finish({...pendingDecode, ok:true, mimeType:'image/png', base64:firstPhoto.split(',')[1]});
+    for (let attempt=0; attempt<30 && !finishDecoding; attempt++) await wait();
+    assert.ok(finishDecoding);
+    data.einstellungen.erinnerung.an = !data.einstellungen.erinnerung.an;
+    book.speichereJetzt();
+    await new Promise((resolve, reject) => w.MagnolieTabletActions.persist(resolve, reject));
+    assert.notEqual(reopenedPhoto.authority().revision, pendingDecode.revision);
+    const afterSave = messages.length;
+    finishDecoding();
+    assert.equal(data.kontakte[0].foto, secondPhoto);
+    assert.ok(!messages.slice(afterSave).some(message => message.cmd === 'mutations_snapshot'));
+
+    const newPhoto = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAASElEQVR4nO3OoQHAIBAAsYf9d249JhLEZYKsmW9esm8HToWkkBSSQlJICkkhKSSFpJAUkkJSSApJISkkhaSQFJJCUkgKSSH5AUfjAV8gKmuXAAAAAElFTkSuQmCC';
+    let decoded = '';
+    w.Image = class {
+      constructor() { this.width = this.height = 48; }
+      set src(value) { if (value) { decoded = value; queueMicrotask(() => this.onload?.()); } }
+    };
+    const request = pick();
+    const start = messages.length;
+    finish({...request, ok:true, mimeType:'image/png', base64:newPhoto.split(',')[1]});
+    for (let attempt=0; attempt<30 && !messages.slice(start).some(message => message.cmd === 'mutations_snapshot'); attempt++) await wait();
+    assert.equal(decoded, newPhoto);
+    assert.equal(data.kontakte[0].foto, secondPhoto);
+    const checkpoint = messages.slice(start).find(message => message.cmd === 'mutations_snapshot');
+    assert.equal(checkpoint?.reason, 'pre-contact');
+    w.Tablet.receive({callback:'mutationsSnapshot', payload:{...checkpoint, ok:true}});
+    for (let attempt=0; attempt<30 && doc.querySelector('.kontakt-foto-dialog'); attempt++) await wait();
+    assert.equal(doc.querySelector('.kontakt-foto-dialog'), null);
+    assert.equal(disk.kontakte[0].foto, newPhoto);
+    assert.equal(disk.papierkorb.length, 0);
+    ok(true,'typed photo result goes through FileReader and the durable contact checkpoint before saving');
   } finally { reopenedPhoto.window.close(); }
   await wait();
   assert.equal(browserErrors.length,0,browserErrors.map(e=>String(e)).join('\n'));

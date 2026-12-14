@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Tablet: lokale Datei im Kontaktfoto-Dialog auswählen (#1218)
+
+Der Kontaktfoto-Dialog öffnet die native Android-Dateiauswahl für JPEG,
+PNG, WebP und GIF mit vorübergehendem Leserecht. Die Antwort muss zur
+aktuellen Sitzung und Revision gehören; Abbruch, Defekt und veraltete
+Antworten ändern die Karte nicht. Eine gültige Bilddatei wird wie bisher
+skaliert und erst nach erfolgreicher verschlüsselter Sicherung gespeichert.
+
+242 Web- und 31 JVM-Hostprüfungen bestanden. Der native Auswahldialog
+und die Wiederöffnung des installierten Pakets bleiben offen.
+
 ## Tablet: Sicherung vor der Wahl einer vorhandenen Kontaktfoto-Variante (#1217)
 
 Vor der direkten Wahl einer vorhandenen Variante sichert das Tablet die

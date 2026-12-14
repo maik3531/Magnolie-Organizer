@@ -14,7 +14,7 @@
   for (const command of davCommands) supported.add(command);
   const rejected = new Set();
   let loaded = false, pendingAction = null, replacement = null, pendingCalendar = null, pendingCalendarExport = null;
-  let pendingAttachment = null;
+  let pendingAttachment = null, pendingContactPhoto = null;
   let startupReminderPending = false;
   let session = null, revision = null, blocked = false;
   let statusTimer;
@@ -478,6 +478,42 @@
     if (message.cmd !== 'bereit') Object.assign(message,{session,revision});
     window.TabletNative.postMessage(JSON.stringify(message));
   }
+  function chooseContactPhoto(onFile, onError) {
+    if (!loaded || blocked || replacement || pendingContactPhoto) {
+      onError(tr('The photo could not be read.'));
+      return;
+    }
+    const requestId = crypto.randomUUID();
+    pendingContactPhoto = {requestId, session, revision, onFile, onError};
+    try { native({cmd:'tablet_contact_photo', requestId}); }
+    catch (_) {
+      pendingContactPhoto = null;
+      onError(tr('The photo could not be read.'));
+    }
+  }
+  function contactPhotoPicked(payload) {
+    const request = pendingContactPhoto;
+    if (!request || payload?.requestId !== request.requestId || payload.session !== request.session) return;
+    pendingContactPhoto = null;
+    if (!loaded || blocked || replacement || payload.cancelled === true) return;
+    const isCurrent = () => loaded && !blocked && !replacement &&
+      session === request.session && revision === request.revision;
+    let file;
+    try {
+      if (payload.ok !== true || payload.revision !== request.revision || !isCurrent() ||
+          !/^image\/(?:jpeg|png|webp|gif)$/.test(payload.mimeType) || typeof payload.base64 !== 'string' ||
+          payload.base64.length > 4 * Math.ceil(8 * 1024 * 1024 / 3))
+        throw Error('Invalid contact photo result');
+      const binary = atob(payload.base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+      file = new File([bytes], 'contact-photo', {type:payload.mimeType});
+    } catch (_) {
+      request.onError(tr('The photo could not be read.'));
+      return;
+    }
+    request.onFile(file, isCurrent);
+  }
   function alarms() {
     const T = window.OrganizerTest, data = T.daten(), result = new Map();
     const settings = data.einstellungen.erinnerung;
@@ -790,7 +826,7 @@
   }
   function blockStorage(payload) {
     drawingFocus?.close();
-    systemPermissions={}; systemPending=null;systemSnapshot={};pendingSystemImport=null;pendingAttachment=null;
+    systemPermissions={}; systemPending=null;systemSnapshot={};pendingSystemImport=null;pendingAttachment=null;pendingContactPhoto=null;
     blocked=true; loaded=false; startupReminderPending=false; pendingAction=null; pendingCalendar=null; pendingCalendarExport=null;
     document.getElementById('schreibtisch').inert=true;
     document.querySelectorAll('[role=dialog]').forEach(el=>{el.inert=true;});
@@ -801,7 +837,7 @@
     }
   }
   window.Tablet = {
-    alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText,
+    alarms, validateImport, action, rejected, calendarMetadata, exportCalendar,systemText, chooseContactPhoto,
     aboutLimits() { return beta(1); },
     orderBookTabs(sections, render) {
       renderBookTabs = render;
@@ -943,6 +979,7 @@
           status(p.ok===true ? tr('Saved.') : p.abgebrochen ? tr('Cancel') : tr('Export failed.')); break;
         case 'calendarImport': void calendarImport(p); break;
         case 'androidSystemImport': systemImport(p); break;
+        case 'contactPhotoPicked': contactPhotoPicked(p); break;
         case 'externalAttachmentResult':
           if(!loaded || blocked || replacement || p.requestId!==pendingAttachment?.requestId ||
               p.session!==pendingAttachment.session || p.revision!==pendingAttachment.revision) break;

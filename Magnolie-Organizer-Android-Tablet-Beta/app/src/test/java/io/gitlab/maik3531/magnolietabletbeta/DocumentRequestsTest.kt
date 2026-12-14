@@ -25,12 +25,14 @@ class DocumentRequestsTest {
     }
 
     @Test fun resultRejectsChangedPageRevisionAndDestroyedHost() {
-        for ((generation,session) in listOf(2 to pageA, 1 to pageB,
-            1 to pageA.copy(revision="saved-again"), 1 to null)) {
-            val requests=DocumentRequests()
-            val request=requests.begin(false,1,pageA)
-            assertNull(requests.take(request.code,generation,session))
-            assertNull(requests.take(request.code,1,pageA))
+        for (format in listOf(ImportFormat.JSON, ImportFormat.CONTACT_PHOTO)) {
+            for ((generation, session) in listOf(2 to pageA, 1 to pageB,
+                1 to pageA.copy(revision = "saved-again"), 1 to null)) {
+                val requests = DocumentRequests()
+                val request = requests.begin(false, 1, pageA, format)
+                assertNull(requests.take(request.code, generation, session))
+                assertNull(requests.take(request.code, 1, pageA))
+            }
         }
     }
 

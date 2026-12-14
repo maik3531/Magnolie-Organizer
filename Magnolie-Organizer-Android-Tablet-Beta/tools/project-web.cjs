@@ -204,6 +204,14 @@ regionalSource = regionalSource.replace(addressPicker,
   .replace(letterListeners, '/*TABLET_SETTINGS_LETTER_LISTENERS_BEGIN*//*TABLET_SETTINGS_LETTER_LISTENERS_END*/')
   .replace(letterAction, 'if (/*TABLET_SETTINGS_LETTER_ACTION_BEGIN*/false && /*TABLET_SETTINGS_LETTER_ACTION_END*/!eigenesProfil && ea.brief && anschriften.length) {');
 const androidSystem = (name, body) => '/*TABLET_SYSTEM_UI_'+name+'_BEGIN*/'+body+'/*TABLET_SYSTEM_UI_'+name+'_END*/';
+const photoListener = regionalSource.match(/^    datei\.addEventListener\("change", \(\) => \{\n      const bilddatei = datei\.files\?\.\[0\];[\s\S]*?^    \}\);/m)?.[0];
+const photoReader = photoListener?.replace(
+  /^    datei\.addEventListener\("change", \(\) => \{\n      const bilddatei = datei\.files\?\.\[0\]; /,
+  '    const leseKontaktFotoDatei = (bilddatei, istAktuell) => {\n      ')
+  .replace('if (!gueltig() || folge !== leseFolge) return;',
+    'if (!gueltig() || folge !== leseFolge) return;\n        if (!istAktuell()) { melden(_("The photo could not be read.")); return; }')
+  .replace(/\n    \}\);$/, '\n    };');
+if (!photoReader?.includes('if (!istAktuell())')) throw Error('Canonical contact photo reader changed');
 const systemControls = {
   CONTEXT: ['    document.addEventListener("contextmenu", beiRechtsklick);', ''],
   LANGUAGE: ['    if (an) feld.setAttribute("lang", rechtschreibSprache());', ''],
@@ -220,6 +228,11 @@ const systemControls = {
     '        uebersetzt("Write a message to %(address)s", { address: ersteEmail }));\n' +
     '      emailButton.classList.add("tablet-email-action"); wege.append(emailButton);'],
   PROFILE_SEND: ['    if (eigenesProfil) wege.append(bildknopf("post", _("Send"), eigenesProfilSenden));', ''],
+  PHOTO_READER: [photoListener, photoReader],
+  PHOTO_PICK: ['knopf(_("Choose local image…"), "hauptknopf", () => datei.click())',
+    'knopf(_("Choose local image…"), "hauptknopf", () => window.Tablet.chooseContactPhoto(leseKontaktFotoDatei, melden))'],
+  PHOTO_DECODE: ['kontaktFotoSkalieren(roh, wert => fertig(wert, ""));',
+    'kontaktFotoSkalieren(roh, wert => fertig(wert, wert ? "" : _("This image format cannot be used.")), true);'],
   PROFILE_EDITOR: [regionalSource.slice(regionalSource.indexOf('    const exportCard = () => {'),
     regionalSource.indexOf('    registriereFormEditor(form, store,')), `    const buttons = el("div", "knopfreihe");
     buttons.append(knopf(_("Save"), "haupt", store));
