@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "main": "4693e995b5844c6d7589aed3e0cdf7f4b18e4c2d",
+  "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
@@ -31,23 +31,19 @@
       "source": "Nutzerkorrektur 11.12.2026"
     }
   },
-  "open_count": 142,
+  "open_count": 141,
   "comparison": {
-    "previous_main": "7594786ed1d3d328afc72a1c9ef4b6caadc1649f",
-    "ahead_by": 10,
-    "added": [
-      1272,
-      1273,
+    "previous_main": "4693e995b5844c6d7589aed3e0cdf7f4b18e4c2d",
+    "ahead_by": 4,
+    "added": [],
+    "removed": [
       1275
     ],
-    "removed": [
-      1263,
-      1268
-    ],
-    "pr_added": [
+    "pr_removed": [
       1279
     ],
-    "note": "REST-Aufnahme, keine vollständige Einzelprüfung. Main-Delta Notes #276 und Tablet-Prüfbelege; Schlussdelta zwei Tablet-Commits, keine getesteten Windows-Dateien betroffen. #1006 15/15 unabhängige V8-Quellproben, DOM-Testzusatz geliefert, #258 historische native Quellbindung. Keine eigene Neuanlage/Schließung."
+    "pr_added": [],
+    "note": "REST-Aufnahme, keine vollständige Einzelprüfung. Main-Delta ausschließlich Tablet-Prüf-/Runnerdateien, README und Arbeitsstand. #1010 42/42 Code-/Test-/Runner-Hunks, 30/30 V8-Methodenbedingungen; Arbeitsstandkontext ersetzt. Keine eigene Neuanlage/Schließung."
   },
   "issues": [
     {
@@ -397,7 +393,7 @@
       "comments": 20,
       "priority": "P2",
       "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch noch nicht übernommen; aktualisierter Kontext auf main, 13/13 Hunks und 30/48→48/48 Kontaktgruppen-Proben.",
-      "next": "Aktualisierten Gesamtpatch einmal anwenden, reguläre DOM-/Archivabnahme auf endgültiger Basis nach #161; übrige MCP-Produktwerkzeuge einzeln abgleichen.",
+      "next": "Nach Zuständigkeitsabgleich enger nativer Launch-/Rückmeldevertrag der vorhandenen Medikamentenrecherche (medikament_suchen), dann typisierte MCP-Anbindung; übrige Werkzeuge weiter prüfen. Historischen Diagnosepatch nicht doppeln.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621",
       "history": {
         "category": "patch_ready",
@@ -949,8 +945,8 @@
       "updated": "2026-12-11T20:16:14Z",
       "comments": 7,
       "priority": "P1",
-      "status": "Vorheriger Projektions-Teilpatch jetzt Bestandteil des neuen Entwurfs-PR #1010 laut PR-Beschreibung; präzise Einzelaktion/Restore/Reminder/ICS geliefert durch anderen Lauf. PR dirty, Guard scheitert an fehlender Trusted-base-Ancestry; Windows-CI läuft.",
-      "next": "Zuständigen Lauf Branch aktualisieren lassen, keine parallele Implementierung; nach aktualisierter Basis tatsächliche integrierte CI und native Provider-/Paket-/Override-Restabnahmen prüfen. Alten Projektionspatch nicht zusätzlich anwenden.",
+      "status": "PR #1010 weiterhin dirty, ursprünglicher Arbeitsstandhunk konfliktbehaftet; Kontextkorrektur geliefert. Code-/Test-/Runner-Hunks anwendbar, keine vollständige integrierte Abnahme.",
+      "next": "Zuständigen PR-Verfasser aktualisieren lassen; alte Projektionspatches nicht zusätzlich; regulärer DOM-/Python-/C#-Gegenlauf auf endgültiger Basis und native Restabnahme.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1010",
       "history": {
         "category": "implementation_remaining",
@@ -965,7 +961,15 @@
       "review_main": "c1e37727c8241102e1f6c8054413a8ef08a66ac0",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "ownership_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7633366605",
-      "created": "2026-11-04T17:41:51Z"
+      "created": "2026-11-04T17:41:51Z",
+      "latest_age_review": {
+        "date": "2026-12-14",
+        "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "head": "3df0efb663346dd2bb89b05afaf4d87450c2bb94",
+        "report": "patches/open-issue-review-2026-12-05/oldest-382-1010-20261214.md",
+        "context_patch": "patches/open-issue-review-2026-12-05/1010-workstand-context-20261214.patch",
+        "note": "44/45 ursprüngliche Hunks, 42/42 Produkt-/Test-/Runner, 2/2 Vertrag; 10/10 Rückrekonstruktionen auf gemeinsamer Basis, 14 neue Pfade kollisionsfrei. 30/30 V8-Methodenbedingungen, zwei Syntaxchecks; keine reguläre integrierte Abnahme."
+      }
     },
     {
       "number": 392,
@@ -2109,8 +2113,8 @@
       "number": 922,
       "title": "Tablet-Druck: späte Adapter-Callbacks und aktuellen Paketkandidaten abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922",
-      "updated": "2026-12-14T14:12:42Z",
-      "comments": 6,
+      "updated": "2026-12-14T15:08:22Z",
+      "comments": 7,
       "priority": "P1",
       "status": "Codex meldet 88 Runner-Hostfälle und Instrumentierung kompiliert; echte späte onWrite/onFinish und unveränderte SAF-PDF-Paketabnahme offen.",
       "next": "Native späte onWrite/onFinish und unveränderte signierte Folge-APK mit PDF/SaveACK/Reopen prüfen; keine Wiederholung alter Druckfixes.",
@@ -2969,8 +2973,8 @@
       "number": 1218,
       "title": "Tablet: lokale Bilddatei lässt sich im Kontaktfoto-Dialog nicht auswählen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1218",
-      "updated": "2026-12-14T13:20:11Z",
-      "comments": 3,
+      "updated": "2026-12-14T15:00:40Z",
+      "comments": 4,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1218#issuecomment-7689730614",
       "created": "2026-12-14T06:12:16Z"
     },
@@ -2983,8 +2987,8 @@
       "number": 1219,
       "title": "Tablet: Kontakteditor deaktiviert die Fotoauswahl im Entwurf",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1219",
-      "updated": "2026-12-14T13:23:20Z",
-      "comments": 3,
+      "updated": "2026-12-14T15:00:41Z",
+      "comments": 4,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1219#issuecomment-7690136855",
       "created": "2026-12-14T06:35:37Z"
     },
@@ -3118,19 +3122,6 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1273",
       "created": "2026-12-14T14:28:30Z",
       "updated": "2026-12-14T14:32:26Z",
-      "comments": 1
-    },
-    {
-      "priority": "offen – fachlich einstufen",
-      "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
-      "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
-      "review_level": "Metadaten, keine Einzelprüfung",
-      "ownership": "Thread vor Arbeit frisch lesen",
-      "number": 1275,
-      "title": "Tablet-Bilddateiauswahl: nur gebundene Prüfergebnisse im Runner",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1275",
-      "created": "2026-12-14T14:36:30Z",
-      "updated": "2026-12-14T14:39:14Z",
       "comments": 1
     }
   ],
@@ -5144,9 +5135,31 @@
       "closed_at": "2026-12-14T14:12:44Z",
       "successor": 922,
       "assessment": "Fremde Schließung completed separat bestätigt. Öffentliche Übernahme 75218c09 / 3c9f3c04, Arbeitsstand nennt 92 Runner-, 29 Quellen-/Workflow-Hostprüfungen und Instrumentationskompilierung; keine unabhängige Wiederholung, native Abnahme offen."
+    },
+    {
+      "previous": {
+        "priority": "offen – fachlich einstufen",
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage.",
+        "review_level": "Metadaten, keine Einzelprüfung",
+        "ownership": "Thread vor Arbeit frisch lesen",
+        "number": 1275,
+        "title": "Tablet-Bilddateiauswahl: nur gebundene Prüfergebnisse im Runner",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1275",
+        "created": "2026-12-14T14:36:30Z",
+        "updated": "2026-12-14T14:39:14Z",
+        "comments": 1
+      },
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1275#issuecomment-7703326447",
+      "closed_at": "2026-12-14T15:00:43Z",
+      "successors": [
+        1218,
+        1219
+      ],
+      "assessment": "Fremde Schließung completed und PR #1279 merged (d28912f5837f4dfe3c810cf6b8a317f47131e79e) separat bestätigt; Runner-Nachweis integriert, native Abnahme bleibt in beiden Fachissues offen."
     }
   ],
-  "open_prs": 16,
+  "open_prs": 15,
   "open_pr_metadata": [
     {
       "number": 951,
@@ -5257,7 +5270,15 @@
       "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1010",
       "created": "2026-12-11T21:33:07Z",
       "updated": "2026-12-11T21:33:07Z",
-      "comments": 0
+      "comments": 0,
+      "latest_review": {
+        "date": "2026-12-14",
+        "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+        "head": "3df0efb663346dd2bb89b05afaf4d87450c2bb94",
+        "report": "patches/open-issue-review-2026-12-05/oldest-382-1010-20261214.md",
+        "context_patch": "patches/open-issue-review-2026-12-05/1010-workstand-context-20261214.patch",
+        "note": "44/45 ursprüngliche Hunks, 42/42 Produkt-/Test-/Runner, 2/2 Vertrag; 10/10 Rückrekonstruktionen auf gemeinsamer Basis, 14 neue Pfade kollisionsfrei. 30/30 V8-Methodenbedingungen, zwei Syntaxchecks; keine reguläre integrierte Abnahme."
+      }
     },
     {
       "number": 1132,
@@ -5314,19 +5335,11 @@
       "created": "2026-12-14T07:06:17Z",
       "updated": "2026-12-14T14:06:47Z",
       "comments": 2
-    },
-    {
-      "number": 1279,
-      "title": "Tablet-Bilddateiauswahl: nur gebundene Runner-Belege (Refs #1275, #1218, #1219)",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1279",
-      "created": "2026-12-14T14:59:09Z",
-      "updated": "2026-12-14T14:59:20Z",
-      "comments": 1
     }
   ],
   "review_order": {
     "key": "created",
     "direction": "asc",
-    "rule": "Älteste freie Issues/PRs nach Erstellungsdatum; #194 übrige MCP-Werkzeuge weiterhin zuerst nach Zuständigkeitsabgleich, #258 verbleibende Zeitzonen-/Ersteinrichtungs-UX; danach #272 (Recovery/Komponenten), nächster PR #1010. Reservierte und konkret blockierte Umfänge nicht doppeln. Keine Neuanlage."
+    "rule": "Älteste freie Issues/PRs; #194 Medikamentenrecherche Launch-/Rückmeldevertrag, dann #258 Ersteinrichtungs-/UX-Rest, #272 Vertrauensbindung nur bei belegter Identität. Nächster noch nicht geprüfter PR #1132. Reservierte und blockierte Umfänge nicht doppeln; keine Neuanlage."
   }
 }
