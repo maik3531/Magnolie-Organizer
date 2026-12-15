@@ -34,7 +34,7 @@ public struct Request {
     public init(_ text: String) throws {
         fields = try Document.object(text)
         guard let name = fields["cmd"] as? String, let command = Command(rawValue: name) else {
-            throw BetaError("Not implemented in macOS Beta. Nothing was changed.")
+            throw BetaError("This action is unavailable on macOS. Nothing was changed.")
         }
         self.command = command
         var schema: [String: String] = ["cmd": "string"]

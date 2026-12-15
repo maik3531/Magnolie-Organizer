@@ -62,7 +62,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             calendarDatabase = try CalendarTimeContext.bundledDatabase(resources: resources)
             entry = resources.appendingPathComponent("UI/web/index.html")
             guard FileManager.default.fileExists(atPath: entry.path) else {
-                throw BetaError("No frozen generated UI. Run the documented macOS Beta development build.")
+                throw BetaError("The application interface is missing.")
             }
             let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                      appropriateFor: nil, create: true)
@@ -238,7 +238,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         invalidateRestoreUI()
         plain = nil; ordinarySaveEpochPolicy = nil; encryption = nil; authenticatedOrigin = nil; documentGeneration = UUID()
-        alert("WebKit stopped. Unsaved changes may be lost. Disk data was not replaced with an empty document. Restart the Beta.")
+        alert("WebKit stopped. Unsaved changes may be lost. Disk data was not replaced with an empty document. Restart the application.")
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         alert("The generated UI could not load. No document was initialized.")
@@ -838,7 +838,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         // A dialog never authorizes replacing the live profile or its lease.
         let profile = store.file.deletingLastPathComponent().path + "/"
-        guard !url.standardizedFileURL.path.hasPrefix(profile) else { throw BetaError("Choose a destination outside the live Beta profile.") }
+        guard !url.standardizedFileURL.path.hasPrefix(profile) else { throw BetaError("Choose a destination outside the current Organizer profile.") }
         try AtomicStore.write(data, to: url)
         return url.path
     }
@@ -1045,8 +1045,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 throw BetaError("Beta supports enabling encryption for the current file only. Password changes and backup rekeying are not implemented.")
             }
             let confirmation = NSAlert()
-            confirmation.messageText = "Encrypt current macOS Beta profile?"
-            confirmation.informativeText = "Only this Beta profile will be encrypted. Other files and backups are not changed. " +
+            confirmation.messageText = "Encrypt the current Organizer profile?"
+            confirmation.informativeText = "Only this Organizer profile will be encrypted. Other files and backups are not changed. " +
                 "This is not secure erasure of previous plaintext filesystem blocks. Keep the password; password change/removal is unavailable in this Beta."
             confirmation.addButton(withTitle: "Encrypt current profile")
             confirmation.addButton(withTitle: "Cancel")

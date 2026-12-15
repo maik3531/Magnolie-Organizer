@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## macOS: reguläre Bezeichnung in nativen Meldungen (#1289)
+
+Die Profil-, Wiederanlauf- und Fehlermeldungen verwenden nun den regulären
+Produktnamen. Bundle-ID, interner Programmname, Profil und Sicherungen bleiben
+kompatibel. Elf Hostprüfungen bestanden; die native Paketabnahme bleibt offen.
+
 ## Tablet: reguläre Produktkennung für neue Kalenderexporte (#1290)
 
 Neu erzeugte ICS-Dateien für Termine, Aufgaben und Jahrestage nennen die
