@@ -289,6 +289,12 @@ class ProjectionTests(unittest.TestCase):
         self.assertIn("io.gitlab.maik3531.MagnolieOrganizer.macOSBeta", host)
         self.assertIn('"Magnolie Organizer macOS Beta-"', storage)
 
+    def test_calendar_exporters_use_the_regular_mac_product_id(self):
+        for exporter in ("CalendarExport.swift", "ICalendarExport.swift"):
+            with self.subTest(exporter=exporter):
+                source = (BETA / "Sources/BetaCore" / exporter).read_text()
+                self.assertEqual(re.findall(r'"PRODID:([^"]+)"', source), ["-//Magnolie Organizer macOS//EN"])
+
     def test_projection_is_reproducible_and_full_ui(self):
         with tempfile.TemporaryDirectory(prefix="macOS-Beta-host-") as temp:
             temp = canonical_temporary_root(temp)

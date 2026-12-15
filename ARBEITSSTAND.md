@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## macOS: reguläre Produktkennung für neue Kalenderexporte (#1293)
+
+Beide Mac-Encoder schreiben in neuen ICS-Dateien den regulären
+Produktnamen in `PRODID`. Beide Encoder entsprechen danach bytegenau
+der kanonischen Quelle. Drei Hostprüfungen bestanden.
+
 ## macOS: reguläre Bezeichnung in nativen Meldungen (#1289)
 
 Die Profil-, Wiederanlauf- und Fehlermeldungen verwenden nun den regulären
