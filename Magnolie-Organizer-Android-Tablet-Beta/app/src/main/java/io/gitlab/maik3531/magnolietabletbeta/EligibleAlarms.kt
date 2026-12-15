@@ -5,6 +5,21 @@ import org.json.JSONObject
 
 internal const val CALENDAR_COPY_ALARM_SOURCE = "\u0000calendar-copy"
 
+// Refs #161: a period receipt survives removal from the active alarm projection.
+private val schoolHolidayKey = Regex("^school-holiday-once:[a-f0-9]{64}$")
+internal fun isSchoolHolidayAlarmKey(key: String): Boolean = schoolHolidayKey.matches(key)
+
+internal fun validateAlarmReceipts(value: JSONObject) {
+    // Never repair a corrupted durable ledger into an empty one.
+    val delivered = value.getJSONObject("delivered")
+    require(delivered.length() <= 100000)
+    for (key in delivered.keys().asSequence()) {
+        val stamp = delivered.get(key)
+        require(key.length in 1..4096 && stamp is Number && stamp !is Float && stamp !is Double && stamp.toLong() >= 0)
+        if (key.startsWith("school-holiday-once:")) require(isSchoolHolidayAlarmKey(key))
+    }
+}
+
 internal fun alarmDeliveryKey(alarm: JSONObject): String =
     if (alarm.has("deliveryKey")) alarm.getString("deliveryKey") else alarm.getString("id")
 
@@ -73,6 +88,9 @@ internal fun retainAlarmReceipts(
     val oldAlarms = (0 until previous.length()).map(previous::getJSONObject)
     val oldReceipts = receipts(oldAlarms, alarmKeys(oldAlarms, previousBook), delivered)
     val retained = JSONObject()
+    for (key in delivered.keys().asSequence()) {
+        if (isSchoolHolidayAlarmKey(key)) retained.put(key, delivered.get(key))
+    }
     for (index in 0 until active.length()) {
         val alarm = active.getJSONObject(index)
         val key = alarmDeliveryKey(alarm)

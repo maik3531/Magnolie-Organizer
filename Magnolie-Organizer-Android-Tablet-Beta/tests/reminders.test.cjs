@@ -212,6 +212,45 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
        'removing source choice restores relative period-end trigger');
      assert.equal(JSON.stringify(data.termine),sourceRecords,'re-enabling source reminders leaves source records unchanged');
      data.termine=[];
+    {
+      const originalNow = w.Date.now;
+      w.Date.now = () => Date.parse('2026-03-29T05:30:00Z');
+      try {
+        data.einstellungen.regional.timeZone='Europe/Berlin';
+        data.einstellungen.erinnerung.an=true;
+        data.einstellungen.erinnerung.vorlauf=15;
+        data.einstellungen.erinnerung.schulferienEinmal=true;
+        data.einstellungen.erinnerung.schulferienQuellen=[{feld:'icsQuelleId',id:'school-feed'}];
+        data.aufgaben=[]; data.feiertage=[];
+        const holiday={id:'period-local',uid:'period-source',icsQuelleId:'school-feed',
+          datum:'2026-03-29',endDatum:'2026-04-04',zeit:'',endZeit:'',titel:'One holiday period'};
+        data.termine=[holiday,{...holiday,id:'private',uid:'private-uid',icsQuelleId:'personal'}];
+        const once=()=>w.Tablet.alarms().filter(a=>a.deliveryKey.startsWith('school-holiday-once:'));
+        const first=once(); assert.equal(first.length,1);
+        assert.equal(first[0].at,Date.parse('2026-03-29T05:45:00Z'),'08:00 in organizer zone minus lead across DST');
+        assert.equal(first[0].id,first[0].deliveryKey,'native receipt has stable period key');
+        assert.ok(w.Tablet.alarms().some(a=>a.id.startsWith('kalender:private:')),'private matching title keeps reminder');
+        holiday.vertraulich=true; data.einstellungen.sicherheit.vertraulicheErinnerungen=false;
+        assert.equal(once().length,0,'confidential period requires the existing disclosure opt-in');
+        data.einstellungen.sicherheit.vertraulicheErinnerungen=true;
+        assert.equal(once().length,1,'explicit confidential reminder consent permits the same period');
+        holiday.vertraulich=false; data.einstellungen.sicherheit.vertraulicheErinnerungen=false;
+        holiday.id='reimport-new-local'; holiday.titel='Translated title';
+        holiday.datum='2026-03-30'; holiday.endDatum='2026-04-05';
+        assert.equal(once()[0].deliveryKey,first[0].deliveryKey,'date/title/local-ID changes keep period identity');
+        assert.equal(once()[0].at,Date.parse('2026-03-30T05:45:00Z'),'date edit moves native schedule');
+        await new Promise((resolve,reject)=>w.MagnolieTabletActions.persist(resolve,reject));
+        assert.equal(savedAlarms.filter(a=>a.deliveryKey.startsWith('school-holiday-once:')).length,1,'once candidate enters actual save bridge');
+        const onceBook=JSON.parse(JSON.stringify(data));
+        cases.push({name:'one school period native projection',book:onceBook,alarms:savedAlarms});
+        data.einstellungen.erinnerung.schulferienEinmal=false; assert.equal(once().length,0,'once opt-out removes active native candidate');
+        data.einstellungen.erinnerung.schulferienEinmal=true;
+        data.einstellungen.erinnerung.schulferienQuellen=[]; assert.equal(once().length,0,'source revocation removes native candidate');
+      } finally {
+        w.Date.now=originalNow; data.einstellungen.erinnerung.schulferienEinmal=false;
+        data.termine=[]; data.feiertage=[]; data.einstellungen.regional.timeZone='UTC';
+      }
+    }
     T.daten().aufgaben=[];
     const module={id:'custom-a3',type:'tasks',title:'Custom',reminders:false,
       items:[{id:'custom-item',title:'Custom task',due:'2030-05-10',time:'10:00',remind:true,done:false}]};

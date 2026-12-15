@@ -20,6 +20,9 @@ internal sealed class ReminderScheduler : IDisposable
     private bool enabled;
     private int running;
     private bool dirty;
+    // A corrupt receipt file must not turn a previous one-shot delivery into
+    // a new alarm. Preserve the evidence while ordinary alarms keep working.
+    private string? onceStateError;
     internal string? LastError { get; private set; }
     internal IReadOnlyDictionary<string, string> ExpansionErrors { get; private set; } = new Dictionary<string, string>();
 
@@ -31,12 +34,19 @@ internal sealed class ReminderScheduler : IDisposable
         try
         {
             var text = this.store.Read(statePath, 64 * 1024 * 1024);
-            if (text is null) return;
+            if (text is null)
+            {
+                if (!File.Exists(AtomicStore.BackupPath(statePath))) return;
+                onceStateError = "School holiday delivery receipts are unavailable; one-time reminders are paused.";
+                text = this.store.Read(AtomicStore.BackupPath(statePath), 64 * 1024 * 1024);
+                if (text is null) return;
+            }
             JsonDocument document;
             try { document = JsonDocument.Parse(text); }
             catch (JsonException)
             {
-                text = this.store.ReadRecoverableJson(statePath, 64 * 1024 * 1024);
+                onceStateError = "School holiday delivery receipts are damaged; one-time reminders are paused.";
+                text = this.store.Read(AtomicStore.BackupPath(statePath), 64 * 1024 * 1024);
                 if (text is null) return;
                 document = JsonDocument.Parse(text);
             }
@@ -47,9 +57,12 @@ internal sealed class ReminderScheduler : IDisposable
                 : document.RootElement.ValueKind == JsonValueKind.Object &&
                   document.RootElement.TryGetProperty("reported", out var saved) && saved.ValueKind == JsonValueKind.Array
                     ? saved : default;
+            if (values.ValueKind != JsonValueKind.Array)
+                onceStateError = "School holiday delivery receipts have an invalid format; one-time reminders are paused.";
             if (values.ValueKind == JsonValueKind.Array)
                 foreach (var item in values.EnumerateArray())
                     if (item.ValueKind == JsonValueKind.String && item.GetString() is { Length: > 0 } key) reported.Add(key);
+                    else onceStateError = "School holiday delivery receipts have an invalid format; one-time reminders are paused.";
             if (document.RootElement.ValueKind == JsonValueKind.Object &&
                 document.RootElement.TryGetProperty("reportedAt", out var times) && times.ValueKind == JsonValueKind.Object)
                 foreach (var item in times.EnumerateObject())
@@ -58,7 +71,11 @@ internal sealed class ReminderScheduler : IDisposable
                             DateTimeStyles.None, out var timestamp)) reportedAt[item.Name] = timestamp.UtcDateTime;
             }
         }
-        catch (Exception) { }
+        catch (Exception error)
+        {
+            onceStateError = "School holiday delivery receipts cannot be read; one-time reminders are paused.";
+            LastError = onceStateError + " " + error.Message;
+        }
     }
 
     internal void UpdateData(string plainText)
@@ -118,6 +135,7 @@ internal sealed class ReminderScheduler : IDisposable
         var groupExcluded = ContactGroupExclusions.Create(root);
         var appointmentExcluded = ContactGroupExclusions.Create(root, kind: "appointment");
         var schoolHolidayExcluded = SchoolHolidayReminderSources.Create(root);
+        var schoolHolidayOnce = SchoolHolidayOnceReminders.Project(root, confidential);
         var appointments = SelectAppointments(root, item => (confidential || !True(item, "vertraulich")) &&
             !appointmentExcluded(item) && !schoolHolidayExcluded(item)).ToList();
         appointments.AddRange(SelectCustomEntries(root, "appointments"));
@@ -150,9 +168,14 @@ internal sealed class ReminderScheduler : IDisposable
             {
                 ["regional"] = SelectFields(Child(settings, "regional"), "timeZone", "language", "formatLocale", "hourCycle"),
                 ["erinnerung"] = SelectFields(Child(settings, "erinnerung"),
-                    "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "jahrestage")
+                    "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "jahrestage", "schulferienEinmal")
             }
         };
+        if (True(Child(settings, "erinnerung"), "schulferienEinmal"))
+        {
+            selected["schulferienPerioden"] = schoolHolidayOnce.Periods;
+            selected["schulferienSerien"] = schoolHolidayOnce.Series;
+        }
         return JsonSerializer.Serialize(selected);
     }
 
@@ -231,14 +254,14 @@ internal sealed class ReminderScheduler : IDisposable
         var lead = Math.Clamp(Number(reminder, "vorlauf", 15), 0, 120);
         var includeMissed = reminder.ValueKind != JsonValueKind.Object ||
                             !reminder.TryGetProperty("verpasste", out var missed) || missed.ValueKind != JsonValueKind.False;
-        if (!root.TryGetProperty("termine", out var appointments) || appointments.ValueKind != JsonValueKind.Array)
-            return Array.Empty<(string, DateTime, DateTime)>();
-        var result = new List<(string, DateTime, DateTime)>();
+        var appointments = root.TryGetProperty("termine", out var rawAppointments) ? rawAppointments : default;
+        var result = new List<(string, DateTime, DateTime)>(
+            SchoolHolidayOnceReminders.Due(root, now, titles, errors, allDay));
         var appointmentExcluded = ContactGroupExclusions.Create(root, kind: "appointment");
         var schoolHolidayExcluded = SchoolHolidayReminderSources.Create(root);
         var projection = True(root, "nurErinnerungen") && Number(root, "version", 0) == 1;
         var country = ConfirmedCalendarCountry(root);
-        foreach (var item in appointments.EnumerateArray())
+        foreach (var item in appointments.ValueKind == JsonValueKind.Array ? appointments.EnumerateArray() : Enumerable.Empty<JsonElement>())
         {
             if (appointmentExcluded(item) || schoolHolidayExcluded(item)) continue;
             if (!TryStart(item, out var first)) continue;
@@ -327,13 +350,15 @@ internal sealed class ReminderScheduler : IDisposable
             ExpansionErrors = errors;
             var previousError = LastError;
             var expansionError = errors.Count == 0 ? null : string.Join("\n", errors.OrderBy(value => value.Key).Select(value => value.Key + ": " + value.Value));
-            LastError = expansionError;
+            LastError = onceStateError is null ? expansionError : onceStateError +
+                (expansionError is null ? "" : "\n" + expansionError);
             var pending = new List<(string Key, ReminderNotice Notice)>();
             lock (gate)
                 foreach (var key in reported)
                     if (!reportedAt.ContainsKey(key)) { reportedAt[key] = CalendarRecurrence.NowUtc(now); dirty = true; }
             foreach (var due in dueItems)
             {
+                if (onceStateError is not null && due.Key.StartsWith(SchoolHolidayOnceReminders.Prefix, StringComparison.Ordinal)) continue;
                 lock (gate)
                 {
                     if (!reported.Add(due.Key)) continue;
@@ -352,12 +377,17 @@ internal sealed class ReminderScheduler : IDisposable
             }
             if (dirty && !Persist(now))
             {
-                lock (gate) foreach (var item in pending) { reported.Remove(item.Key); reportedAt.Remove(item.Key); }
+                // A failed backup write can follow a successfully replaced
+                // primary file. Keep one-shot marks in memory on uncertain
+                // outcomes, and retry persistence before any later delivery.
+                lock (gate) foreach (var item in pending)
+                    if (!item.Key.StartsWith(SchoolHolidayOnceReminders.Prefix, StringComparison.Ordinal) || OnceReceiptDefinitelyAbsent(item.Key))
+                    { reported.Remove(item.Key); reportedAt.Remove(item.Key); }
                 return;
             }
             foreach (var item in pending)
             {
-                lock (gate) if (!enabled) break;
+                lock (gate) if (!enabled || data != snapshot) break;
                 show(item.Notice);
             }
             if (expansionError is not null && expansionError != previousError)
@@ -697,6 +727,7 @@ internal sealed class ReminderScheduler : IDisposable
 
     private bool Persist(DateTime now)
     {
+        if (onceStateError is not null) { dirty = false; return true; }
         try
         {
             string[] values;
@@ -705,7 +736,8 @@ internal sealed class ReminderScheduler : IDisposable
             {
                 // Follow-up alarms can be delivered long after their occurrence started.
                 var cutoff = CalendarRecurrence.NowUtc(now).AddDays(-10);
-                foreach (var key in reported.Where(key => reportedAt.TryGetValue(key, out var timestamp) && timestamp < cutoff).ToArray())
+                foreach (var key in reported.Where(key => !key.StartsWith(SchoolHolidayOnceReminders.Prefix, StringComparison.Ordinal) &&
+                    reportedAt.TryGetValue(key, out var timestamp) && timestamp < cutoff).ToArray())
                 { reported.Remove(key); reportedAt.Remove(key); }
                 values = reported.Order().ToArray();
                 timestamps = values.ToDictionary(key => key, key => reportedAt[key], StringComparer.Ordinal);
@@ -713,6 +745,21 @@ internal sealed class ReminderScheduler : IDisposable
             store.WriteRecoverableJson(statePath, JsonSerializer.Serialize(new { version = 2, reported = values, reportedAt = timestamps }));
             dirty = false;
             return true;
+        }
+        catch (Exception error) { LastError = error.Message; return false; }
+    }
+
+    private bool OnceReceiptDefinitelyAbsent(string key)
+    {
+        try
+        {
+            var actual = store.Read(statePath, 64 * 1024 * 1024);
+            if (actual is null) return !File.Exists(AtomicStore.BackupPath(statePath));
+            using var document = JsonDocument.Parse(actual);
+            var values = document.RootElement.ValueKind == JsonValueKind.Array ? document.RootElement :
+                document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("reported", out var saved) ? saved : default;
+            return values.ValueKind == JsonValueKind.Array && values.EnumerateArray().All(value =>
+                value.ValueKind == JsonValueKind.String && value.GetString() != key);
         }
         catch (Exception) { return false; }
     }
