@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## Tablet: regulärer Dateivorschlag für verschlüsselte Sicherungen (#1296)
+
+Der Android-Speicherdialog schlägt bei neuen verschlüsselten JSON-Sicherungen
+den regulären Tablet-Dateinamen vor. Das verschlüsselte Format bleibt
+kompatibel. 13 Quellen- und sechs JVM-Prüfungen bestanden.
+
 ## macOS: Name in verbleibenden Hinweisen vereinheitlicht (#1289)
 
 Passwort-, Sicherungs-, Anhang- und einfache Kalenderexportmeldungen
