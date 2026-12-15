@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Windows: GUI-Testdaten für Notes-Wiederherstellung wiederverwenden (#1309)
+
+Die CoreTests erzeugen die acht Vektoren jeder tatsächlich benötigten
+GUI-Variante einmal pro Prozess. Jede Testgruppe erhält eine eigene JSON-Kopie.
+Die Hostprobe mit echten Linux- und Windows-Webquellen reduzierte 13
+Generatorstarts auf drei (18,09 auf 3,94 Sekunden für diese Testvorbereitung).
+Getrennte Quellen, unvollständige Vektoren und der bisherige Pfad für explizite
+native Vektoren sind geprüft. Der gemeinsame Windows-Lauf steht aus.
+
 ## Windows: geprüftes Quellarchiv im CI-Lauf wiederverwenden (#1308)
 
 Der Standalone-Archivlauf verwendet bereits die Windows-Kataloge aus derselben
