@@ -617,7 +617,7 @@ object ICalendarExport {
         }
         val referenced = components.flatMap { lines -> lines.mapNotNull { Property(it).parameters["TZID"] } }.toSet()
         for (name in referenced.sorted()) if (!definitions.containsKey(name)) definitions[name] = TimeZoneExport.definition(name, checkCancelled)
-        val lines = mutableListOf("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magnolie Organizer Android Tablet Beta//EN", "CALSCALE:GREGORIAN")
+        val lines = mutableListOf("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magnolie Organizer Android Tablet//EN", "CALSCALE:GREGORIAN")
         for (name in definitions.keys.sorted()) lines.addAll(definitions.getValue(name))
         components.forEach { lines.addAll(it) }; lines.add("END:VCALENDAR")
         val output = StringBuilder(); var outputBytes = 0L

@@ -38,6 +38,8 @@ class ICalendarExportTest {
             val serialized = ICalendarExport.encode(input, kind, "UTC")
             assertEquals(original, input.map { it.toString() })
             assertTrue(serialized.startsWith("BEGIN:VCALENDAR\r\n")); assertTrue(serialized.endsWith("END:VCALENDAR\r\n"))
+            assertEquals(listOf("PRODID:-//Magnolie Organizer Android Tablet//EN"),
+                serialized.split("\r\n").filter { it.startsWith("PRODID:") })
             for (line in serialized.split("\r\n")) assertTrue(line.toByteArray(Charsets.UTF_8).size <= 75)
             val decoded = ICalendarImport.decode(serialized.toByteArray(), "UTC").document.getJSONArray(group)
             assertEquals(name, records(case.getJSONArray("expected")).map(::stable), records(decoded).map(::stable))
