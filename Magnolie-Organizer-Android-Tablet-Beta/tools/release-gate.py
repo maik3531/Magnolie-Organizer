@@ -221,6 +221,11 @@ def parse_manifest(xml, policy, expected_version=True):
         "android.permission.RECEIVE_BOOT_COMPLETED", receiver}
     uses = manifest.findall("uses-permission")
     names = [entry.get(ANDROID + "name") for entry in uses]
+    network_state = "android.permission.ACCESS_NETWORK_STATE"
+    # The signed predecessor is checked separately against its approved hash.
+    # Older packages predate network-state access; current candidates require it.
+    if expected_version or network_state in names:
+        expected_permissions.add(network_state)
     if len(names) != len(expected_permissions) or set(names) != expected_permissions or any(
             set(entry.attrib) != {ANDROID + "name"} for entry in uses) or any(
             entry.tag.startswith("uses-permission-") for entry in manifest):

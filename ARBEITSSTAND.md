@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Netzstatus-Berechtigung im Produktionsprüfer berücksichtigen (#1283)
+
+Der Prüfer verlangt beim neuen APK die im Produktmanifest vorhandene
+Netzstatus-Berechtigung. Beim bereits freigegebenen Vorgänger bleibt
+das frühere Berechtigungsinventar zulässig. 63 Hostprüfungen und der
+Abgleich mit dem aus Tablet 1.0.1/2 extrahierten Manifest bestanden.
+
 ## Notes: Verbindung bei nicht lesbarer lokaler Telefonidentität schließen (#121)
 
 Schlägt das Lesen der lokalen Identität beim Verbindungsaufbau fehl,

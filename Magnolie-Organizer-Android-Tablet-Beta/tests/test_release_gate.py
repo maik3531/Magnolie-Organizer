@@ -52,8 +52,8 @@ def manifest():
     receiver = gate.APPLICATION_ID + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
     ET.SubElement(result, "permission", {android + "name": receiver, android + "protectionLevel": "signature"})
     for permission in ("android.permission.INTERNET", "android.permission.READ_CALENDAR",
-                       "android.permission.READ_CONTACTS", "android.permission.POST_NOTIFICATIONS",
-                       "android.permission.RECEIVE_BOOT_COMPLETED", receiver):
+                        "android.permission.READ_CONTACTS", "android.permission.POST_NOTIFICATIONS",
+                        "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.ACCESS_NETWORK_STATE", receiver):
         ET.SubElement(result, "uses-permission", {android + "name": permission})
     ET.SubElement(result, "application", {android + "allowBackup": "false",
         android + "usesCleartextTraffic": "false",
@@ -176,6 +176,31 @@ class SignatureTest(unittest.TestCase):
 
 
 class ManifestTest(unittest.TestCase):
+    def test_release_gate_accepts_the_product_permission_inventory(self):
+        root = manifest()
+        receiver = gate.APPLICATION_ID + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        for use in root.findall("uses-permission"):
+            if use.get(gate.ANDROID + "name") != receiver:
+                root.remove(use)
+        main_manifest = Path(__file__).resolve().parents[1] / "app/src/main/AndroidManifest.xml"
+        root.extend(ET.parse(main_manifest).getroot().findall("uses-permission"))
+        gate.parse_manifest(xml(root), policy())
+
+    def test_legacy_predecessor_does_not_need_network_state_permission(self):
+        root = manifest()
+        network = root.find(f"uses-permission[@{gate.ANDROID}name='android.permission.ACCESS_NETWORK_STATE']")
+        root.remove(network)
+        with self.assertRaisesRegex(ValueError, "Unexpected or ambiguous production permission declaration"):
+            gate.parse_manifest(xml(root), policy())
+        root.set(gate.ANDROID + "versionCode", "2")
+        root.set(gate.ANDROID + "versionName", "1.0.1")
+        self.assertEqual(gate.parse_manifest(xml(root), policy(), expected_version=False)["versionCode"], 2)
+
+    def test_predecessor_with_network_state_permission_is_still_supported(self):
+        root = manifest()
+        root.set(gate.ANDROID + "versionCode", "3")
+        self.assertEqual(gate.parse_manifest(xml(root), policy(), expected_version=False)["versionCode"], 3)
+
     def test_release_manifest_defaults_and_literal_false_are_accepted(self):
         root = manifest()
         self.assertEqual(gate.parse_manifest(xml(root), policy())["versionCode"], 20031)
