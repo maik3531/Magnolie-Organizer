@@ -1,0 +1,106 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -18355,7 +18355,10 @@
+         rest = ende - time.monotonic()
+         if rest <= 0:
+             raise TimeoutError("weather request deadline exceeded")
+-        return holer(url) if holer else _wetter_text_holen(url, min(8, rest))
++        text = holer(url) if holer else _wetter_text_holen(url, min(8, rest))
++        if time.monotonic() >= ende:
++            raise TimeoutError("weather request deadline exceeded")
++        return text
+     letzter_fehler = None
+     for basis in (WETTER_DIENST, "http://wttr.in"):
+         try:
+diff --git a/magnolie-organizer/pruefungen/test_weather_fallback.py b/magnolie-organizer/pruefungen/test_weather_fallback.py
+--- a/magnolie-organizer/pruefungen/test_weather_fallback.py
++++ b/magnolie-organizer/pruefungen/test_weather_fallback.py
+@@ -130,3 +130,87 @@
+     monkeypatch.setattr(urllib.request, "urlopen", lambda *args, **kwargs: Response())
+     with pytest.raises(RuntimeError, match="too much data"):
+         weather_api()["_wetter_text_holen"]("https://wttr.in/")
++
++
++@pytest.mark.parametrize("location,steps,ok", [
++    ("Testort", [(29999, "weather")], True),
++    ("Testort", [(30000, "weather")], False),
++    ("Testort", [(30001, "weather")], False),
++    ("Testort", [(8000, "error"), (21999, "weather")], True),
++    ("Testort", [(8000, "error"), (22000, "weather")], False),
++    ("Testort", [(8000, "error"), (8000, "error"), (6000, "geo"), (7999, "daily")], True),
++    ("Testort", [(8000, "error"), (8000, "error"), (6000, "geo"), (8001, "daily")], False),
++    ("Testort", [(8000, "error"), (8000, "error"), (14000, "geo")], False),
++    ("Testort", [(30000, "error")], False),
++    ("", [(29999, "weather")], True),
++    ("", [(30001, "weather")], False),
++])
++def test_provider_response_must_arrive_within_total_budget(monkeypatch, location, steps, ok):
++    import time
++    elapsed_ms = 0
++    calls = []
++    monkeypatch.setattr(time, "monotonic", lambda: elapsed_ms / 1000)
++
++    def fetch(url):
++        nonlocal elapsed_ms
++        assert len(calls) < len(steps), "unexpected provider call after budget expired"
++        delay, kind = steps[len(calls)]
++        calls.append(url)
++        elapsed_ms += delay
++        if kind == "error":
++            raise OSError("synthetic unavailable provider")
++        if kind == "geo":
++            assert "geocoding-api.open-meteo.com" in url
++            return json.dumps({"results": [{"name": "Testort", "latitude": 1, "longitude": 2}]})
++        if kind == "daily":
++            assert "api.open-meteo.com/v1/forecast" in url
++            return json.dumps({"daily": {"time": ["2026-09-15"], "temperature_2m_min": [10],
++                                         "temperature_2m_max": [20], "weather_code": [0]}})
++        assert "wttr.in/" in url
++        return forecast()
++
++    read = weather_api()["wetter_abrufen"]
++    if ok:
++        result = read(location, fetch, lambda: {})
++        assert result["ok"] and result["tage"][0]["code"] == 113
++        if steps[-1][1] == "daily":
++            assert result["anbieter"] == "Open-Meteo"
++    else:
++        with pytest.raises(RuntimeError, match="weather request deadline exceeded"):
++            read(location, fetch, lambda: {})
++    assert len(calls) == len(steps)
++
++
++@pytest.mark.parametrize("elapsed_ms,ok", [(29999, True), (30000, False), (30001, False)])
++def test_native_reader_late_body_cannot_be_used(monkeypatch, elapsed_ms, ok):
++    import time
++    import urllib.request
++    elapsed = 0.0
++    requests = []
++    monkeypatch.setattr(time, "monotonic", lambda: elapsed)
++
++    class Response:
++        def __enter__(self):
++            return self
++        def __exit__(self, *args):
++            pass
++        def read(self, count):
++            nonlocal elapsed
++            assert count == 1024 * 1024 + 1
++            elapsed = elapsed_ms / 1000
++            return forecast().encode("utf-8")
++
++    def urlopen(request, timeout):
++        requests.append(request.full_url)
++        assert len(requests) == 1
++        assert timeout == 8
++        return Response()
++
++    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
++    read = weather_api()["wetter_abrufen"]
++    if ok:
++        assert read("Testort")["ok"]
++    else:
++        with pytest.raises(RuntimeError, match="weather request deadline exceeded"):
++            read("Testort")
++    assert len(requests) == 1

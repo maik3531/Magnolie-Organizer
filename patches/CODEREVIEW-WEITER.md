@@ -1,4 +1,11 @@
 
+## 15.12.2026 – #194 Linux-Wetterbudget nach Provider-Rückgabe
+
+- Main `f09f904297376d194609c3ed813a86b861ecb0ef` unverändert, v2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch geprüft. Abschluss nicht erreicht; Inventar und bisherige PR-Reststände erhalten.
+- [Nativer Linux-Teilpatch](open-issue-review-2026-12-05/194-weather-native-read-deadline-20261215.patch), [Prüfbericht](open-issue-review-2026-12-05/194-weather-native-read-deadline-20261215.md): 30s bisher nur vor Readeraufruf geprüft; gültige zu spät zurückkehrende Antwort wird als Erfolg ausgegeben. Post-read Deadline-Guard, keine neue Freigabe, unveränderte Providerwahl. 39/46→46/46 tatsächlicher pytest-Hostlauf auf vier extrahierten produktiven Funktionen (main/Release textgleich); 14 neue Fälle 7/14→14/14, 32 alte grün. 4/4 volle Kontextrekonstruktionen auf beiden Pins; git apply --check und exakte Vor-/Rückanwendung auf extrahierter Quellfixture und vollständiger Testdatei. Synthetische Uhr/urllib, keine echte Netz-/Paket-/GTK-/C#-Abnahme, kein echtes Abbrechen laufenden Readers. Eigene Teilreservierung 7751098343 mit Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 native MCP-Wetter-Korrelation/typisierter ACK, aktuelle NativeActorBookSource/Freigaben, 25s vs 30s Budget und Abbruch (Windows-Queue-Rückmeldung gezielt prüfen), danach #258/#272 sowie neu hinzugekommene PRs in Erstellungsreihenfolge nach Koordination. Vier Webteilpatches erhalten. Keine neuen Issues/PRs, kein eigener Produkt-main-Merge oder Release; Abschluss/Pause nicht erreicht.
+
+
 ## 15.12.2026 – #194 Wettercache-Buchbindung
 
 - Main `f09f904297376d194609c3ed813a86b861ecb0ef` (+1 Kontaktpersonen), v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch geprüft. Abschluss nicht erreicht, ältere Inventar-/PR-Reststände erhalten.
