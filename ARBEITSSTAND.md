@@ -1,5 +1,15 @@
 # Aktueller Arbeitsstand
 
+## Eindeutige Kontaktpersonen und Windows-Quellarchiv (#1214, #1213, #1260)
+
+Linux und Windows vergleichen Kontaktpersonen anhand strukturierter Felder.
+Ein Trennzeichen in einem Namen, einer Kontakt-ID oder im Status kann keine
+verschiedenen Einträge mehr zusammenführen; echte Dubletten bleiben gefiltert.
+Die Kontakteditoren prüfen auch den Speicherauftrag und das Wiederladen.
+Im Standalone-Layout bestanden 34 Prüfungen zu Kontaktpersonen und
+28 Prüfungen zum Namensabgleich beider Desktop-Ausgaben. Das Windows-Archiv
+prüft dafür seine eingebettete Linux-Webquelle und die eigene Windows-Quelle.
+
 ## Schulferien: Einmalalarm und Windows-Katalogabgleich (#161)
 
 Der vorhandene Einmalalarm-Quellstand ist mit der aktuellen öffentlichen
