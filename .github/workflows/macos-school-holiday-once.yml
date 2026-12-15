@@ -1,0 +1,53 @@
+name: macOS school holiday one-time reminder proof
+
+on:
+  push:
+    branches: [work/161-holiday-once-macos-proof]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-school-holiday-once-proof
+  cancel-in-progress: false
+
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check that the proof commit contains only this workflow
+        env:
+          BASE_SOURCE: dd5236c8c045deaeeb111a4fc0b5ea01ebca7081
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(git rev-parse HEAD^)" = "$BASE_SOURCE"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/macos-school-holiday-once.yml
+          git grep -n 'final class SchoolHolidayReceiptStoreTests' -- Magnolie-Organizer-macOS-Beta/Tests
+      - name: Compile AppKit sources and run the native holiday and receipt suites
+        working-directory: Magnolie-Organizer-macOS-Beta
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '12.7'
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/161-swift-tests.log"
+          swift test --jobs 2 --filter 'HolidayServiceTests|SchoolHolidayReceiptStoreTests' \
+            --skip testLivePublicHolidayServiceWhenRequested > "$log" 2>&1 || {
+            grep -E 'error:|failed' "$log" | tail -25
+            exit 1
+          }
+          python3 - "$log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          assert not re.search(r"Test Case .* skipped", log), "unexpected skipped holiday test"
+          for name, expected in (("HolidayServiceTests", 60), ("SchoolHolidayReceiptStoreTests", 7)):
+              match = re.search(r"Test Suite '" + name + r"' passed.*\n\s*Executed (\d+) tests?, with 0 failures", log)
+              assert match and int(match.group(1)) == expected, "missing or incomplete " + name
+              print(name, match.group(1), "native tests passed")
+          PY
