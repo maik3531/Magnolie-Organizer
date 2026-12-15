@@ -111,11 +111,14 @@ jobs:
         run: |
           & $env:MAGNOLIE_PYTHON -I -B ../port-adapters/timezones/checkout-inputs.test.py
           if ($LASTEXITCODE -ne 0) { throw 'Byte-bound timezone checkout regression failed.' }
-      - name: Gemeinsame Handbuchkataloge vor der Quellarchivprüfung erzeugen
+      - name: Handbuch- und Windows-Kataloge vor der Quellarchivprüfung erzeugen
         shell: pwsh
         run: |
           & $env:MAGNOLIE_PYTHON ../magnolie-handbuch/werkzeuge/kataloge_bauen.py
           if ($LASTEXITCODE -ne 0) { throw 'Canonical handbook catalog preparation failed.' }
+          . ./build/Release.Common.ps1
+          # The transport build uses the same generator before validating the archive's exact bytes.
+          Update-WebCatalogs $PWD.Path $env:MAGNOLIE_PYTHON
       - name: Standalone-Quellarchiv bauen und aus dem Archiv testen
         timeout-minutes: 90
         shell: pwsh

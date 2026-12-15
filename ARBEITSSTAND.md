@@ -1,5 +1,46 @@
 # Aktueller Arbeitsstand
 
+## Windows: stabiler Ablaufzeitpunkt in der Medienprüfung (#1222)
+
+Die Testanfrage berechnet beide Zeitstempel aus derselben Uhrablesung. Sie ist
+damit schon abgelaufen, hat aber exakt die erlaubte Dauer von 60 Sekunden.
+Der gezielte Windows-x64-Test auf dem vorab geprüften Quellstand war 1/1 grün.
+Der quellgleiche Testpatch ist Bestandteil des gebündelten Windows-Prüfstands.
+
+## Windows: native Test-DLL im Webtest wiederverwenden (#1311)
+
+Quellarchiv und Transport übergeben ihren bereits gebauten Release-CoreTests
+an die Webtests derselben entpackten Kopie. Die nativen Prüfbefehle laufen
+weiterhin; der zusätzliche Debug-Build entfällt. Die PowerShell-Proben
+bestätigen den quellgebundenen Pfad und die Wiederherstellung der Umgebung
+bei Erfolg und Fehler. Der gemeinsame Windows-Lauf steht aus.
+
+## Windows: GUI-Testdaten für Notes-Wiederherstellung wiederverwenden (#1309)
+
+Die CoreTests erzeugen die acht Vektoren jeder tatsächlich benötigten
+GUI-Variante einmal pro Prozess. Jede Testgruppe erhält eine eigene JSON-Kopie.
+Die Hostprobe mit echten Linux- und Windows-Webquellen reduzierte 13
+Generatorstarts auf drei (18,09 auf 3,94 Sekunden für diese Testvorbereitung).
+Getrennte Quellen, unvollständige Vektoren und der bisherige Pfad für explizite
+native Vektoren sind geprüft. Der gemeinsame Windows-Lauf steht aus.
+
+## Windows: geprüftes Quellarchiv im CI-Lauf wiederverwenden (#1308)
+
+Der Standalone-Archivlauf verwendet bereits die Windows-Kataloge aus derselben
+Vorbereitung wie der anschließende Transportbau. Die Archivprüfung akzeptiert
+danach weiterhin nur den exakten Dateibestand und identische Bytes.
+Hostnachweis: Die bisherige Reihenfolge machte die archivierte POT-Datei
+veraltet; nach der gemeinsamen Vorbereitung bleibt das geprüfte Archiv gültig.
+Eine echte Quelländerung wird weiter abgewiesen.
+
+## Handbuch: SMS und WhatsApp-Nachrichten planen (#1307)
+
+Direkt nach „SMS mit KDE Connect“ erklärt eine gemeinsame Seite die SMS-Planung
+in Magnolie und die separate Planung in der WhatsApp-App auf Android oder iPhone.
+Sie nennt 10 Minuten bis 14 Tage, die Abhängigkeit von App-Version und
+Freischaltung und die aktuelle Grenze bei WhatsApp Web und Whatsie. Alle
+20 Sprachen einschließlich der Windows-Handbuchquelle wurden geprüft.
+
 ## Eindeutige Kontaktpersonen und Windows-Quellarchiv (#1214, #1213, #1260)
 
 Linux und Windows vergleichen Kontaktpersonen anhand strukturierter Felder.
