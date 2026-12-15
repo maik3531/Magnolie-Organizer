@@ -1,4 +1,11 @@
 
+## 15.12.2026 – #194 Wetter-Dispatch-Teilpatch
+
+- Main `16cc40a3d30e034c2e85946f317c7d13d703229e` (+13); 17 Releases/drei Tags unverändert: Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta. 149 offene Fachissues/16 PRs, [aktuelle nach Erstellung sortierte offene Liste](open-issue-review-2026-12-05/open-snapshot-20261215.json); frühere fachliche Inventarbewertungen erhalten, Neuzugänge ungeprüft. Abschluss offen.
+- [Prüfbericht](open-issue-review-2026-12-05/oldest-194-dispatch-20261215.md), [Patch](open-issue-review-2026-12-05/194-weather-dispatch-20261215.patch), [Probe](open-issue-review-2026-12-05/194-weather-dispatch-probe-20261215.cjs), [Matrix](open-issue-review-2026-12-05/194-weather-dispatch-results-20261215.json): tatsächlicher Bridge-Sendefehler lässt vorher laufenden Auftrag hängen; mit Korrektur Kennung invalidieren, Fehlerzustand und vorhandenen 15min-Retry verwenden. Je 7/15→15/15 (28/60→60/60) für vier gepinnte Quellen, zusätzlich 60/60 bei Kombination mit bestehendem Korrelationspatch; zwei kontextgebundene reversible Hunks, Einzel-/Kombinationssyntax grün. Synthetische Schnittstelle/Uhr, kein DOM-/nativer Lauf, keine echte Orts-/Providerabfrage. Eigene Teilreservierung 7746201761 nach Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 tatsächliche MCP-Wetteranbindung mit aktueller Buch-/Freigabebindung, typisiertem native ACK und Abbruch/Deadline (auch fehlende Antwort nach erfolgreichem Senden), danach übrige Werkzeuge/#258 UX/Ersteinrichtung/#272 Vertrauensbindung nach Koordination. Neu hinzugekommene PRs in Erstellungsreihenfolge prüfen. Vorhandene Restkonflikte und alte Lieferlücken erhalten. Keine neuen Issues/PRs, kein Produkt-main-Merge, kein Release; neue unabhängige Befunde intern vormerken.
+
+
 ## 15.12.2026 – #194 Wetter-Antwortkorrelation (Teilpatch)
 
 - Main `75ce6b70d26f993d978f3fb1b94567f1353af47d` unverändert; 17 Releases/drei maßgebliche Tags neu bestätigt, Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta. 141 Fachissues/15 PRs; Abschluss offen.

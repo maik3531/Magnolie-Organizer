@@ -1,0 +1,50 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -17912,9 +17912,18 @@
+     wetterStand.kennung += 1;
+     wetterStand.fehler = "";
+     wetterStand.ohneOrt = false;
+-    Bruecke.sende({ cmd: "wetter", ort: ort,
+-      ohneOrtAbrufen: !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen,
+-      kennung: wetterStand.kennung });
++    if (!Bruecke.sende({ cmd: "wetter", ort: ort,
++      ohneOrtAbrufen: !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen,
++      kennung: wetterStand.kennung })) {
++      wetterStand.kennung += 1;
++      wetterStand.laeuft = false;
++      wetterStand.angefragt = "";
++      wetterStand.schluessel = schluessel;
++      wetterStand.zeit = Date.now();
++      wetterStand.daten = null;
++      wetterStand.fehler = _("Retrieval failed.");
++      planeWetterAktualisierung();
++    }
+   }
+ 
+   function zeichneWetter(inhaltR) {
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -17579,9 +17579,18 @@
+     wetterStand.kennung += 1;
+     wetterStand.fehler = "";
+     wetterStand.ohneOrt = false;
+-    Bruecke.sende({ cmd: "wetter", ort: ort,
+-      ohneOrtAbrufen: !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen,
+-      kennung: wetterStand.kennung });
++    if (!Bruecke.sende({ cmd: "wetter", ort: ort,
++      ohneOrtAbrufen: !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen,
++      kennung: wetterStand.kennung })) {
++      wetterStand.kennung += 1;
++      wetterStand.laeuft = false;
++      wetterStand.angefragt = "";
++      wetterStand.schluessel = schluessel;
++      wetterStand.zeit = Date.now();
++      wetterStand.daten = null;
++      wetterStand.fehler = _("Retrieval failed.");
++      planeWetterAktualisierung();
++    }
+   }
+ 
+   function zeichneWetter(inhaltR) {

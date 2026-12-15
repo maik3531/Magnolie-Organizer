@@ -1,0 +1,787 @@
+{
+  "main": "16cc40a3d30e034c2e85946f317c7d13d703229e",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "pin": "16cc40a3d30e034c2e85946f317c7d13d703229e",
+      "sha": "2f5a471864654e7fc3e8f0b556244ae86b589880",
+      "before": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": false
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": false
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": false
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": false
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": false
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": false
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": false,
+          "error": "TypeError: Cannot read properties of null (reading 'fn')"
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": false,
+          "error": "TypeError: Cannot read properties of null (reading 'fn')"
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": true
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": true
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": true
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": true
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": true
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": true
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": true
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": true
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "combined": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": true
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": true
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": true
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": true
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": true
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": true
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": true
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": true
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "syntax": true,
+      "reverse": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "before": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": false
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": false
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": false
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": false
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": false
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": false
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": false,
+          "error": "TypeError: Cannot read properties of null (reading 'fn')"
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": false,
+          "error": "TypeError: Cannot read properties of null (reading 'fn')"
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": true
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": true
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": true
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": true
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": true
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": true
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": true
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": true
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "combined": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": true
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": true
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": true
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": true
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": true
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": true
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": true
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": true
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "syntax": true,
+      "reverse": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "pin": "16cc40a3d30e034c2e85946f317c7d13d703229e",
+      "sha": "fcff87e9389fa8e0ef05df69812fa4df4f5ac9a7",
+      "before": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": false
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": false
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": false
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": false
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": false
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": false
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": false,
+          "error": "TypeError: Cannot read properties of null (reading 'fn')"
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": false,
+          "error": "TypeError: Cannot read properties of null (reading 'fn')"
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": true
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": true
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": true
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": true
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": true
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": true
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": true
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": true
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "combined": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": true
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": true
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": true
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": true
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": true
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": true
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": true
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": true
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "syntax": true,
+      "reverse": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "before": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": false
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": false
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": false
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": false
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": false
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": false
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": false,
+          "error": "TypeError: Cannot read properties of null (reading 'fn')"
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": false,
+          "error": "TypeError: Cannot read properties of null (reading 'fn')"
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": true
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": true
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": true
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": true
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": true
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": true
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": true
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": true
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "combined": [
+        {
+          "name": "disabled makes no send",
+          "pass": true
+        },
+        {
+          "name": "bridge missing makes no send",
+          "pass": true
+        },
+        {
+          "name": "success preserves request contract",
+          "pass": true
+        },
+        {
+          "name": "same active key coalesces",
+          "pass": true
+        },
+        {
+          "name": "fresh cache schedules not sends",
+          "pass": true
+        },
+        {
+          "name": "failed send releases flight",
+          "pass": true
+        },
+        {
+          "name": "failure invalidates sent identifier",
+          "pass": true
+        },
+        {
+          "name": "failure produces current-key status",
+          "pass": true
+        },
+        {
+          "name": "failure drops stale other-location data",
+          "pass": true
+        },
+        {
+          "name": "failure schedules existing 15min retry",
+          "pass": true
+        },
+        {
+          "name": "redraw does not create tight retry loop",
+          "pass": true
+        },
+        {
+          "name": "retry succeeds after bridge recovers",
+          "pass": true
+        },
+        {
+          "name": "changed location bypasses failed key cooldown",
+          "pass": true
+        },
+        {
+          "name": "retry respects disabled weather",
+          "pass": true
+        },
+        {
+          "name": "approximate location permission unchanged",
+          "pass": true
+        }
+      ],
+      "syntax": true,
+      "reverse": true
+    }
+  ],
+  "scope": "V8 actual extracted Web bridge/request/timer functions; synthetic clock, location, translation and postMessage; full file parse only; no native execution"
+}

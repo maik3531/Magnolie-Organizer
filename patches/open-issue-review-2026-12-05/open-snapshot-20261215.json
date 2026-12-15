@@ -1,0 +1,1343 @@
+{
+  "date": "2026-12-15",
+  "main": "16cc40a3d30e034c2e85946f317c7d13d703229e",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "openIssues": 149,
+  "openPrs": 16,
+  "priorInventory": "issues.json",
+  "note": "Aktuelle REST-Liste nach ursprünglicher Erstellung; Fachbewertungen in früherem Inventar bleiben maßgeblich bis erneuter Prüfung. Neue Einträge nicht als geprüft einstufen.",
+  "newItems": [
+    1284,
+    1285,
+    1286,
+    1287,
+    1288,
+    1298,
+    1299,
+    1300,
+    1307,
+    1308
+  ],
+  "items": [
+    {
+      "number": 64,
+      "title": "Google-Tasks- und Microsoft/EAS-Aufgabenadapter anbinden – Folge #39",
+      "created_at": "2026-09-29T08:27:12Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/64",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 75,
+      "title": "Wunsch: Doppelte Erinnerungen anderer Programme optional zugunsten von Magnolie unterdrücken",
+      "created_at": "2026-10-01T19:16:04Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/75",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 113,
+      "title": "Nächster Gesamtkandidat: Restpunkte, private Testlieferung und Paketabnahme",
+      "created_at": "2026-10-08T18:00:23Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/113",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 121,
+      "title": "Nach Gesamtabnahme: macOS- und Android-Organizer auf Funktions- und Darstellungsparität bringen",
+      "created_at": "2026-10-08T19:15:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/121",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 128,
+      "title": "Notes: automatischen Abgleich auf freigegebene aktive Transporte erweitern",
+      "created_at": "2026-10-09T21:39:36Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/128",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 146,
+      "title": "Eigenprofil: automatische Quelle, bestätigte Eigenidentität und optionale medizinische Angaben vervollständigen",
+      "created_at": "2026-10-11T13:10:40Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/146",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 153,
+      "title": "KDE Connect: Ferneingabe, Präsentationsmodus und konfigurierte Befehle abschließen",
+      "created_at": "2026-10-11T21:58:45Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/153",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 156,
+      "title": "Native Online-Konten: Providerfähigkeiten und Google-Rückabgleich tatsächlich prüfen",
+      "created_at": "2026-10-12T07:53:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/156",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 168,
+      "title": "KDE-Kopplung: Zeichenblatt bei erster und erneuter Kopplung automatisch bereitstellen",
+      "created_at": "2026-10-13T07:38:08Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/168",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 192,
+      "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
+      "created_at": "2026-10-20T15:42:10Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 194,
+      "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
+      "created_at": "2026-10-20T15:43:51Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
+      "type": "issue",
+      "status": "Weiterhin offen, enger geprüfter Wetter-Dispatch-Teilpatch; MCP-Vertrag ausstehend"
+    },
+    {
+      "number": 242,
+      "title": "Korrekturkandidat: verbleibende persönliche Live- und Finalpaketnachweise – Rest implementierter Fixes",
+      "created_at": "2026-10-27T05:55:48Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/242",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 243,
+      "title": "OR6: verbleibende Overrides, Metadaten und Originalkontexte – Rest #222",
+      "created_at": "2026-10-27T11:29:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/243",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 258,
+      "title": "Zeitzonenmanagement: IANA/iCalendar-konforme Technik mit einfacher seniorengerechter Oberfläche",
+      "created_at": "2026-10-28T06:08:18Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/258",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 272,
+      "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
+      "created_at": "2026-10-28T22:06:13Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 273,
+      "title": "Thunderbird-Quellen beim Import wahlweise dauerhaft synchronisieren",
+      "created_at": "2026-10-28T22:41:56Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/273",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 275,
+      "title": "Internetkonten: Offlinebetrieb, erforderliche Anmeldung und Providerfehler einheitlich führen",
+      "created_at": "2026-10-29T00:09:52Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/275",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 276,
+      "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
+      "created_at": "2026-10-30T03:17:01Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/276",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 278,
+      "title": "Windows: nativer Sync-Commit bestätigt gespeicherten erfolgreichen Providerabgleich nicht",
+      "created_at": "2026-10-30T18:32:49Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/278",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 290,
+      "title": "EDS: Provider-Schreibbeleg und historischen Cache-Auslöser nachverfolgen – Rest #285",
+      "created_at": "2026-10-31T22:13:55Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/290",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 292,
+      "title": "Microsoft-Internetkonten: tatsächliche Kontakt-/Kalenderdatenpipeline abschließen – Rest #29",
+      "created_at": "2026-11-01T03:51:32Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/292",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 294,
+      "title": "Windows: Readonly-Kalenderfix paketgebunden übernehmen und echten Feiertagsfeed prüfen",
+      "created_at": "2026-11-01T04:15:51Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/294",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 295,
+      "title": "Diagnose: ungeklärte persönliche Datenprüfsummenänderung während isolierter Windows-Probe",
+      "created_at": "2026-11-01T04:15:52Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/295",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 302,
+      "title": "Notes/Organizer: geschützter Restore ohne Papierkorb, historische Zielrechte und physische Gesamtabnahme – Rest #300",
+      "created_at": "2026-11-01T12:02:52Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/302",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 306,
+      "title": "Notes-Zeitübersicht: native GUI- und physische Sync-Abnahme nach #304",
+      "created_at": "2026-11-01T13:27:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/306",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 322,
+      "title": "Notes-Monatsdruck: physische WLAN-Drucker- und Handyabnahme nach #320",
+      "created_at": "2026-11-02T07:14:45Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/322",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 326,
+      "title": "Windows-native Abnahme: GUI-Läufe unter eigenem eingeschränktem Testkonto von persönlicher Laufzeit trennen",
+      "created_at": "2026-11-02T09:09:21Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/326",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 336,
+      "title": "Animationen im Fotobereich belassen und optionalen Unterordner Animationen unterstützen",
+      "created_at": "2026-11-03T04:00:32Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/336",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 337,
+      "title": "Reale Foto- und Videoaufnahmen optional von Memes und Grafiken trennen",
+      "created_at": "2026-11-03T04:09:23Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/337",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 338,
+      "title": "Medien-Abgleichrichtung wie Notes wählen: Handy zu PC als Vorgabe, beidseitig nur mit sicherem Rückweg",
+      "created_at": "2026-11-03T04:53:01Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/338",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 375,
+      "title": "Native Abnahme der Notes-Telefonoberfläche und bestätigten Sync-Anzeige",
+      "created_at": "2026-11-04T13:22:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/375",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 380,
+      "title": "Müllkalender: Feiertagsverschiebung und einzelne Ersatztermine ohne erfundene Abholdaten",
+      "created_at": "2026-11-04T17:28:48Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/380",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 382,
+      "title": "Termin-Einzellöschung: native Providerabnahme und alte Mehrfach-Uhrzeiten nach #379",
+      "created_at": "2026-11-04T17:41:51Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/382",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 392,
+      "title": "PC-Mediensicherungen: inhaltsbasierte Versionierung und geprüfte Leerlauf-Komprimierung",
+      "created_at": "2026-11-05T11:00:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/392",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 395,
+      "title": "Linux 2.0.30: gemeldete UI-Trägheit auf Intel N100 unter Mint/Cinnamon untersuchen",
+      "created_at": "2026-11-05T19:45:49Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/395",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 441,
+      "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
+      "created_at": "2026-11-08T16:05:31Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 449,
+      "title": "Notizenimport: native Linux-/Windows-Abnahme des Anhangserhalts (Rest aus #445)",
+      "created_at": "2026-11-08T19:47:36Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/449",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 454,
+      "title": "Mac/Tablet: persistierte Sync-Epoche und Löschquarantäne bei Wiederherstellung ergänzen",
+      "created_at": "2026-11-08T21:00:03Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/454",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 458,
+      "title": "Zeichenblatt: geringe Rasterabweichung nach Undo/Redo bei identischem Vektormodell untersuchen",
+      "created_at": "2026-11-08T22:37:41Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/458",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 465,
+      "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme",
+      "created_at": "2026-11-09T01:26:34Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/465",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 471,
+      "title": "Tablet: Android beendet Organizer nach Ausfall des Google-Schriftanbieters",
+      "created_at": "2026-11-09T05:01:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/471",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 500,
+      "title": "Fortsetzung #497: zugelassene Windows-Zielgenerationen mit rückrollfestem aktuellem Auswahlowner",
+      "created_at": "2026-11-09T20:54:46Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/500",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 503,
+      "title": "Webcam: produktiver Kamera-/Mikrofonpfad, kombinierte Einrichtung und native OBS-Abnahme",
+      "created_at": "2026-11-10T02:48:27Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/503",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 511,
+      "title": "Fortsetzung #455: opaque Unicode-JSON-Schlüssel verlustfrei bis zum nativen Mac-Buch erhalten",
+      "created_at": "2026-11-10T11:01:25Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/511",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 536,
+      "title": "Windows-Audio: Audiosrv hängt an audiodg AudioClientRpc und wird beendet",
+      "created_at": "2026-11-11T06:22:59Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/536",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 538,
+      "title": "Windows-Audio zuerst isoliert in ressourcenbegrenzter Test-VM prüfen",
+      "created_at": "2026-11-11T07:46:56Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/538",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 566,
+      "title": "Windows: gemeldete Kontakt-Importkonflikte mit Linux-Verhalten vergleichen",
+      "created_at": "2026-11-13T03:07:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/566",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 569,
+      "title": "Lotus-Jahrestage: separaten ICS-Export samt Wiederholung und Zielbereich prüfen",
+      "created_at": "2026-11-13T03:24:23Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/569",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 571,
+      "title": "Windows: berichteten fehlgeschlagenen In-App-Wechsel 2.0.29 auf 2.0.30 eingrenzen",
+      "created_at": "2026-11-13T03:25:40Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/571",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 578,
+      "title": "OR6: bereitgestellte Original- und Exportdatei auf weitere unbemerkte Übernahmefehler prüfen",
+      "created_at": "2026-11-13T04:02:58Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/578",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 595,
+      "title": "Distribution: veröffentlichten Windows-PAD bei Softwareportalen einreichen und Aufnahme prüfen",
+      "created_at": "2026-11-13T14:30:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/595",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 611,
+      "title": "OR6: aktive Bereichs-/Containerbindung getrennt von gewöhnlicher Rubriklöschung verifizieren",
+      "created_at": "2026-11-13T22:32:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/611",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 615,
+      "title": "OR6: Pencil-in und natives Busy-Feld getrennt von Serien-Overrides abbilden",
+      "created_at": "2026-11-13T23:16:53Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/615",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 641,
+      "title": "Notes: belegtes Gegenstellenprofil, Bedienaktion und bedingter Neustart – Rest #640",
+      "created_at": "2026-11-15T07:53:45Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/641",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 647,
+      "title": "Windows: reale Magnolie-Signatur-, Deinstaller- und Nested-Payload-Paketabnahme – Rest #560",
+      "created_at": "2026-11-15T12:15:32Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/647",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 680,
+      "title": "Zeitzonen: aktuelle native Linux-/Windows-/Mac-/Tablet-Abnahme und Benachrichtigungszustellung",
+      "created_at": "2026-11-16T14:01:59Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/680",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 682,
+      "title": "Kalenderanhänge: echte HTTPS-/Clipboard-Handler und native Portmatrix – Rest #651",
+      "created_at": "2026-11-16T14:35:09Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/682",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 683,
+      "title": "CalDAV: echter Testserver, Legacy-Baselines und Konfliktmatrix nach installierter Farbformularabnahme – Rest #652",
+      "created_at": "2026-11-16T14:43:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/683",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 689,
+      "title": "Windows-Kontaktautomatik: korrigiertes Paket und echte Schlüssel-/Konto-/WLAN-/Monitorabnahme – Rest #681",
+      "created_at": "2026-11-16T16:53:33Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/689",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 691,
+      "title": "Notes: target37-/LAN-Manifestmigration und native Upgrade-/Gerätematrix – Rest #672",
+      "created_at": "2026-11-16T18:08:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/691",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 711,
+      "title": "Rest #707: GitLab-Speicherschutz an bestehenden Publisher anbinden und live abnehmen",
+      "created_at": "2026-11-20T01:26:22Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/711",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 721,
+      "title": "Mac/iPhone: AirPlay-Bildschirmspiegelung mit UxPlay integrieren und nativ prüfen",
+      "created_at": "2026-11-20T11:01:28Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/721",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 749,
+      "title": "Medienabgleich: Originalformate über JPEG/PNG und MP4/MOV hinaus, einschließlich iPhone",
+      "created_at": "2026-11-21T08:04:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/749",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 785,
+      "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
+      "created_at": "2026-11-26T06:32:09Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 786,
+      "title": "macOS-Systemkonten: echten Apple-Kalender-, Kontakt- und Erinnerungsabgleich anbinden",
+      "created_at": "2026-11-26T06:32:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/786",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 791,
+      "title": "Android-Tablet: Kontakte und Termine direkt aus Android übernehmen",
+      "created_at": "2026-11-26T09:15:27Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/791",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 810,
+      "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
+      "created_at": "2026-11-27T03:42:39Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 849,
+      "title": "Notes-Kopfzeile: Bluetooth-Funk und Rechnerwechsel mit mehreren Paarungen abnehmen",
+      "created_at": "2026-11-28T06:25:30Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/849",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 853,
+      "title": "Internationale Festtagswasserzeichen: tatsächliche regionale Festtermine und neue Magnolie-SVG-Motive",
+      "created_at": "2026-11-28T07:48:03Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/853",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 860,
+      "title": "Internationale Feiertage und Schulferien: weitere Länder und amtliche Quellen prüfen",
+      "created_at": "2026-11-28T15:20:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/860",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 864,
+      "title": "Polnische Schulferien 2026–2028: OpenHolidays-Quelldaten mit falschen Regionen und fehlenden Zeiträumen",
+      "created_at": "2026-11-28T17:30:39Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/864",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 872,
+      "title": "Desktop-Festtagsmotive brauchen ein ausdrücklich gewähltes Kalenderland",
+      "created_at": "2026-11-29T00:55:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/872",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 873,
+      "title": "Telefondateisystem in Nemo und Explorer anzeigen und Speichervolumen nachweisen",
+      "created_at": "2026-11-29T10:25:30Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/873",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 884,
+      "title": "Windows-Paketabnahme: Startgrößen-Selbsttest scheitert im isolierten Batch-Desktop",
+      "created_at": "2026-11-30T16:27:24Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/884",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 891,
+      "title": "Windows-ZIP-CI: Allgemeiner Selbsttest meldet fehlendes deutsches Windows-Wörterbuch",
+      "created_at": "2026-12-01T07:01:29Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/891",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 892,
+      "title": "Handbuch: kleine Programmabbildungen lesbar darstellen",
+      "created_at": "2026-12-01T14:11:35Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/892",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 899,
+      "title": "Release-Prüfungen plattformübergreifend beschleunigen und nach Fehlern fortsetzen",
+      "created_at": "2026-12-04T05:11:45Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/899",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 901,
+      "title": "Windows-Handbuch: Microsoft-Store-Installationsweg im aktuellen Paket prüfen",
+      "created_at": "2026-12-04T12:45:32Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/901",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 908,
+      "title": "Kalender: derselbe Feiertag mit unterschiedlichem Namen aus zwei Quellen",
+      "created_at": "2026-12-05T06:10:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/908",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 913,
+      "title": "Microsoft Store: Sprachangaben aus dem tatsächlichen Organizer-Paket vollständig prüfen",
+      "created_at": "2026-12-05T13:44:26Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/913",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 914,
+      "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
+      "created_at": "2026-12-05T18:06:27Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 915,
+      "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
+      "created_at": "2026-12-05T18:22:54Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 916,
+      "title": "KDE Connect: korrigierten Dateiempfang und Telefon-Dateisystem in installierten Linux-/Windows-Paketen abnehmen",
+      "created_at": "2026-12-05T18:39:24Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/916",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 917,
+      "title": "Notizenimport: korrigierte Titel-/Textgrenzen im installierten Windows-Paket abnehmen",
+      "created_at": "2026-12-05T18:44:26Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/917",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 919,
+      "title": "Kalender-Metadaten: SaveACK und Wiederöffnung im freizugebenden Windows-, Mac- und Tablet-Paket prüfen",
+      "created_at": "2026-12-05T18:56:20Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/919",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 920,
+      "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in aktuellen Paketkandidaten nativ prüfen",
+      "created_at": "2026-12-05T19:01:43Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/920",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 922,
+      "title": "Tablet-Druck: späte Adapter-Callbacks und aktuellen Paketkandidaten abnehmen",
+      "created_at": "2026-12-05T21:58:41Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 923,
+      "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
+      "created_at": "2026-12-06T00:32:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 924,
+      "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
+      "created_at": "2026-12-06T02:51:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 928,
+      "title": "Ein Termin oder Anlass, eine Benachrichtigung in allen Organizer-Ausgaben",
+      "created_at": "2026-12-06T07:16:30Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/928",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 930,
+      "title": "Linux: SQLite-Schreibkonkurrenz hält automatischen Foto-/Video-Start an",
+      "created_at": "2026-12-06T08:15:59Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/930",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 931,
+      "title": "Notes/Organizer: Mixed-Medienvorabfrage bleibt vereinzelt trotz vereinbarter Rechte ohne Bestätigung",
+      "created_at": "2026-12-06T08:40:02Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/931",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 934,
+      "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
+      "created_at": "2026-12-06T11:15:23Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 936,
+      "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
+      "created_at": "2026-12-06T14:05:01Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 937,
+      "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
+      "created_at": "2026-12-06T14:09:16Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 938,
+      "title": "Magnolienbaum: Internetweg im WLAN für bereits gekoppelte eigene Geräte freigeben",
+      "created_at": "2026-12-06T14:26:57Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/938",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 941,
+      "title": "Notes: SAVED nach langer MediaStore-Veröffentlichung an das Original binden",
+      "created_at": "2026-12-06T18:13:49Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 950,
+      "title": "Paketabnahme: automatischer Linux/Notes-Mixed-Archivabschluss nach abgelaufener Zulassungsaktion",
+      "created_at": "2026-12-07T04:48:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/950",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 951,
+      "title": "Windows: KDE-Eingabepartner bei jedem Paket neu prüfen (Refs #153)",
+      "created_at": "2026-12-07T12:45:43Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/951",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 952,
+      "title": "Windows #392: Leerlaufprüfung an verifizierte Backup-Wartung anbinden",
+      "created_at": "2026-12-07T12:51:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/952",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 953,
+      "title": "Windows: Medienautomatik durch native Quellereignisse wecken (#937)",
+      "created_at": "2026-12-07T13:10:25Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/953",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 954,
+      "title": "Zeichenblatt: Undo nach Blattdrehung entfernt Strich nicht, Redo dupliziert ihn",
+      "created_at": "2026-12-07T16:25:54Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/954",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 958,
+      "title": "DAV: Mehrfach-ETags dürfen keine Einzelversionsbindung bei PUT/DELETE ersetzen (Folge #443)",
+      "created_at": "2026-12-08T07:11:46Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/958",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 963,
+      "title": "Windows: integrierte Regressionstests für Status-Retry (#275)",
+      "created_at": "2026-12-09T03:49:38Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/963",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 964,
+      "title": "Windows-Archivgate: Kontaktgeburtstags-MCP-Test bricht im synthetischen Transport-Wartebudget ab",
+      "created_at": "2026-12-09T07:56:05Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/964",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 965,
+      "title": "Refs #954: Speichertests für Zeichenblatt-Undo/Redo",
+      "created_at": "2026-12-09T20:25:20Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/965",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 966,
+      "title": "Windows #964: sporadischen Kontakt-Testabbruch messen",
+      "created_at": "2026-12-10T03:21:29Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/966",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 973,
+      "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
+      "created_at": "2026-12-11T06:03:12Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 992,
+      "title": "Webcam-Aktivierung darf den laufenden persönlichen Verbindungsabgleich nicht entwerten",
+      "created_at": "2026-12-11T12:53:20Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/992",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 994,
+      "title": "Paketabnahme: Notes-Medienauftrag bei Webcam-Start und -Stop auf Linux und Windows",
+      "created_at": "2026-12-11T13:37:50Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/994",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1006,
+      "title": "Windows: ausgewählten Datei-WebDAV-Serverordner im DAV-Konto prüfen (#973)",
+      "created_at": "2026-12-11T20:25:33Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1006",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1010,
+      "title": "Kalender: zeitgenaue Einzelaktion für alte Terminserien (Refs #382)",
+      "created_at": "2026-12-11T21:33:07Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1010",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1069,
+      "title": "macOS-Datei-WebDAV: echte TLS-Server und installierte Original-Synchronisierung abnehmen (Rest #1064, #973)",
+      "created_at": "2026-12-12T12:33:20Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1069",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1102,
+      "title": "Windows: generische DAV-Update-/Löschbedingungen an einem realen stark quittierenden DAV-Endpunkt prüfen (Refs #1099, #1100, #973)",
+      "created_at": "2026-12-12T14:50:10Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1102",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1119,
+      "title": "Windows-Datei-WebDAV: geprüften Gesamtstand für die Standardintegration abgleichen (Refs #1006, #1116, #1118, #973)",
+      "created_at": "2026-12-12T15:57:46Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1119",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1127,
+      "title": "F-Droid: Notes-Katalogaufnahme und automatische Folgeversion getrennt nachweisen (Refs #955)",
+      "created_at": "2026-12-12T17:44:31Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1127",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1132,
+      "title": "Windows #917: native Paketprüfung des Notizenimports ergänzen",
+      "created_at": "2026-12-12T19:17:43Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1132",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1138,
+      "title": "macOS: Menüleistenstatus und Hintergrunddienste an den nativen App-Lebenszyklus anbinden",
+      "created_at": "2026-12-12T21:19:01Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1138",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1155,
+      "title": "Geprüfte Weihnachts-, Faschings- und Totensonntagmotive übernehmen (#920)",
+      "created_at": "2026-12-12T22:48:12Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1155",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1156,
+      "title": "Sechs bereits geprüfte dänische Schulferien-Kataloge übernehmen (#860)",
+      "created_at": "2026-12-12T22:50:32Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1156",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1160,
+      "title": "Desktop: optionale Einseitenansicht für hochformatige Fenster",
+      "created_at": "2026-12-13T00:05:33Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1160",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1162,
+      "title": "Handbuch: Einseitenansicht am PC und Wischbedienung auf dem Tablet erklären",
+      "created_at": "2026-12-13T00:17:02Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1162",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1165,
+      "title": "Kontaktimport: Update-Rückruf und Sammelentscheidung in nativen Paketen abnehmen",
+      "created_at": "2026-12-13T00:40:08Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1165",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1170,
+      "title": "Handbuch: im Hochformat ein Blatt über die verfügbare Breite anzeigen",
+      "created_at": "2026-12-13T01:09:14Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1170",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1175,
+      "title": "Mac und Android-Tablet: verbleibende externe Systemübergaben abnehmen",
+      "created_at": "2026-12-13T06:27:24Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1175",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1178,
+      "title": "Linux und Windows: Terminerinnerungen wahlweise bis zum Schließen anzeigen",
+      "created_at": "2026-12-13T06:58:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1178",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1179,
+      "title": "Windows: Einstellungen direkt aus dem Tray-Menü öffnen",
+      "created_at": "2026-12-13T07:04:32Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1179",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1180,
+      "title": "Einseitenansicht: Lochpunkte am inneren Blattrand sichtbar lassen",
+      "created_at": "2026-12-13T07:17:16Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1180",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1182,
+      "title": "Contributor-Branding und lokale Freischaltung in Tablet und macOS übernehmen",
+      "created_at": "2026-12-13T07:21:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1182",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1184,
+      "title": "Land & Feiertage: Festtagsmotive, Schnee und Sterne gemeinsam ein- und ausblenden",
+      "created_at": "2026-12-13T07:31:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1184",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1185,
+      "title": "Android-Tablet: gemeinsames Handbuch im Organizer offline öffnen",
+      "created_at": "2026-12-13T08:03:04Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1185",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1186,
+      "title": "macOS und Android-Tablet als reguläre Organizer-Ausgaben führen",
+      "created_at": "2026-12-13T08:25:51Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1186",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1188,
+      "title": "Notes-Abgleich: Löschungen einmal am Zielgerät bestätigen, auch gesammelt",
+      "created_at": "2026-12-13T10:21:51Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1188",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1189,
+      "title": "Refs #994: Paketbeleg – Message-ID-Kollisionen über beide Nachrichtengruppen ablehnen",
+      "created_at": "2026-12-13T11:56:07Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1189",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1191,
+      "title": "Handbuch: Linux-Paketkataloge vollständig prüfen (#923)",
+      "created_at": "2026-12-13T18:39:55Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1191",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1202,
+      "title": "macOS 1.0.1: Handbuchpakete enthalten keine Sprachkataloge",
+      "created_at": "2026-12-13T22:01:56Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1202",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1212,
+      "title": "Test Tablet calendar metadata SaveACK and cold reopen (Refs #919)",
+      "created_at": "2026-12-13T23:58:57Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1212",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1213,
+      "title": "Kontakt-Dublettenabgleich: Trennzeichen in Namensfeldern können verschiedene Karten zusammenführen",
+      "created_at": "2026-12-14T00:57:34Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1213",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1214,
+      "title": "Notfall-/Kontaktpersonen: mehrdeutiger Trennzeichenschlüssel verwirft unterschiedliche Einträge",
+      "created_at": "2026-12-14T02:54:54Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1214",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1215,
+      "title": "Tablet: lokale Kontaktlöschung erreicht den Papierkorb nicht",
+      "created_at": "2026-12-14T05:10:38Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1215",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1216,
+      "title": "Tablet: bestätigter Dublettenabgleich bleibt ohne Zusammenführung",
+      "created_at": "2026-12-14T05:39:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1216",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1217,
+      "title": "Tablet: direkte Kontaktfoto-Auswahl speichert die gewählte Variante nicht",
+      "created_at": "2026-12-14T05:57:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1217",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1218,
+      "title": "Tablet: lokale Bilddatei lässt sich im Kontaktfoto-Dialog nicht auswählen",
+      "created_at": "2026-12-14T06:12:16Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1218",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1219,
+      "title": "Tablet: Kontakteditor deaktiviert die Fotoauswahl im Entwurf",
+      "created_at": "2026-12-14T06:35:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1219",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1221,
+      "title": "Tablet #1217: native Kontaktfoto-Auswahl und Wiederöffnung prüfen",
+      "created_at": "2026-12-14T07:06:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1221",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1222,
+      "title": "Windows CoreTests: abgelaufene manuelle Medienanfrage kann zufällig die Schema-Grenze überschreiten",
+      "created_at": "2026-12-14T07:32:35Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1222",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1226,
+      "title": "Handbuch: Paketprüfung muss eine auf 19 Sprachen verkürzte Katalogliste ablehnen",
+      "created_at": "2026-12-14T09:18:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1226",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1227,
+      "title": "Windows-Quellarchiv: vollständige Handbuchkataloge auch im Standalone-Pfad prüfen",
+      "created_at": "2026-12-14T09:25:15Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1227",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1229,
+      "title": "Handbuch: fehlende oder inhaltslose PO-Kataloge vor jeder Ausgabe abweisen",
+      "created_at": "2026-12-14T10:12:23Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1229",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1230,
+      "title": "Windows-Handbucharchiv: Kataloginhalt und registrierte Sprache vor der Aufnahme prüfen",
+      "created_at": "2026-12-14T10:15:48Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1230",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1238,
+      "title": "Linux/Windows: Hinweise zum Notes-Löschabgleich an die bestätigte Gerätefunktion anpassen",
+      "created_at": "2026-12-14T10:57:01Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1238",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1260,
+      "title": "Windows-Quellarchiv: Dublettennamentest muss die eingebettete Linux-Webquelle prüfen",
+      "created_at": "2026-12-14T12:59:39Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1260",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1272,
+      "title": "Tablet-Kalender-Metadatenabnahme: Wiederöffnungsbeleg verschlüsselt in der App halten",
+      "created_at": "2026-12-14T14:13:51Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1272",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1273,
+      "title": "Tablet-Kontaktpapierkorb: Runner auf gebundene Prüfergebnisse beschränken",
+      "created_at": "2026-12-14T14:28:30Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1273",
+      "type": "issue",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1284,
+      "title": "Tablet: geöffneten Notes-Verbindungsdialog nach WLAN-Adresswechsel weiterführen",
+      "created_at": "2026-12-15T09:59:08Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1284",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1285,
+      "title": "Wiederhergestellter Kontakt behält ausstehende Löschung im Adressbuchabgleich",
+      "created_at": "2026-12-15T10:12:04Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1285",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1286,
+      "title": "Adressbuchabgleich: vorhandenen Kontakt gegen alte widersprüchliche Löschmarke schützen",
+      "created_at": "2026-12-15T10:27:18Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1286",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1287,
+      "title": "Adressbuchabgleich: getrennte Kontaktlöschungen bei gleicher UID dauerhaft behalten",
+      "created_at": "2026-12-15T10:34:18Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1287",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1288,
+      "title": "Adressbuchabgleich: native Commit-Prüfung muss getrennte Löschbindungen derselben UID bestätigen",
+      "created_at": "2026-12-15T10:42:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1288",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1298,
+      "title": "Adressbuchabgleich: eigenständige Kontaktkarten mit gleicher externer UID getrennt übernehmen",
+      "created_at": "2026-12-15T11:19:39Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1298",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1299,
+      "title": "Kontaktpapierkorb: mehrdeutigen alten UID-Löschauftrag beim Wiederherstellen zurückstellen",
+      "created_at": "2026-12-15T11:28:41Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1299",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1300,
+      "title": "Tablet: fehlende Archivkopie bei Notes-Löschvorschlägen erkennen",
+      "created_at": "2026-12-15T11:42:20Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1300",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1306,
+      "title": "Kontaktpersonen eindeutig normalisieren und Standalone-Prüfung ergänzen",
+      "created_at": "2026-12-15T17:01:24Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1306",
+      "type": "PR",
+      "status": "Frühere Bewertung abgleichen, keine automatische Erledigung"
+    },
+    {
+      "number": 1307,
+      "title": "Handbuch: WhatsApp-Nachrichten direkt in WhatsApp planen",
+      "created_at": "2026-12-15T18:32:10Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1307",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    },
+    {
+      "number": 1308,
+      "title": "Windows-CI: geprüftes Quellarchiv im selben Lauf wiederverwenden",
+      "created_at": "2026-12-15T18:55:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1308",
+      "type": "issue",
+      "status": "Neu gegenüber früherem Inventar, fachlich ungeprüft"
+    }
+  ]
+}
