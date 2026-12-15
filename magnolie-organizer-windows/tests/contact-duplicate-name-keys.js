@@ -28,7 +28,13 @@ function product(source, filename) {
     wallParts:(_z,d)=>({year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate(),hour:d.getUTCHours(),minute:d.getUTCMinutes(),second:d.getUTCSeconds()})};
   return vm.runInNewContext(code,{window:{addEventListener(){}},document:{addEventListener(){}},navigator:{},localStorage:{},MagnolieTime:time},{filename,timeout:10000});
 }
-const files = process.argv[2] ? [path.resolve(process.argv[2])] : require("./web-test-roots").map(web=>path.join(web,"anwendung.js"));
+const explicitSource = process.argv[2];
+const files = explicitSource ? [path.resolve(explicitSource)] :
+  require("./web-test-roots").map(web => path.join(web, "anwendung.js"));
+if (!explicitSource && !process.env.MAGNOLIE_WEB && files.length === 1) {
+  // The standalone source archive has no sibling Linux checkout.
+  files.push(path.resolve(__dirname, "../shared/magnolie-organizer/web/anwendung.js"));
+}
 let passed=0, total=0;
 for (const file of files) {
   const p = product(fs.readFileSync(file,"utf8"),file);
