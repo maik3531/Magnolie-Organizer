@@ -3218,8 +3218,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
             }
             activeTransport = transport to pipe
         }
-        val authenticationDeadline = if (transport == TelefonTransportArt.BLUETOOTH)
-            TelefonPaarungsRoehre(pipe, 15_000) else null
+        val authenticationDeadline = TelefonPaarungsRoehre(pipe, 15_000)
         _state.value = _state.value.copy(connection = TelefonVerbindungsstatus.AUTHENTICATING, error = "")
         developerDiagnostics.ereignis("authenticating", if (transport == TelefonTransportArt.WIFI) "wifi" else "bluetooth")
         var fileCleanupChannel: TelefonSecureChannel? = null
@@ -3240,9 +3239,9 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 val ready = channel.receive()
                 pruefeSitzungsTransport(pipe, generation)
                 TelefonNachrichten.validateReady(ready)
-                developerDiagnostics.ereignis("secure_ready", if (transport == TelefonTransportArt.WIFI) "wifi" else "bluetooth")
                 check(peer.state != "paired_unverified" || pendingFinishCurrent(peer))
-                authenticationDeadline?.disarm()
+                authenticationDeadline.completeInTime()
+                developerDiagnostics.ereignis("secure_ready", if (transport == TelefonTransportArt.WIFI) "wifi" else "bluetooth")
                 authenticated()
                 peerEffect(peer, generation) { current ->
                     peer = current
@@ -3380,7 +3379,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
             throw error
         } finally {
             if (previousLifetime == null) receiveLifetime.remove() else receiveLifetime.set(previousLifetime)
-            authenticationDeadline?.close()
+            authenticationDeadline.disarm()
             developerDiagnostics.ereignis("closed", if (transport == TelefonTransportArt.WIFI) "wifi" else "bluetooth")
             staticPrivate.fill(0); runCatching { pipe.close() }
             fileCleanupChannel?.let { nativeGalleryFileTransportEnded(it) }

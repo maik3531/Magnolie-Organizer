@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Notes: gespeicherten WLAN-Sitzungsaufbau zeitlich begrenzen (#121)
+
+Notes wartet bei WLAN wie bei Bluetooth höchstens 15 Sekunden auf das
+geprüfte FS1-Ready. Die Frist endet mit der erfolgreichen Bestätigung;
+ein stiller Testendpunkt wird geschlossen. Sieben Hostprüfungen decken
+auch verspätetes Ready, unveränderte Paarungsdaten und einen regulären
+Wiederanlauf mit erhaltenen Einstellungen ab.
+
 ## Notes: WLAN-Auflösungen innerhalb eines Suchlaufs serialisieren (#121)
 
 Erkennt Android mehrere WLAN-Dienste gleichzeitig, geht die bereits

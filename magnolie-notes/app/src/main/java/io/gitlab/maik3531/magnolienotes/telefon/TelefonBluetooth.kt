@@ -104,21 +104,33 @@ internal class TelefonTcpRoehre private constructor(destination: InetSocketAddre
 internal class TelefonPaarungsRoehre(private val pipe: TelefonRoehre,
     timeoutMs: Long = 120_000, onExpired: () -> Unit = {}) : TelefonRoehre {
     override val expiresAtNanos = minOf(pipe.expiresAtNanos, System.nanoTime() + java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(timeoutMs))
-    private val closed = java.util.concurrent.atomic.AtomicBoolean(false)
+    private enum class State { ARMED, DISARMED, CLOSED }
+    private val state = java.util.concurrent.atomic.AtomicReference(State.ARMED)
     private val deadline = timer.schedule({
-        if (closed.compareAndSet(false, true)) {
+        if (state.compareAndSet(State.ARMED, State.CLOSED)) {
             runCatching { pipe.close() }
             onExpired()
         }
     }, maxOf(0, expiresAtNanos - System.nanoTime()), java.util.concurrent.TimeUnit.NANOSECONDS)
     override val input: InputStream get() = pipe.input
     override val output: OutputStream get() = pipe.output
-    override fun aktuell(): Boolean = !closed.get() && pipe.aktuell()
-    override fun pruefen() { if (closed.get()) throw java.io.IOException("Die Verbindung ist beendet."); pipe.pruefen() }
+    override fun aktuell(): Boolean = state.get() != State.CLOSED && pipe.aktuell()
+    override fun pruefen() { if (state.get() == State.CLOSED) throw java.io.IOException("Die Verbindung ist beendet."); pipe.pruefen() }
     override fun setReadTimeout(timeoutMs: Int) = pipe.setReadTimeout(timeoutMs)
-    fun disarm() { deadline.cancel(false) }
+    fun disarm() {
+        state.compareAndSet(State.ARMED, State.DISARMED)
+        deadline.cancel(false)
+    }
+
+    fun completeInTime() {
+        if (System.nanoTime() - expiresAtNanos >= 0 || !state.compareAndSet(State.ARMED, State.DISARMED))
+            throw java.io.IOException("Die Frist für den Sitzungsaufbau ist abgelaufen.")
+        deadline.cancel(false)
+        pipe.pruefen()
+    }
+
     override fun close() {
-        if (closed.compareAndSet(false, true)) {
+        if (state.getAndSet(State.CLOSED) != State.CLOSED) {
             deadline.cancel(false)
             pipe.close()
         }
