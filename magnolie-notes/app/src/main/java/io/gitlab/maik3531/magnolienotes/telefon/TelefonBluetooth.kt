@@ -33,9 +33,9 @@ internal class TelefonTcpRoehre private constructor(destination: InetSocketAddre
 
     companion object {
         internal fun wlan(context: Context, host: String, connectTimeoutMs: Int = 10_000,
-            localAddress: java.net.InetAddress? = null): TelefonTcpRoehre {
+            localAddress: java.net.InetAddress? = null, discoveredNetwork: android.net.Network? = null): TelefonTcpRoehre {
             LanFreigabe.pruefen()
-            val route = TelefonWlanRoute.find(context, host, localAddress)
+            val route = TelefonWlanRoute.find(context, host, localAddress, discoveredNetwork)
             return TelefonTcpRoehre(InetSocketAddress(route.address, TelefonParameter.PORT), connectTimeoutMs, localAddress, route)
         }
     }

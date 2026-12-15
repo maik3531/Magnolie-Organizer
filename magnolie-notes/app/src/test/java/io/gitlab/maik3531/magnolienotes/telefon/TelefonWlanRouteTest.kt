@@ -10,6 +10,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkInfo
 import android.net.RouteInfo
+import android.net.nsd.NsdServiceInfo
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.*
 import org.junit.Test
@@ -98,6 +99,44 @@ class TelefonWlanRouteTest {
             assertFalse(socket.isConnected)
         }
         assertTrue(state.networkCallbacks.isEmpty())
+    }
+
+    @Suppress("DEPRECATION")
+    @Test fun aResolvedDesktopKeepsItsOwnWifiEvenWhenAnotherWifiHasTheSameRoute() {
+        state.setActiveNetworkInfo(info(ConnectivityManager.TYPE_WIFI))
+        val preferred = checkNotNull(connectivity.activeNetwork)
+        assertNotEquals(wifi, preferred)
+        state.setNetworkCapabilities(preferred, capabilities(NetworkCapabilities.TRANSPORT_WIFI))
+        state.setLinkProperties(preferred, link(direct))
+        addWifi(link(direct))
+        val peer = "11111111-1111-4111-8111-111111111111"
+        fun service(on: Network?) = NsdServiceInfo().apply {
+            host = address(address)
+            port = TelefonParameter.PORT
+            network = on
+            setAttribute("v", "1")
+            setAttribute("role", "desktop")
+            setAttribute("id", peer)
+        }
+        val announcement = service(wifi)
+        val desktop = requireNotNull(TelefonEntdeckung.resolvedDesktop(announcement, service(wifi), peer))
+        assertEquals(wifi, desktop.network)
+        assertEquals(wifi, TelefonEntdeckung.resolvedDesktop(announcement, service(null), peer)?.network)
+        assertNull(TelefonEntdeckung.resolvedDesktop(announcement, service(preferred), peer))
+        assertNull(TelefonEntdeckung.resolvedDesktop(announcement, service(wifi), "other"))
+
+        assertEquals(preferred, TelefonWlanRoute.find(context, desktop.host, null).network)
+        val discovered = TelefonWlanRoute.find(context, desktop.host, null, desktop.network)
+        assertEquals(wifi, discovered.network)
+        Socket().use { socket ->
+            discovered.bind(socket).use {
+                assertTrue(shadowOf(wifi).isSocketBound(socket))
+                assertFalse(shadowOf(preferred).isSocketBound(socket))
+            }
+        }
+        state.setLinkProperties(wifi, link(defaultGateway))
+        assertThrows(IOException::class.java) { TelefonWlanRoute.find(context, desktop.host, null, desktop.network) }
+        assertEquals(preferred, TelefonWlanRoute.find(context, desktop.host, null).network)
     }
 
     private fun addWifi(link: LinkProperties) {

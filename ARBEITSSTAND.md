@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Notes: beim Wiederverbinden das gefundene WLAN verwenden (#121, #938)
+
+Notes behält den zur Adresse gefundenen Android-Netzwerkbezug bis zum
+Socket. Verlustmeldungen verwerfen alte Treffer und verspätete
+Auflösungen. Sechs Release-JVM-Fälle und der Einladungsvertrag bestanden.
+Geräteabnahme und Adresswiederfinden auf Tablet API 26 bis 32 sind offen.
+
 ## Notes: geänderte Wiederholung einer Löschentscheidung ablehnen (#1188)
 
 Notes vergleicht wiederholte Löschentscheidungen mit dem gespeicherten

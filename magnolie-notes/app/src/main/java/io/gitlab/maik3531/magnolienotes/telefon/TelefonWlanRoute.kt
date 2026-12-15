@@ -54,11 +54,13 @@ internal class TelefonWlanRoute private constructor(
     companion object {
         const val UNAVAILABLE = "Kein lokaler WLAN-Weg zum Organizer verfügbar."
 
-        internal fun find(context: Context, host: String, localAddress: InetAddress?): TelefonWlanRoute {
+        internal fun find(context: Context, host: String, localAddress: InetAddress?,
+                          discoveredNetwork: Network? = null): TelefonWlanRoute {
             if (host.isBlank()) throw IOException(UNAVAILABLE)
             val manager = context.getSystemService(ConnectivityManager::class.java) ?: throw IOException(UNAVAILABLE)
             val preferred = manager.boundNetworkForProcess ?: manager.activeNetwork
-            val networks = (listOfNotNull(preferred) + manager.allNetworks).distinct()
+            val networks = if (discoveredNetwork != null) listOf(discoveredNetwork)
+                else (listOfNotNull(preferred) + manager.allNetworks).distinct()
             for (network in networks) {
                 if (manager.getNetworkCapabilities(network)?.isWifi() != true) continue
                 val addresses = runCatching { network.getAllByName(host) }.getOrNull() ?: continue

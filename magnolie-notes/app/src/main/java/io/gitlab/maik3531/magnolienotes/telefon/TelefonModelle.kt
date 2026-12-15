@@ -125,7 +125,8 @@ data class GefundenerDesktop(
     val token: String,
     val port: Int = TelefonParameter.PORT,
     val localAddress: java.net.InetAddress? = null,
-    val confirmationAtPhone: Boolean = false
+    val confirmationAtPhone: Boolean = false,
+    val network: android.net.Network? = null,
 )
 
 enum class TelefonVerbindungsstatus {

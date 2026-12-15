@@ -2890,7 +2890,8 @@ class TelefonWerk private constructor(private val context: Context, private val 
             selectComputer(desktop.deviceId)
             if (desktop.token.isBlank()) return
         }
-        beginPairing(desktop) { TelefonTcpRoehre.wlan(context, desktop.host, localAddress = desktop.localAddress) }
+        beginPairing(desktop) { TelefonTcpRoehre.wlan(context, desktop.host, localAddress = desktop.localAddress,
+            discoveredNetwork = desktop.network) }
     }
 
     internal fun beginPairing(desktop: GefundenerDesktop, bluetoothAddress: String = "", open: () -> TelefonRoehre): Boolean {
@@ -3150,18 +3151,21 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 if (peer.state == "paired_unverified" && !peer.bluetooth_inbound && retryFinish(peer, host)) peer = safePeer() ?: return@thread
                 if (peer.bluetooth_inbound && (peer.state == "paired_unverified" || !wifiAvailable || !LanFreigabe.erlaubt() || System.nanoTime() < bluetoothFirstSessionUntil)) return@thread
                 var direct: TelefonRoehre? = null
+                var discovered: GefundenerDesktop? = null
                 if (wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank())
                     direct = runCatching { TelefonTcpRoehre.wlan(context, host, 1_200) }.getOrNull()
                 if (direct == null && wifiAvailable && LanFreigabe.erlaubt()) {
                     // Discovery refreshes the selected pairing's address only. The
                     // existing secure handshake still verifies its stored key.
-                    host = TelefonEntdeckung.suchen(context, peerId = peer.device_id).firstOrNull()?.host.orEmpty()
+                    discovered = TelefonEntdeckung.suchen(context, peerId = peer.device_id).firstOrNull()
+                    host = discovered?.host.orEmpty()
                 }
                 if (generation != pairingGeneration) { direct?.close(); return@thread }
                 val selected = if (direct != null) TelefonTransportArt.WIFI to direct else
                     TelefonTransportwahl.oeffnen(wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank(), peer.bluetooth_address,
                         !peer.bluetooth_inbound && storage.bluetoothEnabled() && bluetooth.erlaubt(),
-                        wifi = { TelefonTcpRoehre.wlan(context, host) }, bluetooth = bluetooth::verbinden)
+                        wifi = { TelefonTcpRoehre.wlan(context, host, discoveredNetwork = discovered?.network) },
+                        bluetooth = bluetooth::verbinden)
                 session(peer, selected.first, selected.second,
                     wifiHost = if (selected.first == TelefonTransportArt.WIFI) host else "",
                     authenticated = { authenticated = true })
