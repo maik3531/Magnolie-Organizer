@@ -1,0 +1,370 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -6846,8 +6846,9 @@
+   let syncAntwortTimer = null;
+   let terminIndexVeraltet = true;
+   let jahrestagIndexVeraltet = true;
+-  const wetterStand = { laeuft: false, angefragt: "", schluessel: "",
+-    kennung: 0, zeit: 0, daten: null, fehler: "", ohneOrt: false, timer: null };
++  const wetterStand = { laeuft: false, angefragt: "", schluessel: "",
++    kennung: 0, zeit: 0, daten: null, fehler: "", ohneOrt: false, timer: null,
++    antwortTimer: null, anfrageBuch: null, anfrageFreigabe: false };
+ 
+   /* Bei einem großen Bestand lohnt es sich, etwas länger zu warten:
+      Ein Tastendruck soll nicht jedes Mal Megabyte bewegen. */
+@@ -17883,48 +17884,93 @@
+       (temperaturEinheit() === "fahrenheit" ? "F" : "C");
+   }
+ 
+-  function planeWetterAktualisierung() {
+-    clearTimeout(wetterStand.timer);
+-    wetterStand.timer = null;
+-    if (!DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden ||
+-      !wetterStand.zeit || wetterStand.ohneOrt) return;
+-    const abstand = wetterStand.daten ? wetterIntervallMillis() : 15 * 60 * 1000;
+-    const warten = Math.max(1000, abstand - (Date.now() - wetterStand.zeit));
+-    wetterStand.timer = setTimeout(() => {
+-      wetterStand.timer = null;
+-      fordereWetterAn();
+-    }, warten);
+-  }
+-
+-  function fordereWetterAn() {
+-    if (!DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden) return;
+-    const ort = wetterOrtAusAbsender();
+-    const schluessel = wetterSchluessel();
+-    if (wetterStand.laeuft && wetterStand.angefragt === schluessel) return;
+-    if (wetterStand.schluessel === schluessel &&
+-      Date.now() - wetterStand.zeit < (wetterStand.daten
+-        ? wetterIntervallMillis() : 15 * 60 * 1000)) {
+-      planeWetterAktualisierung();
+-      return;
+-    }
+-    wetterStand.laeuft = true;
+-    wetterStand.angefragt = schluessel;
+-    wetterStand.kennung += 1;
+-    wetterStand.fehler = "";
+-    wetterStand.ohneOrt = false;
+-    if (!Bruecke.sende({ cmd: "wetter", ort: ort,
+-      ohneOrtAbrufen: !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen,
+-      kennung: wetterStand.kennung })) {
+-      wetterStand.kennung += 1;
+-      wetterStand.laeuft = false;
+-      wetterStand.angefragt = "";
+-      wetterStand.schluessel = schluessel;
+-      wetterStand.zeit = Date.now();
+-      wetterStand.daten = null;
+-      wetterStand.fehler = _("Retrieval failed.");
+-      planeWetterAktualisierung();
+-    }
+-  }
++  function wetterAnfrageAktuell() {
++    return wetterStand.laeuft && !gesperrt && Bruecke.vorhanden &&
++      !!DATEN.einstellungen.allgemein.wetter && wetterStand.anfrageBuch === DATEN &&
++      wetterStand.angefragt === wetterSchluessel() &&
++      wetterStand.anfrageFreigabe === !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen;
++  }
++
++  function beendeWetterAnfrage() {
++    clearTimeout(wetterStand.antwortTimer);
++    wetterStand.antwortTimer = null;
++    wetterStand.laeuft = false;
++    wetterStand.angefragt = "";
++    wetterStand.anfrageBuch = null;
++    wetterStand.anfrageFreigabe = false;
++  }
++
++  function verwerfeWetterAnfrage() {
++    if (wetterStand.laeuft) wetterStand.kennung += 1;
++    beendeWetterAnfrage();
++  }
++
++  function wetterAnfrageFehlgeschlagen(kennung) {
++    if (!wetterStand.laeuft || wetterStand.kennung !== kennung) return false;
++    if (!wetterAnfrageAktuell()) {
++      verwerfeWetterAnfrage();
++      return false;
++    }
++    const schluessel = wetterStand.angefragt;
++    verwerfeWetterAnfrage();
++    wetterStand.schluessel = schluessel;
++    wetterStand.zeit = Date.now();
++    wetterStand.daten = null;
++    wetterStand.fehler = _("Retrieval failed.");
++    planeWetterAktualisierung();
++    return true;
++  }
++
++  function planeWetterAktualisierung() {
++    clearTimeout(wetterStand.timer);
++    wetterStand.timer = null;
++    if (wetterStand.laeuft) {
++      if (wetterAnfrageAktuell()) return;
++      verwerfeWetterAnfrage();
++    }
++    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden ||
++      !wetterStand.zeit || wetterStand.ohneOrt) return;
++    const abstand = wetterStand.daten ? wetterIntervallMillis() : 15 * 60 * 1000;
++    const warten = Math.max(1000, abstand - (Date.now() - wetterStand.zeit));
++    wetterStand.timer = setTimeout(() => {
++      wetterStand.timer = null;
++      fordereWetterAn();
++    }, warten);
++  }
++
++  function fordereWetterAn() {
++    if (wetterStand.laeuft) {
++      if (wetterAnfrageAktuell()) return;
++      verwerfeWetterAnfrage();
++    }
++    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden) return;
++    const ort = wetterOrtAusAbsender();
++    const schluessel = wetterSchluessel();
++    if (wetterStand.schluessel === schluessel &&
++      Date.now() - wetterStand.zeit < (wetterStand.daten
++        ? wetterIntervallMillis() : 15 * 60 * 1000)) {
++      planeWetterAktualisierung();
++      return;
++    }
++    clearTimeout(wetterStand.timer);
++    wetterStand.timer = null;
++    wetterStand.laeuft = true;
++    wetterStand.angefragt = schluessel;
++    wetterStand.kennung += 1;
++    wetterStand.anfrageBuch = DATEN;
++    wetterStand.anfrageFreigabe = !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen;
++    wetterStand.fehler = "";
++    wetterStand.ohneOrt = false;
++    const kennung = wetterStand.kennung;
++    // The native provider budget is 30 s; leave time for bridge dispatch.
++    wetterStand.antwortTimer = setTimeout(() => {
++      if (wetterAnfrageFehlgeschlagen(kennung) && zustand.sektion === "kalender") zeichneAlles();
++    }, 45000);
++    if (!Bruecke.sende({ cmd: "wetter", ort: ort,
++      ohneOrtAbrufen: wetterStand.anfrageFreigabe, kennung: kennung })) {
++      wetterAnfrageFehlgeschlagen(kennung);
++    }
++  }
+ 
+   function zeichneWetter(inhaltR) {
+     if (!DATEN.einstellungen.allgemein.wetter) return;
+@@ -33043,11 +33089,9 @@
+       wetterDarstellung.disabled = !a.wetter;
+       wetterIntervall.disabled = !a.wetter;
+       wetterOhneOrt.disabled = !a.wetter;
+-      if (erlaubnisVorher !== a.wetterOhneOrtAbrufen) {
+-        wetterStand.kennung += 1;
+-        wetterStand.laeuft = false;
+-        wetterStand.angefragt = "";
+-      }
++      if (!a.wetter || erlaubnisVorher !== a.wetterOhneOrtAbrufen) {
++        verwerfeWetterAnfrage();
++      }
+       planeSpeichern();
+       planeWetterAktualisierung();
+       zeichneAlles();
+@@ -39190,10 +39234,14 @@
+     },
+     wetterErgebnis(nutzlast) {
+       nutzlast = nutzlast || {};
+-      if (!wetterStand.laeuft || !Number.isSafeInteger(nutzlast.kennung) ||
+-        nutzlast.kennung <= 0 || nutzlast.kennung !== wetterStand.kennung) return;
+-      wetterStand.laeuft = false;
+-      wetterStand.schluessel = wetterStand.angefragt;
++      if (!wetterStand.laeuft || !Number.isSafeInteger(nutzlast.kennung) ||
++        nutzlast.kennung <= 0 || nutzlast.kennung !== wetterStand.kennung) return;
++      if (!wetterAnfrageAktuell()) {
++        verwerfeWetterAnfrage();
++        return;
++      }
++      wetterStand.schluessel = wetterStand.angefragt;
++      beendeWetterAnfrage();
+       wetterStand.zeit = Date.now();
+       wetterStand.ohneOrt = !!nutzlast.ohneOrt;
+       if (nutzlast.fehler) {
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -6646,8 +6646,9 @@
+   let ausstehendeAdressbuchBaseline = null;
+   let terminIndexVeraltet = true;
+   let jahrestagIndexVeraltet = true;
+-  const wetterStand = { laeuft: false, angefragt: "", schluessel: "",
+-    kennung: 0, zeit: 0, daten: null, fehler: "", ohneOrt: false, timer: null };
++  const wetterStand = { laeuft: false, angefragt: "", schluessel: "",
++    kennung: 0, zeit: 0, daten: null, fehler: "", ohneOrt: false, timer: null,
++    antwortTimer: null, anfrageBuch: null, anfrageFreigabe: false };
+ 
+   /* Bei einem großen Bestand lohnt es sich, etwas länger zu warten:
+      Ein Tastendruck soll nicht jedes Mal Megabyte bewegen. */
+@@ -17550,48 +17551,93 @@
+       (temperaturEinheit() === "fahrenheit" ? "F" : "C");
+   }
+ 
+-  function planeWetterAktualisierung() {
+-    clearTimeout(wetterStand.timer);
+-    wetterStand.timer = null;
+-    if (!DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden ||
+-      !wetterStand.zeit || wetterStand.ohneOrt) return;
+-    const abstand = wetterStand.daten ? wetterIntervallMillis() : 15 * 60 * 1000;
+-    const warten = Math.max(1000, abstand - (Date.now() - wetterStand.zeit));
+-    wetterStand.timer = setTimeout(() => {
+-      wetterStand.timer = null;
+-      fordereWetterAn();
+-    }, warten);
+-  }
+-
+-  function fordereWetterAn() {
+-    if (!DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden) return;
+-    const ort = wetterOrtAusAbsender();
+-    const schluessel = wetterSchluessel();
+-    if (wetterStand.laeuft && wetterStand.angefragt === schluessel) return;
+-    if (wetterStand.schluessel === schluessel &&
+-      Date.now() - wetterStand.zeit < (wetterStand.daten
+-        ? wetterIntervallMillis() : 15 * 60 * 1000)) {
+-      planeWetterAktualisierung();
+-      return;
+-    }
+-    wetterStand.laeuft = true;
+-    wetterStand.angefragt = schluessel;
+-    wetterStand.kennung += 1;
+-    wetterStand.fehler = "";
+-    wetterStand.ohneOrt = false;
+-    if (!Bruecke.sende({ cmd: "wetter", ort: ort,
+-      ohneOrtAbrufen: !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen,
+-      kennung: wetterStand.kennung })) {
+-      wetterStand.kennung += 1;
+-      wetterStand.laeuft = false;
+-      wetterStand.angefragt = "";
+-      wetterStand.schluessel = schluessel;
+-      wetterStand.zeit = Date.now();
+-      wetterStand.daten = null;
+-      wetterStand.fehler = _("Retrieval failed.");
+-      planeWetterAktualisierung();
+-    }
+-  }
++  function wetterAnfrageAktuell() {
++    return wetterStand.laeuft && !gesperrt && Bruecke.vorhanden &&
++      !!DATEN.einstellungen.allgemein.wetter && wetterStand.anfrageBuch === DATEN &&
++      wetterStand.angefragt === wetterSchluessel() &&
++      wetterStand.anfrageFreigabe === !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen;
++  }
++
++  function beendeWetterAnfrage() {
++    clearTimeout(wetterStand.antwortTimer);
++    wetterStand.antwortTimer = null;
++    wetterStand.laeuft = false;
++    wetterStand.angefragt = "";
++    wetterStand.anfrageBuch = null;
++    wetterStand.anfrageFreigabe = false;
++  }
++
++  function verwerfeWetterAnfrage() {
++    if (wetterStand.laeuft) wetterStand.kennung += 1;
++    beendeWetterAnfrage();
++  }
++
++  function wetterAnfrageFehlgeschlagen(kennung) {
++    if (!wetterStand.laeuft || wetterStand.kennung !== kennung) return false;
++    if (!wetterAnfrageAktuell()) {
++      verwerfeWetterAnfrage();
++      return false;
++    }
++    const schluessel = wetterStand.angefragt;
++    verwerfeWetterAnfrage();
++    wetterStand.schluessel = schluessel;
++    wetterStand.zeit = Date.now();
++    wetterStand.daten = null;
++    wetterStand.fehler = _("Retrieval failed.");
++    planeWetterAktualisierung();
++    return true;
++  }
++
++  function planeWetterAktualisierung() {
++    clearTimeout(wetterStand.timer);
++    wetterStand.timer = null;
++    if (wetterStand.laeuft) {
++      if (wetterAnfrageAktuell()) return;
++      verwerfeWetterAnfrage();
++    }
++    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden ||
++      !wetterStand.zeit || wetterStand.ohneOrt) return;
++    const abstand = wetterStand.daten ? wetterIntervallMillis() : 15 * 60 * 1000;
++    const warten = Math.max(1000, abstand - (Date.now() - wetterStand.zeit));
++    wetterStand.timer = setTimeout(() => {
++      wetterStand.timer = null;
++      fordereWetterAn();
++    }, warten);
++  }
++
++  function fordereWetterAn() {
++    if (wetterStand.laeuft) {
++      if (wetterAnfrageAktuell()) return;
++      verwerfeWetterAnfrage();
++    }
++    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden) return;
++    const ort = wetterOrtAusAbsender();
++    const schluessel = wetterSchluessel();
++    if (wetterStand.schluessel === schluessel &&
++      Date.now() - wetterStand.zeit < (wetterStand.daten
++        ? wetterIntervallMillis() : 15 * 60 * 1000)) {
++      planeWetterAktualisierung();
++      return;
++    }
++    clearTimeout(wetterStand.timer);
++    wetterStand.timer = null;
++    wetterStand.laeuft = true;
++    wetterStand.angefragt = schluessel;
++    wetterStand.kennung += 1;
++    wetterStand.anfrageBuch = DATEN;
++    wetterStand.anfrageFreigabe = !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen;
++    wetterStand.fehler = "";
++    wetterStand.ohneOrt = false;
++    const kennung = wetterStand.kennung;
++    // The native provider budget is 30 s; leave time for bridge dispatch.
++    wetterStand.antwortTimer = setTimeout(() => {
++      if (wetterAnfrageFehlgeschlagen(kennung) && zustand.sektion === "kalender") zeichneAlles();
++    }, 45000);
++    if (!Bruecke.sende({ cmd: "wetter", ort: ort,
++      ohneOrtAbrufen: wetterStand.anfrageFreigabe, kennung: kennung })) {
++      wetterAnfrageFehlgeschlagen(kennung);
++    }
++  }
+ 
+   function zeichneWetter(inhaltR) {
+     if (!DATEN.einstellungen.allgemein.wetter) return;
+@@ -32232,11 +32278,9 @@
+       wetterDarstellung.disabled = !a.wetter;
+       wetterIntervall.disabled = !a.wetter;
+       wetterOhneOrt.disabled = !a.wetter;
+-      if (erlaubnisVorher !== a.wetterOhneOrtAbrufen) {
+-        wetterStand.kennung += 1;
+-        wetterStand.laeuft = false;
+-        wetterStand.angefragt = "";
+-      }
++      if (!a.wetter || erlaubnisVorher !== a.wetterOhneOrtAbrufen) {
++        verwerfeWetterAnfrage();
++      }
+       planeSpeichern();
+       planeWetterAktualisierung();
+       zeichneAlles();
+@@ -37901,10 +37945,14 @@
+     },
+     wetterErgebnis(nutzlast) {
+       nutzlast = nutzlast || {};
+-      if (!wetterStand.laeuft || !Number.isSafeInteger(nutzlast.kennung) ||
+-        nutzlast.kennung <= 0 || nutzlast.kennung !== wetterStand.kennung) return;
+-      wetterStand.laeuft = false;
+-      wetterStand.schluessel = wetterStand.angefragt;
++      if (!wetterStand.laeuft || !Number.isSafeInteger(nutzlast.kennung) ||
++        nutzlast.kennung <= 0 || nutzlast.kennung !== wetterStand.kennung) return;
++      if (!wetterAnfrageAktuell()) {
++        verwerfeWetterAnfrage();
++        return;
++      }
++      wetterStand.schluessel = wetterStand.angefragt;
++      beendeWetterAnfrage();
+       wetterStand.zeit = Date.now();
+       wetterStand.ohneOrt = !!nutzlast.ohneOrt;
+       if (nutzlast.fehler) {

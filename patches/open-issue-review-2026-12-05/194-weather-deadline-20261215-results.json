@@ -1,0 +1,654 @@
+[
+  {
+    "ref": "16cc40a3d30e034c2e85946f317c7d13d703229e",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "sourceBlob": "2f5a471864654e7fc3e8f0b556244ae86b589880",
+    "baseline": [
+      {
+        "name": "missing answer releases request at 45s",
+        "pass": false
+      },
+      {
+        "name": "timeout schedules one retry at existing 15min interval",
+        "pass": false
+      },
+      {
+        "name": "late answer after timeout cannot overwrite failure",
+        "pass": false
+      },
+      {
+        "name": "successful reply cancels watchdog and preserves forecast",
+        "pass": true
+      },
+      {
+        "name": "ordinary refresh interval unchanged",
+        "pass": true
+      },
+      {
+        "name": "same current request is deduplicated",
+        "pass": true
+      },
+      {
+        "name": "old location deadline cannot terminate replacement",
+        "pass": true
+      },
+      {
+        "name": "late result after address change before next request rejected",
+        "pass": false
+      },
+      {
+        "name": "same-address new book gets independent request",
+        "pass": false
+      },
+      {
+        "name": "new book rejects previous pending result",
+        "pass": false
+      },
+      {
+        "name": "same-address permission change invalidates response",
+        "pass": false
+      },
+      {
+        "name": "disabled weather does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "locked state does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "bridge loss does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "dispatch false still releases immediately",
+        "pass": true
+      },
+      {
+        "name": "no-location result stays silent without retry",
+        "pass": true
+      },
+      {
+        "name": "valid negative result keeps existing error backoff",
+        "pass": true
+      },
+      {
+        "name": "replanning while pending cannot shorten response deadline",
+        "pass": false
+      },
+      {
+        "name": "duplicate result after success ignored",
+        "pass": true
+      }
+    ],
+    "corrected": [
+      {
+        "name": "missing answer releases request at 45s",
+        "pass": true
+      },
+      {
+        "name": "timeout schedules one retry at existing 15min interval",
+        "pass": true
+      },
+      {
+        "name": "late answer after timeout cannot overwrite failure",
+        "pass": true
+      },
+      {
+        "name": "successful reply cancels watchdog and preserves forecast",
+        "pass": true
+      },
+      {
+        "name": "ordinary refresh interval unchanged",
+        "pass": true
+      },
+      {
+        "name": "same current request is deduplicated",
+        "pass": true
+      },
+      {
+        "name": "old location deadline cannot terminate replacement",
+        "pass": true
+      },
+      {
+        "name": "late result after address change before next request rejected",
+        "pass": true
+      },
+      {
+        "name": "same-address new book gets independent request",
+        "pass": true
+      },
+      {
+        "name": "new book rejects previous pending result",
+        "pass": true
+      },
+      {
+        "name": "same-address permission change invalidates response",
+        "pass": true
+      },
+      {
+        "name": "disabled weather does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "locked state does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "bridge loss does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "dispatch false still releases immediately",
+        "pass": true
+      },
+      {
+        "name": "no-location result stays silent without retry",
+        "pass": true
+      },
+      {
+        "name": "valid negative result keeps existing error backoff",
+        "pass": true
+      },
+      {
+        "name": "replanning while pending cannot shorten response deadline",
+        "pass": true
+      },
+      {
+        "name": "duplicate result after success ignored",
+        "pass": true
+      }
+    ],
+    "reversible": true,
+    "syntax": true
+  },
+  {
+    "ref": "16cc40a3d30e034c2e85946f317c7d13d703229e",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "sourceBlob": "fcff87e9389fa8e0ef05df69812fa4df4f5ac9a7",
+    "baseline": [
+      {
+        "name": "missing answer releases request at 45s",
+        "pass": false
+      },
+      {
+        "name": "timeout schedules one retry at existing 15min interval",
+        "pass": false
+      },
+      {
+        "name": "late answer after timeout cannot overwrite failure",
+        "pass": false
+      },
+      {
+        "name": "successful reply cancels watchdog and preserves forecast",
+        "pass": true
+      },
+      {
+        "name": "ordinary refresh interval unchanged",
+        "pass": true
+      },
+      {
+        "name": "same current request is deduplicated",
+        "pass": true
+      },
+      {
+        "name": "old location deadline cannot terminate replacement",
+        "pass": true
+      },
+      {
+        "name": "late result after address change before next request rejected",
+        "pass": false
+      },
+      {
+        "name": "same-address new book gets independent request",
+        "pass": false
+      },
+      {
+        "name": "new book rejects previous pending result",
+        "pass": false
+      },
+      {
+        "name": "same-address permission change invalidates response",
+        "pass": false
+      },
+      {
+        "name": "disabled weather does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "locked state does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "bridge loss does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "dispatch false still releases immediately",
+        "pass": true
+      },
+      {
+        "name": "no-location result stays silent without retry",
+        "pass": true
+      },
+      {
+        "name": "valid negative result keeps existing error backoff",
+        "pass": true
+      },
+      {
+        "name": "replanning while pending cannot shorten response deadline",
+        "pass": false
+      },
+      {
+        "name": "duplicate result after success ignored",
+        "pass": true
+      }
+    ],
+    "corrected": [
+      {
+        "name": "missing answer releases request at 45s",
+        "pass": true
+      },
+      {
+        "name": "timeout schedules one retry at existing 15min interval",
+        "pass": true
+      },
+      {
+        "name": "late answer after timeout cannot overwrite failure",
+        "pass": true
+      },
+      {
+        "name": "successful reply cancels watchdog and preserves forecast",
+        "pass": true
+      },
+      {
+        "name": "ordinary refresh interval unchanged",
+        "pass": true
+      },
+      {
+        "name": "same current request is deduplicated",
+        "pass": true
+      },
+      {
+        "name": "old location deadline cannot terminate replacement",
+        "pass": true
+      },
+      {
+        "name": "late result after address change before next request rejected",
+        "pass": true
+      },
+      {
+        "name": "same-address new book gets independent request",
+        "pass": true
+      },
+      {
+        "name": "new book rejects previous pending result",
+        "pass": true
+      },
+      {
+        "name": "same-address permission change invalidates response",
+        "pass": true
+      },
+      {
+        "name": "disabled weather does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "locked state does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "bridge loss does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "dispatch false still releases immediately",
+        "pass": true
+      },
+      {
+        "name": "no-location result stays silent without retry",
+        "pass": true
+      },
+      {
+        "name": "valid negative result keeps existing error backoff",
+        "pass": true
+      },
+      {
+        "name": "replanning while pending cannot shorten response deadline",
+        "pass": true
+      },
+      {
+        "name": "duplicate result after success ignored",
+        "pass": true
+      }
+    ],
+    "reversible": true,
+    "syntax": true
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "sourceBlob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "baseline": [
+      {
+        "name": "missing answer releases request at 45s",
+        "pass": false
+      },
+      {
+        "name": "timeout schedules one retry at existing 15min interval",
+        "pass": false
+      },
+      {
+        "name": "late answer after timeout cannot overwrite failure",
+        "pass": false
+      },
+      {
+        "name": "successful reply cancels watchdog and preserves forecast",
+        "pass": true
+      },
+      {
+        "name": "ordinary refresh interval unchanged",
+        "pass": true
+      },
+      {
+        "name": "same current request is deduplicated",
+        "pass": true
+      },
+      {
+        "name": "old location deadline cannot terminate replacement",
+        "pass": true
+      },
+      {
+        "name": "late result after address change before next request rejected",
+        "pass": false
+      },
+      {
+        "name": "same-address new book gets independent request",
+        "pass": false
+      },
+      {
+        "name": "new book rejects previous pending result",
+        "pass": false
+      },
+      {
+        "name": "same-address permission change invalidates response",
+        "pass": false
+      },
+      {
+        "name": "disabled weather does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "locked state does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "bridge loss does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "dispatch false still releases immediately",
+        "pass": true
+      },
+      {
+        "name": "no-location result stays silent without retry",
+        "pass": true
+      },
+      {
+        "name": "valid negative result keeps existing error backoff",
+        "pass": true
+      },
+      {
+        "name": "replanning while pending cannot shorten response deadline",
+        "pass": false
+      },
+      {
+        "name": "duplicate result after success ignored",
+        "pass": true
+      }
+    ],
+    "corrected": [
+      {
+        "name": "missing answer releases request at 45s",
+        "pass": true
+      },
+      {
+        "name": "timeout schedules one retry at existing 15min interval",
+        "pass": true
+      },
+      {
+        "name": "late answer after timeout cannot overwrite failure",
+        "pass": true
+      },
+      {
+        "name": "successful reply cancels watchdog and preserves forecast",
+        "pass": true
+      },
+      {
+        "name": "ordinary refresh interval unchanged",
+        "pass": true
+      },
+      {
+        "name": "same current request is deduplicated",
+        "pass": true
+      },
+      {
+        "name": "old location deadline cannot terminate replacement",
+        "pass": true
+      },
+      {
+        "name": "late result after address change before next request rejected",
+        "pass": true
+      },
+      {
+        "name": "same-address new book gets independent request",
+        "pass": true
+      },
+      {
+        "name": "new book rejects previous pending result",
+        "pass": true
+      },
+      {
+        "name": "same-address permission change invalidates response",
+        "pass": true
+      },
+      {
+        "name": "disabled weather does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "locked state does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "bridge loss does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "dispatch false still releases immediately",
+        "pass": true
+      },
+      {
+        "name": "no-location result stays silent without retry",
+        "pass": true
+      },
+      {
+        "name": "valid negative result keeps existing error backoff",
+        "pass": true
+      },
+      {
+        "name": "replanning while pending cannot shorten response deadline",
+        "pass": true
+      },
+      {
+        "name": "duplicate result after success ignored",
+        "pass": true
+      }
+    ],
+    "reversible": true,
+    "syntax": true
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "sourceBlob": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "baseline": [
+      {
+        "name": "missing answer releases request at 45s",
+        "pass": false
+      },
+      {
+        "name": "timeout schedules one retry at existing 15min interval",
+        "pass": false
+      },
+      {
+        "name": "late answer after timeout cannot overwrite failure",
+        "pass": false
+      },
+      {
+        "name": "successful reply cancels watchdog and preserves forecast",
+        "pass": true
+      },
+      {
+        "name": "ordinary refresh interval unchanged",
+        "pass": true
+      },
+      {
+        "name": "same current request is deduplicated",
+        "pass": true
+      },
+      {
+        "name": "old location deadline cannot terminate replacement",
+        "pass": true
+      },
+      {
+        "name": "late result after address change before next request rejected",
+        "pass": false
+      },
+      {
+        "name": "same-address new book gets independent request",
+        "pass": false
+      },
+      {
+        "name": "new book rejects previous pending result",
+        "pass": false
+      },
+      {
+        "name": "same-address permission change invalidates response",
+        "pass": false
+      },
+      {
+        "name": "disabled weather does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "locked state does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "bridge loss does not retry timed-out request",
+        "pass": false
+      },
+      {
+        "name": "dispatch false still releases immediately",
+        "pass": true
+      },
+      {
+        "name": "no-location result stays silent without retry",
+        "pass": true
+      },
+      {
+        "name": "valid negative result keeps existing error backoff",
+        "pass": true
+      },
+      {
+        "name": "replanning while pending cannot shorten response deadline",
+        "pass": false
+      },
+      {
+        "name": "duplicate result after success ignored",
+        "pass": true
+      }
+    ],
+    "corrected": [
+      {
+        "name": "missing answer releases request at 45s",
+        "pass": true
+      },
+      {
+        "name": "timeout schedules one retry at existing 15min interval",
+        "pass": true
+      },
+      {
+        "name": "late answer after timeout cannot overwrite failure",
+        "pass": true
+      },
+      {
+        "name": "successful reply cancels watchdog and preserves forecast",
+        "pass": true
+      },
+      {
+        "name": "ordinary refresh interval unchanged",
+        "pass": true
+      },
+      {
+        "name": "same current request is deduplicated",
+        "pass": true
+      },
+      {
+        "name": "old location deadline cannot terminate replacement",
+        "pass": true
+      },
+      {
+        "name": "late result after address change before next request rejected",
+        "pass": true
+      },
+      {
+        "name": "same-address new book gets independent request",
+        "pass": true
+      },
+      {
+        "name": "new book rejects previous pending result",
+        "pass": true
+      },
+      {
+        "name": "same-address permission change invalidates response",
+        "pass": true
+      },
+      {
+        "name": "disabled weather does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "locked state does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "bridge loss does not retry timed-out request",
+        "pass": true
+      },
+      {
+        "name": "dispatch false still releases immediately",
+        "pass": true
+      },
+      {
+        "name": "no-location result stays silent without retry",
+        "pass": true
+      },
+      {
+        "name": "valid negative result keeps existing error backoff",
+        "pass": true
+      },
+      {
+        "name": "replanning while pending cannot shorten response deadline",
+        "pass": true
+      },
+      {
+        "name": "duplicate result after success ignored",
+        "pass": true
+      }
+    ],
+    "reversible": true,
+    "syntax": true
+  }
+]

@@ -1,4 +1,11 @@
 
+## 15.12.2026 – #194 Wetter-Deadline / ausstehende Antwort
+
+- Main `16cc40a3d30e034c2e85946f317c7d13d703229e` unverändert; 17 Releases und Tagliste frisch geprüft: Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e (05.12.2026), Notes 1.0.22 über v2.0.31 @ 3d3a9682 / notes-v1.0.22 @ 0a3a981a, macOS/Tablet 1.0.1 im Release (bisher Beta). Kein neuer Kanal-/Paketnachweis. Abschluss nicht erreicht; bestehende Inventar-/PR-Reststände erhalten.
+- [Inkrementeller Zusatzpatch](open-issue-review-2026-12-05/194-weather-deadline-20261215.patch) auf kombinierter Korrelations-/Dispatch-Basis, [Probe](open-issue-review-2026-12-05/194-weather-deadline-20261215-probe.cjs), [Matrix](open-issue-review-2026-12-05/194-weather-deadline-20261215-results.json), [Bericht](open-issue-review-2026-12-05/194-weather-deadline-20261215.md): erfolgreich gesendeter Auftrag ohne Antwort bleibt vorher dauerhaft laufend, 45s Antwortdeadline mit altem 15min-Fehlerretry, laufende Antwort an Buchobjekt, Schlüssel und Freigabe gebunden. 32/76→76/76 tatsächliche Host-Szenarien auf vier Quellen, vollständiger V8-Parser, exakte Rückrekonstruktion. Native Abbruch-/Ownerbindung, fertiger MCP-Vertrag und gerenderte/Native-Paketabnahme offen. Eigene Teilreservierung 7747896759 mit Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 native MCP-Wetter-Korrelation/typisierter ACK mit vorhandener NativeActorBookSource-Bindung und aktuellen Freigaben; generischer MCP-Timeout 25s vs nativer 30s Wetterbudget beachten, danach #258/#272 sowie neu hinzugekommene PRs in Erstellungsreihenfolge nach Koordination. Neue Befunde intern vormerken; keine neuen Issues/PRs, kein eigener Produkt-main-Merge oder Release. Abschluss/Pause nicht erreicht.
+
+
 ## 15.12.2026 – #194 Wetter-Dispatch-Teilpatch
 
 - Main `16cc40a3d30e034c2e85946f317c7d13d703229e` (+13); 17 Releases/drei Tags unverändert: Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 Beta. 149 offene Fachissues/16 PRs, [aktuelle nach Erstellung sortierte offene Liste](open-issue-review-2026-12-05/open-snapshot-20261215.json); frühere fachliche Inventarbewertungen erhalten, Neuzugänge ungeprüft. Abschluss offen.
