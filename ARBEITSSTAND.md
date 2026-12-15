@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Handbuch: SMS und WhatsApp-Nachrichten planen (#1307)
+
+Direkt nach „SMS mit KDE Connect“ erklärt eine gemeinsame Seite die SMS-Planung
+in Magnolie und die separate Planung in der WhatsApp-App auf Android oder iPhone.
+Sie nennt 10 Minuten bis 14 Tage, die Abhängigkeit von App-Version und
+Freischaltung und die aktuelle Grenze bei WhatsApp Web und Whatsie. Alle
+20 Sprachen einschließlich der Windows-Handbuchquelle wurden geprüft.
+
 ## Schulferien: Einmalalarm und Windows-Katalogabgleich (#161)
 
 Der vorhandene Einmalalarm-Quellstand ist mit der aktuellen öffentlichen
