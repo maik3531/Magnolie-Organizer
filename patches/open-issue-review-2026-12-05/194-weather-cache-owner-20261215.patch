@@ -1,0 +1,202 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -6851,5 +6851,6 @@
+   const wetterStand = { laeuft: false, angefragt: "", schluessel: "",
+     kennung: 0, zeit: 0, daten: null, fehler: "", ohneOrt: false, timer: null,
+-    antwortTimer: null, anfrageBuch: null, anfrageFreigabe: false };
++    antwortTimer: null, anfrageBuch: null, anfrageFreigabe: false,
++    cacheBuch: new WeakSet(), cacheFreigabe: false };
+ 
+   /* Bei einem großen Bestand lohnt es sich, etwas länger zu warten:
+@@ -17887,5 +17888,29 @@
+   }
+ 
+-  function wetterAnfrageAktuell() {
++  function wetterCacheAktuell() {
++    return !gesperrt && !!DATEN.einstellungen.allgemein.wetter &&
++      wetterStand.cacheBuch.has(DATEN) &&
++      wetterStand.cacheFreigabe === !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen &&
++      wetterStand.schluessel === wetterSchluessel();
++  }
++
++  function wetterCacheBinden() {
++    wetterStand.cacheBuch = new WeakSet([DATEN]);
++    wetterStand.cacheFreigabe = !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen;
++  }
++
++  function verwerfeWetterCache() {
++    clearTimeout(wetterStand.timer);
++    wetterStand.timer = null;
++    wetterStand.schluessel = "";
++    wetterStand.zeit = 0;
++    wetterStand.daten = null;
++    wetterStand.fehler = "";
++    wetterStand.ohneOrt = false;
++    wetterStand.cacheBuch = new WeakSet();
++    wetterStand.cacheFreigabe = false;
++  }
++
++  function wetterAnfrageAktuell() {
+     return wetterStand.laeuft && !gesperrt && Bruecke.vorhanden &&
+       !!DATEN.einstellungen.allgemein.wetter && wetterStand.anfrageBuch === DATEN &&
+@@ -17916,6 +17941,7 @@
+     const schluessel = wetterStand.angefragt;
+     verwerfeWetterAnfrage();
+-    wetterStand.schluessel = schluessel;
+-    wetterStand.zeit = Date.now();
++    wetterStand.schluessel = schluessel;
++    wetterCacheBinden();
++    wetterStand.zeit = Date.now();
+     wetterStand.daten = null;
+     wetterStand.fehler = _("Retrieval failed.");
+@@ -17931,6 +17957,9 @@
+       verwerfeWetterAnfrage();
+     }
+-    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden ||
+-      !wetterStand.zeit || wetterStand.ohneOrt) return;
++    if (!wetterCacheAktuell()) {
++      verwerfeWetterCache();
++      return;
++    }
++    if (!Bruecke.vorhanden || !wetterStand.zeit || wetterStand.ohneOrt) return;
+     const abstand = wetterStand.daten ? wetterIntervallMillis() : 15 * 60 * 1000;
+     const warten = Math.max(1000, abstand - (Date.now() - wetterStand.zeit));
+@@ -17946,6 +17975,7 @@
+       verwerfeWetterAnfrage();
+     }
+-    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden) return;
+-    const ort = wetterOrtAusAbsender();
++    if (!wetterCacheAktuell()) verwerfeWetterCache();
++    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden) return;
++    const ort = wetterOrtAusAbsender();
+     const schluessel = wetterSchluessel();
+     if (wetterStand.schluessel === schluessel &&
+@@ -17980,6 +18010,5 @@
+     const kasten = el("section", "wetter-kasten");
+     kasten.setAttribute("aria-label", _("Weather for the next three days"));
+-    const aktuellerSchluessel = wetterSchluessel();
+-    const passt = !Bruecke.vorhanden || wetterStand.schluessel === aktuellerSchluessel;
++    const passt = wetterCacheAktuell();
+     const daten = passt ? wetterStand.daten : null;
+     if (passt && wetterStand.fehler) {
+@@ -18036,7 +18065,5 @@
+ 
+   function wetterImWochentag(iso) {
+-    if (!DATEN.einstellungen.allgemein.wetter || !wetterStand.daten) return null;
+-    const schluessel = wetterSchluessel();
+-    if (Bruecke.vorhanden && wetterStand.schluessel !== schluessel) return null;
++    if (!wetterCacheAktuell() || !wetterStand.daten) return null;
+     const tag = (wetterStand.daten.tage || []).find((eintrag) => eintrag.datum === iso);
+     if (!tag) return null;
+@@ -39243,6 +39270,7 @@
+         return;
+       }
+-      wetterStand.schluessel = wetterStand.angefragt;
+-      beendeWetterAnfrage();
++      wetterStand.schluessel = wetterStand.angefragt;
++      wetterCacheBinden();
++      beendeWetterAnfrage();
+       wetterStand.zeit = Date.now();
+       wetterStand.ohneOrt = !!nutzlast.ohneOrt;
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -6651,5 +6651,6 @@
+   const wetterStand = { laeuft: false, angefragt: "", schluessel: "",
+     kennung: 0, zeit: 0, daten: null, fehler: "", ohneOrt: false, timer: null,
+-    antwortTimer: null, anfrageBuch: null, anfrageFreigabe: false };
++    antwortTimer: null, anfrageBuch: null, anfrageFreigabe: false,
++    cacheBuch: new WeakSet(), cacheFreigabe: false };
+ 
+   /* Bei einem großen Bestand lohnt es sich, etwas länger zu warten:
+@@ -17554,5 +17555,29 @@
+   }
+ 
+-  function wetterAnfrageAktuell() {
++  function wetterCacheAktuell() {
++    return !gesperrt && !!DATEN.einstellungen.allgemein.wetter &&
++      wetterStand.cacheBuch.has(DATEN) &&
++      wetterStand.cacheFreigabe === !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen &&
++      wetterStand.schluessel === wetterSchluessel();
++  }
++
++  function wetterCacheBinden() {
++    wetterStand.cacheBuch = new WeakSet([DATEN]);
++    wetterStand.cacheFreigabe = !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen;
++  }
++
++  function verwerfeWetterCache() {
++    clearTimeout(wetterStand.timer);
++    wetterStand.timer = null;
++    wetterStand.schluessel = "";
++    wetterStand.zeit = 0;
++    wetterStand.daten = null;
++    wetterStand.fehler = "";
++    wetterStand.ohneOrt = false;
++    wetterStand.cacheBuch = new WeakSet();
++    wetterStand.cacheFreigabe = false;
++  }
++
++  function wetterAnfrageAktuell() {
+     return wetterStand.laeuft && !gesperrt && Bruecke.vorhanden &&
+       !!DATEN.einstellungen.allgemein.wetter && wetterStand.anfrageBuch === DATEN &&
+@@ -17583,6 +17608,7 @@
+     const schluessel = wetterStand.angefragt;
+     verwerfeWetterAnfrage();
+-    wetterStand.schluessel = schluessel;
+-    wetterStand.zeit = Date.now();
++    wetterStand.schluessel = schluessel;
++    wetterCacheBinden();
++    wetterStand.zeit = Date.now();
+     wetterStand.daten = null;
+     wetterStand.fehler = _("Retrieval failed.");
+@@ -17598,6 +17624,9 @@
+       verwerfeWetterAnfrage();
+     }
+-    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden ||
+-      !wetterStand.zeit || wetterStand.ohneOrt) return;
++    if (!wetterCacheAktuell()) {
++      verwerfeWetterCache();
++      return;
++    }
++    if (!Bruecke.vorhanden || !wetterStand.zeit || wetterStand.ohneOrt) return;
+     const abstand = wetterStand.daten ? wetterIntervallMillis() : 15 * 60 * 1000;
+     const warten = Math.max(1000, abstand - (Date.now() - wetterStand.zeit));
+@@ -17613,6 +17642,7 @@
+       verwerfeWetterAnfrage();
+     }
+-    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden) return;
+-    const ort = wetterOrtAusAbsender();
++    if (!wetterCacheAktuell()) verwerfeWetterCache();
++    if (gesperrt || !DATEN.einstellungen.allgemein.wetter || !Bruecke.vorhanden) return;
++    const ort = wetterOrtAusAbsender();
+     const schluessel = wetterSchluessel();
+     if (wetterStand.schluessel === schluessel &&
+@@ -17647,6 +17677,5 @@
+     const kasten = el("section", "wetter-kasten");
+     kasten.setAttribute("aria-label", _("Weather for the next three days"));
+-    const aktuellerSchluessel = wetterSchluessel();
+-    const passt = !Bruecke.vorhanden || wetterStand.schluessel === aktuellerSchluessel;
++    const passt = wetterCacheAktuell();
+     const daten = passt ? wetterStand.daten : null;
+     if (passt && wetterStand.fehler) {
+@@ -17703,7 +17732,5 @@
+ 
+   function wetterImWochentag(iso) {
+-    if (!DATEN.einstellungen.allgemein.wetter || !wetterStand.daten) return null;
+-    const schluessel = wetterSchluessel();
+-    if (Bruecke.vorhanden && wetterStand.schluessel !== schluessel) return null;
++    if (!wetterCacheAktuell() || !wetterStand.daten) return null;
+     const tag = (wetterStand.daten.tage || []).find((eintrag) => eintrag.datum === iso);
+     if (!tag) return null;
+@@ -37954,6 +37981,7 @@
+         return;
+       }
+-      wetterStand.schluessel = wetterStand.angefragt;
+-      beendeWetterAnfrage();
++      wetterStand.schluessel = wetterStand.angefragt;
++      wetterCacheBinden();
++      beendeWetterAnfrage();
+       wetterStand.zeit = Date.now();
+       wetterStand.ohneOrt = !!nutzlast.ohneOrt;

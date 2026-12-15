@@ -1,4 +1,11 @@
 
+## 15.12.2026 – #194 Wettercache-Buchbindung
+
+- Main `f09f904297376d194609c3ed813a86b861ecb0ef` (+1 Kontaktpersonen), v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, Mac/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch geprüft. Abschluss nicht erreicht, ältere Inventar-/PR-Reststände erhalten.
+- [Zusatzpatch](open-issue-review-2026-12-05/194-weather-cache-owner-20261215.patch), [Probe](open-issue-review-2026-12-05/194-weather-cache-owner-20261215-probe.cjs), [Matrix](open-issue-review-2026-12-05/194-weather-cache-owner-20261215-results.json), [Bericht](open-issue-review-2026-12-05/194-weather-cache-owner-20261215.md): vier Quellen 21/33→33/33, 14 neue Fälle 2/14→14/14, 19 frühere Deadlinefälle erhalten. Auf drei vorherige Teilpatches aufsetzen, kein echter DOM-/nativer Lauf. Cache nach Buch-/Freigabewechsel und Sperre nicht anzeigen/verwenden. Konservative erneute Abfrage bei Buchobjektersatz; native Integration offen. Eigene Teilreservierung 7749492553 beenden.
+- Nächste älteste freie Aufgabe #194 native MCP-Wetter-Korrelation/typisierter ACK und NativeActorBookSource/Freigaben, 25s generisches Timeout vs 30s Wetterbudget, danach #258/#272 sowie neu hinzugekommene PRs in Erstellungsreihenfolge nach Koordination. Keine neuen Issues/PRs, kein eigener Produkt-main-Merge oder Release, Abschluss/Pause nicht erreicht.
+
+
 ## 15.12.2026 – #194 Wetter-Deadline / ausstehende Antwort
 
 - Main `16cc40a3d30e034c2e85946f317c7d13d703229e` unverändert; 17 Releases und Tagliste frisch geprüft: Desktop/KDE/Handbuch 2.0.34 @ a70e3f2e (05.12.2026), Notes 1.0.22 über v2.0.31 @ 3d3a9682 / notes-v1.0.22 @ 0a3a981a, macOS/Tablet 1.0.1 im Release (bisher Beta). Kein neuer Kanal-/Paketnachweis. Abschluss nicht erreicht; bestehende Inventar-/PR-Reststände erhalten.
