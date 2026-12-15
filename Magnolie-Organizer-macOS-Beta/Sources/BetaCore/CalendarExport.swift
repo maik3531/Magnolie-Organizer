@@ -5,7 +5,7 @@ public enum CalendarExport {
     // Refuse rich records rather than flattening them into misleading VEVENTs.
     public static func appointments(_ records: [[String: Any]]) throws -> String {
         guard !records.isEmpty else { throw BetaError("No appointments to export.") }
-        var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magnolie Organizer macOS Beta//EN", "CALSCALE:GREGORIAN"]
+        var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magnolie Organizer macOS//EN", "CALSCALE:GREGORIAN"]
         let date = DateFormatter()
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!

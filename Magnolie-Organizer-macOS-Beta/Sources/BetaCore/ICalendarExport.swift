@@ -669,7 +669,7 @@ public enum ICalendarExport {
         }
         let referenced = try Set(components.flatMap { lines in try lines.compactMap { try Property($0).parameters["TZID"].map(OpaqueUTF8Identity.init) } })
         for name in referenced.sorted() where definitions[name] == nil { definitions[name] = try TimeZoneExport.definition(String(decoding: name.bytes, as: UTF8.self), context: context) }
-        var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magnolie Organizer macOS Beta//EN", "CALSCALE:GREGORIAN"]
+        var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magnolie Organizer macOS//EN", "CALSCALE:GREGORIAN"]
         // A VCALENDAR default applies to every component. Mixed selections
         // retain their individual accents without imposing a shared default.
         let headers = Set(records.map { record in
