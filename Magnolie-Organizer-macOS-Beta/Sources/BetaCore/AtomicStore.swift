@@ -39,7 +39,7 @@ public final class AtomicStore {
               (info.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG), info.st_mode & 0o077 == 0,
               flock(lease, LOCK_EX | LOCK_NB) == 0 else {
             close(lease); lease = -1
-            throw BetaError("Profile is unsafe or already open in another macOS Beta process.")
+            throw BetaError("The profile is unsafe or already open in another Organizer process.")
         }
         leaseIdentity = info
     }

@@ -279,6 +279,16 @@ class ProjectionTests(unittest.TestCase):
         self.assertIn("| `kennwort_entfernen` | yes | yes | UNSUPPORTED", report)
         self.assertIn("| `drucken` | yes | yes | source: isolated JS-free print renderer", report)
 
+    def test_native_product_copy_uses_the_regular_mac_edition(self):
+        host = (BETA / "Sources/MacBeta/main.swift").read_text()
+        self.assertIn("#selector(NSApplication.orderFrontStandardAboutPanel(_:))", host)
+        contract = (BETA / "Sources/BetaCore/Contract.swift").read_text()
+        storage = (BETA / "Sources/BetaCore/AtomicStore.swift").read_text()
+        self.assertNotRegex(host + contract + storage,
+            r"Development Beta|Restart the Beta|macOS Beta(?: development| profile| process|:|\.)|Beta application menu|this Beta profile|live Beta profile")
+        self.assertIn("io.gitlab.maik3531.MagnolieOrganizer.macOSBeta", host)
+        self.assertIn('"Magnolie Organizer macOS Beta-"', storage)
+
     def test_projection_is_reproducible_and_full_ui(self):
         with tempfile.TemporaryDirectory(prefix="macOS-Beta-host-") as temp:
             temp = canonical_temporary_root(temp)
