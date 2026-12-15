@@ -160,7 +160,7 @@ try {
         } finally {
             $env:MAGNOLIE_RELEASE_BUILD_TEST = $previousReleaseBuildTest
         }
-        Invoke-NativeCommand "bun" @("run", "test")
+        Invoke-ReleaseWebTests $buildRoot
         $publishArguments = @("publish", "MagnolieOrganizer.Windows.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "--no-restore", "-p:Version=$version", "-o", $publish)
         $preparedPhoneInputs = $null
         if ($official) {

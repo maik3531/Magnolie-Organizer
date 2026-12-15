@@ -288,6 +288,17 @@ function Invoke-WindowsApplicationSelfTest {
     }
 }
 
+function Invoke-ReleaseWebTests([string] $Root) {
+    $previous = $env:MAGNOLIE_CORE_TESTS
+    try {
+        # Both release callers have just run this build from their own extracted source.
+        $env:MAGNOLIE_CORE_TESTS = Join-Path $Root 'tests/bin/Release/net8.0/CoreTests.dll'
+        Invoke-NativeCommand "bun" @("run", "test")
+    } finally {
+        $env:MAGNOLIE_CORE_TESTS = $previous
+    }
+}
+
 function Update-WebCatalogs([string] $Root, [string] $Python) {
     Invoke-NativeCommand $Python @('-B', (Join-Path $Root 'werkzeuge/pot_erzeugen.py'))
     $po = Join-Path $Root 'app/po'

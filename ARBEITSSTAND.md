@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Windows: native Test-DLL im Webtest wiederverwenden (#1311)
+
+Quellarchiv und Transport übergeben ihren bereits gebauten Release-CoreTests
+an die Webtests derselben entpackten Kopie. Die nativen Prüfbefehle laufen
+weiterhin; der zusätzliche Debug-Build entfällt. Die PowerShell-Proben
+bestätigen den quellgebundenen Pfad und die Wiederherstellung der Umgebung
+bei Erfolg und Fehler. Der gemeinsame Windows-Lauf steht aus.
+
 ## Windows: GUI-Testdaten für Notes-Wiederherstellung wiederverwenden (#1309)
 
 Die CoreTests erzeugen die acht Vektoren jeder tatsächlich benötigten
