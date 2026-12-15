@@ -1,4 +1,11 @@
 
+## 16.12.2026 – #194 Linux-Wetter-Threadstart-Ablehnung
+
+- Main f09f904297376d194609c3ed813a86b861ecb0ef unverändert, Release v2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a; macOS/Tablet 1.0.1 im Release, kein neuer Kanalnachweis. Release-Liste/Tags erneut gelesen. Abschluss nicht erreicht; Inventar, PR-Reststände und älteste-zuerst-Regel erhalten.
+- [Teilpatch mit Regression](open-issue-review-2026-12-05/194-weather-linux-thread-abort-20261216.patch), [Bericht](open-issue-review-2026-12-05/194-weather-linux-thread-abort-20261216.md), [Log](open-issue-review-2026-12-05/194-weather-linux-thread-abort-20261216.log): Linux-Dispatcher sendet bei Fehler der Thread-Erzeugung oder des Starts bisher keine Antwort; eng korrelierte negative Rückmeldung mit bestehendem Fehlerformat. 3/9 → 9/9 tatsächlich ausgeführte pytest-Hostfälle am exakten Dispatcher-Zweig, 2/2 eindeutige/reversible Vollquellkontexte und git apply --check plus exakte Vor-/Rückanwendung auf Quellfixture inklusive Testdatei. Keine echte GTK-/IPC-/Provider-/C#-/Paketabnahme; DNS-Checkout und .NET weiter nicht verfügbar. Eigene Teilreservierung 7753867097 nach Fachübergabe beenden. Frühere Wetterpatches nicht doppeln.
+- Nächste älteste freie Aufgabe #194 native MCP-Wetter-Korrelation/typisierter ACK mit aktueller NativeActorBookSource/Freigaben, 25s vs 30s Budget, Abbruch, Windows-Queue-Kandidat bei verfügbarer Laufzeit; danach #258/#272 sowie PR-Neuzugänge nach Erstellungsalter und Zuständigkeit. Keine neuen Issues/PRs, neue unabhängige Befunde intern vormerken, kein main-Merge/Release. Abschluss/Pause nicht erreicht.
+
+
 ## 15.12.2026 – #194 Windows-Wetter-Queue-Ablehnung (Kandidat, native Prüfung offen)
 
 - Main `f09f904297376d194609c3ed813a86b861ecb0ef` unverändert, v2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch geprüft. Abschluss nicht erreicht, Inventar und bisherige PR-Reststände erhalten. Keine neuen Issues/PRs; neue Befunde intern vormerken.

@@ -1,0 +1,86 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -24733,8 +24733,14 @@
+                              daemon=True).start()
+ 
+         elif befehl == "wetter":
+-            threading.Thread(target=self._wetter_arbeit, args=(nachricht,),
+-                             daemon=True).start()
++            try:
++                threading.Thread(target=self._wetter_arbeit, args=(nachricht,),
++                                 daemon=True).start()
++            except Exception as fehler:
++                self.antwort("App.wetterErgebnis", {
++                    "ok": False, "code": "native_operation_failed",
++                    "fehler": fehler_deutsch(fehler, _("Retrieving weather")),
++                    "kennung": nachricht.get("kennung") or 0})
+ 
+         elif befehl == "update_pruefen":
+             threading.Thread(target=self._update_pruefen_arbeit,
+diff --git a/magnolie-organizer/pruefungen/test_weather_dispatch.py b/magnolie-organizer/pruefungen/test_weather_dispatch.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_weather_dispatch.py
+@@ -0,0 +1,61 @@
++import ast
++import copy
++import os
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++SOURCE = Path(os.environ.get("MAGNOLIE_WEATHER_SOURCE", Path(__file__).resolve().parents[1] / "bin/magnolie-organizer"))
++
++
++def dispatch_weather():
++    tree = ast.parse(SOURCE.read_text(encoding="utf-8"))
++    methods = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
++               and node.name == "bei_nachricht"]
++    assert len(methods) == 1
++    target = ast.parse('befehl == "wetter"', mode="eval").body
++    branches = [node for node in ast.walk(methods[0]) if isinstance(node, ast.If)
++                and ast.dump(node.test) == ast.dump(target)]
++    assert len(branches) == 1
++    return compile(ast.Module(body=branches[0].body, type_ignores=[]), str(SOURCE), "exec")
++
++
++@pytest.mark.parametrize("mode", ["ok", "construct_error", "start_error"])
++@pytest.mark.parametrize("kennung", [{"kennung": 42}, {"kennung": 1}, {}])
++def test_weather_dispatch_has_correlated_failure(mode, kennung):
++    request = {"cmd": "wetter", "ort": "Synthetic", "ohneOrtAbrufen": False, **kennung}
++    original = copy.deepcopy(request)
++    started, replies, constructed = [], [], []
++
++    def worker(_request):
++        pytest.fail("Unexpected provider work in dispatcher probe")
++
++    def thread(*, target, args, daemon):
++        constructed.append((target, args, daemon))
++        if mode == "construct_error":
++            raise RuntimeError("synthetic thread construction failure")
++
++        def start():
++            if mode == "start_error":
++                raise RuntimeError("synthetic thread start failure")
++            started.append(True)
++        return SimpleNamespace(start=start)
++
++    scope = {"threading": SimpleNamespace(Thread=thread), "nachricht": request,
++             "self": SimpleNamespace(_wetter_arbeit=worker, antwort=lambda *args: replies.append(args)),
++             "_": lambda value: value,
++             "fehler_deutsch": lambda error, context: context + ": " + str(error)}
++    exec(dispatch_weather(), scope)
++    assert request == original
++    assert constructed == [(worker, (request,), True)]
++    if mode == "ok":
++        assert started == [True] and not replies
++    else:
++        assert not started
++        assert len(replies) == 1
++        callback, result = replies[0]
++        assert callback == "App.wetterErgebnis"
++        assert result["kennung"] == kennung.get("kennung", 0)
++        assert result["ok"] is False and result["code"] == "native_operation_failed"
++        assert result["fehler"].startswith("Retrieving weather: synthetic thread ")
