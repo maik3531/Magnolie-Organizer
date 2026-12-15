@@ -3208,9 +3208,14 @@ class TelefonWerk private constructor(private val context: Context, private val 
     private fun session(initialPeer: TelefonPeer, transport: TelefonTransportArt, pipe: TelefonRoehre,
                         bluetoothAddress: String = "", wifiHost: String = "", bluetoothInbound: Boolean = false, authenticated: () -> Unit = {}) {
         val generation = pairingGeneration
-        var peer = try { peerEffect(initialPeer, generation) { it } }
-            catch (error: Exception) { pipe.close(); throw error }
-        val (identity, staticPrivate) = storage.identity(Build.MODEL.orEmpty())
+        var peer: TelefonPeer
+        val (identity, staticPrivate) = try {
+            peer = peerEffect(initialPeer, generation) { it }
+            storage.identity(Build.MODEL.orEmpty())
+        } catch (error: Exception) {
+            runCatching { pipe.close() }
+            throw error
+        }
         synchronized(this) {
             if (!serviceRunning || !storage.enabled() || generation != pairingGeneration || safePeer() != peer ||
                 (peer.state == "paired_unverified" && !pendingFinishCurrent(peer))) {

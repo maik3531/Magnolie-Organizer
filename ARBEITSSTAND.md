@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Notes: Verbindung bei nicht lesbarer lokaler Telefonidentität schließen (#121)
+
+Schlägt das Lesen der lokalen Identität beim Verbindungsaufbau fehl,
+schließt Notes die bereits geöffnete Verbindung und meldet den
+ursprünglichen Fehler. Der gepaarte Organizer bleibt gespeichert.
+Beide TCP-Hostprüfungen zum Sitzungsaufbau bestanden.
+
 ## Notes: gespeicherten WLAN-Sitzungsaufbau zeitlich begrenzen (#121)
 
 Notes wartet bei WLAN wie bei Bluetooth höchstens 15 Sekunden auf das
