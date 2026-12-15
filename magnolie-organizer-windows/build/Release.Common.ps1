@@ -190,7 +190,7 @@ function Get-ReleaseArchiveSources([string] $Root) {
     $sharedTests = Join-Path (Split-Path -Parent $Root) 'magnolie-organizer/pruefungen'
     if (-not (Test-Path -LiteralPath $sharedTests -PathType Container)) { $sharedTests = Join-Path $Root 'shared/magnolie-organizer/pruefungen' }
     foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs',
-        'school-holiday-sources-ui.cjs', 'fixtures/openholidays-schulferien-bw-2026.ics', 'fixtures/openholidays-schulferien-bw-2026.import.json',
+        'school-holiday-sources-ui.cjs', 'school-holiday-once-ui.cjs', 'fixtures/openholidays-schulferien-bw-2026.ics', 'fixtures/openholidays-schulferien-bw-2026.import.json',
         'test_holiday_official_catalog.py', 'test_holiday_fetch_coverage.py') {
         $file = Get-Item -LiteralPath (Join-Path $sharedTests $name)
         Assert-SourceFileSafe $file
@@ -198,7 +198,7 @@ function Get-ReleaseArchiveSources([string] $Root) {
     }
     $sharedTools = Join-Path (Split-Path -Parent $Root) 'tools'
     if (-not (Test-Path -LiteralPath $sharedTools -PathType Container)) { $sharedTools = Join-Path $Root 'shared/tools' }
-    foreach ($name in 'media_trash_locales.json', 'media_trash_retention_locales.json') {
+    foreach ($name in 'media_trash_locales.json', 'media_trash_retention_locales.json', 'school_holiday_once_locales.json') {
         $file = Get-Item -LiteralPath (Join-Path $sharedTools $name)
         Assert-SourceFileSafe $file
         [void]([IO.File]::ReadAllText($file.FullName) | ConvertFrom-Json)

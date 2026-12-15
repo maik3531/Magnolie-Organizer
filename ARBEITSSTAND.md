@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Schulferien: Einmalalarm und Windows-Katalogabgleich (#161)
+
+Der vorhandene Einmalalarm-Quellstand ist mit der aktuellen öffentlichen
+Basis zusammengeführt. Schulferien bleiben standardmäßig stumm und sichtbar;
+der optionale Alarm verwendet die belegte Quellen- und Periodenidentität.
+Die Android-Integration erhält sowohl die Prüfung der Zustellbelege als auch
+das exakte verschlüsselte Buchabbild für die Kontaktsicherung.
+
+Die Windows-Kataloge verwenden die vorhandenen Übersetzungen der
+Quellwahltexte. Katalogprüfung und Web-Smoke sind grün. Linux: 245 Tests;
+beide Desktop-Oberflächen: 22 Einmalalarm-Szenarien mit 266 Prüfungen und
+22 Quellwahl-Szenarien mit 468 Prüfungen; Mac-Projektion: 104 Prüfungen.
+Die native Prüfung und die Quellarchivprüfung bleiben getrennte Nachweise.
+
 ## macOS-Hinweise in den Einstellungen (#1301)
 
 Zeitzonenverwaltung und Sicherheit nennen die reguläre macOS-Ausgabe.
@@ -1555,6 +1569,30 @@ fehlenden Commit im alten Test. Die korrigierte Prüfung bestand mit derselben
 Verzögerung in `app/web` und `shared/magnolie-organizer/web`, einschließlich
 Commit-Bestätigung und Negativfällen, auf den betroffenen und aktuellen Quellen.
 Der Nachweis gilt für den Test; der vollständige Windows-Paketlauf ist separat.
+
+## Schulferien – Einmalalarm umgesetzt, native Quellprüfung folgt (#161, 10.12.2026)
+
+Der optionale Einmalalarm ist auf Basis `63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`
+im Arbeitszweig `work/issue-161-holiday-once` umgesetzt. Der stumme Standard
+aus #961 bleibt bestehen. Neue Identitäten binden native Anbieterperioden,
+mehrtägige importierte UID-Termine und bewusst zugeordnete Tagesgruppen an
+dauerhafte Zustellbelege. Die tatsächlichen Quellen- und Serienbeziehungen
+werden erhalten; Titel- oder Nachbarschaftsheuristiken werden nicht verwendet.
+
+Geprüft: Linux **245 Tests und acht Untertests**, darin 55 neue Einmalalarmfälle.
+Windows **7/7 Remindergruppen**, darin **235 Einmalalarm-Assertions**; Produktbau
+mit SDK 8.0.408 ohne Warnungen/Fehler. Beide tatsächlichen Desktopskripte:
+**22 Szenarien/266 Assertions** für Einmalalarme; bestehende Quellen-UI
+**22 Szenarien/468 Assertions plus 89 Vertragsvektoren**. Mac-Projektion:
+**104 Checks**; Tablet-Projektion: **89 Quellenfälle und 30 Editor-Matrixfälle**.
+Die Kataloggenerierung ist reproduzierbar; beide Übersetzungssätze sind geprüft.
+Der unabhängige Review korrigierte private Serienausnahmen sowie den nächsten
+Wecktermin unbegrenzter RFC-Serien; die genannten Linux-Ergebnisse enthalten
+diese Korrekturen. Native Swift-/Android-Quellprüfungen folgen auf einem
+getrennten, quellgebundenen Reviewzweig.
+
+[Vertrag, Bedienung und Grenzen](contracts/school-holiday-once-161.md).
+Dieser Stand ist ein Entwicklungscheckpoint und keine Paketfreigabe.
 
 ## Thunderbird – Alarmübernahme geprüft (#75)
 

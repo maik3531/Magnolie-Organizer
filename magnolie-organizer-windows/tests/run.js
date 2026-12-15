@@ -32,6 +32,7 @@ for (const test of ["cycle-calendar.js", "cycle-forecast.js", "welcome-first-sav
     "phone-media-ui.js", "phone-media-source-choice-ui.js", "phone-media-wait-ui.js", "phone-media-recovery-mount-ui.js",
    "../../magnolie-organizer/pruefungen/waste-holiday-authority.cjs",
    "../../magnolie-organizer/pruefungen/school-holiday-sources-ui.cjs",
+   "../../magnolie-organizer/pruefungen/school-holiday-once-ui.cjs",
    "../../magnolie-organizer/pruefungen/appointment-replacement.cjs",
     "../../magnolie-organizer/pruefungen/media-trash-ui.cjs",
     "../../magnolie-organizer/pruefungen/task-context-sort-ui.cjs",

@@ -123,7 +123,7 @@ class HolidayService(
         val nationwide: Boolean, val regions: List<String>, val selectedRegions: List<String>,
         val regionNames: List<String>, val regionLabel: String,
         val providerType: String, val temporalScope: String, val comment: String,
-        val sourceId: String = "", val sourceRevision: String = "", val sourceRecordId: String = "", val sourceScope: String = ""
+        val sourceId: String = "", val sourceRevision: String = "", val sourceRecordId: String = "", val sourceScope: String = "", val holidayPeriodId: String = ""
     ) {
         /** OpenHolidays endDate is inclusive; do not add/subtract a day. */
         fun organizerValue(): JSONObject = JSONObject().put("von", start).put("bis", end).put("name", name)
@@ -133,6 +133,7 @@ class HolidayService(
             .put("temporalScope", temporalScope).put("comment", comment)
             .also { if (sourceId.isNotEmpty()) it.put("sourceId", sourceId).put("sourceRevision", sourceRevision)
                 .put("sourceRecordId", sourceRecordId).put("sourceScope", sourceScope) }
+            .also { if (holidayPeriodId.isNotEmpty()) it.put("ferienPeriodenId", holidayPeriodId) }
     }
 
     data class Coverage(val country: String, val region: String, val kind: String, val start: String, val end: String) {
@@ -158,16 +159,16 @@ class HolidayService(
     private data class Key(val start: String, val end: String, val name: String, val kind: String,
         val providerType: String, val temporalScope: String, val comment: String, val nationwide: Boolean?,
         val sourceId: String = "", val sourceRevision: String = "", val sourceRecordId: String = "", val sourceScope: String = "",
-        val sourceRegion: String = "")
+        val sourceRegion: String = "", val holidayPeriodId: String = "")
     private class Group(val start: String, val end: String, val name: String, val kind: String,
         val providerType: String, val temporalScope: String, val comment: String,
-        val sourceId: String = "", val sourceRevision: String = "", val sourceRecordId: String = "", val sourceScope: String = "") {
+        val sourceId: String = "", val sourceRevision: String = "", val sourceRecordId: String = "", val sourceScope: String = "", val holidayPeriodId: String = "") {
         var nationwide = false
         val regions = sortedSetOf<String>()
         val selected = sortedSetOf<String>()
         val names = sortedSetOf<String>()
         fun snapshot() = Group(start, end, name, kind, providerType, temporalScope, comment,
-            sourceId, sourceRevision, sourceRecordId, sourceScope).also {
+            sourceId, sourceRevision, sourceRecordId, sourceScope, holidayPeriodId).also {
             it.nationwide = nationwide; it.regions.addAll(regions); it.selected.addAll(selected); it.names.addAll(names)
         }
     }
@@ -455,8 +456,19 @@ class HolidayService(
                             observedGroups.addAll(codes)
                         }
                     }
-                    val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment, null)
-                    val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment) }
+                    // Refs #161: additive provider identity; not inferred from title/dates.
+                    val periodId = (row.opt("id") as? String)?.takeIf { id ->
+                        kind == "school-holiday" && row.opt("type") == "School" && row.opt("temporalScope") == "FullDay" &&
+                            row.opt("startDate") == start && row.opt("endDate") == end &&
+                            id.isNotEmpty() && id.length <= 2048 && id.none { it.code < 32 || it.code == 127 } &&
+                            id.indices.none { pos -> Character.isHighSurrogate(id[pos]) &&
+                                (pos + 1 == id.length || !Character.isLowSurrogate(id[pos + 1])) ||
+                                Character.isLowSurrogate(id[pos]) && (pos == 0 || !Character.isHighSurrogate(id[pos - 1])) }
+                    }.orEmpty()
+                    val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment, null,
+                        holidayPeriodId = periodId)
+                    val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment,
+                        holidayPeriodId = periodId) }
                     if (scopes.any { "-" in it && !it.startsWith(query.country + "-") }) complete = false
                     if (!nationwide && region == null && scopes.isEmpty()) complete = false
                     if (!nationwide && region != null && scopes.isNotEmpty() && scopes.none {
@@ -502,9 +514,9 @@ class HolidayService(
             Entry(group.start, group.end, group.name + if (query.regions.size > 1 && label.isNotEmpty()) " ($label)" else "",
                 group.kind, query.country, group.nationwide, group.regions.toList(), group.selected.toList(), group.names.toList(), label,
                 group.providerType, group.temporalScope, group.comment,
-                group.sourceId, group.sourceRevision, group.sourceRecordId, group.sourceScope)
+                group.sourceId, group.sourceRevision, group.sourceRecordId, group.sourceScope, group.holidayPeriodId)
         }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment },
-            { it.sourceId }, { it.sourceRecordId }, { it.selectedRegions.joinToString(",") }))
+            { it.sourceId }, { it.sourceRecordId }, { it.selectedRegions.joinToString(",") }, { it.holidayPeriodId }))
         remainingMillis()
         return Result(entries, query.years, query.requestId, report(entries, query), coverage.toList(), sources.toList())
     }
@@ -712,9 +724,9 @@ class HolidayService(
                 Entry(group.start, group.end, group.name, group.kind, query.country, group.nationwide,
                     group.regions.toList(), group.selected.toList(), group.names.toList(), group.names.joinToString(", "),
                     group.providerType, group.temporalScope, group.comment,
-                    group.sourceId, group.sourceRevision, group.sourceRecordId, group.sourceScope)
+                    group.sourceId, group.sourceRevision, group.sourceRecordId, group.sourceScope, group.holidayPeriodId)
             }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment },
-                { it.sourceId }, { it.sourceRecordId }, { it.selectedRegions.joinToString(",") }))
+                { it.sourceId }, { it.sourceRecordId }, { it.selectedRegions.joinToString(",") }, { it.holidayPeriodId }))
             val coverage = mutableListOf<Coverage>()
             val targets = query.regions.map { it.code }.ifEmpty { listOf("") }
             for (target in targets) {

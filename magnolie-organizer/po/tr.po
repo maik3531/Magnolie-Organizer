@@ -11022,3 +11022,35 @@ msgstr "Okul tatili takvim dosyası (.ics/.vcs/.lcs) …"
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "The school holiday calendar has no unambiguous source identity."
 msgstr "Okul tatili takviminin kaynağı kesin olarak belirlenemiyor."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Okul tatilleri"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Her okul tatili dönemi için bir hatırlatma"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "İlk gün saat 08:00'den önce, seçilen ön bildirim süresiyle bir kez hatırlatır. İçe aktarılan takvimleri aşağıdan seçin. Günlük kayıtlar açıkça bir döneme atanmalıdır."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Günlük kayıtları bir tatil döneminde birleştir"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Bu takvimdeki günlük kayıtların tarihlerini seçin. Tek seferlik hatırlatma kimliğini korumak için mevcut bir dönemi düzenleyin."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Bu döneme uygun günlük kayıt yok veya dönem başka bir dönemle çakışıyor."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Günlük randevu alarmları kapatılır; yukarıdaki isteğe bağlı dönem hatırlatması uygulanır. Karma takvimleri seçmeyin."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Hatırlatma durumu kaydedilemedi veya okunamadı. Okul tatili hatırlatmaları duraklatılmış olarak kalır."
