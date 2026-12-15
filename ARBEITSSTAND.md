@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## macOS-Hinweise in den Einstellungen (#1301)
+
+Zeitzonenverwaltung und Sicherheit nennen die reguläre macOS-Ausgabe.
+Der Hinweis zur regionalen Zeitzonenauswahl und die Angaben zum
+Verschlüsselungsumfang bleiben erhalten. Die erzeugte Oberfläche bestand
+844 Hostprüfungen einschließlich beider sichtbarer Hinweise.
+
 ## Tablet: regulärer Dateivorschlag für verschlüsselte Sicherungen (#1296)
 
 Der Android-Speicherdialog schlägt bei neuen verschlüsselten JSON-Sicherungen

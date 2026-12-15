@@ -62,6 +62,17 @@ try {
     assert.ok(w.document.getElementById("inhalt-links").childNodes.length, section); assertions++;
   }
   t.baueEinstellungen();
+  w.document.getElementById("einst-tab-ort").click();
+  const beforeZoneNotice = messages.length;
+  w.document.getElementById("ort-zeitzonenmanagement").click();
+  const zoneNotice = w.document.getElementById("zettel");
+  assert.equal(zoneNotice.classList.contains("verborgen"), false); assertions++;
+  assert.match(zoneNotice.textContent, /^macOS: native time zone management is unavailable\./); assertions++;
+  assert.equal(messages.length, beforeZoneNotice); assertions++;
+  w.document.getElementById("einst-tab-sicherheit").click();
+  const securityNotice = [...w.document.querySelectorAll(".einst-hinweis")]
+    .find(element => element.textContent.includes("Recovery files retain their original encryption state."));
+  assert.match(securityNotice?.textContent || "", /^macOS: encryption can be enabled for the current profile only\./); assertions++;
   w.document.getElementById("einst-tab-sync").click();
   const accountPage = w.document.getElementById("einst-seite-sync");
   assert.match(accountPage.textContent, /not full Linux synchronization parity/); assertions++;
