@@ -653,7 +653,7 @@ def project(snapshot, target):
     # Keep imported preferences intact without sending unsupported MCP requests.
     text = replace_once(text, "  function oeffneZeitzonenManagement() {",
                         '  function oeffneZeitzonenManagement() {\n'
-                        '    zettel("macOS Beta: native time zone management is unavailable. Use Language and regional display for the local time zone."); return;')
+                        '    zettel("macOS: native time zone management is unavailable. Use Language and regional display for the local time zone."); return;')
     text = replace_once(text, "  async function aktualisiereAutomatischeZeitzone() {",
                         "  async function aktualisiereAutomatischeZeitzone() { return;")
     # The current desktop form uses revision-bound native MCP calls. The Beta
@@ -963,7 +963,7 @@ def project(snapshot, target):
                         '      window.MacBeta.text("The Organizer can notify you of appointments while it is open and unlocked."));')
     text = replace_once(text, "  function baueSeiteSicherheit(wurzel) {\n    baueHintergrunddienst(wurzel);",
                          "  function baueSeiteSicherheit(wurzel) {\n"
-                         '    window.MacBeta.platformNotice(wurzel, "macOS Beta: encryption can be enabled for the current profile only. Password changes/removal, backup rekeying and closed-app reminders are unavailable. Recovery files retain their original encryption state.");')
+                         '    window.MacBeta.platformNotice(wurzel, "macOS: encryption can be enabled for the current profile only. Password changes/removal, backup rekeying and closed-app reminders are unavailable. Recovery files retain their original encryption state.");')
     text = replace_once(text, "  function fuelleEdsAuswahl(nutzlast) {",
                         '  function fuelleEdsAuswahl(nutzlast) {\n'
                         '    window.MacBetaSystemAccounts.update(nutzlast); return;')
