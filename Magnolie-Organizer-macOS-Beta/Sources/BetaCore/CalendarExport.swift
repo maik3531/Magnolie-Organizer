@@ -32,7 +32,7 @@ public enum CalendarExport {
         }
         for record in records {
             guard !record.contains(where: { !allowed.contains($0.key) && meaningful($0.value) }) else {
-                throw BetaError("ICS Beta supports simple appointments only. Use full JSON backup for lossless export.")
+                throw BetaError("This ICS exporter supports simple appointments only. Use a full JSON backup for lossless export.")
             }
             if let value = record["wiederholung"] {
                 guard let repetition = value as? [String: Any], repetition["art"] as? String == "none",
