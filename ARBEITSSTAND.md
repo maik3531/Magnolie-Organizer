@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Notes: geänderte Wiederholung einer Löschentscheidung ablehnen (#1188)
+
+Notes vergleicht wiederholte Löschentscheidungen mit dem gespeicherten
+Nachrichtenrahmen. Eine Änderung von „Löschen“ zu „Wiederherstellen“
+unter derselben Nachrichten-ID meldet Konflikt. Das unveränderte
+Original erhält weiterhin seine Quittung. Die Release-JVM-Probe hat
+den Vorherfehler und den korrigierten Ablauf einschließlich unveränderter
+verschlüsselter Buchbytes bestätigt.
+
 ## Tablet: PDF-Inhalt nach SAF-Rücklesen prüfen (#1280, #922)
 
 Die optionale API-35-Stufe prüft nach Druckabbruch und erneutem Druck den
