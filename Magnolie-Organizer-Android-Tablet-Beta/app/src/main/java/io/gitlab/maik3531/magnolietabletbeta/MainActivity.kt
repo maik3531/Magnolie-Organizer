@@ -856,7 +856,7 @@ class MainActivity : Activity() {
                              exporting=sealed
                              openDocument(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                                  addCategory(Intent.CATEGORY_OPENABLE); type="application/json"
-                                 putExtra(Intent.EXTRA_TITLE,"Magnolie-Organizer-Android-Tablet-Beta-encrypted.json")
+                                  putExtra(Intent.EXTRA_TITLE,"Magnolie-Organizer-Android-Tablet-encrypted.json")
                              },true,epoch,session)
                         }
                     } finally { chars.fill('\u0000') }

@@ -546,6 +546,14 @@ class BuildWiringTests(unittest.TestCase):
         self.assertIn(title, error_notification)
         self.assertNotIn('.setContentTitle("Magnolie Organizer Android Tablet Beta")', receiver)
 
+    def test_portable_encrypted_backup_suggests_the_regular_tablet_filename(self):
+        activity = (ROOT / "app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt").read_text()
+        export = activity.split('"tablet_export" ->', 1)[1].split('"tablet_replace" ->', 1)[0]
+        self.assertIn("Portable.seal(data.toString(),chars)", export)
+        self.assertIn("Intent.ACTION_CREATE_DOCUMENT", export)
+        self.assertEqual(re.findall(r'putExtra\(Intent\.EXTRA_TITLE,\s*"([^"]+)"\)', export),
+                         ["Magnolie-Organizer-Android-Tablet-encrypted.json"])
+
     def test_sdk_preparation_keeps_minimum_and_behavior_target(self):
         app = (ROOT / "app/build.gradle.kts").read_text()
         self.assertIn("minSdk = 26", app)
