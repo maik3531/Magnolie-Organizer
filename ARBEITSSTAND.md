@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## macOS: Name in verbleibenden Hinweisen vereinheitlicht (#1289)
+
+Passwort-, Sicherungs-, Anhang- und einfache Kalenderexportmeldungen
+verwenden die reguläre Bezeichnung. Die beschriebenen Funktionsgrenzen
+gelten weiter. Elf Hostprüfungen bestanden.
+
 ## macOS: reguläre Produktkennung für neue Kalenderexporte (#1293)
 
 Beide Mac-Encoder schreiben in neuen ICS-Dateien den regulären

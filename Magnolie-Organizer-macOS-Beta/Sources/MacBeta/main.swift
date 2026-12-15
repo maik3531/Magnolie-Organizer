@@ -1042,12 +1042,12 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             guard let plain, encryption == nil, envelope == nil,
                   request.text("alt").isEmpty, request.fields["sicherungen"] as? Bool != true,
                   request.text("sicherungsordner").isEmpty else {
-                throw BetaError("Beta supports enabling encryption for the current file only. Password changes and backup rekeying are not implemented.")
+                throw BetaError("Encryption can only be enabled for the current file. Password changes and backup rekeying are unavailable.")
             }
             let confirmation = NSAlert()
             confirmation.messageText = "Encrypt the current Organizer profile?"
             confirmation.informativeText = "Only this Organizer profile will be encrypted. Other files and backups are not changed. " +
-                "This is not secure erasure of previous plaintext filesystem blocks. Keep the password; password change/removal is unavailable in this Beta."
+                "This is not secure erasure of previous plaintext filesystem blocks. Keep the password; it cannot be changed or removed here."
             confirmation.addButton(withTitle: "Encrypt current profile")
             confirmation.addButton(withTitle: "Cancel")
             guard confirmation.runModal() == .alertFirstButtonReturn else { throw BetaError("Encryption cancelled; original file retained.") }
@@ -1079,7 +1079,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             send("ablage", ["text": NSPasteboard.general.string(forType: .string) ?? ""])
         case .sicherung:
             guard let plain else { throw BetaError("Unlock first.") }
-            guard request.text("pfad").isEmpty else { throw BetaError("Beta backups use a native Save dialog, not a stored path.") }
+            guard request.text("pfad").isEmpty else { throw BetaError("Backups use the native Save dialog, not a stored path.") }
             let output: String
             if !request.text("kennwort").isEmpty {
                 output = try Encryption.create(password: request.text("kennwort")).encrypt(plain)
@@ -1286,7 +1286,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             }
         case .notiz_anhang_datei:
             guard plain != nil, request.text("aktion") == "save" else {
-                throw BetaError("Beta supports attachment Save only, not automatic opening of files.")
+                throw BetaError("Attachments can be saved but are not opened automatically.")
             }
             let text = request.text("daten")
             let types = ["application/pdf": ".pdf", "image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif", "image/webp": ".webp"]
@@ -1338,6 +1338,6 @@ application.delegate = host
 application.run()
 #else
 import Foundation
-fputs("Magnolie Organizer macOS Beta requires macOS and Apple's SDK. This is not an emulator.\n", stderr)
+fputs("Magnolie Organizer macOS requires macOS and Apple's SDK. This is not an emulator.\n", stderr)
 exit(78)
 #endif

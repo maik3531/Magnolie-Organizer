@@ -284,10 +284,12 @@ class ProjectionTests(unittest.TestCase):
         self.assertIn("#selector(NSApplication.orderFrontStandardAboutPanel(_:))", host)
         contract = (BETA / "Sources/BetaCore/Contract.swift").read_text()
         storage = (BETA / "Sources/BetaCore/AtomicStore.swift").read_text()
-        self.assertNotRegex(host + contract + storage,
-            r"Development Beta|Restart the Beta|macOS Beta(?: development| profile| process|:|\.)|Beta application menu|this Beta profile|live Beta profile")
+        calendar = (BETA / "Sources/BetaCore/CalendarExport.swift").read_text()
+        legacy_backup_name = '"Magnolie Organizer macOS Beta-"'
+        beta_strings = re.findall(r'"(?:[^"\n]* )?Beta\b[^"\n]*"', "\n".join((host, contract, storage, calendar)))
+        self.assertEqual(beta_strings, [legacy_backup_name])
         self.assertIn("io.gitlab.maik3531.MagnolieOrganizer.macOSBeta", host)
-        self.assertIn('"Magnolie Organizer macOS Beta-"', storage)
+        self.assertIn(legacy_backup_name, storage)
 
     def test_calendar_exporters_use_the_regular_mac_product_id(self):
         for exporter in ("CalendarExport.swift", "ICalendarExport.swift"):
