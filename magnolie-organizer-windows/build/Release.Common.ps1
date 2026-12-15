@@ -288,6 +288,20 @@ function Invoke-WindowsApplicationSelfTest {
     }
 }
 
+function Update-WebCatalogs([string] $Root, [string] $Python) {
+    Invoke-NativeCommand $Python @('-B', (Join-Path $Root 'werkzeuge/pot_erzeugen.py'))
+    $po = Join-Path $Root 'app/po'
+    $languages = @(Get-ReleaseCatalogLanguages $po)
+    $nativeArguments = @('-B', (Join-Path $Root 'werkzeuge/po_zu_native.py'), (Join-Path $Root 'app/native-i18n.json'))
+    foreach ($language in $languages) {
+        $inputFile = Join-Path $po ($language + '.po')
+        Invoke-NativeCommand $Python @('-B', (Join-Path $Root 'werkzeuge/po_zu_js.py'),
+            $language, $inputFile, (Join-Path $Root ('app/web/i18n/' + $language + '.js')))
+        $nativeArguments += @($language, $inputFile)
+    }
+    Invoke-NativeCommand $Python $nativeArguments
+}
+
 function Initialize-StandaloneWebCatalogs([string] $Root, [string] $Python) {
     $comparison = if ([Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([Runtime.InteropServices.OSPlatform]::Windows)) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
     if ([IO.Path]::GetFullPath($Root).Equals([IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot)), $comparison)) {

@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Windows: geprüftes Quellarchiv im CI-Lauf wiederverwenden (#1308)
+
+Der Standalone-Archivlauf verwendet bereits die Windows-Kataloge aus derselben
+Vorbereitung wie der anschließende Transportbau. Die Archivprüfung akzeptiert
+danach weiterhin nur den exakten Dateibestand und identische Bytes.
+Hostnachweis: Die bisherige Reihenfolge machte die archivierte POT-Datei
+veraltet; nach der gemeinsamen Vorbereitung bleibt das geprüfte Archiv gültig.
+Eine echte Quelländerung wird weiter abgewiesen.
+
 ## Handbuch: SMS und WhatsApp-Nachrichten planen (#1307)
 
 Direkt nach „SMS mit KDE Connect“ erklärt eine gemeinsame Seite die SMS-Planung
