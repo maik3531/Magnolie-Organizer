@@ -8,13 +8,16 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import java.util.UUID
-import java.util.concurrent.CountDownLatch
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 object TelefonEntdeckung {
     private data class ServiceInstance(val name: String?, val type: String?, val network: Network?)
+    private class Announcement(val service: NsdServiceInfo, val instance: ServiceInstance)
 
     private fun NsdServiceInfo.instance() = ServiceInstance(serviceName, serviceType,
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) network else null)
@@ -25,20 +28,27 @@ object TelefonEntdeckung {
         val aktiv = AtomicBoolean(true)
         val nsd = context.applicationContext.getSystemService(Context.NSD_SERVICE) as? NsdManager ?: return emptyList()
         val found = linkedMapOf<ServiceInstance, GefundenerDesktop>()
-        val seen = mutableMapOf<ServiceInstance, Any>()
+        val seen = mutableMapOf<ServiceInstance, Announcement>()
+        val pending = ArrayDeque<Announcement>()
+        val changed = Semaphore(0)
+        val inFlight = AtomicReference<CompletableFuture<NsdServiceInfo?>?>()
         fun result() = synchronized(found) {
             if (!LanFreigabe.aktuell(lanMarke)) throw java.io.IOException(LanFreigabe.WARTET)
             found.values.distinctBy { it.deviceId }
         }
-        val done = CountDownLatch(1)
-        val resolving = AtomicInteger(0)
+        fun stop() {
+            if (aktiv.compareAndSet(true, false)) {
+                inFlight.get()?.complete(null)
+                changed.release()
+            }
+        }
         val listener = object : NsdManager.DiscoveryListener {
-            override fun onStartDiscoveryFailed(serviceType: String?, errorCode: Int) = done.countDown()
-            override fun onStopDiscoveryFailed(serviceType: String?, errorCode: Int) = done.countDown()
+            override fun onStartDiscoveryFailed(serviceType: String?, errorCode: Int) = stop()
+            override fun onStopDiscoveryFailed(serviceType: String?, errorCode: Int) = stop()
             override fun onDiscoveryStarted(serviceType: String?) {
                 if (!aktiv.get() || !LanFreigabe.aktuell(lanMarke)) runCatching { nsd.stopServiceDiscovery(this) }
             }
-            override fun onDiscoveryStopped(serviceType: String?) = done.countDown()
+            override fun onDiscoveryStopped(serviceType: String?) = stop()
             override fun onServiceLost(serviceInfo: NsdServiceInfo?) {
                 val lost = serviceInfo?.instance() ?: return
                 synchronized(found) {
@@ -50,65 +60,83 @@ object TelefonEntdeckung {
                         seen.remove(instance)
                         found.remove(instance)
                     }
+                    pending.removeAll { it.instance in instances }
                 }
             }
             override fun onServiceFound(serviceInfo: NsdServiceInfo?) {
                 if (!aktiv.get() || !LanFreigabe.aktuell(lanMarke)) return
                 val service = serviceInfo ?: return
                 val instance = service.instance()
-                val resolveOwner = Any()
                 synchronized(found) {
-                    seen[instance] = resolveOwner
+                    val announcement = Announcement(service, instance)
+                    seen[instance] = announcement
                     found.remove(instance)
+                    pending.removeAll { it.instance == instance }
+                    pending.addLast(announcement)
                 }
-                resolving.incrementAndGet()
-                val ended = AtomicBoolean(false)
-                fun finishResolve() { if (ended.compareAndSet(false, true)) resolving.decrementAndGet() }
-                @Suppress("DEPRECATION")
-                runCatching { nsd.resolveService(service, object : NsdManager.ResolveListener {
-                    override fun onResolveFailed(serviceInfo: NsdServiceInfo?, errorCode: Int) = finishResolve()
-                    override fun onServiceResolved(serviceInfo: NsdServiceInfo?) {
-                        try {
-                            if (!aktiv.get() || !LanFreigabe.aktuell(lanMarke) ||
-                                synchronized(found) { seen[instance] !== resolveOwner }) return
-                            val resolved = serviceInfo ?: return
-                            val desktop = resolvedDesktop(service, resolved, peerId) ?: return
-                            if (desktop.network != null && runCatching {
-                                    TelefonWlanRoute.find(context, desktop.host, desktop.localAddress, desktop.network)
-                                }.isFailure) return
-                            synchronized(found) {
-                                if (aktiv.get() && seen[instance] === resolveOwner) {
-                                    found[instance] = desktop
-                                    done.countDown()
-                                }
-                            }
-                        } finally {
-                            finishResolve()
-                        }
-                    }
-                }) }.onFailure { finishResolve() }
+                changed.release()
             }
         }
         var started = false
         var lanWache: AutoCloseable? = null
         return try {
             lanWache = LanFreigabe.beobachten(AutoCloseable {
-                aktiv.set(false)
-                done.countDown()
+                stop()
                 runCatching { nsd.stopServiceDiscovery(listener) }
             })
             LanFreigabe.pruefen()
+            val began = System.nanoTime()
+            val grace = TimeUnit.SECONDS.toNanos(2)
+            val discoveryNanos = TimeUnit.MILLISECONDS.toNanos(waitMs).coerceIn(0, Long.MAX_VALUE - grace)
             nsd.discoverServices(TelefonParameter.NSD_TYP, NsdManager.PROTOCOL_DNS_SD, listener)
             started = true
-            done.await(waitMs, TimeUnit.MILLISECONDS)
-            var waited = 0
-            while (resolving.get() > 0 && waited < 2000) { Thread.sleep(50); waited += 50 }
+            while (aktiv.get() && LanFreigabe.aktuell(lanMarke)) {
+                val announcement = synchronized(found) { pending.removeFirstOrNull() }
+                if (announcement == null) {
+                    if (synchronized(found) { found.isNotEmpty() }) break
+                    val remaining = discoveryNanos - (System.nanoTime() - began)
+                    if (remaining <= 0 || !changed.tryAcquire(remaining, TimeUnit.NANOSECONDS)) break
+                    continue
+                }
+                val remaining = discoveryNanos + grace - (System.nanoTime() - began)
+                if (remaining <= 0) break
+                val instance = announcement.instance
+                if (synchronized(found) { seen[instance] !== announcement }) continue
+
+                // Older Android NSD rejects a second resolveService while one is already active.
+                val reply = CompletableFuture<NsdServiceInfo?>()
+                inFlight.set(reply)
+                val resolved = try {
+                    if (!aktiv.get() || !LanFreigabe.aktuell(lanMarke)) break
+                    resolve(nsd, announcement.service, reply)
+                    reply.get(remaining, TimeUnit.NANOSECONDS)
+                } catch (_: TimeoutException) {
+                    break // Do not open a second resolve if Android has not finished the first.
+                } finally { inFlight.compareAndSet(reply, null) } ?: continue
+                val desktop = resolvedDesktop(announcement.service, resolved, peerId) ?: continue
+                if (desktop.network != null && runCatching {
+                        TelefonWlanRoute.find(context, desktop.host, desktop.localAddress, desktop.network)
+                    }.isFailure) continue
+                synchronized(found) {
+                    if (aktiv.get() && seen[instance] === announcement) found[instance] = desktop
+                }
+            }
             result()
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
             result()
         } catch (_: Exception) { result() }
-        finally { aktiv.set(false); lanWache?.close(); if (started) runCatching { nsd.stopServiceDiscovery(listener) } }
+        finally { stop(); lanWache?.close(); if (started) runCatching { nsd.stopServiceDiscovery(listener) } }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun resolve(nsd: NsdManager, service: NsdServiceInfo, reply: CompletableFuture<NsdServiceInfo?>) {
+        runCatching {
+            nsd.resolveService(service, object : NsdManager.ResolveListener {
+                override fun onResolveFailed(serviceInfo: NsdServiceInfo?, errorCode: Int) { reply.complete(null) }
+                override fun onServiceResolved(serviceInfo: NsdServiceInfo?) { reply.complete(serviceInfo) }
+            })
+        }.onFailure { reply.complete(null) }
     }
 
     @Suppress("DEPRECATION")

@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Notes: WLAN-Auflösungen innerhalb eines Suchlaufs serialisieren (#121)
+
+Erkennt Android mehrere WLAN-Dienste gleichzeitig, geht die bereits
+gekoppelte Gegenstelle bei einer belegten Auflösung nicht mehr verloren.
+Zurückgezogene Dienste werden übersprungen. Drei gezielte Discovery-Fälle
+auf der Standardbasis bestanden.
+
 ## Notes: beim Wiederverbinden das gefundene WLAN verwenden (#121, #938)
 
 Notes behält den zur Adresse gefundenen Android-Netzwerkbezug bis zum

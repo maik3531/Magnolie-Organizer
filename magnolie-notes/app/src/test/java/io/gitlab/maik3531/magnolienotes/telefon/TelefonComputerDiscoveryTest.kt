@@ -20,15 +20,31 @@ class ComputerDiscoveryShadow {
         var services = emptyList<NsdServiceInfo>()
         var lostBeforeResolution = emptySet<NsdServiceInfo>()
         var lostAfterResolution = emptySet<NsdServiceInfo>()
+        var announceDuringResolution = emptyList<NsdServiceInfo>()
+        var lostDuringResolution = emptyList<NsdServiceInfo>()
+        val attemptedAddresses = mutableListOf<String>()
         var stops = 0
     }
     private lateinit var discovery: NsdManager.DiscoveryListener
+    private var resolving = false
     @Implementation fun discoverServices(type: String, protocol: Int, listener: NsdManager.DiscoveryListener) {
         discovery = listener
         services.forEach { listener.onServiceFound(it) }
     }
     @Implementation fun resolveService(service: NsdServiceInfo, listener: NsdManager.ResolveListener) {
+        attemptedAddresses.add(service.host.hostAddress.orEmpty())
+        if (resolving) {
+            listener.onResolveFailed(service, NsdManager.FAILURE_ALREADY_ACTIVE)
+            return
+        }
+        resolving = true
+        val additions = announceDuringResolution
+        announceDuringResolution = emptyList()
+        additions.forEach { discovery.onServiceFound(it) }
+        lostDuringResolution.forEach { discovery.onServiceLost(it) }
+        lostDuringResolution = emptyList()
         if (service in lostBeforeResolution) discovery.onServiceLost(service)
+        resolving = false
         listener.onServiceResolved(service)
         if (service in lostAfterResolution) discovery.onServiceLost(service)
     }
@@ -74,6 +90,29 @@ class TelefonComputerDiscoveryTest {
             ComputerDiscoveryShadow.services = emptyList()
             ComputerDiscoveryShadow.lostBeforeResolution = emptySet()
             ComputerDiscoveryShadow.lostAfterResolution = emptySet()
+        }
+    }
+
+    @Test fun aSelectedComputerAnnouncedDuringAnotherResolutionIsStillFound() {
+        val peer = "11111111-1111-4111-8111-111111111111"
+        val other = "22222222-2222-4222-8222-222222222222"
+        val unrelated = service(other, false, "192.0.2.1")
+        val withdrawn = service(peer, false, "192.0.2.2")
+        val selected = service(peer, false, "192.0.2.3")
+        ComputerDiscoveryShadow.services = listOf(unrelated)
+        ComputerDiscoveryShadow.announceDuringResolution = listOf(withdrawn, selected)
+        withdrawn.serviceName = "Previous-$peer"
+        ComputerDiscoveryShadow.lostDuringResolution = listOf(withdrawn)
+        ComputerDiscoveryShadow.attemptedAddresses.clear()
+        try {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            assertEquals(listOf("192.0.2.3"), TelefonEntdeckung.suchen(context, waitMs = 30, peerId = peer).map { it.host })
+            assertEquals(listOf("192.0.2.1", "192.0.2.3"), ComputerDiscoveryShadow.attemptedAddresses)
+        } finally {
+            ComputerDiscoveryShadow.services = emptyList()
+            ComputerDiscoveryShadow.announceDuringResolution = emptyList()
+            ComputerDiscoveryShadow.lostDuringResolution = emptyList()
+            ComputerDiscoveryShadow.attemptedAddresses.clear()
         }
     }
 
