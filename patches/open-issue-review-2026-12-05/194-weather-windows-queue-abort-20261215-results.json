@@ -1,0 +1,375 @@
+{
+  "date": "2026-12-15",
+  "main": "f09f904297376d194609c3ed813a86b861ecb0ef",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "patchBlob": "cb667f95c7d3899b503ece1da6e3e9e391caf80a",
+  "probeBlob": "8cd1a2755bc261deca1735ac42e3e091a50bc0bb",
+  "sourceChecks": [
+    {
+      "ref": "f09f904297376d194609c3ed813a86b861ecb0ef",
+      "bridgeBlob": "7a1e016b7c16296deb9d2f9fa7ce1356f0c4e5ca",
+      "backgroundBlob": "ed414b9c46ee307f97f3fa6c9e93ea086b7fddd1",
+      "testBlob": "51789f0bbed57a5e628aea063c53e71747b15a2c",
+      "checks": {
+        "restoreBusy": true,
+        "generationChanged": true,
+        "failedWorker": true,
+        "forwardsCallback": true,
+        "originalMissing": true,
+        "candidateScalar": true,
+        "candidateCallback": true,
+        "bridgeRoundtrip": true,
+        "testRoundtrip": true
+      }
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "bridgeBlob": "90176f1c06d53db5d32e7c4a90b02f84ed1bef22",
+      "backgroundBlob": "ed414b9c46ee307f97f3fa6c9e93ea086b7fddd1",
+      "testBlob": "51789f0bbed57a5e628aea063c53e71747b15a2c",
+      "checks": {
+        "restoreBusy": true,
+        "generationChanged": true,
+        "failedWorker": true,
+        "forwardsCallback": true,
+        "originalMissing": true,
+        "candidateScalar": true,
+        "candidateCallback": true,
+        "bridgeRoundtrip": true,
+        "testRoundtrip": true
+      }
+    }
+  ],
+  "wireCases": [
+    {
+      "ref": "f09f904297376d194609c3ed813a86b861ecb0ef",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "bdeb118b1719e76b8b21eff1436388a768cc2344",
+      "original": [
+        {
+          "name": "native_busy current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_busy mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "source_changed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "source_changed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed mismatched request does not terminate current request",
+          "pass": true
+        }
+      ],
+      "combinedWeb": [
+        {
+          "name": "native_busy current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_busy mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_busy duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "native_busy old book reply cannot assign error cache to replacement",
+          "pass": true
+        },
+        {
+          "name": "source_changed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "source_changed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "source_changed duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "source_changed old book reply cannot assign error cache to replacement",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed old book reply cannot assign error cache to replacement",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ref": "f09f904297376d194609c3ed813a86b861ecb0ef",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "c95488729daa3fd7c7f9b7ab78650b1c4bb19d8b",
+      "original": [
+        {
+          "name": "native_busy current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_busy mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "source_changed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "source_changed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed mismatched request does not terminate current request",
+          "pass": true
+        }
+      ],
+      "combinedWeb": [
+        {
+          "name": "native_busy current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_busy mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_busy duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "native_busy old book reply cannot assign error cache to replacement",
+          "pass": true
+        },
+        {
+          "name": "source_changed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "source_changed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "source_changed duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "source_changed old book reply cannot assign error cache to replacement",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed old book reply cannot assign error cache to replacement",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "original": [
+        {
+          "name": "native_busy current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_busy mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "source_changed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "source_changed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed mismatched request does not terminate current request",
+          "pass": true
+        }
+      ],
+      "combinedWeb": [
+        {
+          "name": "native_busy current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_busy mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_busy duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "native_busy old book reply cannot assign error cache to replacement",
+          "pass": true
+        },
+        {
+          "name": "source_changed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "source_changed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "source_changed duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "source_changed old book reply cannot assign error cache to replacement",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed old book reply cannot assign error cache to replacement",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "original": [
+        {
+          "name": "native_busy current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_busy mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "source_changed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "source_changed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed mismatched request does not terminate current request",
+          "pass": true
+        }
+      ],
+      "combinedWeb": [
+        {
+          "name": "native_busy current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_busy mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_busy duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "native_busy old book reply cannot assign error cache to replacement",
+          "pass": true
+        },
+        {
+          "name": "source_changed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "source_changed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "source_changed duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "source_changed old book reply cannot assign error cache to replacement",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed current request terminates immediately and keeps failure backoff",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed mismatched request does not terminate current request",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed duplicate after completion has no effect",
+          "pass": true
+        },
+        {
+          "name": "native_operation_failed old book reply cannot assign error cache to replacement",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "original": 24,
+    "combined": 48
+  },
+  "note": "Matrix aus tatsächlich ausgeführten V8-Fällen dieses Laufs, getrennt von statischer C#-Quellprüfung. Kein neuer .NET-/nativer Lauf.",
+  "limits": "Actual JavaScript callbacks and weather state functions with synthetic bridge/timers; static C# source and exact hunk checks only; no C# compile, native queue run, DOM, provider or installed package."
+}

@@ -1,4 +1,11 @@
 
+## 15.12.2026 – #194 Windows-Wetter-Queue-Ablehnung (Kandidat, native Prüfung offen)
+
+- Main `f09f904297376d194609c3ed813a86b861ecb0ef` unverändert, v2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch geprüft. Abschluss nicht erreicht, Inventar und bisherige PR-Reststände erhalten. Keine neuen Issues/PRs; neue Befunde intern vormerken.
+- [Enger Windows-Kandidat](open-issue-review-2026-12-05/194-weather-windows-queue-abort-20261215.patch), [Probe](open-issue-review-2026-12-05/194-weather-windows-queue-abort-20261215-probe.cjs), [Matrix](open-issue-review-2026-12-05/194-weather-windows-queue-abort-20261215-results.json), [Bericht](open-issue-review-2026-12-05/194-weather-windows-queue-abort-20261215.md): vorhandener Queue-Abbruch hat für Wetter keinen Callback (native_busy/source_changed/native_operation_failed). Capture der skalaren ursprünglichen Kennung und korrelierter Fehler über vorhandenes App.wetterErgebnis. 24/24 V8-Empfängerfälle auf vier Originalquellen, 48/48 auf kombinierter vierteiliger Webkorrektur; 2/2 Hunkpaare auf main/Release exakt und reversibel, statische C#-Wiring-Regression vorbereitet. Keine echte C#-Kompilierung, Queue-Ausführung, native Windows-/Paketabnahme oder Providerabfrage. DNS-Checkout blockiert, .NET fehlt. **Teilpatchkandidat, noch keine vollständige native Lieferung**; eigene Teilreservierung 7752562939 beenden.
+- Nächste älteste freie Aufgabe #194 echte Windows-Queue-Abbruchprüfung/Integration bei verfügbarer C#-Umgebung, native MCP-Wetter-Korrelation/typisierter ACK, aktuelle NativeActorBookSource/Freigaben, 25s vs 30s Budget und Abbruch, danach #258/#272 sowie neu hinzugekommene PRs in Erstellungsreihenfolge nach Koordination. Vier Webteilpatches und Linux-Deadlinepatch erhalten; keine eigene Produkt-main-Übernahme oder Release.
+
+
 ## 15.12.2026 – #194 Linux-Wetterbudget nach Provider-Rückgabe
 
 - Main `f09f904297376d194609c3ed813a86b861ecb0ef` unverändert, v2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch geprüft. Abschluss nicht erreicht; Inventar und bisherige PR-Reststände erhalten.

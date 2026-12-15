@@ -1,0 +1,41 @@
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -114,13 +114,16 @@
+                 var revision = Volatile.Read(ref graphRevision);
+                 var syncReplyId = command == "sync" && Boolean(parsed.RootElement, "mcp") ? Text(parsed.RootElement, "transactionId") : "";
+                 var originalContactReplyId = Text(parsed.RootElement, "requestId");
+-                QueueNetworkCommand(() =>
+-                {
+-                    if (command != "graph_anmelden") return HandleCoreAsync(rawMessage);
+-                    lock (serviceGate) return revision != graphRevision ? Task.CompletedTask : HandleCoreAsync(rawMessage);
+-                }, owner, command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
+-                    ? code => form.SendAsync(command == "kontakt_originalquellen_freigabe" ? "App.originalKontaktFreigabe" : "App.originalKontaktErgebnis",
+-                        new { requestId = originalContactReplyId, ok = false, code })
++                var weatherReplyId = command == "wetter" ? Integer(parsed.RootElement, "kennung") : 0;
++                QueueNetworkCommand(() =>
++                {
++                    if (command != "graph_anmelden") return HandleCoreAsync(rawMessage);
++                    lock (serviceGate) return revision != graphRevision ? Task.CompletedTask : HandleCoreAsync(rawMessage);
++                }, owner, command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
++                    ? code => form.SendAsync(command == "kontakt_originalquellen_freigabe" ? "App.originalKontaktFreigabe" : "App.originalKontaktErgebnis",
++                        new { requestId = originalContactReplyId, ok = false, code })
++                    : command == "wetter" ? code => form.SendAsync("App.wetterErgebnis",
++                        new { ok = false, fehler = T("Retrieval failed."), code, kennung = weatherReplyId })
+                     : syncReplyId.Length == 0 ? null : code => form.SendAsync("App.syncMcpFehler", new { nativeId = syncReplyId, code }));
+                 return;
+             }
+diff --git a/magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs b/magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs
+--- a/magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs
++++ b/magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs
+@@ -129,6 +129,10 @@
+         TestAssert.That(form.Contains("eventArgs.CloseReason == CloseReason.UserClosing") && form.Contains("CloseReason.WindowsShutDown"), "Close reasons are conflated");
+         TestAssert.That(bridge.Contains("var autostartError = form.SetReminderAutostart(active)") && bridge.Contains("fehler = autostartError"), "Autostart error discarded");
+         TestAssert.That(background.Contains("predecessor.WaitAsync") && background.Contains("await bridgeCommands.WaitAsync") && bridge.Contains("_ = QueueBackground(ResumeOptionalServicesAsync)"), "Unlock replay blocks its commit lane");
++        TestAssert.That(bridge.Contains("var weatherReplyId = command == \"wetter\" ? Integer(parsed.RootElement, \"kennung\") : 0;") &&
++            bridge.Contains(": command == \"wetter\" ? code => form.SendAsync(\"App.wetterErgebnis\",") &&
++            bridge.Contains("new { ok = false, fehler = T(\"Retrieval failed.\"), code, kennung = weatherReplyId }"),
++            "Weather queue abort lost the request-bound negative callback.");
+         TestAssert.That(bridge.Split("await FencePhoneRestoreAsync();").Length == 4, "Not all restore routes fence phone work");
+         TestAssert.That(notes.Contains("work => QueueBackground(work, ownsBridgeLane: true)") &&
+             background.Contains("await CancelNotesSetupAsync().ConfigureAwait(false); // Before any book gate"),
