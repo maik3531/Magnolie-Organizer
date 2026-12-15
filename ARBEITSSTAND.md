@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Windows: stabiler Ablaufzeitpunkt in der Medienprüfung (#1222)
+
+Die Testanfrage berechnet beide Zeitstempel aus derselben Uhrablesung. Sie ist
+damit schon abgelaufen, hat aber exakt die erlaubte Dauer von 60 Sekunden.
+Der gezielte Windows-x64-Test auf dem vorab geprüften Quellstand war 1/1 grün.
+Der quellgleiche Testpatch ist Bestandteil des gebündelten Windows-Prüfstands.
+
 ## Windows: native Test-DLL im Webtest wiederverwenden (#1311)
 
 Quellarchiv und Transport übergeben ihren bereits gebauten Release-CoreTests
