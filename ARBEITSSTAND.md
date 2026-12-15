@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## Tablet: reguläre Produktkennung für neue Kalenderexporte (#1290)
+
+Neu erzeugte ICS-Dateien für Termine, Aufgaben und Jahrestage nennen die
+reguläre Tablet-Ausgabe im Feld `PRODID`. Die bestehenden Export- und
+Reimportvektoren blieben erhalten: 17 Export- und 15 Importtests bestanden.
+
 ## Tablet: Netzstatus-Berechtigung im Produktionsprüfer berücksichtigen (#1283)
 
 Der Prüfer verlangt beim neuen APK die im Produktmanifest vorhandene
