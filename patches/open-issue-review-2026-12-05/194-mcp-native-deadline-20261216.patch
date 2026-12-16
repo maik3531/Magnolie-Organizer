@@ -1,0 +1,106 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -40309,20 +40309,31 @@
+   function mcpNativeAufruf(cmd, args, callback, signal, beimStart = null) {
+-    const requestId = crypto.randomUUID();
+-    return new Promise((resolve, reject) => {
+-      let timer;
+-      const finish = (value, error) => {
+-        if (!mcpNativeAnfragen.delete(requestId)) return;
+-        clearTimeout(timer); signal.removeEventListener("abort", abort);
+-        error ? reject(error) : resolve(kopie(value));
+-      };
+-      const abort = () => finish(null, new MagnolieMcp.ToolError("cancelled", "Native product request cancelled"));
+-      mcpNativeAnfragen.set(requestId, { callback, receive: value => finish(value) });
+-      signal.addEventListener("abort", abort, { once: true });
+-      timer = setTimeout(() => finish(null, new MagnolieMcp.ToolError("native_timeout", "Native product request timed out")), 25000);
+-      if (signal.aborted) abort();
+-      else {
+-        if (beimStart) beimStart(requestId);
+-        if (!Bruecke.sende({ cmd, ...args, requestId })) finish(null, new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable"));
+-      }
+-    });
++    const requestId = crypto.randomUUID();
++    const deadline = performance.now() + 25000;
++    return new Promise((resolve, reject) => {
++      let timer;
++      const finish = (value, error) => {
++        if (!mcpNativeAnfragen.delete(requestId)) return;
++        clearTimeout(timer); signal.removeEventListener("abort", abort);
++        error ? reject(error) : resolve(kopie(value));
++      };
++      const abort = () => finish(null, new MagnolieMcp.ToolError("cancelled", "Native product request cancelled"));
++      const timeout = () => finish(null, new MagnolieMcp.ToolError("native_timeout", "Native product request timed out"));
++      mcpNativeAnfragen.set(requestId, { callback, receive: value => {
++        if (signal.aborted) return abort();
++        if (performance.now() >= deadline) return timeout();
++        finish(value);
++      } });
++      signal.addEventListener("abort", abort, { once: true });
++      timer = setTimeout(timeout, Math.max(0, deadline - performance.now()));
++      if (signal.aborted) return abort();
++      try {
++        if (beimStart) beimStart(requestId);
++        if (!mcpNativeAnfragen.has(requestId)) return;
++        if (signal.aborted) return abort();
++        if (performance.now() >= deadline) return timeout();
++        if (!Bruecke.sende({ cmd, ...args, requestId })) finish(null, new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable"));
++      } catch (_error) {
++        finish(null, new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable"));
++      }
++    });
+   }
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -39041,20 +39041,31 @@
+   function mcpNativeAufruf(cmd, args, callback, signal, beimStart = null) {
+-    const requestId = crypto.randomUUID();
+-    return new Promise((resolve, reject) => {
+-      let timer;
+-      const finish = (value, error) => {
+-        if (!mcpNativeAnfragen.delete(requestId)) return;
+-        clearTimeout(timer); signal.removeEventListener("abort", abort);
+-        error ? reject(error) : resolve(kopie(value));
+-      };
+-      const abort = () => finish(null, new MagnolieMcp.ToolError("cancelled", "Native product request cancelled"));
+-      mcpNativeAnfragen.set(requestId, { callback, receive: value => finish(value) });
+-      signal.addEventListener("abort", abort, { once: true });
+-      timer = setTimeout(() => finish(null, new MagnolieMcp.ToolError("native_timeout", "Native product request timed out")), 25000);
+-      if (signal.aborted) abort();
+-      else {
+-        if (beimStart) beimStart(requestId);
+-        if (!Bruecke.sende({ cmd, ...args, requestId })) finish(null, new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable"));
+-      }
+-    });
++    const requestId = crypto.randomUUID();
++    const deadline = performance.now() + 25000;
++    return new Promise((resolve, reject) => {
++      let timer;
++      const finish = (value, error) => {
++        if (!mcpNativeAnfragen.delete(requestId)) return;
++        clearTimeout(timer); signal.removeEventListener("abort", abort);
++        error ? reject(error) : resolve(kopie(value));
++      };
++      const abort = () => finish(null, new MagnolieMcp.ToolError("cancelled", "Native product request cancelled"));
++      const timeout = () => finish(null, new MagnolieMcp.ToolError("native_timeout", "Native product request timed out"));
++      mcpNativeAnfragen.set(requestId, { callback, receive: value => {
++        if (signal.aborted) return abort();
++        if (performance.now() >= deadline) return timeout();
++        finish(value);
++      } });
++      signal.addEventListener("abort", abort, { once: true });
++      timer = setTimeout(timeout, Math.max(0, deadline - performance.now()));
++      if (signal.aborted) return abort();
++      try {
++        if (beimStart) beimStart(requestId);
++        if (!mcpNativeAnfragen.has(requestId)) return;
++        if (signal.aborted) return abort();
++        if (performance.now() >= deadline) return timeout();
++        if (!Bruecke.sende({ cmd, ...args, requestId })) finish(null, new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable"));
++      } catch (_error) {
++        finish(null, new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable"));
++      }
++    });
+   }

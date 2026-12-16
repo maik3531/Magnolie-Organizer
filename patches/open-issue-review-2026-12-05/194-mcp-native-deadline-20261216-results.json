@@ -1,0 +1,589 @@
+{
+  "engine": "V8 Code Mode; extracted actual product functions; synthetic monotonic clock, signal and bridge",
+  "results": [
+    {
+      "label": "main",
+      "ref": "f09f904297376d194609c3ed813a86b861ecb0ef",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "c95488729daa3fd7c7f9b7ab78650b1c4bb19d8b",
+      "before": [
+        {
+          "name": "normal correlated reply",
+          "passed": true
+        },
+        {
+          "name": "wrong callback and foreign identifier ignored",
+          "passed": true
+        },
+        {
+          "name": "negative reply preserves typed payload",
+          "passed": true
+        },
+        {
+          "name": "last instant before deadline",
+          "passed": true
+        },
+        {
+          "name": "timer at deadline",
+          "passed": true
+        },
+        {
+          "name": "reply at deadline before delayed timer",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "reply after deadline before delayed timer",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "already aborted before call",
+          "passed": true
+        },
+        {
+          "name": "abort after dispatch and ignore late reply",
+          "passed": true
+        },
+        {
+          "name": "abort inside start hook prevents dispatch",
+          "passed": false,
+          "reason": "aborted hook still dispatched"
+        },
+        {
+          "name": "throwing start hook immediately releases state",
+          "passed": false,
+          "reason": "pending/timer/abort listener retained"
+        },
+        {
+          "name": "start hook consumes deadline prevents dispatch",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "false dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "throwing dispatch immediately releases state",
+          "passed": false,
+          "reason": "pending/timer/abort listener retained"
+        },
+        {
+          "name": "synchronous reply before dispatch returns",
+          "passed": true
+        },
+        {
+          "name": "two outstanding identifiers independently correlated",
+          "passed": true
+        }
+      ],
+      "after": [
+        {
+          "name": "normal correlated reply",
+          "passed": true
+        },
+        {
+          "name": "wrong callback and foreign identifier ignored",
+          "passed": true
+        },
+        {
+          "name": "negative reply preserves typed payload",
+          "passed": true
+        },
+        {
+          "name": "last instant before deadline",
+          "passed": true
+        },
+        {
+          "name": "timer at deadline",
+          "passed": true
+        },
+        {
+          "name": "reply at deadline before delayed timer",
+          "passed": true
+        },
+        {
+          "name": "reply after deadline before delayed timer",
+          "passed": true
+        },
+        {
+          "name": "already aborted before call",
+          "passed": true
+        },
+        {
+          "name": "abort after dispatch and ignore late reply",
+          "passed": true
+        },
+        {
+          "name": "abort inside start hook prevents dispatch",
+          "passed": true
+        },
+        {
+          "name": "throwing start hook immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "start hook consumes deadline prevents dispatch",
+          "passed": true
+        },
+        {
+          "name": "false dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "throwing dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "synchronous reply before dispatch returns",
+          "passed": true
+        },
+        {
+          "name": "two outstanding identifiers independently correlated",
+          "passed": true
+        }
+      ],
+      "syntax": "passed",
+      "reversible": true
+    },
+    {
+      "label": "main",
+      "ref": "f09f904297376d194609c3ed813a86b861ecb0ef",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "bdeb118b1719e76b8b21eff1436388a768cc2344",
+      "before": [
+        {
+          "name": "normal correlated reply",
+          "passed": true
+        },
+        {
+          "name": "wrong callback and foreign identifier ignored",
+          "passed": true
+        },
+        {
+          "name": "negative reply preserves typed payload",
+          "passed": true
+        },
+        {
+          "name": "last instant before deadline",
+          "passed": true
+        },
+        {
+          "name": "timer at deadline",
+          "passed": true
+        },
+        {
+          "name": "reply at deadline before delayed timer",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "reply after deadline before delayed timer",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "already aborted before call",
+          "passed": true
+        },
+        {
+          "name": "abort after dispatch and ignore late reply",
+          "passed": true
+        },
+        {
+          "name": "abort inside start hook prevents dispatch",
+          "passed": false,
+          "reason": "aborted hook still dispatched"
+        },
+        {
+          "name": "throwing start hook immediately releases state",
+          "passed": false,
+          "reason": "pending/timer/abort listener retained"
+        },
+        {
+          "name": "start hook consumes deadline prevents dispatch",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "false dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "throwing dispatch immediately releases state",
+          "passed": false,
+          "reason": "pending/timer/abort listener retained"
+        },
+        {
+          "name": "synchronous reply before dispatch returns",
+          "passed": true
+        },
+        {
+          "name": "two outstanding identifiers independently correlated",
+          "passed": true
+        }
+      ],
+      "after": [
+        {
+          "name": "normal correlated reply",
+          "passed": true
+        },
+        {
+          "name": "wrong callback and foreign identifier ignored",
+          "passed": true
+        },
+        {
+          "name": "negative reply preserves typed payload",
+          "passed": true
+        },
+        {
+          "name": "last instant before deadline",
+          "passed": true
+        },
+        {
+          "name": "timer at deadline",
+          "passed": true
+        },
+        {
+          "name": "reply at deadline before delayed timer",
+          "passed": true
+        },
+        {
+          "name": "reply after deadline before delayed timer",
+          "passed": true
+        },
+        {
+          "name": "already aborted before call",
+          "passed": true
+        },
+        {
+          "name": "abort after dispatch and ignore late reply",
+          "passed": true
+        },
+        {
+          "name": "abort inside start hook prevents dispatch",
+          "passed": true
+        },
+        {
+          "name": "throwing start hook immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "start hook consumes deadline prevents dispatch",
+          "passed": true
+        },
+        {
+          "name": "false dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "throwing dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "synchronous reply before dispatch returns",
+          "passed": true
+        },
+        {
+          "name": "two outstanding identifiers independently correlated",
+          "passed": true
+        }
+      ],
+      "syntax": "passed",
+      "reversible": true
+    },
+    {
+      "label": "release",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "before": [
+        {
+          "name": "normal correlated reply",
+          "passed": true
+        },
+        {
+          "name": "wrong callback and foreign identifier ignored",
+          "passed": true
+        },
+        {
+          "name": "negative reply preserves typed payload",
+          "passed": true
+        },
+        {
+          "name": "last instant before deadline",
+          "passed": true
+        },
+        {
+          "name": "timer at deadline",
+          "passed": true
+        },
+        {
+          "name": "reply at deadline before delayed timer",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "reply after deadline before delayed timer",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "already aborted before call",
+          "passed": true
+        },
+        {
+          "name": "abort after dispatch and ignore late reply",
+          "passed": true
+        },
+        {
+          "name": "abort inside start hook prevents dispatch",
+          "passed": false,
+          "reason": "aborted hook still dispatched"
+        },
+        {
+          "name": "throwing start hook immediately releases state",
+          "passed": false,
+          "reason": "pending/timer/abort listener retained"
+        },
+        {
+          "name": "start hook consumes deadline prevents dispatch",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "false dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "throwing dispatch immediately releases state",
+          "passed": false,
+          "reason": "pending/timer/abort listener retained"
+        },
+        {
+          "name": "synchronous reply before dispatch returns",
+          "passed": true
+        },
+        {
+          "name": "two outstanding identifiers independently correlated",
+          "passed": true
+        }
+      ],
+      "after": [
+        {
+          "name": "normal correlated reply",
+          "passed": true
+        },
+        {
+          "name": "wrong callback and foreign identifier ignored",
+          "passed": true
+        },
+        {
+          "name": "negative reply preserves typed payload",
+          "passed": true
+        },
+        {
+          "name": "last instant before deadline",
+          "passed": true
+        },
+        {
+          "name": "timer at deadline",
+          "passed": true
+        },
+        {
+          "name": "reply at deadline before delayed timer",
+          "passed": true
+        },
+        {
+          "name": "reply after deadline before delayed timer",
+          "passed": true
+        },
+        {
+          "name": "already aborted before call",
+          "passed": true
+        },
+        {
+          "name": "abort after dispatch and ignore late reply",
+          "passed": true
+        },
+        {
+          "name": "abort inside start hook prevents dispatch",
+          "passed": true
+        },
+        {
+          "name": "throwing start hook immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "start hook consumes deadline prevents dispatch",
+          "passed": true
+        },
+        {
+          "name": "false dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "throwing dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "synchronous reply before dispatch returns",
+          "passed": true
+        },
+        {
+          "name": "two outstanding identifiers independently correlated",
+          "passed": true
+        }
+      ],
+      "syntax": "passed",
+      "reversible": true
+    },
+    {
+      "label": "release",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "before": [
+        {
+          "name": "normal correlated reply",
+          "passed": true
+        },
+        {
+          "name": "wrong callback and foreign identifier ignored",
+          "passed": true
+        },
+        {
+          "name": "negative reply preserves typed payload",
+          "passed": true
+        },
+        {
+          "name": "last instant before deadline",
+          "passed": true
+        },
+        {
+          "name": "timer at deadline",
+          "passed": true
+        },
+        {
+          "name": "reply at deadline before delayed timer",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "reply after deadline before delayed timer",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "already aborted before call",
+          "passed": true
+        },
+        {
+          "name": "abort after dispatch and ignore late reply",
+          "passed": true
+        },
+        {
+          "name": "abort inside start hook prevents dispatch",
+          "passed": false,
+          "reason": "aborted hook still dispatched"
+        },
+        {
+          "name": "throwing start hook immediately releases state",
+          "passed": false,
+          "reason": "pending/timer/abort listener retained"
+        },
+        {
+          "name": "start hook consumes deadline prevents dispatch",
+          "passed": false,
+          "reason": "expected native_timeout, got {\"ok\":true,\"value\":{\"requestId\":\"synthetic-1\",\"ok\":true,\"forecast\":{\"tage\":[]}}}"
+        },
+        {
+          "name": "false dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "throwing dispatch immediately releases state",
+          "passed": false,
+          "reason": "pending/timer/abort listener retained"
+        },
+        {
+          "name": "synchronous reply before dispatch returns",
+          "passed": true
+        },
+        {
+          "name": "two outstanding identifiers independently correlated",
+          "passed": true
+        }
+      ],
+      "after": [
+        {
+          "name": "normal correlated reply",
+          "passed": true
+        },
+        {
+          "name": "wrong callback and foreign identifier ignored",
+          "passed": true
+        },
+        {
+          "name": "negative reply preserves typed payload",
+          "passed": true
+        },
+        {
+          "name": "last instant before deadline",
+          "passed": true
+        },
+        {
+          "name": "timer at deadline",
+          "passed": true
+        },
+        {
+          "name": "reply at deadline before delayed timer",
+          "passed": true
+        },
+        {
+          "name": "reply after deadline before delayed timer",
+          "passed": true
+        },
+        {
+          "name": "already aborted before call",
+          "passed": true
+        },
+        {
+          "name": "abort after dispatch and ignore late reply",
+          "passed": true
+        },
+        {
+          "name": "abort inside start hook prevents dispatch",
+          "passed": true
+        },
+        {
+          "name": "throwing start hook immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "start hook consumes deadline prevents dispatch",
+          "passed": true
+        },
+        {
+          "name": "false dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "throwing dispatch immediately releases state",
+          "passed": true
+        },
+        {
+          "name": "synchronous reply before dispatch returns",
+          "passed": true
+        },
+        {
+          "name": "two outstanding identifiers independently correlated",
+          "passed": true
+        }
+      ],
+      "syntax": "passed",
+      "reversible": true
+    }
+  ]
+}
