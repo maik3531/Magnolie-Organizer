@@ -5899,13 +5899,13 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
 
   function kontaktDatenQuelle(automatisch = false) {
     const gekoppelt = (telefonStand?.peers || []).filter(p => p.own_device === true && p.remote_own_device === true);
-    const notes = gekoppelt.filter(p => p.contacts_read_available === true && /^online_/.test(p.state || ""));
+    const notes = gekoppelt.filter(p => p.contacts_read_available === true && /^online_/.test(p.state || "") &&
+      (!automatisch || telefonKontaktAutomatikAktiv(p)));
     // A confirmed, explicitly readable Notes source reads current Android
     // provider data, unlike an older KDE vCard cache. Do not create a new
     // connection or guess among multiple phones to obtain that source.
     if (notes.length === 1) {
       const peer = notes[0];
-      if (automatisch && !telefonKontaktAutomatikAktiv(peer)) return null;
       return { contacts_available: true, contacts_device_id: "notes:" + peer.device_id,
         contacts_fingerprint: peer.contacts_fingerprint || "", provider: "notes" };
     }
