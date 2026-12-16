@@ -1966,6 +1966,7 @@ class KDEConnectSMSBackend(_KdeMcpControl):
         self._receive_settings = {"clipboard_enabled": False, "file_enabled": False,
             "device_id": "", "clipboard_mode": "confirm", "file_mode": "confirm",
             "download_directory": ""}
+        self._receive_configuration_witness = None
         self._receive_pending = {}
         self._receive_batches = {}
         self._receive_inflight = {}
@@ -2157,13 +2158,17 @@ class KDEConnectSMSBackend(_KdeMcpControl):
                 "confirm", "automatic"):
             raise ValueError("receive mode must be confirm or automatic")
         enabled = clipboard_enabled or file_enabled
+        pairing = None
         if enabled:
-            if (not isinstance(device_id, str) or not DEVICE_ID.fullmatch(device_id)
-                    or not self._is_confirmed(device_id)):
+            if not isinstance(device_id, str) or not DEVICE_ID.fullmatch(device_id):
+                raise ValueError("receive device must be an explicitly paired device")
+            pairing = self._receive_pairing(device_id)
+            if pairing is None:
                 raise ValueError("receive device must be an explicitly paired device")
         elif device_id not in (None, ""):
             raise ValueError("disabled receive features cannot select a device")
         download = ""
+        staging_identity = None
         if file_enabled:
             if (not isinstance(download_directory, str)
                     or not os.path.isabs(download_directory)
@@ -2179,16 +2184,24 @@ class KDEConnectSMSBackend(_KdeMcpControl):
                 if not stat.S_ISDIR(details.st_mode) or stat.S_ISLNK(details.st_mode):
                     raise ValueError("receive staging path is not a directory")
             os.chmod(staging, 0o700)
+            details = os.stat(staging, follow_symlinks=False)
+            staging_identity = (details.st_dev, details.st_ino)
         else:
             if download_directory not in (None, ""):
                 raise ValueError("download directory is only valid when file receive is enabled")
             staging = ""
+        settings = {"clipboard_enabled": clipboard_enabled, "file_enabled": file_enabled,
+            "device_id": device_id or "", "clipboard_mode": clipboard_mode, "file_mode": file_mode,
+            "download_directory": download}
+        witness = (pairing, staging_identity)
+        with self._state_lock:
+            if (settings == self._receive_settings and witness == self._receive_configuration_witness
+                    and not self._transfer_stop.is_set()):
+                return dict(settings)
         self._stop_receive()
         with self._state_lock:
-            self._receive_settings = {"clipboard_enabled": clipboard_enabled,
-                "file_enabled": file_enabled, "device_id": device_id or "",
-                "clipboard_mode": clipboard_mode, "file_mode": file_mode,
-                "download_directory": download}
+            self._receive_settings = settings
+            self._receive_configuration_witness = witness
             self._staging_directory = staging
             self._transfer_stop.clear()
         self._cleanup_staging()
@@ -2298,7 +2311,7 @@ class KDEConnectSMSBackend(_KdeMcpControl):
                         batch = IncomingFileBatch(device_id, worker,
                             parsed.get("number_of_files"), parsed.get("total_payload_size"),
                             self.clock() + RECEIVE_PROPOSAL_SECONDS,
-                            self.store.peers.get(device_id, {}).get("certificate"))
+                            self._receive_pairing(device_id))
                         self._update_receive_batch(batch, parsed.get("number_of_files"),
                                                    parsed.get("total_payload_size"))
                         self._receive_batches[batch_id] = batch
@@ -2343,24 +2356,26 @@ class KDEConnectSMSBackend(_KdeMcpControl):
             batch = self._receive_batches.get(task["batch_id"])
             if batch is None:
                 raise ProtocolError("incoming batch is no longer active")
-            if not self._receive_batch_allowed({"device_id": batch.device_id,
-                    "connection": batch.connection, "peer_certificate": batch.peer_certificate,
-                    "generation": self._receive_generation, "deadline": batch.deadline}):
-                raise ProtocolError("incoming batch source changed while staging")
-            complete = batch.stage(task["connection"], task["packet_id"], staged)
+            guard = {"device_id": batch.device_id, "pairing": batch.pairing,
+                     "generation": self._receive_generation, "deadline": batch.deadline}
+            with self._connection_lock:
+                entry = self._connections.get(batch.device_id)
+                if (entry is None or entry.get("worker") is not batch.connection
+                        or not self._receive_batch_allowed(guard)):
+                    raise ProtocolError("incoming batch source changed while staging")
+                complete = batch.stage(task["connection"], task["packet_id"], staged)
             if not complete:
                 return
             files = batch.take()
             self._receive_batches.pop(task["batch_id"])
             # Consent is for this sealed list only, even when the old single-file
             # automatic policy is enabled. No authorization outlives this offer.
-            pending = {"id": task["batch_id"], "kind": "file", "device_id": batch.device_id,
-                       "connection": batch.connection, "files": list(files),
-                       "peer_certificate": batch.peer_certificate,
-                       "generation": self._receive_generation,
+            # The original reader was needed to authenticate every byte. A
+            # completed local offer now belongs to the confirmed pairing and
+            # receive configuration, even if the phone leaves the WLAN.
+            pending = {**guard, "id": task["batch_id"], "kind": "file", "files": list(files),
                        "name": ", ".join(value["name"] for value in files),
-                       "size": sum(value["size"] for value in files),
-                       "deadline": batch.deadline}
+                       "size": sum(value["size"] for value in files)}
             self._receive_pending[task["batch_id"]] = pending
             public = {"id": task["batch_id"], "device_id": batch.device_id,
                       "name": pending["name"], "size": pending["size"],
@@ -2568,7 +2583,7 @@ class KDEConnectSMSBackend(_KdeMcpControl):
                 name = pending["name"] if number == 0 else "%s (%d)%s" % (stem, number, suffix)
                 destination = os.path.join(directory, name)
                 try:
-                    with self._state_lock, self._connection_lock:
+                    with self._state_lock, self.store._lock:
                         if pending.get("receive_guard") is not None and not self._receive_batch_allowed(pending["receive_guard"]):
                             raise ProtocolError("incoming batch permission changed before publication")
                         os.link(source, destination)
@@ -2589,16 +2604,17 @@ class KDEConnectSMSBackend(_KdeMcpControl):
                 except OSError:
                     pass
 
+    def _receive_pairing(self, device_id):
+        peer = self.store.peers.get(device_id, {})
+        if peer.get("paired") is True and "pairingConfirmedMs" in peer and "certificate" in peer:
+            return peer["certificate"], peer["pairingConfirmedMs"]
+
     def _receive_batch_allowed(self, pending):
-        with self._connection_lock:
-            entry = self._connections.get(pending["device_id"])
-            same_connection = entry and entry.get("worker") is pending["connection"]
         settings = self._receive_settings
-        return (same_connection and pending["generation"] == self._receive_generation
-                and pending["deadline"] > self.clock()
-                and self._is_confirmed(pending["device_id"])
-                and self.store.peers.get(pending["device_id"], {}).get("certificate") == pending["peer_certificate"]
-                and settings["file_enabled"] and settings["device_id"] == pending["device_id"])
+        return (pending["generation"] == self._receive_generation
+                 and pending["deadline"] > self.clock()
+                 and pending["pairing"] is not None and self._receive_pairing(pending["device_id"]) == pending["pairing"]
+                 and settings["file_enabled"] and settings["device_id"] == pending["device_id"])
 
     def accept_receive(self, receive_id, directory=None):
         if not isinstance(receive_id, str) or not re.fullmatch(r"[0-9a-f]{32}", receive_id):
@@ -2636,7 +2652,7 @@ class KDEConnectSMSBackend(_KdeMcpControl):
                 while pending["files"]:
                     member = pending["files"][0]
                     member["receive_guard"] = {key: pending[key] for key in (
-                        "device_id", "connection", "peer_certificate", "generation", "deadline")}
+                         "device_id", "pairing", "generation", "deadline")}
                     path = self._accept_file(member, target)
                     pending["destination"] = target
                     value = {"id": receive_id, "device_id": pending["device_id"],
