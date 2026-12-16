@@ -75,6 +75,43 @@ async function run(web) {
     b.t.speichereJetzt(); assert.equal(JSON.parse(b.saves().at(-1).text).notizen[0].id, "existing");
   }, {}, false);
 
+  await test("failed weather leaves the calendar clear and retries silently", async b => {
+    const document = b.w.document;
+    await b.t.wechsel("kalender");
+    document.querySelector('#ansicht-umschalter [data-ansicht="day"]').click();
+    const requests = () => b.messages.filter(message => message.cmd === "wetter");
+    const initial = requests().at(-1);
+    assert.ok(initial, "no weather request in the day view");
+    const noWeather = () => assert.equal(document.querySelector(".wetter-kasten, .wetter-platzhalter"), null);
+    const nextWeatherRequest = () => {
+      const previous = requests().at(-1);
+      const timer = b.t.wetterStand().timer;
+      assert.ok(timer && !timer.cancelled);
+      const nextTime = b.w.Date.now() + timer.delay + 1000;
+      b.w.Date.now = () => nextTime;
+      timer.fn();
+      const request = requests().at(-1);
+      assert.notEqual(request.kennung, previous.kennung);
+      return request;
+    };
+    noWeather();
+    const forecast = { ok: true, ort: "Testort", tage: [{ datum: "2026-09-10", min: 10, max: 20 }] };
+    b.w.App.wetterErgebnis({ ...forecast, kennung: initial.kennung });
+    assert.ok(document.querySelector(".wetter-kasten") && document.querySelector(".wetter-platzhalter"));
+    const failed = nextWeatherRequest();
+    b.w.App.wetterErgebnis({ ok: false, kennung: failed.kennung, fehler: "test transport failure" });
+    noWeather();
+    assert.ok(!document.body.textContent.includes("test transport failure"));
+    const retry = b.t.wetterStand().timer;
+    assert.ok(retry && !retry.cancelled && retry.delay >= 899000 && retry.delay <= 900000);
+    const renewed = nextWeatherRequest();
+    b.w.App.wetterErgebnis({ ...forecast, kennung: renewed.kennung });
+    assert.ok(document.querySelector(".wetter-tagname"));
+    const empty = nextWeatherRequest();
+    b.w.App.wetterErgebnis({ ok: true, kennung: empty.kennung, tage: [] });
+    noWeather();
+  }, { einstellungen: { allgemein: { wetter: true } } });
+
   await test("anniversary dismissal defaults to manual and saves independently", async b => {
     const reminder = b.t.daten().einstellungen.erinnerung;
     assert.equal(reminder.jahrestage.autoAusblenden, false);

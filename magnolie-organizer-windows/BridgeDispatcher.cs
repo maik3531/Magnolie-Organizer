@@ -2363,9 +2363,10 @@ internal sealed partial class BridgeDispatcher : IDisposable
         }
         catch (Exception error)
         {
+            await ReportErrorAsync("wetter", error.GetBaseException().Message);
             await form.SendAsync("App.wetterErgebnis", new
             {
-                ok = false, fehler = error.Message, kennung = identifier
+                ok = false, kennung = identifier
             });
         }
     }

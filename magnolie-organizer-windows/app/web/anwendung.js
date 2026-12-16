@@ -6757,7 +6757,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   let terminIndexVeraltet = true;
   let jahrestagIndexVeraltet = true;
   const wetterStand = { laeuft: false, angefragt: "", schluessel: "",
-    kennung: 0, zeit: 0, daten: null, fehler: "", ohneOrt: false, timer: null };
+    kennung: 0, zeit: 0, daten: null, ohneOrt: false, timer: null };
 
   /* Bei einem großen Bestand lohnt es sich, etwas länger zu warten:
      Ein Tastendruck soll nicht jedes Mal Megabyte bewegen. */
@@ -17707,7 +17707,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     wetterStand.laeuft = true;
     wetterStand.angefragt = schluessel;
     wetterStand.kennung += 1;
-    wetterStand.fehler = "";
     wetterStand.ohneOrt = false;
     Bruecke.sende({ cmd: "wetter", ort: ort,
       ohneOrtAbrufen: !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen,
@@ -17716,22 +17715,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   function zeichneWetter(inhaltR) {
     if (!DATEN.einstellungen.allgemein.wetter) return;
+    fordereWetterAn();
+    const passt = !Bruecke.vorhanden || wetterStand.schluessel === wetterSchluessel();
+    const daten = passt ? wetterStand.daten : null;
+    if (!daten && (Bruecke.vorhanden || wetterStand.zeit)) return;
     inhaltR.classList.add("mit-wetter");
     const kasten = el("section", "wetter-kasten");
     kasten.setAttribute("aria-label", _("Weather for the next three days"));
-    const aktuellerSchluessel = wetterSchluessel();
-    const passt = !Bruecke.vorhanden || wetterStand.schluessel === aktuellerSchluessel;
-    const daten = passt ? wetterStand.daten : null;
-    if (passt && wetterStand.fehler) {
-      kasten.append(el("div", "wetter-status wetter-fehler", wetterStand.fehler));
-    } else if (passt && wetterStand.ohneOrt) {
-      kasten.append(el("div", "wetter-status",
-        _("Weather was not retrieved because no location is available.")));
-    } else if (!daten && !Bruecke.vorhanden) {
+    if (!daten) {
       kasten.append(el("div", "wetter-status",
         _("Weather is available in the installed application.")));
-    } else if (!daten) {
-      kasten.append(el("div", "wetter-status", _("Retrieving weather…")));
     } else {
       const kopf = el("div", "wetter-kopf");
       kopf.append(el("strong", null, _("Weather")),
@@ -17771,7 +17764,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
     }
     inhaltR.append(kasten);
-    fordereWetterAn();
   }
 
   function wetterImWochentag(iso) {
@@ -38147,29 +38139,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       wetterStand.schluessel = wetterStand.angefragt;
       wetterStand.zeit = Date.now();
       wetterStand.ohneOrt = !!nutzlast.ohneOrt;
-      if (nutzlast.fehler) {
+      if (nutzlast.ok === false || nutzlast.fehler || wetterStand.ohneOrt) {
         wetterStand.daten = null;
-        wetterStand.fehler = String(nutzlast.fehler);
-      } else if (wetterStand.ohneOrt) {
-        wetterStand.daten = null;
-        wetterStand.fehler = "";
       } else {
-        const tage = (nutzlast.tage || []).filter((tag) =>
+        const tage = (Array.isArray(nutzlast.tage) ? nutzlast.tage : []).filter((tag) =>
           tag && gueltigesISO(tag.datum) && Number.isFinite(Number(tag.min)) &&
           Number.isFinite(Number(tag.max))).slice(0, 3).map((tag) => ({
             datum: tag.datum, min: Math.round(Number(tag.min)),
             max: Math.round(Number(tag.max)), code: Number(tag.code) || 0,
             beschreibung: String(tag.beschreibung || "")
           }));
-        if (tage.length) {
-          wetterStand.daten = { ort: String(nutzlast.ort || ""),
-            anbieter: nutzlast.anbieter === "Open-Meteo" ? "Open-Meteo" : "wttr.in",
-            quelle: String(nutzlast.quelle || ""), tage: tage };
-          wetterStand.fehler = "";
-        } else {
-          wetterStand.daten = null;
-          wetterStand.fehler = _("The weather service returned no forecast.");
-        }
+        wetterStand.daten = tage.length ? { ort: String(nutzlast.ort || ""),
+          anbieter: nutzlast.anbieter === "Open-Meteo" ? "Open-Meteo" : "wttr.in",
+          quelle: String(nutzlast.quelle || ""), tage: tage } : null;
       }
       planeWetterAktualisierung();
       if (zustand.sektion === "kalender") {

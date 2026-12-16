@@ -2711,16 +2711,12 @@ function knopfMit(text, wurzel) {
   "englischer Wetterrahmen oder unveränderte Providerdaten fehlen");
   enSW.App.wetterErgebnis({ ok: true, kennung: enWetterBefehl.kennung,
     ort: "Duisburg", quelle: "ip", tage: [] });
-  assert.strictEqual(enST.wetterStand().fehler,
-    "The weather service returned no forecast.",
-    "englischer Rückfall für leere Vorhersagen fehlt");
+  assert.ok(!enSD.querySelector(".wetter-kasten") && !enST.wetterStand().daten,
+    "eine leere Vorhersage hinterlässt einen Wetterkasten oder alte Daten");
   enSW.App.wetterErgebnis({ ok: true, kennung: enWetterBefehl.kennung,
     ohneOrt: true, tage: [] });
-  assert.strictEqual(enST.wetterStand().fehler, "",
-    "bewusst unterbundener Wetterabruf wird fälschlich als Fehler behandelt");
-  assert.ok(enSD.querySelector(".wetter-kasten").textContent.includes(
-    "Weather was not retrieved because no location is available."),
-  "englischer Hinweis zum unterbundenen Wetterabruf fehlt");
+  assert.ok(enST.wetterStand().ohneOrt && !enSD.querySelector(".wetter-kasten"),
+    "bewusst unterbundener Wetterabruf hinterlässt einen Wetterkasten");
   enST.daten().einstellungen.adressen.absender = "";
   enSD.querySelector("#kalender-wetter-ohne-ort").click();
   const enWetterSperrbefehl = enSyncNachrichten.filter(
@@ -6994,11 +6990,8 @@ function knopfMit(text, wurzel) {
   assert.strictEqual(T.daten().einstellungen.allgemein.wetterOhneOrtAbrufen, false,
     "Wetter-Datenschutzoption wird nicht gespeichert");
   w.App.wetterErgebnis({ ok: true, ohneOrt: true, quelle: "none", tage: [] });
-  const wetterLeertext = $(".wetter-kasten").textContent;
-  assert.ok(wetterLeertext.includes("kein Ort verfügbar"),
-    "unterbundener IP-Fallback zeigt keinen neutralen Leerzustand: " + wetterLeertext);
-  assert.ok(!$(".wetter-tag") && !T.wetterStand().fehler,
-    "unterbundener IP-Fallback behält alte Wetterdaten oder einen Fehler");
+  assert.ok(!$(".wetter-kasten") && !T.wetterStand().daten && T.wetterStand().ohneOrt,
+    "unterbundener IP-Fallback behält einen Wetterkasten oder alte Wetterdaten");
   wetterHak.checked = false;
   wetterHak.dispatchEvent(new w.Event("change", { bubbles: true }));
   assert.ok(!$(".wetter-kasten"), "Wetter bleibt nach dem Abschalten sichtbar");
