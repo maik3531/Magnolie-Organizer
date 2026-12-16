@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {createRequire}=require('node:module');
-const local=createRequire(path.resolve(__dirname,'../../Magnolie-Organizer-Android-Tablet-Beta/package.json'));
+const local=createRequire(path.resolve(__dirname,'../../magnolie-organizer-android-tablet/package.json'));
 const jsdom=process.env.MACOS_BETA_JSDOM||local.resolve('jsdom');
 const {JSDOM}=require(jsdom),{parse}=createRequire(jsdom)('rrweb-cssom');
 function run({web,platform}) {

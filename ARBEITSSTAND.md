@@ -34,6 +34,32 @@ und nach der Korrektur mit Kontaktfoto-Abruf, Importvorschau und
 Kontaktwerttransport geprüft. Der Abgleich mit echten Android-Kontakten und
 das Ausweichen zwischen Internetkonto und WLAN bleiben in #276 offen.
 
+## Gemeinsame Organizer-Version vor Paketbau prüfen (#1186/#810)
+
+Die regelmäßigen Paketprüfungen gleichen die sichtbare Organizer-Version
+zwischen Linux, Windows, macOS, Tablet und Handbuch ab. Die macOS-Buildnummer
+und der Android-Versionscode bleiben eigene Upgrade-Werte. Die gemeinsame
+Quellversion `2.0.30` ist keine Freigabenummer; die Produktionsvorläufe
+weisen die bereits veröffentlichte Version und den alten Mac-Build zurück.
+Geprüft sind die Linux-Paket- und Versionsfälle, der Tablet-Quellbeleg und
+Produktionsvorlauf sowie die Mac-Projektion. Signierte Pakete und native
+Vorgänger-Upgrades bleiben getrennte Abnahmeschritte.
+
+## Reguläre Mac- und Tablet-Quellordner (#1186)
+
+Die Mac- und Tablet-Quellen liegen unter
+`magnolie-organizer-macos` und `magnolie-organizer-android-tablet`.
+Neuere Kalender-, Kontaktfoto- und Sperrbildschirmdateien ziehen unverändert
+mit um. Die registrierten App- und Paketidentitäten, Versionsnummern und das
+verschlüsselte Tablet-Format bleiben erhalten. Der Mac-Build verwendet den
+regulären App- und Executable-Namen. Signierte Pakete und die native
+Vorgänger-Abnahme folgen getrennt in #810.
+Beim ursprünglich geprüften reinen Ordnerwechsel auf `317ae4831` blieben
+die Tablet-Webausgaben bytegleich; auf dem Mac änderte sich nur das
+Eingabeverzeichnis des Importhelfers im Manifest. Die Übernahme auf die
+Basis nach #1328 erhält auch die aktuellen Desktop-Quellen zum Kontaktabruf
+und den regionalen Kalendertest.
+
 ## Linux-Videotest: Ziel-Tooltip und gemeinsamer Start (#1318)
 
 Der gezielte Browser-Test prüft den gewählten Zielpfad im Tooltip der
@@ -970,7 +996,7 @@ Alle Prüfergebnisse tragen eine ausdrückliche Publikationssperre. Ein leerer
 Name und gewöhnliche SAF-Create-/Write-/Rename-Flags beweisen weiterhin keine
 atomare No-Replace-Operation. Native Zielpublikation und Downloadjobs bleiben
 unter [#973](https://github.com/maik3531/Magnolie-Organizer/issues/973) offen.
-[Prüfvertrag und Nachweis](Magnolie-Organizer-Android-Tablet-Beta/SAF-TARGET-CHECK.md).
+[Prüfvertrag und Nachweis](magnolie-organizer-android-tablet/SAF-TARGET-CHECK.md).
 
 ## Tablet – geschützter Zielname nach lesendem WebDAV-Treffer (#1122, #973)
 
@@ -2147,7 +2173,7 @@ Pacific/Honolulu bleibt die dritte Web-Gegenprobe.
 
 Der separate Produktionspfad aus [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810)
 ist in den gemeinsamen Quellstand übernommen. Die
-[Gatebeschreibung](Magnolie-Organizer-Android-Tablet-Beta/PRODUCTION-GATE.md)
+[Gatebeschreibung](magnolie-organizer-android-tablet/PRODUCTION-GATE.md)
 nennt Identität, Vertrauensgrenze und Abnahmebedingungen. Ein eigener
 Release-Bau verwendet die bisherigen Owner-/Ressourcen-/Lockgrenzen, frische
 Release-JUnit-Berichte und die bestehende Projektion. Der Bau erzeugt die
@@ -3668,7 +3694,7 @@ Die fünf Kontexte enthalten dieselben **501 Testnamen**; keine Fehler, je nach
 Kontext 4/5/5/6/6 dokumentierte Skips. Die neue echte Swift→gebündelte
 Python-Prozessprobe bestätigt **9/9 Kriterien**, der App-Lebenszyklus **7/7**.
 Die unabhängige Prüfung beider tatsächlichen Pakete besteht je **65/65 Checks**.
-Der [dauerhafte #104-Gesamtbeleg](Magnolie-Organizer-macOS-Beta/verification/native-run-104.json)
+Der [dauerhafte #104-Gesamtbeleg](magnolie-organizer-macos/verification/native-run-104.json)
 sichert die zugehörigen Quell-, Log-, Paket- und Prüfsummenbindungen.
 
 Der getrennte Windows-Lauf **#552** auf `8c860a14` ist dagegen mit **551 von
@@ -3679,7 +3705,7 @@ Windows-Abnahme nicht.
 
 Die zusätzlichen gemeinsamen Hostregressionen und die vollständige
 Wiederherstellung aller 24 Originalpatches sind abgeschlossen. Der
-[Stabilitätsbericht](Magnolie-Organizer-macOS-Beta/STABILITY-VERIFICATION-2026-11-26.md)
+[Stabilitätsbericht](magnolie-organizer-macos/STABILITY-VERIFICATION-2026-11-26.md)
 sichert Ergebnisse, Quellenhashes, Fehlversuche und Prüfgrenzen. Der
 [Übernahmeplan](contracts/macos-stable-integration-2026-11-26.md)
 ordnet Folgecommits, spätere gemeinsame Änderungen und stabile Freigabegates.
@@ -3873,7 +3899,7 @@ Dadurch scheiterte der Gesamtworkflow; ZIP-/Installerbau und Artefaktupload
 wurden übersprungen. Der erfolgreiche Archivnachweis wird davon getrennt
 ausgewiesen. Der Stand und die
 Grenzen der nativen Fortsetzung stehen in
-[NATIVE-VERIFICATION-2026-11-26.md](Magnolie-Organizer-macOS-Beta/NATIVE-VERIFICATION-2026-11-26.md).
+[NATIVE-VERIFICATION-2026-11-26.md](magnolie-organizer-macos/NATIVE-VERIFICATION-2026-11-26.md).
 
 Der Nutzerauftrag bleibt die reviewbare Patch-/Issue-Übergabe für Codex.
 Kein Merge nach `main`, keine Issue-Schließung und keine Releaseveröffentlichung.
@@ -3921,7 +3947,7 @@ bereits geschlossene historische Fälle nachverfolgt. Maßgeblich sind:
 - [Gesamtbericht mit Einzelbefunden und Patchreihenfolge](contracts/macos-issue-handoff-2026-11-26.md).
 - [Maschinenlesbares vollständiges Inventar](contracts/macos-issue-inventory-2026-11-26.json).
 - [Tatsächliche Prüflogs und Quellbindungen](contracts/macos-verification-2026-11-26/README.md).
-- [Recherchierter Cloud-/macOS-VM-Prüfplan](Magnolie-Organizer-macOS-Beta/CLOUD-MAC-TESTING.md).
+- [Recherchierter Cloud-/macOS-VM-Prüfplan](magnolie-organizer-macos/CLOUD-MAC-TESTING.md).
 
 ### Inhalt der neuen Folge
 
@@ -4072,7 +4098,7 @@ SHA-256 der sortierten Inventur
 Kein SourceFreeze und kein dauerhaft erzeugter Bundle-Stand.
 
 Native Swift-/EventKit-/AppKit-/TCC-/Konten- und Geräteabnahme bleibt gemäß
-[SYSTEM-REMINDER-IMPORT.md](Magnolie-Organizer-macOS-Beta/SYSTEM-REMINDER-IMPORT.md)
+[SYSTEM-REMINDER-IMPORT.md](magnolie-organizer-macos/SYSTEM-REMINDER-IMPORT.md)
 offen. Der gemeinsame Aufgaben-Normalizer anderer Editionen übernimmt die
 neuen Herkunftsfelder nicht wie der Mac-Erhaltungsvertrag. Diese konkrete
 Quellenabweichung und die gesonderte Linux-/Windows-JSON-Austauschprüfung
@@ -4147,7 +4173,7 @@ sortierten Inventur `791b8f37633ef06cb44171bc6c42f758777f36e4a0c10eb4c0b73c652bb
 kein SourceFreeze und kein dauerhaft erzeugter Bundle-Stand.
 
 Native Swift-/Contacts-/ImageIO-/AppKit-/Konten- und Geräteabnahme bleibt gemäß
-[SYSTEM-CONTACT-IMPORT.md](Magnolie-Organizer-macOS-Beta/SYSTEM-CONTACT-IMPORT.md)
+[SYSTEM-CONTACT-IMPORT.md](magnolie-organizer-macos/SYSTEM-CONTACT-IMPORT.md)
 offen. Vollständige Sprachkatalog-/Paketprüfung wird nicht aus den ergänzten
 und tatsächlich geprüften deutschen Mac-UI-Texten abgeleitet. Der gemeinsame
 Normalizer anderer Editionen kennt die neue Geburtstagsregel noch nicht;

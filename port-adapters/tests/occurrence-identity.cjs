@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {webcrypto,createHash}=require('node:crypto'),{createRequire}=require('node:module');
-const repo=path.resolve(__dirname,'../..'),deps=createRequire(path.join(repo,'Magnolie-Organizer-Android-Tablet-Beta/package.json'));
+const repo=path.resolve(__dirname,'../..'),deps=createRequire(path.join(repo,'magnolie-organizer-android-tablet/package.json'));
 const {JSDOM,VirtualConsole}=process.env.MACOS_BETA_JSDOM?require(process.env.MACOS_BETA_JSDOM):deps('jsdom');
 const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/distinct-rid-same-slot.json')));
 const clone=x=>JSON.parse(JSON.stringify(x)),tick=()=>new Promise(resolve=>setTimeout(resolve,20));
@@ -12,7 +12,7 @@ function inverseChecks() {
   const published=cp.execFileSync('git',['show','067c38934b539943d8e1720abafd8a80b401d797:magnolie-organizer/web/anwendung.js'],{cwd:repo,maxBuffer:4*1024*1024}).toString();
   const tz=require('../timezones/projection-patches.cjs'),tzRead=name=>read('timezones/'+name);
   assert.equal(JSON.parse(tzRead('projection-patches.json')).length,51,'all reviewed timezone anchors retained');
-  const python=`import importlib.util,pathlib,sys\nr=pathlib.Path(sys.argv[1]);s=importlib.util.spec_from_file_location('p',r/'Magnolie-Organizer-macOS-Beta/tools/project_ui.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nsnap={'port-adapters/'+n:(r/'port-adapters'/n).read_bytes() for n in ['occurrence-identity-patch.json','occurrence-identity.js']}\nsys.stdout.write(m.apply_occurrence_identity(sys.stdin.read(),snap))`;
+  const python=`import importlib.util,pathlib,sys\nr=pathlib.Path(sys.argv[1]);s=importlib.util.spec_from_file_location('p',r/'magnolie-organizer-macos/tools/project_ui.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nsnap={'port-adapters/'+n:(r/'port-adapters'/n).read_bytes() for n in ['occurrence-identity-patch.json','occurrence-identity.js']}\nsys.stdout.write(m.apply_occurrence_identity(sys.stdin.read(),snap))`;
   for(const source of [canonical,published]) {
     const patched=apply(tz(source,tzRead),read);
     assert.equal(tz(apply(patched,read,true),tzRead,true,source),source,'all timezone and identity changes invert byte-exactly');

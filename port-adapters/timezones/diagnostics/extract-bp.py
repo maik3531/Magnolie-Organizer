@@ -10,7 +10,7 @@ p.add_argument('--compiler-cache',type=Path,required=True)
 p.add_argument('--threeten-jar',type=Path,required=True)
 p.add_argument('--output',type=Path,required=True)
 a=p.parse_args()
-record=json.loads((HERE.parents[2]/'Magnolie-Organizer-Android-Tablet-Beta/third-party/threetenbp-1.7.5.json').read_text())
+record=json.loads((HERE.parents[2]/'magnolie-organizer-android-tablet/third-party/threetenbp-1.7.5.json').read_text())
 assert hashlib.sha256(a.threeten_jar.read_bytes()).hexdigest()==record['artifactSHA256']
 versions=[('kotlin-compiler-embeddable','2.0.21'),('kotlin-stdlib','2.0.21'),('kotlin-script-runtime','2.0.21'),('kotlin-reflect','1.6.10'),('kotlin-daemon-embeddable','2.0.21'),('trove4j','1.0.20200330'),('kotlinx-coroutines-core-jvm','1.6.4'),('annotations','13.0'),('json','20240303')]
 jars=[a.compiler_cache/f'{name}-{version}.jar' for name,version in versions]+[a.threeten_jar]

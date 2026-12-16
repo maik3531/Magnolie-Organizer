@@ -6,7 +6,7 @@ const { webcrypto } = require("node:crypto");
 const harnessFile = path.join(__dirname, "desktop-state-regressions.js"), harness = new Module(harnessFile, module);
 harness.filename = harnessFile; harness.paths = Module._nodeModulePaths(__dirname);
 harness._compile(fs.readFileSync(harnessFile, "utf8").split("async function run(web)")[0] + "\nmodule.exports = { boot, roots };", harnessFile);
-const repo = path.resolve(__dirname, "../.."), mac = path.join(repo, "Magnolie-Organizer-macOS-Beta");
+const repo = path.resolve(__dirname, "../.."), mac = path.join(repo, "magnolie-organizer-macos");
 const fixture = JSON.parse(fs.readFileSync(path.join(mac, "Tests/BetaCoreTests/Fixtures/system-reminder-copy.json"), "utf8"));
 const copy = value => JSON.parse(JSON.stringify(value));
 const source = fixture.source, revision = "a".repeat(64), raw = fixture.records[0];

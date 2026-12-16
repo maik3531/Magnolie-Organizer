@@ -173,8 +173,8 @@ def test_complete_synthetic_approval_and_flat_checksums(candidate):
         assert sources.digest(directory / name) == checksum
 
 
-@pytest.mark.parametrize('directory', ['Magnolie-Organizer-Android-Tablet-Beta', 'Magnolie-Organizer-macOS-Beta', '2.0.18'])
-def test_separate_beta_and_old_artifacts_are_not_canonical_sources(candidate, directory):
+@pytest.mark.parametrize('directory', ['magnolie-organizer-android-tablet', 'magnolie-organizer-macos', '2.0.18'])
+def test_separate_port_and_old_artifacts_are_not_desktop_sources(candidate, directory):
     root, _, _, _ = candidate
     before = sources.inventory(root)
     write(root / directory / 'app.cs', '// unrelated sibling source')
