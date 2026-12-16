@@ -8,6 +8,14 @@ Leere Videoalben lassen einen Fotoabgleich zu; ohne Alben bleibt der Start
 gesperrt. Vier Linux-/Windows-Sprachfälle und 19 erzeugte Kataloge sind geprüft.
 Produktverhalten und installierte Medienabnahme sind davon getrennt.
 
+## Hinweise zum persönlichen Notes-Abgleich (#1238)
+
+In Linux und Windows erklärt der Hinweis, dass nur das Gerät nachfragt,
+das seine Kopie einer Notiz oder Aufgabe verlieren würde. Die Erfolgsmeldung
+bestätigt den persönlichen Abgleich. Beide Meldungen sind in allen 20
+Oberflächensprachen geprüft; mit der Kalenderkorrektur bestehen zwölf
+Desktop-Webfälle. Abgleich und installierte Geräteabnahme bleiben separat.
+
 ## Kalender: Wetter nur bei vorhandener Vorhersage (#1316)
 
 Linux und Windows zeigen bei einem fehlgeschlagenen Abruf, ohne brauchbare

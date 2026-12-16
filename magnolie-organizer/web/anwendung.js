@@ -2599,7 +2599,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     const personal = el("details", "telefon-freigaben einst-gruppe telefon-personal-sync");
     personal.open = false;
     personal.append(el("summary", null, _("Personal synchronization")),
-      el("p", "einst-hinweis", _("Personal data over Magnolie Notes, not Magnolienbaum. Deletions always require confirmation.")));
+      el("p", "einst-hinweis", _("Personal data over Magnolie Notes, not Magnolienbaum. Only the device losing its copy of a note or task asks to confirm the deletion.")));
     const personalHak = (text, checked, fn) => {
       const input = document.createElement("input"); input.type = "checkbox"; input.checked = !!checked;
       input.addEventListener("change", () => fn(input.checked)); const label = el("label", "hak");
@@ -38726,7 +38726,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           }
           if (!editorIstGeaendert()) zeichneAlles();
           if (DATEN.einstellungen.sync.erfolgsmeldungen === true)
-            zettel(_("Personal synchronization complete. Deletions are not synchronized yet."));
+            zettel(_("Personal synchronization complete."));
         }
       }).catch((fehler) => {
         if (kind === "personal_sync.batch" && fehler.personalSyncDeferred) {
