@@ -817,6 +817,9 @@ msgstr "पुरालेख पासवर्ड"
 msgid "Are you really sure?"
 msgstr "क्या आप वाकई सुनिश्चित हैं?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "स्थानीय संपर्क कार्ड स्थायी रूप से मिटाने से पहले ही पूछें"
+
 msgid "Assign SMS action"
 msgstr "SMS कार्रवाई असाइन करें"
 
@@ -915,6 +918,9 @@ msgstr "वर्षगाँठ के अनुस्मारक अपने
 
 msgid "Automatically over the current connection"
 msgstr "वर्तमान कनेक्शन से अपने-आप"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "%(phone)s के साथ संपर्क अपने आप सिंक करें"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Wi-Fi पर अपने आप सिंक्रनाइज़ करें"

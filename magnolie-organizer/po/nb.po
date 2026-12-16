@@ -1060,6 +1060,9 @@ msgstr "Apper for telefonen din"
 msgid "Are you really sure?"
 msgstr "Er du helt sikker?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Spør bare før permanent sletting av lokale kontaktkort"
+
 msgid "Assign SMS action"
 msgstr "Tilordne SMS handling"
 
@@ -1132,6 +1135,9 @@ msgstr "Automatisk synkronisering er valgt, men er ennå ikke tilgjengelig."
 
 msgid "Automatically over the current connection"
 msgstr "Automatisk via den gjeldende forbindelsen"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Synkroniser kontakter automatisk med %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Synkroniser automatisk via Wi-Fi"

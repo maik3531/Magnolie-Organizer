@@ -834,6 +834,9 @@ msgstr "Wachtwoord archiveren"
 msgid "Are you really sure?"
 msgstr "Weet u het echt zeker?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Vraag alleen bevestiging bij het definitief verwijderen van lokale contactkaarten"
+
 msgid "Assign SMS action"
 msgstr "Wijs actie SMS toe"
 
@@ -937,6 +940,9 @@ msgstr "Herinneringen aan verjaardagen en jubilea automatisch verbergen"
 
 msgid "Automatically over the current connection"
 msgstr "Automatisch via de huidige verbinding"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Contacten automatisch synchroniseren met %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Automatisch synchroniseren via wifi"

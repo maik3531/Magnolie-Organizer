@@ -1211,6 +1211,9 @@ msgstr "ﻚﻔﺗﺎﻬﻟ ﺕﺎﻘﻴﺒﻄﺗ"
 msgid "Are you really sure?"
 msgstr "هل أنت متأكد حقًا؟"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "طلب التأكيد فقط قبل الحذف الدائم لبطاقات جهات الاتصال المحلية"
+
 msgid "Assign SMS action"
 msgstr "تعيين الإجراء SMS"
 
@@ -1283,6 +1286,9 @@ msgstr "تم اختيار المزامنة التلقائية لكنها غير 
 
 msgid "Automatically over the current connection"
 msgstr "تلقائيًا عبر الاتصال الحالي"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "مزامنة جهات الاتصال تلقائيًا مع %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "المزامنة تلقائيًا عبر Wi-Fi"

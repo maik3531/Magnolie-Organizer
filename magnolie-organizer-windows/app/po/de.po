@@ -840,6 +840,9 @@ msgstr "Archivpasswort"
 msgid "Are you really sure?"
 msgstr "Sind Sie wirklich sicher?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Bei lokalen Kontaktkarten nur vor endgültigem Löschen nachfragen"
+
 msgid "Assign SMS action"
 msgstr "SMS-Aktion zuweisen"
 
@@ -944,6 +947,9 @@ msgstr "Jahrestagserinnerungen automatisch ausblenden"
 
 msgid "Automatically over the current connection"
 msgstr "Automatisch über die aktuelle Verbindung"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Automatische Kontaktsynchronisation mit %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Automatisch im WLAN synchronisieren"

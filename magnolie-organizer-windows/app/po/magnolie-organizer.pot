@@ -782,6 +782,9 @@ msgstr ""
 msgid "Are you really sure?"
 msgstr ""
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr ""
+
 msgid "Assign SMS action"
 msgstr ""
 
@@ -863,6 +866,9 @@ msgid "Automatically dismiss anniversary reminders"
 msgstr ""
 
 msgid "Automatically over the current connection"
+msgstr ""
+
+msgid "Automatically synchronize contacts with %(phone)s"
 msgstr ""
 
 msgid "Automatically synchronize over Wi-Fi"

@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), Module = require("node:module");
 const assert = require("node:assert/strict");
+const { organizer, choice } = require("./contact-sync-choice-fixture");
 const file = path.join(__dirname, "desktop-state-regressions.js");
 const harness = new Module(file, module); harness.filename = file; harness.paths = Module._nodeModulePaths(__dirname);
 const source = fs.readFileSync(file, "utf8").split("async function run(web)")[0].replace(
@@ -34,8 +35,10 @@ async function run(web, data, remote, options = {}) {
   };
   const done = new Set(), timers = new Set(), requests = [];
   let resumed = false;
+  for (const peer of options.status?.peers || [])
+    b.t.daten().einstellungen.sync.telefonKontaktAutomatik[peer.device_id] = choice(peer.contacts_fingerprint);
   if (options.beforeStart) options.beforeStart(b);
-  b.w.App.telefonStand(options.status || status);
+  b.w.App.telefonStand({ ...organizer, ...(options.status || status) });
   const deadline = Date.now() + 10000;
   try {
     do {
@@ -197,7 +200,7 @@ async function run(web, data, remote, options = {}) {
       peers: [notesPeer, { ...notesPeer, device_id: "22222222-2222-4222-8222-222222222222" }] } });
     assert(ambiguousSources.requests.every(request => request.device_id === device), "multiple readable phones must not be guessed");
     const revokedNotes = await run(web, base, remote, { status: notesStatus, device: notesDevice, beforeReply: b =>
-      b.w.App.telefonStand({ ...notesStatus, peers: [{ ...notesPeer, contacts_read_available: false }] }) });
+      b.w.App.telefonStand({ ...organizer, ...notesStatus, peers: [{ ...notesPeer, contacts_read_available: false }] }) });
     assert.equal(revokedNotes.data.kontakte[0].foto, "", "revoking contact reads must reject an in-flight Notes photo");
     const unavailableNotes = await run(web, base, remote, { status: { ...notesStatus,
       peers: [{ ...notesPeer, contacts_read_available: false }] }, device: notesDevice });

@@ -6870,7 +6870,7 @@ def import_rohdaten_lesen(art, roh, dateiname=""):
 GRABSTEIN_SCHONFRIST_MS = 90 * 24 * 60 * 60 * 1000
 
 
-def grabsteine_behalten(tombstones, zeitpunkt):
+def grabsteine_behalten(tombstones, zeitpunkt, *, kontakt_quellen=False):
     """Bewahrt frische und unlesbare Löschmarken ohne doppelte Kennungen."""
     ergebnis = {}
     for tombstone in tombstones or []:
@@ -6884,6 +6884,12 @@ def grabsteine_behalten(tombstones, zeitpunkt):
             continue
         schluessel = (str(tombstone["uid"]),
                       str(tombstone.get("syncKalenderUid") or ""))
+        if kontakt_quellen:
+            quellen = tombstone.get("syncQuellen") or {}
+            schluessel += (tuple(sorted((quelle, (bindung or {}).get("id") or "")
+                                       for quelle, bindung in quellen.items())),
+                           bool(tombstone.get("kontaktDuplikat")),
+                           tombstone.get("kontaktUidUngeklaert") is True)
         vorhanden = ergebnis.get(schluessel)
         try:
             vorhandene_zeit = int((vorhanden or {}).get("zeit") or 0)
@@ -6901,7 +6907,7 @@ def kontakt_grabsteine_nach_loeschung(tombstones, loeschen, geschafft, zeitpunkt
         geschafft = {uid_zuordnung.get(uid, uid) for uid in geschafft}
     zeiten = {str(t.get("uid") or ""): t.get("zeit", 0)
               for t in tombstones or [] if isinstance(t, dict)}
-    ergebnis = grabsteine_behalten(tombstones, zeitpunkt)
+    ergebnis = grabsteine_behalten(tombstones, zeitpunkt, kontakt_quellen=True)
     vorhanden = {str(t.get("uid") or "") for t in ergebnis}
     ergebnis.extend({"uid": uid, "zeit": zeiten.get(uid, 0)}
                     for uid in loeschen
@@ -7233,6 +7239,38 @@ def _kontakt_quellen_uid(obj, quelle, dav_meta=None):
     return treffer[0] if treffer else ""
 
 
+def _kontakt_grabsteine_nach_wiederherstellung(kontakte, tombstones, quelle, fern, dav_meta=None):
+    """Cancel only the selected source's ordinary delete of the same live card."""
+    if not tombstones:
+        return tombstones
+    lebende_uids = {}
+    for obj in kontakte:
+        provider_uid = _kontakt_quellen_uid(obj, quelle, dav_meta)
+        if provider_uid in fern:
+            uid = obj.get("uid") if obj.get("sync") else None
+            lebende_uids[provider_uid] = None if provider_uid in lebende_uids else uid
+    ergebnis = []
+    for grab in tombstones:
+        quellen = grab.get("syncQuellen") or {}
+        if (grab.get("kontaktDuplikat") or grab.get("kontaktUidUngeklaert") is True
+                or not grab.get("uid") or (quellen and quelle not in quellen)
+                or lebende_uids.get(_kontakt_quellen_uid(grab, quelle, dav_meta)) != grab["uid"]):
+            ergebnis.append(grab)
+            continue
+        rest = {key: value for key, value in quellen.items() if key != quelle}
+        if rest:
+            ergebnis.append(dict(grab, syncQuellen=rest))
+    return ergebnis
+
+
+def _kontakt_loeschmarken_fuer_quelle(tombstones, quelle):
+    """A held UID-only marker never authorizes a provider deletion."""
+    ungeklaerte_uids = {grab.get("uid") for grab in tombstones if grab.get("kontaktUidUngeklaert") is True}
+    return [grab for grab in tombstones if grab.get("kontaktUidUngeklaert") is not True
+            and (quelle in (grab.get("syncQuellen") or {})
+                 or (not grab.get("syncQuellen") and grab.get("uid") not in ungeklaerte_uids))]
+
+
 def sync_merge(lokal, entfernt, tombstones, letzter_sync, felder, dav=None,
                kontakt_quelle="", kontakt_nur_lesen=False):
     """Gleicht die lokale Liste mit dem entfernten Stand ab.
@@ -7261,13 +7299,18 @@ def sync_merge(lokal, entfernt, tombstones, letzter_sync, felder, dav=None,
     konflikt_uids = {}
     kontakt_source = (kontakt_quelle or (dav[0] if dav else "")) if felder == KONTAKT_FELDER else ""
     kontakt_meta = (dav[2] or {}) if dav and kontakt_source else None
-    tote = {(_kontakt_quellen_uid(t, kontakt_source, kontakt_meta) if kontakt_source else t.get("uid")):
-            t.get("zeit", 0) for t in tombstones if t.get("uid")}
     gebundene_uids = [_kontakt_quellen_uid(obj, kontakt_source, kontakt_meta)
                      for obj in lokal if kontakt_source and
                      ((obj.get("syncQuellen") or {}).get(kontakt_source) or {}).get("id")]
     if len([uid for uid in gebundene_uids if uid]) != len({uid for uid in gebundene_uids if uid}):
         raise RuntimeError(_("The address book contains an ambiguous source binding."))
+    ungeklaerte_kontakt_uids = set()
+    if kontakt_source:
+        ungeklaerte_kontakt_uids = {t.get("uid") for t in tombstones if t.get("kontaktUidUngeklaert") is True}
+        # Only unbound legacy marks may fall back to a UID across sources.
+        tombstones = _kontakt_loeschmarken_fuer_quelle(tombstones, kontakt_source)
+    tote = {(_kontakt_quellen_uid(t, kontakt_source, kontakt_meta) if kontakt_source else t.get("uid")):
+            t.get("zeit", 0) for t in tombstones if t.get("uid")}
     gesehen = set()
 
     if dav is not None:
@@ -7287,7 +7330,10 @@ def sync_merge(lokal, entfernt, tombstones, letzter_sync, felder, dav=None,
         if not obj.get("uid"):
             obj["uid"] = _neue_uid()
         u = _kontakt_quellen_uid(obj, kontakt_source, kontakt_meta) if kontakt_source else obj["uid"]
-        if kontakt_source and u != obj["uid"] and obj["uid"] in entfernt:
+        # A held legacy UID is already excluded from deletion and import.
+        # It cannot override a live card's exact, still present provider binding.
+        if (kontakt_source and u != obj["uid"] and obj["uid"] in entfernt and
+                not (u in entfernt and obj["uid"] in ungeklaerte_kontakt_uids)):
             raise RuntimeError(_("The address book contains an ambiguous source binding."))
         gesehen.add(u)
         fern = entfernt.get(u)
@@ -7592,7 +7638,7 @@ def sync_merge(lokal, entfernt, tombstones, letzter_sync, felder, dav=None,
     if felder == KONTAKT_FELDER:
         for obj in neue_lokal: _kontakt_ergaenzung_indexieren(kontakt_index, obj)
     for u, fern in entfernt.items():
-        if u in gesehen:
+        if u in gesehen or u in ungeklaerte_kontakt_uids:
             continue
         if u in tote:
             if dav is not None or tote[u] >= (fern.get("geaendert") or 0):
@@ -31833,6 +31879,8 @@ class Fenster(_FENSTER_BASIS):
                            "remote_geaendert": 0, "remote_geloescht": 0}
                 anlegen, aendern, loeschen, fehler = [], [], [], 0
             else:
+                tote_kontakte = _kontakt_grabsteine_nach_wiederherstellung(
+                    kontakte, tote_kontakte, buch_uid, fern, remote_meta)
                 kontakte_vor_sync_zuordnen(kontakte, fern)
                 letzter_sync = int(basis.get("letzterSync") or 0)
                 kontakte, anlegen, aendern, loeschen, zaehler = sync_merge(
@@ -31877,7 +31925,7 @@ class Fenster(_FENSTER_BASIS):
                         fehler_ursache))
             geschafft = set()
             kontakt_grab_uids = {_kontakt_quellen_uid(t, buch_uid, remote_meta): t.get("uid")
-                                for t in tote_kontakte}
+                                 for t in _kontakt_loeschmarken_fuer_quelle(tote_kontakte, buch_uid)}
             for item_uid in loeschen:
                 meta = remote_meta.get(item_uid)
                 try:
@@ -32569,7 +32617,8 @@ class Fenster(_FENSTER_BASIS):
                 geburtstage = buch_lesen["geburtstage"]
                 erster_buch_sync = not bool(buch_basis.get("initialisiert"))
                 if buch_nur_lesen:
-                    tote_kontakte = [t for t in tote_kontakte if t.get("uid") not in fern]
+                    tote_kontakte = [t for t in tote_kontakte if
+                                     t.get("uid") not in fern or t.get("kontaktUidUngeklaert") is True]
                 if erster_buch_sync:
                     kontakte, plan = kontakte_erster_sync(kontakte, fern,
                         kontakt_quelle=kontakt_quelle, kontakt_nur_lesen=buch_nur_lesen)
@@ -32579,6 +32628,9 @@ class Fenster(_FENSTER_BASIS):
                          "lokal_geloescht": 0, "remote_neu": 0,
                          "remote_geaendert": 0, "remote_geloescht": 0}
                 else:
+                    if not buch_nur_lesen:
+                        tote_kontakte = _kontakt_grabsteine_nach_wiederherstellung(
+                            kontakte, tote_kontakte, kontakt_quelle, fern)
                     kontakte_vor_sync_zuordnen(kontakte, fern)
                     kontakte, anlegen, aendern, loeschen, z = sync_merge(
                         kontakte, fern, tote_kontakte,
@@ -32607,7 +32659,7 @@ class Fenster(_FENSTER_BASIS):
                                      for uid in verweigerte_uids
                                      if uid in fern and uid not in vorhandene_uids)
                     tote_kontakte = [t for t in tote_kontakte
-                                     if t.get("uid") not in verweigerte_uids]
+                                     if t.get("uid") not in verweigerte_uids or t.get("kontaktUidUngeklaert") is True]
                     z["remote_geloescht"] = 0
                     geplant["loeschen"] = 0
                     loeschen[:] = []
@@ -32685,7 +32737,8 @@ class Fenster(_FENSTER_BASIS):
                         _kontakt_eds_baseline(obj, kontakt_quelle, baseline_fern[source_uid])
                 tote_kontakte = kontakt_grabsteine_nach_loeschung(
                     tote_kontakte, loeschen, geschafft, jetzt_ms(),
-                    {_kontakt_quellen_uid(t, kontakt_quelle): t.get("uid") for t in tote_kontakte})
+                    {_kontakt_quellen_uid(t, kontakt_quelle): t.get("uid")
+                     for t in _kontakt_loeschmarken_fuer_quelle(tote_kontakte, kontakt_quelle)})
                 if erster_buch_sync:
                     bericht.append(_(
                         "Contacts: safe first import from %(source)s: %(count)d received.") % {
@@ -33307,6 +33360,60 @@ def sync_transaktion_schreiben(stand):
             os.unlink(tmp)
 
 
+def _kontakt_grabstein_bindungen(marken):
+    for marke in marken:
+        quellen = marke.get("syncQuellen") or {}
+        for quelle, bindung in (quellen.items() if quellen else [(None, None)]):
+            provider_id = bindung.get("id") if isinstance(bindung, dict) else None
+            key = json.dumps([marke.get("uid"), marke.get("zeit"),
+                              marke.get("kontaktDuplikat") or None, quelle, provider_id or ""],
+                             sort_keys=True)
+            yield key, dict(marke, syncQuellen={} if quelle is None else {quelle: bindung})
+
+
+def _kontakt_grabstein_speichernachweis(vorher, aktuell, fern):
+    """Reconstruct the WebView handoff per deletion binding, independent of grouping."""
+    alt = dict(_kontakt_grabstein_bindungen(vorher))
+    lokal = dict(_kontakt_grabstein_bindungen(aktuell))
+    ergebnis = {}
+    for key, eintrag in dict(_kontakt_grabstein_bindungen(fern)).items():
+        lokale_bindung = lokal.pop(key, None)
+        if lokale_bindung is not None:
+            ergebnis[key] = (lokale_bindung if (alt.get(key) or {}).get("syncQuellen") !=
+                             lokale_bindung["syncQuellen"] else eintrag)
+        elif key not in alt:
+            ergebnis[key] = eintrag
+    ergebnis.update((key, eintrag) for key, eintrag in lokal.items()
+                    if (alt.get(key) or {}).get("syncQuellen") != eintrag["syncQuellen"])
+    return ergebnis
+
+
+def _kontakt_abgleichschluessel(listen):
+    mehrfach = set()
+    for liste in listen:
+        uids = set()
+        for karte in liste:
+            if not isinstance(karte, dict) or any(
+                    karte.get(feld) is not None and not isinstance(karte[feld], str) for feld in ("uid", "id")):
+                return None
+            uid = karte.get("uid")
+            if uid and uid in uids:
+                mehrfach.add(uid)
+            uids.add(uid)
+
+    def key(karte):
+        uid = karte.get("uid")
+        if uid and uid not in mehrfach:
+            return ("uid", uid)
+        return ("id", karte["id"]) if karte.get("id") else None
+
+    for liste in listen:
+        keys = {key(karte) for karte in liste}
+        if None in keys or len(keys) != len(liste):
+            return None
+    return key
+
+
 @_journal_exklusiv
 def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
     stand = sync_transaktion_lesen(transaction_id)
@@ -33327,9 +33434,10 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
         if nachweis.get("transactionId") != transaction_id:
             return False
         ergebnis = json.loads(json.dumps(ergebnis))
-        def abgleichen(vorher, aktuell, fern):
-            def key(item):
-                return str(item.get("uid") or item.get("id") or "")
+        def standard_schluessel(item):
+            return str(item.get("uid") or item.get("id") or "")
+
+        def abgleichen(vorher, aktuell, fern, key=standard_schluessel):
             alt = {key(item): item for item in vorher}
             jetzt = {key(item): item for item in aktuell}
             neu = []
@@ -33353,11 +33461,17 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
         for feld in ("termine", "aufgaben", "kontakte", "jahrestage"):
             if not all(isinstance(obj.get(feld), list) for obj in (basis, nachweis, ergebnis)):
                 return False
-            ergebnis[feld] = abgleichen(basis[feld], nachweis[feld], ergebnis[feld])
+            listen = (basis[feld], nachweis[feld], ergebnis[feld])
+            key = _kontakt_abgleichschluessel(listen) if feld == "kontakte" else standard_schluessel
+            if key is None:
+                return False
+            ergebnis[feld] = abgleichen(*listen, key)
         for feld in ("termine", "aufgaben", "kontakte"):
             if not all(isinstance((obj.get("geloescht") or {}).get(feld), list)
                        for obj in (basis, nachweis, ergebnis)):
                 return False
+            if feld == "kontakte":
+                continue
             ergebnis["geloescht"][feld] = abgleichen(basis["geloescht"][feld],
                 nachweis["geloescht"][feld], ergebnis["geloescht"][feld])
     def enthalten(erwartet, gespeichert):
@@ -33387,6 +33501,26 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
     if (not all(key in ergebnis for key in felder) or
             not isinstance(gespeicherte_daten, dict)):
         return False
+    if isinstance(basis, dict) and isinstance(nachweis, dict):
+        gespeicherte_loeschungen = gespeicherte_daten.get("geloescht")
+        gespeicherte_marken = gespeicherte_loeschungen.get("kontakte") if isinstance(gespeicherte_loeschungen, dict) else None
+        if not isinstance(gespeicherte_marken, list):
+            return False
+        vorher, aktuell, fern = (stand["geloescht"]["kontakte"] for stand in (basis, nachweis, ergebnis))
+        if not all(isinstance(marke, dict) and
+                   (marke.get("syncQuellen") is None or isinstance(marke["syncQuellen"], dict))
+                   for liste in (vorher, aktuell, fern, gespeicherte_marken) for marke in liste):
+            return False
+        erwartet = _kontakt_grabstein_speichernachweis(vorher, aktuell, fern)
+        bindungen = list(_kontakt_grabstein_bindungen(gespeicherte_marken))
+        ist = dict(bindungen)
+        if len(ist) != len(bindungen) or ist.keys() != erwartet.keys():
+            return False
+        if any(marke["syncQuellen"] != ist[key]["syncQuellen"] or not enthalten(marke, ist[key])
+               for key, marke in erwartet.items()):
+            return False
+        # The independently verified projection can use different grouping.
+        ergebnis["geloescht"]["kontakte"] = gespeicherte_marken
     if not all(
             key in gespeicherte_daten and enthalten(ergebnis[key], gespeicherte_daten[key])
             for key in felder):

@@ -831,6 +831,9 @@ msgstr "Şifreyi arşivle"
 msgid "Are you really sure?"
 msgstr "Gerçekten emin misiniz?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Yalnızca yerel kişi kartlarını kalıcı olarak silmeden önce sor"
+
 msgid "Assign SMS action"
 msgstr "SMS eylemini ata"
 
@@ -931,6 +934,9 @@ msgstr "Yıldönümü hatırlatmalarını otomatik gizle"
 
 msgid "Automatically over the current connection"
 msgstr "Geçerli bağlantı üzerinden otomatik"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Kişileri %(phone)s ile otomatik eşitle"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Wi-Fi üzerinden otomatik eşitle"

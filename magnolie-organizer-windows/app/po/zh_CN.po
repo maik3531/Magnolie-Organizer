@@ -783,6 +783,9 @@ msgstr "存档密码"
 msgid "Are you really sure?"
 msgstr "您真的确定吗？"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "仅在永久删除本地联系人卡片前询问"
+
 msgid "Assign SMS action"
 msgstr "分配 SMS 操作"
 
@@ -876,6 +879,9 @@ msgstr "自动隐藏纪念日提醒"
 
 msgid "Automatically over the current connection"
 msgstr "自动通过当前连接"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "与 %(phone)s 自动同步联系人"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "通过 Wi-Fi 自动同步"
