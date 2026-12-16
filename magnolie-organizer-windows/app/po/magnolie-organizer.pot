@@ -5227,9 +5227,6 @@ msgstr ""
 msgid "Retrieving holidays …"
 msgstr ""
 
-msgid "Retrieving weather…"
-msgstr ""
-
 msgid "Retry"
 msgstr ""
 
@@ -7512,9 +7509,6 @@ msgstr ""
 msgid ""
 "Weather uses HTTPS first, then unencrypted HTTP if necessary. If wttr.in "
 "fails and a location is known, Open-Meteo is tried."
-msgstr ""
-
-msgid "Weather was not retrieved because no location is available."
 msgstr ""
 
 msgid "Website"

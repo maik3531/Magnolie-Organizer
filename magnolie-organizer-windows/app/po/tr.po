@@ -5259,9 +5259,6 @@ msgstr "Resmî tatilleri ve okul tatillerini al"
 msgid "Retrieving holidays …"
 msgstr "Tatiller alınıyor …"
 
-msgid "Retrieving weather…"
-msgstr "Hava durumu alınıyor…"
-
 msgid "Retry"
 msgstr "Yeniden dene"
 
@@ -7514,9 +7511,6 @@ msgstr ""
 "Hava durumu önce HTTPS üzerinden, gerekirse şifrelenmemiş HTTP üzerinden "
 "alınır. wttr.in çalışmazsa ve konum biliniyorsa Open-Meteo denenir."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Konum bulunmadığı için hava durumu alınmadı."
-
 msgid "Website"
 msgstr "Web sitesi"
 
@@ -9456,3 +9450,9 @@ msgstr "Okul tatili takviminin kaynağı kesin olarak belirlenemiyor."
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Çok fazla okul tatili takvimi kaynağı var."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Hava durumu alınıyor…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Konum bulunmadığı için hava durumu alınmadı."

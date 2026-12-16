@@ -5331,9 +5331,6 @@ msgstr "Feiertage und Schulferien holen"
 msgid "Retrieving holidays …"
 msgstr "Rufe die Feiertage ab …"
 
-msgid "Retrieving weather…"
-msgstr "Wetter wird abgerufen …"
-
 msgid "Retry"
 msgstr "Erneut versuchen"
 
@@ -7647,9 +7644,6 @@ msgstr ""
 "abgerufen. Ist wttr.in nicht verfügbar und ein Ort bekannt, wird Open-Meteo "
 "versucht."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Das Wetter wurde nicht abgerufen, weil kein Ort verfügbar ist."
-
 msgid "Website"
 msgstr "Webseite"
 
@@ -9619,3 +9613,9 @@ msgstr "Die Quelle des Schulferienkalenders lässt sich nicht eindeutig bestimme
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Zu viele Quellen für Schulferienkalender."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Wetter wird abgerufen …"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Das Wetter wurde nicht abgerufen, weil kein Ort verfügbar ist."

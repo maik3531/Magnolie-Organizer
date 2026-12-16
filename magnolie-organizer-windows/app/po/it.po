@@ -5331,9 +5331,6 @@ msgstr "Recupera giorni festivi e vacanze scolastiche"
 msgid "Retrieving holidays …"
 msgstr "Recupero delle vacanze …"
 
-msgid "Retrieving weather…"
-msgstr "Recupero del meteo…"
-
 msgid "Retry"
 msgstr "Riprova"
 
@@ -7644,10 +7641,6 @@ msgstr ""
 "non cifrato. Se wttr.in non funziona e la località è nota, viene provato "
 "Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr ""
-"Il meteo non è stato recuperato perché non è disponibile alcuna posizione."
-
 msgid "Website"
 msgstr "Sito web"
 
@@ -9597,3 +9590,10 @@ msgstr "L’origine del calendario delle vacanze scolastiche non può essere ide
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Troppe origini di calendari delle vacanze scolastiche."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Recupero del meteo…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr ""
+#~ "Il meteo non è stato recuperato perché non è disponibile alcuna posizione."

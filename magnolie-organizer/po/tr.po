@@ -6169,9 +6169,6 @@ msgstr "Hava durumu alınıyor"
 msgid "Retrieving weather failed (%s)."
 msgstr "Hava durumunu alma başarısız oldu (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Hava durumu alınıyor…"
-
 msgid "Retry"
 msgstr "Yeniden dene"
 
@@ -9124,9 +9121,6 @@ msgstr ""
 "Hava durumu önce HTTPS üzerinden, gerekirse şifrelenmemiş HTTP üzerinden "
 "alınır. wttr.in çalışmazsa ve konum biliniyorsa Open-Meteo denenir."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Konum bulunmadığı için hava durumu alınmadı."
-
 msgid "Website"
 msgstr "Web sitesi"
 
@@ -11060,3 +11054,9 @@ msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Günlük randevu a
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "Hatırlatma durumu kaydedilemedi veya okunamadı. Okul tatili hatırlatmaları duraklatılmış olarak kalır."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Hava durumu alınıyor…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Konum bulunmadığı için hava durumu alınmadı."

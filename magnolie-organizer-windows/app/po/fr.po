@@ -5378,9 +5378,6 @@ msgstr "Récupérer les jours fériés et les vacances scolaires"
 msgid "Retrieving holidays …"
 msgstr "Récupération des vacances …"
 
-msgid "Retrieving weather…"
-msgstr "Récupération de la météo…"
-
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -7710,10 +7707,6 @@ msgstr ""
 "nécessaire. Si wttr.in ne répond pas et qu’un lieu est connu, Open-Meteo est "
 "essayé."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr ""
-"La météo n’a pas été récupérée car aucune localisation n’est disponible."
-
 msgid "Website"
 msgstr "Site web"
 
@@ -9682,3 +9675,10 @@ msgstr "La source du calendrier de vacances scolaires ne peut pas être identifi
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Trop de sources de calendriers de vacances scolaires."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Récupération de la météo…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr ""
+#~ "La météo n’a pas été récupérée car aucune localisation n’est disponible."

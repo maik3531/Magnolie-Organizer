@@ -5308,9 +5308,6 @@ msgstr "Получить праздничные дни и школьные ка�
 msgid "Retrieving holidays …"
 msgstr "Получение праздников …"
 
-msgid "Retrieving weather…"
-msgstr "Получение погоды…"
-
 msgid "Retry"
 msgstr "Повторить"
 
@@ -7584,9 +7581,6 @@ msgstr ""
 "незашифрованному HTTP. Если wttr.in недоступен и населённый пункт известен, "
 "выполняется запрос к Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Погода не получена, поскольку местоположение недоступно."
-
 msgid "Website"
 msgstr "Веб-сайт"
 
@@ -9542,3 +9536,9 @@ msgstr "Не удалось однозначно определить источ
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Слишком много источников календарей школьных каникул."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Получение погоды…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Погода не получена, поскольку местоположение недоступно."

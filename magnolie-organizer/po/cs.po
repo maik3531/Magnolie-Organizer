@@ -6190,9 +6190,6 @@ msgstr "Načítání počasí"
 msgid "Retrieving weather failed (%s)."
 msgstr "Načítání počasí se nezdařilo (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Načítání počasí…"
-
 msgid "Retry"
 msgstr "Zkusit znovu"
 
@@ -9146,9 +9143,6 @@ msgstr ""
 "Počasí se nejprve načítá přes HTTPS, případně přes nešifrované HTTP. Pokud "
 "wttr.in nefunguje a místo je známé, zkusí se Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Počasí nebylo načteno, protože není k dispozici poloha."
-
 msgid "Website"
 msgstr "Webová stránka"
 
@@ -11084,3 +11078,9 @@ msgstr "Vyberte pouze kalendáře obsahující výhradně školní prázdniny. J
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "Stav připomenutí se nepodařilo uložit nebo přečíst. Připomenutí školních prázdnin zůstávají pozastavena."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Načítání počasí…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Počasí nebylo načteno, protože není k dispozici poloha."

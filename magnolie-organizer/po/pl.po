@@ -6237,9 +6237,6 @@ msgstr "Pobieranie pogody"
 msgid "Retrieving weather failed (%s)."
 msgstr "Pobieranie pogody nie powiodło się (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Pobieranie pogody…"
-
 msgid "Retry"
 msgstr "Spróbuj ponownie"
 
@@ -9228,9 +9225,6 @@ msgstr ""
 "nieszyfrowane HTTP. Jeśli wttr.in nie działa i miejscowość jest znana, "
 "następuje próba pobrania danych z Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Nie pobrano pogody, ponieważ lokalizacja jest niedostępna."
-
 msgid "Website"
 msgstr "Strona internetowa"
 
@@ -11187,3 +11181,9 @@ msgstr "Wybierz tylko kalendarze zawierające wyłącznie ferie szkolne. Ich cod
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "Nie udało się zapisać lub odczytać stanu przypomnień. Przypomnienia o feriach szkolnych pozostają wstrzymane."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Pobieranie pogody…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Nie pobrano pogody, ponieważ lokalizacja jest niedostępna."

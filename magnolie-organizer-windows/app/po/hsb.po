@@ -5358,9 +5358,6 @@ msgstr "Zjawne swjate dny a šulske prózdniny wotwołać"
 msgid "Retrieving holidays …"
 msgstr "Swjate dny so wotwołuja …"
 
-msgid "Retrieving weather…"
-msgstr "Wjedro so wotwołuje…"
-
 msgid "Retry"
 msgstr "Hišće raz spytać"
 
@@ -7630,9 +7627,6 @@ msgstr ""
 "wotwoła. Jeli wttr.in k dispoziciji njesteji a městno znate je, so Open-"
 "Meteo wupruwuje."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Wjedro njebu wotwołane, dokelž městno k dispoziciji njeje."
-
 msgid "Website"
 msgstr "Webstrona"
 
@@ -9591,3 +9585,9 @@ msgstr "Žórło protyki šulskich prózdnin njeda so jednozmyslnje postajić."
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Přewjele žórłow protykow šulskich prózdnin."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Wjedro so wotwołuje…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Wjedro njebu wotwołane, dokelž městno k dispoziciji njeje."

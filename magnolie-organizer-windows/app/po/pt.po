@@ -5320,9 +5320,6 @@ msgstr "Obter feriados e férias escolares"
 msgid "Retrieving holidays …"
 msgstr "A obter feriados …"
 
-msgid "Retrieving weather…"
-msgstr "A obter meteorologia…"
-
 msgid "Retry"
 msgstr "Tentar novamente"
 
@@ -7612,10 +7609,6 @@ msgstr ""
 "encriptação. Se wttr.in falhar e a localidade for conhecida, tenta-se o Open-"
 "Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr ""
-"A meteorologia não foi obtida porque não existe uma localização disponível."
-
 msgid "Website"
 msgstr "Sítio web"
 
@@ -9561,3 +9554,10 @@ msgstr "Não é possível identificar inequivocamente a origem do calendário de
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Demasiadas origens de calendários de férias escolares."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "A obter meteorologia…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr ""
+#~ "A meteorologia não foi obtida porque não existe uma localização disponível."

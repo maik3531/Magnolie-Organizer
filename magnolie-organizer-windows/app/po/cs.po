@@ -5272,9 +5272,6 @@ msgstr "Načíst státní a školní prázdniny"
 msgid "Retrieving holidays …"
 msgstr "Načítání svátků …"
 
-msgid "Retrieving weather…"
-msgstr "Načítání počasí…"
-
 msgid "Retry"
 msgstr "Zkusit znovu"
 
@@ -7527,9 +7524,6 @@ msgstr ""
 "Počasí se nejprve načítá přes HTTPS, případně přes nešifrované HTTP. Pokud "
 "wttr.in nefunguje a místo je známé, zkusí se Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Počasí nebylo načteno, protože není k dispozici poloha."
-
 msgid "Website"
 msgstr "Webová stránka"
 
@@ -9469,3 +9463,9 @@ msgstr "Zdroj kalendáře školních prázdnin nelze jednoznačně určit."
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Příliš mnoho zdrojů kalendářů školních prázdnin."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Načítání počasí…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Počasí nebylo načteno, protože není k dispozici poloha."

@@ -31178,8 +31178,14 @@ class Fenster(_FENSTER_BASIS):
                 libreoffice_lader=lambda: self._persoenliche_benutzerdaten("location"),
                 ohne_ort_abrufen=True if ohne_ort is None else bool(ohne_ort))
         except Exception as fehler:
-            nutzlast = {"ok": False, "fehler": fehler_deutsch(
-                fehler, _("Retrieving weather"))}
+            grund = fehler_deutsch(fehler, _("Retrieving weather"))
+            if _DEBUG_LOGGER is None:
+                from magnolie_crash import mask_sensitive
+                print("wetter.failed: " + mask_sensitive(_debug_wert(grund)),
+                      file=sys.stderr)
+            else:
+                debug_notiz("wetter.failed", reason=grund)
+            nutzlast = {"ok": False}
         nutzlast["kennung"] = nachricht.get("kennung") or 0
         self.antwort("App.wetterErgebnis", nutzlast)
 

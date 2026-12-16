@@ -5336,9 +5336,6 @@ msgstr "استرجاع العطل الرسمية والعطل المدرسية"
 msgid "Retrieving holidays …"
 msgstr "جارٍ استرجاع العطل …"
 
-msgid "Retrieving weather…"
-msgstr "جارٍ استرجاع الطقس…"
-
 msgid "Retry"
 msgstr "إعادة المحاولة"
 
@@ -7575,9 +7572,6 @@ msgstr ""
 "تُجلب بيانات الطقس أولًا عبر HTTPS، ثم عبر HTTP غير المشفّر عند الحاجة. إذا "
 "تعذّر الوصول إلى wttr.in وكان الموقع معروفًا، تُجرَّب خدمة Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "لم يتم جلب الطقس لعدم توفر موقع."
-
 msgid "Website"
 msgstr "موقع ويب"
 
@@ -9523,3 +9517,9 @@ msgstr "لا يمكن تحديد مصدر تقويم العطلات المدرس
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "عدد مصادر تقاويم العطلات المدرسية كبير جدًا."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "جارٍ استرجاع الطقس…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "لم يتم جلب الطقس لعدم توفر موقع."

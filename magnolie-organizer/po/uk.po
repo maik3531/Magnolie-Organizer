@@ -6217,9 +6217,6 @@ msgstr "Отримання погоди"
 msgid "Retrieving weather failed (%s)."
 msgstr "Не вдалося отримати погоду (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Отримання погоди…"
-
 msgid "Retry"
 msgstr "Спробувати знову"
 
@@ -9185,9 +9182,6 @@ msgstr ""
 "HTTP. Якщо wttr.in недоступний і населений пункт відомий, виконується запит "
 "до Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Погоду не отримано, оскільки місце розташування недоступне."
-
 msgid "Website"
 msgstr "Вебсайт"
 
@@ -11137,3 +11131,9 @@ msgstr "Вибирайте лише календарі, що містять ви
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "Не вдалося зберегти або прочитати стан нагадувань. Нагадування про шкільні канікули залишаються призупиненими."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Отримання погоди…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Погоду не отримано, оскільки місце розташування недоступне."

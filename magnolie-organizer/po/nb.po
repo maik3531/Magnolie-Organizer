@@ -6163,9 +6163,6 @@ msgstr "Henter vær"
 msgid "Retrieving weather failed (%s)."
 msgstr "Henting av vær mislyktes (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Henter vær…"
-
 msgid "Retry"
 msgstr "Prøv igjen"
 
@@ -9138,9 +9135,6 @@ msgstr ""
 "Været hentes først via HTTPS og ved behov via ukryptert HTTP. Hvis wttr.in "
 "ikke virker og stedet er kjent, prøves Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Været ble ikke hentet fordi ingen plassering er tilgjengelig."
-
 msgid "Website"
 msgstr "Nettsted"
 
@@ -11076,3 +11070,9 @@ msgstr "Velg bare kalendere som utelukkende inneholder skoleferier. De daglige a
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "Påminnelsesstatusen kunne ikke lagres eller leses. Påminnelser om skoleferier forblir satt på pause."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Henter vær…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Været ble ikke hentet fordi ingen plassering er tilgjengelig."

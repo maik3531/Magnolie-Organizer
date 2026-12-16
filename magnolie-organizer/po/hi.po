@@ -6058,9 +6058,6 @@ msgstr "मौसम प्राप्त किया जा रहा है"
 msgid "Retrieving weather failed (%s)."
 msgstr "मौसम प्राप्त करना विफल रहा (%s)।"
 
-msgid "Retrieving weather…"
-msgstr "मौसम प्राप्त किया जा रहा है…"
-
 msgid "Retry"
 msgstr "फिर कोशिश करें"
 
@@ -8965,9 +8962,6 @@ msgstr ""
 "मौसम की जानकारी पहले HTTPS से और ज़रूरत पड़ने पर बिना एन्क्रिप्शन वाले HTTP से ली जाती "
 "है। अगर wttr.in उपलब्ध नहीं है और स्थान पता है, तो Open-Meteo को आज़माया जाता है।"
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "मौसम की जानकारी नहीं ली गई क्योंकि कोई स्थान उपलब्ध नहीं है।"
-
 msgid "Website"
 msgstr "वेबसाइट"
 
@@ -10860,3 +10854,9 @@ msgstr "केवल वे कैलेंडर चुनें जिनम�
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "अनुस्मारकों की स्थिति सहेजी या पढ़ी नहीं जा सकी। स्कूल की छुट्टियों के अनुस्मारक रुके रहेंगे।"
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "मौसम प्राप्त किया जा रहा है…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "मौसम की जानकारी नहीं ली गई क्योंकि कोई स्थान उपलब्ध नहीं है।"
