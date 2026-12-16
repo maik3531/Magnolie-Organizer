@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Automatischer Kontaktabruf mit mehreren eigenen Telefonen (#276/#1322)
+
+Linux und Windows entscheiden beim automatischen Abruf unter den aktuell
+leseberechtigten Notes-Telefonen, für deren Kopplung die Automatik
+eingeschaltet ist. Ein zweites lesbares Telefon mit ausgeschalteter
+Automatik blockiert das freigegebene Telefon nicht mehr. Die manuelle
+Auswahl und die bestehende KDE-Ersatzentscheidung bleiben erhalten.
+Auf Basis von `317ae4831` in beiden Desktop-Weboberflächen reproduziert
+und nach der Korrektur mit Kontaktfoto-Abruf, Importvorschau und
+Kontaktwerttransport geprüft. Der Abgleich mit echten Android-Kontakten und
+das Ausweichen zwischen Internetkonto und WLAN bleiben in #276 offen.
+
 ## Linux-Videotest: Ziel-Tooltip und gemeinsamer Start (#1318)
 
 Der gezielte Browser-Test prüft den gewählten Zielpfad im Tooltip der

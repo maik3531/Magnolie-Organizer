@@ -196,9 +196,27 @@ async function run(web, data, remote, options = {}) {
     assert(notes.requests.every(request => request.device_id === notesDevice), "Notes photo reads must retain their own device namespace");
     const directProvider = await run(web, base, remote, { status: { ...notesStatus, kdeconnect: status.kdeconnect }, device: notesDevice });
     assert(directProvider.requests.every(request => request.device_id === notesDevice), "current authorized Android provider lost to older KDE cache");
+    const otherNotesPeer = { ...notesPeer, device_id: "22222222-2222-4222-8222-222222222222", contacts_fingerprint: "b".repeat(64) };
+    const independentlyEnabled = await run(web, base, remote, {
+      status: { ...notesStatus, peers: [otherNotesPeer, notesPeer] }, device: notesDevice,
+      beforeStart: b => { delete b.t.daten().einstellungen.sync.telefonKontaktAutomatik[otherNotesPeer.device_id]; }
+    });
+    assert.ok(independentlyEnabled.requests.length > 0, "A second phone with automatic contact sync off blocked the enabled phone");
+    assert(independentlyEnabled.requests.every(request => request.device_id === notesDevice), "The disabled phone received an automatic contact read");
+    assert.equal(independentlyEnabled.data.kontakte[0].foto, photo);
+    const noCurrentConsent = await run(web, base, remote, {
+      status: { ...notesStatus, peers: [notesPeer, otherNotesPeer], kdeconnect: status.kdeconnect },
+      beforeStart: b => {
+        const choices = b.t.daten().einstellungen.sync.telefonKontaktAutomatik;
+        choices[notesPeer.device_id] = choice("c".repeat(64));
+        delete choices[otherNotesPeer.device_id];
+      }
+    });
+    assert.equal(noCurrentConsent.requests.length, 0, "An old key or another disabled phone allowed an automatic contact read");
     const ambiguousSources = await run(web, base, remote, { status: { ...notesStatus, kdeconnect: status.kdeconnect,
-      peers: [notesPeer, { ...notesPeer, device_id: "22222222-2222-4222-8222-222222222222" }] } });
-    assert(ambiguousSources.requests.every(request => request.device_id === device), "multiple readable phones must not be guessed");
+      peers: [notesPeer, otherNotesPeer] } });
+    assert.ok(ambiguousSources.requests.length > 0, "The existing KDE fallback must still work when both Notes phones are enabled");
+    assert(ambiguousSources.requests.every(request => request.device_id === device), "multiple enabled Notes phones must not be guessed");
     const revokedNotes = await run(web, base, remote, { status: notesStatus, device: notesDevice, beforeReply: b =>
       b.w.App.telefonStand({ ...organizer, ...notesStatus, peers: [{ ...notesPeer, contacts_read_available: false }] }) });
     assert.equal(revokedNotes.data.kontakte[0].foto, "", "revoking contact reads must reject an in-flight Notes photo");
