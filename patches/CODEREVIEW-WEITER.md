@@ -1,4 +1,11 @@
 
+## 16.12.2026 – #194 interner Linux-MCP-Wetteradapter
+
+- Main `f09f904297376d194609c3ed813a86b861ecb0ef` unverändert, v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch geprüft. 150 offene Issues/16 PRs: [aktueller Bestand nach Erstellungsdatum](open-issue-review-2026-12-05/open-snapshot-20261216.json). Frühere Inventarbewertungen erhalten; neue fremde Einträge ungeprüft.
+- [Teilpatch samt pytest](open-issue-review-2026-12-05/194-weather-mcp-linux-20261216.patch), [ACK-Probe](open-issue-review-2026-12-05/194-weather-mcp-linux-20261216-ack.cjs), [Bericht](open-issue-review-2026-12-05/194-weather-mcp-linux-20261216.md): interner korrelierter Linux-Wetterauftrag nur aus aktueller nativer Buch-/gespeicherter Wetterfreigabe; kein frei übergebbarer Standort/IP-Schalter; Kontext vor/nach Reader und bei verzögerter Auslieferung, typisierte Antwort, ein laufender Worker, 30s Budget. 39/39 Python-Hostfälle, 8/8 V8-Callbackfälle je Root, vier Kontexthunks je Pin eindeutig/reversibel; Git-Apply/Rücknahme auf Fixture. Keine öffentliche MCP-Registrierung, keine tatsächliche GTK-/IPC-/Provider-/C#-/Paket-/CI-Abnahme. Externe LibreOffice-Ortsrevision und aktiver Abbruch noch offen. Eigene Teilreservierung 7755167357 mit Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 Windows-Gegenpfad mit NativeActorBookSource/Freigaben, aktive Abbruchbehandlung und 25s/30s Budgetvertrag, dann öffentliche Toolregistrierung/End-to-End-Parität und übrige #194-Werkzeuge; danach #258/#272 sowie PR-Neuzugänge nach Erstellungsalter/Reservierung (einschl. #1313). Ältere offene Teil-/Abnahme-/Reservierungsstände erhalten. Keine neuen Issues oder PRs; unabhängige Befunde intern vormerken; keine eigene main-Übernahme/Release. Abschluss/Pause nicht erreicht.
+
+
 ## 16.12.2026 – #194 Linux-Wetter-Threadstart-Ablehnung
 
 - Main f09f904297376d194609c3ed813a86b861ecb0ef unverändert, Release v2.0.34 @ a70e3f2e, Notes 1.0.22 @ 3d3a9682 / 0a3a981a; macOS/Tablet 1.0.1 im Release, kein neuer Kanalnachweis. Release-Liste/Tags erneut gelesen. Abschluss nicht erreicht; Inventar, PR-Reststände und älteste-zuerst-Regel erhalten.
