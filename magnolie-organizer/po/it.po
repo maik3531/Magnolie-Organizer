@@ -6265,9 +6265,6 @@ msgstr "Recupero del meteo"
 msgid "Retrieving weather failed (%s)."
 msgstr "Recupero del meteo non riuscito (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Recupero del meteo…"
-
 msgid "Retry"
 msgstr "Riprova"
 
@@ -9305,10 +9302,6 @@ msgstr ""
 "non cifrato. Se wttr.in non funziona e la località è nota, viene provato "
 "Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr ""
-"Il meteo non è stato recuperato perché non è disponibile alcuna posizione."
-
 msgid "Website"
 msgstr "Sito web"
 
@@ -11262,3 +11255,10 @@ msgstr "Seleziona solo calendari contenenti esclusivamente vacanze scolastiche. 
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "Impossibile salvare o leggere lo stato dei promemoria. I promemoria delle vacanze scolastiche restano sospesi."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Recupero del meteo…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr ""
+#~ "Il meteo non è stato recuperato perché non è disponibile alcuna posizione."

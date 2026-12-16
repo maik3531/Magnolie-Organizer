@@ -6298,9 +6298,6 @@ msgstr "Wjedro so wotwołuje"
 msgid "Retrieving weather failed (%s)."
 msgstr "Wotwołanje wjedra njeje so poradźiło (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Wjedro so wotwołuje…"
-
 msgid "Retry"
 msgstr "Hišće raz spytać"
 
@@ -9275,9 +9272,6 @@ msgstr ""
 "wotwoła. Jeli wttr.in k dispoziciji njesteji a městno znate je, so Open-"
 "Meteo wupruwuje."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Wjedro njebu wotwołane, dokelž městno k dispoziciji njeje."
-
 msgid "Website"
 msgstr "Webstrona"
 
@@ -11238,3 +11232,9 @@ msgstr "Wubjerće jenož protyki, kotrež wobsahuja jenož šulske prózdniny. J
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "Staw spominanjow njeda so składować abo čitać. Spominanja na šulske prózdniny wostanu zastajene."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Wjedro so wotwołuje…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Wjedro njebu wotwołane, dokelž městno k dispoziciji njeje."

@@ -6107,9 +6107,6 @@ msgstr "天気を取得しています"
 msgid "Retrieving weather failed (%s)."
 msgstr "天気の取得に失敗しました（%s）。"
 
-msgid "Retrieving weather…"
-msgstr "天気を取得しています…"
-
 msgid "Retry"
 msgstr "再試行"
 
@@ -9067,9 +9064,6 @@ msgstr ""
 "天気情報はまず HTTPS で取得し、必要に応じて暗号化されていない HTTP を使用しま"
 "す。wttr.in が利用できず、場所が分かっている場合は Open-Meteo を試します。"
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "利用できる場所がないため、天気を取得しませんでした。"
-
 msgid "Website"
 msgstr "ウェブサイト"
 
@@ -10980,3 +10974,9 @@ msgstr "学校の休暇だけを含むカレンダーを選択してください
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "通知の状態を保存または読み込めませんでした。学校の休暇の通知は停止したままです。"
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "天気を取得しています…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "利用できる場所がないため、天気を取得しませんでした。"

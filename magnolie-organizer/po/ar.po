@@ -6281,9 +6281,6 @@ msgstr "استرجاع الطقس"
 msgid "Retrieving weather failed (%s)."
 msgstr "فشل استرجاع الطقس (%s)."
 
-msgid "Retrieving weather…"
-msgstr "جارٍ استرجاع الطقس…"
-
 msgid "Retry"
 msgstr "إعادة المحاولة"
 
@@ -9215,9 +9212,6 @@ msgstr ""
 "تُجلب بيانات الطقس أولًا عبر HTTPS، ثم عبر HTTP غير المشفّر عند الحاجة. إذا "
 "تعذّر الوصول إلى wttr.in وكان الموقع معروفًا، تُجرَّب خدمة Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "لم يتم جلب الطقس لعدم توفر موقع."
-
 msgid "Website"
 msgstr "موقع ويب"
 
@@ -11159,3 +11153,9 @@ msgstr "اختر فقط التقويمات التي تحتوي على عطلات
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "تعذّر حفظ حالة التذكيرات أو قراءتها. تبقى تذكيرات العطلات المدرسية متوقفة مؤقتاً."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "جارٍ استرجاع الطقس…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "لم يتم جلب الطقس لعدم توفر موقع."

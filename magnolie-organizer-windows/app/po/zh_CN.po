@@ -5040,9 +5040,6 @@ msgstr "获取法定节假日和学校假期"
 msgid "Retrieving holidays …"
 msgstr "正在获取节假日 …"
 
-msgid "Retrieving weather…"
-msgstr "正在获取天气…"
-
 msgid "Retry"
 msgstr "重试"
 
@@ -7202,9 +7199,6 @@ msgstr ""
 "天气信息首先通过 HTTPS 获取，必要时改用未加密的 HTTP。如果 wttr.in 不可用且已"
 "知地点，则尝试 Open-Meteo。"
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "未获取天气信息，因为没有可用的位置。"
-
 msgid "Website"
 msgstr "网站"
 
@@ -9057,3 +9051,9 @@ msgstr "无法明确识别学校假期日历的来源。"
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "学校假期日历来源过多。"
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "正在获取天气…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "未获取天气信息，因为没有可用的位置。"

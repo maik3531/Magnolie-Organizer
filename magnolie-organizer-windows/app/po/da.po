@@ -5262,9 +5262,6 @@ msgstr "Hent helligdage og skoleferier"
 msgid "Retrieving holidays …"
 msgstr "Henter helligdage …"
 
-msgid "Retrieving weather…"
-msgstr "Henter vejr…"
-
 msgid "Retry"
 msgstr "Prøv igen"
 
@@ -7525,10 +7522,6 @@ msgstr ""
 "Vejret hentes først via HTTPS og om nødvendigt via ukrypteret HTTP. Hvis "
 "wttr.in ikke virker, og et sted er kendt, forsøges Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr ""
-"Vejret blev ikke hentet, fordi der ikke er nogen placering tilgængelig."
-
 msgid "Website"
 msgstr "Websted"
 
@@ -9461,3 +9454,10 @@ msgstr "Kilden til skoleferiekalenderen kan ikke identificeres entydigt."
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "For mange kilder til skoleferiekalendere."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Henter vejr…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr ""
+#~ "Vejret blev ikke hentet, fordi der ikke er nogen placering tilgængelig."

@@ -5316,9 +5316,6 @@ msgstr "Pobierz święta państwowe i ferie szkolne"
 msgid "Retrieving holidays …"
 msgstr "Pobieranie świąt …"
 
-msgid "Retrieving weather…"
-msgstr "Pobieranie pogody…"
-
 msgid "Retry"
 msgstr "Spróbuj ponownie"
 
@@ -7596,9 +7593,6 @@ msgstr ""
 "nieszyfrowane HTTP. Jeśli wttr.in nie działa i miejscowość jest znana, "
 "następuje próba pobrania danych z Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Nie pobrano pogody, ponieważ lokalizacja jest niedostępna."
-
 msgid "Website"
 msgstr "Strona internetowa"
 
@@ -9555,3 +9549,9 @@ msgstr "Nie można jednoznacznie ustalić źródła kalendarza ferii szkolnych."
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Zbyt wiele źródeł kalendarzy ferii szkolnych."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Pobieranie pogody…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Nie pobrano pogody, ponieważ lokalizacja jest niedostępna."

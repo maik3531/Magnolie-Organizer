@@ -5203,9 +5203,6 @@ msgstr "祝日と学校休暇を取得"
 msgid "Retrieving holidays …"
 msgstr "祝日を取得しています …"
 
-msgid "Retrieving weather…"
-msgstr "天気を取得しています…"
-
 msgid "Retry"
 msgstr "再試行"
 
@@ -7446,9 +7443,6 @@ msgstr ""
 "天気情報はまず HTTPS で取得し、必要に応じて暗号化されていない HTTP を使用しま"
 "す。wttr.in が利用できず、場所が分かっている場合は Open-Meteo を試します。"
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "利用できる場所がないため、天気を取得しませんでした。"
-
 msgid "Website"
 msgstr "ウェブサイト"
 
@@ -9368,3 +9362,9 @@ msgstr "学校休暇カレンダーの取得元を一意に特定できません
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "学校休暇カレンダーの取得元が多すぎます。"
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "天気を取得しています…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "利用できる場所がないため、天気を取得しませんでした。"

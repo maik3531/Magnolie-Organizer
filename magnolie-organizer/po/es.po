@@ -6264,9 +6264,6 @@ msgstr "Obteniendo el tiempo"
 msgid "Retrieving weather failed (%s)."
 msgstr "Ha fallado la obtención del tiempo (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Obteniendo el tiempo…"
-
 msgid "Retry"
 msgstr "Volver a intentar"
 
@@ -9309,9 +9306,6 @@ msgstr ""
 "El tiempo se consulta primero por HTTPS y, si hace falta, por HTTP sin "
 "cifrar. Si wttr.in falla y se conoce la ubicación, se prueba Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "No se obtuvo el tiempo porque no hay ninguna ubicación disponible."
-
 msgid "Website"
 msgstr "Sitio web"
 
@@ -11264,3 +11258,9 @@ msgstr "Seleccione solo calendarios que contengan exclusivamente vacaciones esco
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "No se pudo guardar o leer el estado de los recordatorios. Los avisos de vacaciones escolares siguen en pausa."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Obteniendo el tiempo…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "No se obtuvo el tiempo porque no hay ninguna ubicación disponible."

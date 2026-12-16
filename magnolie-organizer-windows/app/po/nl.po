@@ -5309,9 +5309,6 @@ msgstr "Feestdagen en schoolvakanties ophalen"
 msgid "Retrieving holidays …"
 msgstr "Feestdagen ophalen …"
 
-msgid "Retrieving weather…"
-msgstr "Weer ophalen…"
-
 msgid "Retry"
 msgstr "Opnieuw proberen"
 
@@ -7613,9 +7610,6 @@ msgstr ""
 "Als wttr.in niet werkt en er een plaats bekend is, wordt Open-Meteo "
 "geprobeerd."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Het weer is niet opgehaald omdat er geen locatie beschikbaar is."
-
 msgid "Website"
 msgstr "Website"
 
@@ -9565,3 +9559,9 @@ msgstr "De bron van de schoolvakantiekalender kan niet eenduidig worden vastgest
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "Too many school holiday calendar sources."
 msgstr "Te veel bronnen voor schoolvakantiekalenders."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Weer ophalen…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Het weer is niet opgehaald omdat er geen locatie beschikbaar is."

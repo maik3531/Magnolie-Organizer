@@ -6266,9 +6266,6 @@ msgstr "Der Wetterabruf"
 msgid "Retrieving weather failed (%s)."
 msgstr "Der Wetterabruf ist fehlgeschlagen (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Wetter wird abgerufen …"
-
 msgid "Retry"
 msgstr "Erneut versuchen"
 
@@ -9305,9 +9302,6 @@ msgstr ""
 "abgerufen. Ist wttr.in nicht verfügbar und ein Ort bekannt, wird Open-Meteo "
 "versucht."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Das Wetter wurde nicht abgerufen, weil kein Ort verfügbar ist."
-
 msgid "Website"
 msgstr "Webseite"
 
@@ -11282,3 +11276,9 @@ msgstr "Wählen Sie nur Kalender aus, die ausschließlich Schulferien enthalten.
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "Der Erinnerungsstatus konnte nicht gespeichert oder gelesen werden. Erinnerungen an Schulferien bleiben ausgesetzt."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Wetter wird abgerufen …"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Das Wetter wurde nicht abgerufen, weil kein Ort verfügbar ist."

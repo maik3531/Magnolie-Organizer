@@ -5897,9 +5897,6 @@ msgstr "正在获取天气"
 msgid "Retrieving weather failed (%s)."
 msgstr "获取天气失败（%s）。"
 
-msgid "Retrieving weather…"
-msgstr "正在获取天气…"
-
 msgid "Retry"
 msgstr "重试"
 
@@ -8736,9 +8733,6 @@ msgstr ""
 "天气信息首先通过 HTTPS 获取，必要时改用未加密的 HTTP。如果 wttr.in 不可用且已"
 "知地点，则尝试 Open-Meteo。"
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "未获取天气信息，因为没有可用的位置。"
-
 msgid "Website"
 msgstr "网站"
 
@@ -10579,3 +10573,9 @@ msgstr "只选择仅包含学校假期的日历。这些日历的每日事项闹
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr "无法保存或读取提醒状态。学校假期提醒将继续暂停。"
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "正在获取天气…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "未获取天气信息，因为没有可用的位置。"

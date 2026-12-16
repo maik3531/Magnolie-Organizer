@@ -9,7 +9,10 @@ Wiederholung und die Anzeige erfolgreicher Abrufe bleiben erhalten.
 Der Wetterabschnitt des Handbuchs erklärt die ausbleibende Anzeige in
 allen 20 Sprachen.
 Geprüft sind die Desktop-Webtests, der Linux-Wetterabruf und die Mac-/Tablet-
-Webprojektionen. Windows-Paketprüfung und native Port-Abnahme stehen separat aus.
+Webprojektionen. Zwei nicht mehr verwendete Wettertexte sind in beiden
+Desktop-Übersetzungen als obsolet erhalten. Die Windows-Vollständigkeitsprüfung
+der Kataloge besteht mit den neu erzeugten Dateien; das vollständige
+Windows-Paket-Gate und die native Port-Abnahme stehen separat aus.
 
 ## Kontaktabgleich und lokaler Papierkorb (#276)
 
