@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Versionsprüfung in isolierten Paketprüfungen (#1186/#810)
+
+Der Notes-Webcam-Paketprüfer lädt die gemeinsame Versionsprüfung aus
+dem jeweils geprüften Quellbaum und lehnt ein fehlendes Modul ab.
+Die synthetischen Release-Belege enthalten die einheitlichen
+Versionsangaben und prüfen damit weiterhin die ursprünglichen
+Ablehnungsfälle an der tatsächlichen Freigabegrenze.
+
 ## KDE Connect – Dateiempfang (#756/#916)
 
 Vollständig geprüfte Angebote für Einzeldateien und Dateilisten bleiben nach

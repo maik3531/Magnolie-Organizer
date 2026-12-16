@@ -227,17 +227,31 @@ class NotesWebcamPackageArtifactsTest(unittest.TestCase):
         foreign = ModuleType("notes_candidate")
         foreign.__file__ = "/foreign/notes_candidate.py"
         foreign.binding = lambda *_args, **_kwargs: self.fail("Foreign build tool was executed")
+        foreign_version = ModuleType("organizer_release_version")
+        foreign_version.__file__ = "/foreign/organizer_release_version.py"
         path, no_bytecode = sys.path[:], sys.dont_write_bytecode
-        with mock.patch.dict(sys.modules, {"notes_candidate": foreign}):
+        with mock.patch.dict(sys.modules, {
+            "notes_candidate": foreign,
+            "organizer_release_version": foreign_version,
+        }):
             self._verify()
             self.assertIs(sys.modules["notes_candidate"], foreign)
+            self.assertIs(sys.modules["organizer_release_version"], foreign_version)
         self.assertEqual(sys.path, path)
         self.assertEqual(sys.dont_write_bytecode, no_bytecode)
 
     def test_missing_canonical_tool_is_a_blocker(self):
-        (self.root / "magnolie-organizer/werkzeuge/notes_candidate.py").unlink()
-        with self.assertRaisesRegex(RuntimeError, "Canonical Notes release tool missing"):
-            self._verify()
+        directory = self.root / "magnolie-organizer/werkzeuge"
+        for name in ("notes_candidate", "organizer_release_version"):
+            with self.subTest(name=name):
+                tool = directory / (name + ".py")
+                original = tool.read_bytes()
+                tool.unlink()
+                try:
+                    with self.assertRaisesRegex(RuntimeError, f"Canonical Notes release tool missing or linked: {name}"):
+                        self._verify()
+                finally:
+                    tool.write_bytes(original)
 
 
 if __name__ == "__main__":

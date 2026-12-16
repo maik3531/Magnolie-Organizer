@@ -20,7 +20,7 @@ import zipfile
 
 
 _TOOL_MODULES = (
-    "source_selection", "release_sources", "release_gate", "runtime_pruefen",
+    "source_selection", "release_sources", "organizer_release_version", "release_gate", "runtime_pruefen",
     "package_preflight", "notes_candidate",
 )
 _IMPORT_LOCK = threading.RLock()
