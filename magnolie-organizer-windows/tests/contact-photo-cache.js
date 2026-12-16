@@ -213,6 +213,26 @@ async function run(web, data, remote, options = {}) {
       }
     });
     assert.equal(noCurrentConsent.requests.length, 0, "An old key or another disabled phone allowed an automatic contact read");
+    let replacedDuringHash = false;
+    const replacedBeforeIndex = await run(web, base, remote, {
+      status: notesStatus, device: notesDevice,
+      beforeStart: ({ w }) => {
+        w.TextEncoder = class extends TextEncoder {
+          encode(text) {
+            if (text.startsWith('[["local",')) {
+              w.TextEncoder = TextEncoder;
+              queueMicrotask(() => {
+                replacedDuringHash = true;
+                w.App.telefonStand({ ...organizer, ...notesStatus, peers: [{ ...notesPeer, contacts_fingerprint: "b".repeat(64) }] });
+              });
+            }
+            return super.encode(text);
+          }
+        };
+      }
+    });
+    assert.ok(replacedDuringHash, "The contact mapping hash did not encounter the changed pairing");
+    assert.equal(replacedBeforeIndex.requests.length, 0, "Pairing changed during the contact mapping hash, but the old index was still requested");
     const ambiguousSources = await run(web, base, remote, { status: { ...notesStatus, kdeconnect: status.kdeconnect,
       peers: [notesPeer, otherNotesPeer] } });
     assert.ok(ambiguousSources.requests.length > 0, "The existing KDE fallback must still work when both Notes phones are enabled");

@@ -5762,6 +5762,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
       if (!gueltig()) return;
       let lokalStand = zuordnungen(), mappingHash = await kontaktFotoHash(lokalStand);
+      if (!gueltig()) return;
       const index = await kontaktFotoAbfragen(lauf.deviceId);
       if (!gueltig()) return;
       if (index.contacts.length > 20000 || !/^[a-f0-9]{64}$/i.test(index.fingerprint || "")) throw new Error("invalid_contact_index");
