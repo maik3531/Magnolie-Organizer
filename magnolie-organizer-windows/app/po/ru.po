@@ -864,6 +864,9 @@ msgstr "Пароль архива"
 msgid "Are you really sure?"
 msgstr "Вы действительно уверены?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Запрашивать подтверждение только при окончательном удалении локальных карточек контактов"
+
 msgid "Assign SMS action"
 msgstr "Назначить действие SMS"
 
@@ -966,6 +969,9 @@ msgstr "Автоматически скрывать напоминания о г
 
 msgid "Automatically over the current connection"
 msgstr "Автоматически через текущее соединение"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Автоматически синхронизировать контакты с %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Автоматически синхронизировать по Wi-Fi"

@@ -303,7 +303,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
           langzeitRegeln: [], kurzzeitInsulin: "", kurzzeitModus: "fixed",
           kurzzeitFestEinheiten: 0, kurzzeitRegeln: [], hinweis: "" } },
       einstellungen: { sync: { kalenderUid: "", kalenderUids: [],
-          adressbuchUid: "", beimStart: false, kontaktNeuereBevorzugen: false,
+          adressbuchUid: "", beimStart: false, kontaktNeuereBevorzugen: false, telefonKontaktAutomatik: {},
           kdeEmpfang: { dateien: false, geraetId: "", ordner: "", ordnerBeiAnnahme: true,
             zwischenablage: false, zwischenablageAutomatisch: false } },
         ort: { land: "", landName: "", region: "", regionName: "",
@@ -352,7 +352,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         versand: { enabled: false, faxServer: "" },
         sicherheit: { erinnernTrotzKennwort: false,
           vertraulicheErinnerungen: false },
-        papierkorb: { an: true, tage: 30 },
+        papierkorb: { an: true, tage: 30, kontaktNurEndgueltigFragen: false },
         kalender: { klickLegtAn: true, jahrestagsartenFrei: false, kategorieFarben: [],
           wochenNummern: false, planerWochenNummern: false,
           vergangeneTermine: false, vergangeneJahrestage: false,
@@ -2602,6 +2602,25 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       input.addEventListener("change", () => fn(input.checked)); const label = el("label", "hak");
       label.append(input, document.createTextNode(" " + text)); personal.append(label); return input;
     };
+    const kontaktKopplung = telefonKontaktAutomatikKennung(peer);
+    if (kontaktKopplung) {
+      const kontaktAutomatik = personalHak(uebersetzt("Automatically synchronize contacts with %(phone)s",
+        { phone: peer.display_name || _("Phone") }), telefonKontaktAutomatikAktiv(peer), an => {
+        const aktuell = personalSyncNotizPeer(kennung);
+        if (telefonKontaktAutomatikKennung(aktuell) !== kontaktKopplung) {
+          kontaktAutomatik.checked = telefonKontaktAutomatikAktiv(aktuell);
+          return;
+        }
+        const automatik = DATEN.einstellungen.sync.telefonKontaktAutomatik;
+        if (an) automatik[kennung] = kontaktKopplung;
+        else delete automatik[kennung];
+        nachDauerhaftemSpeichern(() => {
+          planeTelefonKontaktGruppen();
+          planeKontaktFotoAbruf();
+        }, personalSyncBetriebFehler);
+      });
+      kontaktAutomatik.dataset.phoneContactAuto = kennung;
+    }
     let personalSyncKnopf = null;
     if (peer?.shared_sync?.supported === true) {
       personalSyncKnopf = gemeinsameSyncEinstellungen(personal, peer);
@@ -5435,7 +5454,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         !/^[a-f0-9]{64}$/.test(source.fingerprint || "") || !kontaktWerteText(source.uid, 256)) return null;
     if (marker && (marker.epoch !== String(DATEN.syncEpoch || "") || !gleicheTelefonWerteQuelle(telefonWerteKontaktQuelle(kontakt), source))) return null;
     const peer = telefonStand?.peers?.find(value => "notes:" + value.device_id === source.deviceId);
-    if (!peer || peer.contacts_fingerprint !== source.fingerprint || peer.contact_group_titles_write_available !== true ||
+    if (!telefonKontaktAutomatikAktiv(peer) || peer.contacts_fingerprint !== source.fingerprint || peer.contact_group_titles_write_available !== true ||
         peer.own_device !== true || peer.remote_own_device !== true || peer.state !== "online_wifi") return null;
     if (DATEN.kontakte.filter(value => gleicheTelefonWerteQuelle(telefonWerteKontaktQuelle(value), source)).length !== 1) return null;
     return { deviceId: source.deviceId, fingerprint: source.fingerprint, uid: source.uid };
@@ -5591,6 +5610,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     if (!base?.deviceId.startsWith("notes:") || !DATEN.kontakte.includes(kontakt)) return null;
     const peer = telefonStand?.peers?.find(value => "notes:" + value.device_id === base.deviceId);
     if (!peer?.own_device || !peer.remote_own_device || !/^online_/.test(peer.state || "") ||
+        (!explizit && !telefonKontaktAutomatikAktiv(peer)) ||
         peer.contact_groups_write_available !== true || peer.contacts_fingerprint !== base.fingerprint) return null;
     // A source UID must never address two local contacts.
     if (DATEN.kontakte.some(value => value !== kontakt && [value.telefonGruppenStand,
@@ -5616,7 +5636,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       !aktiverEditor && !syncLaeuft && DATEN.kontakte.includes(kontakt) &&
       JSON.stringify(kontakt.telefonGruppenAenderung) === lauf.pending &&
       gleicheKontaktGruppen(kontaktGruppen(kontakt), lauf.groups) &&
-      JSON.stringify(telefonGruppenSchreibQuelle(kontakt)) === JSON.stringify(source);
+      JSON.stringify(telefonGruppenSchreibQuelle(kontakt, explizit)) === JSON.stringify(source);
     try {
       await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
       if (!gueltig()) return;
@@ -5671,14 +5691,30 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     });
   }
 
-  function kontaktDatenQuelle() {
-    const notes = (telefonStand?.peers || []).filter(p => p.contacts_read_available === true &&
-      p.own_device === true && p.remote_own_device === true && /^online_/.test(p.state || ""));
+  const telefonKontaktAutomatikMuster = /^[a-f0-9-]{36}\/(?:[A-F0-9]{4}-){3}[A-F0-9]{4}\/[a-f0-9]{64}$/;
+  function telefonKontaktAutomatikKennung(peer) {
+    const kopplung = `${telefonStand?.device_id}/${telefonStand?.fingerprint}/${peer?.contacts_fingerprint}`;
+    return telefonKontaktAutomatikMuster.test(kopplung) ? kopplung : "";
+  }
+
+  function telefonKontaktAutomatikAktiv(peer) {
+    const kopplung = telefonKontaktAutomatikKennung(peer);
+    return kopplung !== "" && DATEN.einstellungen.sync.telefonKontaktAutomatik[peer.device_id] === kopplung;
+  }
+
+  function kontaktDatenQuelle(automatisch = false) {
+    const gekoppelt = (telefonStand?.peers || []).filter(p => p.own_device === true && p.remote_own_device === true);
+    const notes = gekoppelt.filter(p => p.contacts_read_available === true && /^online_/.test(p.state || ""));
     // A confirmed, explicitly readable Notes source reads current Android
     // provider data, unlike an older KDE vCard cache. Do not create a new
     // connection or guess among multiple phones to obtain that source.
-    if (notes.length === 1) return { contacts_available: true, contacts_device_id: "notes:" + notes[0].device_id,
-      contacts_fingerprint: notes[0].contacts_fingerprint || "", provider: "notes" };
+    if (notes.length === 1) {
+      const peer = notes[0];
+      if (automatisch && !telefonKontaktAutomatikAktiv(peer)) return null;
+      return { contacts_available: true, contacts_device_id: "notes:" + peer.device_id,
+        contacts_fingerprint: peer.contacts_fingerprint || "", provider: "notes" };
+    }
+    if (automatisch && gekoppelt.some(peer => !telefonKontaktAutomatikAktiv(peer))) return null;
     return telefonStand?.kdeconnect?.contacts_available ? telefonStand.kdeconnect : null;
   }
 
@@ -5696,7 +5732,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   function planeKontaktFotoAbruf() {
-    const quelle = kontaktDatenQuelle();
+    const quelle = kontaktDatenQuelle(true);
     const beschaeftigt = () => aktiverEditor || syncLaeuft || kdeKontaktLauf || kontaktGruppenLauf || kontaktWerteLauf || kontaktGruppenTitelLauf ||
       (typeof kontaktSyncPruefungLauf !== "undefined" && kontaktSyncPruefungLauf) ||
       document.querySelector(".baum-kontakt-konflikt, .sync-kontakt-konflikt, .kontakt-import-schleier, .kontakt-datei-pruefung, .kontakt-assistent-schleier");
@@ -5719,7 +5755,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     kontaktFotoLauf = lauf;
     const gueltig = () => kontaktFotoLauf === lauf && DATEN === lauf.daten && DATEN.syncEpoch === lauf.epoch &&
       !gesperrt && !beschaeftigt() && (DATEN.einstellungen.adressen.foto || quelle.provider === "notes") &&
-      kontaktDatenQuelle()?.contacts_device_id === lauf.deviceId && (kontaktDatenQuelle()?.contacts_fingerprint || "") === lauf.sourceFingerprint;
+      kontaktDatenQuelle(true)?.contacts_device_id === lauf.deviceId && (kontaktDatenQuelle(true)?.contacts_fingerprint || "") === lauf.sourceFingerprint;
     const zuordnungen = () => JSON.stringify(DATEN.kontakte.map(k => [k.id, kontaktTelefone(k),
       emailListe(k).map(kontaktFotoMailSchluessel), k.fotoManuell === true, telefonWerteKontaktQuelle(k)]));
     (async () => {
@@ -6293,6 +6329,20 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
 
   const PAPIERKORB_HOECHSTENS = 3000;
 
+  function papierkorbNurManuell(stueck) {
+    return stueck?.art === "contact" && stueck.nur_manuell === true;
+  }
+
+  function begrenzePapierkorb(stuecke) {
+    let ueberzaehlig = stuecke.length - PAPIERKORB_HOECHSTENS;
+    if (ueberzaehlig <= 0) return stuecke;
+    return stuecke.filter(stueck => {
+      if (ueberzaehlig <= 0 || papierkorbNurManuell(stueck)) return true;
+      ueberzaehlig--;
+      return false;
+    });
+  }
+
   /* Alles Gelöschte kommt zuerst in den Papierkorb – erst von dort geht es
      endgültig fort. */
   function inDenPapierkorb(art, eintrag, name, parentId = "", zuordnungen = {}, bestand = DATEN) {
@@ -6309,10 +6359,17 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       geloescht: Date.now(),
       parent_id: String(parentId || ""), notiz_zuordnungen: JSON.parse(JSON.stringify(zuordnungen || {})),
       eintrag: JSON.parse(JSON.stringify(eintrag)) };
-    bestand.papierkorb.push(stueck);
-    if (bestand.papierkorb.length > PAPIERKORB_HOECHSTENS) {
-      bestand.papierkorb.splice(0, bestand.papierkorb.length - PAPIERKORB_HOECHSTENS);
+    if (art === "contact") {
+      stueck.kontakt_zuordnungen = {
+        jahrestage: kopie(bestand.jahrestage.filter(item => item.kontaktId === eintrag.id))
+      };
+      for (const liste of ["termine", "aufgaben"]) {
+        stueck.kontakt_zuordnungen[liste] = bestand[liste]
+          .filter(item => item.kontaktId === eintrag.id).map(item => ({ id: item.id, uid: item.uid || "" }));
+      }
     }
+    bestand.papierkorb.push(stueck);
+    bestand.papierkorb = begrenzePapierkorb(bestand.papierkorb);
     return stueck;
   }
 
@@ -6321,7 +6378,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     if (!tage) return 0;
     const grenze = Date.now() - tage * 86400000;
     const vorher = DATEN.papierkorb.length;
-    DATEN.papierkorb = DATEN.papierkorb.filter((s) => s.geloescht > grenze);
+    DATEN.papierkorb = DATEN.papierkorb.filter(s => papierkorbNurManuell(s) || s.geloescht > grenze);
     return vorher - DATEN.papierkorb.length;
   }
 
@@ -6393,6 +6450,43 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     const liste = listen[stueck.art];
     if (!liste) return false;
     const eintrag = JSON.parse(JSON.stringify(stueck.eintrag));
+    let kontaktLoeschungenNachRestore;
+    if (stueck.art === "contact") {
+      if (!DATEN.papierkorb.includes(stueck)) return false;
+      const telefonQuelle = telefonWerteKontaktQuelle(eintrag);
+      const bindungen = new Set(eintrag.importBindungen || []);
+      if (DATEN.kontakte.some(item =>
+        gleicheTelefonWerteQuelle(telefonQuelle, telefonWerteKontaktQuelle(item)) ||
+        (item.importBindungen || []).some(bindung => bindungen.has(bindung)))) return false;
+      if (eintrag.sync && eintrag.uid) {
+        const eigeneLoeschmarke = marke => marke.uid === eintrag.uid && !marke.kontaktDuplikat;
+        const alterUidLoeschauftrag = marke => eigeneLoeschmarke(marke) && !Object.keys(marke.syncQuellen || {}).length;
+        const gemeinsameUid = DATEN.kontakte.some(karte => karte.uid === eintrag.uid) ||
+          DATEN.papierkorb.some(archiv => archiv !== stueck && archiv.art === "contact" &&
+            archiv.eintrag.uid === eintrag.uid);
+        const wiederhergestellteQuellen = marke => eigeneLoeschmarke(marke)
+          ? Object.entries(marke.syncQuellen || {}).filter(([quelle, mapping]) =>
+            mapping?.id && mapping.id === eintrag.syncQuellen?.[quelle]?.id).map(([quelle]) => quelle)
+          : [];
+        const lauf = !privat && (syncLaeuft || DATEN.syncMetadaten.nextcloud.ausstehendeTransaktion) &&
+          DATEN.syncAbgleichBasis;
+        if (lauf?.wahl?.adressbuchUid &&
+          lauf.geloescht?.kontakte?.some(marke =>
+            marke.kontaktUidUngeklaert !== true &&
+            (alterUidLoeschauftrag(marke) || wiederhergestellteQuellen(marke).length))) return false;
+        kontaktLoeschungenNachRestore = DATEN.geloescht.kontakte.flatMap(marke => {
+          if (alterUidLoeschauftrag(marke)) {
+            if (marke.kontaktUidUngeklaert === true) return [marke];
+            return gemeinsameUid ? [{ ...marke, kontaktUidUngeklaert: true }] : [];
+          }
+          const aufgehobeneQuellen = wiederhergestellteQuellen(marke);
+          if (!aufgehobeneQuellen.length) return [marke];
+          const syncQuellen = { ...marke.syncQuellen };
+          for (const quelle of aufgehobeneQuellen) delete syncQuellen[quelle];
+          return Object.keys(syncQuellen).length ? [{ ...marke, syncQuellen }] : [];
+        });
+      }
+    }
     if (stueck.art === "duplicate" && DATEN.kontakte.some(k =>
         (k.kontaktAliase?.ids || []).includes(eintrag.id) ||
         (k.kontaktAliase?.uids || []).includes(eintrag.uid))) {
@@ -6410,6 +6504,20 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     }
     if (DATEN[liste].some((x) => x.id === eintrag.id)) eintrag.id = uid();
     DATEN[liste].push(eintrag);
+    if (kontaktLoeschungenNachRestore) DATEN.geloescht.kontakte = kontaktLoeschungenNachRestore;
+    if (stueck.art === "contact" && eintrag.id === stueck.eintrag.id && stueck.kontakt_zuordnungen) {
+      const { jahrestage, termine, aufgaben } = stueck.kontakt_zuordnungen;
+      for (const j of jahrestage) {
+        const vorhanden = DATEN.jahrestage.some(item => item.id === j.id || (j.uid && item.uid === j.uid));
+        if (!vorhanden) DATEN.jahrestage.push(kopie(j));
+      }
+      for (const [schluessel, verweise] of [["termine", termine], ["aufgaben", aufgaben]]) {
+        const uids = new Map(verweise.map(v => [v.id, v.uid]));
+        for (const item of DATEN[schluessel]) {
+          if (!item.kontaktId && uids.get(item.id) === (item.uid || "")) item.kontaktId = eintrag.id;
+        }
+      }
+    }
     if (stueck.art === "task") normalisiereAufgabenGraph(DATEN.aufgaben);
     if (stueck.art === "notebook" && eintrag.id === stueck.eintrag.id) {
       for (const notiz of DATEN.notizen) if (stueck.notiz_zuordnungen &&
@@ -9103,6 +9211,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     };
     d.einstellungen.sync.timeDirections = Object.fromEntries(Object.entries(sy.timeDirections || {})
       .filter(([id, direction]) => /^[A-Za-z0-9._-]{1,200}$/.test(id) && !["__proto__", "constructor", "prototype"].includes(id) && ["two_way", "phone_import"].includes(direction)));
+    d.einstellungen.sync.telefonKontaktAutomatik = Object.fromEntries(Object.entries(sy.telefonKontaktAutomatik || {})
+      .filter(([id, kopplung]) => /^[a-f0-9-]{36}$/.test(id) && typeof kopplung === "string" && telefonKontaktAutomatikMuster.test(kopplung)));
     const or = (e.ort && typeof e.ort === "object") ? e.ort : {};
     const o = d.einstellungen.ort;
     o.land = S(or.land).toUpperCase();
@@ -9383,11 +9493,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       };
     }
     d.einstellungen.papierkorb.an = pk.an === undefined ? true : !!pk.an;
+    d.einstellungen.papierkorb.kontaktNurEndgueltigFragen = pk.kontaktNurEndgueltigFragen === true;
     d.einstellungen.papierkorb.tage = [0, 7, 30, 90, 365].includes(Number(pk.tage))
       ? Number(pk.tage) : 30;
     d.personen = lesePersonen(roh.personen);
-    for (const s of (Array.isArray(roh.papierkorb) ? roh.papierkorb : [])
-      .slice(-PAPIERKORB_HOECHSTENS)) {
+    for (const s of begrenzePapierkorb(Array.isArray(roh.papierkorb) ? roh.papierkorb : [])) {
       if (!s || !s.eintrag || !s.art) continue;
       const art = enumWert(s.art, { termin: "appointment", appointment: "appointment",
         kontakt: "contact", contact: "contact", aufgabe: "task", task: "task",
@@ -9420,13 +9530,29 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       }
       const probe = { notizgruppen: d.notizgruppen, notizbuecher: d.notizbuecher };
       probe[liste] = [s.eintrag];
-      const eintrag = normalisiere(probe)[liste][0];
+      const kontaktZuordnungen = art === "contact" ? s.kontakt_zuordnungen : null;
+      if (kontaktZuordnungen && Array.isArray(kontaktZuordnungen.jahrestage)) {
+        probe.jahrestage = kontaktZuordnungen.jahrestage.filter(item => S(item?.id) && item.kontaktId === s.eintrag.id);
+      }
+      const archiv = normalisiere(probe);
+      const eintrag = archiv[liste][0];
       if (!eintrag) continue;
       d.papierkorb.push({ id: S(s.id) || uid(), art: art,
         name: S(s.name), geloescht: N(s.geloescht) || Date.now(),
         parent_id: S(s.parent_id), notiz_zuordnungen: s.notiz_zuordnungen || {}, eintrag: eintrag });
       if (art === "appointment" && s.appointment_occurrence && typeof s.appointment_occurrence === "object")
         d.papierkorb[d.papierkorb.length - 1].appointment_occurrence = Q(s.appointment_occurrence);
+      if (papierkorbNurManuell(s)) d.papierkorb[d.papierkorb.length - 1].nur_manuell = true;
+      if (kontaktZuordnungen) {
+        const jahrestagIds = new Set((probe.jahrestage || []).map(item => item.id));
+        const zuordnungen = { jahrestage: archiv.jahrestage.filter(item => jahrestagIds.has(item.id)) };
+        for (const schluessel of ["termine", "aufgaben"]) {
+          const verweise = kontaktZuordnungen[schluessel];
+          zuordnungen[schluessel] = Array.isArray(verweise)
+            ? verweise.filter(v => S(v?.id) && typeof v.uid === "string").map(v => ({ id: v.id, uid: v.uid })) : [];
+        }
+        d.papierkorb[d.papierkorb.length - 1].kontakt_zuordnungen = zuordnungen;
+      }
     }
     za.brief = ad.brief === undefined ? true : !!ad.brief;
     za.karte = ad.karte === undefined ? true : !!ad.karte;
@@ -9463,10 +9589,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     const g = (roh.geloescht && typeof roh.geloescht === "object") ? roh.geloescht : {};
     for (const art of ["termine", "kontakte", "aufgaben"]) {
       for (const tot of Array.isArray(g[art]) ? g[art] : []) {
-        if (tot && tot.uid) d.geloescht[art].push({ uid: S(tot.uid), zeit: N(tot.zeit),
+        if (!tot?.uid) continue;
+        const marke = { uid: S(tot.uid), zeit: N(tot.zeit),
           syncKalenderUid: ["termine", "aufgaben"].includes(art) ? S(tot.syncKalenderUid) : "",
           syncQuellen: Q(tot.syncQuellen),
-          ...(tot.kontaktDuplikat && typeof tot.kontaktDuplikat === "object" ? { kontaktDuplikat: Q(tot.kontaktDuplikat) } : {}) });
+          ...(tot.kontaktDuplikat && typeof tot.kontaktDuplikat === "object" ? { kontaktDuplikat: Q(tot.kontaktDuplikat) } : {}) };
+        if (art === "kontakte") bewahreUnbekannteFelder(marke, tot);
+        d.geloescht[art].push(marke);
       }
     }
     d.baumKontaktGeloescht = (Array.isArray(roh.baumKontaktGeloescht)
@@ -9541,7 +9670,9 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         S(x.peer_device_id) && S(x.run_id) && S(x.decision_id) && S(x.proposal_id) &&
         ["delete", "restore"].includes(x.decision) && Array.isArray(x.expected_clock))
         .slice(-500).map(kopie) : [] };
-    bewahreUnbekannteFelder(d, roh);
+    // Contact deletion marks already retained unknown fields from their exact
+    // original record. Matching them again by UID would mix provider bindings.
+    bewahreUnbekannteFelder(d, { ...roh, geloescht: { ...g, kontakte: [] } });
     for (const termin of d.termine) {
       termin.providerMetadaten = saubereProviderMetadaten(termin.providerMetadaten);
     }
@@ -13217,7 +13348,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
 
   /* Entfernt die im Druckdialog angehakten Einträge auf demselben Weg wie das
      Löschen an der Karte selbst: Grabstein für den Abgleich, dann Papierkorb. */
-  function entferneAusDruckwahl(stoff, eintraege) {
+  function entferneAusDruckwahl(stoff, eintraege, nurManuell = false) {
     if (stoff.loeschAuswahl) eintraege = stoff.loeschAuswahl(eintraege);
     if (stoff.entfernen) return stoff.entfernen(eintraege);
     const bereich = stoff.loeschen;
@@ -13232,7 +13363,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         const kontakt = DATEN.kontakte.find((k) => k.id === e.kontaktId);
         if (kontakt) kontakt.geburtstag = "";
       }
-      inDenPapierkorb(bereich.art, e, stoff.name(e));
+      const archiv = inDenPapierkorb(bereich.art, e, stoff.name(e));
+      if (nurManuell && archiv) archiv.nur_manuell = true;
     }
     DATEN[bereich.schluessel] = DATEN[bereich.schluessel]
       .filter((x) => !ids.has(x.id));
@@ -14523,29 +14655,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             "Delete %(count)s selected entry for good?",
             "Delete %(count)s selected entries for good?",
             treffer.length);
-        frage(nachfrage).then((ja) => {
-          if (!ja) return;
-          const loeschen = () => {
-            const anzahl = entferneAusDruckwahl(stoff, treffer);
-            const quellen = new Set(treffer.map(e => e.id));
-            const entfernt = stoff.liste.filter(e => quellen.has(e._druckQuelleId || e.id));
-            for (const e of entfernt) {
-              gewaehlt.delete(e.id);
-              const zeile = zeilen.get(e.id);
-              if (zeile) zeile.remove();
-              zeilen.delete(e.id);
-              suchtexte.delete(e.id);
-            }
-            const weggefallen = new Set(entfernt.map((e) => e.id));
-            stoff.liste = stoff.liste.filter((e) => !weggefallen.has(e.id));
-            leerHinweis(); filtere(); planeSpeichern(); zeichneAlles(); frischen();
-            zettel(uebersetztMehrzahl(
-              "%(count)s entry deleted.", "%(count)s entries deleted.", anzahl));
-          };
-          if (stoff.loeschen && stoff.loeschen.schluessel === "kontakte") {
-            mitMutationsSnapshot("pre-contact-delete", loeschen);
-          } else loeschen();
-        });
+        const loeschen = (nurManuell = false) => {
+          const anzahl = entferneAusDruckwahl(stoff, treffer, nurManuell);
+          const quellen = new Set(treffer.map(e => e.id));
+          const entfernt = stoff.liste.filter(e => quellen.has(e._druckQuelleId || e.id));
+          for (const e of entfernt) {
+            gewaehlt.delete(e.id);
+            const zeile = zeilen.get(e.id);
+            if (zeile) zeile.remove();
+            zeilen.delete(e.id);
+            suchtexte.delete(e.id);
+          }
+          const weggefallen = new Set(entfernt.map((e) => e.id));
+          stoff.liste = stoff.liste.filter((e) => !weggefallen.has(e.id));
+          leerHinweis(); filtere(); planeSpeichern(); zeichneAlles(); frischen();
+          zettel(uebersetztMehrzahl(
+            "%(count)s entry deleted.", "%(count)s entries deleted.", anzahl));
+        };
+        if (stoff.loeschen.schluessel === "kontakte") bestaetigeKontaktLoeschung(treffer, nachfrage, loeschen);
+        else frage(nachfrage).then(ja => { if (ja) loeschen(); });
       });
       wegKnopf.title = stoff.entfernen ? _("Permanently delete selected health records")
         : _("Move the ticked entries to the wastebasket");
@@ -15109,7 +15237,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const pending = normalisiereTelefonWerteAenderung(kontakt.telefonWerteAenderung);
     if (!pending || !DATEN.kontakte.includes(kontakt)) return null;
     const base = pending.base, peer = telefonStand?.peers?.find(value => "notes:" + value.device_id === base.deviceId);
-    if (!peer?.own_device || !peer.remote_own_device || peer.state !== "online_wifi" ||
+    if (!peer?.own_device || !peer.remote_own_device || peer.state !== "online_wifi" || !telefonKontaktAutomatikAktiv(peer) ||
         peer.contact_values_write_available !== true || peer.contacts_fingerprint !== base.fingerprint) return null;
     if (DATEN.kontakte.some(value => value !== kontakt && gleicheTelefonWerteQuelle(telefonWerteKontaktQuelle(value), base))) return null;
     return base;
@@ -21773,16 +21901,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zeichneAlles();
     }));
     knoepfe.append(knopf(_("Delete"), "rot", () => {
-      frage(uebersetzt("Delete contact card “%(name)s”?",
-        { name: kontaktName(k) }) + "\n\n" + _("Are you really sure?")).then((ja) => {
-        if (!ja) return;
-        mitMutationsSnapshot("pre-contact-delete", () => {
-          if (!loescheKontaktDaten(k)) { zettel(_("Conflict")); return; }
-          const naechster = gefilterteKontakte()[0];
-          fokussiereNachZeichnen(naechster
-            ? "kontakt:" + naechster.id : "kontakt-register:" + zustand.adressen.buchstabe);
-          planeSpeichern(); zeichneAlles();
-        });
+      bestaetigeKontaktLoeschung([k], uebersetzt("Delete contact card “%(name)s”?",
+        { name: kontaktName(k) }) + "\n\n" + _("Are you really sure?"), nurManuell => {
+        if (!loescheKontaktDaten(k, nurManuell)) { zettel(_("Conflict")); return; }
+        const naechster = gefilterteKontakte()[0];
+        fokussiereNachZeichnen(naechster
+          ? "kontakt:" + naechster.id : "kontakt-register:" + zustand.adressen.buchstabe);
+        planeSpeichern(); zeichneAlles();
       });
     }));
     karte.append(knoepfe);
@@ -21845,10 +21970,40 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return { kontakt: ziel, inhaltVorher: vorher };
   }
 
-  function loescheKontaktDaten(kontakt) {
+  function bestaetigeKontaktLoeschung(kontakte, nachfrage, loeschen) {
+    const buch = DATEN;
+    const papierkorbAn = buch.einstellungen.papierkorb.an;
+    const kontaktStaende = kontakte.map(kontakt => [kontakt, kanonischerEntwurf(kontakt)]);
+    const sicherArchivieren = () => {
+      const papierkorb = DATEN.einstellungen.papierkorb;
+      return papierkorb.an && papierkorb.kontaktNurEndgueltigFragen &&
+        DATEN.papierkorb.length + kontakte.length < PAPIERKORB_HOECHSTENS &&
+        kontakte.every(k => DATEN.kontakte.includes(k) && !k.sync &&
+          !Object.keys(k.syncQuellen || {}).length && !baumKontaktBindungen(k).length);
+    };
+    const nurManuell = sicherArchivieren();
+    const starten = () => mitMutationsSnapshot("pre-contact-delete", () => {
+      const aktuelleKontakte = new Set(DATEN.kontakte);
+      const archivPlaetze = PAPIERKORB_HOECHSTENS - DATEN.papierkorb.filter(papierkorbNurManuell).length;
+      if (DATEN !== buch || DATEN.einstellungen.papierkorb.an !== papierkorbAn ||
+          (papierkorbAn && kontakte.length > archivPlaetze) ||
+          (nurManuell && !sicherArchivieren()) ||
+          kontaktStaende.some(([kontakt, stand]) => !aktuelleKontakte.has(kontakt) ||
+            kanonischerEntwurf(kontakt) !== stand)) {
+        zettel(_("Conflict"));
+        return;
+      }
+      loeschen(nurManuell);
+    });
+    if (nurManuell) starten();
+    else frage(nachfrage).then(ja => { if (ja) starten(); });
+  }
+
+  function loescheKontaktDaten(kontakt, nurManuell = false) {
     if (!DATEN.kontakte.includes(kontakt)) return null;
     merkeGeloescht("kontakte", kontakt);
     const trash = inDenPapierkorb("kontakt", kontakt, kontaktName(kontakt));
+    if (nurManuell && trash) trash.nur_manuell = true;
     DATEN.kontakte = DATEN.kontakte.filter(item => item.id !== kontakt.id);
     DATEN.jahrestage = DATEN.jahrestage.filter(item => item.kontaktId !== kontakt.id);
     for (const item of DATEN.termine) if (item.kontaktId === kontakt.id) item.kontaktId = "";
@@ -32269,14 +32424,24 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     tageWahl.id = "papierkorb-tage";
     ab.append(formZeile(_("Delete permanently"), tageWahl));
 
+    const kontaktHak = document.createElement("input");
+    kontaktHak.type = "checkbox"; kontaktHak.id = "papierkorb-kontakt-nachfrage";
+    kontaktHak.checked = p.kontaktNurEndgueltigFragen === true;
+    kontaktHak.disabled = !p.an;
+    const kontaktZeile = el("label", "hak");
+    kontaktZeile.append(kontaktHak, document.createTextNode(" " + _("Ask only before permanently deleting local contact cards")));
+    ab.append(kontaktZeile);
+
     const uebernehmen = () => {
-      wendePapierkorbEinstellungenDatenAn({ an: anHak.checked, tage: Number(tageWahl.value) || 0 });
+      wendePapierkorbEinstellungenDatenAn({ an: anHak.checked, tage: Number(tageWahl.value) || 0,
+        kontaktNurEndgueltigFragen: kontaktHak.checked });
       tageWahl.disabled = !p.an;
       planeSpeichern();
       baueEinstellungen();
     };
     anHak.addEventListener("change", uebernehmen);
     tageWahl.addEventListener("change", uebernehmen);
+    kontaktHak.addEventListener("change", uebernehmen);
     tageWahl.disabled = !p.an;
 
     /* Inhalt des Papierkorbs, nach Art geordnet */
@@ -32301,25 +32466,35 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (!stuecke.length) continue;
         kasten.append(el("div", "pk-art", PAPIERKORB_ARTEN[art] +
           " (" + stuecke.length + ")"));
-        for (const s of stuecke.slice(0, 60)) {
+        const zeigeStueck = (s, vor = null) => {
           const zeile = el("div", "pk-zeile");
           const wann = new Date(s.geloescht);
           zeile.append(el("span", "pk-name", s.name));
           zeile.append(el("span", "pk-wann", /*TZ_PORT:system-timestamp-14:BEGIN*/MagnolieTime.localeDate(wann,/*TZ_PORT:system-timestamp-14:END*/formatGebiet())));
+          if (papierkorbNurManuell(s)) zeile.title = _("never – empty manually");
           zeile.append(knopf(_("Restore"), "klein", () => {
             if (ausDemPapierkorb(s)) {
               planeSpeichern();
               zeichneAlles();
               baueEinstellungen();
               zettel(uebersetzt("“%(name)s” was restored.", { name: s.name }));
-            }
+            } else if (s.art === "contact") zettel(_("Conflict"));
           }));
-          kasten.append(zeile);
-        }
+          kasten.insertBefore(zeile, vor);
+        };
+        stuecke.slice(0, 60).forEach(s => zeigeStueck(s));
         if (stuecke.length > 60) {
-          kasten.append(el("div", "pk-mehr",
-            "… " + uebersetztMehrzahl("and %(count)s more", "and %(count)s more",
-              stuecke.length - 60)));
+          if (art === "contact") {
+            const mehr = knopf(_("Show all"), "klein", () => {
+              const folgendeGruppe = mehr.nextSibling;
+              stuecke.slice(60).forEach(s => zeigeStueck(s, folgendeGruppe));
+              const erster = mehr.nextSibling;
+              mehr.remove();
+              erster?.querySelector("button")?.focus();
+            });
+            kasten.append(mehr);
+          } else kasten.append(el("div", "pk-mehr",
+            "… " + uebersetztMehrzahl("and %(count)s more", "and %(count)s more", stuecke.length - 60)));
         }
       }
       ab.append(kasten);
@@ -34579,6 +34754,57 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return liste;
   }
 
+  function syncKontaktLoeschmarkenAbgleichen(vorher, aktuell, fern) {
+    // The provider may have removed one source from a mark and kept its other bindings.
+    const nachBindung = liste => {
+      const index = new Map();
+      for (const marke of liste || []) {
+        const quellen = Object.entries(marke.syncQuellen || {});
+        for (const [quelle, bindung] of quellen.length ? quellen : [[null, null]]) {
+          const key = kanonischerEntwurf([marke.uid, marke.zeit, marke.kontaktDuplikat || null,
+            quelle, bindung?.id || ""]);
+          index.set(key, { marke, quelle, bindung });
+        }
+      }
+      return index;
+    };
+    const alt = nachBindung(vorher);
+    const lokal = nachBindung(aktuell);
+    const ergebnis = new Map();
+    const uebernehmen = ({ marke, quelle, bindung }) => {
+      if (!ergebnis.has(marke)) ergebnis.set(marke, { ...marke, syncQuellen: Object.create(null) });
+      if (quelle !== null) ergebnis.get(marke).syncQuellen[quelle] = bindung;
+    };
+    const lokalGeaendert = (key, eintrag) => kanonischerEntwurf(alt.get(key)?.bindung) !==
+      kanonischerEntwurf(eintrag.bindung) || !alt.has(key);
+    for (const [key, eintrag] of nachBindung(fern)) {
+      const lokaleBindung = lokal.get(key);
+      if (lokaleBindung) uebernehmen(lokalGeaendert(key, lokaleBindung) ? lokaleBindung : eintrag);
+      else if (!alt.has(key)) uebernehmen(eintrag);
+      lokal.delete(key);
+    }
+    for (const [key, eintrag] of lokal) if (lokalGeaendert(key, eintrag)) uebernehmen(eintrag);
+    return Array.from(ergebnis.values());
+  }
+
+  function syncKontaktSchluessel(listen) {
+    const mehrdeutig = new Set();
+    for (const liste of listen) {
+      const uids = new Set();
+      for (const { uid } of liste || []) {
+        if (uid && uids.has(uid)) mehrdeutig.add(uid);
+        uids.add(uid);
+      }
+    }
+    const key = item => item.uid && !mehrdeutig.has(item.uid)
+      ? JSON.stringify(["uid", item.uid]) : item.id ? JSON.stringify(["id", item.id]) : null;
+    for (const liste of listen) {
+      const keys = (liste || []).map(key);
+      if (keys.includes(null) || new Set(keys).size !== keys.length) return null;
+    }
+    return { key, mehrdeutig };
+  }
+
   function syncSammlungenAbgleichen(nutzlast) {
     const basis = DATEN.syncAbgleichBasis;
     if (!basis && nutzlast.transactionId && nutzlast.transactionId ===
@@ -34648,14 +34874,32 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return null;
       }
     }
+    const kontakte = syncKontaktSchluessel([basis.kontakte, DATEN.kontakte, nutzlast.kontakte]);
+    if (!kontakte) { merkeSyncFehler(_("Conflict")); return null; }
     for (const feld of ["termine", "aufgaben", "kontakte"]) {
       if (unbeteiligteKalender.has(feld)) continue;
-      const key = kalender[feld] || ((item) => item.uid);
-      const vorher = new Set((basis[feld] || []).map(key));
+      const key = feld === "kontakte" ? kontakte.key : kalender[feld];
+      const vorher = new Map((basis[feld] || []).map(item => [key(item), item]));
       const jetzt = new Set((DATEN[feld] || []).map(key));
+      const alteKontaktmarken = feld === "kontakte"
+        ? new Set((basis.geloescht?.kontakte || []).map(kanonischerEntwurf)) : null;
       for (const item of nutzlast[feld] || []) {
         if (!item.uid || !vorher.has(key(item)) || jetzt.has(key(item)) || !item.sync) continue;
-        let grab = DATEN.geloescht[feld].find(itemAlt => key(itemAlt) === key(item));
+        let grab;
+        if (alteKontaktmarken) {
+          const alteQuellen = vorher.get(key(item)).syncQuellen || {};
+          const kandidaten = DATEN.geloescht.kontakte.filter(marke => marke.uid === item.uid &&
+            !marke.kontaktDuplikat && !alteKontaktmarken.has(kanonischerEntwurf(marke)));
+          if (kontakte.mehrdeutig.has(item.uid)) {
+            const passend = kandidaten.filter(marke => {
+              const gemeinsam = Object.entries(marke.syncQuellen || {}).filter(
+                ([quelle, bindung]) => bindung?.id && alteQuellen[quelle]?.id);
+              return gemeinsam.length > 0 && gemeinsam.every(([quelle, bindung]) => bindung.id === alteQuellen[quelle].id);
+            });
+            if (passend.length !== 1) continue;
+            grab = passend[0];
+          } else grab = kandidaten.at(-1);
+        } else grab = DATEN.geloescht[feld].find(itemAlt => key(itemAlt) === key(item));
         if (!grab) {
           grab = { uid: item.uid, zeit: Date.now(), syncKalenderUid: item.syncKalenderUid || "", syncQuellen: {} };
           DATEN.geloescht[feld].push(grab);
@@ -34696,14 +34940,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const feld of ["termine", "aufgaben", "kontakte", "jahrestage"]) {
       if (unbeteiligteKalender.has(feld)) nutzlast[feld] = DATEN[feld];
       else if (Array.isArray(nutzlast[feld])) nutzlast[feld] =
-        abgleichen(basis[feld], DATEN[feld], nutzlast[feld], kalender[feld] || schluessel);
+        abgleichen(basis[feld], DATEN[feld], nutzlast[feld],
+          feld === "kontakte" ? kontakte.key : kalender[feld] || schluessel);
     }
     if (nutzlast.geloescht || unbeteiligteKalender.size) {
       nutzlast.geloescht = Object.assign({}, nutzlast.geloescht);
-      for (const feld of ["termine", "aufgaben", "kontakte"]) nutzlast.geloescht[feld] =
+      for (const feld of ["termine", "aufgaben"]) nutzlast.geloescht[feld] =
         unbeteiligteKalender.has(feld) ? DATEN.geloescht[feld] :
         abgleichen((basis.geloescht || {})[feld], DATEN.geloescht[feld], nutzlast.geloescht[feld],
           kalender[feld] || schluessel);
+      nutzlast.geloescht.kontakte = syncKontaktLoeschmarkenAbgleichen(
+        basis.geloescht?.kontakte, DATEN.geloescht.kontakte, nutzlast.geloescht.kontakte);
     }
     return nutzlast;
   }

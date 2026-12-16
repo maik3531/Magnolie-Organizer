@@ -857,6 +857,9 @@ msgstr "Heslo archivu"
 msgid "Are you really sure?"
 msgstr "Opravdu jste si jisti?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Ptát se jen před trvalým odstraněním místních karet kontaktů"
+
 msgid "Assign SMS action"
 msgstr "Přiřadit akci SMS"
 
@@ -958,6 +961,9 @@ msgstr "Automaticky skrývat připomínky výročí"
 
 msgid "Automatically over the current connection"
 msgstr "Automaticky přes aktuální spojení"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Automaticky synchronizovat kontakty s %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Automaticky synchronizovat přes Wi-Fi"

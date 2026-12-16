@@ -860,6 +860,9 @@ msgstr "Пароль архіву"
 msgid "Are you really sure?"
 msgstr "Ви справді впевнені?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Запитувати підтвердження лише перед остаточним видаленням локальних карток контактів"
+
 msgid "Assign SMS action"
 msgstr "Призначити дію SMS"
 
@@ -961,6 +964,9 @@ msgstr "Автоматично приховувати нагадування п�
 
 msgid "Automatically over the current connection"
 msgstr "Автоматично через поточне з’єднання"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Автоматично синхронізувати контакти з %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Автоматично синхронізувати через Wi-Fi"

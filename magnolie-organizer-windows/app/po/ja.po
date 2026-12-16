@@ -796,6 +796,9 @@ msgstr "アーカイブパスワード"
 msgid "Are you really sure?"
 msgstr "本当によろしいですか？"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "ローカルの連絡先カードを完全に削除する前だけ確認する"
+
 msgid "Assign SMS action"
 msgstr "SMSアクションの割り当て"
 
@@ -894,6 +897,9 @@ msgstr "記念日のリマインダーを自動的に非表示にする"
 
 msgid "Automatically over the current connection"
 msgstr "現在の接続で自動的に"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "%(phone)s と連絡先を自動同期する"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Wi-Fi で自動的に同期する"

@@ -1104,6 +1104,9 @@ msgstr "Прыкладанні для вашага тэлефона"
 msgid "Are you really sure?"
 msgstr "Вы сапраўды ўпэўнены?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Пытаць толькі перад канчатковым выдаленнем лакальных картак кантактаў"
+
 msgid "Assign SMS action"
 msgstr "Прызначыць дзеянне SMS"
 
@@ -1177,6 +1180,9 @@ msgstr "Выбрана аўтаматычная сінхранізацыя, ал
 
 msgid "Automatically over the current connection"
 msgstr "Аўтаматычна праз бягучае злучэнне"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Аўтаматычна сінхранізаваць кантакты з %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Аўтаматычна сінхранізаваць праз Wi-Fi"

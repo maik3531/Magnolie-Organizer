@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Kontaktabgleich und lokaler Papierkorb (#276)
+
+Die Automatik ist pro gekoppeltem Telefon standardmäßig ausgeschaltet.
+Eine einmalige Importvorschau zeigt Zuordnungen und Konflikte; Übernehmen
+oder Abbrechen ändert die Einstellung für die Automatik nicht.
+
+Lokale Karten können mit ihren Verweisen wiederhergestellt werden. Ist die
+Option „nur vor endgültigem Löschen nachfragen“ aktiv, bleiben ohne Nachfrage
+verschobene Karten bis zum manuellen Leeren erhalten. Ausstehende
+Provider-Löschungen bleiben an ihre genaue Herkunft gebunden. Eine alte,
+mehrdeutige UID allein berechtigt nicht zur Löschung einer anderen Karte.
+
+Geprüft sind die Browseroberflächen von Linux und Windows, die Linux-
+Abgleichsfälle und zwei gezielte CoreTests auf Windows x64. Der echte
+Telefonanbieter und der separate native Tablet-Checkpoint (#1215) bleiben
+offen.
+
 ## Windows: stabiler Ablaufzeitpunkt in der Medienprüfung (#1222)
 
 Die Testanfrage berechnet beide Zeitstempel aus derselben Uhrablesung. Sie ist

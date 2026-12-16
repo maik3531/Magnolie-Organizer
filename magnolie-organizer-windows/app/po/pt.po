@@ -831,6 +831,9 @@ msgstr "Senha do arquivo"
 msgid "Are you really sure?"
 msgstr "Tem mesmo a certeza?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Pedir confirmação apenas antes de eliminar definitivamente os cartões de contactos locais"
+
 msgid "Assign SMS action"
 msgstr "Atribuir ação SMS"
 
@@ -934,6 +937,9 @@ msgstr "Ocultar automaticamente os lembretes de aniversários"
 
 msgid "Automatically over the current connection"
 msgstr "Automaticamente pela ligação atual"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Sincronizar contactos automaticamente com %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Sincronizar automaticamente por Wi-Fi"

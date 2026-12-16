@@ -1110,6 +1110,9 @@ msgstr "Aplikacje na Twój telefon"
 msgid "Are you really sure?"
 msgstr "Czy na pewno?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Pytaj tylko przed trwałym usunięciem lokalnych kart kontaktów"
+
 msgid "Assign SMS action"
 msgstr "Przypisz akcję SMS"
 
@@ -1185,6 +1188,9 @@ msgstr "Wybrano automatyczną synchronizację, ale nie jest jeszcze dostępna."
 
 msgid "Automatically over the current connection"
 msgstr "Automatycznie przez bieżące połączenie"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Synchronizuj automatycznie kontakty z %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Synchronizuj automatycznie przez Wi-Fi"
