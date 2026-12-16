@@ -5306,14 +5306,15 @@ msgid "Person's name"
 msgstr ""
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
 
 msgid "Personal synchronization"
 msgstr ""
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
+msgid ""
+"Personal synchronization complete."
 msgstr ""
 
 msgid "Personal synchronization failed."
