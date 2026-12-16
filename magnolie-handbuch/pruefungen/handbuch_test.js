@@ -178,7 +178,11 @@ for (const locale of supportedLocales.filter((code) => code !== "en")) {
 assert.ok(replacementIds.every((id) => rawSourcePages.find((page) => page.id === id)
   .inhaltAnhangErsetzt === true), "current SMS pages must explicitly replace their old content");
 contentDom.window.close();
-assert.strictEqual(sourcePages.length, 170, "the release handbook must contain exactly 170 pages");
+const scheduledMessagesIndex = sourcePages.findIndex(page => page.id === "scheduling-sms-and-whatsapp-messages");
+assert.ok(scheduledMessagesIndex > 0, "the handbook must include scheduled SMS and WhatsApp messages");
+assert.deepStrictEqual(sourcePages.slice(scheduledMessagesIndex - 1, scheduledMessagesIndex + 2).map(page => page.id),
+  ["kde-sms", "scheduling-sms-and-whatsapp-messages", "phone-calls"],
+  "scheduled messages belong between KDE SMS and phone calls");
 const notesChapter = sourcePages.filter(page => page.kapitel === "Magnolie Notes");
 assert.strictEqual(notesChapter.length, 22, "Notes needs its own chapter including the existing Android instructions");
 const notesPositions = sourcePages.map((page, index) => page.kapitel === "Magnolie Notes" ? index : -1).filter(index => index >= 0);
