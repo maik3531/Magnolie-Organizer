@@ -1,5 +1,12 @@
 # Aktueller Arbeitsstand
 
+## Regionale OpenHolidays-Hosttests laden die Periodenhelfer (#1327)
+
+Die Testprobe lädt die echten Helfer für Schulferien-ID und Datumsbereich
+zusammen mit der OpenHolidays-Auswertung. So laufen die vorhandenen
+regionalen Antwort-Fixtures auch mit der Periodenprüfung aus #161.
+Die Auswahl älterer Quellen für Vergleichstests bleibt möglich.
+
 ## Linux-Videotest: Ziel-Tooltip und gemeinsamer Start (#1318)
 
 Der gezielte Browser-Test prüft den gewählten Zielpfad im Tooltip der
