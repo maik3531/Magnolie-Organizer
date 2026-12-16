@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## KDE Connect – Dateiempfang (#756/#916)
+
+Vollständig geprüfte Angebote für Einzeldateien und Dateilisten bleiben nach
+Ende des Kontrollkanals auswählbar, solange Paarung, Empfangsfreigabe und Frist
+gelten. Unvollständige Sammlungen bleiben an ihren Kontrollkanal gebunden.
+Windows prüft beim Wiederöffnen aus dem Tray noch gültige Angebote.
+
+Auf Basis von `317ae4831` bestanden unter Linux vor der Korrektur 18 von 24
+lokalen TLS-Fällen, danach alle 24. Weitere 192 Prüfungen decken den Prüfläufer,
+das KDE-Backend, den Hintergrunddienst und die Stifteingabe ab. Die sieben
+betroffenen Windows-Dateien stimmen bytegleich mit der geprüften Vorbereitung
+überein. Paketprüfung und Abnahme mit der echten Telefon-App einschließlich
+nativer Zielwahl und Dateisystemzugriff bleiben offen.
+
 ## Telefonkontaktindex bei geänderter Kopplung (#1324)
 
 Unmittelbar vor dem ersten automatischen Kontaktindexabruf prüfen Linux und
