@@ -153,7 +153,9 @@ class VaultTest {
             val first = vault.session()
             val merge = directory.resolve("before-contact-merge.enc")
             val photo = directory.resolve("before-contact-photo.enc")
+            val deletion = directory.resolve("before-contact-delete.enc")
             reject { vault.checkpointContacts(first, ContactCheckpoint.MERGE) }
+            reject { vault.checkpointContacts(first, ContactCheckpoint.DELETE) }
             val saved = vault.save(first, data("Original record").toString(), JSONArray())
             val current = first.copy(revision = saved.getString("revision"))
             reject { vault.checkpointContacts(first, ContactCheckpoint.MERGE) }
@@ -175,13 +177,27 @@ class VaultTest {
             assertArrayEquals(updatedBytes, photo.readBytes())
             assertArrayEquals(updatedBytes, live.readBytes())
 
+            val final = vault.save(later, data("Before deletion").toString(), JSONArray())
+            val deleting = later.copy(revision = final.getString("revision"))
+            reject { vault.checkpointContacts(later, ContactCheckpoint.DELETE) }
+            assertFalse(deletion.exists())
+            val deletionBytes = live.readBytes()
+            vault.checkpointContacts(deleting, ContactCheckpoint.DELETE)
+            assertArrayEquals(original, merge.readBytes())
+            assertArrayEquals(updatedBytes, photo.readBytes())
+            assertArrayEquals(deletionBytes, deletion.readBytes())
+            vault.save(deleting, data("After deletion").toString(), JSONArray())
+            assertArrayEquals(deletionBytes, deletion.readBytes())
+
             assertTrue(live.delete())
             val fresh = Vault(directory, { identity })
             reject { fresh.openSession() }
             assertTrue(merge.delete())
             reject { fresh.openSession() }
-            NioStorageFileOps.writeAndSync(live, photo.readBytes(), MAX_BYTES + 1024)
-            assertEquals(later.revision, fresh.openSession().session.revision)
+            assertTrue(photo.delete())
+            reject { fresh.openSession() }
+            NioStorageFileOps.writeAndSync(live, deletion.readBytes(), MAX_BYTES + 1024)
+            assertEquals(deleting.revision, fresh.openSession().session.revision)
         } finally { directory.deleteRecursively() }
     }
 
@@ -199,11 +215,14 @@ class VaultTest {
             val live = directory.resolve("tablet-vault.enc")
             val original = live.readBytes()
             reject { vault.checkpointContacts(current, ContactCheckpoint.PHOTO) }
+            reject { vault.checkpointContacts(current, ContactCheckpoint.DELETE) }
             assertArrayEquals(original, live.readBytes())
             assertTrue(vault.isWritable(current))
             failCheckpoint = false
             vault.checkpointContacts(current, ContactCheckpoint.PHOTO)
             assertArrayEquals(original, directory.resolve("before-contact-photo.enc").readBytes())
+            vault.checkpointContacts(current, ContactCheckpoint.DELETE)
+            assertArrayEquals(original, directory.resolve("before-contact-delete.enc").readBytes())
         } finally { directory.deleteRecursively() }
     }
 

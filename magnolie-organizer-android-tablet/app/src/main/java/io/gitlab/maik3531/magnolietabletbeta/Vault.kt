@@ -67,7 +67,8 @@ internal class CommitFailure(val outcome: String, cause: Exception) : Exception(
 
 internal enum class ContactCheckpoint(val reason: String, val filename: String) {
     MERGE("pre-contact-merge", "before-contact-merge.enc"),
-    PHOTO("pre-contact", "before-contact-photo.enc")
+    PHOTO("pre-contact", "before-contact-photo.enc"),
+    DELETE("pre-contact-delete", "before-contact-delete.enc")
 }
 
 internal class Vault(directory: File, key: () -> SecretKey,

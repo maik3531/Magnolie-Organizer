@@ -6,7 +6,7 @@
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
     'feiertage','karte','mail','tablet_contact_website','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded',
     'contributor_pruefen','mutations_snapshot']);
-  const contactCheckpointReasons = new Set(['pre-contact-merge', 'pre-contact']);
+  const contactCheckpointReasons = new Set(['pre-contact-merge', 'pre-contact', 'pre-contact-delete']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
     'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
   const davCallbacks = new Set(['baumBriefkastenStatus','baumBriefkastenGespeichert',
