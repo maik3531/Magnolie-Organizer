@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Telefonkontaktindex bei geänderter Kopplung (#1324)
+
+Unmittelbar vor dem ersten automatischen Kontaktindexabruf prüfen Linux und
+Windows erneut die aktuelle Quelle und Freigabe. Ein Schlüsselwechsel während
+der lokalen Prüfsummenberechnung verhindert schon den Abrufauftrag. Dies ist in
+beiden Desktop-Weboberflächen mit synthetischer Gegenstelle geprüft; der
+installierte Providerabgleich bleibt in #276 offen.
+
 ## Automatischer Kontaktabruf mit mehreren eigenen Telefonen (#276/#1322)
 
 Linux und Windows entscheiden beim automatischen Abruf unter den aktuell
