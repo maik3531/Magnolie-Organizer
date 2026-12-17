@@ -376,6 +376,42 @@ internal sealed partial class BridgeDispatcher
         }
     }
 
+    private async Task TestDavFileCollectionAsync(JsonElement message)
+    {
+        const string callback = "App.davOriginaleOrdnerPruefung";
+        var requestId = Text(message, "requestId");
+        bool ProfileAvailable() => currentPlainTextAvailable && (string.IsNullOrEmpty(currentEnvelope) || encryption.Session is not null);
+        if (!ProfileAvailable())
+        {
+            await form.SendAsync(callback, new { requestId, ok = false, code = "profile_locked" });
+            return;
+        }
+        var remote = message.GetProperty("remote");
+        if (remote.GetArrayLength() > 32 || remote.EnumerateArray().Any(item => item.ValueKind != JsonValueKind.String))
+        {
+            await form.SendAsync(callback, new { requestId, ok = false, code = "invalid_file_folder" });
+            return;
+        }
+        try
+        {
+            using var timeout = NetworkDeadline(TimeSpan.FromSeconds(20));
+            using var client = new NextcloudDavClient(NextcloudSettings);
+            var components = remote.EnumerateArray().Select(item => item.GetString()!).ToArray();
+            var result = await client.TestFileCollectionAsync(Text(message, "expectedRevision"), components, timeout.Token);
+            if (!ProfileAvailable())
+            {
+                await form.SendAsync(callback, new { requestId, ok = false, code = "profile_locked" });
+                return;
+            }
+            await form.SendAsync(callback, new { requestId, ok = result.Ok, code = result.Code, revision = result.Revision,
+                verifiedCollection = result.Reachable, errorCode = result.ErrorCode });
+        }
+        catch (Exception)
+        {
+            await form.SendAsync(callback, new { requestId, ok = false, code = "native_operation_failed" });
+        }
+    }
+
     private string GraphAccountRevision() => GraphTokens.StateRevision(GraphConfig.StateMaterial, graphRevision);
 
     private void ChangeGraphAccount(string action, string clientId, string? expectedRevision)

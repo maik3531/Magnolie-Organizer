@@ -98,7 +98,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 return;
             }
             if (command is "wetter" or "feiertage" or "update_pruefen" or "journal_liste" or "import_lokal" or
-                "update_herunterladen" or "eds_status" or "graph_anmelden" or "baum_suchen" or "baum_paaren" or "baum_briefkasten_pruefen" or "baum_dav_pruefen" or "baum_mailbox_schreibpruefen" or "kde_sms_senden" or "cloud_sicherung_test" or
+                 "update_herunterladen" or "eds_status" or "graph_anmelden" or "baum_suchen" or "baum_paaren" or "baum_briefkasten_pruefen" or "baum_dav_pruefen" or "dav_originale_ordner_pruefen" or "baum_mailbox_schreibpruefen" or "kde_sms_senden" or "cloud_sicherung_test" or
                 "baum_ein" or "baum_mcp" or "baum_teilen" or "baum_delegieren" or "baum_rueckmeldung" or "baum_weitergeben" or "baum_weitergabe_annehmen" or "telefon_mcp" or "kde_mcp" or "notiz_versand" or "telefon_ein" or "telefon_verbindung_ein" or
                 "telefon_status_anfordern" or "telefon_entwickler_diagnose" or "kde_dateisystem_stand" or "kde_dateisystem_oeffnen" or "telefon_waehlen" or "telefon_annehmen" or "telefon_auflegen" or
                 "sync" or "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update" or "personal_sync_senden" or "personal_sync_lauf_senden" or "handbuch_herunterladen" or "baum_internet_adresse" or
@@ -118,7 +118,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 {
                     if (command != "graph_anmelden") return HandleCoreAsync(rawMessage);
                     lock (serviceGate) return revision != graphRevision ? Task.CompletedTask : HandleCoreAsync(rawMessage);
-                }, owner, command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
+                 }, owner, command == "dav_originale_ordner_pruefen"
+                     ? code => form.SendAsync("App.davOriginaleOrdnerPruefung", new { requestId = originalContactReplyId, ok = false, code })
+                     : command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
                     ? code => form.SendAsync(command == "kontakt_originalquellen_freigabe" ? "App.originalKontaktFreigabe" : "App.originalKontaktErgebnis",
                         new { requestId = originalContactReplyId, ok = false, code })
                     : syncReplyId.Length == 0 ? null : code => form.SendAsync("App.syncMcpFehler", new { nativeId = syncReplyId, code }));
@@ -345,6 +347,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                     case "baum_briefkasten_speichern": await SaveDavAccountAsync(message); break;
                     case "baum_briefkasten_pruefen": await baum.TestMailboxAsync(); break;
                     case "baum_dav_pruefen": await TestDavConnectionAsync(message); break;
+                    case "dav_originale_ordner_pruefen": await TestDavFileCollectionAsync(message); break;
                     case "baum_mailbox_schreibpruefen": await TestMailboxWriteAsync(message); break;
                     case "graph_konto_stand": await ReportGraphAccountAsync(Text(message, "requestId")); break;
                     case "graph_konto_aendern": await ChangeGraphAccountMcpAsync(message); break;

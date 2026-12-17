@@ -171,6 +171,32 @@ const watchdog = setTimeout(() => { console.error("MCP DAV metadata timed out");
       const lateGraphWriteStarted = new Promise(resolve => { onGraphChange = message => { graphChangedMessage = message; resolve(); }; });
       const lateGraphWrite = graphChange({}, 7750); await lateGraphWriteStarted;
       b.t.oeffneEinstellungen(); b.w.document.querySelector("#einst-tab-sync").click(); await tick();
+      if (web.includes("magnolie-organizer-windows")) {
+        const doc = b.w.document;
+        const folder = doc.querySelector("#dav-file-folder-path");
+        const check = doc.querySelector("#dav-file-folder-check");
+        const result = check.nextElementSibling;
+        const request = () => b.messages.filter(message => message.cmd === "dav_originale_ordner_pruefen").at(-1);
+        const respond = (message, extra = {}) => b.w.App.davOriginaleOrdnerPruefung({
+          requestId: message.requestId, revision: metadata.revision, ok: true, verifiedCollection: true, ...extra
+        });
+        folder.value = "/Photos/Köln #1/";
+        check.click();
+        const old = request();
+        assert.deepEqual(Object.keys(old).sort(), ["cmd", "expectedRevision", "remote", "requestId"]);
+        assert.deepEqual(old.remote, ["Photos", "Köln #1"]);
+        assert.equal(old.expectedRevision, metadata.revision);
+        folder.value = "/Videos";
+        folder.dispatchEvent(new b.w.Event("input", { bubbles: true }));
+        respond(old); await tick();
+        assert.equal(result.textContent, "");
+        check.click();
+        respond(request(), { revision: "f".repeat(64) }); await tick();
+        assert.equal(result.textContent, "Unavailable");
+        check.click();
+        respond(request()); await tick();
+        assert.equal(result.textContent, "Ready.");
+      }
       await rpc("notifications/cancelled", { requestId: 7750 }); fail(await lateGraphWrite, "cancelled");
       const graphWriteRefreshes = b.messages.filter(message => message.cmd === "eds_status").length;
       replyGraphChange(graphChangedMessage); await tick(); assert.equal(b.messages.filter(message => message.cmd === "eds_status").length, graphWriteRefreshes);
