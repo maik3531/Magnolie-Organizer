@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Tablet-Kontakte erst nach verschlüsselter Sicherung entfernen (#1215)
+
+Vor der lokalen Löschung einer Kontaktkarte erstellt das Tablet eine eigene
+verschlüsselte Kopie des aktuellen Buchs. Die Karte bleibt bis zur passenden
+Bestätigung für diese Sitzung und Revision erhalten. Der Papierkorb kann
+die Karte und einen noch verfügbaren Aufgabenverweis wiederherstellen.
+Der installierte Ablauf ist getrennt zu prüfen.
+
 ## Versionsprüfung in isolierten Paketprüfungen (#1186/#810)
 
 Der Notes-Webcam-Paketprüfer lädt die gemeinsame Versionsprüfung aus
