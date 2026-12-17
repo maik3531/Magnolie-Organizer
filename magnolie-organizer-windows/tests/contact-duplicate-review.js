@@ -128,7 +128,13 @@ async function check(web, mode) {
     }
   } finally { w.close(); }
 }
-(async () => { for (const web of require("./web-test-roots"))
+const roots = require("./web-test-roots");
+if (!process.env.MAGNOLIE_WEB && roots.length === 1) {
+  // The standalone source archive has no sibling Linux checkout.
+  roots.push(path.resolve(__dirname, "../shared/magnolie-organizer/web"));
+}
+(async () => { for (const web of roots) {
     for (const mode of ["merge", "cancel", "snapshot-error", "stale", "name-boundary", "wrong-token", "duplicate-ack", "no-ack", "editor-before-ack", "dialog-before-ack", "string-false", "number-true", "array-token", "null-ack"]) await check(web, mode);
-  console.log("CONTACT DUPLICATE REVIEW PASSED: menu, source bindings, aliases, reference repair and guards");
+    console.log("CONTACT DUPLICATE REVIEW PASSED: menu, source bindings, aliases, reference repair and guards " + web);
+  }
 })().catch(error => { console.error(error); process.exitCode = 1; });
