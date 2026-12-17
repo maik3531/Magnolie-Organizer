@@ -1,0 +1,165 @@
+diff --git a/magnolie-organizer-windows/WeatherRequests.cs b/magnolie-organizer-windows/WeatherRequests.cs
+--- a/magnolie-organizer-windows/WeatherRequests.cs
++++ b/magnolie-organizer-windows/WeatherRequests.cs
+@@ -7,11 +7,14 @@
+ 
+ internal static class WeatherRequests
+ {
+-    internal static async Task<JsonElement> FetchAsync(HttpClient client, string location, string language)
++    internal static async Task<JsonElement> FetchAsync(HttpClient client, string location, string language,
++        CancellationToken cancellationToken = default)
+     {
+-        using var total = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var total = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
++        total.CancelAfter(TimeSpan.FromSeconds(30));
+         async Task<JsonElement> Read(string url)
+         {
++            total.Token.ThrowIfCancellationRequested();
+             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(total.Token);
+             deadline.CancelAfter(TimeSpan.FromSeconds(8));
+             using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+@@ -26,7 +29,9 @@
+                 bytes.Write(buffer, 0, read);
+             }
+             using var document = JsonDocument.Parse(bytes.ToArray());
+-            return document.RootElement.Clone();
++            var result = document.RootElement.Clone();
++            deadline.Token.ThrowIfCancellationRequested();
++            return result;
+         }
+         Exception? last = null;
+         var suffix = "/" + Uri.EscapeDataString(location) + "?format=j1&lang=" + language;
+@@ -39,11 +44,18 @@
+                     !days.EnumerateArray().Any(ValidDay)) throw new IOException("No usable weather forecast.");
+                 var normalized = JsonNode.Parse(result.GetRawText())!.AsObject();
+                 normalized["provider"] = "wttr.in";
+-                return JsonSerializer.SerializeToElement(normalized);
++                var forecastResult = JsonSerializer.SerializeToElement(normalized);
++                total.Token.ThrowIfCancellationRequested();
++                return forecastResult;
+             }
+             catch (Exception error) when (error is HttpRequestException or IOException or JsonException or OperationCanceledException or InvalidOperationException)
+-            { last = error; }
++            {
++                // A failed attempt may fall back; a cancelled overall request may not.
++                total.Token.ThrowIfCancellationRequested();
++                last = error;
++            }
+         }
++        total.Token.ThrowIfCancellationRequested();
+         if (location.Length == 0) throw new IOException("Weather providers are unavailable.", last);
+         var name = Regex.Replace(location, @"^\d{4,6}\s+", "").Trim();
+         var geo = await Read("https://geocoding-api.open-meteo.com/v1/search?name=" + Uri.EscapeDataString(name) +
+@@ -81,9 +93,11 @@
+                 ["hourly"] = new JsonArray(new JsonObject { ["time"] = "1200", ["weatherCode"] = mapping.GetValueOrDefault(code).ToString(CultureInfo.InvariantCulture) }) });
+         }
+         if (converted.Count == 0) throw new IOException("No usable weather forecast.");
+-        return JsonSerializer.SerializeToElement(new JsonObject { ["weather"] = converted, ["provider"] = "Open-Meteo",
++        var fallbackResult = JsonSerializer.SerializeToElement(new JsonObject { ["weather"] = converted, ["provider"] = "Open-Meteo",
+             ["nearest_area"] = new JsonArray(new JsonObject { ["areaName"] = new JsonArray(new JsonObject {
+                 ["value"] = place.TryGetProperty("name", out var label) ? label.GetString() : name }) }) });
++        total.Token.ThrowIfCancellationRequested();
++        return fallbackResult;
+     }
+ 
+     private static bool ValidDay(JsonElement day) => day.ValueKind == JsonValueKind.Object &&
+diff --git a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs b/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
+--- a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
++++ b/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
+@@ -21,8 +21,96 @@
+             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
+         }
+     }
++    private sealed class CancellationHandler(Func<int, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
++    {
++        internal int Calls;
++        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
++            => send(Interlocked.Increment(ref Calls), token);
++    }
++
++    private static HttpResponseMessage ValidResponse() => new(HttpStatusCode.OK)
++    {
++        Content = new StringContent("""{"weather":[{"date":"2026-09-15","mintempC":"10","maxtempC":"20","hourly":[{"time":"1200","weatherCode":"113"}]}]}""")
++    };
++
++    private static async Task ExpectCancelled(Task task)
++    {
++        try
++        {
++            await task.WaitAsync(TimeSpan.FromSeconds(5));
++        }
++        catch (OperationCanceledException) { return; }
++        throw new InvalidOperationException("Cancelled weather operation returned successfully.");
++    }
++
++    private static async Task CancellationCasesAsync()
++    {
++        // A pre-cancelled owner must not initiate any provider request.
++        using (var owner = new CancellationTokenSource())
++        using (var handler = new CancellationHandler((_, _) => Task.FromResult(ValidResponse())))
++        using (var client = new HttpClient(handler))
++        {
++            owner.Cancel();
++            await ExpectCancelled(WeatherRequests.FetchAsync(client, "10115 Berlin", "de", owner.Token));
++            TestAssert.That(handler.Calls == 0, "Pre-cancelled weather request reached a provider.");
++        }
++
++        // Cancellation while the actual transport is pending must reach its token.
++        using (var owner = new CancellationTokenSource())
++        {
++            var started = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++            var transportCancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++            using var handler = new CancellationHandler(async (_, token) =>
++            {
++                started.TrySetResult(true);
++                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
++                catch (OperationCanceledException) { transportCancelled.TrySetResult(true); throw; }
++                return ValidResponse();
++            });
++            using var client = new HttpClient(handler);
++            var pending = WeatherRequests.FetchAsync(client, "10115 Berlin", "de", owner.Token);
++            try
++            {
++                await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
++                owner.Cancel();
++                await ExpectCancelled(pending);
++                await transportCancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
++                TestAssert.That(handler.Calls == 1, "Owner cancellation triggered a fallback request.");
++            }
++            finally { owner.Cancel(); }
++        }
++
++        // A non-cooperative success or failure racing the owner cancellation cannot publish
++        // a result or cause the HTTP / alternative-provider fallback.
++        foreach (var success in new[] { false, true })
++        {
++            using var owner = new CancellationTokenSource();
++            using var handler = new CancellationHandler((_, _) =>
++            {
++                owner.Cancel();
++                if (!success) throw new HttpRequestException("Synthetic failure after owner cancellation.");
++                return Task.FromResult(ValidResponse());
++            });
++            using var client = new HttpClient(handler);
++            await ExpectCancelled(WeatherRequests.FetchAsync(client, "10115 Berlin", "de", owner.Token));
++            TestAssert.That(handler.Calls == 1, "Cancellation during provider result triggered fallback.");
++        }
++
++        // An individual provider cancellation is still eligible for the existing fallback
++        // if the enclosing owner is active.
++        using (var handler = new CancellationHandler((call, _) =>
++            call == 1 ? Task.FromException<HttpResponseMessage>(new OperationCanceledException()) : Task.FromResult(ValidResponse())))
++        using (var client = new HttpClient(handler))
++        {
++            var result = await WeatherRequests.FetchAsync(client, "10115 Berlin", "de");
++            TestAssert.That(handler.Calls == 2 && result.GetProperty("weather").GetArrayLength() == 1,
++                "Individual provider cancellation disabled the fallback.");
++        }
++    }
++
+     internal static async Task RunAsync()
+     {
++        await CancellationCasesAsync();
+         foreach (var location in new[] { "6900 Bregenz", "Bregenz", "02692 Doberschau", "Doberschau", "01067 Dresden", "Dresden",
+             "10115 Berlin", "Berlin", "01877 Großröhrsdorf", "Weißenberg" })
+         {

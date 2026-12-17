@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 Windows-Wettertransport mit Caller-Cancellation (Kandidat)
+
+- Main `9671046e8cb873599f86a85db90a5014c9716694` (+2, nur Tablet-Papierkorb/Arbeitsstand), v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026), Notes 1.0.22 @ 3d3a9682 / 0a3a981a; macOS/Tablet 1.0.1 bisher Beta. GitHub-Releases/Tags frisch gelesen, 142 offene Fachissues/16 PRs laut zwei REST-Seiten nach Erstellung, #128/#691 offen. Bestehende Inventarbewertungen erhalten; keine vollständige Neubewertung dieses Laufs.
+- [Teilpatchkandidat](open-issue-review-2026-12-05/194-weather-windows-cancellation-20261217.patch), [Prüfbericht](open-issue-review-2026-12-05/194-weather-windows-cancellation-20261217.md): externe Cancellation im bestehenden WeatherRequests-Pfad noch nicht vorhanden; optionaler Caller-Token an 30s Gesamt-/8s Einzelbudget gebunden, Gesamt-Abbruch verhindert Fallback/Erfolg, GUI unverändert. 5 eindeutige vollständige Kontexthunks, 2/2 Dateien exakt vorwärts/rückwärts rekonstruiert, Release/main blob- und textgleich. Fünf C#-Regressionsfälle vorbereitet, 0 ausgeführt; .NET fehlt, Git-DNS blockiert. Keine native/Paket-/CI-/Providerabnahme. Eigene Teilreservierung 7795600866 mit Übergabe beenden.
+- Nächste älteste freie Aufgabe #194 Windows-Gegenadapter mit NativeActorBookSource/Freigaben, aktiver Abbruch/Dispatch und 25s/30s/35s-Vertrag nach erneuter Reservierungsprüfung. Kandidat vor Integration tatsächlich in CoreTests prüfen; weitere #194-Werkzeuge, #258/#272 sowie PR-Neuzugänge nach ursprünglicher Erstellung, ältere Reststände erhalten. Keine neuen Issues oder PRs, unabhängige Befunde intern vormerken, kein Produkt-main-Merge/Release. Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 kumulative Anwendungsprüfung nach Wetter-Rebase
 
 - Main `5e6fe531557cb55a17f80bded568a72ac032f31c` unverändert, v2.0.34 @ a70e3f2e (05.12.2026), Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch bestätigt. 142 offene Fachissues/16 PRs, #128/#691 offen; #1313 gemergt, #1334 neu offen, noch nicht vollständig geprüft. Ältere Inventarbewertungen erhalten.
