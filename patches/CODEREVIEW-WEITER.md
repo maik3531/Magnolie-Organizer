@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 Linux-Medikamentenindex: Dispatcher-Fehlerrückmeldung
+
+- Main `1f51630414c1890f9579e19ae63c1dbb0233319b` unverändert; GitHub-Release-Liste frisch gelesen: v2.0.34 (05.12.2026) @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`; Notes-Tag 1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`, Mac/Tablet bisher Beta. Älteste Einträge und #113/#194 gelesen; vollständige Inventarbewertung nicht wiederholt. Abschluss nicht erreicht.
+- [Zusatzpatch](open-issue-review-2026-12-05/194-medication-linux-dispatch-20261217.patch) / [Prüfbericht](open-issue-review-2026-12-05/194-medication-linux-dispatch-20261217.md) auf dem angewendeten Medikamentenkandidaten vom 14.12. (Blob b908e6cc7b19de5dd75d5a1e4c7bc030a5ecfd92), nicht direkt auf main. Bei Launcher-Ausnahme oder Thread-Konstruktor-/Startfehler fehlt der korrelierte ACK; 2/5→5/5 pytest-Hostfälle am exakten kopierten Kandidatenzweig in synthetischer AST-Fixture; git apply und Rücknahme auf Fixture exakt, Legacy-Zweig unverändert. Kein Browser, echte Threads, GTK-/DOM-/C#-/Paket-/CI-Lauf oder vollständiger Kandidaten-Rebase. Eigene Teilreservierung 7799221317 nach Übergabe beenden.
+- Nächste älteste freie Aufgabe #194 Windows-CoreTests der beiden Wetterkandidaten bei verfügbarer Laufzeit (weiterhin dotnet/csc/mono nicht vorhanden und Git-DNS blockiert, main-Push nur Release storage guard); alternativ vollständiger Rebase und integrierte Prüfung des Medikamentenkandidaten einschließlich Zusatz, übrige freie #194-Werkzeuge, #258/#272 sowie PR-Neuzugänge nach Erstellungsalter/Reservierung. Keine neuen Issues/PRs, unabhängige Befunde intern vormerken, keine konkurrierende Arbeit, kein Produkt-main-Merge oder Release. Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 Linux-MCP-Wetterkontext: JSON-Typvalidierung
 
 - Main `1f51630414c1890f9579e19ae63c1dbb0233319b` unverändert, v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` erneut aufgelöst. Öffentliche Releasesuche ohne projektspezifischen Treffer; keine neue stabile Plattformversion unabhängig belegt. #128/#691 weiterhin offen. Älteste offene Einträge und #194/#113 gelesen; vollständige Bestandszählung nicht erneut durchgeführt.
