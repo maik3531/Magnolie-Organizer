@@ -11,10 +11,7 @@ async function check(web, mode) {
   w.webkit = { messageHandlers: { test: { postMessage(text) {
     const m = JSON.parse(text); messages.push(m);
     if (m.cmd === "speichern") queueMicrotask(() => w.App.gespeichert({ id: m.id, ok: true }));
-    if (m.cmd === "mutations_snapshot") queueMicrotask(() => {
-      if (mode === "stale") w.OrganizerTest.daten().kontakte[0].notiz = "Changed meanwhile";
-      w.App.mutationsSnapshot({ token: m.token, ok: mode !== "snapshot-error" });
-    });
+    // Keep recovery acknowledgements under the test's explicit control.
   } } } };
   try {
     w.eval(fs.readFileSync(path.join(web, "i18n.js"), "utf8")); w.MagnolieI18n.setLocale("en");
@@ -40,7 +37,12 @@ async function check(web, mode) {
     } });
     const before = JSON.stringify(T.daten().kontakte);
     T.oeffneEinstellungen(); w.document.querySelector("#einst-tab-adressen").click();
-    [...w.document.querySelectorAll("button")].find(b => b.textContent === "Merge duplicate contact cards").click();
+    const openReview = () => {
+      const button = [...w.document.querySelectorAll("button")].find(b => b.textContent === "Merge duplicate contact cards");
+      assert.ok(button, "duplicate menu missing");
+      button.click();
+    };
+    openReview();
     if (boundary) {
       // A false name match used to open the existing merge review. Wait for
       // either observable outcome, rather than treating a silent timeout as a pass.
@@ -64,12 +66,50 @@ async function check(web, mode) {
     assert.equal(w.document.querySelector('[data-kontakt-unterschied="Birthday"]'), null, "equal birthday marked as different");
     if (mode === "cancel") [...w.document.querySelectorAll(".kontakt-datei-pruefung button")].find(b => b.textContent === "Cancel").click();
     else { choice.value = "merge"; choice.dispatchEvent(new w.Event("change")); w.document.querySelector("[data-import-anwenden]").click(); }
-    for (let n = 0; n < 400 && mode === "merge" && T.daten().kontakte.length === 2; n++) await tick();
+    const positive = ["merge", "wrong-token", "duplicate-ack", "array-token", "null-ack"].includes(mode);
+    const snapshots = () => messages.filter(m => m.cmd === "mutations_snapshot" && m.reason === "pre-contact-merge");
+    if (mode !== "cancel") {
+      for (let n = 0; n < 400 && !snapshots().length; n++) await tick();
+      assert.equal(snapshots().length, 1, "expected exactly one recovery request");
+      const token = snapshots()[0].token;
+      assert.ok(token, "recovery request missing token");
+      assert.equal(JSON.stringify(T.daten().kontakte), before, "mutated before recovery ACK");
+      assert.equal(T.daten().papierkorb.length, 0);
+      if (mode === "stale") T.daten().kontakte[0].notiz = "Changed meanwhile";
+      if (mode === "editor-before-ack") {
+        T.oeffneTerminBlatt(null, "2026-12-17");
+        assert.ok(w.document.querySelector("#termin-schleier"), "appointment editor did not open");
+      }
+      if (mode === "dialog-before-ack") {
+        openReview();
+        for (let n = 0; n < 400 && !w.document.querySelector("[data-import-entscheidung]"); n++) await tick();
+        assert.ok(w.document.querySelector("[data-import-entscheidung]"), "second review did not open");
+      }
+      if (mode === "wrong-token") {
+        w.App.mutationsSnapshot({ token: token + "-wrong", ok: true });
+        assert.equal(JSON.stringify(T.daten().kontakte), before);
+        assert.equal(T.daten().papierkorb.length, 0);
+      }
+      if (mode === "array-token" || mode === "null-ack") {
+        w.App.mutationsSnapshot(mode === "array-token" ? { token: [token], ok: true } : null);
+        assert.equal(JSON.stringify(T.daten().kontakte), before, "invalid ACK performed a merge");
+        assert.equal(T.daten().papierkorb.length, 0);
+      }
+      if (mode === "string-false") w.App.mutationsSnapshot({ token, ok: "false" });
+      else if (mode === "number-true") w.App.mutationsSnapshot({ token, ok: 1 });
+      else if (mode !== "no-ack") w.App.mutationsSnapshot({ token, ok: mode !== "snapshot-error" });
+      if (mode === "duplicate-ack") w.App.mutationsSnapshot({ token, ok: true });
+      if (positive) for (let n = 0; n < 400 && T.daten().kontakte.length === 2; n++) await tick();
+    }
     await tick(); await tick();
-    if (mode !== "merge") {
+    if (!positive) {
       assert.equal(T.daten().kontakte.length, 2);
       assert.equal(T.daten().aufgaben[0].kontaktId, "remove");
       if (mode !== "stale") assert.equal(JSON.stringify(T.daten().kontakte), before);
+      assert.equal(T.daten().papierkorb.length, 0);
+      assert.equal(snapshots().length, mode === "cancel" ? 0 : 1);
+      if (mode === "editor-before-ack") assert.ok(w.document.querySelector("#termin-schleier"));
+      if (mode === "dialog-before-ack") assert.ok(w.document.querySelector("[data-import-entscheidung]"));
     } else {
       const contact = T.daten().kontakte[0]; assert.equal(T.daten().kontakte.length, 1);
       assert.equal(contact.id, "keep"); assert.equal(contact.firma, "Source"); assert.equal(contact.fotoManuell, true);
@@ -89,6 +129,6 @@ async function check(web, mode) {
   } finally { w.close(); }
 }
 (async () => { for (const web of require("./web-test-roots"))
-    for (const mode of ["merge", "cancel", "snapshot-error", "stale", "name-boundary"]) await check(web, mode);
+    for (const mode of ["merge", "cancel", "snapshot-error", "stale", "name-boundary", "wrong-token", "duplicate-ack", "no-ack", "editor-before-ack", "dialog-before-ack", "string-false", "number-true", "array-token", "null-ack"]) await check(web, mode);
   console.log("CONTACT DUPLICATE REVIEW PASSED: menu, source bindings, aliases, reference repair and guards");
 })().catch(error => { console.error(error); process.exitCode = 1; });

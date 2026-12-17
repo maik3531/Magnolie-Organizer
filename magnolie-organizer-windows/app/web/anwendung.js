@@ -6568,12 +6568,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     }
   }
 
-  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}) {
+  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}, darfSenden = () => true) {
     if (!Bruecke.vorhanden) { aktion(); return; }
     const token = uid();
     mutationsAktionen.set(token, { aktion, beiFehler });
     nachDauerhaftemSpeichern(() => {
       if (!mutationsAktionen.has(token)) return;
+      if (!darfSenden()) { mutationsAktionen.delete(token); return; }
       if (!Bruecke.sende({ cmd: "mutations_snapshot", reason, token })) {
         mutationsAktionen.delete(token);
         beiFehler(new Error(_("The required recovery snapshot could not be created.")));
@@ -32784,7 +32785,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return;
     }
     const bestand = DATEN, revision = kanonischerEntwurf(DATEN);
-    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft && kanonischerEntwurf(DATEN) === revision;
+    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft &&
+      !aktiverEditor && !kontaktDateiPruefungSchliessen && kanonischerEntwurf(DATEN) === revision;
     const gewicht = k => Number(!!k.fotoManuell) * 1000 + Object.keys(k.syncQuellen || {}).length * 100 +
       [k.vorname, k.nachname, k.firma, k.notiz, k.foto].filter(Boolean).length;
     const gruppe = gruppen[0].slice().sort((a, b) => gewicht(b) - gewicht(a));
@@ -37901,14 +37903,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       setTimeout(() => starteSync(false), 500);
     },
     mutationsSnapshot(nutzlast) {
-      const token = String((nutzlast || {}).token || "");
-      const eintrag = mutationsAktionen.get(token); mutationsAktionen.delete(token);
-      if (!(nutzlast || {}).ok) {
-        zettel(nutzlast.fehler || _("The required recovery snapshot could not be created."));
-        eintrag?.beiFehler(new Error(nutzlast.fehler || _("The required recovery snapshot could not be created.")));
+      if (!nutzlast || typeof nutzlast.token !== "string") return;
+      const token = nutzlast.token;
+      const eintrag = mutationsAktionen.get(token);
+      if (!eintrag) return;
+      mutationsAktionen.delete(token);
+      if (nutzlast.ok !== true) {
+        const fehler = typeof nutzlast.fehler === "string" && nutzlast.fehler || _("The required recovery snapshot could not be created.");
+        zettel(fehler);
+        eintrag.beiFehler(new Error(fehler));
         return;
       }
-      if (eintrag) eintrag.aktion();
+      eintrag.aktion();
     },
     sicherungAusgewaehlt(nutzlast) {
       if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "sicherungAusgewaehlt"); return; }
@@ -39162,6 +39168,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function mcpMutationsSnapshot(reason, signal) {
     return new Promise((resolve, reject) => {
       let token, timer, finished = false;
+      const deadline = performance.now() + 25000;
+      const book = DATEN, epoch = book.syncEpoch;
       const finish = error => {
         if (finished) return;
         finished = true; clearTimeout(timer);
@@ -39170,11 +39178,20 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         error ? reject(error) : resolve();
       };
       const abort = () => finish(new MagnolieMcp.ToolError("cancelled", "Recovery snapshot request cancelled"));
+      const timeout = () => finish(new MagnolieMcp.ToolError("snapshot_timeout", "Required native recovery snapshot timed out"));
+      const current = () => {
+        if (finished) return false;
+        if (signal.aborted) { abort(); return false; }
+        if (performance.now() >= deadline) { timeout(); return false; }
+        if (gesperrt || DATEN !== book || DATEN.syncEpoch !== epoch) { finish(new MagnolieMcp.ToolError("source_changed", "Book changed during recovery snapshot request")); return false; }
+        if (!Bruecke.vorhanden) { finish(new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable")); return false; }
+        return true;
+      };
       signal.addEventListener("abort", abort, { once: true });
-      timer = setTimeout(() => finish(new MagnolieMcp.ToolError("snapshot_timeout", "Required native recovery snapshot timed out")), 25000);
-      if (signal.aborted) { abort(); return; }
-      token = mitMutationsSnapshot(reason, () => finish(),
-        () => finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")));
+      timer = setTimeout(timeout, 25000);
+      if (!current()) return;
+      token = mitMutationsSnapshot(reason, () => { if (current()) finish(); },
+        () => { if (current()) finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")); }, current);
       if (finished && token) mutationsAktionen.delete(token);
     });
   }
