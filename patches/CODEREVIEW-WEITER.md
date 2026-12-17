@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 Windows-Wetter: kumulativer Quellkandidat, Dubletten-CI weiterhin aktiv
+
+- Main 075f4d883fa1d2cb565fdb4849927329a3e607bc unverändert, v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.2026), Notes 1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c, Mac/Tablet 1.0.1 bisher Beta. GitHub-REST-Releases und Tags, älteste 25 offene Issues und 15 PR-Suchergebnisse, #128/#691 offen; keine vollständige Inventarneubewertung.
+- [Kumulativer Windows-Wetterpatch](open-issue-review-2026-12-05/194-weather-windows-combined-20261217.patch) (Blob 9ee01c79e2e45e02bc981e09cbab21c54103ae37) und [Bericht](open-issue-review-2026-12-05/194-weather-windows-combined-20261217.md): drei vorhandene Kandidaten Queue-Abbruch, CancellationToken und nativer Buch-/Freigabekontext einmal zusammenführen, nicht zusätzlich einzeln anwenden. 10/10 eindeutige Quellkontexte und 6/6 exakte Rückrekonstruktionen, sechs verschiedene Dateien, nur BridgeDispatcher-Hunk +3 Zeilen. Keine neue Produktlogik; 0 neue C#-Tests ausgeführt (Compiler fehlt, Git-DNS blockiert); kein neuer CI-Lauf/Providerabruf. Eigene Teilreservierung 7815411754 nach Fachübergabe beenden.
+- Dubletten-CI 50107090772 weiter in_progress (Quellarchivschritt grün, Transport-ZIP läuft, Buildlog HTTP 404 BlobNotFound). Original-GUI-Preflight 154493875979: 66 Hosttests/220 Assertions, native Vorprüfung BLOCKED, kein GUI-Pass. Teilreservierung 7809954816 bleibt bis Original-Logauswertung aktiv. Nächster ältester Schritt beide Rootmarker nachweisen, danach vollständiger MCP-Dubletten-Auftragsvertrag; unabhängige kumulative Windows-Wetter-CoreTests bei freier CI/geeigneter Laufzeit. Keine neuen Issues/PRs, kein Produkt-main-Merge oder Release, Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 integrierter Archivlauf ausgewertet / beide Webroots im Folge-Kandidaten
 
 - Main 075f4d883fa1d2cb565fdb4849927329a3e607bc, v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.2026) für Linux/Windows/KDE/Handbuch, Notes 1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; Mac/Tablet 1.0.1 bisher Beta. Release-Liste/Tag/älteste 25 offene Einträge und 15 offene PR-Suchergebnisse frisch gelesen; #128/#691 offen; keine vollständige neue Inventarbewertung.
