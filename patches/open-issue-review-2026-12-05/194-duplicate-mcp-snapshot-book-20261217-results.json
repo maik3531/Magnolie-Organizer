@@ -1,0 +1,2474 @@
+{
+  "before": 76,
+  "after": 116,
+  "matrix": [
+    {
+      "ref": "075f4d883fa1d2cb565fdb4849927329a3e607bc",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "91a4ed9dbba538667502261f2ae2bfee12e3fe43",
+      "rows": [
+        {
+          "mode": "normal",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "before",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "boundary",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateAck",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateNegative",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateSave",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "timer",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "abortPending",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "abortSync",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "preAbort",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "saveFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "sendFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "negative",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "duplicate",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateSaveFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "timerLateAck",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiLate",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiFailure",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiNoBridge",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "noBridge",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockedStart",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bookBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "epochBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bridgeBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bookAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "epochAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bridgeAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        }
+      ],
+      "hunks": 2
+    },
+    {
+      "ref": "075f4d883fa1d2cb565fdb4849927329a3e607bc",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "84e2792299cb809eb3be649b5939c35b79f4d5ad",
+      "rows": [
+        {
+          "mode": "normal",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "before",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "boundary",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateAck",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateNegative",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateSave",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "timer",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "abortPending",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "abortSync",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "preAbort",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "saveFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "sendFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "negative",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "duplicate",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateSaveFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "timerLateAck",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiLate",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiFailure",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiNoBridge",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "noBridge",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockedStart",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bookBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "epochBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bridgeBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bookAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "epochAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bridgeAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        }
+      ],
+      "hunks": 2
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "rows": [
+        {
+          "mode": "normal",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "before",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "boundary",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateAck",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateNegative",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateSave",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "timer",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "abortPending",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "abortSync",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "preAbort",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "saveFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "sendFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "negative",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "duplicate",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateSaveFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "timerLateAck",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiLate",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiFailure",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiNoBridge",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "noBridge",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockedStart",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bookBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "epochBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bridgeBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bookAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "epochAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bridgeAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        }
+      ],
+      "hunks": 2
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "rows": [
+        {
+          "mode": "normal",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "before",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "boundary",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateAck",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateNegative",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateSave",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "timer",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "abortPending",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "abortSync",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "preAbort",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "cancelled",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "saveFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "sendFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "negative",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "duplicate",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lateSaveFail",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "timerLateAck",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_timeout",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiLate",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiFailure",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "snapshot_failed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "guiNoBridge",
+          "before": true,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "noBridge",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockedStart",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bookBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "epochBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bridgeBefore",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 0,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bookAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "epochAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "lockAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "source_changed",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        },
+        {
+          "mode": "bridgeAfter",
+          "before": false,
+          "after": true,
+          "a": {
+            "result": "ok",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          },
+          "b": {
+            "result": "native_unavailable",
+            "sent": 1,
+            "pending": 0,
+            "timer": false,
+            "listener": false,
+            "settled": 1
+          }
+        }
+      ],
+      "hunks": 2
+    }
+  ]
+}

@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 MCP-Snapshot: Buchbindung und native Brücke
+
+- Main `075f4d883fa1d2cb565fdb4849927329a3e607bc`, v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026), Notes 1.0.22 @ 0a3a981a, macOS/Tablet 1.0.1 bisher Beta. 17 REST-Releases, Tagrefs, älteste 25 offene Einträge frisch gelesen; #128/#691 offen, keine vollständige neue Inventarbewertung.
+- [Kumulativer Ersatzpatch](open-issue-review-2026-12-05/194-duplicate-mcp-snapshot-book-20261217.patch), [Probe](open-issue-review-2026-12-05/194-duplicate-mcp-snapshot-book-20261217-probe.cjs), [Matrix](open-issue-review-2026-12-05/194-duplicate-mcp-snapshot-book-20261217-results.json), [Bericht](open-issue-review-2026-12-05/194-duplicate-mcp-snapshot-book-20261217.md): ersetzt ausschließlich den Fristpatch 194-duplicate-mcp-snapshot-deadline-20261217.patch. MCP-Wrapper an Buch/Sync-Epoch/Sperre/native Brücke vor Dispatch/ACK gebunden, 25s unverändert, GUI unverändert. 76/116→116/116 echte V8-Hostbedingungen auf vier Quellpins, vier Parser und vier exakte Vollquelltext-Rückrekonstruktionen. Keine lokale Git-Apply-/DOM-/IPC-/C#-/Paket-/CI-Abnahme. Eigene Teilreservierung 7808216367 mit Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 integrierte DOM-/MCP-Kontaktdublettenprüfung mit Einzelprüfung, Owner/Abbruch/Snapshot-/SaveACK-Bindung; GUI-Langzeitbereinigung getrennt mit belegtem Budget prüfen. Windows-CoreTests bei verfügbarer Laufzeit, sonst weitere freie #194-Werkzeuge, #258/#272 sowie PR-Neuzugänge nach Erstellungsalter/Reservierung. Keine neuen Issues oder PRs; unabhängige Befunde intern vormerken, keine konkurrierende Arbeit, kein Produkt-main-Merge oder Release. Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 MCP-Snapshot-Wartefrist / verspätete ACKs und Startabbruch
 
 - Main `075f4d883fa1d2cb565fdb4849927329a3e607bc`, v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026), Notes 1.0.22 @ 0a3a981a, macOS/Tablet 1.0.1 bisher Beta. 17 GitHub-REST-Releases und Tagrefs frisch geprüft, öffentlicher Webabruf nicht verfügbar. Älteste 25 offene Einträge gelesen; #128/#691 offen, keine vollständige neue Inventarbewertung.

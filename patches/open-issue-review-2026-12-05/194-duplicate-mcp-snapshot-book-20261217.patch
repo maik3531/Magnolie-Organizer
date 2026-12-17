@@ -1,0 +1,186 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -6763,19 +6763,20 @@
+     }
+   }
+ 
+-  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}) {
+-    if (!Bruecke.vorhanden) { aktion(); return; }
+-    const token = uid();
+-    mutationsAktionen.set(token, { aktion, beiFehler });
+-    nachDauerhaftemSpeichern(() => {
+-      if (!mutationsAktionen.has(token)) return;
+-      if (!Bruecke.sende({ cmd: "mutations_snapshot", reason, token })) {
+-        mutationsAktionen.delete(token);
+-        beiFehler(new Error(_("The required recovery snapshot could not be created.")));
+-      }
+-    }, fehler => { mutationsAktionen.delete(token); beiFehler(fehler); });
+-    return token;
+-  }
++  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}, darfSenden = () => true) {
++    if (!Bruecke.vorhanden) { aktion(); return; }
++    const token = uid();
++    mutationsAktionen.set(token, { aktion, beiFehler });
++    nachDauerhaftemSpeichern(() => {
++      if (!mutationsAktionen.has(token)) return;
++      if (!darfSenden()) { mutationsAktionen.delete(token); return; }
++      if (!Bruecke.sende({ cmd: "mutations_snapshot", reason, token })) {
++        mutationsAktionen.delete(token);
++        beiFehler(new Error(_("The required recovery snapshot could not be created.")));
++      }
++    }, fehler => { mutationsAktionen.delete(token); beiFehler(fehler); });
++    return token;
++  }
+ 
+   function raeumeTombstonesAuf() {
+     const grenze = Date.now() - 180 * 86400000;
+@@ -40482,25 +40483,36 @@
+         }) }
+     ];
+   }
+-  function mcpMutationsSnapshot(reason, signal) {
+-    return new Promise((resolve, reject) => {
+-      let token, timer, finished = false;
+-      const finish = error => {
+-        if (finished) return;
+-        finished = true; clearTimeout(timer);
+-        if (token) mutationsAktionen.delete(token);
+-        signal.removeEventListener("abort", abort);
+-        error ? reject(error) : resolve();
+-      };
+-      const abort = () => finish(new MagnolieMcp.ToolError("cancelled", "Recovery snapshot request cancelled"));
+-      signal.addEventListener("abort", abort, { once: true });
+-      timer = setTimeout(() => finish(new MagnolieMcp.ToolError("snapshot_timeout", "Required native recovery snapshot timed out")), 25000);
+-      if (signal.aborted) { abort(); return; }
+-      token = mitMutationsSnapshot(reason, () => finish(),
+-        () => finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")));
+-      if (finished && token) mutationsAktionen.delete(token);
+-    });
+-  }
++  function mcpMutationsSnapshot(reason, signal) {
++    return new Promise((resolve, reject) => {
++      let token, timer, finished = false;
++      const deadline = performance.now() + 25000;
++      const book = DATEN, epoch = book.syncEpoch;
++      const finish = error => {
++        if (finished) return;
++        finished = true; clearTimeout(timer);
++        if (token) mutationsAktionen.delete(token);
++        signal.removeEventListener("abort", abort);
++        error ? reject(error) : resolve();
++      };
++      const abort = () => finish(new MagnolieMcp.ToolError("cancelled", "Recovery snapshot request cancelled"));
++      const timeout = () => finish(new MagnolieMcp.ToolError("snapshot_timeout", "Required native recovery snapshot timed out"));
++      const current = () => {
++        if (finished) return false;
++        if (signal.aborted) { abort(); return false; }
++        if (performance.now() >= deadline) { timeout(); return false; }
++        if (gesperrt || DATEN !== book || DATEN.syncEpoch !== epoch) { finish(new MagnolieMcp.ToolError("source_changed", "Book changed during recovery snapshot request")); return false; }
++        if (!Bruecke.vorhanden) { finish(new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable")); return false; }
++        return true;
++      };
++      signal.addEventListener("abort", abort, { once: true });
++      timer = setTimeout(timeout, 25000);
++      if (!current()) return;
++      token = mitMutationsSnapshot(reason, () => { if (current()) finish(); },
++        () => { if (current()) finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")); }, current);
++      if (finished && token) mutationsAktionen.delete(token);
++    });
++  }
+   function mcpKontaktWerte(args, base = {}) {
+     const supportedSocial = new Set(SOZIALE_DIENSTE.map(item => item[0]));
+     if (args.social?.some(item => !supportedSocial.has(item.service)))
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -6568,19 +6568,20 @@
+     }
+   }
+ 
+-  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}) {
+-    if (!Bruecke.vorhanden) { aktion(); return; }
+-    const token = uid();
+-    mutationsAktionen.set(token, { aktion, beiFehler });
+-    nachDauerhaftemSpeichern(() => {
+-      if (!mutationsAktionen.has(token)) return;
+-      if (!Bruecke.sende({ cmd: "mutations_snapshot", reason, token })) {
+-        mutationsAktionen.delete(token);
+-        beiFehler(new Error(_("The required recovery snapshot could not be created.")));
+-      }
+-    }, fehler => { mutationsAktionen.delete(token); beiFehler(fehler); });
+-    return token;
+-  }
++  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}, darfSenden = () => true) {
++    if (!Bruecke.vorhanden) { aktion(); return; }
++    const token = uid();
++    mutationsAktionen.set(token, { aktion, beiFehler });
++    nachDauerhaftemSpeichern(() => {
++      if (!mutationsAktionen.has(token)) return;
++      if (!darfSenden()) { mutationsAktionen.delete(token); return; }
++      if (!Bruecke.sende({ cmd: "mutations_snapshot", reason, token })) {
++        mutationsAktionen.delete(token);
++        beiFehler(new Error(_("The required recovery snapshot could not be created.")));
++      }
++    }, fehler => { mutationsAktionen.delete(token); beiFehler(fehler); });
++    return token;
++  }
+ 
+   function raeumeTombstonesAuf() {
+     const grenze = Date.now() - 180 * 86400000;
+@@ -39159,25 +39160,36 @@
+         }) }
+     ];
+   }
+-  function mcpMutationsSnapshot(reason, signal) {
+-    return new Promise((resolve, reject) => {
+-      let token, timer, finished = false;
+-      const finish = error => {
+-        if (finished) return;
+-        finished = true; clearTimeout(timer);
+-        if (token) mutationsAktionen.delete(token);
+-        signal.removeEventListener("abort", abort);
+-        error ? reject(error) : resolve();
+-      };
+-      const abort = () => finish(new MagnolieMcp.ToolError("cancelled", "Recovery snapshot request cancelled"));
+-      signal.addEventListener("abort", abort, { once: true });
+-      timer = setTimeout(() => finish(new MagnolieMcp.ToolError("snapshot_timeout", "Required native recovery snapshot timed out")), 25000);
+-      if (signal.aborted) { abort(); return; }
+-      token = mitMutationsSnapshot(reason, () => finish(),
+-        () => finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")));
+-      if (finished && token) mutationsAktionen.delete(token);
+-    });
+-  }
++  function mcpMutationsSnapshot(reason, signal) {
++    return new Promise((resolve, reject) => {
++      let token, timer, finished = false;
++      const deadline = performance.now() + 25000;
++      const book = DATEN, epoch = book.syncEpoch;
++      const finish = error => {
++        if (finished) return;
++        finished = true; clearTimeout(timer);
++        if (token) mutationsAktionen.delete(token);
++        signal.removeEventListener("abort", abort);
++        error ? reject(error) : resolve();
++      };
++      const abort = () => finish(new MagnolieMcp.ToolError("cancelled", "Recovery snapshot request cancelled"));
++      const timeout = () => finish(new MagnolieMcp.ToolError("snapshot_timeout", "Required native recovery snapshot timed out"));
++      const current = () => {
++        if (finished) return false;
++        if (signal.aborted) { abort(); return false; }
++        if (performance.now() >= deadline) { timeout(); return false; }
++        if (gesperrt || DATEN !== book || DATEN.syncEpoch !== epoch) { finish(new MagnolieMcp.ToolError("source_changed", "Book changed during recovery snapshot request")); return false; }
++        if (!Bruecke.vorhanden) { finish(new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable")); return false; }
++        return true;
++      };
++      signal.addEventListener("abort", abort, { once: true });
++      timer = setTimeout(timeout, 25000);
++      if (!current()) return;
++      token = mitMutationsSnapshot(reason, () => { if (current()) finish(); },
++        () => { if (current()) finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")); }, current);
++      if (finished && token) mutationsAktionen.delete(token);
++    });
++  }
+   function mcpKontaktWerte(args, base = {}) {
+     const supportedSocial = new Set(SOZIALE_DIENSTE.map(item => item[0]));
+     if (args.social?.some(item => !supportedSocial.has(item.service)))
