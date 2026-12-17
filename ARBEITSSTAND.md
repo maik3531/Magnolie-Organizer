@@ -16,6 +16,15 @@ Die synthetischen Release-Belege enthalten die einheitlichen
 Versionsangaben und prüfen damit weiterhin die ursprünglichen
 Ablehnungsfälle an der tatsächlichen Freigabegrenze.
 
+## Kopplungsschlüssel und Freigaben im Handbuch (#1330/#923)
+
+Das Kopplungskapitel beschreibt den geprüften Schlüssel pro gekoppeltem
+Notes-Telefon. Die alte Ein-Telefon-Grenze passt nicht zum Kontaktabruf
+mit mehreren eigenen Telefonen. Der Abschnitt unterscheidet weiterhin
+Notes-Kopplung, Magnolienbaum und KDE Connect und erklärt, welche Freigaben
+einzeln gewählt werden. Einführung und Vertiefung sind in allen 20
+Handbuchsprachen verfügbar und in den vier Editionsvarianten geprüft.
+
 ## KDE Connect – Dateiempfang (#756/#916)
 
 Vollständig geprüfte Angebote für Einzeldateien und Dateilisten bleiben nach
