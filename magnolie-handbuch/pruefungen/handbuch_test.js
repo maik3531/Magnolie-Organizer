@@ -1172,7 +1172,7 @@ try {
     assert.ok(englishText.toLowerCase().includes(phrase.toLowerCase()),
       `English health documentation missing: ${phrase}`);
   }
-  for (const phrase of ["magnolie-phone/1", "exactly one pinned own phone", "Wi-Fi is available",
+  for (const phrase of ["magnolie-phone/1", "a separate verified key for each Notes phone", "Wi-Fi is available",
     "use RFCOMM manually", "os_restricted", "granular", "KDE Connect is the only SMS path",
     "incoming and outgoing", "deduplicate", "10 segments", "does not claim <b>READ_SMS</b>",
     "answer_call", "end_call", "changing revision", "offhook", "Audio stays on the phone",
@@ -1187,6 +1187,8 @@ try {
     "PBKDF2-HMAC-SHA-256", "240,000 rounds", "offline", ".magnolie"]) {
     assert.ok(englishText.includes(phrase), `English phone/sync/security documentation missing: ${phrase}`);
   }
+  assert.ok(!englishText.includes("exactly one pinned own phone"));
+  assert.ok(!germanText.includes("genau ein eigenes Telefon"));
   for (const stale of ["WRITE_SMS", "new SMS", "call_control",
     "No call control at present"]) {
     assert.ok(!englishText.includes(stale), `stale native phone claim remains: ${stale}`);
