@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 kombinierter Desktop-Dubletten-/Snapshot-DOM-Kandidat
+
+- Main `075f4d883fa1d2cb565fdb4849927329a3e607bc` unverändert, v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026), Notes 1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`, Mac/Tablet bisher Beta. GitHub-REST-Releases und Tagrefs sowie älteste 25 offene Einträge frisch gelesen; #128/#691 offen, keine vollständige Inventarneubewertung.
+- [Prüfbericht](open-issue-review-2026-12-05/194-duplicate-combined-dom-20261217.md): bestehende drei Produktpatches und DOM-Testkandidat kombiniert, 9/9 eindeutige Kontexthunks und 3/3 exakte Rückrekonstruktionen vor Testerweiterung. Vier zusätzliche Typ-/Token-Modi, 14 Modi je Webroot vorgesehen, noch nicht ausgeführt. [Kandidat](https://github.com/maik3531/Magnolie-Organizer/commit/a66feabdbc9bc1f2ff646ea07fa0285b266ca631) auf isoliertem Reviewzweig, drei Blob-SHAs rückgelesen. [CI 50081880061](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50081880061) tatsächlich in_progress (Checkout beider Jobs); kein bestandener DOM- oder Paketnachweis. Eigene Teilreservierung 7809954816 bis Auswertung aktiv.
+- Nächste älteste Aufgabe: konkreten CI-Lognachweis dieses Kandidaten (beide Webroots) auswerten, bei laufender CI keine konkurrierende Prüfung; unabhängig freie #194-Restwerkzeuge bzw. #258/#272 nach ältester Erstellung/Reservierung. Anschließend vollständigen Dubletten-MCP-Auftragsvertrag auf vorhandener Einzelprüfung mit Owner/Abbruch/Snapshot-/SaveACK-Bindung entwickeln; GUI-Langzeitbereinigung separat. Keine neuen Issues/PRs, keine konkurrierende Arbeit, kein Produkt-main-Merge oder Release. Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 MCP-Snapshot: Buchbindung und native Brücke
 
 - Main `075f4d883fa1d2cb565fdb4849927329a3e607bc`, v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026), Notes 1.0.22 @ 0a3a981a, macOS/Tablet 1.0.1 bisher Beta. 17 REST-Releases, Tagrefs, älteste 25 offene Einträge frisch gelesen; #128/#691 offen, keine vollständige neue Inventarbewertung.
