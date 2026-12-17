@@ -1,0 +1,146 @@
+diff --git a/magnolie-organizer-windows/WeatherLocation.cs b/magnolie-organizer-windows/WeatherLocation.cs
+--- a/magnolie-organizer-windows/WeatherLocation.cs
++++ b/magnolie-organizer-windows/WeatherLocation.cs
+@@ -1,3 +1,7 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using System.Text.RegularExpressions;
++
+ namespace MagnolieOrganizer.Windows;
+ 
+ internal sealed record WeatherLocation(string SearchLocation, string Source)
+@@ -45,3 +49,67 @@
+         return location[..Math.Min(120, location.Length)];
+     }
+ }
++
++// Private native request context. No renderer-supplied location or consent.
++// Capture again from the current native book before network I/O and delivery.
++internal sealed record McpWeatherContext(string BookSource, string Sender, bool AllowApproximate,
++    string? OwnPostalCode, string? OwnCity)
++{
++    internal static McpWeatherContext? Capture(string? bookSource, string bookJson)
++    {
++        if (string.IsNullOrEmpty(bookSource)) return null;
++        try
++        {
++            using var document = JsonDocument.Parse(bookJson);
++            var settings = Child(document.RootElement, "einstellungen");
++            var general = Child(settings, "allgemein");
++            if (Child(general, "wetter").ValueKind != JsonValueKind.True) return null;
++            var sender = Child(Child(settings, "adressen"), "absender");
++            if (sender.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.String))
++                return null;
++            var profile = Child(document.RootElement, "eigenesProfil");
++            var version = Child(profile, "version");
++            var kind = Child(profile, "kind");
++            var data = Child(profile, "data");
++            var validProfile = version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var v) && v == 1 &&
++                kind.ValueKind == JsonValueKind.String && kind.GetString() == "own_profile" &&
++                data.ValueKind == JsonValueKind.Object;
++            return new(bookSource, sender.ValueKind == JsonValueKind.String ? sender.GetString()! : "",
++                Child(general, "wetterOhneOrtAbrufen").ValueKind == JsonValueKind.True,
++                validProfile ? Field(data, "plz") : null, validProfile ? Field(data, "ort") : null);
++        }
++        catch (JsonException) { return null; }
++    }
++
++    internal WeatherLocation Resolve(Func<LibreOfficeUserDataResult> officeLoader)
++    {
++        var savedLocation = "";
++        foreach (var line in Sender.Split('\n').Reverse())
++        {
++            var match = Regex.Match(line.Trim(), @"(?<![A-Za-z0-9_])([0-9]{4,5})\s+(.+)$");
++            if (!match.Success) continue;
++            savedLocation = match.Groups[1].Value + " " + match.Groups[2].Value;
++            break;
++        }
++        // Preserve the existing selector and profile fallback. Only location
++        // fields are passed from the book to the fallback.
++        return WeatherLocationSelector.Select(savedLocation, AllowApproximate, () =>
++        {
++            var profile = OwnCity is null ? null : new JsonObject
++            {
++                ["version"] = 1, ["kind"] = "own_profile",
++                ["data"] = new JsonObject { ["plz"] = OwnPostalCode, ["ort"] = OwnCity }
++            };
++            return OwnProfileFallback.Resolve(officeLoader(), profile, "location");
++        });
++    }
++
++    private static JsonElement Child(JsonElement parent, string name) =>
++        parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty(name, out var value) ? value : default;
++
++    private static string Field(JsonElement parent, string name)
++    {
++        var value = Child(parent, name);
++        return value.ValueKind == JsonValueKind.String ? value.GetString()!.Trim() : "";
++    }
++}
+diff --git a/magnolie-organizer-windows/tests/WeatherLocationTests.cs b/magnolie-organizer-windows/tests/WeatherLocationTests.cs
+--- a/magnolie-organizer-windows/tests/WeatherLocationTests.cs
++++ b/magnolie-organizer-windows/tests/WeatherLocationTests.cs
+@@ -56,6 +56,7 @@
+         TestAssert.That(malformedResult == new WeatherLocation("", "none"),
+             "Ein fehlerhaftes LibreOffice-Ergebnis löst trotz Abrufsperre einen Standortweg aus.");
+ 
++        McpContextCases();
+         await WeatherRequestsTests.RunAsync();
+     }
+ 
+@@ -59,6 +60,55 @@
+         await WeatherRequestsTests.RunAsync();
+     }
+ 
++    private static void McpContextCases()
++    {
++        const string book = """{"einstellungen":{"allgemein":{"wetter":true,"wetterOhneOrtAbrufen":false},"adressen":{"absender":"Private Name\nPrivate Street 7\n12345 Teststadt"}},"eigenesProfil":{"version":1,"kind":"own_profile","data":{"plz":"54321","ort":"Otherstadt","email":"private@example.invalid"}}}""";
++        var context = McpWeatherContext.Capture("native-book-a", book);
++        TestAssert.That(context is not null, "Valid native weather context was rejected.");
++        var called = false;
++        var selected = context!.Resolve(() => { called = true; return Result(("l", "Office")); });
++        TestAssert.That(selected == new WeatherLocation("12345 Teststadt", "adresse") && !called,
++            "The saved location must take precedence without reading LibreOffice.");
++        TestAssert.That(McpWeatherContext.Capture(null, book) is null &&
++            McpWeatherContext.Capture("", book) is null &&
++            McpWeatherContext.Capture("native-book-a", "{") is null &&
++            McpWeatherContext.Capture("native-book-a", "{}") is null,
++            "Missing owner or invalid book must not authorize weather.");
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", book.Replace("\"wetter\":true", "\"wetter\":false")) is null &&
++            McpWeatherContext.Capture("native-book-a", book.Replace("\"wetter\":true", "\"wetter\":\"true\"")) is null,
++            "Only explicit native boolean true may authorize weather.");
++        TestAssert.That(context != McpWeatherContext.Capture("native-book-b", book) &&
++            context != McpWeatherContext.Capture("native-book-a", book.Replace("12345 Teststadt", "12345 Other")) &&
++            context != McpWeatherContext.Capture("native-book-a", book.Replace("\"wetterOhneOrtAbrufen\":false", "\"wetterOhneOrtAbrufen\":true")) &&
++            context != McpWeatherContext.Capture("native-book-a", book.Replace("Otherstadt", "Newstadt")),
++            "An owner, address, permission or profile location change must invalidate the context.");
++        TestAssert.That(context == McpWeatherContext.Capture("native-book-a", book.Replace("private@example.invalid", "new@example.invalid")),
++            "Unrelated profile fields should not invalidate weather.");
++        var noSender = book.Replace("Private Name\\nPrivate Street 7\\n12345 Teststadt", "");
++        var own = McpWeatherContext.Capture("native-book-a", noSender)!;
++        TestAssert.That(own.Resolve(() => Result(("postalcode", "10115"), ("l", "Berlin"))) ==
++            new WeatherLocation("10115 Berlin", "libreoffice"),
++            "The existing LibreOffice location remains preferred.");
++        TestAssert.That(own.Resolve(() => Result(("givenname", "Office"))) ==
++            new WeatherLocation("54321 Otherstadt", "own_profile"),
++            "Only the native own-profile location may fill the missing office location.");
++        const string missingOptIn = """{"einstellungen":{"allgemein":{"wetter":true}}}""";
++        const string explicitOptIn = """{"einstellungen":{"allgemein":{"wetter":true,"wetterOhneOrtAbrufen":true}}}""";
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", missingOptIn)!.Resolve(() => Result()) ==
++            new WeatherLocation("", "none") &&
++            McpWeatherContext.Capture("native-book-a", explicitOptIn)!.Resolve(() => Result()) ==
++            new WeatherLocation("", "ip"), "IP lookup requires explicit stored consent.");
++        const string stringOptIn = """{"einstellungen":{"allgemein":{"wetter":true,"wetterOhneOrtAbrufen":"true"}}}""";
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", stringOptIn)!.Resolve(() => Result()) ==
++            new WeatherLocation("", "none"), "A string must not grant IP permission.");
++        const string badSender = """{"einstellungen":{"allgemein":{"wetter":true},"adressen":{"absender":[]}}}""";
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", badSender) is null,
++            "Malformed native address must not authorize a weather request.");
++        const string invalidProfile = """{"einstellungen":{"allgemein":{"wetter":true}},"eigenesProfil":{"version":"1","kind":"own_profile","data":{"plz":12345,"ort":"Other"}}}""";
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", invalidProfile)!.Resolve(() => Result()) ==
++            new WeatherLocation("", "none"), "Malformed profile must not supply a location.");
++    }
++
+     private static LibreOfficeUserDataResult Result(params (string Name, string Value)[] fields) =>
+         new(true, fields.ToDictionary(field => field.Name, field => field.Value,
+             StringComparer.Ordinal), "", "");
