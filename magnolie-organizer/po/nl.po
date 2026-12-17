@@ -11241,3 +11241,18 @@ msgstr "Stel accounts in via GNOME Online-accounts. Agenda’s van Evolution Dat
 
 msgid "The calendar selection could not be saved."
 msgstr "De agendaselectie kon niet worden opgeslagen."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Boekweergave"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Compact (één pagina)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatisch (vensteroriëntatie)"

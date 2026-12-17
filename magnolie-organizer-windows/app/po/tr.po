@@ -9462,3 +9462,18 @@ msgstr "Çok fazla okul tatili takvimi kaynağı var."
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Konum bulunmadığı için hava durumu alınmadı."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Defter görünümü"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompakt (tek sayfa)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Otomatik (pencere yönüne göre)"

@@ -9475,3 +9475,18 @@ msgstr "Příliš mnoho zdrojů kalendářů školních prázdnin."
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Počasí nebylo načteno, protože není k dispozici poloha."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Zobrazení zápisníku"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompaktní (jedna stránka)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automaticky (podle orientace okna)"

@@ -11114,3 +11114,18 @@ msgstr "Účty nastavte v části Online účty GNOME. Kalendáře ze služby Ev
 
 msgid "The calendar selection could not be saved."
 msgstr "Výběr kalendářů se nepodařilo uložit."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Zobrazení zápisníku"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompaktní (jedna stránka)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automaticky (podle orientace okna)"

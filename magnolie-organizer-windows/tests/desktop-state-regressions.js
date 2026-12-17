@@ -420,6 +420,144 @@ async function run(web) {
     assert.equal(b.saves().length, 0);
   });
 
+  await test("dialogs reserve plain Escape and Tab without swallowing system chords", async b => {
+    const { w, t } = b;
+    const d = w.document;
+    t.oeffneEinstellungen();
+    const overlay = d.querySelector("#einstellungen-schleier");
+    const dialog = overlay.querySelector('[role="dialog"]');
+    const controls = [...dialog.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), ' +
+      'textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    )].filter(element => !element.hidden && !element.closest(".verborgen") && element.style.display !== "none");
+    const first = controls[0], last = controls.at(-1);
+    assert.ok(first && last && first !== last);
+    function press(target, key, options = {}) {
+      const event = new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...options });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    }
+
+    last.focus();
+    assert.equal(d.activeElement, last);
+    const modifiedTab = press(last, "Tab", { ctrlKey: true, altKey: true });
+    const tabRetainedFocus = d.activeElement === last;
+    const modifiedEscape = press(d.activeElement, "Escape", { ctrlKey: true, altKey: true });
+    assert.deepEqual({ modifiedTab, tabRetainedFocus, modifiedEscape, visible: !overlay.classList.contains("verborgen") },
+      { modifiedTab: false, tabRetainedFocus: true, modifiedEscape: false, visible: true },
+      "System-modified keys must pass through without wrapping focus or dismissing the dialog");
+    assert.equal(press(last, "Escape", { isComposing: true }), false);
+    assert.ok(!overlay.classList.contains("verborgen"), "Escape during composition must not close the dialog");
+
+    assert.equal(press(last, "Tab"), true);
+    assert.equal(d.activeElement, first);
+    assert.equal(press(first, "Tab", { shiftKey: true }), true);
+    assert.equal(d.activeElement, last);
+    assert.equal(press(last, "Escape"), true);
+    assert.ok(overlay.classList.contains("verborgen"));
+  });
+
+  await test("search dialog leaves modified arrows to the system", async b => {
+    const { w, t } = b;
+    const d = w.document;
+    d.querySelector("#deckel").click();
+    await t.wechsel("aufgaben");
+    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true }));
+    const field = b.input("#globale-suche", "probe");
+    b.timers.filter(timer => timer.delay === 150 && !timer.cancelled).at(-1).fn();
+    const results = [...d.querySelectorAll("#such-treffer button")];
+    assert.equal(results.length, 2);
+    function arrow(target, key, options = {}) {
+      const event = new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...options });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    }
+
+    field.focus();
+    const fieldHandled = arrow(field, "ArrowDown", { ctrlKey: true, altKey: true });
+    const fieldRetainedFocus = d.activeElement === field;
+    results[1].focus();
+    const resultHandled = arrow(results[1], "ArrowUp", { ctrlKey: true, altKey: true });
+    assert.deepEqual({ fieldHandled, fieldRetainedFocus, resultHandled, resultRetainedFocus: d.activeElement === results[1] },
+      { fieldHandled: false, fieldRetainedFocus: true, resultHandled: false, resultRetainedFocus: true },
+      "System-modified arrows must neither be handled nor move search focus");
+    assert.equal(arrow(results[1], "ArrowUp"), true);
+    assert.equal(d.activeElement, results[0]);
+    field.focus();
+    assert.equal(arrow(field, "ArrowDown"), true);
+    assert.ok(results.includes(d.activeElement));
+  }, { aufgaben: [{ id: "first", titel: "First probe" }, { id: "second", titel: "Second probe" }] });
+
+  await test("book layout is opt-in and page arrows keep calendar and editor keys separate", async b => {
+    const { w, t } = b;
+    const d = w.document, book = d.querySelector("#buch"), pages = d.querySelector("#seiten");
+    const size = (width, height) => {
+      w.innerWidth = width; w.innerHeight = height;
+      w.dispatchEvent(new w.Event("resize"));
+    };
+    const arrow = (target, key) => {
+      const event = new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    d.querySelector("#deckel").click();
+    size(720, 1024);
+    assert.equal(book.classList.contains("buch-einseitig"), false, "Portrait must not change the default");
+    t.oeffneEinstellungen();
+    d.querySelector("#einst-tab-allgemein").click();
+    const choice = d.querySelector("#allgemein-buchansicht");
+    assert.equal(choice.value, "normal");
+    choice.value = "auto";
+    choice.dispatchEvent(new w.Event("change"));
+    d.querySelector("#einstellungen-zu").click();
+    assert.equal(book.classList.contains("buch-einseitig"), true);
+    const calendar = t.zustand().kalender;
+    const day = calendar.tag;
+    pages.focus();
+    assert.equal(arrow(pages, "ArrowRight"), true);
+    assert.equal(pages.dataset.buchseite, "rechts");
+    assert.equal(calendar.tag, day, "A book arrow must not also turn the calendar");
+    assert.equal(arrow(d.body, "ArrowRight"), true, "Existing calendar navigation remains available");
+    size(1200, 780);
+    assert.equal(book.classList.contains("buch-einseitig"), false);
+    assert.ok(!d.querySelector("#seite-links").hasAttribute("aria-hidden"));
+    assert.ok(!d.querySelector("#seite-rechts").hasAttribute("aria-hidden"));
+    size(720, 1024);
+    await t.wechsel("aufgaben");
+    d.querySelector('[data-fokus="aufgabe:first"]').click();
+    await tick();
+    assert.equal(pages.dataset.buchseite, "rechts");
+    const editor = b.input("#aufgabe-titel", "Draft stays in the editor");
+    editor.focus();
+    const layout = new w.MutationObserver(() => {});
+    const pageAttributes = ["role", "tabindex", "aria-label", "aria-hidden", "inert",
+      "data-buchseite", "title", "aria-disabled"];
+    for (const element of [book, pages, ...d.querySelectorAll(
+      "#seite-links, #seite-rechts, .buch-einseitig-register, .buch-seitenwechsel button"
+    )]) {
+      layout.observe(element, { attributeFilter: pageAttributes });
+    }
+    for (const width of [721, 748, 764, 790]) size(width, 1024);
+    const repeatedLayoutWrites = layout.takeRecords().length;
+    layout.disconnect();
+    assert.equal(repeatedLayoutWrites, 0, "Resizing without a layout transition must leave page attributes alone");
+    size(1200, 780);
+    assert.equal(book.classList.contains("buch-einseitig"), false);
+    size(720, 1024);
+    assert.equal(pages.dataset.buchseite, "rechts");
+    assert.equal(d.activeElement, editor);
+    assert.equal(editor.value, "Draft stays in the editor");
+    assert.equal(arrow(editor, "ArrowLeft"), false);
+    d.querySelector(".buch-seitenwechsel button").click();
+    d.querySelector('[data-fokus="aufgabe:second"]').click();
+    b.answer("Cancel");
+    await tick();
+    assert.equal(pages.dataset.buchseite, "links");
+    assert.equal(d.querySelector("#aufgabe-titel"), editor);
+    assert.equal(editor.value, "Draft stays in the editor");
+    assert.equal(t.zustand().aufgaben.bearbeiteId, "first");
+  }, { aufgaben: [{ id: "first", titel: "First task" }, { id: "second", titel: "Second task" }] });
+
   await test("a focused calendar day retains arrow-key day navigation", async b => {
     const d = b.w.document, calendar = b.t.zustand().kalender;
     d.querySelector("#deckel").click();

@@ -2158,9 +2158,14 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     else schleier.remove();
   }
 
+  function dialogTasteZulaessig(ev) {
+    // Umschalt+Tab gehört zur Fokusführung; Systemkürzel und IME bleiben frei.
+    return !ev.defaultPrevented && !ev.isComposing && !ev.ctrlKey && !ev.altKey && !ev.metaKey;
+  }
+
   function modalTaste(ev) {
     const eintrag = modalStapel[modalStapel.length - 1];
-    if (!eintrag) return;
+    if (!eintrag || !dialogTasteZulaessig(ev)) return;
     if (ev.key === "Escape" && (eintrag.escape || eintrag.beiEscape)) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
@@ -9387,6 +9392,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       name: customTabName(customTab.name, false),
       designRequested: customTab.designRequested === true
     };
+    if (!window.Tablet) d.einstellungen.allgemein.buchansicht = normalisiereBuchansicht(al.buchansicht);
     const register = al.registerkarten && typeof al.registerkarten === "object"
       ? al.registerkarten : {};
     for (const id of ["aufgaben", "adressen", "notizen", "jahrestage", "planer"]) {
@@ -15980,7 +15986,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     feld.addEventListener("input", () => zeichnen(false));
     feld.addEventListener("keydown", (ev) => {
-      if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+      if (!dialogTasteZulaessig(ev) || (ev.key !== "ArrowDown" && ev.key !== "ArrowUp")) return;
       if (!liste.querySelector("button")) return;
       ev.preventDefault();
       wechsleTreffer(ev.key === "ArrowDown" ? 1 : -1);
@@ -15991,7 +15997,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (index >= 0) setzeTrefferStand(knoepfe.length, index);
     });
     liste.addEventListener("keydown", (ev) => {
-      if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+      if (!dialogTasteZulaessig(ev) || (ev.key !== "ArrowDown" && ev.key !== "ArrowUp")) return;
       ev.preventDefault();
       wechsleTreffer(ev.key === "ArrowDown" ? 1 : -1);
     });
@@ -16073,6 +16079,107 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const b of vorhanden.values()) b.remove();
   }
 
+  function normalisiereBuchansicht(wert) {
+    return wert === "compact" || wert === "auto" ? wert : "normal";
+  }
+
+  let buchNavigation;
+  let rechteBuchseite = false;
+
+  function zeigeBuchseite(rechts, zumDetail = false) {
+    if (!$("#buch").classList.contains("buch-einseitig")) return;
+    const seiten = $("#seiten");
+    const verdeckt = rechts ? $("#seite-links") : $("#seite-rechts");
+    const sichtbar = rechts ? $("#seite-rechts") : $("#seite-links");
+    if (verdeckt.contains(document.activeElement)) seiten.focus({ preventScroll: true });
+    sichtbar.inert = false;
+    sichtbar.removeAttribute("aria-hidden");
+    verdeckt.inert = true;
+    verdeckt.setAttribute("aria-hidden", "true");
+    rechteBuchseite = rechts;
+    seiten.dataset.buchseite = rechts ? "rechts" : "links";
+    buchNavigation.links.setAttribute("aria-disabled", String(!rechts));
+    buchNavigation.rechts.setAttribute("aria-disabled", String(rechts));
+    if (zumDetail) {
+      const titel = sichtbar.querySelector(".seiten-kopf h2");
+      if (titel) titel.tabIndex = -1;
+      (titel || seiten).focus({ preventScroll: true });
+    }
+  }
+
+  function baueBuchnavigation(buch, seiten) {
+    const register = el("nav", "buch-einseitig-register");
+    const linksRegister = $("#register-links");
+    linksRegister.before(register);
+    register.append(linksRegister, $("#register-rechts"));
+    const leiste = el("div", "buch-seitenwechsel");
+    const links = knopf("‹", "leisten-knopf", () => zeigeBuchseite(false));
+    const rechts = knopf("›", "leisten-knopf", () => zeigeBuchseite(true));
+    leiste.append(links, rechts);
+    buch.append(leiste);
+    seiten.addEventListener("keydown", (ev) => {
+      if (!buch.classList.contains("buch-einseitig") || gesperrt || modalStapel.length ||
+          ev.defaultPrevented || ev.isComposing || ev.ctrlKey || ev.altKey || ev.metaKey || ev.shiftKey ||
+          (ev.target !== seiten && !ev.target.matches(".seiten-kopf h2")) ||
+          (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
+      ev.preventDefault();
+      zeigeBuchseite((ev.key === "ArrowRight") !== (getComputedStyle(seiten).direction === "rtl"));
+    });
+    return { register, leiste, links, rechts };
+  }
+
+  function aktualisiereBuchansicht(nurBeiWechsel = false) {
+    if (window.Tablet) return;
+    const modus = normalisiereBuchansicht(DATEN.einstellungen.allgemein.buchansicht);
+    const kompakt = modus === "compact" || (modus === "auto" && innerHeight > innerWidth);
+    const buch = $("#buch");
+    const warKompakt = buch.classList.contains("buch-einseitig");
+    if (warKompakt === kompakt && (!kompakt || nurBeiWechsel)) return;
+    const seiten = $("#seiten");
+    const fokus = document.activeElement;
+    if (!buchNavigation) buchNavigation = baueBuchnavigation(buch, seiten);
+    buch.classList.toggle("buch-einseitig", kompakt);
+    if (kompakt) {
+      seiten.tabIndex = 0;
+      seiten.setAttribute("role", "region");
+      seiten.setAttribute("aria-label", _("Pages"));
+      buchNavigation.register.setAttribute("aria-label", _("Tabs"));
+      buchNavigation.links.title = _("Previous page");
+      buchNavigation.rechts.title = _("Next page");
+      buchNavigation.links.setAttribute("aria-label", buchNavigation.links.title);
+      buchNavigation.rechts.setAttribute("aria-label", buchNavigation.rechts.title);
+      zeigeBuchseite(warKompakt || !seiten.contains(fokus)
+        ? rechteBuchseite : $("#seite-rechts").contains(fokus));
+    } else {
+      for (const seite of [$("#seite-links"), $("#seite-rechts")]) {
+        seite.inert = false;
+        seite.removeAttribute("aria-hidden");
+      }
+      if (fokus === seiten || buchNavigation.leiste.contains(fokus)) {
+        const titel = $(rechteBuchseite ? "#kopf-rechts h2" : "#kopf-links h2");
+        if (titel) { titel.tabIndex = -1; titel.focus({ preventScroll: true }); }
+      }
+      seiten.removeAttribute("tabindex");
+      seiten.removeAttribute("role");
+      seiten.removeAttribute("aria-label");
+      delete seiten.dataset.buchseite;
+    }
+  }
+
+  function oeffneBuchdetail(aktion, mitEigenemGuard = false) {
+    if (!$("#buch").classList.contains("buch-einseitig")) return aktion();
+    if (aenderungsGuard) return;
+    const sektion = zustand.sektion;
+    const uebersicht = $("#inhalt-links");
+    const scroll = uebersicht.scrollTop;
+    const ergebnis = mitEigenemGuard ? aktion() : navigiereMitGuard(aktion);
+    return ergebnis.then((ok) => {
+      if (!ok || sektion !== zustand.sektion) return;
+      uebersicht.scrollTop = scroll;
+      zeigeBuchseite(true, true);
+    });
+  }
+
   let blaetterTimer = null;
 
   function wechsel(sektionsId) {
@@ -16087,6 +16194,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       seiten.classList.remove("blaettern-vor", "blaettern-zurueck");
       void seiten.offsetWidth; /* Restart against the old, already laid-out page. */
       zustand.sektion = sektionsId;
+      zeigeBuchseite(false);
       zeichneAlles();
       seiten.classList.add(neu > alt ? "blaettern-vor" : "blaettern-zurueck");
       clearTimeout(blaetterTimer);
@@ -16125,6 +16233,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ? document.activeElement.dataset.fokus || "" : "";
     if (zustand.sektion === "planer" && vorher.startsWith("planer-tag:") && !naechsterFokus) naechsterFokus = vorher;
     zeichneRegister();
+    aktualisiereBuchansicht();
     leereSeiten();
     zyklusZeichenStatistik = zyklusAnzeigeAktiv() ? zyklusStatistik() : null;
     const zeichner = {
@@ -21144,8 +21253,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     fokusMarke(x, "aufgabe-loeschen:" + a.id);
     x.setAttribute("aria-label", x.title);
     const bearbeiten = () => navigiereMitGuard(() => { z.bearbeiteId = a.id; zeichneAlles(); });
-    haupt.addEventListener("click", (ev) => { ev.stopPropagation(); bearbeiten(); });
-    zeile.addEventListener("click", bearbeiten);
+    const detail = () => oeffneBuchdetail(bearbeiten, true);
+    haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+    zeile.addEventListener("click", detail);
     return zeile;
   }
 
@@ -21559,14 +21669,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (unt) haupt.append(el("div", "unt", unt));
       zeile.append(haupt);
       const auswaehlen = () => {
-        navigiereMitGuard(() => {
+        return navigiereMitGuard(() => {
           z.auswahlId = k.id;
           z.modus = "ansehen";
           zeichneAlles();
         });
       };
-      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); auswaehlen(); });
-      zeile.addEventListener("click", auswaehlen);
+      const detail = () => oeffneBuchdetail(auswaehlen, true);
+      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+      zeile.addEventListener("click", detail);
       liste.append(zeile);
     }
   }
@@ -23920,8 +24031,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       fokusMarke(x, "notiz-loeschen:" + n.id);
       x.setAttribute("aria-label", x.title);
       const auswaehlen = () => { z.auswahlId = n.id; zeichneAlles(); };
-      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); auswaehlen(); });
-      zeile.addEventListener("click", auswaehlen);
+      const detail = () => oeffneBuchdetail(auswaehlen);
+      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+      zeile.addEventListener("click", detail);
       return zeile;
     };
 
@@ -27597,6 +27709,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const s = DATEN.einstellungen.schrift;
     const ab = abschnitt(_("General"),
       _("Basic operation and appearance of the organizer."));
+    if (!window.Tablet) {
+      const buchansicht = auswahlFeld([
+        ["normal", _("Normal")], ["compact", _("Compact (one page)")], ["auto", _("Automatic (window orientation)")]
+      ], normalisiereBuchansicht(a.buchansicht));
+      buchansicht.id = "allgemein-buchansicht";
+      buchansicht.addEventListener("change", () => {
+        a.buchansicht = normalisiereBuchansicht(buchansicht.value);
+        aktualisiereBuchansicht();
+        planeSpeichern();
+      });
+      ab.append(formZeile(_("Book layout"), buchansicht));
+    }
     const barriereGruppe = el("details", "einst-gruppe allgemein-barriere-gruppe");
     barriereGruppe.id = "allgemein-gruppe-barrierefreiheit";
     barriereGruppe.open = false;
@@ -45248,6 +45372,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   /* ---------------------------------------------------------------------- */
 
   function start() {
+    if (!window.Tablet) window.addEventListener("resize", () => aktualisiereBuchansicht(true));
     document.addEventListener("keydown", modalTaste, true);
     document.addEventListener("focusin", modalFokus, true);
     $("#deckel").addEventListener("click", oeffneBuch);
@@ -45306,14 +45431,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         oeffneSuche(zustand.sektion);
         return;
       }
-      if (ev.key === "Escape" && !$("#dialog-schleier").classList.contains("verborgen")) {
-        dialogAntwort(false);
-      } else if (ev.key === "Escape" &&
-        !$("#sicherung-schleier").classList.contains("verborgen")) {
-        schliesseSicherungsdialog();
-      } else if (ev.key === "Escape" &&
-        !$("#einstellungen-schleier").classList.contains("verborgen")) {
-        schliesseEinstellungen();
+      if (ev.key === "Escape" && dialogTasteZulaessig(ev)) {
+        if (!$("#dialog-schleier").classList.contains("verborgen")) dialogAntwort(false);
+        else if (!$("#sicherung-schleier").classList.contains("verborgen")) schliesseSicherungsdialog();
+        else if (!$("#einstellungen-schleier").classList.contains("verborgen")) schliesseEinstellungen();
       }
       if (ev.ctrlKey && !ev.altKey && ev.key >= "1" && ev.key <= "8") {
         const s = sichtbareSektionen()[Number(ev.key) - 1];

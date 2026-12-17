@@ -9062,3 +9062,18 @@ msgstr "学校假期日历来源过多。"
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "未获取天气信息，因为没有可用的位置。"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "记事本布局"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "紧凑（单页）"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "自动（根据窗口方向）"

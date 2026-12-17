@@ -11310,3 +11310,18 @@ msgstr "Richte deine Konten in den GNOME-Online-Konten ein. Kalender aus Evoluti
 
 msgid "The calendar selection could not be saved."
 msgstr "Die Kalenderauswahl konnte nicht gespeichert werden."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Buchansicht"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompakt (eine Seite)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatisch (Fensterausrichtung)"

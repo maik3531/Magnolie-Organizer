@@ -11188,3 +11188,18 @@ msgstr "اضبط حساباتك في «حسابات جنوم على الإنتر
 
 msgid "The calendar selection could not be saved."
 msgstr "تعذّر حفظ اختيار التقاويم."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "عرض الدفتر"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "عرض مدمج (صفحة واحدة)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "تلقائي (اتجاه النافذة)"

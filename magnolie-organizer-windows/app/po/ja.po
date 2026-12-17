@@ -9373,3 +9373,18 @@ msgstr "学校休暇カレンダーの取得元が多すぎます。"
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "利用できる場所がないため、天気を取得しませんでした。"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "手帳の表示"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "コンパクト（1ページ）"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "自動（ウィンドウの向きに合わせる）"

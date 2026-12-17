@@ -9686,3 +9686,18 @@ msgstr "Trop de sources de calendriers de vacances scolaires."
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr ""
 #~ "La météo n’a pas été récupérée car aucune localisation n’est disponible."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Vue du carnet"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Compacte (une page)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatique (orientation de la fenêtre)"

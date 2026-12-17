@@ -9298,3 +9298,18 @@ msgstr "स्कूल की छुट्टियों के कैले�
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "मौसम की जानकारी नहीं ली गई क्योंकि कोई स्थान उपलब्ध नहीं है।"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "पुस्तक का दृश्य"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "संक्षिप्त (एक पृष्ठ)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "स्वचालित (विंडो की दिशा के अनुसार)"

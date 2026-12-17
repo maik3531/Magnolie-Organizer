@@ -358,6 +358,75 @@ body[data-hilfsrahmen="an"] :focus-visible {
   outline-offset: 2px;
 }
 
+/* The single-page desk keeps both sheets mounted and lets each sheet scroll. */
+.buch-einseitig-register { display: contents; }
+.buch-seitenwechsel { display: none; }
+#schreibtisch:has(> #buch.buch-einseitig) {
+  padding: 8px 10px 0;
+  justify-content: start;
+  overflow: auto;
+}
+#buch.buch-einseitig {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 270px;
+  gap: 5px;
+  width: 100%;
+  height: auto;
+  padding: 7px;
+}
+#buch.buch-einseitig > #seiten {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 1 1 0;
+  min-height: 0;
+}
+#buch.buch-einseitig #seiten > .seite {
+  grid-area: 1 / 1;
+  min-height: 0;
+  border-radius: 8px;
+  padding-inline: clamp(10px, 3vw, 26px);
+}
+#buch.buch-einseitig :is(.steg, .loecher) { display: none; }
+#buch.buch-einseitig :is(
+  #seiten[data-buchseite="links"] > #seite-rechts,
+  #seiten[data-buchseite="rechts"] > #seite-links
+) { visibility: hidden; }
+#buch.buch-einseitig :is(.buch-einseitig-register, .buch-seitenwechsel) {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+#buch.buch-einseitig.geschlossen :is(.buch-einseitig-register, .buch-seitenwechsel),
+#buch.buch-einseitig[data-register-anzahl="1"] .buch-einseitig-register { display: none; }
+#buch.buch-einseitig .buch-einseitig-register { overflow-x: auto; padding: 3px; }
+#buch.buch-einseitig :is(#register-links, #register-rechts) { display: contents; }
+#buch.buch-einseitig :is(#register-links, #register-rechts)[hidden] { display: none; }
+#buch.buch-einseitig[data-register-anzahl] :is(#register-links, #register-rechts) .registerknopf {
+  position: relative;
+  inset: auto;
+  transform: none;
+  flex: 1 0 auto;
+  width: max-content;
+  height: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  justify-content: center;
+  border-radius: 6px;
+}
+#buch.buch-einseitig .registertext { writing-mode: horizontal-tb; }
+#buch.buch-einseitig .buch-seitenwechsel { justify-content: space-between; }
+#buch.buch-einseitig .buch-seitenwechsel button { min-width: 40px; min-height: 34px; font-size: 19px; }
+#buch.buch-einseitig .buch-seitenwechsel button[aria-disabled="true"] { opacity: .55; cursor: default; }
+#buch.buch-einseitig :is(#seiten, .buch-seitenwechsel button, .registerknopf):focus-visible {
+  outline: 2px solid var(--tinte);
+  outline-offset: -2px;
+}
+#buch.buch-einseitig + #statusleiste { width: 100%; }
+
 /* --------------------------------------------------------------------------
    Schreibtisch (Filz-Unterlage)
    -------------------------------------------------------------------------- */

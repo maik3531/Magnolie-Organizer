@@ -9466,3 +9466,18 @@ msgstr "For mange kilder til skoleferiekalendere."
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr ""
 #~ "Vejret blev ikke hentet, fordi der ikke er nogen placering tilgængelig."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Bogvisning"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompakt (én side)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatisk (vinduets retning)"

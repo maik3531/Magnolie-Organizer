@@ -9560,3 +9560,18 @@ msgstr "Zbyt wiele źródeł kalendarzy ferii szkolnych."
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Nie pobrano pogody, ponieważ lokalizacja jest niedostępna."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Widok terminarza"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompaktowy (jedna strona)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatyczny (orientacja okna)"

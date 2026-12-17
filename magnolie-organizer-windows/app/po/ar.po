@@ -9528,3 +9528,18 @@ msgstr "عدد مصادر تقاويم العطلات المدرسية كبير 
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "لم يتم جلب الطقس لعدم توفر موقع."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "عرض الدفتر"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "عرض مدمج (صفحة واحدة)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "تلقائي (اتجاه النافذة)"
