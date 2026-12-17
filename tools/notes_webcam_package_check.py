@@ -167,7 +167,7 @@ class EvidenceFiles:
                     "Evidence changed before verification completed")
 
 
-def verify_source_end(value, files, manifest, offer, saved_at, media_type):
+def verify_source_end(value, files, manifest, offer, saved_at, media_type, transfer_message_ids):
     """Validate the existing Notes-source wire contract, not native retirement."""
     fields(value, ("offer_request", "offer_result", "end_request", "end_result"), "source END")
     messages = {name: files.message(reference) for name, reference in value.items()}
@@ -177,8 +177,9 @@ def verify_source_end(value, files, manifest, offer, saved_at, media_type):
     ended, ended_at = messages["end_result"]
     require(offered_at < request["expires_ms"] and ended_at < end_request["expires_ms"],
             "Source result arrived after its request expired")
-    require(len({message["message_id"] for message, _ in messages.values()}) == len(messages),
-            "Source request/result message ids must be distinct")
+    message_ids = [*transfer_message_ids, *(message["message_id"] for message, _ in messages.values())]
+    require(len(set(message_ids)) == len(message_ids),
+            "Transfer/source message ids must be distinct")
     command = parse_command(request, now=request_at)
     require(command.operation in ("offer_run", "offer_resume")
             and command.media_type == media_type, "END has no matching source offer request")
@@ -217,7 +218,8 @@ def verify_transfer(value, files):
     saved, saved_at = files.message(value["saved"])
     require(offer_at <= accept_at <= saved_at and accept_at < offer["expires_ms"],
             "Offer/acceptance/SAVED sequence is invalid")
-    require(len({message["message_id"] for message in (offer, acceptance, saved)}) == 3,
+    transfer_message_ids = tuple(message["message_id"] for message in (offer, acceptance, saved))
+    require(len(set(transfer_message_ids)) == len(transfer_message_ids),
             "Offer/acceptance/SAVED message ids must be distinct")
     manifest = validate_offer(offer, value["sender_id"], value["receiver_id"], now=offer_at)
     accepted = parse_acceptance(acceptance, now=accept_at)
@@ -250,7 +252,8 @@ def verify_transfer(value, files):
     if value["source_end"] is not None:
         require(value["direction"] == "notes-to-organizer",
                 "Notes-source END is not the Organizer-source retirement protocol")
-        source_end = verify_source_end(value["source_end"], files, manifest, offer, saved_at, value["media_type"])
+        source_end = verify_source_end(value["source_end"], files, manifest, offer, saved_at,
+                                       value["media_type"], transfer_message_ids)
     return {
         "origin": value["origin"], "direction": value["direction"], "media_type": value["media_type"],
         "original_files": len(manifest.files), "original_bytes": manifest.total_bytes,
