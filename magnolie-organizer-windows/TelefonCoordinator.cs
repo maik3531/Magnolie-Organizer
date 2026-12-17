@@ -2088,6 +2088,15 @@ internal sealed partial class TelefonCoordinator : IDisposable
         else if (value.ValueKind == JsonValueKind.Array) foreach (var item in value.EnumerateArray()) ValidateJson(item);
         else if (value.ValueKind == JsonValueKind.Number && !value.TryGetInt64(out _))
             throw new InvalidDataException("Bruchzahlen sind im Telefonprotokoll nicht erlaubt.");
+        else if (value.ValueKind == JsonValueKind.String)
+        {
+            // JsonDocument retains string bytes until read. Reject invalid Unicode before dispatch.
+            try { _ = value.GetString(); }
+            catch (InvalidOperationException error)
+            {
+                throw new InvalidDataException("Ungültiger Unicode im Telefonrahmen.", error);
+            }
+        }
     }
 
     internal static async Task<JsonObject> ReadFrameWithinAsync(Stream stream, int maximum, TimeSpan timeout,
