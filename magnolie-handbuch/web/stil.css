@@ -673,6 +673,34 @@ figure img {
   object-fit: contain;
 }
 
+figure img[aria-haspopup="dialog"]:not(.kaffee-qr):not(.download-qr) {
+  cursor: zoom-in;
+}
+
+#handbuch-bild {
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 2rem);
+  padding: 1rem;
+  color: var(--tinte);
+  background: var(--papier);
+  border: 1px solid var(--linie-stark);
+  border-radius: 6px;
+}
+
+#handbuch-bild:not([open]) { display: none; }
+
+#handbuch-bild[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .75rem;
+}
+
+#handbuch-bild::backdrop { background: rgba(0, 0, 0, .65); }
+#handbuch-bild-titel { margin: 0; font-size: 1rem; }
+.handbuch-bild-scroll { width: 100%; min-height: 0; overflow: auto; }
+.handbuch-bild-scroll img { display: block; margin-inline: auto; }
+
 .notes-native-images {
   display: flex;
   align-items: flex-start;

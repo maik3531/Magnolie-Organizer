@@ -79,6 +79,34 @@
     return knoten;
   }
 
+  function abbildungBedienbar(bild) {
+    const dialog = $("#handbuch-bild");
+    if (typeof dialog?.showModal !== "function" || !bild.alt || bild.closest("a")) return;
+    bild.tabIndex = 0;
+    bild.setAttribute("role", "button");
+    bild.setAttribute("aria-haspopup", "dialog");
+    bild.setAttribute("aria-label", bild.alt);
+    bild.title = _("Click to open");
+
+    const oeffnen = () => {
+      if (dialog.open) return;
+      const bereich = dialog.querySelector(".handbuch-bild-scroll");
+      $("#handbuch-bild-titel").textContent = bild.alt;
+      bereich.querySelector("img").src = bild.currentSrc || bild.src;
+      bild.focus({preventScroll: true});
+      dialog.showModal();
+      bereich.scrollTop = 0;
+      bereich.scrollLeft = 0;
+    };
+    bild.addEventListener("click", oeffnen);
+    bild.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey ||
+          (ev.key !== "Enter" && ev.key !== " ")) return;
+      ev.preventDefault();
+      oeffnen();
+    });
+  }
+
   function zeichneSeite(seite, _nummer, wo) {
     const kopf = $("#kopf-" + wo);
     const inhalt = $("#inhalt-" + wo);
@@ -101,6 +129,9 @@
     kopf.append(titelblock);
 
     inhalt.innerHTML = verweiseAufloesen(seite.inhalt);
+    for (const bild of inhalt.querySelectorAll("figure img:not(.autorenfoto):not(.kaffee-qr):not(.download-qr)")) {
+      abbildungBedienbar(bild);
+    }
     for (const image of inhalt.querySelectorAll("img.kaffee-qr, img.download-qr")) {
       window.MagnolieQr?.bind(image, () => {
         return { coffee: image.classList.contains("kaffee-qr") };
@@ -852,6 +883,7 @@
     });
     window.addEventListener("resize", () => umbruchPlanen(true));
     document.addEventListener("keydown", (ev) => {
+      if ($("#handbuch-bild")?.open) return;
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLocaleLowerCase() === "f") {
         ev.preventDefault();
         sucheOeffnen();

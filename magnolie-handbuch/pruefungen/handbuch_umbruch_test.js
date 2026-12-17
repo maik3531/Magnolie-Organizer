@@ -146,7 +146,18 @@ async function run() {
   const targetPage = pages.findIndex((page) => page.id === "ordered") + 1;
   assert.strictEqual(w.document.querySelector("[data-page='ordered']").textContent, String(targetPage));
 
+  const pictureDialog = w.document.querySelector("#handbuch-bild");
+  pictureDialog.showModal = () => { pictureDialog.open = true; };
   H.blaettereZuId("picture");
+  const picture = w.document.querySelector("#seiten img[src='probe.png']");
+  const pictureSpread = H.bogen();
+  assert.strictEqual(picture.getAttribute("aria-label"), "Probe");
+  assert.strictEqual(arrow("Enter", picture), true);
+  assert.ok(pictureDialog.open);
+  assert.strictEqual(pictureDialog.querySelector("img").src, picture.src);
+  assert.strictEqual(arrow("ArrowRight", pictureDialog), false);
+  assert.strictEqual(H.bogen(), pictureSpread, "keys in the picture dialog must not turn pages");
+  pictureDialog.open = false;
   imageHeight = 60;
   w.document.querySelector("#seiten img").dispatchEvent(new w.Event("load"));
   await new Promise((resolve) => w.setTimeout(resolve, 30));
