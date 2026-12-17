@@ -1,7 +1,10 @@
 diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
 --- a/magnolie-organizer/web/anwendung.js
 +++ b/magnolie-organizer/web/anwendung.js
-@@ -6766,13 +6766,14 @@
+@@ -6763,19 +6763,20 @@
+     }
+   }
+ 
 -  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}) {
 -    if (!Bruecke.vorhanden) { aktion(); return; }
 -    const token = uid();
@@ -29,7 +32,13 @@ diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwend
 +    }, fehler => { mutationsAktionen.delete(token); beiFehler(fehler); });
 +    return token;
 +  }
-@@ -40485,19 +40486,27 @@
+ 
+   function raeumeTombstonesAuf() {
+     const grenze = Date.now() - 180 * 86400000;
+@@ -40482,25 +40483,33 @@
+         }) }
+     ];
+   }
 -  function mcpMutationsSnapshot(reason, signal) {
 -    return new Promise((resolve, reject) => {
 -      let token, timer, finished = false;
@@ -76,10 +85,16 @@ diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwend
 +      if (finished && token) mutationsAktionen.delete(token);
 +    });
 +  }
+   function mcpKontaktWerte(args, base = {}) {
+     const supportedSocial = new Set(SOZIALE_DIENSTE.map(item => item[0]));
+     if (args.social?.some(item => !supportedSocial.has(item.service)))
 diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
 --- a/magnolie-organizer-windows/app/web/anwendung.js
 +++ b/magnolie-organizer-windows/app/web/anwendung.js
-@@ -6571,13 +6571,14 @@
+@@ -6568,19 +6568,20 @@
+     }
+   }
+ 
 -  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}) {
 -    if (!Bruecke.vorhanden) { aktion(); return; }
 -    const token = uid();
@@ -107,7 +122,13 @@ diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organize
 +    }, fehler => { mutationsAktionen.delete(token); beiFehler(fehler); });
 +    return token;
 +  }
-@@ -39162,19 +39163,27 @@
+ 
+   function raeumeTombstonesAuf() {
+     const grenze = Date.now() - 180 * 86400000;
+@@ -39159,25 +39160,33 @@
+         }) }
+     ];
+   }
 -  function mcpMutationsSnapshot(reason, signal) {
 -    return new Promise((resolve, reject) => {
 -      let token, timer, finished = false;
@@ -154,3 +175,6 @@ diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organize
 +      if (finished && token) mutationsAktionen.delete(token);
 +    });
 +  }
+   function mcpKontaktWerte(args, base = {}) {
+     const supportedSocial = new Set(SOZIALE_DIENSTE.map(item => item[0]));
+     if (args.social?.some(item => !supportedSocial.has(item.service)))
