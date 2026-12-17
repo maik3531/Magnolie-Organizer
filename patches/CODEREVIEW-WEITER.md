@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 Medikamentenindex: kumulative Kontext-/Web-Funktionsprüfung
+
+- Main `1f51630414c1890f9579e19ae63c1dbb0233319b` unverändert, GitHub-Release-Liste frisch gelesen: v2.0.34 (05.12.2026) @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Notes 1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`, Mac/Tablet bisher Beta. Älteste 25 offene Suchresultate nach Erstellungsdatum, #113/#194 und #128/#691 frisch gelesen; keine vollständige neue Inventarbewertung.
+- [Kombinationsnachweis](open-issue-review-2026-12-05/194-medication-combined-20261217.md): unveränderten Kandidaten 14.12. und Dispatcher-Zusatz 17.12. nacheinander anwenden; 17/17 vollständige Kontexthunks eindeutig und reversibel, 6/6 bestehende Dateien exakt textgleich nach Rücknahme, zwei neue Testdateien kollisionsfrei und rückstandsfrei entfernt. Keine inhaltliche Rebase-Änderung nötig. 2/2 vollständige Webroot-V8-Syntaxprüfungen und 44/44 neue isolierte JS-Funktionsfälle (22 je Root) am tatsächlich rekonstruierten Kandidaten mit nativen Stubs. Kein echter RPC-/DOM-/IPC-/Browser-/Provider-/C#-/Paket-/CI-Lauf; keine erneute Python-Ausführung. Eigene Teilreservierung 7800597458 mit Übergabe beenden.
+- Nächste älteste freie Aufgabe #194 tatsächliche Windows-CoreTests der Wetterkandidaten und integrierter Medikamenten-Dispatcher-/MCP-UI-Lauf bei verfügbarer Laufzeit (dotnet/csc/mono fehlen, Git-DNS blockiert); andernfalls unabhängige freie #194-Restwerkzeuge, #258/#272 und PR-Neuzugänge nach ursprünglicher Erstellung/Reservierung. Keine neuen Issues/PRs, unabhängige Befunde intern vormerken, keine konkurrierende Arbeit, kein Produkt-main-Merge oder Release. Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 Linux-Medikamentenindex: Dispatcher-Fehlerrückmeldung
 
 - Main `1f51630414c1890f9579e19ae63c1dbb0233319b` unverändert; GitHub-Release-Liste frisch gelesen: v2.0.34 (05.12.2026) @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`; Notes-Tag 1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`, Mac/Tablet bisher Beta. Älteste Einträge und #113/#194 gelesen; vollständige Inventarbewertung nicht wiederholt. Abschluss nicht erreicht.

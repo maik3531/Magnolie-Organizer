@@ -1,0 +1,21 @@
+# #194 – Medikamentenindex: kumulative Anwendbarkeit und isolierte Web-Funktionstests (17.12.2026)
+
+Basis main 1f51630414c1890f9579e19ae63c1dbb0233319b. Release-Liste über GitHub REST frisch gelesen: 17 Releases; jüngstes stabiles Projekt-Release v2.0.34 (05.12.2026 10:18 UTC), Tagcommit a70e3f2ee2cdaf3480757d9c871b3ac7f060820b. Notes 1.0.22 im v2.0.31-Release, notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c. Mac/Tablet bisher Beta; keine neue Store-/Gerätefreigabe nachgewiesen. Öffentliche Websuche ohne projektspezifische Treffer und öffentliche Release-Webseite nicht abrufbar, REST-Liste dagegen erfolgreich. Älteste 25 offene Suchresultate nach Erstellungsdatum gelesen, #128/#691 offen; vollständige Inventarbewertung nicht wiederholt.
+
+Vorhandene Lieferungen bleiben unverändert und in dieser Reihenfolge anwendbar:
+1. [Medikamentenkandidat vom 14.12.](194-medication-index-launch-20261214.patch) Blob b908e6cc7b19de5dd75d5a1e4c7bc030a5ecfd92.
+2. [Linux-Dispatcher-Zusatz vom 17.12.](194-medication-linux-dispatch-20261217.patch) Blob 7a73d1abaa172207b60158b70eb6aa4fd8d57b47.
+
+Vollständige Originalquellen über den gepinnten GitHub-Ref gelesen. In einer V8-Ausführungsumgebung wurden sämtliche Unified-Diff-Hunks in Lieferreihenfolge anhand sämtlicher alter Kontext- und Löschzeilen exakt gesucht, nur bei genau einem Treffer eingesetzt, Hunklängen gegen Header geprüft und anschließend in umgekehrter Reihenfolge rückgenommen. 17/17 Hunks (15 ursprüngliche, zwei Zusatz), darunter zwei neue Testdateien (jeweils 404 am gepinnten Basisref, keine vorhandenen Dateien). Alle sechs bestehenden Dateien exakt textgleich rekonstruiert, beide neuen Dateien rückstandsfrei entfernt. Alte Zeilenpositionen haben sich bei beiden Webroots und dem Linux-Dispatcher verschoben; keine inhaltliche Kontextanpassung erforderlich, daher kein redundanter Ersatzpatch. Das ist eine vollständige textuelle Kontextprüfung, kein Git-CLI-Merge.
+
+Basisblobs:
+- magnolie-organizer/web/anwendung.js f0199573223d34a7c877dddac44a899d6d7004f1
+- magnolie-organizer-windows/app/web/anwendung.js 324c8b9b3b617d1e067b41da2573f78a02c97075
+- magnolie-organizer/bin/magnolie-organizer 1b4d0f4b55c3c5cb21db42c497041259439a107b
+- magnolie-organizer-windows/BridgeDispatcher.cs 45dac7dd8adce00a9a82edb8cbb2e8d532ec275e
+- magnolie-organizer-windows/tests/mcp-ui.js fd7f6199238e894a2f12dc4e64ef75504dfde3a2
+- contracts/mcp-coverage.md 336f03692bc556b4e688d2f78fc1a24a7e412ebf
+
+Tatsächlich neu ausgeführt: vollständige V8-Syntaxprüfung beider gepatchter anwendung.js (2/2); tatsächliche mcpMedikamentSucheWerkzeuge-Funktion aus jedem rekonstruierten Webroot extrahiert und in V8 mit synthetischem Buch, Editor-Guard, Abbruchsignal und nativem Aufrufstub ausgeführt. 22/22 pro Root, zusammen 44/44. Je Root: elf ungültige Eingaben (null, Zahl, leer, Leerzeichen, Punkt, Doppelpunktpfad '..', NUL, DEL, 121 ASCII-Zeichen, einzelnes Surrogat, 61 Supplementzeichen), drei gültige Eingaben (getrimmt, 120 ASCII-Zeichen, 60 Supplementzeichen), vier Vorabguards (gesperrt, abgebrochen, nicht initialisiert, fehlende Initialantwort), zwei negative/teilweise native Antworten, zwei Kontextwechsel nach Antwort (Buchwechsel und Sperre). Überprüft: Fehlercode oder exaktes positives Resultat, keine native Auslösung bei Ablehnung; bei Auslösung genau ein Aufruf medikament_suchen mit ausschließlich getrimmtem name und erwarteter Antwortart medikamentSuchErgebnis. Keine Browseröffnung, kein Netzwerk, keine echten Gesundheitsdaten. Kein Test des tatsächlichen MCP-RPC-/DOM-/IPC-Weges, keine erneute Python-Ausführung und kein C#-Compilerlauf. Frühere 5/5 Dispatcher-Hostfälle nicht als neuer Lauf gezählt. Vollständiger integrierter Produkt-/Paket-/CI-Lauf bleibt offen; öffentliche Toolregistrierung nicht auf main übernommen.
+
+Lokale Umgebungsprüfung: dotnet/csc/mono weiterhin nicht im PATH; git ls-remote endet mit 'Could not resolve host: github.com'. Keine fremden CI-Läufe gestartet. Nächster Schritt: tatsächliche CoreTests/Dispatcher- und MCP-UI-Integration bei verfügbarer Laufzeit; andernfalls nächste unabhängige freie #194-Restwerkzeuge, #258/#272 sowie PR-Neuzugänge nach Erstellungsalter/Reservierung. Eigene Teilreservierung 7800597458 mit Fachübergabe beenden. Keine neuen Issues oder PRs, keine Produkt-main-Übernahme, kein Release. Abschluss/Pause nicht erreicht.
