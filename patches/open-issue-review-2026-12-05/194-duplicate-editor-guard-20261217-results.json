@@ -1,0 +1,485 @@
+{
+  "counts": {
+    "old": 16,
+    "fixed": 40,
+    "total": 40
+  },
+  "matrix": [
+    {
+      "ref": "5c67577ebdf10fb07383c877ca5f7662693e5b42",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f0199573223d34a7c877dddac44a899d6d7004f1",
+      "results": [
+        {
+          "mode": "normal",
+          "old": true,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 1,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "hash-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 0,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "hash-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 0,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "snapshot-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "snapshot-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "hash-lock",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 0,
+          "fixedPreview": 0,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-book",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "snapshot-revision",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        }
+      ],
+      "reverse": true,
+      "syntax": true
+    },
+    {
+      "ref": "5c67577ebdf10fb07383c877ca5f7662693e5b42",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "324c8b9b3b617d1e067b41da2573f78a02c97075",
+      "results": [
+        {
+          "mode": "normal",
+          "old": true,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 1,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "hash-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 0,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "hash-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 0,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "snapshot-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "snapshot-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "hash-lock",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 0,
+          "fixedPreview": 0,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-book",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "snapshot-revision",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        }
+      ],
+      "reverse": true,
+      "syntax": true
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "results": [
+        {
+          "mode": "normal",
+          "old": true,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 1,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "hash-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 0,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "hash-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 0,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "snapshot-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "snapshot-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "hash-lock",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 0,
+          "fixedPreview": 0,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-book",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "snapshot-revision",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        }
+      ],
+      "reverse": true,
+      "syntax": true
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "results": [
+        {
+          "mode": "normal",
+          "old": true,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 1,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "hash-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 0,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "hash-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 0,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "snapshot-editor",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "snapshot-dialog",
+          "old": false,
+          "fixed": true,
+          "oldCount": 1,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        },
+        {
+          "mode": "hash-lock",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 0,
+          "fixedPreview": 0,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "preview-book",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 0,
+          "fixedSnapshot": 0
+        },
+        {
+          "mode": "snapshot-revision",
+          "old": true,
+          "fixed": true,
+          "oldCount": 2,
+          "fixedCount": 2,
+          "oldPreview": 1,
+          "fixedPreview": 1,
+          "oldSnapshot": 1,
+          "fixedSnapshot": 1
+        }
+      ],
+      "reverse": true,
+      "syntax": true
+    }
+  ]
+}

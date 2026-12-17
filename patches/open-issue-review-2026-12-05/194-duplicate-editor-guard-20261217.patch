@@ -1,0 +1,26 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -34090,7 +34090,8 @@
+       return;
+     }
+     const bestand = DATEN, revision = kanonischerEntwurf(DATEN);
+-    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft && kanonischerEntwurf(DATEN) === revision;
++    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft &&
++      !aktiverEditor && !kontaktDateiPruefungSchliessen && kanonischerEntwurf(DATEN) === revision;
+     const gewicht = k => Number(!!k.fotoManuell) * 1000 + Object.keys(k.syncQuellen || {}).length * 100 +
+       [k.vorname, k.nachname, k.firma, k.notiz, k.foto].filter(Boolean).length;
+     const gruppe = gruppen[0].slice().sort((a, b) => gewicht(b) - gewicht(a));
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -32764,7 +32764,8 @@
+       return;
+     }
+     const bestand = DATEN, revision = kanonischerEntwurf(DATEN);
+-    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft && kanonischerEntwurf(DATEN) === revision;
++    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft &&
++      !aktiverEditor && !kontaktDateiPruefungSchliessen && kanonischerEntwurf(DATEN) === revision;
+     const gewicht = k => Number(!!k.fotoManuell) * 1000 + Object.keys(k.syncQuellen || {}).length * 100 +
+       [k.vorname, k.nachname, k.firma, k.notiz, k.foto].filter(Boolean).length;
+     const gruppe = gruppen[0].slice().sort((a, b) => gewicht(b) - gewicht(a));
