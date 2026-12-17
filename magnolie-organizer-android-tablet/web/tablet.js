@@ -519,11 +519,17 @@
     const settings = data.einstellungen.erinnerung;
     if (!settings.an) return [];
     const schoolHolidaySource = T.schulferienQuellenPruefer(data);
-    const add = (item, time, section, custom, mode = '', title = item.titel) => {
+    const add = (item, time, section, custom, mode = '', title = item.titel, detachedRelative = false) => {
       if (!Number.isFinite(time) || time <= 0) return;
       const source = item.icsQuelleId || item.syncKalenderUid || item.kalenderQuelle?.id || '';
-      const originalDeliveryKey = JSON.stringify([section, source, item.id, time]);
-      const copy = section === 'kalender' && !custom ? T.kalenderKopieErinnerungsschluessel(item,time) : null;
+      const originalKey = [section, source, item.id, time];
+      if (detachedRelative) originalKey.push(mode);
+      const originalDeliveryKey = JSON.stringify(originalKey);
+      // The vault qualifies equality for stored exceptions. Don't apply the
+      // cross-source observance key first, which does not include their RID.
+      const detached = detachedRelative || (mode === 'absolute' && Array.isArray(item.icsRoundtrip) &&
+        item.icsRoundtrip.some(line => /^\s*RECURRENCE-ID[;:]/i.test(line)));
+      const copy = section === 'kalender' && !custom && !detached ? T.kalenderKopieErinnerungsschluessel(item,time) : null;
       const copyKey = copy === null ? null : JSON.stringify([section, '\u0000calendar-copy', copy, time]);
       const deliveryKey = copyKey !== null && copyKey.length <= 4096 ? copyKey : originalDeliveryKey;
       // Absolute alarms are added first, retaining their privacy-aware title.
@@ -563,7 +569,14 @@
       // The book's explicit source choice also covers imported absolute alarms.
       // Filter the projection only; retain every original calendar record.
       if (schoolHolidaySource(item)) continue;
-      for (const {at,titel} of absolute(item,false)) add(item,at,'kalender',item.id.startsWith('custom:'),'absolute',titel);
+      const custom = item.id.startsWith('custom:');
+      for (const {at,titel} of absolute(item,false)) add(item,at,'kalender',custom,'absolute',titel);
+      if (!custom && Array.isArray(item.icsRoundtrip) && item.icsRoundtrip.some(line => /^RECURRENCE-ID[;:]/i.test(line))) {
+        for (const {at,mode} of window.MagnolieTabletActions.detachedRelativeAlarms(item,Number(settings.vorlauf) || 0)) {
+          add(item,at,'kalender',false,mode,item.titel,true);
+        }
+        continue;
+      }
       if (recurring(item)) continue;
       const time = +T.terminZeitpunkt(item);
       const offsets = new Set();

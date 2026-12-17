@@ -21,6 +21,7 @@ SUITES = {
     'calendar-watermarks': ['calendar-watermarks'],
     'calendar-occurrence-reopen': ['calendar-occurrence-save', 'calendar-occurrence-reopen'],
     'calendar-pair-repair': ['calendar-pair-repair'],
+    'calendar-same-uid-repair': ['calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen'],
     'contact-merge': ['contact-merge-save', 'contact-merge-reopen'],
     'contact-photo': ['contact-photo-save', 'contact-photo-reopen'],
     'contact-photo-draft': ['contact-photo-draft-save', 'contact-photo-draft-reopen'],
@@ -183,7 +184,7 @@ def main(argv=None):
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
     private_receipts_only = opts.suite in ('contact-photo-choice', 'contact-merge', 'contact-photo',
-                                          'contact-photo-draft', 'print-late-finish', 'calendar-pair-repair',
+                                           'contact-photo-draft', 'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair',
                                           'print-saf-readback')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
     owner = session.Owner(runtime=600, progress=30)

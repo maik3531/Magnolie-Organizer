@@ -440,6 +440,10 @@ Suite `calendar-pair-repair`: decline and then approve the repair in the
 Android dialog, verify the encrypted checkpoint and reopen the saved book.
 The runner retains only the source- and run-bound result and the verified
 checkpoint hash, without raw screens, UI or device reports.
+Suite `calendar-same-uid-repair` checks that declining keeps both stored rows,
+then verifies confirmation, the exact encrypted checkpoint and the repaired
+task link and unknown metadata after opening in a new process. It uses the
+same restricted receipts and requires matching checkpoint hashes across both stages.
 Suite `contact-merge`: confirm a real duplicate in the review, verify the
 separate encrypted checkpoint, and reopen the saved result in a cold process.
 The runner keeps only source- and run-bound stage receipts, with the verified

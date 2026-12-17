@@ -373,6 +373,7 @@ runner.Add("Reminder / School holiday sources / native ICS / restart", SchoolHol
 runner.Add("Reminder / School holiday once / periods / durable receipts", SchoolHolidayOnceReminderTests.RunAsync);
 runner.Add("Reminder / same calendar occurrence across three sources", ReminderPersistenceTests.CalendarCopyRemindersAsync);
 runner.Add("Reminder / exact absolute calendar triggers", AbsoluteCalendarAlarmTests.RunAsync);
+runner.Add("Calendar / exact pair repair and interruption recovery", CalendarPairRepairTests.RunAsync);
 runner.Add("Anniversary reminder / text / independent dismissal", AnniversaryReminderTests.RunAsync);
 runner.Add("Tray-Persistenz / Autostart", ContractGroupTests.TrayAsync);
 runner.Add("Wetterstandort / LibreOffice / Datenschutz", WeatherLocationTests.RunAsync);

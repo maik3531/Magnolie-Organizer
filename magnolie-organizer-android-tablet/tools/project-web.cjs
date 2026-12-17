@@ -382,6 +382,7 @@ regionalSource = regionalSource.replace(startupBefore,startupAfter);
 const systemActions = `/*TABLET_SYSTEM_ACTIONS_BEGIN*/
   Object.assign(window.MagnolieTabletActions, {
     absoluteAlarms: festeKalenderAlarme,
+    detachedRelativeAlarms: icsAusnahmeErinnerungen,
     systemRange(from, to) {
       if (!gueltigesISO(from) || !gueltigesISO(to) || to < from) throw new Error("invalid_window");
       const next = new Date(to + "T00:00:00Z"); next.setUTCDate(next.getUTCDate() + 1);

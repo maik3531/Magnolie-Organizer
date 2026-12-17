@@ -8858,6 +8858,11 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     wurzel.append(gruppe);
   }
 
+  function hatIcsAusnahme(termin) {
+    return Array.isArray(termin.icsRoundtrip) &&
+      termin.icsRoundtrip.some(zeile => /^RECURRENCE-ID[;:]/i.test(zeile));
+  }
+
   function normalisiereTermine(liste, zusammenfassen = true) {
     const d = { termine: [] }, roh = { termine: liste };
     const Z = (x) => {
@@ -8958,7 +8963,11 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       if (!zusammenfassen) { d.termine.push(normalisierterTermin); continue; }
       const identitaet = terminIdentitaet(normalisierterTermin);
       const gruppe = termineNachIdentitaet.get(identitaet) || [];
-      const kanonisch = zusammenfassen && gruppe.find((vorhanden) =>
+      // Separate local rows of a detached occurrence can carry different task links
+      // and opaque metadata. Matching the external occurrence does not authorize removal.
+      const istIcsAusnahme = hatIcsAusnahme(normalisierterTermin);
+      const kanonisch = gruppe.find((vorhanden) =>
+        (!istIcsAusnahme || vorhanden.id === normalisierterTermin.id) &&
         termineStarkIdentisch(vorhanden, normalisierterTermin));
       if (kanonisch) vereinigeTerminMetadaten(kanonisch, normalisierterTermin);
       else {
@@ -11878,9 +11887,25 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       liste.sort(sortiereTermineNachZeit);
     }
     const ausgeschlossen = gruppenAusschlussPruefer(bereich, "appointment");
-    const gedenktage = new Set();
+    const gedenktage = new Set(), icsKopien = new Set();
     return liste.filter(t => !istSynchronisierterKalendereintrag(t) && !ausgeschlossen(t) &&
-      istErsteGedenktagAnzeige(t, gedenktage));
+      (hatIcsAusnahme(t) ? istErsteIdentischeIcsAusnahme(t, icsKopien) : istErsteGedenktagAnzeige(t, gedenktage)));
+  }
+
+  function istErsteIdentischeIcsAusnahme(termin, gesehen) {
+    const schluessel = icsAusnahmekopieInhalt(termin);
+    if (schluessel === null) return true;
+    if (gesehen.has(schluessel)) return false;
+    gesehen.add(schluessel);
+    return true;
+  }
+
+  function icsAusnahmekopieInhalt(termin) {
+    if (!alteAndroidTerminIdentitaet(termin)) return null;
+    // Omit only the local ID. Links, alarm settings, raw timestamps and unknown
+    // fields distinguish copies even when their external identity is the same.
+    const { id, ...inhalt } = termin;
+    return JSON.stringify(inhalt);
   }
 
   function istErsteGedenktagAnzeige(termin, gesehen) {
@@ -35031,6 +35056,54 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return organizerZeitpunkt(j, m, tg, Number(zeit.slice(0, 2)), Number(zeit.slice(3, 5)));
   }
 
+  function icsAusnahmeErinnerungen(termin, vorlauf) {
+    if (termin.folge || !alteAndroidTerminIdentitaet(termin)) return [];
+    const eigenschaften = kalenderKernEigenschaften(termin.icsRoundtrip);
+    if (eigenschaften.filter(p => p.name === "DTSTART").length !== 1 ||
+        eigenschaften.filter(p => p.name === "DTEND" || p.name === "DURATION").length > 1 ||
+        eigenschaften.some(p => ["RRULE", "RDATE", "EXRULE", "EXDATE"].includes(p.name) ||
+          p.name === "STATUS" && p.wert.trim().toUpperCase() === "CANCELLED") ||
+        (!DATEN.einstellungen.sicherheit.vertraulicheErinnerungen &&
+          (termin.vertraulich || eigenschaften.some(p => p.name === "CLASS" &&
+            ["PRIVATE", "CONFIDENTIAL"].includes(p.wert.trim().toUpperCase()))))) return [];
+    let vorkommen;
+    try {
+      const werte = icsExpansion({ ...termin, icsDisplayTarget: organizerZeitzone() }, -Infinity, Infinity);
+      if (!werte || werte.length !== 1) return [];
+      [vorkommen] = werte;
+    } catch (_) { return []; }
+    const ganztags = !vorkommen.zeit;
+    const beginn = ganztags ? +terminZeitpunkt(vorkommen) : vorkommen.icsStartUtc;
+    const endtag = new Date(vorkommen.icsEndUtc);
+    const ende = ganztags ? +organizerZeitpunkt(endtag.getUTCFullYear(), endtag.getUTCMonth() + 1, endtag.getUTCDate(), 0, 0)
+      : vorkommen.icsEndUtc;
+    const alarme = [], gesehen = new Set();
+    const aufnehmen = (mode, related, offset, at, until) => {
+      const key = related + ":" + offset;
+      if (gesehen.has(key)) return;
+      gesehen.add(key);
+      alarme.push({ mode, at, until });
+    };
+    if (!termin.individuelleErinnerungTage || termin.standardErinnerung !== false)
+      aufnehmen("standard", "START", vorlauf, beginn - vorlauf * 60000, beginn);
+    const tage = Number(termin.individuelleErinnerungTage);
+    if ([1, 2, 3, 4, 5, 6, 7].includes(tage)) {
+      const tag = new Date(vorkommen.datum + "T00:00:00Z");
+      tag.setUTCDate(tag.getUTCDate() - tage);
+      const zeitpunkt = terminZeitpunkt({ datum: tag.toISOString().slice(0, 10), zeit: vorkommen.zeit });
+      if (zeitpunkt) aufnehmen("individual", "START", tage * 1440,
+        +zeitpunkt + (Number(vorkommen.zeit.slice(6, 8)) || 0) * 1000, beginn);
+    }
+    for (const alarm of saubereAlarme(termin.alarme)) {
+      if (!alarm.bearbeitbar || !alarm.aktiviert || alarm.aktion !== "display") continue;
+      const { related, offsetMinuten } = alarm;
+      const basis = related === "END" ? ende : beginn;
+      aufnehmen("alarm-" + related.toLowerCase() + "-" + offsetMinuten, related, offsetMinuten,
+        basis - offsetMinuten * 60000, basis);
+    }
+    return alarme;
+  }
+
   /* Solange das Programm offen ist, sieht es selbst nach fälligen Terminen. */
   let gemeldeteTermine = new Set();
 
@@ -36479,16 +36552,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return JSON.stringify([quelle, quelle ? null : [kalenderQuellenKennung(eintrag.icsQuelleId),
         kalenderQuellenKennung(eintrag.syncKalenderUid), kalenderQuellenKennung(eintrag.kalenderQuelle?.id)], wert]);
     };
-    const uids = new Map(DATEN.termine.filter((t) => t.uid)
-      .map((t) => [importKennung(t, t.uid), t]));
+    const uids = new Map(), mehrdeutigeAusnahmen = new Set();
+    for (const vorhanden of DATEN.termine) {
+      if (!vorhanden.uid) continue;
+      const schluessel = importKennung(vorhanden, vorhanden.uid);
+      const bisher = uids.get(schluessel);
+      if (bisher && bisher.id !== vorhanden.id && (hatIcsAusnahme(bisher) || hatIcsAusnahme(vorhanden))) {
+        mehrdeutigeAusnahmen.add(schluessel);
+      }
+      uids.set(schluessel, vorhanden);
+    }
     for (const t of normalisiert ? liste : normalisiereTermine(liste, false)) {
       const endDatum = gueltigesISO(t.endDatum) && t.endDatum > t.datum
         ? t.endDatum : "";
       const identitaet = alteAndroidTerminIdentitaet(t);
       const alias = identitaet && aliasPlan?.aliase.get(JSON.stringify([identitaet.key, t.uid]));
-      const uidTreffer = alias ? uids.get(importKennung(t, alias.uid)) : t.uid ? uids.get(importKennung(t, t.uid)) : null;
+      const zielUid = alias?.uid ?? t.uid;
+      const schluessel = zielUid ? importKennung(t, zielUid) : null;
+      // A newer import must not choose one of several retained local rows.
+      if (mehrdeutigeAusnahmen.has(schluessel)) { z.doppelt++; continue; }
+      const uidTreffer = uids.get(schluessel);
       if (alias && (!uidTreffer || uidTreffer.id !== alias.id || alteAndroidTerminIdentitaet(uidTreffer)?.key !== identitaet.key)) throw alterAndroidTerminKonflikt();
       if (uidTreffer) {
+        const gleicheAusnahme = identitaet !== null && alteAndroidTerminIdentitaet(uidTreffer)?.key === identitaet.key;
+        if (!gleicheAusnahme && (hatIcsAusnahme(uidTreffer) || hatIcsAusnahme(t))) { z.doppelt++; continue; }
         if ((Number(t.geaendert) || 0) > (Number(uidTreffer.geaendert) || 0)) {
           const id = uidTreffer.id;
           if (alias) {
@@ -36503,7 +36590,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             if (!uidTreffer.icsReadOnlyGrund && t.icsReadOnlyGrund) uidTreffer.icsReadOnlyGrund = String(t.icsReadOnlyGrund);
             uidTreffer.sync = false; z.neu++; continue;
           }
-          Object.assign(uidTreffer, t, { id: id, uid: t.uid,
+          // A calendar reimport does not own links created in the local book.
+          const lokaleVerweise = gleicheAusnahme ? { aufgaben: uidTreffer.aufgaben, kontaktId: uidTreffer.kontaktId } : {};
+          Object.assign(uidTreffer, t, lokaleVerweise, { id: id, uid: t.uid,
             endDatum: endDatum, wiederholung: leseWiederholung(t.wiederholung),
             icsKomplex: !!t.icsKomplex, icsSerienUid: String(t.icsSerienUid || ""),
             icsAusnahmen: Array.isArray(t.icsAusnahmen) ? kopie(t.icsAusnahmen) : [],

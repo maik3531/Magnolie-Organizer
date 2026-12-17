@@ -422,6 +422,7 @@ class BuildWiringTests(unittest.TestCase):
             "calendar-watermarks": ["calendar-watermarks"],
             "calendar-occurrence-reopen": ["calendar-occurrence-save", "calendar-occurrence-reopen"],
             "calendar-pair-repair": ["calendar-pair-repair"],
+            "calendar-same-uid-repair": ["calendar-same-uid-repair-save", "calendar-same-uid-repair-reopen"],
             "contact-merge": ["contact-merge-save", "contact-merge-reopen"],
             "contact-photo": ["contact-photo-save", "contact-photo-reopen"],
             "contact-photo-draft": ["contact-photo-draft-save", "contact-photo-draft-reopen"],

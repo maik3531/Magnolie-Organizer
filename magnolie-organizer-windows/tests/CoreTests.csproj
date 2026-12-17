@@ -42,6 +42,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\AtomicStore.cs" Link="AtomicStore.cs" />
+    <Compile Include="..\CalendarPairRepair.cs" Link="CalendarPairRepair.cs" />
+    <Compile Include="..\CalendarRepairReceiptTransition.cs" Link="CalendarRepairReceiptTransition.cs" />
     <Compile Include="..\DesktopPhoneBuild.cs" Link="DesktopPhoneBuild.cs" />
     <Compile Include="..\TrayAppearanceState.cs" Link="TrayAppearanceState.cs" />
     <Compile Include="..\PhoneCameraMediaChannel.cs" Link="PhoneCameraMediaChannel.cs" />

@@ -37,6 +37,7 @@ PROGRESS = 30
 GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
           'calendar-occurrence-save', 'calendar-occurrence-reopen', 'calendar-pair-repair',
+          'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
           'contact-merge-save', 'contact-merge-reopen',
           'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
           'contact-photo-choice-save', 'contact-photo-choice-reopen',
@@ -51,6 +52,7 @@ CHECKPOINT_RECEIPT_TOKENS = {
     **dict.fromkeys(('contact-photo-save', 'contact-photo-reopen'), 'contactPhotoRunToken'),
     **dict.fromkeys(('contact-photo-draft-save', 'contact-photo-draft-reopen'), 'contactPhotoDraftRunToken'),
     'calendar-pair-repair': 'calendarRepairRunToken',
+    **dict.fromkeys(('calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen'), 'calendarRepairRunToken'),
     'print-saf-readback': 'printSafRunToken',
 }
 
@@ -694,6 +696,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
 BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
 COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains',
                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
+                              'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
                               'contact-merge-save', 'contact-merge-reopen',
                               'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
                               'contact-photo-choice-save', 'contact-photo-choice-reopen',
@@ -781,6 +784,16 @@ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
             raise RuntimeError(f'Native success lacks its {digest_name}')
         receipt[digest_name] = digest
     suite = selector.removesuffix('-save').removesuffix('-reopen')
+    if selector == 'calendar-same-uid-repair-reopen' and receipt['passed']:
+        previous = Path(state['run']) / 'evidence' / suite / (suite + '-save.json')
+        try:
+            saved = json.loads(previous.read_text())
+        except (OSError, ValueError):
+            raise RuntimeError('No verified same-UID repair checkpoint before reopening') from None
+        if (saved.get('passed') is not True or saved.get('sourceHash') != receipt['sourceHash']
+                or saved.get(token_name) != token or saved.get('checkpointSHA256') != receipt['checkpointSHA256']
+                or saved.get('process') == receipt['process']):
+            raise RuntimeError('Same-UID repair reopen does not match the saved encrypted checkpoint')
     save_restricted_receipt(state, suite, receipt)
 
 

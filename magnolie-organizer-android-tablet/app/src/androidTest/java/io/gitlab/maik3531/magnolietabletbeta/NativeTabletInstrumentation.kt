@@ -65,7 +65,8 @@ class NativeTabletInstrumentation : Instrumentation() {
         listOf("contact-photo-choice-save", "contact-photo-choice-reopen")
     private val latePrintReceiptOnly get() = options.getString("stage") == "print-late-finish"
     private val printSafReceiptOnly get() = options.getString("stage") == "print-saf-readback"
-    private val calendarRepairReceiptOnly get() = options.getString("stage") == "calendar-pair-repair"
+    private val calendarRepairReceiptOnly get() = options.getString("stage") in
+        listOf("calendar-pair-repair", "calendar-same-uid-repair-save", "calendar-same-uid-repair-reopen")
     private val contactMergeReceiptOnly get() = options.getString("stage") in
         listOf("contact-merge-save", "contact-merge-reopen")
     private val contactPhotoReceiptOnly get() = options.getString("stage") in
@@ -117,6 +118,8 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "calendar-occurrence-save" -> calendarOccurrence(reopen = false)
                 "calendar-occurrence-reopen" -> calendarOccurrence(reopen = true)
                 "calendar-pair-repair" -> calendarPairRepair()
+                "calendar-same-uid-repair-save" -> calendarPairRepair(sameUid = true)
+                "calendar-same-uid-repair-reopen" -> reopenSameUidCalendarRepair()
                 "contact-merge-save" -> contactMerge(reopen = false)
                 "contact-merge-reopen" -> contactMerge(reopen = true)
                 "contact-photo-save" -> contactPhoto(reopen = false)
@@ -773,10 +776,37 @@ class NativeTabletInstrumentation : Instrumentation() {
     private fun calendarOccurrenceRows(book: JSONObject) =
         JSONObject().put("termine", book.getJSONArray("termine")).put("aufgaben", book.getJSONArray("aufgaben"))
 
-    private fun calendarPairRepair() {
+    private fun calendarRepairBackup() = targetContext.noBackupFilesDir.listFiles()!!
+        .single { it.name.startsWith("before-calendar-pair-repair-") }
+
+    private fun calendarRepairReceipt() = File(targetContext.noBackupFilesDir, "calendar-same-uid-repair-receipt.json")
+
+    private fun calendarRepairSource() = targetContext.assets.open("projection.json").bufferedReader().use {
+        JSONObject(it.readText()).getString("sourceHash")
+    }
+
+    private fun reopenSameUidCalendarRepair() {
+        val proof = JSONObject(calendarRepairReceipt().readText())
+        val token = options.getString("calendarRepairRunToken")
+        check(token != null && token.matches(Regex("[0-9a-f]{32}")) && token == proof.getString("runToken"))
+        check(proof.getString("sourceHash") == calendarRepairSource() && proof.getInt("pid") != android.os.Process.myPid())
+        val state = requireNotNull(vault().read())
+        val digest = proof.getString("recordsHash")
+        check(state.getString("revision") == proof.getString("revision") &&
+            NativeDomainAcceptance.hash(calendarOccurrenceRows(state.getJSONObject("data"))) == digest)
+        val backupSha256 = contactBackupHash(calendarRepairBackup())
+        check(backupSha256 == proof.getString("backupSHA256"))
+        launch()
+        check(NativeDomainAcceptance.hash(calendarOccurrenceRows(data())) == digest)
+        calendarRepairCheckpointSha256 = backupSha256
+        pass("new process and normal WebView show the repaired same-UID row and relinked task")
+    }
+
+    private fun calendarPairRepair(sameUid: Boolean = false) {
         val runToken = options.getString("calendarRepairRunToken") ?: error("Missing calendar repair run token")
         check(runToken.matches(Regex("[0-9a-f]{32}")))
         check(vault().read() == null) { "A fresh disposable test book is required" }
+        if (sameUid) check(!calendarRepairReceipt().exists())
         val ics = """
             BEGIN:VCALENDAR
             VERSION:2.0
@@ -795,7 +825,9 @@ class NativeTabletInstrumentation : Instrumentation() {
         val duplicateId = "repair-redundant-appointment"
         val taskId = "repair-confirmed-task"
         check(imported.getString("uid") == canonicalUid)
+        val retainedUid = if (sameUid) canonicalUid else legacyUid
         imported.put("id", duplicateId).put("aufgaben", JSONArray(listOf(taskId)))
+        if (sameUid) imported.put("futureCalendarRepair", JSONObject().put("keep", "synthetic opaque field"))
         launch()
         val prepared = JSONObject(value("""
             (() => {
@@ -806,9 +838,10 @@ class NativeTabletInstrumentation : Instrumentation() {
                 Tablet.validateImport(JSON.stringify(book));
                 const retained = JSON.parse(JSON.stringify(book.termine[0]));
                 retained.id = '$originalId';
-                retained.uid = '$legacyUid';
+                retained.uid = '$retainedUid';
                 retained.aufgaben = [];
-                book.termine.push(retained);
+                if ($sameUid) book.termine.unshift(retained);
+                else book.termine.push(retained);
                 return book;
             })()
         """.trimIndent()))
@@ -832,23 +865,35 @@ class NativeTabletInstrumentation : Instrumentation() {
         }
 
         launch(expectReady = false) { awaitDialog(); clickNode("android:id/button2") }
-        waitFor("declined original remains blocked by load validation") {
-            value("document.querySelector('#tablet-status')?.textContent.includes('[load-validation]')") == "true"
+        if (sameUid) {
+            observeNativeReadiness(0L)
+            check(data().getJSONArray("termine").length() == 2 &&
+                data().getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin") == duplicateId)
+        } else {
+            waitFor("declined original remains blocked by load validation") {
+                value("document.querySelector('#tablet-status')?.textContent.includes('[load-validation]')") == "true"
+            }
         }
         check(originalBytes.contentEquals(live.readBytes()))
         check(directory.listFiles()!!.none { it.name.startsWith("before-calendar-pair-repair-") })
         pass("native decline keeps the original ciphertext and creates no backup")
         close()
 
+        // Normal Back may save the still-unchanged book after a successful
+        // initialization. Bind the approved backup to the exact current bytes.
+        val approvedOriginal = live.readBytes()
+        val approvedRevision = vault().read()!!.getString("revision")
         launch { awaitDialog(); clickNode("android:id/button1") }
-        val backup = directory.listFiles()!!.single { it.name.startsWith("before-calendar-pair-repair-") }
-        check(originalBytes.contentEquals(backup.readBytes()))
-        check(vault().read()!!.getString("revision") != originalRevision)
+        val backup = calendarRepairBackup()
+        check(approvedOriginal.contentEquals(backup.readBytes()))
+        check(vault().read()!!.getString("revision") != approvedRevision)
+        if (!sameUid) check(originalBytes.contentEquals(approvedOriginal) && originalRevision == approvedRevision)
         fun assertRepaired(book: JSONObject) {
             val row = book.getJSONArray("termine").getJSONObject(0)
-            check(book.getJSONArray("termine").length() == 1 && row.getString("id") == originalId && row.getString("uid") == legacyUid)
+            check(book.getJSONArray("termine").length() == 1 && row.getString("id") == originalId && row.getString("uid") == retainedUid)
             check(row.getJSONArray("aufgaben").getString(0) == taskId)
             check(book.getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin") == originalId)
+            if (sameUid) check(row.getJSONObject("futureCalendarRepair").getString("keep") == "synthetic opaque field")
         }
         assertRepaired(data())
         pass("native approval loads the exact repaired occurrence and leaves a byte-identical backup")
@@ -858,6 +903,17 @@ class NativeTabletInstrumentation : Instrumentation() {
         val afterSave = vault().read()!!
         check(afterSave.getString("revision") != beforeSave)
         assertRepaired(afterSave.getJSONObject("data"))
+        if (sameUid) {
+            check(approvedOriginal.contentEquals(backup.readBytes()))
+            val backupSha256 = contactBackupHash(backup)
+            calendarRepairReceipt().writeText(JSONObject().put("sourceHash", calendarRepairSource())
+                .put("runToken", runToken).put("pid", android.os.Process.myPid())
+                .put("revision", afterSave.getString("revision")).put("backupSHA256", backupSha256)
+                .put("recordsHash", NativeDomainAcceptance.hash(calendarOccurrenceRows(afterSave.getJSONObject("data")))).toString())
+            calendarRepairCheckpointSha256 = backupSha256
+            pass("same-UID repair and SaveACK retain the known link, unknown field and exact encrypted original")
+            return
+        }
         close()
         launch()
         assertRepaired(data())
@@ -3123,8 +3179,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             .withZone(org.threeten.bp.ZoneOffset.UTC)
         val event = "Synthetic absolute event"
         val task = "Synthetic absolute task"
+        val detached = "Synthetic stored exception"
         val confidential = "Synthetic confidential task"
-        val titles = setOf(event, task)
+        val titles = setOf(event, task, detached)
         val alarm = listOf("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Reminder",
             "TRIGGER;VALUE=DATE-TIME:${utc.format(instant)}", "END:VALARM")
         val start = utc.format(instant.plusSeconds(86400L * 14))
@@ -3132,6 +3189,9 @@ class NativeTabletInstrumentation : Instrumentation() {
         val lines = listOf("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magnolie//Native test//EN",
             "BEGIN:VEVENT", "UID:absolute-event@example.test", "DTSTART:$start", "RRULE:FREQ=DAILY;COUNT=2",
             "SUMMARY:$event") + alarm + listOf("END:VEVENT",
+            "BEGIN:VEVENT", "UID:absolute-exception@example.test",
+            "RECURRENCE-ID:${utc.format(instant.plusSeconds(86400L * 13))}", "DTSTART:$start",
+            "SUMMARY:$detached") + alarm + listOf("END:VEVENT",
             "BEGIN:VTODO", "UID:absolute-task@example.test", "SUMMARY:$task", "CLASS:PUBLIC",
             "DUE:${utc.format(instant)}", "X-MAGNOLIE-ERINNERUNG-AM-TAG:1") +
             alarm + listOf("END:VTODO",
@@ -3139,8 +3199,8 @@ class NativeTabletInstrumentation : Instrumentation() {
             alarm + listOf("END:VTODO", "END:VCALENDAR")
         seedDocument(file, lines.joinToString("\r\n", postfix = "\r\n"))
         openCalendarPicker(); selectProvider(); clickNode(file)
-        waitFor("imported absolute event, public task and confidential control") {
-            value("OrganizerTest.daten().termine.some(x=>x.titel==='$event')&&['$task','$confidential'].every(n=>OrganizerTest.daten().aufgaben.some(x=>x.titel===n))") == "true"
+        waitFor("imported absolute event, detached exception, public task and confidential control") {
+            value("['$event','$detached'].every(n=>OrganizerTest.daten().termine.some(x=>x.titel===n))&&['$task','$confidential'].every(n=>OrganizerTest.daten().aufgaben.some(x=>x.titel===n))") == "true"
         }
         check(js("""
             const task = OrganizerTest.daten().aufgaben.find(item => item.titel === '$task');
@@ -3151,18 +3211,34 @@ class NativeTabletInstrumentation : Instrumentation() {
             } finally { task.icsRoundtrip = original; }
         """.trimIndent()) == "true") { "The imported task must also have an ordinary alarm at the same instant" }
         saved()
+        val beforeDuplicate = vault().read()!!.getString("revision")
+        js("""
+            const T = OrganizerTest, rows = T.daten().termine;
+            const copy = JSON.parse(JSON.stringify(rows.find(row => row.titel === '$detached')));
+            copy.id = 'synthetic-exception-second-local-id';
+            rows.push(copy);
+            T.speichereJetzt();
+            return true;
+        """.trimIndent())
+        saved()
         val state = vault().read()!!
+        check(state.getString("revision") != beforeDuplicate)
+        val events = state.getJSONObject("data").getJSONArray("termine")
+        val copies = (0 until events.length()).map(events::getJSONObject).filter { it.getString("titel") == detached }
+        check(copies.size == 2 && copies.map { it.getString("id") }.distinct().size == 2)
         val tasks = state.getJSONObject("data").getJSONArray("aufgaben")
         check((0 until tasks.length()).map(tasks::getJSONObject).single { it.getString("titel") == confidential }
             .getJSONArray("icsRoundtrip").toString().contains("CLASS:CONFIDENTIAL"))
         val alarms = state.getJSONArray("alarms")
         val selected = (0 until alarms.length()).map(alarms::getJSONObject)
             .filter { it.getString("id").contains(":absolute:") }
-        check(state.getBoolean("enabled") && alarms.length() == 2 && selected.size == 2 &&
+        check(state.getBoolean("enabled") && selected.size == 3 &&
             selected.map { it.getString("title") }.toSet() == titles &&
             selected.all { it.getLong("at") == at })
+        val exactCopy = selected.single { it.getString("title") == detached }
+        check(isDetachedCopyAlarm(exactCopy) && exactCopy.getJSONArray("deliveryAliases").length() == 2)
         check(System.currentTimeMillis() < at)
-        pass("ICS picker and durable save retained two second-precise groups, including the coincident task",
+        pass("ICS picker and durable save retained three second-precise alarms, including one for the stored pair",
             JSONObject().put("at", at))
         sendKeyDownUpSync(KeyEvent.KEYCODE_HOME)
         val manager = targetContext.getSystemService(NotificationManager::class.java)
@@ -3171,11 +3247,11 @@ class NativeTabletInstrumentation : Instrumentation() {
                 it.notification.extras.getCharSequence("android.text")?.toString() in titles
             }
             val receipts = vault().read()!!.getJSONObject("delivered")
-            delivered.size == 2 && delivered.all { it.postTime >= at } &&
+            delivered.size == 3 && delivered.all { it.postTime >= at } &&
                  selected.all { receipts.has(alarmDeliveryKey(it)) }
         }
         check(manager.activeNotifications.none { it.notification.extras.getCharSequence("android.text")?.toString() == confidential })
-        pass("native receiver posted both public reminders and stored both delivery receipts; confidential task stayed silent")
+        pass("native receiver posted once for the stored pair, preserved separate event and task notices, and left the confidential task silent")
     }
     private fun lockscreenNotifications() {
         var original:JSONObject?=null

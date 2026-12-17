@@ -107,7 +107,8 @@ public struct Request {
         case .erinnerung_zeigen:
             for key in ["kopf", "rumpf", "art", "stil"] { schema[key] = "string" }
             schema["einmalSchluessel"] = "string"; schema["einmalBuch"] = "string"
-            optional = ["einmalSchluessel", "einmalBuch"]
+            schema["calendarReceipt"] = "object"
+            optional = ["einmalSchluessel", "einmalBuch", "calendarReceipt"]
         case .erinnerung_einrichten:
             schema.merge(["an": "bool", "wecken": "bool", "vorlauf": "minutes", "termine": "array"]) { _, b in b }
             optional = ["vorlauf", "termine"]
@@ -145,10 +146,14 @@ public struct Request {
             guard valid else { throw BetaError("Invalid bridge field type.") }
         }
         if command == .erinnerung_zeigen, fields["einmalSchluessel"] != nil || fields["einmalBuch"] != nil {
-            guard let key = fields["einmalSchluessel"] as? String, SchoolHolidayReceiptStore.validKey(key),
+            guard fields["calendarReceipt"] == nil,
+                  let key = fields["einmalSchluessel"] as? String, SchoolHolidayReceiptStore.validKey(key),
                   let book = fields["einmalBuch"] as? String, book.utf8.count <= 2048 else {
                 throw BetaError("Invalid school holiday reminder identity.")
             }
+        }
+        if command == .erinnerung_zeigen, let receipt = fields["calendarReceipt"] as? [String: Any] {
+            _ = try CalendarReminderReceiptRequest(receipt)
         }
         if let id = fields["requestId"] as? String {
             guard !id.isEmpty, id.utf8.count <= 1024 else { throw BetaError("Invalid request identifier.") }

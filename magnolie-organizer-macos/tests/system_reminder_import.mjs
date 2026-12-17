@@ -93,6 +93,101 @@ async function saveTask(b, form) {
 
 let reopened;
 {
+  const b = await context(), { t, messages } = b;
+  try {
+    const appointment = {
+      id: "first-local", uid: "stored-detached", icsQuelleId: "fixture-source",
+      icsSerienUid: "wire-series", titel: "Detached appointment",
+      datum: "2030-05-10", zeit: "12:00", standardErinnerung: true,
+      icsRoundtrip: ["RECURRENCE-ID:20300507T100000Z", "DTSTART:20300510T120000Z", "DURATION:PT1H",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER;VALUE=DATE-TIME:20300510T103017Z", "END:VALARM"],
+      alarme: [
+        { id: "absolute", bearbeitbar: false, aktiviert: true, aktion: "display",
+          triggerValue: "DATE-TIME", triggerRaw: "20300510T103017Z" },
+         { id: "earlier", bearbeitbar: true, aktiviert: true, aktion: "display",
+           related: "START", offsetMinuten: 15 },
+        { id: "end", bearbeitbar: true, aktiviert: true, aktion: "display",
+          related: "END", offsetMinuten: 60 },
+      ],
+    };
+    const book = t.daten();
+    book.aufgaben = [];
+    Object.assign(book.einstellungen.regional, { timeZone: "UTC" });
+    Object.assign(book.einstellungen.erinnerung, { an: true, vorlauf: 0 });
+    const rows = t.normalisiere({ termine: [appointment, { ...clone(appointment), id: "second-local" }] }).termine;
+    const count = () => messages.filter(message => message.cmd === "erinnerung_zeigen").length;
+    book.termine = rows.slice(1);
+    b.at("2030-05-10T10:30:16Z"); t.pruefeErinnerungen();
+    equal(count(), 0, "Detached copy does not notify before the absolute timestamp");
+    b.at("2030-05-10T10:30:17Z"); t.pruefeErinnerungen();
+    equal(count(), 1, "The existing local row notifies");
+    book.termine = rows;
+    t.pruefeErinnerungen();
+    equal(count(), 1, "An already notified peer prevents a duplicate at the same instant");
+    book.termine = rows.slice(0, 1);
+    t.pruefeErinnerungen();
+    equal(count(), 1, "The surviving peer keeps the session mark");
+    book.termine = rows;
+    b.at("2030-05-10T11:45:00Z"); t.pruefeErinnerungen();
+    equal(count(), 2, "Matching relative alarms notify once at their own instant");
+    b.at("2030-05-10T12:00:00Z"); t.pruefeErinnerungen();
+    equal(count(), 4, "Both the standard and deliberately coincident END reminder notify at the start");
+    t.pruefeErinnerungen();
+    equal(count(), 4, "Neither of the deliberate modes repeats while open");
+    equal(Array.from(book.termine, row => row.id), ["first-local", "second-local"], "No local row was removed");
+  } finally { b.close(); }
+}
+
+{
+  const b = await context(), { t, messages } = b;
+  try {
+    const first = { id: "first-fold", uid: "stored-fold", icsQuelleId: "fixture-source",
+      icsSerienUid: "wire-series", titel: "Autumn fold", datum: "2026-10-25", zeit: "02:30",
+      icsRoundtrip: ["RECURRENCE-ID:20261024T003000Z", "DTSTART:20261025T003007Z"] };
+    const second = { ...clone(first), id: "second-fold",
+      icsRoundtrip: [first.icsRoundtrip[0], "DTSTART:20261025T013007Z"] };
+    const book = t.daten(), count = () => messages.filter(message => message.cmd === "erinnerung_zeigen").length;
+    book.aufgaben = [];
+    Object.assign(book.einstellungen.regional, { timeZone: "Europe/Berlin" });
+    Object.assign(book.einstellungen.erinnerung, { an: true, vorlauf: 0 });
+    book.termine = t.normalisiere({ termine: [first, second,
+      { ...clone(first), id: "private-fold", vertraulich: true },
+      { ...clone(first), id: "cancelled-fold", icsRoundtrip: [...first.icsRoundtrip, "STATUS:CANCELLED"] },
+    ] }).termine;
+    b.at("2026-10-25T00:30:06Z"); t.pruefeErinnerungen();
+    equal(count(), 0, "No UTC occurrence is rounded down to its displayed minute");
+    b.at("2026-10-25T00:30:07Z"); t.pruefeErinnerungen();
+    equal(count(), 1, "The first actual occurrence notifies; cancelled and private copies stay silent");
+    b.at("2026-10-25T01:30:07Z"); t.pruefeErinnerungen();
+    equal(count(), 2, "The second actual occurrence notifies at the same local wall time");
+  } finally { b.close(); }
+}
+
+for (const difference of ["same", "source", "rid", "alarm"]) {
+  const b = await context(), { t, messages } = b;
+  try {
+    const reminder = now => ["RECURRENCE-ID:20300507T100000Z", "DTSTART:20300510T120000Z",
+      "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER;VALUE=DATE-TIME:" + now, "END:VALARM"];
+    const first = { id: "first-local", uid: "stored-detached", icsQuelleId: "fixture-source",
+      icsSerienUid: "wire-series", titel: "Detached appointment", datum: "2030-05-10", zeit: "12:00",
+      icsRoundtrip: reminder("20300510T103017Z") };
+    const second = { ...clone(first), id: "second-local" };
+    if (difference === "source") second.icsQuelleId = "other-source";
+    if (difference === "rid") second.icsRoundtrip[0] = "RECURRENCE-ID:20300508T100000Z";
+    if (difference === "alarm") second.icsRoundtrip = reminder("20300510T103042Z");
+    const book = t.daten(), count = () => messages.filter(message => message.cmd === "erinnerung_zeigen").length;
+    book.aufgaben = [];
+    Object.assign(book.einstellungen.regional, { timeZone: "UTC" });
+    Object.assign(book.einstellungen.erinnerung, { an: true, vorlauf: 0 });
+    book.termine = t.normalisiere({ termine: [first, second] }).termine;
+    b.at("2030-05-10T10:30:17Z"); t.pruefeErinnerungen();
+    equal(count(), difference === "same" || difference === "alarm" ? 1 : 2, "Absolute candidates at the first instant: " + difference);
+    b.at("2030-05-10T10:30:42Z"); t.pruefeErinnerungen();
+    equal(count(), difference === "same" ? 1 : 2, "Absolute candidates across both instants: " + difference);
+  } finally { b.close(); }
+}
+
+{
   const b = await context(), { w, t, messages } = b;
   try {
     checks += verifySchoolHolidaySources(t, 'macos');

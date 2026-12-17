@@ -58,9 +58,9 @@ class ReminderReceiver : BroadcastReceiver() {
                                 .setSmallIcon(R.drawable.beta_icon)
                                 .setContentTitle(context.applicationInfo.loadLabel(context.packageManager)).build())
                             .build()
-                        // Refs #161: reserve a one-time period durably before any OS
-                        // delivery. An uncertain write must not send/replay the notice.
-                        if (isSchoolHolidayAlarmKey(key)) {
+                        // For #161 periods and #1333 exact copies, persist the
+                        // attempted delivery before the OS call, which has no durable ACK.
+                        if (isSchoolHolidayAlarmKey(key) || isDetachedCopyAlarm(alarm)) {
                             delivered.put(key, now)
                             value.put("delivered", delivered)
                             vault.write(value)

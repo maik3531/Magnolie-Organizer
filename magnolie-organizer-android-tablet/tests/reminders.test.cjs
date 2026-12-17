@@ -167,8 +167,52 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
      await new Promise((resolve,reject)=>w.MagnolieTabletActions.persist(resolve,reject));
      assert.deepEqual(savedAlarms.map(a=>a.deliveryKey).sort(),firstOrder.map(a=>a.deliveryKey).sort(),
        'changing the representative source does not change delivery identity');
-     cases.push({name:'shared calendar alarm and independent early delivery',alarms:savedAlarms});
-     // Refs #161: only the explicitly selected source is quiet. Imported
+      cases.push({name:'shared calendar alarm and independent early delivery',alarms:savedAlarms});
+      const exception = {
+        id:'detached-one', uid:'stored-instance', icsSerienUid:'series', icsQuelleId:'calendar-file',
+        datum:'2030-05-10', titel:'Gedenktag', notiz:'Gedenktag', sync:true,
+        icsRoundtrip:['RECURRENCE-ID;VALUE=DATE:20300507','DTSTART;VALUE=DATE:20300510',
+          ...block(trigger),...block('TRIGGER:-PT15M'),...block('TRIGGER;RELATED=END:-PT16H')],
+      };
+      data.termine=T.normalisiere({termine:[
+        exception,
+        {...exception,id:'detached-two'},
+        {...exception,id:'detached-distinct',
+          icsRoundtrip:['RECURRENCE-ID;VALUE=DATE:20300506',...exception.icsRoundtrip.slice(1)]},
+      ]}).termine;
+      savedAlarms=null;
+      await new Promise((resolve,reject)=>w.MagnolieTabletActions.persist(resolve,reject));
+      const expectedDates = [
+        ['alarm-start-15',Date.parse('2030-05-10T07:45:00Z')],
+        ['standard',Date.parse('2030-05-10T08:00:00Z')],
+        ['alarm-end-960',Date.parse('2030-05-10T08:00:00Z')],
+        [null,exact],
+      ];
+      for (const id of ['detached-distinct','detached-one','detached-two']) {
+        const forRow = savedAlarms.map(a=>JSON.parse(a.deliveryKey)).filter(parts=>parts[2]===id);
+        assert.deepEqual(forRow.map(parts=>[parts[4] ?? null,parts[3]]).sort(),expectedDates.slice().sort(),
+          'DATE start/end and separate coincident modes reach the native vault');
+      }
+      assert.equal(savedAlarms.length,12,'no observance key conceals an ICS exception');
+      cases.push({name:'stored detached copy and distinct RID through document save',
+        book:JSON.parse(JSON.stringify(data)),alarms:savedAlarms,expectedNativeCount:8});
+      const fold = {
+        ...exception, datum:'2026-10-25', zeit:'02:30',
+        icsRoundtrip:['RECURRENCE-ID:20261024T003000Z','DTSTART:20261025T003007Z'],
+      };
+      data.einstellungen.regional.timeZone='Europe/Berlin';
+      data.termine=T.normalisiere({termine:[
+        fold,
+        {...fold,id:'fold-other',icsRoundtrip:[fold.icsRoundtrip[0],'DTSTART:20261025T013007Z']},
+        {...fold,id:'fold-private',vertraulich:true},
+        {...fold,id:'fold-cancelled',icsRoundtrip:[...fold.icsRoundtrip,'STATUS:CANCELLED']},
+      ]}).termine;
+      const foldAlarms = w.Tablet.alarms();
+      assert.deepEqual(Array.from(foldAlarms,a=>new Date(a.at).toISOString()),[
+        '2026-10-25T00:30:07.000Z','2026-10-25T01:30:07.000Z',
+      ],'same Berlin wall time preserves actual UTC seconds; cancelled and private are silent');
+      data.einstellungen.regional.timeZone='UTC';
+      // Refs #161: only the explicitly selected source is quiet. Imported
      // titles/categories and secondary aliases never confer that selection.
      const holidaySourceRules=[
        {feld:'icsQuelleId',id:'school-feed'},

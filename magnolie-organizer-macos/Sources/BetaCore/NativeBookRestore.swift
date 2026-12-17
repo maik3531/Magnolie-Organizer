@@ -48,6 +48,25 @@ public enum NativeBookRestore {
               OpaqueUTF8Identity(book.store.file.deletingLastPathComponent().path) == OpaqueUTF8Identity(directory.path),
               try book.store.restoreSnapshotBytes() == book.bytes else { throw DAVAccountLeaseError.bindingChanged }
     }
+
+    @MainActor public static func verifyCalendarReminderBook(store: AtomicStore, loadedPlain: String, encryption: Encryption?,
+                                                            authenticatedOrigin: AuthenticatedOrigin?) throws -> String {
+        let live = try liveBook(store: store, currentEncryption: encryption, authenticatedOrigin: authenticatedOrigin)
+        guard let original = live.original, Data(live.text.utf8) == Data(loadedPlain.utf8),
+              try store.restoreSnapshotBytes() == original else {
+            throw BetaError("The saved calendar reminder book changed.")
+        }
+        return live.text
+    }
+
+    internal static func verifyCalendarRepairSource(store: AtomicStore, original: Data, plain: String,
+                                                     encryption: Encryption?, authenticatedOrigin: AuthenticatedOrigin?) throws {
+        let live = try liveBook(store: store, currentEncryption: encryption, authenticatedOrigin: authenticatedOrigin)
+        guard live.original == original, Data(live.text.utf8) == Data(plain.utf8) else {
+            throw BetaError("The saved calendar repair book changed.")
+        }
+    }
+
     public final class Prepared {
         public let operationID: String, plain: String, epoch: UUID
         public let encryption: Encryption?
@@ -246,6 +265,12 @@ extension NativeBookRestore {
                 guard !finished else { return }; finished = true; timeout.cancel(); continuation.resume(with: result)
             }
         }
+    }
+
+    @MainActor public static func validateCalendarRepair(_ candidate: CalendarPairRepair, web: WKWebView) async throws -> Bool {
+        let result = try await evaluate("return window.App.macOSBetaValidateRestore(candidate)",
+                                        arguments: ["candidate": candidate.candidatePlain], web: web)
+        return result as? Bool == true
     }
     /// Executes real WebKit; no caller-provided dictionary/Boolean can issue Validation.
     @MainActor public static func validateUI(_ prepared: Prepared, in web: WKWebView) async throws -> Validation {

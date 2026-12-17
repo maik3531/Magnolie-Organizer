@@ -1,5 +1,80 @@
 # Aktueller Arbeitsstand
 
+## Gespeicherte ICS-Ausnahmen mit getrennten lokalen IDs (#1333/#465)
+
+Beim Laden bleiben getrennt gespeicherte ICS-Ausnahmen mit verschiedenen
+lokalen IDs erhalten, auch wenn sie dieselbe externe Ausnahme bezeichnen.
+Damit bleiben bis zu einer ausdrücklich bestätigten Reparatur beide
+Datensätze einschließlich Aufgabenverweisen und unbekannter Felder erhalten.
+Ein erneuter Import mit mehrdeutigem Ziel lässt das Paar unverändert.
+Beim erneuten Import eines eindeutig zugeordneten Vorkommens bleiben dessen
+lokale Aufgaben- und Kontaktverweise erhalten. Eine abweichende Wiederholungs-ID
+unter derselben gespeicherten UID überschreibt das Vorkommen nicht.
+Unabhängige Termine lassen sich weiterhin importieren.
+
+Kalender, Übersicht und Druck zeigen zwei bis auf die lokale ID identische,
+qualifizierte Ausnahmen einmal. Abweichende Ausnahmedaten, Quellen, Aufgaben,
+Alarme oder andere Felder bleiben getrennt sichtbar.
+
+Geprüft sind die Save-/Neuöffnungswege beider Desktop-Weboberflächen und der
+erzeugten Mac-/Tablet-Oberflächen mit synthetischen Speicherbestätigungen.
+Linux plant für exakt gleiche Alarme solcher Ausnahmen eine Meldung pro
+Alarmart und tatsächlichem Zeitpunkt und erkennt einen vorhandenen Beleg
+unter jeder der lokalen IDs an. Der geschützte Weckerauszug enthält dafür nur
+einen Hash. Geprüft sind persistente Belege, die Rücknahme nach fehlgeschlagener
+Zustellung, getrennte START-/END-Alarme und verschiedene Instanzen in der
+Herbststunde. Unter Linux liest der Wecker Buch und Belege unter derselben
+Sperre und erkennt auch eine ersetzte Datei mit gleicher Größe und
+Änderungszeit. Die Mac-Oberfläche bindet die fällige Ausnahme an den
+bestätigten Buchstand. Der native Pfad prüft den gespeicherten Stand und
+reserviert getrennte Belege für Alarmart und tatsächlichen Zeitpunkt vor der
+Übergabe an macOS. Der Beleg berücksichtigt beide exakt übereinstimmenden
+lokalen IDs. Schulferien behalten ihre eigene Belegdatei und Freigabe.
+Mac und Tablet verwenden für relative Alarme dieselbe
+ICS-Zeitberechnung; gleichzeitig fällige Standard- und END-Meldungen sowie
+die beiden Vorkommen der Herbststunde bleiben unabhängig. Der Windows-Planer
+fasst exakt gleiche absolute, Standard-, START- und END-Meldungen zusammen
+und behält beide lokalen Quittungen in der Zustandsdatei. Geprüft sind
+direkter Planer, Laufzeit- und
+Hintergrundprojektion in einem begrenzten Hosttest. Der Tablet-Vault hält
+die zwei Buchzeilen unverändert und bündelt exakt gleiche absolute,
+Standard-, START- und END-Alarme erst beim Speichern. Ein alter Beleg unter
+einer der lokalen IDs gilt für absolute Alarme weiter;
+bei Wegfall einer Kopie bleibt der Beleg für dieselbe gespeicherte Ausnahme
+wirksam. Für eine gebündelte Meldung schreibt der Android-Empfänger den
+Beleg vor dem Aufruf der Systembenachrichtigung, damit ein Neustart im
+unbestätigten Zeitfenster die Meldung nicht wiederholt. Verschiedene Ausnahmen
+bleiben auch bei gleichem Alarmzeitpunkt getrennt. DATE-Termine behalten ihr
+Kalenderdatum; bei zeitgebundenen
+Ausnahmen bleiben beide Vorkommen der Herbststunde und bewusst gleichzeitig
+fällige Alarmarten getrennt. Geprüft sind die Web-Save-Brücke und der
+verschlüsselte Vault im JVM-Hosttest. Auf dem Tablet kann die bestehende
+native Bestätigung auch ein nachgewiesenes Paar mit derselben gespeicherten
+UID reparieren. Vor dem Schreiben bleibt das exakte verschlüsselte Original
+erhalten. Eindeutige Aufgabenverknüpfungen und Alarmbelege bleiben gültig;
+unbekannte Verweise oder widersprüchliche Daten unterbinden das Angebot.
+Der vorbereitete Tablet-Dialogtest prüft Abbruch und Zustimmung, verschlüsseltes
+Original, Aufgabenverweis und unbekanntes Feld nach einem echten Prozesswechsel.
+Unter Linux kann der native Dialog beim sichtbaren Start oder Entsperren ein
+exakt nachgewiesenes Paar zur Reparatur anbieten. Ein Start im Tray öffnet keinen
+Reparaturdialog. Die Zustimmung gilt für denselben
+gespeicherten Buchstand. Der Speicher-Worker prüft die exakte Sicherung, erhält
+eindeutige Aufgabenverweise und übernimmt passende Alarmbelege. Ein unterbrochener
+Belegwechsel wird am tatsächlichen Primärstand erkannt. Geprüft sind Abbruch
+und Zustimmung im GTK-Dialog, Entsperren in einem neuen Prozess und Fehler
+vor und nach dem Schreiben. Windows bietet die Reparatur beim sichtbaren
+Öffnen oder Entsperren an und prüft nach Zustimmung noch einmal die exakten
+Primärbytes. Der eigene Wiederherstellungsstand und passende Alarmbelege
+bleiben auch nach einem unterbrochenen Schreibvorgang auswertbar. Im
+Windows-Quell-Hosttest liefen Speicher-, Archiv- und Weckerpfad mit
+synthetischer Dialogantwort. Für Mac ist die Reparatur eines nachgewiesenen
+Paares beim sichtbaren Öffnen oder Entsperren im Quellpfad vorbereitet.
+Der Dialog folgt auf die Prüfung des vorgeschlagenen Buchstands durch dieselbe
+Normalisierung wie beim Öffnen. Die Reparatur sichert das Primäroriginal,
+übernimmt belegte Links und bindet Alarmbelege an den exakten Primärwechsel.
+Swift-Kompilierung, der echte Mac-Dialog samt Kaltstart, die installierte
+Windows- und Tablet-Abnahme und die Paketprüfungen stehen noch aus.
+
 ## Notes und Tablet prüfen maskierten Unicode beim Telefonrahmenlesen (#1337)
 
 Der gemeinsame Rahmenleser weist einzeln maskierte Surrogate in Schlüsseln
