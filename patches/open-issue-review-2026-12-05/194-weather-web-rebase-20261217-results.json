@@ -1,0 +1,635 @@
+{
+  "basis": "5e6fe531557cb55a17f80bded568a72ac032f31c",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f0199573223d34a7c877dddac44a899d6d7004f1",
+      "before": [
+        {
+          "name": "missing answer releases request at 45s",
+          "pass": false
+        },
+        {
+          "name": "timeout schedules one retry at existing 15min interval",
+          "pass": false
+        },
+        {
+          "name": "late answer after timeout cannot overwrite failure",
+          "pass": false
+        },
+        {
+          "name": "successful reply cancels watchdog and preserves forecast",
+          "pass": true
+        },
+        {
+          "name": "ordinary refresh interval unchanged",
+          "pass": true
+        },
+        {
+          "name": "same current request is deduplicated",
+          "pass": true
+        },
+        {
+          "name": "old location deadline cannot terminate replacement",
+          "pass": true
+        },
+        {
+          "name": "late result after address change before next request rejected",
+          "pass": false
+        },
+        {
+          "name": "same-address new book gets independent request",
+          "pass": false
+        },
+        {
+          "name": "new book rejects previous pending result",
+          "pass": false
+        },
+        {
+          "name": "same-address permission change invalidates response",
+          "pass": false
+        },
+        {
+          "name": "disabled weather does not retry timed-out request",
+          "pass": false
+        },
+        {
+          "name": "locked state does not retry timed-out request",
+          "pass": false
+        },
+        {
+          "name": "bridge loss does not retry timed-out request",
+          "pass": false
+        },
+        {
+          "name": "dispatch false still releases immediately",
+          "pass": false
+        },
+        {
+          "name": "no-location result stays silent without retry",
+          "pass": true
+        },
+        {
+          "name": "valid negative result keeps existing error backoff",
+          "pass": true
+        },
+        {
+          "name": "replanning while pending cannot shorten response deadline",
+          "pass": false
+        },
+        {
+          "name": "duplicate result after success ignored",
+          "pass": false
+        },
+        {
+          "name": "cache same book valid in weekly view",
+          "pass": true
+        },
+        {
+          "name": "cache same book valid in monthly view",
+          "pass": true
+        },
+        {
+          "name": "same-address replacement book hides weekly cache",
+          "pass": false
+        },
+        {
+          "name": "same-address replacement book hides monthly cache and requests fresh",
+          "pass": false
+        },
+        {
+          "name": "same-address replacement book bypasses old freshness",
+          "pass": false
+        },
+        {
+          "name": "changed permission hides existing weekly cache",
+          "pass": false
+        },
+        {
+          "name": "changed permission hides existing monthly cache",
+          "pass": false
+        },
+        {
+          "name": "old no-location result not reused in replacement book",
+          "pass": false
+        },
+        {
+          "name": "old failure does not delay replacement book",
+          "pass": false
+        },
+        {
+          "name": "timeout cache not reused in replacement book",
+          "pass": false
+        },
+        {
+          "name": "locked weekly cache not shown",
+          "pass": false
+        },
+        {
+          "name": "disabled then replanned clears cache before reenable",
+          "pass": false
+        },
+        {
+          "name": "old scheduled refresh removed on book change",
+          "pass": false
+        },
+        {
+          "name": "new book fresh response visible",
+          "pass": false
+        },
+        {
+          "name": "missing native data renders no weather box",
+          "pass": true
+        },
+        {
+          "name": "negative answer hides earlier forecast without error text",
+          "pass": true
+        },
+        {
+          "name": "empty forecast remains hidden",
+          "pass": true
+        },
+        {
+          "name": "invalid id rejected while pending",
+          "pass": false
+        },
+        {
+          "name": "Mac projection cannot dispatch",
+          "pass": true
+        },
+        {
+          "name": "Tablet projection cannot dispatch",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "missing answer releases request at 45s",
+          "pass": true
+        },
+        {
+          "name": "timeout schedules one retry at existing 15min interval",
+          "pass": true
+        },
+        {
+          "name": "late answer after timeout cannot overwrite failure",
+          "pass": true
+        },
+        {
+          "name": "successful reply cancels watchdog and preserves forecast",
+          "pass": true
+        },
+        {
+          "name": "ordinary refresh interval unchanged",
+          "pass": true
+        },
+        {
+          "name": "same current request is deduplicated",
+          "pass": true
+        },
+        {
+          "name": "old location deadline cannot terminate replacement",
+          "pass": true
+        },
+        {
+          "name": "late result after address change before next request rejected",
+          "pass": true
+        },
+        {
+          "name": "same-address new book gets independent request",
+          "pass": true
+        },
+        {
+          "name": "new book rejects previous pending result",
+          "pass": true
+        },
+        {
+          "name": "same-address permission change invalidates response",
+          "pass": true
+        },
+        {
+          "name": "disabled weather does not retry timed-out request",
+          "pass": true
+        },
+        {
+          "name": "locked state does not retry timed-out request",
+          "pass": true
+        },
+        {
+          "name": "bridge loss does not retry timed-out request",
+          "pass": true
+        },
+        {
+          "name": "dispatch false still releases immediately",
+          "pass": true
+        },
+        {
+          "name": "no-location result stays silent without retry",
+          "pass": true
+        },
+        {
+          "name": "valid negative result keeps existing error backoff",
+          "pass": true
+        },
+        {
+          "name": "replanning while pending cannot shorten response deadline",
+          "pass": true
+        },
+        {
+          "name": "duplicate result after success ignored",
+          "pass": true
+        },
+        {
+          "name": "cache same book valid in weekly view",
+          "pass": true
+        },
+        {
+          "name": "cache same book valid in monthly view",
+          "pass": true
+        },
+        {
+          "name": "same-address replacement book hides weekly cache",
+          "pass": true
+        },
+        {
+          "name": "same-address replacement book hides monthly cache and requests fresh",
+          "pass": true
+        },
+        {
+          "name": "same-address replacement book bypasses old freshness",
+          "pass": true
+        },
+        {
+          "name": "changed permission hides existing weekly cache",
+          "pass": true
+        },
+        {
+          "name": "changed permission hides existing monthly cache",
+          "pass": true
+        },
+        {
+          "name": "old no-location result not reused in replacement book",
+          "pass": true
+        },
+        {
+          "name": "old failure does not delay replacement book",
+          "pass": true
+        },
+        {
+          "name": "timeout cache not reused in replacement book",
+          "pass": true
+        },
+        {
+          "name": "locked weekly cache not shown",
+          "pass": true
+        },
+        {
+          "name": "disabled then replanned clears cache before reenable",
+          "pass": true
+        },
+        {
+          "name": "old scheduled refresh removed on book change",
+          "pass": true
+        },
+        {
+          "name": "new book fresh response visible",
+          "pass": true
+        },
+        {
+          "name": "missing native data renders no weather box",
+          "pass": true
+        },
+        {
+          "name": "negative answer hides earlier forecast without error text",
+          "pass": true
+        },
+        {
+          "name": "empty forecast remains hidden",
+          "pass": true
+        },
+        {
+          "name": "invalid id rejected while pending",
+          "pass": true
+        },
+        {
+          "name": "Mac projection cannot dispatch",
+          "pass": true
+        },
+        {
+          "name": "Tablet projection cannot dispatch",
+          "pass": true
+        }
+      ],
+      "syntax": true,
+      "reverse": true,
+      "unifiedDiffReplay": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "324c8b9b3b617d1e067b41da2573f78a02c97075",
+      "before": [
+        {
+          "name": "missing answer releases request at 45s",
+          "pass": false
+        },
+        {
+          "name": "timeout schedules one retry at existing 15min interval",
+          "pass": false
+        },
+        {
+          "name": "late answer after timeout cannot overwrite failure",
+          "pass": false
+        },
+        {
+          "name": "successful reply cancels watchdog and preserves forecast",
+          "pass": true
+        },
+        {
+          "name": "ordinary refresh interval unchanged",
+          "pass": true
+        },
+        {
+          "name": "same current request is deduplicated",
+          "pass": true
+        },
+        {
+          "name": "old location deadline cannot terminate replacement",
+          "pass": true
+        },
+        {
+          "name": "late result after address change before next request rejected",
+          "pass": false
+        },
+        {
+          "name": "same-address new book gets independent request",
+          "pass": false
+        },
+        {
+          "name": "new book rejects previous pending result",
+          "pass": false
+        },
+        {
+          "name": "same-address permission change invalidates response",
+          "pass": false
+        },
+        {
+          "name": "disabled weather does not retry timed-out request",
+          "pass": false
+        },
+        {
+          "name": "locked state does not retry timed-out request",
+          "pass": false
+        },
+        {
+          "name": "bridge loss does not retry timed-out request",
+          "pass": false
+        },
+        {
+          "name": "dispatch false still releases immediately",
+          "pass": false
+        },
+        {
+          "name": "no-location result stays silent without retry",
+          "pass": true
+        },
+        {
+          "name": "valid negative result keeps existing error backoff",
+          "pass": true
+        },
+        {
+          "name": "replanning while pending cannot shorten response deadline",
+          "pass": false
+        },
+        {
+          "name": "duplicate result after success ignored",
+          "pass": false
+        },
+        {
+          "name": "cache same book valid in weekly view",
+          "pass": true
+        },
+        {
+          "name": "cache same book valid in monthly view",
+          "pass": true
+        },
+        {
+          "name": "same-address replacement book hides weekly cache",
+          "pass": false
+        },
+        {
+          "name": "same-address replacement book hides monthly cache and requests fresh",
+          "pass": false
+        },
+        {
+          "name": "same-address replacement book bypasses old freshness",
+          "pass": false
+        },
+        {
+          "name": "changed permission hides existing weekly cache",
+          "pass": false
+        },
+        {
+          "name": "changed permission hides existing monthly cache",
+          "pass": false
+        },
+        {
+          "name": "old no-location result not reused in replacement book",
+          "pass": false
+        },
+        {
+          "name": "old failure does not delay replacement book",
+          "pass": false
+        },
+        {
+          "name": "timeout cache not reused in replacement book",
+          "pass": false
+        },
+        {
+          "name": "locked weekly cache not shown",
+          "pass": false
+        },
+        {
+          "name": "disabled then replanned clears cache before reenable",
+          "pass": false
+        },
+        {
+          "name": "old scheduled refresh removed on book change",
+          "pass": false
+        },
+        {
+          "name": "new book fresh response visible",
+          "pass": false
+        },
+        {
+          "name": "missing native data renders no weather box",
+          "pass": true
+        },
+        {
+          "name": "negative answer hides earlier forecast without error text",
+          "pass": true
+        },
+        {
+          "name": "empty forecast remains hidden",
+          "pass": true
+        },
+        {
+          "name": "invalid id rejected while pending",
+          "pass": false
+        }
+      ],
+      "after": [
+        {
+          "name": "missing answer releases request at 45s",
+          "pass": true
+        },
+        {
+          "name": "timeout schedules one retry at existing 15min interval",
+          "pass": true
+        },
+        {
+          "name": "late answer after timeout cannot overwrite failure",
+          "pass": true
+        },
+        {
+          "name": "successful reply cancels watchdog and preserves forecast",
+          "pass": true
+        },
+        {
+          "name": "ordinary refresh interval unchanged",
+          "pass": true
+        },
+        {
+          "name": "same current request is deduplicated",
+          "pass": true
+        },
+        {
+          "name": "old location deadline cannot terminate replacement",
+          "pass": true
+        },
+        {
+          "name": "late result after address change before next request rejected",
+          "pass": true
+        },
+        {
+          "name": "same-address new book gets independent request",
+          "pass": true
+        },
+        {
+          "name": "new book rejects previous pending result",
+          "pass": true
+        },
+        {
+          "name": "same-address permission change invalidates response",
+          "pass": true
+        },
+        {
+          "name": "disabled weather does not retry timed-out request",
+          "pass": true
+        },
+        {
+          "name": "locked state does not retry timed-out request",
+          "pass": true
+        },
+        {
+          "name": "bridge loss does not retry timed-out request",
+          "pass": true
+        },
+        {
+          "name": "dispatch false still releases immediately",
+          "pass": true
+        },
+        {
+          "name": "no-location result stays silent without retry",
+          "pass": true
+        },
+        {
+          "name": "valid negative result keeps existing error backoff",
+          "pass": true
+        },
+        {
+          "name": "replanning while pending cannot shorten response deadline",
+          "pass": true
+        },
+        {
+          "name": "duplicate result after success ignored",
+          "pass": true
+        },
+        {
+          "name": "cache same book valid in weekly view",
+          "pass": true
+        },
+        {
+          "name": "cache same book valid in monthly view",
+          "pass": true
+        },
+        {
+          "name": "same-address replacement book hides weekly cache",
+          "pass": true
+        },
+        {
+          "name": "same-address replacement book hides monthly cache and requests fresh",
+          "pass": true
+        },
+        {
+          "name": "same-address replacement book bypasses old freshness",
+          "pass": true
+        },
+        {
+          "name": "changed permission hides existing weekly cache",
+          "pass": true
+        },
+        {
+          "name": "changed permission hides existing monthly cache",
+          "pass": true
+        },
+        {
+          "name": "old no-location result not reused in replacement book",
+          "pass": true
+        },
+        {
+          "name": "old failure does not delay replacement book",
+          "pass": true
+        },
+        {
+          "name": "timeout cache not reused in replacement book",
+          "pass": true
+        },
+        {
+          "name": "locked weekly cache not shown",
+          "pass": true
+        },
+        {
+          "name": "disabled then replanned clears cache before reenable",
+          "pass": true
+        },
+        {
+          "name": "old scheduled refresh removed on book change",
+          "pass": true
+        },
+        {
+          "name": "new book fresh response visible",
+          "pass": true
+        },
+        {
+          "name": "missing native data renders no weather box",
+          "pass": true
+        },
+        {
+          "name": "negative answer hides earlier forecast without error text",
+          "pass": true
+        },
+        {
+          "name": "empty forecast remains hidden",
+          "pass": true
+        },
+        {
+          "name": "invalid id rejected while pending",
+          "pass": true
+        }
+      ],
+      "syntax": true,
+      "reverse": true,
+      "unifiedDiffReplay": true
+    }
+  ]
+}

@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 Wetter-Webpatches nach #1316/#1319 rebasiert
+
+- Main `5e6fe531557cb55a17f80bded568a72ac032f31c` (+29), v2.0.34 @ a70e3f2e vom 05.12.2026 unverändert, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Release-Liste und relevante Tags frisch geprüft. #128/#691 offen. #1316/#1319 übernommen, Fehler im Kalender still ausgeblendet. Bisherige Inventar-/PR-Reststände erhalten, keine vollständige neue Inventarbewertung.
+- [Kumulativer Ersatzpatch](open-issue-review-2026-12-05/194-weather-web-rebase-20261217.patch), [Probe](open-issue-review-2026-12-05/194-weather-web-rebase-20261217-probe.cjs), [Matrix](open-issue-review-2026-12-05/194-weather-web-rebase-20261217-results.json), [Bericht](open-issue-review-2026-12-05/194-weather-web-rebase-20261217.md): vier alte Webpatches ersetzen, nicht zusätzlich anwenden. 22/28 alte Web-Kontexthunks im sequentiellen Check konfliktbehaftet (inkl. Folgekonflikten); 6 passend; 11 weitere bestehende Hunks der übrigen fünf Teilpatches passend, zwei neue Python-Testdateien noch nicht auf Namenskollision geprüft. Neue Basis 24/76→76/76 tatsächliche V8-Hostfälle, 12/12 neue Diffhunks vorwärts/rückwärts exakt rekonstruiert, JS-Parser grün. #1316 stille Ausblendung, Mac-/Tablet-Schutz und 15min-Retry erhalten. Keine echte native/DOM/Provider/Paket/CI-Abnahme. Eigene Teilreservierung 7794492592 mit Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 Windows-Gegenadapter mit NativeActorBookSource/Freigaben, aktiver Abbruch und 25s/30s/35s-Budgetvertrag, danach übrige #194-Werkzeuge, #258/#272 sowie PR-Neuzugänge nach Erstellungsalter/Reservierung. Keine neuen Issues/PRs, unabhängige Befunde intern vormerken, kein Produkt-main-Merge/Release. Abschluss/Pause nicht erreicht.
+
+
 ## 16.12.2026 – #194 MCP-Nativantwort / absolute Frist und Startabbruch
 
 - Main `f09f904297376d194609c3ed813a86b861ecb0ef` unverändert; v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch geprüft. 150 offene Fachissues/16 PRs (REST nach Erstellung, zwei Seiten). Bisherige Inventarbewertungen erhalten, Neuzugänge nicht fachlich abgearbeitet; #128/#691 offen.
