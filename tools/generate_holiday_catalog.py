@@ -327,14 +327,14 @@ def generated_files(catalog):
             + '    internal const string RegionParentsJson = """\n' + parents_data + '\n""";\n'
             + '    internal const string Json = """\n' + data + '\n""";\n'
             + '    internal const string RoutingJson = """\n' + routing_data + '\n""";\n}\n',
-        "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift":
+        "magnolie-organizer-macos/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift":
             "// " + notice + "\nenum OfficialHolidayCatalogData {\n    static let regions: [String: Set<String>] = [\n"
             + swift_regions + "\n    ]\n    static let exclusiveCountries: Set<String> = [" + quoted(exclusive)
             + "]\n    static let providerRegions: [String: Set<String>] = [\n" + swift_provider_regions
             + "]\n    static let json = #\"\"\"\n"
             + data + '\n"""#\n'
             + '    static let routingJson = #"""\n' + routing_data + '\n"""#\n}\n',
-        "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt":
+        "magnolie-organizer-android-tablet/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt":
             "// " + notice + "\npackage io.gitlab.maik3531.magnolietabletbeta\n\ninternal object OfficialHolidayCatalogData {\n"
             + "    val regions: Map<String, Set<String>> = mapOf(\n" + kotlin_regions + "\n    )\n"
             + "    val exclusiveCountries: Set<String> = setOf(" + quoted(exclusive) + ")\n"

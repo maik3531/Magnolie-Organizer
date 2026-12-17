@@ -30,9 +30,10 @@ Lesende Übernahme und tatsächliche wechselseitige Synchronisierung getrennt
 ausweisen; eine Datenkopie erteilt keine Schreib- oder Löschrechte am Provider.
 
 Die dauerhaften Quellordner heißen `magnolie-organizer`,
-`magnolie-organizer-windows`, `magnolie-notes` und `magnolie-handbuch`. Sie erhalten bei einem Release
-keine neue Versionsnummer im Verzeichnisnamen. Versionsnummern bleiben in den
-Programmdaten, Tags und Downloadpaketen.
+`magnolie-organizer-windows`, `magnolie-organizer-macos`,
+`magnolie-organizer-android-tablet`, `magnolie-notes` und `magnolie-handbuch`.
+Sie erhalten bei einem Release keine neue Versionsnummer im Verzeichnisnamen.
+Versionsnummern bleiben in den Programmdaten, Tags und Downloadpaketen.
 
 ## Jede Änderung gehört zu einem GitHub-Issue
 

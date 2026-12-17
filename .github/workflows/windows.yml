@@ -106,6 +106,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Pinned pytest installation failed.' }
           "$env:RUNNER_TEMP\magnolie-python\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           "MAGNOLIE_PYTHON=$env:RUNNER_TEMP\magnolie-python\Scripts\python.exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Gemeinsame Organizer-Version und macOS-Buildnummer vor dem offiziellen Paketbau prüfen
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.official_release }}
+        shell: pwsh
+        run: |
+          $versionArgs = @('-I', '-B', '../magnolie-organizer/werkzeuge/organizer_release_version.py', '--require-macos-upgrade', '--require-new-release')
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Gemeinsamer Organizer-Release-Tag fehlt.' }
+            $versionArgs += @('--expected', $env:GITHUB_REF_NAME.Substring(1))
+          }
+          & $env:MAGNOLIE_PYTHON @versionArgs
+          if ($LASTEXITCODE -ne 0) { throw 'Gemeinsame Organizer-Version oder macOS-Buildnummer unzulässig.' }
       - name: Bytegebundene Zeitzonen-Eingaben im Git-Checkout prüfen
         shell: pwsh
         run: |

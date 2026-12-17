@@ -194,6 +194,8 @@ SHA-256-Prüfsummen und Quellarchive liegen in der
 |---|---|---|
 | Magnolie Organizer für Linux | Python 3, GTK 3, WebKit2GTK | [`magnolie-organizer`](magnolie-organizer/) |
 | Magnolie Organizer für Windows | C#, .NET 8, WinForms, WebView2 | [`magnolie-organizer-windows`](magnolie-organizer-windows/) |
+| Magnolie Organizer für macOS | Swift, AppKit, WKWebView | [`magnolie-organizer-macos`](magnolie-organizer-macos/) |
+| Magnolie Organizer für Android-Tablets | Kotlin, Android WebView | [`magnolie-organizer-android-tablet`](magnolie-organizer-android-tablet/) |
 | Magnolie Notes für Android | Kotlin, Jetpack Compose | [`magnolie-notes`](magnolie-notes/) |
 | Magnolie-Handbuch | Python, GTK, HTML/CSS/JavaScript | [`magnolie-handbuch`](magnolie-handbuch/) |
 
