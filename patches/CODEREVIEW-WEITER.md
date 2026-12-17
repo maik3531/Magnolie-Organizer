@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 kumulative Anwendungsprüfung nach Wetter-Rebase
+
+- Main `5e6fe531557cb55a17f80bded568a72ac032f31c` unverändert, v2.0.34 @ a70e3f2e (05.12.2026), Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Releases/Tagrefs frisch bestätigt. 142 offene Fachissues/16 PRs, #128/#691 offen; #1313 gemergt, #1334 neu offen, noch nicht vollständig geprüft. Ältere Inventarbewertungen erhalten.
+- [Kombinationsnachweis](open-issue-review-2026-12-05/194-weather-combined-20261217.md): Ersatz-Webpatch + fünf bestehende Teilpatches in fester Reihenfolge auf vollständigen aktuellen Quelltexten: 25/25 eindeutige Kontexthunks mit korrekten Zeilenzahlen, sechs vollständige Dateien nach kumulativer Rücknahme exakt textgleich, zwei neue Python-Testdateien ohne Namenskollision und rückstandsfrei entfernt. Vier alte Webpatches nicht zusätzlich anwenden. Frühere Rebase-Matrix 76/76 rückgelesen, keine neuen Funktions-/CI-/Git-CLI-/C#-/Geräte-/Pakettests. Keine neue Implementierung; eigener Rebase-Vermerk 7794492592 mit Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 Windows-Gegenadapter mit NativeActorBookSource/Freigaben, tatsächlicher Abbruch und 25s/30s/35s-Budgetvertrag nach erneuter Reservierungsprüfung. Danach übrige #194-Werkzeuge, #258/#272 und PR-Neuzugänge nach Erstellungsalter; ältere offene Reststände erhalten. Keine neuen Issues oder PRs, unabhängige Befunde intern vormerken, kein Produkt-main-Merge/Release. Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 Wetter-Webpatches nach #1316/#1319 rebasiert
 
 - Main `5e6fe531557cb55a17f80bded568a72ac032f31c` (+29), v2.0.34 @ a70e3f2e vom 05.12.2026 unverändert, Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta; Release-Liste und relevante Tags frisch geprüft. #128/#691 offen. #1316/#1319 übernommen, Fehler im Kalender still ausgeblendet. Bisherige Inventar-/PR-Reststände erhalten, keine vollständige neue Inventarbewertung.
