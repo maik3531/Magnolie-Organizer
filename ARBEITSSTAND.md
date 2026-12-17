@@ -25,6 +25,20 @@ Die synthetischen Release-Belege enthalten die einheitlichen
 Versionsangaben und prüfen damit weiterhin die ursprünglichen
 Ablehnungsfälle an der tatsächlichen Freigabegrenze.
 
+## Windows-Quellprüfung für den lesbaren SMS-Ausschnitt (#892)
+
+Die Windows-Handbuchprüfung erwartet den erneuerten SMS-Ausschnitt mit
+seiner exakten Prüfsumme. Die Prüfwerte für die anderen Bilder, die
+geschützten Seiten und ihre Container gelten weiterhin unverändert.
+
+## Lesbare Abbildungen im Handbuch (#892)
+
+Das SMS-Beispiel zeigt den geschriebenen Text mit der roten
+Rechtschreibmarkierung als Ausschnitt. Abbildungen lassen sich im Buch
+antippen oder per Tastatur öffnen und in Originalgröße betrachten.
+Das deutsche Beispiel wurde in GTK/WebKit bei 1280 × 892 geprüft.
+Die installierte Paketabnahme bleibt offen.
+
 ## Kopplungsschlüssel und Freigaben im Handbuch (#1330/#923)
 
 Das Kopplungskapitel beschreibt den geprüften Schlüssel pro gekoppeltem
