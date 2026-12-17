@@ -351,6 +351,54 @@ class VaultTest {
             }
         } finally { directory.deleteRecursively() }
     }
+    @Test fun detachedAbsoluteReceiptsSurviveRestartAndAChangedSurvivor() {
+        val directory = Files.createTempDirectory("tablet-detached-copy-alarm").toFile()
+        try {
+            val identity = key()
+            val instant = 1_904_639_417_000L
+            fun appointment(id: String) = JSONObject().put("id", id).put("uid", "stored-detached")
+                .put("icsQuelleId", "ics:fixture").put("icsSerienUid", "wire-series")
+                .put("datum", "2030-05-10").put("zeit", "12:00")
+                .put("icsRoundtrip", JSONArray(listOf("RECURRENCE-ID:20300507T100000Z", "DTSTART:20300510T120000Z",
+                    "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER;VALUE=DATE-TIME:20300510T103017Z", "END:VALARM")))
+            fun localKey(id: String, at: Long = instant) =
+                JSONArray().put("kalender").put("ics:fixture").put(id).put(at).toString()
+            fun row(id: String, at: Long = instant) = alarm().put("section", "kalender")
+                .put("id", "kalender:$id:absolute:$at").put("at", at).put("deliveryKey", localKey(id, at))
+
+            for ((index, firstDelivered) in listOf("first", "second").withIndex()) {
+                val location = directory.resolve(index.toString()).apply { mkdir() }
+                val pair = data().put("termine", JSONArray().put(appointment("first")).put(appointment("second")))
+                val legacy = JSONObject(pair.toString())
+                for (i in 0..1) legacy.getJSONArray("termine").getJSONObject(i).remove("icsSerienUid")
+                val alarms = JSONArray().put(row("first")).put(row("second"))
+                val vault = Vault(location, { identity })
+                val previous = vault.save(legacy.toString(), alarms)
+                previous.put("enabled", true).getJSONObject("delivered").put(localKey(firstDelivered), instant)
+                vault.write(previous)
+
+                val reopened = Vault(location, { identity })
+                val upgraded = reopened.save(pair.toString(), alarms)
+                val grouped = upgraded.getJSONArray("alarms")
+                assertEquals(1, grouped.length())
+                assertEquals(2, grouped.getJSONObject(0).getJSONArray("deliveryAliases").length())
+                assertTrue(isDetachedCopyAlarm(grouped.getJSONObject(0)))
+                assertFalse(isDetachedCopyAlarm(alarms.getJSONObject(0)))
+                assertTrue(eligibleAlarms(upgraded, instant).isEmpty())
+                assertTrue(jsonValuesEqual(pair.getJSONArray("termine"), upgraded.getJSONObject("data").getJSONArray("termine")))
+                val forged = JSONArray().put(row("first").put("deliveryKey", alarmDeliveryKey(grouped.getJSONObject(0))))
+                reject { reopened.save(reopened.session(), pair.toString(), forged) }
+
+                val other = if (firstDelivered == "first") "second" else "first"
+                val changed = data().put("termine", JSONArray().put(appointment(other).put("notiz", "Edited local note")))
+                val cold = Vault(location, { identity })
+                val next = cold.save(changed.toString(), JSONArray().put(row(other)).put(row(other, instant + 25_000L)))
+                assertEquals(listOf(instant + 25_000L), eligibleAlarms(next, instant).map { it.getLong("at") })
+                assertEquals(2, pair.getJSONArray("termine").length())
+            }
+        } finally { directory.deleteRecursively() }
+    }
+
     @Test fun restorePostRenameFailureMustFenceOldSnapshot() {
         val dir=Files.createTempDirectory("tablet-a2").toFile()
         try {
@@ -485,7 +533,40 @@ class VaultTest {
         assertEquals(projection.getString("sourceHash"),proof.getString("sourceHash"))
         val cases=proof.getJSONArray("cases")
         for(i in 0 until cases.length()) {
-            val case=cases.getJSONObject(i); val alarms=case.getJSONArray("alarms")
+            val case=cases.getJSONObject(i)
+            val supplied=case.getJSONArray("alarms")
+            val alarms = if (case.has("expectedNativeCount")) {
+                val location = Files.createTempDirectory("tablet-native-alarm-vector").toFile()
+                try {
+                    val identity = key()
+                    val vault = Vault(location, { identity })
+                    val book = case.getJSONObject("book")
+                    val committed = vault.save(book.toString(), supplied)
+                    val group = (0 until committed.getJSONArray("alarms").length())
+                        .map(committed.getJSONArray("alarms")::getJSONObject).single { row ->
+                            row.has("deliveryAliases") && JSONArray(alarmDeliveryKey(row)).optString(4) == "standard"
+                        }
+                    val at = group.getLong("at")
+                    committed.put("enabled", true).getJSONObject("delivered").put(alarmDeliveryKey(group), at)
+                    vault.write(committed)
+                    val reopened = Vault(location, { identity })
+                    val repeated = reopened.openSession().value!!
+                    assertEquals(7, eligibleAlarms(repeated, at).size)
+                    val survivor = book.getJSONArray("termine").getJSONObject(1)
+                    book.put("termine", JSONArray().put(survivor))
+                    val active = JSONArray()
+                    for (index in 0 until supplied.length()) {
+                        val row = supplied.getJSONObject(index)
+                        if (JSONArray(alarmDeliveryKey(row)).getString(2) == survivor.getString("id")) active.put(row)
+                    }
+                    val next = reopened.save(reopened.session(), book.toString(), active)
+                    assertEquals(setOf("", "alarm-start-15", "alarm-end-960"),
+                        eligibleAlarms(next, at).map { JSONArray(alarmDeliveryKey(it)).optString(4) }.toSet())
+                    repeated.getJSONArray("alarms").also {
+                        assertEquals(case.getString("name"), case.getInt("expectedNativeCount"), it.length())
+                    }
+                } finally { location.deleteRecursively() }
+            } else supplied
             if(alarms.length()==0) continue
             val time=alarms.getJSONObject(0).getLong("at")
             val value=JSONObject().put("enabled",true).put("customEnabled",true)

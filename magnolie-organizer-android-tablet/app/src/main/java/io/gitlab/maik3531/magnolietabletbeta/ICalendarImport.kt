@@ -186,8 +186,9 @@ object ICalendarImport {
         val source: String, val legacyUid: String, val canonicalUid: String
     )
 
-    /** Recognize the historical quoting difference from the stored, raw recurrence property. */
-    internal fun storedAliasPair(row: JSONObject): StoredAliasPair? {
+    private data class StoredOccurrence(val source: String, val wireUid: String, val recurrence: Property)
+
+    private fun storedOccurrence(row: JSONObject): StoredOccurrence? {
         val source = (row.opt("icsQuelleId") as? String)?.takeIf(String::isNotEmpty) ?: return null
         val wireUid = (row.opt("icsSerienUid") as? String)?.takeIf(String::isNotEmpty) ?: return null
         val raw = row.optJSONArray("icsRoundtrip") ?: return null
@@ -213,13 +214,40 @@ object ICalendarImport {
                 value.endsWith('Z') && params.containsKey("TZID")) return null
             if (params["RANGE"]?.let(::upper)?.let { it != "THISANDFUTURE" } == true) return null
             naive(value.removeSuffix("Z"))
-            val prefix = "$wireUid-magnolie-instanz-"
-            val current = prefix + hash(CalendarIdentity.recurrenceKey(params, value)).take(16)
-            val legacy = prefix + hash(CalendarIdentity.legacyAndroidRecurrenceKey(params, value)).take(16)
-            if (current == legacy) null else StoredAliasPair(source, legacy, current)
+            StoredOccurrence(source, wireUid, recurrence)
         } catch (_: IllegalArgumentException) {
             null
         }
+    }
+
+    /** Recognize the historical quoting difference from the stored, raw recurrence property. */
+    internal fun storedAliasPair(row: JSONObject): StoredAliasPair? {
+        val occurrence = storedOccurrence(row) ?: return null
+        val (source, wireUid, recurrence) = occurrence
+        return try {
+            val prefix = "$wireUid-magnolie-instanz-"
+            val current = prefix + hash(CalendarIdentity.recurrenceKey(recurrence.parameters, recurrence.value)).take(16)
+            val legacy = prefix + hash(CalendarIdentity.legacyAndroidRecurrenceKey(recurrence.parameters, recurrence.value)).take(16)
+            if (current == legacy) null else StoredAliasPair(source, legacy, current)
+        } catch (_: IllegalArgumentException) { null }
+    }
+
+    internal data class DetachedOccurrence(val source: String, val wireUid: String, val storedUid: String, val rawRid: String)
+
+    internal fun detachedOccurrence(row: JSONObject): DetachedOccurrence? {
+        val storedUid = row.opt("uid") as? String ?: return null
+        val (source, wireUid, recurrence) = storedOccurrence(row) ?: return null
+        if (listOf(source, wireUid, storedUid).any { value -> value.length !in 1..2048 || value.any(Char::isISOControl) } ||
+            recurrence.line.length > 8192 || recurrence.line.any(Char::isISOControl) ||
+            recurrence.parameters.keys.any { it !in setOf("VALUE", "TZID", "RANGE") }) return null
+        return DetachedOccurrence(source, wireUid, storedUid, recurrence.line)
+    }
+
+    internal fun detachedCopyDigest(row: JSONObject): String? {
+        detachedOccurrence(row) ?: return null
+        val content = JSONObject()
+        for (field in row.keys()) if (field != "id") content.put(field, row.get(field))
+        return hash(BookRestore.canonical(content))
     }
 
     private val dayNames = listOf("SU", "MO", "TU", "WE", "TH", "FR", "SA")

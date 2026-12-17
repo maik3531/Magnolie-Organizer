@@ -42,7 +42,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
         NativeActorBookSnapshot.Capture(NativeActorSavedBook, () => currentPlainTextAvailable && !restoreInProgress && !disposed ? currentPlainText : null);
     private int failedUnlocks;
     private long unlockBlockedUntil;
-    private readonly ReminderScheduler reminders;
+    private ReminderScheduler reminders;
+    private readonly CalendarRepairReceiptTransition calendarRepairReceipts;
     private readonly SemaphoreSlim bridgeCommands = new(1, 1);
     private string pendingTelefonPairingId = "";
     private string pendingKdePairingId = "";
@@ -64,8 +65,10 @@ internal sealed partial class BridgeDispatcher : IDisposable
         this.form = form;
         this.paths = paths;
         this.setupSelections = setupSelections;
+        calendarRepairReceipts = new CalendarRepairReceiptTransition(paths, store);
+        var repairReady = ResumeCalendarRepairAtStartup();
         reminders = new ReminderScheduler(paths.ReminderState, form.ShowScheduledReminder);
-        LoadPersistentReminders();
+        if (repairReady) LoadPersistentReminders();
         recovery = new RecoveryJournal(paths.RecoveryJournal, paths.RecoverySettings, store);
         recoveryTimer = new System.Threading.Timer(_ => QueueBackground(RunPeriodicSnapshotAsync), null,
             TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
@@ -681,6 +684,11 @@ internal sealed partial class BridgeDispatcher : IDisposable
     {
         await CancelNotesSetupAsync(); // Join explicit setup before replacing/locking the current native profile.
         currentPlainTextAvailable = false;
+        if (!await RecoverCalendarRepairBeforeOpenAsync())
+        {
+            await form.SendAsync("App.init", new { gesperrt = true, neu = false, ladeFehler = T("The file could not be read.") });
+            return;
+        }
         var text = store.ReadRecoverableJson(paths.Data);
         recovery.ReleaseAbandonedRestoreLeases();
         if (EncryptionService.IsEncrypted(text))
@@ -699,7 +707,14 @@ internal sealed partial class BridgeDispatcher : IDisposable
             });
             return;
         }
-        currentPlainText = text ?? "{}";
+        try { currentPlainText = text is null ? "{}" : (await OfferCalendarRepairAsync(text, text)).Plain; }
+        catch (Exception error) when (CalendarRepairFailure(error))
+        {
+            await ReportErrorAsync("calendar_repair", error.Message);
+            await form.SendAsync("App.init", new { gesperrt = true, neu = false, ladeFehler = T("The file could not be read.") });
+            return;
+        }
+        await RefreshCalendarProjectionAfterOpenAsync();
         UpdateReminderRuntime(currentPlainText);
         await InitializeWithPlainTextAsync(currentPlainText, text is null);
         // Only the real initialization response enables writes, never a UI timeout.
@@ -1161,16 +1176,21 @@ internal sealed partial class BridgeDispatcher : IDisposable
         }
         try
         {
+            if (!await RecoverCalendarRepairBeforeOpenAsync())
+                throw new IOException(T("The file could not be read."));
+            currentPlainTextAvailable = false;
             currentPlainText = encryption.Unlock(currentEnvelope, password);
             failedUnlocks = 0; unlockBlockedUntil = 0;
-            currentPlainTextAvailable = true;
-            UpdateReminderRuntime(currentPlainText);
             // Alte Hüllen werden beim nächsten Speichern in die DEK-Hülle migriert.
             if (encryption.Session is null)
             {
                 currentEnvelope = encryption.Enable(currentPlainText, password);
                 store.WriteRecoverableJson(paths.Data, currentEnvelope);
             }
+            (currentPlainText, currentEnvelope) = await OfferCalendarRepairAsync(currentPlainText, currentEnvelope);
+            await RefreshCalendarProjectionAfterOpenAsync();
+            UpdateReminderRuntime(currentPlainText);
+            currentPlainTextAvailable = true;
             await InitializeWithPlainTextAsync(currentPlainText);
             cloudWorker.UpdateSnapshot(currentPlainText);
             _ = QueueBackground(ResumeOptionalServicesAsync);
@@ -1230,6 +1250,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         await MutationGate.Global.WaitAsync();
         try
         {
+            if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
             var source = CheckMcpPasswordSource(message);
             candidate = string.IsNullOrEmpty(currentEnvelope) ? new EncryptionService() : encryption.CloneUnlocked();
             if (newPassword.Length < 4)
@@ -1267,6 +1288,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         await MutationGate.Global.WaitAsync();
         try
         {
+            if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
             var source = CheckMcpPasswordSource(message);
             candidate = string.IsNullOrEmpty(currentEnvelope) ? new EncryptionService() : encryption.CloneUnlocked();
             var oldPassword = Text(message, "alt");
@@ -1910,6 +1932,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
     {
         try
         {
+            if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
             var epoch = JsonNode.Parse(plainText)!["syncEpoch"]!.GetValue<string>();
             var stored = store.Read(paths.Data) ?? throw new IOException();
             var pending = telefon.PendingRestore ?? throw new InvalidDataException();
@@ -1935,6 +1958,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
 
     private string CommitRestoredProfile(string stored, string plain)
     {
+        if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
         var epoch = JsonNode.Parse(plain)!["syncEpoch"]!.GetValue<string>();
         telefon.PrepareRestoreCommit(restoreToken!, stored, epoch);
         try { store.WriteRecoverableJson(paths.Data, stored); }
@@ -2005,6 +2029,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         var requestId = Text(message, "requestId");
         try
         {
+            if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
             var active = message.TryGetProperty("an", out var enabled) && enabled.ValueKind == JsonValueKind.True;
             reminders.UpdateData(ReminderScheduler.SelectRuntimeData(currentPlainText));
             reminders.Configure(active);

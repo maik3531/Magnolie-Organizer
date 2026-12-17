@@ -4,6 +4,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal const val CALENDAR_COPY_ALARM_SOURCE = "\u0000calendar-copy"
+internal const val DETACHED_COPY_ALARM_SOURCE = "\u0000detached-calendar-copy"
+private val detachedDigest = Regex("^[a-f0-9]{64}$")
 
 // Refs #161: a period receipt survives removal from the active alarm projection.
 private val schoolHolidayKey = Regex("^school-holiday-once:[a-f0-9]{64}$")
@@ -23,7 +25,71 @@ internal fun validateAlarmReceipts(value: JSONObject) {
 internal fun alarmDeliveryKey(alarm: JSONObject): String =
     if (alarm.has("deliveryKey")) alarm.getString("deliveryKey") else alarm.getString("id")
 
+internal fun isDetachedCopyAlarm(alarm: JSONObject): Boolean {
+    if (!alarm.has("deliveryAliases")) return false
+    val parts = JSONArray(alarmDeliveryKey(alarm))
+    return parts.optString(1) == DETACHED_COPY_ALARM_SOURCE && detachedDigest.matches(parts.optString(2))
+}
+
 private val legacyMode = Regex(":(absolute|early-[1-7])$")
+private val detachedRelativeMode = Regex("^(standard|individual|alarm-(start|end)-[0-9]{1,6})$")
+
+internal fun isDetachedRelativeMode(value: String): Boolean = detachedRelativeMode.matches(value)
+
+internal fun alarmKey(section: String, source: String, id: String, at: Long, mode: String? = null): String {
+    val parts = JSONArray().put(section).put(source).put(id).put(at)
+    if (mode != null) parts.put(mode)
+    // Match the WebView's JSON.stringify escaping for the durable key.
+    return VaultJson.encode(JSONObject().put("key", parts), MAX_BYTES)
+        .removePrefix("{\"key\":").removeSuffix("}").replace("\\/", "/")
+}
+
+internal fun coalesceDetachedAlarms(book: JSONObject, alarms: JSONArray, aliasBudget: Int): JSONArray {
+    if (alarms.length() < 2 || aliasBudget < 2) return alarms
+    val entries = book.optJSONArray("termine") ?: return alarms
+    val byId = (0 until entries.length()).mapNotNull(entries::optJSONObject).groupBy { it.optString("id") }
+    val digests = mutableMapOf<String, String?>()
+    val groups = linkedMapOf<String, MutableList<Int>>()
+    for (index in 0 until alarms.length()) {
+        val alarm = alarms.getJSONObject(index)
+        if (alarm.getString("section") != "kalender" || alarm.getBoolean("custom") ||
+            !alarm.has("deliveryKey") || alarm.has("deliveryAliases") || isSchoolHolidayAlarmKey(alarmDeliveryKey(alarm))) continue
+        val parts = JSONArray(alarmDeliveryKey(alarm))
+        val id = parts.getString(2)
+        val time = alarm.getLong("at")
+        val mode = if (parts.length() == 5) parts.getString(4) else null
+        if (alarm.getString("id") != "kalender:$id:${mode ?: "absolute"}:$time") continue
+        val row = byId[id]?.singleOrNull() ?: continue
+        val source = row.opt("icsQuelleId") as? String ?: continue
+        if (alarmDeliveryKey(alarm) != alarmKey("kalender", source, id, time, mode)) continue
+        val digest = if (digests.containsKey(id)) digests[id] else
+            ICalendarImport.detachedCopyDigest(row).also { digests[id] = it }
+        if (digest == null) continue
+        val key = alarmKey("kalender", DETACHED_COPY_ALARM_SOURCE, digest, time, mode)
+        groups.getOrPut(key) { mutableListOf() }.add(index)
+    }
+
+    val replacements = mutableMapOf<Int, JSONObject>()
+    val redundant = mutableSetOf<Int>()
+    var remaining = aliasBudget
+    for ((key, indices) in groups) {
+        val first = alarms.getJSONObject(indices.first())
+        val title = first.getString("title")
+        if (indices.any { alarms.getJSONObject(it).getString("title") != title }) continue
+        val aliases = indices.map { alarmDeliveryKey(alarms.getJSONObject(it)) }.distinct()
+        if (aliases.size !in 2..remaining) continue
+        remaining -= aliases.size
+        replacements[indices.first()] = JSONObject(first.toString())
+            .put("deliveryKey", key).put("deliveryAliases", JSONArray(aliases))
+        redundant.addAll(indices.drop(1))
+    }
+    if (replacements.isEmpty()) return alarms
+    return JSONArray().apply {
+        for (index in 0 until alarms.length()) if (index !in redundant) {
+            put(replacements[index] ?: alarms.getJSONObject(index))
+        }
+    }
+}
 
 private fun alarmKeys(alarms: List<JSONObject>, book: JSONObject?): List<String> {
     if (alarms.all { it.has("deliveryKey") }) return alarms.map(::alarmDeliveryKey)
@@ -61,10 +127,7 @@ private fun alarmKeys(alarms: List<JSONObject>, book: JSONObject?): List<String>
             sources.getValue(base).singleOrNull() ?: return@map legacyId
         }
         val id = (base ?: withoutMode).removePrefix("$section:")
-        val parts = JSONArray().put(section).put(source).put(id).put(at)
-        // Match the WebView's JSON.stringify escaping for the durable key.
-        VaultJson.encode(JSONObject().put("key", parts), MAX_BYTES)
-            .removePrefix("{\"key\":").removeSuffix("}").replace("\\/", "/")
+        alarmKey(section, source, id, at)
     }
 }
 
@@ -82,11 +145,35 @@ private fun receipts(alarms: List<JSONObject>, keys: List<String>, delivered: JS
 }
 
 internal fun retainAlarmReceipts(
-    previous: JSONArray, previousBook: JSONObject?, active: JSONArray, delivered: JSONObject
+    previous: JSONArray, previousBook: JSONObject?, active: JSONArray, delivered: JSONObject, activeBook: JSONObject
 ): JSONObject {
     if (delivered.length() == 0) return JSONObject()
     val oldAlarms = (0 until previous.length()).map(previous::getJSONObject)
     val oldReceipts = receipts(oldAlarms, alarmKeys(oldAlarms, previousBook), delivered)
+    // A prior group can credit a surviving local row after an edit, provided
+    // its source and exact stored occurrence still match the old book.
+    fun appointments(book: JSONObject?): Map<String, List<JSONObject>> {
+        val entries = book?.optJSONArray("termine") ?: return emptyMap()
+        return (0 until entries.length()).mapNotNull(entries::optJSONObject).groupBy { it.optString("id") }
+    }
+    val oldRows by lazy { appointments(previousBook) }
+    val newRows by lazy { appointments(activeBook) }
+    val sameOccurrences = mutableMapOf<String, Boolean>()
+    for (alarm in oldAlarms) {
+        val key = alarmDeliveryKey(alarm)
+        if (!oldReceipts.has(key) || !isDetachedCopyAlarm(alarm)) continue
+        val aliases = alarm.getJSONArray("deliveryAliases")
+        for (index in 0 until aliases.length()) {
+            val local = aliases.getString(index)
+            val id = JSONArray(local).getString(2)
+            val same = sameOccurrences.getOrPut(id) {
+                val before = oldRows[id]?.singleOrNull()?.let(ICalendarImport::detachedOccurrence)
+                val after = newRows[id]?.singleOrNull()?.let(ICalendarImport::detachedOccurrence)
+                before != null && before == after
+            }
+            if (same && !oldReceipts.has(local)) oldReceipts.put(local, oldReceipts.get(key))
+        }
+    }
     val retained = JSONObject()
     for (key in delivered.keys().asSequence()) {
         if (isSchoolHolidayAlarmKey(key)) retained.put(key, delivered.get(key))

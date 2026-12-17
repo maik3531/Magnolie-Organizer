@@ -489,4 +489,81 @@ try {
   } finally { await tick(); reopened.close(); }
 } finally { await tick(); czech.close(); }
 
+// Durable detached reminders keep their own native request format, separate
+// from school holidays. Reject stale or changed projected input before reserve.
+const detached = await boot(root, Date.parse("2030-05-10T10:30:16Z"));
+try {
+  const {w, t, messages} = detached;
+  const revision = "a".repeat(64), afterSave = "b".repeat(64);
+  const initial = t.leereDaten();
+  initial.einstellungen.allgemein.handbuchHinweisGezeigt = true;
+  Object.assign(initial.einstellungen.regional, { language: "en", timeZone: "UTC" });
+  Object.assign(initial.einstellungen.erinnerung, { an: true, vorlauf: 0 });
+  const row = { id: "local-a", uid: "fixture-detached", icsQuelleId: "fixture-source",
+    icsSerienUid: "fixture-series", titel: "Detached calendar reminder", datum: "2030-05-10", zeit: "12:00",
+    icsRoundtrip: ["RECURRENCE-ID:20300507T100000Z", "DTSTART:20300510T120000Z", "DURATION:PT1H",
+      "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER;VALUE=DATE-TIME:20300510T103017Z", "END:VALARM"],
+    alarme: [
+      { bearbeitbar: false, aktiviert: true, aktion: "display", triggerRaw: "20300510T103017Z" },
+      { bearbeitbar: true, aktiviert: true, aktion: "display", related: "END", offsetMinuten: 60 }
+    ] };
+  initial.termine = [row, { ...structuredClone(row), id: "local-b" }];
+  const repaired = structuredClone(initial);
+  repaired.termine = [{ ...row, aufgaben: ["fixture-task"], unknownRepairField: { keep: true } }];
+  repaired.aufgaben = [{ id: "fixture-task", text: "Fixture task", vonTermin: "local-a" }];
+  assert.equal(w.App.macOSBetaValidateRestore(JSON.stringify(repaired)), true); assertions++;
+  const rejected = structuredClone(repaired);
+  rejected.aufgaben.push({ ...rejected.aufgaben[0], text: "Conflicting local ID" });
+  assert.throws(() => w.App.macOSBetaValidateRestore(JSON.stringify(rejected)), /lossy normalization|Ambiguous record IDs/); assertions++;
+  assert.equal(messages.some(message => message.cmd === "speichern" || message.cmd === "erinnerung_zeigen"), false); assertions++;
+  w.MacBeta.receive("init", { daten: initial, neu: false, regional: { language: "en", timeZone: "UTC" },
+    calendarDurableReceipts: true, calendarSavedRevision: revision });
+  const notices = () => messages.filter(message => message.cmd === "erinnerung_zeigen");
+  t.pruefeErinnerungen();
+  assert.equal(notices().length, 0); assertions++;
+  detached.at("2030-05-10T10:30:17Z");
+  t.pruefeErinnerungen();
+  const initialSave = messages.findLast(message => message.cmd === "speichern");
+  if (initialSave) {
+    assert.equal(notices().length, 0); assertions++;
+    w.MacBeta.receive("gespeichert", { id: initialSave.id, ok: true, standSha256: revision });
+  }
+  await tick();
+  const absolute = notices().at(-1)?.calendarReceipt;
+  assert.equal(notices().length, 1); assertions++;
+  assert.deepEqual(absolute, {revision, id: "local-a", at: Date.parse("2030-05-10T10:30:17Z"), mode: "absolute"}); assertions++;
+  assert.equal("einmalSchluessel" in notices()[0], false); assertions++;
+  assert.equal(w.App.macCalendarReminderDue(absolute), true); assertions++;
+  for (const changed of [{revision: "c".repeat(64)}, {id: "foreign"}, {at: absolute.at - 1}, {mode: "standard"}]) {
+    assert.equal(w.App.macCalendarReminderDue({ ...absolute, ...changed }), false);
+    assertions++;
+  }
+  t.pruefeErinnerungen();
+  assert.equal(notices().length, 1); assertions++;
+
+  // A later relative alarm waits for a successful ACK of recent edits.
+  t.daten().termine[0].titel = "Saved change";
+  assert.equal(w.App.macCalendarReminderDue(absolute), false); assertions++;
+  detached.at("2030-05-10T12:00:00Z");
+  t.pruefeErinnerungen();
+  assert.equal(notices().length, 1); assertions++;
+  const save = messages.findLast(message => message.cmd === "speichern");
+  assert.ok(save); assertions++;
+  w.MacBeta.receive("gespeichert", { id: save.id + 1, ok: true, standSha256: afterSave });
+  await tick();
+  assert.equal(notices().length, 1); assertions++;
+  w.MacBeta.receive("gespeichert", { id: save.id, ok: true, standSha256: afterSave });
+  await tick();
+  const relative = notices().slice(1);
+  assert.equal(relative.some(notice => notice.calendarReceipt?.mode === "standard"), true); assertions++;
+  assert.equal(relative.some(notice => notice.calendarReceipt?.mode === "alarm-end-60"), true); assertions++;
+  for (const notification of relative) {
+    assert.equal(notification.calendarReceipt.revision, afterSave);
+    assert.equal(w.App.macCalendarReminderDue(notification.calendarReceipt), true);
+    assertions += 2;
+  }
+  detached.at("2030-05-10T13:05:01Z");
+  assert.equal(relative.every(notice => !w.App.macCalendarReminderDue(notice.calendarReceipt)), true); assertions++;
+} finally { await tick(); detached.close(); }
+
 console.log(`macOS Beta host UI: ${assertions} assertions passed. jsdom/V8 only; NOT macOS or WKWebView validation.`);

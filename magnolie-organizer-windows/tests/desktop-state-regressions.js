@@ -582,6 +582,91 @@ async function run(web) {
     }
   });
 
+  const detached = {
+    uid: "detached-appointment", icsSerienUid: "series", icsQuelleId: "test-source",
+    datum: "2030-05-10", zeit: "12:00", titel: "Moved appointment",
+    icsRoundtrip: ["RECURRENCE-ID:20300507T100000Z"]
+  };
+  await test("stored detached rows keep their local links and opaque fields on Save and reopen", async b => {
+    const result = b.t.mergeTermine([
+      { ...detached, titel: "Unresolved update", geaendert: 200 },
+      { ...detached, uid: "distinct-appointment", icsRoundtrip: ["RECURRENCE-ID:20300508T100000Z"], geaendert: 200 }
+    ]);
+    assert.deepEqual(plain(result), { neu: 1, doppelt: 1 });
+    b.t.speichereJetzt();
+    const saved = JSON.parse(b.ack().text);
+    const reopened = await boot(web, saved);
+    try {
+      for (const [id, task, marker] of [["first", "task-first", "original"], ["second", "task-second", "independent"]]) {
+        const appointment = reopened.t.daten().termine.find(record => record.id === id);
+        assert.ok(appointment, id);
+        assert.equal(appointment.titel, detached.titel);
+        assert.deepEqual(plain(appointment.aufgaben), [task]);
+        assert.deepEqual(plain(appointment.extension), { marker });
+        assert.equal(reopened.t.daten().aufgaben.find(record => record.id === task).vonTermin, id);
+      }
+      assert.equal(reopened.t.daten().termine.length, 3);
+      assert.ok(reopened.t.daten().termine.some(record => record.uid === "distinct-appointment"));
+    } finally { reopened.close(); }
+  }, {
+    termine: [
+      { ...detached, id: "first", aufgaben: ["task-first"], extension: { marker: "original" } },
+      { ...detached, id: "second", aufgaben: ["task-second"], extension: { marker: "independent" } }
+    ],
+    aufgaben: [
+      { id: "task-first", titel: "First task", vonTermin: "first" },
+      { id: "task-second", titel: "Second task", vonTermin: "second" }
+    ]
+  });
+
+  await test("calendar, overview and print show only provably identical detached copies once", async b => {
+    const first = { ...detached, id: "first", zeit: "", notiz: "Observance",
+      icsRoundtrip: ["RECURRENCE-ID;VALUE=DATE:20300507", "DTSTART;VALUE=DATE:20300510"] };
+    const render = (other, expected) => {
+      b.w.App.init({ daten: { termine: [first, { ...first, id: "second", ...other }] }, neu: false });
+      assert.deepEqual(Array.from(b.t.daten().termine, record => record.id), ["first", "second"]);
+      for (const area of ["calendar", "overview", "print"]) {
+        assert.deepEqual(Array.from(b.t.termineAm("2030-05-10", true, undefined, area), record => record.id), expected, area);
+      }
+    };
+    render({}, ["first"]);
+    for (const difference of [
+      { icsRoundtrip: ["RECURRENCE-ID;VALUE=DATE:20300508", "DTSTART;VALUE=DATE:20300510"] },
+      { icsQuelleId: "another-source" },
+      { icsSerienUid: "another-series" },
+      { extension: { marker: "different" } },
+      { alarme: [{ id: "local", offsetMinuten: 24, related: "START", aktion: "display", aktiviert: true }] }
+    ]) render(difference, ["first", "second"]);
+  });
+
+  await test("reimport of a repaired detached occurrence preserves both local task links", async b => {
+    const updated = { ...detached, titel: "New calendar title", geaendert: 200 };
+    assert.deepEqual(plain(b.t.mergeTermine([updated])), { neu: 1, doppelt: 0 });
+    assert.deepEqual(plain(b.t.daten().termine[0].aufgaben), ["task-first", "task-second"]);
+    assert.deepEqual(plain(b.t.mergeTermine([updated])), { neu: 0, doppelt: 1 });
+    assert.deepEqual(plain(b.t.mergeTermine([{ ...updated, geaendert: 300,
+      icsRoundtrip: ["RECURRENCE-ID:20300508T100000Z"] }])), { neu: 0, doppelt: 1 });
+    b.t.speichereJetzt();
+    const reopened = await boot(web, JSON.parse(b.ack().text));
+    try {
+      const [appointment] = reopened.t.daten().termine;
+      assert.equal(reopened.t.daten().termine.length, 1);
+      assert.equal(appointment.id, "survivor");
+      assert.equal(appointment.titel, updated.titel);
+      assert.equal(appointment.icsRoundtrip[0], detached.icsRoundtrip[0]);
+      assert.deepEqual(plain(appointment.aufgaben), ["task-first", "task-second"]);
+      assert.equal(appointment.kontaktId, "local-contact");
+      assert.deepEqual(plain(appointment.extension), { marker: "keep" });
+      assert.deepEqual(Array.from(reopened.t.daten().aufgaben, task => task.vonTermin), ["survivor", "survivor"]);
+    } finally { await tick(); reopened.close(); }
+  }, {
+    termine: [{ ...detached, id: "survivor", geaendert: 100, aufgaben: ["task-first", "task-second"], kontaktId: "local-contact",
+      extension: { marker: "keep" } }],
+    kontakte: [{ id: "local-contact", vorname: "Synthetic" }],
+    aufgaben: [{ id: "task-first", titel: "First task", vonTermin: "survivor" },
+      { id: "task-second", titel: "Second task", vonTermin: "survivor" }]
+  });
+
   await test("older imported task parents stay linked on reimport", async b => {
     b.t.mergeAufgaben([{ uid: "child", elternUid: "parent", titel: "Updated", icsQuelleId: "old-profile", geaendert: 20 }]);
     const task = b.t.daten().aufgaben.find(a => a.id === "child");

@@ -50,6 +50,89 @@ class CalendarPairRepairTest {
         assertNull(proposeCalendarPairRepair(proposal.book, JSONArray(), JSONObject()))
     }
 
+    @Test fun sameStoredUidTransfersKnownLinksButLeavesDifferentExceptionsAndUnknownReferencesAlone() {
+        val original = book()
+        val rows = original.getJSONArray("termine")
+        val kept = rows.getJSONObject(1)
+        val other = rows.getJSONObject(2)
+        other.put("uid", canonicalUid)
+        kept.put("unknownMetadata", JSONObject().put("wireLink", canonicalUid))
+        other.put("unknownMetadata", kept.getJSONObject("unknownMetadata"))
+        kept.put("aufgaben", JSONArray())
+        other.put("aufgaben", JSONArray().put("fixture-task"))
+        original.getJSONArray("aufgaben").getJSONObject(0).put("vonTermin", keptId)
+        // The first same-UID row stays, irrespective of how a historical alias would be ordered.
+        val proposal = proposeCalendarPairRepair(original, JSONArray(), JSONObject())!!
+        assertEquals(removedId, proposal.retainedId)
+        assertEquals(keptId, proposal.removedId)
+        assertEquals(canonicalUid, proposal.book.getJSONArray("termine").getJSONObject(1)
+            .getJSONObject("unknownMetadata").getString("wireLink"))
+        assertEquals(removedId, proposal.book.getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin"))
+        val independent = JSONObject(original.toString())
+        val raw = independent.getJSONArray("termine").getJSONObject(2).getJSONArray("icsRoundtrip")
+        for (index in 0 until raw.length()) {
+            val line = raw.getString(index)
+            if (line.startsWith("RECURRENCE-ID")) raw.put(index, line.substringBefore(':') + ":20261103T100000")
+        }
+        assertNull(proposeCalendarPairRepair(independent, JSONArray(), JSONObject()))
+        val unknownLink = JSONObject(original.toString()).put("unknownReference", keptId)
+        assertNull(proposeCalendarPairRepair(unknownLink, JSONArray(), JSONObject()))
+        val changed = JSONObject(original.toString())
+        changed.getJSONArray("termine").getJSONObject(2).getJSONObject("unknownMetadata").put("wireLink", "different")
+        assertNull(proposeCalendarPairRepair(changed, JSONArray(), JSONObject()))
+        val third = JSONObject(other.toString()).put("id", "third-appointment")
+        rows.put(third)
+        assertNull(proposeCalendarPairRepair(original, JSONArray(), JSONObject()))
+    }
+
+    @Test fun confirmedSameUidRepairPreservesEncryptedOriginalAndModeSpecificGroupReceipts() {
+        val directory = Files.createTempDirectory("same-uid-calendar-pair-repair").toFile()
+        try {
+            val identity = KeyGenerator.getInstance("AES").generateKey()
+            val vault = Vault(directory, { identity })
+            val book = book()
+            val rows = book.getJSONArray("termine")
+            val kept = rows.getJSONObject(1).put("aufgaben", JSONArray())
+            val other = rows.getJSONObject(2).put("uid", canonicalUid)
+            book.put("aufgaben", JSONArray())
+            val source = kept.getString("icsQuelleId")
+            val active = JSONArray()
+            for (id in listOf(other.getString("id"), kept.getString("id"))) {
+                for (mode in listOf("standard", "alarm-end-60")) {
+                    active.put(JSONObject().put("id", "kalender:$id:$mode:$at").put("at", at)
+                        .put("section", "kalender").put("title", "Test reminder").put("custom", false)
+                        .put("deliveryKey", alarmKey("kalender", source, id, at, mode)))
+                }
+            }
+            val initial = vault.openSession().session.also(vault::activate)
+            val current = vault.save(initial, book.toString(), active)
+            val grouped = current.getJSONArray("alarms")
+            assertEquals(2, grouped.length())
+            val delivered = (0 until grouped.length()).map(grouped::getJSONObject).single {
+                JSONArray(alarmDeliveryKey(it)).getString(4) == "standard"
+            }
+            current.put("enabled", true).getJSONObject("delivered").put(alarmDeliveryKey(delivered), at)
+            vault.write(current)
+            val live = directory.resolve("tablet-vault.enc")
+            val before = live.readBytes()
+            val first = vault.openSession(offerCalendarRepair = true)
+            vault.cancelCalendarPairRepair(first.session, first.calendarRepair!!.token)
+            assertArrayEquals(before, live.readBytes())
+            val next = vault.openSession(offerCalendarRepair = true)
+            vault.repairCalendarPair(next.session, next.calendarRepair!!.token)
+            assertThrows(IllegalStateException::class.java) { vault.repairCalendarPair(next.session, next.calendarRepair.token) }
+            val backup = directory.listFiles()!!.single { it.name.startsWith("before-calendar-pair-repair-") }
+            assertArrayEquals(before, backup.readBytes())
+            val reopened = Vault(directory, { identity }).openSession(offerCalendarRepair = true)
+            val value = reopened.value!!
+            assertNull(reopened.calendarRepair)
+            assertEquals(2, value.getJSONObject("data").getJSONArray("termine").length())
+            assertEquals(at, value.getJSONObject("delivered").getLong(alarmKey("kalender", source, removedId, at, "standard")))
+            assertEquals(listOf(alarmKey("kalender", source, removedId, at, "alarm-end-60")),
+                eligibleAlarms(value, at).map(::alarmDeliveryKey))
+        } finally { directory.deleteRecursively() }
+    }
+
     @Test fun changedIdentityDataAndUnexplainedReferencesStopTheProposal() {
         val changes: List<(JSONObject, JSONArray, JSONObject) -> Unit> = listOf(
             { _, _, drop -> drop.put("uid", "$canonicalUid-other") },

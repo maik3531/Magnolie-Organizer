@@ -116,6 +116,45 @@ public enum ICalendarImport {
             return name + pairs + ":" + value
         }
     }
+
+    struct DetachedRepairCoordinate: Equatable {
+        let value: String
+        let zone: OpaqueUTF8Identity?
+        let dateOnly: Bool
+        let utc: Bool
+    }
+
+    static func detachedRepairCoordinate(_ line: String) throws -> DetachedRepairCoordinate {
+        let property = try Property(line)
+        let value = property.value
+        let dateOnly = value.utf8.count == 8
+        let utc = value.hasSuffix("Z")
+        let type = dateOnly ? "DATE" : "DATE-TIME"
+        let zone = property.parameters["TZID"]
+        guard property.name == "RECURRENCE-ID",
+              matches(value, "^[0-9]{8}(?:T[0-9]{6}Z?)?$"),
+              Set(property.parameters.keys).isSubset(of: ["VALUE", "TZID", "RANGE"]),
+              (property.parameters["VALUE"] ?? type).uppercased() == type,
+              (property.parameters["RANGE"] ?? "THISANDFUTURE").uppercased() == "THISANDFUTURE",
+              zone.map({ !$0.isEmpty && !dateOnly && !utc }) ?? true else {
+            throw BetaError("Invalid detached calendar repair identity.")
+        }
+        _ = try CalendarCivil.parse(utc ? String(value.dropLast()) : value)
+        return DetachedRepairCoordinate(value: value, zone: zone.map { OpaqueUTF8Identity($0) },
+                                        dateOnly: dateOnly, utc: utc)
+    }
+
+    static func storedDetachedUIDs(wire: String, rawRID: String) throws -> (canonical: String, legacy: String) {
+        try detachedUIDs(wire: wire, recurrence: Property(rawRID))
+    }
+
+    private static func detachedUIDs(wire: String, recurrence: Property) throws -> (canonical: String, legacy: String) {
+        let canonical = try JSONSerialization.data(withJSONObject: [recurrence.parameters, recurrence.value],
+                                                   options: [.sortedKeys, .withoutEscapingSlashes])
+        let legacy = try legacyAndroidRecurrenceKey(recurrence.parameters, recurrence.value)
+        let prefix = wire + "-magnolie-instanz-"
+        return (prefix + hash(canonical).prefix(16), prefix + hash(Data(legacy.utf8)).prefix(16))
+    }
     private final class Component {
         let name: String
         var properties: [Property] = []
@@ -756,11 +795,8 @@ public enum ICalendarImport {
             if collection == "termine", component.name == "VEVENT", let recurrence = component.property("RECURRENCE-ID"),
                let sourceID = record["icsQuelleId"] as? String, !sourceID.isEmpty {
                 let wireUID = component.value("UID")
-                let canonicalJSON = try JSONSerialization.data(withJSONObject: [recurrence.parameters, recurrence.value], options: [.sortedKeys, .withoutEscapingSlashes])
-                let canonicalUID = wireUID + "-magnolie-instanz-" + ICalendarImport.hash(canonicalJSON).prefix(16)
+                let (canonicalUID, legacyUID) = try detachedUIDs(wire: wireUID, recurrence: recurrence)
                 guard OpaqueUTF8Identity(uid) == OpaqueUTF8Identity(canonicalUID) else { throw BetaError("Canonical recurrence evidence does not match its appointment.") }
-                let legacyJSON = try legacyAndroidRecurrenceKey(recurrence.parameters, recurrence.value)
-                let legacyUID = wireUID + "-magnolie-instanz-" + ICalendarImport.hash(Data(legacyJSON.utf8)).prefix(16)
                 if OpaqueUTF8Identity(legacyUID) != OpaqueUTF8Identity(canonicalUID) {
                     // Charge worst-case JSON escaping before retaining evidence entries.
                     projectedBytes += (canonicalUID.utf8.count + legacyUID.utf8.count + sourceID.utf8.count + wireUID.utf8.count + recurrence.line.utf8.count) * 6 + 512 + (legacyAliases.isEmpty ? 512 : 0)

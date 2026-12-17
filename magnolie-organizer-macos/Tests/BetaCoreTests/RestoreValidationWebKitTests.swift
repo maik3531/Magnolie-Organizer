@@ -69,6 +69,7 @@ import XCTest
         if let error = transportError { throw error }
         let beforeValue = try await javascript("return JSON.stringify(window.OrganizerTest.daten());")
         let before = try XCTUnwrap(beforeValue as? String)
+        try await checkCalendarRepairValidation(liveModel: before)
         // Feed real canonical normalizer results into the production native policy,
         // then commit/reopen actual private files. No strict DAV snapshot is involved.
         var vectors = OrdinarySaveEpochPolicyTests.vectors().map { Optional($0) }
@@ -203,6 +204,43 @@ import XCTest
         XCTAssertEqual(Data((actualModel as? String ?? "").utf8), Data(expected.utf8))
         XCTAssertEqual(try String(contentsOf: actualStore.file, encoding: .utf8), prepared.plain)
         XCTAssertTrue(FileManager.default.fileExists(atPath: recovery.path))
+    }
+
+    private func checkCalendarRepairValidation(liveModel: String) async throws {
+        let directory = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try AtomicStore(directory: directory)
+        XCTAssertNil(try store.load())
+        var book = try Document.plain(liveModel)
+        let first = "fixture-calendar-validation-retained"
+        let second = "fixture-calendar-validation-removed"
+        var appointment: [String: Any] = ["id": first, "uid": "fixture-stored-instance",
+            "icsSerienUid": "fixture-wire", "icsQuelleId": "fixture-source",
+            "datum": "2030-05-10", "titel": "Fixture appointment",
+            "icsRoundtrip": ["RECURRENCE-ID:20300507T100000Z", "DTSTART:20300510T120000Z"],
+            "unknown": ["fixture": true]]
+        var duplicate = appointment
+        duplicate["id"] = second
+        duplicate["aufgaben"] = ["fixture-task"]
+        appointment["aufgaben"] = []
+        book["termine"] = [appointment, duplicate]
+        book["aufgaben"] = [["id": "fixture-task", "text": "Fixture task", "vonTermin": second]]
+        let original = try Document.encode(book)
+        try store.commit(original)
+        let candidate = try XCTUnwrap(CalendarPairRepair.prepare(store: store, loadedPlain: original,
+                                                               encryption: nil, authenticatedOrigin: nil))
+        let accepted = try await NativeBookRestore.validateCalendarRepair(candidate, web: web)
+        XCTAssertTrue(accepted)
+        let afterValidation = try await javascript("return JSON.stringify(window.OrganizerTest.daten());")
+        XCTAssertEqual(afterValidation as? String, liveModel)
+        XCTAssertEqual(try AtomicStore.read(store.file), Data(original.utf8))
+        let committed = try candidate.commit()
+        let saved = try Document.plain(committed.plain)
+        XCTAssertEqual((saved["termine"] as? [[String: Any]])?.count, 1)
+        XCTAssertEqual((saved["aufgaben"] as? [[String: String]])?.first?["vonTermin"], first)
+        XCTAssertEqual(try AtomicStore.read(store.file), Data(committed.plain.utf8))
+        let afterCommit = try await javascript("return JSON.stringify(window.OrganizerTest.daten());")
+        XCTAssertEqual(afterCommit as? String, liveModel)
     }
 }
 #endif

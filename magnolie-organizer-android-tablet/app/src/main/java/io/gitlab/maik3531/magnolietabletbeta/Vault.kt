@@ -222,11 +222,17 @@ internal class Vault(directory: File, key: () -> SecretKey,
             require(a.getString("section") in setOf("kalender", "aufgaben"))
             require(a.getString("title").length <= 300)
             a.getBoolean("custom")
-            fun keyParts(key: String): JSONArray {
+            fun keyParts(key: String, allowDetachedMode: Boolean): JSONArray {
                 require(key.length in 1..4096)
                 val parts = JSONArray(key)
-                require(parts.length() == 4 && parts.getString(0) == a.getString("section") &&
+                require(parts.length() in 4..5 && parts.getString(0) == a.getString("section") &&
                     parts.get(1) is String && parts.getString(2).isNotEmpty() && parts.getLong(3) == a.getLong("at"))
+                if (parts.length() == 5) {
+                    val mode = parts.getString(4)
+                    require(allowDetachedMode && parts.getString(0) == "kalender" && !a.getBoolean("custom") &&
+                        parts.getString(1).isNotEmpty() && isDetachedRelativeMode(mode) &&
+                        a.getString("id") == "kalender:${parts.getString(2)}:$mode:${parts.getLong(3)}")
+                }
                 return parts
             }
             val deliveryKey = if (a.has("deliveryKey")) a.getString("deliveryKey") else ""
@@ -237,7 +243,8 @@ internal class Vault(directory: File, key: () -> SecretKey,
                     a.getString("id") == deliveryKey && !a.has("deliveryAliases") &&
                     reminders.opt("an") == true && reminders.opt("schulferienEinmal") == true)
             }
-            val deliverySource = if (a.has("deliveryKey") && !once) keyParts(deliveryKey).getString(1) else null
+            val deliverySource = if (a.has("deliveryKey") && !once) keyParts(deliveryKey, !a.has("deliveryAliases")).getString(1) else null
+            require(deliverySource != DETACHED_COPY_ALARM_SOURCE)
             if (a.has("deliveryAliases")) {
                 require(deliverySource == CALENDAR_COPY_ALARM_SOURCE && a.getString("section") == "kalender" &&
                     !a.getBoolean("custom"))
@@ -246,18 +253,19 @@ internal class Vault(directory: File, key: () -> SecretKey,
                 aliasCount += aliases.length()
                 for (j in 0 until aliases.length()) {
                     val alias = aliases.getString(j)
-                    keyParts(alias)
+                    require(keyParts(alias, false).getString(1) != DETACHED_COPY_ALARM_SOURCE)
                     require(alias != a.getString("deliveryKey"))
                 }
             }
         }
         val value = current ?: JSONObject().put("format", 1).put("enabled", false)
             .put("customEnabled", false).put("delivered", JSONObject())
+        val activeAlarms = coalesceDetachedAlarms(data, alarms, 100000 - aliasCount)
         // Match physical delivery across changes to the triggering alarm,
         // keeping receipts only for still-live item/source/instant groups.
         val retained = retainAlarmReceipts(value.optJSONArray("alarms") ?: JSONArray(),
-            value.optJSONObject("data"), alarms, value.optJSONObject("delivered") ?: JSONObject())
-        value.put("data", data).put("alarms", alarms).put("revision", UUID.randomUUID().toString())
+            value.optJSONObject("data"), activeAlarms, value.optJSONObject("delivered") ?: JSONObject(), data)
+        value.put("data", data).put("alarms", activeAlarms).put("revision", UUID.randomUUID().toString())
         value.put("delivered", retained)
         commit(value)
         newDocument = false

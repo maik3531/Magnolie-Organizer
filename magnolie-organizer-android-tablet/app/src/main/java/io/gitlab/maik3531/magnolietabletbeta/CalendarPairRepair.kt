@@ -15,39 +15,54 @@ private val detachedCalendarUid = Regex(".+-magnolie-instanz-[0-9a-f]{16}")
 internal fun proposeCalendarPairRepair(book: JSONObject, alarms: JSONArray, delivered: JSONObject): CalendarPairRepair? {
     val appointments = book.getJSONArray("termine")
     val rows = (0 until appointments.length()).map(appointments::getJSONObject)
-    if (rows.asSequence().filter { detachedCalendarUid.matches(it.optString("uid")) }.take(2).count() < 2) return null
-    val groups = rows.mapNotNull { row -> ICalendarImport.storedAliasPair(row)?.let { it to row } }
-        .groupBy({ it.first }, { it.second })
-    val eligible = groups.filter { (identity, matches) ->
-        matches.size == 2 && matches.any { it.optString("uid") == identity.legacyUid } &&
-            matches.any { it.optString("uid") == identity.canonicalUid }
-    }.entries.singleOrNull() ?: return null
-    val (identity, matches) = eligible
-    val retained = matches.single { it.getString("uid") == identity.legacyUid }
-    val removed = matches.single { it.getString("uid") == identity.canonicalUid }
+    val detached = rows.filter { it.optString("uid").isNotEmpty() && it.optJSONArray("icsRoundtrip") != null }
+    val historical = if (detached.count { detachedCalendarUid.matches(it.optString("uid")) } >= 2) {
+        detached.mapNotNull { row -> ICalendarImport.storedAliasPair(row)?.let { it to row } }
+            .groupBy({ it.first }, { it.second }).mapNotNull { (identity, matches) ->
+                if (matches.size != 2) return@mapNotNull null
+                val old = matches.singleOrNull { it.optString("uid") == identity.legacyUid } ?: return@mapNotNull null
+                val current = matches.singleOrNull { it.optString("uid") == identity.canonicalUid } ?: return@mapNotNull null
+                old to current
+            }
+    } else emptyList()
+    val sameUid = detached.groupBy { it.optString("uid") }.values.mapNotNull { matches ->
+        if (matches.size != 2) return@mapNotNull null
+        val first = ICalendarImport.detachedOccurrence(matches[0]) ?: return@mapNotNull null
+        if (first != ICalendarImport.detachedOccurrence(matches[1])) return@mapNotNull null
+        matches[0] to matches[1]
+    }
+    val (retained, removed) = (historical + sameUid).singleOrNull() ?: return null
+    val keptUid = retained.getString("uid")
+    val removedUid = removed.getString("uid")
+    val sharedUid = keptUid == removedUid
+    val source = retained.getString("icsQuelleId")
     val retainedId = (retained.opt("id") as? String)?.takeIf(String::isNotEmpty) ?: return null
     val removedId = (removed.opt("id") as? String)?.takeIf(String::isNotEmpty) ?: return null
     val ids = setOf(retainedId, removedId)
-    val aliases = setOf(identity.legacyUid, identity.canonicalUid)
+    val aliases = setOf(keptUid, removedUid)
     if (retainedId == removedId || rows.any { row ->
             row !== retained && row !== removed && (row.optString("id") in ids || row.optString("uid") in aliases)
         }) return null
     val recurrence = retained.getJSONArray("icsRoundtrip")
     val wireUid = retained.getString("icsSerienUid")
+    val rawRid = if (sharedUid) ICalendarImport.detachedOccurrence(retained)?.rawRid else null
     // A malformed third row from the same series may be unclassifiable.
     // Positive identification is required before treating it as independent.
     if (rows.any { row ->
-            row !== retained && row !== removed && row.opt("icsQuelleId") == identity.source &&
+            row !== retained && row !== removed && row.opt("icsQuelleId") == source &&
                 row.opt("icsSerienUid") == wireUid && run {
                     val third = row.optJSONArray("icsRoundtrip")
                     third == null || BookRestore.canonical(third) == BookRestore.canonical(recurrence) ||
                         (0 until third.length()).any { index ->
                             val line = third.opt(index) as? String
                             line?.substringBefore(':')?.substringBefore(';')?.equals("RECURRENCE-ID", true) == true
-                        } && ICalendarImport.storedAliasPair(row) == null
+                        } && if (rawRid != null) {
+                            val other = ICalendarImport.detachedOccurrence(row)
+                            other == null || other.rawRid == rawRid
+                        } else ICalendarImport.storedAliasPair(row) == null
                 }
         }) return null
-    if (matches.any(::externallyBoundCalendarRow)) return null
+    if (externallyBoundCalendarRow(retained) || externallyBoundCalendarRow(removed)) return null
     val ignored = setOf("id", "uid", "aufgaben")
     if ((retained.keys().asSequence().toSet() + removed.keys().asSequence().toSet() - ignored).any { key ->
             retained.has(key) != removed.has(key) ||
@@ -76,9 +91,11 @@ internal fun proposeCalendarPairRepair(book: JSONObject, alarms: JSONArray, deli
     val kept = appointmentsNext.getJSONObject(rows.indexOf(retained))
     if (retained.has("aufgaben") || removed.has("aufgaben")) kept.put("aufgaben", JSONArray(links))
     appointmentsNext.remove(rows.indexOf(removed))
-    if (containsCalendarPairReference(next, removedId, identity.canonicalUid)) return null
+    if (containsCalendarPairReference(next, removedId, removedUid.takeUnless { sharedUid })) return null
     val alarmState = try {
-        repairCalendarPairAlarms(alarms, delivered, identity.source, retainedId, removedId)
+        val exactDigest = if (sharedUid) ICalendarImport.detachedCopyDigest(retained)
+            ?.takeIf { it == ICalendarImport.detachedCopyDigest(removed) } else null
+        repairCalendarPairAlarms(alarms, delivered, source, retainedId, removedId, sharedUid, exactDigest)
     } catch (_: JSONException) {
         return null
     } catch (_: IllegalArgumentException) {
@@ -109,8 +126,8 @@ private fun calendarPairTaskLinks(row: JSONObject): Set<String>? {
     return links
 }
 
-private fun containsCalendarPairReference(value: Any?, id: String, uid: String): Boolean = when (value) {
-    is String -> value.contains(id) || value.contains(uid)
+private fun containsCalendarPairReference(value: Any?, id: String, uid: String?): Boolean = when (value) {
+    is String -> value.contains(id) || uid != null && value.contains(uid)
     is JSONArray -> (0 until value.length()).any { containsCalendarPairReference(value.opt(it), id, uid) }
     is JSONObject -> value.keys().asSequence().any { key ->
         containsCalendarPairReference(key, id, uid) || containsCalendarPairReference(value.opt(key), id, uid)

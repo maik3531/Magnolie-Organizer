@@ -452,7 +452,8 @@ class LifecycleTest(unittest.TestCase):
                 session.run_test(session.Owner(),state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
-                          'calendar-occurrence-save','calendar-occurrence-reopen',
+                           'calendar-occurrence-save','calendar-occurrence-reopen',
+                           'calendar-same-uid-repair-save','calendar-same-uid-repair-reopen',
                           'contact-merge-save','contact-merge-reopen',
                           'contact-photo-save','contact-photo-reopen','contact-photo-draft-save','contact-photo-draft-reopen',
                           'contact-photo-choice-save','contact-photo-choice-reopen',
@@ -1100,6 +1101,35 @@ class LifecycleTest(unittest.TestCase):
                         **{token_name:token}, **({'checkpointSHA256':'d'*64} if passed else {'failureLine':123})))
                 else:
                     self.assertFalse(file.exists())
+
+    def test_calendar_same_uid_repair_requires_the_same_checkpoint_in_a_new_process(self):
+        suite = 'calendar-same-uid-repair'
+        stages = [suite+'-save', suite+'-reopen']
+        token_name = 'calendarRepairRunToken'
+        private = 'synthetic same-UID record or image payload'
+        for outcome in ('passed', 'same-process', 'different-checkpoint', 'failed-save'):
+            def reported(stage, token):
+                reopening = stage == stages[1]
+                return private+'\n'+self.calendar_repair_receipt(
+                    stage, token, process=43 if reopening and outcome != 'same-process' else 42,
+                    checkpointSHA256='e'*64 if reopening and outcome == 'different-checkpoint' else 'd'*64,
+                    passed=outcome != 'failed-save', screenshot=private)
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, stages=stages, token_name=token_name,
+                    source_hash='c'*64) as (owner, opts, calls, cold), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'passed':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    with self.assertRaises(RuntimeError):
+                        session.run_session(owner, opts)
+                completed = stages[:1] if outcome == 'failed-save' else stages
+                self.assertEqual(calls, [(stage, 120, owner.state[token_name]) for stage in completed])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], completed)
+                self.assertNotIn(private, stdout.getvalue())
+                evidence = Path(owner.state['run']) / 'evidence'
+                self.assertFalse((evidence / 'device-runtime.txt').exists())
+                self.assertEqual((evidence / suite / (stages[1]+'.json')).exists(), outcome == 'passed')
 
     @staticmethod
     def late_print_receipt(**changes):

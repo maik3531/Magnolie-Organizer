@@ -968,7 +968,52 @@ def project(snapshot, target):
                         '    window.MacBetaSystemAccounts.update(nutzlast); return;')
     # Preserve the existing timer and due-item calculation, not a new recurrence implementation.
     text = replace_once(text, "if (!Bruecke.vorhanden) {\n        setInterval(() => pruefeErinnerungen(false), 30000);",
-                        "if (window.MacBeta) {\n        setInterval(() => pruefeErinnerungen(false), 30000);")
+                         "if (window.MacBeta) {\n        setInterval(() => pruefeErinnerungen(false), 30000);")
+    text = replace_once(text, '      speicherTextV1 = nutzlast.speicherTextV1 === true;',
+                         '''      macCalendarDurableReceipts = nutzlast.calendarDurableReceipts === true;
+      if (macCalendarDurableReceipts && /^[0-9a-f]{64}$/.test(nutzlast.calendarSavedRevision || ""))
+        letzterSpeicherSha256 = nutzlast.calendarSavedRevision;
+      speicherTextV1 = nutzlast.speicherTextV1 === true;''')
+    text = replace_once(text, "  function meldeErinnerung(kopf, rumpf) {",
+                         "  function meldeErinnerung(kopf, rumpf, calendarReceipt) {")
+    text = replace_once(text, 'stil: unterWayland ? "system" : e.stil, kopf: kopf, rumpf: rumpf });',
+                         '''stil: unterWayland ? "system" : e.stil, kopf: kopf, rumpf: rumpf,
+         ...(calendarReceipt ? { calendarReceipt } : {}) });''')
+    text = replace_once(text, "  const App = {", r'''  let macCalendarDurableReceipts = false;
+  function macCalendarReceiptEligible(t) {
+    const identity = alteAndroidTerminIdentitaet(t);
+    if (!identity || typeof t.id !== "string" || t.id.startsWith("custom:")) return false;
+    const allowed = (value, limit = 2048) => new TextEncoder().encode(value).length <= limit && !/[\x00-\x1f\x7f]/.test(value);
+    if (!t.id || !allowed(t.id) || !allowed(t.icsQuelleId) || !allowed(t.icsSerienUid)) return false;
+    let depth = 0;
+    for (const line of t.icsRoundtrip) {
+      if (typeof line !== "string") return false;
+      if (/^BEGIN:/i.test(line)) depth++;
+      else if (/^END:/i.test(line)) {
+        if (--depth < 0) return false;
+      } else if (/^RECURRENCE-ID[;:]/i.test(line) && (depth || !allowed(line, 8192))) return false;
+    }
+    if (depth) return false;
+    const wire = t.icsRoundtrip.filter(line => typeof line === "string" && /^UID[;:]/i.test(line));
+    return wire.length === 0 || (wire.length === 1 &&
+      wire[0].slice(0, 4).toUpperCase() === "UID:" && wire[0].slice(4) === t.icsSerienUid);
+  }
+  function macCalendarReminderDue(proof) {
+    if (!macCalendarDurableReceipts || !initialisiert || gesperrt ||
+        !DATEN.einstellungen.erinnerung.an || !/^[0-9a-f]{64}$/.test(proof?.revision || "") ||
+        proof.revision !== letzterSpeicherSha256 || laufenderSpeicher ||
+        JSON.stringify(DATEN) !== letzterSpeicherText) return false;
+    const matches = DATEN.termine.filter(t => t.id === proof.id);
+    const t = matches[0], now = Date.now();
+    if (matches.length !== 1 || !macCalendarReceiptEligible(t) ||
+        schulferienQuellenPruefer()(t) || !Number.isSafeInteger(proof.at) || now < proof.at) return false;
+    if (proof.mode === "absolute") return now <= proof.at + 5 * 60000 &&
+        festeKalenderAlarme(t, false).some(alarm => alarm.at === proof.at);
+    return icsAusnahmeErinnerungen(t, Number(DATEN.einstellungen.erinnerung.vorlauf) || 0)
+      .some(alarm => alarm.mode === proof.mode && alarm.at === proof.at && now <= alarm.until + 5 * 60000);
+  }
+  const App = {
+    macCalendarReminderDue,''')
     reminder_start = text.index("  function pruefeErinnerungen(nurAufraeumen) {")
     reminder_end = text.index("\n  function ", reminder_start + 1)
     reminder = text[reminder_start:reminder_end]
@@ -994,8 +1039,36 @@ def project(snapshot, target):
           einmalBuch: typeof DATEN.syncEpoch === "string" ? DATEN.syncEpoch : "" });
       });
     }
-    const meldeZeitpunkt = (eintrag, aufgabe, at) => {
-      const quelle = eintrag.icsQuelleId || eintrag.syncKalenderUid || eintrag.kalenderQuelle?.id || "";
+    let ausnahmekopien = null;
+    const ausnahmekopieIds = (eintrag) => {
+      const inhalt = icsAusnahmekopieInhalt(eintrag);
+      if (inhalt === null) return [eintrag.id];
+      if (ausnahmekopien === null) {
+        ausnahmekopien = new Map();
+        for (const original of DATEN.termine) {
+          if (schulferienAusgeschlossen(original)) continue;
+          const schluessel = icsAusnahmekopieInhalt(original);
+          if (schluessel === null) continue;
+          if (!ausnahmekopien.has(schluessel)) ausnahmekopien.set(schluessel, []);
+          ausnahmekopien.get(schluessel).push(original.id);
+        }
+      }
+      return ausnahmekopien.get(inhalt) || [eintrag.id];
+    };
+     const ausnahmekopieMarken = (eintrag, at, modus) => {
+       const quelle = eintrag.icsQuelleId || eintrag.syncKalenderUid || eintrag.kalenderQuelle?.id || "";
+       const ausnahme = alteAndroidTerminIdentitaet(eintrag);
+       return ausnahmekopieIds(eintrag).map(id => JSON.stringify([false, quelle, id, at, ausnahme?.key, modus]));
+     };
+     const meldeZeitpunkt = (eintrag, aufgabe, at, modus = "absolute") => {
+       const quelle = eintrag.icsQuelleId || eintrag.syncKalenderUid || eintrag.kalenderQuelle?.id || "";
+       if (!aufgabe && hatIcsAusnahme(eintrag) && !eintrag.id.startsWith("custom:")) {
+         // Keep the existing per-ID key for every copy while the organizer is open.
+         const marken = ausnahmekopieMarken(eintrag, at, modus);
+        const gemeldet = marken.some(marke => gemeldeteTermine.has(marke));
+        for (const marke of marken) gemeldeteTermine.add(marke);
+        return !gemeldet;
+      }
       const kopie = aufgabe ? null : kalenderKopieErinnerungsschluessel(eintrag, at);
       const id = kopie === null ? JSON.stringify([aufgabe, quelle, eintrag.id, at])
         : JSON.stringify(["kalenderkopie", kopie]);
@@ -1003,18 +1076,44 @@ def project(snapshot, target):
       const altId = alt === null || alt === kopie ? null : JSON.stringify(["kalenderkopie", alt]);
       const gemeldet = gemeldeteTermine.has(id) || (altId !== null && gemeldeteTermine.has(altId));
       gemeldeteTermine.add(id);
-      if (altId !== null) gemeldeteTermine.add(altId);
-      return !gemeldet;
-    };
-    const absoluteMeldungen = (eintrag, aufgabe) => {
-      for (const { at, titel } of festeKalenderAlarme(eintrag, aufgabe)) {
-        if (+jetztWert < at || +jetztWert > at + 5 * 60000 || !meldeZeitpunkt(eintrag, aufgabe, at)) continue;
-        meldeErinnerung(aufgabe ? _("Task reminder") : _("Appointment reminder"), titel);
+       if (altId !== null) gemeldeteTermine.add(altId);
+       return !gemeldet;
+     };
+     const meldeAusnahme = (eintrag, at, mode, titel) => {
+       const kopf = _("Appointment reminder");
+       if (!macCalendarDurableReceipts || !macCalendarReceiptEligible(eintrag)) {
+         meldeErinnerung(kopf, titel);
+         return;
+       }
+       const book = DATEN, marken = ausnahmekopieMarken(eintrag, at, mode);
+       const verwerfen = () => {
+         if (DATEN === book) for (const marke of marken) gemeldeteTermine.delete(marke);
+       };
+       nachDauerhaftemSpeichern(() => {
+         if (DATEN !== book) return;
+         const proof = { revision: letzterSpeicherSha256, id: eintrag.id, at, mode };
+         if (macCalendarReminderDue(proof)) meldeErinnerung(kopf, titel, proof);
+         else verwerfen();
+       }, verwerfen);
+     };
+     const absoluteMeldungen = (eintrag, aufgabe) => {
+       for (const { at, titel } of festeKalenderAlarme(eintrag, aufgabe)) {
+         if (+jetztWert < at || +jetztWert > at + 5 * 60000 || !meldeZeitpunkt(eintrag, aufgabe, at)) continue;
+         if (aufgabe) meldeErinnerung(_("Task reminder"), titel);
+         else meldeAusnahme(eintrag, at, "absolute", titel);
       }
     };''')
     reminder = replace_once(reminder, "      if (schulferienAusgeschlossen(t)) continue;\n      const zeitpunkt = terminZeitpunkt(t);",
                             "      if (schulferienAusgeschlossen(t)) continue;\n"
-                            "      absoluteMeldungen(t, false);\n      const zeitpunkt = terminZeitpunkt(t);")
+                            '''      absoluteMeldungen(t, false);
+      if (!t.id.startsWith("custom:") && alteAndroidTerminIdentitaet(t)) {
+        for (const { mode, at, until } of icsAusnahmeErinnerungen(t, Number(e.vorlauf) || 0)) {
+          if (+jetztWert < at || +jetztWert > until + 5 * 60000 || !meldeZeitpunkt(t, false, at, mode)) continue;
+           meldeAusnahme(t, at, mode, t.titel || _("Untitled"));
+        }
+        continue;
+      }
+      const zeitpunkt = terminZeitpunkt(t);''')
     reminder = replace_once(reminder, "      if (!tage || t.standardErinnerung !== false) {",
                             "      if (t.nativeCalendarImport?.version === 1 ? t.standardErinnerung !== false : !tage || t.standardErinnerung !== false) {")
     reminder = replace_once(reminder, '''        if (gemeldeteTermine.has(meldung.id) || jetztWert < meldung.ab) continue;

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="calendar_pair_repair_title">Repair a duplicate appointment?</string>
-    <string name="calendar_pair_repair_message">The organizer can keep the original appointment and remove its duplicate. It will save an encrypted copy of the book first. Task links and notification receipts for this appointment will be kept.</string>
+    <string name="calendar_pair_repair_message">The organizer can keep one of these two appointment records and remove the duplicate. It will save an encrypted copy of the book first. Task links and notification receipts for this appointment will be kept.</string>
     <string name="calendar_pair_repair_confirm">Back up and repair</string>
 </resources>

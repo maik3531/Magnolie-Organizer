@@ -43,6 +43,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var unlockAfter = Date.distantPast
     private var notificationConsent = false
     private var schoolHolidayReceipts: SchoolHolidayReceiptStore?
+    private var calendarReminderReceipts: CalendarReminderReceiptStore?
+    private var calendarRepairPromptActive = false
     private var selection: BackupSelection?
     private enum RestoreState { case idle, activeIO, blockedRestartRequired }
     private var restoreState = RestoreState.idle
@@ -254,7 +256,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             // Never interpolate or log raw payloads, passwords, keys or personal record values.
             let fields = (try? Document.object(raw)) ?? [:]
             let command = fields["cmd"] as? String ?? "invalid"
-            let message = command == "entsperren" ? "Unlock failed: wrong password or damaged/unsupported data." : tr(error.localizedDescription)
+            let message = command == "entsperren" && restoreState != .blockedRestartRequired
+                ? "Unlock failed: wrong password or damaged/unsupported data." : tr(error.localizedDescription)
             var result: [String: Any] = ["ok": false, "fehler": message, "cmd": command]
             if command == Command.sicherung_wiederherstellen.rawValue || command == Command.macos_gesamtarchiv_importieren.rawValue {
                 if restoreState == .blockedRestartRequired { result["restartRequired"] = true }
@@ -268,7 +271,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                !token.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) {
                 result["art"] = "ics"; result["schulferienToken"] = token
             }
-            if command == "entsperren" {
+            if command == "entsperren" && restoreState != .blockedRestartRequired {
                 failureCount += 1
                 if failureCount >= 3 { unlockAfter = Date().addingTimeInterval(300); failureCount = 0 }
                 result["wartet"] = max(0, Int(ceil(unlockAfter.timeIntervalSinceNow)))
@@ -439,6 +442,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         payload["datenPfad"] = store.file.path
         payload["handbuchVersion"] = manualVersion ?? ""
         guard !locked else { send("init", payload); return }
+        payload["calendarDurableReceipts"] = true
+        if let text { payload["calendarSavedRevision"] = CalendarReminderReceiptRequest.revision(of: text) }
         payload["davFileBookPresentation"] = generation.uuidString
         send("init", payload) { [weak self] value in
             Task { @MainActor in
@@ -977,7 +982,65 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             }
         }
     }
+    private var canOfferCalendarRepair: Bool {
+        !restoring && !closePending && window?.isVisible == true && window?.isMiniaturized == false && !NSApp.isHidden
+    }
+
+    private func openCalendarBook(_ text: String, origin: NativeBookRestore.AuthenticatedOrigin? = nil) throws {
+        guard canOfferCalendarRepair,
+              let candidate = try CalendarPairRepair.prepare(store: store, loadedPlain: text, encryption: origin?.encryption,
+                                                             authenticatedOrigin: origin) else {
+            try presentCalendarBook(text, origin: origin, repaired: nil)
+            return
+        }
+        let generation = documentGeneration
+        calendarRepairPromptActive = true
+        Task { @MainActor in
+            defer { calendarRepairPromptActive = false }
+            let valid = if let web {
+                (try? await NativeBookRestore.validateCalendarRepair(candidate, web: web)) == true
+            } else { false }
+            guard generation == documentGeneration, !restoring else { return }
+            do {
+                var repaired: CalendarPairRepair.Committed?
+                if valid, canOfferCalendarRepair, confirmCalendarRepair(candidate, in: text),
+                   generation == documentGeneration, canOfferCalendarRepair {
+                    repaired = try candidate.commit()
+                }
+                guard generation == documentGeneration, !restoring else { return }
+                try presentCalendarBook(text, origin: origin, repaired: repaired)
+            } catch {
+                invalidateRestoreUI()
+                send("failure", ["cmd": origin == nil ? "bereit" : "entsperren", "ok": false,
+                    "fehler": tr("Calendar repair could not be verified. Restart Organizer before editing.")])
+            }
+        }
+    }
+
+    private func confirmCalendarRepair(_ candidate: CalendarPairRepair, in text: String) -> Bool {
+        localize(regional(text))
+        let dialog = NSAlert()
+        dialog.messageText = tr("Repair a duplicate appointment?")
+        let detail = [candidate.title, candidate.date, candidate.time].filter { !$0.isEmpty }.joined(separator: " · ")
+        dialog.informativeText = tr("Before removing the duplicate, Organizer will back up the saved book. Task links and notification receipts are kept.")
+        if !detail.isEmpty { dialog.informativeText += "\n\n" + detail }
+        dialog.addButton(withTitle: tr("Cancel"))
+        dialog.addButton(withTitle: tr("Back up and repair"))
+        return dialog.runModal() == .alertSecondButtonReturn
+    }
+
+    private func presentCalendarBook(_ original: String, origin: NativeBookRestore.AuthenticatedOrigin?,
+                                     repaired: CalendarPairRepair.Committed?) throws {
+        let text = repaired?.plain ?? original
+        ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: text)
+        authenticatedOrigin = repaired == nil ? origin : nil
+        if let repaired { envelope = repaired.envelope }
+        plain = text; encryption = origin?.encryption; failureCount = 0
+        try initialize(text)
+    }
+
     private func dispatch(_ request: Request) throws {
+        guard !calendarRepairPromptActive else { throw BetaError("Please wait.") }
         guard !restoring || request.command == .contributor_pruefen else { throw BetaError("Please wait.") }
         guard !archivePickerActive || request.command == .contributor_pruefen else { throw BetaError("Please wait.") }
         if systemSyncBusy && request.command != .contributor_pruefen {
@@ -1008,13 +1071,17 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             guard !initialized else { throw BetaError("Duplicate initialization refused.") }
             initialized = true
             let text = try store.load()
+            do { try CalendarPairRepair.recover(store: store) }
+            catch {
+                invalidateRestoreUI()
+                throw BetaError("Calendar repair could not be verified. Restart Organizer before editing.")
+            }
             if let text {
                 let root = try Document.object(text)
                 if root["magnolie"] as? String == "magnolie-verschluesselt" {
                     envelope = text; try initialize(nil, locked: true)
                 } else {
-                    ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: text)
-                    plain = text; try initialize(text)
+                    try openCalendarBook(text)
                 }
             } else {
                 // Only ENOENT from the private store can create a new profile.
@@ -1024,11 +1091,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         case .entsperren:
             guard Date() >= unlockAfter, plain == nil, let envelope else { throw BetaError("Unlock is not available yet.") }
             let origin = try NativeBookRestore.unlockActual(store: store, password: request.text("kennwort"))
-            let text = origin.plain, session = origin.encryption
-            authenticatedOrigin = origin
-            ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: text)
-            plain = text; encryption = session; failureCount = 0
-            try initialize(text)
+            try openCalendarBook(origin.plain, origin: origin)
         case .speichern:
             guard let plain else { throw BetaError("No successfully loaded, unlocked document. Save refused.") }
             guard let ordinarySaveEpochPolicy else { throw BetaError("Native save policy is unavailable.") }
@@ -1039,7 +1102,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             try store.commit(output, preservingCurrent: needsRecovery)
             self.plain = text; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
             admitPresentedFileBook()
-            send("gespeichert", ["id": request.fields["id"]!, "ok": true])
+            send("gespeichert", ["id": request.fields["id"]!, "ok": true,
+                "standSha256": CalendarReminderReceiptRequest.revision(of: text)])
         case .kennwort_setzen:
             guard let plain, encryption == nil, envelope == nil,
                   request.text("alt").isEmpty, request.fields["sicherungen"] as? Bool != true,
@@ -1278,6 +1342,10 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         case .erinnerung_zeigen:
             guard plain != nil, notificationConsent else { throw BetaError("Native notifications require explicit permission in the application menu.") }
             guard ["notification", "sound", "both"].contains(request.text("art")) else { throw BetaError("Unsupported notification mode.") }
+            if let fields = request.fields["calendarReceipt"] as? [String: Any] {
+                try sendDurableCalendarReminder(request, fields: fields)
+                return
+            }
             var notificationID = UUID().uuidString
             if request.fields["einmalSchluessel"] != nil {
                 let root = try Document.plain(plain!)
@@ -1294,14 +1362,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                         book: root["syncEpoch"] as? String ?? "legacy-profile") else { return }
                 notificationID = "school-holiday-once:" + reserved
             }
-            let content = UNMutableNotificationContent()
-            if request.text("art") != "sound" {
-                content.title = request.text("kopf"); content.body = request.text("rumpf")
-            }
-            if request.text("art") != "notification" { content.sound = .default }
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: notificationID, content: content, trigger: nil)) { error in
-                if error != nil { DispatchQueue.main.async { self.send("failure", ["cmd": "erinnerung_zeigen", "ok": false, "fehler": "Notification delivery failed."]) } }
-            }
+            showOrganizerNotification(request, id: notificationID)
         case .notiz_anhang_datei:
             guard plain != nil, request.text("aktion") == "save" else {
                 throw BetaError("Attachments can be saved but are not opened automatically.")
@@ -1316,9 +1377,52 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             send("notizAnhangDateiErgebnis", ["id": request.fields["id"]!, "aktion": "save", "ok": path != nil, "abgebrochen": path == nil])
         }
     }
+    @MainActor private func sendDurableCalendarReminder(_ request: Request, fields: [String: Any]) throws {
+        let proof = try CalendarReminderReceiptRequest(fields)
+        let generation = documentGeneration
+        guard fileFolderDocumentIsCurrent(generation), let plain,
+              proof.revision == CalendarReminderReceiptRequest.revision(of: plain) else {
+            throw BetaError("The saved calendar reminder book changed.")
+        }
+        Task { @MainActor in
+            do {
+                guard fileFolderDocumentIsCurrent(generation), let web else { return }
+                let result: Any = try await withCheckedThrowingContinuation { continuation in
+                    web.callAsyncJavaScript("return window.App.macCalendarReminderDue(proof)", arguments: ["proof": fields],
+                        in: nil, in: .page) { (result: Result<Any, Error>) in continuation.resume(with: result) }
+                }
+                guard result as? Bool == true, fileFolderDocumentIsCurrent(generation), notificationConsent,
+                      let current = self.plain else { return }
+                let saved = try NativeBookRestore.verifyCalendarReminderBook(store: store, loadedPlain: current,
+                    encryption: encryption, authenticatedOrigin: authenticatedOrigin)
+                let reservation = try proof.reservation(in: saved)
+                let now = Int64(Date().timeIntervalSince1970 * 1000)
+                guard proof.at <= now, now - proof.at <= 8 * 86_400_000 else { return }
+                if calendarReminderReceipts == nil {
+                    calendarReminderReceipts = CalendarReminderReceiptStore(directory: store.file.deletingLastPathComponent())
+                }
+                guard let reserved = try calendarReminderReceipts?.reserve(reservation, now: now) else { return }
+                showOrganizerNotification(request, id: "detached-calendar:" + reserved)
+            } catch {
+                send("failure", ["cmd": "erinnerung_zeigen", "ok": false, "fehler": "Calendar reminder delivery could not be verified."])
+            }
+        }
+    }
+
+    private func showOrganizerNotification(_ request: Request, id: String) {
+        let content = UNMutableNotificationContent()
+        if request.text("art") != "sound" {
+            content.title = request.text("kopf"); content.body = request.text("rumpf")
+        }
+        if request.text("art") != "notification" { content.sound = .default }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil)) { error in
+            if error != nil { DispatchQueue.main.async { self.send("failure", ["cmd": "erinnerung_zeigen", "ok": false, "fehler": "Notification delivery failed."]) } }
+        }
+    }
+
     func windowShouldClose(_ sender: NSWindow) -> Bool { NSApp.terminate(nil); return false }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        if fileImport?.active == true || archivePickerActive { return .terminateCancel }
+        if fileImport?.active == true || archivePickerActive || calendarRepairPromptActive { return .terminateCancel }
         if systemSyncBusy { return .terminateCancel }
         if restoreState == .activeIO { return .terminateCancel }
         if restoreState == .blockedRestartRequired { return .terminateNow }
