@@ -67,6 +67,20 @@ final class CalendarReminderReceiptStoreTests: XCTestCase {
         XCTAssertThrowsError(try request(confidential).reservation(in: confidential))
     }
 
+    func testRelativeAlarmModesAcceptTheSharedCalendarOffsetRange() throws {
+        let source = try book()
+        for related in ["start", "end"] {
+            for offset in [0, 10_081, 20_160, 525_600] {
+                let mode = "alarm-\(related)-\(offset)"
+                XCTAssertEqual(try request(source, mode: mode).mode, mode)
+            }
+            for offset in ["-1", "525601", "020160", "+20160"] {
+                let mode = "alarm-\(related)-\(offset)"
+                XCTAssertThrowsError(try request(source, mode: mode), mode)
+            }
+        }
+    }
+
     func testLostWriteReplyAndDamagedStateNeverReauthorizeAnAttempt() throws {
         let folder = try directory(), source = try book(), keys = try request(source).reservation(in: source).keys
         let store = CalendarReminderReceiptStore(directory: folder, write: { data, file in

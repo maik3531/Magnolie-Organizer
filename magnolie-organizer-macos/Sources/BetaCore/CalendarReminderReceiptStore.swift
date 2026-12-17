@@ -152,7 +152,8 @@ public struct CalendarReminderReceiptRequest {
         if ["absolute", "standard", "individual"].contains(value) { return true }
         for prefix in ["alarm-start-", "alarm-end-"] where value.hasPrefix(prefix) {
             let raw = String(value.dropFirst(prefix.count))
-            guard let minutes = Int(raw), (-10_080...10_080).contains(minutes), String(minutes) == raw else { return false }
+            // Match the editable alarm range in the shared calendar.
+            guard let minutes = Int(raw), (0...525_600).contains(minutes), String(minutes) == raw else { return false }
             return true
         }
         return false
