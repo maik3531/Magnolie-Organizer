@@ -1073,7 +1073,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     };
     const start = messages.length;
     assert.throws(() => webkit.messageHandlers.bridge.postMessage(JSON.stringify(
-      {cmd:'mutations_snapshot', reason:'pre-contact-delete', token:'other'}
+      {cmd:'mutations_snapshot', reason:'pre-contact-unrelated', token:'other'}
     )));
     assert.equal(messages.length, start, 'unrelated deletion checkpoints stay unavailable');
     const failed = await startMerge();
@@ -1332,6 +1332,85 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     assert.equal(data.eigenesProfil.data.foto, firstPhoto);
     ok(data.papierkorb.length === 0,'saved contact and profile pictures reopen without a Trash entry');
   } finally { reopenedDraftPhotos.window.close(); }
+  disk=null;
+  const contacts = await open();
+  try {
+    const {document: doc, OrganizerTest: book, Tablet} = contacts.window;
+    const data = book.daten();
+    data.kontakte.push({id:'trash-contact', uid:'trash-contact-uid', vorname:'Synthetic', nachname:'Abel'});
+    data.aufgaben.push({id:'linked-task', uid:'linked-task-uid', titel:'Synthetic linked task', kontaktId:'trash-contact'});
+    data.einstellungen.papierkorb.an = true;
+    await book.wechsel('adressen');
+    doc.querySelector('[data-fokus="kontakt:trash-contact"]').click();
+    await wait();
+    let removalStart;
+    const remove = () => {
+      removalStart = messages.length;
+      [...doc.querySelectorAll('.kontakt-karte button')]
+        .find(button => button.textContent === 'Delete').click();
+    };
+    const respond = request => Tablet.receive({callback:'mutationsSnapshot', payload: request});
+    const currentRequest = () => {
+      const requests = messages.slice(removalStart).filter(message => message.cmd === 'mutations_snapshot');
+      assert.equal(requests.length, 1, 'contact deletion must request exactly one checkpoint');
+      return requests[0];
+    };
+    const pending = () => {
+      assert.equal(data.kontakte.length, 1, 'contact must stay until an authorized durable snapshot');
+      assert.equal(data.papierkorb.length, 0);
+    };
+
+    remove();
+    assert.ok(!doc.querySelector('#dialog-schleier').classList.contains('verborgen'));
+    doc.querySelector('#dialog-ja').click();
+    await wait(); await wait();
+    const failed = currentRequest();
+    assert.equal(failed.reason, 'pre-contact-delete');
+    assert.deepEqual({session:failed.session, revision:failed.revision}, contacts.authority());
+    pending();
+    respond({...failed, ok:false});
+    pending();
+
+    data.einstellungen.papierkorb.kontaktNurEndgueltigFragen = true;
+    remove();
+    assert.ok(doc.querySelector('#dialog-schleier').classList.contains('verborgen'));
+    await wait(); await wait();
+    const stale = currentRequest();
+    assert.notEqual(stale.token, failed.token);
+    respond({...stale, revision:'old-revision', ok:true});
+    respond({...stale, ok:true});
+    pending();
+
+    remove();
+    await wait(); await wait();
+    const allowed = currentRequest();
+    assert.notEqual(allowed.token, stale.token);
+    respond({...allowed, session:'other-session', ok:true});
+    pending();
+    respond({...allowed, ok:true});
+    book.speichereJetzt();
+    await wait(); await wait();
+    assert.equal(disk.kontakte.length, 0);
+    assert.equal(disk.aufgaben[0].kontaktId, '');
+    assert.equal(disk.papierkorb.length, 1);
+    assert.equal(disk.papierkorb[0].eintrag.id, 'trash-contact');
+    assert.equal(disk.papierkorb[0].nur_manuell, true);
+    ok(true,'contact deletion waits for a successful current Tablet checkpoint, then saves to Trash');
+  } finally { contacts.window.close(); }
+  const trash = await open();
+  try {
+    const {document: doc, OrganizerTest: book} = trash.window;
+    assert.equal(book.daten().papierkorb[0].eintrag.id, 'trash-contact');
+    book.oeffneEinstellungen();
+    doc.querySelector('#einst-tab-sicherheit').click();
+    [...doc.querySelectorAll('#papierkorb-liste button')].find(button => button.textContent === 'Restore').click();
+    book.speichereJetzt();
+    await wait(); await wait();
+    assert.equal(disk.papierkorb.length, 0);
+    assert.equal(disk.kontakte[0].id, 'trash-contact');
+    assert.equal(disk.aufgaben[0].kontaktId, 'trash-contact');
+    ok(true,'the reopened Tablet Trash restores the contact and its available task link');
+  } finally { trash.window.close(); }
   await wait();
   assert.equal(browserErrors.length,0,browserErrors.map(e=>String(e)).join('\n'));
   ok(true,'no uncaught browser errors, including teardown');
