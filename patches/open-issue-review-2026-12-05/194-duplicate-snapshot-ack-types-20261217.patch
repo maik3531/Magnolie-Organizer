@@ -1,0 +1,56 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -39202,10 +39202,14 @@
+-    mutationsSnapshot(nutzlast) {
+-      const token = String((nutzlast || {}).token || "");
+-      const eintrag = mutationsAktionen.get(token); mutationsAktionen.delete(token);
+-      if (!(nutzlast || {}).ok) {
+-        zettel(nutzlast.fehler || _("The required recovery snapshot could not be created."));
+-        eintrag?.beiFehler(new Error(nutzlast.fehler || _("The required recovery snapshot could not be created.")));
+-        return;
+-      }
+-      if (eintrag) eintrag.aktion();
+-    },
++    mutationsSnapshot(nutzlast) {
++      if (!nutzlast || typeof nutzlast.token !== "string") return;
++      const token = nutzlast.token;
++      const eintrag = mutationsAktionen.get(token);
++      if (!eintrag) return;
++      mutationsAktionen.delete(token);
++      if (nutzlast.ok !== true) {
++        const fehler = typeof nutzlast.fehler === "string" && nutzlast.fehler || _("The required recovery snapshot could not be created.");
++        zettel(fehler);
++        eintrag.beiFehler(new Error(fehler));
++        return;
++      }
++      eintrag.aktion();
++    },
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -37867,10 +37867,14 @@
+-    mutationsSnapshot(nutzlast) {
+-      const token = String((nutzlast || {}).token || "");
+-      const eintrag = mutationsAktionen.get(token); mutationsAktionen.delete(token);
+-      if (!(nutzlast || {}).ok) {
+-        zettel(nutzlast.fehler || _("The required recovery snapshot could not be created."));
+-        eintrag?.beiFehler(new Error(nutzlast.fehler || _("The required recovery snapshot could not be created.")));
+-        return;
+-      }
+-      if (eintrag) eintrag.aktion();
+-    },
++    mutationsSnapshot(nutzlast) {
++      if (!nutzlast || typeof nutzlast.token !== "string") return;
++      const token = nutzlast.token;
++      const eintrag = mutationsAktionen.get(token);
++      if (!eintrag) return;
++      mutationsAktionen.delete(token);
++      if (nutzlast.ok !== true) {
++        const fehler = typeof nutzlast.fehler === "string" && nutzlast.fehler || _("The required recovery snapshot could not be created.");
++        zettel(fehler);
++        eintrag.beiFehler(new Error(fehler));
++        return;
++      }
++      eintrag.aktion();
++    },

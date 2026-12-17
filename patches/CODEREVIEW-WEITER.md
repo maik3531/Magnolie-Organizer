@@ -1,4 +1,11 @@
 
+## 17.12.2026 – #194 Desktop-Snapshot-ACK: Typ-/Korrelationsgrenze
+
+- Main `5c67577ebdf10fb07383c877ca5f7662693e5b42` unverändert; GitHub-REST 17 Releases frisch gelesen, v2.0.34 @ a70e3f2e (05.12.2026), Notes-Tag 1.0.22 @ 0a3a981a; macOS/Tablet bisher Beta. Älteste 25 offene Einträge gelesen; keine vollständige neue Inventarbewertung, #128/#691 offen.
+- [Teilpatch](open-issue-review-2026-12-05/194-duplicate-snapshot-ack-types-20261217.patch), [Probe](open-issue-review-2026-12-05/194-duplicate-snapshot-ack-types-20261217-probe.cjs), [Bericht](open-issue-review-2026-12-05/194-duplicate-snapshot-ack-types-20261217.md): echte gemeinsame Snapshot-ACK-Methode akzeptiert truthy Nicht-Boolesche Erfolge und konvertierte Tokens; Null-ACK wirft, fremde/doppelte negative ACKs melden Fehler. 6/18→18/18 tatsächliche Node-Hostbedingungen, vier textgleiche Originalpins mit exakter reversibler Kontextrekonstruktion. Kein realer fehlerhafter nativer ACK oder Datenverlust, kein DOM-/IPC-/C#-/Paket-/CI-Lauf. Eigene Teilreservierung 7805081463 nach Fachübergabe beenden.
+- Nächste älteste freie Aufgabe #194 gemeinsamer DOM-Test bei verfügbarer JSDOM-Laufzeit, danach MCP-Dubletten-Auftragsvertrag mit Owner/Abbruch/Einzelprüfung/Snapshot-/SaveACK-Bindung; fehlende ACKs/Langzeitbereinigung im gemeinsamen Pfad getrennt prüfen. Windows-Wetter-CoreTests und integrierter Medikamentenlauf bei verfügbarer Laufzeit; sonst unabhängige freie #194-Werkzeuge, #258/#272 sowie PR-Neuzugänge nach Erstellungsalter/Reservierung. Keine neuen Issues oder PRs; unabhängige Befunde intern vormerken, keine konkurrierende Arbeit, kein Produkt-main-Merge oder Release. Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 Desktop-Dubletten: Snapshot-/ACK-Kettenprüfung
 
 - Main `5c67577ebdf10fb07383c877ca5f7662693e5b42` unverändert; GitHub-REST-Releases frisch gelesen: v2.0.34 @ a70e3f2e (05.12.2026), Notes 1.0.22 @ 3d3a9682 / 0a3a981a, macOS/Tablet 1.0.1 bisher Beta. 145 offene Fachissues/16 PRs nach Erstellung; ältere Inventarbewertungen erhalten, Neuzugänge nicht fachlich abgearbeitet; #128/#691 offen.
