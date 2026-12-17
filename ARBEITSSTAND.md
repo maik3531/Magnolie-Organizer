@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Notes und Tablet prüfen maskierten Unicode beim Telefonrahmenlesen (#1337)
+
+Der gemeinsame Rahmenleser weist einzeln maskierte Surrogate in Schlüsseln
+und Stringwerten beim Lesen ab, bevor sie etwa als Name einer Einladung
+weitergegeben werden. Gültige maskierte Supplementzeichen und getrennte
+Unicode-Schreibweisen bleiben erhalten. Die Kotlin-Hostprobe prüft den
+Rahmenleser und den Einladungsvertrag mit synthetischen Eingaben.
+Die native Abnahme bleibt offen.
+
 ## Tablet-Kontakte erst nach verschlüsselter Sicherung entfernen (#1215)
 
 Vor der lokalen Löschung einer Kontaktkarte erstellt das Tablet eine eigene
