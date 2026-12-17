@@ -1,0 +1,2352 @@
+{
+  "basis": "5c67577ebdf10fb07383c877ca5f7662693e5b42",
+  "hostCases": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f0199573223d34a7c877dddac44a899d6d7004f1",
+      "matrix": [
+        {
+          "mode": "normal",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "save-failed",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request"
+            ],
+            "messages": []
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request"
+            ],
+            "messages": []
+          }
+        },
+        {
+          "mode": "send-failed",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "negative-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "The required recovery snapshot could not be created."
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "The required recovery snapshot could not be created."
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "wrong-token",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 1,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 1,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "duplicate-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "no-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 1,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 1,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "editor-before-ack",
+          "before": false,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "dialog-before-ack",
+          "before": false,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "book-before-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "revision-before-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "lock-before-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "sync-before-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "cancel-preview",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          }
+        },
+        {
+          "mode": "reject-preview",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          }
+        },
+        {
+          "mode": "invalid-preview",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          }
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "324c8b9b3b617d1e067b41da2573f78a02c97075",
+      "matrix": [
+        {
+          "mode": "normal",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "save-failed",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request"
+            ],
+            "messages": []
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request"
+            ],
+            "messages": []
+          }
+        },
+        {
+          "mode": "send-failed",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "negative-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "The required recovery snapshot could not be created."
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "The required recovery snapshot could not be created."
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "wrong-token",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 1,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 1,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "duplicate-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "no-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 1,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 1,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "editor-before-ack",
+          "before": false,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "dialog-before-ack",
+          "before": false,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 1,
+              "count": 1,
+              "draw": 1,
+              "pending": 0,
+              "originalCount": 1,
+              "savePending": 1
+            },
+            "notes": [],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack",
+              "trash",
+              "draw",
+              "save-request"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "book-before-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "revision-before-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "lock-before-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "sync-before-ack",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 1
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 1,
+              "pending": 1
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [
+              "Conflict"
+            ],
+            "events": [
+              "save-request",
+              "snapshot-send",
+              "snapshot-ack"
+            ],
+            "messages": [
+              {
+                "cmd": "mutations_snapshot",
+                "reason": "pre-contact-merge",
+                "token": "snapshot-1"
+              }
+            ]
+          }
+        },
+        {
+          "mode": "cancel-preview",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          }
+        },
+        {
+          "mode": "reject-preview",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          }
+        },
+        {
+          "mode": "invalid-preview",
+          "before": true,
+          "after": true,
+          "beforeDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          },
+          "afterDetails": {
+            "beforeSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterSave": {
+              "trash": 0,
+              "count": 2,
+              "sent": 0,
+              "pending": 0
+            },
+            "afterAck": {
+              "trash": 0,
+              "count": 2,
+              "draw": 0,
+              "pending": 0,
+              "originalCount": 2,
+              "savePending": 0
+            },
+            "notes": [],
+            "events": [],
+            "messages": []
+          }
+        }
+      ]
+    }
+  ],
+  "domCandidate": {
+    "path": "magnolie-organizer-windows/tests/contact-duplicate-review.js",
+    "originalBlob": "2336668d6a00dd91b6bdb4e71333eeba2477cd61",
+    "syntax": "passed (V8 parser)",
+    "forwardAndReverse": "exact",
+    "execution": "not run; jsdom unavailable, Git checkout DNS failure"
+  }
+}
