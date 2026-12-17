@@ -467,7 +467,9 @@ body[data-hilfsrahmen="an"] :focus-visible {
   border-radius: 8px;
   padding-inline: clamp(10px, 3vw, 26px);
 }
-#buch.buch-einseitig :is(.steg, .loecher) { display: none; }
+#buch.buch-einseitig #seiten > .seite.links { padding-right: clamp(24px, 3vw, 26px); }
+#buch.buch-einseitig #seiten > .seite.rechts { padding-left: clamp(24px, 3vw, 26px); }
+#buch.buch-einseitig #seiten > .steg { display: none; }
 #buch.buch-einseitig :is(
   #seiten[data-buchseite="links"] > #seite-rechts,
   #seiten[data-buchseite="rechts"] > #seite-links
