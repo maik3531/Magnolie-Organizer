@@ -18,9 +18,9 @@ Diese Sammlung enthält Originalartikel, redaktionelle Erwähnungen, Softwarever
 | Eigener veröffentlichter Originalbeitrag | 1 |
 | Historische Nachweise ohne aktuelle Inhaltsbestätigung | 2 |
 | Weiterverbreitungen und Feedspuren | 6 |
-| Angekündigte Veröffentlichungen | 0 |
+| Angekündigte Veröffentlichungen | 1 |
 
-Damit sind **7 veröffentlichte Originalbeiträge** erfasst: sechs Artikel in anderen Medien und ein eigener Projektbeitrag. Die übrigen Fundstellen werden gesondert gezählt. Mehrere Sprachfassungen oder Ansichten desselben Eintrags zählen zusammen als eine Fundstelle. Der Gesamtprüfstand bezeichnet den letzten Abgleich; ältere Einzelbelege behalten ihr eigenes Abrufdatum.
+Damit sind **7 veröffentlichte Originalbeiträge** erfasst: sechs Artikel in anderen Medien und ein eigener Projektbeitrag. Die übrigen Fundstellen werden gesondert gezählt. Mehrere Sprachfassungen oder Ansichten desselben Eintrags zählen zusammen als eine Fundstelle. Der Gesamtprüfstand bezeichnet den letzten vollständigen Abgleich; spätere Nachträge und ältere Einzelbelege behalten ihr eigenes Datum.
 
 ## 1. Berichte ohne dokumentierte Einreichung
 
@@ -450,7 +450,17 @@ Eigene, mit KI-Unterstützung erstellte und selbst veröffentlichte Projektvorst
 
 ## 8. Angekündigte Veröffentlichungen
 
-Derzeit sind keine angekündigten Veröffentlichungen offen.
+Redaktionelle Zusagen und bestätigte Aufnahmen mit angekündigter Veröffentlichung. Sie werden erst nach Prüfung des öffentlichen Eintrags den veröffentlichten Fundstellen zugeordnet.
+
+### OpenSourceAlternative.dev
+
+[OpenSourceAlternative.dev](https://opensourcealternative.dev/)
+
+Die Aufnahme von Magnolie Organizer in das Verzeichnis für Open-Source-Alternativen wurde bestätigt. Die Aufnahme in den öffentlichen Datenbestand ist für den nächsten Montagslauf (21. Dezember 2026) vorgesehen. Eine eigene öffentliche Projektseite und das Verifizierungskennzeichen sind noch nicht bestätigt.
+
+**Datum:** Aufnahme bestätigt am 19. Dezember 2026.
+
+**Nachweis:** Bestätigung durch das Portal, vom Entwickler mitgeteilt. Öffentlicher Projekteintrag noch nicht belegt.
 
 ## Pflege und Projektquellen
 
