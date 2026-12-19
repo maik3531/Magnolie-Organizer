@@ -1,4 +1,11 @@
 
+## 19.12.2026 – #194 Dubletten-CI: beide Webroots in beiden Archivläufen bestätigt
+
+- Main 075f4d883fa1d2cb565fdb4849927329a3e607bc unverändert, v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.2026); Notes 1.0.22 / notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c, Release v2.0.31; Mac/Tablet 1.0.1 bisher Beta. 17 REST-Releases, Tags, älteste 25 offene Fachissues und 15 PR-Suchergebnisse nach Erstellung frisch gelesen, #128/#691 offen; keine vollständige Inventarneubewertung.
+- [Original-CI-Auswertung](open-issue-review-2026-12-05/194-duplicate-archive-roots-ci-20261219.md): [50107090772](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50107090772) auf ddaccafd790e62493c41b6ae97d7efed97e0bf73 completed/success; Buildlog 154493875443 belegt zweimal 606/606 CoreTest-Gruppen, beide Rootmarker je Standalone-Archiv und Transport-ZIP-Staging, je 14 Modi pro Root und Exitcode 0 (28/28 je Durchlauf, 56 Ausführungen). Offizieller/signierter Paketbau übersprungen; GUI-Preflight weiterhin BLOCKED, keine native Produkt-GUI-/installierte Paketabnahme. Eigene Teilreservierung 7809954816 nach Fachübergabe beenden. Keine neue CI gestartet.
+- Nächster ältester dokumentierter Schritt: vollständiger MCP-Dubletten-Auftragsvertrag (Owner/Abbruch/Einzelprüfung/Snapshot/SaveACK), vorher frische Reservierungsprüfung. Kumulative Windows-Wetter-CoreTests separat bei geeigneter Laufzeit; kein konkurrierender Lauf. Nutzerpräzisierung 19.12.2026: Beschränkung auf ausschließlich bestehende Issues aufgehoben; bestätigte eigenständige neue Befunde nach Dublettenprüfung fachlich zuordnen, vorhandene passende Issues bevorzugen, Alter/Schwere/Koordination und sonstige Reviewgrenzen beibehalten. In dieser Runde keine neuen Issues/PRs, kein Produkt-main-Merge oder Release, Abschluss/Pause nicht erreicht.
+
+
 ## 17.12.2026 – #194 Windows-Wetter: kumulativer Quellkandidat, Dubletten-CI weiterhin aktiv
 
 - Main 075f4d883fa1d2cb565fdb4849927329a3e607bc unverändert, v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.2026), Notes 1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c, Mac/Tablet 1.0.1 bisher Beta. GitHub-REST-Releases und Tags, älteste 25 offene Issues und 15 PR-Suchergebnisse, #128/#691 offen; keine vollständige Inventarneubewertung.
