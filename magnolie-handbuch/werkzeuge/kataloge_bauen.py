@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from po_zu_js import main as javascript
+from po_zu_js import read_catalog, write_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,18 +32,26 @@ def main():
                       help="Check all required handbook languages without writing catalogs.")
     args = parser.parse_args()
     translations = reviewed_languages()
+    sources = {"en": ROOT / "po/english/protected.po"}
+    sources.update((language, ROOT / "po" / f"{language}.po") for language in translations)
+    catalogs = {}
+    for language, source in sources.items():
+        try:
+            catalog = read_catalog(source)
+        except subprocess.CalledProcessError:
+            raise SystemExit(f"Cannot compile handbook PO catalog: {source.relative_to(ROOT)}") from None
+        if not catalog["messages"]:
+            raise SystemExit(f"Handbook PO catalog has no translated messages: {source.relative_to(ROOT)}")
+        catalogs[language] = catalog
     if args.check_languages:
         return
     web_catalogs = args.web_catalog_dir or (ROOT / "web/i18n")
-    javascript(["po_zu_js.py", "en", str(ROOT / "po/english/protected.po"),
-                str(web_catalogs / "en.js")])
-    for language in translations:
-        source = ROOT / "po" / (language + ".po")
-        if args.web_catalog_dir is None:
+    for language, catalog in catalogs.items():
+        if args.web_catalog_dir is None and language != "en":
             target = ROOT / "locale" / language / "LC_MESSAGES/magnolie-handbuch.mo"
             target.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run(["msgfmt", "--check", "--check-format", "-o", str(target), str(source)], check=True)
-        javascript(["po_zu_js.py", language, str(source), str(web_catalogs / (language + ".js"))])
+            subprocess.run(["msgfmt", "--check", "--check-format", "-o", str(target), str(sources[language])], check=True)
+        write_catalog(language, catalog, web_catalogs / f"{language}.js")
 
 
 if __name__ == "__main__":
