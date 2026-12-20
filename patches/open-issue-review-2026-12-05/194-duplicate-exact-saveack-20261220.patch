@@ -1,0 +1,64 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -42149,20 +42149,28 @@
+       inDenPapierkorb("duplikat", job.anderer, kontaktName(job.anderer), "", {}, draft);
+       normalisiereKontaktVerweise(draft);
+       mcpDublettenAuftragPruefen(job);
++      let expectedSaveText, previousSaveAck;
+       const saved = await mcpSchreiben(job.controller.signal, async () => {
+         mcpDublettenAuftragPruefen(job);
+         await mcpMutationsSnapshot("pre-contact-merge", job.controller.signal);
+         mcpDublettenAuftragPruefen(job);
++        // Bind success to the exact post-merge book and a fresh native commit witness.
++        expectedSaveText = JSON.stringify(draft);
++        previousSaveAck = originalKontaktLetzterAck;
+         // Consume before commit; a failed/uncertain SaveACK must not permit replay.
+         mcpDublettenAuftragEntfernen(job, false);
+         for (const field of fields) if (draft[field] !== undefined) DATEN[field] = draft[field];
+         terminIndexVeraltet = true; jahrestagIndexVeraltet = true;
+         return { token: job.token, target_id: job.ziel.id, removed_id: job.anderer.id, recovery_snapshot_confirmed: true };
+       }, { pristineOnly: true });
+       if (DATEN !== job.book || gesperrt || DATEN.kontakte.some(k => k.id === job.anderer.id) ||
+           DATEN.kontakte.filter(k => k.id === job.ziel.id).length !== 1)
+         throw new MagnolieMcp.ToolError("source_changed", "Check the current book before retrying the saved duplicate decision");
++      if (!Bruecke.vorhanden || !expectedSaveText || originalKontaktLetzterAck === previousSaveAck ||
++          originalKontaktLetzterAck?.text !== expectedSaveText || letzterSpeicherText !== expectedSaveText ||
++          JSON.stringify(DATEN) !== expectedSaveText)
++        throw new MagnolieMcp.ToolError("save_unconfirmed", "The duplicate decision was applied but its exact completed native save could not be confirmed; check current data before retrying");
+       return saved;
+     } finally {
+       signal.removeEventListener("abort", abort);
+       mcpDublettenAuftragEntfernen(job);
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40826,20 +40826,28 @@
+       inDenPapierkorb("duplikat", job.anderer, kontaktName(job.anderer), "", {}, draft);
+       normalisiereKontaktVerweise(draft);
+       mcpDublettenAuftragPruefen(job);
++      let expectedSaveText, previousSaveAck;
+       const saved = await mcpSchreiben(job.controller.signal, async () => {
+         mcpDublettenAuftragPruefen(job);
+         await mcpMutationsSnapshot("pre-contact-merge", job.controller.signal);
+         mcpDublettenAuftragPruefen(job);
++        // Bind success to the exact post-merge book and a fresh native commit witness.
++        expectedSaveText = JSON.stringify(draft);
++        previousSaveAck = originalKontaktLetzterAck;
+         // Consume before commit; a failed/uncertain SaveACK must not permit replay.
+         mcpDublettenAuftragEntfernen(job, false);
+         for (const field of fields) if (draft[field] !== undefined) DATEN[field] = draft[field];
+         terminIndexVeraltet = true; jahrestagIndexVeraltet = true;
+         return { token: job.token, target_id: job.ziel.id, removed_id: job.anderer.id, recovery_snapshot_confirmed: true };
+       }, { pristineOnly: true });
+       if (DATEN !== job.book || gesperrt || DATEN.kontakte.some(k => k.id === job.anderer.id) ||
+           DATEN.kontakte.filter(k => k.id === job.ziel.id).length !== 1)
+         throw new MagnolieMcp.ToolError("source_changed", "Check the current book before retrying the saved duplicate decision");
++      if (!Bruecke.vorhanden || !expectedSaveText || originalKontaktLetzterAck === previousSaveAck ||
++          originalKontaktLetzterAck?.text !== expectedSaveText || letzterSpeicherText !== expectedSaveText ||
++          JSON.stringify(DATEN) !== expectedSaveText)
++        throw new MagnolieMcp.ToolError("save_unconfirmed", "The duplicate decision was applied but its exact completed native save could not be confirmed; check current data before retrying");
+       return saved;
+     } finally {
+       signal.removeEventListener("abort", abort);
+       mcpDublettenAuftragEntfernen(job);

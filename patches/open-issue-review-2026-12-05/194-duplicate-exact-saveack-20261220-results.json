@@ -1,0 +1,66 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "original": "219d730210e0c90f7cad80e9e76eaf18c0484be9",
+    "hunks": [
+      1,
+      2
+    ],
+    "before": {
+      "normal": "PASS",
+      "repair": "Error: repairPending must not be reported as confirmed",
+      "missingCommit": "Error: missing commit proof",
+      "falseCommit": "Error: false commit proof",
+      "malformedHash": "Error: malformed hash",
+      "badSave": "PASS",
+      "badSnapshot": "PASS",
+      "cancellation": "PASS",
+      "changedAfterMutation": "Error: latest ack differs from exact decision",
+      "dirtyBeforeSnapshot": "PASS"
+    },
+    "after": {
+      "normal": "PASS",
+      "repair": "PASS",
+      "missingCommit": "PASS",
+      "falseCommit": "PASS",
+      "malformedHash": "PASS",
+      "badSave": "PASS",
+      "badSnapshot": "PASS",
+      "cancellation": "PASS",
+      "changedAfterMutation": "PASS",
+      "dirtyBeforeSnapshot": "PASS"
+    }
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "original": "c55014bbe00d20f7df360dbe07352cc48688ea47",
+    "hunks": [
+      1,
+      2
+    ],
+    "before": {
+      "normal": "PASS",
+      "repair": "Error: repairPending must not be reported as confirmed",
+      "missingCommit": "Error: missing commit proof",
+      "falseCommit": "Error: false commit proof",
+      "malformedHash": "Error: malformed hash",
+      "badSave": "PASS",
+      "badSnapshot": "PASS",
+      "cancellation": "PASS",
+      "changedAfterMutation": "Error: latest ack differs from exact decision",
+      "dirtyBeforeSnapshot": "PASS"
+    },
+    "after": {
+      "normal": "PASS",
+      "repair": "PASS",
+      "missingCommit": "PASS",
+      "falseCommit": "PASS",
+      "malformedHash": "PASS",
+      "badSave": "PASS",
+      "badSnapshot": "PASS",
+      "cancellation": "PASS",
+      "changedAfterMutation": "PASS",
+      "dirtyBeforeSnapshot": "PASS"
+    }
+  }
+]
