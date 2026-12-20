@@ -1,3 +1,9 @@
+## 20.12.2026 – #194 exakte native Linux-Sicherung vor Kontaktmerge
+
+- Aktuelle Basis: main f9fa4cd65772c84e42ad3bc4e5a008d9a09adf64; stabil v2.0.34 (05.12.2026) a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Notes notes-v1.0.22 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; Mac/Tablet 1.0.1 Beta. 160 offene REST-Objekte, vollständige fachliche Neubewertung noch offen.
+- Neuer Befund: pre-contact-merge nutzt generische zeitbasierte Snapshot-Wiederverwendung; native Quittung bestätigt möglicherweise älteren Stand. Linux Originalmethode auf Release/main identisch. Isolierter Zusatzpatch [194-duplicate-linux-exact-snapshot-20261220.patch](open-issue-review-2026-12-05/194-duplicate-linux-exact-snapshot-20261220.patch), [Probe](open-issue-review-2026-12-05/194-duplicate-linux-exact-snapshot-20261220-probe.py), [Nachweis und Grenzen](open-issue-review-2026-12-05/194-duplicate-linux-exact-snapshot-20261220.md). Echte extrahierte Python-Methode mit synthetischen Journal-I/O-Doubles: 4/16 vor, 16/16 nach. Vollständige Archiv-/Primärdatei-/GUI-/CI-Abnahme nicht erfolgt.
+- Windows derselbe generische Wiederverwendungspfad im Quellcode, nicht kompiliert. Nächster ältester freier Schritt #194: Windows exakter PreContactMerge-Writer/Readback, Linux/Windows reale Archivprüfung mit exakter Altstand-Deduplikation und Verschlüsselungswechsel sowie Native SaveACK, dann öffentliche MCP-Registrierung. Teilreservierung 7882227712 endet mit zugehöriger Übergabe. Neue eigenständige Befunde nach Dublettenprüfung weiterhin zulässig. Keine konkurrierende Arbeit, kein main-Merge/Release, kein Abschluss/Pause.
+
 
 ## 20.12.2026 – #194 kollidierende Listenersetzungen im MCP-Dublettenauftrag
 
