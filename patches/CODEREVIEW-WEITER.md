@@ -1,4 +1,11 @@
 
+## 20.12.2026 – #194 exakte Vorspeicherquittung vor Dubletten-Snapshot
+
+- Main f9fa4cd65772c84e42ad3bc4e5a008d9a09adf64 neu (#919/#1340, vier Dateien); v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.), Notes 1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c, Mac/Tablet 1.0.1 bisher Beta. 17 Releases, 160 offene REST-Objekte nach Erstellungsdatum; keine vollständige Inventarneubewertung.
+- [Teilpatch](open-issue-review-2026-12-05/194-duplicate-presnapshot-saveack-20261220.patch), [Probe](open-issue-review-2026-12-05/194-duplicate-presnapshot-saveack-20261220-probe.cjs), [Matrix](open-issue-review-2026-12-05/194-duplicate-presnapshot-saveack-20261220-results.json), [Bericht](open-issue-review-2026-12-05/194-duplicate-presnapshot-saveack-20261220.md): ddaccafd nach allen vier Teilpatches. 28/38→38/38 echte synthetische JS-Hostbedingungen; unvollständige Vorspeicherquittung und erneuter Auftrag vor Snapshot gesperrt, App.mcpClose während Vorspeicherung/Snapshot mit verspätetem ACK und Owner-Isolation bestanden. JS-Kontexte und weitere 38/38 Hostfälle auch auf frischem main rekonstruiert, kein vollständiger Repository-Rebase. Native Speicher-/IPC-/DOM-/Paket-/CI-Prüfung offen, keine veröffentlichten Regressionen behauptet. Eigene Teilreservierung 7880071222 nach Fachübergabe beenden.
+- Nächster ältester dokumentierter Schritt: echte Importentwurf-/Kontaktpersonen-Verkettung und native Snapshot-/SaveACK-Abnahme, danach öffentliche ownergebundene Tools/Katalog/Permissions/20-Sprachen/Handbuch. Windows-Wetter-CoreTests separat. Nutzerfreigabe 20.12. unverändert, neue bestätigte unabhängige Befunde zulässig; keine neuen Issues/PRs, kein Produkt-main-Merge/Release; Abschluss/Pause nicht erreicht.
+
+
 ## 20.12.2026 – #194 Dubletten-Einzelauftrag: übertragene Alias-/UID-Identitäten
 
 - Main 5c32c056d85a09c1038cb354fe61a5a5a34a9a33 unverändert, 17 REST-Releases frisch: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.2026), Notes 1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; Mac/Tablet 1.0.1 bisher Beta. 161 offene Objekte (145 Fachissues, 16 PRs) nach Erstellung frisch gelesen, keine vollständige fachliche Neubewertung.

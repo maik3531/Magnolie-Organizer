@@ -1,0 +1,152 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -39965,8 +39965,13 @@
+       if (typeof ergebnis === "boolean") ergebnis = { ok: ergebnis };
+       ergebnis = ergebnis || {};
+       if (Bruecke.vorhanden && (!laufenderSpeicher || !Number.isSafeInteger(ergebnis.id) ||
+-          ergebnis.id !== laufenderSpeicher.id)) return;
+-      const erledigt = laufenderSpeicher;
++          ergebnis.id !== laufenderSpeicher.id)) return;
++      const erledigt = laufenderSpeicher;
++      if (erledigt && ergebnis.ok === true) {
++        if (ergebnis.committed === true && ergebnis.repairPending !== true && /^[a-f0-9]{64}$/.test(ergebnis.standSha256 || ""))
++          mcpDublettenUnbestaetigteSpeicherungen.delete(DATEN);
++        else mcpDublettenUnbestaetigteSpeicherungen.set(DATEN, erledigt.text);
++      }
+       if (erledigt?.textTeile && ergebnis.ok !== true) Bruecke.sende([erledigt.id], true);
+       const originalKontaktNachweis = originalKontaktSpeicher?.text === erledigt?.text ? originalKontaktSpeicher : null;
+       clearTimeout(speicherAntwortTimer);
+@@ -40507,7 +40512,7 @@
+         }) }
+     ];
+   }
+-  function mcpMutationsSnapshot(reason, signal) {
++  function mcpMutationsSnapshot(reason, signal, vorVersandPruefen = () => {}) {
+     return new Promise((resolve, reject) => {
+       let token, timer, finished = false;
+       const deadline = performance.now() + 25000;
+@@ -40532,8 +40537,13 @@
+       signal.addEventListener("abort", abort, { once: true });
+       timer = setTimeout(timeout, 25000);
+       if (!current()) return;
+-      token = mitMutationsSnapshot(reason, () => { if (current()) finish(); },
+-        () => { if (current()) finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")); }, current);
++      const bereit = () => {
++        if (!current()) return false;
++        try { vorVersandPruefen(); return true; }
++        catch (error) { finish(error); return false; }
++      };
++      token = mitMutationsSnapshot(reason, () => { if (current()) finish(); },
++        () => { if (current()) finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")); }, bereit);
+       if (finished && token) mutationsAktionen.delete(token);
+     });
+   }
+@@ -42011,7 +42021,9 @@
+   }
+ 
+   // Internal, session-owned single-pair review. No MCP catalog registration here.
+-  const mcpDublettenAuftraege = new Map();
++  const mcpDublettenAuftraege = new Map();
++  // Incomplete native receipts must not turn a retry into a clean pre-snapshot save.
++  const mcpDublettenUnbestaetigteSpeicherungen = new WeakMap();
+   function mcpDublettenKontextPruefen() {
+     if (gesperrt || !initialisiert || !antwortErhalten || !Bruecke.vorhanden)
+       throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the native Organizer before reviewing duplicates");
+@@ -42161,8 +42173,18 @@
+       let expectedSaveText, previousSaveAck;
+       const saved = await mcpSchreiben(job.controller.signal, async () => {
+         mcpDublettenAuftragPruefen(job);
+-        await mcpMutationsSnapshot("pre-contact-merge", job.controller.signal);
+-        mcpDublettenAuftragPruefen(job);
++        const needsSaveProof = letzterSpeicherText !== job.before || !!laufenderSpeicher;
++        const preSaveAck = originalKontaktLetzterAck;
++        await mcpMutationsSnapshot("pre-contact-merge", job.controller.signal, () => {
++          mcpDublettenAuftragPruefen(job);
++          const ack = originalKontaktLetzterAck;
++          if (letzterSpeicherText !== job.before ||
++              mcpDublettenUnbestaetigteSpeicherungen.get(job.book) === job.before ||
++              needsSaveProof && (!ack || ack === preSaveAck || ack.text !== job.before ||
++                ack.sha256 !== letzterSpeicherSha256 || !/^[a-f0-9]{64}$/.test(ack.sha256)))
++            throw new MagnolieMcp.ToolError("save_unconfirmed", "The exact native save before the recovery snapshot could not be confirmed; check current data before retrying");
++        });
++        mcpDublettenAuftragPruefen(job);
+         // Bind success to the exact post-merge book and a fresh native commit witness.
+         expectedSaveText = JSON.stringify(draft);
+         previousSaveAck = originalKontaktLetzterAck;
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -38644,8 +38644,13 @@
+       if (typeof ergebnis === "boolean") ergebnis = { ok: ergebnis };
+       ergebnis = ergebnis || {};
+       if (Bruecke.vorhanden && (!laufenderSpeicher || !Number.isSafeInteger(ergebnis.id) ||
+-          ergebnis.id !== laufenderSpeicher.id)) return;
+-      const erledigt = laufenderSpeicher;
++          ergebnis.id !== laufenderSpeicher.id)) return;
++      const erledigt = laufenderSpeicher;
++      if (erledigt && ergebnis.ok === true) {
++        if (ergebnis.committed === true && ergebnis.repairPending !== true && /^[a-f0-9]{64}$/.test(ergebnis.standSha256 || ""))
++          mcpDublettenUnbestaetigteSpeicherungen.delete(DATEN);
++        else mcpDublettenUnbestaetigteSpeicherungen.set(DATEN, erledigt.text);
++      }
+       const originalKontaktNachweis = originalKontaktSpeicher?.text === erledigt?.text ? originalKontaktSpeicher : null;
+       clearTimeout(speicherAntwortTimer);
+       speicherAntwortTimer = null;
+@@ -39184,7 +39189,7 @@
+         }) }
+     ];
+   }
+-  function mcpMutationsSnapshot(reason, signal) {
++  function mcpMutationsSnapshot(reason, signal, vorVersandPruefen = () => {}) {
+     return new Promise((resolve, reject) => {
+       let token, timer, finished = false;
+       const deadline = performance.now() + 25000;
+@@ -39209,8 +39214,13 @@
+       signal.addEventListener("abort", abort, { once: true });
+       timer = setTimeout(timeout, 25000);
+       if (!current()) return;
+-      token = mitMutationsSnapshot(reason, () => { if (current()) finish(); },
+-        () => { if (current()) finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")); }, current);
++      const bereit = () => {
++        if (!current()) return false;
++        try { vorVersandPruefen(); return true; }
++        catch (error) { finish(error); return false; }
++      };
++      token = mitMutationsSnapshot(reason, () => { if (current()) finish(); },
++        () => { if (current()) finish(new MagnolieMcp.ToolError("snapshot_failed", "Required native recovery snapshot failed")); }, bereit);
+       if (finished && token) mutationsAktionen.delete(token);
+     });
+   }
+@@ -40688,7 +40698,9 @@
+   }
+ 
+   // Internal, session-owned single-pair review. No MCP catalog registration here.
+-  const mcpDublettenAuftraege = new Map();
++  const mcpDublettenAuftraege = new Map();
++  // Incomplete native receipts must not turn a retry into a clean pre-snapshot save.
++  const mcpDublettenUnbestaetigteSpeicherungen = new WeakMap();
+   function mcpDublettenKontextPruefen() {
+     if (gesperrt || !initialisiert || !antwortErhalten || !Bruecke.vorhanden)
+       throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the native Organizer before reviewing duplicates");
+@@ -40838,8 +40850,18 @@
+       let expectedSaveText, previousSaveAck;
+       const saved = await mcpSchreiben(job.controller.signal, async () => {
+         mcpDublettenAuftragPruefen(job);
+-        await mcpMutationsSnapshot("pre-contact-merge", job.controller.signal);
+-        mcpDublettenAuftragPruefen(job);
++        const needsSaveProof = letzterSpeicherText !== job.before || !!laufenderSpeicher;
++        const preSaveAck = originalKontaktLetzterAck;
++        await mcpMutationsSnapshot("pre-contact-merge", job.controller.signal, () => {
++          mcpDublettenAuftragPruefen(job);
++          const ack = originalKontaktLetzterAck;
++          if (letzterSpeicherText !== job.before ||
++              mcpDublettenUnbestaetigteSpeicherungen.get(job.book) === job.before ||
++              needsSaveProof && (!ack || ack === preSaveAck || ack.text !== job.before ||
++                ack.sha256 !== letzterSpeicherSha256 || !/^[a-f0-9]{64}$/.test(ack.sha256)))
++            throw new MagnolieMcp.ToolError("save_unconfirmed", "The exact native save before the recovery snapshot could not be confirmed; check current data before retrying");
++        });
++        mcpDublettenAuftragPruefen(job);
+         // Bind success to the exact post-merge book and a fresh native commit witness.
+         expectedSaveText = JSON.stringify(draft);
+         previousSaveAck = originalKontaktLetzterAck;
