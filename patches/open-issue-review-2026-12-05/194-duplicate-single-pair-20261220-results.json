@@ -1,0 +1,309 @@
+{
+  "date": "2026-12-20",
+  "candidate": "ddaccafd790e62493c41b6ae97d7efed97e0bf73",
+  "main": "075f4d883fa1d2cb565fdb4849927329a3e607bc",
+  "method": "V8 exact product function excerpts with synthetic dependencies; original and patched full source syntax; exact two hunk forward/reverse reconstruction, not git CLI",
+  "files": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "originalBlob": "219d730210e0c90f7cad80e9e76eaf18c0484be9",
+      "cases": [
+        {
+          "case": "GUI-normal",
+          "pass": true
+        },
+        {
+          "case": "GUI-source-conflict",
+          "pass": true
+        },
+        {
+          "case": "GUI-provider-conflict",
+          "pass": true
+        },
+        {
+          "case": "GUI-uid-conflict",
+          "pass": true
+        },
+        {
+          "case": "GUI-allowed-compatible-conflict",
+          "pass": true
+        },
+        {
+          "case": "GUI-cancel",
+          "pass": true
+        },
+        {
+          "case": "GUI-hash-change",
+          "pass": true
+        },
+        {
+          "case": "GUI-preview-change",
+          "pass": true
+        },
+        {
+          "case": "GUI-review-stale",
+          "pass": true
+        },
+        {
+          "case": "GUI-snapshot-change",
+          "pass": true
+        },
+        {
+          "case": "GUI-snapshot-denied",
+          "pass": true
+        },
+        {
+          "case": "GUI-busy",
+          "pass": true
+        },
+        {
+          "case": "GUI-transitive",
+          "pass": true
+        },
+        {
+          "case": "pair-normal-13",
+          "pass": true,
+          "expectedReject": false
+        },
+        {
+          "case": "pair-normal-14",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-normal-15",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-normal-16",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-normal-17",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-transitive-18",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-transitive-19",
+          "pass": true,
+          "expectedReject": false
+        },
+        {
+          "case": "pair-source-conflict-20",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-provider-conflict-21",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-uid-conflict-22",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-allowed-compatible-conflict-23",
+          "pass": true,
+          "expectedReject": false
+        },
+        {
+          "case": "draft-normal",
+          "pass": true
+        },
+        {
+          "case": "draft-missing-target",
+          "pass": true
+        },
+        {
+          "case": "draft-missing-source",
+          "pass": true
+        },
+        {
+          "case": "draft-ambiguous-target",
+          "pass": true
+        },
+        {
+          "case": "draft-ambiguous-source",
+          "pass": true
+        },
+        {
+          "case": "draft-same-array",
+          "pass": true
+        },
+        {
+          "case": "draft-live-target",
+          "pass": true
+        },
+        {
+          "case": "draft-live-source",
+          "pass": true
+        },
+        {
+          "case": "draft-same-book",
+          "pass": true
+        }
+      ],
+      "passed": 33
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "originalBlob": "c55014bbe00d20f7df360dbe07352cc48688ea47",
+      "cases": [
+        {
+          "case": "GUI-normal",
+          "pass": true
+        },
+        {
+          "case": "GUI-source-conflict",
+          "pass": true
+        },
+        {
+          "case": "GUI-provider-conflict",
+          "pass": true
+        },
+        {
+          "case": "GUI-uid-conflict",
+          "pass": true
+        },
+        {
+          "case": "GUI-allowed-compatible-conflict",
+          "pass": true
+        },
+        {
+          "case": "GUI-cancel",
+          "pass": true
+        },
+        {
+          "case": "GUI-hash-change",
+          "pass": true
+        },
+        {
+          "case": "GUI-preview-change",
+          "pass": true
+        },
+        {
+          "case": "GUI-review-stale",
+          "pass": true
+        },
+        {
+          "case": "GUI-snapshot-change",
+          "pass": true
+        },
+        {
+          "case": "GUI-snapshot-denied",
+          "pass": true
+        },
+        {
+          "case": "GUI-busy",
+          "pass": true
+        },
+        {
+          "case": "GUI-transitive",
+          "pass": true
+        },
+        {
+          "case": "pair-normal-13",
+          "pass": true,
+          "expectedReject": false
+        },
+        {
+          "case": "pair-normal-14",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-normal-15",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-normal-16",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-normal-17",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-transitive-18",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-transitive-19",
+          "pass": true,
+          "expectedReject": false
+        },
+        {
+          "case": "pair-source-conflict-20",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-provider-conflict-21",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-uid-conflict-22",
+          "pass": true,
+          "expectedReject": true
+        },
+        {
+          "case": "pair-allowed-compatible-conflict-23",
+          "pass": true,
+          "expectedReject": false
+        },
+        {
+          "case": "draft-normal",
+          "pass": true
+        },
+        {
+          "case": "draft-missing-target",
+          "pass": true
+        },
+        {
+          "case": "draft-missing-source",
+          "pass": true
+        },
+        {
+          "case": "draft-ambiguous-target",
+          "pass": true
+        },
+        {
+          "case": "draft-ambiguous-source",
+          "pass": true
+        },
+        {
+          "case": "draft-same-array",
+          "pass": true
+        },
+        {
+          "case": "draft-live-target",
+          "pass": true
+        },
+        {
+          "case": "draft-live-source",
+          "pass": true
+        },
+        {
+          "case": "draft-same-book",
+          "pass": true
+        }
+      ],
+      "passed": 33
+    }
+  ],
+  "total": 66
+}

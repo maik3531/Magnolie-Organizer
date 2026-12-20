@@ -1,0 +1,298 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -34108,66 +34108,85 @@
+     return { bleibt: bleibt, entfernt: sortiert.slice(1) };
+   }
+ 
+-  async function starteDublettenAbgleich() {
+-    if (gesperrt || syncLaeuft || aktiverEditor || kontaktDateiPruefungSchliessen) return;
+-    const gruppen = findeDubletten();
+-    if (!gruppen.length) {
+-      zettel(_("No duplicate contact cards were found."));
+-      return;
+-    }
+-    const bestand = DATEN, revision = kanonischerEntwurf(DATEN);
+-    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft &&
+-      !aktiverEditor && !kontaktDateiPruefungSchliessen && kanonischerEntwurf(DATEN) === revision;
+-    const gewicht = k => Number(!!k.fotoManuell) * 1000 + Object.keys(k.syncQuellen || {}).length * 100 +
+-      [k.vorname, k.nachname, k.firma, k.notiz, k.foto].filter(Boolean).length;
+-    const gruppe = gruppen[0].slice().sort((a, b) => gewicht(b) - gewicht(a));
+-    const ziel = gruppe[0], keys = new Set(dublettenSchluessel(ziel));
+-    const anderer = gruppe.slice(1).find(k => dublettenSchluessel(k).some(key => keys.has(key)));
+-    if (!anderer) return;
+-    try {
+-      const kompatibel = kontaktKonfliktNurErgaenzungen(ziel, anderer) || kontaktKonfliktNurErgaenzungen(anderer, ziel);
+-      if (!kompatibel && [ziel, anderer].some(k => Object.keys(k.kontaktProviderKonflikte || {}).length ||
+-          Object.keys(k.syncKonflikte || {}).length)) throw new Error(_("Conflict"));
+-      for (const [quelle, bindung] of Object.entries(anderer.syncQuellen || {})) {
+-        const alt = ziel.syncQuellen?.[quelle];
+-        if (!kompatibel && alt?.id && bindung?.id && alt.id !== bindung.id) throw new Error(_("Conflict"));
+-      }
+-      if (!kompatibel && Object.keys(ziel.syncQuellen || {}).length && Object.keys(anderer.syncQuellen || {}).length &&
+-          ziel.uid && anderer.uid && ziel.uid !== anderer.uid) throw new Error(_("Conflict"));
+-      const karte = kopie(anderer); karte.vcardRev = await kontaktInhaltszeit(anderer);
+-      if (!gueltig()) return;
+-      const pruefung = await pruefeKontaktDateiImport([karte], "", false, ziel.id, true);
+-      if (!pruefung || !gueltig() || !pruefung.gueltig()) return;
+-      const entwurf = pruefung.daten.kontakte.find(k => k.id === ziel.id);
+-      entwurf.syncQuellen = { ...(anderer.syncQuellen || {}), ...(ziel.syncQuellen || {}) };
+-      if (!Object.keys(ziel.syncQuellen || {}).length && Object.keys(anderer.syncQuellen || {}).length) entwurf.uid = anderer.uid;
+-      entwurf.sync = !!(ziel.sync || anderer.sync);
+-      for (const meta of baumKontaktBindungen(anderer)) {
+-        const alt = baumKontaktBindung(entwurf, meta.freigabeId);
+-        setzeBaumKontaktBindung(entwurf, alt ? { ...(Number(meta.version) > Number(alt.version) ? meta : alt), hash: "",
+-          partner: [...new Set([...(alt.partner || []), ...(meta.partner || [])])],
+-          staende: [...new Set([...(alt.staende || []), ...(meta.staende || [])])].slice(-100) } : meta);
+-      }
+-      entwurf.importBindungen = [...new Set([...(ziel.importBindungen || []), ...(anderer.importBindungen || [])])];
+-      entwurf.importHerkunfte = [...new Set([...(ziel.importHerkunfte || []), ...(anderer.importHerkunfte || [])])];
+-      entwurf.kontaktAliase = {
+-        ids: [...new Set([...(ziel.kontaktAliase?.ids || []), ...(anderer.kontaktAliase?.ids || []), anderer.id])],
+-        uids: [...new Set([...(ziel.kontaktAliase?.uids || []), ...(anderer.kontaktAliase?.uids || []), ziel.uid, anderer.uid].filter(v => v && v !== entwurf.uid))]
+-      };
+-      for (const bild of kontaktFotoVarianten(anderer)) for (const quelle of bild.quellen.length ? bild.quellen : ["import"])
+-        merkeKontaktFoto(entwurf, bild.foto, quelle);
+-      pruefung.daten.kontakte = pruefung.daten.kontakte.filter(k => k.id !== anderer.id);
+-      mitMutationsSnapshot("pre-contact-merge", () => {
+-        if (!gueltig() || !pruefung.gueltig()) { zettel(_("Conflict")); return; }
+-        inDenPapierkorb("duplikat", anderer, kontaktName(anderer));
+-        DATEN.kontakte = pruefung.daten.kontakte; DATEN.jahrestage = pruefung.daten.jahrestage;
+-        normalisiereKontaktVerweise(DATEN);
+-        zeichneAlles(); nachDauerhaftemSpeichern(() => {
+-          if (DATEN === bestand && !gesperrt && !aktiverEditor && findeDubletten().length) starteDublettenAbgleich();
+-        });
+-      });
+-    } catch (error) { zettel(String(error.message || error)); }
+-  }
++  function pruefeDublettenPaar(ziel, anderer) {
++    if (!ziel || !anderer || typeof ziel.id !== "string" || !ziel.id ||
++        typeof anderer.id !== "string" || !anderer.id || ziel.id === anderer.id) throw new Error(_("Conflict"));
++    const aktuell = DATEN.kontakte.filter(k => k.id === ziel.id || k.id === anderer.id);
++    if (aktuell.length !== 2 || !aktuell.includes(ziel) || !aktuell.includes(anderer)) throw new Error(_("Conflict"));
++    const keys = new Set(dublettenSchluessel(ziel));
++    if (!dublettenSchluessel(anderer).some(key => keys.has(key))) throw new Error(_("Conflict"));
++    const kompatibel = kontaktKonfliktNurErgaenzungen(ziel, anderer) || kontaktKonfliktNurErgaenzungen(anderer, ziel);
++    if (!kompatibel && [ziel, anderer].some(k => Object.keys(k.kontaktProviderKonflikte || {}).length ||
++        Object.keys(k.syncKonflikte || {}).length)) throw new Error(_("Conflict"));
++    for (const [quelle, bindung] of Object.entries(anderer.syncQuellen || {})) {
++      const alt = ziel.syncQuellen?.[quelle];
++      if (!kompatibel && alt?.id && bindung?.id && alt.id !== bindung.id) throw new Error(_("Conflict"));
++    }
++    if (!kompatibel && Object.keys(ziel.syncQuellen || {}).length && Object.keys(anderer.syncQuellen || {}).length &&
++        ziel.uid && anderer.uid && ziel.uid !== anderer.uid) throw new Error(_("Conflict"));
++  }
++
++  function vervollstaendigeDublettenEntwurf(daten, ziel, anderer) {
++    if (!daten || daten === DATEN || !Array.isArray(daten.kontakte) || daten.kontakte === DATEN.kontakte)
++      throw new Error(_("Conflict"));
++    const ziele = daten.kontakte.filter(k => k.id === ziel.id), andere = daten.kontakte.filter(k => k.id === anderer.id);
++    if (ziele.length !== 1 || andere.length !== 1 || ziel.id === anderer.id ||
++        DATEN.kontakte.includes(ziele[0]) || DATEN.kontakte.includes(andere[0])) throw new Error(_("Conflict"));
++    const entwurf = ziele[0];
++    entwurf.syncQuellen = { ...(anderer.syncQuellen || {}), ...(ziel.syncQuellen || {}) };
++    if (!Object.keys(ziel.syncQuellen || {}).length && Object.keys(anderer.syncQuellen || {}).length) entwurf.uid = anderer.uid;
++    entwurf.sync = !!(ziel.sync || anderer.sync);
++    for (const meta of baumKontaktBindungen(anderer)) {
++      const alt = baumKontaktBindung(entwurf, meta.freigabeId);
++      setzeBaumKontaktBindung(entwurf, alt ? { ...(Number(meta.version) > Number(alt.version) ? meta : alt), hash: "",
++        partner: [...new Set([...(alt.partner || []), ...(meta.partner || [])])],
++        staende: [...new Set([...(alt.staende || []), ...(meta.staende || [])])].slice(-100) } : meta);
++    }
++    entwurf.importBindungen = [...new Set([...(ziel.importBindungen || []), ...(anderer.importBindungen || [])])];
++    entwurf.importHerkunfte = [...new Set([...(ziel.importHerkunfte || []), ...(anderer.importHerkunfte || [])])];
++    entwurf.kontaktAliase = {
++      ids: [...new Set([...(ziel.kontaktAliase?.ids || []), ...(anderer.kontaktAliase?.ids || []), anderer.id])],
++      uids: [...new Set([...(ziel.kontaktAliase?.uids || []), ...(anderer.kontaktAliase?.uids || []), ziel.uid, anderer.uid].filter(v => v && v !== entwurf.uid))]
++    };
++    for (const bild of kontaktFotoVarianten(anderer)) for (const quelle of bild.quellen.length ? bild.quellen : ["import"])
++      merkeKontaktFoto(entwurf, bild.foto, quelle);
++    daten.kontakte = daten.kontakte.filter(k => k.id !== anderer.id);
++  }
++
++  async function starteDublettenAbgleich() {
++    if (gesperrt || syncLaeuft || aktiverEditor || kontaktDateiPruefungSchliessen) return;
++    const gruppen = findeDubletten();
++    if (!gruppen.length) {
++      zettel(_("No duplicate contact cards were found."));
++      return;
++    }
++    const bestand = DATEN, revision = kanonischerEntwurf(DATEN);
++    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft &&
++      !aktiverEditor && !kontaktDateiPruefungSchliessen && kanonischerEntwurf(DATEN) === revision;
++    const gewicht = k => Number(!!k.fotoManuell) * 1000 + Object.keys(k.syncQuellen || {}).length * 100 +
++      [k.vorname, k.nachname, k.firma, k.notiz, k.foto].filter(Boolean).length;
++    const gruppe = gruppen[0].slice().sort((a, b) => gewicht(b) - gewicht(a));
++    const ziel = gruppe[0], keys = new Set(dublettenSchluessel(ziel));
++    const anderer = gruppe.slice(1).find(k => dublettenSchluessel(k).some(key => keys.has(key)));
++    if (!anderer) return;
++    try {
++      pruefeDublettenPaar(ziel, anderer);
++      const karte = kopie(anderer); karte.vcardRev = await kontaktInhaltszeit(anderer);
++      if (!gueltig()) return;
++      const pruefung = await pruefeKontaktDateiImport([karte], "", false, ziel.id, true);
++      if (!pruefung || !gueltig() || !pruefung.gueltig()) return;
++      vervollstaendigeDublettenEntwurf(pruefung.daten, ziel, anderer);
++      mitMutationsSnapshot("pre-contact-merge", () => {
++        if (!gueltig() || !pruefung.gueltig()) { zettel(_("Conflict")); return; }
++        inDenPapierkorb("duplikat", anderer, kontaktName(anderer));
++        DATEN.kontakte = pruefung.daten.kontakte; DATEN.jahrestage = pruefung.daten.jahrestage;
++        normalisiereKontaktVerweise(DATEN);
++        zeichneAlles(); nachDauerhaftemSpeichern(() => {
++          if (DATEN === bestand && !gesperrt && !aktiverEditor && findeDubletten().length) starteDublettenAbgleich();
++        });
++      });
++    } catch (error) { zettel(String(error.message || error)); }
++  }
+ 
+   function baueSeiteAdressen(wurzel) {
+     const a = DATEN.einstellungen.adressen;
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -32777,66 +32777,85 @@
+     return { bleibt: bleibt, entfernt: sortiert.slice(1) };
+   }
+ 
+-  async function starteDublettenAbgleich() {
+-    if (gesperrt || syncLaeuft || aktiverEditor || kontaktDateiPruefungSchliessen) return;
+-    const gruppen = findeDubletten();
+-    if (!gruppen.length) {
+-      zettel(_("No duplicate contact cards were found."));
+-      return;
+-    }
+-    const bestand = DATEN, revision = kanonischerEntwurf(DATEN);
+-    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft &&
+-      !aktiverEditor && !kontaktDateiPruefungSchliessen && kanonischerEntwurf(DATEN) === revision;
+-    const gewicht = k => Number(!!k.fotoManuell) * 1000 + Object.keys(k.syncQuellen || {}).length * 100 +
+-      [k.vorname, k.nachname, k.firma, k.notiz, k.foto].filter(Boolean).length;
+-    const gruppe = gruppen[0].slice().sort((a, b) => gewicht(b) - gewicht(a));
+-    const ziel = gruppe[0], keys = new Set(dublettenSchluessel(ziel));
+-    const anderer = gruppe.slice(1).find(k => dublettenSchluessel(k).some(key => keys.has(key)));
+-    if (!anderer) return;
+-    try {
+-      const kompatibel = kontaktKonfliktNurErgaenzungen(ziel, anderer) || kontaktKonfliktNurErgaenzungen(anderer, ziel);
+-      if (!kompatibel && [ziel, anderer].some(k => Object.keys(k.kontaktProviderKonflikte || {}).length ||
+-          Object.keys(k.syncKonflikte || {}).length)) throw new Error(_("Conflict"));
+-      for (const [quelle, bindung] of Object.entries(anderer.syncQuellen || {})) {
+-        const alt = ziel.syncQuellen?.[quelle];
+-        if (!kompatibel && alt?.id && bindung?.id && alt.id !== bindung.id) throw new Error(_("Conflict"));
+-      }
+-      if (!kompatibel && Object.keys(ziel.syncQuellen || {}).length && Object.keys(anderer.syncQuellen || {}).length &&
+-          ziel.uid && anderer.uid && ziel.uid !== anderer.uid) throw new Error(_("Conflict"));
+-      const karte = kopie(anderer); karte.vcardRev = await kontaktInhaltszeit(anderer);
+-      if (!gueltig()) return;
+-      const pruefung = await pruefeKontaktDateiImport([karte], "", false, ziel.id, true);
+-      if (!pruefung || !gueltig() || !pruefung.gueltig()) return;
+-      const entwurf = pruefung.daten.kontakte.find(k => k.id === ziel.id);
+-      entwurf.syncQuellen = { ...(anderer.syncQuellen || {}), ...(ziel.syncQuellen || {}) };
+-      if (!Object.keys(ziel.syncQuellen || {}).length && Object.keys(anderer.syncQuellen || {}).length) entwurf.uid = anderer.uid;
+-      entwurf.sync = !!(ziel.sync || anderer.sync);
+-      for (const meta of baumKontaktBindungen(anderer)) {
+-        const alt = baumKontaktBindung(entwurf, meta.freigabeId);
+-        setzeBaumKontaktBindung(entwurf, alt ? { ...(Number(meta.version) > Number(alt.version) ? meta : alt), hash: "",
+-          partner: [...new Set([...(alt.partner || []), ...(meta.partner || [])])],
+-          staende: [...new Set([...(alt.staende || []), ...(meta.staende || [])])].slice(-100) } : meta);
+-      }
+-      entwurf.importBindungen = [...new Set([...(ziel.importBindungen || []), ...(anderer.importBindungen || [])])];
+-      entwurf.importHerkunfte = [...new Set([...(ziel.importHerkunfte || []), ...(anderer.importHerkunfte || [])])];
+-      entwurf.kontaktAliase = {
+-        ids: [...new Set([...(ziel.kontaktAliase?.ids || []), ...(anderer.kontaktAliase?.ids || []), anderer.id])],
+-        uids: [...new Set([...(ziel.kontaktAliase?.uids || []), ...(anderer.kontaktAliase?.uids || []), ziel.uid, anderer.uid].filter(v => v && v !== entwurf.uid))]
+-      };
+-      for (const bild of kontaktFotoVarianten(anderer)) for (const quelle of bild.quellen.length ? bild.quellen : ["import"])
+-        merkeKontaktFoto(entwurf, bild.foto, quelle);
+-      pruefung.daten.kontakte = pruefung.daten.kontakte.filter(k => k.id !== anderer.id);
+-      mitMutationsSnapshot("pre-contact-merge", () => {
+-        if (!gueltig() || !pruefung.gueltig()) { zettel(_("Conflict")); return; }
+-        inDenPapierkorb("duplikat", anderer, kontaktName(anderer));
+-        DATEN.kontakte = pruefung.daten.kontakte; DATEN.jahrestage = pruefung.daten.jahrestage;
+-        normalisiereKontaktVerweise(DATEN);
+-        zeichneAlles(); nachDauerhaftemSpeichern(() => {
+-          if (DATEN === bestand && !gesperrt && !aktiverEditor && findeDubletten().length) starteDublettenAbgleich();
+-        });
+-      });
+-    } catch (error) { zettel(String(error.message || error)); }
+-  }
++  function pruefeDublettenPaar(ziel, anderer) {
++    if (!ziel || !anderer || typeof ziel.id !== "string" || !ziel.id ||
++        typeof anderer.id !== "string" || !anderer.id || ziel.id === anderer.id) throw new Error(_("Conflict"));
++    const aktuell = DATEN.kontakte.filter(k => k.id === ziel.id || k.id === anderer.id);
++    if (aktuell.length !== 2 || !aktuell.includes(ziel) || !aktuell.includes(anderer)) throw new Error(_("Conflict"));
++    const keys = new Set(dublettenSchluessel(ziel));
++    if (!dublettenSchluessel(anderer).some(key => keys.has(key))) throw new Error(_("Conflict"));
++    const kompatibel = kontaktKonfliktNurErgaenzungen(ziel, anderer) || kontaktKonfliktNurErgaenzungen(anderer, ziel);
++    if (!kompatibel && [ziel, anderer].some(k => Object.keys(k.kontaktProviderKonflikte || {}).length ||
++        Object.keys(k.syncKonflikte || {}).length)) throw new Error(_("Conflict"));
++    for (const [quelle, bindung] of Object.entries(anderer.syncQuellen || {})) {
++      const alt = ziel.syncQuellen?.[quelle];
++      if (!kompatibel && alt?.id && bindung?.id && alt.id !== bindung.id) throw new Error(_("Conflict"));
++    }
++    if (!kompatibel && Object.keys(ziel.syncQuellen || {}).length && Object.keys(anderer.syncQuellen || {}).length &&
++        ziel.uid && anderer.uid && ziel.uid !== anderer.uid) throw new Error(_("Conflict"));
++  }
++
++  function vervollstaendigeDublettenEntwurf(daten, ziel, anderer) {
++    if (!daten || daten === DATEN || !Array.isArray(daten.kontakte) || daten.kontakte === DATEN.kontakte)
++      throw new Error(_("Conflict"));
++    const ziele = daten.kontakte.filter(k => k.id === ziel.id), andere = daten.kontakte.filter(k => k.id === anderer.id);
++    if (ziele.length !== 1 || andere.length !== 1 || ziel.id === anderer.id ||
++        DATEN.kontakte.includes(ziele[0]) || DATEN.kontakte.includes(andere[0])) throw new Error(_("Conflict"));
++    const entwurf = ziele[0];
++    entwurf.syncQuellen = { ...(anderer.syncQuellen || {}), ...(ziel.syncQuellen || {}) };
++    if (!Object.keys(ziel.syncQuellen || {}).length && Object.keys(anderer.syncQuellen || {}).length) entwurf.uid = anderer.uid;
++    entwurf.sync = !!(ziel.sync || anderer.sync);
++    for (const meta of baumKontaktBindungen(anderer)) {
++      const alt = baumKontaktBindung(entwurf, meta.freigabeId);
++      setzeBaumKontaktBindung(entwurf, alt ? { ...(Number(meta.version) > Number(alt.version) ? meta : alt), hash: "",
++        partner: [...new Set([...(alt.partner || []), ...(meta.partner || [])])],
++        staende: [...new Set([...(alt.staende || []), ...(meta.staende || [])])].slice(-100) } : meta);
++    }
++    entwurf.importBindungen = [...new Set([...(ziel.importBindungen || []), ...(anderer.importBindungen || [])])];
++    entwurf.importHerkunfte = [...new Set([...(ziel.importHerkunfte || []), ...(anderer.importHerkunfte || [])])];
++    entwurf.kontaktAliase = {
++      ids: [...new Set([...(ziel.kontaktAliase?.ids || []), ...(anderer.kontaktAliase?.ids || []), anderer.id])],
++      uids: [...new Set([...(ziel.kontaktAliase?.uids || []), ...(anderer.kontaktAliase?.uids || []), ziel.uid, anderer.uid].filter(v => v && v !== entwurf.uid))]
++    };
++    for (const bild of kontaktFotoVarianten(anderer)) for (const quelle of bild.quellen.length ? bild.quellen : ["import"])
++      merkeKontaktFoto(entwurf, bild.foto, quelle);
++    daten.kontakte = daten.kontakte.filter(k => k.id !== anderer.id);
++  }
++
++  async function starteDublettenAbgleich() {
++    if (gesperrt || syncLaeuft || aktiverEditor || kontaktDateiPruefungSchliessen) return;
++    const gruppen = findeDubletten();
++    if (!gruppen.length) {
++      zettel(_("No duplicate contact cards were found."));
++      return;
++    }
++    const bestand = DATEN, revision = kanonischerEntwurf(DATEN);
++    const gueltig = () => DATEN === bestand && !gesperrt && !syncLaeuft &&
++      !aktiverEditor && !kontaktDateiPruefungSchliessen && kanonischerEntwurf(DATEN) === revision;
++    const gewicht = k => Number(!!k.fotoManuell) * 1000 + Object.keys(k.syncQuellen || {}).length * 100 +
++      [k.vorname, k.nachname, k.firma, k.notiz, k.foto].filter(Boolean).length;
++    const gruppe = gruppen[0].slice().sort((a, b) => gewicht(b) - gewicht(a));
++    const ziel = gruppe[0], keys = new Set(dublettenSchluessel(ziel));
++    const anderer = gruppe.slice(1).find(k => dublettenSchluessel(k).some(key => keys.has(key)));
++    if (!anderer) return;
++    try {
++      pruefeDublettenPaar(ziel, anderer);
++      const karte = kopie(anderer); karte.vcardRev = await kontaktInhaltszeit(anderer);
++      if (!gueltig()) return;
++      const pruefung = await pruefeKontaktDateiImport([karte], "", false, ziel.id, true);
++      if (!pruefung || !gueltig() || !pruefung.gueltig()) return;
++      vervollstaendigeDublettenEntwurf(pruefung.daten, ziel, anderer);
++      mitMutationsSnapshot("pre-contact-merge", () => {
++        if (!gueltig() || !pruefung.gueltig()) { zettel(_("Conflict")); return; }
++        inDenPapierkorb("duplikat", anderer, kontaktName(anderer));
++        DATEN.kontakte = pruefung.daten.kontakte; DATEN.jahrestage = pruefung.daten.jahrestage;
++        normalisiereKontaktVerweise(DATEN);
++        zeichneAlles(); nachDauerhaftemSpeichern(() => {
++          if (DATEN === bestand && !gesperrt && !aktiverEditor && findeDubletten().length) starteDublettenAbgleich();
++        });
++      });
++    } catch (error) { zettel(String(error.message || error)); }
++  }
+ 
+   function baueSeiteAdressen(wurzel) {
+     const a = DATEN.einstellungen.adressen;
