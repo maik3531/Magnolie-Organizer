@@ -2882,7 +2882,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       const knoepfe = el("div", "knopfreihe");
       knoepfe.append(personalSyncKnopf); personal.append(knoepfe);
       const offen = DATEN.personalSync.pending_proposals.filter(x => x.source_device === kennung).length;
-      if (offen) knoepfe.append(knopf(`${_("Delete")} (${offen})…`, "", () =>
+      if (offen) knoepfe.append(knopf(_("Continue") + `: ${_("Delete")} (${offen})…`, "", () =>
         personalSyncOffeneEntscheidungen(peer).then(() => baueEinstellungen()).catch(personalSyncBetriebFehler)));
     }
     return personal;

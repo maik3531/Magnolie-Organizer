@@ -2879,7 +2879,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       const knoepfe = el("div", "knopfreihe");
       knoepfe.append(personalSyncKnopf); personal.append(knoepfe);
       const offen = DATEN.personalSync.pending_proposals.filter(x => x.source_device === kennung).length;
-      if (offen) knoepfe.append(knopf(`${_("Delete")} (${offen})…`, "", () =>
+      if (offen) knoepfe.append(knopf(_("Continue") + `: ${_("Delete")} (${offen})…`, "", () =>
         personalSyncOffeneEntscheidungen(peer).then(() => baueEinstellungen()).catch(personalSyncBetriebFehler)));
     }
     return personal;
