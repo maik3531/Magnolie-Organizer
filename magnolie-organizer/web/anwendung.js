@@ -36137,7 +36137,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     zeile.append(hak, document.createTextNode(" " + _("Show all Clockenstein calendars (read-only)")));
     gruppe.append(zeile, el("p", "einst-hinweis", status.running
       ? _("Clockenstein is running. Manage events and reminders in Clockenstein.")
-      : _("Clockenstein is unavailable. On Linux Mint 27, install Clockenstein and make sure its calendar service is running.")));
+      : _("The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access.")));
     gruppe.append(el("p", "einst-hinweis",
       _("Calendars also selected through system accounts or CalDAV may appear twice.")));
     wahl.append(gruppe);
