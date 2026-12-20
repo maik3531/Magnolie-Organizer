@@ -35,7 +35,25 @@ function Get-SharedHandbookWeb([string] $Root) {
                 (Compare-Object $references @($catalogs | ForEach-Object Name) -CaseSensitive)) {
                 throw 'Windows handbook must contain all 20 distinct, non-empty referenced catalogs.'
             }
-            foreach ($catalog in $catalogs) { Assert-SourceFileSafe $catalog }
+            foreach ($catalog in $catalogs) {
+                Assert-SourceFileSafe $catalog
+                $script = [IO.File]::ReadAllText($catalog.FullName).TrimEnd()
+                $registration = 'window.MagnolieI18n.registerCatalog("{0}", ' -f $catalog.BaseName
+                if (-not $script.StartsWith($registration, [StringComparison]::Ordinal) -or
+                    -not $script.EndsWith(');', [StringComparison]::Ordinal)) {
+                    throw "Windows handbook catalog does not register its own language: $($catalog.Name)"
+                }
+                $json = $script.Substring($registration.Length, $script.Length - $registration.Length - 2)
+                try {
+                    $payload = ConvertFrom-Json -InputObject $json -AsHashtable -NoEnumerate -ErrorAction Stop
+                } catch {
+                    throw "Windows handbook catalog contains invalid JSON: $($catalog.Name)"
+                }
+                if ($payload -isnot [System.Collections.IDictionary] -or
+                    $payload['messages'] -isnot [System.Collections.IDictionary] -or $payload['messages'].Count -eq 0) {
+                    throw "Windows handbook catalog has no translated messages: $($catalog.Name)"
+                }
+            }
             return $full
         }
     }

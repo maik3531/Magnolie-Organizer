@@ -37,7 +37,10 @@ try {
     $manual = Join-Path $root 'shared/magnolie-handbuch/web'
     $catalogLanguages = 'en', 'ar', 'be', 'cs', 'da', 'de', 'es', 'fr', 'hi', 'hsb', 'it', 'ja',
         'nb', 'nl', 'pl', 'pt', 'ru', 'tr', 'uk', 'zh_CN'
-    foreach ($language in $catalogLanguages) { Write-Fixture (Join-Path $manual "i18n/$language.js") }
+    $catalogTemplate = 'window.MagnolieI18n.registerCatalog("{0}", {{"messages":{{"fixture":"Synthetic handbook text"}}}});'
+    foreach ($language in $catalogLanguages) {
+        Write-Fixture (Join-Path $manual "i18n/$language.js") ($catalogTemplate -f $language)
+    }
     $catalogScripts = ($catalogLanguages | ForEach-Object { '<script src="i18n/{0}.js"></script>' -f $_ }) -join "`n"
     $manualIndex = Join-Path $manual 'index.html'
     Write-Fixture $manualIndex $catalogScripts
@@ -125,14 +128,22 @@ try {
         Write-Fixture $manualIndex ($catalogScripts.Replace($hsbScript, ''))
         Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
         Write-Fixture $manualIndex "$catalogScripts`n$hsbScript"
-        Write-Fixture $catalog
+        Write-Fixture $catalog ($catalogTemplate -f 'hsb')
         Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
         Write-Fixture $manualIndex $catalogScripts
         Write-Fixture $catalog ''
         Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        foreach ($invalid in @(
+            ($catalogTemplate -f 'de'),
+            'window.MagnolieI18n.registerCatalog("hsb", {"messages":{}});',
+            'window.MagnolieI18n.registerCatalog("hsb", {"messages":["not a table"]});',
+            'window.MagnolieI18n.registerCatalog("hsb", {"messages":);')) {
+            Write-Fixture $catalog $invalid
+            Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        }
     } finally {
         Write-Fixture $manualIndex $catalogScripts
-        Write-Fixture $catalog
+        Write-Fixture $catalog ($catalogTemplate -f 'hsb')
     }
     foreach ($relative in $holidayInputs) {
         if ($names -cnotcontains $relative) { throw "Missing calendar adapter test input: $relative" }
