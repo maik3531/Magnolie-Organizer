@@ -14,6 +14,7 @@ internal static class RecoveryJournalTests
         {
             await TestLoadedOutboxQuarantine(root);
             TestUnchangedContents(root);
+            TestExactContactMerge(root);
             var syncJournal = new RecoveryJournal(Path.Combine(root, "sync-once"), Path.Combine(root, "sync-once.json"));
             var beforeSync = new JsonObject { ["kontakte"] = new JsonArray(new JsonObject { ["id"] = "before" }),
                 ["einstellungen"] = new JsonObject { ["allgemein"] = new JsonObject { ["wiederherstellungsmodus"] = "change" } } };
@@ -522,6 +523,73 @@ internal static class RecoveryJournalTests
         }
         catch (Exception error) { return $"XZ diagnostic failed: {error.GetType().Name}: {error.Message}"; }
         finally { if (Directory.Exists(temporary)) Directory.Delete(temporary, true); }
+    }
+
+    private static void TestExactContactMerge(string root)
+    {
+        foreach (var mode in new[] { "weekly", "daily", "interval", "startup", "change" })
+        {
+            var now = new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
+            var journal = new RecoveryJournal(Path.Combine(root, "merge-" + mode),
+                Path.Combine(root, "merge-" + mode + ".json"), clock: () => now);
+            var data = new JsonObject
+            {
+                ["version"] = 6,
+                ["kontakte"] = new JsonArray(new JsonObject { ["id"] = "before" }),
+                ["einstellungen"] = new JsonObject { ["allgemein"] = new JsonObject
+                { ["wiederherstellungsmodus"] = mode, ["wiederherstellungsminuten"] = 30 } }
+            };
+            var older = journal.Create(data, SnapshotReason.PreChange, "2.0.34");
+            now = now.AddMinutes(1);
+            // Settings-only change must not be discarded by ordinary deduplication.
+            data["einstellungen"]!["mergeTestPreference"] = "current";
+            var before = NativeBookJson.Hash(data);
+            var point = journal.Create(data, SnapshotReason.PreContactMerge, "2.0.34");
+            TestAssert.That(point.Id != older.Id && point.Reason == "pre-contact-merge" && !point.Encrypted,
+                "Contact merge reused a non-exact earlier snapshot: " + mode);
+            TestAssert.That(NativeBookJson.Same(GesamtarchivService.ReadOriginalBook(
+                journal.ReadPayload(point.Id), requireExactBook: true).Daten, data), "Contact merge lost original book: " + mode);
+            now = now.AddMinutes(1);
+            TestAssert.That(journal.Create(data, SnapshotReason.PreContactMerge, "2.0.34").Id == point.Id,
+                "Identical exact merge snapshot was not reused: " + mode);
+
+            var encryption = new EncryptionService();
+            _ = encryption.Enable("{}", "Synthetic-merge-test-1896");
+            now = now.AddMinutes(1);
+            var protectedPoint = journal.Create(data, SnapshotReason.PreContactMerge, "2.0.34",
+                encryption.EncryptData, unprotect: encryption.DecryptDataWithSession);
+            TestAssert.That(protectedPoint.Id != point.Id && protectedPoint.Encrypted &&
+                EncryptionService.IsEncrypted(journal.ReadPayload(protectedPoint.Id)), "Merge snapshot reused plaintext: " + mode);
+            TestAssert.That(NativeBookJson.Same(GesamtarchivService.ReadOriginalBook(
+                encryption.DecryptDataWithSession(journal.ReadPayload(protectedPoint.Id)), requireExactBook: true).Daten, data),
+                "Protected merge snapshot lost original book: " + mode);
+            now = now.AddMinutes(1);
+            TestAssert.That(journal.Create(data, SnapshotReason.PreContactMerge, "2.0.34",
+                encryption.EncryptData, unprotect: encryption.DecryptDataWithSession).Id == protectedPoint.Id,
+                "Identical encrypted merge snapshot was not reused: " + mode);
+            now = now.AddMinutes(1);
+            var plainAgain = journal.Create(data, SnapshotReason.PreContactMerge, "2.0.34");
+            TestAssert.That(plainAgain.Id != protectedPoint.Id && !plainAgain.Encrypted &&
+                NativeBookJson.Same(GesamtarchivService.ReadOriginalBook(journal.ReadPayload(plainAgain.Id),
+                    requireExactBook: true).Daten, data), "Merge snapshot reused encrypted data: " + mode);
+            TestAssert.That(NativeBookJson.Hash(data) == before, "Snapshot mutated the original book: " + mode);
+        }
+
+        // A callback that returns a valid encrypted but different exact archive
+        // must never be treated as coverage of the proposed merge.
+        var bad = new RecoveryJournal(Path.Combine(root, "merge-wrong-payload"), Path.Combine(root, "merge-wrong-payload.json"));
+        var actual = new JsonObject { ["version"] = 6, ["kontakte"] = new JsonArray(new JsonObject { ["id"] = "actual" }) };
+        var other = new JsonObject { ["version"] = 6, ["kontakte"] = new JsonArray(new JsonObject { ["id"] = "other" }) };
+        var crypto = new EncryptionService();
+        _ = crypto.Enable("{}", "Synthetic-merge-test-1896");
+        try
+        {
+            bad.Create(actual, SnapshotReason.PreContactMerge, "2.0.34",
+                _ => crypto.EncryptData(GesamtarchivService.CreateExactBook(other, "windows", "2.0.34")),
+                unprotect: crypto.DecryptDataWithSession);
+            throw new Exception("Different authenticated archive was accepted for merge.");
+        }
+        catch (InvalidDataException error) when (error.Message == "contact_merge_exact_protection_required") { }
     }
 
     private static void TestUnchangedContents(string root)

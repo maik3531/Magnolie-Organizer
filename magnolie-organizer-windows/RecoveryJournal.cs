@@ -48,7 +48,26 @@ internal sealed class RecoveryJournal
     internal SnapshotInfo Create(JsonObject data, SnapshotReason reason, string appVersion,
         Func<string, string>? protect = null, string? syncEpoch = null, Func<string, string>? unprotect = null)
     {
-        lock (gate) return Create(data, reason, appVersion, protect, syncEpoch, unprotect, restoreLease: false);
+        lock (gate)
+        {
+            if (reason != SnapshotReason.PreContactMerge)
+                return Create(data, reason, appVersion, protect, syncEpoch, unprotect, restoreLease: false);
+
+            // A merge must be covered by the exact original book, not an earlier
+            // scheduled or content-only equivalent snapshot.
+            if (protect is not null && unprotect is null)
+                throw new InvalidDataException("contact_merge_protection_session_required");
+            var point = Create(data, reason, appVersion, protect, syncEpoch, unprotect,
+                restoreLease: false, exactBook: true);
+            var payload = ReadPayload(point.Id);
+            var encrypted = EncryptionService.IsEncrypted(payload);
+            if (point.Encrypted != (protect is not null) || encrypted != (protect is not null))
+                throw new InvalidDataException("contact_merge_protection_encryption_changed");
+            if (encrypted) payload = unprotect!(payload);
+            if (!NativeBookJson.Same(GesamtarchivService.ReadOriginalBook(payload, requireExactBook: true).Daten, data))
+                throw new InvalidDataException("contact_merge_exact_protection_required");
+            return point;
+        }
     }
 
     internal SnapshotInfo CreateExactBook(JsonObject data, string appVersion,
