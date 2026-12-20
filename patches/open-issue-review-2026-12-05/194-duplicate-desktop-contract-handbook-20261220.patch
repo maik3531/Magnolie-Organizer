@@ -1,0 +1,365 @@
+diff --git a/contracts/mcp.md b/contracts/mcp.md
+--- a/contracts/mcp.md
++++ b/contracts/mcp.md
+@@ -532,4 +532,10 @@
+ | `organizer_contact_update` | Revision-checked editor fields while retaining unrelated vCard/provider metadata |
+ | `organizer_contact_delete` | Native pre-delete recovery snapshot, renewed revision check, tombstones/trash and linked-reference cleanup |
++| `organizer_contact_duplicate_review_begin` | Stage one explicitly selected pair of existing contacts sharing a direct duplicate key, with the current complete book revision. Returns a session token and selection revision; no book mutation. |
++| `organizer_contact_duplicate_review_read` | Read staged decision, scalar choices, readiness and normalized list counts for this session only. |
++| `organizer_contact_duplicate_review_list_read` | Read source/target normalized lists or recorded selection choices in revision-pinned UTF-8/base64 chunks of at most 64 KiB; no unrelated contact or arbitrary path. |
++| `organizer_contact_duplicate_review_decide` | Set explicit keep/merge/replace/reliably-newer decision for the selected target under the current selection revision; no book mutation. |
++| `organizer_contact_duplicate_review_cancel` | Discard this session's staged review; cancellation does not roll back a committed change. |
++| `organizer_contact_duplicate_review_apply` | Apply one complete decision under unchanged complete-book and selection revisions. Exact native recovery checkpoint and exact completed native SaveACK required; target survives, source removed locally. No remote provider write. Inspect current data after uncertain outcome. |
+ | `organizer_trash_restore` | Existing type-specific product restore handler |
+ | `organizer_trash_revision_read` | Complete recycle-bin revision and count without large deleted payloads. |
+@@ -837,4 +843,43 @@
+ save acknowledgement.
+ 
++### Existing-contact duplicate review (#194)
++
++These six desktop tools use the existing duplicate matcher and GUI contact merge
++rules, not the file-import review. Start with `organizer_book_revision_read`
++and `organizer_contact_read` for both cards. `target_id` is the surviving card;
++`source_id` is the card to remove. A shared direct duplicate key is required;
++a transitive match alone is insufficient. Product source/identity guards still
++apply. Begin requires `expected_book_revision`; read the returned `token` and
++`selection_revision`. Reviews are bound to their creating session and unchanged
++book, with at most one per session, two globally, and a five-minute absolute
++expiry that is not renewed by reads or decisions. A changed book, expiry or
++session close invalidates the review. No book mutation occurs before apply.
++
++Use `list_read` with `side: source`, `target` or `selection` and an offered
++`field`. Source/target are the GUI-normalized arrays; selection is the
++index-to-choice object for the current merge (empty for other actions). Offsets
++and limits count UTF-8 bytes, not characters; concatenate decoded bytes before
++decoding/parsing JSON. Carry the returned SHA-256 `revision` as
++`expected_revision` on subsequent chunks; changed content conflicts. `decide`
++requires `expected_selection_revision` and `decision` with `index: 0`,
++the offered `target_id` and `action: keep|merge|replace|newer`. Optional
++`preserve_birth_name`, scalar `fields` (up to 8) and normalized `lists` (up to
++128) use the GUI choices; list indices are zero-based. `newer` is available only
++when reliable time evidence is bound to the pair. Check `decision_ready` before
++applying; `keep` retains the selected target values but still removes the duplicate source.
++
++`apply` needs the same book and selection revisions, an unlocked ready native
++book and idle editor/synchronization. It builds an isolated merge/reference/
++trash draft, rejects ambiguous identities and self-links, flushes any pending
++save, and requires a verified exact `pre-contact-merge` recovery copy including
++the required encryption state before changing live data. The review is consumed
++before model commit. Success returns `target_id`, `removed_id`,
++`recovery_snapshot_confirmed: true` and `persisted: true` only with an exact
++completed native SaveACK for the resulting book. It does not write to a remote
++provider. A cancellation, timeout or failed confirmation may follow a local
++mutation; inspect the current book and both contacts before starting again.
++Cancellation is not rollback. Installed/native end-to-end acceptance remains
++separate from catalog and synthetic-host tests.
++
+ Planner, contact/health/time spreadsheet and letter exports accept optional
+ `open_with_registered_app` (default false). File confirmation remains based on
+diff --git a/contracts/mcp-coverage.md b/contracts/mcp-coverage.md
+--- a/contracts/mcp-coverage.md
++++ b/contracts/mcp-coverage.md
+@@ -87,4 +87,11 @@
+   Physical handset runtime and combined installed acceptance remain below.
+ 
++- Existing-contact duplicate review (#194): six session-owned desktop tools
++  stage one directly matching pair, expose normalized lists and decisions, and
++  apply the explicit merge with source/identity checks, exact native recovery
++  checkpoint and completed SaveACK. The documented catalog and native journal
++  changes are one dependent integration; installed/native end-to-end acceptance
++  remains separate. See [mcp.md](mcp.md#existing-contact-duplicate-review-194).
++
+ ## Remaining operation groups
+ 
+@@ -108,5 +115,5 @@
+ | Communications | Remaining route/notification preference changes and SMS send/history/planning through existing supported adapters; configured preference reads, local SMS notification duration and call context/dial/answer/end are connected above | Existing call/command references, source/fingerprint checks, receipt versus delivery distinction |
+ | Other offered KDE actions | Existing drawing/input/device actions not already covered by media/filesystem tools | Current capability/source validation, existing permission handlers, truthful unsupported results |
+-| Remaining utilities/preferences | Existing contact-duplicate assistant, weather/medication lookup, developer/preferences, Thunderbird extension setup and application-support actions not represented by current settings/export tools | Shared product handlers, bounded typed results and actual launch/write outcomes |
++| Remaining utilities/preferences | Weather/medication lookup, developer/preferences, Thunderbird extension setup and application-support actions not represented by current settings/export tools | Shared product handlers, bounded typed results and actual launch/write outcomes |
+ 
+ Running timer control (#191) targets the existing native Notes timer owner. The
+diff --git a/magnolie-handbuch/web/inhalt.js b/magnolie-handbuch/web/inhalt.js
+--- a/magnolie-handbuch/web/inhalt.js
++++ b/magnolie-handbuch/web/inhalt.js
+@@ -3189,4 +3189,32 @@
+ }
+ 
++// Existing-contact MCP guidance; availability is determined by the live desktop catalog.
++const DUBLETTEN_MCP_HILFE = {
++  "en": "If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.",
++  "de": "Falls im MCP-Katalog unter Linux oder Windows angeboten, lesen Sie beide vorhandenen Kontakte und die aktuelle Buchrevision; wählen Sie ein direkt übereinstimmendes Paar und die zu erhaltende Karte. Die Prüfung gehört zur erzeugenden Sitzung und endet nach fünf Minuten, auch während der Nutzung. Nur Anwenden ändert das Buch; unveränderte Buch- und Entscheidungsrevisionen, eine überprüfte exakte Wiederherstellungskopie und eine abgeschlossene native Speicherung sind erforderlich. Die Quellkarte wird lokal entfernt, ohne beim entfernten Anbieter zu schreiben. Abbrechen kann eine bereits übernommene Änderung nicht rückgängig machen. Lesen Sie bei unklarem Ergebnis die aktuellen Daten vor einem neuen Versuch.",
++  "fr": "Si le catalogue MCP de Linux ou Windows propose ces outils, lisez les deux contacts existants et la révision actuelle du livre ; choisissez une paire correspondant directement et la fiche à conserver. La vérification appartient à la session créatrice et expire après cinq minutes, même pendant son utilisation. Seule l’application modifie le livre ; elle exige des révisions inchangées du livre et de la décision, une copie de récupération exacte vérifiée et un enregistrement natif achevé. La fiche source est supprimée localement, sans écriture chez un fournisseur distant. L’annulation ne défait pas une modification validée. En cas de résultat incertain, relisez les données avant de réessayer.",
++  "es": "Si el catálogo MCP de Linux o Windows ofrece estas herramientas, lea ambos contactos existentes y la revisión actual del libro; elija un par que coincida directamente y la ficha que se conservará. La revisión pertenece a la sesión que la creó y caduca a los cinco minutos, incluso durante su uso. Solo aplicar modifica el libro; exige revisiones del libro y de la decisión sin cambios, una copia de recuperación exacta verificada y un guardado nativo finalizado. La ficha de origen se elimina localmente, sin escribir en un proveedor remoto. Cancelar no deshace un cambio confirmado. Si el resultado es incierto, vuelva a leer los datos antes de reintentar.",
++  "it": "Se il catalogo MCP di Linux o Windows offre questi strumenti, leggere entrambi i contatti esistenti e la revisione corrente del libro; scegliere una coppia con corrispondenza diretta e la scheda da conservare. La verifica appartiene alla sessione che l’ha creata e scade dopo cinque minuti, anche durante l’uso. Solo l’applicazione modifica il libro; richiede revisioni invariate del libro e della decisione, una copia di ripristino esatta verificata e un salvataggio nativo completato. La scheda sorgente viene rimossa localmente, senza scrivere presso un fornitore remoto. Annullare non revoca una modifica acquisita. Se l’esito è incerto, rileggere i dati prima di riprovare.",
++  "nl": "Als de MCP-catalogus op Linux of Windows deze hulpmiddelen aanbiedt, lees dan beide bestaande contacten en de huidige boekrevisie; kies één rechtstreeks overeenkomend paar en de te behouden kaart. De beoordeling behoort tot de sessie die haar aanmaakte en vervalt na vijf minuten, ook tijdens gebruik. Alleen toepassen wijzigt het boek; ongewijzigde boek- en beslissingsrevisies, een gecontroleerde exacte herstelkopie en voltooide native opslag zijn vereist. De bronkaart wordt lokaal verwijderd, zonder naar een externe provider te schrijven. Annuleren maakt een vastgelegde wijziging niet ongedaan. Lees bij een onzeker resultaat de gegevens opnieuw voordat u het weer probeert.",
++  "pt": "Se o catálogo MCP de Linux ou Windows oferecer estas ferramentas, leia ambos os contactos existentes e a revisão atual do livro; escolha um par com correspondência direta e a ficha a manter. A revisão pertence à sessão que a criou e expira após cinco minutos, mesmo durante a utilização. Só aplicar altera o livro; exige revisões do livro e da decisão inalteradas, uma cópia de recuperação exata verificada e uma gravação nativa concluída. A ficha de origem é removida localmente, sem escrever num fornecedor remoto. Cancelar não desfaz uma alteração confirmada. Em caso de resultado incerto, volte a ler os dados antes de tentar novamente.",
++  "cs": "Pokud katalog MCP v Linuxu nebo Windows nabízí tyto nástroje, načtěte oba existující kontakty a aktuální revizi knihy; vyberte jednu přímo odpovídající dvojici a kartu, která zůstane. Kontrola patří relaci, která ji vytvořila, a vyprší po pěti minutách i během používání. Knihu mění pouze použití rozhodnutí; vyžaduje nezměněné revize knihy a rozhodnutí, ověřenou přesnou kopii pro obnovu a dokončené nativní uložení. Zdrojová karta se odstraní místně, bez zápisu u vzdáleného poskytovatele. Zrušení nevrátí potvrzenou změnu. Při nejistém výsledku před dalším pokusem znovu načtěte data.",
++  "pl": "Jeśli katalog MCP w systemie Linux lub Windows oferuje te narzędzia, odczytaj oba istniejące kontakty i aktualną rewizję książki; wybierz jedną bezpośrednio pasującą parę oraz kartę, która ma pozostać. Przegląd należy do sesji, która go utworzyła, i wygasa po pięciu minutach, również podczas używania. Tylko zastosowanie decyzji zmienia książkę; wymaga niezmienionych rewizji książki i decyzji, zweryfikowanej dokładnej kopii odzyskiwania oraz zakończonego natywnego zapisu. Karta źródłowa jest usuwana lokalnie, bez zapisu u zdalnego dostawcy. Anulowanie nie cofa zatwierdzonej zmiany. Przy niepewnym wyniku ponownie odczytaj dane przed kolejną próbą.",
++  "hsb": "Jeli MCP-katalog pod Linuxom abo Windowsom tute nastroje poskića, čitajće wobaj eksistowacej kontaktaj a aktualnu rewiziju knihi; wubjerće jedyn direktnje so hodźacy por a kartu, kotraž ma wostać. Přepruwowanje słuša k sesiji, kotraž je wutworiła, a spadnje po pjeć mjeńšinach, tež při wužiwanju. Jenož nałoženje rozsuda knihu měnja; trjeba njezměnjenej rewiziji knihi a rozsuda, přepruwowanu eksaktnu wobnowjensku kopiju a skónčene natiwne składowanje. Žórłowa karta so lokalnje wotstroni, bjez pisanja pola zdałeneho poskićowarja. Přetorhnjenje přewzatu změnu njewróći. Při njewěstym wuslědku čitajće daty znowa, prjedy hač zaso pospytujeće.",
++  "da": "Hvis MCP-kataloget i Linux eller Windows tilbyder disse værktøjer, skal du læse begge eksisterende kontakter og den aktuelle bogrevision; vælg ét par med direkte match og det kort, der skal bevares. Gennemgangen tilhører den session, der oprettede den, og udløber efter fem minutter, også under brug. Kun anvendelse ændrer bogen; det kræver uændrede bog- og beslutningsrevisioner, en verificeret nøjagtig gendannelseskopi og fuldført nativ lagring. Kildekortet fjernes lokalt uden skrivning hos en ekstern udbyder. Annullering kan ikke fortryde en gennemført ændring. Ved usikkert resultat skal du læse data igen før et nyt forsøg.",
++  "nb": "Hvis MCP-katalogen i Linux eller Windows tilbyr disse verktøyene, les begge eksisterende kontakter og gjeldende bokrevisjon; velg ett par med direkte samsvar og kortet som skal beholdes. Gjennomgangen tilhører økten som opprettet den og utløper etter fem minutter, også under bruk. Bare bruk av beslutningen endrer boken; det krever uendrede bok- og beslutningsrevisjoner, en verifisert nøyaktig gjenopprettingskopi og fullført nativ lagring. Kildekortet fjernes lokalt uten skriving hos en ekstern leverandør. Avbryt kan ikke angre en gjennomført endring. Ved usikkert resultat må du lese dataene igjen før et nytt forsøk.",
++  "ru": "Если каталог MCP в Linux или Windows предлагает эти инструменты, прочитайте оба существующих контакта и текущую ревизию книги; выберите одну пару с прямым совпадением и сохраняемую карточку. Проверка принадлежит создавшему её сеансу и истекает через пять минут даже при использовании. Только применение решения меняет книгу; требуются неизменные ревизии книги и решения, проверенная точная копия для восстановления и завершённое нативное сохранение. Исходная карточка удаляется локально, без записи у удалённого поставщика. Отмена не откатывает зафиксированное изменение. При неопределённом результате заново прочитайте данные перед повторной попыткой.",
++  "uk": "Якщо каталог MCP у Linux або Windows пропонує ці інструменти, прочитайте обидва наявні контакти та поточну ревізію книги; виберіть одну пару з прямим збігом і картку, яку слід зберегти. Перевірка належить сеансу, який її створив, і завершується через п’ять хвилин навіть під час використання. Лише застосування рішення змінює книгу; потрібні незмінні ревізії книги й рішення, перевірена точна копія для відновлення та завершене нативне збереження. Початкова картка вилучається локально, без запису у віддаленого постачальника. Скасування не повертає зафіксовану зміну. За невизначеного результату перечитайте дані перед повторною спробою.",
++  "be": "Калі каталог MCP у Linux або Windows прапануе гэтыя інструменты, прачытайце абодва існыя кантакты і бягучую рэвізію кнігі; выберыце адну пару з непасрэдным супадзеннем і картку, якую трэба пакінуць. Праверка належыць сеансу, які яе стварыў, і сканчаецца праз пяць хвілін нават падчас выкарыстання. Толькі прымяненне рашэння змяняе кнігу; патрэбныя нязменныя рэвізіі кнігі і рашэння, правераная дакладная копія для аднаўлення і завершанае натыўнае захаванне. Зыходная картка выдаляецца лакальна, без запісу ў аддаленага пастаўшчыка. Скасаванне не вяртае зафіксаванае змяненне. Пры няпэўным выніку перачытайце даныя перад паўторнай спробай.",
++  "tr": "Linux veya Windows MCP kataloğu bu araçları sunuyorsa mevcut iki kişiyi ve güncel kitap sürümünü okuyun; doğrudan eşleşen tek bir çift ve korunacak kartı seçin. İnceleme, onu oluşturan oturuma aittir ve kullanım sırasında bile beş dakika sonra sona erer. Yalnızca uygulama kitabı değiştirir; kitap ve karar sürümlerinin değişmemiş olması, doğrulanmış tam bir kurtarma kopyası ve tamamlanmış yerel kayıt gerekir. Kaynak kart yerel olarak kaldırılır; uzak sağlayıcıya yazılmaz. İptal, tamamlanmış bir değişikliği geri alamaz. Sonuç belirsizse yeniden denemeden önce verileri tekrar okuyun.",
++  "hi": "यदि Linux या Windows के MCP कैटलॉग में ये उपकरण उपलब्ध हैं, तो दोनों मौजूदा संपर्क और पुस्तक का वर्तमान संशोधन पढ़ें; सीधे मेल खाने वाली एक जोड़ी और रखने वाला कार्ड चुनें। समीक्षा उसे बनाने वाले सत्र की है और उपयोग के दौरान भी पाँच मिनट बाद समाप्त होती है। केवल लागू करना पुस्तक बदलता है; इसके लिए पुस्तक और निर्णय के अपरिवर्तित संशोधन, सत्यापित सटीक पुनर्प्राप्ति प्रति और पूर्ण नेटिव सहेजना आवश्यक है। स्रोत कार्ड स्थानीय रूप से हटता है, दूरस्थ प्रदाता को कोई लेखन नहीं होता। रद्द करना दर्ज बदलाव वापस नहीं ले सकता। परिणाम अनिश्चित हो तो फिर प्रयास करने से पहले डेटा दोबारा पढ़ें।",
++  "ar": "إذا كان كتالوج MCP في Linux أو Windows يوفّر هذه الأدوات، فاقرأ جهتي الاتصال الموجودتين ومراجعة الدفتر الحالية؛ اختر زوجاً واحداً متطابقاً مباشرة والبطاقة التي ستبقى. تخص المراجعة الجلسة التي أنشأتها وتنتهي بعد خمس دقائق حتى أثناء الاستخدام. التطبيق وحده يغيّر الدفتر؛ ويتطلب بقاء مراجعات الدفتر والقرار دون تغيير ونسخة استعادة مطابقة تم التحقق منها واكتمال الحفظ الأصلي. تزال بطاقة المصدر محلياً دون كتابة لدى مزوّد بعيد. لا يلغي الإلغاء تغييراً تم اعتماده. عند عدم وضوح النتيجة، اقرأ البيانات مجدداً قبل إعادة المحاولة.",
++  "ja": "Linux または Windows の MCP カタログにこれらのツールがある場合は、既存の連絡先2件と現在のブックリビジョンを読み取り、直接一致する組を1つと残すカードを選択します。確認作業は作成元のセッションに属し、操作中でも5分で期限切れになります。ブックを変更するのは適用時のみで、ブックと決定のリビジョンが変わっていないこと、検証済みの正確な復元コピー、およびネイティブ保存の完了が必要です。元のカードはローカルで削除され、リモートプロバイダーには書き込みません。キャンセルしても確定済みの変更は元に戻りません。結果が不明な場合は再試行の前にデータを読み直してください。",
++  "zh-cn": "如果 Linux 或 Windows 的 MCP 工具目录提供这些工具，请读取两张现有联系人卡片和当前记录簿修订；只选择一组直接匹配的联系人及要保留的卡片。审核归创建它的会话所有，即使正在使用，也会在五分钟后过期。只有应用操作才修改记录簿；它要求记录簿和决定的修订未变、经过验证的精确恢复副本以及已完成的原生保存。源卡片仅在本地移除，不写入远程提供方。取消不能撤销已提交的更改。结果不确定时，请先重新读取数据，再尝试操作。",
++};
++const DUBLETTEN_MCP_ABLAUF = "<p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>";
++HANDBUCH_ANHAENGE["printing-and-duplicate-contacts"] = Object.fromEntries(
++  Object.entries(DUBLETTEN_MCP_HILFE).map(([language, text]) =>
++    [language, "<h3>MCP</h3><p>" + text + "</p>" + DUBLETTEN_MCP_ABLAUF]));
++
+ for (const seite of window.HANDBUCH_SEITEN) {
+   const anhang = HANDBUCH_ANHAENGE[seite.id];
+diff --git a/magnolie-handbuch/web/i18n-markers.js b/magnolie-handbuch/web/i18n-markers.js
+--- a/magnolie-handbuch/web/i18n-markers.js
++++ b/magnolie-handbuch/web/i18n-markers.js
+@@ -54,4 +54,5 @@
+ gettext("<h3>Linux desktop</h3><p>Organizer role; Wi-Fi and manual RFCOMM fallback for <b>magnolie-phone/1</b>; KDE Connect SMS; selected Android app notifications with explicit opt-in; granular call controls; local contact backends and encrypted backups.</p><h3>Windows desktop</h3><p>Organizer role; Wi-Fi plus conditionally available RFCOMM when Windows grants Bluetooth access, an enabled radio is present, and the phone is paired in Windows system settings. Windows consent, hardware, driver, or operating-system policy can instead report <b>permission_missing</b>, <b>no_hardware</b>, <b>disabled</b>, or <b>os_restricted</b>. KDE Connect SMS and granted dial, incoming-call, answer, and end controls are supported. Receiving selected Android app notifications (<b>selected_notifications_readonly</b>) is currently <b>not_implemented</b> on Windows. Windows Contacts and optional Microsoft Graph with a DPAPI-protected refresh token are supported.</p><h3>Android phone</h3><p>Magnolie Notes role; Wi-Fi plus RFCOMM fallback; permitted call actions, but no HFP audio or native Magnolie SMS. Android permissions and roles can restrict contacts and calls. Cloud backup is disabled. The encrypted recovery journal is <b>not a backup</b>: it remains inside app data and is unavailable after clearing app data, uninstalling Magnolie Notes, or losing the device.</p><div class='achtung'><b>Backup and encryption scope</b>Main-data backups exclude phone identity, peers, <b>phone.db</b>, KDE pairing, Magnolienbaum queues, and Android data. The Windows Magnolienbaum files <b>baum.json</b>, <b>baum-post.json</b>, and <b>baum-eingang.json</b> are not encrypted by the main Organizer password. Protect the Windows account and back them up deliberately; never publish keys or diagnostic databases.</div>");
+ gettext("<h3>Local journal and portable backup are separate</h3><p>Android's automatic app and cloud backup remains disabled. The local recovery journal remains bound to this device and its Android Keystore; clearing the app, uninstalling it, or losing the phone also loses the journal. The earlier phrase <i>Cloud backup is disabled</i> means only Android OS app backup, not the portable backup described below.</p><h3>Portable backup in Magnolie Notes 1.0.13</h3><p>On the <span class='knopfwort'>Recovery</span> tab, <span class='knopfwort'>Create portable backup</span> and <span class='knopfwort'>Open portable backup</span> use an independent archive password. Choose any location offered by Android's system document picker, including an installed and authenticated Google Drive, Dropbox, OneDrive, or Nextcloud provider app. Magnolie receives no provider password and needs no embedded provider OAuth client ID.</p><p>The portable archive contains notes, notebooks, tasks, trash, and attachments only. It excludes and preserves the current device's Magnolienbaum identity, keys, partners, and queue. It uses PBKDF2-HMAC-SHA256 with <b>240,000</b> iterations and AES-256-GCM, and is read back and authenticated before success is reported. Restoring requires the archive password, a verified preview, explicit confirmation that the covered data will be replaced, and a local pre-restore snapshot.</p><h3>Desktop Organizer folders</h3><p>A custom Organizer backup folder may be a locally synchronized Nextcloud, Google Drive, Dropbox, or OneDrive folder. External backups are separately encrypted, uniquely named <b>.magnolie</b> files. Restore them through the normal validated backup or complete-archive flow. The Organizer does not claim a direct provider login or OAuth integration.</p><section data-backup-automation='true'><h3>Optional automatic backup in Magnolie Notes</h3><p>Choose a persistent folder from Android's system document provider, set an archive password, and then enable a daily or weekly schedule. The password is protected locally by Android Keystore, but you must remember it. Retention can be set from <b>2 to 30</b> archives; <span class='knopfwort'>Test now</span>, the last successful backup, and the current status are shown.</p><p>Android WorkManager runs only when a network is available, the battery is not low, and storage is not low. Every uniquely named archive is closed, reopened, and authenticated before success is recorded and retention starts. Revoked document-provider permission or an unavailable key disables automatic backup or makes it fail closed.</p><p>An installed and authenticated Google Drive, Dropbox, OneDrive, or Nextcloud provider app can expose the selected folder. No provider credentials or OAuth client IDs go to Magnolie.</p><h3>Optional automatic cloud-folder backup in Organizer</h3><p>Choose a custom, locally synchronized cloud folder and enable daily or weekly backup. Retention is <b>2 to 30</b>; a test action and the last successful backup are shown. A run occurs after a successful data save, and only while Organizer is open and unlocked.</p><p>The archive password is kept in Secret Service on Linux and protected for the current user by DPAPI on Windows. Each uniquely named encrypted <b>.magnolie</b> archive is read back and verified before retention starts. Organizer performs no direct provider login.</p><div class='merke'><b>Manual and portable paths remain</b>You can still create and restore archives manually. Portable scope remains unchanged, and restoring preserves the current device identity, keys, partners, and queue as described above.</div></section><p>Only with both devices' explicit consent, Personal Sync shares read-only Custom tasks and appointments, including their own notes. Text blocks, linked text and attachments are excluded. Archives restore copies, not permissions.</p>");
++gettext("<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>");
+ gettext("<h3>Magnolie Notes</h3><p>Pair Notes with your own Organizer under Connections. Their own-device link exchanges notes and tasks; time tracking has separate choices. Contact reading is a separate permission, enabled for newly paired own computers while saved opt-outs remain off. Android still requires contact access. Review selected contacts and available photos before saving them in Organizer; this reading route does not write Android contacts.</p><h3>KDE Connect</h3><p>KDE Connect uses its own phone app, pairing and permissions for its supported phone functions and contact source. Available photos depend on that provider. Notes and KDE Connect sources keep separate device/key identities; a missing photo does not erase your existing picture.</p><h3>Magnolienbaum</h3><p>The Magnolienbaum connects trusted branches for explicitly shared content. Optional two-way contact synchronization can require Android read and write permissions. Configure it separately from the own-device link and KDE Connect. Choose the intended source rather than assuming that one pairing or permission enables every route.</p><h3>Related Organizer pages</h3><p><b data-page='phone-pair-wlan-steps' data-page-title='true' class='knopfwort'></b> · <b data-page='android-one-time-contact-import' data-page-title='true' class='knopfwort'></b> · <b data-page='tree-contact-sync' data-page-title='true' class='knopfwort'></b></p>");
+ gettext("<h3>Magnolie Notes</h3><p>Pair Notes with your own Organizer under Connections. Their own-device link exchanges notes and tasks; time tracking has separate choices. Contact reading is a separate permission, enabled for newly paired own computers while saved opt-outs remain off. Android still requires contact access. Review selected contacts and available photos before saving them in Organizer; this reading route does not write Android contacts.</p><p>In manual mode, Synchronize now in the Notes header is enabled when the selected computer is connected and at least one authorized sync is ready. Automatic mode hides the button. The computer menu lets you switch computers or disconnect and keep the pairing and permissions.</p><h3>KDE Connect</h3><p>KDE Connect uses its own phone app, pairing and permissions for its supported phone functions and contact source. Available photos depend on that provider. Notes and KDE Connect sources keep separate device/key identities; a missing photo does not erase your existing picture.</p><h3>Magnolienbaum</h3><p>The Magnolienbaum connects trusted branches for explicitly shared content. Optional two-way contact synchronization can require Android read and write permissions. Configure it separately from the own-device link and KDE Connect. Choose the intended source rather than assuming that one pairing or permission enables every route.</p><h3>Related Organizer pages</h3><p><b data-page='phone-pair-wlan-steps' data-page-title='true' class='knopfwort'></b> · <b data-page='android-one-time-contact-import' data-page-title='true' class='knopfwort'></b> · <b data-page='tree-contact-sync' data-page-title='true' class='knopfwort'></b></p>");
+diff --git a/magnolie-handbuch/po/magnolie-handbuch.pot b/magnolie-handbuch/po/magnolie-handbuch.pot
+--- a/magnolie-handbuch/po/magnolie-handbuch.pot
++++ b/magnolie-handbuch/po/magnolie-handbuch.pot
+@@ -18,4 +18,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr ""
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/de.po b/magnolie-handbuch/po/de.po
+--- a/magnolie-handbuch/po/de.po
++++ b/magnolie-handbuch/po/de.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Falls im MCP-Katalog unter Linux oder Windows angeboten, lesen Sie beide vorhandenen Kontakte und die aktuelle Buchrevision; wählen Sie ein direkt übereinstimmendes Paar und die zu erhaltende Karte. Die Prüfung gehört zur erzeugenden Sitzung und endet nach fünf Minuten, auch während der Nutzung. Nur Anwenden ändert das Buch; unveränderte Buch- und Entscheidungsrevisionen, eine überprüfte exakte Wiederherstellungskopie und eine abgeschlossene native Speicherung sind erforderlich. Die Quellkarte wird lokal entfernt, ohne beim entfernten Anbieter zu schreiben. Abbrechen kann eine bereits übernommene Änderung nicht rückgängig machen. Lesen Sie bei unklarem Ergebnis die aktuellen Daten vor einem neuen Versuch.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/fr.po b/magnolie-handbuch/po/fr.po
+--- a/magnolie-handbuch/po/fr.po
++++ b/magnolie-handbuch/po/fr.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Si le catalogue MCP de Linux ou Windows propose ces outils, lisez les deux contacts existants et la révision actuelle du livre ; choisissez une paire correspondant directement et la fiche à conserver. La vérification appartient à la session créatrice et expire après cinq minutes, même pendant son utilisation. Seule l’application modifie le livre ; elle exige des révisions inchangées du livre et de la décision, une copie de récupération exacte vérifiée et un enregistrement natif achevé. La fiche source est supprimée localement, sans écriture chez un fournisseur distant. L’annulation ne défait pas une modification validée. En cas de résultat incertain, relisez les données avant de réessayer.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/es.po b/magnolie-handbuch/po/es.po
+--- a/magnolie-handbuch/po/es.po
++++ b/magnolie-handbuch/po/es.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Si el catálogo MCP de Linux o Windows ofrece estas herramientas, lea ambos contactos existentes y la revisión actual del libro; elija un par que coincida directamente y la ficha que se conservará. La revisión pertenece a la sesión que la creó y caduca a los cinco minutos, incluso durante su uso. Solo aplicar modifica el libro; exige revisiones del libro y de la decisión sin cambios, una copia de recuperación exacta verificada y un guardado nativo finalizado. La ficha de origen se elimina localmente, sin escribir en un proveedor remoto. Cancelar no deshace un cambio confirmado. Si el resultado es incierto, vuelva a leer los datos antes de reintentar.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/it.po b/magnolie-handbuch/po/it.po
+--- a/magnolie-handbuch/po/it.po
++++ b/magnolie-handbuch/po/it.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Se il catalogo MCP di Linux o Windows offre questi strumenti, leggere entrambi i contatti esistenti e la revisione corrente del libro; scegliere una coppia con corrispondenza diretta e la scheda da conservare. La verifica appartiene alla sessione che l’ha creata e scade dopo cinque minuti, anche durante l’uso. Solo l’applicazione modifica il libro; richiede revisioni invariate del libro e della decisione, una copia di ripristino esatta verificata e un salvataggio nativo completato. La scheda sorgente viene rimossa localmente, senza scrivere presso un fornitore remoto. Annullare non revoca una modifica acquisita. Se l’esito è incerto, rileggere i dati prima di riprovare.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/nl.po b/magnolie-handbuch/po/nl.po
+--- a/magnolie-handbuch/po/nl.po
++++ b/magnolie-handbuch/po/nl.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Als de MCP-catalogus op Linux of Windows deze hulpmiddelen aanbiedt, lees dan beide bestaande contacten en de huidige boekrevisie; kies één rechtstreeks overeenkomend paar en de te behouden kaart. De beoordeling behoort tot de sessie die haar aanmaakte en vervalt na vijf minuten, ook tijdens gebruik. Alleen toepassen wijzigt het boek; ongewijzigde boek- en beslissingsrevisies, een gecontroleerde exacte herstelkopie en voltooide native opslag zijn vereist. De bronkaart wordt lokaal verwijderd, zonder naar een externe provider te schrijven. Annuleren maakt een vastgelegde wijziging niet ongedaan. Lees bij een onzeker resultaat de gegevens opnieuw voordat u het weer probeert.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/pt.po b/magnolie-handbuch/po/pt.po
+--- a/magnolie-handbuch/po/pt.po
++++ b/magnolie-handbuch/po/pt.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Se o catálogo MCP de Linux ou Windows oferecer estas ferramentas, leia ambos os contactos existentes e a revisão atual do livro; escolha um par com correspondência direta e a ficha a manter. A revisão pertence à sessão que a criou e expira após cinco minutos, mesmo durante a utilização. Só aplicar altera o livro; exige revisões do livro e da decisão inalteradas, uma cópia de recuperação exata verificada e uma gravação nativa concluída. A ficha de origem é removida localmente, sem escrever num fornecedor remoto. Cancelar não desfaz uma alteração confirmada. Em caso de resultado incerto, volte a ler os dados antes de tentar novamente.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/ru.po b/magnolie-handbuch/po/ru.po
+--- a/magnolie-handbuch/po/ru.po
++++ b/magnolie-handbuch/po/ru.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Если каталог MCP в Linux или Windows предлагает эти инструменты, прочитайте оба существующих контакта и текущую ревизию книги; выберите одну пару с прямым совпадением и сохраняемую карточку. Проверка принадлежит создавшему её сеансу и истекает через пять минут даже при использовании. Только применение решения меняет книгу; требуются неизменные ревизии книги и решения, проверенная точная копия для восстановления и завершённое нативное сохранение. Исходная карточка удаляется локально, без записи у удалённого поставщика. Отмена не откатывает зафиксированное изменение. При неопределённом результате заново прочитайте данные перед повторной попыткой.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/cs.po b/magnolie-handbuch/po/cs.po
+--- a/magnolie-handbuch/po/cs.po
++++ b/magnolie-handbuch/po/cs.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Pokud katalog MCP v Linuxu nebo Windows nabízí tyto nástroje, načtěte oba existující kontakty a aktuální revizi knihy; vyberte jednu přímo odpovídající dvojici a kartu, která zůstane. Kontrola patří relaci, která ji vytvořila, a vyprší po pěti minutách i během používání. Knihu mění pouze použití rozhodnutí; vyžaduje nezměněné revize knihy a rozhodnutí, ověřenou přesnou kopii pro obnovu a dokončené nativní uložení. Zdrojová karta se odstraní místně, bez zápisu u vzdáleného poskytovatele. Zrušení nevrátí potvrzenou změnu. Při nejistém výsledku před dalším pokusem znovu načtěte data.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/pl.po b/magnolie-handbuch/po/pl.po
+--- a/magnolie-handbuch/po/pl.po
++++ b/magnolie-handbuch/po/pl.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Jeśli katalog MCP w systemie Linux lub Windows oferuje te narzędzia, odczytaj oba istniejące kontakty i aktualną rewizję książki; wybierz jedną bezpośrednio pasującą parę oraz kartę, która ma pozostać. Przegląd należy do sesji, która go utworzyła, i wygasa po pięciu minutach, również podczas używania. Tylko zastosowanie decyzji zmienia książkę; wymaga niezmienionych rewizji książki i decyzji, zweryfikowanej dokładnej kopii odzyskiwania oraz zakończonego natywnego zapisu. Karta źródłowa jest usuwana lokalnie, bez zapisu u zdalnego dostawcy. Anulowanie nie cofa zatwierdzonej zmiany. Przy niepewnym wyniku ponownie odczytaj dane przed kolejną próbą.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/hsb.po b/magnolie-handbuch/po/hsb.po
+--- a/magnolie-handbuch/po/hsb.po
++++ b/magnolie-handbuch/po/hsb.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Jeli MCP-katalog pod Linuxom abo Windowsom tute nastroje poskića, čitajće wobaj eksistowacej kontaktaj a aktualnu rewiziju knihi; wubjerće jedyn direktnje so hodźacy por a kartu, kotraž ma wostać. Přepruwowanje słuša k sesiji, kotraž je wutworiła, a spadnje po pjeć mjeńšinach, tež při wužiwanju. Jenož nałoženje rozsuda knihu měnja; trjeba njezměnjenej rewiziji knihi a rozsuda, přepruwowanu eksaktnu wobnowjensku kopiju a skónčene natiwne składowanje. Žórłowa karta so lokalnje wotstroni, bjez pisanja pola zdałeneho poskićowarja. Přetorhnjenje přewzatu změnu njewróći. Při njewěstym wuslědku čitajće daty znowa, prjedy hač zaso pospytujeće.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/da.po b/magnolie-handbuch/po/da.po
+--- a/magnolie-handbuch/po/da.po
++++ b/magnolie-handbuch/po/da.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Hvis MCP-kataloget i Linux eller Windows tilbyder disse værktøjer, skal du læse begge eksisterende kontakter og den aktuelle bogrevision; vælg ét par med direkte match og det kort, der skal bevares. Gennemgangen tilhører den session, der oprettede den, og udløber efter fem minutter, også under brug. Kun anvendelse ændrer bogen; det kræver uændrede bog- og beslutningsrevisioner, en verificeret nøjagtig gendannelseskopi og fuldført nativ lagring. Kildekortet fjernes lokalt uden skrivning hos en ekstern udbyder. Annullering kan ikke fortryde en gennemført ændring. Ved usikkert resultat skal du læse data igen før et nyt forsøg.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/nb.po b/magnolie-handbuch/po/nb.po
+--- a/magnolie-handbuch/po/nb.po
++++ b/magnolie-handbuch/po/nb.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Hvis MCP-katalogen i Linux eller Windows tilbyr disse verktøyene, les begge eksisterende kontakter og gjeldende bokrevisjon; velg ett par med direkte samsvar og kortet som skal beholdes. Gjennomgangen tilhører økten som opprettet den og utløper etter fem minutter, også under bruk. Bare bruk av beslutningen endrer boken; det krever uendrede bok- og beslutningsrevisjoner, en verifisert nøyaktig gjenopprettingskopi og fullført nativ lagring. Kildekortet fjernes lokalt uten skriving hos en ekstern leverandør. Avbryt kan ikke angre en gjennomført endring. Ved usikkert resultat må du lese dataene igjen før et nytt forsøk.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/hi.po b/magnolie-handbuch/po/hi.po
+--- a/magnolie-handbuch/po/hi.po
++++ b/magnolie-handbuch/po/hi.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>यदि Linux या Windows के MCP कैटलॉग में ये उपकरण उपलब्ध हैं, तो दोनों मौजूदा संपर्क और पुस्तक का वर्तमान संशोधन पढ़ें; सीधे मेल खाने वाली एक जोड़ी और रखने वाला कार्ड चुनें। समीक्षा उसे बनाने वाले सत्र की है और उपयोग के दौरान भी पाँच मिनट बाद समाप्त होती है। केवल लागू करना पुस्तक बदलता है; इसके लिए पुस्तक और निर्णय के अपरिवर्तित संशोधन, सत्यापित सटीक पुनर्प्राप्ति प्रति और पूर्ण नेटिव सहेजना आवश्यक है। स्रोत कार्ड स्थानीय रूप से हटता है, दूरस्थ प्रदाता को कोई लेखन नहीं होता। रद्द करना दर्ज बदलाव वापस नहीं ले सकता। परिणाम अनिश्चित हो तो फिर प्रयास करने से पहले डेटा दोबारा पढ़ें।</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/zh_CN.po b/magnolie-handbuch/po/zh_CN.po
+--- a/magnolie-handbuch/po/zh_CN.po
++++ b/magnolie-handbuch/po/zh_CN.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>如果 Linux 或 Windows 的 MCP 工具目录提供这些工具，请读取两张现有联系人卡片和当前记录簿修订；只选择一组直接匹配的联系人及要保留的卡片。审核归创建它的会话所有，即使正在使用，也会在五分钟后过期。只有应用操作才修改记录簿；它要求记录簿和决定的修订未变、经过验证的精确恢复副本以及已完成的原生保存。源卡片仅在本地移除，不写入远程提供方。取消不能撤销已提交的更改。结果不确定时，请先重新读取数据，再尝试操作。</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/ja.po b/magnolie-handbuch/po/ja.po
+--- a/magnolie-handbuch/po/ja.po
++++ b/magnolie-handbuch/po/ja.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Linux または Windows の MCP カタログにこれらのツールがある場合は、既存の連絡先2件と現在のブックリビジョンを読み取り、直接一致する組を1つと残すカードを選択します。確認作業は作成元のセッションに属し、操作中でも5分で期限切れになります。ブックを変更するのは適用時のみで、ブックと決定のリビジョンが変わっていないこと、検証済みの正確な復元コピー、およびネイティブ保存の完了が必要です。元のカードはローカルで削除され、リモートプロバイダーには書き込みません。キャンセルしても確定済みの変更は元に戻りません。結果が不明な場合は再試行の前にデータを読み直してください。</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/ar.po b/magnolie-handbuch/po/ar.po
+--- a/magnolie-handbuch/po/ar.po
++++ b/magnolie-handbuch/po/ar.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>إذا كان كتالوج MCP في Linux أو Windows يوفّر هذه الأدوات، فاقرأ جهتي الاتصال الموجودتين ومراجعة الدفتر الحالية؛ اختر زوجاً واحداً متطابقاً مباشرة والبطاقة التي ستبقى. تخص المراجعة الجلسة التي أنشأتها وتنتهي بعد خمس دقائق حتى أثناء الاستخدام. التطبيق وحده يغيّر الدفتر؛ ويتطلب بقاء مراجعات الدفتر والقرار دون تغيير ونسخة استعادة مطابقة تم التحقق منها واكتمال الحفظ الأصلي. تزال بطاقة المصدر محلياً دون كتابة لدى مزوّد بعيد. لا يلغي الإلغاء تغييراً تم اعتماده. عند عدم وضوح النتيجة، اقرأ البيانات مجدداً قبل إعادة المحاولة.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/uk.po b/magnolie-handbuch/po/uk.po
+--- a/magnolie-handbuch/po/uk.po
++++ b/magnolie-handbuch/po/uk.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Якщо каталог MCP у Linux або Windows пропонує ці інструменти, прочитайте обидва наявні контакти та поточну ревізію книги; виберіть одну пару з прямим збігом і картку, яку слід зберегти. Перевірка належить сеансу, який її створив, і завершується через п’ять хвилин навіть під час використання. Лише застосування рішення змінює книгу; потрібні незмінні ревізії книги й рішення, перевірена точна копія для відновлення та завершене нативне збереження. Початкова картка вилучається локально, без запису у віддаленого постачальника. Скасування не повертає зафіксовану зміну. За невизначеного результату перечитайте дані перед повторною спробою.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/be.po b/magnolie-handbuch/po/be.po
+--- a/magnolie-handbuch/po/be.po
++++ b/magnolie-handbuch/po/be.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Калі каталог MCP у Linux або Windows прапануе гэтыя інструменты, прачытайце абодва існыя кантакты і бягучую рэвізію кнігі; выберыце адну пару з непасрэдным супадзеннем і картку, якую трэба пакінуць. Праверка належыць сеансу, які яе стварыў, і сканчаецца праз пяць хвілін нават падчас выкарыстання. Толькі прымяненне рашэння змяняе кнігу; патрэбныя нязменныя рэвізіі кнігі і рашэння, правераная дакладная копія для аднаўлення і завершанае натыўнае захаванне. Зыходная картка выдаляецца лакальна, без запісу ў аддаленага пастаўшчыка. Скасаванне не вяртае зафіксаванае змяненне. Пры няпэўным выніку перачытайце даныя перад паўторнай спробай.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"
+diff --git a/magnolie-handbuch/po/tr.po b/magnolie-handbuch/po/tr.po
+--- a/magnolie-handbuch/po/tr.po
++++ b/magnolie-handbuch/po/tr.po
+@@ -17,4 +17,8 @@
+ "Content-Transfer-Encoding: 8bit\n"
+ 
++#, no-javascript-format
++msgid "<h3>MCP</h3><p>If offered by the Linux or Windows MCP catalog, read both existing contacts and the current book revision; select one directly matching pair and the card to retain. The review belongs to its creating session and expires after five minutes even during use. Only apply changes the book; unchanged book and decision revisions, a verified exact recovery copy and completed native save are required. The source card is removed locally, without a remote provider write. Cancel cannot undo a committed change. If the result is uncertain, read the current data before retrying.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++msgstr "<h3>MCP</h3><p>Linux veya Windows MCP kataloğu bu araçları sunuyorsa mevcut iki kişiyi ve güncel kitap sürümünü okuyun; doğrudan eşleşen tek bir çift ve korunacak kartı seçin. İnceleme, onu oluşturan oturuma aittir ve kullanım sırasında bile beş dakika sonra sona erer. Yalnızca uygulama kitabı değiştirir; kitap ve karar sürümlerinin değişmemiş olması, doğrulanmış tam bir kurtarma kopyası ve tamamlanmış yerel kayıt gerekir. Kaynak kart yerel olarak kaldırılır; uzak sağlayıcıya yazılmaz. İptal, tamamlanmış bir değişikliği geri alamaz. Sonuç belirsizse yeniden denemeden önce verileri tekrar okuyun.</p><p><code>organizer_book_revision_read</code> · <code>organizer_contact_read</code></p><p><code>organizer_contact_duplicate_review_</code>: <code>begin</code> → <code>read</code> / <code>list_read</code> → <code>decide</code> → <code>apply</code> / <code>cancel</code></p>"
++
+ #, no-javascript-format
+ msgid "<b>Open Settings → Connections and scroll to Magnolienbaum.</b>"

@@ -1,0 +1,501 @@
+{
+  "main": "b46c9c3238e030b5c5a628ca3eb0c72bf4177b96",
+  "dependencies": [
+    "19700560",
+    "4477e242",
+    "067ce1b7",
+    "native Journalpatches"
+  ],
+  "names": [
+    "organizer_contact_duplicate_review_begin",
+    "organizer_contact_duplicate_review_read",
+    "organizer_contact_duplicate_review_list_read",
+    "organizer_contact_duplicate_review_decide",
+    "organizer_contact_duplicate_review_cancel",
+    "organizer_contact_duplicate_review_apply"
+  ],
+  "sourceChecks": [
+    {
+      "path": "contracts/mcp.md",
+      "base_blob": "ba8c125db859afe23007bd04b6321926b243a91a",
+      "exact_reverse": true
+    },
+    {
+      "path": "contracts/mcp.md",
+      "base_blob": "ba8c125db859afe23007bd04b6321926b243a91a",
+      "exact_reverse": true
+    },
+    {
+      "path": "contracts/mcp-coverage.md",
+      "base_blob": "336f03692bc556b4e688d2f78fc1a24a7e412ebf",
+      "exact_reverse": true
+    },
+    {
+      "path": "contracts/mcp-coverage.md",
+      "base_blob": "336f03692bc556b4e688d2f78fc1a24a7e412ebf",
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/web/inhalt.js",
+      "base_blob": "15af6c3a230c46d5dc82938cae2f2b5e57096d89",
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/web/i18n-markers.js",
+      "base_blob": "e0214b9e06c5f67f851385d1f5e6239e6af095b7",
+      "exact_reverse": true
+    }
+  ],
+  "poChecks": [
+    {
+      "path": "magnolie-handbuch/po/magnolie-handbuch.pot",
+      "base_blob": "9093d7b1371d1613b19b96338eceeed72231fef3",
+      "old": 467,
+      "new": 468,
+      "language": null,
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/de.po",
+      "base_blob": "47dc9bf9f94779646120d927dc124de5bd51a45f",
+      "old": 467,
+      "new": 468,
+      "language": "de",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/fr.po",
+      "base_blob": "fe50328d13dcff07b9a734b708972c063e875f31",
+      "old": 467,
+      "new": 468,
+      "language": "fr",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/es.po",
+      "base_blob": "dca0f7062c03731a6b576869cb4ba6b9fe79feb6",
+      "old": 467,
+      "new": 468,
+      "language": "es",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/it.po",
+      "base_blob": "4c787a849dcb0eeb95ce4b3b48840a6d9a9a5dd8",
+      "old": 467,
+      "new": 468,
+      "language": "it",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/nl.po",
+      "base_blob": "86d84788b5887f5c58f029f3e72a77660b9f5535",
+      "old": 467,
+      "new": 468,
+      "language": "nl",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/pt.po",
+      "base_blob": "de5309e07446b1f3eff53d9bb1478e7ad4753ec2",
+      "old": 467,
+      "new": 468,
+      "language": "pt",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/ru.po",
+      "base_blob": "e667bb83f3b2ee9ba7bb53f6774efab2d4d1e744",
+      "old": 467,
+      "new": 468,
+      "language": "ru",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/cs.po",
+      "base_blob": "2a37def4d1dca6245fb1c94e90a0a4e1873a3a8a",
+      "old": 467,
+      "new": 468,
+      "language": "cs",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/pl.po",
+      "base_blob": "f63331e73c468f6b3b6074549c1656f63470653d",
+      "old": 467,
+      "new": 468,
+      "language": "pl",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/hsb.po",
+      "base_blob": "908b9a7438b3ed998ac69cdb1a82724eb5d2ec3c",
+      "old": 467,
+      "new": 468,
+      "language": "hsb",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/da.po",
+      "base_blob": "dc10c1e57a3c0a58aeed68d5d3b4f1b05486a208",
+      "old": 467,
+      "new": 468,
+      "language": "da",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/nb.po",
+      "base_blob": "47ec8c129655aaafb3749c11d8f769cd9a84f62f",
+      "old": 467,
+      "new": 468,
+      "language": "nb",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/hi.po",
+      "base_blob": "e8b69aae619a23d648ac5b35e45903ad4a45efcb",
+      "old": 467,
+      "new": 468,
+      "language": "hi",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/zh_CN.po",
+      "base_blob": "ee8eb14332702483030af2d72f7106d88544abab",
+      "old": 467,
+      "new": 468,
+      "language": "zh-cn",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/ja.po",
+      "base_blob": "387e1fde8f1b9c4260a269d9468ea3f433c65a18",
+      "old": 467,
+      "new": 468,
+      "language": "ja",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/ar.po",
+      "base_blob": "d35f12a041429550edae652756c093a4670e16f7",
+      "old": 467,
+      "new": 468,
+      "language": "ar",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/uk.po",
+      "base_blob": "6084e4f91f6df2b8ef60a947122b14996d5d1b6a",
+      "old": 467,
+      "new": 468,
+      "language": "uk",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/be.po",
+      "base_blob": "11be13109f2fb002c6db4d3250f34d9eae894a1b",
+      "old": 467,
+      "new": 468,
+      "language": "be",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    },
+    {
+      "path": "magnolie-handbuch/po/tr.po",
+      "base_blob": "77b2aa7c60053a80f3d213216ea32e27516656a0",
+      "old": 467,
+      "new": 468,
+      "language": "tr",
+      "old_entries_unchanged": true,
+      "exact_reverse": true
+    }
+  ],
+  "runtimeChecks": [
+    {
+      "os": "linux",
+      "locale": "en",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "de",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "fr",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "es",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "it",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "nl",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "pt",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "ru",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "cs",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "pl",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "hsb",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "da",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "nb",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "hi",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "zh-cn",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "ja",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "ar",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "uk",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "be",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "tr",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "en",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "de",
+      "appendix_once": true
+    },
+    {
+      "os": "linux",
+      "locale": "zh_CN",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "en",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "de",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "fr",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "es",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "it",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "nl",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "pt",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "ru",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "cs",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "pl",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "hsb",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "da",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "nb",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "hi",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "zh-cn",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "ja",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "ar",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "uk",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "be",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "tr",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "en",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "de",
+      "appendix_once": true
+    },
+    {
+      "os": "windows",
+      "locale": "zh_CN",
+      "appendix_once": true
+    }
+  ],
+  "pageCount": 171,
+  "unchangedOtherPages": 170,
+  "paths": [
+    "contracts/mcp.md",
+    "contracts/mcp-coverage.md",
+    "magnolie-handbuch/web/inhalt.js",
+    "magnolie-handbuch/web/i18n-markers.js",
+    "magnolie-handbuch/po/magnolie-handbuch.pot",
+    "magnolie-handbuch/po/de.po",
+    "magnolie-handbuch/po/fr.po",
+    "magnolie-handbuch/po/es.po",
+    "magnolie-handbuch/po/it.po",
+    "magnolie-handbuch/po/nl.po",
+    "magnolie-handbuch/po/pt.po",
+    "magnolie-handbuch/po/ru.po",
+    "magnolie-handbuch/po/cs.po",
+    "magnolie-handbuch/po/pl.po",
+    "magnolie-handbuch/po/hsb.po",
+    "magnolie-handbuch/po/da.po",
+    "magnolie-handbuch/po/nb.po",
+    "magnolie-handbuch/po/hi.po",
+    "magnolie-handbuch/po/zh_CN.po",
+    "magnolie-handbuch/po/ja.po",
+    "magnolie-handbuch/po/ar.po",
+    "magnolie-handbuch/po/uk.po",
+    "magnolie-handbuch/po/be.po",
+    "magnolie-handbuch/po/tr.po"
+  ],
+  "hunks": 26,
+  "limits": [
+    "V8 source host",
+    "synthetic document and events",
+    "new-entry catalog fixture",
+    "no msgfmt",
+    "no native GUI/IPC",
+    "no Git CLI",
+    "Node probe syntax only"
+  ]
+}
