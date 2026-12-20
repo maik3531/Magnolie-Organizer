@@ -1,0 +1,56 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -42286,16 +42286,20 @@
+             lists: Object.entries(BAUM_KONTAKT_LISTEN).map(([field, rule]) => ({
+               field, incoming_count: rule.lesen(plan.karte).length, existing_count: rule.lesen(job.ziel).length,
+-              unresolved_count: Object.values(plan.auswahl.listen[field] || {}).filter(value => !value).length
++              unresolved_count: plan.modus === "merge" ? Object.values(plan.auswahl.listen[field] || {}).filter(value => !value).length : 0
+             })) };
+         } },
+       { name: "organizer_contact_duplicate_review_list_read",
+-        description: "Read a normalized contact list from the selected staged pair as bounded UTF-8/base64 JSON chunks. Use side source or target, and carry the first content revision on later chunks. No other contact, arbitrary path or book mutation.",
++        description: "Read a normalized contact list (source or target), or the recorded list choices (selection) from the selected staged pair as bounded UTF-8/base64 JSON chunks. Selection is an index-to-choice object for the current merge action; omitted indices have no recorded choice, and an inactive merge returns an empty object. Carry the first content revision on later chunks. No other contact, arbitrary path or book mutation.",
+-        inputSchema: schema({ token, side: { type: "string", enum: ["source", "target"] }, field,
++        inputSchema: schema({ token, side: { type: "string", enum: ["source", "target", "selection"] }, field,
+           offset: count, limit: { type: "integer", minimum: 1, maximum: 65536 }, expected_revision: hash }, ["token", "side", "field"]),
+         annotations: { readOnlyHint: true, openWorldHint: false },
+         call: async (args, signal) => {
+           const job = mcpDublettenAuftragLesen(owner, args.token), version = job.version;
+           const rule = BAUM_KONTAKT_LISTEN[args.field];
+-          const value = () => JSON.stringify(rule.lesen(args.side === "source" ? job.preparation.plaene[0].karte : job.ziel));
++          const value = () => {
++            const plan = job.preparation.plaene[0];
++            if (args.side === "selection") return JSON.stringify(plan.modus === "merge" ? plan.auswahl.listen[args.field] || {} : {});
++            return JSON.stringify(rule.lesen(args.side === "source" ? plan.karte : job.ziel));
++          };
+           const text = value(), bytes = new TextEncoder().encode(text);
+           const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), byte => byte.toString(16).padStart(2, "0")).join("");
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40963,16 +40963,20 @@
+             lists: Object.entries(BAUM_KONTAKT_LISTEN).map(([field, rule]) => ({
+               field, incoming_count: rule.lesen(plan.karte).length, existing_count: rule.lesen(job.ziel).length,
+-              unresolved_count: Object.values(plan.auswahl.listen[field] || {}).filter(value => !value).length
++              unresolved_count: plan.modus === "merge" ? Object.values(plan.auswahl.listen[field] || {}).filter(value => !value).length : 0
+             })) };
+         } },
+       { name: "organizer_contact_duplicate_review_list_read",
+-        description: "Read a normalized contact list from the selected staged pair as bounded UTF-8/base64 JSON chunks. Use side source or target, and carry the first content revision on later chunks. No other contact, arbitrary path or book mutation.",
++        description: "Read a normalized contact list (source or target), or the recorded list choices (selection) from the selected staged pair as bounded UTF-8/base64 JSON chunks. Selection is an index-to-choice object for the current merge action; omitted indices have no recorded choice, and an inactive merge returns an empty object. Carry the first content revision on later chunks. No other contact, arbitrary path or book mutation.",
+-        inputSchema: schema({ token, side: { type: "string", enum: ["source", "target"] }, field,
++        inputSchema: schema({ token, side: { type: "string", enum: ["source", "target", "selection"] }, field,
+           offset: count, limit: { type: "integer", minimum: 1, maximum: 65536 }, expected_revision: hash }, ["token", "side", "field"]),
+         annotations: { readOnlyHint: true, openWorldHint: false },
+         call: async (args, signal) => {
+           const job = mcpDublettenAuftragLesen(owner, args.token), version = job.version;
+           const rule = BAUM_KONTAKT_LISTEN[args.field];
+-          const value = () => JSON.stringify(rule.lesen(args.side === "source" ? job.preparation.plaene[0].karte : job.ziel));
++          const value = () => {
++            const plan = job.preparation.plaene[0];
++            if (args.side === "selection") return JSON.stringify(plan.modus === "merge" ? plan.auswahl.listen[args.field] || {} : {});
++            return JSON.stringify(rule.lesen(args.side === "source" ? plan.karte : job.ziel));
++          };
+           const text = value(), bytes = new TextEncoder().encode(text);
+           const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), byte => byte.toString(16).padStart(2, "0")).join("");

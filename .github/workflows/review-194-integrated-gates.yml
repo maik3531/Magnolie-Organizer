@@ -1,0 +1,41 @@
+name: Review 194 handbook gates retry (CI only)
+on:
+  push:
+    branches:
+      - review/194-handbook-gates-20261220
+permissions:
+  contents: read
+jobs:
+  handbook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Apply exact ordered product patches
+        run: bash patches/review-194-integrated-apply.sh
+      - name: Install documented handbook build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gettext node-jsdom python3-pytest python3-qrcode python3-pyzbar python3-cffi python3-pil python3-brotli python3-cryptography libpango-1.0-0 libpangoft2-1.0-0 poppler-utils
+      - name: Compile and validate actual catalogs
+        working-directory: magnolie-handbuch
+        run: |
+          set -e
+          export PATH=/usr/bin:$PATH
+          python3 werkzeuge/kataloge_bauen.py
+          for lang in $(cat po/LINGUAS); do
+            python3 werkzeuge/katalog_pruefen.py po/magnolie-handbuch.pot "po/$lang.po"
+          done
+      - name: Integrated handbook and pagination host tests
+        working-directory: magnolie-handbuch
+        env:
+          TZ: Europe/Berlin
+        run: |
+          set -e
+          export PATH=/usr/bin:$PATH
+          node pruefungen/handbuch_test.js
+          node pruefungen/handbuch_umbruch_test.js
+          node ../patches/open-issue-review-2026-12-05/194-duplicate-desktop-contract-handbook-20261220-probe.cjs ..

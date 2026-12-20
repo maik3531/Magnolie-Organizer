@@ -1,0 +1,258 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -42247,6 +42247,87 @@
+     }
+   }
+ 
++  function mcpDublettenWerkzeuge(owner) {
++    const id = { type: "string", minLength: 1, maxLength: 256 };
++    const token = { type: "string", pattern: "^[a-f0-9]{48}$" };
++    const hash = { type: "string", pattern: "^[a-f0-9]{64}$" };
++    const count = { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER };
++    const schema = (properties, required) => ({ type: "object", properties, required, additionalProperties: false });
++    const selection = schema({
++      index: { type: "integer", enum: [0] }, target_id: id,
++      action: { type: "string", enum: ["keep", "merge", "replace", "newer"] },
++      preserve_birth_name: { type: "boolean" },
++      fields: { type: "array", maxItems: 8, items: schema({
++        field: { type: "string", enum: BAUM_KONTAKT_FELDER },
++        choice: { type: "string", enum: ["keep", "incoming", "merge"] }
++      }, ["field", "choice"]) },
++      lists: { type: "array", maxItems: 128, items: schema({
++        field: { type: "string", enum: Object.keys(BAUM_KONTAKT_LISTEN) },
++        incoming_index: count, existing_index: count,
++        choice: { type: "string", enum: ["keep", "add", "replace"] }
++      }, ["field", "incoming_index", "choice"]) }
++    }, ["index", "target_id", "action"]);
++    const field = { type: "string", enum: Object.keys(BAUM_KONTAKT_LISTEN) };
++    return [
++      { name: "organizer_contact_duplicate_review_begin",
++        description: "Stage exactly one explicitly selected pair of existing contact cards using the product duplicate matcher and source guards. Read organizer_book_revision_read and the two contacts first. A shared direct duplicate key is required; a transitive group alone is insufficient. No book mutation, at most two staged reviews globally, one per session, five-minute absolute expiry.",
++        inputSchema: schema({ target_id: id, source_id: id, expected_book_revision: hash }, ["target_id", "source_id", "expected_book_revision"]),
++        annotations: { readOnlyHint: true, openWorldHint: false },
++        call: (args, signal) => mcpDublettenAuftragBeginnen(owner, args, signal) },
++      { name: "organizer_contact_duplicate_review_read",
++        description: "Read this session's staged pair and selection revision, including the current decision and normalized list counts. Read actual contact values with contact_read; use duplicate_review_list_read for normalized list indices. No book mutation.",
++        inputSchema: schema({ token }, ["token"]),
++        annotations: { readOnlyHint: true, openWorldHint: false },
++        call: async ({ token }) => {
++          const job = mcpDublettenAuftragLesen(owner, token), plan = job.preparation.plaene[0];
++          return { ...mcpDublettenAuftragStatus(job), action: plan.modus || null,
++            newer_choice: plan.neuereEntscheidung || null, fields: kopie(plan.auswahl.felder),
++            preserve_birth_name: plan.geburtsname === true,
++            lists: Object.entries(BAUM_KONTAKT_LISTEN).map(([field, rule]) => ({
++              field, incoming_count: rule.lesen(plan.karte).length, existing_count: rule.lesen(job.ziel).length,
++              unresolved_count: Object.values(plan.auswahl.listen[field] || {}).filter(value => !value).length
++            })) };
++        } },
++      { name: "organizer_contact_duplicate_review_list_read",
++        description: "Read a normalized contact list from the selected staged pair as bounded UTF-8/base64 JSON chunks. Use side source or target, and carry the first content revision on later chunks. No other contact, arbitrary path or book mutation.",
++        inputSchema: schema({ token, side: { type: "string", enum: ["source", "target"] }, field,
++          offset: count, limit: { type: "integer", minimum: 1, maximum: 65536 }, expected_revision: hash }, ["token", "side", "field"]),
++        annotations: { readOnlyHint: true, openWorldHint: false },
++        call: async (args, signal) => {
++          const job = mcpDublettenAuftragLesen(owner, args.token), version = job.version;
++          const rule = BAUM_KONTAKT_LISTEN[args.field];
++          const value = () => JSON.stringify(rule.lesen(args.side === "source" ? job.preparation.plaene[0].karte : job.ziel));
++          const text = value(), bytes = new TextEncoder().encode(text);
++          const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), byte => byte.toString(16).padStart(2, "0")).join("");
++          if (mcpDublettenAuftragLesen(owner, args.token) !== job || job.version !== version || value() !== text || signal.aborted)
++            throw new MagnolieMcp.ToolError("conflict", "Duplicate review changed during content read");
++          const offset = args.offset || 0, limit = args.limit || 65536;
++          if ((offset > 0 && args.expected_revision === undefined) || (args.expected_revision !== undefined && args.expected_revision !== digest))
++            throw new MagnolieMcp.ToolError("conflict", "Read the first list chunk and use its revision");
++          if (offset > bytes.length) throw new MagnolieMcp.ToolError("invalid_offset", "Content offset exceeds its byte length");
++          const chunk = bytes.subarray(offset, Math.min(bytes.length, offset + limit)); let binary = "";
++          for (let i = 0; i < chunk.length; i += 8192) binary += String.fromCharCode(...chunk.subarray(i, i + 8192));
++          return { token: args.token, revision: digest, encoding: "base64", charset: "UTF-8",
++            total_bytes: bytes.length, offset, data: btoa(binary), next_offset: offset + chunk.length < bytes.length ? offset + chunk.length : null };
++        } },
++      { name: "organizer_contact_duplicate_review_decide",
++        description: "Set an explicit keep, merge, replace or reliably-newer decision for this pair only. Target ID and current selection revision required; choices use the existing GUI field and zero-based normalized list rules. Does not mutate the book.",
++        inputSchema: schema({ token, expected_selection_revision: count, decision: selection }, ["token", "expected_selection_revision", "decision"]),
++        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
++        call: async (args, signal) => mcpDublettenAuftragEntscheiden(owner, args, signal) },
++      { name: "organizer_contact_duplicate_review_cancel",
++        description: "Cancel this session's staged duplicate review. Cancellation before commit discards the draft; it cannot undo a mutation already committed.",
++        inputSchema: schema({ token }, ["token"]),
++        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
++        call: async ({ token }) => mcpDublettenAuftragAbbrechen(owner, token) },
++      { name: "organizer_contact_duplicate_review_apply",
++        description: "Apply the explicit selected pair decision, removing the source card and retaining the target with the shared GUI merge, reference and trash rules. Requires unchanged complete book and selection revisions, idle editor/sync, exact native recovery checkpoint and exact completed SaveACK. Does not perform a remote provider write. A timeout or uncertain save may follow a local mutation; inspect the book instead of replaying.",
++        inputSchema: schema({ token, expected_book_revision: hash, expected_selection_revision: count }, ["token", "expected_book_revision", "expected_selection_revision"]),
++        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
++        call: (args, signal) => mcpDublettenAuftragAnwenden(owner, args, signal) }
++    ];
++  }
++
+   async function mcpLeseImportDatei(args, signal) {
+     const value = await mcpNativeAufruf("import", { art: args.format, pfad: args.path,
+       ...(args.expected_revision ? { expectedRevision: args.expected_revision } : {}) }, "importErgebnis", signal);
+@@ -46193,6 +46274,29 @@
+     if (name === "organizer_letter_export") return shape({ path: text, format: { type: "string", enum: ["fodt", "odt"] }, bytes: { type: "integer", minimum: 1 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" }, confirmed: yes, launcher_accepted: { type: ["boolean", "null"] } }, ["path", "format", "bytes", "sha256", "confirmed", "launcher_accepted"]);
+     if (["organizer_contacts_spreadsheet_export", "organizer_health_spreadsheet_export", "organizer_time_spreadsheet_export"].includes(name)) return shape({ path: text, format: { type: "string", const: "ods" }, kind: { type: "string", enum: ["contacts", "health", "time"] }, bytes: { type: "integer", minimum: 1 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" }, confirmed: yes, launcher_accepted: { type: ["boolean", "null"] } }, ["path", "format", "kind", "bytes", "sha256", "confirmed", "launcher_accepted"]);
+     if (name === "organizer_planner_export") return shape({ path: text, format: { type: "string", const: "ods" }, year: { type: "integer", minimum: 1000, maximum: 9999 }, layout: { type: "string", enum: ["year", "month"] }, month: { type: ["integer", "null"], minimum: 1, maximum: 12 }, bytes: { type: "integer", minimum: 1 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" }, confirmed: yes, launcher_accepted: { type: ["boolean", "null"] } }, ["path", "format", "year", "layout", "month", "bytes", "sha256", "confirmed", "launcher_accepted"]);
++    if (name.startsWith("organizer_contact_duplicate_review_")) {
++      const token = { type: "string", pattern: "^[a-f0-9]{48}$" };
++      const hash = { type: "string", pattern: "^[a-f0-9]{64}$" }, number = { type: "integer", minimum: 0 };
++      const meta = { token, target_id: id, source_id: id, book_revision: hash, selection_revision: number,
++        expires_ms: number, can_use_newer: flag, decision_ready: flag };
++      if (["organizer_contact_duplicate_review_begin", "organizer_contact_duplicate_review_decide"].includes(name))
++        return shape(meta, Object.keys(meta));
++      if (name === "organizer_contact_duplicate_review_read") return shape({ ...meta,
++        action: { type: ["string", "null"], enum: ["keep", "merge", "replace", "newer", "new", "skip", null] },
++        newer_choice: { type: ["string", "null"], enum: ["keep", "newer", null] },
++        fields: object, preserve_birth_name: flag, lists: { type: "array", maxItems: 3, items: shape({
++          field: { type: "string", enum: Object.keys(BAUM_KONTAKT_LISTEN) }, incoming_count: number, existing_count: number, unresolved_count: number
++        }, ["field", "incoming_count", "existing_count", "unresolved_count"]) }
++      }, [...Object.keys(meta), "action", "newer_choice", "fields", "preserve_birth_name", "lists"]);
++      if (name === "organizer_contact_duplicate_review_list_read") return shape({ token, revision: hash,
++        encoding: { type: "string", enum: ["base64"] }, charset: { type: "string", enum: ["UTF-8"] },
++        total_bytes: number, offset: number, data: text, next_offset: { type: ["integer", "null"], minimum: 0 }
++      }, ["token", "revision", "encoding", "charset", "total_bytes", "offset", "data", "next_offset"]);
++      if (name === "organizer_contact_duplicate_review_cancel") return shape({ token, cancelled: yes }, ["token", "cancelled"]);
++      if (name === "organizer_contact_duplicate_review_apply") return shape({
++        token, target_id: id, removed_id: id, recovery_snapshot_confirmed: yes, persisted: yes
++      }, ["token", "target_id", "removed_id", "recovery_snapshot_confirmed", "persisted"]);
++    }
+     if (name.startsWith("organizer_import_review_")) {
+       const hash = { type: "string", pattern: "^[a-f0-9]{64}$" }, number = { type: "integer", minimum: 0 };
+       const meta = { token: id, source_revision: hash, book_revision: hash, selection_revision: number, expires_ms: number, counts: object, contacts_total: number, unresolved_contacts: number, notebook_id: id, applying: flag };
+@@ -46412,6 +46516,7 @@
+       ...mcpPasswortWerkzeuge(),
+       ...mcpAustauschExportWerkzeuge(),
+       ...mcpDateiImportWerkzeuge(),
++      ...mcpDublettenWerkzeuge(owner),
+       ...mcpImportPruefWerkzeuge(owner),
+       ...mcpPlanerExportWerkzeuge(),
+       ...mcpTabellenExportWerkzeuge(),
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40924,6 +40924,87 @@
+     }
+   }
+ 
++  function mcpDublettenWerkzeuge(owner) {
++    const id = { type: "string", minLength: 1, maxLength: 256 };
++    const token = { type: "string", pattern: "^[a-f0-9]{48}$" };
++    const hash = { type: "string", pattern: "^[a-f0-9]{64}$" };
++    const count = { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER };
++    const schema = (properties, required) => ({ type: "object", properties, required, additionalProperties: false });
++    const selection = schema({
++      index: { type: "integer", enum: [0] }, target_id: id,
++      action: { type: "string", enum: ["keep", "merge", "replace", "newer"] },
++      preserve_birth_name: { type: "boolean" },
++      fields: { type: "array", maxItems: 8, items: schema({
++        field: { type: "string", enum: BAUM_KONTAKT_FELDER },
++        choice: { type: "string", enum: ["keep", "incoming", "merge"] }
++      }, ["field", "choice"]) },
++      lists: { type: "array", maxItems: 128, items: schema({
++        field: { type: "string", enum: Object.keys(BAUM_KONTAKT_LISTEN) },
++        incoming_index: count, existing_index: count,
++        choice: { type: "string", enum: ["keep", "add", "replace"] }
++      }, ["field", "incoming_index", "choice"]) }
++    }, ["index", "target_id", "action"]);
++    const field = { type: "string", enum: Object.keys(BAUM_KONTAKT_LISTEN) };
++    return [
++      { name: "organizer_contact_duplicate_review_begin",
++        description: "Stage exactly one explicitly selected pair of existing contact cards using the product duplicate matcher and source guards. Read organizer_book_revision_read and the two contacts first. A shared direct duplicate key is required; a transitive group alone is insufficient. No book mutation, at most two staged reviews globally, one per session, five-minute absolute expiry.",
++        inputSchema: schema({ target_id: id, source_id: id, expected_book_revision: hash }, ["target_id", "source_id", "expected_book_revision"]),
++        annotations: { readOnlyHint: true, openWorldHint: false },
++        call: (args, signal) => mcpDublettenAuftragBeginnen(owner, args, signal) },
++      { name: "organizer_contact_duplicate_review_read",
++        description: "Read this session's staged pair and selection revision, including the current decision and normalized list counts. Read actual contact values with contact_read; use duplicate_review_list_read for normalized list indices. No book mutation.",
++        inputSchema: schema({ token }, ["token"]),
++        annotations: { readOnlyHint: true, openWorldHint: false },
++        call: async ({ token }) => {
++          const job = mcpDublettenAuftragLesen(owner, token), plan = job.preparation.plaene[0];
++          return { ...mcpDublettenAuftragStatus(job), action: plan.modus || null,
++            newer_choice: plan.neuereEntscheidung || null, fields: kopie(plan.auswahl.felder),
++            preserve_birth_name: plan.geburtsname === true,
++            lists: Object.entries(BAUM_KONTAKT_LISTEN).map(([field, rule]) => ({
++              field, incoming_count: rule.lesen(plan.karte).length, existing_count: rule.lesen(job.ziel).length,
++              unresolved_count: Object.values(plan.auswahl.listen[field] || {}).filter(value => !value).length
++            })) };
++        } },
++      { name: "organizer_contact_duplicate_review_list_read",
++        description: "Read a normalized contact list from the selected staged pair as bounded UTF-8/base64 JSON chunks. Use side source or target, and carry the first content revision on later chunks. No other contact, arbitrary path or book mutation.",
++        inputSchema: schema({ token, side: { type: "string", enum: ["source", "target"] }, field,
++          offset: count, limit: { type: "integer", minimum: 1, maximum: 65536 }, expected_revision: hash }, ["token", "side", "field"]),
++        annotations: { readOnlyHint: true, openWorldHint: false },
++        call: async (args, signal) => {
++          const job = mcpDublettenAuftragLesen(owner, args.token), version = job.version;
++          const rule = BAUM_KONTAKT_LISTEN[args.field];
++          const value = () => JSON.stringify(rule.lesen(args.side === "source" ? job.preparation.plaene[0].karte : job.ziel));
++          const text = value(), bytes = new TextEncoder().encode(text);
++          const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), byte => byte.toString(16).padStart(2, "0")).join("");
++          if (mcpDublettenAuftragLesen(owner, args.token) !== job || job.version !== version || value() !== text || signal.aborted)
++            throw new MagnolieMcp.ToolError("conflict", "Duplicate review changed during content read");
++          const offset = args.offset || 0, limit = args.limit || 65536;
++          if ((offset > 0 && args.expected_revision === undefined) || (args.expected_revision !== undefined && args.expected_revision !== digest))
++            throw new MagnolieMcp.ToolError("conflict", "Read the first list chunk and use its revision");
++          if (offset > bytes.length) throw new MagnolieMcp.ToolError("invalid_offset", "Content offset exceeds its byte length");
++          const chunk = bytes.subarray(offset, Math.min(bytes.length, offset + limit)); let binary = "";
++          for (let i = 0; i < chunk.length; i += 8192) binary += String.fromCharCode(...chunk.subarray(i, i + 8192));
++          return { token: args.token, revision: digest, encoding: "base64", charset: "UTF-8",
++            total_bytes: bytes.length, offset, data: btoa(binary), next_offset: offset + chunk.length < bytes.length ? offset + chunk.length : null };
++        } },
++      { name: "organizer_contact_duplicate_review_decide",
++        description: "Set an explicit keep, merge, replace or reliably-newer decision for this pair only. Target ID and current selection revision required; choices use the existing GUI field and zero-based normalized list rules. Does not mutate the book.",
++        inputSchema: schema({ token, expected_selection_revision: count, decision: selection }, ["token", "expected_selection_revision", "decision"]),
++        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
++        call: async (args, signal) => mcpDublettenAuftragEntscheiden(owner, args, signal) },
++      { name: "organizer_contact_duplicate_review_cancel",
++        description: "Cancel this session's staged duplicate review. Cancellation before commit discards the draft; it cannot undo a mutation already committed.",
++        inputSchema: schema({ token }, ["token"]),
++        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
++        call: async ({ token }) => mcpDublettenAuftragAbbrechen(owner, token) },
++      { name: "organizer_contact_duplicate_review_apply",
++        description: "Apply the explicit selected pair decision, removing the source card and retaining the target with the shared GUI merge, reference and trash rules. Requires unchanged complete book and selection revisions, idle editor/sync, exact native recovery checkpoint and exact completed SaveACK. Does not perform a remote provider write. A timeout or uncertain save may follow a local mutation; inspect the book instead of replaying.",
++        inputSchema: schema({ token, expected_book_revision: hash, expected_selection_revision: count }, ["token", "expected_book_revision", "expected_selection_revision"]),
++        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
++        call: (args, signal) => mcpDublettenAuftragAnwenden(owner, args, signal) }
++    ];
++  }
++
+   async function mcpLeseImportDatei(args, signal) {
+     const value = await mcpNativeAufruf("import", { art: args.format, pfad: args.path,
+       ...(args.expected_revision ? { expectedRevision: args.expected_revision } : {}) }, "importErgebnis", signal);
+@@ -44886,6 +44967,29 @@
+     if (name === "organizer_letter_export") return shape({ path: text, format: { type: "string", enum: ["fodt", "odt"] }, bytes: { type: "integer", minimum: 1 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" }, confirmed: yes, launcher_accepted: { type: ["boolean", "null"] } }, ["path", "format", "bytes", "sha256", "confirmed", "launcher_accepted"]);
+     if (["organizer_contacts_spreadsheet_export", "organizer_health_spreadsheet_export", "organizer_time_spreadsheet_export"].includes(name)) return shape({ path: text, format: { type: "string", const: "ods" }, kind: { type: "string", enum: ["contacts", "health", "time"] }, bytes: { type: "integer", minimum: 1 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" }, confirmed: yes, launcher_accepted: { type: ["boolean", "null"] } }, ["path", "format", "kind", "bytes", "sha256", "confirmed", "launcher_accepted"]);
+     if (name === "organizer_planner_export") return shape({ path: text, format: { type: "string", const: "ods" }, year: { type: "integer", minimum: 1000, maximum: 9999 }, layout: { type: "string", enum: ["year", "month"] }, month: { type: ["integer", "null"], minimum: 1, maximum: 12 }, bytes: { type: "integer", minimum: 1 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" }, confirmed: yes, launcher_accepted: { type: ["boolean", "null"] } }, ["path", "format", "year", "layout", "month", "bytes", "sha256", "confirmed", "launcher_accepted"]);
++    if (name.startsWith("organizer_contact_duplicate_review_")) {
++      const token = { type: "string", pattern: "^[a-f0-9]{48}$" };
++      const hash = { type: "string", pattern: "^[a-f0-9]{64}$" }, number = { type: "integer", minimum: 0 };
++      const meta = { token, target_id: id, source_id: id, book_revision: hash, selection_revision: number,
++        expires_ms: number, can_use_newer: flag, decision_ready: flag };
++      if (["organizer_contact_duplicate_review_begin", "organizer_contact_duplicate_review_decide"].includes(name))
++        return shape(meta, Object.keys(meta));
++      if (name === "organizer_contact_duplicate_review_read") return shape({ ...meta,
++        action: { type: ["string", "null"], enum: ["keep", "merge", "replace", "newer", "new", "skip", null] },
++        newer_choice: { type: ["string", "null"], enum: ["keep", "newer", null] },
++        fields: object, preserve_birth_name: flag, lists: { type: "array", maxItems: 3, items: shape({
++          field: { type: "string", enum: Object.keys(BAUM_KONTAKT_LISTEN) }, incoming_count: number, existing_count: number, unresolved_count: number
++        }, ["field", "incoming_count", "existing_count", "unresolved_count"]) }
++      }, [...Object.keys(meta), "action", "newer_choice", "fields", "preserve_birth_name", "lists"]);
++      if (name === "organizer_contact_duplicate_review_list_read") return shape({ token, revision: hash,
++        encoding: { type: "string", enum: ["base64"] }, charset: { type: "string", enum: ["UTF-8"] },
++        total_bytes: number, offset: number, data: text, next_offset: { type: ["integer", "null"], minimum: 0 }
++      }, ["token", "revision", "encoding", "charset", "total_bytes", "offset", "data", "next_offset"]);
++      if (name === "organizer_contact_duplicate_review_cancel") return shape({ token, cancelled: yes }, ["token", "cancelled"]);
++      if (name === "organizer_contact_duplicate_review_apply") return shape({
++        token, target_id: id, removed_id: id, recovery_snapshot_confirmed: yes, persisted: yes
++      }, ["token", "target_id", "removed_id", "recovery_snapshot_confirmed", "persisted"]);
++    }
+     if (name.startsWith("organizer_import_review_")) {
+       const hash = { type: "string", pattern: "^[a-f0-9]{64}$" }, number = { type: "integer", minimum: 0 };
+       const meta = { token: id, source_revision: hash, book_revision: hash, selection_revision: number, expires_ms: number, counts: object, contacts_total: number, unresolved_contacts: number, notebook_id: id, applying: flag };
+@@ -45105,6 +45209,7 @@
+       ...mcpPasswortWerkzeuge(),
+       ...mcpAustauschExportWerkzeuge(),
+       ...mcpDateiImportWerkzeuge(),
++      ...mcpDublettenWerkzeuge(owner),
+       ...mcpImportPruefWerkzeuge(owner),
+       ...mcpPlanerExportWerkzeuge(),
+       ...mcpTabellenExportWerkzeuge(),
