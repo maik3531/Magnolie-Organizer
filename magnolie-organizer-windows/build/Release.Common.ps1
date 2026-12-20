@@ -23,7 +23,21 @@ function Get-SharedHandbookWeb([string] $Root) {
         $full = [IO.Path]::GetFullPath($candidate)
         if ((Test-Path -LiteralPath (Join-Path $full "index.html") -PathType Leaf) -and
             (Test-Path -LiteralPath (Join-Path $full "inhalt.js") -PathType Leaf) -and
-            (Test-Path -LiteralPath (Join-Path $full "i18n/de.js") -PathType Leaf)) { return $full }
+            (Test-Path -LiteralPath (Join-Path $full "i18n/de.js") -PathType Leaf)) {
+            $index = Get-Item -LiteralPath (Join-Path $full 'index.html')
+            Assert-SourceFileSafe $index
+            $references = @([regex]::Matches([IO.File]::ReadAllText($index.FullName), '<script src="i18n/([^"]*)"></script>') |
+                ForEach-Object { $_.Groups[1].Value })
+            $catalogs = @(Get-ChildItem -LiteralPath (Join-Path $full 'i18n') -Force)
+            if ($references.Count -ne 20 -or @($references | Sort-Object -CaseSensitive -Unique).Count -ne 20 -or
+                @($references | Where-Object { $_ -cnotmatch '^[A-Za-z_]+\.js$' }).Count -or
+                $catalogs.Count -ne 20 -or @($catalogs | Where-Object { $_.PSIsContainer -or $_.Length -eq 0 }).Count -or
+                (Compare-Object $references @($catalogs | ForEach-Object Name) -CaseSensitive)) {
+                throw 'Windows handbook must contain all 20 distinct, non-empty referenced catalogs.'
+            }
+            foreach ($catalog in $catalogs) { Assert-SourceFileSafe $catalog }
+            return $full
+        }
     }
     throw "Gemeinsame Handbuchquelle magnolie-handbuch/web fehlt."
 }

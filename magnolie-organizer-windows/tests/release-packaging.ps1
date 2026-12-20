@@ -30,11 +30,17 @@ try {
         'shared/magnolie-organizer/web/index.html', 'shared/magnolie-organizer/web/anwendung.js',
         'shared/magnolie-organizer/web/zeichenblatt.js', 'shared/magnolie-organizer/web/i18n.js',
         'shared/magnolie-organizer/web/country-flags.png', 'shared/magnolie-organizer/web/country-flags-LICENSE.txt',
-        'shared/magnolie-handbuch/web/index.html', 'shared/magnolie-handbuch/web/inhalt.js',
-        'shared/magnolie-handbuch/web/i18n/de.js', 'shared/magnolie-handbuch/web/i18n/en.js', 'shared/magnolie-handbuch/web/kaffee-qr.mga',
+        'shared/magnolie-handbuch/web/inhalt.js', 'shared/magnolie-handbuch/web/kaffee-qr.mga',
         'shared/magnolie-handbuch/web/maik-walter.mga')) {
         Write-Fixture (Join-Path $root $relative)
     }
+    $manual = Join-Path $root 'shared/magnolie-handbuch/web'
+    $catalogLanguages = 'en', 'ar', 'be', 'cs', 'da', 'de', 'es', 'fr', 'hi', 'hsb', 'it', 'ja',
+        'nb', 'nl', 'pl', 'pt', 'ru', 'tr', 'uk', 'zh_CN'
+    foreach ($language in $catalogLanguages) { Write-Fixture (Join-Path $manual "i18n/$language.js") }
+    $catalogScripts = ($catalogLanguages | ForEach-Object { '<script src="i18n/{0}.js"></script>' -f $_ }) -join "`n"
+    $manualIndex = Join-Path $manual 'index.html'
+    Write-Fixture $manualIndex $catalogScripts
     Write-Fixture (Join-Path $root 'Directory.Build.props') "<Project><PropertyGroup><Version>$version</Version></PropertyGroup></Project>"
     Write-Fixture (Join-Path $root 'shared/magnolie-organizer/po/LINGUAS') "de`ntr`n"
     foreach ($language in 'de', 'tr') { Write-Fixture (Join-Path $root "shared/magnolie-organizer/po/$language.po") }
@@ -108,6 +114,26 @@ try {
     }
     $files = @(Get-ReleaseArchiveSources $root)
     $names = @($files | ForEach-Object Relative)
+    foreach ($language in $catalogLanguages) {
+        if ($names -cnotcontains "shared/magnolie-handbuch/web/i18n/$language.js") { throw "Missing handbook catalog: $language" }
+    }
+    $catalog = Join-Path $manual 'i18n/hsb.js'
+    $hsbScript = '<script src="i18n/hsb.js"></script>'
+    try {
+        Remove-Item -LiteralPath $catalog
+        Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        Write-Fixture $manualIndex ($catalogScripts.Replace($hsbScript, ''))
+        Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        Write-Fixture $manualIndex "$catalogScripts`n$hsbScript"
+        Write-Fixture $catalog
+        Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        Write-Fixture $manualIndex $catalogScripts
+        Write-Fixture $catalog ''
+        Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+    } finally {
+        Write-Fixture $manualIndex $catalogScripts
+        Write-Fixture $catalog
+    }
     foreach ($relative in $holidayInputs) {
         if ($names -cnotcontains $relative) { throw "Missing calendar adapter test input: $relative" }
     }
