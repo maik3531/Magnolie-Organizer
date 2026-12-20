@@ -1,0 +1,200 @@
+{
+  "candidate": "ddaccafd790e62493c41b6ae97d7efed97e0bf73",
+  "prior_blob": "d8baff03b2fce1d88bf66ad6ce4adf3391559fd4",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "base_blob": "219d730210e0c90f7cad80e9e76eaf18c0484be9",
+      "prior_reverse": true,
+      "patch_reverse": true,
+      "parser": true,
+      "tests": [
+        {
+          "name": "success",
+          "pass": true
+        },
+        {
+          "name": "foreign",
+          "pass": true
+        },
+        {
+          "name": "revision",
+          "pass": true
+        },
+        {
+          "name": "pair",
+          "pass": true
+        },
+        {
+          "name": "wrongHash",
+          "pass": true
+        },
+        {
+          "name": "cancelledPrepare",
+          "pass": true
+        },
+        {
+          "name": "busy",
+          "pass": true
+        },
+        {
+          "name": "invalidChoices",
+          "pass": true
+        },
+        {
+          "name": "unresolved",
+          "pass": true
+        },
+        {
+          "name": "changedBook",
+          "pass": true
+        },
+        {
+          "name": "replacedBook",
+          "pass": true
+        },
+        {
+          "name": "cancelSnapshot",
+          "pass": true
+        },
+        {
+          "name": "changedDuringSnapshot",
+          "pass": true
+        },
+        {
+          "name": "syncDuringSnapshot",
+          "pass": true
+        },
+        {
+          "name": "badSnapshot",
+          "pass": true
+        },
+        {
+          "name": "saveFailure",
+          "pass": true
+        },
+        {
+          "name": "aliasConflict",
+          "pass": true
+        },
+        {
+          "name": "normalizeFailure",
+          "pass": true
+        },
+        {
+          "name": "expiry",
+          "pass": true
+        },
+        {
+          "name": "cancelBeforeCommit",
+          "pass": true
+        },
+        {
+          "name": "doubleApply",
+          "pass": true
+        },
+        {
+          "name": "cancelAfterCommit",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "base_blob": "c55014bbe00d20f7df360dbe07352cc48688ea47",
+      "prior_reverse": true,
+      "patch_reverse": true,
+      "parser": true,
+      "tests": [
+        {
+          "name": "success",
+          "pass": true
+        },
+        {
+          "name": "foreign",
+          "pass": true
+        },
+        {
+          "name": "revision",
+          "pass": true
+        },
+        {
+          "name": "pair",
+          "pass": true
+        },
+        {
+          "name": "wrongHash",
+          "pass": true
+        },
+        {
+          "name": "cancelledPrepare",
+          "pass": true
+        },
+        {
+          "name": "busy",
+          "pass": true
+        },
+        {
+          "name": "invalidChoices",
+          "pass": true
+        },
+        {
+          "name": "unresolved",
+          "pass": true
+        },
+        {
+          "name": "changedBook",
+          "pass": true
+        },
+        {
+          "name": "replacedBook",
+          "pass": true
+        },
+        {
+          "name": "cancelSnapshot",
+          "pass": true
+        },
+        {
+          "name": "changedDuringSnapshot",
+          "pass": true
+        },
+        {
+          "name": "syncDuringSnapshot",
+          "pass": true
+        },
+        {
+          "name": "badSnapshot",
+          "pass": true
+        },
+        {
+          "name": "saveFailure",
+          "pass": true
+        },
+        {
+          "name": "aliasConflict",
+          "pass": true
+        },
+        {
+          "name": "normalizeFailure",
+          "pass": true
+        },
+        {
+          "name": "expiry",
+          "pass": true
+        },
+        {
+          "name": "cancelBeforeCommit",
+          "pass": true
+        },
+        {
+          "name": "doubleApply",
+          "pass": true
+        },
+        {
+          "name": "cancelAfterCommit",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

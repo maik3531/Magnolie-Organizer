@@ -1,0 +1,354 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -42010,6 +42010,165 @@
+     review.version++;
+   }
+ 
++  // Internal, session-owned single-pair review. No MCP catalog registration here.
++  const mcpDublettenAuftraege = new Map();
++  function mcpDublettenKontextPruefen() {
++    if (gesperrt || !initialisiert || !antwortErhalten || !Bruecke.vorhanden)
++      throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the native Organizer before reviewing duplicates");
++    if (syncLaeuft || personalSyncAutoLaeuft || mcpSyncAktiv() ||
++        mcpSyncLauf?.native_dispatched && !mcpSyncLauf.provider_finished ||
++        typeof kontaktSyncPruefungLauf !== "undefined" && kontaktSyncPruefungLauf ||
++        aktiverEditor || kontaktDateiPruefungSchliessen)
++      throw new MagnolieMcp.ToolError("native_busy", "Finish synchronization and close the editor or contact review");
++    mcpEditorPruefen();
++  }
++  function mcpDublettenAuftragEntfernen(job, abort = true) {
++    if (mcpDublettenAuftraege.get(job.token) !== job) return;
++    mcpDublettenAuftraege.delete(job.token);
++    clearTimeout(job.timer);
++    if (abort) job.controller.abort();
++  }
++  function mcpDublettenAuftragPruefen(job) {
++    if (mcpDublettenAuftraege.get(job.token) !== job || job.controller.signal.aborted)
++      throw new MagnolieMcp.ToolError("cancelled", "Duplicate review cancelled");
++    if (Date.now() >= job.expires || DATEN !== job.book || JSON.stringify(DATEN) !== job.before) {
++      mcpDublettenAuftragEntfernen(job);
++      throw new MagnolieMcp.ToolError("conflict", "Book or duplicate review changed; start a fresh review");
++    }
++    mcpDublettenKontextPruefen();
++    pruefeDublettenPaar(job.ziel, job.anderer);
++  }
++  function mcpDublettenAuftragLesen(owner, token) {
++    const job = mcpDublettenAuftraege.get(token);
++    if (!job || job.owner !== owner)
++      throw new MagnolieMcp.ToolError("not_found", "Duplicate review not found for this session");
++    mcpDublettenAuftragPruefen(job);
++    if (job.phase !== "review")
++      throw new MagnolieMcp.ToolError("native_busy", "Duplicate review is being prepared or applied");
++    return job;
++  }
++  function mcpDublettenAuftragStatus(job) {
++    const plan = job.preparation.plaene[0];
++    return { token: job.token, target_id: job.ziel.id, source_id: job.anderer.id,
++      book_revision: job.bookRevision, selection_revision: job.version, expires_ms: job.expires,
++      can_use_newer: !!(plan.eindeutig && plan.neuereEntscheidung),
++      decision_ready: plan.gewaehlt === true && kontaktDateiAuswahlVollstaendig(job.preparation) };
++  }
++  async function mcpDublettenAuftragBeginnen(owner, args, signal) {
++    mcpDublettenKontextPruefen();
++    if (signal.aborted || typeof owner !== "string" || !owner ||
++        typeof args.target_id !== "string" || typeof args.source_id !== "string" ||
++        typeof args.expected_book_revision !== "string" || !/^[a-f0-9]{64}$/.test(args.expected_book_revision))
++      throw new MagnolieMcp.ToolError("invalid_argument", "A current book revision and explicit pair are required");
++    for (const job of mcpDublettenAuftraege.values())
++      if (Date.now() >= job.expires || job.book !== DATEN) mcpDublettenAuftragEntfernen(job);
++    if (mcpDublettenAuftraege.size >= 2 || [...mcpDublettenAuftraege.values()].some(job => job.owner === owner))
++      throw new MagnolieMcp.ToolError("review_limit", "A duplicate review is already staged or the review limit is reached");
++    const book = DATEN, before = JSON.stringify(book), ziel = book.kontakte.find(k => k.id === args.target_id),
++      anderer = book.kontakte.find(k => k.id === args.source_id);
++    pruefeDublettenPaar(ziel, anderer);
++    const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => byte.toString(16).padStart(2, "0")).join("");
++    const job = { token, owner, book, before, ziel, anderer, version: 0, phase: "preparing",
++      expires: Date.now() + 300000, controller: new AbortController() };
++    mcpDublettenAuftraege.set(token, job);
++    job.timer = setTimeout(() => mcpDublettenAuftragEntfernen(job), 300000);
++    const abort = () => mcpDublettenAuftragEntfernen(job);
++    signal.addEventListener("abort", abort, { once: true });
++    try {
++      if (signal.aborted) abort();
++      mcpDublettenAuftragPruefen(job);
++      job.bookRevision = await personalSyncHash(before);
++      mcpDublettenAuftragPruefen(job);
++      if (job.bookRevision !== args.expected_book_revision)
++        throw new MagnolieMcp.ToolError("conflict", "Read the current book revision before staging duplicates");
++      const karte = kopie(anderer);
++      karte.vcardRev = await kontaktInhaltszeit(anderer);
++      mcpDublettenAuftragPruefen(job);
++      job.preparation = bereiteKontaktDateiPruefungVor([karte], "", false, ziel.id, true);
++      const plan = job.preparation?.plaene?.[0];
++      if (job.preparation?.bestand !== book || job.preparation.plaene.length !== 1 ||
++          plan.zielId !== ziel.id || plan.kandidaten.length !== 1 || plan.kandidaten[0] !== ziel)
++        throw new MagnolieMcp.ToolError("conflict", "Duplicate review did not bind the selected pair");
++      await job.preparation.hashes;
++      mcpDublettenAuftragPruefen(job);
++      wendeKontaktDateiVorgabenAn(job.preparation);
++      job.phase = "review";
++      return mcpDublettenAuftragStatus(job);
++    } finally {
++      signal.removeEventListener("abort", abort);
++      if (job.phase !== "review") mcpDublettenAuftragEntfernen(job);
++    }
++  }
++  function mcpDublettenAuftragEntscheiden(owner, args, signal) {
++    const job = mcpDublettenAuftragLesen(owner, args.token), decision = args.decision;
++    if (signal.aborted || job.version !== args.expected_selection_revision)
++      throw new MagnolieMcp.ToolError("conflict", "Duplicate choices changed or the request was cancelled");
++    if (!decision || decision.index !== 0 || decision.target_id !== job.ziel.id ||
++        !["keep", "merge", "replace", "newer"].includes(decision.action))
++      throw new MagnolieMcp.ToolError("invalid_selection", "Choose an explicit decision for the offered target only");
++    const fields = decision.fields ?? [], lists = decision.lists ?? [];
++    const index = value => Number.isSafeInteger(value) && value >= 0;
++    if (!Array.isArray(fields) || fields.length > 32 || !Array.isArray(lists) || lists.length > 1000 ||
++        fields.some(item => !item || !BAUM_KONTAKT_FELDER.includes(item.field) || !["keep", "incoming", "merge"].includes(item.choice)) ||
++        lists.some(item => !item || !Object.prototype.hasOwnProperty.call(BAUM_KONTAKT_LISTEN, item.field) ||
++          !index(item.incoming_index) || !["keep", "add", "replace"].includes(item.choice) ||
++          (item.existing_index !== undefined && !index(item.existing_index))) ||
++        decision.preserve_birth_name !== undefined && typeof decision.preserve_birth_name !== "boolean")
++      throw new MagnolieMcp.ToolError("invalid_selection", "Invalid duplicate field or list choices");
++    mcpImportEntscheidungenAnwenden(job, [kopie(decision)]);
++    return mcpDublettenAuftragStatus(job);
++  }
++  function mcpDublettenAuftragAbbrechen(owner, token) {
++    const job = mcpDublettenAuftraege.get(token);
++    if (!job || job.owner !== owner)
++      throw new MagnolieMcp.ToolError("not_found", "Duplicate review not found for this session");
++    mcpDublettenAuftragEntfernen(job);
++    return { token, cancelled: true };
++  }
++  async function mcpDublettenAuftragAnwenden(owner, args, signal) {
++    const job = mcpDublettenAuftragLesen(owner, args.token);
++    if (signal.aborted || job.bookRevision !== args.expected_book_revision || job.version !== args.expected_selection_revision)
++      throw new MagnolieMcp.ToolError("conflict", "Book or duplicate choices changed");
++    if (!mcpDublettenAuftragStatus(job).decision_ready)
++      throw new MagnolieMcp.ToolError("decision_required", "Confirm the complete single-pair decision before applying");
++    job.phase = "applying";
++    const abort = () => mcpDublettenAuftragEntfernen(job);
++    signal.addEventListener("abort", abort, { once: true });
++    try {
++      if (signal.aborted) abort();
++      mcpDublettenAuftragPruefen(job);
++      const { daten } = await erstelleKontaktDateiEntwurf(job.preparation);
++      mcpDublettenAuftragPruefen(job);
++      vervollstaendigeDublettenEntwurf(daten, job.ziel, job.anderer);
++      if (daten.kontakte.some(k => k.id !== job.ziel.id && k.kontaktAliase?.ids?.includes(job.anderer.id)))
++        throw new MagnolieMcp.ToolError("conflict", "Another contact already claims the removed identity");
++      // Build reference updates and trash away from the live book.
++      const fields = ["kontakte", "jahrestage", "termine", "aufgaben", "smsVerlauf", "smsPlanung", "papierkorb"];
++      const draft = { ...job.book };
++      for (const field of fields) if (daten[field] !== undefined) draft[field] = kopie(daten[field]);
++      inDenPapierkorb("duplikat", job.anderer, kontaktName(job.anderer), "", {}, draft);
++      normalisiereKontaktVerweise(draft);
++      mcpDublettenAuftragPruefen(job);
++      const saved = await mcpSchreiben(job.controller.signal, async () => {
++        mcpDublettenAuftragPruefen(job);
++        await mcpMutationsSnapshot("pre-contact-merge", job.controller.signal);
++        mcpDublettenAuftragPruefen(job);
++        // Consume before commit; a failed/uncertain SaveACK must not permit replay.
++        mcpDublettenAuftragEntfernen(job, false);
++        for (const field of fields) if (draft[field] !== undefined) DATEN[field] = draft[field];
++        terminIndexVeraltet = true; jahrestagIndexVeraltet = true;
++        return { token: job.token, target_id: job.ziel.id, removed_id: job.anderer.id, recovery_snapshot_confirmed: true };
++      }, { pristineOnly: true });
++      if (DATEN !== job.book || gesperrt || DATEN.kontakte.some(k => k.id === job.anderer.id) ||
++          DATEN.kontakte.filter(k => k.id === job.ziel.id).length !== 1)
++        throw new MagnolieMcp.ToolError("source_changed", "Check the current book before retrying the saved duplicate decision");
++      return saved;
++    } finally {
++      signal.removeEventListener("abort", abort);
++      mcpDublettenAuftragEntfernen(job);
++    }
++  }
++
+   async function mcpLeseImportDatei(args, signal) {
+     const value = await mcpNativeAufruf("import", { art: args.format, pfad: args.path,
+       ...(args.expected_revision ? { expectedRevision: args.expected_revision } : {}) }, "importErgebnis", signal);
+@@ -46268,6 +46427,7 @@
+     for (const [token, transfer] of mcpAnhangTransfers) if (transfer.owner === session) mcpVerwerfeTransfer(token);
+     for (const [token, transfer] of mcpZeichenTransfers) if (transfer.owner === session) mcpVerwerfeZeichenTransfer(token);
+     for (const [token, review] of mcpImportPruefungen) if (review.owner === session) mcpVerwerfeImportPruefung(token);
++    for (const job of mcpDublettenAuftraege.values()) if (job.owner === session) mcpDublettenAuftragEntfernen(job);
+   };
+   App.mcpRequest = async payload => {
+     if (!Bruecke.vorhanden || !window.MagnolieMcp || !/^[0-9a-f]{48}$/.test(payload?.session || "") ||
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40687,6 +40687,165 @@
+     review.version++;
+   }
+ 
++  // Internal, session-owned single-pair review. No MCP catalog registration here.
++  const mcpDublettenAuftraege = new Map();
++  function mcpDublettenKontextPruefen() {
++    if (gesperrt || !initialisiert || !antwortErhalten || !Bruecke.vorhanden)
++      throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the native Organizer before reviewing duplicates");
++    if (syncLaeuft || personalSyncAutoLaeuft || mcpSyncAktiv() ||
++        mcpSyncLauf?.native_dispatched && !mcpSyncLauf.provider_finished ||
++        typeof kontaktSyncPruefungLauf !== "undefined" && kontaktSyncPruefungLauf ||
++        aktiverEditor || kontaktDateiPruefungSchliessen)
++      throw new MagnolieMcp.ToolError("native_busy", "Finish synchronization and close the editor or contact review");
++    mcpEditorPruefen();
++  }
++  function mcpDublettenAuftragEntfernen(job, abort = true) {
++    if (mcpDublettenAuftraege.get(job.token) !== job) return;
++    mcpDublettenAuftraege.delete(job.token);
++    clearTimeout(job.timer);
++    if (abort) job.controller.abort();
++  }
++  function mcpDublettenAuftragPruefen(job) {
++    if (mcpDublettenAuftraege.get(job.token) !== job || job.controller.signal.aborted)
++      throw new MagnolieMcp.ToolError("cancelled", "Duplicate review cancelled");
++    if (Date.now() >= job.expires || DATEN !== job.book || JSON.stringify(DATEN) !== job.before) {
++      mcpDublettenAuftragEntfernen(job);
++      throw new MagnolieMcp.ToolError("conflict", "Book or duplicate review changed; start a fresh review");
++    }
++    mcpDublettenKontextPruefen();
++    pruefeDublettenPaar(job.ziel, job.anderer);
++  }
++  function mcpDublettenAuftragLesen(owner, token) {
++    const job = mcpDublettenAuftraege.get(token);
++    if (!job || job.owner !== owner)
++      throw new MagnolieMcp.ToolError("not_found", "Duplicate review not found for this session");
++    mcpDublettenAuftragPruefen(job);
++    if (job.phase !== "review")
++      throw new MagnolieMcp.ToolError("native_busy", "Duplicate review is being prepared or applied");
++    return job;
++  }
++  function mcpDublettenAuftragStatus(job) {
++    const plan = job.preparation.plaene[0];
++    return { token: job.token, target_id: job.ziel.id, source_id: job.anderer.id,
++      book_revision: job.bookRevision, selection_revision: job.version, expires_ms: job.expires,
++      can_use_newer: !!(plan.eindeutig && plan.neuereEntscheidung),
++      decision_ready: plan.gewaehlt === true && kontaktDateiAuswahlVollstaendig(job.preparation) };
++  }
++  async function mcpDublettenAuftragBeginnen(owner, args, signal) {
++    mcpDublettenKontextPruefen();
++    if (signal.aborted || typeof owner !== "string" || !owner ||
++        typeof args.target_id !== "string" || typeof args.source_id !== "string" ||
++        typeof args.expected_book_revision !== "string" || !/^[a-f0-9]{64}$/.test(args.expected_book_revision))
++      throw new MagnolieMcp.ToolError("invalid_argument", "A current book revision and explicit pair are required");
++    for (const job of mcpDublettenAuftraege.values())
++      if (Date.now() >= job.expires || job.book !== DATEN) mcpDublettenAuftragEntfernen(job);
++    if (mcpDublettenAuftraege.size >= 2 || [...mcpDublettenAuftraege.values()].some(job => job.owner === owner))
++      throw new MagnolieMcp.ToolError("review_limit", "A duplicate review is already staged or the review limit is reached");
++    const book = DATEN, before = JSON.stringify(book), ziel = book.kontakte.find(k => k.id === args.target_id),
++      anderer = book.kontakte.find(k => k.id === args.source_id);
++    pruefeDublettenPaar(ziel, anderer);
++    const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => byte.toString(16).padStart(2, "0")).join("");
++    const job = { token, owner, book, before, ziel, anderer, version: 0, phase: "preparing",
++      expires: Date.now() + 300000, controller: new AbortController() };
++    mcpDublettenAuftraege.set(token, job);
++    job.timer = setTimeout(() => mcpDublettenAuftragEntfernen(job), 300000);
++    const abort = () => mcpDublettenAuftragEntfernen(job);
++    signal.addEventListener("abort", abort, { once: true });
++    try {
++      if (signal.aborted) abort();
++      mcpDublettenAuftragPruefen(job);
++      job.bookRevision = await personalSyncHash(before);
++      mcpDublettenAuftragPruefen(job);
++      if (job.bookRevision !== args.expected_book_revision)
++        throw new MagnolieMcp.ToolError("conflict", "Read the current book revision before staging duplicates");
++      const karte = kopie(anderer);
++      karte.vcardRev = await kontaktInhaltszeit(anderer);
++      mcpDublettenAuftragPruefen(job);
++      job.preparation = bereiteKontaktDateiPruefungVor([karte], "", false, ziel.id, true);
++      const plan = job.preparation?.plaene?.[0];
++      if (job.preparation?.bestand !== book || job.preparation.plaene.length !== 1 ||
++          plan.zielId !== ziel.id || plan.kandidaten.length !== 1 || plan.kandidaten[0] !== ziel)
++        throw new MagnolieMcp.ToolError("conflict", "Duplicate review did not bind the selected pair");
++      await job.preparation.hashes;
++      mcpDublettenAuftragPruefen(job);
++      wendeKontaktDateiVorgabenAn(job.preparation);
++      job.phase = "review";
++      return mcpDublettenAuftragStatus(job);
++    } finally {
++      signal.removeEventListener("abort", abort);
++      if (job.phase !== "review") mcpDublettenAuftragEntfernen(job);
++    }
++  }
++  function mcpDublettenAuftragEntscheiden(owner, args, signal) {
++    const job = mcpDublettenAuftragLesen(owner, args.token), decision = args.decision;
++    if (signal.aborted || job.version !== args.expected_selection_revision)
++      throw new MagnolieMcp.ToolError("conflict", "Duplicate choices changed or the request was cancelled");
++    if (!decision || decision.index !== 0 || decision.target_id !== job.ziel.id ||
++        !["keep", "merge", "replace", "newer"].includes(decision.action))
++      throw new MagnolieMcp.ToolError("invalid_selection", "Choose an explicit decision for the offered target only");
++    const fields = decision.fields ?? [], lists = decision.lists ?? [];
++    const index = value => Number.isSafeInteger(value) && value >= 0;
++    if (!Array.isArray(fields) || fields.length > 32 || !Array.isArray(lists) || lists.length > 1000 ||
++        fields.some(item => !item || !BAUM_KONTAKT_FELDER.includes(item.field) || !["keep", "incoming", "merge"].includes(item.choice)) ||
++        lists.some(item => !item || !Object.prototype.hasOwnProperty.call(BAUM_KONTAKT_LISTEN, item.field) ||
++          !index(item.incoming_index) || !["keep", "add", "replace"].includes(item.choice) ||
++          (item.existing_index !== undefined && !index(item.existing_index))) ||
++        decision.preserve_birth_name !== undefined && typeof decision.preserve_birth_name !== "boolean")
++      throw new MagnolieMcp.ToolError("invalid_selection", "Invalid duplicate field or list choices");
++    mcpImportEntscheidungenAnwenden(job, [kopie(decision)]);
++    return mcpDublettenAuftragStatus(job);
++  }
++  function mcpDublettenAuftragAbbrechen(owner, token) {
++    const job = mcpDublettenAuftraege.get(token);
++    if (!job || job.owner !== owner)
++      throw new MagnolieMcp.ToolError("not_found", "Duplicate review not found for this session");
++    mcpDublettenAuftragEntfernen(job);
++    return { token, cancelled: true };
++  }
++  async function mcpDublettenAuftragAnwenden(owner, args, signal) {
++    const job = mcpDublettenAuftragLesen(owner, args.token);
++    if (signal.aborted || job.bookRevision !== args.expected_book_revision || job.version !== args.expected_selection_revision)
++      throw new MagnolieMcp.ToolError("conflict", "Book or duplicate choices changed");
++    if (!mcpDublettenAuftragStatus(job).decision_ready)
++      throw new MagnolieMcp.ToolError("decision_required", "Confirm the complete single-pair decision before applying");
++    job.phase = "applying";
++    const abort = () => mcpDublettenAuftragEntfernen(job);
++    signal.addEventListener("abort", abort, { once: true });
++    try {
++      if (signal.aborted) abort();
++      mcpDublettenAuftragPruefen(job);
++      const { daten } = await erstelleKontaktDateiEntwurf(job.preparation);
++      mcpDublettenAuftragPruefen(job);
++      vervollstaendigeDublettenEntwurf(daten, job.ziel, job.anderer);
++      if (daten.kontakte.some(k => k.id !== job.ziel.id && k.kontaktAliase?.ids?.includes(job.anderer.id)))
++        throw new MagnolieMcp.ToolError("conflict", "Another contact already claims the removed identity");
++      // Build reference updates and trash away from the live book.
++      const fields = ["kontakte", "jahrestage", "termine", "aufgaben", "smsVerlauf", "smsPlanung", "papierkorb"];
++      const draft = { ...job.book };
++      for (const field of fields) if (daten[field] !== undefined) draft[field] = kopie(daten[field]);
++      inDenPapierkorb("duplikat", job.anderer, kontaktName(job.anderer), "", {}, draft);
++      normalisiereKontaktVerweise(draft);
++      mcpDublettenAuftragPruefen(job);
++      const saved = await mcpSchreiben(job.controller.signal, async () => {
++        mcpDublettenAuftragPruefen(job);
++        await mcpMutationsSnapshot("pre-contact-merge", job.controller.signal);
++        mcpDublettenAuftragPruefen(job);
++        // Consume before commit; a failed/uncertain SaveACK must not permit replay.
++        mcpDublettenAuftragEntfernen(job, false);
++        for (const field of fields) if (draft[field] !== undefined) DATEN[field] = draft[field];
++        terminIndexVeraltet = true; jahrestagIndexVeraltet = true;
++        return { token: job.token, target_id: job.ziel.id, removed_id: job.anderer.id, recovery_snapshot_confirmed: true };
++      }, { pristineOnly: true });
++      if (DATEN !== job.book || gesperrt || DATEN.kontakte.some(k => k.id === job.anderer.id) ||
++          DATEN.kontakte.filter(k => k.id === job.ziel.id).length !== 1)
++        throw new MagnolieMcp.ToolError("source_changed", "Check the current book before retrying the saved duplicate decision");
++      return saved;
++    } finally {
++      signal.removeEventListener("abort", abort);
++      mcpDublettenAuftragEntfernen(job);
++    }
++  }
++
+   async function mcpLeseImportDatei(args, signal) {
+     const value = await mcpNativeAufruf("import", { art: args.format, pfad: args.path,
+       ...(args.expected_revision ? { expectedRevision: args.expected_revision } : {}) }, "importErgebnis", signal);
+@@ -44961,6 +45120,7 @@
+     for (const [token, transfer] of mcpAnhangTransfers) if (transfer.owner === session) mcpVerwerfeTransfer(token);
+     for (const [token, transfer] of mcpZeichenTransfers) if (transfer.owner === session) mcpVerwerfeZeichenTransfer(token);
+     for (const [token, review] of mcpImportPruefungen) if (review.owner === session) mcpVerwerfeImportPruefung(token);
++    for (const job of mcpDublettenAuftraege.values()) if (job.owner === session) mcpDublettenAuftragEntfernen(job);
+   };
+   App.mcpRequest = async payload => {
+     if (!Bruecke.vorhanden || !window.MagnolieMcp || !/^[0-9a-f]{48}$/.test(payload?.session || "") ||
