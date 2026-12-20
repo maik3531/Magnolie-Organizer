@@ -7,6 +7,7 @@ JS_LAUFER := $(shell command -v node 2>/dev/null || command -v nodejs 2>/dev/nul
 	dh $@
 
 override_dh_auto_build:
+	python3 -B werkzeuge/kataloge_bauen.py --check-languages
 	rm -rf debian/magnolie-handbuch debian/.debhelper debian/files debian/*.substvars
 	test -f bin/pdf-runtime/runtime-manifest.json
 	python3 werkzeuge/mobile_downloads_erzeugen.py

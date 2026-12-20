@@ -1,4 +1,4 @@
-"""Exercise the standalone archive command on synthetic files, never rpmbuild."""
+"""Exercise source packaging and catalog checks without building a package."""
 import importlib.util
 import os
 from pathlib import Path
@@ -62,3 +62,32 @@ def test_selector_is_self_contained_and_packaged():
     assert module.SECRET.search("synthetic.token")
     # The selector has no sibling-project import and is an ordinary source file.
     assert SELECTOR.suffix == ".py" and not module.ARCHIVE.search(SELECTOR.name)
+
+
+@pytest.mark.parametrize(("omit_language", "edit_index", "message"), [
+    (True, "none", "20 distinct catalogs"),
+    (False, "omit", "relative catalog scripts"),
+    (False, "duplicate", "relative catalog scripts"),
+    (True, "omit", "20 distinct catalogs"),
+])
+def test_incomplete_catalog_inventory_fails_before_output(tmp_path, omit_language, edit_index, message):
+    for name in ("werkzeuge/kataloge_bauen.py", "werkzeuge/po_zu_js.py", "po/LINGUAS", "web/index.html"):
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
+    languages = tmp_path / "po/LINGUAS"
+    if omit_language:
+        languages.write_text("\n".join(code for code in languages.read_text().split() if code != "hsb") + "\n")
+    index = tmp_path / "web/index.html"
+    tag = '<script src="i18n/hsb.js"></script>'
+    assert index.read_text().count(tag) == 1
+    if edit_index == "omit":
+        index.write_text(index.read_text().replace(tag, ""))
+    if edit_index == "duplicate":
+        index.write_text(index.read_text().replace(tag, f"{tag}\n{tag}"))
+    output = tmp_path / "generated"
+    generator = tmp_path / "werkzeuge/kataloge_bauen.py"
+    result = subprocess.run([sys.executable, "-B", str(generator), "--web-catalog-dir", str(output)],
+                            capture_output=True, text=True)
+    assert result.returncode != 0 and message in result.stderr
+    assert not output.exists()
