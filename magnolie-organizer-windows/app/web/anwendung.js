@@ -1280,24 +1280,33 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     return /^[a-f0-9]{64}$/.test(schluessel || "") ? schluessel : "";
   }
 
-  function personalSyncEntscheidungSenden(peer, vorschlag, entscheidung) {
+  function personalSyncEntscheidungenSenden(peer, vorschlaege, entscheidung) {
     peer = personalSyncNotizPeer(peer);
-    if (!peer || vorschlag.kind !== "task" && (personalSyncNotizImport(peer) || !personalSyncNotizBereit(peer))) return;
-    const offen = { peer_device_id: peer.device_id, peer_key: personalSyncLoeschPeerSchluessel(peer), run_id: vorschlag.run_id,
-      decision_id: crypto.randomUUID(), proposal_id: vorschlag.proposal_id,
-      decision: entscheidung, expected_clock: kopie(vorschlag.clock), kind: vorschlag.kind, state: "pending" };
+    if (!peer) return;
     const buch = DATEN;
-    personalSyncUngespeicherteEntscheidungen.add(offen);
-    DATEN.personalSync.pending_decisions.push(offen);
+    const offene = [];
+    for (const vorschlag of vorschlaege) {
+      if (vorschlag.kind !== "task" && (personalSyncNotizImport(peer) || !personalSyncNotizBereit(peer))) continue;
+      const offen = { peer_device_id: peer.device_id, peer_key: personalSyncLoeschPeerSchluessel(peer), run_id: vorschlag.run_id,
+        decision_id: crypto.randomUUID(), proposal_id: vorschlag.proposal_id,
+        decision: entscheidung, expected_clock: kopie(vorschlag.clock), kind: vorschlag.kind, state: "pending" };
+      offene.push(offen);
+      personalSyncUngespeicherteEntscheidungen.add(offen);
+      buch.personalSync.pending_decisions.push(offen);
+    }
+    if (!offene.length) return;
     const aktion = () => {
-      personalSyncUngespeicherteEntscheidungen.delete(offen);
-      personalSyncEntscheidungWiederholen(offen);
+      for (const offen of offene) {
+        personalSyncUngespeicherteEntscheidungen.delete(offen);
+        personalSyncEntscheidungWiederholen(offen);
+      }
     };
     const beiFehler = () => {
       // Wait for the next save attempt without restarting a failed save here.
-      if (DATEN === buch && DATEN.personalSync.pending_decisions.includes(offen))
+      if (DATEN === buch && offene.some(offen => buch.personalSync.pending_decisions.includes(offen)))
         wartendeSpeicherAktionen.push({ aktion, beiFehler });
     };
+    // Persist the whole confirmed selection before releasing any decision.
     nachDauerhaftemSpeichern(aktion, beiFehler);
   }
 
@@ -1556,12 +1565,14 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       if (!entscheidung) return;
       const staende = entscheidung.gewaehlt.map(vorschlag => [vorschlag, loeschstand(vorschlag)]);
       if (!await pruefen(entscheidung.gewaehlt)) return;
+      const angewendet = [];
       for (const [vorschlag, stand] of staende) {
         if (bestand.pending_proposals.includes(vorschlag) && unveraendert(vorschlag) &&
             gleicherLoeschstand(vorschlag, stand) &&
             personalSyncEntscheidungAnwenden(vorschlag, entscheidung.entscheidung) === "applied")
-          personalSyncEntscheidungSenden(peer, vorschlag, entscheidung.entscheidung);
+          angewendet.push(vorschlag);
       }
+      personalSyncEntscheidungenSenden(peer, angewendet, entscheidung.entscheidung);
       zeichneAlles();
       return;
     }
@@ -1589,7 +1600,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         }
         else continue;
       }
-      if (status === "applied") personalSyncEntscheidungSenden(peer, vorschlag, entscheidung);
+      if (status === "applied") personalSyncEntscheidungenSenden(peer, [vorschlag], entscheidung);
     }
     zeichneAlles();
   }
