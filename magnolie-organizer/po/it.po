@@ -6800,6 +6800,9 @@ msgstr "Mostra il pulsante del calendario nei campi data"
 msgid "Show incoming call notifications"
 msgstr "Mostra le notifiche delle chiamate in arrivo"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Mostra motivi festivi, fiocchi di neve e stelle"
+
 msgid "Show log"
 msgstr "Mostra registro"
 

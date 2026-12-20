@@ -6636,6 +6636,9 @@ msgstr "日付欄にカレンダーボタンを表示"
 msgid "Show incoming call notifications"
 msgstr "着信通知を表示する"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "祝日のモチーフ、雪の結晶、星を表示する"
+
 msgid "Show log"
 msgstr "ログを表示"
 

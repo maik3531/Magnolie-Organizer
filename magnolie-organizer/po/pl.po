@@ -6774,6 +6774,9 @@ msgstr "Pokazuj przycisk kalendarza w polach daty"
 msgid "Show incoming call notifications"
 msgstr "Wyświetlaj powiadomienia o połączeniach przychodzących"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Pokazuj motywy świąteczne, płatki śniegu i gwiazdy"
+
 msgid "Show log"
 msgstr "Pokaż dziennik"
 

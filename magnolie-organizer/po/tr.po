@@ -6701,6 +6701,9 @@ msgstr "Tarih alanlarında takvim düğmesini göster"
 msgid "Show incoming call notifications"
 msgstr "Gelen arama bildirimlerini göster"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Bayram motiflerini, kar tanelerini ve yıldızları göster"
+
 msgid "Show log"
 msgstr "Günlüğü göster"
 

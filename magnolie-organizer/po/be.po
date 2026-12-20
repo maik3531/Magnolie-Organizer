@@ -6749,6 +6749,9 @@ msgstr "Паказваць кнопку календара ў палях дат�
 msgid "Show incoming call notifications"
 msgstr "Паказваць апавяшчэнні пра ўваходныя выклікі"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Паказваць святочныя ўзоры, сняжынкі і зоркі"
+
 msgid "Show log"
 msgstr "Паказаць журнал"
 

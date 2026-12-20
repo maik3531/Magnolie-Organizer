@@ -310,7 +310,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
             zwischenablageAutomatisch: false, ordnerBeiAnnahme: false,
             geraetId: "", ordner: "" } },
         ort: { land: "", landName: "", region: "", regionName: "",
-          alleRegionen: false, feiertage: true, ferien: true, abgerufen: 0, jahre: [], motivLand: "", motivRegion: "" },
+          alleRegionen: false, feiertage: true, ferien: true, festtagsmotive: true, abgerufen: 0, jahre: [], motivLand: "", motivRegion: "" },
         allgemein: { drucken: true, hilfsrahmen: false, kalenderAuswahl: false,
           wetter: false,
           wetterDarstellung: "temperature", wetterIntervall: 180,
@@ -9514,6 +9514,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     Object.assign(o, motivOrtNachweis(o, or));
     o.ferien = or.ferien === undefined ? true : !!or.ferien;
     o.feiertage = or.feiertage !== false;
+    o.festtagsmotive = or.festtagsmotive !== false;
     o.setupFerienAbruf = or.setupFerienAbruf === true && o.ferien;
     o.abgerufen = N(or.abgerufen);
     o.jahre = (Array.isArray(or.jahre) ? or.jahre : [])
@@ -16446,6 +16447,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function aktualisiereErscheinungsbild(today = isoHeute()) {
     const { motivLand, motivRegion } = motivOrtNachweis(DATEN.einstellungen.ort);
     window.MagnolieAppearance?.update({ today, country: motivLand, region: motivRegion,
+      seasonalEffects: DATEN.einstellungen.ort.festtagsmotive,
       developer: DATEN.einstellungen.allgemein.entwicklermodus === true, locked: gesperrt });
   }
 
@@ -35656,6 +35658,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     feiertageHak.addEventListener("change", () => { wendeOrtAuswahlDatenAn({ feiertage: feiertageHak.checked }); planeSpeichern(); zeichneAlles(); });
     const feiertageZeile = el("label", "hak");
     feiertageZeile.append(feiertageHak, document.createTextNode(" " + _("Public holidays"))); ab.append(feiertageZeile);
+    const motiveHak = document.createElement("input");
+    motiveHak.type = "checkbox"; motiveHak.id = "ort-festtagsmotive"; motiveHak.checked = o.festtagsmotive;
+    motiveHak.addEventListener("change", () => {
+      o.festtagsmotive = motiveHak.checked;
+      aktualisiereErscheinungsbild();
+      planeSpeichern();
+    });
+    const motiveZeile = el("label", "hak");
+    motiveZeile.append(motiveHak, document.createTextNode(" " + _("Show holiday motifs, snowflakes and stars")));
+    ab.append(motiveZeile);
     const zeitzonen = knopf(_("Time zone management"), "", oeffneZeitzonenManagement); zeitzonen.id = "ort-zeitzonenmanagement"; zeitzonen.disabled = !Bruecke.vorhanden; ab.append(zeitzonen);
     wurzel.append(ab);
 

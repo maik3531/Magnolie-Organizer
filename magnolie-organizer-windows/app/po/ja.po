@@ -5616,6 +5616,9 @@ msgstr "すべて表示"
 msgid "Show calendar button in date fields"
 msgstr "日付欄にカレンダーボタンを表示"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "祝日のモチーフ、雪の結晶、星を表示する"
+
 msgid "Show log"
 msgstr "ログを表示"
 

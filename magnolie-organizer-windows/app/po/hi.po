@@ -5580,6 +5580,9 @@ msgstr "सभी दिखाएँ"
 msgid "Show calendar button in date fields"
 msgstr "तारीख फ़ील्ड में कैलेंडर बटन दिखाएँ"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "त्योहारों के चित्र, बर्फ़ के फाहे और तारे दिखाएँ"
+
 msgid "Show log"
 msgstr "लॉग दिखाएँ"
 

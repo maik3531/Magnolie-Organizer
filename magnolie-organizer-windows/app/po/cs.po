@@ -5692,6 +5692,9 @@ msgstr "Zobrazit vše"
 msgid "Show calendar button in date fields"
 msgstr "Zobrazovat v polích data tlačítko kalendáře"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Zobrazovat sváteční motivy, sněhové vločky a hvězdy"
+
 msgid "Show log"
 msgstr "Zobrazit protokol"
 

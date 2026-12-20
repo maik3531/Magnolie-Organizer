@@ -5680,6 +5680,9 @@ msgstr ""
 msgid "Show imported school holidays"
 msgstr ""
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr ""
+
 msgid "Show log"
 msgstr ""
 

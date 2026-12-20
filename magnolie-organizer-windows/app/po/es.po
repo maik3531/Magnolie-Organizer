@@ -5747,6 +5747,9 @@ msgstr "Mostrar todo"
 msgid "Show calendar button in date fields"
 msgstr "Mostrar botón de calendario en los campos de fecha"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Mostrar motivos festivos, copos de nieve y estrellas"
+
 msgid "Show log"
 msgstr "Mostrar registro"
 

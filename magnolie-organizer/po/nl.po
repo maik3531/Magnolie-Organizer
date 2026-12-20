@@ -6765,6 +6765,9 @@ msgstr "Kalenderknop in datumvelden tonen"
 msgid "Show incoming call notifications"
 msgstr "Meldingen van inkomende oproepen tonen"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Feestdagmotieven, sneeuwvlokken en sterren tonen"
+
 msgid "Show log"
 msgstr "Logboek tonen"
 

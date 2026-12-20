@@ -6801,6 +6801,9 @@ msgstr "Mostrar botón de calendario en los campos de fecha"
 msgid "Show incoming call notifications"
 msgstr "Mostrar las notificaciones de llamadas entrantes"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Mostrar motivos festivos, copos de nieve y estrellas"
+
 msgid "Show log"
 msgstr "Mostrar registro"
 

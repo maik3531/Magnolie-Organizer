@@ -6418,6 +6418,9 @@ msgstr "在日期字段中显示日历按钮"
 msgid "Show incoming call notifications"
 msgstr "显示来电通知"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "显示节日图案、雪花和星星"
+
 msgid "Show log"
 msgstr "显示日志"
 
