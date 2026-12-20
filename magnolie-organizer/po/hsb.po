@@ -6832,6 +6832,9 @@ msgstr "Protykowe tłóčatko w datumowych polach pokazać"
 msgid "Show incoming call notifications"
 msgstr "Zdźělenki wo dochadźacych zawołanjach pokazać"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Motiwy swjatych dnjow, sněhowe łušćinki a hwězdy pokazać"
+
 msgid "Show log"
 msgstr "Protokol pokazać"
 

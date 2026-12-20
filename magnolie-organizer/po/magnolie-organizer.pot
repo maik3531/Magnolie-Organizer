@@ -6614,6 +6614,9 @@ msgstr ""
 msgid "Show incoming call notifications"
 msgstr ""
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr ""
+
 msgid "Show log"
 msgstr ""
 

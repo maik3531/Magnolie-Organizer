@@ -5754,6 +5754,9 @@ msgstr "إظهار الكل"
 msgid "Show calendar button in date fields"
 msgstr "إظهار زر التقويم في حقول التاريخ"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "عرض زخارف الأعياد ورقائق الثلج والنجوم"
+
 msgid "Show log"
 msgstr "إظهار السجل"
 

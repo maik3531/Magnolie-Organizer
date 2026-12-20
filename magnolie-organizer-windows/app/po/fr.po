@@ -5800,6 +5800,9 @@ msgstr "Tout afficher"
 msgid "Show calendar button in date fields"
 msgstr "Afficher le bouton Calendrier dans les champs de date"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Afficher les motifs festifs, les flocons de neige et les étoiles"
+
 msgid "Show log"
 msgstr "Afficher le journal"
 

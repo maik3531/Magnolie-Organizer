@@ -879,18 +879,26 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     setLocation('#ort-land', 'value', 'DE');
     setLocation('#ort-land', 'value', 'FR');
     checkMotif('2027-05-01','may-lily-of-the-valley');
+    assert.equal(w.document.querySelector('#ort-festtagsmotive').checked, true);
+    setLocation('#ort-festtagsmotive', 'checked', false);
+    checkMotif('2027-05-01',null);
+    assert.equal(T.feiertageAm('2027-05-01',true).length,1);
     T.speichereJetzt();
     await wait();
     assert.equal(disk.einstellungen.ort.motivLand,'FR');
+    assert.equal(disk.einstellungen.ort.festtagsmotive,false);
     const reopened=await open();
     try {
       const reopenedTest=reopened.window.OrganizerTest;
       reopenedTest.zustand().kalender.tag='2027-05-01';
       await reopenedTest.wechsel('aufgaben'); await reopenedTest.wechsel('kalender');
-      assert.ok(reopened.window.document.querySelector(
-        '.wo-tag[data-appearance-date="2027-05-01"] [data-appearance-watermark="may-lily-of-the-valley"]'));
+      assert.equal(reopened.window.document.querySelector(
+        '.wo-tag[data-appearance-date="2027-05-01"] [data-appearance-watermark="may-lily-of-the-valley"]'),null);
       assert.deepEqual(JSON.parse(JSON.stringify(reopenedTest.daten().feiertage)),JSON.parse(holidays));
     } finally {reopened.window.close();}
+    setLocation('#ort-festtagsmotive', 'checked', true);
+    checkMotif('2027-05-01','may-lily-of-the-valley');
+    ok(true,'Tablet holiday motif choice updates the calendar and survives book reopening independently of holiday data');
     // Fixed acceptance vectors from contracts/appearance-v1.md (Refs #853),
     // including the published Italian 1986 exception; never ask the model
     // under test to calculate its own expected dates or motifs.

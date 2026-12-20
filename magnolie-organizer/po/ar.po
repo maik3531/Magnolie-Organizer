@@ -6813,6 +6813,9 @@ msgstr "إظهار زر التقويم في حقول التاريخ"
 msgid "Show incoming call notifications"
 msgstr "إظهار إشعارات المكالمات الواردة"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "عرض زخارف الأعياد ورقائق الثلج والنجوم"
+
 msgid "Show log"
 msgstr "إظهار السجل"
 

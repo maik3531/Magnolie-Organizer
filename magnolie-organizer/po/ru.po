@@ -6782,6 +6782,9 @@ msgstr "Показывать кнопку календаря в полях да�
 msgid "Show incoming call notifications"
 msgstr "Показывать уведомления о входящих вызовах"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Показывать праздничные изображения, снежинки и звёзды"
+
 msgid "Show log"
 msgstr "Показать журнал"
 

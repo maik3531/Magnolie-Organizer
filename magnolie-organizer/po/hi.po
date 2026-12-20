@@ -6586,6 +6586,9 @@ msgstr "तारीख फ़ील्ड में कैलेंडर ब�
 msgid "Show incoming call notifications"
 msgstr "आने वाली कॉल की सूचनाएँ दिखाएँ"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "त्योहारों के चित्र, बर्फ़ के फाहे और तारे दिखाएँ"
+
 msgid "Show log"
 msgstr "लॉग दिखाएँ"
 

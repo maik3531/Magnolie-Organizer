@@ -6726,6 +6726,9 @@ msgstr "Zobrazovat v polích data tlačítko kalendáře"
 msgid "Show incoming call notifications"
 msgstr "Zobrazovat oznámení o příchozích hovorech"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Zobrazovat sváteční motivy, sněhové vločky a hvězdy"
+
 msgid "Show log"
 msgstr "Zobrazit protokol"
 

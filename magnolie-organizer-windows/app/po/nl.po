@@ -5727,6 +5727,9 @@ msgstr "Alles tonen"
 msgid "Show calendar button in date fields"
 msgstr "Kalenderknop in datumvelden tonen"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Feestdagmotieven, sneeuwvlokken en sterren tonen"
+
 msgid "Show log"
 msgstr "Logboek tonen"
 

@@ -6695,6 +6695,9 @@ msgstr "Vis kalenderknapp i datofelt"
 msgid "Show incoming call notifications"
 msgstr "Vis varsler om innkommende anrop"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Vis høytidsmotiver, snøfnugg og stjerner"
+
 msgid "Show log"
 msgstr "Vis logg"
 

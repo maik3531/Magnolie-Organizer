@@ -5712,6 +5712,9 @@ msgstr "Показати все"
 msgid "Show calendar button in date fields"
 msgstr "Показувати кнопку календаря в полях дати"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Показувати святкові зображення, сніжинки та зірки"
+
 msgid "Show log"
 msgstr "Показати журнал"
 

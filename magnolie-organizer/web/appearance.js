@@ -563,7 +563,7 @@
     const svg = element("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", focusable: "false" });
     svg.append(element("path", { d: "M40 5L49 29L75 30L55 47L62 73L40 58L18 73L25 47L5 30L31 29Z", fill: "currentColor" })); return svg;
   }
-  let context = { today: "", country: "", region: "", developer: false, locked: true };
+  let context = { today: "", country: "", region: "", developer: false, locked: true, seasonalEffects: true };
   const defaults = () => ({ connected: "auto", mode: "auto", sync: false, season: "auto", holiday: "auto", date: "" });
   let preview = defaults(), panel = null, backgroundKey = "", nativeActive = false, nativeSender = null;
   function stopNative() { if (nativeActive) nativeSender?.(null); nativeActive = false; }
@@ -578,13 +578,14 @@
   function day(node, iso) {
     node.dataset.appearanceDate = iso;
     node.querySelectorAll(":scope > .magnolie-feiertags-schatten").forEach(old => old.remove());
-    if (context.locked) return;
+    if (context.locked || !context.seasonalEffects) return;
     const image = dailyStamp(iso, simulated() ? preview.holiday : "auto");
     if (image) { image.classList.add("magnolie-feiertags-schatten"); node.append(image); }
   }
   function apply() {
     const test = simulated(), date = test && preview.date || context.today;
-    const backdrop = context.locked ? "none" : test && preview.season !== "auto" ? preview.season : season(date, context.country);
+    const backdrop = context.locked || !context.seasonalEffects ? "none"
+      : test && preview.season !== "auto" ? preview.season : season(date, context.country);
     const desktop = document.querySelector("#schreibtisch");
     const key = backdrop + ":" + test;
     if (desktop && (key !== backgroundKey || backdrop !== "none" && !desktop.querySelector("#magnolie-saison"))) {
@@ -623,8 +624,9 @@
       if (image) panel.sample.append(image);
     } else panel = null;
   }
-  function update({ today, country = "", region = "", developer, locked }) {
-    context = { today: dateParts(today) ? today : "", country, region, developer: developer === true, locked: locked !== false };
+  function update({ today, country = "", region = "", developer, locked, seasonalEffects }) {
+    context = { today: dateParts(today) ? today : "", country, region, developer: developer === true,
+      locked: locked !== false, seasonalEffects: seasonalEffects !== false };
     if (!context.developer || context.locked) { stopNative(); nativeSender = null; preview = defaults(); panel = null; }
     apply();
   }

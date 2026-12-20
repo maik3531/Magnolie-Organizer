@@ -5776,6 +5776,9 @@ msgstr "Wšě pokazać"
 msgid "Show calendar button in date fields"
 msgstr "Protykowe tłóčatko w datumowych polach pokazać"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Motiwy swjatych dnjow, sněhowe łušćinki a hwězdy pokazać"
+
 msgid "Show log"
 msgstr "Protokol pokazać"
 

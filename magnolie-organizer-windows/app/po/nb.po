@@ -5683,6 +5683,9 @@ msgstr "Vis alle"
 msgid "Show calendar button in date fields"
 msgstr "Vis kalenderknapp i datofelt"
 
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Vis høytidsmotiver, snøfnugg og stjerner"
+
 msgid "Show log"
 msgstr "Vis logg"
 
