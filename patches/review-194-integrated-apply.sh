@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-test "$(git rev-parse HEAD^)" = "5aca7045f8c70482fd0e0773f3f8bba519978a07"
-test "$(git rev-parse HEAD^^)" = "b46c9c3238e030b5c5a628ca3eb0c72bf4177b96"
+test "$(git rev-parse HEAD^)" = "7d4fdb6cfd6da079ff36f3b86e9044d1bfabd434"
+test "$(git rev-parse HEAD^^^)" = "b46c9c3238e030b5c5a628ca3eb0c72bf4177b96"
 git diff --quiet
 test "$(git hash-object 'patches/open-issue-review-2026-12-05/194-duplicate-desktop-js-rebase-20261220.patch')" = '43da8968cc2e23a491c7e21e3e40d4b9cb46677d'
 test "$(git hash-object 'patches/open-issue-review-2026-12-05/194-duplicate-desktop-mcp-registration-20261220.patch')" = 'c2a8da745d6407a131b305a90d2af8d9b0b6958d'

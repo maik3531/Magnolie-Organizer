@@ -1,4 +1,4 @@
-name: Review 194 targeted Windows host gates (CI only)
+name: Review 194 Windows mutation snapshot and SaveACK (CI only)
 on:
   push:
     branches:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - name: Apply exact ordered product patches
         shell: bash
         run: bash patches/review-194-integrated-apply.sh
@@ -39,7 +39,12 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: "1.4.4"
-      - name: Rerun only the 13 previously blocked CoreTests groups
+      - name: Install targeted generated test host
+        shell: pwsh
+        run: |
+          python -B patches/review-194-windows-merge-wire.py
+          if ($LASTEXITCODE -ne 0) { throw 'Test host setup failed' }
+      - name: Run only actual native snapshot and SaveACK host
         working-directory: magnolie-organizer-windows
         shell: pwsh
         run: |
@@ -52,25 +57,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Restore failed' }
           dotnet build tests/CoreTests.csproj -c Release --no-restore
           if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
-          $groups = @(
-            'Notes actor current local restore source / actual GUI projection parity',
-            'Notes actor historical source review / authenticated origin / no save',
-            'Notes actor exact historical candidate delta / no caller hash authority',
-            'Notes actor historical native prepare / closed data / exact writer payload',
-            'Notes actor historical native confirm / exact SaveACK / terminal receipt',
-            'Notes actor historical encrypted native file writer / exact receipt',
-            'Notes actor historical uncertain file write / no replay or false receipt',
-            'Notes actor actual Windows SaveAsync / historical native job / file receipt',
-            'Actual Windows SaveAsync / ordinary encryption / epoch and id fence',
-            'Historical restore preserves unrelated fractional drawing / wire remains integer',
-            'Actual historical SaveAsync with fractional drawing / private data preserved',
-            'Actual historical SaveAsync preserves independently saved user edits',
-            'Historical metadata-only script review / no save route'
-          )
-          $failures = @()
-          foreach ($group in $groups) {
-            dotnet tests/bin/Release/net8.0/CoreTests.dll $group
-            if ($LASTEXITCODE -ne 0) { $failures += $group }
-          }
-          Write-Host "Targeted CoreTests: $($groups.Count - $failures.Count)/$($groups.Count) groups returned success"
-          if ($failures.Count -ne 0) { throw ('Failed groups: ' + ($failures -join '; ')) }
+          dotnet tests/bin/Release/net8.0/CoreTests.dll --review-194-merge-snapshot-saveack
+          if ($LASTEXITCODE -ne 0) { throw 'Probe failed' }
