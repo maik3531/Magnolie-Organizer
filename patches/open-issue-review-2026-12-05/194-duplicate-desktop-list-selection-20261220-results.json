@@ -1,0 +1,346 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "base_blob": "106d795bd9a52dc7e3163f14e10a668153bef0b2",
+    "hunks": [
+      8,
+      3
+    ],
+    "before": [
+      {
+        "name": "actual preparation binds pair and strips source ID",
+        "ok": true
+      },
+      {
+        "name": "initial action not confirmed",
+        "ok": true
+      },
+      {
+        "name": "normalized phone Unicode byte chunks",
+        "ok": true
+      },
+      {
+        "name": "normalized email Unicode dedup and chunks",
+        "ok": true
+      },
+      {
+        "name": "normalized address Unicode chunks",
+        "ok": true
+      },
+      {
+        "name": "target data separate",
+        "ok": true
+      },
+      {
+        "name": "selection is a supported side",
+        "ok": false
+      },
+      {
+        "name": "unresolved address blocks merge",
+        "ok": true
+      },
+      {
+        "name": "recorded replacement and keep readable",
+        "ok": false
+      },
+      {
+        "name": "unresolved choice distinguishable",
+        "ok": false
+      },
+      {
+        "name": "keep decision ready",
+        "ok": true
+      },
+      {
+        "name": "inactive merge has no unresolved list choices",
+        "ok": false
+      },
+      {
+        "name": "inactive merge selection is empty",
+        "ok": false
+      },
+      {
+        "name": "reopened merge has corrected choices",
+        "ok": false
+      },
+      {
+        "name": "old selection content revision rejected",
+        "ok": false
+      },
+      {
+        "name": "later content chunk requires revision",
+        "ok": true
+      },
+      {
+        "name": "foreign session cannot read",
+        "ok": true
+      },
+      {
+        "name": "out-of-range byte offset refused",
+        "ok": true
+      },
+      {
+        "name": "existing strict response schema retained",
+        "ok": true
+      },
+      {
+        "name": "live book unchanged",
+        "ok": true
+      }
+    ],
+    "after": [
+      {
+        "name": "actual preparation binds pair and strips source ID",
+        "ok": true
+      },
+      {
+        "name": "initial action not confirmed",
+        "ok": true
+      },
+      {
+        "name": "normalized phone Unicode byte chunks",
+        "ok": true
+      },
+      {
+        "name": "normalized email Unicode dedup and chunks",
+        "ok": true
+      },
+      {
+        "name": "normalized address Unicode chunks",
+        "ok": true
+      },
+      {
+        "name": "target data separate",
+        "ok": true
+      },
+      {
+        "name": "selection is a supported side",
+        "ok": true
+      },
+      {
+        "name": "unresolved address blocks merge",
+        "ok": true
+      },
+      {
+        "name": "recorded replacement and keep readable",
+        "ok": true
+      },
+      {
+        "name": "unresolved choice distinguishable",
+        "ok": true
+      },
+      {
+        "name": "keep decision ready",
+        "ok": true
+      },
+      {
+        "name": "inactive merge has no unresolved list choices",
+        "ok": true
+      },
+      {
+        "name": "inactive merge selection is empty",
+        "ok": true
+      },
+      {
+        "name": "reopened merge has corrected choices",
+        "ok": true
+      },
+      {
+        "name": "old selection content revision rejected",
+        "ok": true
+      },
+      {
+        "name": "later content chunk requires revision",
+        "ok": true
+      },
+      {
+        "name": "foreign session cannot read",
+        "ok": true
+      },
+      {
+        "name": "out-of-range byte offset refused",
+        "ok": true
+      },
+      {
+        "name": "existing strict response schema retained",
+        "ok": true
+      },
+      {
+        "name": "live book unchanged",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "base_blob": "bbaf01808922b580da830d1c78572448cee9a8af",
+    "hunks": [
+      8,
+      3
+    ],
+    "before": [
+      {
+        "name": "actual preparation binds pair and strips source ID",
+        "ok": true
+      },
+      {
+        "name": "initial action not confirmed",
+        "ok": true
+      },
+      {
+        "name": "normalized phone Unicode byte chunks",
+        "ok": true
+      },
+      {
+        "name": "normalized email Unicode dedup and chunks",
+        "ok": true
+      },
+      {
+        "name": "normalized address Unicode chunks",
+        "ok": true
+      },
+      {
+        "name": "target data separate",
+        "ok": true
+      },
+      {
+        "name": "selection is a supported side",
+        "ok": false
+      },
+      {
+        "name": "unresolved address blocks merge",
+        "ok": true
+      },
+      {
+        "name": "recorded replacement and keep readable",
+        "ok": false
+      },
+      {
+        "name": "unresolved choice distinguishable",
+        "ok": false
+      },
+      {
+        "name": "keep decision ready",
+        "ok": true
+      },
+      {
+        "name": "inactive merge has no unresolved list choices",
+        "ok": false
+      },
+      {
+        "name": "inactive merge selection is empty",
+        "ok": false
+      },
+      {
+        "name": "reopened merge has corrected choices",
+        "ok": false
+      },
+      {
+        "name": "old selection content revision rejected",
+        "ok": false
+      },
+      {
+        "name": "later content chunk requires revision",
+        "ok": true
+      },
+      {
+        "name": "foreign session cannot read",
+        "ok": true
+      },
+      {
+        "name": "out-of-range byte offset refused",
+        "ok": true
+      },
+      {
+        "name": "existing strict response schema retained",
+        "ok": true
+      },
+      {
+        "name": "live book unchanged",
+        "ok": true
+      }
+    ],
+    "after": [
+      {
+        "name": "actual preparation binds pair and strips source ID",
+        "ok": true
+      },
+      {
+        "name": "initial action not confirmed",
+        "ok": true
+      },
+      {
+        "name": "normalized phone Unicode byte chunks",
+        "ok": true
+      },
+      {
+        "name": "normalized email Unicode dedup and chunks",
+        "ok": true
+      },
+      {
+        "name": "normalized address Unicode chunks",
+        "ok": true
+      },
+      {
+        "name": "target data separate",
+        "ok": true
+      },
+      {
+        "name": "selection is a supported side",
+        "ok": true
+      },
+      {
+        "name": "unresolved address blocks merge",
+        "ok": true
+      },
+      {
+        "name": "recorded replacement and keep readable",
+        "ok": true
+      },
+      {
+        "name": "unresolved choice distinguishable",
+        "ok": true
+      },
+      {
+        "name": "keep decision ready",
+        "ok": true
+      },
+      {
+        "name": "inactive merge has no unresolved list choices",
+        "ok": true
+      },
+      {
+        "name": "inactive merge selection is empty",
+        "ok": true
+      },
+      {
+        "name": "reopened merge has corrected choices",
+        "ok": true
+      },
+      {
+        "name": "old selection content revision rejected",
+        "ok": true
+      },
+      {
+        "name": "later content chunk requires revision",
+        "ok": true
+      },
+      {
+        "name": "foreign session cannot read",
+        "ok": true
+      },
+      {
+        "name": "out-of-range byte offset refused",
+        "ok": true
+      },
+      {
+        "name": "existing strict response schema retained",
+        "ok": true
+      },
+      {
+        "name": "live book unchanged",
+        "ok": true
+      }
+    ]
+  }
+]
