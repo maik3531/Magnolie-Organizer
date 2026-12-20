@@ -95,6 +95,12 @@ def private_probe():
         if len(responses) == 1:
             rows.clear()
             bus.emit_signal(None, path, name, "Changed", None)
+        elif len(responses) == 2:
+            bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                          "ReleaseName", GLib.Variant("(s)", (name,)), None, Gio.DBusCallFlags.NONE, 1000)
+        elif len(responses) == 3:
+            bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                          "RequestName", GLib.Variant("(su)", (name, 0)), None, Gio.DBusCallFlags.NONE, 1000)
         else:
             loop.quit()
 
@@ -102,14 +108,31 @@ def private_probe():
     window._clockenstein = app["ClockensteinAnzeige"](window, "test", start, end + 3600)
     GLib.timeout_add_seconds(5, loop.quit)
     loop.run()
-    window._clockenstein.close()
-    assert calls == [("GetEvents", (start, end + 3600))] * 2
-    events, empty = responses
-    assert empty == []
+    view = window._clockenstein
+    assert calls == [("GetEvents", (start, end + 3600))] * 3
+    events, empty, lost, restored = responses
+    assert empty == restored == [] and lost is None and select()
+    view.refresh(bus, ":1.9999")
+    assert view.pending is None
+    view.refresh()
+    old = view.pending
+    view.vanished(bus, name)
+    assert old.is_cancelled() and responses.pop() is None
+    view.appeared(bus, name, bus.get_unique_name())
+    current = view.pending
+    view.finished(bus, None, old)
+    assert current and view.pending is current and len(responses) == 4
     assert [event["sourceUid"] for event in events] == ["a:cal:uid:1", "b:cal:uid:1", "a:cal:uid:1"]
     assert events[0]["firstDay"] == "2026-03-29" and events[0]["untilDay"] == "2026-03-30"
     assert "firstDay" not in events[2] and events[2]["start"] == end
     assert not select(False) and not select()
+    view.vanished(bus, name)
+    view.appeared(bus, name, bus.get_unique_name())
+    assert current.is_cancelled() and not view.pending and not view.watch
+    count = len(responses)
+    view.finished(bus, None, current)
+    view.appeared(bus, name, bus.get_unique_name())
+    assert len(responses) == count and not view.pending and not select()
 
 
 def test_calendar_projection(tmp_path):
@@ -144,6 +167,39 @@ def test_calendar_projection(tmp_path):
     check(sichtbareKalenderTermine("2026-03-30", local).length === 1);
     clockensteinStop();
     check(!clockensteinToken && !clockensteinListe.length && !calls[1].token);
+    """ + source[source.index("  function clockensteinAuswahl("):source.index("  function fuelleEdsAuswahl(")] + """
+    const app = {
+    """ + source[source.index("    clockensteinWahl({"):source.index("    edsStatus(nutzlast)")] + """
+    };
+    let box, id = 0;
+    crypto.randomUUID = () => String(++id);
+    const el = () => ({append() {}}), _ = s => s, $ = () => box;
+    const zustand = {sektion: "settings"};
+    const document = {createTextNode: String, createElement: () => box = {
+      addEventListener(name, fn) { this.change = fn; }
+    }};
+    const render = () => clockensteinAuswahl(el(), {backend: "eds", running: false});
+    render();
+    check(box.checked && calls.length === 2);
+    box.checked = false;
+    box.change();
+    render();
+    check(box.disabled && !box.checked && calls.length === 3);
+    app.clockensteinWahl(calls[2]);
+    render();
+    clockensteinLaden(start, 42);
+    check(!box.disabled && !box.checked && calls.length === 3);
+    box.checked = true;
+    box.change();
+    app.clockensteinWahl(calls[3]);
+    app.clockensteinWahl(calls[2]);
+    clockensteinLaden(start, 42);
+    check(box.checked && !box.disabled && calls.length === 5 && calls[4].cmd === "clockenstein");
+    app.clockenstein({token: calls[4].token, events: [day]});
+    app.clockenstein({token: "test", events: null});
+    check(clockensteinListe.length === 1);
+    app.clockenstein({token: calls[4].token, events: null});
+    check(!clockensteinListe.length);
     """)
     subprocess.run([js, str(test)], check=True, timeout=8,
                    env={"HOME": str(tmp_path), "DBUS_SESSION_BUS_ADDRESS": "unix:path=/nonexistent"})

@@ -21171,21 +21171,26 @@ class ClockensteinAnzeige:
         self.watch = Gio.bus_watch_name(Gio.BusType.SESSION, CLOCKENSTEIN,
                                         Gio.BusNameWatcherFlags.NONE, self.appeared, self.vanished)
 
+    def cancel_pending(self):
+        request, self.pending = self.pending, None
+        if request:
+            request.cancel()
+
     def clear(self):
         self.owner = None
-        if self.pending:
-            self.pending.cancel()
-            self.pending = None
+        self.cancel_pending()
         if self.signal:
             self.bus.signal_unsubscribe(self.signal)
             self.signal = None
 
     def close(self):
-        Gio.bus_unwatch_name(self.watch)
+        watch, self.watch = self.watch, None
+        if watch:
+            Gio.bus_unwatch_name(watch)
         self.clear()
 
     def active(self):
-        return self.window._clockenstein is self and not self.window._gesperrt
+        return bool(self.watch) and self.window._clockenstein is self and not self.window._gesperrt
 
     def vanished(self, bus, name):
         self.clear()
@@ -21200,18 +21205,23 @@ class ClockensteinAnzeige:
                                            None, Gio.DBusSignalFlags.NONE, self.refresh)
         self.refresh()
 
-    def refresh(self, *args):
+    def refresh(self, bus=None, sender=None, *args):
         if not self.active() or not self.owner:
             return
-        if self.pending:
-            self.pending.cancel()
+        if bus is not None and (bus != self.bus or sender != self.owner):
+            return
+        self.cancel_pending()
+        if not clockenstein_auswahl():
+            self.send(None)
+            self.close()
+            return
         self.pending = Gio.Cancellable()
         self.bus.call(self.owner, CLOCKENSTEIN_PFAD, CLOCKENSTEIN, "GetEvents", self.interval,
                       GLib.VariantType.new("(a(sssbxxx))"), Gio.DBusCallFlags.NO_AUTO_START,
                       5000, self.pending, self.finished, self.pending)
 
     def finished(self, bus, result, request):
-        if self.pending is not request or not self.active():
+        if not self.owner or self.pending is not request or not self.active():
             return
         self.pending = None
         try:
@@ -25093,7 +25103,7 @@ class Fenster(_FENSTER_BASIS):
                 enabled = clockenstein_auswahl()
             if not enabled:
                 self._clockenstein_stop()
-            self.antwort("App.clockensteinWahl", {"enabled": enabled})
+            self.antwort("App.clockensteinWahl", {"enabled": enabled, "token": nachricht.get("token")})
         elif befehl == "clockenstein":
             self._clockenstein_stop()
             token = nachricht.get("token")

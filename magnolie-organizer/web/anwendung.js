@@ -17737,6 +17737,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   // persistence, matching, reminders, print/export or editor dispatch.
   let clockensteinAktiv = false, clockensteinToken = "", clockensteinBereich = "";
   let clockensteinListe = [];
+  let clockensteinWahlOffen = null;
   const clockensteinQuelle = Symbol("Clockenstein");
 
   function clockensteinStop() {
@@ -17746,7 +17747,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function clockensteinLaden(start, tage) {
-    if (!clockensteinAktiv || gesperrt) return;
+    if (!clockensteinAktiv || clockensteinWahlOffen || gesperrt) return;
     const von = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 2);
     const bis = new Date(start.getFullYear(), start.getMonth(), start.getDate() + tage + 2);
     const bereich = +von + ":" + +bis + ":" + organizerZeitzone();
@@ -36118,12 +36119,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const hak = document.createElement("input");
     hak.type = "checkbox";
     hak.id = "clockenstein-anzeigen";
-    hak.checked = clockensteinAktiv;
+    hak.checked = clockensteinWahlOffen?.enabled ?? clockensteinAktiv;
+    hak.disabled = !!clockensteinWahlOffen;
     hak.addEventListener("change", () => {
+      if (clockensteinWahlOffen || gesperrt) return;
       hak.disabled = true;
-      if (!Bruecke.sende({ cmd: "clockenstein_wahl", enabled: hak.checked })) {
+      clockensteinWahlOffen = { token: crypto.randomUUID(), enabled: hak.checked };
+      if (!Bruecke.sende({ cmd: "clockenstein_wahl", ...clockensteinWahlOffen })) {
+        clockensteinWahlOffen = null;
         hak.checked = clockensteinAktiv;
         hak.disabled = false;
+      } else if (!hak.checked) {
+        clockensteinStop();
       }
     });
     const zeile = el("label", "hak");
@@ -38249,6 +38256,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
       clockensteinStop();
+      clockensteinWahlOffen = null;
       clockensteinAktiv = nutzlast.clockenstein === true;
       verwerfeZyklusAnzeige();
       notesOriginalGeladenText = null;
@@ -38398,11 +38406,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (Bruecke.vorhanden) Bruecke.sende({ cmd: "telefon_stand" });
       setTimeout(aktualisiereAutomatischeZeitzone, 3000);
     },
-    clockensteinWahl({ enabled }) {
-      if (gesperrt) return;
+    clockensteinWahl({ enabled, token }) {
+      if (gesperrt || !clockensteinWahlOffen || token !== clockensteinWahlOffen.token) return;
+      if (clockensteinWahlOffen.enabled !== enabled) zettel(_("The calendar selection could not be saved."));
+      clockensteinWahlOffen = null;
       const hak = $("#clockenstein-anzeigen");
       if (hak) {
-        if (hak.checked !== enabled) zettel(_("The calendar selection could not be saved."));
         hak.checked = enabled;
         hak.disabled = false;
       }
