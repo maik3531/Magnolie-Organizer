@@ -10584,3 +10584,27 @@ msgstr "无法保存或读取提醒状态。学校假期提醒将继续暂停。
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "未获取天气信息，因为没有可用的位置。"
+
+msgid "Read-only"
+msgstr "只读"
+
+msgid "System calendar"
+msgstr "系统日历"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "显示所有 Clockenstein 日历（只读）"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein 正在运行。请在 Clockenstein 中管理日程和提醒。"
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "无法连接到 Clockenstein 日历服务。在 Linux Mint 27 上，请检查是否已安装 Clockenstein，以及服务是否正在运行。Flatpak 可能会限制访问。"
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "如果还通过系统账户或 CalDAV 选择了相同的日历，这些日历可能会重复显示。"
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "请在“GNOME 在线账户”中配置账户。Evolution Data Server 提供的日历仍可单独使用。Clockenstein 也可以使用“在线账户”中添加的 Google 账户。"
+
+msgid "The calendar selection could not be saved."
+msgstr "无法保存日历选择。"

@@ -11164,3 +11164,27 @@ msgstr "تعذّر حفظ حالة التذكيرات أو قراءتها. تب�
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "لم يتم جلب الطقس لعدم توفر موقع."
+
+msgid "Read-only"
+msgstr "للقراءة فقط"
+
+msgid "System calendar"
+msgstr "تقويم النظام"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "عرض كل تقاويم Clockenstein (للقراءة فقط)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "يعمل Clockenstein حاليًا. يمكنك إدارة الأحداث والتذكيرات في Clockenstein."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "يتعذّر الاتصال بخدمة تقويم Clockenstein. في Linux Mint 27، تأكّد من تثبيت Clockenstein ومن أن الخدمة تعمل. قد يقيّد Flatpak الوصول إليها."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "قد تظهر التقاويم مرتين إذا اخترتها أيضًا عبر حسابات النظام أو CalDAV."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "اضبط حساباتك في «حسابات جنوم على الإنترنت». تظل التقاويم التي يوفّرها Evolution Data Server متاحة بشكل منفصل. ويمكن لتطبيق Clockenstein أيضًا استخدام حسابات Google المضافة إلى «الحسابات على الإنترنت»."
+
+msgid "The calendar selection could not be saved."
+msgstr "تعذّر حفظ اختيار التقاويم."

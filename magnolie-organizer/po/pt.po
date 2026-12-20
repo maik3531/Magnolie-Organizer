@@ -11243,3 +11243,27 @@ msgstr "Não foi possível guardar ou ler o estado dos lembretes. Os lembretes d
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr ""
 #~ "A meteorologia não foi obtida porque não existe uma localização disponível."
+
+msgid "Read-only"
+msgstr "Apenas de leitura"
+
+msgid "System calendar"
+msgstr "Calendário do sistema"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Mostrar todos os calendários do Clockenstein (apenas de leitura)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "O Clockenstein está em execução. Faça a gestão dos eventos e lembretes no Clockenstein."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Não é possível estabelecer ligação ao serviço de calendário do Clockenstein. No Linux Mint 27, verifique se o Clockenstein está instalado e se o serviço está em execução. O Flatpak pode restringir o acesso."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "Os calendários também selecionados através das contas do sistema ou do CalDAV podem aparecer em duplicado."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "Configure as contas em «Contas online do GNOME». Os calendários do Evolution Data Server continuam disponíveis em separado. O Clockenstein também pode utilizar as contas Google adicionadas em «Contas online»."
+
+msgid "The calendar selection could not be saved."
+msgstr "Não foi possível guardar a seleção de calendários."
