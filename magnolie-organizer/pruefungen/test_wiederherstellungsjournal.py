@@ -55,6 +55,33 @@ with tempfile.TemporaryDirectory(prefix="magnolie-sync-snapshot-") as basis:
     assert len(m.journal_liste(basis)) == 2
 
 
+# Exact contact-merge snapshots must not reuse plaintext when protection is active.
+for old_reason in ("pre-contact-merge", "pre-contact"):
+    with tempfile.TemporaryDirectory(prefix="magnolie-merge-exact-encryption-") as basis:
+        original = daten()
+        now = datetime(2026, 12, 20, 8, 0, tzinfo=timezone.utc)
+        old = m.journal_snapshot_erzeugen(original, old_reason, basis=basis,
+            jetzt=now, disk_usage=disk, exakt=True)
+        password = "Synthetic-merge-archive-1896"
+        encrypted = m.journal_snapshot_erzeugen(original, "pre-contact-merge", password,
+            basis=basis, jetzt=now + timedelta(seconds=1), disk_usage=disk, exakt=True)
+        assert encrypted["snapshotId"] != old["snapshotId"], old_reason
+        manifest, actual = m.journal_snapshot_lesen(encrypted["snapshotId"], password, basis, exakt=True)
+        assert manifest["exactBook"] is True and actual["verschluesselt"] is True
+        assert actual["daten"] == original
+        assert m.ist_verschluesselt((Path(manifest["path"]) / "payload.magnolie").read_text(encoding="utf-8"))
+        assert m.journal_snapshot_lesen(old["snapshotId"], basis=basis, exakt=True)[1]["verschluesselt"] is False
+        same = m.journal_snapshot_erzeugen(original, "pre-contact-merge", password,
+            basis=basis, jetzt=now + timedelta(seconds=2), disk_usage=disk, exakt=True)
+        assert same["snapshotId"] == encrypted["snapshotId"]
+        plain = m.journal_snapshot_erzeugen(original, "pre-contact-merge", basis=basis,
+            jetzt=now + timedelta(seconds=3), disk_usage=disk, exakt=True)
+        assert plain["snapshotId"] != encrypted["snapshotId"]
+        manifest, actual = m.journal_snapshot_lesen(plain["snapshotId"], basis=basis, exakt=True)
+        assert manifest["exactBook"] is True and actual["verschluesselt"] is False
+        assert actual["daten"] == original
+
+
 vorher = daten()
 einstellungen = copy.deepcopy(vorher)
 einstellungen["einstellungen"]["ansicht"] = "month"

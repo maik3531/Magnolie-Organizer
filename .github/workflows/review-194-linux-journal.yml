@@ -1,0 +1,32 @@
+name: Review 194 Linux journal
+on:
+  push:
+    branches: [review/194-linux-exact-journal-20261220]
+permissions:
+  contents: read
+jobs:
+  journal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          lfs: false
+      - name: Install existing journal runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-cryptography python3-requests python3-dateutil
+      - name: Run full product journal regression in isolated profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git diff --check HEAD^ HEAD
+          sha256sum magnolie-organizer/bin/magnolie-organizer magnolie-organizer/pruefungen/test_wiederherstellungsjournal.py
+          export HOME="$RUNNER_TEMP/magnolie-194-home"
+          export XDG_DATA_HOME="$HOME/data" XDG_CONFIG_HOME="$HOME/config" XDG_CACHE_HOME="$HOME/cache" XDG_STATE_HOME="$HOME/state" XDG_RUNTIME_DIR="$HOME/runtime"
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR"
+          chmod 700 "$XDG_RUNTIME_DIR"
+          /usr/bin/python3 -B magnolie-organizer/pruefungen/test_wiederherstellungsjournal.py
