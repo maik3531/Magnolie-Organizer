@@ -974,11 +974,18 @@ def project(snapshot, target):
       if (macCalendarDurableReceipts && /^[0-9a-f]{64}$/.test(nutzlast.calendarSavedRevision || ""))
         letzterSpeicherSha256 = nutzlast.calendarSavedRevision;
       speicherTextV1 = nutzlast.speicherTextV1 === true;''')
-    text = replace_once(text, "  function meldeErinnerung(kopf, rumpf) {",
-                         "  function meldeErinnerung(kopf, rumpf, calendarReceipt) {")
-    text = replace_once(text, 'stil: unterWayland ? "system" : e.stil, kopf: kopf, rumpf: rumpf });',
-                         '''stil: unterWayland ? "system" : e.stil, kopf: kopf, rumpf: rumpf,
-         ...(calendarReceipt ? { calendarReceipt } : {}) });''')
+    reminder_signature = "  function meldeErinnerung(kopf, rumpf) {"
+    reminder_fields = 'stil: unterWayland ? "system" : e.stil, kopf: kopf, rumpf: rumpf'
+    canonical_fields = reminder_fields
+    desktop_signature = "  function meldeErinnerung(kopf, rumpf, autoAusblenden) {"
+    if desktop_signature in text:
+        # A desktop dismissal preference is independent of the Mac calendar receipt.
+        reminder_signature = desktop_signature
+        canonical_fields += ',\n      ...(autoAusblenden === false ? { autoAusblenden: false } : {})'
+    text = replace_once(text, reminder_signature,
+                         "  function meldeErinnerung(kopf, rumpf, _desktopAutoDismiss, calendarReceipt) {")
+    text = replace_once(text, canonical_fields + " });",
+                         reminder_fields + ',\n          ...(calendarReceipt ? { calendarReceipt } : {}) });')
     text = replace_once(text, "  const App = {", r'''  let macCalendarDurableReceipts = false;
   function macCalendarReceiptEligible(t) {
     const identity = alteAndroidTerminIdentitaet(t);
@@ -1092,7 +1099,7 @@ def project(snapshot, target):
        nachDauerhaftemSpeichern(() => {
          if (DATEN !== book) return;
          const proof = { revision: letzterSpeicherSha256, id: eintrag.id, at, mode };
-         if (macCalendarReminderDue(proof)) meldeErinnerung(kopf, titel, proof);
+          if (macCalendarReminderDue(proof)) meldeErinnerung(kopf, titel, undefined, proof);
          else verwerfen();
        }, verwerfen);
      };

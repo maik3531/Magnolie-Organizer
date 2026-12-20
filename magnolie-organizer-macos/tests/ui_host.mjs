@@ -498,7 +498,7 @@ try {
   const initial = t.leereDaten();
   initial.einstellungen.allgemein.handbuchHinweisGezeigt = true;
   Object.assign(initial.einstellungen.regional, { language: "en", timeZone: "UTC" });
-  Object.assign(initial.einstellungen.erinnerung, { an: true, vorlauf: 0 });
+  Object.assign(initial.einstellungen.erinnerung, { an: true, vorlauf: 0, autoAusblenden: false });
   const row = { id: "local-a", uid: "fixture-detached", icsQuelleId: "fixture-source",
     icsSerienUid: "fixture-series", titel: "Detached calendar reminder", datum: "2030-05-10", zeit: "12:00",
     icsRoundtrip: ["RECURRENCE-ID:20300507T100000Z", "DTSTART:20300510T120000Z", "DURATION:PT1H",
@@ -518,7 +518,17 @@ try {
   assert.equal(messages.some(message => message.cmd === "speichern" || message.cmd === "erinnerung_zeigen"), false); assertions++;
   w.MacBeta.receive("init", { daten: initial, neu: false, regional: { language: "en", timeZone: "UTC" },
     calendarDurableReceipts: true, calendarSavedRevision: revision });
-  const notices = () => messages.filter(message => message.cmd === "erinnerung_zeigen");
+  t.oeffneEinstellungen();
+  w.document.querySelector("#einst-tab-erinnerung").click();
+  assert.equal(w.document.querySelector("#erinnerung-termin-auto"), null); assertions++;
+  const beforePreview = messages.length;
+  w.document.querySelector("#erinnerung-probe").click();
+  const previews = messages.slice(beforePreview).filter(message => message.cmd === "erinnerung_zeigen");
+  assert.equal(previews.length, 1); assertions++;
+  assert.equal("autoAusblenden" in previews[0] || "calendarReceipt" in previews[0], false); assertions++;
+  t.schliesseEinstellungen();
+  const afterPreview = messages.length;
+  const notices = () => messages.slice(afterPreview).filter(message => message.cmd === "erinnerung_zeigen");
   t.pruefeErinnerungen();
   assert.equal(notices().length, 0); assertions++;
   detached.at("2030-05-10T10:30:17Z");
