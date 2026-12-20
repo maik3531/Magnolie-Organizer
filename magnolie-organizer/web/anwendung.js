@@ -7484,7 +7484,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     if (!ziel.icsQuelleName && quelle.icsQuelleName) ziel.icsQuelleName = String(quelle.icsQuelleName);
     if (!ziel.syncKalenderUid && quelle.syncKalenderUid) ziel.syncKalenderUid = String(quelle.syncKalenderUid);
     if (!ziel.kontaktId && quelle.kontaktId) ziel.kontaktId = String(quelle.kontaktId);
-    ziel.syncQuellen = Object.assign({}, ziel.syncQuellen || {}, quelle.syncQuellen || {});
+    ziel.syncQuellen = { ...(ziel.syncQuellen || {}), ...(quelle.syncQuellen || {}) };
     ziel.geaendert = Math.max(Number(ziel.geaendert) || 0, Number(quelle.geaendert) || 0);
   }
 
@@ -7504,7 +7504,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       const aus = links && typeof links === "object" && !Array.isArray(links) ? kopie(links) : {};
       for (const [name, wert] of Object.entries(
         rechts && typeof rechts === "object" && !Array.isArray(rechts) ? rechts : {})) {
-        if (!(name in aus)) aus[name] = kopie(wert);
+        if (!Object.hasOwn(aus, name)) Object.defineProperty(aus, name, {
+          value: kopie(wert), enumerable: true, writable: true, configurable: true });
         else if (aus[name] && wert && typeof aus[name] === "object" &&
           typeof wert === "object" && !Array.isArray(aus[name]) && !Array.isArray(wert)) {
           aus[name] = vereinigeObjekt(aus[name], wert);
@@ -7680,7 +7681,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       for (const [key, inhalt] of Object.entries(wert).slice(0, 50)) {
         if (!/^[A-Za-z0-9_.-]{1,80}$/.test(key) || verdaechtig.test(key)) continue;
         const teil = sauber(inhalt, tiefe + 1);
-        if (teil !== undefined) aus[key] = teil;
+        if (teil !== undefined) Object.defineProperty(aus, key, {
+          value: teil, enumerable: true, writable: true, configurable: true });
       }
       return aus;
     };
@@ -10031,7 +10033,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       return ziel;
     }
     for (const [name, wert] of Object.entries(quelle)) {
-      if (!(name in ziel)) ziel[name] = wert;
+      if (!Object.hasOwn(ziel, name)) Object.defineProperty(ziel, name, {
+        value: wert, enumerable: true, writable: true, configurable: true });
       else bewahreUnbekannteFelder(ziel[name], wert);
     }
     return ziel;
@@ -36266,7 +36269,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         }
         // A create may have finished after local deletion. Keep its binding,
         // but never advance an existing deletion's observed revision.
-        grab.syncQuellen = Object.assign({}, item.syncQuellen || {}, grab.syncQuellen || {});
+        grab.syncQuellen = { ...(item.syncQuellen || {}), ...(grab.syncQuellen || {}) };
         if (!grab.syncKalenderUid && item.syncKalenderUid) grab.syncKalenderUid = item.syncKalenderUid;
       }
     }
