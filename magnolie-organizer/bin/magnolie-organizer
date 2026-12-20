@@ -21100,6 +21100,132 @@ EDS_OPERATION_TIMEOUT = 10.0
 EDS_READ_ATTEMPTS = 2
 
 
+CLOCKENSTEIN = "org.x.clockenstein.Calendar.Service"
+CLOCKENSTEIN_PFAD = "/org/x/clockenstein/Calendar/Service"
+
+
+def clockenstein_auswahl(enabled=None):
+    # Local consent must not travel with imported or restored calendar data.
+    path = os.path.join(konfigurations_verzeichnis(), "clockenstein")
+    if type(enabled) is bool:
+        atomar_text_schreiben(path, "on" if enabled else "off")
+    try:
+        with open(path, "rb") as stream:
+            return stream.read(3) == b"on"
+    except OSError:
+        return False
+
+
+def clockenstein_status():
+    """Optional desktop hints only. Never construct Settings for a missing key."""
+    backend = ""
+    try:
+        schema = Gio.SettingsSchemaSource.get_default().lookup("org.cinnamon", True)
+        key = "calendar-backend"
+        if (schema and schema.get_path() and schema.has_key(key) and
+                schema.get_key(key).get_value_type().dup_string() == "s"):
+            value = Gio.Settings.new_full(schema, None, None).get_string(key)
+            if value in ("clockenstein", "eds"):
+                backend = value
+    except Exception:
+        pass
+    running = False
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        running, = bus.call_sync(
+            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+            "NameHasOwner", GLib.Variant("(s)", (CLOCKENSTEIN,)), GLib.VariantType.new("(b)"),
+            Gio.DBusCallFlags.NO_AUTO_START, 1500, None).unpack()
+    except Exception:
+        pass
+    return {"backend": backend, "running": running}
+
+
+def clockenstein_ereignisse(rows):
+    # The first string is an opaque calendar-key:UID. Neither component is
+    # guaranteed colon-free. Keep every occurrence, even for an identical UID.
+    result = []
+    for uid, color, summary, all_day, start, end, modified in rows:
+        if not uid or end < start or (all_day and start == end):
+            continue
+        try:
+            first = datetime.fromtimestamp(start)
+            until = datetime.fromtimestamp(end)
+        except (ValueError, OverflowError, OSError):
+            continue
+        item = {"sourceUid": uid, "title": summary, "start": start, "end": end,
+                "color": color if re.fullmatch(r"#[a-fA-F0-9]{6}", color) else ""}
+        if all_day:
+            # Daemon sends local midnight through exclusive local midnight.
+            item.update(firstDay=first.date().isoformat(), untilDay=until.date().isoformat())
+        result.append(item)
+    return result
+
+
+class ClockensteinAnzeige:
+    """One selected calendar viewport. No proxy initialization or activation."""
+    def __init__(self, window, token, since, until):
+        self.window, self.token = window, token
+        self.interval = GLib.Variant("(xx)", (since, until))
+        self.bus = self.signal = self.pending = self.owner = None
+        self.watch = Gio.bus_watch_name(Gio.BusType.SESSION, CLOCKENSTEIN,
+                                        Gio.BusNameWatcherFlags.NONE, self.appeared, self.vanished)
+
+    def clear(self):
+        self.owner = None
+        if self.pending:
+            self.pending.cancel()
+            self.pending = None
+        if self.signal:
+            self.bus.signal_unsubscribe(self.signal)
+            self.signal = None
+
+    def close(self):
+        Gio.bus_unwatch_name(self.watch)
+        self.clear()
+
+    def active(self):
+        return self.window._clockenstein is self and not self.window._gesperrt
+
+    def vanished(self, bus, name):
+        self.clear()
+        self.send(None)
+
+    def appeared(self, bus, name, owner):
+        if not self.active():
+            return
+        self.clear()
+        self.bus, self.owner = bus, owner
+        self.signal = bus.signal_subscribe(owner, CLOCKENSTEIN, "Changed", CLOCKENSTEIN_PFAD,
+                                           None, Gio.DBusSignalFlags.NONE, self.refresh)
+        self.refresh()
+
+    def refresh(self, *args):
+        if not self.active() or not self.owner:
+            return
+        if self.pending:
+            self.pending.cancel()
+        self.pending = Gio.Cancellable()
+        self.bus.call(self.owner, CLOCKENSTEIN_PFAD, CLOCKENSTEIN, "GetEvents", self.interval,
+                      GLib.VariantType.new("(a(sssbxxx))"), Gio.DBusCallFlags.NO_AUTO_START,
+                      5000, self.pending, self.finished, self.pending)
+
+    def finished(self, bus, result, request):
+        if self.pending is not request or not self.active():
+            return
+        self.pending = None
+        try:
+            rows, = bus.call_finish(result).unpack()
+            events = clockenstein_ereignisse(rows)
+        except Exception:
+            events = None
+        self.send(events)
+
+    def send(self, events):
+        if self.active():
+            self.window.antwort("App.clockenstein", {"token": self.token, "events": events})
+
+
 def eds_laden():
     """Lädt die Evolution-Bibliotheken bei Bedarf. Liefert True/False."""
     if _EDS["geprueft"]:
@@ -24960,6 +25086,24 @@ class Fenster(_FENSTER_BASIS):
         elif befehl == "zeichenblatt_pdf_oeffnen":
             threading.Thread(target=self._zeichenblatt_pdf_oeffnen, args=(nachricht,), daemon=True).start()
 
+        elif befehl == "clockenstein_wahl" and not self._gesperrt:
+            try:
+                enabled = clockenstein_auswahl(nachricht.get("enabled"))
+            except OSError:
+                enabled = clockenstein_auswahl()
+            if not enabled:
+                self._clockenstein_stop()
+            self.antwort("App.clockensteinWahl", {"enabled": enabled})
+        elif befehl == "clockenstein":
+            self._clockenstein_stop()
+            token = nachricht.get("token")
+            since, until = nachricht.get("since"), nachricht.get("until")
+            if (not self._gesperrt and isinstance(token, str) and
+                    re.fullmatch(r"[a-f0-9-]{36}", token) and
+                    type(since) is int and type(until) is int and
+                    -62135596800 <= since < until <= 253402300799 and
+                    until - since <= 47 * 86400 and clockenstein_auswahl()):
+                self._clockenstein = ClockensteinAnzeige(self, token, since, until)
         elif befehl == "eds_status":
             threading.Thread(target=self._eds_status_arbeit, args=(nachricht.get("requestId"),), daemon=True).start()
 
@@ -26917,6 +27061,7 @@ class Fenster(_FENSTER_BASIS):
         self._speicher_text_verwerfen()
         self._kennwort = getattr(self, "_kennwort", "")
         self._gesperrt = True
+        self._clockenstein_stop()
         self._tray_status_cache = (None, True, {})
         if (getattr(self, "_phone_screen_window", None) is not None or
                 getattr(self, "_phone_screen_daemon_pending", None) is not None):
@@ -26996,6 +27141,7 @@ class Fenster(_FENSTER_BASIS):
         senden_start = time.monotonic()
         Fenster._medien_papierkorb_aufbewahrung_laden(self)
         self.antwort("App.init", {"daten": daten, "neu": ist_neu,
+                                  "clockenstein": clockenstein_auswahl(),
                                   "speicherTextV1": not getattr(self, "_chromium", None),
                                   "speicherTextV2": not getattr(self, "_chromium", None),
                                   "echterErststart": echter_erststart,
@@ -27108,6 +27254,7 @@ class Fenster(_FENSTER_BASIS):
         Fenster._medien_papierkorb_aufbewahrung_laden(self)
         self._erinnerungsprojektion_aktualisieren()
         self.antwort("App.init", {"daten": daten, "neu": False,
+                                  "clockenstein": clockenstein_auswahl(),
                                   "speicherTextV1": not getattr(self, "_chromium", None),
                                   "speicherTextV2": not getattr(self, "_chromium", None),
                                   "datenPfad": daten_datei(),
@@ -31704,6 +31851,12 @@ class Fenster(_FENSTER_BASIS):
         nutzlast["abgebrochen"] = False
         self.antwort("App.importErgebnis", nutzlast)
 
+    def _clockenstein_stop(self):
+        previous = getattr(self, "_clockenstein", None)
+        self._clockenstein = None
+        if previous:
+            previous.close()
+
     def _eds_status_arbeit(self, request_id=None):
         nutzlast = {"verfuegbar": False, "buchOk": False,
                     "kalender": [], "adressbuecher": [],
@@ -31739,6 +31892,8 @@ class Fenster(_FENSTER_BASIS):
                                                    akonadi["adressbuecher"]]
         if isinstance(request_id, str) and re.fullmatch(r"[0-9a-fA-F-]{36}", request_id):
             nutzlast["requestId"] = request_id
+        if not request_id:
+            nutzlast["clockenstein"] = clockenstein_status()
         self.antwort("App.edsStatus", nutzlast)
 
     def _nextcloud_mailbox_schreibpruefen(self, request_id, expected_revision):
