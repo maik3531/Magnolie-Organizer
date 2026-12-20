@@ -1,0 +1,46 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -42140,8 +42140,17 @@
+       const { daten } = await erstelleKontaktDateiEntwurf(job.preparation);
+       mcpDublettenAuftragPruefen(job);
+       vervollstaendigeDublettenEntwurf(daten, job.ziel, job.anderer);
+-      if (daten.kontakte.some(k => k.id !== job.ziel.id && k.kontaktAliase?.ids?.includes(job.anderer.id)))
+-        throw new MagnolieMcp.ToolError("conflict", "Another contact already claims the removed identity");
++      const survivor = daten.kontakte.find(k => k.id === job.ziel.id);
++      // A third card must not claim any identity carried into the survivor.
++      // Keep local ID and remote UID namespaces separate.
++      const ids = new Set((survivor.kontaktAliase?.ids || [])
++        .filter(id => typeof id === "string" && id && id !== survivor.id));
++      const uids = new Set([survivor.uid, ...(survivor.kontaktAliase?.uids || [])]
++        .filter(uid => typeof uid === "string" && uid));
++      if (daten.kontakte.some(k => k !== survivor &&
++          (ids.has(k.id) || (k.kontaktAliase?.ids || []).some(id => ids.has(id)) ||
++           uids.has(k.uid) || (k.kontaktAliase?.uids || []).some(uid => uids.has(uid)))))
++        throw new MagnolieMcp.ToolError("conflict", "Another contact already claims a merged identity");
+       // Build reference updates and trash away from the live book.
+       const fields = ["kontakte", "jahrestage", "termine", "aufgaben", "smsVerlauf", "smsPlanung", "papierkorb"];
+       const draft = { ...job.book };
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40817,8 +40817,17 @@
+       const { daten } = await erstelleKontaktDateiEntwurf(job.preparation);
+       mcpDublettenAuftragPruefen(job);
+       vervollstaendigeDublettenEntwurf(daten, job.ziel, job.anderer);
+-      if (daten.kontakte.some(k => k.id !== job.ziel.id && k.kontaktAliase?.ids?.includes(job.anderer.id)))
+-        throw new MagnolieMcp.ToolError("conflict", "Another contact already claims the removed identity");
++      const survivor = daten.kontakte.find(k => k.id === job.ziel.id);
++      // A third card must not claim any identity carried into the survivor.
++      // Keep local ID and remote UID namespaces separate.
++      const ids = new Set((survivor.kontaktAliase?.ids || [])
++        .filter(id => typeof id === "string" && id && id !== survivor.id));
++      const uids = new Set([survivor.uid, ...(survivor.kontaktAliase?.uids || [])]
++        .filter(uid => typeof uid === "string" && uid));
++      if (daten.kontakte.some(k => k !== survivor &&
++          (ids.has(k.id) || (k.kontaktAliase?.ids || []).some(id => ids.has(id)) ||
++           uids.has(k.uid) || (k.kontaktAliase?.uids || []).some(uid => uids.has(uid)))))
++        throw new MagnolieMcp.ToolError("conflict", "Another contact already claims a merged identity");
+       // Build reference updates and trash away from the live book.
+       const fields = ["kontakte", "jahrestage", "termine", "aufgaben", "smsVerlauf", "smsPlanung", "papierkorb"];
+       const draft = { ...job.book };

@@ -1,0 +1,865 @@
+{
+  "basis": "ddaccafd790e62493c41b6ae97d7efed97e0bf73",
+  "priorPatches": [
+    "d8baff03b2fce1d88bf66ad6ce4adf3391559fd4",
+    "d2384236044ed563bb0246e4e9da6ace4cebb7e2",
+    "9ed3fa46fb403500931ddeb82fcf9dd9c132f306"
+  ],
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "baseBlob": "219d730210e0c90f7cad80e9e76eaf18c0484be9",
+      "before": [
+        {
+          "mode": "normal",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "source-old-id-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "old-s",
+            "t",
+            "t",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "target-old-id-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "old-t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "removed-id-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-id-live",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "old-s",
+            "t",
+            "t",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-uid-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "source-old-uid-live",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "target-uid-live",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "same-pair-uid",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "namespace-separate",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "unrelated-ambiguity",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "trash-disabled",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "pre-snapshot-cancel",
+          "pass": true,
+          "error": "cancelled",
+          "snapshots": 1,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "mode": "normal",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "source-old-id-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "target-old-id-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "removed-id-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-id-live",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-uid-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-uid-live",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "target-uid-live",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "same-pair-uid",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "namespace-separate",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "unrelated-ambiguity",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "trash-disabled",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "pre-snapshot-cancel",
+          "pass": true,
+          "error": "cancelled",
+          "snapshots": 1,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "baseBlob": "c55014bbe00d20f7df360dbe07352cc48688ea47",
+      "before": [
+        {
+          "mode": "normal",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "source-old-id-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "old-s",
+            "t",
+            "t",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "target-old-id-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "old-t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "removed-id-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-id-live",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "old-s",
+            "t",
+            "t",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-uid-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "source-old-uid-live",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "target-uid-live",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "same-pair-uid",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "namespace-separate",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "unrelated-ambiguity",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "trash-disabled",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "pre-snapshot-cancel",
+          "pass": true,
+          "error": "cancelled",
+          "snapshots": 1,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "mode": "normal",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "source-old-id-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "target-old-id-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "removed-id-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-id-live",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-uid-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "source-old-uid-live",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "target-uid-live",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        },
+        {
+          "mode": "same-pair-uid",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "namespace-separate",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "unrelated-ambiguity",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "trash-disabled",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "removed": true,
+          "liveUnchanged": false,
+          "refs": [
+            "t",
+            "t",
+            "t",
+            "t",
+            "t"
+          ]
+        },
+        {
+          "mode": "pre-snapshot-cancel",
+          "pass": true,
+          "error": "cancelled",
+          "snapshots": 1,
+          "commits": 0,
+          "removed": true,
+          "liveUnchanged": true,
+          "refs": [
+            "s",
+            "old-s",
+            "old-t",
+            "s",
+            "old-s"
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "before": 14,
+    "after": 26,
+    "total": 26,
+    "fullParsers": 4,
+    "exactForwardReverse": 2
+  }
+}
