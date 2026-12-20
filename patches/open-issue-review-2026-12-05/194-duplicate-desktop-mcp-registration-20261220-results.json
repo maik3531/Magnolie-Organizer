@@ -1,0 +1,200 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "checks": 21,
+    "names": [
+      "organizer_contact_duplicate_review_begin",
+      "organizer_contact_duplicate_review_read",
+      "organizer_contact_duplicate_review_list_read",
+      "organizer_contact_duplicate_review_decide",
+      "organizer_contact_duplicate_review_cancel",
+      "organizer_contact_duplicate_review_apply"
+    ],
+    "passed": 21,
+    "tests": [
+      {
+        "name": "six public descriptors",
+        "ok": true
+      },
+      {
+        "name": "only apply destructive",
+        "ok": true
+      },
+      {
+        "name": "all strict schemas",
+        "ok": true
+      },
+      {
+        "name": "registry spread exactly once",
+        "ok": true
+      },
+      {
+        "name": "begin dispatch",
+        "ok": true
+      },
+      {
+        "name": "unknown input rejected",
+        "ok": true
+      },
+      {
+        "name": "foreign session read refused",
+        "ok": true
+      },
+      {
+        "name": "read typed metadata",
+        "ok": true
+      },
+      {
+        "name": "bounded first chunk",
+        "ok": true
+      },
+      {
+        "name": "later chunk requires revision",
+        "ok": true
+      },
+      {
+        "name": "pinned later chunk",
+        "ok": true
+      },
+      {
+        "name": "offset out of bounds",
+        "ok": true
+      },
+      {
+        "name": "unoffered field rejected",
+        "ok": true
+      },
+      {
+        "name": "pair index rejected",
+        "ok": true
+      },
+      {
+        "name": "new action rejected",
+        "ok": true
+      },
+      {
+        "name": "typed decision forwarded",
+        "ok": true
+      },
+      {
+        "name": "foreign apply refused",
+        "ok": true
+      },
+      {
+        "name": "foreign cancel refused",
+        "ok": true
+      },
+      {
+        "name": "apply typed receipt",
+        "ok": true
+      },
+      {
+        "name": "consumed token not replayed (fixture)",
+        "ok": true
+      },
+      {
+        "name": "cancel typed receipt",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "checks": 21,
+    "names": [
+      "organizer_contact_duplicate_review_begin",
+      "organizer_contact_duplicate_review_read",
+      "organizer_contact_duplicate_review_list_read",
+      "organizer_contact_duplicate_review_decide",
+      "organizer_contact_duplicate_review_cancel",
+      "organizer_contact_duplicate_review_apply"
+    ],
+    "passed": 21,
+    "tests": [
+      {
+        "name": "six public descriptors",
+        "ok": true
+      },
+      {
+        "name": "only apply destructive",
+        "ok": true
+      },
+      {
+        "name": "all strict schemas",
+        "ok": true
+      },
+      {
+        "name": "registry spread exactly once",
+        "ok": true
+      },
+      {
+        "name": "begin dispatch",
+        "ok": true
+      },
+      {
+        "name": "unknown input rejected",
+        "ok": true
+      },
+      {
+        "name": "foreign session read refused",
+        "ok": true
+      },
+      {
+        "name": "read typed metadata",
+        "ok": true
+      },
+      {
+        "name": "bounded first chunk",
+        "ok": true
+      },
+      {
+        "name": "later chunk requires revision",
+        "ok": true
+      },
+      {
+        "name": "pinned later chunk",
+        "ok": true
+      },
+      {
+        "name": "offset out of bounds",
+        "ok": true
+      },
+      {
+        "name": "unoffered field rejected",
+        "ok": true
+      },
+      {
+        "name": "pair index rejected",
+        "ok": true
+      },
+      {
+        "name": "new action rejected",
+        "ok": true
+      },
+      {
+        "name": "typed decision forwarded",
+        "ok": true
+      },
+      {
+        "name": "foreign apply refused",
+        "ok": true
+      },
+      {
+        "name": "foreign cancel refused",
+        "ok": true
+      },
+      {
+        "name": "apply typed receipt",
+        "ok": true
+      },
+      {
+        "name": "consumed token not replayed (fixture)",
+        "ok": true
+      },
+      {
+        "name": "cancel typed receipt",
+        "ok": true
+      }
+    ]
+  }
+]
