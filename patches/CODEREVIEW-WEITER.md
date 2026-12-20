@@ -1,4 +1,11 @@
 
+## 20.12.2026 – #194 kollidierende Listenersetzungen im MCP-Dublettenauftrag
+
+- Main f9fa4cd65772c84e42ad3bc4e5a008d9a09adf64 unverändert; 17 Releases: v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.), Notes 1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; Mac/Tablet 1.0.1 bisher Beta. 160 offene REST-Objekte, 16 PRs, 144 Fachissues; keine vollständige fachliche Inventarneubewertung.
+- [Teilpatch](open-issue-review-2026-12-05/194-duplicate-list-replacement-20261220.patch), [Probe](open-issue-review-2026-12-05/194-duplicate-list-replacement-20261220-probe.cjs), [Matrix](open-issue-review-2026-12-05/194-duplicate-list-replacement-20261220-results.json), [Bericht](open-issue-review-2026-12-05/194-duplicate-list-replacement-20261220.md) auf ddaccafd nach allen sechs bisherigen Teilpatches. 16/22→22/22 echte synthetische V8-Hostbedingungen, 3 Fehler je Root (gleiche Zielposition in einem Request/über Revisionen/Korrektur). Vor Statusveröffentlichung effektiven Plan prüfen, bei Konflikt bisherige Revision und Auswahl unverändert. Vier vollständige JS-Parser, zwei reversible Kontexte, keine native/DOM/CI/Paketprüfung; Session-Lookup/Leaf-Dienste synthetisch. Eigene Teilreservierung 7881482909 nach Fachübergabe beenden.
+- Nächster ältester dokumentierter Schritt: native Snapshot-/SaveACK-Abnahme soweit verfügbar, danach öffentliche ownergebundene Tools/Katalog/Permissions/20-Sprachen/Handbuch. Windows-Wetter-CoreTests separat. Nutzerfreigabe 20.12. unverändert, neue bestätigte unabhängige Befunde zulässig; kein Produkt-main-Merge/Release, Abschluss/Pause nicht erreicht.
+
+
 ## 20.12.2026 – #194 Kontaktpersonen-Selbstverknüpfungen im MCP-Dublettenauftrag
 
 - Main f9fa4cd65772c84e42ad3bc4e5a008d9a09adf64 unverändert; v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.), Notes 1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c; Mac/Tablet 1.0.1 bisher Beta. 17 Releases und 160 offene REST-Objekte frisch gelesen, keine vollständige fachliche Inventarneubewertung.

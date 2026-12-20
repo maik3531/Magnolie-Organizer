@@ -1,0 +1,70 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -42127,8 +42127,29 @@
+           (item.existing_index !== undefined && !index(item.existing_index))) ||
+         decision.preserve_birth_name !== undefined && typeof decision.preserve_birth_name !== "boolean")
+       throw new MagnolieMcp.ToolError("invalid_selection", "Invalid duplicate field or list choices");
+-    mcpImportEntscheidungenAnwenden(job, [kopie(decision)]);
+-    return mcpDublettenAuftragStatus(job);
++    // Validate the effective (possibly incrementally selected) list plan before
++    // publishing its revision; the import draft rejects a double replacement.
++    const staged = { ...job, preparation: { ...job.preparation } };
++    mcpImportEntscheidungenAnwenden(staged, [kopie(decision)]);
++    const plan = staged.preparation.plaene[0];
++    if (plan.modus === "merge") {
++      const target = plan.kandidaten.find(contact => contact.id === plan.zielId);
++      for (const [field, rule] of Object.entries(BAUM_KONTAKT_LISTEN)) {
++        const old = rule.lesen(target), incoming = rule.lesen(plan.karte), replaced = new Set();
++        for (const [index, entry] of incoming.entries()) {
++          if (old.some(value => kanonischerEntwurf(value) === kanonischerEntwurf(entry))) continue;
++          const choice = plan.auswahl.listen?.[field]?.[index];
++          if (typeof choice !== "string" || !choice.startsWith("replace:")) continue;
++          const existing = Number(choice.slice(8));
++          if (!Number.isInteger(existing) || existing < 0 || existing >= old.length || replaced.has(existing))
++            throw new MagnolieMcp.ToolError("invalid_selection", "Each existing list entry can be replaced only once");
++          replaced.add(existing);
++        }
++      }
++    }
++    job.preparation.plaene = staged.preparation.plaene;
++    job.version = staged.version;
++    return mcpDublettenAuftragStatus(job);
+   }
+   function mcpDublettenAuftragAbbrechen(owner, token) {
+     const job = mcpDublettenAuftraege.get(token);
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40804,8 +40804,29 @@
+           (item.existing_index !== undefined && !index(item.existing_index))) ||
+         decision.preserve_birth_name !== undefined && typeof decision.preserve_birth_name !== "boolean")
+       throw new MagnolieMcp.ToolError("invalid_selection", "Invalid duplicate field or list choices");
+-    mcpImportEntscheidungenAnwenden(job, [kopie(decision)]);
+-    return mcpDublettenAuftragStatus(job);
++    // Validate the effective (possibly incrementally selected) list plan before
++    // publishing its revision; the import draft rejects a double replacement.
++    const staged = { ...job, preparation: { ...job.preparation } };
++    mcpImportEntscheidungenAnwenden(staged, [kopie(decision)]);
++    const plan = staged.preparation.plaene[0];
++    if (plan.modus === "merge") {
++      const target = plan.kandidaten.find(contact => contact.id === plan.zielId);
++      for (const [field, rule] of Object.entries(BAUM_KONTAKT_LISTEN)) {
++        const old = rule.lesen(target), incoming = rule.lesen(plan.karte), replaced = new Set();
++        for (const [index, entry] of incoming.entries()) {
++          if (old.some(value => kanonischerEntwurf(value) === kanonischerEntwurf(entry))) continue;
++          const choice = plan.auswahl.listen?.[field]?.[index];
++          if (typeof choice !== "string" || !choice.startsWith("replace:")) continue;
++          const existing = Number(choice.slice(8));
++          if (!Number.isInteger(existing) || existing < 0 || existing >= old.length || replaced.has(existing))
++            throw new MagnolieMcp.ToolError("invalid_selection", "Each existing list entry can be replaced only once");
++          replaced.add(existing);
++        }
++      }
++    }
++    job.preparation.plaene = staged.preparation.plaene;
++    job.version = staged.version;
++    return mcpDublettenAuftragStatus(job);
+   }
+   function mcpDublettenAuftragAbbrechen(owner, token) {
+     const job = mcpDublettenAuftraege.get(token);

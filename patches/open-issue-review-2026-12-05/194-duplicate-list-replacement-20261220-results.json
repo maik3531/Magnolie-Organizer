@@ -1,0 +1,680 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "before": [
+      {
+        "mode": "same-call",
+        "pass": false,
+        "error": null,
+        "lateError": "Conflict",
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "incremental",
+        "pass": false,
+        "error": null,
+        "lateError": "Conflict",
+        "unchanged": false,
+        "ready": true,
+        "revision": 2,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "correction",
+        "pass": false,
+        "error": null,
+        "lateError": "Conflict",
+        "unchanged": false,
+        "ready": true,
+        "revision": 2,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "unique",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "cross-field",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "20",
+          "40"
+        ],
+        "mails": [
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "add-replace",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "20",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "keep",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "10",
+          "20"
+        ],
+        "mails": [
+          "old@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "stale",
+        "pass": true,
+        "error": "conflict",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "duplicate-incoming-index",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 0,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "unchosen-address",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": false,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "exact-match",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "10",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      }
+    ],
+    "after": [
+      {
+        "mode": "same-call",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 0,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "incremental",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "correction",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": true,
+        "revision": 2,
+        "phones": [
+          "30",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "unique",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "cross-field",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "20",
+          "40"
+        ],
+        "mails": [
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "add-replace",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "20",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "keep",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "10",
+          "20"
+        ],
+        "mails": [
+          "old@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "stale",
+        "pass": true,
+        "error": "conflict",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "duplicate-incoming-index",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 0,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "unchosen-address",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": false,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "exact-match",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "10",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      }
+    ],
+    "fullParser": true,
+    "exactRoundtrip": true
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "before": [
+      {
+        "mode": "same-call",
+        "pass": false,
+        "error": null,
+        "lateError": "Conflict",
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "incremental",
+        "pass": false,
+        "error": null,
+        "lateError": "Conflict",
+        "unchanged": false,
+        "ready": true,
+        "revision": 2,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "correction",
+        "pass": false,
+        "error": null,
+        "lateError": "Conflict",
+        "unchanged": false,
+        "ready": true,
+        "revision": 2,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "unique",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "cross-field",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "20",
+          "40"
+        ],
+        "mails": [
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "add-replace",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "20",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "keep",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "10",
+          "20"
+        ],
+        "mails": [
+          "old@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "stale",
+        "pass": true,
+        "error": "conflict",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "duplicate-incoming-index",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 0,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "unchosen-address",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": false,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "exact-match",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "10",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      }
+    ],
+    "after": [
+      {
+        "mode": "same-call",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 0,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "incremental",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "correction",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": true,
+        "revision": 2,
+        "phones": [
+          "30",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "unique",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "cross-field",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "20",
+          "40"
+        ],
+        "mails": [
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "add-replace",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "30",
+          "20",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "keep",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "10",
+          "20"
+        ],
+        "mails": [
+          "old@invalid.test"
+        ],
+        "bookUnchanged": true
+      },
+      {
+        "mode": "stale",
+        "pass": true,
+        "error": "conflict",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "duplicate-incoming-index",
+        "pass": true,
+        "error": "invalid_selection",
+        "lateError": null,
+        "unchanged": true,
+        "ready": null,
+        "revision": 0,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "unchosen-address",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": false,
+        "revision": 1,
+        "phones": null,
+        "mails": null,
+        "bookUnchanged": true
+      },
+      {
+        "mode": "exact-match",
+        "pass": true,
+        "error": null,
+        "lateError": null,
+        "unchanged": false,
+        "ready": true,
+        "revision": 1,
+        "phones": [
+          "10",
+          "40"
+        ],
+        "mails": [
+          "old@invalid.test",
+          "new@invalid.test"
+        ],
+        "bookUnchanged": true
+      }
+    ],
+    "fullParser": true,
+    "exactRoundtrip": true
+  }
+]

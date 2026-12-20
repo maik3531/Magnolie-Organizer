@@ -1,0 +1,9 @@
+# #194 – MCP-Dubletten-Einzelauftrag: kollidierende Listenersetzungen
+
+20.12.2026. Basis `ddaccafd790e62493c41b6ae97d7efed97e0bf73` plus sechs bereits gelieferte Teilpatches in Reihenfolge single-pair, owner-job, exact-saveack, identity-collisions, presnapshot-saveack, contactperson-selflink. Aktueller main `f9fa4cd65772c84e42ad3bc4e5a008d9a09adf64`, stable v2.0.34 @ a70e3f2e (05.12.). Nicht direkt auf main anwenden.
+
+## Befund
+Zwei verschiedene eingehende Listeneinträge können denselben bestehenden Eintrag ersetzen (auch über zwei Entscheidungsrevisionen). Der tatsächliche MCP-Entscheidungspfad meldet decision_ready=true; die tatsächliche baumKontaktEntwurf-Funktion lehnt erst bei Erstellung des Entwurfs mit Conflict ab. Der Auftrag könnte dadurch ohne Commit verbraucht werden. Staged Plan vor Veröffentlichung der Revision prüfen, bei Kollision invalid_selection und unveränderte vorherige Auswahl. Die Regel folgt dem vorhandenen Merge-Verhalten (identische Einträge werden übersprungen; verschiedene Listen unabhängig). Keine Änderung am allgemeinen Kontaktimport, kein neuer Bestätigungsdialog.
+
+## Prüfungen
+16/22 → 22/22 V8-Hostbedingungen (8/11 → 11/11 pro Webroot). Echte Importvorbereitung, Vorgaben, Auswahlvollständigkeit, MCP-Entscheidung, Listenwahl und Entwurfsfunktion; synthetische Karten, Leaf-Funktionen, Session-Lookup und Hash/Clock. Kollision im selben Request, über Revisionen, anschließende Korrektur; eindeutige Ziele, unabhängige Listen, Add/Replace, Keep, veraltete Revision, doppelte Eingangsindizes, unvollständige Adressauswahl, identischer Eintrag. Alle Fälle prüfen unverändertes Live-Buch. Vier vollständige JS-Parser, 2/2 exakte Vorwärts-/Rückrekonstruktionen. Patch und Node-Probe neben diesem Bericht. Kein nativer SaveACK/Datenträger/GUI/CI/Paketnachweis, keine öffentliche Registrierung. Keine veröffentlichte Regression behauptet. Keine vollständige fachliche Inventarneubewertung.
