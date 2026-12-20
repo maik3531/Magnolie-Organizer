@@ -1,0 +1,502 @@
+{
+  "base": "b46c9c3238e030b5c5a628ca3eb0c72bf4177b96",
+  "patches": [
+    {
+      "name": "194-duplicate-desktop-js-rebase-20261220.patch",
+      "blob": "43da8968cc2e23a491c7e21e3e40d4b9cb46677d"
+    },
+    {
+      "name": "194-duplicate-desktop-mcp-registration-20261220.patch",
+      "blob": "c2a8da745d6407a131b305a90d2af8d9b0b6958d"
+    },
+    {
+      "name": "194-duplicate-desktop-list-selection-20261220.patch",
+      "blob": "4e3c67e457459f4c47ef4d776f249bb8ff3fbbab"
+    }
+  ],
+  "parity": true,
+  "passed": 98,
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "counts": [
+        8,
+        3,
+        1
+      ],
+      "baseline": 261,
+      "candidate": 267,
+      "pageSizes": [
+        100,
+        100,
+        67
+      ],
+      "frameBytes": [
+        128538,
+        203859,
+        98704
+      ],
+      "cases": [
+        {
+          "name": "complete candidate parses",
+          "ok": true
+        },
+        {
+          "name": "all three patches reversible to exact base",
+          "ok": true
+        },
+        {
+          "name": "only six new descriptors",
+          "ok": true
+        },
+        {
+          "name": "all existing descriptors exactly unchanged",
+          "ok": true
+        },
+        {
+          "name": "all names unique",
+          "ok": true
+        },
+        {
+          "name": "exact new tool names",
+          "ok": true
+        },
+        {
+          "name": "all input and output envelopes declared",
+          "ok": true
+        },
+        {
+          "name": "only apply declared destructive in new group",
+          "ok": true
+        },
+        {
+          "name": "actual App request/close located",
+          "ok": true
+        },
+        {
+          "name": "full protocol catalog equals actual factory",
+          "ok": true
+        },
+        {
+          "name": "every list page within native 1 MiB frame",
+          "ok": true
+        },
+        {
+          "name": "all pages bounded",
+          "ok": true
+        },
+        {
+          "name": "locked rejects begin",
+          "ok": true
+        },
+        {
+          "name": "locked rejects read",
+          "ok": true
+        },
+        {
+          "name": "locked rejects list_read",
+          "ok": true
+        },
+        {
+          "name": "locked rejects decide",
+          "ok": true
+        },
+        {
+          "name": "locked rejects cancel",
+          "ok": true
+        },
+        {
+          "name": "locked rejects apply",
+          "ok": true
+        },
+        {
+          "name": "status remains available while locked",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects begin",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects read",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects list_read",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects decide",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects cancel",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects apply",
+          "ok": true
+        },
+        {
+          "name": "invalid list side rejected by schema",
+          "ok": true
+        },
+        {
+          "name": "unexpected apply parameter rejected",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected read",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected list_read",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected decide",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected cancel",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected apply",
+          "ok": true
+        },
+        {
+          "name": "busy sync prevents begin",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected read",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected list_read",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected decide",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected cancel",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected apply",
+          "ok": true
+        },
+        {
+          "name": "foreign attempts preserve owner's staged job",
+          "ok": true
+        },
+        {
+          "name": "owner cancel succeeds",
+          "ok": true
+        },
+        {
+          "name": "cancel consumes own job",
+          "ok": true
+        },
+        {
+          "name": "expired job read rejected",
+          "ok": true
+        },
+        {
+          "name": "expired job removed",
+          "ok": true
+        },
+        {
+          "name": "changed book job read rejected",
+          "ok": true
+        },
+        {
+          "name": "changed book job removed",
+          "ok": true
+        },
+        {
+          "name": "closing owner consumes own job and session",
+          "ok": true
+        },
+        {
+          "name": "closing owner preserves foreign job and session",
+          "ok": true
+        },
+        {
+          "name": "both sessions fully cleaned",
+          "ok": true
+        },
+        {
+          "name": "book fixture unchanged",
+          "ok": true
+        }
+      ],
+      "constants": [
+        "mcpBereiche",
+        "TERMIN_MAX_TEILNEHMER",
+        "TERMIN_MAX_ANHAENGE",
+        "TERMIN_MAX_ALARME",
+        "_",
+        "SOZIALE_DIENSTE",
+        "SOZIALE_EIGENE_SYMBOLE",
+        "PERSON_FARBEN",
+        "msgid",
+        "MEDIKAMENT_FORMEN",
+        "LAENDER",
+        "GESUNDHEIT_EINHEIT_OPTIONEN",
+        "KALENDER_ANZEIGE_FELDER",
+        "REGIONALE_MCP_ZUORDNUNG",
+        "HINTERGRUND_OPTIONALE_RECHTE",
+        "SMS_BENACHRICHTIGUNGS_DAUERN",
+        "BAUM_KONTAKT_FELDER",
+        "BAUM_KONTAKT_LISTEN",
+        "MCP_IMPORT_BEREICHE",
+        "mcpDublettenAuftraege"
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "counts": [
+        8,
+        3,
+        1
+      ],
+      "baseline": 261,
+      "candidate": 267,
+      "pageSizes": [
+        100,
+        100,
+        67
+      ],
+      "frameBytes": [
+        128538,
+        203859,
+        98704
+      ],
+      "cases": [
+        {
+          "name": "complete candidate parses",
+          "ok": true
+        },
+        {
+          "name": "all three patches reversible to exact base",
+          "ok": true
+        },
+        {
+          "name": "only six new descriptors",
+          "ok": true
+        },
+        {
+          "name": "all existing descriptors exactly unchanged",
+          "ok": true
+        },
+        {
+          "name": "all names unique",
+          "ok": true
+        },
+        {
+          "name": "exact new tool names",
+          "ok": true
+        },
+        {
+          "name": "all input and output envelopes declared",
+          "ok": true
+        },
+        {
+          "name": "only apply declared destructive in new group",
+          "ok": true
+        },
+        {
+          "name": "actual App request/close located",
+          "ok": true
+        },
+        {
+          "name": "full protocol catalog equals actual factory",
+          "ok": true
+        },
+        {
+          "name": "every list page within native 1 MiB frame",
+          "ok": true
+        },
+        {
+          "name": "all pages bounded",
+          "ok": true
+        },
+        {
+          "name": "locked rejects begin",
+          "ok": true
+        },
+        {
+          "name": "locked rejects read",
+          "ok": true
+        },
+        {
+          "name": "locked rejects list_read",
+          "ok": true
+        },
+        {
+          "name": "locked rejects decide",
+          "ok": true
+        },
+        {
+          "name": "locked rejects cancel",
+          "ok": true
+        },
+        {
+          "name": "locked rejects apply",
+          "ok": true
+        },
+        {
+          "name": "status remains available while locked",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects begin",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects read",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects list_read",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects decide",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects cancel",
+          "ok": true
+        },
+        {
+          "name": "not-ready rejects apply",
+          "ok": true
+        },
+        {
+          "name": "invalid list side rejected by schema",
+          "ok": true
+        },
+        {
+          "name": "unexpected apply parameter rejected",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected read",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected list_read",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected decide",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected cancel",
+          "ok": true
+        },
+        {
+          "name": "unknown token rejected apply",
+          "ok": true
+        },
+        {
+          "name": "busy sync prevents begin",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected read",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected list_read",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected decide",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected cancel",
+          "ok": true
+        },
+        {
+          "name": "foreign session rejected apply",
+          "ok": true
+        },
+        {
+          "name": "foreign attempts preserve owner's staged job",
+          "ok": true
+        },
+        {
+          "name": "owner cancel succeeds",
+          "ok": true
+        },
+        {
+          "name": "cancel consumes own job",
+          "ok": true
+        },
+        {
+          "name": "expired job read rejected",
+          "ok": true
+        },
+        {
+          "name": "expired job removed",
+          "ok": true
+        },
+        {
+          "name": "changed book job read rejected",
+          "ok": true
+        },
+        {
+          "name": "changed book job removed",
+          "ok": true
+        },
+        {
+          "name": "closing owner consumes own job and session",
+          "ok": true
+        },
+        {
+          "name": "closing owner preserves foreign job and session",
+          "ok": true
+        },
+        {
+          "name": "both sessions fully cleaned",
+          "ok": true
+        },
+        {
+          "name": "book fixture unchanged",
+          "ok": true
+        }
+      ],
+      "constants": [
+        "mcpBereiche",
+        "TERMIN_MAX_TEILNEHMER",
+        "TERMIN_MAX_ANHAENGE",
+        "TERMIN_MAX_ALARME",
+        "_",
+        "SOZIALE_DIENSTE",
+        "SOZIALE_EIGENE_SYMBOLE",
+        "PERSON_FARBEN",
+        "msgid",
+        "MEDIKAMENT_FORMEN",
+        "LAENDER",
+        "GESUNDHEIT_EINHEIT_OPTIONEN",
+        "KALENDER_ANZEIGE_FELDER",
+        "REGIONALE_MCP_ZUORDNUNG",
+        "HINTERGRUND_OPTIONALE_RECHTE",
+        "SMS_BENACHRICHTIGUNGS_DAUERN",
+        "BAUM_KONTAKT_FELDER",
+        "BAUM_KONTAKT_LISTEN",
+        "MCP_IMPORT_BEREICHE",
+        "mcpDublettenAuftraege"
+      ]
+    }
+  ],
+  "limits": "V8 source host, extracted factories and App request/close, actual protocol, synthetic bridge/book/abort/timers; no DOM, native storage, real timers, IPC or CI."
+}

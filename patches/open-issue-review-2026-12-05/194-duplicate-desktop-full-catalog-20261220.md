@@ -1,0 +1,10 @@
+# #194 – Gesamtkatalog und gemeinsame Session-/Buchsperre
+
+Datum 20.12.2026. Main b46c9c3238e030b5c5a628ca3eb0c72bf4177b96; integrierter, noch unveröffentlichter JS-Kandidat nach den drei Patches in der angegebenen Reihenfolge. Die nativen Linux-/Windows-Sicherungs-Patches bleiben zwingende Abhängigkeiten.
+
+- 261 → 267 Werkzeuge je Root, genau sechs neue. Alle bisherigen Deskriptoren einschließlich Input-/Outputschema unverändert, vollständige Linux-/Windows-Parität. Keine doppelten Namen.
+- Tatsächliche Produkt-Factory, Ergebnis-Schema, App.mcpRequest/App.mcpClose und JSON-RPC-Protokoll im V8-Quellhost ausgeführt; 98 Assertions bestanden (49 + 49). Katalogseiten 100/100/67 Einträge; Antwortframes inklusive LF 128538/203859/98704 Byte (Linux), 128538/203859/98704 Byte (Windows), unter 1 MiB. Gesperrt/nicht bereit, ungültige Argumente, fehlende/fremde Tokens, Sync-Busy, Abbruch, abgelaufene/geänderte Buchbindung sowie Cleanup fremder/eigener Sitzung geprüft.
+- Alle 24 eindeutigen Hunks der drei vorhandenen JS-Patches angewandt und rückwärts exakt zum Ausgangstext rekonstruiert. Zwei vollständige Kandidatenparser. Keine zusätzliche Produktlogik nötig für diese Fälle. Ausführbarer Probe-Quelltext und Matrix beigefügt. Node-CLI selbst nicht ausgeführt; die Probe-Funktion lief in V8.
+- Native Quellsichtung: Linux magnolie-organizer/bin/magnolie_mcp.py:17–27,110–118,187–211 (same-UID, ephemere Session/Invocation, korrelierte Antworten und Cleanup); Windows magnolie-organizer-windows/McpLocalServer.cs:60–79,162–186 (CurrentUserOnly, zufällige Session/Invocation, korrelierte Antwort und Cleanup). Keine native OS-Authentifizierung oder IPC ausgeführt; synthetische Book-/Bridge-/Abort-/Timer-Umgebung, kein echter Kontakt-Merge, kein Speicher-/Krypto-/DOM-/Paketnachweis, keine CI. Git-DNS im lokalen Container nicht verfügbar.
+
+Nächster Schritt: MCP-Vertrag/Handbuch (20 Sprachen), native Windows-Brückenkette, vollständige integrierte Abnahme. Keine Produkt-main-Übernahme oder Freigabe.
