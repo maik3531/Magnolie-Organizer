@@ -1,0 +1,542 @@
+{
+  "base": "ddaccafd790e62493c41b6ae97d7efed97e0bf73",
+  "priorAudit": "024f47e6b342e12d354c2d88df5de7c59811b97b",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "base_blob": "219d730210e0c90f7cad80e9e76eaf18c0484be9",
+      "before": [
+        {
+          "mode": "keep-target-source",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-target-source-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-target-own-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-source-target",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-source-own-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "merge-source-target",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "merge-target-source",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-target-third",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-source-third",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "third-source-remap",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-removes-target-link",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-discards-source-link",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "unrelated-self",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        }
+      ],
+      "after": [
+        {
+          "mode": "keep-target-source",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "keep-target-source-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "keep-target-own-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "replace-source-target",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "replace-source-own-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "merge-source-target",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "merge-target-source",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "keep-target-third",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-source-third",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "third-source-remap",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-removes-target-link",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-discards-source-link",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "unrelated-self",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "base_blob": "c55014bbe00d20f7df360dbe07352cc48688ea47",
+      "before": [
+        {
+          "mode": "keep-target-source",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-target-source-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-target-own-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-source-target",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-source-own-alias",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "merge-source-target",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "merge-target-source",
+          "pass": false,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": true,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-target-third",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-source-third",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "third-source-remap",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-removes-target-link",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-discards-source-link",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "unrelated-self",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        }
+      ],
+      "after": [
+        {
+          "mode": "keep-target-source",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "keep-target-source-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "keep-target-own-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "replace-source-target",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "replace-source-own-alias",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "merge-source-target",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "merge-target-source",
+          "pass": true,
+          "error": "conflict",
+          "snapshots": 0,
+          "commits": 0,
+          "self": false,
+          "linkOk": true,
+          "unchanged": true
+        },
+        {
+          "mode": "keep-target-third",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-source-third",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "third-source-remap",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "replace-removes-target-link",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "keep-discards-source-link",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        },
+        {
+          "mode": "unrelated-self",
+          "pass": true,
+          "error": null,
+          "snapshots": 1,
+          "commits": 1,
+          "self": false,
+          "linkOk": true,
+          "unchanged": false
+        }
+      ]
+    }
+  ]
+}

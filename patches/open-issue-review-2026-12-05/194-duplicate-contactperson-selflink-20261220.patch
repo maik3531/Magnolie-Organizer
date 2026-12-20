@@ -1,0 +1,20 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -42171,3 +42171,6 @@
+       normalisiereKontaktVerweise(draft);
++      const mergedContact = draft.kontakte.find(k => k.id === job.ziel.id);
++      if (kontaktpersonenListe(mergedContact).some(person => person.kontaktId === mergedContact.id || ids.has(person.kontaktId)))
++        throw new MagnolieMcp.ToolError("conflict", "The merged contact cannot be its own contact person; resolve the link before applying");
+       mcpDublettenAuftragPruefen(job);
+       let expectedSaveText, previousSaveAck;
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40848,3 +40848,6 @@
+       normalisiereKontaktVerweise(draft);
++      const mergedContact = draft.kontakte.find(k => k.id === job.ziel.id);
++      if (kontaktpersonenListe(mergedContact).some(person => person.kontaktId === mergedContact.id || ids.has(person.kontaktId)))
++        throw new MagnolieMcp.ToolError("conflict", "The merged contact cannot be its own contact person; resolve the link before applying");
+       mcpDublettenAuftragPruefen(job);
+       let expectedSaveText, previousSaveAck;
