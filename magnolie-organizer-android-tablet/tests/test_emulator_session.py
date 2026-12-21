@@ -457,8 +457,8 @@ class LifecycleTest(unittest.TestCase):
                           'contact-merge-save','contact-merge-reopen',
                           'contact-photo-save','contact-photo-reopen','contact-photo-draft-save','contact-photo-draft-reopen',
                           'contact-photo-choice-save','contact-photo-choice-reopen',
-                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar','print-saf-readback',
-                          'print-anniversaries','print-planner-month','lockscreen-notifications'])
+                          'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
+                          'handbook','print-saf-readback','print-anniversaries','print-planner-month','lockscreen-notifications'])
 
     def test_native_suites_execute_through_owner_stage_contract(self):
         spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')

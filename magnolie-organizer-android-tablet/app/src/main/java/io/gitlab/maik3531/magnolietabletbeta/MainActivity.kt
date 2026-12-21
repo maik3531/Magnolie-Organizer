@@ -189,6 +189,7 @@ class MainActivity : Activity() {
     @Volatile private var holidayCancellation: DavCancellation? = null
     private fun cancelHolidayFetch() { holidayCancellation?.cancel(); holidayCancellation = null }
     private val printViews = mutableListOf<WebView>()
+    private val handbook = TabletHandbook(this, ::secureSettings) { printDocument(it, true) }
     private val appName get() = applicationInfo.loadLabel(packageManager).toString()
 
     companion object {
@@ -924,6 +925,7 @@ class MainActivity : Activity() {
             }
             "tablet_about" -> AlertDialog.Builder(this).setTitle(appName).setMessage(R.string.limits)
                 .setPositiveButton(R.string.close,null).show()
+            "handbuch_oeffnen" -> handbook.show(message.getString("language"))
             "drucken" -> printDocument(message.getString("html"))
             "ablage_kopieren" -> {
                 val clip = ClipData.newPlainText(appName,message.getString("text"))
@@ -1265,13 +1267,15 @@ class MainActivity : Activity() {
             respond("notice",if(notificationPermission(this)) getString(R.string.saved) else getString(R.string.unavailable))
         }
     }
-    private fun printDocument(html: String) {
+    private fun printDocument(html: String, fromHandbook: Boolean = false) {
+        require(html.length <= MAX_BYTES)
         val document = html.toByteArray(Charsets.UTF_8)
         require(document.size <= MAX_BYTES)
         check(!printing)
         val view = WebView(this)
         printing = true
-        val documentUrl = "$ORIGIN/print/${java.util.UUID.randomUUID()}"
+        val printRoot = if (fromHandbook) TabletHandbook.CONTENT else "$ORIGIN/print/"
+        val documentUrl = "$printRoot${java.util.UUID.randomUUID()}"
         printViews.add(view)
         var printStarted = false
         val tracePrint = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
@@ -1299,7 +1303,7 @@ class MainActivity : Activity() {
                 override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse =
                     if (r.isForMainFrame && r.method == "GET" && r.url.toString() == documentUrl)
                         WebResourceResponse("text/html", "UTF-8", 200, "OK", mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(document))
-                    else blocked()
+                    else (if (fromHandbook) handbook.imageOrAsset(r) else null) ?: blocked()
                 override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest) = true
                 override fun onReceivedError(v: WebView, r: WebResourceRequest, error: WebResourceError) = documentFailed(r)
                 override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, response: WebResourceResponse) = documentFailed(r)
@@ -1347,8 +1351,12 @@ class MainActivity : Activity() {
                             try { delegate.onFinish() } finally { release() }
                         }
                     }
-                    try { getSystemService(PrintManager::class.java).print(appName,adapter,null) }
-                    catch (_: Exception) {
+                    try {
+                        val attributes = if (fromHandbook) android.print.PrintAttributes.Builder()
+                            .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4.asLandscape()).build()
+                            else null
+                        getSystemService(PrintManager::class.java).print(appName, adapter, attributes)
+                    } catch (_: Exception) {
                         trace("submission-failed")
                         try { adapter.onFinish() } finally { respond("error",getString(R.string.failed)) }
                     }
@@ -1392,6 +1400,7 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
     }
     override fun onDestroy() {
+        handbook.close()
         clearCalendarRepairUi()
         cancelHolidayFetch(); cancelAccountDiscovery(); cancelSystemSources(); network.shutdownNow(); accountNetwork.shutdownNow(); systemSourceWorker.shutdownNow(); calendarImportWorker.shutdownNow()
         generation++; ready=false; startupReadyAtElapsed=0L; proxy=null; documentSession=null; clearDavTree()

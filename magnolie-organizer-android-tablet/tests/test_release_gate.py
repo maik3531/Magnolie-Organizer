@@ -271,6 +271,23 @@ class FileFixture(unittest.TestCase):
 
 
 class ArchiveAndSourceTest(FileFixture):
+    def setUp(self):
+        super().setUp()
+        handbook = self.folder / "magnolie-handbuch"
+        (handbook / "po").mkdir(parents=True)
+        (handbook / "po/LINGUAS").write_text("de\n")
+        (handbook / "werkzeuge").mkdir()
+        (handbook / "werkzeuge/kataloge_bauen.py").write_text(
+            "from pathlib import Path\n"
+            "import sys\n"
+            "output = Path(sys.argv[2])\n"
+            "for language in ('en', 'de'):\n"
+            "    (output / (language + '.js')).write_bytes(language.encode())\n"
+        )
+        repository = patch.object(gate, "REPO", self.folder)
+        repository.start()
+        self.addCleanup(repository.stop)
+
     def test_duplicate_entries_cannot_override_verified_payload(self):
         apk = put_zip(self.folder / "duplicate.apk", [("classes.dex", b"verified"), ("classes.dex", b"replacement")])
         with self.assertRaises(ValueError):
@@ -288,15 +305,22 @@ class ArchiveAndSourceTest(FileFixture):
             gate.verify_package(apk, policy(), self.folder)
         tool.assert_not_called()
 
-    def source_fixture(self, payload=b"fixture projected asset", release_version=None):
+    def source_fixture(self, payload=b"fixture projected asset", release_version=None, extra_assets=(),
+                       catalogs=(("en", b"en"), ("de", b"de"))):
         root = self.folder / "tablet"
         projection = root / "app/build/generated/projection/assets/projection.json"
+        manual = b"<title>Synthetic handbook</title>"
+        handbook_catalogs = {f"assets/manual/i18n/{language}.js": data for language, data in catalogs}
         put_json(projection, {"releaseVersion": policy()["versionName"] if release_version is None else release_version,
-                              "outputs": {"assets/web/app.js": digest(b"fixture projected asset")}})
+                               "outputs": {"assets/web/app.js": digest(b"fixture projected asset"),
+                                           "assets/manual/index.html": digest(manual),
+                                           **{name: digest(data) for name, data in handbook_catalogs.items()}}})
         rebound = {"sourceCommit": policy()["sourceCommit"], "projectionSourceHash": "3" * 64}
         sources = put_json(self.folder / "sources.json", rebound)
         apk = put_zip(self.folder / "source.apk", [("assets/projection.json", projection.read_bytes()),
-                                                    ("assets/web/app.js", payload)])
+                                                    ("assets/web/app.js", payload),
+                                                     ("assets/manual/index.html", manual),
+                                                     *handbook_catalogs.items(), *extra_assets])
         module = SimpleNamespace(snapshot=lambda *_: {"fixture": "snapshot"}, bind=lambda *_: rebound)
         return root, projection, sources, apk, module
 
@@ -327,9 +351,25 @@ class ArchiveAndSourceTest(FileFixture):
                 gate.verify_source_binding(policy(), sources, apk)
 
     def test_source_binding_positive_control_uses_only_synthetic_fixture(self):
-        root, _, sources, apk, module = self.source_fixture()
+        root, _, sources, apk, module = self.source_fixture(extra_assets=[("assets/native-fixture", b"separate asset")])
         with patch.object(gate, "ROOT", root), patch.object(gate, "load_source_module", return_value=module):
             self.assertEqual(gate.verify_source_binding(policy(), sources, apk)["sourceCommit"], "a" * 40)
+
+    def test_projected_and_packaged_handbook_catalogs_must_match_canonical_sources(self):
+        for catalogs in ((), (("en", b"en"),), (("en", b"en"), ("de", b"wrong bytes"))):
+            with self.subTest(catalogs=catalogs):
+                root, _, sources, apk, module = self.source_fixture(catalogs=catalogs)
+                with patch.object(gate, "ROOT", root), patch.object(gate, "load_source_module", return_value=module):
+                    with self.assertRaisesRegex(ValueError, "Tablet handbook catalog.*de.js"):
+                        gate.verify_source_binding(policy(), sources, apk)
+
+    def test_source_binding_refuses_additional_handbook_assets_in_apk(self):
+        for name in ("assets/manual/i18n/unused.js", "assets/manual/kaffee-qr.png"):
+            with self.subTest(name=name):
+                root, _, sources, apk, module = self.source_fixture(extra_assets=[(name, b"unprojected fixture")])
+                with patch.object(gate, "ROOT", root), patch.object(gate, "load_source_module", return_value=module):
+                    with self.assertRaisesRegex(ValueError, "unprojected handbook asset"):
+                        gate.verify_source_binding(policy(), sources, apk)
 
 
 class AcceptanceTest(FileFixture):

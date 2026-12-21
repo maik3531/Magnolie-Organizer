@@ -1,12 +1,20 @@
 /* Generated build projection only. No writes to canonical desktop/Notes sources. */
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const vm = require('node:vm');
 const { createHash } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const parent = path.dirname(root);
 const desktop = path.join(parent, 'magnolie-organizer/web');
 const windowsWeb = path.join(parent, 'magnolie-organizer-windows/app/web');
+const handbook = path.join(parent, 'magnolie-handbuch');
+const handbookWeb = path.join(handbook, 'web');
+const handbookLanguageList = path.join(handbook, 'po/LINGUAS');
+const handbookLanguages = ['en', ...fs.readFileSync(handbookLanguageList, 'utf8').trim().split(/\s+/)];
+const handbookCatalogPrefix = 'assets/manual/i18n/';
+const handbookCatalogTool = path.join(handbook, 'werkzeuge/kataloge_bauen.py');
 const calendarNotice = 'calendar-data-NOTICE.txt';
 const out = path.join(root, 'app/build/generated/projection');
 const sha = b => createHash('sha256').update(b).digest('hex');
@@ -29,6 +37,10 @@ const desktopTimezoneOutputs = new Set([
   'normative-timezones.js', 'timezones/LICENSE-tzdb.txt', 'timezones/provenance.json', 'timezones/tzdb-2026egtz.json'
 ].map(name => path.join(desktop,name)));
 const inputs = [...walk(desktop).filter(file => !desktopTimezoneOutputs.has(file)),
+  ...walk(handbookWeb).filter(file => !file.startsWith(path.join(handbookWeb, 'i18n') + path.sep)),
+  handbookLanguageList, handbookCatalogTool, path.join(handbook, 'werkzeuge/po_zu_js.py'),
+  path.join(handbook, 'po/english/protected.po'),
+  ...handbookLanguages.slice(1).map(language => path.join(handbook, 'po', language + '.po')),
   ...walk(path.join(windowsWeb,'schriften')), path.join(windowsWeb,'stil.css'),
   path.join(windowsWeb,calendarNotice), ...walk(path.join(root, 'web')),
   ...walk(path.join(parent,'port-adapters')),
@@ -68,6 +80,11 @@ if (process.argv.includes('--check')) {
     markCandidateStale('Source inputs changed: '+changed.join(', '));
     throw Error('Sources changed. Rebuild the beta; do not publish stale assets.\n'+changed.join('\n'));
   }
+  const listedCatalogs = new Set(Object.keys(manifest.outputs).filter(name => name.startsWith(handbookCatalogPrefix)));
+  if (listedCatalogs.size !== handbookLanguages.length ||
+      handbookLanguages.some(language => !listedCatalogs.has(handbookCatalogPrefix + language + '.js'))) {
+    throw Error('Tablet handbook projection has a different catalog inventory');
+  }
   for (const [name, hash] of Object.entries(manifest.outputs)) {
     if (sha(fs.readFileSync(path.join(out,name))) !== hash) throw Error('Generated projection modified: '+name);
   }
@@ -90,6 +107,35 @@ vm.runInNewContext(timezoneInput('projection-assets.cjs').toString(),timezoneBui
 const timezoneAssets=timezoneBuilder.module.exports(timezoneInput);
 const generated = new Map();
 for (const [p,b] of buffers) if (p.startsWith(desktop + path.sep)) generated.set('assets/web/'+path.relative(desktop,p),b);
+for (const [p,b] of buffers) {
+  if (p.startsWith(handbookWeb + path.sep)) generated.set('assets/manual/'+path.relative(handbookWeb,p),b);
+}
+for (const name of ['kaffee-qr', 'maik-walter']) {
+  if (!generated.has('assets/manual/'+name+'.mga') ||
+      ['.png','.jpg'].some(suffix => generated.has('assets/manual/'+name+suffix))) {
+    throw Error('Tablet handbook must bundle only protected personal images');
+  }
+}
+const handbookEntry = generated.get('assets/manual/index.html').toString();
+const localeInitialiser = '<script src="i18n-start.js"></script>';
+const handbookScripts = [...handbookEntry.matchAll(/<script src="i18n\/([A-Za-z_]+)\.js"><\/script>/g)]
+  .map(match => match[1]).sort();
+if (handbookEntry.split(localeInitialiser).length !== 2 ||
+    handbookScripts.join() !== [...handbookLanguages].sort().join()) {
+  throw Error('Tablet handbook entry or catalog inventory changed');
+}
+const handbookCatalogs = fs.mkdtempSync(path.join(os.tmpdir(), 'magnolie-tablet-handbook-'));
+try {
+  execFileSync('python3', ['-B', handbookCatalogTool, '--web-catalog-dir', handbookCatalogs], {stdio:'inherit'});
+  for (const language of handbookLanguages) {
+    generated.set(handbookCatalogPrefix+language+'.js', fs.readFileSync(path.join(handbookCatalogs, language+'.js')));
+  }
+} finally {
+  fs.rmSync(handbookCatalogs, {recursive:true, force:true});
+}
+generated.set('assets/manual/index.html', Buffer.from(handbookEntry.replace(localeInitialiser,
+  '<script src="tablet-manual.js"></script>\n'+localeInitialiser)));
+generated.set('assets/manual/tablet-manual.js', buffers.get(path.join(root,'web/tablet-manual.js')));
 generated.set('assets/web/'+calendarNotice,buffers.get(path.join(windowsWeb,calendarNotice)));
 // Finalized strokes share Undo/Redo/reopen/export rendering without changing
 // the canonical Linux/Windows source or the live pointer-motion path.
@@ -163,7 +209,8 @@ if (regionalSource.split('  function baueSeiteUeber(wurzel, ausgabe = null) {').
 }
 regionalSource = regionalSource.replace(aboutAnchor,
   `    else if (einstSeite === "ueber") /*TABLET_SETTINGS_ABOUT_BEGIN*/baueSeiteUeber(blatt, {
-      name: ${JSON.stringify(editionName)}, version: ${JSON.stringify(editionVersion)}, hinweis: window.Tablet.aboutLimits()
+      name: ${JSON.stringify(editionName)}, version: ${JSON.stringify(editionVersion)}, hinweis: window.Tablet.aboutLimits(),
+      handbuch: true
     })/*TABLET_SETTINGS_ABOUT_END*/;`);
 const mapOptions = `      ["auto", _("GNOME Maps, otherwise OpenStreetMap")],
       ["gnome-maps", _("GNOME Maps only")],
@@ -486,6 +533,7 @@ for (const [p,b] of generated) { const dest = path.join(out,p); fs.mkdirSync(pat
 const manifest = {format:1, kind:releaseVersion === null ? 'debug-beta-generated-build-projection' : 'production-generated-build-projection',
   sourceHash, inputs:hashes, ...(releaseVersion === null ? {} : {releaseVersion}),
   transformations:['index: Tablet title, adapter and responsive stylesheet',
+    'handbook: canonical offline reader, 20 compiled catalogs and isolated Android print bridge',
     'timezones: verified common normative data/resolver/runtime/license loaded synchronously before the adapter and app with hash-checked shared app/worker time-path adapters',
     'alarms: shared port-adapters helper preserves opaque DISPLAY properties/parameters and blocks ambiguous edits',
     'fonts: live Windows font-face rules, bundled font bytes and licenses (no Android system-font substitution)',

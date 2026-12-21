@@ -42,7 +42,8 @@ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', '
           'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
           'contact-photo-choice-save', 'contact-photo-choice-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
-          'print-lifecycle', 'print-saf-readback', 'print-renderer-loss', 'print-late-finish', 'print-anniversaries', 'print-planner-month',
+          'handbook', 'print-lifecycle', 'print-saf-readback', 'print-renderer-loss', 'print-late-finish',
+          'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'lockscreen-notifications', 'seed-reboot', 'verify-reboot')
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
 CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
@@ -702,7 +703,7 @@ COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigatio
                               'contact-photo-choice-save', 'contact-photo-choice-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
                               'print-contacts', 'print-tasks', 'print-calendar', 'print-saf-readback',
-                              'print-anniversaries', 'print-planner-month', 'lockscreen-notifications'))
+                              'handbook', 'print-anniversaries', 'print-planner-month', 'lockscreen-notifications'))
 
 
 def target_processes(owner, state, timeout):

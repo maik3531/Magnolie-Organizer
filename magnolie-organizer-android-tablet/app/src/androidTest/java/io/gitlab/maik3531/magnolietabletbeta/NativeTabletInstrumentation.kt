@@ -130,6 +130,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "contact-photo-choice-reopen" -> contactPhotoChoice(reopen = true)
                 "timezone-interop" -> timezoneInterop()
                 "fault" -> fault()
+                "handbook" -> handbook()
                 "print" -> printPdf()
                 "print-lifecycle", "print-saf-readback" -> printLifecycle()
                 "print-renderer-loss" -> printRendererLoss()
@@ -358,10 +359,10 @@ class NativeTabletInstrumentation : Instrumentation() {
         problem.get()?.let {result.put("diagnosticError",it)}
         return result
     }
-    private fun raw(script:String):String {
+    private fun raw(script:String, source: WebView = web):String {
         val started=SystemClock.elapsedRealtime(); webEvaluations++
         val latch=CountDownLatch(1); var result="null"
-        activity.runOnUiThread {web.evaluateJavascript(script){result=it; latch.countDown()}}
+        activity.runOnUiThread {source.evaluateJavascript(script){result=it; latch.countDown()}}
         check(latch.await(20,TimeUnit.SECONDS)) {"WebView evaluation timed out"}
         webEvaluationMs+=SystemClock.elapsedRealtime()-started
         return result
@@ -2816,6 +2817,79 @@ class NativeTabletInstrumentation : Instrumentation() {
             value("document.querySelector('#druck-schleier .druck-vorschau')?.textContent.includes(${JSONObject.quote(expected)})") == "true"
         }
         raw("document.querySelector('#druck-schleier .druck-fuss button').click()")
+    }
+
+    private fun handbook() {
+        launch()
+        val organizerState = value("JSON.stringify(OrganizerTest.daten())")
+        val originalOrientation = activity.requestedOrientation
+        val ownerField = MainActivity::class.java.getDeclaredField("handbook").apply { isAccessible = true }
+        val dialogField = TabletHandbook::class.java.getDeclaredField("dialog").apply { isAccessible = true }
+        fun dialog() = dialogField.get(ownerField.get(activity)) as? android.app.Dialog
+        fun webView(view: android.view.View): WebView? = when (view) {
+            is WebView -> view
+            is android.view.ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { webView(view.getChildAt(it)) }
+            else -> null
+        }
+        var reader: WebView? = null
+        fun evaluate(expression: String): String = raw(expression, requireNotNull(reader))
+        try {
+            raw("MagnolieI18n.setLocale('ar'); OrganizerTest.oeffneEinstellungen(); document.querySelector('#einst-tab-ueber').click()")
+            raw("window.__handbookClicks=0; document.getElementById('tablet-manual-open').addEventListener('click', event => { if (event.isTrusted) window.__handbookClicks++; })")
+            tapExpression("document.getElementById('tablet-manual-open')")
+            waitFor("trusted click on the visible handbook entry", 5) { raw("window.__handbookClicks") == "1" }
+            waitFor("isolated native handbook WebView") {
+                runOnMainSync { reader = dialog()?.window?.decorView?.let(::webView) }
+                reader != null
+            }
+            waitFor("Arabic offline handbook") {
+                evaluate("!!window.Handbuch && document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl'") == "true"
+            }
+            check(evaluate("location.origin === 'https://magnolie-handbuch.invalid' && !window.App && !window.TabletNative && !!window.HandbookPrint") == "true")
+            evaluate("""
+                (() => {
+                    window.assetProof = false;
+                    Promise.all(['kaffee-qr.png','maik-walter.jpg'].map(name => {
+                        const image = new Image(); image.src = name;
+                        return image.decode().then(() => image.naturalWidth > 0);
+                    })).then(ok => { window.assetProof = ok.every(Boolean); });
+                    Handbuch.oeffneBuch();
+                    return Handbuch.blaettereZuId('searching-with-ctrl-f');
+                })()
+            """.trimIndent()).also { check(it == "true") }
+            waitFor("protected images loaded in the local reader") { evaluate("window.assetProof") == "true" }
+            val searchVisible = "document.getElementById('seiten').textContent.includes('⌘+F')"
+            pass("Tablet About opens the offline Arabic handbook without access to the organizer bridge")
+            runOnMainSync { activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+            waitFor("portrait search topic") {
+                evaluate("innerHeight > innerWidth && document.getElementById('buch').classList.contains('einzelseite') && $searchVisible") == "true"
+            }
+            runOnMainSync { activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+            waitFor("same topic in the landscape spread") {
+                evaluate("innerWidth > innerHeight && !document.getElementById('buch').classList.contains('einzelseite') && $searchVisible") == "true"
+            }
+            pass("Android rotation preserves the Arabic reading location and both protected images")
+            evaluate("document.getElementById('knopf-drucken').click(); true")
+            waitFor("Android print spooler for the handbook", 40) {
+                nodes().any { it.isVisibleToUser && it.packageName?.toString() == "com.android.printspooler" }
+            }
+            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            waitFor("return to handbook from print") { observedMainResumed && evaluate(searchVisible) == "true" }
+            pass("Shared handbook print opens the Android print spooler and returns to the same topic")
+            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            waitFor("back to the Organizer About pane") {
+                var closed = false
+                runOnMainSync { closed = dialog() == null }
+                closed && value("!!document.querySelector('#tablet-manual-open')?.getClientRects().length") == "true"
+            }
+            check(value("JSON.stringify(OrganizerTest.daten())") == organizerState)
+            pass("Android Back returns to the unchanged organizer book")
+        } finally {
+            runOnMainSync {
+                dialog()?.dismiss()
+                activity.requestedOrientation = originalOrientation
+            }
+        }
     }
 
     private fun printLifecycle() {

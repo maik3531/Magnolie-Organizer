@@ -284,6 +284,23 @@ def load_source_module():
     return module
 
 
+def verify_handbook_catalogs(entries):
+    handbook = REPO / "magnolie-handbuch"
+    languages = ["en", *(handbook / "po/LINGUAS").read_text(encoding="utf-8").split()]
+    if len(set(languages)) != len(languages) or any(not re.fullmatch(r"[A-Za-z_]+", item) for item in languages):
+        fail("Invalid Tablet handbook language list")
+    prefix = "assets/manual/i18n/"
+    actual = {name: digest for name, digest in entries.items() if name.startswith(prefix)}
+    with tempfile.TemporaryDirectory(prefix="tablet-release-handbook-") as directory:
+        tool_output([os.sys.executable, "-B", handbook / "werkzeuge/kataloge_bauen.py",
+                     "--web-catalog-dir", directory], timeout=60)
+        expected = {prefix + language + ".js": sha256(Path(directory) / (language + ".js"))
+                    for language in languages}
+    changed = sorted(name for name in actual.keys() | expected.keys() if actual.get(name) != expected.get(name))
+    if changed:
+        fail("Tablet handbook catalogs differ from the reviewed source: " + ", ".join(changed))
+
+
 def verify_source_binding(policy, sources_path, apk):
     module = load_source_module()
     current = module.snapshot(REPO, policy["sourceCommit"])
@@ -298,9 +315,14 @@ def verify_source_binding(policy, sources_path, apk):
         if archive.read("assets/projection.json") != projection_path.read_bytes():
             fail("APK projection differs from the source-bound build")
     entries = apk_entries(apk)
-    for name, value in projection["outputs"].items():
+    outputs = projection["outputs"]
+    for name in entries:
+        if name.startswith("assets/manual/") and name not in outputs:
+            fail("APK contains an unprojected handbook asset: " + name)
+    for name, value in outputs.items():
         if name.startswith("assets/") and entries.get(name) != value:
             fail("APK asset differs from the verified source projection")
+    verify_handbook_catalogs(entries)
     return rebound
 
 

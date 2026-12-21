@@ -28,6 +28,7 @@ SCOPES = (
     "magnolie-organizer-macos/Resources/BetaIdentity.json", "magnolie-organizer-macos/Resources/Info.plist",
     "magnolie-handbuch/web", "magnolie-handbuch/po",
     "magnolie-handbuch/bin/magnolie-handbuch", "magnolie-handbuch/debian/changelog",
+    "magnolie-handbuch/werkzeuge/kataloge_bauen.py", "magnolie-handbuch/werkzeuge/po_zu_js.py",
     "magnolie-organizer-windows/app/web",
     "magnolie-organizer-windows/app/native-i18n.json",
     "magnolie-organizer-windows/tests/personal-custom-consent.js",

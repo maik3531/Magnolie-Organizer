@@ -33,6 +33,7 @@ SUITES = {
     # The separate interrupted stage has no successful instrumentation result.
     'permissions-active': ['permissions', 'permissions-revoked'],
     'storage': ['basics', 'saf', 'fault', 'print'],
+    'handbook': ['handbook'],
     'print': ['basics', 'print'],
     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
     'print-lifecycle': ['print-lifecycle'],

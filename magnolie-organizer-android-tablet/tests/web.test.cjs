@@ -230,6 +230,41 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   assert.match(info.querySelector('.ueber-rechtliches').textContent, /Maik Walter.*GNU General Public License/);
   assert.doesNotMatch(about.textContent, /\/usr\/share\/common-licenses|sudo apt/);
   assert.equal(about.querySelector('.ueber-werkzeugspalte,#update-pruefen,#handbuch-oeffnen,#contributor-key'), null);
+  const manualButton = info.querySelector('#tablet-manual-open');
+  assert.ok(manualButton && !manualButton.disabled);
+  assert.equal(manualButton.textContent, 'Open manual');
+  const requestsBeforeManual = messages.length;
+  manualButton.click();
+  const [manualRequest] = messages.slice(requestsBeforeManual);
+  assert.equal(messages.length, requestsBeforeManual + 1);
+  assert.equal(manualRequest.cmd, 'handbuch_oeffnen');
+  assert.equal(manualRequest.language, 'en');
+  assert.deepEqual(Object.keys(manualRequest).sort(), ['cmd','language','revision','session']);
+  const manual = path.join(web,'../manual');
+  const canonicalManual = path.join(root,'../magnolie-handbuch');
+  const languages = ['en', ...fs.readFileSync(path.join(canonicalManual,'po/LINGUAS'),'utf8').trim().split(/\s+/)];
+  assert.deepEqual(fs.readdirSync(path.join(manual,'i18n')).sort(), languages.map(language=>language+'.js').sort());
+  for (const resource of ['handbuch.js','inhalt.js','stil.css','kaffee-qr.mga','maik-walter.mga']) {
+    assert.deepEqual(fs.readFileSync(path.join(manual,resource)),
+      fs.readFileSync(path.join(canonicalManual,'web',resource)));
+  }
+  assert.ok(!fs.existsSync(path.join(manual,'kaffee-qr.png')) && !fs.existsSync(path.join(manual,'maik-walter.jpg')));
+  const reader = new JSDOM('<!doctype html>', {runScripts:'outside-only',
+    url:'https://magnolie-handbuch.invalid/assets/manual/index.html?language=ar'});
+  try {
+    const printRequests = [];
+    reader.window.HandbookPrint = {postMessage:html=>printRequests.push(html)};
+    for (const script of ['i18n.js','i18n/en.js','i18n/ar.js','tablet-manual.js','i18n-start.js']) {
+      reader.window.eval(fs.readFileSync(path.join(manual,script),'utf8'));
+    }
+    assert.equal(reader.window.document.documentElement.lang,'ar');
+    assert.equal(reader.window.document.documentElement.dir,'rtl');
+    const bridge = reader.window.webkit.messageHandlers.bruecke;
+    bridge.postMessage(JSON.stringify({cmd:'speichern',html:'not a print document'}));
+    bridge.postMessage(JSON.stringify({cmd:'drucken',html:'<html>Handbook print</html>'}));
+    assert.deepEqual(printRequests,['<html>Handbook print</html>']);
+  } finally { reader.window.close(); }
+  ok(true,'Tablet About opens the isolated offline handbook with the active locale and the shared protected content');
   const coffee = info.querySelector('img.kaffee-qr');
   assert.equal(coffee.getAttribute('src'), 'kaffee-qr.png');
   assert.equal(coffee.dataset.qrInteractive, 'true');
