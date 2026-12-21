@@ -21885,10 +21885,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ["tierarzt", "Tierarzt", /^tier(?:arzt(?:praxis)?|aerzt(?:e|in|innen))$/],
       ["zahnarzt", "Zahnarzt", /^(?:zahn(?:arzt(?:praxis)?|aerzt(?:e|in|innen))|dentist(?:in)?)$/],
       ["augenarzt", "Augenarzt", /^augen(?:arzt(?:praxis)?|aerzt(?:e|in|innen))$/],
+      ["hautarzt", "Hautarzt", /^(?:haut(?:arzt(?:praxis)?|aerzt(?:e|in|innen))|dermatolog(?:e|en|in|innen))$/],
       ["hausarzt", "Hausarzt", /^(?:haus(?:arzt(?:praxis)?|aerzt(?:e|in|innen))|allgemeinmediziner(?:in)?)$/],
       ["arzt", "Arztpraxis", /^(?:arzt(?:praxis)?|aerzt(?:e|in|innen)|doktor|praxis)$/],
       ["apotheke", "Apotheke", /^apotheken?$/],
+      ["baeckerei", "Bäckerei", /^baecker(?:ei(?:en)?|in(?:nen)?)?$/],
       ["museum", "Museum", /^muse(?:um|en)$/],
+      ["arbeit_soziales", "Amt für Arbeit und Soziales", /^amt fuer arbeit und soziales$/],
+      ["einwohnermeldeamt", "Einwohnermeldeamt", /^einwohnermelde(?:amt|aemter)$/],
       ["arbeitsagentur", "Agentur für Arbeit", /^(?:arbeitsamt|arbeitsagentur|(?:bundes)?agentur fuer arbeit)$/],
       ["jobcenter", "Jobcenter", /^job[ -]?center$/],
       ["sozialamt", "Sozialamt", /^sozialamt$/],
@@ -21900,13 +21904,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     let kategorie = "freitext";
     let suchbegriff = text;
     let standardErlaubt = lokal;
-    for (let n = Math.min(3, worte.length); n > 0; n--) {
+    for (let n = Math.min(5, worte.length); n > 0; n--) {
       const kopf = schluessel(worte.slice(0, n).join(" "));
       const regel = regeln.find(([, , muster]) => muster.test(kopf));
       if (!regel) continue;
       kategorie = regel[0];
       const rest = worte.slice(n).join(" ");
-      const name = kopf.endsWith("praxis") || /^(?:dr\.?|prof\.?|doktor|praxis|am|an|im|zum|zur|für|fuer)(?: |$)/iu.test(rest);
+      // Bei möglichen Eigennamen nur bekannte Ortszusätze ohne „in“ abtrennen.
+      const mehrdeutig = kopf.endsWith("praxis") || kategorie === "baeckerei";
+      const bekannterOrt = /^(?:bautzen|berlin|dresden|goerlitz|leipzig|hamburg|koeln|muenchen)$/.test(schluessel(rest));
+      const name = (mehrdeutig && !bekannterOrt) || /^(?:dr\.?|prof\.?|doktor|praxis|am|an|im|zum|zur|für|fuer)(?: |$)/iu.test(rest);
       if (!rest || (!ort && !name)) {
         suchbegriff = regel[1];
         if (rest) ort = rest;
