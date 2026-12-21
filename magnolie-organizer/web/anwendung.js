@@ -27842,6 +27842,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function baueEinstellungen() {
+    telefonEinstellungenNachAuswahl?.abbrechen();
     const wurzel = $("#einstellungen-inhalt");
     const einstSeiten = sichtbareEinstSeiten();
     if (!einstSeiten.some((seite) => seite.id === einstSeite)) einstSeite = "allgemein";
@@ -31090,8 +31091,74 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   const telefonLokaleMedienAnsicht = {};
-  function zeichneTelefonFotos(einzelneWurzel = null) {
-    for (const wurzel of einzelneWurzel ? [einzelneWurzel] : document.querySelectorAll("[data-notes-photo-root]")) {
+  const telefonGezeichneteMedien = new WeakMap();
+  let telefonEinstellungenNachAuswahl = null;
+
+  function telefonWarnstand(stand) {
+    const peer = stand?.peers?.[0], kde = stand?.kdeconnect;
+    return JSON.stringify([stand?.error, stand?.listening, stand?.binding_conflict, stand?.pairing_open,
+      peer?.connection_error, kde?.available, kde?.reason, kde?.service_running, kde?.listening,
+      kde?.backend, kde?.paired, kde?.peer_id, kde?.replacement_peer_id, kde?.unpaired_candidate_id,
+      kde?.unpaired_candidate_count, kde?.unpaired_candidate_name, kde?.unpaired_candidate_reachable]);
+  }
+
+  function telefonRechtWiderrufen(alt, neu) {
+    return ["local_grants", "grants"].some(quelle => {
+      const bisher = alt?.peers?.[0]?.[quelle]?.grants;
+      const aktuell = neu?.peers?.[0]?.[quelle]?.grants;
+      return Object.keys(bisher || {}).some(recht => bisher[recht] === true && aktuell?.[recht] !== true);
+    });
+  }
+
+  function aktualisiereTelefonEinstellungen(auswahl) {
+    if (!auswahl || auswahl !== document.activeElement || !auswahl.isConnected) {
+      baueEinstellungen();
+      return;
+    }
+    if (telefonEinstellungenNachAuswahl?.feld === auswahl) return;
+    telefonEinstellungenNachAuswahl?.abbrechen();
+    let timer;
+    const abmelden = () => {
+      auswahl.removeEventListener("blur", fertig);
+      auswahl.removeEventListener("change", fertig);
+    };
+    const fertig = () => {
+      abmelden();
+      // Erst nach dem nativen Fokuswechsel steht das nächste Eingabefeld fest.
+      timer = setTimeout(() => {
+        telefonEinstellungenNachAuswahl = null;
+        if (einstSeite === "baum" && !$("#einstellungen-schleier").classList.contains("verborgen")) {
+          const fokus = document.activeElement;
+          if (fokus !== auswahl && fokus?.matches("#einstellungen-inhalt :is(input, select, textarea, [contenteditable])")) {
+            aktualisiereTelefonEinstellungen(fokus);
+            return;
+          }
+          zeichneTelefonFotos(null, true);
+          baueEinstellungen();
+        }
+      }, 0);
+    };
+    telefonEinstellungenNachAuswahl = { feld: auswahl, abbrechen() {
+      abmelden();
+      clearTimeout(timer);
+      telefonEinstellungenNachAuswahl = null;
+    } };
+    auswahl.addEventListener("blur", fertig);
+    auswahl.addEventListener("change", fertig);
+  }
+
+  function zeichneTelefonFotos(einzelneWurzel = null, statusmeldung = false) {
+    const wurzeln = einzelneWurzel ? [einzelneWurzel] : document.querySelectorAll("[data-notes-photo-root]");
+    // Ohne Medienansicht muss keine Albumliste für den DOM-Vergleich serialisiert werden.
+    if (!wurzeln.length) return;
+    const peers = telefonStand?.peers || [];
+    const peer = peers[0], stand = peer?.photo_sync;
+    const livePeer = telefonStand?.enabled && !telefonStand.binding_conflict && peers.length === 1 &&
+      peer.device_id && peer.fingerprint && peer.state === "online_wifi" && peer.transport === "wifi" ? peer : null;
+    const medienBereit = livePeer && stand?.available === true && peer.own_device && peer.remote_own_device;
+    const medienStand = Bruecke.vorhanden && !gesperrt && medienBereit ?
+      JSON.stringify([peer.device_id, peer.fingerprint, stand]) : null;
+    for (const wurzel of wurzeln) {
       const alt = wurzel.querySelector("details");
       if (alt) {
         const foldState = { offen: alt.open, medienOffen: wurzel.querySelector("details.notes-foto-sync")?.open === true };
@@ -31101,15 +31168,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         });
         else Object.assign(telefonLokaleMedienAnsicht, foldState);
       }
+      const gezeichnet = telefonGezeichneteMedien.get(wurzel);
+      // Fremde Statusänderungen dürfen eine gerade geöffnete Auswahl nicht entfernen.
+      if (statusmeldung && medienStand !== null && gezeichnet?.buch === DATEN && gezeichnet.stand === medienStand) continue;
+      telefonGezeichneteMedien.delete(wurzel);
       delete wurzel.dataset.photoPeer;
       if (!Bruecke.vorhanden || gesperrt) {
         wurzel.querySelector(".notes-live-media")?.entfernen(); wurzel.replaceChildren();
         continue;
       }
-      const peers = telefonStand?.peers || [];
-      const peer = peers[0], stand = peer?.photo_sync;
-      const livePeer = telefonStand?.enabled && !telefonStand.binding_conflict && peers.length === 1 &&
-        peer.device_id && peer.fingerprint && peer.state === "online_wifi" && peer.transport === "wifi" ? peer : null;
       if (!livePeer) {
         const live = wurzel.querySelector(".notes-erweiterte-funktionen");
         if (live) {
@@ -31129,8 +31196,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       wurzel.querySelector(":scope > [data-offline-media-recovery]")?.remove();
       // Native readiness only, never ContributorKey, Notes-content grants or KDE.
-      if (!telefonStand?.enabled || telefonStand.binding_conflict || peers.length !== 1 ||
-          stand?.available !== true || !peer.own_device || !peer.remote_own_device || !peer.transport) {
+      if (!medienBereit) {
         // Local restore remains reachable without granting or exposing phone controls.
         const { erweitert, gruppe } = baueTelefonErweiterteMedien(wurzel, telefonLokaleMedienAnsicht, livePeer);
         erweitert.dataset.localMediaOnly = "true";
@@ -31504,6 +31570,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         gruppe.append(wartend);
       }
       zeichneMedienBackupWiederherstellung(backupRecovery);
+      telefonGezeichneteMedien.set(wurzel, { buch: DATEN, stand: medienStand });
     }
   }
 
@@ -38482,9 +38549,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zeichneTelefonFotos();
     },
     telefonStand(nutzlast) {
+      const fokus = document.activeElement;
+      const medienAuswahl = fokus?.matches("[data-notes-photo-root] select[data-media-setting]") &&
+        telefonWarnstand(telefonStand) === telefonWarnstand(nutzlast) &&
+        !telefonRechtWiderrufen(telefonStand, nutzlast) ? fokus : null;
       telefonStand = nutzlast || null;
       aktualisiereTelefonKontaktImport();
-      zeichneTelefonFotos();
+      zeichneTelefonFotos(null, true);
       for (const render of kdeDateisystemAnsichten) render(telefonStand?.kdeconnect?.filesystem);
       const diagnoseQuelle = entwicklerDiagnoseQuelle(), diagnoseAusgabe = $("#entwickler-wlan-diagnose");
       if (entwicklerDiagnoseAnfrage && (!diagnoseQuelle || diagnoseQuelle.device_id !== entwicklerDiagnoseAnfrage.peer ||
@@ -38642,7 +38713,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const telefonGeaendert = telefonSignatur !== telefonStandSignatur;
       telefonStandSignatur = telefonSignatur;
       if (telefonGeaendert && einstSeite === "baum" &&
-          !$("#einstellungen-schleier").classList.contains("verborgen")) baueEinstellungen();
+          !$("#einstellungen-schleier").classList.contains("verborgen")) aktualisiereTelefonEinstellungen(medienAuswahl);
       zeitAbgleichAutomatisch();
     },
     personalCustomRequest(nutzlast) {

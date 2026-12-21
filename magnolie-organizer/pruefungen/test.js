@@ -7626,13 +7626,68 @@ function knopfMit(text, wurzel) {
   assert.ok(!bd.querySelector('[data-media-send="photos"]').checked && !bd.querySelector('[data-media-send="photos"]').disabled);
   const sharedChoices = { enabled: false, photos_enabled: true, videos_enabled: false, collection_mode: "phone_inventory",
     direction: "pc_to_phone", auto_mode: "manual", skip_deletions: true, photos_only: false };
-  fotoStand({ available: true, enabled: false, state: "off", albums: [],
-    shared_media: { version: "d".repeat(64), values: sharedChoices, agreed: false } });
-  const sharedFold = bd.querySelector("details.notes-foto-sync");
+  const sharedPreview = { available: true, enabled: false, state: "off", albums: [],
+    shared_media: { version: "d".repeat(64), values: sharedChoices, agreed: false } };
+  fotoStand(sharedPreview);
+  let sharedFold = bd.querySelector("details.notes-foto-sync");
   assert.strictEqual(sharedFold.querySelectorAll("summary input").length, 1);
   assert.strictEqual(sharedFold.querySelector("summary input").dataset.mediaSetting, "enabled");
   assert.ok(!sharedFold.querySelector('[data-media-receive="images"]'),
     "Bei PC → Handy erscheint kein Foto-Empfangsschalter");
+  sharedFold.open = true;
+  const direction = sharedFold.querySelector('[data-media-setting="direction"]');
+  direction.focus();
+  fotoStand(null, { peers: [{ ...fotoPeer, grants: { revision: 5, grants: { personal_deletions_sync: true } },
+    photo_sync: JSON.parse(JSON.stringify(sharedPreview)) }] });
+  assert.ok(bd.querySelector('[data-media-setting="direction"]') === direction && bd.activeElement === direction,
+    "Unabhängige Rechteänderungen behalten das aktuelle Medienfeld und seinen Fokus");
+  direction.blur(); await tick();
+  sharedFold = bd.querySelector("details.notes-foto-sync");
+  assert.ok(sharedFold.open && sharedFold.querySelector('[data-media-setting="direction"]') !== direction,
+    "Ausstehender Neuaufbau läuft nach dem Verlassen der Auswahl und wahrt den Klappzustand");
+  const meldeFotoPeer = (werte, extras = {}) => fotoStand(null, {
+    peers: [{ ...fotoPeer, photo_sync: sharedPreview, ...werte }], ...extras });
+  const telefonName = () => bd.querySelector(".telefon-karte .telefon-liste .baum-name").textContent;
+  const erweiterteFunktionen = () => bd.querySelector("details.notes-erweiterte-funktionen");
+  const vorherErweitert = erweiterteFunktionen().open;
+  const richtungFokussieren = () => {
+    const feld = bd.querySelector('[data-media-setting="direction"]');
+    feld.closest(".notes-erweiterte-funktionen").open = true;
+    feld.closest(".notes-foto-sync").open = true;
+    feld.focus();
+    assert.ok(bd.activeElement === feld);
+    return feld;
+  };
+  const vorRechteentzug = richtungFokussieren();
+  fotoStand(sharedPreview);
+  assert.ok(!vorRechteentzug.isConnected && bd.querySelector('[data-media-setting="direction"]'),
+    "Ein Rechteentzug aktualisiert die Einstellungen sofort und lässt unabhängige Medien verfügbar");
+  richtungFokussieren();
+  const automatikFeld = bd.querySelector('[data-media-setting="auto_mode"]');
+  meldeFotoPeer({ display_name: "Zwischenstand" });
+  meldeFotoPeer({ display_name: "Letzter Stand" });
+  automatikFeld.focus(); await tick();
+  assert.ok(automatikFeld.isConnected && bd.activeElement === automatikFeld,
+    "Der Wechsel zum nächsten Feld überlebt den ausstehenden Neuaufbau");
+  assert.strictEqual(telefonName(), fotoPeer.display_name);
+  automatikFeld.blur(); await tick();
+  assert.strictEqual(telefonName(), "Letzter Stand");
+  for (const verlust of [{ remote_own_device: false }, { own_device: false }, { state: "paired", transport: "offline" }]) {
+    const feld = richtungFokussieren();
+    meldeFotoPeer({ display_name: "Ausstehend" });
+    meldeFotoPeer(verlust);
+    assert.ok(!feld.isConnected && !bd.querySelector("[data-media-setting]"),
+      "Widerruf und WLAN-Verlust entfernen die Medienauswahl sofort");
+    fotoStand(sharedPreview);
+  }
+  const vorWarnung = richtungFokussieren();
+  meldeFotoPeer({ display_name: "Ausstehend" });
+  fotoStand(sharedPreview, { error: "Sicherheitswarnung" });
+  assert.ok(!vorWarnung.isConnected && bd.querySelector(".telefon-karte").textContent.includes("Sicherheitswarnung"),
+    "Eine Warnung erscheint trotz ausstehendem Neuaufbau sofort");
+  fotoStand(sharedPreview);
+  erweiterteFunktionen().open = vorherErweitert;
+  sharedFold = bd.querySelector("details.notes-foto-sync");
   sharedFold.open = false;
   const beforeFold = baumNachrichten.length;
   sharedFold.querySelector("summary").click(); await tick();
@@ -7661,9 +7716,26 @@ function knopfMit(text, wurzel) {
     bd.querySelector('[data-media-setting="skip_deletions"]').disabled, "Nicht angebundene Sammlung/Löschweitergabe wird nicht als nutzbar angeboten");
   assert.strictEqual(bd.querySelector('[data-media-setting="direction"]').value, "pc_to_phone");
   assert.ok(!bd.querySelector('[data-media-setting="enabled"]').checked && !bd.querySelector('[data-media-setting="videos_enabled"]'));
+  const vorBereichswahl = {
+    erweitert: erweiterteFunktionen().open,
+    medien: scopeChoice.closest(".notes-foto-sync").open
+  };
+  erweiterteFunktionen().open = true;
+  scopeChoice.closest(".notes-foto-sync").open = true;
+  scopeChoice.focus();
+  meldeFotoPeer({ display_name: "Bei Auswahl" });
+  assert.ok(bd.activeElement === scopeChoice && telefonName() === fotoPeer.display_name);
   scopeChoice.value = "import_only"; scopeChoice.dispatchEvent(new bw.Event("change", { bubbles: true }));
   assert.strictEqual(bd.querySelector('[data-media-setting="collection_mode"]').value, "phone_inventory", "Keine optimistische gemeinsame Zustimmung");
   await tick(); await tick();
+  assert.strictEqual(telefonName(), "Bei Auswahl", "change holt den Aufbau ohne explizites blur nach");
+  // Nach dem Neuaufbau gehört scopeChoice zum alten DOM. Beide neuen Gruppen zurückstellen.
+  const nachBereichswahl = erweiterteFunktionen();
+  const medienNachBereichswahl = nachBereichswahl.querySelector("details.notes-foto-sync");
+  assert.ok(nachBereichswahl.open && medienNachBereichswahl.open,
+    "Der nachgeholte Aufbau erhält beide geöffneten Gruppen");
+  medienNachBereichswahl.open = vorBereichswahl.medien;
+  nachBereichswahl.open = vorBereichswahl.erweitert;
   const sharedRequest = baumNachrichten.filter(value => value.cmd === "telefon_foto_aktion" && value.request.action === "shared_setting").at(-1);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(sharedRequest.request)),
     { action: "shared_setting", field: "collection_mode", value: "import_only", version: "d".repeat(64) });
@@ -7696,9 +7768,12 @@ function knopfMit(text, wurzel) {
     shared_media: { configured: true, version: "e".repeat(64), values: sharedChoices, agreed: true } });
   assert.ok(bd.querySelector('[data-photo-manual-sync]').disabled && !bd.querySelector('[data-photo-mode]'),
     "Nativer Empfang ist kein Umweg um gemeinsame OFF-Einstellung und kein zweiter Modusregler");
+  const idleDirection = bd.querySelector('[data-media-setting="direction"]');
+  idleDirection.focus();
   fotoStand({ available: true, enabled: false, state: "syncing", busy: true, albums: [],
     shared_media: { configured: true, version: "f".repeat(64), values: sharedChoices, agreed: false } });
-  assert.ok(bd.querySelector('[data-media-setting="direction"]').disabled && bd.querySelector('[data-photo-manual-sync]').disabled);
+  assert.ok(!idleDirection.isConnected && bd.querySelector('[data-media-setting="direction"]').disabled &&
+    bd.querySelector('[data-photo-manual-sync]').disabled, "Ein echter Medienstatuswechsel sperrt die Auswahl unverzüglich");
   const sharedStop = bd.querySelector('[data-photo-stop]');
   assert.ok(sharedStop && !sharedStop.disabled, "Stop bleibt bei beschäftigtem Arbeiter nach Verlust des Ausgangshinweises erreichbar");
   sharedStop.click(); assert.deepStrictEqual(JSON.parse(JSON.stringify(baumNachrichten.at(-1).request)), { action: "stop" });
