@@ -1,0 +1,12 @@
+MAIN 12aba188bd6c41fc5ba1fc141de448ce8159241ac36c731171114c5fba0a1e14
+RELEASE 8ef94bfde816993aa2ab1e515210570d334c35fad3a1116c6d39523c0a8ef2a1
+CANDIDATE 77ab020177e945dc9bf43a16f98a18ba65bb55dfc1fe91dae00ea77938b6ee3e
+test_baseline_reproduces_stale_grants (__main__.Probe.test_baseline_reproduces_stale_grants) ... ok
+test_candidate_clears_expired_grants (__main__.Probe.test_candidate_clears_expired_grants) ... ok
+test_live_grants_are_unchanged (__main__.Probe.test_live_grants_are_unchanged) ... ok
+test_missing_lease_is_unprivileged (__main__.Probe.test_missing_lease_is_unprivileged) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK
