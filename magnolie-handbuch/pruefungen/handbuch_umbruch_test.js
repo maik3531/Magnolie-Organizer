@@ -235,7 +235,67 @@ function checkOversizedParagraph() {
   } finally { w.close(); }
 }
 
+function checkUnusableGeometry() {
+  const { window: w } = new JSDOM(html, { url: "https://handbook.test/", runScripts: "outside-only" });
+  const d = w.document, box = d.querySelector("#inhalt-rechts");
+  const markup = "<p>" + Array.from({ length: 64 }, (_, i) => `Lesestelle${i}`).join(" ") + "</p>";
+  w.innerWidth = 500;
+  w.innerHeight = 800;
+  w.HANDBUCH_SEITEN = [
+    { id: "contents", titel: "Contents", platzhalter: "inhalt", inhalt: "" },
+    { id: "text", titel: "Text", inhalt: markup }
+  ];
+  w.MagnolieI18n = { gettext: text => text };
+  const frames = [];
+  w.requestAnimationFrame = callback => frames.push(callback);
+  box.style.cssText = "padding:9px 6px 8px 2px;line-height:20px";
+  let width = 8, height = 17, reads = 0;
+  const textHeight = () => 20 * Math.ceil(box.textContent.trim().split(/\s+/).length / 4);
+  w.HTMLElement.prototype.getBoundingClientRect = function () {
+    if (this === box) return { top: 0, bottom: height, height, width };
+    return { top: 9, bottom: 9 + textHeight(), height: textHeight(), width: width - 8 };
+  };
+  Object.defineProperties(box, {
+    clientWidth: { get: () => width },
+    clientHeight: { get: () => height },
+    scrollHeight: { get() {
+      reads++;
+      return 28 + textHeight();
+    } }
+  });
+  try {
+    w.eval(runtime);
+    if (!w.Handbuch) d.dispatchEvent(new w.Event("DOMContentLoaded"));
+    const H = w.Handbuch, parts = () => H.anzeige().filter(p => p.quellId === "text");
+    const resize = (x, y) => {
+      width = x;
+      height = y;
+      w.dispatchEvent(new w.Event("resize"));
+      frames.shift()();
+      frames.shift()();
+    };
+    assert.strictEqual(parts().length, 1, "padding alone must not trigger recursive splitting");
+    const print = H.druckFassung();
+    for (const [x, y] of [[273, 17], [8, 300], [273, 25]]) {
+      resize(x, y);
+      assert.deepStrictEqual(Array.from(parts(), p => p.inhalt), [markup]);
+    }
+    assert.strictEqual(reads, 0, "skip overflow probes until a line of text can be measured");
+    resize(273, 300);
+    assert.ok(reads > 0);
+    assert.strictEqual(parts().length, 2, "a real narrow viewport must still split overflowing text");
+    assert.strictEqual(parts().map(p => p.inhalt).join("").replace("</p><p>", ""), markup);
+    H.blaettereZu(H.anzeige().indexOf(parts()[1]));
+    const anchor = parts()[1].inhalt;
+    resize(8, 17);
+    resize(273, 300);
+    assert.strictEqual(box.innerHTML, anchor, "a hidden interval must preserve the reading anchor");
+    assert.strictEqual(H.druckFassung(), print);
+  } finally { w.close(); }
+}
+
 async function run() {
+  checkUnusableGeometry();
   checkTranslatedFooter();
   checkOversizedParagraph();
   assert.match(css, /\.seiten-inhalt\s*\{[^}]*overflow:\s*hidden/s);

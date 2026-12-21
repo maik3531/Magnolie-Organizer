@@ -384,16 +384,32 @@
 
   /* Gemessen wird absichtlich im echten rechten Inhaltskasten. So gehen
      Medienregeln, Schriften, Innenabstände und die jeweilige Titelhöhe ein. */
-  function passtInAnzeigekasten(seite) {
+  function teileSeite(quelle, markup) {
     const kopf = $("#kopf-rechts");
     const inhalt = $("#inhalt-rechts");
     kopf.textContent = "";
     const titelblock = el("div");
-    if (seite.kapitel) titelblock.append(el("div", "kapitel", seite.kapitel));
-    titelblock.append(el("h2", null, seite.titel || ""));
+    if (quelle.kapitel) titelblock.append(el("div", "kapitel", quelle.kapitel));
+    titelblock.append(el("h2", null, quelle.titel || ""));
     kopf.append(titelblock);
+    setzeSeitenfuss($("#fuss-rechts"), quelle);
     inhalt.classList.remove("scroll-ausnahme");
-    inhalt.classList.toggle("bildschirm-kompakt", !!seite.bildschirmKompakt);
+    inhalt.classList.toggle("bildschirm-kompakt", !!quelle.bildschirmKompakt);
+
+    // Auch ein zusammengefallener Flexkasten kann noch die Höhe seiner
+    // Innenabstände melden. Bis zum nächsten Resize die Quelle ganz lassen.
+    const stil = window.getComputedStyle(inhalt);
+    const vertikal = (parseFloat(stil.paddingTop) || 0) + (parseFloat(stil.paddingBottom) || 0);
+    const horizontal = (parseFloat(stil.paddingLeft) || 0) + (parseFloat(stil.paddingRight) || 0);
+    if (inhalt.clientHeight - vertikal < Math.max(1, Math.floor(parseFloat(stil.lineHeight) || 0)) ||
+        (horizontal > 0 && inhalt.clientWidth <= horizontal)) {
+      return [anzeigeSeite(quelle, markup, 0)];
+    }
+    return teileSeiteMit(quelle, markup, passtInAnzeigekasten);
+  }
+
+  function passtInAnzeigekasten(seite) {
+    const inhalt = $("#inhalt-rechts");
     inhalt.innerHTML = verweiseAufloesen(seite.inhalt);
     const hoehe = inhalt.clientHeight;
     if (!hoehe) return true;
@@ -407,12 +423,6 @@
     const rand = parseFloat(stil.marginBottom) || 0;
     const innen = parseFloat(window.getComputedStyle(inhalt).paddingBottom) || 0;
     return ende.bottom + rand <= kasten.bottom - innen + 1;
-  }
-
-  function teileSeite(quelle, markup) {
-    // Eine umgebrochene Fußzeile verkleinert den Messkasten für alle Teile dieser Quelle.
-    setzeSeitenfuss($("#fuss-rechts"), quelle);
-    return teileSeiteMit(quelle, markup, passtInAnzeigekasten);
   }
 
   // Nur im direkten Absatztext trennen. Links, Verweise und formatierte
