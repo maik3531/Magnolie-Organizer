@@ -11,26 +11,26 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
           lfs: false
       - name: Install existing Debian test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-pytest python3-cryptography python3-openssl python3-phonenumbers python3-qrcode python3-pyzbar python3-zeroconf python3-gi python3-cairo dbus-daemon
+          sudo apt-get install -y python3-pytest python3-cryptography python3-openssl python3-phonenumbers python3-qrcode python3-pyzbar python3-zeroconf python3-gi python3-cairo dbus-daemon gettext
       - name: Apply exact reviewed patch
         run: |
           set -eux
-          test "$(git rev-parse HEAD^^)" = "4277b82f3eff89320ffe273215f2ac17408bce5a"
+          test "$(git rev-parse HEAD^^^)" = "4277b82f3eff89320ffe273215f2ac17408bce5a"
           test "$(git hash-object 'patches/open-issue-review-2026-12-05/153-linux-keyboard-state-20261221.patch')" = "cf25cf85eebe68d4c724105fc1f686a945927384"
           sha256sum 'patches/open-issue-review-2026-12-05/153-linux-keyboard-state-20261221.patch'
           git apply --check 'patches/open-issue-review-2026-12-05/153-linux-keyboard-state-20261221.patch'
           git apply 'patches/open-issue-review-2026-12-05/153-linux-keyboard-state-20261221.patch'
           git diff --check
           git diff --stat
-      - name: Complete KDE input and backend tests
+      - name: Complete remaining translation test on identical candidate
         env:
           TZ: Europe/Berlin
         run: |
           unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
-          /usr/bin/python3 -m pytest -ra -q magnolie-organizer/pruefungen/test_kde_input.py magnolie-organizer/pruefungen/test_kdeconnect.py magnolie-organizer/pruefungen/test_kde_native.py
+          /usr/bin/python3 -m pytest -ra -q magnolie-organizer/pruefungen/test_kde_native.py::test_native_explanations_have_manual_translations_in_all_twenty_languages
