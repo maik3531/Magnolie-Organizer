@@ -57,7 +57,17 @@ try {
       }
       assert.strictEqual(page.inhalt, expected);
     }
-    assert.ok(pages.find(p => p.id === "installing-the-organizer").inhalt.includes(installer));
+    const installation = w.document.createElement("div");
+    installation.innerHTML = pages.find(p => p.id === "installing-the-organizer").inhalt;
+    assert.ok(installation.textContent.includes(installer), `${locale}: setup filename missing`);
+    const store = "https://apps.microsoft.com/detail/9PGN3T53HJD3";
+    assert.ok(installation.querySelector(`a[href="${store}"]`), `${locale}: official Store link missing`);
+    assert.ok(installation.querySelector('[data-page="version-and-updates"]'),
+      `${locale}: missing reference from Store installation to updates`);
+    const updates = w.document.createElement("div");
+    updates.innerHTML = pages.find(p => p.id === "version-and-updates").inhalt;
+    assert.ok(Array.from(updates.querySelectorAll("p")).some(p => p.textContent.includes("Microsoft Store")),
+      `${locale}: Store update instructions missing`);
     for (const id of ["welcome", "starting-for-the-first-time", "first-run-assistant",
       "first-run-saved-intentions", "technical-update-trust"]) {
       const page = pages.find(p => p.id === id);
