@@ -11888,7 +11888,8 @@ def _erinnerungslauf_aus_daten(daten, jetzt, wecker):
             daten, jetzt, ergebnis,
             tage_vorher=int(jt.get("tage") or 0),
             auch_am_tag=bool(jt.get("amTag", True)),
-            stunde=int(jt.get("stunde") or 8))
+            stunde=int(jt["stunde"] if type(jt.get("stunde")) in (int, float)
+                       else jt.get("stunde") or 8))
 
     art = erinnerungs_art(wecker.get("art"))
     stil = "magnolie" if wecker.get("stil") == "magnolie" else "system"
