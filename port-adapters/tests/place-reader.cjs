@@ -57,7 +57,7 @@ function fixture({ change = () => {}, edit = () => {}, limits, verify = () => tr
 // Synthetic large chunks. Each group has the same layout; only requested
 // bytes are allocated. Mark the start of every logical span separately.
 function large({ sizes = [60000, 60000], gaps = [12000], groups = 1, limits, providerBytes,
-  inspect, edit } = {}) {
+  inspect, edit, batch } = {}) {
   const size = 32 * 1024 * 1024, calls = [], decoded = [], starts = [];
   const controller = new AbortController(), { signal } = controller;
   const m = metadata(0);
@@ -82,21 +82,22 @@ function large({ sizes = [60000, 60000], gaps = [12000], groups = 1, limits, pro
       at += length;
     }
   }
+  function transport({ start, end }) {
+    calls.push([start, end]);
+    const body = end === size ? tail.slice() : new Uint8Array(end - start);
+    if (start < size - 12) {
+      for (const offsets of starts) offsets.forEach((offset, i) => {
+        if (offset >= start && offset < end) body[offset - start] = i + 1;
+      });
+      edit?.(body, calls.length, controller);
+    }
+    return { status: 206, headers: [["Content-Length", String(body.length)],
+      ["Content-Range", `bytes ${start}-${end - 1}/${size}`]], body };
+  }
   const openRegion = reader({
     catalog: { ...catalog, fileCount: 1, rowCount: groups, parts: [{ ...catalog.parts[0], size, rows: groups, groups }] },
-    limits, verifyFooter: () => true,
-    transport({ start, end }) {
-      calls.push([start, end]);
-      const body = end === size ? tail.slice() : new Uint8Array(end - start);
-      if (start < size - 12) {
-        for (const offsets of starts) offsets.forEach((offset, i) => {
-          if (offset >= start && offset < end) body[offset - start] = i + 1;
-        });
-        edit?.(body, calls.length, controller);
-      }
-      return { status: 206, headers: [["Content-Length", String(body.length)],
-        ["Content-Range", `bytes ${start}-${end - 1}/${size}`]], body };
-    },
+    limits, verifyFooter: () => true, transport,
+    transportRanges: batch && (request => batch(request, transport)),
     decoder: { parquetMetadata: () => m, compressors: { ZSTD: assert.fail },
       parquetReadObjects({ file, rowStart }) {
         decoded.push(rowStart);
@@ -120,6 +121,32 @@ function large({ sizes = [60000, 60000], gaps = [12000], groups = 1, limits, pro
 }
 
 (async () => {
+  const widths = [];
+  function batch({ release, id, ranges, signal }, read) {
+    assert.equal(release, catalog.release);
+    assert.equal(id, "00000");
+    assert.ok(!signal.aborted);
+    widths.push(ranges.length);
+    return ranges.map(([start, end]) => read({ start, end }));
+  }
+  const split = { sizes: Array(9).fill(1000), gaps: Array(8).fill(50000) };
+  const grouped = large({ ...split, batch, limits: { requests: 11, bytes: 9012 } });
+  const serial = large(split);
+  assert.deepEqual(await grouped.search(), await serial.search());
+  assert.deepEqual(grouped.calls, serial.calls);
+  assert.deepEqual(widths, [4, 4]);
+  for (const limits of [{ requests: 10 }, { bytes: 9011 }]) {
+    await assert.rejects(large({ ...split, limits, batch: assert.fail }).search(), { code: "BUDGET" });
+  }
+  for (const corrupt of [p => p.reverse(), p => p.slice(1), p => [...p, p[0]]]) {
+    const bad = large({ ...split, batch: (...args) => corrupt(batch(...args)) });
+    await assert.rejects(bad.search(), { code: "RANGE" });
+    assert.equal(bad.calls.length, 6);
+    assert.deepEqual(bad.decoded, []);
+  }
+  const protectedGap = large({ sizes: [60000, 60000, 60000], gaps: [12000, 50000], batch,
+    inspect: file => file.slice(60004, 60005) });
+  await assert.rejects(protectedGap.search(), { code: "DECODE_RANGE" });
   const joined = large({ limits: { requests: 3, bytes: 132012 } });
   const separate = large({ limits: { bytes: 120012 } });
   assert.deepEqual(await joined.search(), await separate.search());

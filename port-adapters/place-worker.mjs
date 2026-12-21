@@ -133,7 +133,7 @@ export function portPlaceWorker(port, { portPlaceReader, portPlaceProvider, port
       port.postMessage({ type, seq: ++seq, ...payload });
     });
   }
-  async function run({ catalog, table, standardOrt, query, limits }) {
+  async function run({ catalog, table, standardOrt, query, limits, grouped }) {
     query = portPlaceWorkerQuery(query);
     const direct = positionOnly(query, standardOrt);
     check(direct || text(table, 8 * MiB), "INVALID_PLACE");
@@ -141,6 +141,8 @@ export function portPlaceWorker(port, { portPlaceReader, portPlaceProvider, port
     const resolve = direct ? () => { throw failure("INVALID_PLACE"); } : portGermanLocalityResolver(table);
     const openRegion = portPlaceReader({ catalog, decoder, limits,
       transport: ({ release, id, start, end }) => request("range", { release, id, start, end }),
+      transportRanges: grouped === true
+        ? ({ release, id, ranges }) => request("ranges", { release, id, ranges }) : undefined,
       verifyFooter: ({ release, id, footer }) => request("footer", { release, id, footer }) });
     const provider = portPlaceProvider({ resolve, standardOrt, openRegion });
     const rows = await provider.search(query, { signal: controller.signal });
@@ -162,20 +164,28 @@ export function portPlaceWorker(port, { portPlaceReader, portPlaceProvider, port
 }
 
 // Never pass an arbitrary backing store or extra native packet properties to the worker.
-function packetData(packet, length) {
+function packetData(packet, start, end, size) {
+  check(packet, "RANGE");
   const { status, body, headers } = packet;
-  check(status === 206 && body instanceof Uint8Array && body.byteLength === length && list(headers, 64), "RANGE");
+  check(status === 206 && body instanceof Uint8Array && body.byteLength === end - start && list(headers, 64), "RANGE");
+  const expected = new Map([["content-length", String(end - start)], ["content-range", `bytes ${start}-${end-1}/${size}`]]);
   let bytes = 0;
   const pairs = headers.map(pair => {
     check(list(pair, 2) && pair.length === 2 && pair.every(s => typeof s === "string") &&
       (bytes += pair[0].length + pair[1].length + 4) <= 8192, "RANGE");
+    const key = pair[0].toLowerCase();
+    check(key !== "transfer-encoding" && key !== "content-encoding", "RANGE");
+    if (key === "content-length" || key === "content-range") {
+      check(expected.get(key) === pair[1], "RANGE");
+      expected.delete(key);
+    }
     return [pair[0], pair[1]];
   });
-  // The reader checks exact Content-Range, Content-Length and encodings.
+  check(!expected.size, "RANGE");
   return { status, headers: pairs, body: new Uint8Array(body) };
 }
 
-function operations(catalog, limits, signal, transport, verifyFooter) {
+function operations(catalog, limits, signal, transport, transportRanges, verifyFooter) {
   const sizes = new Map(catalog.parts.map(p => [p.id, p.size]));
   const verified = new Map();
   let current = null, requests = limits.requests, bytes = limits.bytes;
@@ -194,6 +204,22 @@ function operations(catalog, limits, signal, transport, verifyFooter) {
       current = null;
       return true;
     }
+    if (msg.type === "ranges") {
+      check(transportRanges && !current && verified.has(id) && fields(msg, ["type", "seq", "release", "id", "ranges"]) &&
+        list(msg.ranges, 4) && msg.ranges.length >= 2, "RANGE");
+      let previous = 4;
+      const ranges = msg.ranges.map(pair => {
+        check(list(pair, 2) && pair.length === 2, "RANGE");
+        const [a, b] = pair;
+        check(integer(a) && integer(b) && previous <= a && a < b && b <= verified.get(id) && b - a <= 2 * MiB, "RANGE");
+        previous = b;
+        check(--requests >= 0 && (bytes -= b - a) >= 0, "BUDGET");
+        return [a, b];
+      });
+      const packets = await transportRanges({ release, id, ranges: structuredClone(ranges), signal });
+      check(list(packets, ranges.length) && packets.length === ranges.length, "RANGE");
+      return ranges.map(([a, b], i) => packetData(packets[i], a, b, size));
+    }
     check(msg.type === "range" && fields(msg, ["type", "seq", "release", "id", "start", "end"]) &&
       integer(start) && integer(end) && start >= 4 && start < end && end <= size && end - start <= 4 * MiB, "RANGE");
     check(--requests >= 0 && (bytes -= end - start) >= 0, "BUDGET");
@@ -202,7 +228,7 @@ function operations(catalog, limits, signal, transport, verifyFooter) {
     else if (current) check(current.id === id && !current.metadata &&
       end === size - 8 && start === end - current.length, "FOOTER");
     else check(verified.size < limits.files && start === size - 8 && end === size, "FOOTER");
-    const packet = packetData(await transport({ release, id, start, end, signal }), end - start);
+    const packet = packetData(await transport({ release, id, start, end, signal }), start, end, size);
     if (!data && !current) {
       const tail = packet.body, length = new DataView(tail.buffer).getUint32(0, true);
       check(length > 0 && length <= Math.min(size - 12, 4 * MiB - 8) &&
@@ -226,9 +252,10 @@ export function portPlaceWorkerCatalog(catalog, prototype) {
   return structuredClone(catalog);
 }
 
-export function portPlaceWorkerHost({ createWorker, catalog, table, standardOrt = "", transport, verifyFooter,
+export function portPlaceWorkerHost({ createWorker, catalog, table, standardOrt = "", transport, transportRanges, verifyFooter,
   timeoutMs = 60000, limits = {} }) {
   check([createWorker, transport, verifyFooter].every(f => typeof f === "function") &&
+    (transportRanges === undefined || typeof transportRanges === "function") &&
     integer(timeoutMs) && timeoutMs > 0 && timeoutMs <= 60000 &&
     (text(table, 8 * MiB) || (table === undefined && standardOrt === "")) && text(standardOrt, 200), "CONFIG");
   const caps = { files: 4, requests: 256, bytes: 64 * MiB };
@@ -247,7 +274,7 @@ export function portPlaceWorkerHost({ createWorker, catalog, table, standardOrt 
     check(direct || table !== undefined, "INVALID_PLACE");
     return new Promise((resolve, reject) => {
       const controller = new AbortController();
-      const ops = operations(catalog, caps, controller.signal, transport, verifyFooter);
+      const ops = operations(catalog, caps, controller.signal, transport, transportRanges, verifyFooter);
       const deadline = performance.now() + timeoutMs;
       let worker, detach, done = false, busy = false, seq = 0;
       const abort = () => finish("ABORT");
@@ -301,7 +328,7 @@ export function portPlaceWorkerHost({ createWorker, catalog, table, standardOrt 
         if (revoked || signal.aborted) return abort();
         signal.addEventListener("abort", abort, { once: true });
         if (live()) worker.postMessage({ type: "search", catalog, ...(direct ? {} : { table }),
-          standardOrt, query: input, limits: caps });
+          standardOrt, query: input, limits: caps, grouped: !!transportRanges });
       } catch { finish("WORKER"); }
     });
   }
