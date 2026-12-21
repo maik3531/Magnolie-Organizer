@@ -11268,3 +11268,71 @@ msgstr "Compact (één pagina)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "Automatisch (vensteroriëntatie)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Online naar plaatsen zoeken toestaan voor deze sessie (met Enter verstuurt u de zoekopdracht)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Online naar plaatsen zoeken toestaan op dit apparaat (met Enter verstuurt u de zoekopdracht)"
+
+msgid "Current location for the next search."
+msgstr "Huidige locatie voor de volgende zoekopdracht."
+
+msgid "Determining location…"
+msgstr "Locatie wordt bepaald…"
+
+msgid "Enter a postal code or city."
+msgstr "Voer een postcode of plaats in."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Lokale contacten. Overschakelen naar online zoeken naar plaatsen."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Locatie niet beschikbaar. Voer een postcode of plaats in."
+
+msgid "Online place search"
+msgstr "Online naar plaatsen zoeken"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Online zoeken naar plaatsen staat hier uit. Het intrekken van de toestemming op dit apparaat kon niet worden bevestigd."
+
+msgid "Online place search settings could not be loaded."
+msgstr "De instellingen voor online zoeken naar plaatsen konden niet worden geladen."
+
+msgid "Online place search settings could not be saved."
+msgstr "De instellingen voor online zoeken naar plaatsen konden niet worden opgeslagen."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Zoekopdracht te breed. Gebruik een specifiekere zoekterm."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Zoekopdracht te breed. Gebruik een specifiekere zoekterm of verklein de straal."
+
+msgid "Online search unavailable."
+msgstr "Online zoeken is niet beschikbaar."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Online: druk op Enter om te zoeken. Overschakelen naar lokale contacten."
+
+msgid "Opening hours"
+msgstr "Openingstijden"
+
+msgid "Press Enter to search online."
+msgstr "Druk op Enter om online te zoeken."
+
+msgid "Search options"
+msgstr "Zoekopties"
+
+msgid "Search radius"
+msgstr "Zoekstraal"
+
+msgid "Searching online…"
+msgstr "Bezig met online zoeken…"
+
+msgid "Use current location once"
+msgstr "Huidige locatie eenmalig gebruiken"
+
+msgid "Visitor address"
+msgstr "Bezoekadres"

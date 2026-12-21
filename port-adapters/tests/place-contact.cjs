@@ -29,11 +29,12 @@ module.exports = { website, email, badWeb, badMail };
 
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
 async function main() {
-  // The host and the provider must apply the same standalone contact policy.
+  // Both desktop apps and the provider must still work as standalone files.
   const policy = file => readFileSync(path.resolve(__dirname, file), "utf8")
     .match(/^ *function ortsKontaktziel\([\s\S]*?^ *function ortsAmtsziel\([\s\S]*?^ *}$/m)[0]
     .split("\n").map(line => line.trim()).join("\n");
-  assert.equal(policy("../place-worker.mjs"), policy("../place-provider.js"));
+  for (const file of ["../place-worker.mjs", "../../magnolie-organizer/web/anwendung.js",
+    "../../magnolie-organizer-windows/app/web/anwendung.js"]) assert.equal(policy(file), policy("../place-provider.js"));
   const point = { xmin: 10, xmax: 10, ymin: 50, ymax: 50 };
   const run = async (...extras) => factory({ resolve: () => ({ status: "ok", lat: 50, lon: 10 }),
     standardOrt: "12345 Testort", blocks: [{ id: "1", rows: extras.length, bbox: [9, 49, 11, 51], bytes: 42 }],
@@ -68,5 +69,5 @@ async function main() {
   assert.equal(different.email, undefined);
   assert.equal(different.website, website);
   assert.equal((await run(valid, { ...valid, emails: [email] }))[0].email, email);
-  console.log("Places contact policy: worker and provider identical, single targets, partial hits, authorities and conflicts OK");
+  console.log("Places contact policy: four sources identical, single targets, partial hits, authorities and conflicts OK");
 }

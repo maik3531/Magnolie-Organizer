@@ -228,6 +228,33 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.take()["event"], "ready")
         self.assertFalse((self.root / "magnolie-organizer").exists())
 
+    def test_password_refresh_only_in_current_unlocked_book(self):
+        self.open()
+        w = self.window
+        type(w)._notes_original_native_setup_defer_profile = lambda *_: False
+        for command in ("kennwort_setzen", "kennwort_entfernen"):
+            for ok in (False, True):
+                old = self.obj.token
+                def password(*args, **kwargs):
+                    self.assertIsNone(self.obj.token)
+                    w.antwort("App.kennwortStand", {"ok": ok})
+                setattr(w, "_" + command, password)
+                scripts = []
+                w.ansicht.evaluate_javascript = lambda script, *_: scripts.append(script)
+                w.bei_nachricht(json.dumps({"cmd": command}))
+                self.loop.tick()
+                self.assertTrue(scripts[0].startswith("App.kennwortStand("))
+                self.assertTrue(self.obj.token and self.obj.token != old)
+                w.ansicht.evaluate_javascript = self.evaluate
+                self.assertEqual(self.take()["token"], self.obj.token)
+        w._kennwort_setzen = lambda *a, **k: w._ortssuche_stop()
+        w.bei_nachricht('{"cmd":"kennwort_setzen"}')
+        self.assertIsNone(self.obj.token)
+        w._gesperrt = True
+        w._kennwort_entfernen = lambda *a, **k: None
+        w.bei_nachricht('{"cmd":"kennwort_entfernen"}')
+        self.assertIsNone(self.obj.token)
+
     def test_abort_queued_confirmation(self):
         self.open()
         dialog = self.ask()

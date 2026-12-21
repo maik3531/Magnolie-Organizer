@@ -11126,3 +11126,71 @@ msgstr "Kompakt (én side)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "Automatisk (vinduets retning)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Tillad onlinesøgning efter steder i denne session (Enter sender søgeforespørgslen)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Tillad onlinesøgning efter steder på denne enhed (Enter sender søgeforespørgslen)"
+
+msgid "Current location for the next search."
+msgstr "Aktuel placering til næste søgning."
+
+msgid "Determining location…"
+msgstr "Finder placering…"
+
+msgid "Enter a postal code or city."
+msgstr "Indtast et postnummer eller en by."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Lokale kontakter. Skift til onlinesøgning efter steder."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Placeringen er ikke tilgængelig. Indtast et postnummer eller en by."
+
+msgid "Online place search"
+msgstr "Onlinesøgning efter steder"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Onlinesøgning efter steder er slået fra her. Det kunne ikke bekræftes, at tilladelsen er trukket tilbage på denne enhed."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Indstillingerne for onlinesøgning efter steder kunne ikke indlæses."
+
+msgid "Online place search settings could not be saved."
+msgstr "Indstillingerne for onlinesøgning efter steder kunne ikke gemmes."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Søgningen er for bred. Brug et mere præcist søgeord."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Søgningen er for bred. Brug et mere præcist søgeord, eller gør søgeradius mindre."
+
+msgid "Online search unavailable."
+msgstr "Onlinesøgning er ikke tilgængelig."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Online: Tryk på Enter for at søge. Skift til lokale kontakter."
+
+msgid "Opening hours"
+msgstr "Åbningstider"
+
+msgid "Press Enter to search online."
+msgstr "Tryk på Enter for at søge online."
+
+msgid "Search options"
+msgstr "Søgeindstillinger"
+
+msgid "Search radius"
+msgstr "Søgeradius"
+
+msgid "Searching online…"
+msgstr "Søger online…"
+
+msgid "Use current location once"
+msgstr "Brug den aktuelle placering én gang"
+
+msgid "Visitor address"
+msgstr "Besøgsadresse"

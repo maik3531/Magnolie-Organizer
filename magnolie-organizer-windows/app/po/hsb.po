@@ -9611,3 +9611,71 @@ msgstr "Kompaktny (jedna strona)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "Awtomatisce (po wusměrjenju wokna)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Online-pytanje městnow za tute posedźenje dowolić (z tastu Enter pósćeleće naprašowanje)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Online-pytanje městnow na tutym graće dowolić (z tastu Enter pósćeleće naprašowanje)"
+
+msgid "Current location for the next search."
+msgstr "Aktualne stejnišćo za přichodne pytanje."
+
+msgid "Determining location…"
+msgstr "Stejnišćo so zwěsćuje …"
+
+msgid "Enter a postal code or city."
+msgstr "Zapodajće póstowe wodźenske čisło abo město."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Lokalne kontakty. K online-pytanju městnow přeńć."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Stejnišćo k dispoziciji njeje. Zapodajće póstowe wodźenske čisło abo město."
+
+msgid "Online place search"
+msgstr "Online-pytanje městnow"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Online-pytanje městnow je tu wupinjene. Wotwołanje dowolnosće na tutym graće njeda so wobkrućić."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Nastajenja za online-pytanje městnow njedadźa so začitać."
+
+msgid "Online place search settings could not be saved."
+msgstr "Nastajenja za online-pytanje městnow njedadźa so składować."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Pytanje je přewobšěrne. Podaj dokładniši pytanski wuraz."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Pytanje je přewobšěrne. Podaj dokładniši pytanski wuraz abo pomjeńš pytanski radius."
+
+msgid "Online search unavailable."
+msgstr "Online-pytanje k dispoziciji njeje."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Online: Tłóčće tastu Enter, zo byšće pytali. K lokalnym kontaktam přeńć."
+
+msgid "Opening hours"
+msgstr "Wočinjenske časy"
+
+msgid "Press Enter to search online."
+msgstr "Tłóčće tastu Enter, zo byšće online pytali."
+
+msgid "Search options"
+msgstr "Pytanske opcije"
+
+msgid "Search radius"
+msgstr "Pytanski radius"
+
+msgid "Searching online…"
+msgstr "Online so pyta …"
+
+msgid "Use current location once"
+msgstr "Aktualne stejnišćo jónu wužiwać"
+
+msgid "Visitor address"
+msgstr "Adresa za wopytowarjow"

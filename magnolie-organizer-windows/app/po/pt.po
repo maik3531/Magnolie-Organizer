@@ -9581,3 +9581,71 @@ msgstr "Compacta (uma página)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "Automática (orientação da janela)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Permitir a pesquisa de locais online nesta sessão (a tecla Enter envia a consulta)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Permitir a pesquisa de locais online neste dispositivo (a tecla Enter envia a consulta)"
+
+msgid "Current location for the next search."
+msgstr "Localização atual para a próxima pesquisa."
+
+msgid "Determining location…"
+msgstr "A determinar a localização…"
+
+msgid "Enter a postal code or city."
+msgstr "Introduza um código postal ou uma localidade."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Contactos locais. Mudar para a pesquisa de locais online."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Localização indisponível. Introduza um código postal ou uma localidade."
+
+msgid "Online place search"
+msgstr "Pesquisa de locais online"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "A pesquisa de locais online está desativada aqui. Não foi possível confirmar a revogação da permissão neste dispositivo."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Não foi possível carregar as definições da pesquisa de locais online."
+
+msgid "Online place search settings could not be saved."
+msgstr "Não foi possível guardar as definições da pesquisa de locais online."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Pesquisa demasiado ampla. Use um termo mais específico."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Pesquisa demasiado ampla. Use um termo mais específico ou reduza o raio."
+
+msgid "Online search unavailable."
+msgstr "Pesquisa online indisponível."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Online: prima Enter para pesquisar. Mudar para os contactos locais."
+
+msgid "Opening hours"
+msgstr "Horário de funcionamento"
+
+msgid "Press Enter to search online."
+msgstr "Prima Enter para pesquisar online."
+
+msgid "Search options"
+msgstr "Opções de pesquisa"
+
+msgid "Search radius"
+msgstr "Raio de pesquisa"
+
+msgid "Searching online…"
+msgstr "A pesquisar online…"
+
+msgid "Use current location once"
+msgstr "Utilizar a localização atual uma única vez"
+
+msgid "Visitor address"
+msgstr "Morada para visitantes"

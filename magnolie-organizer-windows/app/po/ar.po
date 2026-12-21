@@ -9543,3 +9543,71 @@ msgstr "عرض مدمج (صفحة واحدة)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "تلقائي (اتجاه النافذة)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "السماح بالبحث عن الأماكن عبر الإنترنت خلال هذه الجلسة (يُرسل طلب البحث عند الضغط على مفتاح Enter)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "السماح بالبحث عن الأماكن عبر الإنترنت على هذا الجهاز (يُرسل طلب البحث عند الضغط على مفتاح Enter)"
+
+msgid "Current location for the next search."
+msgstr "الموقع الحالي للبحث التالي."
+
+msgid "Determining location…"
+msgstr "جارٍ تحديد الموقع…"
+
+msgid "Enter a postal code or city."
+msgstr "أدخل الرمز البريدي أو اسم المدينة."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "جهات الاتصال المحلية. التبديل إلى البحث عن الأماكن عبر الإنترنت."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "الموقع غير متاح. أدخل الرمز البريدي أو اسم المدينة."
+
+msgid "Online place search"
+msgstr "البحث عن الأماكن عبر الإنترنت"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "البحث عن الأماكن عبر الإنترنت متوقف هنا. تعذّر تأكيد إلغاء الإذن على هذا الجهاز."
+
+msgid "Online place search settings could not be loaded."
+msgstr "تعذّر تحميل إعدادات البحث عن الأماكن عبر الإنترنت."
+
+msgid "Online place search settings could not be saved."
+msgstr "تعذّر حفظ إعدادات البحث عن الأماكن عبر الإنترنت."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "البحث واسع جدًا. استخدم عبارة بحث أكثر تحديدًا."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "البحث واسع جدًا. استخدم عبارة بحث أكثر تحديدًا أو قلّل نصف قطر البحث."
+
+msgid "Online search unavailable."
+msgstr "البحث عبر الإنترنت غير متاح."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "عبر الإنترنت: اضغط على مفتاح Enter للبحث. التبديل إلى جهات الاتصال المحلية."
+
+msgid "Opening hours"
+msgstr "ساعات العمل"
+
+msgid "Press Enter to search online."
+msgstr "اضغط على مفتاح Enter للبحث عبر الإنترنت."
+
+msgid "Search options"
+msgstr "خيارات البحث"
+
+msgid "Search radius"
+msgstr "نصف قطر البحث"
+
+msgid "Searching online…"
+msgstr "جارٍ البحث عبر الإنترنت…"
+
+msgid "Use current location once"
+msgstr "استخدام الموقع الحالي مرة واحدة"
+
+msgid "Visitor address"
+msgstr "عنوان الزيارة"

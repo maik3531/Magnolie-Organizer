@@ -11141,3 +11141,71 @@ msgstr "Kompaktní (jedna stránka)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "Automaticky (podle orientace okna)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Povolit online vyhledávání míst pro tuto relaci (klávesou Enter odešlete dotaz)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Povolit online vyhledávání míst na tomto zařízení (klávesou Enter odešlete dotaz)"
+
+msgid "Current location for the next search."
+msgstr "Aktuální poloha pro příští vyhledávání."
+
+msgid "Determining location…"
+msgstr "Zjišťování polohy…"
+
+msgid "Enter a postal code or city."
+msgstr "Zadejte PSČ nebo město."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Místní kontakty. Přepnout na online vyhledávání míst."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Poloha není k dispozici. Zadejte PSČ nebo město."
+
+msgid "Online place search"
+msgstr "Online vyhledávání míst"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Online vyhledávání míst je zde vypnuté. Odvolání oprávnění na tomto zařízení se nepodařilo potvrdit."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Nastavení online vyhledávání míst se nepodařilo načíst."
+
+msgid "Online place search settings could not be saved."
+msgstr "Nastavení online vyhledávání míst se nepodařilo uložit."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Příliš široké hledání. Upřesněte hledaný výraz."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Příliš široké hledání. Upřesněte hledaný výraz nebo zmenšete okruh hledání."
+
+msgid "Online search unavailable."
+msgstr "Online vyhledávání není k dispozici."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Online: stisknutím klávesy Enter spustíte vyhledávání. Přepnout na místní kontakty."
+
+msgid "Opening hours"
+msgstr "Otevírací doba"
+
+msgid "Press Enter to search online."
+msgstr "Stisknutím klávesy Enter spustíte online vyhledávání."
+
+msgid "Search options"
+msgstr "Možnosti vyhledávání"
+
+msgid "Search radius"
+msgstr "Poloměr vyhledávání"
+
+msgid "Searching online…"
+msgstr "Probíhá online vyhledávání…"
+
+msgid "Use current location once"
+msgstr "Použít aktuální polohu jednorázově"
+
+msgid "Visitor address"
+msgstr "Adresa pro návštěvníky"

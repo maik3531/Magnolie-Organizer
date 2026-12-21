@@ -9563,3 +9563,71 @@ msgstr "Компактный (одна страница)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "Автоматически (по ориентации окна)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Разрешить поиск мест в интернете на время этого сеанса (нажатие Enter отправляет запрос)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Разрешить поиск мест в интернете на этом устройстве (нажатие Enter отправляет запрос)"
+
+msgid "Current location for the next search."
+msgstr "Текущее местоположение для следующего поиска."
+
+msgid "Determining location…"
+msgstr "Определение местоположения…"
+
+msgid "Enter a postal code or city."
+msgstr "Введите почтовый индекс или город."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Локальные контакты. Переключиться на поиск мест в интернете."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Местоположение недоступно. Введите почтовый индекс или город."
+
+msgid "Online place search"
+msgstr "Поиск мест в интернете"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Поиск мест в интернете здесь отключён. Не удалось подтвердить отзыв разрешения на этом устройстве."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Не удалось загрузить настройки поиска мест в интернете."
+
+msgid "Online place search settings could not be saved."
+msgstr "Не удалось сохранить настройки поиска мест в интернете."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Слишком широкий поиск. Уточните запрос."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Слишком широкий поиск. Уточните запрос или уменьшите радиус поиска."
+
+msgid "Online search unavailable."
+msgstr "Поиск в интернете недоступен."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Поиск в интернете: нажмите Enter, чтобы начать поиск. Переключиться на локальные контакты."
+
+msgid "Opening hours"
+msgstr "Часы работы"
+
+msgid "Press Enter to search online."
+msgstr "Нажмите Enter для поиска в интернете."
+
+msgid "Search options"
+msgstr "Параметры поиска"
+
+msgid "Search radius"
+msgstr "Радиус поиска"
+
+msgid "Searching online…"
+msgstr "Идёт поиск в интернете…"
+
+msgid "Use current location once"
+msgstr "Использовать текущее местоположение один раз"
+
+msgid "Visitor address"
+msgstr "Адрес для посетителей"

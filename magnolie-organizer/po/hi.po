@@ -10917,3 +10917,71 @@ msgstr "संक्षिप्त (एक पृष्ठ)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "स्वचालित (विंडो की दिशा के अनुसार)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "इस सत्र के लिए ऑनलाइन स्थान खोजने की अनुमति दें (Enter दबाने पर खोज का अनुरोध भेजा जाता है)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "इस डिवाइस पर ऑनलाइन स्थान खोजने की अनुमति दें (Enter दबाने पर खोज का अनुरोध भेजा जाता है)"
+
+msgid "Current location for the next search."
+msgstr "अगली खोज के लिए वर्तमान स्थान।"
+
+msgid "Determining location…"
+msgstr "वर्तमान स्थान का पता लगाया जा रहा है…"
+
+msgid "Enter a postal code or city."
+msgstr "पिन कोड या शहर का नाम दर्ज करें।"
+
+msgid "Local contacts. Switch to online place search."
+msgstr "स्थानीय संपर्क। ऑनलाइन स्थान खोज पर जाएँ।"
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "वर्तमान स्थान उपलब्ध नहीं है। पिन कोड या शहर का नाम दर्ज करें।"
+
+msgid "Online place search"
+msgstr "ऑनलाइन स्थान खोज"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "यहाँ ऑनलाइन स्थान खोज बंद है। इस डिवाइस पर अनुमति वापस लेने की पुष्टि नहीं हो सकी।"
+
+msgid "Online place search settings could not be loaded."
+msgstr "ऑनलाइन स्थान खोज की सेटिंग्स लोड नहीं हो सकीं।"
+
+msgid "Online place search settings could not be saved."
+msgstr "ऑनलाइन स्थान खोज की सेटिंग्स सहेजी नहीं जा सकीं।"
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "खोज बहुत व्यापक है। अधिक सटीक खोज शब्द इस्तेमाल करें।"
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "खोज बहुत व्यापक है। अधिक सटीक खोज शब्द इस्तेमाल करें या खोज का दायरा घटाएँ।"
+
+msgid "Online search unavailable."
+msgstr "ऑनलाइन खोज उपलब्ध नहीं है।"
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "ऑनलाइन: खोजने के लिए Enter दबाएँ। स्थानीय संपर्कों पर जाएँ।"
+
+msgid "Opening hours"
+msgstr "खुलने का समय"
+
+msgid "Press Enter to search online."
+msgstr "ऑनलाइन खोजने के लिए Enter दबाएँ।"
+
+msgid "Search options"
+msgstr "खोज के विकल्प"
+
+msgid "Search radius"
+msgstr "खोज का दायरा"
+
+msgid "Searching online…"
+msgstr "ऑनलाइन खोज जारी है…"
+
+msgid "Use current location once"
+msgstr "वर्तमान स्थान का एक बार उपयोग करें"
+
+msgid "Visitor address"
+msgstr "आगंतुकों के लिए पता"
