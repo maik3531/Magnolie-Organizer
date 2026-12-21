@@ -16504,6 +16504,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
   }
 
+  function zeigeNeuenBucheditor(feld) {
+    if (window.Tablet || !$("#buch").classList.contains("buch-einseitig")) return;
+    zeigeBuchseite(true);
+    $(feld)?.focus();
+  }
+
   function oeffneBuchdetail(aktion, mitEigenemGuard = false) {
     if (!$("#buch").classList.contains("buch-einseitig")) return aktion();
     if (aenderungsGuard) return;
@@ -21133,7 +21139,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const erledigte = hierarchie.filter((x) => x.a.erledigt);
 
     const neuKnopf = knopf(_("New task"), "klein", () => {
-      navigiereMitGuard(() => { z.bearbeiteId = null; z.neueElternUid = ""; zeichneAlles(); });
+      navigiereMitGuard(() => {
+        z.bearbeiteId = null;
+        z.neueElternUid = "";
+        zeichneAlles();
+        zeigeNeuenBucheditor("#aufgabe-titel");
+      });
     });
     const personenKnopf = knopf(_("People"), "klein", () => navigiereMitGuard(oeffnePersonenblatt));
     personenKnopf.id = "aufgaben-personen";
@@ -21721,6 +21732,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         z.modus = "neu";
         z.auswahlId = null;
         zeichneAlles();
+        zeigeNeuenBucheditor("#kontakt-nachname");
       });
     });
 
@@ -24312,6 +24324,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       z.auswahlId = n.id;
       planeSpeichern();
       zeichneAlles();
+      zeigeBuchseite(true);
       const t = $("#notiz-titel");
       if (t) t.focus();
       if (sendToNotes) personalAdmissionQueue("note", n.id).catch(personalSyncBetriebFehler);

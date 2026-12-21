@@ -558,6 +558,90 @@ async function run(web) {
     assert.equal(t.zustand().aufgaben.bearbeiteId, "first");
   }, { aufgaben: [{ id: "first", titel: "First task" }, { id: "second", titel: "Second task" }] });
 
+  await test("new tasks keep both pages available before opt-in and after opting out", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("aufgaben");
+    const create = () => {
+      [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === "New task").click();
+      assert.equal(d.querySelector("#seiten").dataset.buchseite, undefined);
+      for (const page of d.querySelectorAll("#seiten > .seite")) {
+        assert.ok(!page.inert && !page.hasAttribute("aria-hidden"));
+      }
+    };
+    create();
+    b.t.oeffneEinstellungen();
+    d.querySelector("#einst-tab-allgemein").click();
+    const choice = d.querySelector("#allgemein-buchansicht");
+    for (const mode of ["compact", "normal"]) {
+      choice.value = mode;
+      choice.dispatchEvent(new b.w.Event("change"));
+      assert.equal(d.querySelector("#buch").classList.contains("buch-einseitig"), mode === "compact");
+    }
+    d.querySelector("#einstellungen-zu").click();
+    create();
+  });
+
+  for (const [section, label, selector] of [
+    ["aufgaben", "New task", "#aufgabe-titel"],
+    ["adressen", "New", "#kontakt-nachname"],
+    ["notizen", "New page", "#notiz-titel"]
+  ]) {
+    await test(`compact creation reveals and focuses the new ${section} editor`, async b => {
+      const d = b.w.document, pages = d.querySelector("#seiten");
+      const left = d.querySelector("#seite-links"), right = d.querySelector("#seite-rechts");
+      const create = () => [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === label).click();
+      const overview = () => {
+        assert.equal(pages.dataset.buchseite, "links");
+        assert.equal(right.inert, true);
+        assert.equal(right.getAttribute("aria-hidden"), "true");
+      };
+      const editor = () => {
+        assert.equal(pages.dataset.buchseite, "rechts");
+        assert.equal(left.inert, true);
+        assert.equal(right.inert, false);
+        assert.ok(!right.hasAttribute("aria-hidden"));
+        const field = right.querySelector(selector);
+        assert.ok(field);
+        assert.equal(d.activeElement, field);
+        return field;
+      };
+      d.querySelector("#deckel").click();
+      await b.t.wechsel(section);
+      overview();
+      create();
+      if (section === "notizen") {
+        const count = b.t.daten().notizen.length;
+        const dialog = () => d.querySelector(".notiz-symbol-auswahl").closest(".eingabe-dialog");
+        overview();
+        dialog().querySelector(".dialog-knoepfe button").click();
+        overview();
+        assert.equal(b.t.daten().notizen.length, count);
+        create();
+        dialog().querySelector('input[type="text"]').value = "New heading";
+        dialog().querySelector(".dialog-knoepfe .haupt").click();
+        await tick();
+        assert.equal(editor().value, "New heading");
+        assert.equal(b.t.daten().notizen.length, count + 1);
+        return;
+      }
+      await tick();
+      const draft = editor();
+      b.input(selector, "Keep draft");
+      d.querySelector(".buch-seitenwechsel button").click();
+      create();
+      overview();
+      b.answer("Cancel"); await tick();
+      overview();
+      assert.equal(right.querySelector(selector), draft);
+      assert.equal(draft.value, "Keep draft");
+      create();
+      overview();
+      b.answer("Discard"); await tick();
+      assert.equal(editor().value, "");
+    }, { einstellungen: { allgemein: { buchansicht: "compact" } } });
+  }
+
   await test("a focused calendar day retains arrow-key day navigation", async b => {
     const d = b.w.document, calendar = b.t.zustand().kalender;
     d.querySelector("#deckel").click();
