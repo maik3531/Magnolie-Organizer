@@ -1,3 +1,8 @@
+## 21.12.2026 – #194 QR-Bytevergleich behoben, weitere CI-Abhängigkeit ergänzt
+
+- [Originaljob 156621230387](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50755258627/job/156621230387): kanonische QR-Bytes mit qrcode 7.4.2 gleich, 19/19 PO und 3/3 Python-Tests grün. JS erreicht Zeile 701, scheitert an fehlendem cryptography im QR-Testfixture. Kein Wetterfehler. Guard 50755258559 2/2. [Bericht](open-issue-review-2026-12-05/194-weather-handbook-20261221.md).
+- CI-only 0e4ecddc4f0180e8c764ead4ae5eec54518512d6 ergänzt die im Debian-Bau deklarierten Testabhängigkeiten (cryptography, pyzbar/ZBar, brotli); keine Produkt-/Testlogikänderung. [Folge-CI 50755512437](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50755512437) und [Guard 50755512439](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50755512439) queued. Eigene Teilreservierung 7904270744 bleibt aktiv; nächste Originaljobs auswerten, anschließend Übergabe und älteste freie funktionale Aufgabe. Basis/Release und Nutzerregeln wie direkt nachstehend frisch bestätigt, kein main-Merge, Release, Abschluss/Pause.
+
 ## 21.12.2026 – #194 Kataloge grün, QR-Byteabweichung im JS-Test; CI korrigiert
 
 - 19/19 PO-Katalogprüfungen und 3/3 gezielte Python-Tests erfolgreich, Git-Anwendung erfolgreich; [Originaljob 156601149586](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50748942504/job/156601149586). JS-Integration scheitert vor Wetterprüfung an unveränderten Download-QR-Bytes (Zeile 97), eigener Prüfworkflow installierte ungebunden qrcode 8.3.1. #889 dokumentiert 7.3.1/7.4.2; keine bestätigte neue Produktursache. Storage guard 2/2, 66+341 Tests grün. [Prüfbericht](open-issue-review-2026-12-05/194-weather-handbook-20261221.md).
