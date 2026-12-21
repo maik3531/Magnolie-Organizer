@@ -172,9 +172,15 @@ class ProcessTests(unittest.TestCase):
 
     def batch_reply(self, peer, span, etag=PIN.etag):
         start, end = span
-        peer.sendall((f"HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {start}-{end-1}/{SIZE}\r\n"
-                      f"ETag: {etag}\r\nContent-Length: {end-start}\r\n\r\n").encode())
-        peer.sendall(bytes([start % 251]) * (end - start))
+        headers = (f"HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {start}-{end-1}/{SIZE}\r\n"
+                   f"ETag: {etag}\r\nContent-Length: {end-start}\r\n\r\n").encode()
+        body = bytes([start % 251]) * (end - start)
+        if etag != PIN.etag:
+            # The helper can close as soon as it sees the invalid ETag.
+            peer.sendall(headers + body)
+        else:
+            peer.sendall(headers)
+            peer.sendall(body)
 
     def test_group_parallel_limit_order_reuse_and_address_space(self):
         worker = self.start("batch")
