@@ -1,0 +1,46 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -21694,8 +21694,17 @@
+   let eigenesProfilTelefonAnfrage = null;
+   function erganzeEigenprofilDaten(draft, remote) {
+     const before = kanonischerEntwurf(draft);
+-    for (const key of ["vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "notiz", "geburtstag"])
+-      if (!String(draft[key] || "").trim() && typeof remote[key] === "string" && remote[key]) draft[key] = remote[key];
++    for (const key of ["vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "notiz"])
++      if (!String(draft[key] || "").trim() && typeof remote[key] === "string" && remote[key]) draft[key] = remote[key];
++    if (!String(draft.geburtstag || "").trim() && gueltigesJahresdatum(remote.geburtstag) &&
++        (draft.profilJahrestage == null || Array.isArray(draft.profilJahrestage)) &&
++        !(draft.profilJahrestage || []).some(value => value && istGeburtstagTyp(value.typ))) {
++      const jahrUnbekannt = gueltigesTeildatum(remote.geburtstag);
++      draft.geburtstag = remote.geburtstag;
++      draft.geburtstagJahrUnbekannt = jahrUnbekannt;
++      draft.profilJahrestage = [...(draft.profilJahrestage || []),
++        { typ: "birthday", datum: remote.geburtstag, jahrUnbekannt }];
++    }
+     let phones = telefonListe(draft);
+     if (!phones.length) phones = telefonListe(remote);
+     else if (typeof remote.mobil === "string" && remote.mobil.trim() && !phones.some(value => value.typen.includes("CELL"))) phones.push(...telefonListe({ mobil: remote.mobil }));
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -21257,8 +21257,17 @@
+   let eigenesProfilTelefonAnfrage = null;
+   function erganzeEigenprofilDaten(draft, remote) {
+     const before = kanonischerEntwurf(draft);
+-    for (const key of ["vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "notiz", "geburtstag"])
+-      if (!String(draft[key] || "").trim() && typeof remote[key] === "string" && remote[key]) draft[key] = remote[key];
++    for (const key of ["vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "notiz"])
++      if (!String(draft[key] || "").trim() && typeof remote[key] === "string" && remote[key]) draft[key] = remote[key];
++    if (!String(draft.geburtstag || "").trim() && gueltigesJahresdatum(remote.geburtstag) &&
++        (draft.profilJahrestage == null || Array.isArray(draft.profilJahrestage)) &&
++        !(draft.profilJahrestage || []).some(value => value && istGeburtstagTyp(value.typ))) {
++      const jahrUnbekannt = gueltigesTeildatum(remote.geburtstag);
++      draft.geburtstag = remote.geburtstag;
++      draft.geburtstagJahrUnbekannt = jahrUnbekannt;
++      draft.profilJahrestage = [...(draft.profilJahrestage || []),
++        { typ: "birthday", datum: remote.geburtstag, jahrUnbekannt }];
++    }
+     let phones = telefonListe(draft);
+     if (!phones.length) phones = telefonListe(remote);
+     else if (typeof remote.mobil === "string" && remote.mobil.trim() && !phones.some(value => value.typen.includes("CELL"))) phones.push(...telefonListe({ mobil: remote.mobil }));

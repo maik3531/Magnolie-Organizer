@@ -1,0 +1,25 @@
+name: Review 146 DOM birthday regression
+on:
+  push:
+    branches: [review/146-own-profile-birthday-dom-20261221]
+permissions:
+  contents: read
+jobs:
+  own-profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing JS test dependency
+        run: npm install --ignore-scripts --no-audit --no-fund --prefix magnolie-organizer-windows jsdom@26.1.0
+      - name: Baseline reproduces loss in real DOM
+        run: MAGNOLIE_EXPECT_BIRTHDAY_LOSS=1 node magnolie-organizer-windows/tests/own-profile-birthday.js
+      - name: Apply exact product patch
+        run: |
+          git apply --check patches/open-issue-review-2026-12-05/146-own-profile-birthday-20261221.patch
+          git apply patches/open-issue-review-2026-12-05/146-own-profile-birthday-20261221.patch
+      - name: Candidate preserves data in both web roots
+        run: node magnolie-organizer-windows/tests/own-profile-birthday.js
