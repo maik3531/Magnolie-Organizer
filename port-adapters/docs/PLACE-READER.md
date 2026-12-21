@@ -5,9 +5,8 @@
 beendbaren Worker vorgesehen. Die Erstellung im DOM-Kontext wird abgewiesen.
 Es gibt keine Registrierung an der Oberfläche, keinen eingebauten Transport,
 keine Installation und keine automatische Auswahl eines Releases.
-Dieser Stand enthält den Leser und seine synthetische Probe. Worker-Adapter,
-Ortsauflösung, fester Decoder und nativer Host sind für den späteren Anschluss
-vorgesehen. Das Beispiel setzt vom Host bereitgestellte Abhängigkeiten voraus.
+Der [Worker-Adapter](PLACE-WORKER.md) verbindet Leser, Ortsauflösung und
+Suchkern für einen einzelnen, von außen abbrechbaren Auftrag.
 
 ```js
 const openRegion = portPlaceReader({
@@ -51,12 +50,12 @@ Rückschlüsse auf die gesuchte Region zu.
    Datei. Anzahl und Zeilensumme müssen stimmen. Rechtecke sind nicht
    umschlagende `[west, süd, ost, nord]` in WGS84. Der Leser kann eine
    gefälschte, zu kleine Ausdehnung einer übersprungenen Datei nicht erkennen.
-   Für den späteren Linux-Anschluss muss der Host außerdem `pinnedIds`
-   als nichtleere Liste eindeutiger freigegebener IDs liefern,
-   die aus diesem vollständigen Katalog stammen. Die Liste muss bei der Übergabe erhalten bleiben.
+   Der [Linux-Transport](../../magnolie-organizer/bin/magnolie_places.py) liefert
+   außerdem `pinnedIds` als nichtleere Liste eindeutiger freigegebener IDs
+   aus diesem vollständigen Katalog. Sie muss bei der Übergabe erhalten bleiben.
    Sobald eine ausgewählte Datei fehlt oder der Suchkreis gar keine Datei
    trifft, scheitert die Anfrage vor dem ersten Abruf mit `UNSUPPORTED_REGION`.
-   Der native Host muss ungeprüfte IDs zusätzlich bei jedem einzelnen Abruf sperren.
+   Der native Host sperrt ungeprüfte IDs zusätzlich bei jedem einzelnen Abruf.
 
 2. `transport({ release, id, start, end, signal })` liest genau `[start,end)`.
    Nur native, unabhängig geprüfte IDs und Offsets sind zulässig. Keine URL,
@@ -109,12 +108,7 @@ Rückschlüsse auf die gesuchte Region zu.
    Das zweite Argument kann direkt als `maxOutputLength` an Node 22
    `zstdDecompressSync` gehen. Die Begrenzung des Zstd-Fensters bleibt nötig.
 
-## Anforderungen an den späteren Worker-Decoder
-
-Der folgende Entwurf beschreibt den separaten Decoder und seine zusätzlichen
-Prüfungen. Weder der gezeigte Import noch die Worker-Anbindung sind hier
-verfügbar. Die Grenzen des Lesers selbst stehen im Abschnitt „Auswahl,
-Lesegrenzen und Fehler“.
+## Fester Worker-Decoder
 
 Im späteren festen Worker-Einstieg einmal je Auftrag erzeugen:
 
@@ -263,9 +257,16 @@ Transportfehler werden weitergereicht.
 ```sh
 node port-adapters/tests/place-reader.cjs
 node port-adapters/tests/place-provider.cjs
+node port-adapters/tests/place-decoder.mjs
 ```
 
-Die synthetische Leserprobe benötigt Node 22 mit `node:zlib`-Zstd-Unterstützung.
+`tests/place-decoder.mjs` exportiert zusätzlich `offline(hyparquet, fzstd)`
+für lokal bereitgestellte Module. Mit Hyparquet 1.35.2 und fzstd 0.1.1
+synthetisch geprüft: kompakter Footer, PLAIN, Dictionary inklusive leerer
+Seite, Zstd-Frames und zwei Gruppen über den Leser mit sieben und neun Wurzeln.
+Die Gruppenprobe simuliert die authentisierten Metadaten und den Transport.
+
+Die synthetische Probe benötigt Node 22 mit `node:zlib`-Zstd-Unterstützung.
 Sie prüft echte Zstd-Frames mit null und einem Byte Ausgabe, falsche
 Größenangaben und ein erschöpftes Seitenbudget. Sie durchläuft den Suchkern
 mit zwei angrenzenden Dateien,
@@ -284,7 +285,6 @@ weiter entfernten Block steht für dieselbe ID eine andere Telefonnummer.
 Der Leser muss auch diesen Block liefern, damit der Anbieter die strittige
 Nummer unterdrücken kann. Reicht das Abrufbudget dafür nicht, scheitert
 die gesamte Suche mit `BUDGET` statt eine ungeprüfte Liste auszugeben.
-Tests des festen Decoders mit Hyparquet und fzstd gehören zum späteren Anschluss.
 
 ## Frühere Offline-Stichproben (hier nicht wiederholt)
 

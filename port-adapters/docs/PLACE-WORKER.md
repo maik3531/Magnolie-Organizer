@@ -4,7 +4,7 @@
 Dekodierung. Die Ortsauflösung, Auswahl der Dateien und Auswertung der
 Treffer übernehmen [Resolver](GERMAN-LOCALITY.md), [Leser](PLACE-READER.md)
 und [Provider](PLACE-PROVIDER.md). Es gibt keine Registrierung an der
-Oberfläche, keine Netzimplementierung und keinen mitgelieferten Produktdecoder.
+Oberfläche, keine eigene Netzimplementierung und kein mitgeliefertes Codec-Bündel.
 
 ## Einbindung durch den Host
 
@@ -20,8 +20,8 @@ const rows = await host.search(auftrag, { signal: controller.signal });
 geprüften Einstiegspunkt und alle Abhängigkeiten vorab fest. Jeder Aufruf
 muss einen neuen dedizierten Worker liefern. Im festen Worker-Einstieg
 werden die drei Funktionen und die geprüften Module statisch eingebunden.
-Für den späteren Anschluss ist ein [Decoder mit Seitenprüfung](PLACE-READER.md#anforderungen-an-den-späteren-worker-decoder)
-vorgesehen. Das folgende Beispiel setzt diesen getrennten Baustein voraus:
+Der [Decoder mit Seitenprüfung](PLACE-READER.md#fester-worker-decoder)
+setzt lokal bereitgestellte Module für Hyparquet und fzstd voraus:
 
 ```js
 import { portPlaceDecoder } from "./place-decoder.mjs";
