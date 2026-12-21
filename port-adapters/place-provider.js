@@ -209,7 +209,7 @@ function portPlaceProvider({ resolve, standardOrt = "", blocks, readBlock, openR
       center = { lat: p.lat, lon: p.lon };
     } else if (query.ort) center = locality(query.ort);
     if (!center) fail("MISSING_PLACE");
-    const selected = fixed || await openRegion({ ...center, radiusKm: radius, signal });
+    const selected = fixed || await openRegion({ ...center, radiusKm: radius, signal, maxBlockBytes: budget.bytes });
     check(signal);
     if (selected === null) return []; // Complete catalog, no intersecting file.
     const { index, readBlock } = fixed || region(selected);
