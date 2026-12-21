@@ -58,11 +58,36 @@ zu 30 Treffern. Der Host prüft die optionalen Zeichenketten `website` und
 `email` erneut und entfernt unzulässige Ziele einzeln. Bei erkannten
 Behörden entfallen beide sowie `telefon`. Der native Transport bleibt unverändert.
 Der Worker-Host veröffentlicht kein synchrones `hasDefaultPlace`.
-Der spätere Linux-Client muss die Syntax der Absenderzeile vorab prüfen und `standardOrt`
-nur bei leerem `query.ort` ohne Einmalposition setzen. Erst der Resolver im Worker
+Der [Client](../place-client.mjs) prüft die Syntax der Absenderzeile vorab und setzt
+`standardOrt` nur bei leerem `query.ort` ohne Einmalposition. Erst der Resolver im Worker
 bestätigt die Zuordnung vor `openRegion`; sonst folgt `MISSING_PLACE`.
 Ein Host ist für einen Datenstand und eine Freigabe bestimmt. Bei Widerruf
 `host.stop()` aufrufen und die Instanz verwerfen.
+
+## Client für das Anwendungsfenster
+
+Der Import von `place-client.mjs` installiert nichts. Ein vertrauenswürdiger
+Einstieg kann `portPlaceClient({ scope, send, changed, createWorker, getDefaultPlace })`
+einmal für das Hauptfenster anlegen. Die Fenster- und Paketintegration erfolgt
+separat. Das Fenster muss `send` an seinen eigenen nativen Kanal binden und
+bei einem Profilwechsel `reset()` aufrufen. Erst nach `unlock()` und einer
+neuen nativen `ready`-Nachricht erscheint `scope.MagnoliePlaces`.
+`dispose()` entfernt den Client endgültig.
+
+Der Client liest die gerätelokale Entscheidung über `preferences.read()`.
+Nur eine bewusste Aktivierung verwendet `enable(revision)`. Ein Wechsel des
+Umkreises verwendet `setRadius(revision, radiusKm)`, keine erneute Freigabe.
+`revoke()` hat Vorrang vor laufenden Anfragen. Die Rückkehr der Verbindung
+ermöglicht neue Aufträge, löst aber weder eine Suche noch eine Ortung aus.
+
+Der Kanal behandelt `range` und `ranges` als jeweils einen Auftrag mit
+fortlaufender Sequenznummer. Bei `ranges` enthält die erste Antwort für
+jeden Bereich genau `Content-Length` und `Content-Range`. Die Nutzdaten
+folgen in Auftragsreihenfolge in Blöcken von höchstens 192 KiB. Ein Block
+kann mehrere Bereiche berühren. Erst nach Prüfung von Auftrag, Index,
+Länge, Kodierung und Quittungskennung folgt das zugehörige `ack`. Der
+Client wartet höchstens fünf Sekunden auf den nächsten Block und gibt
+erst nach dem letzten Block die vollständige Paketliste an den Host.
 
 ## Ablauf und Grenzen
 
@@ -109,6 +134,7 @@ Mit Node 22 aus der Projektwurzel:
 
 ```sh
 node port-adapters/tests/place-worker.mjs
+node port-adapters/tests/place-client.mjs
 node port-adapters/tests/place-contact.cjs
 node port-adapters/tests/place-reader.cjs
 node port-adapters/tests/place-provider.cjs
