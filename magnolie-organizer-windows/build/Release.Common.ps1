@@ -44,15 +44,20 @@ function Get-SharedHandbookWeb([string] $Root) {
                     throw "Windows handbook catalog does not register its own language: $($catalog.Name)"
                 }
                 $json = $script.Substring($registration.Length, $script.Length - $registration.Length - 2)
+                # ConvertFrom-Json also accepts comments and trailing commas.
+                # Only the generator's JSON payload is data; never execute the wrapper.
+                $document = $null
                 try {
-                    $payload = ConvertFrom-Json -InputObject $json -AsHashtable -NoEnumerate -ErrorAction Stop
+                    $document = [System.Text.Json.JsonDocument]::Parse($json)
+                    $messages = $document.RootElement.GetProperty('messages')
+                    $hasMessages = $messages.ValueKind -eq [System.Text.Json.JsonValueKind]::Object -and
+                        $messages.EnumerateObject().MoveNext()
                 } catch {
-                    throw "Windows handbook catalog contains invalid JSON: $($catalog.Name)"
+                    throw "Windows handbook catalog contains invalid JSON or lacks messages: $($catalog.Name)"
+                } finally {
+                    if ($null -ne $document) { $document.Dispose() }
                 }
-                if ($payload -isnot [System.Collections.IDictionary] -or
-                    $payload['messages'] -isnot [System.Collections.IDictionary] -or $payload['messages'].Count -eq 0) {
-                    throw "Windows handbook catalog has no translated messages: $($catalog.Name)"
-                }
+                if (-not $hasMessages) { throw "Windows handbook catalog has no translated messages: $($catalog.Name)" }
             }
             return $full
         }
