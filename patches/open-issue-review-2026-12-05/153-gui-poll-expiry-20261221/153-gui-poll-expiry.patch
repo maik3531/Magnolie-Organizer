@@ -1,0 +1,60 @@
+diff --git a/magnolie-organizer/bin/magnolie_hintergrund.py b/magnolie-organizer/bin/magnolie_hintergrund.py
+--- a/magnolie-organizer/bin/magnolie_hintergrund.py
++++ b/magnolie-organizer/bin/magnolie_hintergrund.py
+@@ -1927,9 +1927,11 @@
+                         with self._event_condition:
+                             previous = self._gui_subscribers.get(
+                                 subscriber, (0, False, False))
+-                            if previous[0] <= time.monotonic():
++                            now = time.monotonic()
++                            if previous[0] <= now:
+                                 self._gui_actor_books.pop(subscriber, None)
++                                previous = (0, False, False)
+                             self._gui_subscribers[subscriber] = (
+-                                time.monotonic() + 35, previous[1], previous[2])
++                                now + 35, previous[1], previous[2])
+                     result = self._poll_events(arguments["after"],
+                                                float(arguments.get("timeout", 20)))
+diff --git a/magnolie-organizer/pruefungen/test_hintergrunddienst.py b/magnolie-organizer/pruefungen/test_hintergrunddienst.py
+--- a/magnolie-organizer/pruefungen/test_hintergrunddienst.py
++++ b/magnolie-organizer/pruefungen/test_hintergrunddienst.py
+@@ -321,7 +321,39 @@
+         finally:
+             server.close()
+ 
+ 
++@pytest.mark.parametrize('visible, ready', [(True, True), (False, True), (True, False), (False, False)])
++def test_expired_gui_poll_cannot_restore_previous_grants(visible, ready):
++    with tempfile.TemporaryDirectory() as root:
++        path = os.path.join(root, 'runtime', 'input.sock')
++        server = background.IPCServer(None, path).start()
++        subscriber = 'a' * 32
++        def call(operation, **arguments):
++            return background.ipc_request(operation, arguments, path)
++        try:
++            call('gui_subscribe', subscriber=subscriber)
++            call('gui_visibility', subscriber=subscriber, visible=visible)
++            call('gui_readiness', subscriber=subscriber, ready=ready)
++            call('poll_events', subscriber=subscriber, after=0, timeout=0)
++            with server._event_condition:
++                assert server._gui_subscribers[subscriber][1:] == (visible, ready)
++                # Expire the actual record without running a readiness check
++                # that would prune it and accidentally conceal the regression.
++                server._gui_subscribers[subscriber] = (time.monotonic() - 1, visible, ready)
++            call('poll_events', subscriber=subscriber, after=0, timeout=0)
++            assert server.gui_connected() is True
++            assert server.gui_input_ready() is False
++            assert server.gui_present() is False
++            assert server.gui_personal_ready() is False
++            call('gui_visibility', subscriber=subscriber, visible=visible)
++            call('gui_readiness', subscriber=subscriber, ready=ready)
++            assert server.gui_input_ready() is ready
++            assert server.gui_present() is visible
++            assert server.gui_personal_ready() is (visible and ready)
++        finally:
++            server.close()
++
++
+ def test_idle_ipc_client_is_timed_out_without_holding_a_handler():
+     with tempfile.TemporaryDirectory() as root, mock.patch.object(
+             background, "IPC_READ_TIMEOUT", 0.05):
