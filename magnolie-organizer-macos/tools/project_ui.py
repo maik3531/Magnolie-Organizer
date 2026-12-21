@@ -1277,6 +1277,7 @@ def project(snapshot, target):
     notice = "LICENSE.md" if "LICENSE.md" in snapshot else "LICENSING.md"
     for source, name in [(notice, "LICENSE.md"), ("PROTECTED-ASSETS-LICENSE.txt", "PROTECTED-ASSETS-LICENSE.txt"),
                          ("magnolie-organizer-windows/LICENSE", "GPL-3.0.txt"),
+                         ("magnolie-organizer/web/places-NOTICE.txt", "places-NOTICE.txt"),
                          (CALENDAR_NOTICE, Path(CALENDAR_NOTICE).name)]:
         (licenses / name).write_bytes(snapshot[source])
 

@@ -112,6 +112,7 @@ web/zeichenblatt.js                    usr/share/magnolie-organizer/web
 web/mcp-protocol.js                    usr/share/magnolie-organizer/web
 web/phone-metadata-LICENSE.txt        usr/share/magnolie-organizer/web
 web/phone-metadata-NOTICE.txt         usr/share/magnolie-organizer/web
+web/places-NOTICE.txt                 usr/share/magnolie-organizer/web
 web/i18n.js                           usr/share/magnolie-organizer/web
 web/i18n-en.js                        usr/share/magnolie-organizer/web
 web/i18n-start.js                     usr/share/magnolie-organizer/web
