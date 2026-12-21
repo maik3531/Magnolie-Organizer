@@ -10866,3 +10866,27 @@ msgstr "अनुस्मारकों की स्थिति सहेज
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "मौसम की जानकारी नहीं ली गई क्योंकि कोई स्थान उपलब्ध नहीं है।"
+
+msgid "Read-only"
+msgstr "केवल पढ़ने के लिए"
+
+msgid "System calendar"
+msgstr "सिस्टम कैलेंडर"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Clockenstein के सभी कैलेंडर दिखाएँ (केवल पढ़ने के लिए)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein चल रहा है। इवेंट और रिमाइंडर का प्रबंधन Clockenstein में करें।"
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Clockenstein की कैलेंडर सेवा से संपर्क नहीं हो पा रहा है। Linux Mint 27 पर जाँचें कि Clockenstein इंस्टॉल है और सेवा चल रही है। Flatpak पहुँच सीमित कर सकता है।"
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "अगर आप सिस्टम खातों या CalDAV के ज़रिए भी उन्हीं कैलेंडर को चुनते हैं, तो वे दो बार दिखाई दे सकते हैं।"
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "अपने खाते GNOME ऑनलाइन खाते में सेट करें। Evolution Data Server के कैलेंडर अलग से उपलब्ध रहेंगे। Clockenstein ऑनलाइन खातों में जोड़े गए Google खातों का भी उपयोग कर सकता है।"
+
+msgid "The calendar selection could not be saved."
+msgstr "कैलेंडर का चयन सहेजा नहीं जा सका।"

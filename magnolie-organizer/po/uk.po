@@ -11143,3 +11143,27 @@ msgstr "Не вдалося зберегти або прочитати стан 
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Погоду не отримано, оскільки місце розташування недоступне."
+
+msgid "Read-only"
+msgstr "Лише для читання"
+
+msgid "System calendar"
+msgstr "Системний календар"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Показувати всі календарі Clockenstein (лише для читання)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein працює. Керуйте подіями й нагадуваннями в Clockenstein."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Не вдається під’єднатися до служби календаря Clockenstein. У Linux Mint 27 перевірте, чи встановлено Clockenstein і чи працює служба. Flatpak може обмежувати доступ."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "Календарі, які також вибрано через системні облікові записи або CalDAV, можуть відображатися двічі."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "Налаштуйте облікові записи в розділі «Мережеві облікові записи GNOME». Календарі з Evolution Data Server залишаються доступними окремо. Clockenstein також може використовувати облікові записи Google з розділу «Мережеві облікові записи»."
+
+msgid "The calendar selection could not be saved."
+msgstr "Не вдалося зберегти вибір календарів."

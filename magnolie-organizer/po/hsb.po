@@ -11243,3 +11243,27 @@ msgstr "Staw spominanjow njeda so składować abo čitać. Spominanja na šulske
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Wjedro njebu wotwołane, dokelž městno k dispoziciji njeje."
+
+msgid "Read-only"
+msgstr "Jenož za čitanje"
+
+msgid "System calendar"
+msgstr "Systemowy kalendar"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Wšě kalendry Clockenstein pokazać (jenož za čitanje)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein běži. Zarjadujće podawki a dopomnjeća w programje Clockenstein."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Kalendrowa słužba programa Clockenstein njeje docpějomna. Přepruwujće pod Linux Mint 27, hač je Clockenstein instalowany a hač słužba běži. Flatpak móže přistup wobmjezować."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "Kalendry, kotrež sće tež přez systemowe konta abo CalDAV wubrali, móža so dwójce pokazać."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "Připrawće konta w internetnych kontach GNOME. Kalendry ze słužby Evolution Data Server su dale separatnje k dispoziciji. Clockenstein móže tež konta Google z internetnych kontow wužiwać."
+
+msgid "The calendar selection could not be saved."
+msgstr "Wuběr kalendrow njeda so składować."
