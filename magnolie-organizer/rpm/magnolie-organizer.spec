@@ -120,6 +120,7 @@ export XDG_CACHE_HOME="$test_root/cache"
 /usr/bin/python3 -m pytest -q pruefungen/test_eds_adressbuch_sync.py
 /usr/bin/python3 pruefungen/test_wiederherstellungsjournal.py
 /usr/bin/python3 -I -B pruefungen/test_places.py
+/usr/bin/python3 -I -B pruefungen/test_places_process.py
 /usr/bin/python3 pruefungen/test_paketinhalt.py
 /usr/bin/python3 -m pytest -q pruefungen/test_personal_sync.py
 /usr/bin/python3 -m pytest -q pruefungen/test_nextcloud.py

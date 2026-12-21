@@ -201,6 +201,7 @@ TZ=Europe/Berlin python3 pruefungen/test_gesamtarchiv.py
 TZ=Europe/Berlin python3 pruefungen/test_telefon.py
 TZ=Europe/Berlin python3 pruefungen/test_wiederherstellungsjournal.py
 python3 -I -B pruefungen/test_places.py
+python3 -I -B pruefungen/test_places_process.py
 python3 pruefungen/test_paketinhalt.py
 TZ=Europe/Berlin "$LAEUFER" pruefungen/test.js
 python3 pruefungen/erzeuge_lotus.py 30000 "$LASTDATEI"

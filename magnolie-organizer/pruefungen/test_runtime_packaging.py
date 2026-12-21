@@ -21,7 +21,8 @@ from runtime_pruefen import composition_policy
 from phone_features import stage
 
 MANDATORY = ["test_recurrence.py", "test_recurrence_oracle.py",
-             "test_recurrence_integration.py", "test_recurrence_timezones.py", "test_places.py"]
+             "test_recurrence_integration.py", "test_recurrence_timezones.py", "test_places.py",
+             "test_places_process.py"]
 CONTRACTS = ["recurrence-integration.json", "recurrence-timezones.json"]
 
 
@@ -157,6 +158,12 @@ for name in sys.argv[2:]:
     assert pathlib.Path(module.__file__) == bindir / name
 from magnolie_telefon import PhoneService
 assert PhoneService._actor_mixed_ready is False, 'Installing helpers must not enable the historical/mixed actor runtime'
+from magnolie_places import PlaceProcess
+worker = PlaceProcess(lambda: True)
+try:
+    assert worker.catalog().result(5)["pinnedIds"] == ["00007", "00009", "00010", "00011"]
+finally:
+    worker.stop().result(3)
 '''
     result = subprocess.run([sys.executable, "-I", "-B", "-c", imports, str(runtime), *sorted(modules)],
                             cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30)

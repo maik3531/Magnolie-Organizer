@@ -44,6 +44,7 @@ ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	TZ=Europe/Berlin python3 -B pruefungen/run_background_reliability.py
 	TZ=Europe/Berlin python3 -B -m pytest -q pruefungen/test_letter_layout.py pruefungen/test_pot_source_coverage.py
 	python3 -I -B pruefungen/test_places.py
+	python3 -I -B pruefungen/test_places_process.py
 	python3 pruefungen/test_paketinhalt.py
 	test -n "$(JS_LAUFER)"
 	TZ=Europe/Berlin $(JS_LAUFER) pruefungen/test.js
