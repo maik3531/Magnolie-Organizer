@@ -4216,18 +4216,18 @@ msgstr ""
 "kontrollerer aftaler i baggrunden og fortsætter med at køre, når du lukker "
 "organizeren."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Forkert stavede ord markeres med en rød bølget understregning, mens du "
-"skriver. Højreklik på et ord for at åbne et panel med forslag, som kan "
-"anvendes med ét klik; på samme måde kan du føje navne til din personlige "
-"ordbog. Hvis stregerne eller forslagene mangler, kan du installere ordbogen "
-"med:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Forkert stavede ord markeres med en rød bølget understregning, mens du "
+#~ "skriver. Højreklik på et ord for at åbne et panel med forslag, som kan "
+#~ "anvendes med ét klik; på samme måde kan du føje navne til din personlige "
+#~ "ordbog. Hvis stregerne eller forslagene mangler, kan du installere ordbogen "
+#~ "med:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "Mobil"
@@ -11014,8 +11014,8 @@ msgstr "Importerede skoleferiekalendere"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Vælg kun kalendere, der udelukkende indeholder skoleferier. Alle påmindelser fra disse kalendere er deaktiveret; deres poster forbliver synlige. Vælg ikke kalendere med blandet indhold."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Vælg kun kalendere, der udelukkende indeholder skoleferier. Alle påmindelser fra disse kalendere er deaktiveret; deres poster forbliver synlige. Vælg ikke kalendere med blandet indhold."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
@@ -11075,6 +11075,18 @@ msgstr "Påmindelsernes status kunne ikke gemmes eller læses. Påmindelser om s
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr ""
 #~ "Vejret blev ikke hentet, fordi der ikke er nogen placering tilgængelig."
+
+msgid "Allow"
+msgstr "Tillad"
+
+msgid "Allow online place search on this device?"
+msgstr "Vil du tillade onlinesøgning efter steder på denne enhed?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Ved onlinesøgninger hentes steddata fra GeoNames og Overture Maps. Det område, der forespørges på, kan afsløre din placering. Dine kontakter sendes ikke. Du kan trække tilladelsen tilbage i indstillingerne for Kontakter."
 
 msgid "Read-only"
 msgstr "Skrivebeskyttet"

@@ -4179,17 +4179,17 @@ msgstr ""
 "として扱われます。ログイン時に小さなリマインダーサービスが起動し、バックグラ"
 "ウンドで予定を確認します。このサービスは Organizer を閉じても動作し続けます。"
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"入力中、スペルミスの単語には赤い波線が表示されます。単語を右クリックすると候"
-"補のパネルが開き、1クリックで採用できます。同じ方法で名前を個人辞書に追加する"
-"こともできます。波線や候補が表示されない場合は、次のコマンドで辞書をインス"
-"トールしてください：  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "入力中、スペルミスの単語には赤い波線が表示されます。単語を右クリックすると候"
+#~ "補のパネルが開き、1クリックで採用できます。同じ方法で名前を個人辞書に追加する"
+#~ "こともできます。波線や候補が表示されない場合は、次のコマンドで辞書をインス"
+#~ "トールしてください：  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "携帯電話"
@@ -10925,8 +10925,8 @@ msgstr "インポートした学校休暇カレンダー"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "学校休暇だけが含まれるカレンダーを選択してください。これらのカレンダーのリマインダーはすべて無効になりますが、予定は引き続き表示されます。他の内容も含まれるカレンダーは選択しないでください。"
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "学校休暇だけが含まれるカレンダーを選択してください。これらのカレンダーのリマインダーはすべて無効になりますが、予定は引き続き表示されます。他の内容も含まれるカレンダーは選択しないでください。"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
@@ -10985,6 +10985,18 @@ msgstr "通知の状態を保存または読み込めませんでした。学校
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "利用できる場所がないため、天気を取得しませんでした。"
+
+msgid "Allow"
+msgstr "許可"
+
+msgid "Allow online place search on this device?"
+msgstr "このデバイスで場所のオンライン検索を許可しますか？"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "オンライン検索では、GeoNames と Overture Maps から場所のデータをダウンロードします。データを要求した地域から現在地が推測される可能性があります。連絡先は送信されません。「連絡先」の設定で許可を取り消すことができます。"
 
 msgid "Read-only"
 msgstr "読み取り専用"

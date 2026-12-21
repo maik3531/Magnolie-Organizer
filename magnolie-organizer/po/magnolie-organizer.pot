@@ -4111,14 +4111,6 @@ msgid ""
 "the organizer."
 msgstr ""
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-
 msgid "Mobile"
 msgstr ""
 
@@ -9754,10 +9746,6 @@ msgid "Imported school holiday calendars"
 msgstr ""
 
 
-#. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr ""
-
 
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "No imported calendar sources are available yet."
@@ -9808,6 +9796,18 @@ msgstr ""
 
 #. Refs #161: persistent school-holiday delivery state.
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr ""
+
+msgid "Allow"
+msgstr ""
+
+msgid "Allow online place search on this device?"
+msgstr ""
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
 msgstr ""
 
 msgid "Read-only"

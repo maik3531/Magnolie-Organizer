@@ -22941,6 +22941,10 @@ class ChromiumTransport:
             self.profil = None
 
 
+# No runtime switch. Requires a reviewed, packaged JS client AND decoder.
+_ORTSSUCHE_PAKETIERT = False
+
+
 class OrtssucheNetz:
     """Passive Internet availability for an enabled place-search session, GTK thread only."""
 
@@ -23157,6 +23161,7 @@ class Fenster(_FENSTER_BASIS):
             raise
 
     def _chromium_beendet(self, status):
+        Fenster._ortssuche_stop(self, ende=True)
         if self._wirklich_beenden:
             return
         debug_notiz("chromium.exited", status=status)
@@ -23341,6 +23346,7 @@ class Fenster(_FENSTER_BASIS):
         GLib.timeout_add_seconds(5, freigeben)
 
     def _beenden_endgueltig(self):
+        Fenster._ortssuche_stop(self, ende=True)
         if self._wirklich_beenden:
             return False
         if (getattr(self, "_speicher_laeuft", False) or
@@ -24287,6 +24293,7 @@ class Fenster(_FENSTER_BASIS):
         fenster_zustand_schreiben(self._fenster)
 
     def _bei_ende(self, *_egal):
+        Fenster._ortssuche_stop(self, ende=True)
         self._wirklich_beenden = True
         self._tray_status_cache = (None, True, {})
         if (getattr(self, "_phone_screen_window", None) is not None or
@@ -24365,10 +24372,13 @@ class Fenster(_FENSTER_BASIS):
 
     def _bei_laden(self, ansicht, ereignis):
         if ereignis == WebKit2.LoadEvent.STARTED:
+            Fenster._ortssuche_stop(self)
             self._organizer_geladen = False
             _organizer_gui_bereitschaft(self, False)
         elif ereignis == WebKit2.LoadEvent.COMMITTED:
             self._organizer_geladen = ansicht.get_uri() == self._organizer_uri
+            if not self._organizer_geladen:
+                Fenster._ortssuche_stop(self)
             _organizer_gui_bereitschaft(self,
                 self._organizer_vertraut() and not self._gesperrt)
 
@@ -24473,7 +24483,105 @@ class Fenster(_FENSTER_BASIS):
 
     # --------------------------------------------------------------- Brücke
 
-    def sende_js(self, quelltext):
+    def _ortssuche_bereit(self):
+        return (_ORTSSUCHE_PAKETIERT and not getattr(self, "_ortssuche_ende", False)
+                and not getattr(self, "_gesperrt", True) and not getattr(self, "_ladefehler", "")
+                and not getattr(self, "_wirklich_beenden", False)
+                and not getattr(self, "_chromium", None) and self._organizer_vertraut())
+
+    def _ortssuche_stop(self, ende=False):
+        if not _ORTSSUCHE_PAKETIERT:
+            return
+        self._ortssuche_generation = object()
+        if ende:
+            self._ortssuche_ende = True
+        bridge = getattr(self, "_ortssuche_bridge", None)
+        if bridge:
+            if ende:
+                self._ortssuche_bridge = None
+                bridge.close()
+            else:
+                bridge.lock()
+        dialog = getattr(self, "_ortssuche_dialog", None)
+        if dialog is not None:
+            dialog.destroy()
+        return self._ortssuche_generation
+
+    def _ortssuche_ladefehler(self):
+        # Also called from writer threads. Leave GTK and monitor teardown on GTK.
+        bridge = getattr(self, "_ortssuche_bridge", None)
+        if bridge is None:
+            return
+        generation = self._ortssuche_generation
+        session = bridge.session
+        if session:
+            session.invalidate()
+        def beenden():
+            if generation is self._ortssuche_generation:
+                Fenster._ortssuche_stop(self)
+            return False
+        GLib.idle_add(beenden)
+
+    def _ortssuche_frage(self, stand, gueltig):
+        from concurrent.futures import Future
+        if (not gueltig() or not Fenster._ortssuche_bereit(self) or
+                getattr(self, "_ortssuche_dialog", None) is not None):
+            return False
+        antwort = Future()
+        dialog = Gtk.MessageDialog(transient_for=self, modal=True, destroy_with_parent=True,
+            message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+            text=_("Allow online place search on this device?"))
+        dialog.format_secondary_text(_("Online searches download place data from GeoNames and Overture Maps. "
+                                       "The requested area may reveal your location. Your contacts are not sent. "
+                                       "You can revoke permission in Contacts settings."))
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Allow"), Gtk.ResponseType.OK)
+        dialog.set_default_response(Gtk.ResponseType.CANCEL)
+        self._ortssuche_dialog = dialog
+
+        def aktuell():
+            return (getattr(self, "_ortssuche_dialog", None) is dialog and gueltig() and
+                    Fenster._ortssuche_bereit(self))
+
+        def fertig(original, response=None):
+            if self._ortssuche_dialog is not original:
+                return
+            ja = response == Gtk.ResponseType.OK and aktuell()
+            self._ortssuche_dialog = None
+            if response is not None:
+                original.destroy()
+            antwort.set_result(ja)
+
+        def pruefen():
+            if aktuell():
+                return True
+            if self._ortssuche_dialog is dialog:
+                dialog.destroy()
+            return False
+
+        dialog.connect("response", fertig)
+        dialog.connect("destroy", fertig)
+        GLib.timeout_add(150, pruefen)
+        dialog.show_all()
+        return antwort
+
+    def _ortssuche_start(self, generation):
+        if (not _ORTSSUCHE_PAKETIERT or generation is not self._ortssuche_generation or
+                not Fenster._ortssuche_bereit(self)):
+            return
+        try:
+            from magnolie_place_bridge import PlaceBridge
+            if getattr(self, "_ortssuche_bridge", None) is None:
+                self._ortssuche_bridge = PlaceBridge(
+                    loop=GLib, network=OrtssucheNetz, confirm=self._ortssuche_frage,
+                    trusted=self._ortssuche_bereit,
+                    emit=lambda payload, guard: self.antwort("window.MagnoliePlacesReply", payload,
+                                                           gueltig=guard))
+            self._ortssuche_bridge.open()
+        except Exception:
+            Fenster._ortssuche_stop(self)
+
+    def sende_js(self, quelltext, *, vertraulich=False):
         """Führt JavaScript in der Ansicht aus – immer über die Hauptschleife,
         damit es auch aus Arbeits-Threads heraus sicher ist."""
         def _fertig(ansicht, ergebnis, art):
@@ -24483,17 +24591,21 @@ class Fenster(_FENSTER_BASIS):
                 else:
                     ansicht.run_javascript_finish(ergebnis)
             except GLib.Error as fehler:
-                debug_ausnahme("bridge.javascript.failed", error=fehler)
+                if not vertraulich:
+                    debug_ausnahme("bridge.javascript.failed", error=fehler)
 
         def _im_haupt():
             if not self._organizer_vertraut():
                 return False
             aktuell = quelltext() if callable(quelltext) else quelltext
+            if aktuell is None:
+                return False
             if getattr(self, "_chromium", None):
                 try:
                     self._chromium.evaluate(aktuell)
                 except Exception as fehler:
-                    debug_notiz("bridge.javascript.failed", error=fehler)
+                    if not vertraulich:
+                        debug_notiz("bridge.javascript.failed", error=fehler)
             elif hasattr(self.ansicht, "evaluate_javascript"):
                 self.ansicht.evaluate_javascript(aktuell, -1, None, None,
                                                  None, _fertig, "evaluate")
@@ -24502,7 +24614,14 @@ class Fenster(_FENSTER_BASIS):
             return False
         GLib.idle_add(_im_haupt)
 
-    def antwort(self, funktion, nutzlast):
+    def antwort(self, funktion, nutzlast, *, gueltig=None):
+        if gueltig is not None:
+            if funktion != "window.MagnoliePlacesReply":
+                raise ValueError("invalid_places_callback")
+            self.sende_js(lambda: ("window.MagnoliePlacesReply(JSON.parse(%s));" %
+                                   js_zeichenkette(nutzlast)) if gueltig() else None,
+                          vertraulich=True)
+            return
         capture = getattr(getattr(self, "_baum_mcp_lokal", None), "capture", None)
         if capture is not None and funktion.startswith("App.baum") and funktion != "App.baumMcpErgebnis":
             if funktion != "App.baumStand":
@@ -24615,8 +24734,8 @@ class Fenster(_FENSTER_BASIS):
                 else:
                     roh = wert.to_string()
                     nachricht = json.loads(roh)
-        except (TypeError, ValueError, AttributeError) as fehler:
-            sys.stderr.write(_("Unreadable message from the interface: %s") % fehler + "\n")
+        except (TypeError, ValueError, AttributeError, RecursionError):
+            sys.stderr.write(_("Unreadable message from the interface: %s") % "invalid" + "\n")
             return
 
         if not isinstance(nachricht, dict):
@@ -24626,8 +24745,15 @@ class Fenster(_FENSTER_BASIS):
         if not isinstance(befehl, str) or not befehl:
             return
 
+        if befehl == "places":
+            bridge = getattr(self, "_ortssuche_bridge", None)
+            if bridge and Fenster._ortssuche_bereit(self):
+                bridge.receive(roh)
+            return
+
         if befehl in ('bereit', 'entsperren', 'kennwort_setzen', 'kennwort_entfernen',
                 'journal_wiederherstellen', 'sicherung_wiederherstellen', 'gesamtarchiv_importieren'):
+            Fenster._ortssuche_stop(self)
             if Fenster._notes_original_native_setup_defer_profile(self, befehl, roh, nachricht):
                 return  # Normal saves/replies remain dispatchable while the owned setup is being joined.
 
@@ -26542,6 +26668,7 @@ class Fenster(_FENSTER_BASIS):
                                     aktuell, _bindung = _erinnerungsprofil_lesen()
                                 except Exception:
                                     self._ladefehler = _("The file could not be read.")
+                                    Fenster._ortssuche_ladefehler(self)
                                     raise
                                 if aktuell != gespeichert:
                                     raise
@@ -26981,6 +27108,7 @@ class Fenster(_FENSTER_BASIS):
                         aktuell, _bindung = _erinnerungsprofil_lesen()
                     except Exception:
                         self._ladefehler = _("The file could not be read.")
+                        Fenster._ortssuche_ladefehler(self)
                         raise
                     if aktuell != gespeichert:
                         raise
@@ -27073,6 +27201,7 @@ class Fenster(_FENSTER_BASIS):
                 # can be resolved, including before a password or restore write.
                 self._gesperrt = True
                 self._ladefehler = ergebnis.get("fehler") or _("The file could not be read.")
+                Fenster._ortssuche_stop(self)
                 self.antwort("App.init", {"gesperrt": True, "neu": False, "ladeFehler": self._ladefehler})
             elif ergebnis.get("committed") is True:
                 fortsetzen(self._aktuelle_daten)
@@ -27086,6 +27215,7 @@ class Fenster(_FENSTER_BASIS):
                 else:
                     self._gesperrt = True
                     self._ladefehler = _("The file could not be read.")
+                    Fenster._ortssuche_stop(self)
                     self.antwort("App.init", {"gesperrt": True, "neu": False, "ladeFehler": self._ladefehler})
             if ergebnis.get("fehler"):
                 self.antwort("App.syncFehler", ergebnis["fehler"])
@@ -27102,6 +27232,7 @@ class Fenster(_FENSTER_BASIS):
     def _oeffnen_oder_sperren(self):
         """Beim Start: Sind die Daten verschlüsselt, wird zuerst nach dem
         Kennwort gefragt."""
+        generation = Fenster._ortssuche_stop(self)
         start = time.monotonic()
         self._speicher_text_verwerfen()
         self._kennwort = getattr(self, "_kennwort", "")
@@ -27160,6 +27291,7 @@ class Fenster(_FENSTER_BASIS):
         self._gesperrt = False
         def fortsetzen(aktuelles_buch):
             Fenster._start_buch_initialisieren(self, aktuelles_buch, ist_neu, migriert, start)
+            Fenster._ortssuche_start(self, generation)
         tray = getattr(self, "_tray_einstellungen", {})
         hintergrundstart = (getattr(self, "_tray_indikator", None) and tray.get("aktiv") and
                             (tray.get("startMinimiert") or "--tray-start" in sys.argv[1:]))
@@ -27216,6 +27348,7 @@ class Fenster(_FENSTER_BASIS):
             journal_planen()
 
     def _entsperren(self, kennwort):
+        generation = Fenster._ortssuche_stop(self)
         if os.path.lexists(_kalender_reparatur_zwischenstand()):
             try:
                 with _erinnerung_zustand_sperren():
@@ -27287,6 +27420,7 @@ class Fenster(_FENSTER_BASIS):
         self._gesperrt = False
         def fortsetzen(aktuelles_buch):
             Fenster._entsperrtes_buch_initialisieren(self, aktuelles_buch)
+            Fenster._ortssuche_start(self, generation)
         if Fenster._kalender_reparatur_anbieten(self, daten, fortsetzen):
             return
         fortsetzen(daten)

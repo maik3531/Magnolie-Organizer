@@ -4313,18 +4313,18 @@ msgstr ""
 "přizjewjenju, kontroluje terminy w pozadku a běži dale tež po začinjenju "
 "organizatora."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Wopak napisane słowa so při pisanju z čerwjenej włočkowanej liniju "
-"podšmórnu. Prawy klik na słowo wočini polo z namjetami, kotrež hodźa so z "
-"jednym klikom přewzać; samsnym wašnjom móžeće mjena do wosobinskeho słownika "
-"přidać. Jeli linije abo namjety faluja, instalujće słownik z:  sudo apt "
-"install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Wopak napisane słowa so při pisanju z čerwjenej włočkowanej liniju "
+#~ "podšmórnu. Prawy klik na słowo wočini polo z namjetami, kotrež hodźa so z "
+#~ "jednym klikom přewzać; samsnym wašnjom móžeće mjena do wosobinskeho słownika "
+#~ "přidać. Jeli linije abo namjety faluja, instalujće słownik z:  sudo apt "
+#~ "install %(package)s"
 
 msgid "Mobile"
 msgstr "Mobilny telefon"
@@ -11183,8 +11183,8 @@ msgstr "Importowane protyki šulskich prózdnin"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Wubjerće jenož protyki, kotrež jenož šulske prózdniny wobsahuja. Wšě dopominanja z tutych protykow su znjemóžnjene; jich zapiski wostanu widźomne. Protyki ze změšanym wobsahom njewubjerajće."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Wubjerće jenož protyki, kotrež jenož šulske prózdniny wobsahuja. Wšě dopominanja z tutych protykow su znjemóžnjene; jich zapiski wostanu widźomne. Protyki ze změšanym wobsahom njewubjerajće."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
@@ -11243,6 +11243,18 @@ msgstr "Staw spominanjow njeda so składować abo čitać. Spominanja na šulske
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Wjedro njebu wotwołane, dokelž městno k dispoziciji njeje."
+
+msgid "Allow"
+msgstr "Dowolić"
+
+msgid "Allow online place search on this device?"
+msgstr "Online-pytanje městnow na tutym graće dowolić?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Při online-pytanju so daty wo městnach z GeoNames a Overture Maps sćahuja. Žadany wobłuk móže waše stejnišćo přeradźić. Waše kontakty so njesćelu. Dowolnosć móžeće w nastajenjach za kontakty wotwołać."
 
 msgid "Read-only"
 msgstr "Jenož za čitanje"

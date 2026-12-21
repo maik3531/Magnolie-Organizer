@@ -4243,18 +4243,18 @@ msgstr ""
 "připomínek, která kontroluje schůzky na pozadí a zůstává spuštěná i po "
 "zavření organizéru."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Při psaní jsou chybně napsaná slova označena červeným vlnovkovým podtržením. "
-"Kliknutím pravým tlačítkem na slovo se otevře panel s návrhy, které lze "
-"použít jedním kliknutím; stejným způsobem můžete do osobního slovníku přidat "
-"jména. Pokud podtržení nebo návrhy chybí, nainstalujte slovník pomocí:  sudo "
-"apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Při psaní jsou chybně napsaná slova označena červeným vlnovkovým podtržením. "
+#~ "Kliknutím pravým tlačítkem na slovo se otevře panel s návrhy, které lze "
+#~ "použít jedním kliknutím; stejným způsobem můžete do osobního slovníku přidat "
+#~ "jména. Pokud podtržení nebo návrhy chybí, nainstalujte slovník pomocí:  sudo "
+#~ "apt install %(package)s"
 
 msgid "Mobile"
 msgstr "Mobil"
@@ -11030,8 +11030,8 @@ msgstr "Importované kalendáře školních prázdnin"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Vyberte pouze kalendáře obsahující výhradně školní prázdniny. Všechny připomínky z těchto kalendářů jsou vypnuté; jejich záznamy zůstávají viditelné. Kalendáře se smíšeným obsahem nevybírejte."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Vyberte pouze kalendáře obsahující výhradně školní prázdniny. Všechny připomínky z těchto kalendářů jsou vypnuté; jejich záznamy zůstávají viditelné. Kalendáře se smíšeným obsahem nevybírejte."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
@@ -11090,6 +11090,18 @@ msgstr "Stav připomenutí se nepodařilo uložit nebo přečíst. Připomenutí
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Počasí nebylo načteno, protože není k dispozici poloha."
+
+msgid "Allow"
+msgstr "Povolit"
+
+msgid "Allow online place search on this device?"
+msgstr "Povolit online vyhledávání míst na tomto zařízení?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Při online vyhledávání se stahují údaje o místech ze služeb GeoNames a Overture Maps. Požadovaná oblast může prozradit vaši polohu. Vaše kontakty se neodesílají. Oprávnění můžete odvolat v nastavení části Kontakty."
 
 msgid "Read-only"
 msgstr "Jen pro čtení"

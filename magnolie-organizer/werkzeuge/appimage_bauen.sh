@@ -210,6 +210,7 @@ install -m 0644 "$WURZEL/bin/magnolie_timezone.py" "$APPDIR/usr/bin/magnolie_tim
 install -m 0644 "$WURZEL/bin/magnolie_places.py" "$APPDIR/usr/bin/magnolie_places.py"
 install -m 0644 "$WURZEL/bin/magnolie_place_preferences.py" "$APPDIR/usr/bin/magnolie_place_preferences.py"
 install -m 0644 "$WURZEL/bin/magnolie_place_host.py" "$APPDIR/usr/bin/magnolie_place_host.py"
+install -m 0644 "$WURZEL/bin/magnolie_place_bridge.py" "$APPDIR/usr/bin/magnolie_place_bridge.py"
 install -m 0644 "$WURZEL/bin/magnolie_appimage_lifecycle.py" "$APPDIR/usr/bin/magnolie_appimage_lifecycle.py"
 install -m 0644 "$WURZEL/bin/magnolie_office_profile.py" "$APPDIR/usr/bin/magnolie_office_profile.py"
 install -m 0644 "$WURZEL/bin/magnolie_own_profile.py" "$APPDIR/usr/bin/magnolie_own_profile.py"

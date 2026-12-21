@@ -4322,17 +4322,17 @@ msgstr ""
 "الدخول خدمة تذكير صغيرة تتحقق من المواعيد في الخلفية وتستمر في العمل حتى بعد "
 "إغلاق المنظّم."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"تُعلَّم الكلمات ذات الإملاء الخاطئ أثناء الكتابة بخط أحمر متموج. يفتح النقر بزر "
-"الفأرة الأيمن على كلمة لوحةً بالاقتراحات التي يمكن تطبيقها بنقرة واحدة؛ "
-"وبالطريقة نفسها يمكنك إضافة الأسماء إلى قاموسك الشخصي. إذا لم تظهر الخطوط أو "
-"الاقتراحات، فثبّت القاموس بالأمر:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "تُعلَّم الكلمات ذات الإملاء الخاطئ أثناء الكتابة بخط أحمر متموج. يفتح النقر بزر "
+#~ "الفأرة الأيمن على كلمة لوحةً بالاقتراحات التي يمكن تطبيقها بنقرة واحدة؛ "
+#~ "وبالطريقة نفسها يمكنك إضافة الأسماء إلى قاموسك الشخصي. إذا لم تظهر الخطوط أو "
+#~ "الاقتراحات، فثبّت القاموس بالأمر:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "الهاتف المحمول"
@@ -11104,8 +11104,8 @@ msgstr "تقاويم العطلات المدرسية المستوردة"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "اختر فقط التقاويم التي تحتوي على العطلات المدرسية وحدها. تُعطَّل جميع التذكيرات من هذه التقاويم، وتبقى إدخالاتها ظاهرة. لا تختر التقاويم ذات المحتوى المختلط."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "اختر فقط التقاويم التي تحتوي على العطلات المدرسية وحدها. تُعطَّل جميع التذكيرات من هذه التقاويم، وتبقى إدخالاتها ظاهرة. لا تختر التقاويم ذات المحتوى المختلط."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
@@ -11164,6 +11164,18 @@ msgstr "تعذّر حفظ حالة التذكيرات أو قراءتها. تب�
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "لم يتم جلب الطقس لعدم توفر موقع."
+
+msgid "Allow"
+msgstr "السماح"
+
+msgid "Allow online place search on this device?"
+msgstr "هل تريد السماح بالبحث عن الأماكن عبر الإنترنت على هذا الجهاز؟"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "عند البحث عبر الإنترنت، تُنزّل بيانات الأماكن من GeoNames وOverture Maps. قد تكشف المنطقة المطلوب جلب بياناتها عن موقعك. لا تُرسل جهات اتصالك. يمكنك إلغاء الإذن في إعدادات جهات الاتصال."
 
 msgid "Read-only"
 msgstr "للقراءة فقط"

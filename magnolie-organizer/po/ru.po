@@ -4276,18 +4276,18 @@ msgstr ""
 "запускается небольшая служба напоминаний, которая проверяет встречи в "
 "фоновом режиме и продолжает работать после закрытия органайзера."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Слова с ошибками во время ввода подчёркиваются красной волнистой линией. "
-"Щелчок правой кнопкой по слову открывает лист с вариантами исправления, "
-"которые можно применить одним щелчком; таким же способом имена можно "
-"добавить в личный словарь. Если подчёркивание или подсказки отсутствуют, "
-"установите словарь командой:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Слова с ошибками во время ввода подчёркиваются красной волнистой линией. "
+#~ "Щелчок правой кнопкой по слову открывает лист с вариантами исправления, "
+#~ "которые можно применить одним щелчком; таким же способом имена можно "
+#~ "добавить в личный словарь. Если подчёркивание или подсказки отсутствуют, "
+#~ "установите словарь командой:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "Мобильный"
@@ -11132,8 +11132,8 @@ msgstr "Импортированные календари школьных ка�
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Выбирайте только календари, содержащие исключительно школьные каникулы. Все напоминания из этих календарей отключены; их записи остаются видимыми. Не выбирайте календари со смешанным содержимым."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Выбирайте только календари, содержащие исключительно школьные каникулы. Все напоминания из этих календарей отключены; их записи остаются видимыми. Не выбирайте календари со смешанным содержимым."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
@@ -11192,6 +11192,18 @@ msgstr "Не удалось сохранить или прочитать сос�
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Погода не получена, поскольку местоположение недоступно."
+
+msgid "Allow"
+msgstr "Разрешить"
+
+msgid "Allow online place search on this device?"
+msgstr "Разрешить поиск мест в интернете на этом устройстве?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "При поиске в интернете данные о местах загружаются из GeoNames и Overture Maps. По запрошенной области можно судить о вашем местоположении. Ваши контакты не отправляются. Вы можете отозвать разрешение в настройках раздела «Контакты»."
 
 msgid "Read-only"
 msgstr "Только для чтения"

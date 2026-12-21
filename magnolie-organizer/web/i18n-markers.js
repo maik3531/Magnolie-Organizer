@@ -1,4 +1,8 @@
 /* Nur für xgettext; diese Datei wird nicht in der Anwendung geladen. */
+/* xgettext misses the storage callbacks in start() at the end of anwendung.js. */
+gettext("browser storage");
+gettext("Backup failed.");
+gettext("Notice: The connection to storage was not confirmed.");
 /* Existing translations for calendar scopes read from the bundled data. Refs #860. */
 gettext("England");
 gettext("Federal employees (Monday–Friday)");
