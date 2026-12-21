@@ -12626,7 +12626,19 @@ def eigene_route_adresse(absender, land="Deutschland"):
     return zeile
 
 
-def karten_wege(adresse, dienst="auto", route=False, von=""):
+def karten_position(kontakt):
+    """Separates WGS84-Ziel ohne Adress-, Befehls- oder URI-Felder."""
+    punkt = kontakt.get("position")
+    if set(kontakt) != {"position"} or not isinstance(punkt, dict) or set(punkt) != {"lat", "lon"}:
+        return ""
+    lat, lon = punkt["lat"], punkt["lon"]
+    if not (type(lat) in (int, float) and type(lon) in (int, float)
+            and -90 <= lat <= 90 and -180 <= lon <= 180):
+        return ""
+    return f"{lat:.8f},{lon:.8f}"
+
+
+def karten_wege(adresse, dienst="auto", route=False, von="", *, punkt=False):
     """Liefert die möglichen Wege, eine Anschrift auf der Karte zu zeigen.
 
     Mit ``route=True`` wird nicht nur der Ort gezeigt, sondern gleich der
@@ -12658,6 +12670,17 @@ def karten_wege(adresse, dienst="auto", route=False, von=""):
                 adr += "&origin=" + start
             wege.append(("google", ["xdg-open", adr], ""))
         return wege
+    if punkt:
+        lat, lon = adresse.split(",")
+        wege = []
+        if dienst in ("auto", "gnome-maps"):
+            wege.append(("gnome-maps", ["gnome-maps", "geo:" + adresse], ""))
+        if dienst in ("auto", "openstreetmap"):
+            wege.append(("openstreetmap", ["xdg-open",
+                         f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}"], ""))
+        if dienst == "google":
+            wege.append(("google", ["xdg-open", "https://www.google.com/maps/search/?api=1&query=" + frage], ""))
+        return wege
     # (Name, Befehl, zusätzlich benötigtes Programm)
     wege = []
     if dienst in ("auto", "gnome-maps"):
@@ -12687,7 +12710,8 @@ def karte_oeffnen(kontakt, dienst="auto", starter=None, land="Deutschland",
     """Zeigt die Anschrift auf der Karte – in Gnome-Karten, sonst im Netz.
     Mit ``route`` wird gleich der Weg dorthin berechnet."""
     import subprocess
-    adresse = karten_adresse(kontakt, land)
+    punkt = isinstance(kontakt, dict) and "position" in kontakt
+    adresse = karten_position(kontakt) if punkt else karten_adresse(kontakt, land)
     if not adresse:
         return {"ok": False, "womit": "",
                 "fehler": _("This contact card has no postal address.")}
@@ -12696,8 +12720,11 @@ def karte_oeffnen(kontakt, dienst="auto", starter=None, land="Deutschland",
             subprocess.Popen(argumente, start_new_session=True,
                              stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL)
-    von = eigene_route_adresse(absender, land) if route else ""
-    for name, befehl, benoetigt in karten_wege(adresse, dienst, route, von):
+    if punkt and (type(route) is not bool or not isinstance(absender, str) or
+                  (route and not any(c.isdigit() for c in absender))):
+        return {"ok": False, "womit": "", "fehler": _("This contact card has no postal address.")}
+    von = eigene_route_adresse(absender, "" if punkt else land) if route else ""
+    for name, befehl, benoetigt in karten_wege(adresse, dienst, route, von, punkt=punkt):
         werkzeug = shutil.which(befehl[0])
         if not werkzeug or (benoetigt and not shutil.which(benoetigt)):
             continue
@@ -25496,7 +25523,7 @@ class Fenster(_FENSTER_BASIS):
                     nachricht.get("kontakt") or {},
                     nachricht.get("dienst") or "auto",
                     land=nachricht.get("land", "Deutschland"),
-                    route=bool(nachricht.get("route")),
+                    route=nachricht.get("route", False),
                     absender=nachricht.get("absender") or "")),
                 daemon=True).start()
 

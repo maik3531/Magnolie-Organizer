@@ -278,6 +278,7 @@
     <Compile Include="..\OwnProfileFallback.cs" Link="OwnProfileFallback.cs" />
     <Compile Include="..\WeatherLocation.cs" Link="WeatherLocation.cs" />
     <Compile Include="..\WeatherRequests.cs" Link="WeatherRequests.cs" />
+    <Compile Include="..\PlaceMapPoint.cs" Link="PlaceMapPoint.cs" />
     <Compile Include="..\LogPresentation.cs" Link="LogPresentation.cs" />
     <Compile Include="..\RotatingLog.cs" Link="RotatingLog.cs" />
     <Compile Include="..\CrashReportWriter.cs" Link="CrashReportWriter.cs" />

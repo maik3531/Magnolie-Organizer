@@ -40,16 +40,32 @@ public enum CommunicationLaunchPolicy {
             let service = try text(fields, "dienst", limit: 32, fallback: "auto")
             guard ["auto", "gnome-maps", "openstreetmap", "google"].contains(service) else { throw BetaError("Unsupported map service.") }
             let country = try text(fields, "land", limit: 128)
-            let street = try text(contact, "strasse", limit: 512, fallback: "", multiline: true)
-                .components(separatedBy: .newlines)
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-                .joined(separator: ", ")
-            let postcode = try text(contact, "plz", limit: 64, fallback: "")
-            let city = try text(contact, "ort", limit: 256, fallback: "")
-            var address = [street, [postcode, city].filter { !$0.isEmpty }.joined(separator: " ")].filter { !$0.isEmpty }.joined(separator: ", ")
-            guard !address.isEmpty else { throw BetaError("This contact card has no postal address.") }
-            address = appendCountry(address, country)
+            let address: String
+            var marker: String?
+            if let raw = contact["position"] {
+                guard contact.count == 1, let point = raw as? [String: Any], point.count == 2 else {
+                    throw BetaError("Invalid map position.")
+                }
+                func coordinate(_ key: String, _ limit: Double) throws -> String {
+                    guard let n = point[key] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(),
+                          n.doubleValue.isFinite, abs(n.doubleValue) <= limit else { throw BetaError("Invalid map position.") }
+                    return String(format: "%.8f", locale: Locale(identifier: "en_US_POSIX"), n.doubleValue)
+                }
+                let lat = try coordinate("lat", 90), lon = try coordinate("lon", 180)
+                address = lat + "," + lon
+                marker = "mlat=" + lat + "&mlon=" + lon
+            } else {
+                let street = try text(contact, "strasse", limit: 512, fallback: "", multiline: true)
+                    .components(separatedBy: .newlines)
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }
+                    .joined(separator: ", ")
+                let postcode = try text(contact, "plz", limit: 64, fallback: "")
+                let city = try text(contact, "ort", limit: 256, fallback: "")
+                let line = [street, [postcode, city].filter { !$0.isEmpty }.joined(separator: " ")].filter { !$0.isEmpty }.joined(separator: ", ")
+                guard !line.isEmpty else { throw BetaError("This contact card has no postal address.") }
+                address = appendCountry(line, country)
+            }
             let route: Bool
             if let value = fields["route"] {
                 guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else { throw BetaError("Invalid route flag.") }
@@ -66,12 +82,12 @@ public enum CommunicationLaunchPolicy {
                 base = "https://www.google.com/maps/" + (route ? "dir/?api=1&" : "search/?api=1&")
                 query = route ? "destination=" + encode(address) + "&origin=" + encode(origin) : "query=" + encode(address)
             case "openstreetmap":
-                base = "https://www.openstreetmap.org/" + (route ? "directions?" : "search?")
-                query = route ? "from=" + encode(origin) + "&to=" + encode(address) : "query=" + encode(address)
+                base = "https://www.openstreetmap.org/" + (route ? "directions?" : marker == nil ? "search?" : "?")
+                query = route ? "from=" + encode(origin) + "&to=" + encode(address) : (marker ?? "query=" + encode(address))
             default:
                 // Imported Linux GNOME preference is adapted, never executed.
                 base = "https://maps.apple.com/?"
-                query = route ? "saddr=" + encode(origin) + "&daddr=" + encode(address) : "q=" + encode(address)
+                query = route ? "saddr=" + encode(origin) + "&daddr=" + encode(address) : (marker == nil ? "q=" : "ll=") + encode(address)
             }
             return try make(base + query, .map, service == "auto" || service == "gnome-maps" ? "apple-maps" : service)
         case "sozial":
