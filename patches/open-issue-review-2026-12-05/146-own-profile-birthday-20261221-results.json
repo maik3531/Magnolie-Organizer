@@ -1,0 +1,302 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "ref": "86a898771119b67be9a27e25ee1402117af1985b",
+    "sha": "00a16a75987ff2e73d6a56638346934b0a35a6d5",
+    "before": [
+      {
+        "name": "other event then phone birthday survives editor save",
+        "pass": false
+      },
+      {
+        "name": "partial leap-day stored with unknown-year marker",
+        "pass": false
+      },
+      {
+        "name": "reject invalid birthday while keeping other enrichment",
+        "pass": false
+      },
+      {
+        "name": "existing typed birthday with missing scalar not overwritten",
+        "pass": false
+      },
+      {
+        "name": "manual scalar birthday unchanged",
+        "pass": true
+      },
+      {
+        "name": "new empty profile roundtrip",
+        "pass": true
+      },
+      {
+        "name": "repeat same birthday no duplicate or change",
+        "pass": true
+      },
+      {
+        "name": "malformed event container preserved without incompatible scalar",
+        "pass": false
+      }
+    ],
+    "after": [
+      {
+        "name": "other event then phone birthday survives editor save",
+        "pass": true
+      },
+      {
+        "name": "partial leap-day stored with unknown-year marker",
+        "pass": true
+      },
+      {
+        "name": "reject invalid birthday while keeping other enrichment",
+        "pass": true
+      },
+      {
+        "name": "existing typed birthday with missing scalar not overwritten",
+        "pass": true
+      },
+      {
+        "name": "manual scalar birthday unchanged",
+        "pass": true
+      },
+      {
+        "name": "new empty profile roundtrip",
+        "pass": true
+      },
+      {
+        "name": "repeat same birthday no duplicate or change",
+        "pass": true
+      },
+      {
+        "name": "malformed event container preserved without incompatible scalar",
+        "pass": true
+      }
+    ],
+    "syntax": true,
+    "reverse": true
+  },
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "sha": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "before": [
+      {
+        "name": "other event then phone birthday survives editor save",
+        "pass": false
+      },
+      {
+        "name": "partial leap-day stored with unknown-year marker",
+        "pass": false
+      },
+      {
+        "name": "reject invalid birthday while keeping other enrichment",
+        "pass": false
+      },
+      {
+        "name": "existing typed birthday with missing scalar not overwritten",
+        "pass": false
+      },
+      {
+        "name": "manual scalar birthday unchanged",
+        "pass": true
+      },
+      {
+        "name": "new empty profile roundtrip",
+        "pass": true
+      },
+      {
+        "name": "repeat same birthday no duplicate or change",
+        "pass": true
+      },
+      {
+        "name": "malformed event container preserved without incompatible scalar",
+        "pass": false
+      }
+    ],
+    "after": [
+      {
+        "name": "other event then phone birthday survives editor save",
+        "pass": true
+      },
+      {
+        "name": "partial leap-day stored with unknown-year marker",
+        "pass": true
+      },
+      {
+        "name": "reject invalid birthday while keeping other enrichment",
+        "pass": true
+      },
+      {
+        "name": "existing typed birthday with missing scalar not overwritten",
+        "pass": true
+      },
+      {
+        "name": "manual scalar birthday unchanged",
+        "pass": true
+      },
+      {
+        "name": "new empty profile roundtrip",
+        "pass": true
+      },
+      {
+        "name": "repeat same birthday no duplicate or change",
+        "pass": true
+      },
+      {
+        "name": "malformed event container preserved without incompatible scalar",
+        "pass": true
+      }
+    ],
+    "syntax": true,
+    "reverse": true
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "ref": "86a898771119b67be9a27e25ee1402117af1985b",
+    "sha": "cf3b72b652b2ec7acc161e7b8a300a95c219568c",
+    "before": [
+      {
+        "name": "other event then phone birthday survives editor save",
+        "pass": false
+      },
+      {
+        "name": "partial leap-day stored with unknown-year marker",
+        "pass": false
+      },
+      {
+        "name": "reject invalid birthday while keeping other enrichment",
+        "pass": false
+      },
+      {
+        "name": "existing typed birthday with missing scalar not overwritten",
+        "pass": false
+      },
+      {
+        "name": "manual scalar birthday unchanged",
+        "pass": true
+      },
+      {
+        "name": "new empty profile roundtrip",
+        "pass": true
+      },
+      {
+        "name": "repeat same birthday no duplicate or change",
+        "pass": true
+      },
+      {
+        "name": "malformed event container preserved without incompatible scalar",
+        "pass": false
+      }
+    ],
+    "after": [
+      {
+        "name": "other event then phone birthday survives editor save",
+        "pass": true
+      },
+      {
+        "name": "partial leap-day stored with unknown-year marker",
+        "pass": true
+      },
+      {
+        "name": "reject invalid birthday while keeping other enrichment",
+        "pass": true
+      },
+      {
+        "name": "existing typed birthday with missing scalar not overwritten",
+        "pass": true
+      },
+      {
+        "name": "manual scalar birthday unchanged",
+        "pass": true
+      },
+      {
+        "name": "new empty profile roundtrip",
+        "pass": true
+      },
+      {
+        "name": "repeat same birthday no duplicate or change",
+        "pass": true
+      },
+      {
+        "name": "malformed event container preserved without incompatible scalar",
+        "pass": true
+      }
+    ],
+    "syntax": true,
+    "reverse": true
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "before": [
+      {
+        "name": "other event then phone birthday survives editor save",
+        "pass": false
+      },
+      {
+        "name": "partial leap-day stored with unknown-year marker",
+        "pass": false
+      },
+      {
+        "name": "reject invalid birthday while keeping other enrichment",
+        "pass": false
+      },
+      {
+        "name": "existing typed birthday with missing scalar not overwritten",
+        "pass": false
+      },
+      {
+        "name": "manual scalar birthday unchanged",
+        "pass": true
+      },
+      {
+        "name": "new empty profile roundtrip",
+        "pass": true
+      },
+      {
+        "name": "repeat same birthday no duplicate or change",
+        "pass": true
+      },
+      {
+        "name": "malformed event container preserved without incompatible scalar",
+        "pass": false
+      }
+    ],
+    "after": [
+      {
+        "name": "other event then phone birthday survives editor save",
+        "pass": true
+      },
+      {
+        "name": "partial leap-day stored with unknown-year marker",
+        "pass": true
+      },
+      {
+        "name": "reject invalid birthday while keeping other enrichment",
+        "pass": true
+      },
+      {
+        "name": "existing typed birthday with missing scalar not overwritten",
+        "pass": true
+      },
+      {
+        "name": "manual scalar birthday unchanged",
+        "pass": true
+      },
+      {
+        "name": "new empty profile roundtrip",
+        "pass": true
+      },
+      {
+        "name": "repeat same birthday no duplicate or change",
+        "pass": true
+      },
+      {
+        "name": "malformed event container preserved without incompatible scalar",
+        "pass": true
+      }
+    ],
+    "syntax": true,
+    "reverse": true
+  }
+]
