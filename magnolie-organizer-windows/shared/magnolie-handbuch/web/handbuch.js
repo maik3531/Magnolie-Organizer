@@ -247,23 +247,34 @@
   /* Suche über alle logischen Handbuchseiten                               */
   /* ---------------------------------------------------------------------- */
 
-  function suchText(wert) {
-    return String(wert || "").normalize("NFKC").toLocaleLowerCase(
-      document.documentElement.lang || undefined).replace(/\s+/g, " ").trim();
+  const suchtexte = new WeakMap();
+
+  function suchText(wert, sprache) {
+    return String(wert || "").normalize("NFKC").toLocaleLowerCase(sprache).replace(/\s+/g, " ").trim();
   }
 
-  function seitenText(seite) {
+  function seitenText(seite, sprache) {
+    const { kapitel, titel, inhalt, id } = seite;
+    const bisher = suchtexte.get(seite);
+    if (bisher && bisher.sprache === sprache && bisher.kapitel === kapitel &&
+        bisher.titel === titel && bisher.inhalt === inhalt && bisher.id === id) return bisher.text;
     const huelle = document.createElement("div");
-    huelle.innerHTML = seite.inhalt || "";
-    return suchText([seite.kapitel, seite.titel, huelle.textContent,
-      String(seite.id || "").replace(/-/g, " ")].join(" "));
+    huelle.innerHTML = inhalt || "";
+    const text = suchText([kapitel, titel, huelle.textContent,
+      String(id || "").replace(/-/g, " ")].join(" "), sprache);
+    suchtexte.set(seite, { sprache, kapitel, titel, inhalt, id, text });
+    return text;
   }
 
   function suchTreffer(anfrage) {
-    const teile = suchText(anfrage).split(" ").filter(Boolean);
+    const sprache = document.documentElement.lang || undefined;
+    const teile = suchText(anfrage, sprache).split(" ").filter(Boolean);
     if (!teile.length) return [];
-    return SEITEN.filter((seite) => !seite.platzhalter &&
-      teile.every((teil) => seitenText(seite).includes(teil)));
+    return SEITEN.filter((seite) => {
+      if (seite.platzhalter) return false;
+      const text = seitenText(seite, sprache);
+      return teile.every((teil) => text.includes(teil));
+    });
   }
 
   let suchRueckkehrFokus = null;
