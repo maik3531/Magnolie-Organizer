@@ -39,6 +39,7 @@
         "install -m 0644 bin/magnolie_timezone.py /app/bin/",
         "install -m 0644 bin/magnolie_places.py /app/bin/",
         "install -m 0644 bin/magnolie_place_preferences.py /app/bin/",
+        "install -m 0644 bin/magnolie_place_host.py /app/bin/",
         "install -m 0644 bin/magnolie_contact_notes_ui.py /app/bin/",
         "install -m 0644 bin/magnolie_phone_screen_window.py /app/bin/",
         "install -m 0644 bin/magnolie_phone_screen_transport.py /app/bin/",
