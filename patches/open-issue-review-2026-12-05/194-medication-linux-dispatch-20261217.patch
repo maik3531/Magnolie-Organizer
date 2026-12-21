@@ -1,0 +1,75 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -24335,10 +24335,17 @@
+             request_id = nachricht.get("requestId")
+             if isinstance(request_id, str) and request_id:
+                 def medikament_mcp_antwort():
+-                    ok = medikament_mcp_suche_oeffnen(nachricht.get("name"))
++                    try:
++                        ok = medikament_mcp_suche_oeffnen(nachricht.get("name"))
++                    except Exception:
++                        ok = False
+                     self.antwort("App.medikamentSuchErgebnis",
+                                  {"requestId": request_id, "ok": ok, "launched": ok})
+-                threading.Thread(target=medikament_mcp_antwort, daemon=True).start()
++                try:
++                    threading.Thread(target=medikament_mcp_antwort, daemon=True).start()
++                except Exception:
++                    self.antwort("App.medikamentSuchErgebnis",
++                                 {"requestId": request_id, "ok": False, "launched": False})
+             else:
+                 threading.Thread(target=medikament_suche_oeffnen,
+                                  args=(nachricht.get("name") or "",), daemon=True).start()
+diff --git a/magnolie-organizer/pruefungen/test_mcp_medication_dispatch.py b/magnolie-organizer/pruefungen/test_mcp_medication_dispatch.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_mcp_medication_dispatch.py
+@@ -0,0 +1,47 @@
++"""Exercise the medication dispatch branch with synthetic launcher/thread failures."""
++import ast
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import Mock
++
++import pytest
++
++
++@pytest.mark.parametrize("mode, ok, calls", [
++    ("success", True, 1), ("negative", False, 1),
++    ("worker_error", False, 1), ("constructor_error", False, 0),
++    ("start_error", False, 0),
++])
++def test_correlated_launcher_ack(mode, ok, calls):
++    path = Path(__file__).resolve().parents[1] / "bin/magnolie-organizer"
++    tree = ast.parse(path.read_text(encoding="utf-8"))
++    branches = [n for n in ast.walk(tree) if isinstance(n, ast.If)
++                and isinstance(n.test, ast.Compare)
++                and isinstance(n.test.left, ast.Name) and n.test.left.id == "befehl"
++                and len(n.test.comparators) == 1
++                and isinstance(n.test.comparators[0], ast.Constant)
++                and n.test.comparators[0].value == "medikament_suchen"]
++    assert len(branches) == 1
++    launch = Mock(return_value=mode == "success")
++    if mode == "worker_error":
++        launch.side_effect = RuntimeError("synthetic launcher error")
++
++    def thread(*, target, daemon):
++        assert daemon is True
++        if mode == "constructor_error":
++            raise RuntimeError("synthetic thread constructor error")
++        if mode == "start_error":
++            return SimpleNamespace(start=Mock(side_effect=RuntimeError("synthetic start error")))
++        return SimpleNamespace(start=target)
++
++    answer = Mock()
++    scope = {"self": SimpleNamespace(antwort=answer),
++             "nachricht": {"name": "Synthetic", "requestId": "fixture-1"},
++             "threading": SimpleNamespace(Thread=thread),
++             "medikament_mcp_suche_oeffnen": launch}
++    exec(compile(ast.Module(body=branches[0].body, type_ignores=[]), str(path), "exec"), scope)
++    answer.assert_called_once_with("App.medikamentSuchErgebnis",
++                                   {"requestId": "fixture-1", "ok": ok, "launched": ok})
++    assert launch.call_count == calls
++    if calls:
++        launch.assert_called_once_with("Synthetic")

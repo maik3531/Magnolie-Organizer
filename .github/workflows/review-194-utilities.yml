@@ -1,0 +1,23 @@
+name: Review 194 public MCP weather registration (CI only)
+on:
+  push:
+    branches:
+      - review/194-weather-public-ci-20261221
+permissions:
+  contents: read
+jobs:
+  weather-registration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Apply exact ordered thirteen patches
+        run: bash patches/review-194-utilities-apply.sh
+      - name: Run actual public MCP dispatcher on both desktop web roots
+        run: |
+          test "$(git hash-object 'patches/open-issue-review-2026-12-05/194-weather-public-registration-20261221-probe.cjs')" = 'a7cda1f2e7387c2b51da142e5f81e30fcd88f8c6'
+          node --check 'patches/open-issue-review-2026-12-05/194-weather-public-registration-20261221-probe.cjs'
+          node 'patches/open-issue-review-2026-12-05/194-weather-public-registration-20261221-probe.cjs' .
