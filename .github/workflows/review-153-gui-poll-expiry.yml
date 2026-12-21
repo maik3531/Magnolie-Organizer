@@ -1,0 +1,37 @@
+name: Review 153 GUI lease expiry
+on:
+  push:
+    branches:
+      - 'review/153-gui-poll-expiry-ci-20261221'
+permissions:
+  contents: read
+jobs:
+  ipc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          lfs: false
+      - name: Install existing Debian test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pytest python3-cryptography python3-openssl python3-phonenumbers python3-qrcode python3-pyzbar python3-zeroconf python3-gi python3-cairo dbus-daemon gettext
+      - name: Apply exact reviewed patch
+        run: |
+          set -eux
+          test "$(git rev-parse HEAD^^)" = "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0"
+          test "$(git hash-object 'patches/open-issue-review-2026-12-05/153-gui-poll-expiry-20261221/153-gui-poll-expiry.patch')" = "4e8f454a8a86da49f6355c72ffe087d8777c3680"
+          echo "e45cf4a5666f28683373dac5f9e217a9d633e95c2a828ef8130459d2fe246839  patches/open-issue-review-2026-12-05/153-gui-poll-expiry-20261221/153-gui-poll-expiry.patch" | sha256sum -c -
+          git apply --check 'patches/open-issue-review-2026-12-05/153-gui-poll-expiry-20261221/153-gui-poll-expiry.patch'
+          git apply 'patches/open-issue-review-2026-12-05/153-gui-poll-expiry-20261221/153-gui-poll-expiry.patch'
+          git diff --check
+          git diff --stat
+      - name: Complete background service tests
+        env:
+          TZ: Europe/Berlin
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
+          /usr/bin/python3 -m pytest -ra -q magnolie-organizer/pruefungen/test_hintergrunddienst.py
