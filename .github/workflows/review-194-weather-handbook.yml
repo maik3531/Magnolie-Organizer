@@ -20,8 +20,13 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y gettext
           python3 -m venv "$RUNNER_TEMP/handbook-venv"
-          "$RUNNER_TEMP/handbook-venv/bin/pip" install pytest qrcode pillow
+          "$RUNNER_TEMP/handbook-venv/bin/pip" install pytest==9.2.0 qrcode==7.4.2 pillow==13.0.0
           echo "$RUNNER_TEMP/handbook-venv/bin" >> "$GITHUB_PATH"
+      - name: Verify canonical QR baseline with reference dependency
+        run: |
+          python3 magnolie-handbuch/werkzeuge/mobile_downloads_erzeugen.py magnolie-handbuch/web/mobile-downloads.json "$RUNNER_TEMP/mobile-downloads.js"
+          cmp magnolie-handbuch/web/mobile-downloads.js "$RUNNER_TEMP/mobile-downloads.js"
+          python3 -m pip show qrcode
       - name: Generate and validate catalogs
         run: |
           python3 magnolie-handbuch/werkzeuge/pot_erzeugen.py --update-markers
@@ -34,4 +39,4 @@ jobs:
       - name: Handbook JS integration
         run: |
           npm install --prefix "$RUNNER_TEMP/handbook-node" jsdom@26
-          NODE_PATH="$RUNNER_TEMP/handbook-node/node_modules" node magnolie-handbuch/pruefungen/handbuch_test.js
+          TZ=Europe/Berlin NODE_PATH="$RUNNER_TEMP/handbook-node/node_modules" node magnolie-handbuch/pruefungen/handbuch_test.js
