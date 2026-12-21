@@ -21128,6 +21128,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return true;
   }
 
+  function starteNeueAufgabe(elternUid = "") {
+    navigiereMitGuard(() => {
+      zustand.aufgaben.bearbeiteId = null;
+      zustand.aufgaben.neueElternUid = elternUid;
+      zeichneAlles();
+      zeigeNeuenBucheditor("#aufgabe-titel");
+    });
+  }
+
   function zeichneAufgaben() {
     _aufgabenSerien = new Map(icsSerienAbstimmen(DATEN.aufgaben).map(a => [a.id, a]));
     const z = zustand.aufgaben;
@@ -21138,14 +21147,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const offene = hierarchie.filter((x) => !x.a.erledigt);
     const erledigte = hierarchie.filter((x) => x.a.erledigt);
 
-    const neuKnopf = knopf(_("New task"), "klein", () => {
-      navigiereMitGuard(() => {
-        z.bearbeiteId = null;
-        z.neueElternUid = "";
-        zeichneAlles();
-        zeigeNeuenBucheditor("#aufgabe-titel");
-      });
-    });
+    const neuKnopf = knopf(_("New task"), "klein", () => starteNeueAufgabe());
     const personenKnopf = knopf(_("People"), "klein", () => navigiereMitGuard(oeffnePersonenblatt));
     personenKnopf.id = "aufgaben-personen";
     baueKopf("links", _("Tasks"),
@@ -21663,7 +21665,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       planeSpeichern(); zeichneAlles();
     });
     const teil = knopf("+", "klein", (ev) => { ev.stopPropagation();
-      navigiereMitGuard(() => { z.bearbeiteId = null; z.neueElternUid = a.uid; zeichneAlles(); }); });
+      starteNeueAufgabe(a.uid);
+    });
     teil.title = _("Add subtask"); teil.setAttribute("aria-label", teil.title);
     const hoch = knopf("↑", "klein", (ev) => { ev.stopPropagation(); verschiebe(-1); });
     hoch.title = _("Move up"); hoch.setAttribute("aria-label", hoch.title);
@@ -21738,6 +21741,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
     const eigenesProfil = knopf(_("Own profile"), "klein", () => navigiereMitGuard(() => {
       z.modus = "eigenes-profil"; zeichneAlles();
+      if (DATEN.eigenesProfil?.data) zeigeBuchseite(true, true);
+      else zeigeNeuenBucheditor("#kontakt-nachname");
     }));
     baueKopf("links", _("Contacts"), "", [suchfeld, ...(DATEN.einstellungen.adressen.eigenesProfilAn !== false ? [eigenesProfil] : []), neuKnopf]);
     adrRefs.zaehler = $("#kopf-links .kopf-neben");

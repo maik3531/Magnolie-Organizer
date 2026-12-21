@@ -642,6 +642,50 @@ async function run(web) {
     }, { einstellungen: { allgemein: { buchansicht: "compact" } } });
   }
 
+  for (const [section, label, selector] of [
+    ["aufgaben", "Add subtask", "#aufgabe-titel"],
+    ["adressen", "Own profile", "#kontakt-nachname"]
+  ]) {
+    await test(`compact ${label} waits for the draft decision before revealing the editor`, async b => {
+      const d = b.w.document, pages = d.querySelector("#seiten");
+      const click = name => [...d.querySelectorAll("#seite-links button")]
+        .find(btn => btn.textContent === name || btn.getAttribute("aria-label") === name).click();
+      d.querySelector("#deckel").click();
+      await b.t.wechsel(section);
+      click(section === "aufgaben" ? "New task" : "New");
+      await tick();
+      const draft = b.input(selector, "Synthetic draft");
+      d.querySelector(".buch-seitenwechsel button").click();
+      click(label);
+      assert.equal(pages.dataset.buchseite, "links");
+      b.answer("Cancel"); await tick();
+      assert.equal(pages.dataset.buchseite, "links");
+      assert.equal(d.querySelector(selector), draft);
+      assert.equal(draft.value, "Synthetic draft");
+      click(label);
+      assert.equal(pages.dataset.buchseite, "links");
+      b.answer("Discard"); await tick();
+      assert.equal(pages.dataset.buchseite, "rechts");
+      assert.equal(d.querySelector("#seite-rechts").inert, false);
+      assert.equal(d.activeElement, d.querySelector(selector));
+      if (section === "aufgaben") assert.equal(d.querySelector("#aufgabe-eltern").value, "parent-uid");
+      else assert.ok(d.querySelector(".eigenes-profil #kontakt-nachname"));
+    }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+      aufgaben: [{ id: "parent", uid: "parent-uid", titel: "Synthetic parent" }] });
+  }
+
+  await test("compact saved own profile focuses the card heading", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("adressen");
+    [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === "Own profile").click();
+    await tick();
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, "rechts");
+    assert.equal(d.activeElement, d.querySelector("#kopf-rechts h2"));
+    assert.match(d.querySelector("#inhalt-rechts").textContent, /Synthetic/);
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+    eigenesProfil: { version: 1, kind: "own_profile", id: "self", data: { nachname: "Synthetic" } } });
+
   await test("a focused calendar day retains arrow-key day navigation", async b => {
     const d = b.w.document, calendar = b.t.zustand().kalender;
     d.querySelector("#deckel").click();
