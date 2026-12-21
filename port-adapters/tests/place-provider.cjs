@@ -183,6 +183,24 @@ const run = async (rows, q) => setup([block("one", rows)]).search(q);
   assert.deepEqual(zero.reads, ["a", "b"]);
   const repeat = await run([{ ...poi("Further", "museum", 51.01), id: "same" }, { ...poi("Closer"), id: "same" }], query);
   assert.deepEqual(names(repeat), ["Closer"]);
+  const alias = (id, street, meters = 0) => ({ ...contact, id, phones: agency.phones,
+    bbox: point(north(meters), 14), addresses: [{ ...address, freeform: street + " 1" }] });
+  assert.deepEqual(await run([alias("a", "X"), alias("b", "X"), alias("b", "Y")], query),
+    await run([alias("a", "X")], query));
+  const chain = setup([
+    block("first", [alias("a", "X", 50), { ...alias("b", "X", 60), phones: ["03591661"],
+      websites: ["https://other.example.org"], emails: ["other@example.org"] }]),
+    block("next", [alias("b", "Y", 40), alias("c", "X", 30), alias("a", "Z", 20), alias("d", "Y")])
+  ]);
+  assert.deepEqual(await chain.search(query), [{ ...base,
+    besucheranschrift: { strasse: "Y 1", ort: "Bautzen", plz: "02625" } }]);
+  await assert.rejects(run([alias("a", "X", 50), alias("b", "X", 40), alias("b", "Y", 30),
+    alias("c", "Z"), alias("a", "Z")], query), { code: "CONFLICT" });
+  for (const make of [i => alias(String(i), "X"), i => alias("a", String(i))]) {
+    const full = Array.from({ length: 63 }, (_, i) => make(i));
+    assert.equal((await run([...full, make(0)], query)).length, 1);
+    await assert.rejects(run([poi("Other"), ...full, make(63)], query), { code: "BUDGET" });
+  }
   await assert.rejects(run([{ ...poi("One"), id: "1" }, { ...poi("Two"), id: "2" },
     { ...poi("Two"), id: "1" }], query), { code: "CONFLICT" });
 

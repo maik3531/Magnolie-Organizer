@@ -253,20 +253,28 @@ function portPlaceProvider({ resolve, standardOrt = "", blocks, readBlock, openR
         const identity = normalized && address?.strasse && address.plz && /\d/.test(address.strasse)
           ? JSON.stringify([normalized, address.plz, key(address.strasse)])
           : JSON.stringify([normalized || id, lat, lon, result.telefon, address]);
-        const entry = { result, identity, id, order: block.order, offset };
-        const duplicate = best.findIndex(x => (entry.id && entry.id === x.id) || identity === x.identity);
-        if (duplicate >= 0) {
+        const same = x => (id && x.ids.has(id)) || x.identities.has(identity);
+        const duplicate = best.findIndex(same);
+        const previous = best[duplicate];
+        const ids = previous?.ids ?? new Set(), identities = previous?.identities ?? new Set();
+        const entry = { result, ids, identities, order: block.order, offset };
+        if (previous) {
           // A conflicting ID must never collapse two already distinct hits:
           // that would also invalidate the cutoff used for previously skipped rows.
-          if (best.some((x, i) => i !== duplicate && ((id && id === x.id) || identity === x.identity)))
-            fail("CONFLICT");
-          for (const field of ["website", "email"]) {
-            if (result[field] !== best[duplicate].result[field]) {
+          if (best.some(x => x !== previous && same(x))) fail("CONFLICT");
+        }
+        // Keep aliases even when the new row loses the distance comparison.
+        if (id) ids.add(id);
+        identities.add(identity);
+        if (ids.size + identities.size > 64) fail("BUDGET");
+        if (previous) {
+          for (const field of ["telefon", "website", "email"]) {
+            if (result[field] !== previous.result[field]) {
               delete result[field];
-              delete best[duplicate].result[field];
+              delete previous.result[field];
             }
           }
-          if (compare(entry, best[duplicate]) >= 0) continue;
+          if (compare(entry, previous) >= 0) continue;
           best.splice(duplicate, 1);
         }
         best.push(entry);

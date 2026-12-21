@@ -109,6 +109,10 @@ Für die nächste Probe mit echten Daten:
   nummerierter Straße zählen einmal. Sonst werden Name (ersatzweise ID),
   Punkt, Telefon und Teiladresse gemeinsam verglichen. Es bleibt der nähere
   Datensatz, bei Gleichstand der frühere. Keine Zusammenführung von Details.
+  Pro Treffer bleiben auch bei einem Wechsel des Datensatzes alle erkannten
+  IDs und Vergleichsschlüssel erhalten (zusammen höchstens 64, sonst `BUDGET`).
+  Bei abweichendem oder fehlendem Telefon, Website- oder E-Mail-Wert entfällt
+  das jeweilige Feld dauerhaft für diesen Treffer.
   Die Heuristik garantiert keine Identität realer Einrichtungen.
 - `addresses[]` mit `country: "DE"` liefert aus `freeform`, `postcode`,
   `locality` nur `besucheranschrift`. Für Behörden entfallen `telefon`, `website` und `email`
