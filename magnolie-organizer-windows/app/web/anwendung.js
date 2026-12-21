@@ -21403,8 +21403,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let eigenesProfilTelefonAnfrage = null;
   function erganzeEigenprofilDaten(draft, remote) {
     const before = kanonischerEntwurf(draft);
-    for (const key of ["vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "notiz", "geburtstag"])
+    for (const key of ["vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "notiz"])
       if (!String(draft[key] || "").trim() && typeof remote[key] === "string" && remote[key]) draft[key] = remote[key];
+    if (!String(draft.geburtstag || "").trim() && gueltigesJahresdatum(remote.geburtstag) &&
+        (draft.profilJahrestage == null || Array.isArray(draft.profilJahrestage)) &&
+        !(draft.profilJahrestage || []).some(value => value && istGeburtstagTyp(value.typ))) {
+      const jahrUnbekannt = gueltigesTeildatum(remote.geburtstag);
+      draft.geburtstag = remote.geburtstag;
+      draft.geburtstagJahrUnbekannt = jahrUnbekannt;
+      draft.profilJahrestage = [...(draft.profilJahrestage || []),
+        { typ: "birthday", datum: remote.geburtstag, jahrUnbekannt }];
+    }
     let phones = telefonListe(draft);
     if (!phones.length) phones = telefonListe(remote);
     else if (typeof remote.mobil === "string" && remote.mobil.trim() && !phones.some(value => value.typen.includes("CELL"))) phones.push(...telefonListe({ mobil: remote.mobil }));

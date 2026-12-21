@@ -1642,4 +1642,7 @@ async function run(web) {
   console.log(path.relative(path.resolve(__dirname, "../.."), web) + ": " + cases + " desktop state regressions passed");
 }
 
-(async () => { for (const root of roots) await run(root); })().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { boot, roots };
+if (require.main === module) {
+  (async () => { for (const root of roots) await run(root); })().catch(error => { console.error(error); process.exitCode = 1; });
+}
