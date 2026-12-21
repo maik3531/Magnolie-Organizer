@@ -1,0 +1,39 @@
+{
+  "upstream_commit": "871b3a37e2a8ed679e2d377d7aaac6f05b39c1ce",
+  "upstream_blob": "a47cdf5e556cf3a3a4a7b6a27b893b923e332ed9",
+  "runner": "V8 synthetic Mozilla/session doubles; exact methods; no network",
+  "cases": [
+    {
+      "name": "same task route does not establish same account",
+      "pass": true
+    },
+    {
+      "name": "same account does not establish same task list",
+      "pass": true
+    },
+    {
+      "name": "default alias remains alias not resolved list identity",
+      "pass": true
+    },
+    {
+      "name": "event and task identities differ",
+      "pass": true
+    },
+    {
+      "name": "calendar-only source has no task list",
+      "pass": true
+    },
+    {
+      "name": "duplicate query key resolved by provider not stable external identifier",
+      "pass": true
+    },
+    {
+      "name": "changing provider URI alone retains existing session in exact setter",
+      "pass": true
+    },
+    {
+      "name": "registered calendar ID alone cannot bind changed list/account",
+      "pass": true
+    }
+  ]
+}
