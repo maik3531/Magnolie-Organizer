@@ -1,0 +1,17 @@
+test_idle_deadline_hides_and_next_packet_restores (__main__.RendererContractTests.test_idle_deadline_hides_and_next_packet_restores) ... ok
+test_revocation_disarms_and_late_packet_cannot_show (__main__.RendererContractTests.test_revocation_disarms_and_late_packet_cannot_show) ... ok
+test_automatic_gui_thread_ticks (__main__.TimerTests.test_automatic_gui_thread_ticks) ... ok
+test_duplicate_start_does_not_replace (__main__.TimerTests.test_duplicate_start_does_not_replace) ... ok
+test_foreign_thread_cannot_stop (__main__.TimerTests.test_foreign_thread_cannot_stop) ... ok
+test_old_callback_does_not_close_replacement_even_same_owner (__main__.TimerTests.test_old_callback_does_not_close_replacement_even_same_owner) ... ok
+test_permission_loss_without_new_packet (__main__.TimerTests.test_permission_loss_without_new_packet) ... ok
+test_registration_failure_closes (__main__.TimerTests.test_registration_failure_closes) ... ok
+test_remove_failure_still_closes_and_old_callback_invalid (__main__.TimerTests.test_remove_failure_still_closes_and_old_callback_invalid) ... ok
+test_stop_synchronous_and_foreign_stop_ignored (__main__.TimerTests.test_stop_synchronous_and_foreign_stop_ignored) ... ok
+test_tick_exception_removes_source (__main__.TimerTests.test_tick_exception_removes_source) ... ok
+test_wrong_owner_and_closed_session_rejected (__main__.TimerTests.test_wrong_owner_and_closed_session_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.629s
+
+OK
