@@ -1,7 +1,9 @@
 diff --git a/magnolie-organizer-windows/WeatherRequests.cs b/magnolie-organizer-windows/WeatherRequests.cs
 --- a/magnolie-organizer-windows/WeatherRequests.cs
 +++ b/magnolie-organizer-windows/WeatherRequests.cs
-@@ -10,8 +10,9 @@
+@@ -8,13 +8,14 @@
+ internal static class WeatherRequests
+ {
      internal static async Task<JsonElement> FetchAsync(HttpClient client, string location, string language,
 -        CancellationToken cancellationToken = default)
 -    {
@@ -18,18 +20,29 @@ diff --git a/magnolie-organizer-windows/WeatherRequests.cs b/magnolie-organizer-
 +        {
 +            total.Token.ThrowIfCancellationRequested();
 +            ensureCurrent?.Invoke();
-@@ -32,4 +33,5 @@
+             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(total.Token);
+             deadline.CancelAfter(TimeSpan.FromSeconds(8));
+             using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+@@ -31,6 +32,7 @@
+             using var document = JsonDocument.Parse(bytes.ToArray());
              var result = document.RootElement.Clone();
              deadline.Token.ThrowIfCancellationRequested();
 +            ensureCurrent?.Invoke();
              return result;
          }
-@@ -53,3 +55,4 @@
+         Exception? last = null;
+@@ -52,6 +54,7 @@
+             {
                  // A failed attempt may fall back; a cancelled overall request may not.
                  total.Token.ThrowIfCancellationRequested();
 +                ensureCurrent?.Invoke();
                  last = error;
-@@ -103,2 +106,71 @@
+             }
+         }
+@@ -100,6 +103,75 @@
+         return fallbackResult;
+     }
+ 
 +    // Only the native, admitted book context may authorize a weather request.
 +    internal static bool ValidMcpRequestId(string id) =>
 +        Guid.TryParseExact(id, "D", out var value) && value.ToString("D") == id;
@@ -101,10 +114,13 @@ diff --git a/magnolie-organizer-windows/WeatherRequests.cs b/magnolie-organizer-
 +
      private static bool ValidDay(JsonElement day) => day.ValueKind == JsonValueKind.Object &&
          day.TryGetProperty("date", out var date) && date.ValueKind == JsonValueKind.String && DateOnly.TryParseExact(date.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) &&
+         day.TryGetProperty("mintempC", out var low) && double.TryParse(low.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var minimum) && double.IsFinite(minimum) &&
 diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
 --- a/magnolie-organizer-windows/BridgeDispatcher.cs
 +++ b/magnolie-organizer-windows/BridgeDispatcher.cs
-@@ -95,2 +95,7 @@
+@@ -93,6 +93,11 @@
+         using (var parsed = BridgeDispatcherContract.Parse(rawMessage))
+         {
              var command = parsed.RootElement.GetProperty("cmd").GetString()!;
 +            if (command == "wetter_mcp")
 +            {
@@ -112,7 +128,12 @@ diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer
 +                return;
 +            }
              if (command == "telefon_medien" && Text(parsed.RootElement, "action") is not ("activate" or "trash_purge" or "trash_empty" or "status" or "mode" or "settings" or "pick_destination" or "cancel"))
-@@ -2353,3 +2358,63 @@
+             {
+                 var mediaRequest = Text(parsed.RootElement, "requestId"); var mediaPeer = Text(parsed.RootElement, "device_id");
+@@ -2350,6 +2355,66 @@
+         return OwnProfileFallback.Resolve(LibreOfficeUserData.Read(), profile, purpose);
+     }
+ 
 +    private object? mcpWeatherOperation;
 +
 +    private async Task StartMcpWeatherAsync(string requestId)
@@ -179,14 +200,21 @@ diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer
 diff --git a/magnolie-organizer-windows/BridgeDispatcherContract.cs b/magnolie-organizer-windows/BridgeDispatcherContract.cs
 --- a/magnolie-organizer-windows/BridgeDispatcherContract.cs
 +++ b/magnolie-organizer-windows/BridgeDispatcherContract.cs
-@@ -47,2 +47,3 @@
+@@ -45,6 +45,7 @@
+         ["sozial"] = S(T("dienst"), T("wert"), O("aktionArt", JsonValueKind.String), O("aktionZiel", JsonValueKind.String), O("land", JsonValueKind.String)),
+         ["update_pruefen"] = S(), ["update_herunterladen"] = S(), ["update_installieren"] = S(),
          ["wetter"] = S(T("ort"), B("ohneOrtAbrufen"), N("kennung")),
 +        ["wetter_mcp"] = S(T("requestId")),
          ["zeitzone_erkennen"] = S(T("requestId"), J("expectedRegional"), O("expectedBookSource", JsonValueKind.String)),
+         ["feiertage"] = S(T("land"), T("region"), A("regionen"), B("regionErforderlich"), A("jahre"), B("ferien"), O("requestId", JsonValueKind.String)), ["regional_einstellungen"] = S(J("regional"), O("requestId", JsonValueKind.String), O("expectedRegional", JsonValueKind.Object), O("expectedBookSource", JsonValueKind.String)), ["regional_einstellungen_status"] = S(O("requestId", JsonValueKind.String)), ["import"] = S(O("art", JsonValueKind.String), O("daten", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
+         ["import_lokal"] = S(O("bereich", JsonValueKind.String), O("quelle", JsonValueKind.String), O("requestId", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)), ["export"] = S(T("art"), A("daten"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False)), ["brief"] = S(J("kontakt"), O("absender", JsonValueKind.String), O("layout", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
 diff --git a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs b/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
 --- a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
 +++ b/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
-@@ -111,3 +111,79 @@
+@@ -108,9 +108,85 @@
+         }
+     }
+ 
 -    internal static async Task RunAsync()
 -    {
 -        await CancellationCasesAsync();
@@ -269,3 +297,6 @@ diff --git a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs b/magnolie
 +    {
 +        await CancellationCasesAsync();
 +        await McpWeatherCasesAsync();
+         foreach (var location in new[] { "6900 Bregenz", "Bregenz", "02692 Doberschau", "Doberschau", "01067 Dresden", "Dresden",
+             "10115 Berlin", "Berlin", "01877 Großröhrsdorf", "Weißenberg" })
+         {
