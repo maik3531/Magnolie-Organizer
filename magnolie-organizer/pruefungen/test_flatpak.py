@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prueft Flatpak-Manifest und gebautes Einzeldateibuendel."""
 
+import configparser
 import json
 from pathlib import Path
 import subprocess
@@ -29,6 +30,17 @@ permissions = set(manifest["finish-args"])
 for required in ("--share=network", "--socket=wayland", "--socket=fallback-x11",
                  "--socket=pulseaudio", "--talk-name=org.freedesktop.secrets"):
     assert required in permissions
+CLOCKENSTEIN = "org.x.clockenstein.Calendar.Service"
+assert f"--talk-name={CLOCKENSTEIN}" in permissions
+assert f"--system-talk-name={CLOCKENSTEIN}" not in permissions
+assert not {"--socket=session-bus", "--socket=system-bus"} & permissions
+for value in permissions:
+    option, _, name = value.partition("=")
+    if option in ("--talk-name", "--own-name", "--see-name",
+                  "--system-talk-name", "--system-own-name", "--system-see-name"):
+        assert not (name == "*" or (name.endswith(".*") and
+                    CLOCKENSTEIN.startswith(name[:-1]))), value
+        assert not (name == CLOCKENSTEIN and option != "--talk-name"), value
 assert not any(value.startswith("--filesystem=home") or value == "--device=dri"
                for value in permissions)
 assert "0" * 64 not in json.dumps(manifest)
@@ -39,6 +51,7 @@ commands = "\n".join(manifest["modules"][-1]["build-commands"])
 assert "web/kaffee-qr.mga" not in commands  # the complete reviewed web tree is copied
 assert "cp -a web/. /app/share/magnolie-organizer/web/" in commands
 assert "bin/magnolie_asset.py" in commands
+assert commands.splitlines().count("install -m 0644 bin/magnolie_places.py /app/bin/") == 1
 assert "PROTECTED-ASSETS-LICENSE.txt /app/share/doc/magnolie-organizer/" in commands
 assert not (ROOT / "web" / "kaffee-qr.png").exists()
 assert (ROOT / "web" / "kaffee-qr.mga").read_bytes().startswith(b"MGA1")
@@ -69,6 +82,24 @@ def bundle_commit(bundle):
         commit = subprocess.check_output(
             [*ostree, f"--repo={repo}", "rev-parse", ref], text=True).strip()
         tree = [*ostree, f"--repo={repo}"]
+        # Check the final OSTree metadata as well as the source manifest.
+        policy = configparser.ConfigParser(interpolation=None)
+        policy.optionxform = str  # D-Bus names are case-sensitive.
+        policy.read_string(subprocess.check_output(
+            [*tree, "cat", commit, "/metadata"], text=True))
+        session = policy["Session Bus Policy"]
+        assert session.get(CLOCKENSTEIN) == "talk"
+        for name in session:
+            assert not (name == "*" or (name.endswith(".*") and
+                        CLOCKENSTEIN.startswith(name[:-1]))), name
+        system = dict(policy.items("System Bus Policy")) if policy.has_section("System Bus Policy") else {}
+        assert CLOCKENSTEIN not in system
+        for name in system:
+            assert not (name == "*" or (name.endswith(".*") and
+                        CLOCKENSTEIN.startswith(name[:-1]))), name
+        sockets = set(policy.get("Context", "sockets", fallback="").split(";"))
+        assert not {"session-bus", "system-bus"} & sockets
+        subprocess.run([*tree, "ls", commit, "/files/share/magnolie-organizer/python/magnolie_places.py"], check=True)
         directory = "/files/share/metainfo"
         entries = subprocess.check_output([*tree, "ls", commit, directory], text=True).splitlines()
         names = {line.rsplit(maxsplit=1)[-1] for line in entries}

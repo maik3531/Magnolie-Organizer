@@ -23,9 +23,14 @@ const installer = `Magnolie-Organizer-Windows-${version}-Setup-x64.exe`;
 const dom = new JSDOM(read("index.html"), { url: "https://handbook.test/index.html",
   pretendToBeVisual: true, runScripts: "outside-only" });
 const w = dom.window;
-w.__MAGNOLIE_PLATFORM__ = "windows";
-w.__MAGNOLIE_SPRACHE__ = "de";
 try {
+  // Run the reader's document-created script, substituting only the native language.
+  const reader = fs.readFileSync(path.join(root, "HandbookForm.cs"), "utf8")
+    .split("internal sealed class HtmlPrintForm")[0];
+  const bootstrap = reader.match(/await core\.AddScriptToExecuteOnDocumentCreatedAsync\(\$\$"""([\s\S]*?)"""\);/);
+  assert.ok(bootstrap, "HandbookForm document bootstrap missing");
+  w.eval(bootstrap[1].replace("{{JsonSerializer.Serialize(language)}}", JSON.stringify("de")));
+  assert.strictEqual(w.__MAGNOLIE_PLATFORM__, "windows", "reader must activate Windows variants");
   for (const file of ["i18n.js", ...locales.filter(l => l !== "en").map(l => `i18n/${l}.js`),
     "i18n-start.js", "mobile-downloads.js", "inhalt.js", "platform.js"])
     w.eval(read(file));

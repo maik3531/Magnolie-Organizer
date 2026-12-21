@@ -43,15 +43,17 @@ public final class SyntheticDocuments extends DocumentsProvider {
         String[] columns=projection!=null ? projection : new String[]{Document.COLUMN_DOCUMENT_ID,Document.COLUMN_DISPLAY_NAME,Document.COLUMN_MIME_TYPE,Document.COLUMN_FLAGS,Document.COLUMN_SIZE,Document.COLUMN_LAST_MODIFIED};
         MatrixCursor cursor=new MatrixCursor(columns);
         for (String id:ids) {
-            File document=id.equals("root") ? directory() : file(id); MatrixCursor.RowBuilder row=cursor.newRow();
+            boolean handbook=HandbookPrintFixture.NAME.equals(id);
+            File document=handbook ? null : id.equals("root") ? directory() : file(id);
+            MatrixCursor.RowBuilder row=cursor.newRow();
             for (String column:columns) {
                 Object value=null;
                 if (column.equals(Document.COLUMN_DOCUMENT_ID)) value=id;
                 else if (column.equals(Document.COLUMN_DISPLAY_NAME)) value=id.equals("root") ? "Tablet Beta Test Documents" : id;
                 else if (column.equals(Document.COLUMN_MIME_TYPE)) value=mimeType(id);
                 else if (column.equals(Document.COLUMN_FLAGS)) value=id.equals("root") ? Document.FLAG_DIR_SUPPORTS_CREATE : Document.FLAG_SUPPORTS_WRITE|Document.FLAG_SUPPORTS_DELETE;
-                else if (column.equals(Document.COLUMN_SIZE)) value=document.length();
-                else if (column.equals(Document.COLUMN_LAST_MODIFIED)) value=document.lastModified();
+                else if (column.equals(Document.COLUMN_SIZE)) value=handbook ? HandbookPrintFixture.size() : document.length();
+                else if (column.equals(Document.COLUMN_LAST_MODIFIED) && !handbook) value=document.lastModified();
                 row.add(column,value);
             }
         }
@@ -69,20 +71,34 @@ public final class SyntheticDocuments extends DocumentsProvider {
         if (!parent.equals("root")) throw new IllegalArgumentException("Unexpected synthetic parent");
         List<String> ids=new ArrayList<>(); File[] children=directory().listFiles();
         if (children!=null) for (File child:children) if (child.isFile()) ids.add(child.getName());
+        if (HandbookPrintFixture.exists()) ids.add(HandbookPrintFixture.NAME);
         Collections.sort(ids);return cursor(ids,projection);
     }
     @Override public ParcelFileDescriptor openDocument(String id,String mode,CancellationSignal signal) throws FileNotFoundException {
+        if (HandbookPrintFixture.NAME.equals(id)) return HandbookPrintFixture.open(mode);
         return ParcelFileDescriptor.open(file(id),ParcelFileDescriptor.parseMode(mode));
     }
     @Override public String createDocument(String parent,String mimeType,String name) throws FileNotFoundException {
         if (!parent.equals("root")) throw new IllegalArgumentException("Unexpected synthetic parent");
+        if (HandbookPrintFixture.NAME.equals(name)) {
+            if (!"application/pdf".equals(mimeType)) throw new FileNotFoundException("Expected a PDF for the handbook proof");
+            HandbookPrintFixture.create();
+            return name;
+        }
         File document=file(name);
         try { if (!document.createNewFile()) throw new FileNotFoundException("Synthetic fixture already exists"); }
         catch (java.io.IOException failure) { throw new FileNotFoundException("Synthetic fixture creation failed"); }
         return document.getName();
     }
     @Override public void deleteDocument(String id) throws FileNotFoundException {
+        if (HandbookPrintFixture.NAME.equals(id)) {
+            try { HandbookPrintFixture.clear(); }
+            catch (java.io.IOException failure) { throw new FileNotFoundException("Handbook proof cleanup failed"); }
+            return;
+        }
         if (!file(id).delete()) throw new FileNotFoundException("Synthetic deletion failed");
     }
-    @Override public boolean isChildDocument(String parent,String id) { return parent.equals("root") && file(id).isFile(); }
+    @Override public boolean isChildDocument(String parent,String id) {
+        return parent.equals("root") && (HandbookPrintFixture.NAME.equals(id) ? HandbookPrintFixture.exists() : file(id).isFile());
+    }
 }

@@ -6140,13 +6140,15 @@ msgid ""
 "the page is a turned-down corner known as a <b>dog-ear</b>. Click it to move "
 "forward one two-page spread. The dog-ear at the bottom left takes you back. "
 "You can also use the <kbd>&rarr;</kbd> and <kbd>&larr;</kbd> arrow keys on "
-"your keyboard.</p><p>The bar at the bottom contains two buttons: <span "
-"class='knopfwort'>Contents</span> takes you to the table of contents, while "
-"<span class='knopfwort'>Print / PDF</span> prints the entire handbook or "
-"saves it as a PDF if you select “Print to File” in the print dialog.</p><div "
-"class='merke'><b>A suggestion before you begin</b>Read through the first few "
-"chapters at your leisure, even if you do not try anything yet. You can use "
-"the table of contents to find every topic again later.</div>"
+"your keyboard.</p><p>In a portrait window, the handbook shows one page at a "
+"time. The same corners and arrow keys turn one page at a time.</p><p>The bar "
+"at the bottom contains two buttons: <span class='knopfwort'>Contents</span> "
+"takes you to the table of contents, while <span class='knopfwort'>Print / "
+"PDF</span> prints the entire handbook or saves it as a PDF if you select "
+"“Print to File” in the print dialog.</p><div class='merke'><b>A suggestion "
+"before you begin</b>Read through the first few chapters at your leisure, "
+"even if you do not try anything yet. You can use the table of contents to "
+"find every topic again later.</div>"
 msgstr ""
 
 #, no-javascript-format
@@ -6670,6 +6672,9 @@ msgstr ""
 msgid "My projects"
 msgstr ""
 
+msgid "Next page"
+msgstr ""
+
 #, no-javascript-format
 msgid "No matching handbook pages."
 msgstr ""
@@ -6778,6 +6783,9 @@ msgstr ""
 
 #, no-javascript-format
 msgid "Preface"
+msgstr ""
+
+msgid "Previous page"
 msgstr ""
 
 #, no-javascript-format

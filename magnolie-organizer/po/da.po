@@ -11075,3 +11075,27 @@ msgstr "Påmindelsernes status kunne ikke gemmes eller læses. Påmindelser om s
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr ""
 #~ "Vejret blev ikke hentet, fordi der ikke er nogen placering tilgængelig."
+
+msgid "Read-only"
+msgstr "Skrivebeskyttet"
+
+msgid "System calendar"
+msgstr "Systemkalender"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Vis alle Clockenstein-kalendere (skrivebeskyttet)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein kører. Administrer begivenheder og påmindelser i Clockenstein."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Der kan ikke oprettes forbindelse til Clockensteins kalendertjeneste. På Linux Mint 27 skal du kontrollere, at Clockenstein er installeret, og at tjenesten kører. Flatpak kan begrænse adgangen."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "Kalendere, der også er valgt via systemkonti eller CalDAV, kan blive vist to gange."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "Konfigurer konti i GNOMEs onlinekonti. Kalendere fra Evolution Data Server er stadig tilgængelige separat. Clockenstein kan også bruge Google-konti fra Onlinekonti."
+
+msgid "The calendar selection could not be saved."
+msgstr "Valget af kalendere kunne ikke gemmes."

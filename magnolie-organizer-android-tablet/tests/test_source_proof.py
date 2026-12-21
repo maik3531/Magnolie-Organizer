@@ -433,6 +433,7 @@ class BuildWiringTests(unittest.TestCase):
             "permissions": ["permissions", "permissions-revoked"],
             "permissions-active": ["permissions", "permissions-revoked"],
             "storage": ["basics", "saf", "fault", "print"],
+            "handbook": ["handbook"],
             "print": ["basics", "print"],
             "print-domains": ["print-contacts", "print-tasks", "print-calendar"],
             "print-lifecycle": ["print-lifecycle"],
@@ -445,6 +446,7 @@ class BuildWiringTests(unittest.TestCase):
             "lockscreen-notifications": ["lockscreen-notifications"],
         })
         self.assertIn("system-records", native.session.STAGES)
+        self.assertIn("handbook", native.session.COLD_START_STAGES)
         # Like the existing services stage this probe starts no Activity and issues no input.
         self.assertNotIn("system-records", native.session.COLD_START_STAGES)
         with patch.object(native.session, "pin_two_cpus") as pin, \

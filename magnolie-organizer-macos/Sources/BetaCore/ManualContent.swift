@@ -52,6 +52,8 @@ import WebKit
         configuration.websiteDataStore = .nonPersistent()
         do { try ProtectedCoffeeQR.install(in: configuration.userContentController, entry: content.entry()) }
         catch { NSLog("Bundled handbook QR unavailable: %@", error.localizedDescription) }
+        do { try ProtectedCoffeeQR.installPortrait(in: configuration.userContentController, manual: content) }
+        catch { NSLog("Bundled handbook portrait unavailable: %@", error.localizedDescription) }
         configuration.userContentController.addUserScript(WKUserScript(source: """
             document.addEventListener('click', event => {
               const link = event.target.closest?.('a[href]');

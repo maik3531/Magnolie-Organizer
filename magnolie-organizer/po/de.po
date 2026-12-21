@@ -11286,3 +11286,27 @@ msgstr "Der Erinnerungsstatus konnte nicht gespeichert oder gelesen werden. Erin
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Das Wetter wurde nicht abgerufen, weil kein Ort verfügbar ist."
+
+msgid "Read-only"
+msgstr "Schreibgeschützt"
+
+msgid "System calendar"
+msgstr "Systemkalender"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Alle Clockenstein-Kalender anzeigen (nur lesen)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein läuft. Verwalte Termine und Erinnerungen in Clockenstein."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Der Kalenderdienst von Clockenstein ist nicht erreichbar. Prüfe unter Linux Mint 27, ob Clockenstein installiert ist und der Dienst läuft. Flatpak kann den Zugriff einschränken."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "Kalender, die du zusätzlich über Systemkonten oder CalDAV auswählst, können doppelt erscheinen."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "Richte deine Konten in den GNOME-Online-Konten ein. Kalender aus Evolution Data Server bleiben separat verfügbar. Clockenstein kann auch Google-Konten aus den Online-Konten verwenden."
+
+msgid "The calendar selection could not be saved."
+msgstr "Die Kalenderauswahl konnte nicht gespeichert werden."

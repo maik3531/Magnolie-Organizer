@@ -107,7 +107,7 @@ LD_LIBRARY_PATH="$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/usr/lib" \
     "$APPDIR/usr/bin/xgettext" --version >/dev/null
 ! grep -Fq 'HardwareAccelerationPolicy.NEVER' \
     "$PROGRAMM_PFAD/magnolie-organizer"
-for modul in telefon personal_sync time_sync cycle nextcloud cloud_backup akonadi recurrence; do
+for modul in telefon personal_sync time_sync cycle nextcloud cloud_backup akonadi recurrence places; do
     datei="magnolie_$modul.py"
     test -f "$PROGRAMM_PFAD/$datei" &&
         test ! -e "$APPDIR/usr/bin/$datei" || {

@@ -54,6 +54,13 @@ function createBook() {
       "<p data-height='80'>Protected A</p><p data-height='80'>Protected B</p>" }
   ];
   const sourceMarkup = pages.map((page) => page.inhalt);
+  const imageLoaders = [];
+  const Image = w.Image;
+  w.Image = function () {
+    const image = new Image();
+    imageLoaders.push(image);
+    return image;
+  };
   let measurements = 0;
   w.HANDBUCH_SEITEN = pages;
   w.MagnolieI18n = {
@@ -95,16 +102,207 @@ function createBook() {
 
   w.eval(runtime);
   if (!w.Handbuch) w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
-  return { dom, w, H: w.Handbuch, pages, sourceMarkup,
+  return { dom, w, H: w.Handbuch, pages, sourceMarkup, imageLoaders,
     measurements: () => measurements };
 }
 
+function checkTranslatedFooter() {
+  const dom = new JSDOM(html, { url: "https://handbook.test/", runScripts: "outside-only" });
+  const w = dom.window;
+  const id = "searching-and-using-the-alphabetical-index";
+  const paragraphs = '<p data-height="100">Arbeitsamt（職業安定所）</p><p data-height="160">新しい連絡先</p>';
+  w.HANDBUCH_SEITEN = [
+    { id: "contents", titel: "Contents", platzhalter: "inhalt", inhalt: "" },
+    ...Array.from({ length: 8 }, (_, i) => ({ id: `page-${i}`, titel: "A", inhalt: "<p>A</p>" })),
+    { id, titel: "検索", imInhalt: true, inhalt: paragraphs }
+  ];
+  let locale = "hi";
+  const labels = { hi: "Magnolie Organizer · हैंडबुक", ja: "Magnolie Organizer · ハンドブック" };
+  w.MagnolieI18n = {
+    gettext: key => key === "Magnolie Organizer · Handbook" ? labels[locale] : key,
+    setLocale(value) {
+      locale = value;
+      w.document.dispatchEvent(new w.CustomEvent("magnolie-locale-changed"));
+    }
+  };
+  // Model a narrow spread where the Japanese footer wraps with a two-digit page number.
+  Object.defineProperties(w.HTMLElement.prototype, {
+    clientHeight: { get() {
+      if (!this.classList.contains("seiten-inhalt")) return 0;
+      const footer = this.parentElement.querySelector(".seiten-fuss");
+      return footer.textContent === labels.ja + "10" ? 295 : 310;
+    } },
+    // At 760 × 880 the two paragraphs need 9 + 100 + 11 + 160 + 11 + 8 = 299 px.
+    scrollHeight: { get() {
+      return 9 + Array.from(this.children).reduce((n, node) =>
+        n + height(node) + (node.matches("p") ? 11 : 0), 0) + 8;
+    } }
+  });
+  try {
+    w.eval(runtime);
+    if (!w.Handbuch) w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
+    const H = w.Handbuch;
+    const parts = () => H.anzeige().filter(page => page.quellId === id);
+    assert.strictEqual(parts().length, 1);
+    H.blaettereZu(0);
+    w.MagnolieI18n.setLocale("ja");
+    assert.strictEqual(parts().length, 2, "measure with the translated footer and actual source number");
+    assert.strictEqual(parts().map(page => page.inhalt).join(""), paragraphs);
+    H.blaettereZuId(id);
+    for (const body of w.document.querySelectorAll(".seiten-inhalt")) {
+      assert.ok(body.scrollHeight <= body.clientHeight);
+    }
+    w.MagnolieI18n.setLocale("hi");
+    assert.strictEqual(parts().length, 1, "the previous language must not reserve extra space");
+  } finally { w.close(); }
+}
+
+function checkOversizedParagraph() {
+  const dom = new JSDOM(html, { url: "https://handbook.test/", runScripts: "outside-only" });
+  const w = dom.window, d = w.document;
+  const id = "contact-details-and-anniversaries";
+  const markup = '<p>В разделе <b>Дополнительные поля ▸ Экстренные контакты</b> ' +
+    'добавьте имя человека. <a href="#target"><i>Связать существующий контакт</i></a> ' +
+    'Сохранить A\u0301 и 👩‍💻. <b data-page="target"></b> Отмена не меняет контакты.</p>';
+  const page = { id, titel: "Контактные данные", inhalt: markup };
+  w.HANDBUCH_SEITEN = [
+    { id: "contents", titel: "Contents", platzhalter: "inhalt", inhalt: "" },
+    page, { id: "target", titel: "Target", inhalt: "<p>Target</p>" },
+    { id: "in-closing", titel: "Protected", inhalt: markup }
+  ];
+  w.MagnolieI18n = { gettext: text => text };
+  const original = d.createElement("div");
+  original.innerHTML = markup;
+  let capacity = 300, lines = 19;
+  Object.defineProperties(w.HTMLElement.prototype, {
+    clientHeight: { get() { return this.matches(".seiten-inhalt") ? capacity : 0; } },
+    scrollHeight: { get() {
+      if (!this.matches(".seiten-inhalt")) return 0;
+      return 28 + 20 * Math.ceil(lines * this.textContent.length / (original.textContent.length + 1));
+    } }
+  });
+  try {
+    w.eval(runtime);
+    if (!w.Handbuch) d.dispatchEvent(new w.Event("DOMContentLoaded"));
+    const H = w.Handbuch, parts = () => H.anzeige().filter(p => p.quellId === id);
+    const print = H.druckFassung();
+    for (const [height, count] of [[300, 19], [324, 15], [300, 14], [180, 19]]) {
+      capacity = height;
+      lines = count;
+      H.neuUmbrechen();
+      assert.ok(parts().length > 1, `single paragraph: ${count * 20 + 28}/${height}`);
+      const restored = parts().map(part => {
+        const fragment = d.createElement("div");
+        fragment.innerHTML = part.inhalt;
+        assert.ok(fragment.textContent.trim());
+        assert.ok(!/^\p{M}/u.test(fragment.textContent));
+        H.blaettereZu(H.anzeige().indexOf(part));
+        const body = d.querySelector(H.anzeige().indexOf(part) % 2 ? "#inhalt-links" : "#inhalt-rechts");
+        assert.ok(body.scrollHeight <= body.clientHeight, part.inhalt);
+        return fragment.firstElementChild.innerHTML;
+      }).join("");
+      assert.strictEqual(restored, original.firstElementChild.innerHTML);
+      assert.strictEqual(page.inhalt, markup);
+      assert.strictEqual(H.anzeige().find(p => p.quellId === "in-closing").inhalt, markup);
+      assert.ok(H.suche("Связать").includes(id));
+    }
+    // Every fragment must survive a spread that combines parts or the whole paragraph.
+    const rotate = (width, height) => {
+      w.innerWidth = width;
+      w.innerHeight = 800;
+      capacity = height;
+      H.neuUmbrechen();
+    };
+    rotate(500, 180);
+    assert.ok(parts().length >= 3);
+    for (const index of parts().keys()) {
+      H.blaettereZu(H.anzeige().indexOf(parts()[index]));
+      const expected = d.querySelector("#inhalt-rechts").cloneNode(true);
+      for (const height of [300, 600, 300, 600]) {
+        rotate(1000, height);
+        assert.ok([...d.querySelectorAll(".seiten-inhalt")].some(body =>
+          body.textContent.includes(expected.textContent.trim())),
+          "the anchored passage must remain on the spread");
+        rotate(500, 180);
+        assert.strictEqual(d.querySelector("#inhalt-rechts").innerHTML, expected.innerHTML,
+          "repeated rotation must not drift between fragments of the same paragraph");
+      }
+    }
+    capacity = 600;
+    H.neuUmbrechen();
+    assert.strictEqual(parts().length, 1);
+    assert.strictEqual(H.druckFassung(), print);
+  } finally { w.close(); }
+}
+
+function checkUnusableGeometry() {
+  const { window: w } = new JSDOM(html, { url: "https://handbook.test/", runScripts: "outside-only" });
+  const d = w.document, box = d.querySelector("#inhalt-rechts");
+  const markup = "<p>" + Array.from({ length: 64 }, (_, i) => `Lesestelle${i}`).join(" ") + "</p>";
+  w.innerWidth = 500;
+  w.innerHeight = 800;
+  w.HANDBUCH_SEITEN = [
+    { id: "contents", titel: "Contents", platzhalter: "inhalt", inhalt: "" },
+    { id: "text", titel: "Text", inhalt: markup }
+  ];
+  w.MagnolieI18n = { gettext: text => text };
+  const frames = [];
+  w.requestAnimationFrame = callback => frames.push(callback);
+  box.style.cssText = "padding:9px 6px 8px 2px;line-height:20px";
+  let width = 8, height = 17, reads = 0;
+  const textHeight = () => 20 * Math.ceil(box.textContent.trim().split(/\s+/).length / 4);
+  w.HTMLElement.prototype.getBoundingClientRect = function () {
+    if (this === box) return { top: 0, bottom: height, height, width };
+    return { top: 9, bottom: 9 + textHeight(), height: textHeight(), width: width - 8 };
+  };
+  Object.defineProperties(box, {
+    clientWidth: { get: () => width },
+    clientHeight: { get: () => height },
+    scrollHeight: { get() {
+      reads++;
+      return 28 + textHeight();
+    } }
+  });
+  try {
+    w.eval(runtime);
+    if (!w.Handbuch) d.dispatchEvent(new w.Event("DOMContentLoaded"));
+    const H = w.Handbuch, parts = () => H.anzeige().filter(p => p.quellId === "text");
+    const resize = (x, y) => {
+      width = x;
+      height = y;
+      w.dispatchEvent(new w.Event("resize"));
+      frames.shift()();
+      frames.shift()();
+    };
+    assert.strictEqual(parts().length, 1, "padding alone must not trigger recursive splitting");
+    const print = H.druckFassung();
+    for (const [x, y] of [[273, 17], [8, 300], [273, 25]]) {
+      resize(x, y);
+      assert.deepStrictEqual(Array.from(parts(), p => p.inhalt), [markup]);
+    }
+    assert.strictEqual(reads, 0, "skip overflow probes until a line of text can be measured");
+    resize(273, 300);
+    assert.ok(reads > 0);
+    assert.strictEqual(parts().length, 2, "a real narrow viewport must still split overflowing text");
+    assert.strictEqual(parts().map(p => p.inhalt).join("").replace("</p><p>", ""), markup);
+    H.blaettereZu(H.anzeige().indexOf(parts()[1]));
+    const anchor = parts()[1].inhalt;
+    resize(8, 17);
+    resize(273, 300);
+    assert.strictEqual(box.innerHTML, anchor, "a hidden interval must preserve the reading anchor");
+    assert.strictEqual(H.druckFassung(), print);
+  } finally { w.close(); }
+}
+
 async function run() {
+  checkUnusableGeometry();
+  checkTranslatedFooter();
+  checkOversizedParagraph();
   assert.match(css, /\.seiten-inhalt\s*\{[^}]*overflow:\s*hidden/s);
   assert.ok(!css.includes("scroll-ausnahme"), "no handbook page may enable an inner scrollbar");
   assert.ok(!/\.seiten-inhalt\s*\{[^}]*overflow-y:\s*auto/s.test(css));
 
-  const { dom, w, H, pages, sourceMarkup, measurements } = createBook();
+  const { dom, w, H, pages, sourceMarkup, imageLoaders, measurements } = createBook();
   const shown = () => H.anzeige();
   const parts = (id) => shown().filter((page) => page.quellId === id);
 
@@ -159,8 +357,8 @@ async function run() {
   assert.strictEqual(H.bogen(), pictureSpread, "keys in the picture dialog must not turn pages");
   pictureDialog.open = false;
   imageHeight = 60;
-  w.document.querySelector("#seiten img").dispatchEvent(new w.Event("load"));
-  await new Promise((resolve) => w.setTimeout(resolve, 30));
+  imageLoaders.find((image) => image.src.endsWith("/probe.png")).dispatchEvent(new w.Event("load"));
+  await new Promise((resolve) => w.requestAnimationFrame(() => w.requestAnimationFrame(resolve)));
   assert.strictEqual(parts("picture").length, 2, "image dimensions loaded later must repaginate");
 
   w.MagnolieI18n.setLocale("de");
@@ -203,6 +401,57 @@ async function run() {
   assert.ok(shown().length > beforeResize, "resize must schedule a fresh measurement");
   assert.ok(!w.document.querySelector("#buch").classList.contains("groessenwechsel"),
     "resize must reveal the repaginated handbook");
+
+  const rightPage = () => w.document.querySelector("#inhalt-rechts").textContent;
+  const previous = w.document.querySelector("#ecke-links");
+  const next = w.document.querySelector("#ecke-rechts");
+  capacity = 100;
+  w.innerWidth = 500;
+  w.innerHeight = 800;
+  H.neuUmbrechen();
+  H.blaettereZuId("intro");
+  assert.ok(w.document.querySelector("#buch").classList.contains("einzelseite"));
+  assert.strictEqual(rightPage(), "AB");
+  assert.ok(previous.disabled && !next.disabled);
+  assert.strictEqual(next.getAttribute("aria-label"), "Next page");
+  next.click();
+  assert.strictEqual(rightPage(), "C", "portrait must turn one display page at a time");
+  previous.click();
+  assert.strictEqual(rightPage(), "AB");
+  assert.strictEqual(arrow("ArrowRight"), true);
+  assert.strictEqual(rightPage(), "C");
+
+  capacity = 130;
+  w.innerWidth = 1000;
+  H.neuUmbrechen();
+  assert.ok(!w.document.querySelector("#buch").classList.contains("einzelseite"));
+  assert.strictEqual(rightPage(), "ABC");
+  assert.strictEqual(next.getAttribute("aria-label"), "Forward one spread");
+  capacity = 100;
+  w.innerWidth = 500;
+  H.neuUmbrechen();
+  assert.strictEqual(rightPage(), "C", "rotating twice must retain the reading passage");
+
+  H.blaettereZuId("target");
+  w.document.querySelector("#inhalt-rechts [data-page='ordered']").click();
+  assert.match(rightPage(), /Three/);
+  assert.ok(!rightPage().includes("Six"), "a reference opens the first display page of its source");
+  arrow("End");
+  assert.ok(rightPage() && next.disabled && !previous.disabled);
+  assert.strictEqual(arrow("ArrowRight"), true);
+  assert.ok(rightPage() && next.disabled, "the last portrait page must remain visible");
+
+  const contents = shown().filter((page) => page.istVerzeichnis);
+  assert.ok(contents.length > 2);
+  H.blaettereZu(shown().indexOf(contents.at(-1)));
+  const lastContents = rightPage();
+  capacity = 140;
+  w.innerWidth = 1000;
+  H.neuUmbrechen();
+  capacity = 100;
+  w.innerWidth = 500;
+  H.neuUmbrechen();
+  assert.strictEqual(rightPage(), lastContents, "rotating twice must retain a continuation of the contents");
 
   dom.window.close();
   console.log("HANDBOOK DYNAMIC PAGINATION PASSED");

@@ -65,6 +65,8 @@ class NativeTabletInstrumentation : Instrumentation() {
         listOf("contact-photo-choice-save", "contact-photo-choice-reopen")
     private val latePrintReceiptOnly get() = options.getString("stage") == "print-late-finish"
     private val printSafReceiptOnly get() = options.getString("stage") == "print-saf-readback"
+    private val handbookPrintMemoryOnly get() =
+        options.getString("stage") == "handbook" && android.os.Build.VERSION.SDK_INT >= 35
     private val calendarRepairReceiptOnly get() = options.getString("stage") in
         listOf("calendar-pair-repair", "calendar-same-uid-repair-save", "calendar-same-uid-repair-reopen")
     private val contactMergeReceiptOnly get() = options.getString("stage") in
@@ -74,8 +76,9 @@ class NativeTabletInstrumentation : Instrumentation() {
     private val contactPhotoDraftReceiptOnly get() = options.getString("stage") in
         listOf("contact-photo-draft-save", "contact-photo-draft-reopen")
     private val receiptOnly get() =
-        photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || calendarRepairReceiptOnly ||
-            contactMergeReceiptOnly || contactPhotoReceiptOnly || contactPhotoDraftReceiptOnly
+        photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || handbookPrintMemoryOnly ||
+            calendarRepairReceiptOnly || contactMergeReceiptOnly || contactPhotoReceiptOnly ||
+            contactPhotoDraftReceiptOnly
     private var photoCheckpointSha256: String? = null
     private var calendarRepairCheckpointSha256: String? = null
     private var contactMergeCheckpointSha256: String? = null
@@ -83,6 +86,7 @@ class NativeTabletInstrumentation : Instrumentation() {
     private var latePrintEvents: JSONArray? = null
     private var latePrintCancelledAtNs: Long? = null
     private var printSafResult: JSONObject? = null
+    private var handbookPrintResult: JSONObject? = null
     override fun onCreate(arguments: Bundle?) {super.onCreate(arguments); options=arguments ?: Bundle(); start()}
     override fun onStart() {
         val stage=options.getString("stage") ?: "basics"
@@ -130,6 +134,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "contact-photo-choice-reopen" -> contactPhotoChoice(reopen = true)
                 "timezone-interop" -> timezoneInterop()
                 "fault" -> fault()
+                "handbook" -> handbook()
                 "print" -> printPdf()
                 "print-lifecycle", "print-saf-readback" -> printLifecycle()
                 "print-renderer-loss" -> printRendererLoss()
@@ -152,7 +157,8 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "verify-reboot" -> verifyReboot()
                 else -> error("Unknown stage")
             }
-            if (!receiptOnly && stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
+            if (!receiptOnly &&
+                stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
         } catch(t: Throwable) {
             error=t
             if (receiptOnly || stage == "lockscreen-notifications") {
@@ -185,6 +191,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             } else if (printSafReceiptOnly) {
                 proof.put("printSafRunToken", options.getString("printSafRunToken") ?: JSONObject.NULL)
                 if (error == null) proof.put("pdfReadback", requireNotNull(printSafResult))
+            } else if (handbookPrintMemoryOnly) {
+                proof.put("handbookPrintRunToken", options.getString("handbookPrintRunToken") ?: JSONObject.NULL)
+                if (error == null) proof.put("handbookPdf", requireNotNull(handbookPrintResult))
             } else if (error == null) {
                 proof.put("events", latePrintEvents).put("cancelledAtNs", latePrintCancelledAtNs)
             }
@@ -358,10 +367,10 @@ class NativeTabletInstrumentation : Instrumentation() {
         problem.get()?.let {result.put("diagnosticError",it)}
         return result
     }
-    private fun raw(script:String):String {
+    private fun raw(script:String, source: WebView = web):String {
         val started=SystemClock.elapsedRealtime(); webEvaluations++
         val latch=CountDownLatch(1); var result="null"
-        activity.runOnUiThread {web.evaluateJavascript(script){result=it; latch.countDown()}}
+        activity.runOnUiThread {source.evaluateJavascript(script){result=it; latch.countDown()}}
         check(latch.await(20,TimeUnit.SECONDS)) {"WebView evaluation timed out"}
         webEvaluationMs+=SystemClock.elapsedRealtime()-started
         return result
@@ -2818,6 +2827,138 @@ class NativeTabletInstrumentation : Instrumentation() {
         raw("document.querySelector('#druck-schleier .druck-fuss button').click()")
     }
 
+    private fun handbook() {
+        launch()
+        val organizerState = value("JSON.stringify(OrganizerTest.daten())")
+        val originalOrientation = activity.requestedOrientation
+        val ownerField = MainActivity::class.java.getDeclaredField("handbook").apply { isAccessible = true }
+        val dialogField = TabletHandbook::class.java.getDeclaredField("dialog").apply { isAccessible = true }
+        fun dialog() = dialogField.get(ownerField.get(activity)) as? android.app.Dialog
+        fun webView(view: android.view.View): WebView? = when (view) {
+            is WebView -> view
+            is android.view.ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { webView(view.getChildAt(it)) }
+            else -> null
+        }
+        var reader: WebView? = null
+        fun evaluate(expression: String): String = raw(expression, requireNotNull(reader))
+        try {
+            raw("MagnolieI18n.setLocale('ar'); OrganizerTest.oeffneEinstellungen(); document.querySelector('#einst-tab-ueber').click()")
+            raw("window.__handbookClicks=0; document.getElementById('tablet-manual-open').addEventListener('click', event => { if (event.isTrusted) window.__handbookClicks++; })")
+            tapExpression("document.getElementById('tablet-manual-open')")
+            waitFor("trusted click on the visible handbook entry", 5) { raw("window.__handbookClicks") == "1" }
+            waitFor("isolated native handbook WebView") {
+                runOnMainSync { reader = dialog()?.window?.decorView?.let(::webView) }
+                reader != null
+            }
+            waitFor("Arabic offline handbook") {
+                evaluate("!!window.Handbuch && document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl'") == "true"
+            }
+            check(evaluate("location.origin === 'https://magnolie-handbuch.invalid' && !window.App && !window.TabletNative && !!window.HandbookPrint") == "true")
+            evaluate("""
+                (() => {
+                    window.assetProof = false;
+                    Promise.all(['kaffee-qr.png','maik-walter.jpg'].map(name => {
+                        const image = new Image(); image.src = name;
+                        return image.decode().then(() => image.naturalWidth > 0);
+                    })).then(ok => { window.assetProof = ok.every(Boolean); });
+                    Handbuch.oeffneBuch();
+                    return Handbuch.blaettereZuId('searching-with-ctrl-f');
+                })()
+            """.trimIndent()).also { check(it == "true") }
+            waitFor("protected images loaded in the local reader") { evaluate("window.assetProof") == "true" }
+            // Match the localized chapter itself, not a shortcut in a neighbouring page.
+            // The shared reader can display one or two sheets depending on its edition.
+            val searchVisible = """
+                (() => {
+                    const topic = Handbuch.seiten().find(page => page.id === 'searching-with-ctrl-f');
+                    return document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl' &&
+                        !document.getElementById('buch').classList.contains('groessenwechsel') &&
+                        !!topic?.titel && Array.from(document.querySelectorAll('#seiten .seiten-kopf h2'))
+                            .some(title => title.getClientRects().length > 0 && title.textContent === topic.titel);
+                })()
+            """.trimIndent()
+            pass("Tablet About opens the offline Arabic handbook without access to the organizer bridge")
+            runOnMainSync { activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+            waitFor("portrait search topic") {
+                evaluate("innerHeight > innerWidth && $searchVisible") == "true"
+            }
+            runOnMainSync { activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+            waitFor("same topic in the landscape spread") {
+                evaluate("innerWidth > innerHeight && !document.getElementById('buch').classList.contains('einzelseite') && $searchVisible") == "true"
+            }
+            pass("Android rotation preserves the Arabic reading location and both protected images")
+            evaluate("document.getElementById('knopf-drucken').click(); true")
+            waitFor("Android print spooler for the handbook", 40) {
+                nodes().any { it.isVisibleToUser && it.packageName?.toString() == "com.android.printspooler" }
+            }
+            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            waitFor("return to handbook from print") { observedMainResumed && evaluate(searchVisible) == "true" }
+            pass("Shared handbook print opens the Android print spooler and returns to the same topic")
+            if (handbookPrintMemoryOnly) {
+                waitForPrintRelease()
+                handbookPrintControl(delete = true)
+                try {
+                    evaluate("document.getElementById('knopf-drucken').click(); true")
+                    writePrintedPdf(HandbookPrintFixture.NAME)
+                    waitForPrintRelease()
+                    val receipt = handbookPrintControl()
+                    val sha = requireNotNull(receipt.getString("sha256"))
+                    val pages = receipt.getInt("pages")
+                    val bytes = receipt.getLong("bytes")
+                    check(sha.matches(Regex("[0-9a-f]{64}")) && pages > 0 && bytes > 0L)
+                    check(evaluate(searchVisible) == "true")
+                    handbookPrintResult = JSONObject().put("sha256", sha).put("pages", pages).put("bytes", bytes)
+                    pass("Android handbook PDF uses landscape A4 with readable text on every sheet")
+                } finally {
+                    handbookPrintControl(delete = true)
+                }
+            }
+            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            waitFor("back to the Organizer About pane") {
+                var closed = false
+                runOnMainSync { closed = dialog() == null }
+                closed && value("!!document.querySelector('#tablet-manual-open')?.getClientRects().length") == "true"
+            }
+            check(value("JSON.stringify(OrganizerTest.daten())") == organizerState)
+            pass("Android Back returns to the unchanged organizer book")
+        } finally {
+            runOnMainSync {
+                dialog()?.dismiss()
+                activity.requestedOrientation = originalOrientation
+            }
+        }
+    }
+
+    private fun handbookPrintControl(delete: Boolean = false): Bundle {
+        val done = CountDownLatch(1)
+        var result: Bundle? = null
+        var error: String? = null
+        val request = Intent().setComponent(android.content.ComponentName(context.packageName, SyntheticDocumentControl::class.java.name))
+            .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
+            .putExtra("name", HandbookPrintFixture.NAME)
+            .putExtra("delete", delete)
+        targetContext.sendOrderedBroadcast(request, null, object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, i: Intent) {
+                if (resultCode == Activity.RESULT_OK) result = getResultExtras(false) ?: Bundle()
+                else error = resultData
+                done.countDown()
+            }
+        }, null, Activity.RESULT_CANCELED, null, null)
+        check(done.await(45, TimeUnit.SECONDS)) { "Handbook memory destination did not respond" }
+        return checkNotNull(result) { error ?: "Handbook memory destination failed" }
+    }
+
+    private fun waitForPrintRelease() {
+        val printViews = MainActivity::class.java.getDeclaredField("printViews").apply { isAccessible = true }
+        val printing = MainActivity::class.java.getDeclaredField("printing").apply { isAccessible = true }
+        waitFor("Organizer resumes and releases its print WebView") {
+            var released = false
+            runOnMainSync { released = observedMainResumed && !printing.getBoolean(activity) &&
+                (printViews.get(activity) as Collection<*>).isEmpty() }
+            released
+        }
+    }
+
     private fun printLifecycle() {
         if (printSafReceiptOnly) {
             check(android.os.Build.VERSION.SDK_INT >= 35) { "PDF text inspection requires Android API 35" }
@@ -2842,16 +2983,6 @@ class NativeTabletInstrumentation : Instrumentation() {
             saved()
             BookRestore.canonical(storedAppointment())
         } else null
-        val printViews = MainActivity::class.java.getDeclaredField("printViews").apply { isAccessible = true }
-        val printing = MainActivity::class.java.getDeclaredField("printing").apply { isAccessible = true }
-        fun waitForPrintRelease() {
-            waitFor("Organizer resumes and releases its print WebView") {
-                var released = false
-                runOnMainSync { released = observedMainResumed && !printing.getBoolean(activity) &&
-                    (printViews.get(activity) as Collection<*>).isEmpty() }
-                released
-            }
-        }
         val selection = "NativeScenario.click('#druck-schleier button', 'All')"
         openAreaPrint("kalender", title, selection)
         waitFor("Android print spooler before cancellation") {
@@ -3099,8 +3230,18 @@ class NativeTabletInstrumentation : Instrumentation() {
     }
 
     private fun savePrintedPdf(filename: String, beforeRead: () -> Unit = {}): ByteArray {
+        writePrintedPdf(filename, capturePreview = !printSafReceiptOnly)
+        beforeRead()
+        val bytes=documentControl(filename)
+        check(bytes.size >= 5 && String(bytes.copyOfRange(0,5))=="%PDF-") {"Invalid PDF output (${bytes.size} bytes)"}
+        if (!printSafReceiptOnly) File(out,filename).writeBytes(bytes)
+        pass("actual PrintManager/Print UI/SAF PDF file",bytes.size)
+        return bytes
+    }
+
+    private fun writePrintedPdf(filename: String, capturePreview: Boolean = false) {
         waitFor("Android print spooler") {nodes().any {it.packageName?.toString()?.contains("printspooler")==true}}
-        if (!printSafReceiptOnly) {
+        if (capturePreview) {
             dump("print-spooler"); capture("print-spooler")
         }
         val printer=nodes().firstOrNull {it.text?.toString()?.contains("Save as PDF")==true}
@@ -3126,12 +3267,6 @@ class NativeTabletInstrumentation : Instrumentation() {
         waitFor("Android print flow returned to Organizer", 25) {
             uiAutomation.rootInActiveWindow?.packageName?.toString() == targetContext.packageName
         }
-        beforeRead()
-        val bytes=documentControl(filename)
-        check(bytes.size >= 5 && String(bytes.copyOfRange(0,5))=="%PDF-") {"Invalid PDF output (${bytes.size} bytes)"}
-        if (!printSafReceiptOnly) File(out,filename).writeBytes(bytes)
-        pass("actual PrintManager/Print UI/SAF PDF file",bytes.size)
-        return bytes
     }
 
     private fun checkPrintSpoolerError(snapshot: List<AccessibilityNodeInfo>) {

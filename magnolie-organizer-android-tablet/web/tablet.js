@@ -5,7 +5,7 @@
   const supported = new Set(['bereit','speichern','beenden_bereit','beenden_abgebrochen',
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
     'feiertage','karte','mail','tablet_contact_website','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded',
-    'contributor_pruefen','mutations_snapshot']);
+    'contributor_pruefen','mutations_snapshot','handbuch_oeffnen']);
   const contactCheckpointReasons = new Set(['pre-contact-merge', 'pre-contact', 'pre-contact-delete']);
   const davCommands = new Set(['baum_briefkasten_status','baum_briefkasten_speichern',
     'baum_briefkasten_pruefen','baum_dav_pruefen','dav_originale_ordner_pruefen','dav_originale_freigabe','eds_status','android_systemzugriff']);
@@ -675,6 +675,11 @@
     if (message.cmd === 'contributor_pruefen' && (!loaded || blocked || replacement)) throw Error(beta(0));
     if (message.cmd === 'mutations_snapshot' &&
         (!loaded || blocked || replacement || !contactCheckpointReasons.has(message.reason))) throw Error(beta(0));
+    if (message.cmd === 'handbuch_oeffnen') {
+      if (!loaded || blocked || replacement) throw Error(beta(0));
+      native({cmd:message.cmd, language:window.MagnolieI18n.locale()});
+      return;
+    }
     if (!supported.has(message.cmd)) {
       rejected.add(message.cmd);
       status(beta(0)+' '+message.cmd);
@@ -816,7 +821,7 @@
     try { if (payload.daten !== null) validateImport(JSON.stringify(data)); }
     catch (_) { blockStorage({text:tr('Import failed.'),outcome:'load-validation'}); return; }
     window.App.init({daten:data,neu:false,regional:data.einstellungen.regional,
-      trayVerfuegbar:false,handbuchInstalliert:false,datenPfad:'Android / AES-GCM / Keystore',
+      trayVerfuegbar:false,handbuchInstalliert:true,datenPfad:'Android / AES-GCM / Keystore',
       contributorAktiv:payload.contributorAktiv === true});
     T.oeffneBuch();
     native({cmd:'tablet_loaded'});

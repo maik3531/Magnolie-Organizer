@@ -16464,6 +16464,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (zustand.sektion === "planer" && vorher.startsWith("planer-tag:") && !naechsterFokus) naechsterFokus = vorher;
     zeichneRegister();
     leereSeiten();
+    if (zustand.sektion !== "kalender" && clockensteinToken) clockensteinStop();
     zyklusZeichenStatistik = zyklusAnzeigeAktiv() ? zyklusStatistik() : null;
     const zeichner = {
       kalender: zeichneKalender,
@@ -17732,6 +17733,67 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   /* Abschnitt: Kalender                                                    */
   /* ---------------------------------------------------------------------- */
 
+  // Only the visible calendar consumes this snapshot. No organizer IDs,
+  // persistence, matching, reminders, print/export or editor dispatch.
+  let clockensteinAktiv = false, clockensteinToken = "", clockensteinBereich = "";
+  let clockensteinListe = [];
+  let clockensteinWahlOffen = null;
+  const clockensteinQuelle = Symbol("Clockenstein");
+
+  function clockensteinStop() {
+    if (clockensteinToken) Bruecke.sende({ cmd: "clockenstein" });
+    clockensteinToken = clockensteinBereich = "";
+    clockensteinListe = [];
+  }
+
+  function clockensteinLaden(start, tage) {
+    if (!clockensteinAktiv || clockensteinWahlOffen || gesperrt) return;
+    const von = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 2);
+    const bis = new Date(start.getFullYear(), start.getMonth(), start.getDate() + tage + 2);
+    const bereich = +von + ":" + +bis + ":" + organizerZeitzone();
+    if (bereich === clockensteinBereich) return;
+    clockensteinBereich = bereich;
+    clockensteinListe = [];
+    clockensteinToken = crypto.randomUUID();
+    Bruecke.sende({ cmd: "clockenstein", token: clockensteinToken, since: +von / 1000, until: +bis / 1000 });
+  }
+
+  function clockensteinTermin(event) {
+    const termin = { [clockensteinQuelle]: event, titel: event.title, datum: event.firstDay,
+      endDatum: event.untilDay, zeit: "", endZeit: "" };
+    if (!event.firstDay) {
+      const start = new Date(event.start * 1000), end = new Date(event.end * 1000);
+      termin.datum = isoHeute(start);
+      termin.endDatum = isoHeute(end);
+      termin.letzterTag = isoHeute(new Date(Math.max(+start, +end - 1)));
+      termin.zeit = aktuelleGesundheitsZeit(start);
+      termin.endZeit = aktuelleGesundheitsZeit(end);
+    }
+    return termin;
+  }
+
+  function sichtbareKalenderTermine(iso, termine) {
+    if (!clockensteinListe.length || vergangenAusgeblendet(iso, "appointment")) return termine;
+    const liste = termine.slice();
+    for (const t of clockensteinListe) {
+      if (iso < t.datum || (t.zeit ? iso > t.letzterTag : iso >= t.endDatum)) continue;
+      liste.push(t);
+    }
+    return liste.sort(sortiereTermineNachZeit);
+  }
+
+  function clockensteinZeile(t, klasse) {
+    const zeit = !t.zeit ? _("all day") : t.datum === t.endDatum ? zeitspanneText(t) :
+      fmtPunkt(t.datum) + " " + zeitText(t.datum, t.zeit) + " – " +
+      fmtPunkt(t.endDatum) + " " + zeitText(t.endDatum, t.endZeit);
+    const zeile = el("div", klasse, zeit + " · " + t.titel + " · Clockenstein");
+    zeile.title = zeile.textContent + " · " + _("Read-only");
+    zeile.style.cursor = "default";
+    if (t[clockensteinQuelle].color) zeile.style.borderLeft = "3px solid " + t[clockensteinQuelle].color;
+    zeile.addEventListener("click", ev => ev.stopPropagation());
+    return zeile;
+  }
+
   function zeichneKalender() {
     if (zustand.kalender.ansicht === "week") { zeichneWoche(); return; }
     if (zustand.kalender.ansicht === "day") { zeichneTagesansicht(); return; }
@@ -17776,6 +17838,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const erster = new Date(z.jahr, z.monat, 1);
     const versatz = (erster.getDay() - ersterWochentag() + 7) % 7;
     const start = new Date(z.jahr, z.monat, 1 - versatz);
+    clockensteinLaden(start, 42);
     const heute = isoHeute();
 
     // Share one bounded recurrence job per source across the grid and overview.
@@ -17845,8 +17908,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const tagmarken = tagmarkenStreifen(iso, true);
       if (tagmarken) zelle.append(tagmarken);
 
-      const tt = termineAm(iso, false, serienZeitraum);
+      const tt = sichtbareKalenderTermine(iso, termineAm(iso, false, serienZeitraum));
       tt.slice(0, 2).forEach((t) => {
+        if (t[clockensteinQuelle]) { zelle.append(clockensteinZeile(t, "mini")); return; }
         const m = el("button", "mini mini-termin");
         m.type = "button";
         m.dataset.terminId = t.id;
@@ -18181,7 +18245,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (let tag = 1; tag <= letzterTag; tag++) {
       const iso = isoVon(new Date(z.jahr, z.monat, tag));
       if (iso < von) continue;
-      const tt = termineAm(iso, false, serienZeitraum, "overview");
+      const tt = sichtbareKalenderTermine(iso, termineAm(iso, false, serienZeitraum, "overview"));
       const jt = jahrestageAm(iso, false, "overview");
       const ft = feiertageAm(iso);
       if (tt.length || jt.length || ft.length) {
@@ -18227,6 +18291,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
 
       for (const termin of eintrag.termine) {
+        if (termin[clockensteinQuelle]) { block.append(clockensteinZeile(termin, "ue-termin")); continue; }
         const zeile = el("button", "ue-termin" +
           (termin.id === z.bearbeiteId ? " aktiv" : ""));
         zeile.type = "button";
@@ -19642,6 +19707,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     /* Links steht der gewählte Tag, rechts der folgende – beim Blättern
        geht es also um zwei Tage weiter. */
     const linkerTag = z.tag;
+    clockensteinLaden(ausISO(linkerTag), 2);
     const rechtsD = ausISO(linkerTag);
     rechtsD.setDate(rechtsD.getDate() + 1);
     const rechterTag = isoVon(rechtsD);
@@ -19732,7 +19798,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const task of (farbAufgaben || kalenderFarbAufgaben(iso, iso)).get(iso) || []) {
       spalte.append(kalenderFarbAufgabenZeile(task));
     }
-    const alleTermine = termineAm(iso);
+    const alleTermine = sichtbareKalenderTermine(iso, termineAm(iso));
     const ganztags = alleTermine.filter((t) => !t.zeit);
     const mitZeit = alleTermine.filter((t) => t.zeit);
 
@@ -19802,7 +19868,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         }
       });
       for (const t of mitZeit) {
-        const h = Number((t.zeit || "00:00").slice(0, 2));
+        const h = t[clockensteinQuelle] && t.datum < iso ? 0 : Number((t.zeit || "00:00").slice(0, 2));
         const gehoert = (stunde === TAG_VON && h < TAG_VON) ||
           (stunde === TAG_BIS && h > TAG_BIS) || h === stunde;
         if (gehoert) feld.append(macheTagesTermin(t, false));
@@ -19823,6 +19889,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function macheTagesTermin(t, ganztaegig) {
+    if (t[clockensteinQuelle]) return clockensteinZeile(t, "tages-termin");
     const kachel = el("button", "tages-termin" +
       (ganztaegig ? " ganztags" : "") +
       (t.vorlaeufig ? " vorlaeufig" : ""));
@@ -19852,6 +19919,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function zeichneWoche() {
     const z = zustand.kalender;
     const wochenbeginn = wochenbeginnVon(z.tag);
+    clockensteinLaden(wochenbeginn, 7);
     const tage = [];
     for (let i = 0; i < 7; i++) {
       tage.push(new Date(wochenbeginn.getFullYear(), wochenbeginn.getMonth(),
@@ -19951,12 +20019,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const task of (farbAufgaben || kalenderFarbAufgaben(iso, iso)).get(iso) || []) {
       kasten.append(kalenderFarbAufgabenZeile(task));
     }
-    const tt = termineAm(iso);
+    const tt = sichtbareKalenderTermine(iso, termineAm(iso));
     const maxAnzahl = schmal ? 2 : 4;
       if (tt.length) {
       const liste = el("ul", "wo-liste");
       tt.slice(0, maxAnzahl).forEach((t) => {
         const li = el("li");
+        if (t[clockensteinQuelle]) {
+          li.append(clockensteinZeile(t, "mini"));
+          liste.append(li);
+          return;
+        }
         const taste = el("button", "mini-termin");
         taste.type = "button";
         taste.dataset.terminId = t.id;
@@ -27908,6 +27981,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function baueEinstellungen() {
+    telefonEinstellungenNachAuswahl?.abbrechen();
     const wurzel = $("#einstellungen-inhalt");
     const einstSeiten = sichtbareEinstSeiten();
     if (!einstSeiten.some((seite) => seite.id === einstSeite)) einstSeite = "allgemein";
@@ -31156,8 +31230,74 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   const telefonLokaleMedienAnsicht = {};
-  function zeichneTelefonFotos(einzelneWurzel = null) {
-    for (const wurzel of einzelneWurzel ? [einzelneWurzel] : document.querySelectorAll("[data-notes-photo-root]")) {
+  const telefonGezeichneteMedien = new WeakMap();
+  let telefonEinstellungenNachAuswahl = null;
+
+  function telefonWarnstand(stand) {
+    const peer = stand?.peers?.[0], kde = stand?.kdeconnect;
+    return JSON.stringify([stand?.error, stand?.listening, stand?.binding_conflict, stand?.pairing_open,
+      peer?.connection_error, kde?.available, kde?.reason, kde?.service_running, kde?.listening,
+      kde?.backend, kde?.paired, kde?.peer_id, kde?.replacement_peer_id, kde?.unpaired_candidate_id,
+      kde?.unpaired_candidate_count, kde?.unpaired_candidate_name, kde?.unpaired_candidate_reachable]);
+  }
+
+  function telefonRechtWiderrufen(alt, neu) {
+    return ["local_grants", "grants"].some(quelle => {
+      const bisher = alt?.peers?.[0]?.[quelle]?.grants;
+      const aktuell = neu?.peers?.[0]?.[quelle]?.grants;
+      return Object.keys(bisher || {}).some(recht => bisher[recht] === true && aktuell?.[recht] !== true);
+    });
+  }
+
+  function aktualisiereTelefonEinstellungen(auswahl) {
+    if (!auswahl || auswahl !== document.activeElement || !auswahl.isConnected) {
+      baueEinstellungen();
+      return;
+    }
+    if (telefonEinstellungenNachAuswahl?.feld === auswahl) return;
+    telefonEinstellungenNachAuswahl?.abbrechen();
+    let timer;
+    const abmelden = () => {
+      auswahl.removeEventListener("blur", fertig);
+      auswahl.removeEventListener("change", fertig);
+    };
+    const fertig = () => {
+      abmelden();
+      // Erst nach dem nativen Fokuswechsel steht das nächste Eingabefeld fest.
+      timer = setTimeout(() => {
+        telefonEinstellungenNachAuswahl = null;
+        if (einstSeite === "baum" && !$("#einstellungen-schleier").classList.contains("verborgen")) {
+          const fokus = document.activeElement;
+          if (fokus !== auswahl && fokus?.matches("#einstellungen-inhalt :is(input, select, textarea, [contenteditable])")) {
+            aktualisiereTelefonEinstellungen(fokus);
+            return;
+          }
+          zeichneTelefonFotos(null, true);
+          baueEinstellungen();
+        }
+      }, 0);
+    };
+    telefonEinstellungenNachAuswahl = { feld: auswahl, abbrechen() {
+      abmelden();
+      clearTimeout(timer);
+      telefonEinstellungenNachAuswahl = null;
+    } };
+    auswahl.addEventListener("blur", fertig);
+    auswahl.addEventListener("change", fertig);
+  }
+
+  function zeichneTelefonFotos(einzelneWurzel = null, statusmeldung = false) {
+    const wurzeln = einzelneWurzel ? [einzelneWurzel] : document.querySelectorAll("[data-notes-photo-root]");
+    // Ohne Medienansicht muss keine Albumliste für den DOM-Vergleich serialisiert werden.
+    if (!wurzeln.length) return;
+    const peers = telefonStand?.peers || [];
+    const peer = peers[0], stand = peer?.photo_sync;
+    const livePeer = telefonStand?.enabled && !telefonStand.binding_conflict && peers.length === 1 &&
+      peer.device_id && peer.fingerprint && peer.state === "online_wifi" && peer.transport === "wifi" ? peer : null;
+    const medienBereit = livePeer && stand?.available === true && peer.own_device && peer.remote_own_device;
+    const medienStand = Bruecke.vorhanden && !gesperrt && medienBereit ?
+      JSON.stringify([peer.device_id, peer.fingerprint, stand]) : null;
+    for (const wurzel of wurzeln) {
       const alt = wurzel.querySelector("details");
       if (alt) {
         const foldState = { offen: alt.open, medienOffen: wurzel.querySelector("details.notes-foto-sync")?.open === true };
@@ -31167,15 +31307,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         });
         else Object.assign(telefonLokaleMedienAnsicht, foldState);
       }
+      const gezeichnet = telefonGezeichneteMedien.get(wurzel);
+      // Fremde Statusänderungen dürfen eine gerade geöffnete Auswahl nicht entfernen.
+      if (statusmeldung && medienStand !== null && gezeichnet?.buch === DATEN && gezeichnet.stand === medienStand) continue;
+      telefonGezeichneteMedien.delete(wurzel);
       delete wurzel.dataset.photoPeer;
       if (!Bruecke.vorhanden || gesperrt) {
         wurzel.querySelector(".notes-live-media")?.entfernen(); wurzel.replaceChildren();
         continue;
       }
-      const peers = telefonStand?.peers || [];
-      const peer = peers[0], stand = peer?.photo_sync;
-      const livePeer = telefonStand?.enabled && !telefonStand.binding_conflict && peers.length === 1 &&
-        peer.device_id && peer.fingerprint && peer.state === "online_wifi" && peer.transport === "wifi" ? peer : null;
       if (!livePeer) {
         const live = wurzel.querySelector(".notes-erweiterte-funktionen");
         if (live) {
@@ -31195,8 +31335,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       wurzel.querySelector(":scope > [data-offline-media-recovery]")?.remove();
       // Native readiness only, never ContributorKey, Notes-content grants or KDE.
-      if (!telefonStand?.enabled || telefonStand.binding_conflict || peers.length !== 1 ||
-          stand?.available !== true || !peer.own_device || !peer.remote_own_device || !peer.transport) {
+      if (!medienBereit) {
         // Local restore remains reachable without granting or exposing phone controls.
         const { erweitert, gruppe } = baueTelefonErweiterteMedien(wurzel, telefonLokaleMedienAnsicht, livePeer);
         erweitert.dataset.localMediaOnly = "true";
@@ -31570,6 +31709,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         gruppe.append(wartend);
       }
       zeichneMedienBackupWiederherstellung(backupRecovery);
+      telefonGezeichneteMedien.set(wurzel, { buch: DATEN, stand: medienStand });
     }
   }
 
@@ -32447,6 +32587,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (ausgabe) {
       wurzel.classList.add("ueber-nur-programm");
       beschreibung.after(el("p", "einst-hinweis ueber-ausgabe-hinweis", ausgabe.hinweis));
+      if (ausgabe.handbuch && handbuchInstalliert) {
+        const handbuchKnopf = knopf(_("Open manual"), "", oeffneHandbuch);
+        handbuchKnopf.id = "tablet-manual-open";
+        const reihe = el("div", "knopfreihe");
+        reihe.append(handbuchKnopf);
+        links.append(reihe);
+      }
       return;
     }
 
@@ -36037,12 +36184,47 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return abgleich;
   }
 
+  function clockensteinAuswahl(wahl, status) {
+    const gruppe = el("fieldset", "sync-kalender-liste");
+    gruppe.append(el("legend", null, _("System calendar")));
+    if (status.backend) gruppe.append(el("p", "einst-hinweis",
+      "Cinnamon: " + (status.backend === "eds" ? "Evolution Data Server" : "Clockenstein")));
+    const hak = document.createElement("input");
+    hak.type = "checkbox";
+    hak.id = "clockenstein-anzeigen";
+    hak.checked = clockensteinWahlOffen?.enabled ?? clockensteinAktiv;
+    hak.disabled = !!clockensteinWahlOffen;
+    hak.addEventListener("change", () => {
+      if (clockensteinWahlOffen || gesperrt) return;
+      hak.disabled = true;
+      clockensteinWahlOffen = { token: crypto.randomUUID(), enabled: hak.checked };
+      if (!Bruecke.sende({ cmd: "clockenstein_wahl", ...clockensteinWahlOffen })) {
+        clockensteinWahlOffen = null;
+        hak.checked = clockensteinAktiv;
+        hak.disabled = false;
+      } else if (!hak.checked) {
+        clockensteinStop();
+      }
+    });
+    const zeile = el("label", "hak");
+    zeile.append(hak, document.createTextNode(" " + _("Show all Clockenstein calendars (read-only)")));
+    gruppe.append(zeile, el("p", "einst-hinweis", status.running
+      ? _("Clockenstein is running. Manage events and reminders in Clockenstein.")
+      : _("The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access.")));
+    gruppe.append(el("p", "einst-hinweis",
+      _("Calendars also selected through system accounts or CalDAV may appear twice.")));
+    wahl.append(gruppe);
+    if (status.backend || status.running) wahl.append(el("p", "einst-hinweis",
+      _("Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts.")));
+  }
+
   function fuelleEdsAuswahl(nutzlast) {
     const status = $("#sync-status");
     const wahl = $("#sync-wahl");
     if (!status || !wahl) return;
     const kontaktAbgleich = baueKontaktAbgleich(wahl, nutzlast.originalKontaktUpdates);
     wahl.textContent = "";
+    if (nutzlast.clockenstein) clockensteinAuswahl(wahl, nutzlast.clockenstein);
     const syncKnopf = $("#sync-jetzt");
     const kalender = nutzlast.alleKalender || nutzlast.kalender || [];
     const adressbuecher = nutzlast.alleAdressbuecher || nutzlast.adressbuecher || [];
@@ -38146,6 +38328,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     },
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
+      clockensteinStop();
+      clockensteinWahlOffen = null;
+      clockensteinAktiv = nutzlast.clockenstein === true;
       verwerfeZyklusAnzeige();
       notesOriginalGeladenText = null;
       window.MagnolieAppearance?.update({ today: "", developer: false, locked: true });
@@ -38294,9 +38479,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (Bruecke.vorhanden) Bruecke.sende({ cmd: "telefon_stand" });
       setTimeout(aktualisiereAutomatischeZeitzone, 3000);
     },
+    clockensteinWahl({ enabled, token }) {
+      if (gesperrt || !clockensteinWahlOffen || token !== clockensteinWahlOffen.token) return;
+      if (clockensteinWahlOffen.enabled !== enabled) zettel(_("The calendar selection could not be saved."));
+      clockensteinWahlOffen = null;
+      const hak = $("#clockenstein-anzeigen");
+      if (hak) {
+        hak.checked = enabled;
+        hak.disabled = false;
+      }
+      clockensteinAktiv = enabled === true;
+      if (!clockensteinAktiv) clockensteinStop();
+      if (zustand.sektion === "kalender") zeichneAlles();
+    },
+    clockenstein({ token, events }) {
+      if (gesperrt || !clockensteinAktiv || !token || token !== clockensteinToken) return;
+      clockensteinListe = (events || []).map(clockensteinTermin);
+      if (zustand.sektion === "kalender") zeichneAlles();
+    },
     edsStatus(nutzlast) {
       mcpNativeAntwort(nutzlast, "edsStatus");
       edsAngefragt = false;
+      if (nutzlast?.requestId && letzterEdsStatus?.clockenstein) {
+        nutzlast = { ...nutzlast, clockenstein: letzterEdsStatus.clockenstein };
+      }
       letzterEdsStatus = nutzlast || { verfuegbar: false };
       fuelleEdsAuswahl(letzterEdsStatus);
       if (kontaktAssistentQuellenSeite) kontaktAssistentQuellenSeite();
@@ -38548,9 +38754,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zeichneTelefonFotos();
     },
     telefonStand(nutzlast) {
+      const fokus = document.activeElement;
+      const medienAuswahl = fokus?.matches("[data-notes-photo-root] select[data-media-setting]") &&
+        telefonWarnstand(telefonStand) === telefonWarnstand(nutzlast) &&
+        !telefonRechtWiderrufen(telefonStand, nutzlast) ? fokus : null;
       telefonStand = nutzlast || null;
       aktualisiereTelefonKontaktImport();
-      zeichneTelefonFotos();
+      zeichneTelefonFotos(null, true);
       for (const render of kdeDateisystemAnsichten) render(telefonStand?.kdeconnect?.filesystem);
       const diagnoseQuelle = entwicklerDiagnoseQuelle(), diagnoseAusgabe = $("#entwickler-wlan-diagnose");
       if (entwicklerDiagnoseAnfrage && (!diagnoseQuelle || diagnoseQuelle.device_id !== entwicklerDiagnoseAnfrage.peer ||
@@ -38708,7 +38918,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const telefonGeaendert = telefonSignatur !== telefonStandSignatur;
       telefonStandSignatur = telefonSignatur;
       if (telefonGeaendert && einstSeite === "baum" &&
-          !$("#einstellungen-schleier").classList.contains("verborgen")) baueEinstellungen();
+          !$("#einstellungen-schleier").classList.contains("verborgen")) aktualisiereTelefonEinstellungen(medienAuswahl);
       zeitAbgleichAutomatisch();
     },
     personalCustomRequest(nutzlast) {

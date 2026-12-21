@@ -6,6 +6,8 @@ test ! -e /usr/bin/magnolie_kdeconnect.py
 test -f /usr/share/magnolie-organizer/python/magnolie_kdeconnect.py
 test -f /usr/share/magnolie-organizer/python/magnolie_nextcloud.py
 test -f /usr/share/magnolie-organizer/python/magnolie_recurrence.py
+test -f /usr/share/magnolie-organizer/python/magnolie_places.py
+test ! -e /usr/bin/magnolie_places.py
 test -f /usr/share/magnolie-organizer/python/magnolie_cycle.py
 python3 -I -B werkzeuge/runtime_pruefen.py /usr/bin
 test -f /usr/share/magnolie-organizer/python/magnolie_personal_sync.py
