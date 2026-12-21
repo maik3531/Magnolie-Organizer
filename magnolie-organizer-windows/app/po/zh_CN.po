@@ -9077,3 +9077,71 @@ msgstr "紧凑（单页）"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "自动（根据窗口方向）"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "允许在本次会话中在线搜索地点（按回车键发送搜索请求）"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "允许在此设备上在线搜索地点（按回车键发送搜索请求）"
+
+msgid "Current location for the next search."
+msgstr "下次搜索将使用当前位置。"
+
+msgid "Determining location…"
+msgstr "正在确定位置…"
+
+msgid "Enter a postal code or city."
+msgstr "请输入邮政编码或城市名称。"
+
+msgid "Local contacts. Switch to online place search."
+msgstr "本地联系人。切换到在线地点搜索。"
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "无法获取位置。请输入邮政编码或城市名称。"
+
+msgid "Online place search"
+msgstr "在线地点搜索"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "此处已关闭在线地点搜索。无法确认是否已在此设备上撤销授权。"
+
+msgid "Online place search settings could not be loaded."
+msgstr "无法加载在线地点搜索设置。"
+
+msgid "Online place search settings could not be saved."
+msgstr "无法保存在线地点搜索设置。"
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "搜索范围过大。请使用更具体的搜索词。"
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "搜索范围过大。请使用更具体的搜索词或缩小搜索半径。"
+
+msgid "Online search unavailable."
+msgstr "在线搜索不可用。"
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "在线搜索：按回车键搜索。切换到本地联系人。"
+
+msgid "Opening hours"
+msgstr "营业时间"
+
+msgid "Press Enter to search online."
+msgstr "按回车键在线搜索。"
+
+msgid "Search options"
+msgstr "搜索选项"
+
+msgid "Search radius"
+msgstr "搜索半径"
+
+msgid "Searching online…"
+msgstr "正在在线搜索…"
+
+msgid "Use current location once"
+msgstr "仅使用一次当前位置"
+
+msgid "Visitor address"
+msgstr "来访地址"

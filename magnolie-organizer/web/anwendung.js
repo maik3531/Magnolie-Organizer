@@ -6911,11 +6911,15 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
   /* Brücke zum Python-Programm (oder Browser-Speicher als Ersatz)          */
   /* ---------------------------------------------------------------------- */
 
+  let ortsClient = null;
   const Bruecke = {
     name: window.__MAGNOLIE_BRUECKE__ || "bridge",
     vorhanden: false,
     sende(obj, alsWerte = false) {
       try {
+        if (ortsClient && ["bereit", "entsperren", "kennwort_setzen", "kennwort_entfernen",
+            "journal_wiederherstellen", "sicherung_wiederherstellen", "gesamtarchiv_importieren"].includes(obj?.cmd))
+          ortsClient.reset();
         window.webkit.messageHandlers[this.name].postMessage(alsWerte ? obj : JSON.stringify(obj));
         return true;
       } catch (e) {
@@ -7248,6 +7252,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
   }
 
   function verwerfeSpeichernNachRestore() {
+    ortsClient?.reset();
+    verwerfeOrtssuche();
     verwerfeZyklusAnzeige();
     notesOriginalGeladenText = null;
     originalKontaktDauerNachweis = null;
@@ -13403,7 +13409,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
   }
 
   let kontaktKartenAuswahlSchliessen = null;
-  function zeigeKarte(k, nurStandort = false) {
+  function zeigeKarte(k, nurStandort = false, position = null) {
     if (gesperrt || kontaktKartenAuswahlSchliessen) return false;
     const ea = DATEN.einstellungen.adressen;
     /* Zuerst das Naheliegende prüfen: Ohne Ausgangspunkt hat eine Route
@@ -13414,6 +13420,13 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       return false;
     }
     if (!Bruecke.vorhanden) return nurImProgramm();
+    if (position) {
+      const { lat, lon } = position;
+      if (k || !Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) return false;
+      const route = !nurStandort && !!ea.route;
+      return Bruecke.sende({ cmd: "karte", kontakt: { position: { lat, lon } }, dienst: ea.karten || "auto",
+        land: "", route, absender: route ? ea.absender : "" });
+    }
     const bestand = DATEN, ziele = kontaktKartenZiele(k), stand = kanonischerEntwurf(ziele), einstellungen = kanonischerEntwurf(ea);
     if (!ziele.length) return false;
     const senden = ziel => {
@@ -15862,6 +15875,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function leereSeiten() {
+    adrRefs.ort?.entfernen();
     if (tagesResizeBeobachter) {
       tagesResizeBeobachter.disconnect();
       tagesResizeBeobachter = null;
@@ -16584,7 +16598,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       developer: DATEN.einstellungen.allgemein.entwicklermodus === true, locked: gesperrt });
   }
 
-  function zeichneAlles() {
+  function zeichneAlles(ortsEntwurf = null) {
     sichereNotizSnapshot();
     aktualisiereZyklusPausenstatus();
     if (aktiverEditor && aktiverEditor.element && editorIstGeaendert()) return;
@@ -16603,7 +16617,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const zeichner = {
       kalender: zeichneKalender,
       aufgaben: zeichneAufgaben,
-      adressen: zeichneAdressen,
+      adressen: () => zeichneAdressen(ortsEntwurf),
       notizen: zeichneNotizen,
       jahrestage: zeichneJahrestage,
       planer: zeichnePlaner,
@@ -21735,10 +21749,859 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   const adrRefs = { liste: null, zaehler: null, abcKnoepfe: [] };
 
-  function zeichneAdressen() {
+  // Nur der native Anbieter darf eine Gerätefreigabe bestätigen. Nie in DATEN.
+  let ortsAnbieter = null;
+  let ortsSitzung = null;
+  const ortsRadien = [1, 5, 10, 25, 50, 100];
+  const ortsWiderrufe = new WeakMap();
+  const ortsNetzausfall = new WeakSet();
+  let ortsRadiusKm = 10;
+  function verwerfeOrtssuche() {
+    const alt = ortsSitzung;
+    ortsSitzung = null;
+    alt?.lauf.abort();
+    ortsAnbieter = null;
+    ortsRadiusKm = 10;
+    adrRefs.ort?.entfernen();
+    const option = $("#adressen-ortssuche");
+    if (option) option.checked = false;
+  }
+
+  function ortsVertrag(quelle) {
+    const api = quelle?.preferences;
+    return ["read", "enable", "setRadius", "revoke"].every(k => typeof api?.[k] === "function") ? api : null;
+  }
+  function ortsAktuell(s, lauf = s.lauf) {
+    return !gesperrt && s === ortsSitzung && lauf === s.lauf && !lauf.signal.aborted &&
+      s.quelle === window.MagnoliePlaces && typeof s.quelle.search === "function" && s.api === ortsVertrag(s.quelle);
+  }
+  function ortsStand(wert, vorher) {
+    if (!wert || typeof wert !== "object" || Object.keys(wert).length !== 3 ||
+        !["enabled", "radiusKm", "revision"].every(k => Object.hasOwn(wert, k))) throw new TypeError();
+    const { enabled, radiusKm, revision } = wert;
+    if (typeof enabled !== "boolean" || !ortsRadien.includes(radiusKm) || typeof revision !== "string" ||
+        !/^[0-9a-f]{96}$/.test(revision) || revision === vorher?.revision) throw new TypeError();
+    return { enabled, radiusKm, revision };
+  }
+  function ortsHaken(s) {
+    if (!s.option) return;
+    s.option.checked = ortsAnbieter === s.quelle || ["aktivieren", "pruefen"].includes(s.phase);
+    s.option.disabled = ["lesen", "widerrufen", "fehler"].includes(s.phase);
+  }
+  function ortsFreigabe(s, an) {
+    ortsAnbieter = an ? s.quelle : null;
+    ortsRadiusKm = an && s.api ? s.stand.radiusKm : 10;
+    ortsHaken(s);
+    const feld = adrRefs.feld;
+    if (!feld?.isConnected) return;
+    adrRefs.ort?.entfernen();
+    if (an) feld.parentNode.prepend(kontaktSuchfeld(feld));
+    $("#kontakt-gruppenfilter").disabled = false;
+    adrRefs.liste.removeAttribute("aria-live");
+    fuelleAdressenListe();
+    frischeAbcAuf();
+  }
+  function ortsEinstellungsZeilen() {
+    const ab = document.createDocumentFragment();
+    const sitzung = ortsSitzungLaden();
+    if (sitzung) {
+      const option = document.createElement("input");
+      option.type = "checkbox";
+      option.id = "adressen-ortssuche";
+      sitzung.option = option;
+      ortsHaken(sitzung);
+      const zeile = el("label", "hak");
+      zeile.append(option, document.createTextNode(" " + (sitzung.api ?
+        _("Allow online place search on this device (Enter sends the search)") :
+        _("Allow online place search for this session (Enter sends the search)"))));
+      const quellen = el("details", "einst-gruppe ortsquellen");
+      const titel = _("Sources") + ": GeoNames / Overture Maps";
+      const lizenz = el("pre", null, $("#places-notice").content.textContent);
+      lizenz.tabIndex = 0;
+      lizenz.setAttribute("role", "region");
+      lizenz.setAttribute("aria-label", _("License") + " · " + titel);
+      quellen.append(el("summary", null, titel), lizenz);
+      ab.append(zeile, quellen);
+      option.addEventListener("change", () => {
+        if (!option.isConnected || option.disabled || sitzung.option !== option) return;
+        if (!ortsAktuell(sitzung)) { ortsSitzungLaden(); option.checked = false; return; }
+        ortsWahl(sitzung, option.checked);
+      });
+    }
+    return ab;
+  }
+  function ortsClientGewechselt() {
+    // GTK meldet ready erst nach App.init. Offene Eingaben im Dialog erhalten.
+    $("#adressen-ortssuche")?.closest("label")?.remove();
+    $("details.ortsquellen")?.remove();
+    const anker = $("#adressen-soziale-symbole")?.closest("label");
+    if (anker) anker.before(ortsEinstellungsZeilen());
+    else ortsSitzungLaden();
+  }
+  // Nur der fest eingebundene Linux-Client erhält diese lokale Lesefunktion.
+  function ortsStandardort() {
+    if (!initialisiert || gesperrt || !ortsSitzung || ortsAnbieter !== ortsSitzung.quelle ||
+        !ortsAktuell(ortsSitzung)) return "";
+    const { adressen, regional } = DATEN.einstellungen;
+    const text = adressen.absender;
+    const deutsch = /^(?:Deutschland|Germany|DE)$/i;
+    if (typeof text !== "string" || text.length > 4096 ||
+        /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(text.replace(/\r?\n/g, "")) ||
+        [adressen.land, adressen.landCode, regional.homeCountry].some(
+          land => land && (typeof land !== "string" || !deutsch.test(land.trim())))) return "";
+    const zeilen = text.split(/\r?\n/).map(z => z.trim()).filter(Boolean);
+    const kandidaten = zeilen.filter(z => /\b\d{4,5}\s+\p{L}/u.test(z));
+    if (kandidaten.length !== 1) return "";
+    const zeile = kandidaten[0];
+    if (zeile.length >= 120 || !/^(?!00000)\d{5} +\p{L}[\p{L}\p{M} .’'()/-]*$/u.test(zeile) ||
+        /(?:^|[^\p{L}\p{M}])(?:tel|telefon|fax|mobil|mobile|phone|handy|privat|dienstlich|festnetz)(?![\p{L}\p{M}])/iu.test(zeile)) return "";
+    const rest = zeilen.slice(zeilen.indexOf(zeile) + 1);
+    if (rest.length && (rest.length !== 1 || !deutsch.test(rest[0]))) return "";
+    const ort = wetterOrtAusAbsender().replace(/ +/g, " ");
+    return ort === zeile.replace(/ +/g, " ") ? ort : "";
+  }
+  function ortsStandardGeaendert() {
+    if (!ortsClient) return;
+    ortsClient.defaultChanged?.();
+    adrRefs.ort?.standardGeaendert();
+  }
+  function ortsSitzungLaden() {
+    const quelle = window.MagnoliePlaces;
+    if (ortsSitzung && !ortsAktuell(ortsSitzung)) {
+      if (adrRefs.ort) ortsFreigabe(ortsSitzung, false);
+      verwerfeOrtssuche();
+    }
+    if (gesperrt || typeof quelle?.search !== "function") return null;
+    if (ortsSitzung) return ortsSitzung;
+    const s = ortsSitzung = { quelle, api: ortsVertrag(quelle), lauf: new AbortController(), phase: "" };
+    if (s.api) ladeOrtsStand(s, s.lauf);
+    return s;
+  }
+  async function ladeOrtsStand(s, lauf) {
+    s.phase = "lesen";
+    try {
+      const sperre = ortsWiderrufe.get(s.api);
+      if (sperre && !await sperre) throw new Error();
+      if (!ortsAktuell(s, lauf)) return;
+      const wert = await s.api.read({ signal: lauf.signal });
+      if (!ortsAktuell(s, lauf)) return;
+      // null ist ausschließlich der vom Host geprüfte Erststart ohne Datei.
+      s.stand = wert === null ? { enabled: false, radiusKm: 10, revision: null } : ortsStand(wert);
+      s.phase = "";
+      if (s.stand.enabled) ortsFreigabe(s, true);
+      else ortsHaken(s);
+    } catch {
+      if (!ortsAktuell(s, lauf)) return;
+      s.phase = "fehler";
+      ortsHaken(s);
+      zettel(_("Online place search settings could not be loaded."));
+    }
+  }
+  async function ortsWahl(s, an) {
+    if (!s.api) return ortsFreigabe(s, an);
+    if (an && s.phase) return ortsHaken(s);
+    const alt = s.lauf, lauf = s.lauf = new AbortController();
+    alt.abort();
+    s.phase = an ? "aktivieren" : "widerrufen";
+    if (an) ortsHaken(s);
+    else ortsFreigabe(s, false);
+    try {
+      let stand;
+      if (an) {
+        const wert = await s.api.enable(s.stand.revision, { signal: lauf.signal });
+        if (!ortsAktuell(s, lauf)) return;
+        if (wert === null) { s.phase = ""; ortsHaken(s); return; }
+        stand = ortsStand(wert, s.stand);
+        if (!stand.enabled || stand.radiusKm !== s.stand.radiusKm) throw new TypeError();
+      } else {
+        // Widerruf überholt Bestätigung und Radius-Speicherung und überlebt die Sitzung.
+        const sperre = (async () => {
+          try {
+            const aus = ortsStand(await s.api.revoke(), s.stand);
+            return !aus.enabled && aus;
+          } catch { return false; }
+        })();
+        ortsWiderrufe.set(s.api, sperre);
+        stand = await sperre;
+        if (!stand) throw new Error();
+        if (ortsWiderrufe.get(s.api) === sperre) ortsWiderrufe.delete(s.api);
+      }
+      if (!ortsAktuell(s, lauf)) return;
+      s.stand = stand;
+      s.phase = "";
+      ortsFreigabe(s, an);
+    } catch {
+      if (!ortsAktuell(s, lauf)) return;
+      s.phase = an ? "" : "fehler";
+      ortsFreigabe(s, false);
+      zettel(an ? _("Online place search settings could not be saved.") :
+        _("Online place search is off here. Revocation on this device could not be confirmed."));
+    }
+  }
+  async function speichereOrtsRadius(s, lauf) {
+    if (!s.api || s.phase) return;
+    s.phase = "radius";
+    try {
+      while (ortsRadiusKm !== s.stand.radiusKm) {
+        const km = ortsRadiusKm;
+        const wert = await s.api.setRadius(s.stand.revision, km, { signal: lauf.signal });
+        if (!ortsAktuell(s, lauf)) return;
+        const stand = ortsStand(wert, s.stand);
+        if (!stand.enabled) {
+          s.stand = stand;
+          s.phase = "";
+          ortsFreigabe(s, false);
+          zettel(_("Online place search settings could not be saved."));
+          return;
+        }
+        if (stand.radiusKm !== km) throw new TypeError();
+        s.stand = stand;
+      }
+      s.phase = "";
+    } catch {
+      if (!ortsAktuell(s, lauf)) return;
+      // Auch ein konkurrierender Widerruf kann die Speicherung verhindern.
+      // Während der Rückprüfung bleibt Abwählen möglich, die Suche ist gesperrt.
+      s.phase = "pruefen";
+      ortsFreigabe(s, false);
+      zettel(_("Online place search settings could not be saved."));
+      try {
+        const stand = ortsStand(await s.api.read({ signal: lauf.signal }));
+        if (!ortsAktuell(s, lauf)) return;
+        if (stand.enabled && (stand.revision !== s.stand.revision ||
+            stand.radiusKm !== s.stand.radiusKm)) throw new Error();
+        s.stand = stand;
+        s.phase = "";
+        ortsFreigabe(s, stand.enabled);
+      } catch {
+        if (!ortsAktuell(s, lauf)) return;
+        s.phase = "fehler";
+        ortsHaken(s);
+      }
+    }
+  }
+
+  function ortsTelefon(text) {
+    // Keine Durchwahlen, Steuerzeichen oder Wählbefehle. Auch internationale
+    // Nummern gegen die vorhandenen regionalen Nummernpläne prüfen.
+    if (!/^(?:\+|0)[0-9]+(?:[ /-][0-9]+)*$/.test(text)) return "";
+    const nummer = telefonSchluessel(text);
+    if (!/^\+[1-9]\d{6,14}$/.test(nummer)) return "";
+    const passt = Object.values(TELEFON_REGIONEN).some(([code, , , , muster, laengen]) => {
+      if (!nummer.startsWith("+" + code)) return false;
+      const national = nummer.slice(code.length + 1);
+      return laengen.includes(national.length) && new RegExp("^(?:" + muster + ")$").test(national);
+    });
+    return passt ? nummer : "";
+  }
+
+  function ortsText(objekt, key, max) {
+    const s = Object.getOwnPropertyDescriptor(objekt, key)?.value;
+    return typeof s === "string" && s.length <= max && !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(s) ? s.trim() : "";
+  }
+
+  function ortsAnschrift(quelle, name, post = false) {
+    if (!quelle || typeof quelle !== "object" || Array.isArray(quelle)) return null;
+    const strasse = ortsText(quelle, "strasse", 160), plz = ortsText(quelle, "plz", 12);
+    const ort = ortsText(quelle, "ort", 100), land = ortsText(quelle, "land", 80);
+    const empfaenger = post && Object.hasOwn(quelle, "name") ? ortsText(quelle, "name", 160) : name;
+    const anzeige = [strasse, [plz, ort].filter(Boolean).join(" "), land].filter(Boolean).join(", ");
+    const adresse = { strasse, plz, ort, land };
+    const ortsname = /^\p{L}[\p{L}\p{M} .’'()-]*$/u;
+    const ortOk = ortsname.test(ort) && (!land || ortsname.test(land));
+    const karte = ortOk && (!plz || /^[A-Z0-9][A-Z0-9 -]{1,11}$/i.test(plz)) &&
+      /^(?=.*\p{L})(?=.*\d)[\p{L}\d][\p{L}\p{M}0-9 .’'()/-]*$/u.test(strasse);
+    const code = land || DATEN.einstellungen.adressen.landCode;
+    const plzOk = /^(DE|Deutschland|Germany)$/i.test(code) ? /^(?!00000)\d{5}$/.test(plz)
+      : /^(AT|CH|Österreich|Austria|Schweiz|Switzerland)$/i.test(code) && /^[1-9]\d{3}$/.test(plz);
+    const gross = Object.getOwnPropertyDescriptor(quelle, "grossempfaenger");
+    const leer = key => !Object.hasOwn(quelle, key) || Object.getOwnPropertyDescriptor(quelle, key).value === "";
+    const zielOk = post && gross?.value === true
+      ? leer("strasse")
+      : (!gross || gross.value === false) && karte && / \d+[a-z]?(?:[-/]\d+[a-z]?)?$/i.test(strasse);
+    const brief = ortOk && plzOk && zielOk && (land || leer("land")) && leer("postfach") && leer("zusatz") &&
+      /^(?=.*\p{L})[\p{L}\d][\p{L}\p{M}\d .,’'&()-]*$/u.test(empfaenger);
+    // Notizteile unabhängig prüfen. Eine Ortszeile allein ist kein Karten- oder Briefziel.
+    const regulaer = ortsname.test(ort) && !/\.[^ -]/u.test(ort);
+    // Oberlausitz: nur der feste Zusatz darf den Schrägstrich und enge Punkte enthalten.
+    const oberlausitz = !post && /^\p{L}[\p{L}\p{M} ’'()-]*(?:\/ *| )O(?:\. ?L\.?|L)$/u.test(ort);
+    const sichererOrt = regulaer || oberlausitz ? ort : "";
+    const sichereStrasse = /^(?=.*\p{L})[\p{L}\d][\p{L}\p{M}\d .’'()-]*(?:\/\d+[a-z]?)?$/iu.test(strasse) &&
+      !/\.[^ -]/u.test(strasse) ? strasse : "";
+    const ortszeile = [plzOk ? plz : "", sichererOrt].filter(Boolean).join(" ");
+    const sicheresLand = /^(DE|AT|CH|Deutschland|Germany|Österreich|Austria|Schweiz|Switzerland)$/i.test(land) ? land : "";
+    const notiz = sichereStrasse || ortszeile ? [sichereStrasse, ortszeile, sicheresLand].filter(Boolean).join(", ") : "";
+    return { anzeige, notiz, nurOrtsnotiz: !regulaer && oberlausitz, empfaenger,
+      karte: karte ? { anzeigename: ortsname.test(name) ? name : strasse, anschriften: [adresse] } : null,
+      brief: brief ? { anzeigename: empfaenger, anschriften: [adresse] } : null };
+  }
+
+  // Shared contact policy. Source parity is checked by tests/place-contact.cjs.
+  function ortsKontaktziel(wert, art) {
+    if (typeof wert !== "string" || !wert || wert.length > 500 || /[^\x21-\x7e]/.test(wert)) return "";
+    const mail = art === "email";
+    const teile = mail ? /^([a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*)@([a-z0-9.-]+)$/i.exec(wert)
+      : /^https:\/\/([a-z0-9.-]+)((?:\/[a-z0-9_~.-]+)*\/?)$/i.exec(wert);
+    if (!teile) return "";
+    const host = teile[mail ? 2 : 1].toLowerCase();
+    const labels = host.split(".");
+    if (host.length > 253 || labels.length < 2 || !/^[a-z]{2,63}$/.test(labels.at(-1)) ||
+        labels.some(s => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s) || s.startsWith("xn--")) ||
+        /(?:^|\.)(?:localhost|localdomain|local|lan|home|internal|intranet|corp|private|test|invalid|example|onion|arpa|alt|fritz\.box|localtest\.me|lvh\.me|nip\.io|sslip\.io|xip\.io)$/.test(host) ||
+        /(?:^|[.-])\d{1,3}(?:[.-]\d{1,3}){3}(?:[.-]|$)/.test(host)) return "";
+    if (mail) return wert.length <= 254 && teile[1].length <= 64 && /^[a-z0-9]/i.test(wert) ? teile[1] + "@" + host : "";
+    if (teile[2].split("/").some(s => s === "." || s === "..")) return "";
+    return "https://" + host + teile[2];
+  }
+
+  function ortsAmtsziel(name, kategorie) {
+    if (["arbeitsagentur", "jobcenter", "arbeit_soziales", "einwohnermeldeamt", "sozialamt",
+      "buergerbuero", "rathaus"].includes(kategorie)) return true;
+    const text = (name || "").normalize("NFKC").toLowerCase().replace(/ü/g, "ue").replace(/ö/g, "oe").replace(/ä/g, "ae")
+      .replace(/[^\p{L}\d]+/gu, " ");
+    return /(?:^| )(?:\p{L}*(?:amt|aemter|behoerden?|ministerium|verwaltung|gericht)|(?:bundes)?agentur fuer arbeit|arbeitsagentur|job ?center|buerger ?(?:buero|service)|rathaus|landkreis|stadt|gemeinde|polizei|city hall|town hall|government)(?: |$)/u.test(text);
+  }
+
+  function ortsDubletten(entwurf, standort) {
+    const keys = new Set(dublettenSchluessel(entwurf).filter(key => !key.startsWith("n:")));
+    const firma = kanonischerText(entwurf.firma);
+    const strasse = s => kanonischerText(s).replace(/str\./g, "strasse").replace(/[^\p{L}\d]/gu, "");
+    const adressen = anschriftListe(entwurf);
+    if (standort) adressen.push(standort);
+    const treffer = DATEN.kontakte.filter(k => {
+      if (keys.size && dublettenSchluessel(k).some(key => keys.has(key))) return true;
+      if (!firma || ![k.firma, k.anzeigename, kontaktName(k)].some(s => kanonischerText(s) === firma)) return false;
+      if (entwurf.notiz && entwurf.notiz === k.notiz) return true;
+      if (entwurf.website && kontaktWebseiten(k).includes(entwurf.website)) return true;
+      const bisher = anschriftListe(k);
+      // Eine ergänzte Notiz unterscheidet den Treffer nicht sicher von einem alten reinen Namenseintrag.
+      if (!adressen.length && !keys.size && !entwurf.website &&
+          (!entwurf.notiz || (!k.notiz && !bisher.length))) return true;
+      return bisher.some(a => adressen.some(b =>
+        a.strasse && strasse(a.strasse) === strasse(b.strasse) &&
+        (a.plz && b.plz ? kanonischerText(a.plz) === kanonischerText(b.plz)
+          : a.ort && kanonischerText(a.ort) === kanonischerText(b.ort))));
+    });
+    if (!treffer.length) return "";
+    return _("Possible duplicates among local and incoming contacts") + " (" + treffer.length + "): " +
+      treffer.slice(0, 3).map(kontaktName).join(", ");
+  }
+
+  function neuerKontakt(entwurf = null) {
+    const z = zustand.adressen;
+    z.modus = "neu";
+    z.auswahlId = null;
+    const anzeigen = () => zeichneAlles(entwurf);
+    if (entwurf && window.Tablet?.openBookDetail) window.Tablet.openBookDetail(anzeigen);
+    else anzeigen();
+    if (entwurf?.notiz && !window.Tablet) {
+      const notiz = $("#kontakt-notiz");
+      // Nur beim Öffnen die tatsächlich umgebrochenen Zeilen berücksichtigen.
+      while (notiz && notiz.clientHeight && notiz.rows < 5 && notiz.scrollHeight > notiz.clientHeight)
+        notiz.rows++;
+    }
+    if (entwurf) $("#kontakt-firma")?.focus();
+    else zeigeNeuenBucheditor("#kontakt-nachname");
+  }
+
+  function ortsKontaktAktion(entwurf, standort, aktiv) {
+    const bereich = el("div", "ort-uebernahme");
+    const hinweis = el("div");
+    hinweis.setAttribute("role", "status");
+    const neu = knopf(_("New contact"), "klein", () => {
+      if (!aktiv() || !neu.isConnected || aenderungsGuard) return;
+      hinweis.textContent = ortsDubletten(entwurf, standort);
+      if (hinweis.textContent) return;
+      const editor = aktiverEditor;
+      navigiereMitGuard(() => {
+        // Speichern im Guard kann selbst einen passenden Kontakt angelegt haben.
+        const aktuell = aktiv() && neu.isConnected;
+        if (aktuell && editor) hinweis.textContent = ortsDubletten(entwurf, standort);
+        if (!aktuell || hinweis.textContent) {
+          if (editor?.element?.isConnected && !aktiverEditor && !gesperrt) {
+            zeichneAlles();
+            if (hinweis.textContent) zettel(hinweis.textContent);
+          }
+          return;
+        }
+        neuerKontakt(entwurf);
+      });
+    });
+    bereich.append(neu, hinweis);
+    return bereich;
+  }
+
+  function ortsZeitenNotiz(zeiten, zeilen) {
+    // Keine unvollständigen Zeitpläne oder freien Anbietertexte in den Kontakt kopieren.
+    if (!zeilen.length || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(zeiten.replace(/\r\n?|\n/g, "")) ||
+        zeiten.split(/\r\n?|\n/).filter(s => s.trim()).length !== zeilen.length) return "";
+    const tag = "(?:Mo|Di|Mi|Do|Fr|Sa|So|Mon|Tue|Wed|Thu|Fri|Sat|Sun)";
+    const zeit = "(?:[01]?\\d|2[0-3])(?::[0-5]\\d)?";
+    const spanne = new RegExp(`^${tag}(?: *[-–] *${tag})? +${zeit} *[-–] *(?:${zeit}|24:00)$`, "i");
+    return zeilen.every(s => spanne.test(s)) ? zeilen.join("\n") : "";
+  }
+
+  function ortstreffer(wert, aktuell, amtsanfrage) {
+    if (typeof wert === "string") {
+      const titel = wert.slice(0, 500);
+      return titel.trim() ? { titel, karte: el("div", "ortstreffer", titel), meter: null } : null;
+    }
+    if (!wert || typeof wert !== "object" || Array.isArray(wert)) return null;
+    const feld = key => Object.getOwnPropertyDescriptor(wert, key)?.value;
+    const name = ortsText(wert, "name", 160);
+    const kontaktErlaubt = !amtsanfrage && !ortsAmtsziel(name);
+    const telefon = kontaktErlaubt ? ortsTelefon(ortsText(wert, "telefon", 48)) : "";
+    const ziel = kontaktErlaubt && ortsKontaktziel(feld("website"), "website");
+    const website = ziel && kontaktWebseiten({ vcardRoundtrip: ["URL:" + ziel] })[0] === ziel ? ziel : "";
+    // emailAdresse normalisiert auch den potenziell groß-/kleinschreibungsabhängigen Lokalteil.
+    const adresse = kontaktErlaubt && ortsKontaktziel(feld("email"), "email");
+    const email = adresse && emailAdresse(adresse) ? adresse : "";
+    const besuch = Object.hasOwn(wert, "besucheranschrift");
+    const post = Object.hasOwn(wert, "postanschrift");
+    const standort = ortsAnschrift(besuch ? feld("besucheranschrift") : wert, name);
+    const postalisch = post ? ortsAnschrift(feld("postanschrift"), name, true) : null;
+    // Auch eine fehlerhafte Zweckangabe sperrt den Rückgriff auf die allgemeine Adresse.
+    const brief = post ? postalisch?.brief : !besuch && standort?.brief;
+    const lat = feld("lat"), lon = feld("lon");
+    const position = Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180
+      ? lat + ", " + lon : "";
+    const zeiten = feld("oeffnungszeiten");
+    const zeilen = typeof zeiten === "string" && zeiten.length <= 1200
+      ? zeiten.split(/\r\n?|\n/).map(s => s.trim()).filter(s => s && !/[\p{Cc}\p{Cf}]/u.test(s)).slice(0, 14) : [];
+    if (!name && !standort?.anzeige && !postalisch?.anzeige && !telefon && !website && !email && !position && !zeilen.length) return null;
+    const abstand = feld("entfernungMeter");
+    const meter = Number.isFinite(abstand) && abstand >= 0 ? abstand : null;
+    const titel = name || postalisch?.empfaenger || standort?.anzeige || postalisch?.anzeige || telefon || website || email || position || _("Opening hours");
+    const karte = el("div", "ortstreffer kontakt-karte");
+    if (name) karte.append(el("h3", null, name));
+    if (postalisch?.anzeige) {
+      karte.append(el("strong", null, _("Postal address")));
+      if (postalisch.empfaenger) karte.append(el("div", null, postalisch.empfaenger));
+      karte.append(el("div", null, postalisch.anzeige));
+    }
+    if (besuch && standort?.anzeige) karte.append(el("strong", null, _("Visitor address")));
+    for (const teil of [standort?.anzeige, position, telefon, website, email]) if (teil) karte.append(el("div", null, teil));
+    if (zeilen.length) {
+      const block = el("div", "ort-zeiten");
+      block.append(el("strong", null, _("Opening hours")));
+      for (const zeile of zeilen) block.append(el("div", null, zeile));
+      karte.append(block);
+    }
+    const aktiv = () => aktuell() && karte.isConnected && !modalStapel.length;
+    const ea = DATEN.einstellungen.adressen;
+    const nurStandort = !!window.Tablet;
+    // Wie auf der lokalen Kontaktkarte: Mac und Tablet unterstützen weder Brief noch Anruf.
+    const briefUndAnruf = !nurStandort && !window.MacBeta;
+    const route = !nurStandort && !!ea.route;
+    if (briefUndAnruf && ea.brief && brief) {
+      karte.append(bildknopf("brief", _("Letter"), () => {
+        if (aktiv() && DATEN.einstellungen.adressen.brief) schreibeBrief(brief);
+      }, _("Open this address as a letter in LibreOffice")));
+    }
+    if (ea.karte && (standort?.karte || position)) {
+      karte.append(bildknopf("karte", route ? _("Route") : _("Map"), () => {
+        const jetzt = DATEN.einstellungen.adressen;
+        if (!aktiv() || !jetzt.karte || (!nurStandort && !!jetzt.route !== route)) return;
+        if (standort?.karte) zeigeKarte(standort.karte, nurStandort);
+        else zeigeKarte(null, nurStandort, { lat, lon });
+      }));
+    }
+    if (briefUndAnruf && telefon) karte.append(bildknopf("telefon", _("Call"), () => {
+      if (aktiv()) fuehreKontaktKommunikationAus({ telefon }, "anruf");
+    }));
+    if (briefUndAnruf && Bruecke.vorhanden) {
+      if (website) karte.append(bildknopf("web", _("Website"), () => {
+        if (aktiv()) oeffneSozial({ dienst: "custom", wert: website });
+      }, website));
+      if (email) karte.append(bildknopf("post", _("Email"), () => {
+        if (aktiv()) schreibePost(null, email);
+      }, email));
+    }
+    // Nur bereits geprüfte, angezeigte Werte kopieren. Die erste normale
+    // Anschrift wäre zugleich Brief- und Kartenziel; Zweckbindungen erhalten.
+    let uebernahme;
+    if (/\p{L}/u.test(name) && !/[<>]|:\/\/|\uFFFD/u.test(name)) {
+      const adresse = standort?.karte?.anschriften[0];
+      const notizen = [];
+      const allgemein = !besuch && !post && standort?.brief && !standort.nurOrtsnotiz && standort.notiz === standort.anzeige;
+      if (postalisch?.brief && postalisch.notiz === postalisch.anzeige && !/\.\S/u.test(postalisch.empfaenger))
+        notizen.push(_("Postal address") + ": " + postalisch.empfaenger + ", " + postalisch.anzeige);
+      if (!allgemein && standort?.notiz)
+        notizen.push((besuch ? _("Visitor address") : _("Address")) + ": " + standort.notiz);
+      if (!adresse && position) notizen.push(_("Location") + " (WGS84): " + position);
+      const plan = ortsZeitenNotiz(zeiten, zeilen);
+      if (plan) notizen.push(_("Opening hours") + ": " + plan);
+      // Das lokale Adressbuch schreibt E-Mail-Adressen vollständig klein.
+      if (email && emailAdresse(email) !== email) notizen.push(_("Email") + ": " + email);
+      const entwurf = { firma: name, telefon, website, email: emailAdresse(email) === email ? email : "",
+        anschriften: allgemein ? [adresse] : [], notiz: notizen.join("\n") };
+      uebernahme = ortsKontaktAktion(entwurf, adresse, aktiv);
+    }
+    return { titel, meter, karte, uebernahme };
+  }
+
+  function zeigeOrtstreffer(treffer, details, aktuell) {
+    const liste = adrRefs.liste;
+    // Gleiche Abstände behalten die Anbieterreihenfolge, auch ohne Messwert.
+    treffer.sort((a, b) => a.meter === b.meter ? 0 : (a.meter ?? Infinity) - (b.meter ?? Infinity));
+    const zeilen = treffer.slice(0, 30).map(({ titel, meter, karte, uebernahme }) => {
+      const li = el("li", "zeile");
+      const wahl = el("button", "haupt zeilen-aktion");
+      wahl.type = "button";
+      wahl.setAttribute("aria-controls", "ort-details");
+      wahl.append(el("div", "obm", titel));
+      if (meter !== null) wahl.append(el("div", "unt", Math.round(meter) + " m"));
+      li.append(wahl);
+      function anzeigen() {
+        if (!aktuell() || !wahl.isConnected) return;
+        const vorher = liste.querySelector('[aria-current="true"]');
+        vorher?.parentNode.classList.remove("aktiv");
+        vorher?.removeAttribute("aria-current");
+        li.classList.add("aktiv");
+        wahl.setAttribute("aria-current", "true");
+        details.replaceChildren(karte);
+        if (uebernahme) details.append(uebernahme);
+        details.scrollTop = 0;
+        // Der lokale Entwurf bleibt unter den Trefferdetails geöffnet.
+        if (!window.Tablet) zeigeBuchseite(true, true);
+      }
+      function auswaehlen() {
+        if (!aktuell() || !wahl.isConnected || modalStapel.length) return;
+        if (window.Tablet?.openBookDetail) window.Tablet.openBookDetail(anzeigen);
+        else anzeigen();
+      }
+      li.addEventListener("click", auswaehlen);
+      wahl.addEventListener("keydown", ev => {
+        if (!aktuell() || ev.defaultPrevented || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+        if (ev.key === "ArrowDown") li.nextElementSibling?.firstElementChild.focus();
+        else if (ev.key === "ArrowUp") (li.previousElementSibling?.firstElementChild || adrRefs.feld).focus();
+        else if (ev.key === "Escape") adrRefs.feld.focus();
+        else return;
+        ev.preventDefault();
+      });
+      return { li, auswaehlen };
+    });
+    liste.replaceChildren(...zeilen.map(z => z.li));
+    if (zeilen.length === 1) zeilen[0].auswaehlen();
+  }
+
+  function kontaktSuchfeld(feld) {
+    const quelle = ortsAnbieter;
+    if (!quelle || quelle !== window.MagnoliePlaces || typeof quelle.search !== "function") return feld;
+    const rahmen = el("span", "kontakt-suchfeld");
+    const globus = el("button", "ortssuche");
+    globus.type = "button";
+    globus.setAttribute("aria-label", _("Online place search"));
+    globus.append(sinnbild("web"));
+    rahmen.append(feld, globus);
+    const rad = el("button", "ortsoptionen", "⚙\uFE0E");
+    rad.type = "button";
+    rad.title = _("Search options");
+    rad.setAttribute("aria-label", rad.title);
+    const zusatz = el("span", "ortsbereich");
+    zusatz.id = "ortsbereich";
+    rad.setAttribute("aria-controls", zusatz.id);
+    const ort = el("input", "feld");
+    ort.type = "text";
+    ort.autocomplete = "off";
+    const ortLabel = _("Postal code / city");
+    // Diese Übersetzungen passen selbst ohne Radius nicht in die schmale Spalte.
+    const kurz = /^(be|es|hsb|pl|pt|ru|uk)(-|$)/i.test(document.documentElement.lang);
+    ort.placeholder = kurz ? _("City") : ortLabel;
+    if (kurz) ort.title = ortLabel;
+    ort.setAttribute("aria-label", ortLabel);
+    const sitzung = ortsSitzung;
+    const radius = auswahlFeld(ortsRadien.map(km => [km, km + " km"]), ortsRadiusKm);
+    radius.title = _("Search radius");
+    radius.setAttribute("aria-label", radius.title);
+    zusatz.append(ort, radius);
+    const ortung = el("button", "knopf klein", _("Use current location once"));
+    ortung.type = "button";
+    const meldung = el("span", "ortsstatus");
+    meldung.setAttribute("role", "status");
+    if (typeof quelle.locate === "function") zusatz.append(ortung);
+    zusatz.append(meldung);
+    const bindung = new AbortController();
+    const optionen = { signal: bindung.signal };
+    let automatisch = false, radiusKorrektur = false, position = null, ortungLauf = null;
+    let offline = navigator.onLine === false;
+    function verbunden() {
+      return !offline && navigator.onLine !== false && quelle.online !== false && !ortsNetzausfall.has(quelle);
+    }
+    function netzstatus(ev) {
+      if (bindung.signal.aborted || adrRefs.ort !== ansicht) return;
+      if (!ortsAktuell(sitzung)) { ortsSitzungLaden(); return; }
+      if (ev?.type === "offline") offline = true;
+      if (ev?.type === "online") offline = false;
+      if (ev?.type === "online" || (ev?.type === "connectivitychange" && quelle.online === true))
+        ortsNetzausfall.delete(quelle);
+      globus.disabled = !verbunden();
+      if (globus.disabled && ansicht.online) {
+        const fokus = rahmen.contains(document.activeElement);
+        modus(false);
+        fuelleAdressenListe();
+        frischeAbcAuf();
+        if (fokus) feld.focus();
+      }
+      if (!ansicht.online) globus.title = globus.disabled ? _("Offline") : _("Local contacts. Switch to online place search.");
+    }
+    function ausfall(fehler) {
+      if (fehler?.code === "OFFLINE") ortsNetzausfall.add(quelle);
+      netzstatus();
+      return globus.disabled;
+    }
+    function ortungStoppen() {
+      ortungLauf?.abort();
+      ortungLauf = null;
+      ortung.disabled = false;
+      position = null;
+      meldung.textContent = "";
+    }
+    let lauf = null, mitStandardort = false;
+    let details = null, zurueck = null;
+    function erweitern(offen) {
+      radiusKorrektur = false;
+      automatisch = false;
+      ortungStoppen();
+      zusatz.hidden = !offen;
+      rad.setAttribute("aria-expanded", String(offen));
+      rahmen.classList.toggle("erweitert", offen);
+    }
+    function abbrechen() {
+      lauf?.abort();
+      lauf = null;
+      mitStandardort = false;
+      details?.replaceChildren();
+    }
+    function modus(online) {
+      abbrechen();
+      erweitern(false);
+      rahmen.classList.toggle("ortsmodus", online);
+      adrRefs.neuKnopf.classList.toggle("verborgen", online);
+      if (online) {
+        rahmen.append(rad, zusatz);
+        if (quelle.hasDefaultPlace !== true) {
+          erweitern(true);
+          automatisch = true;
+        }
+        // Kontaktkarte bzw. offenen Entwurf samt Scrollposition erhalten.
+        const lokal = $("#inhalt-rechts .adr-spalte"), kopf = $("#kopf-rechts");
+        const original = [...kopf.childNodes];
+        kopf.replaceChildren(el("h2", null, _("Online place search")));
+        details = el("div", "adr-spalte ort-details");
+        details.id = "ort-details";
+        details.setAttribute("aria-live", "polite");
+        lokal.classList.add("verborgen");
+        lokal.after(details);
+        zurueck = () => {
+          details.remove();
+          details = null;
+          lokal.classList.remove("verborgen");
+          kopf.replaceChildren(...original);
+          zurueck = null;
+        };
+      } else {
+        rad.remove();
+        zusatz.remove();
+        ort.value = "";
+        zurueck?.();
+      }
+      globus.setAttribute("aria-pressed", String(online));
+      globus.title = online ? _("Online: press Enter to search. Switch to local contacts.")
+        : _("Local contacts. Switch to online place search.");
+    }
+    function hinweis(text) {
+      adrRefs.liste.replaceChildren(el("li", "leer-hinweis", text));
+    }
+    const ansicht = adrRefs.ort = {
+      get online() { return globus.getAttribute("aria-pressed") === "true"; },
+      standardGeaendert() {
+        if (mitStandardort) ansicht.leeren();
+      },
+      leeren() {
+        abbrechen();
+        hinweis(_("Press Enter to search online."));
+      },
+      entfernen() {
+        bindung.abort();
+        if (ansicht.online) {
+          adrRefs.liste.replaceChildren();
+          feld.value = zustand.adressen.suche = "";
+        }
+        modus(false);
+        rahmen.replaceWith(feld);
+        adrRefs.ort = null;
+      }
+    };
+    modus(false);
+    window.addEventListener("online", netzstatus, optionen);
+    window.addEventListener("offline", netzstatus, optionen);
+    if (typeof quelle.addEventListener === "function" && typeof quelle.removeEventListener === "function") {
+      quelle.addEventListener("connectivitychange", netzstatus);
+      bindung.signal.addEventListener("abort", () => quelle.removeEventListener("connectivitychange", netzstatus));
+    }
+    netzstatus();
+    globus.addEventListener("click", () => {
+      if (adrRefs.ort !== ansicht || gesperrt) return;
+      netzstatus();
+      if (globus.disabled || !ortsAktuell(sitzung) || adrRefs.ort !== ansicht) return;
+      modus(!ansicht.online);
+      fuelleAdressenListe();
+      (automatisch ? ort : feld).focus();
+    });
+    rad.addEventListener("click", () => {
+      if (!ansicht.online || gesperrt) return;
+      ansicht.leeren();
+      erweitern(zusatz.hidden);
+      (zusatz.hidden ? rad : ort).focus();
+    });
+    ort.addEventListener("input", () => {
+      if (zusatz.hidden) return;
+      radiusKorrektur = false;
+      automatisch = false;
+      ortungStoppen();
+      ansicht.leeren();
+    }, optionen);
+    ortung.addEventListener("click", async () => {
+      netzstatus();
+      if (!ansicht.online || zusatz.hidden || globus.disabled || ortungLauf || gesperrt ||
+          modalStapel.length || quelle !== window.MagnoliePlaces || typeof quelle.locate !== "function") return;
+      ansicht.leeren();
+      ortungStoppen();
+      const laufend = ortungLauf = new AbortController();
+      const aktuell = () => ortungLauf === laufend && ansicht.online && feld.isConnected &&
+        ortsAktuell(sitzung) && adrRefs.ort === ansicht;
+      ortung.disabled = true;
+      meldung.textContent = _("Determining location…");
+      try {
+        const fix = await quelle.locate({ signal: laufend.signal });
+        if (!aktuell()) return;
+        netzstatus();
+        if (!aktuell()) return;
+        const lat = fix?.lat, lon = fix?.lon;
+        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180)
+          throw new TypeError();
+        position = { lat, lon };
+        radiusKorrektur = false;
+        automatisch = false;
+        ort.value = "";
+        meldung.textContent = _("Current location for the next search.");
+      } catch (fehler) {
+        if (aktuell() && !ausfall(fehler)) {
+          meldung.textContent = _("Location unavailable. Enter a postal code or city.");
+          ort.focus();
+        }
+      } finally {
+        if (ortungLauf === laufend) {
+          ortungLauf = null;
+          ortung.disabled = false;
+        }
+      }
+    }, optionen);
+    function radiusAendern() {
+      if (!ansicht.online || zusatz.hidden || adrRefs.ort !== ansicht || !ortsAktuell(sitzung)) return;
+      const km = Number(radius.value);
+      if (!ortsRadien.includes(km) || String(km) !== radius.value) {
+        radius.value = String(ortsRadiusKm);
+        return;
+      }
+      if (km === ortsRadiusKm) return;
+      ortsRadiusKm = km;
+      ansicht.leeren();
+      speichereOrtsRadius(sitzung, sitzung.lauf);
+    }
+    radius.addEventListener("input", radiusAendern);
+    radius.addEventListener("change", radiusAendern);
+    const komposition = new Set();
+    for (const eingang of [feld, ort]) {
+      eingang.addEventListener("compositionstart", () => komposition.add(eingang), optionen);
+      eingang.addEventListener("compositionend", () => komposition.delete(eingang), optionen);
+      eingang.addEventListener("keydown", suchtaste, optionen);
+    }
+    async function suchtaste(ev) {
+      if (ev.defaultPrevented || ev.repeat || komposition.has(ev.currentTarget) || ev.isComposing ||
+          ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey ||
+          document.activeElement !== ev.currentTarget || modalStapel.length || gesperrt ||
+          adrRefs.ort !== ansicht || !ansicht.online || quelle !== window.MagnoliePlaces) return;
+      if (ev.key === "Escape" && !zusatz.hidden) {
+        ev.preventDefault();
+        rad.click();
+        return;
+      }
+      if (ev.key === "ArrowDown") {
+        const erste = adrRefs.liste.querySelector(".zeilen-aktion");
+        if (erste) { ev.preventDefault(); erste.focus(); }
+        return;
+      }
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      netzstatus();
+      if (!ansicht.online || ortungLauf) return;
+      ansicht.leeren();
+      const eingabe = feld.value;
+      if (!eingabe.trim()) return;
+      const normal = ortsSuchauftrag(eingabe);
+      const erweitert = !zusatz.hidden, ortswert = ort.value.trim(), radiusKm = ortsRadiusKm;
+      // Nach dem automatischen Öffnen auch „Arzt bei mir“ wie eingeklappt auswerten.
+      const ausText = erweitert && !position && !ortswert &&
+        (radiusKorrektur || (normal?.ortExplizit && (automatisch || sitzung.api)));
+      const auftrag = erweitert && !ausText ? {
+        erweitert, kategorie: normal?.kategorie || "freitext", suchbegriff: eingabe,
+        ort: ortswert, ortExplizit: !!ortswert, radiusKm
+      } : ausText && normal ? { ...normal, erweitert, radiusKm } : normal;
+      if (!auftrag || (!auftrag.ort && !position && quelle.hasDefaultPlace !== true)) {
+        if (!erweitert) { erweitern(true); automatisch = true; ort.value = ""; }
+        hinweis(_("Enter a postal code or city."));
+        ort.focus();
+        return;
+      }
+      if (position && !auftrag.ort) {
+        auftrag.position = position;
+        ortungStoppen();
+      }
+      mitStandardort = !auftrag.ort && !auftrag.position;
+      const anfrage = lauf = new AbortController();
+      const buch = DATEN;
+      const aktuell = () => lauf === anfrage && !anfrage.signal.aborted && buch === DATEN &&
+        feld.value === eingabe && !gesperrt && feld.isConnected && verbunden() &&
+        erweitert === !zusatz.hidden && (!erweitert || (ort.value.trim() === ortswert && Number(radius.value) === radiusKm)) &&
+        ortsAktuell(sitzung) && adrRefs.ort === ansicht && ansicht.online;
+      hinweis(_("Searching online…"));
+      try {
+        const amt = ortsAmtsziel(auftrag.suchbegriff, auftrag.kategorie);
+        const treffer = await quelle.search(auftrag, { signal: anfrage.signal });
+        if (lauf === anfrage) netzstatus();
+        if (!aktuell()) return;
+        if (!Array.isArray(treffer)) throw new TypeError();
+        const zeilen = treffer.slice(0, 100).map(wert => ortstreffer(wert, aktuell, amt)).filter(Boolean);
+        if (zeilen.length) zeigeOrtstreffer(zeilen, details, aktuell);
+        else hinweis(_("Nothing found."));
+      } catch (fehler) {
+        if (lauf !== anfrage || ausfall(fehler) || !aktuell()) return;
+        if (fehler?.code === "BUDGET") {
+          if (radiusKm > 1 && !erweitert) {
+            erweitern(true);
+            radiusKorrektur = true;
+            ort.value = "";
+          }
+          hinweis(radiusKm > 1
+            ? _("Search too broad. Use a more specific search term or reduce the radius.")
+            : _("Search too broad. Use a more specific search term."));
+        } else if (["MISSING_PLACE", "AMBIGUOUS_PLACE", "INVALID_PLACE"].includes(fehler?.code)) {
+          if (!erweitert) { erweitern(true); automatisch = true; ort.value = ""; }
+          hinweis(_("Enter a postal code or city."));
+          if (!modalStapel.length && rahmen.contains(document.activeElement)) ort.focus();
+        } else hinweis(_("Online search unavailable."));
+      }
+    }
+    return rahmen;
+  }
+
+  function zeichneAdressen(ortsEntwurf = null) {
+    ortsSitzungLaden();
     const z = zustand.adressen;
 
-    const suchfeld = document.createElement("input");
+    const suchfeld = adrRefs.feld = document.createElement("input");
     suchfeld.type = "search";
     suchfeld.className = "suchfeld";
     suchfeld.placeholder = _("Search…");
@@ -21749,13 +22612,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       frischeAbcAuf();
     });
 
-    const neuKnopf = knopf(_("New"), "klein", () => {
-      navigiereMitGuard(() => {
-        z.modus = "neu";
-        z.auswahlId = null;
-        zeichneAlles();
-        zeigeNeuenBucheditor("#kontakt-nachname");
-      });
+    const neuKnopf = adrRefs.neuKnopf = knopf(_("New"), "klein", () => {
+      if (!neuKnopf.isConnected || adrRefs.ort?.online) return;
+      navigiereMitGuard(() => neuerKontakt());
     });
 
     const eigenesProfil = knopf(_("Own profile"), "klein", () => navigiereMitGuard(() => {
@@ -21763,7 +22622,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (DATEN.eigenesProfil?.data) zeigeBuchseite(true, true);
       else zeigeNeuenBucheditor("#kontakt-nachname");
     }));
-    baueKopf("links", _("Contacts"), "", [suchfeld, ...(DATEN.einstellungen.adressen.eigenesProfilAn !== false ? [eigenesProfil] : []), neuKnopf]);
+    baueKopf("links", _("Contacts"), "", [kontaktSuchfeld(suchfeld), ...(DATEN.einstellungen.adressen.eigenesProfilAn !== false ? [eigenesProfil] : []), neuKnopf]);
     adrRefs.zaehler = $("#kopf-links .kopf-neben");
 
     const inhaltL = $("#inhalt-links");
@@ -21796,7 +22655,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     } else if (z.modus === "neu" || (z.modus === "bearbeiten" && kontakt)) {
       baueKopf("rechts", z.modus === "neu" ? _("New contact") : _("Edit contact"), "", []);
       spalte.classList.add("formular-spalte");
-      spalte.append(kontaktFormular(z.modus === "neu" ? null : kontakt));
+      spalte.append(z.modus === "neu" ? kontaktFormular(null, false, ortsEntwurf) : kontaktFormular(kontakt));
     } else if (kontakt) {
       baueKopf("rechts", _("Contact card"), uebersetzt("Tab %(letter)s",
         { letter: buchstabeVon(kontakt) }), []);
@@ -22179,6 +23038,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const z = zustand.adressen;
     const liste = adrRefs.liste;
     if (!liste) return;
+    if (adrRefs.ort) {
+      const online = adrRefs.ort.online;
+      $("#kontakt-gruppenfilter").disabled = online;
+      liste.setAttribute("aria-live", online ? "polite" : "off");
+      if (online) return adrRefs.ort.leeren();
+    }
     liste.textContent = "";
     const kk = gefilterteKontakte();
 
@@ -22768,7 +23633,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return details;
   }
 
-  function kontaktFormular(k, eigenesProfil = false) {
+  function kontaktFormular(k, eigenesProfil = false, ortsEntwurf = null) {
     const ownProfile = eigenesProfil ? DATEN.eigenesProfil : null;
     const ownData = DATEN;
     if (eigenesProfil) k = kopie(k || {});
@@ -22796,6 +23661,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const fNotiz = eingabe("textarea", k ? k.notiz : "");
     const contactBirthday = !eigenesProfil && kontaktGeburtstagsEditor(k);
     fNach.id = "kontakt-nachname";
+    if (ortsEntwurf) {
+      fFirma.value = ortsEntwurf.firma;
+      fNotiz.value = ortsEntwurf.notiz;
+      telefone[0].wert = ortsEntwurf.telefon;
+      if (ortsEntwurf.telefon) telefone[0].typen = telefonTypenAusArt("telefon");
+      emailEintraege[0].wert = ortsEntwurf.email;
+      if (ortsEntwurf.anschriften.length) Object.assign(anschriften[0], ortsEntwurf.anschriften[0]);
+    }
     fVor.id = "kontakt-vorname";
     fFirma.id = "kontakt-firma";
     fNotiz.id = "kontakt-notiz";
@@ -23186,6 +24059,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     weitere.append(sozialKopf, sozialKasten);
     zeichneSozialeMedien();
     const webseiten = kontaktWebseiten(k), webKasten = el("div", "kontakt-webseiten");
+    if (ortsEntwurf?.website) webseiten.push(ortsEntwurf.website);
     const zeichneWebseiten = () => {
       webKasten.replaceChildren();
       if (!webseiten.length) webseiten.push("");
@@ -23517,6 +24391,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         contactBirthday.field.focus(); zettel(_("Please enter a valid birth date.")); return false;
       }
       if ([...kontaktpersonFotos].some(p => kontaktpersonen.includes(p))) { zettel(_("Loading…")); return false; }
+      if (ortsEntwurf && (!form.isConnected || DATEN !== ownData || gesperrt ||
+          aktiverEditor !== editor || gespeichertesZiel)) return false;
       /* E-Mail-Felder dürfen auch freie Kennungen aufnehmen; die Fachbereinigung
          übernimmt nur syntaktische Adressen in den Kontakt. */
       const nativUngueltig = form.querySelector(":invalid:not(.kontakt-email-adresse)");
@@ -23530,6 +24406,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return false;
       }
       const saubereEmails = emailEintragListe({ emailEintraege: emailEintraege });
+      if (ortsEntwurf) {
+        const konflikt = ortsDubletten({ firma: fFirma.value, telefone, anschriften, emailEintraege: saubereEmails,
+          website: webseiten[0], notiz: fNotiz.value });
+        if (konflikt) { zettel(konflikt); return false; }
+      }
       if (!pruefeZeitfelder(...kontaktTerminKasten.querySelectorAll(".zeitfeld"))) return false;
       const emails = saubereEmails.map((eintrag) => eintrag.wert);
       for (const termin of kontaktTermine) {
@@ -23636,7 +24517,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const editor = setzeAktivenEditor({
       art: "kontakt",
       element: form,
-      snapshot: leseEntwurf(),
+      snapshot: ortsEntwurf ? null : leseEntwurf(),
       lesen: leseEntwurf,
       speichern: speichernFn,
       verwerfen: () => {}
@@ -23717,7 +24598,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       setTimeout(() => { if (gueltig()) { eigenesProfilTelefonAnfordern(readOffice, true); eigenesProfilNummerAnfordern(); } }, 0);
     }
 
-    setTimeout(() => fNach.focus(), 0);
+    if (!ortsEntwurf) setTimeout(() => fNach.focus(), 0);
     return form;
   }
 
@@ -27799,6 +28680,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (!eigene.routeFestgelegt && [adresse.street, adresse.postalCode].some((wert) => /\d/.test(String(wert || ""))) &&
           eigeneAnschriftTaugt()) eigene.route = true;
     }
+    if (anschriftEingegeben || ortUebernehmen) ortsStandardGeaendert();
     if (typeof roh.schoolHolidays === "boolean") {
       ort.ferien = ferienZustimmung;
       ort.setupFerienAbruf = ferienZustimmung;
@@ -34692,6 +35574,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         "book. Email addresses on contact cards are always clickable and open your " +
         "mail application.")));
 
+    ab.append(ortsEinstellungsZeilen());
     const sozialHak = document.createElement("input");
     sozialHak.type = "checkbox";
     sozialHak.id = "adressen-soziale-symbole";
@@ -38508,6 +39391,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     },
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
+      ortsClient?.reset();
+      verwerfeOrtssuche();
       clockensteinStop();
       clockensteinWahlOffen = null;
       clockensteinAktiv = nutzlast.clockenstein === true;
@@ -38570,6 +39455,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       gesperrt = false;
       schliesseSperrbildschirm();
+      ortsSitzungLaden();
       setzeSpeicherStatus("", true);
       kennwortAn = !!nutzlast.kennwort;
       unterWayland = !!nutzlast.wayland;
@@ -38610,6 +39496,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         DATEN.notizen.push(normalisiere({ notizen: [willkommensNotiz()] }).notizen[0]);
       }
       initialisiert = true;
+      ortsClient?.unlock();
       setTimeout(starteSetupFerienAbruf, 0);
       aktualisiereModalEbenen();
       if (edsZeigerBereinigt || papierkorbBereinigt) planeSpeichern();
@@ -39672,6 +40559,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return;
       }
       DATEN.einstellungen.adressen.absender = nutzlast.absender;
+      ortsStandardGeaendert();
       planeSpeichern();
       const feld = $("#adressen-absender");
       if (feld) feld.value = nutzlast.absender;
@@ -44849,6 +45737,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const settings = DATEN.einstellungen.adressen, previous = settings.sortierung;
     Object.assign(settings, values);
     if (values.land !== undefined) settings.landCode = ["deutschland", "germany"].includes(kanonischerText(settings.land)) ? "DE" : "";
+    if ("absender" in values || "land" in values || "landCode" in values) ortsStandardGeaendert();
     if (settings.eigenesProfilAn === false && zustand.adressen.modus.startsWith("eigenes-profil")) zustand.adressen.modus = "ansehen";
     if (settings.sortierung !== previous) {
       const selected = DATEN.kontakte.find(contact => contact.id === zustand.adressen.auswahlId) || DATEN.kontakte.slice().sort(sortiereKontakte)[0];
@@ -45052,7 +45941,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         }) }
     ];
   }
-  function wendeRegionaleEinstellungenDatenAn(values) { Object.assign(DATEN.einstellungen.regional, values); }
+  function wendeRegionaleEinstellungenDatenAn(values) {
+    Object.assign(DATEN.einstellungen.regional, values);
+    if ("homeCountry" in values) ortsStandardGeaendert();
+  }
   async function sichereZeitzonenVerankerung(signal) {
     const book = DATEN, plan = zeitzonenVerankerungsPlan(book, eigeneIanaZeitzone());
     mcpEditorPruefen();
@@ -46729,6 +47621,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     Bruecke.sende({ cmd: "mcp_antwort", session: payload.session, invocation: payload.invocation, response });
   };
   window.App = App;
+
+  // Optionaler, vor anwendung.js fest eingebundener Bootstrap. Keine Nachladung.
+  if (Bruecke.vorhanden && typeof window.MagnoliePlacesBootstrap === "function") {
+    try {
+      ortsClient = window.MagnoliePlacesBootstrap({
+        scope: window, changed: ortsClientGewechselt, getDefaultPlace: ortsStandardort,
+        send: message => message?.cmd === "places" && Bruecke.sende(message)
+      });
+    } catch { /* Lokale Kontakte bleiben auch ohne Geräteanbieter verfügbar. */ }
+  }
 
   function findeTextUeberlaeufe(wurzel) {
     const auswahl = [

@@ -11036,3 +11036,71 @@ msgstr "コンパクト（1ページ）"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "自動（ウィンドウの向きに合わせる）"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "このセッションで場所のオンライン検索を許可する（Enter キーで検索リクエストを送信）"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "このデバイスで場所のオンライン検索を許可する（Enter キーで検索リクエストを送信）"
+
+msgid "Current location for the next search."
+msgstr "次の検索に現在地を使用します。"
+
+msgid "Determining location…"
+msgstr "現在地を取得しています…"
+
+msgid "Enter a postal code or city."
+msgstr "郵便番号または市区町村名を入力してください。"
+
+msgid "Local contacts. Switch to online place search."
+msgstr "ローカルの連絡先。場所のオンライン検索に切り替えます。"
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "現在地を取得できません。郵便番号または市区町村名を入力してください。"
+
+msgid "Online place search"
+msgstr "場所のオンライン検索"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "ここでは場所のオンライン検索がオフになっています。このデバイスで許可が取り消されたかどうかを確認できませんでした。"
+
+msgid "Online place search settings could not be loaded."
+msgstr "場所のオンライン検索の設定を読み込めませんでした。"
+
+msgid "Online place search settings could not be saved."
+msgstr "場所のオンライン検索の設定を保存できませんでした。"
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "検索範囲が広すぎます。検索語を具体的にしてください。"
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "検索範囲が広すぎます。検索語を具体的にするか、検索半径を小さくしてください。"
+
+msgid "Online search unavailable."
+msgstr "オンライン検索を利用できません。"
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "オンライン検索：Enter キーを押すと検索します。ローカルの連絡先に切り替えます。"
+
+msgid "Opening hours"
+msgstr "営業時間"
+
+msgid "Press Enter to search online."
+msgstr "Enter キーを押すとオンラインで検索します。"
+
+msgid "Search options"
+msgstr "検索オプション"
+
+msgid "Search radius"
+msgstr "検索半径"
+
+msgid "Searching online…"
+msgstr "オンラインで検索しています…"
+
+msgid "Use current location once"
+msgstr "現在地を 1 回だけ使用する"
+
+msgid "Visitor address"
+msgstr "来訪者用の住所"

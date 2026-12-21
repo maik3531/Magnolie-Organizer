@@ -9538,3 +9538,71 @@ msgstr "Компактний (одна сторінка)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "Автоматично (за орієнтацією вікна)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Дозволити пошук місць в інтернеті на час цього сеансу (натискання Enter надсилає запит)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Дозволити пошук місць в інтернеті на цьому пристрої (натискання Enter надсилає запит)"
+
+msgid "Current location for the next search."
+msgstr "Поточне місцеположення для наступного пошуку."
+
+msgid "Determining location…"
+msgstr "Визначення місцеположення…"
+
+msgid "Enter a postal code or city."
+msgstr "Введіть поштовий індекс або місто."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Локальні контакти. Перейти до пошуку місць в інтернеті."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Місцеположення недоступне. Введіть поштовий індекс або місто."
+
+msgid "Online place search"
+msgstr "Пошук місць в інтернеті"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Пошук місць в інтернеті тут вимкнено. Не вдалося підтвердити відкликання дозволу на цьому пристрої."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Не вдалося завантажити налаштування пошуку місць в інтернеті."
+
+msgid "Online place search settings could not be saved."
+msgstr "Не вдалося зберегти налаштування пошуку місць в інтернеті."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Надто широкий пошук. Уточніть запит."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Надто широкий пошук. Уточніть запит або зменште радіус пошуку."
+
+msgid "Online search unavailable."
+msgstr "Пошук в інтернеті недоступний."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Пошук в інтернеті: натисніть Enter, щоб розпочати пошук. Перейти до локальних контактів."
+
+msgid "Opening hours"
+msgstr "Години роботи"
+
+msgid "Press Enter to search online."
+msgstr "Натисніть Enter для пошуку в інтернеті."
+
+msgid "Search options"
+msgstr "Параметри пошуку"
+
+msgid "Search radius"
+msgstr "Радіус пошуку"
+
+msgid "Searching online…"
+msgstr "Триває пошук в інтернеті…"
+
+msgid "Use current location once"
+msgstr "Використати поточне місцеположення один раз"
+
+msgid "Visitor address"
+msgstr "Адреса для відвідувачів"

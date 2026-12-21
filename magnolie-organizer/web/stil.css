@@ -1417,6 +1417,39 @@ body[data-hilfsrahmen="an"] .mm-tag:focus-visible {
   color: var(--tinte);
 }
 .suchfeld:focus { outline: none; border-color: #7a5f38; }
+.kontakt-suchfeld {
+  display: inline-grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  width: 150px; max-width: 100%; min-width: 0; align-items: center;
+}
+.kontakt-suchfeld.ortsmodus { width: 178px; }
+.kontakt-suchfeld.erweitert { width: 216px; }
+.kontakt-suchfeld .suchfeld { grid-area: 1 / 1 / 2 / -1; width: 100%; padding-inline-end: 28px; }
+.kontakt-suchfeld.ortsmodus .suchfeld { padding-inline-end: 52px; }
+.kontakt-suchfeld > button {
+  grid-row: 1; position: relative;
+  display: grid; place-items: center; width: 23px; height: 22px;
+  border: none; border-radius: 4px; padding: 0; cursor: pointer;
+  background: transparent; color: var(--braun-hell);
+}
+.kontakt-suchfeld .ortssuche { grid-column: 3; margin-inline-end: 2px; }
+.kontakt-suchfeld .ortsoptionen { grid-column: 2; font: 17px/1 var(--sans); color: var(--braun); }
+.kontakt-suchfeld .ortsoptionen[aria-expanded="true"] { background: var(--papier-tief); }
+.ortsbereich:not([hidden]) {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;
+}
+.ortsbereich .feld { flex: 1 1 132px; font-size: 13px; }
+.ortsbereich input.feld:lang(de) { flex-basis: 108px; }
+.ortsbereich select.feld { flex-basis: 80px; min-width: max-content; width: auto; }
+.kontakt-suchfeld .ortssuche:disabled { opacity: .5; cursor: default; }
+.ortsbereich .knopf, .ortsbereich .ortsstatus {
+  min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+}
+.ortsbereich .ortsstatus { font: 13px var(--sans); color: var(--braun); }
+.ortsbereich .ortsstatus:empty { position: absolute; }
+.kontakt-suchfeld .ortssuche .sinnbild { opacity: 1; }
+.kontakt-suchfeld .ortssuche[aria-pressed="true"] { color: var(--braun); }
+.kontakt-suchfeld > button:focus-visible, .ortsbereich .feld:focus-visible { outline: 2px solid var(--leder-dunkel); }
+.ortstreffer { padding: 8px 6px; border-bottom: 1px dotted #c6b48c; overflow-wrap: anywhere; }
 
 .kontakt-karte h3 {
   margin: 0;
@@ -4099,6 +4132,12 @@ body[data-pruefung="an"] #notiz-titel {
 }
 
 .einst-gruppe[open] > summary { margin-bottom: 7px; }
+.einst-gruppe.ortsquellen { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.ortsquellen pre {
+  font: 14px/1.5 var(--sans); white-space: pre-wrap; user-select: text;
+  max-height: 40vh; overflow: auto; padding: 4px;
+}
+.ortsquellen > :focus-visible { outline: 2px solid var(--leder-dunkel); }
 .hintergrund-rechte-schnellwahl {
   display: flex;
   flex-wrap: wrap;

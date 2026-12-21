@@ -11117,3 +11117,71 @@ msgstr "Kompakt (tek sayfa)"
 #. Desktop book layout preferences (Refs #1160).
 msgid "Automatic (window orientation)"
 msgstr "Otomatik (pencere yönüne göre)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Bu oturumda çevrimiçi yer aramaya izin ver (Enter tuşu arama isteğini gönderir)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Bu cihazda çevrimiçi yer aramaya izin ver (Enter tuşu arama isteğini gönderir)"
+
+msgid "Current location for the next search."
+msgstr "Sonraki arama için geçerli konum."
+
+msgid "Determining location…"
+msgstr "Konum belirleniyor…"
+
+msgid "Enter a postal code or city."
+msgstr "Posta kodu veya şehir girin."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Yerel kişiler. Çevrimiçi yer aramaya geç."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Konum kullanılamıyor. Posta kodu veya şehir girin."
+
+msgid "Online place search"
+msgstr "Çevrimiçi yer arama"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Çevrimiçi yer arama burada kapalı. Bu cihazda iznin geri alındığı doğrulanamadı."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Çevrimiçi yer arama ayarları yüklenemedi."
+
+msgid "Online place search settings could not be saved."
+msgstr "Çevrimiçi yer arama ayarları kaydedilemedi."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Arama çok geniş. Daha belirgin bir arama terimi kullanın."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Arama çok geniş. Daha belirgin bir arama terimi kullanın veya arama yarıçapını küçültün."
+
+msgid "Online search unavailable."
+msgstr "Çevrimiçi arama kullanılamıyor."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Çevrimiçi: Aramak için Enter tuşuna basın. Yerel kişilere geç."
+
+msgid "Opening hours"
+msgstr "Açılış saatleri"
+
+msgid "Press Enter to search online."
+msgstr "Çevrimiçi arama yapmak için Enter tuşuna basın."
+
+msgid "Search options"
+msgstr "Arama seçenekleri"
+
+msgid "Search radius"
+msgstr "Arama yarıçapı"
+
+msgid "Searching online…"
+msgstr "Çevrimiçi aranıyor…"
+
+msgid "Use current location once"
+msgstr "Geçerli konumu bir kez kullan"
+
+msgid "Visitor address"
+msgstr "Ziyaretçi adresi"
