@@ -176,10 +176,10 @@ assert (ROOT / helper).is_file()
 helper_destinations = [fields[1:] for line in install_manifest.splitlines()
                        if (fields := line.split()) and fields[0] == helper]
 assert helper_destinations == [["usr/bin"]]
-places = "bin/magnolie_places.py"
-assert (ROOT / places).is_file()
-assert [line.split()[1:] for line in install_manifest.splitlines()
-        if line.split()[:1] == [places]] == [["usr/bin"]]
+for places in ("bin/magnolie_places.py", "bin/magnolie_place_preferences.py"):
+    assert (ROOT / places).is_file()
+    assert [line.split()[1:] for line in install_manifest.splitlines()
+            if line.split()[:1] == [places]] == [["usr/bin"]]
 assert "werkzeuge/phone_features.py debian/magnolie-organizer/usr/bin debian/magnolie-organizer/usr/share/magnolie-organizer" in text(ROOT / "debian/rules")
 assert "runtime = data_directory / 'python'" in text(ROOT / "werkzeuge/phone_features.py")
 assert "bin/magnolie_nextcloud.py              usr/bin" in install_manifest
@@ -204,9 +204,12 @@ assert "phonenumbers-copyright" in appimage_builder
 source_options = text(ROOT / "debian/source/options")
 assert "magnolie_personal_sync.py" not in source_options
 assert "magnolie_places.py" not in source_options
+assert "magnolie_place_preferences.py" not in source_options
 rpm_spec = text(ROOT / "rpm/magnolie-organizer.spec")
 assert rpm_spec.splitlines().count("install -Dpm 0644 bin/magnolie_places.py %{buildroot}%{_bindir}/magnolie_places.py") == 1
 assert appimage_builder.splitlines().count('install -m 0644 "$WURZEL/bin/magnolie_places.py" "$APPDIR/usr/bin/magnolie_places.py"') == 1
+assert rpm_spec.splitlines().count("install -Dpm 0644 bin/magnolie_place_preferences.py %{buildroot}%{_bindir}/magnolie_place_preferences.py") == 1
+assert appimage_builder.splitlines().count('install -m 0644 "$WURZEL/bin/magnolie_place_preferences.py" "$APPDIR/usr/bin/magnolie_place_preferences.py"') == 1
 assert "bin/magnolie_personal_sync.py %{buildroot}%{_bindir}/magnolie_personal_sync.py" in rpm_spec
 assert "%{_bindir}/magnolie_personal_sync.py" in rpm_spec
 assert "bin/magnolie_nextcloud.py %{buildroot}%{_bindir}/magnolie_nextcloud.py" in rpm_spec
