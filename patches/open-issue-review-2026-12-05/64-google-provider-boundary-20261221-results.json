@@ -1,0 +1,151 @@
+{
+  "main": "40206e2f87bd6f54a2d408e114d34c256dc24ccb",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "upstream": "871b3a37e2a8ed679e2d377d7aaac6f05b39c1ce",
+  "apiMain": "1397eea7318d759139c33feddf59e7ca5b60a262",
+  "apiRelease": "3eebb043adcf7a2a1b939525d645d8d34daa5100",
+  "upstreamBlob": "a47cdf5e556cf3a3a4a7b6a27b893b923e332ed9",
+  "runtimeMain": "ad5a1e3f2ae5b11085c4898a591b073fbc914a1e",
+  "runtimeRelease": "ad5a1e3f2ae5b11085c4898a591b073fbc914a1e",
+  "mainCases": [
+    {
+      "name": "upstream provider type is gdata",
+      "pass": true
+    },
+    {
+      "name": "provider task URI list identity encoded",
+      "pass": true
+    },
+    {
+      "name": "no list means no task route",
+      "pass": true
+    },
+    {
+      "name": "getItem reads cached data",
+      "pass": true
+    },
+    {
+      "name": "getItems reads cached data without provider request",
+      "pass": true
+    },
+    {
+      "name": "idle refresh can report success without provider request",
+      "pass": true
+    },
+    {
+      "name": "throttled refresh can report success without provider request",
+      "pass": true
+    },
+    {
+      "name": "provider request targets encoded task-list route",
+      "pass": true
+    },
+    {
+      "name": "completed and hidden requested",
+      "pass": true
+    },
+    {
+      "name": "failed second page reports failure",
+      "pass": true
+    },
+    {
+      "name": "failed second page does not advance task watermark",
+      "pass": true
+    },
+    {
+      "name": "provider request targets encoded task-list route",
+      "pass": true
+    },
+    {
+      "name": "completed and hidden requested",
+      "pass": true
+    },
+    {
+      "name": "complete pagination reports success and advances watermark",
+      "pass": true
+    },
+    {
+      "name": "Magnolie excludes gdata from DAV sources",
+      "pass": true
+    },
+    {
+      "name": "gdata-only account not projected by existing Google DAV discovery",
+      "pass": true
+    },
+    {
+      "name": "forged gdata DAV source rejected without network",
+      "pass": true
+    }
+  ],
+  "releaseCases": [
+    {
+      "name": "upstream provider type is gdata",
+      "pass": true
+    },
+    {
+      "name": "provider task URI list identity encoded",
+      "pass": true
+    },
+    {
+      "name": "no list means no task route",
+      "pass": true
+    },
+    {
+      "name": "getItem reads cached data",
+      "pass": true
+    },
+    {
+      "name": "getItems reads cached data without provider request",
+      "pass": true
+    },
+    {
+      "name": "idle refresh can report success without provider request",
+      "pass": true
+    },
+    {
+      "name": "throttled refresh can report success without provider request",
+      "pass": true
+    },
+    {
+      "name": "provider request targets encoded task-list route",
+      "pass": true
+    },
+    {
+      "name": "completed and hidden requested",
+      "pass": true
+    },
+    {
+      "name": "failed second page reports failure",
+      "pass": true
+    },
+    {
+      "name": "failed second page does not advance task watermark",
+      "pass": true
+    },
+    {
+      "name": "provider request targets encoded task-list route",
+      "pass": true
+    },
+    {
+      "name": "completed and hidden requested",
+      "pass": true
+    },
+    {
+      "name": "complete pagination reports success and advances watermark",
+      "pass": true
+    },
+    {
+      "name": "Magnolie excludes gdata from DAV sources",
+      "pass": true
+    },
+    {
+      "name": "gdata-only account not projected by existing Google DAV discovery",
+      "pass": true
+    },
+    {
+      "name": "forged gdata DAV source rejected without network",
+      "pass": true
+    }
+  ],
+  "execution": "V8 synthetic source methods, no Node CLI/native/real provider"
+}
