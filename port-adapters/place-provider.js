@@ -1,4 +1,4 @@
-// Provider contact regressions: tests/place-provider.cjs.
+// Shared contact policy. Source parity is checked by tests/place-contact.cjs.
 function ortsKontaktziel(wert, art) {
   if (typeof wert !== "string" || !wert || wert.length > 500 || /[^\x21-\x7e]/.test(wert)) return "";
   const mail = art === "email";
