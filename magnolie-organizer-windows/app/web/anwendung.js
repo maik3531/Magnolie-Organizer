@@ -15631,6 +15631,21 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return treffer;
   }
 
+  function kompakteBuchsuche() {
+    return !window.Tablet && $("#buch").classList.contains("buch-einseitig");
+  }
+
+  function zeigeSuchziel(ziel) {
+    if (!ziel || !kompakteBuchsuche()) return;
+    zeigeBuchseite($("#seite-rechts").contains(ziel));
+  }
+
+  function fokussiereSuchziel(ziel, listenFokus) {
+    if (listenFokus && !kompakteBuchsuche()) ziel = fokusElement(listenFokus) || ziel;
+    zeigeSuchziel(ziel);
+    ziel?.focus();
+  }
+
   function aufgabenSuchTreffer(kontext, begriffe, grenze) {
     const treffer = [];
     for (const aufgabe of DATEN.aufgaben) {
@@ -15654,8 +15669,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           zustand.aufgaben.bearbeiteId = aufgabe.id;
           zustand.aufgaben.filter = { person: "", von: "", bis: "" };
           zeichneAlles();
-          const ziel = fokusElement("aufgabe:" + aufgabe.id) || $("#aufgabe-titel");
-          if (ziel) ziel.focus();
+          fokussiereSuchziel($("#aufgabe-titel"), "aufgabe:" + aufgabe.id);
         }
       };
       if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15679,8 +15693,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         zustand.sektion = "jahrestage";
         zustand.jahrestage.bearbeiteId = jahrestag.id;
         zeichneAlles();
-        const ziel = fokusElement("jahrestag:" + jahrestag.id) || $("#jt-name");
-        if (ziel) ziel.focus();
+        fokussiereSuchziel($("#jt-name"), "jahrestag:" + jahrestag.id);
       }
       };
       if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15721,6 +15734,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             zustand.kalender.bearbeiteId = null;
             zustand.sektion = "kalender";
             zeichneAlles();
+            zeigeSuchziel(fokusElement("kalender-woche:" + iso) || $("#seite-links"));
           }
         };
         if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15784,9 +15798,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             zustand.gesundheit.seiten[art] = seite;
             zustand.gesundheit.entwurf = null;
             zeichneAlles();
-            const ziel = $(".gesundheit-papiertabelle tbody tr:nth-child(" +
-              (zeilenIndex + 1) + ") input");
-            if (ziel) ziel.focus();
+            const ziel = kompakteBuchsuche() && art === "vital"
+              ? document.querySelectorAll(".vitalwert-tabelle tbody tr")[zeilenIndex]?.querySelector("input")
+              : $(".gesundheit-papiertabelle tbody tr:nth-child(" + (zeilenIndex + 1) + ") input");
+            fokussiereSuchziel(ziel);
           }
         };
         if (begriffe && !suchPasst(suchEintrag.text, begriffe)) continue;
@@ -15816,7 +15831,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           zustand.gesundheit.ansicht = "blutzucker";
           zeichneAlles();
           const ziel = $(".gesundheit-insulinschema input, .gesundheit-insulinschema textarea");
-          if (ziel) ziel.focus();
+          fokussiereSuchziel(ziel);
         }
         };
         if (!begriffe || suchPasst(schemaEintrag.text, begriffe)) treffer.push(schemaEintrag);
@@ -15861,7 +15876,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     sektion = sektion || zustand.sektion;
     if (sektion === "adressen" || sektion === "notizen") {
       const feld = sektion === "adressen" ? $("#kopf-links input[type=search]") : $("#notiz-suche");
-      if (feld) feld.focus();
+      fokussiereSuchziel(feld);
       return;
     }
     if (!Object.prototype.hasOwnProperty.call(suchZustand, sektion)) return;
@@ -16789,7 +16804,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     requestAnimationFrame(() => {
       const editor = Array.from(document.querySelectorAll(".custom-text-editor"))
         .find((element) => element.dataset.customTextId === treffer.item.id);
-      if (editor) { editor.focus(); editor.scrollIntoView({ block: "nearest" }); }
+      if (editor) { fokussiereSuchziel(editor); editor.scrollIntoView({ block: "nearest" }); }
     });
   }
 

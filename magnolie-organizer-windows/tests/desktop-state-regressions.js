@@ -488,6 +488,80 @@ async function run(web) {
     assert.ok(results.includes(d.activeElement));
   }, { aufgaben: [{ id: "first", titel: "First probe" }, { id: "second", titel: "Second probe" }] });
 
+  function findWithCtrlF(b, text) {
+    const d = b.w.document;
+    d.dispatchEvent(new b.w.KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true }));
+    if (!text) return;
+    b.input("#globale-suche", text);
+    b.timers.filter(timer => timer.delay === 150 && !timer.cancelled).at(-1).fn();
+    return d.querySelector("#such-treffer button");
+  }
+
+  for (const [section, selector] of [["aufgaben", "#aufgabe-titel"], ["jahrestage", "#jt-name"]]) {
+    await test(`compact Ctrl+F reveals the confirmed ${section} editor`, async b => {
+      const d = b.w.document, pages = d.querySelector("#seiten");
+      d.querySelector("#deckel").click();
+      await b.t.wechsel(section);
+      const draft = section === "aufgaben" && b.input(selector, "Keep draft");
+      const hit = findWithCtrlF(b, "Needle");
+      hit.click();
+      if (draft) {
+        assert.equal(pages.dataset.buchseite, "links");
+        b.answer("Cancel"); await tick();
+        assert.equal(pages.dataset.buchseite, "links");
+        assert.equal(d.querySelector(selector), draft);
+        assert.equal(draft.value, "Keep draft");
+        hit.click();
+        b.answer("Discard"); await tick();
+      }
+      assert.equal(pages.dataset.buchseite, "rechts");
+      assert.equal(d.querySelector("#seite-rechts").inert, false);
+      assert.equal(d.activeElement, d.querySelector(selector));
+      assert.equal(d.activeElement.value, "Needle");
+      assert.ok(!d.querySelector("#such-schleier, #aenderungen-schleier"));
+    }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+      aufgaben: [{ id: "task", titel: "Needle" }],
+      jahrestage: [{ id: "date", name: "Needle", datum: "2000-02-03", typ: "anniversary" }] });
+  }
+
+  await test("normal Ctrl+F keeps task list focus", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("aufgaben");
+    findWithCtrlF(b, "Needle").click();
+    assert.equal(d.activeElement.dataset.fokus, "aufgabe:task");
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, undefined);
+  }, { aufgaben: [{ id: "task", titel: "Needle" }] });
+
+  await test("compact Ctrl+F reaches vital rows on both pages", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("gesundheit");
+    for (const side of ["rechts", "links"]) {
+      const row = d.querySelector(`#seite-${side} .vitalwert-tabelle tbody tr`);
+      const pulse = row.querySelectorAll("input")[2].value;
+      assert.ok(pulse);
+      findWithCtrlF(b, pulse).click();
+      assert.equal(d.querySelector("#seiten").dataset.buchseite, side);
+      assert.equal(d.activeElement, d.querySelector(`#seite-${side} .vitalwert-tabelle tbody tr input`));
+    }
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+    gesundheit: { vitalwerte: Array.from({ length: 19 }, (_, i) =>
+      ({ id: `row${i}`, datum: `2028-03-${String(i + 1).padStart(2, "0")}`, puls: 60 + i })) } });
+
+  for (const [section, selector] of [["adressen", "#kopf-links input[type=search]"], ["notizen", "#notiz-suche"]]) {
+    await test(`compact Ctrl+F reveals the ${section} search field`, async b => {
+      const d = b.w.document;
+      d.querySelector("#deckel").click();
+      await b.t.wechsel(section);
+      d.querySelector(".buch-seitenwechsel button:last-child").click();
+      assert.equal(d.querySelector("#seiten").dataset.buchseite, "rechts");
+      findWithCtrlF(b);
+      assert.equal(d.querySelector("#seiten").dataset.buchseite, "links");
+      assert.equal(d.activeElement, d.querySelector(selector));
+    }, { einstellungen: { allgemein: { buchansicht: "compact" } } });
+  }
+
   await test("book layout is opt-in and page arrows keep calendar and editor keys separate", async b => {
     const { w, t } = b;
     const d = w.document, book = d.querySelector("#buch"), pages = d.querySelector("#seiten");
