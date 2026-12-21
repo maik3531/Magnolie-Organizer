@@ -12,3 +12,7 @@ SHA-256:
 - probe.log: 431fd6d6c3f32b079416d378a01454963537e50a054018660af6a4f8bbb1b302
 
 Nächster Schritt: tatsächliche Git-Anwendung und test_hintergrunddienst.py im isolierten vollständigen Kandidaten ausführen; explizite GUI-Wiederanmeldung und veraltete Proxy-Refreshs gesondert absichern. Erst dann echte Presenter-Zielregistrierung mit nicht wiederbelebbarer Generation und Worker-/Pin-Kette. Windows #951 nicht doppeln; kein Produkt-main-Merge oder Release. Abschluss/Pause nicht erreicht.
+
+## 22.12.2026 – tatsächliche vollständige Socket-/IPC-CI nachgetragen
+
+CI-only Kandidat 617da883a25575d5643c48a7792417ec9a31709f auf exakt geprüfter Basis a4a251c755c5932cd89ffca81baa2ba1d8c39ee0. [Originaljob 157183767542](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50919323949/job/157183767542): Git-Basis, Blob, SHA-256, Git-Apply und Diffcheck grün, vollständige test_hintergrunddienst.py: **57 passed in 8.23s** (21.12.2026 22:56:07 UTC), einschließlich vier neuer parametrischer echter AF_UNIX-Socketfälle. Die vorherige Aussage, der Sockettest sei noch nicht ausgeführt, ist damit überholt. [Storage-Guard 50919323976](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50919323976) 2/2 grün, 66 unittest + 341 pytest und Windows-Update-Gate (separater CI-only Quellstand). Node-20-Abkündigungswarnung im Windows-Guard. Patch unverändert; CI-only Workflow nicht übernehmen. Native GUI-/Geräte-/Paketabnahme, Release-Backport, veraltete Proxy-Refreshs und sichere Presenter-Registrierung bleiben offen.
