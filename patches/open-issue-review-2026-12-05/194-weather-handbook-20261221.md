@@ -20,3 +20,6 @@ done
 python3 -m pytest -q magnolie-handbuch/pruefungen/katalog_test.py -k 'effective_sources or all_catalogs_cover or weather_privacy'
 ```
 Marker/POT kanonisch aus dem Quellbestand generieren (sortierte Extraktion), generierte JS/MO nicht manuell bearbeiten. Gezielte reale CI-Auswertung noch offen; eigene Teilreservierung bleibt bis dahin aktiv. Keine Liveprovider-, GUI-/IPC-/Paketabnahme, kein main-Merge, Release, Abschluss/Pause.
+
+
+**CI-Nachtrag 21.12.2026:** Isolierter Prüfzweig `review/194-weather-handbook-ci-20261221`, Commit `20ac50aa24427bdfa4dcd614e9e2d926a46873ee` direkt auf main, unveränderter Patchblob `5b7a47fb0ca489865591d91b43a58b3df04ac3c1`. [Katalog-/Handbuch-CI](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50748942504) und [Storage-Guard](https://github.com/maik3531/Magnolie-Organizer/actions/runs/50748942356) eingereiht, noch kein Ergebnis. Nur Prüfzweig, keine Übernahme oder Veröffentlichung. Nächster Schritt: tatsächliche Jobprotokolle, ggf. Korrektur und erneute Prüfung, danach Übergabe und Ende der eigenen Teilreservierung.
