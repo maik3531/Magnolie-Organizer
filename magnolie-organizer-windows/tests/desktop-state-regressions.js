@@ -779,6 +779,64 @@ async function run(web) {
   }, { einstellungen: { allgemein: { buchansicht: "compact" } },
     eigenesProfil: { version: 1, kind: "own_profile", id: "self", data: { nachname: "Synthetic" } } });
 
+  for (const [mode, view] of [["compact", "month"], ["compact", "week"], ["compact", "day"], ["normal", "month"]]) {
+    await test(`${mode} colored calendar task opens its editor from ${view}`, async b => {
+      const d = b.w.document, state = b.t.zustand();
+      d.querySelector("#deckel").click();
+      await b.t.wechsel("aufgaben");
+      Object.assign(state.kalender, { ansicht: view, jahr: 2026, monat: 11, tag: "2026-12-15" });
+      await b.t.wechsel("kalender");
+      const pages = d.querySelector("#seiten");
+      const link = d.querySelector('#seite-links .mini-farbaufgabe[data-aufgabe-id="colored"]');
+      assert.ok(link);
+      if (mode === "compact") assert.equal(pages.dataset.buchseite, "links");
+      link.focus();
+      link.click(); await tick();
+      assert.equal(state.sektion, "aufgaben");
+      assert.equal(state.aufgaben.bearbeiteId, "colored");
+      const editor = d.querySelector("#seite-rechts #aufgabe-titel");
+      assert.equal(editor.value, "Colored task");
+      assert.ok(!d.querySelector("#aenderungen-schleier"));
+      if (mode === "compact") {
+        assert.equal(pages.dataset.buchseite, "rechts");
+        assert.equal(d.querySelector("#seite-rechts").inert, false);
+        assert.equal(d.activeElement, editor);
+      } else {
+        assert.equal(pages.dataset.buchseite, undefined);
+        assert.notEqual(d.activeElement, editor);
+      }
+    }, { einstellungen: { allgemein: { buchansicht: mode } },
+      aufgaben: [{ id: "colored", titel: "Colored task", faellig: "2026-12-15", akzentFarbe: "#123456" }] });
+  }
+
+  await test("compact previous note opens the writing sheet from the overview", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    b.t.zustand().notizen.auswahlId = "second";
+    await b.t.wechsel("notizen");
+    const back = d.querySelector("#seite-links #ecke-links:not(.verborgen)");
+    assert.ok(back);
+    back.click(); await tick();
+    assert.equal(d.querySelector("#notiz-titel").value, "First");
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, "rechts");
+    assert.equal(d.activeElement, d.querySelector("#kopf-rechts h2"));
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+    notizen: [{ id: "first", titel: "First" }, { id: "second", titel: "Second" }] });
+
+  await test("compact new notebook group reveals its first note", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("notizen");
+    const count = b.t.daten().notizen.length;
+    [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === "New group").click();
+    b.input("#eingabe-schleier input", "New group name");
+    d.querySelector("#eingabe-schleier form").requestSubmit();
+    await tick();
+    assert.equal(b.t.daten().notizen.length, count + 1);
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, "rechts");
+    assert.equal(d.activeElement, d.querySelector("#notiz-titel"));
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } } });
+
   await test("a focused calendar day retains arrow-key day navigation", async b => {
     const d = b.w.document, calendar = b.t.zustand().kalender;
     d.querySelector("#deckel").click();

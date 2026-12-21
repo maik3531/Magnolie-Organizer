@@ -8790,7 +8790,13 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     taste.type = "button"; taste.dataset.aufgabeId = task.id;
     taste.title = _("Task") + ": " + task.titel;
     taste.addEventListener("click", ev => {
-      ev.stopPropagation(); navigiereMitGuard(() => { zustand.sektion = "aufgaben"; zustand.aufgaben.bearbeiteId = task.id; zeichneAlles(); });
+      ev.stopPropagation();
+      navigiereMitGuard(() => {
+        zustand.sektion = "aufgaben";
+        zustand.aufgaben.bearbeiteId = task.id;
+        zeichneAlles();
+        if (zustand.sektion === "aufgaben") zeigeNeuenBucheditor("#aufgabe-titel");
+      });
     });
     return taste;
   }
@@ -24414,6 +24420,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         z.auswahlId = notiz.id;
         planeSpeichern();
         zeichneAlles();
+        zeigeNeuenBucheditor("#notiz-titel");
       });
     });
     baueKopf("links", _("Notes"), uebersetztMehrzahl(
@@ -24964,7 +24971,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     zeigeWerkzeugleiste();
 
     setzeEcken(
-      index > 0 ? () => { z.auswahlId = buchNotizen[index - 1].id; zeichneAlles(); } : null,
+      index > 0 ? () => oeffneBuchdetail(() => {
+        z.auswahlId = buchNotizen[index - 1].id;
+        zeichneAlles();
+      }) : null,
       _("Previous page"),
       index < buchNotizen.length - 1
         ? () => { z.auswahlId = buchNotizen[index + 1].id; zeichneAlles(); } : null,
