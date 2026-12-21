@@ -1,0 +1,9 @@
+PASS no compositor: fail closed before creating overlay
+PASS geometry initialization failure cleans up window and session
+PASS composited laser: white center, red ring, transparent corner, empty input region, unchanged focus (255, 255, 255) (247, 4, 0) (0, 128, 0)
+PASS movement removes previous marker; foreign owner cannot update or close
+PASS wrong-thread tick rejected without touching GTK
+PASS idle/stop state hides; remap maintains empty region
+PASS permission revocation destroys renderer and stale tick cannot remap
+PASS geometry change invalidates old session
+PASS compositor loss destroys renderer before next map
