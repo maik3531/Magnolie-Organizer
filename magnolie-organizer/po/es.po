@@ -4278,18 +4278,18 @@ msgstr ""
 "pequeño servicio de recordatorios se inicia al iniciar sesión para comprobar "
 "las citas en segundo plano y sigue ejecutándose al cerrar el organizador."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Las palabras mal escritas se marcan con un subrayado ondulado rojo mientras "
-"escribes. Al hacer clic con el botón derecho en una palabra se abre una hoja "
-"con sugerencias que pueden aplicarse con un clic; del mismo modo puedes "
-"añadir nombres a tu diccionario personal. Si no aparecen las líneas ni las "
-"sugerencias, instala el diccionario con:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Las palabras mal escritas se marcan con un subrayado ondulado rojo mientras "
+#~ "escribes. Al hacer clic con el botón derecho en una palabra se abre una hoja "
+#~ "con sugerencias que pueden aplicarse con un clic; del mismo modo puedes "
+#~ "añadir nombres a tu diccionario personal. Si no aparecen las líneas ni las "
+#~ "sugerencias, instala el diccionario con:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "Móvil"
@@ -11209,8 +11209,8 @@ msgstr "Calendarios de vacaciones escolares importados"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Seleccione solo calendarios que contengan exclusivamente vacaciones escolares. Todos los recordatorios de estos calendarios están desactivados; sus entradas siguen visibles. No seleccione calendarios con contenido mixto."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Seleccione solo calendarios que contengan exclusivamente vacaciones escolares. Todos los recordatorios de estos calendarios están desactivados; sus entradas siguen visibles. No seleccione calendarios con contenido mixto."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.

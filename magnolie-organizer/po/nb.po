@@ -4215,18 +4215,18 @@ msgstr ""
 "kontrollerer avtaler i bakgrunnen og fortsetter å kjøre når du lukker "
 "organizeren."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Feilstavede ord markeres med en rød bølgete understreking mens du skriver. "
-"Høyreklikk på et ord for å åpne et panel med forslag som kan brukes med ett "
-"klikk; på samme måte kan du legge navn til den personlige ordlisten. Hvis "
-"strekene eller forslagene mangler, installerer du ordlisten med:  sudo apt "
-"install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Feilstavede ord markeres med en rød bølgete understreking mens du skriver. "
+#~ "Høyreklikk på et ord for å åpne et panel med forslag som kan brukes med ett "
+#~ "klikk; på samme måte kan du legge navn til den personlige ordlisten. Hvis "
+#~ "strekene eller forslagene mangler, installerer du ordlisten med:  sudo apt "
+#~ "install %(package)s"
 
 msgid "Mobile"
 msgstr "Mobil"
@@ -11022,8 +11022,8 @@ msgstr "Importerte skoleferiekalendere"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Velg bare kalendere som utelukkende inneholder skoleferier. Alle påminnelser fra disse kalenderne er deaktivert; oppføringene forblir synlige. Ikke velg kalendere med blandet innhold."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Velg bare kalendere som utelukkende inneholder skoleferier. Alle påminnelser fra disse kalenderne er deaktivert; oppføringene forblir synlige. Ikke velg kalendere med blandet innhold."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.

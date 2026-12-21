@@ -4219,18 +4219,18 @@ msgstr ""
 "Oturum açıldığında küçük bir anımsatıcı hizmeti başlar; randevuları arka "
 "planda denetler ve Organizer kapatıldıktan sonra da çalışmaya devam eder."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Yazım hatası olan sözcükler yazarken kırmızı dalgalı bir alt çizgiyle "
-"gösterilir. Bir sözcüğe sağ tıklamak, tek tıklamayla uygulanabilen "
-"önerilerin bulunduğu bir panel açar; aynı yöntemle adları kişisel "
-"sözlüğünüze de ekleyebilirsiniz. Çizgiler veya öneriler görünmüyorsa sözlüğü "
-"şu komutla kurun:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Yazım hatası olan sözcükler yazarken kırmızı dalgalı bir alt çizgiyle "
+#~ "gösterilir. Bir sözcüğe sağ tıklamak, tek tıklamayla uygulanabilen "
+#~ "önerilerin bulunduğu bir panel açar; aynı yöntemle adları kişisel "
+#~ "sözlüğünüze de ekleyebilirsiniz. Çizgiler veya öneriler görünmüyorsa sözlüğü "
+#~ "şu komutla kurun:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "Cep telefonu"
@@ -11006,8 +11006,8 @@ msgstr "İçe aktarılan okul tatili takvimleri"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Bu takvimlerdeki tüm anımsatıcılar devre dışıdır; kayıtları görünür kalır. Karma içerikli takvimleri seçmeyin."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Bu takvimlerdeki tüm anımsatıcılar devre dışıdır; kayıtları görünür kalır. Karma içerikli takvimleri seçmeyin."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.

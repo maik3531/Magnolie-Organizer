@@ -4111,14 +4111,6 @@ msgid ""
 "the organizer."
 msgstr ""
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-
 msgid "Mobile"
 msgstr ""
 
@@ -9753,10 +9745,6 @@ msgstr ""
 msgid "Imported school holiday calendars"
 msgstr ""
 
-
-#. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr ""
 
 
 #. Refs #161: explicit source selection for school holiday reminders.

@@ -4146,17 +4146,17 @@ msgstr ""
 "लॉगिन पर एक छोटी रिमाइंडर सेवा शुरू होती है, जो पृष्ठभूमि में अपॉइंटमेंट जाँचती है और "
 "ऑर्गनाइज़र बंद करने के बाद भी चलती रहती है।"
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"टाइप करते समय गलत वर्तनी वाले शब्द लाल लहरदार रेखा से चिह्नित होते हैं। किसी शब्द पर "
-"दायाँ-क्लिक करने से सुझावों वाला पैनल खुलता है, जिन्हें एक क्लिक से लागू किया जा सकता है; "
-"इसी तरह आप अपने निजी शब्दकोश में नाम जोड़ सकते हैं। यदि रेखाएँ या सुझाव दिखाई न दें, तो "
-"शब्दकोश इस कमांड से स्थापित करें:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "टाइप करते समय गलत वर्तनी वाले शब्द लाल लहरदार रेखा से चिह्नित होते हैं। किसी शब्द पर "
+#~ "दायाँ-क्लिक करने से सुझावों वाला पैनल खुलता है, जिन्हें एक क्लिक से लागू किया जा सकता है; "
+#~ "इसी तरह आप अपने निजी शब्दकोश में नाम जोड़ सकते हैं। यदि रेखाएँ या सुझाव दिखाई न दें, तो "
+#~ "शब्दकोश इस कमांड से स्थापित करें:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "मोबाइल"
@@ -10806,8 +10806,8 @@ msgstr "आयात किए गए स्कूल की छुट्टि�
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "केवल वे कैलेंडर चुनें जिनमें सिर्फ़ स्कूल की छुट्टियाँ हों। इन कैलेंडरों के सभी अनुस्मारक बंद हैं; उनकी प्रविष्टियाँ दिखाई देती रहेंगी। मिश्रित सामग्री वाले कैलेंडर न चुनें।"
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "केवल वे कैलेंडर चुनें जिनमें सिर्फ़ स्कूल की छुट्टियाँ हों। इन कैलेंडरों के सभी अनुस्मारक बंद हैं; उनकी प्रविष्टियाँ दिखाई देती रहेंगी। मिश्रित सामग्री वाले कैलेंडर न चुनें।"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.

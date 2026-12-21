@@ -4038,16 +4038,16 @@ msgstr ""
 "始处理。登录时会启动一个小型提醒服务，在后台检查约会；即使关闭 Organizer，它"
 "仍会继续运行。"
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"输入时，拼写错误的单词会显示红色波浪下划线。右键单击单词可打开建议面板，建议"
-"可一键采用；也可以用同样的方法把姓名加入个人词典。如果没有显示下划线或建议，"
-"请使用以下命令安装词典：  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "输入时，拼写错误的单词会显示红色波浪下划线。右键单击单词可打开建议面板，建议"
+#~ "可一键采用；也可以用同样的方法把姓名加入个人词典。如果没有显示下划线或建议，"
+#~ "请使用以下命令安装词典：  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "手机"
@@ -10524,8 +10524,8 @@ msgstr "已导入的学校假期日历"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "请仅选择只包含学校假期的日历。这些日历的所有提醒均已禁用，但条目仍然可见。请勿选择包含混合内容的日历。"
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "请仅选择只包含学校假期的日历。这些日历的所有提醒均已禁用，但条目仍然可见。请勿选择包含混合内容的日历。"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.

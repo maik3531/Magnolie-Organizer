@@ -4254,18 +4254,18 @@ msgstr ""
 "запускаецца невялікая служба напамінаў, якая правярае сустрэчы ў фонавым "
 "рэжыме і працягвае працаваць пасля закрыцця арганайзера."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Падчас набору словы з памылкамі пазначаюцца чырвоным хвалістым "
-"падкрэсліваннем. Пстрычка правай кнопкай па слове адкрывае панэль з "
-"прапановамі, якія можна прыняць адным націскам; такім жа чынам можна "
-"дадаваць імёны ў асабісты слоўнік. Калі падкрэсліванні або прапановы не "
-"паказваюцца, усталюйце слоўнік камандай:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Падчас набору словы з памылкамі пазначаюцца чырвоным хвалістым "
+#~ "падкрэсліваннем. Пстрычка правай кнопкай па слове адкрывае панэль з "
+#~ "прапановамі, якія можна прыняць адным націскам; такім жа чынам можна "
+#~ "дадаваць імёны ў асабісты слоўнік. Калі падкрэсліванні або прапановы не "
+#~ "паказваюцца, усталюйце слоўнік камандай:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "Мабільны"
@@ -11073,8 +11073,8 @@ msgstr "Імпартаваныя календары школьных канік�
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Выбірайце толькі календары, якія змяшчаюць выключна школьныя канікулы. Усе напаміны з гэтых календароў выключаны; іх запісы застаюцца бачнымі. Не выбірайце календары са змяшаным зместам."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Выбірайце толькі календары, якія змяшчаюць выключна школьныя канікулы. Усе напаміны з гэтых календароў выключаны; іх запісы застаюцца бачнымі. Не выбірайце календары са змяшаным зместам."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
