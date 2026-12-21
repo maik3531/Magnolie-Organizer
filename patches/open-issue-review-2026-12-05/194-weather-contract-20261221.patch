@@ -1,0 +1,62 @@
+diff --git a/contracts/mcp.md b/contracts/mcp.md
+--- a/contracts/mcp.md
++++ b/contracts/mcp.md
+@@ -523,5 +523,6 @@
+ | `organizer_letter_export` | Shared GUI postal-address preparation and existing native letter template for a stored contact or own profile. Optional document-only sender/layout overrides, full book revision, save gate, explicit destination and overwrite choice. Confirms actual file bytes/SHA-256; returns the native format (`fodt` on Linux, `odt` on Windows), so callers can choose the corresponding filename extension. Creation does not imply office opening/rendering or mail/fax delivery. |
+ | `organizer_attachment_save` | Export an existing note attachment to an explicit file using the native product validator/writer and actual-file readback. Full note revision required; explicit overwrite, active-profile and symlink guards. Returns confirmed path, byte count and SHA-256. |
+ | `organizer_attachment_open` | Revision-bound native request to open an attachment with the registered application. Confirms operating-system launcher acceptance only; Linux waits for a successful launcher exit with a 15-second timeout. Native callbacks are correlated, including failures and late responses. |
++| `organizer_weather_forecast_read` | Read at most three forecast days through the existing native weather service using saved local preferences. Empty arguments only; no location or permission override. External provider access; IP estimation only with existing local opt-in. A successful `no_location` result is distinct from a failed request. |
+ | `organizer_appointment_read` | Appointment, provider/read-only metadata and revision token |
+ | `organizer_appointment_create` | Local/timed/all-day appointment, repeat configuration, alarms, participants and attachment metadata |
+@@ -882,5 +883,38 @@
+ separate from catalog and synthetic-host tests.
+ 
++### Weather forecast (#194)
++
++On Linux and Windows, when offered in the active MCP tool catalog,
++`organizer_weather_forecast_read` accepts only an empty object. The unlocked,
++ready book must have weather enabled and the current settings must already
++be saved. Pending or unconfirmed saves and active restoration are rejected.
++The existing editor gate still applies; this read does not save the book or
++change preferences. The native request is correlated and tied to the current
++book, restore epoch and location preferences through final MCP authorization.
++
++The existing native location resolution and provider selection are used; no
++client-supplied address, coordinates, provider or IP permission is accepted.
++An external provider can receive location text and see the connection IP.
++Approximate IP-based location is used only if already enabled locally.
++No new location grant is created by calling this tool.
++
++Success returns `location` (up to 120 characters), `location_source`
++(`adresse`, `libreoffice`, `own_profile`, `ip` or `none`), `provider`
++(`wttr.in`, `Open-Meteo` or an empty string), `no_location` and `days`
++(up to three entries). Each day has `date` (ISO calendar date),
++`minimum_celsius`, `maximum_celsius`, `weather_code` (nonnegative integer)
++and `description` (up to 240 characters). Temperatures are integers in
++Celsius regardless of GUI display units. Dates are unique and minima must not
++exceed maxima. With `no_location: true`, location and provider are empty,
++source is `none`, and days are empty; this is not a provider failure.
++
++A changed source, invalid native result, disabled weather, busy native
++operation, timeout or cancellation does not return a forecast. The bridge
++uses its existing 25-second timeout and discards late replies. Cancellation
++or timeout cannot recall an external request already sent. No raw native
++provider error is returned by this tool. Installed GUI/native IPC and real
++provider acceptance remain separate from synthetic dispatcher tests.
++
+ Planner, contact/health/time spreadsheet and letter exports accept optional
+ `open_with_registered_app` (default false). File confirmation remains based on
+ actual native byte readback. `launcher_accepted` is `null` when opening was not
+diff --git a/contracts/mcp-coverage.md b/contracts/mcp-coverage.md
+--- a/contracts/mcp-coverage.md
++++ b/contracts/mcp-coverage.md
+@@ -115,6 +115,7 @@
+ | Communications | Remaining route/notification preference changes and SMS send/history/planning through existing supported adapters; configured preference reads, local SMS notification duration and call context/dial/answer/end are connected above | Existing call/command references, source/fingerprint checks, receipt versus delivery distinction |
+ | Other offered KDE actions | Existing drawing/input/device actions not already covered by media/filesystem tools | Current capability/source validation, existing permission handlers, truthful unsupported results |
+-| Remaining utilities/preferences | Weather lookup, developer/preferences, Thunderbird extension setup and application-support actions not represented by current settings/export tools | Shared product handlers, bounded typed results and actual launch/write outcomes |
+-| Medication index launch | `organizer_medication_index_open` | Explicit bounded name only, existing native browser handler, correlated acceptance; no stored health-data access, medical retrieval, or confirmed page load. |
++| Remaining utilities/preferences | Developer/preferences, Thunderbird extension setup and application-support actions not represented by current settings/export tools | Shared product handlers, bounded typed results and actual launch/write outcomes |
++| Medication index launch | `organizer_medication_index_open` | Explicit bounded name only, existing native browser handler, correlated acceptance; no stored health-data access, medical retrieval, or confirmed page load. |
++| Weather forecast | `organizer_weather_forecast_read` | Empty input, existing saved location/permission, correlated bounded native forecast and final book/source authorization. Synthetic Linux/Windows web-root tests passed for the dependent candidate; installed IPC and real provider acceptance remain open. |
+ 
+ Running timer control (#191) targets the existing native Notes timer owner. The
