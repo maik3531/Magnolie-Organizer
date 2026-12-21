@@ -13,6 +13,7 @@ import threading
 import time
 import zipfile
 from concurrent.futures import Future
+from contextlib import closing
 from dataclasses import dataclass
 from types import MappingProxyType
 
@@ -129,18 +130,38 @@ class PlaceSnapshot:
         self._remaining = 64 * 1024 * 1024
         self._requests = 256
         self._parts = {}
+        self._s3_client = None
+        self._closed = False
+
+    def _disconnect(self):
+        client, self._s3_client = self._s3_client, None
+        if client is not None:
+            client.close()
+
+    def close(self):
+        self._closed = True
+        self._disconnect()
 
     def _time_left(self):
         left = self._deadline - time.monotonic()
-        if left <= 0 or not self._active():
+        if self._closed or left <= 0 or not self._active():
+            self.close()
             raise InterruptedError("places_cancelled")
         return min(8, left)
 
+    def _refresh_timeout(self, client, transport):
+        client.timeout = self._time_left()
+        if transport is not None and transport.fileno() >= 0:
+            transport.settimeout(client.timeout)
+
     def _get(self, host, path, limit, interval=None, *, version=None):
         if host == _S3:
-            _require(interval and any(pin.path == path and pin.etag == version and
-                                      self._parts[key].size == interval[2] for key, pin in _PINS.items()))
+            _require(interval and limit == interval[1] - interval[0] and
+                     4 <= interval[0] < interval[1] <= interval[2] and
+                     any(pin.path == path and pin.etag == version and self._parts[key].size == interval[2]
+                         for key, pin in _PINS.items()))
         else:
+            self._disconnect()
             _require(host == _GEONAMES and path == _POSTAL_PATH and interval is None and version is None)
         _require(self._requests > 0 and limit <= self._remaining)
         self._requests -= 1
@@ -150,37 +171,52 @@ class PlaceSnapshot:
             start, end, size = interval
             headers["Range"] = f"bytes={start}-{end-1}"
             headers["If-Match"] = version
-        client = http.client.HTTPSConnection(host, timeout=self._time_left())
+        # A checked-out connection is discarded on any failure. Never retry
+        # a stale keep-alive socket: one budget debit buys exactly one GET.
+        client, self._s3_client = self._s3_client, None
         try:
+            if client is None:
+                client = http.client.HTTPSConnection(host, timeout=self._time_left())
+            else:
+                self._refresh_timeout(client, client.sock)
             client.request("GET", path, headers=headers)
+            # getresponse() detaches the socket for Connection: close.
+            transport = client.sock
+            self._refresh_timeout(client, transport)
             with client.getresponse() as response:
                 _require(response.status == (206 if interval else 200))
                 pairs = list(response.headers.raw_items())
                 _require(len(pairs) <= 64 and sum(len(k) + len(v) + 4 for k, v in pairs) <= 8192)
-                if version is not None:
-                    _require(response.headers.get_all("ETag") == [version])
                 _require(not response.headers.get_all("Content-Encoding"))
                 lengths = response.headers.get_all("Content-Length", [])
                 if interval:
-                    _require(response.headers.get_all("Content-Range") == [f"bytes {start}-{end-1}/{size}"])
-                    _require(lengths == [str(limit)] and not response.headers.get_all("Transfer-Encoding"))
+                    _require(not response.headers.defects)
+                    _validate_range_headers(pairs, version, start, end, size, tuple)
                 elif lengths:
                     _require(len(lengths) == 1 and lengths[0].isdigit() and int(lengths[0]) <= limit)
                 data = bytearray()
                 while True:
-                    self._time_left()
+                    self._refresh_timeout(client, transport)
                     chunk = response.read1(min(65536, limit + 1 - len(data)))
                     if not chunk:
                         break
                     data.extend(chunk)
                     _require(len(data) <= limit)
                 _require(not lengths or len(data) == int(lengths[0]))
-                self._time_left()
-                if version is not None:
-                    return {"status": response.status, "headers": pairs, "body": bytes(data)}
-                return bytes(data)
+                reusable = (interval and client.sock is not None and response.version == 11
+                            and not response.will_close and response.isclosed() and response.length == 0
+                            and [v.lower() for v in response.headers.get_all("Connection", [])]
+                            in ([], ["keep-alive"]))
+            self._time_left()
+            if interval:
+                packet = {"status": response.status, "headers": pairs, "body": bytes(data)}
+                if reusable:
+                    self._s3_client, client = client, None
+                return packet
+            return bytes(data)
         finally:
-            client.close()
+            if client is not None:
+                client.close()
 
     def german_localities(self):
         """Only for an explicit online request; no postcode or address in the URL."""
@@ -192,6 +228,7 @@ class PlaceSnapshot:
     def load(self):
         """Bind this search to the shipped reference without any catalog requests."""
         self._time_left()
+        self._disconnect()
         _require(not self._parts)
         parts = {p.identifier: p for p in _PARTS}
         _require(0 < len(parts) == len(_PARTS) <= 64 and _PINS and _PINS.keys() <= parts.keys())
@@ -225,20 +262,28 @@ class PlaceSnapshot:
 
     def verify_footer(self, release, identifier, footer):
         """Host callback before metadata decoding; includes the eight-byte trailer."""
-        pin = self._pin(release, identifier)
-        _require(type(footer) is bytes and len(footer) == pin.footer_bytes)
-        _require(footer[-8:] == (pin.footer_bytes - 8).to_bytes(4, "little") + b"PAR1")
-        _require(hashlib.sha256(footer).hexdigest() == pin.footer_sha256)
-        self._time_left()
-        return True
+        try:
+            pin = self._pin(release, identifier)
+            _require(type(footer) is bytes and len(footer) == pin.footer_bytes)
+            _require(footer[-8:] == (pin.footer_bytes - 8).to_bytes(4, "little") + b"PAR1")
+            _require(hashlib.sha256(footer).hexdigest() == pin.footer_sha256)
+            self._time_left()
+            return True
+        except Exception:
+            self._disconnect()
+            raise
 
     def worker_range(self, release, identifier, start, end):
         """Only native, reviewed object versions are eligible for range reads."""
-        pin = self._pin(release, identifier)
-        part = self._parts[identifier]
-        _require(type(start) is int and type(end) is int and 4 <= start < end <= part.size)
-        _require(end - start <= 4 * 1024 * 1024)
-        return self._get(_S3, pin.path, end - start, (start, end, part.size), version=pin.etag)
+        try:
+            pin = self._pin(release, identifier)
+            part = self._parts[identifier]
+            _require(type(start) is int and type(end) is int and 4 <= start < end <= part.size)
+            _require(end - start <= 4 * 1024 * 1024)
+            return self._get(_S3, pin.path, end - start, (start, end, part.size), version=pin.etag)
+        except Exception:
+            self._disconnect()
+            raise
 
 
 # Private AF_UNIX stream. A reply echoes the entire request header, then a
@@ -294,26 +339,28 @@ def _catalog_bytes(snapshot):
     return json.dumps(snapshot.catalog(), separators=(",", ":"), allow_nan=False).encode("ascii")
 
 
-def _range_reply(data, identifier, start, end):
-    # Keep header pairs (including duplicates) exactly as received. Reject
-    # inconsistent framing, encoding or object version on the host as well.
-    length = end - start
-    pairs = json.loads(data[:-length].decode("ascii"))
+def _validate_range_headers(pairs, etag, start, end, size, pair_type):
+    # Validate raw pairs (including duplicates) before reuse and again on the host.
     _require(type(pairs) is list and len(pairs) <= 64)
     headers = {}
     total = 0
     for pair in pairs:
-        _require(type(pair) is list and len(pair) == 2)
+        _require(type(pair) is pair_type and len(pair) == 2)
         name, value = pair
         _require(type(name) is str and type(value) is str and
                  re.fullmatch("[a-zA-Z0-9-]+", name) and re.fullmatch("[ -~]*", value))
         total += len(name) + len(value) + 4
         headers.setdefault(name.lower(), []).append(value)
     _require(total <= 8192 and "transfer-encoding" not in headers and "content-encoding" not in headers)
-    _require(headers.get("etag") == [_PINS[identifier].etag])
-    _require(headers.get("content-length") == [str(length)])
-    size = _PARTS[int(identifier)].size
+    _require(headers.get("etag") == [etag])
+    _require(headers.get("content-length") == [str(end - start)])
     _require(headers.get("content-range") == [f"bytes {start}-{end-1}/{size}"])
+
+
+def _range_reply(data, identifier, start, end):
+    length = end - start
+    pairs = json.loads(data[:-length].decode("ascii"))
+    _validate_range_headers(pairs, _PINS[identifier].etag, start, end, _PARTS[int(identifier)].size, list)
     return {"status": 206, "headers": pairs, "body": data[-length:]}
 
 
@@ -324,7 +371,11 @@ def _serve(sock):
     # opposite endpoint. Stop locally as well if that endpoint goes away.
     peer = select.poll()
     peer.register(sock, select.POLLRDHUP)
-    snapshot = PlaceSnapshot(lambda: not peer.poll(0))
+    with closing(PlaceSnapshot(lambda: not peer.poll(0))) as snapshot:
+        _serve_commands(sock, snapshot)
+
+
+def _serve_commands(sock, snapshot):
     snapshot.load()
     sock.sendall(b"PL1")
     once = set()
