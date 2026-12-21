@@ -90,6 +90,30 @@ const run = async (rows, q) => setup([block("one", rows)]).search(q);
   const eye = { ...parse("Augenarzt Bautzen"), erweitert: true, radiusKm: 10, suchbegriff: "Augenarzt Thomas" };
   assert.deepEqual(names(await run(doctors, eye)), ["Augenpraxis Thomas", "Thomas Köln"]);
   assert.deepEqual(names(await run(doctors, { ...eye, suchbegriff: "Augenärzte Thomas Koeln" })), ["Thomas Köln"]);
+  for (const [head, category, taxonomy, title] of [
+    ["Augenärztinnen", "augenarzt", "ophthalmology", "Augenarzt"],
+    ["Augenärztin", "augenarzt", "ophthalmology", "Augenarzt"],
+    ["Tierärztinnen", "tierarzt", "veterinarian", "Tierarzt"],
+    ["Zahnärztinnen", "zahnarzt", "dentist", "Zahnarzt"],
+    ["Hausärztinnen", "hausarzt", "family_practice", "Hausarzt"],
+    ["Ärztinnen", "arzt", "doctors_office", "Arzt"],
+    ["Hautärztinnen", "hautarzt", "dermatology", "Hautarzt"],
+    ["Dermatologen", "hautarzt", "dermatology", "Hautarzt"],
+    ["Dermatologinnen", "hautarzt", "dermatology", "Hautarzt"],
+    ["Dermatologe", "hautarzt", "dermatology", "Hautarzt"]
+  ]) {
+    const q = parse(`${head} Thomas in Bautzen`);
+    assert.deepEqual(q, { kategorie: category, suchbegriff: `${head} Thomas`, ort: "Bautzen", ortExplizit: true });
+    const rows = [poi(`${title} Thomas`, taxonomy), poi(`${title} Thomassen`, taxonomy)];
+    assert.deepEqual(names(await run(rows, q)), [`${title} Thomas`], head);
+  }
+  for (const head of ["Augenärztinnenhaus", "Augenarztzentrum"]) {
+    const q = parse(`${head} Thomas in Bautzen`);
+    assert.equal(q.kategorie, "freitext");
+    const rows = [poi("Augenarzt Thomas", "ophthalmology"), poi(q.suchbegriff, "ophthalmology")];
+    for (const search of [q, { ...q, kategorie: "augenarzt" }])
+      assert.deepEqual(names(await run(rows, search)), [q.suchbegriff]);
+  }
   assert.deepEqual(names(await run([poi("Bäckerei Mu\u0308ller", "bakery"), poi("Meier", "bakery")],
     parse("Bäckerei Mueller"))), ["Bäckerei Müller"]);
 

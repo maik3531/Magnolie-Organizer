@@ -126,8 +126,8 @@ function portPlaceProvider({ resolve, standardOrt = "", blocks, readBlock, openR
     const category = query.kategorie, phrase = key(text(query.suchbegriff, 300));
     if (!phrase || typeof category !== "string" || !Object.hasOwn(rules, category)) fail("QUERY");
     const [head, accepts] = rules[category];
-    const prefix = head?.exec(phrase)?.[0];
-    const rest = prefix && (phrase === prefix || phrase.startsWith(prefix + " ")) ? phrase.slice(prefix.length).trim() : phrase;
+    // Match the boundary inside the regex so shorter alternatives can backtrack.
+    const rest = head ? phrase.replace(new RegExp(head.source + "(?: |$)"), "") : phrase;
     const words = rest ? rest.split(" ") : [];
     const human = ["arzt", "hausarzt", "augenarzt", "hautarzt", "zahnarzt"].includes(category);
     return (taxonomy, name) => {
