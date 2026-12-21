@@ -6,6 +6,8 @@ import http.client
 import io
 import os
 from pathlib import Path
+import re
+import resource
 import socket
 import subprocess
 import sys
@@ -47,7 +49,18 @@ def fixture_child(mode, fd):
         with socket.socket(fileno=0) as sock:
             sock.sendall(b"PL1")
             header = places._read(sock, places._HEADER.size, lambda: None)
-            if mode == "bad-id":
+            if mode.startswith("bad-group-"):
+                spans = places._read(sock, 2 * places._SPAN.size, lambda: None)
+                if mode == "bad-group-echo":
+                    sock.sendall(header + spans[::-1])
+                else:
+                    sock.sendall(header + spans)
+                    packet = {"status": 206, "body": b"abc", "headers": [
+                        ("Content-Length", "3"), ("Content-Range", f"bytes 4-6/{SIZE}"), ("ETag", PIN.etag)]}
+                    places._send_range(sock, packet, 4, 7)
+                    # Replay the first valid range instead of the second.
+                    places._send_range(sock, packet, 4, 7)
+            elif mode == "bad-id":
                 sock.sendall(bytes(len(header)))
             elif mode == "bad-length":
                 sock.sendall(header + places._SIZE.pack(2**32 - 1))
@@ -63,6 +76,14 @@ def fixture_child(mode, fd):
 
     class LocalHTTP(http.client.HTTPConnection):
         def connect(self):
+            if mode == "batch":
+                # Construct real HTTPS clients (including their SSL contexts),
+                # then replace only connect with a separate local stream per client.
+                self.sock, peer = socket.socketpair()
+                self.sock.settimeout(self.timeout)
+                with peer:
+                    socket.send_fds(local, [b"S"], [peer.fileno()])
+                return
             if mode == "dns":
                 local.sendall(b"D")
                 local.recv(1)
@@ -70,7 +91,9 @@ def fixture_child(mode, fd):
             self.sock = local.dup()
 
     places._PINS = {**places._PINS, KEY[1]: replace(PIN, footer_sha256=hashlib.sha256(footer()).hexdigest())}
-    with patch.object(http.client, "HTTPSConnection", LocalHTTP), patch.object(socket, "getaddrinfo", side_effect=AssertionError):
+    transport = (patch.object(http.client.HTTPSConnection, "connect", LocalHTTP.connect) if mode == "batch"
+                 else patch.object(http.client, "HTTPSConnection", LocalHTTP))
+    with transport, patch.object(socket, "getaddrinfo", side_effect=AssertionError):
         places._child()
 
 
@@ -121,14 +144,150 @@ class ProcessTests(unittest.TestCase):
         with self.assertRaises(InterruptedError):
             worker.catalog()
 
-    def request(self):
+    def request(self, peer=None):
         data = bytearray()
         while b"\r\n\r\n" not in data:
-            chunk = self.parent.recv(1024)
+            chunk = (peer or self.parent).recv(1024)
             self.assertTrue(chunk)
             data.extend(chunk)
             self.assertLess(len(data), 4096)
         return data
+
+    def batch_peer(self):
+        data, fds, _, _ = socket.recv_fds(self.parent, 1, 1)
+        self.assertEqual(data, b"S")
+        fd, = fds
+        peer = socket.socket(fileno=fd)
+        self.addCleanup(peer.close)
+        peer.settimeout(3)
+        return peer
+
+    def batch_request(self, peer):
+        raw = self.request(peer)
+        self.assertTrue(raw.startswith(f"GET {PIN.path} HTTP/1.1\r\n".encode()))
+        self.assertIn(f"If-Match: {PIN.etag}\r\n".encode(), raw)
+        self.assertIn(f"Host: {places._S3}\r\n".encode(), raw)
+        a, b = re.search(rb"Range: bytes=(\d+)-(\d+)\r\n", raw).groups()
+        return int(a), int(b) + 1
+
+    def batch_reply(self, peer, span, etag=PIN.etag):
+        start, end = span
+        peer.sendall((f"HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {start}-{end-1}/{SIZE}\r\n"
+                      f"ETag: {etag}\r\nContent-Length: {end-start}\r\n\r\n").encode())
+        peer.sendall(bytes([start % 251]) * (end - start))
+
+    def test_group_parallel_limit_order_reuse_and_address_space(self):
+        worker = self.start("batch")
+        length = 2 * 1024**2
+        spans = [(4 + i * length, 4 + (i + 1) * length) for i in (3, 0, 2, 1)]
+        mutable = [list(span) for span in spans]
+        future = worker.worker_ranges(*KEY, mutable)
+        mutable.clear()
+        # All four GETs must arrive before even the first response.
+        peers = [self.batch_peer() for _ in spans]
+        by_span = {self.batch_request(peer): peer for peer in peers}
+        self.assertEqual(set(by_span), set(spans))
+        pid = self.processes[0].pid
+        soft, hard = resource.prlimit(pid, resource.RLIMIT_AS)
+        self.assertTrue(0 < soft <= hard <= 256 * 1024**2)
+        with self.assertRaises(RuntimeError):
+            worker.worker_range(*KEY, 4, 7)
+        for span in reversed(spans):
+            self.batch_reply(by_span[span], span)
+        packets = future.result(4)
+        self.assertEqual(len(packets), 4)
+        for packet, (start, end) in zip(packets, spans):
+            self.assertEqual(packet["body"], bytes([start % 251]) * (end - start))
+        status = Path(f"/proc/{pid}/status").read_text()
+        peak = int(re.search(r"VmPeak:\s+(\d+) kB", status).group(1))
+        self.assertLessEqual(peak * 1024, soft)
+        print(f"Places helper peak with four 2 MiB ranges: {peak} KiB")
+        # A fifth range must wait for one of the same four sockets.
+        spans = [(4 + 3 * i, 7 + 3 * i) for i in range(5)]
+        future = worker.worker_ranges(*KEY, spans)
+        by_span = {self.batch_request(peer): peer for peer in peers}
+        self.assertEqual(set(by_span), set(spans[:4]))
+        peer = by_span[spans[0]]
+        self.batch_reply(peer, spans[0])
+        self.assertEqual(self.batch_request(peer), spans[4])
+        self.batch_reply(peer, spans[4])
+        for span in spans[1:4]:
+            self.batch_reply(by_span[span], span)
+        self.assertEqual([p["body"] for p in future.result(2)], [bytes([a]) * 3 for a, _ in spans])
+        self.assert_reaped(worker)
+        self.assertEqual(self.parent.recv(1), b"")
+        for peer in peers:
+            self.assertEqual(peer.recv(1), b"")
+
+    def test_group_reuses_single_connection_without_retry_on_disconnect(self):
+        worker = self.start("batch")
+        future = worker.worker_range(*KEY, 4, 7)
+        peer = self.batch_peer()
+        self.assertEqual(self.batch_request(peer), (4, 7))
+        self.batch_reply(peer, (4, 7))
+        self.assertEqual(future.result(2)["body"], b"\x04" * 3)
+        group = worker.worker_ranges(*KEY, [(7, 10)])
+        self.assertEqual(self.batch_request(peer), (7, 10))
+        peer.close()
+        with self.assertRaisesRegex(RuntimeError, "^places_worker_failed$"):
+            group.result(3)
+        self.assert_reaped(worker)
+        self.assertEqual(self.parent.recv(1), b"")
+
+    def test_group_failure_discards_other_ranges(self):
+        worker = self.start("batch")
+        future = worker.worker_ranges(*KEY, [(4, 7), (7, 10)])
+        peers = [self.batch_peer(), self.batch_peer()]
+        by_span = {self.batch_request(peer): peer for peer in peers}
+        self.batch_reply(by_span[4, 7], (4, 7))
+        self.batch_reply(by_span[7, 10], (7, 10), '"other"')
+        with self.assertRaisesRegex(RuntimeError, "^places_worker_failed$"):
+            future.result(3)
+        self.assert_reaped(worker)
+
+    def malformed_group(self, mode):
+        worker = self.start(mode)
+        with self.assertRaisesRegex(RuntimeError, "^places_worker_failed$"):
+            worker.worker_ranges(*KEY, [(4, 7), (7, 10)]).result(3)
+        self.assert_reaped(worker)
+
+    def test_group_verifies_descriptor_echo(self):
+        self.malformed_group("bad-group-echo")
+
+    def test_group_verifies_every_reply(self):
+        self.malformed_group("bad-group-replay")
+
+    def blocked_group(self, action):
+        worker = self.start("batch", timeout=2 if action == "timeout" else 10)
+        future = worker.worker_ranges(*KEY, [(4, 7), (7, 10)])
+        peers = [self.batch_peer(), self.batch_peer()]
+        for peer in peers:
+            self.batch_request(peer)
+        if action == "stop":
+            worker.stop()
+        elif action == "revoke":
+            self.allowed.clear()
+        elif action == "cancel":
+            self.assertTrue(future.cancel())
+        worker.closed.result(3)
+        exception = {"timeout": TimeoutError, "cancel": CancelledError}.get(action, InterruptedError)
+        with self.assertRaises(exception):
+            future.result(1)
+        self.assert_reaped(worker)
+        for peer in peers:
+            self.assertEqual(peer.recv(1), b"")
+
+    def test_group_stop(self):
+        self.blocked_group("stop")
+
+    def test_group_revoked(self):
+        self.blocked_group("revoke")
+
+    def test_group_cancelled(self):
+        self.blocked_group("cancel")
+
+    def test_group_timeout(self):
+        self.blocked_group("timeout")
 
     def range_request(self):
         request = self.request()
@@ -169,6 +328,13 @@ class ProcessTests(unittest.TestCase):
 
     def test_typed_inputs(self):
         worker = self.start("local")
+        n = 2 * 1024**2
+        oversized = [(4 + i*n, 4 + (i+1)*n) for i in range(4)] + [(4 + 4*n, 5 + 4*n)]
+        for ranges in (oversized, [(4, 5 + n)], [(4, 6), (5, 7)], [(True, 7)], []):
+            with self.assertRaises(ValueError):
+                worker.worker_ranges(*KEY, ranges)
+        with self.assertRaises(ValueError):
+            worker.worker_ranges(KEY[0], "00000", [(4, 7)])
         for args in [("latest", "00010", 4, 7), (KEY[0], "00000", 4, 7), (KEY[0], PIN.path, 4, 7),
                      (*KEY, True, 7), (*KEY, 4, 7.0), (*KEY, 3, 7), (*KEY, 4, SIZE+1),
                      (*KEY, 4, 4*1024**2+5)]:

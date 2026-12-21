@@ -292,6 +292,66 @@ class PlaceTests(unittest.TestCase):
             self.snapshot.worker_range(*KEY, 4, 7)
         self.client.assert_not_called()
 
+    def test_group_rejects_invalid_input_before_reservation(self):
+        self.snapshot.load()
+        budget = self.snapshot._requests, self.snapshot._remaining
+        for ranges in (None, [], [(4, 7)] * 2, [(7, 9), (4, 8)], [(4, 5), (3, 4)],
+                       [(4, True)], [(4, 5.0)], [(4, 4)], [(4,)], [(4, 5, 6)],
+                       [(SIZE, SIZE + 1)], [(4, 5 + 2 * 1024**2)], [(4 + i, 5 + i) for i in range(33)]):
+            with self.subTest(ranges=ranges), self.assertRaises(ValueError):
+                self.snapshot.worker_ranges(*KEY, ranges)
+        for key in (("bad", "00000"), (RELEASE, "00001"), (RELEASE, PATH)):
+            with self.assertRaises(ValueError):
+                self.snapshot.worker_ranges(*key, [(4, 7)])
+        self.assertEqual((self.snapshot._requests, self.snapshot._remaining), budget)
+        self.client.assert_not_called()
+
+    def test_group_reserves_whole_budget_before_any_get(self):
+        self.snapshot.load()
+        for requests, remaining in ((1, 6), (2, 5)):
+            self.snapshot._requests, self.snapshot._remaining = requests, remaining
+            with self.assertRaises(ValueError):
+                self.snapshot.worker_ranges(*KEY, [(4, 7), (7, 10)])
+            self.assertEqual((self.snapshot._requests, self.snapshot._remaining), (requests, remaining))
+        self.client.assert_not_called()
+
+    def test_group_and_single_share_request_and_byte_limits(self):
+        self.snapshot.load()
+        self.snapshot._requests, self.snapshot._remaining = 34, 102
+
+        def fetch(identifier, limit, interval, lane):
+            self.assertEqual((identifier, limit, interval[2]), (KEY[1], 3, SIZE))
+            self.assertIn(lane, range(4))
+            with self.assertRaisesRegex(RuntimeError, "places_busy"):
+                self.snapshot.worker_range(*KEY, 4, 7)
+            return {"body": interval[:2]}
+
+        spans = [(4 + 3*i, 7 + 3*i) for i in reversed(range(32))]
+        with patch.object(self.snapshot, "_fetch", side_effect=fetch) as transport:
+            self.snapshot.worker_range(*KEY, 4, 7)
+            packets = self.snapshot.worker_ranges(*KEY, spans)
+            self.assertEqual([p["body"] for p in packets], spans)
+            self.assertEqual((self.snapshot._requests, self.snapshot._remaining), (1, 3))
+            self.snapshot.worker_ranges(*KEY, [(4, 7)])
+            self.assertEqual((self.snapshot._requests, self.snapshot._remaining), (0, 0))
+            with self.assertRaises(ValueError):
+                self.snapshot.worker_range(*KEY, 4, 7)
+            self.assertEqual(transport.call_count, 34)
+
+    def test_group_first_error_stops_queued_work_without_retry(self):
+        self.snapshot.load()
+        spans = [(4 + i, 5 + i) for i in range(32)]
+        with patch.object(self.snapshot, "_fetch", side_effect=OSError("test failure")) as transport:
+            with self.assertRaises(OSError):
+                self.snapshot.worker_ranges(*KEY, spans)
+            self.assertEqual((self.snapshot._requests, self.snapshot._remaining), (224, 64 * 1024**2 - 32))
+            self.assertLessEqual(transport.call_count, 4)
+            attempts = [call.args[2] for call in transport.call_args_list]
+            self.assertEqual(len(set(attempts)), len(attempts))
+            with self.assertRaises(InterruptedError):
+                self.snapshot.worker_range(*KEY, 4, 7)
+        self.client.assert_not_called()
+
 
 class PersistentRangeTests(unittest.TestCase):
     """Real HTTP parsing and socket timeouts over anonymous local socket pairs."""
