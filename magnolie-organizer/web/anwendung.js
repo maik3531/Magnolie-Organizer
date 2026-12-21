@@ -16035,9 +16035,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         kontaktSuchName(jahrestag.kontaktId, kontext)]),
       oeffnen: () => {
         zustand.sektion = "jahrestage";
-        zustand.jahrestage.bearbeiteId = jahrestag.id;
-        zeichneAlles();
-        fokussiereSuchziel($("#jt-name"), "jahrestag:" + jahrestag.id);
+        oeffneJahrestag(jahrestag.id, true);
       }
       };
       if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -25009,13 +25007,28 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (zustand.jahrestage.bearbeiteId === entry.id) zustand.jahrestage.bearbeiteId = null;
     return { id: entry.id, trash_id: trash?.id || null };
   }
+  function oeffneJahrestag(id, ausSuche = false) {
+    const kompakt = !window.Tablet && $("#buch").classList.contains("buch-einseitig");
+    const liste = $("#inhalt-links");
+    const scroll = liste.scrollTop;
+    // Beim Zurückblättern bleibt das ausgefüllte Formular auf der rechten Seite.
+    if (!kompakt || id === null || id !== zustand.jahrestage.bearbeiteId || !$("#jt-name")) {
+      zustand.jahrestage.bearbeiteId = id;
+      zeichneAlles();
+    }
+    if (kompakt) {
+      liste.scrollTop = scroll;
+      zeigeNeuenBucheditor("#jt-name");
+    } else if (ausSuche) {
+      fokussiereSuchziel($("#jt-name"), "jahrestag:" + id);
+    }
+  }
+
   function zeichneJahrestage() {
     const z = zustand.jahrestage;
     const sichtbar = sichtbareJahrestage();
 
-    const neuKnopf = knopf(_("New anniversary"), "klein", () => {
-      z.bearbeiteId = null; zeichneAlles();
-    });
+    const neuKnopf = knopf(_("New anniversary"), "klein", () => oeffneJahrestag(null));
     baueKopf("links", _("Anniversaries"), uebersetztMehrzahl(
       "%(count)s anniversary entered", "%(count)s anniversaries entered",
       sichtbar.length), [neuKnopf]);
@@ -25076,7 +25089,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         zeile.append(x);
         fokusMarke(x, "jahrestag-loeschen:" + jt.id);
         x.setAttribute("aria-label", x.title);
-        const bearbeiten = () => { z.bearbeiteId = jt.id; zeichneAlles(); };
+        const bearbeiten = () => oeffneJahrestag(jt.id);
         haupt.addEventListener("click", (ev) => { ev.stopPropagation(); bearbeiten(); });
         zeile.addEventListener("click", bearbeiten);
         return zeile;

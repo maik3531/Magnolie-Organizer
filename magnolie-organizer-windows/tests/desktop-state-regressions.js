@@ -524,6 +524,68 @@ async function run(web) {
       jahrestage: [{ id: "date", name: "Needle", datum: "2000-02-03", typ: "anniversary" }] });
   }
 
+  await test("compact anniversary selection preserves the form and list position on return", async b => {
+    const d = b.w.document, q = selector => d.querySelector(selector);
+    q("#deckel").click();
+    await b.t.wechsel("jahrestage");
+    const list = q("#inhalt-links"), pages = q("#seiten");
+    const original = plain(b.t.daten().jahrestage);
+    const back = () => {
+      q(".buch-seitenwechsel button").click();
+      assert.equal(pages.dataset.buchseite, "links");
+      assert.equal(list.scrollTop, 145);
+    };
+    const editor = () => {
+      assert.equal(pages.dataset.buchseite, "rechts");
+      assert.equal(q("#seite-rechts").inert, false);
+      assert.equal(q("#seite-rechts").getAttribute("aria-hidden"), null);
+      assert.equal(d.activeElement, q("#jt-name"));
+      return q("#jt-name");
+    };
+    list.scrollTop = 145;
+    q('[data-fokus="jahrestag:date"]').click(); await tick();
+    assert.equal(editor().value, "Probe");
+    const draft = b.input("#jt-name", "Draft");
+    b.input("#jt-typ", "Custom type");
+    back();
+    q("#inhalt-links .jt-datum").click(); await tick();
+    assert.equal(editor(), draft);
+    assert.equal(draft.value, "Draft");
+    assert.equal(q("#jt-typ").value, "Custom type");
+    back();
+    findWithCtrlF(b, "Probe").click(); await tick();
+    assert.equal(editor(), draft);
+    assert.equal(draft.value, "Draft");
+    back();
+    q("#inhalt-links .loesch-x").click();
+    assert.equal(pages.dataset.buchseite, "links");
+    assert.ok(q("#dialog-schleier:not(.verborgen)"));
+    q("#dialog-nein").click(); await tick();
+    assert.equal(q("#jt-name"), draft);
+    assert.equal(pages.dataset.buchseite, "links");
+    [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === "New anniversary").click();
+    await tick();
+    assert.equal(editor().value, "");
+    assert.equal(b.t.zustand().jahrestage.bearbeiteId, null);
+    back();
+    assert.deepEqual(plain(b.t.daten().jahrestage), original);
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+    jahrestage: [{ id: "date", name: "Probe", datum: "2000-02-03", typ: "anniversary" }] });
+
+  await test("normal anniversary selection keeps list focus and cancel clears the editor", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("jahrestage");
+    const row = () => d.querySelector('[data-fokus="jahrestag:date"]');
+    row().focus(); row().click(); await tick();
+    assert.equal(d.activeElement, row());
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, undefined);
+    b.input("#jt-name", "Unsaved");
+    [...d.querySelectorAll("#inhalt-rechts button")].find(btn => btn.textContent === "Cancel").click();
+    assert.equal(d.querySelector("#jt-name").value, "");
+    assert.equal(b.t.daten().jahrestage[0].name, "Probe");
+  }, { jahrestage: [{ id: "date", name: "Probe", datum: "2000-02-03", typ: "anniversary" }] });
+
   await test("normal Ctrl+F keeps task list focus", async b => {
     const d = b.w.document;
     d.querySelector("#deckel").click();
