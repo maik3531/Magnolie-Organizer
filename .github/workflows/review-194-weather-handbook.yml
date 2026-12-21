@@ -18,9 +18,9 @@ jobs:
       - name: Build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y gettext
+          sudo apt-get install -y gettext libzbar0
           python3 -m venv "$RUNNER_TEMP/handbook-venv"
-          "$RUNNER_TEMP/handbook-venv/bin/pip" install pytest==9.2.0 qrcode==7.4.2 pillow==13.0.0
+          "$RUNNER_TEMP/handbook-venv/bin/pip" install pytest==9.2.0 qrcode==7.4.2 pillow==13.0.0 cryptography==50.0.0 pyzbar==0.1.9 brotli
           echo "$RUNNER_TEMP/handbook-venv/bin" >> "$GITHUB_PATH"
       - name: Verify canonical QR baseline with reference dependency
         run: |
