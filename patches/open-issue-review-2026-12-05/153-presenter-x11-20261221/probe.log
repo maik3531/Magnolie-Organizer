@@ -1,0 +1,7 @@
+PASS isolated base window receives pointer and focus
+OBS flag alone: input rectangles = 1 pointer hits popup = True
+PASS explicit empty input shape before mapping; underlying window hit
+PASS focus stays on underlying window
+PASS move preserves placement and input transparency
+PASS hide/remap preserves input transparency and focus
+composited: False
