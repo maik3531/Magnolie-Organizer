@@ -15,6 +15,10 @@ jobs:
           node-version: '22'
       - name: Install existing JS test dependency
         run: npm install --ignore-scripts --no-audit --no-fund --prefix magnolie-organizer-windows jsdom@26.1.0
+      - name: Generate the reviewed timezone assets in both roots
+        run: |
+          python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
       - name: Baseline reproduces loss in real DOM
         run: MAGNOLIE_EXPECT_BIRTHDAY_LOSS=1 node magnolie-organizer-windows/tests/own-profile-birthday.js
       - name: Apply exact product patch

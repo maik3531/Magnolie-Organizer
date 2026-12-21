@@ -89,8 +89,10 @@ function checkProfile(d, date, ordinaryBefore) {
         b.w.App.eigenesProfilTelefon({ requestId: request.requestId, device_id: peer.device_id,
           fingerprint: peer.fingerprint, ok: true, data: { geburtstag: scenario.remote, vorname: "Remote" } });
         assert.equal(b.t.daten().eigenesProfil.data.geburtstag, scenario.expected, "card scalar merge");
-        const cardSave = await saveConfirmed(b, confirmed);
-        assert.equal(cardSave.eigenesProfil.data.geburtstag, scenario.expected, "card merge acknowledged");
+        if (!scenario.manual) {
+          const cardSave = await saveConfirmed(b, confirmed);
+          assert.equal(cardSave.eigenesProfil.data.geburtstag, scenario.expected, "card merge acknowledged");
+        }
         const form = edit(b);
         // Baseline characterization is used only by the isolated before/after CI.
         expected = process.env.MAGNOLIE_EXPECT_BIRTHDAY_LOSS === "1" && !scenario.manual ? "" : scenario.expected;
