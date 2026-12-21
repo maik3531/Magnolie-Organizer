@@ -1,0 +1,44 @@
+name: Review 1379 midnight anniversary dispatch
+on:
+  push:
+    branches: [review/1379-anniversary-hour-ci-20261221]
+permissions:
+  contents: read
+jobs:
+  anniversary-hour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm baseline and exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch="$PWD/patches/open-issue-review-2026-12-05/1379-anniversary-hour-20261221.patch"
+          probe="$PWD/patches/open-issue-review-2026-12-05/1379-anniversary-hour-20261221-probe.py"
+          source=magnolie-organizer/bin/magnolie-organizer
+          sha256sum "$patch" "$probe"
+          git fetch --no-tags --depth=1 origin a70e3f2ee2cdaf3480757d9c871b3ac7f060820b
+          git show a70e3f2ee2cdaf3480757d9c871b3ac7f060820b:"$source" > /tmp/1379-release.py
+          for file in "$source" /tmp/1379-release.py; do
+            if python3 "$probe" "$file" > /tmp/1379-baseline.log; then
+              echo "Baseline unexpectedly passes"; exit 1
+            fi
+            cat /tmp/1379-baseline.log
+            grep -Fx '54/60 passed' /tmp/1379-baseline.log
+            grep -Fx 'FAIL 00:00 due' /tmp/1379-baseline.log
+          done
+          git apply --check "$patch"
+          git apply "$patch"
+          git diff --check
+          python3 -m py_compile "$source"
+          python3 magnolie-organizer/pruefungen/test_anniversary_hour.py "$source"
+          cmp "$probe" magnolie-organizer/pruefungen/test_anniversary_hour.py
+          tmp=$(mktemp -d)
+          git -C "$tmp" init -q
+          mkdir -p "$tmp/$(dirname "$source")"
+          cp /tmp/1379-release.py "$tmp/$source"
+          git -C "$tmp" apply --check "$patch"
+          git -C "$tmp" apply "$patch"
+          python3 "$tmp/magnolie-organizer/pruefungen/test_anniversary_hour.py" "$tmp/$source"
+          python3 -m py_compile "$tmp/$source"
