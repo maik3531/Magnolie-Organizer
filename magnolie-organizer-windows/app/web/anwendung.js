@@ -21496,6 +21496,65 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const z = zustand.adressen;
     return kontakteSuchen(z.suche, z.gruppenFilter || "all", !z.gruppenFilter || z.gruppenFilter === "all" ? z.buchstabe : null);
   }
+  // Rein lokal, ohne Aufrufer. standardOrt darf nur ein bereits getrennter Ort/PLZ sein.
+  // Leer → null, sonst { kategorie, suchbegriff, ort, ortExplizit }. Ohne Ortswissen
+  // gelten freie Namen mit unklarem Ortsbezug als Suchtext, ohne automatischen Zusatz.
+  function ortsSuchauftrag(eingabe, standardOrt = "") {
+    const glatt = wert => String(wert ?? "").normalize("NFC").trim().replace(/\s+/gu, " ");
+    const schluessel = wert => wert.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue");
+    let text = glatt(eingabe);
+    if (!text) return null;
+    const nah = /(?:^|\s+)(?:bei mir|hier|in (?:der|meiner) n(?:ä|ae)he|in meiner umgebung|vor ort)$/iu;
+    const lokal = nah.test(text);
+    text = text.replace(nah, "");
+    if (!text) return null;
+
+    let ort = "";
+    const getrennt = text.match(/^(.+?)(?: in (?:der n(?:ä|ae)he von )?|, *| (?=\d{4,5}(?: |$)))(.+)$/iu);
+    if (getrennt) {
+      text = getrennt[1].trim();
+      ort = getrennt[2].trim();
+    }
+
+    // Nur vollständige Wörter am Anfang; ein Praxisname kann weitere Wörter enthalten.
+    const regeln = [
+      ["tierarzt", "Tierarzt", /^tier(?:arzt(?:praxis)?|aerzt(?:e|in|innen))$/],
+      ["zahnarzt", "Zahnarzt", /^(?:zahn(?:arzt(?:praxis)?|aerzt(?:e|in|innen))|dentist(?:in)?)$/],
+      ["augenarzt", "Augenarzt", /^augen(?:arzt(?:praxis)?|aerzt(?:e|in|innen))$/],
+      ["hausarzt", "Hausarzt", /^(?:haus(?:arzt(?:praxis)?|aerzt(?:e|in|innen))|allgemeinmediziner(?:in)?)$/],
+      ["arzt", "Arztpraxis", /^(?:arzt(?:praxis)?|aerzt(?:e|in|innen)|doktor|praxis)$/],
+      ["apotheke", "Apotheke", /^apotheken?$/],
+      ["museum", "Museum", /^muse(?:um|en)$/],
+      ["arbeitsagentur", "Agentur für Arbeit", /^(?:arbeitsamt|arbeitsagentur|(?:bundes)?agentur fuer arbeit)$/],
+      ["jobcenter", "Jobcenter", /^job[ -]?center$/],
+      ["sozialamt", "Sozialamt", /^sozialamt$/],
+      ["buergerbuero", "Bürgerbüro", /^buerger(?:buero|amt|service)$/],
+      ["rathaus", "Rathaus", /^rathaus$/],
+      ["bahnhof", "Bahnhof", /^bahnho(?:f|efe)$/]
+    ];
+    const worte = text.split(" ");
+    let kategorie = "freitext";
+    let suchbegriff = text;
+    let standardErlaubt = lokal;
+    for (let n = Math.min(3, worte.length); n > 0; n--) {
+      const kopf = schluessel(worte.slice(0, n).join(" "));
+      const regel = regeln.find(([, , muster]) => muster.test(kopf));
+      if (!regel) continue;
+      kategorie = regel[0];
+      const rest = worte.slice(n).join(" ");
+      const name = kopf.endsWith("praxis") || /^(?:dr\.?|prof\.?|doktor|praxis|am|an|im|zum|zur|für|fuer)(?: |$)/iu.test(rest);
+      if (!rest || (!ort && !name)) {
+        suchbegriff = regel[1];
+        if (rest) ort = rest;
+        standardErlaubt = true;
+      }
+      break;
+    }
+    const ortExplizit = !!ort;
+    if (!ort && standardErlaubt && !/[\r\n]/u.test(standardOrt)) ort = glatt(standardOrt);
+    return { kategorie, suchbegriff, ort, ortExplizit };
+  }
+
   function kontakteSuchen(suchtext = "", gruppenFilter = "all", buchstabe = null) {
     const suche = suchtext.trim().toLocaleLowerCase(formatGebiet());
     const begriffe = suchBegriffe(suche);
