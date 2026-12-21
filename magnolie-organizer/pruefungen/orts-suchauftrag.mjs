@@ -1,6 +1,7 @@
 // bun magnolie-organizer/pruefungen/orts-suchauftrag.mjs (auch mit Node.js)
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import portGermanLocalityResolver from "../../port-adapters/german-locality.js";
 
 const standard = "01067 Dresden";
 const faelle = [
@@ -52,6 +53,21 @@ const faelle = [
   ["Museum in 01067 Dresden", "museum", "Museum", standard, true]
 ];
 
+// Synthetische Ortsdaten mit erfundenen Kreisschlüsseln und Koordinaten.
+const aufloesen = portGermanLocalityResolver([
+  ["01067", "Dresden", "11111"], ["50667", "Köln", "22222"],
+  ["01945", "Tettau", "33333"], ["96355", "Tettau", "44444"]
+].map(([plz, ort, kreis]) =>
+  ["DE", plz, ort, "Land", "XX", "", "00", "Kreis", kreis, 51, 13, 4].join("\t")
+).join("\n"));
+assert.equal(aufloesen("", standard).name, "Dresden");
+const ortsproben = [
+  ["Arbeitsamt 01945 Tettau", "01945 Tettau", "ok", "01945"],
+  ["Einwohnermeldeamt in Ko\u0308ln", "Köln", "ok", "50667"],
+  ["Arzt in Tettau", "Tettau", "ambiguous"],
+  ["Apotheke in 99999", "99999", "not_found"]
+];
+
 let vorlage;
 for (const pfad of ["../web/anwendung.js", "../../magnolie-organizer-windows/app/web/anwendung.js"]) {
   const quelle = readFileSync(new URL(pfad, import.meta.url), "utf8");
@@ -66,5 +82,13 @@ for (const pfad of ["../web/anwendung.js", "../../magnolie-organizer-windows/app
   assert.equal(parse("   "), null);
   assert.equal(parse("Arzt").ort, "");
   assert.equal(parse("Arzt", "Name\nStraße 1\n01067 Dresden").ort, "");
-  console.log(`${pfad}: ${faelle.length + 3} OK`);
+  for (const [text, ort, status, plz] of ortsproben) {
+    const auftrag = parse(text, standard);
+    assert.equal(auftrag.ortExplizit, true, text);
+    assert.equal(auftrag.ort, ort, text);
+    const treffer = aufloesen(auftrag.ort, standard);
+    assert.equal(treffer.status, status, text);
+    assert.equal(treffer.postalCode, plz, text);
+  }
+  console.log(`${pfad}: ${faelle.length + 3 + ortsproben.length} OK`);
 }
