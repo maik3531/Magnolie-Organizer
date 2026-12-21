@@ -2858,11 +2858,21 @@ class NativeTabletInstrumentation : Instrumentation() {
                 })()
             """.trimIndent()).also { check(it == "true") }
             waitFor("protected images loaded in the local reader") { evaluate("window.assetProof") == "true" }
-            val searchVisible = "document.getElementById('seiten').textContent.includes('⌘+F')"
+            // Match the localized chapter itself, not a shortcut in a neighbouring page.
+            // The shared reader can display one or two sheets depending on its edition.
+            val searchVisible = """
+                (() => {
+                    const topic = Handbuch.seiten().find(page => page.id === 'searching-with-ctrl-f');
+                    return document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl' &&
+                        !document.getElementById('buch').classList.contains('groessenwechsel') &&
+                        !!topic?.titel && Array.from(document.querySelectorAll('#seiten .seiten-kopf h2'))
+                            .some(title => title.getClientRects().length > 0 && title.textContent === topic.titel);
+                })()
+            """.trimIndent()
             pass("Tablet About opens the offline Arabic handbook without access to the organizer bridge")
             runOnMainSync { activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
             waitFor("portrait search topic") {
-                evaluate("innerHeight > innerWidth && document.getElementById('buch').classList.contains('einzelseite') && $searchVisible") == "true"
+                evaluate("innerHeight > innerWidth && $searchVisible") == "true"
             }
             runOnMainSync { activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
             waitFor("same topic in the landscape spread") {
