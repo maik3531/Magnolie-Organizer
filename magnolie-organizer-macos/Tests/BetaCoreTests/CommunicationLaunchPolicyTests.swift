@@ -69,6 +69,31 @@ final class CommunicationLaunchPolicyTests: XCTestCase {
         XCTAssertEqual(URLComponents(url: nested.url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "https://t.me/Ada%20%26%20Bob")
         XCTAssertEqual(try social("custom", "+49 123456789", ["aktionArt": "website", "aktionZiel": "https://example.org/?number={nummer}"]).url.absoluteString, "https://example.org/?number=+49123456789")
     }
+    func testMapPointIsSeparateFromAddress() throws {
+        let contact: [String: Any] = ["position": ["lat": 51.17, "lon": -14.42]]
+        for service in ["auto", "gnome-maps", "google", "openstreetmap"] {
+            for route in [false, true] {
+                let target = try prepare("karte", ["kontakt": contact, "land": "DE", "dienst": service,
+                    "route": route, "absender": "Person\nWeg 1"])
+                let parts = try XCTUnwrap(URLComponents(url: target.url, resolvingAgainstBaseURL: false))
+                let query = Dictionary(uniqueKeysWithValues: (parts.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+                if route {
+                    XCTAssertTrue(query.values.contains("Weg 1, DE"))
+                    XCTAssertTrue(query.values.contains("51.17000000,-14.42000000"))
+                } else if service == "openstreetmap" {
+                    XCTAssertEqual(query, ["mlat": "51.17000000", "mlon": "-14.42000000"])
+                } else {
+                    XCTAssertEqual(query[service == "google" ? "query" : "ll"], "51.17000000,-14.42000000")
+                }
+            }
+        }
+        for bad in [true, "51", 91, -91, Double.infinity, NSNull()] as [Any] {
+            XCTAssertThrowsError(try prepare("karte", ["kontakt": ["position": ["lat": bad, "lon": 1]], "land": ""]))
+        }
+        XCTAssertThrowsError(try prepare("karte", ["kontakt": ["position": ["lat": 1, "lon": 181]], "land": ""]))
+        XCTAssertThrowsError(try prepare("karte", ["kontakt": contact, "land": "", "route": true]))
+        XCTAssertThrowsError(try prepare("karte", ["kontakt": contact.merging(["ort": "x"]) { _, b in b }, "land": ""]))
+    }
     func testMapAcceptsFormattedStreetLines() throws {
         let contact = ["strasse": " Fixture House\r\n\r\n Second Line\r Third Line\n ", "ort": "Sample City"]
         let expected = "Fixture House, Second Line, Third Line, Sample City, Germany"

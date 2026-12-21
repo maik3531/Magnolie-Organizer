@@ -165,6 +165,7 @@ if (args.FirstOrDefault() == "--published-release-audit")
 }
 
 var runner = new TestRunner();
+runner.Add("Places / validated WGS84 map targets", PlaceMapPointTests.RunAsync);
 runner.Add("Phone webcam parent / strict ephemeral schema and roles", PhoneCameraParentTests.SchemaAsync);
 runner.Add("Phone webcam parent / actual original encrypted writer and ordinary sequence", PhoneCameraParentTests.OriginalWriterAsync);
 runner.Add("Phone webcam parent / bounded original writer admission without parent loss", PhoneCameraParentTests.BoundedAdmissionAsync);

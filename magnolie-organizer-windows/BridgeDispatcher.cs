@@ -2927,12 +2927,24 @@ internal sealed partial class BridgeDispatcher : IDisposable
     private static string MapUri(JsonElement message)
     {
         if (!message.TryGetProperty("kontakt", out var contact) || contact.ValueKind != JsonValueKind.Object) return "";
-        var street = PropertyText(contact, "strasse"); var city = $"{PropertyText(contact, "plz")} {PropertyText(contact, "ort")}".Trim();
         var country = Text(message, "land").Trim();
-        var destination = string.Join(", ", new[] { street, city, country }.Where(value => value.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));
-        if (destination.Length == 0) return "";
         var google = Text(message, "dienst") != "openstreetmap";
         var route = message.TryGetProperty("route", out var routeNode) && routeNode.ValueKind == JsonValueKind.True;
+        string destination;
+        if (contact.TryGetProperty("position", out _))
+        {
+            country = "";
+            var point = PlaceMapPoint.Read(contact, Text(message, "dienst"));
+            if (point is null) return "";
+            destination = point.Destination;
+            if (!route && !google) return point.Marker;
+        }
+        else
+        {
+            var street = PropertyText(contact, "strasse"); var city = $"{PropertyText(contact, "plz")} {PropertyText(contact, "ort")}".Trim();
+            destination = string.Join(", ", new[] { street, city, country }.Where(value => value.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));
+            if (destination.Length == 0) return "";
+        }
         if (!route) return google
             ? "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(destination)
             : "https://www.openstreetmap.org/search?query=" + Uri.EscapeDataString(destination);
