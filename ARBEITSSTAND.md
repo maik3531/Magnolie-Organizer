@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Buch-Normalisierer: Zusatzprüfungen außerhalb des Kalenders (PR #1349, #919)
+
+Isolierter Testkandidat auf `b46c9c3238e030b5c5a628ca3eb0c72bf4177b96`, kein Produktfix. Die neue
+Hostprüfung in `magnolie-organizer-windows/tests/book-normalizer-roundtrip.js`
+führt den echten Buch-Normalisierer, eine Modellfeldänderung, die
+Web-Speicherwarteschlange und synthetische Speicherquittung sowie eine
+Wiederöffnung in frischem VM-Kontext aus. Je 3/3 für Linux und Windows
+(Aufgaben, Kontakte, Notizen); eigene Sonderfelder, verschachtelte Werte,
+unbeteiligte Datensätze, Objektprototyp und vorhandene Web-Sicherheitsfilter
+geprüft. Je 0/3 beim isolierten Rückbau ausschließlich des alten Guards.
+Linux-JSON-Parser: ein zulässiger Roundtrip und sieben Ablehnungen geprüft.
+
+Offen: tatsächliche Formularbedienung, vollständiger regulärer Webtestlauf,
+Mac-/Tablet-Projektion, native verschlüsselte Speicherung und Kaltstart.
+Keine Änderung an Produktquellen oder nativen Filtern, keine Paketabnahme.
+Vorhandene Zuständigkeit für #1212/#1272 bleibt unverändert. Nächster
+Schritt: Codex prüft den Kandidaten in seinem aktuellen Integrationsstand.
+
 ## Gespeicherte ICS-Ausnahmen mit getrennten lokalen IDs (#1333/#465)
 
 Beim Laden bleiben getrennt gespeicherte ICS-Ausnahmen mit verschiedenen
