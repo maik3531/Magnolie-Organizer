@@ -256,9 +256,12 @@ einem simulierten Transport und Decoder. Sie prüft unter anderem ungültige
 Metadaten, Abbruch, falsche Bereichsantworten, Dekompressionsgrenzen und
 einen Fehler nach dem ersten erfolgreich dekodierten Block.
 
-Der separate Provider-Test deckt die Rangbegrenzung ab. Die Leserprobe
-mit zwei Treffern erreicht die Grenze von 30 nicht. Tests des festen
-Decoders mit Hyparquet und fzstd gehören zum späteren Anschluss.
+Eine zweite Leserprobe füllt die Rangliste mit 30 Treffern. Im nächsten,
+weiter entfernten Block steht für dieselbe ID eine andere Telefonnummer.
+Der Leser muss auch diesen Block liefern, damit der Anbieter die strittige
+Nummer unterdrücken kann. Reicht das Abrufbudget dafür nicht, scheitert
+die gesamte Suche mit `BUDGET` statt eine ungeprüfte Liste auszugeben.
+Tests des festen Decoders mit Hyparquet und fzstd gehören zum späteren Anschluss.
 
 ## Frühere Offline-Stichproben (hier nicht wiederholt)
 
