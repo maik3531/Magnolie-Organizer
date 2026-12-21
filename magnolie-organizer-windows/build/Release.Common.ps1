@@ -8,6 +8,20 @@ function Get-ReleaseVersion([string] $Root) {
     return $value
 }
 
+function Read-HandbookUtf8([IO.FileInfo] $File) {
+    Assert-SourceFileSafe $File
+    # PortHandbook reads UTF-8. Do not silently substitute U+FFFD or switch
+    # to UTF-16 for a file the Windows port would subsequently misread.
+    $bytes = [IO.File]::ReadAllBytes($File.FullName)
+    try {
+        $text = [Text.UTF8Encoding]::new($false, $true).GetString($bytes)
+    } catch [Text.DecoderFallbackException] {
+        throw "Windows handbook file is not valid UTF-8: $($File.Name)"
+    }
+    if ($text.Length -and $text[0] -eq [char]0xFEFF) { return $text.Substring(1) }
+    return $text
+}
+
 function Get-SharedHandbookWeb([string] $Root) {
     $canonical = Join-Path (Split-Path -Parent $Root) 'magnolie-handbuch/web'
     if (-not (Test-Path -LiteralPath $canonical -PathType Container)) {
@@ -25,8 +39,7 @@ function Get-SharedHandbookWeb([string] $Root) {
             (Test-Path -LiteralPath (Join-Path $full "inhalt.js") -PathType Leaf) -and
             (Test-Path -LiteralPath (Join-Path $full "i18n/de.js") -PathType Leaf)) {
             $index = Get-Item -LiteralPath (Join-Path $full 'index.html')
-            Assert-SourceFileSafe $index
-            $references = @([regex]::Matches([IO.File]::ReadAllText($index.FullName), '<script src="i18n/([^"]*)"></script>') |
+            $references = @([regex]::Matches((Read-HandbookUtf8 $index), '<script src="i18n/([^"]*)"></script>') |
                 ForEach-Object { $_.Groups[1].Value })
             $catalogs = @(Get-ChildItem -LiteralPath (Join-Path $full 'i18n') -Force)
             if ($references.Count -ne 20 -or @($references | Sort-Object -CaseSensitive -Unique).Count -ne 20 -or
@@ -36,8 +49,7 @@ function Get-SharedHandbookWeb([string] $Root) {
                 throw 'Windows handbook must contain all 20 distinct, non-empty referenced catalogs.'
             }
             foreach ($catalog in $catalogs) {
-                Assert-SourceFileSafe $catalog
-                $script = [IO.File]::ReadAllText($catalog.FullName).TrimEnd()
+                $script = (Read-HandbookUtf8 $catalog).TrimEnd()
                 $registration = 'window.MagnolieI18n.registerCatalog("{0}", ' -f $catalog.BaseName
                 if (-not $script.StartsWith($registration, [StringComparison]::Ordinal) -or
                     -not $script.EndsWith(');', [StringComparison]::Ordinal)) {
