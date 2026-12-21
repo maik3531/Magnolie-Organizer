@@ -6912,14 +6912,22 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
   /* ---------------------------------------------------------------------- */
 
   let ortsClient = null;
+  let ortsKennwortAnfrage;
+  function ortsClientZuruecksetzen() {
+    ortsKennwortAnfrage = undefined;
+    ortsClient?.reset();
+  }
   const Bruecke = {
     name: window.__MAGNOLIE_BRUECKE__ || "bridge",
     vorhanden: false,
     sende(obj, alsWerte = false) {
       try {
         if (ortsClient && ["bereit", "entsperren", "kennwort_setzen", "kennwort_entfernen",
-            "journal_wiederherstellen", "sicherung_wiederherstellen", "gesamtarchiv_importieren"].includes(obj?.cmd))
-          ortsClient.reset();
+            "journal_wiederherstellen", "sicherung_wiederherstellen", "gesamtarchiv_importieren"].includes(obj?.cmd)) {
+          ortsClientZuruecksetzen();
+          if (initialisiert && !gesperrt && ["kennwort_setzen", "kennwort_entfernen"].includes(obj.cmd))
+            ortsKennwortAnfrage = obj.requestId ?? null;
+        }
         window.webkit.messageHandlers[this.name].postMessage(alsWerte ? obj : JSON.stringify(obj));
         return true;
       } catch (e) {
@@ -7252,7 +7260,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
   }
 
   function verwerfeSpeichernNachRestore() {
-    ortsClient?.reset();
+    ortsClientZuruecksetzen();
     verwerfeOrtssuche();
     verwerfeZyklusAnzeige();
     notesOriginalGeladenText = null;
@@ -39395,7 +39403,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     },
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
-      ortsClient?.reset();
+      ortsClientZuruecksetzen();
       verwerfeOrtssuche();
       clockensteinStop();
       clockensteinWahlOffen = null;
@@ -40493,6 +40501,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     },
     kennwortStand(nutzlast) {
       nutzlast = nutzlast || {};
+      if (ortsKennwortAnfrage === (nutzlast.requestId ?? null)) {
+        ortsKennwortAnfrage = undefined;
+        if (initialisiert && !gesperrt) ortsClient?.unlock();
+      }
       if (nutzlast.requestId) {
         const context = mcpPasswortAnfragen.get(nutzlast.requestId); mcpPasswortAnfragen.delete(nutzlast.requestId);
         if (context && context.bookToken === mcpPasswortBuecher.get(DATEN) && nutzlast.ok === true && typeof nutzlast.an === "boolean") { kennwortAn = nutzlast.an; kennwortMeldung = ""; }

@@ -151,6 +151,53 @@ await probe("../web", w => {
 });
 console.log("Places client: Linux contacts DOM, late ready, native channel, lock and dispose OK");
 
+await probe("../web", w => {
+  const native = peer(w);
+  const channel = w.webkit.messageHandlers.probe;
+  const original = channel.postMessage;
+  channel.postMessage = raw => {
+    const msg = JSON.parse(raw);
+    if (msg.cmd === "places") native.send(msg);
+    else original(raw);
+  };
+  w.MagnoliePlacesBootstrap = options => portPlaceClient({ ...options, createWorker: native.createWorker });
+  return async ({ t, q, globe, tick }) => {
+    w.App.init({ kennwort: false, regional: { language: "en", timeZone: "UTC" }, daten: { kontakte: [] } });
+    t.oeffneBuch();
+    await t.wechsel("adressen");
+    let ready = native.ready();
+    await tick();
+    t.oeffneEinstellungen();
+    q("#einst-tab-sicherheit").click();
+    let id = 1;
+    for (const action of ["set", "change", "remove", "lock"]) for (const ok of [false, true]) {
+      const old = w.MagnoliePlaces;
+      assert.ok(old && globe());
+      if (action !== "remove") q("#kennwort-neu").value = q("#kennwort-neu2").value = "synthetic";
+      if (action === "change") q("#kennwort-weg").previousElementSibling.click();
+      else {
+        q(action === "remove" ? "#kennwort-weg" : "#kennwort-an").click();
+        q("#dialog-ja").click();
+        await tick();
+      }
+      assert.equal(w.MagnoliePlaces, undefined);
+      if (action === "lock") w.App.init({ gesperrt: true });
+      w.App.kennwortStand({ ok, an: action !== "remove" });
+      native.reply(ready);
+      assert.equal(w.MagnoliePlaces, undefined);
+      ready = native.ready(++id);
+      await tick();
+      if (action === "lock") {
+        assert.equal(w.MagnoliePlaces, undefined);
+        break;
+      }
+      assert.ok(w.MagnoliePlaces && w.MagnoliePlaces !== old && globe());
+    }
+    assert.deepEqual(native.messages.map(m => m.op), Array(7).fill("read"));
+  };
+});
+console.log("Places client: password set, change, removal, errors and late reply after lock OK");
+
 // Exhaust the reader's request budget, not the native connection. A radius
 // correction must keep the original intent and require only a fresh Enter.
 await probe("../web", w => {

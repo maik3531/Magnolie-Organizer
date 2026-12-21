@@ -24780,8 +24780,13 @@ class Fenster(_FENSTER_BASIS):
 
         if befehl in ('bereit', 'entsperren', 'kennwort_setzen', 'kennwort_entfernen',
                 'journal_wiederherstellen', 'sicherung_wiederherstellen', 'gesamtarchiv_importieren'):
-            Fenster._ortssuche_stop(self)
+            orts_generation = Fenster._ortssuche_stop(self)
             if Fenster._notes_original_native_setup_defer_profile(self, befehl, roh, nachricht):
+                if (befehl in ('kennwort_setzen', 'kennwort_entfernen') and
+                        not getattr(self, '_notes_original_setup_profile_fence', None) and
+                        not getattr(self, '_notes_original_setup_exit_pending', False)):
+                    # Sofortige Ablehnung; aufgeschobene Aufträge durchlaufen den Dispatcher erneut.
+                    Fenster._ortssuche_start(self, orts_generation)
                 return  # Normal saves/replies remain dispatchable while the owned setup is being joined.
 
         if (str(befehl or "").startswith("baum_") or
@@ -24854,6 +24859,7 @@ class Fenster(_FENSTER_BASIS):
                                   request_id=nachricht.get("requestId"),
                                   expected_revision=nachricht.get("expectedRevision"),
                                   expected_book_revision=nachricht.get("expectedBookRevision"))
+            Fenster._ortssuche_start(self, orts_generation)
 
         elif befehl == "kennwort_entfernen":
             self._kennwort_entfernen(
@@ -24862,6 +24868,7 @@ class Fenster(_FENSTER_BASIS):
                 request_id=nachricht.get("requestId"),
                 expected_revision=nachricht.get("expectedRevision"),
                 expected_book_revision=nachricht.get("expectedBookRevision"))
+            Fenster._ortssuche_start(self, orts_generation)
 
         elif befehl == "password_status":
             threading.Thread(target=self._kennwort_status_arbeit,
