@@ -562,6 +562,25 @@ async function run(web) {
     }, { einstellungen: { allgemein: { buchansicht: "compact" } } });
   }
 
+  for (const count of [2, 3, 4]) {
+    await test(`compact register labels stay horizontal with ${count} tabs`, async b => {
+      const d = b.w.document, book = d.querySelector("#buch");
+      const style = d.createElement("style");
+      style.textContent = fs.readFileSync(path.join(web, "stil.css"), "utf8");
+      d.head.append(style);
+      d.querySelector("#deckel").click();
+      await b.t.wechsel("aufgaben");
+      assert.equal(book.dataset.registerAnzahl, String(count));
+      const labels = [...book.querySelectorAll(".registertext")];
+      assert.equal(labels.length, count);
+      for (const label of labels) assert.equal(b.w.getComputedStyle(label).writingMode, "horizontal-tb");
+      book.classList.remove("buch-einseitig");
+      for (const label of labels) assert.equal(b.w.getComputedStyle(label).writingMode, "vertical-rl");
+    }, { einstellungen: { allgemein: { buchansicht: "compact", registerkarten: {
+      aufgaben: true, adressen: count >= 3, notizen: count >= 4, jahrestage: false, planer: false, gesundheit: false
+    } }, kalender: { gesundheitAn: false } } });
+  }
+
   await test("book layout is opt-in and page arrows keep calendar and editor keys separate", async b => {
     const { w, t } = b;
     const d = w.document, book = d.querySelector("#buch"), pages = d.querySelector("#seiten");

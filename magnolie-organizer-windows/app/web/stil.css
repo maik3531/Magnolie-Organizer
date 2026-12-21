@@ -497,7 +497,6 @@ body[data-hilfsrahmen="an"] :focus-visible {
   justify-content: center;
   border-radius: 6px;
 }
-#buch.buch-einseitig .registertext { writing-mode: horizontal-tb; }
 #buch.buch-einseitig .buch-seitenwechsel { justify-content: space-between; }
 #buch.buch-einseitig .buch-seitenwechsel button { min-width: 40px; min-height: 34px; font-size: 19px; }
 #buch.buch-einseitig .buch-seitenwechsel button[aria-disabled="true"] { opacity: .55; cursor: default; }
@@ -839,6 +838,8 @@ body[data-hilfsrahmen="an"] :focus-visible {
   letter-spacing: .08em;
   line-height: 1;
 }
+
+#buch.buch-einseitig[data-register-anzahl] .registertext { writing-mode: horizontal-tb; }
 
 #register-rechts .registerknopf {
   right: -120px;
