@@ -69,6 +69,28 @@ assert.deepEqual(f.calls.slice(0, 6), ids.flatMap(id => [[id, 39992, 40000], [id
 assert.equal(f.calls.length, 10);
 assert.equal(new Set(f.signals).size, 1);
 f.closed();
+// The grouped path must deliver the same results without widening the
+// worker's permissions or retrying failed batches as single reads.
+for (const mode of ["valid", "swapped", "missing", "duplicate-header"]) {
+  const grouped = [];
+  const test = setup({ transportRanges({ id, ranges, signal }) {
+    assert.equal(signal, test.signals[0]);
+    grouped.push(...ranges.map(([a, b]) => [id, a, b]));
+    const packets = ranges.map(([a, b]) => ({
+      status: 206, body: new Uint8Array(b - a).fill(+id),
+      headers: [["Content-Length", String(b - a)], ["Content-Range", `bytes ${a}-${b - 1}/40000`]]
+    }));
+    if (mode === "swapped") packets.reverse();
+    if (mode === "missing") packets.pop();
+    if (mode === "duplicate-header") packets[1].headers.push(packets[1].headers[0]);
+    return packets;
+  } });
+  if (mode === "valid") assert.deepEqual(await test.search(), rows);
+  else await assert.rejects(test.search(), { code: "RANGE" });
+  assert.deepEqual(test.calls, f.calls.slice(0, 6));
+  assert.deepEqual(grouped, f.calls.slice(6, mode === "valid" ? 10 : 8));
+  test.closed();
+}
 const home = { ...query, ort: "", ortExplizit: false };
 const direct = { ...home, erweitert: true, radiusKm: 1, position: { lat: 50, lon: 10 } };
 for (const supplied of [undefined, table]) {
@@ -143,6 +165,16 @@ for (const mode of ["early", "url", "release", "id", "bounds", "fractional", "da
     read: mode === "parallel" ? () => new Promise(() => {}) : undefined });
   await assert.rejects(test.search(), { code: /^(PROTOCOL|RANGE|FOOTER)$/ });
   assert.equal(test.calls.length, { footer: 2, replay: 1, parallel: 1 }[mode] || 0, mode);
+  test.closed();
+}
+
+for (const mode of ["early", "overlap", "footer", "file", "replay", "release", "count", "requests", "bytes"]) {
+  const limits = mode === "requests" ? { requests: 3 } : mode === "bytes" ? { bytes: 17 } : {};
+  let sent = false;
+  const test = setup({ mode: "protocol:group-" + mode, limits, transportRanges() { sent = true; throw Error(); } });
+  await assert.rejects(test.search(), { code: Object.keys(limits).length ? "BUDGET" : /^(RANGE|PROTOCOL)$/ });
+  assert.equal(sent, false);
+  assert.equal(test.calls.length, mode === "early" ? 0 : 3);
   test.closed();
 }
 

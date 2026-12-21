@@ -1,6 +1,6 @@
 // Worker-side GeoParquet adapter. Only a trusted host supplies the pinned
 // catalog, transport, footer verification and bounded decoder. No URL input.
-function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {} }) {
+function portPlaceReader({ catalog, transport, transportRanges, verifyFooter, decoder, limits = {} }) {
   function requireValid(ok, code = "METADATA") {
     if (!ok) throw Object.assign(new Error(code), { code });
   }
@@ -21,6 +21,7 @@ function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {
     caps[k] = n;
   }
   requireValid(typeof document === "undefined" && typeof transport === "function" && typeof verifyFooter === "function" &&
+    (transportRanges === undefined || typeof transportRanges === "function") &&
     typeof decoder?.parquetMetadata === "function" && typeof decoder.parquetReadObjects === "function" &&
     typeof decoder.compressors?.ZSTD === "function", "READER");
   const { release, fileCount, rowCount, parts } = catalog;
@@ -275,7 +276,24 @@ function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {
         requireValid(--left.blocks >= 0 && (left.rows -= block.rows) >= 0 && (left.expanded -= expanded) >= 0 &&
           left.requests >= ranges.length && left.bytes >= block.bytes, "BUDGET");
         const buffers = [];
-        for (const { start, end } of ranges) buffers.push({ start, end, bytes: await range(file, start, end) });
+        const width = transportRanges ? 4 : 1;
+        for (let i = 0; i < ranges.length; i += width) {
+          const batch = ranges.slice(i, i + width);
+          if (batch.length === 1) {
+            const { start, end } = batch[0];
+            buffers.push({ start, end, bytes: await range(file, start, end) });
+            continue;
+          }
+          // Keep the index private: a transport must not change slice permissions.
+          const pairs = batch.map(({ start, end }) => [start, end]);
+          left.requests -= pairs.length;
+          for (const [a, b] of pairs) left.bytes -= b - a;
+          const packets = await wait(() => transportRanges({ release, id: file.id, ranges: pairs, signal }));
+          requireValid(Array.isArray(packets) && packets.length === batch.length, "RANGE");
+          for (const [j, { start, end }] of batch.entries()) {
+            buffers.push({ start, end, bytes: response(packets[j], start, end, file.size) });
+          }
+        }
         let remaining = expanded, copied = job.copyBytes;
         const memory = { byteLength: file.size, slice(start, end) {
           check();

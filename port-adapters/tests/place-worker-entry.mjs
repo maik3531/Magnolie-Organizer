@@ -11,6 +11,16 @@ const decoder = {
   parquetMetadata(buffer) {
     const index = new Uint8Array(buffer)[0];
     const data = fixture.metadata(index, workerData === "contact" ? ["websites", "emails"] : []);
+    if (workerData === "multi-chunk") {
+      for (const [i, group] of data.row_groups.entries()) {
+        for (const [j, { meta_data: c }] of group.columns.entries()) {
+          const offset = 4 + i * 300000 + (j ? 160000 + (j - 1) * 8 : 0);
+          c.dictionary_page_offset = offset;
+          c.data_page_offset = offset + 2;
+          if (j === 0 || j === group.columns.length - 1) c.total_compressed_size = 100000;
+        }
+      }
+    }
     const geo = JSON.parse(data.key_value_metadata[0].value);
     geo.columns.geometry.bbox = index ? [10, 49, 20, 59] : [0, 49, 10, 59];
     data.key_value_metadata[0].value = JSON.stringify(geo);
@@ -24,6 +34,7 @@ const decoder = {
   },
   parquetReadObjects({ file, columns }) {
     const index = new Uint8Array(file.slice(4, 12))[0];
+    if (workerData === "multi-chunk" && new Uint8Array(file.slice(160004, 160005))[0] !== index + 1) throw Error();
     if (workerData === "hang") for (;;) {} // synchronous, cannot process cancellation messages
     if (workerData === "decode-error" && index) throw Error("private decoder detail");
     const x = 10 + (index ? 0.001 : -0.001);
@@ -43,6 +54,24 @@ if (workerData?.startsWith("protocol:")) {
     const base = { type: "range", release: catalog.release, id: "00000", seq: 1, start: 39992, end: 40000 };
     const send = msg => parentPort.postMessage({ ...base, ...msg });
     const mode = workerData.slice("protocol:".length);
+    if (mode.startsWith("group-")) {
+      const group = { type: "ranges", release: base.release, id: base.id, seq: 4, ranges: [[4, 7], [7, 10]] };
+      if (mode === "group-early") return parentPort.postMessage({ ...group, seq: 1 });
+      send({});
+      parentPort.once("message", () => {
+        send({ seq: 2, start: 39988, end: 39992 });
+        parentPort.once("message", () => {
+          parentPort.postMessage({ type: "footer", seq: 3, release: base.release, id: base.id,
+            footer: Uint8Array.of(0, 0, 0, 0, ...fixture.tail) });
+          parentPort.once("message", () => parentPort.postMessage({ ...group, ...{
+            "group-overlap": { ranges: [[4, 9], [8, 10]] }, "group-footer": { ranges: [[4, 7], [39987, 39989]] },
+            "group-file": { id: "00001" }, "group-replay": { seq: 3 }, "group-release": { release: "other" },
+            "group-count": { ranges: Array.from({ length: 5 }, (_, i) => [4 + i, 5 + i]) }
+          }[mode] }));
+        });
+      });
+      return;
+    }
     if (mode === "early") return parentPort.postMessage({ type: "result", rows: [] });
     if (mode === "parallel") { send({}); return send({ seq: 2 }); }
     if (mode === "footer" || mode === "replay") {

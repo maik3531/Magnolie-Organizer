@@ -79,6 +79,14 @@ Ein Host ist für einen Datenstand und eine Freigabe bestimmt. Bei Widerruf
   `limits.files`, `limits.requests` und `limits.bytes` können diese Grenzen
   senken. Für den nativen Gesamthaushalt einschließlich GeoNames bleibt
   der Host verantwortlich.
+- Optional erhalten Reader und Workerhost `transportRanges({release, id, ranges, signal})`.
+  Der Reader schickt je Zeilengruppe zwei bis vier aufsteigende, disjunkte
+  `[start,end)`-Paare einer verifizierten Datei (je höchstens 2 MiB, zusammen
+  höchstens 8 MiB). Jedes Paar zählt als Abruf. Erwartet wird je Paar genau
+  ein 206-Paket in derselben Reihenfolge. Ohne diesen Transport, bei
+  Einzelresten und für beide Footer-Teile bleibt es bei `transport`.
+  Nach einem Fehler endet die Suche ohne erneuten Einzelabruf.
+  Die bisherigen `slice`-Rechte bleiben unverändert.
 - Für jede Datei sind zuerst die letzten acht Bytes, dann exakt der
   angekündigte Metadatenbereich zulässig. Der Host vergleicht den vom
   Leser zusammengesetzten Footer byteweise mit beiden Antworten. Nur
