@@ -10867,6 +10867,18 @@ msgstr "अनुस्मारकों की स्थिति सहेज
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "मौसम की जानकारी नहीं ली गई क्योंकि कोई स्थान उपलब्ध नहीं है।"
 
+msgid "Allow"
+msgstr "अनुमति दें"
+
+msgid "Allow online place search on this device?"
+msgstr "इस डिवाइस पर ऑनलाइन स्थान खोजने की अनुमति दें?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "ऑनलाइन खोज करने पर GeoNames और Overture Maps से स्थानों का डेटा डाउनलोड होता है। जिस क्षेत्र का डेटा माँगा जाता है, उससे आपके स्थान का पता चल सकता है। आपके संपर्क नहीं भेजे जाते। आप संपर्क की सेटिंग्स में जाकर अनुमति वापस ले सकते हैं।"
+
 msgid "Read-only"
 msgstr "केवल पढ़ने के लिए"
 

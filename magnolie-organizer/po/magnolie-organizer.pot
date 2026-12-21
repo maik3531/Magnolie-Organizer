@@ -9798,6 +9798,18 @@ msgstr ""
 msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
 msgstr ""
 
+msgid "Allow"
+msgstr ""
+
+msgid "Allow online place search on this device?"
+msgstr ""
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr ""
+
 msgid "Read-only"
 msgstr ""
 

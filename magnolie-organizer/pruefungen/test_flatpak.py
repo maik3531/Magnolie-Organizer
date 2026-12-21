@@ -54,6 +54,7 @@ assert "bin/magnolie_asset.py" in commands
 assert commands.splitlines().count("install -m 0644 bin/magnolie_places.py /app/bin/") == 1
 assert commands.splitlines().count("install -m 0644 bin/magnolie_place_preferences.py /app/bin/") == 1
 assert commands.splitlines().count("install -m 0644 bin/magnolie_place_host.py /app/bin/") == 1
+assert commands.splitlines().count("install -m 0644 bin/magnolie_place_bridge.py /app/bin/") == 1
 assert "PROTECTED-ASSETS-LICENSE.txt /app/share/doc/magnolie-organizer/" in commands
 assert not (ROOT / "web" / "kaffee-qr.png").exists()
 assert (ROOT / "web" / "kaffee-qr.mga").read_bytes().startswith(b"MGA1")
@@ -104,6 +105,7 @@ def bundle_commit(bundle):
         subprocess.run([*tree, "ls", commit, "/files/share/magnolie-organizer/python/magnolie_places.py"], check=True)
         subprocess.run([*tree, "ls", commit, "/files/share/magnolie-organizer/python/magnolie_place_preferences.py"], check=True)
         subprocess.run([*tree, "ls", commit, "/files/share/magnolie-organizer/python/magnolie_place_host.py"], check=True)
+        subprocess.run([*tree, "ls", commit, "/files/share/magnolie-organizer/python/magnolie_place_bridge.py"], check=True)
         directory = "/files/share/metainfo"
         entries = subprocess.check_output([*tree, "ls", commit, directory], text=True).splitlines()
         names = {line.rsplit(maxsplit=1)[-1] for line in entries}

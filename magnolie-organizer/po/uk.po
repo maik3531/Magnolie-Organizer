@@ -11144,6 +11144,18 @@ msgstr "Не вдалося зберегти або прочитати стан 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Погоду не отримано, оскільки місце розташування недоступне."
 
+msgid "Allow"
+msgstr "Дозволити"
+
+msgid "Allow online place search on this device?"
+msgstr "Дозволити пошук місць в інтернеті на цьому пристрої?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Під час пошуку в інтернеті дані про місця завантажуються з GeoNames і Overture Maps. За запитаною територією можна визначити ваше місцеположення. Ваші контакти не надсилаються. Ви можете відкликати дозвіл у налаштуваннях розділу «Контакти»."
+
 msgid "Read-only"
 msgstr "Лише для читання"
 

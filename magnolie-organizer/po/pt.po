@@ -11244,6 +11244,18 @@ msgstr "Não foi possível guardar ou ler o estado dos lembretes. Os lembretes d
 #~ msgstr ""
 #~ "A meteorologia não foi obtida porque não existe uma localização disponível."
 
+msgid "Allow"
+msgstr "Permitir"
+
+msgid "Allow online place search on this device?"
+msgstr "Permitir a pesquisa de locais online neste dispositivo?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "As pesquisas online descarregam dados de locais do GeoNames e do Overture Maps. A área solicitada pode revelar a sua localização. Os seus contactos não são enviados. Pode revogar a permissão nas definições de Contactos."
+
 msgid "Read-only"
 msgstr "Apenas de leitura"
 

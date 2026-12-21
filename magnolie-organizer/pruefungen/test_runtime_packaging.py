@@ -22,7 +22,7 @@ from phone_features import stage
 
 MANDATORY = ["test_recurrence.py", "test_recurrence_oracle.py",
              "test_recurrence_integration.py", "test_recurrence_timezones.py", "test_places.py",
-             "test_places_process.py", "test_place_preferences.py", "test_place_host.py"]
+             "test_places_process.py", "test_place_preferences.py", "test_place_host.py", "test_place_bridge.py"]
 CONTRACTS = ["recurrence-integration.json", "recurrence-timezones.json"]
 
 
@@ -126,6 +126,7 @@ def test_installed_imports_use_only_the_actual_package_file_list(kind, prefix, t
     assert "magnolie_places.py" in modules
     assert "magnolie_place_preferences.py" in modules
     assert "magnolie_place_host.py" in modules
+    assert "magnolie_place_bridge.py" in modules
     policy = composition_policy(ROOT)
     assert modules == policy.selected_modules({path.name for path in (ROOT / "bin").glob("magnolie_*.py")}, policy.composition({}))
     bindir = tmp_path / prefix / "bin"
@@ -209,6 +210,7 @@ def test_public_source_archive_replays_mandatory_suite_without_dateutil_or_sibli
     assert (standalone / "bin/magnolie_places.py").is_file()
     assert (standalone / "bin/magnolie_place_preferences.py").is_file()
     assert (standalone / "bin/magnolie_place_host.py").is_file()
+    assert (standalone / "bin/magnolie_place_bridge.py").is_file()
     driver = '''
 import importlib.abc, sys
 from pathlib import Path

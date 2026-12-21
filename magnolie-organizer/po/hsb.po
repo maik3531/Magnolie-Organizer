@@ -11244,6 +11244,18 @@ msgstr "Staw spominanjow njeda so składować abo čitać. Spominanja na šulske
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Wjedro njebu wotwołane, dokelž městno k dispoziciji njeje."
 
+msgid "Allow"
+msgstr "Dowolić"
+
+msgid "Allow online place search on this device?"
+msgstr "Online-pytanje městnow na tutym graće dowolić?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Při online-pytanju so daty wo městnach z GeoNames a Overture Maps sćahuja. Žadany wobłuk móže waše stejnišćo přeradźić. Waše kontakty so njesćelu. Dowolnosć móžeće w nastajenjach za kontakty wotwołać."
+
 msgid "Read-only"
 msgstr "Jenož za čitanje"
 

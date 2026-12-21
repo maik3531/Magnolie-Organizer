@@ -11218,6 +11218,18 @@ msgstr "De herinneringsstatus kon niet worden opgeslagen of gelezen. Herinnering
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Het weer is niet opgehaald omdat er geen locatie beschikbaar is."
 
+msgid "Allow"
+msgstr "Toestaan"
+
+msgid "Allow online place search on this device?"
+msgstr "Online naar plaatsen zoeken toestaan op dit apparaat?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Bij online zoeken worden plaatsgegevens van GeoNames en Overture Maps gedownload. Het opgevraagde gebied kan uw locatie verraden. Uw contacten worden niet verzonden. U kunt de toestemming intrekken in de instellingen van Contacten."
+
 msgid "Read-only"
 msgstr "Alleen-lezen"
 

@@ -11076,6 +11076,18 @@ msgstr "Påmindelsernes status kunne ikke gemmes eller læses. Påmindelser om s
 #~ msgstr ""
 #~ "Vejret blev ikke hentet, fordi der ikke er nogen placering tilgængelig."
 
+msgid "Allow"
+msgstr "Tillad"
+
+msgid "Allow online place search on this device?"
+msgstr "Vil du tillade onlinesøgning efter steder på denne enhed?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Ved onlinesøgninger hentes steddata fra GeoNames og Overture Maps. Det område, der forespørges på, kan afsløre din placering. Dine kontakter sendes ikke. Du kan trække tilladelsen tilbage i indstillingerne for Kontakter."
+
 msgid "Read-only"
 msgstr "Skrivebeskyttet"
 

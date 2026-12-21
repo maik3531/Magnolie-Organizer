@@ -11165,6 +11165,18 @@ msgstr "تعذّر حفظ حالة التذكيرات أو قراءتها. تب�
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "لم يتم جلب الطقس لعدم توفر موقع."
 
+msgid "Allow"
+msgstr "السماح"
+
+msgid "Allow online place search on this device?"
+msgstr "هل تريد السماح بالبحث عن الأماكن عبر الإنترنت على هذا الجهاز؟"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "عند البحث عبر الإنترنت، تُنزّل بيانات الأماكن من GeoNames وOverture Maps. قد تكشف المنطقة المطلوب جلب بياناتها عن موقعك. لا تُرسل جهات اتصالك. يمكنك إلغاء الإذن في إعدادات جهات الاتصال."
+
 msgid "Read-only"
 msgstr "للقراءة فقط"
 

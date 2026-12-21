@@ -11193,6 +11193,18 @@ msgstr "Nie udało się zapisać lub odczytać stanu przypomnień. Przypomnienia
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Nie pobrano pogody, ponieważ lokalizacja jest niedostępna."
 
+msgid "Allow"
+msgstr "Zezwól"
+
+msgid "Allow online place search on this device?"
+msgstr "Zezwolić na wyszukiwanie miejsc online na tym urządzeniu?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Podczas wyszukiwania online pobierane są dane o miejscach z serwisów GeoNames i Overture Maps. Obszar, którego dotyczy zapytanie, może ujawnić Twoją lokalizację. Twoje kontakty nie są wysyłane. Uprawnienie możesz cofnąć w ustawieniach sekcji Kontakty."
+
 msgid "Read-only"
 msgstr "Tylko do odczytu"
 

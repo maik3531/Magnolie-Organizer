@@ -11083,6 +11083,18 @@ msgstr "Påminnelsesstatusen kunne ikke lagres eller leses. Påminnelser om skol
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Været ble ikke hentet fordi ingen plassering er tilgjengelig."
 
+msgid "Allow"
+msgstr "Tillat"
+
+msgid "Allow online place search on this device?"
+msgstr "Vil du tillate nettsøk etter steder på denne enheten?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Ved nettsøk lastes stedsdata ned fra GeoNames og Overture Maps. Området det bes om data for, kan avsløre posisjonen din. Kontaktene dine sendes ikke. Du kan trekke tilbake tillatelsen i innstillingene for Kontakter."
+
 msgid "Read-only"
 msgstr "Skrivebeskyttet"
 
