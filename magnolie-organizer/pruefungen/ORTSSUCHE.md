@@ -2,7 +2,7 @@
 
 Eine native Anbindung kann `window.MagnoliePlaces` bereitstellen, sobald sie
 Anfragen bearbeiten kann. Das Objekt muss für die Sitzung stabil bleiben.
-Ohne aufrufbares `search` erscheint keine Option unter Einstellungen → Kontakte.
+Ohne aufrufbares `search` erscheint keine Option unter Einstellungen → Adressen.
 Die ausgelieferte Oberfläche bindet keinen Anbieter ein. Der optionale
 [Linux-Client](../../port-adapters/place-client.mjs) bleibt außerhalb des Webpakets.
 
@@ -359,8 +359,8 @@ Treffer in Kontakten oder Einstellungen.
 
 ## Ausgewählten Treffer als neuen Kontakt prüfen
 
-Im Online-Modus ersetzt **Neuer Kontakt** unter der ausgewählten Karte
-den leeren Neu-Knopf. Nur benannte, strukturierte Treffer mit einem Buchstaben
+Im Online-Modus ersetzt **Neuer Eintrag** unter der ausgewählten Karte
+die Schaltfläche **Neu** für einen leeren Kontakt. Nur benannte, strukturierte Treffer mit einem Buchstaben
 und ohne HTML-Klammern, URL-Schema mit `://` oder Ersatzzeichen bieten die Aktion.
 Die Auswahl allein öffnet keinen Entwurf. Auf dem Tablet öffnet die Aktion
 auch in der Kompaktansicht die Detailseite. Beide Desktop-Webquellen und
