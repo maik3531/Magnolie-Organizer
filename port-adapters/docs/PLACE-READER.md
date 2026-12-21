@@ -222,7 +222,24 @@ abweichende Schemata können abgelehnt werden. Metadatenprüfung umfasst
 Spaltenpfade und Typen, Zeilenzahlen, Dictionary-/Datenoffsets, Dateigrenzen,
 Größen und räumliche Einschließung. Der Leser fasst benachbarte projizierte
 Chunks bei höchstens 8 KiB Lücke bis 2 MiB zusammen. Die Lücken zählen mit.
-Der Decoder darf nur innerhalb der vorab geholten Bereiche lesen.
+Jeder Aufruf von `file.slice` muss vollständig in einem dieser Lesebereiche
+liegen. Ihre ursprüngliche Gesamtlänge begrenzt auch die Summe der Kopien.
+
+Für den Transport kann der Leser mehrere Lesebereiche derselben Gruppe
+in einem Abruf von höchstens 2 MiB zusammenfassen. Dazu betrachtet er die
+Lücken je Gruppe in aufsteigender Größe bis einschließlich 48 KiB. Die
+zusätzlich übertragenen Bytes dürfen zusammen höchstens 10 % der komprimierten
+projizierten Chunkgrößen dieser Gruppe ausmachen. Die Gruppengrenze von
+8 MiB gilt einschließlich aller Lücken. Zusätzliche Lücken bleiben für
+`file.slice` gesperrt, auch bei einer Abfrage über beide Ränder hinweg.
+
+Nach den Footern reserviert der Leser rechnerisch die ursprünglichen Bytes
+aller Gruppen, deren Rechteck die umschließende Suchfläche berührt. Nur der
+Rest des Leser- und Anbieterbudgets steht für zusätzliche Lücken zur Verfügung.
+Die genauere Entfernungsauswahl des Anbieters kann weniger Gruppen benötigen;
+in diesem Fall plant der Leser vorsichtig und bündelt gegebenenfalls weniger.
+`block.bytes` und `maxBytes` enthalten die tatsächlich geplanten Transportbytes.
+Jeder Abruf belastet das Bytebudget mit der gesamten angeforderten Länge.
 
 | Grenze | Maximum |
 |---|---:|
@@ -255,6 +272,12 @@ mit zwei angrenzenden Dateien,
 einem simulierten Transport und Decoder. Sie prüft unter anderem ungültige
 Metadaten, Abbruch, falsche Bereichsantworten, Dekompressionsgrenzen und
 einen Fehler nach dem ersten erfolgreich dekodierten Block.
+
+Ein synthetischer Vergleich mit 46 Gruppen liest dieselben Zeilen einmal
+mit genau dem ursprünglichen Bytebudget und einmal mit Platz für Lücken.
+Einschließlich Footer sinkt die Zahl der Abrufe von 278 auf 140, während
+die übertragene Menge von 13.800.012 auf 15.111.012 Bytes steigt. Die Probe
+vergleicht Treffer und dekodierte Gruppen. Sie misst keine Netzlaufzeit.
 
 Eine zweite Leserprobe füllt die Rangliste mit 30 Treffern. Im nächsten,
 weiter entfernten Block steht für dieselbe ID eine andere Telefonnummer.

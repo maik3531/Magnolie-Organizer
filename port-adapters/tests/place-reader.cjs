@@ -54,7 +54,130 @@ function fixture({ change = () => {}, edit = () => {}, limits, verify = () => tr
   return { calls, decoded, open, signal, search, query, controller, decoder };
 }
 
+// Synthetic large chunks. Each group has the same layout; only requested
+// bytes are allocated. Mark the start of every logical span separately.
+function large({ sizes = [60000, 60000], gaps = [12000], groups = 1, limits, providerBytes,
+  inspect, edit } = {}) {
+  const size = 32 * 1024 * 1024, calls = [], decoded = [], starts = [];
+  const controller = new AbortController(), { signal } = controller;
+  const m = metadata(0);
+  m.num_rows = groups;
+  m.row_groups = Array.from({ length: groups }, () => structuredClone(m.row_groups[0]));
+  let at = 4;
+  for (const group of m.row_groups) {
+    const offsets = [];
+    starts.push(offsets);
+    for (const [j, { meta_data: c }] of group.columns.entries()) {
+      if (j < sizes.length) {
+        at += gaps[j - 1] ?? 0;
+        offsets.push(at);
+      }
+      const length = j < sizes.length - 1 ? sizes[j] : j === sizes.length - 1
+        ? sizes[j] - 8 * (paths.length - sizes.length) : 8;
+      c.dictionary_page_offset = at;
+      c.data_page_offset = at + 2;
+      c.total_compressed_size = length;
+      if (c.path_in_schema.join(".").startsWith("bbox.x"))
+        c.statistics.min_value = c.statistics.max_value = -0.001;
+      at += length;
+    }
+  }
+  const openRegion = reader({
+    catalog: { ...catalog, fileCount: 1, rowCount: groups, parts: [{ ...catalog.parts[0], size, rows: groups, groups }] },
+    limits, verifyFooter: () => true,
+    transport({ start, end }) {
+      calls.push([start, end]);
+      const body = end === size ? tail.slice() : new Uint8Array(end - start);
+      if (start < size - 12) {
+        for (const offsets of starts) offsets.forEach((offset, i) => {
+          if (offset >= start && offset < end) body[offset - start] = i + 1;
+        });
+        edit?.(body, calls.length, controller);
+      }
+      return { status: 206, headers: [["Content-Length", String(body.length)],
+        ["Content-Range", `bytes ${start}-${end - 1}/${size}`]], body };
+    },
+    decoder: { parquetMetadata: () => m, compressors: { ZSTD: assert.fail },
+      parquetReadObjects({ file, rowStart }) {
+        decoded.push(rowStart);
+        if (inspect) inspect(file);
+        else starts[rowStart].forEach((offset, i) => {
+          const bytes = new Uint8Array(file.slice(offset, offset + sizes[i]));
+          assert.equal(bytes.length, sizes[i]);
+          assert.equal(bytes[0], i + 1);
+        });
+        return [{ id: `row${rowStart}`, bbox: { xmin: -0.001, xmax: -0.001, ymin: 1, ymax: 1 },
+          names: { primary: `Museum ${rowStart}` }, taxonomy: { primary: "museum" },
+          operating_status: "open", phones: null, addresses: null }];
+      } }
+  });
+  const p = provider({ resolve: assert.fail, openRegion, limits: providerBytes ? { bytes: providerBytes } : {} });
+  const position = { lat: 1, lon: -0.001 };
+  const open = () => openRegion({ ...position, radiusKm: 1, signal });
+  const search = () => p.search({ kategorie: "museum", suchbegriff: "Museum", erweitert: true,
+    radiusKm: 1, position, ort: "", ortExplizit: false }, { signal });
+  return { calls, decoded, open, search, signal };
+}
+
 (async () => {
+  const joined = large({ limits: { requests: 3, bytes: 132012 } });
+  const separate = large({ limits: { bytes: 120012 } });
+  assert.deepEqual(await joined.search(), await separate.search());
+  assert.deepEqual(joined.calls.slice(2), [[4, 132004]]);
+  assert.deepEqual(separate.calls.slice(2), [[4, 60004], [72004, 132004]]);
+  const indexed = large(), index = await indexed.open();
+  assert.equal(index.blocks[0].bytes, 132000);
+  await assert.rejects(index.readBlock("00000:0", { signal: indexed.signal, rows: 1, maxBytes: 120000 }),
+    { code: "BLOCK" });
+  for (const inspect of [
+    file => file.slice(60004, 60005), file => file.slice(60003, 72005),
+    file => { file.slice(4, 60004); file.slice(72004, 132004); file.slice(4, 5); }
+  ]) {
+    const blocked = large({ inspect });
+    await assert.rejects(blocked.search(), { code: "DECODE_RANGE" });
+    assert.deepEqual(blocked.calls.slice(2), [[4, 132004]]);
+  }
+  const logical = large({ gaps: [8192], inspect: file => assert.equal(file.slice(4, 128196).byteLength, 128192) });
+  await logical.search();
+  const smallest = large({ sizes: [40000, 40000, 40000], gaps: [12000, 9000] });
+  await smallest.search();
+  assert.deepEqual(smallest.calls.slice(2), [[4, 40004], [52004, 141004]]);
+  const MiB = 1024 * 1024;
+  for (const [sizes, gaps, count] of [
+    [[60000, 60000], [12001], 2], [[300000, 300000], [49152], 1], [[300000, 300000], [49153], 2],
+    [[MiB, MiB - 9000], [9000], 1], [[MiB, MiB - 8999], [9000], 2],
+    [[800000, 800000, 800000], [11000, 9000], 2],
+    [[MiB, MiB, MiB, MiB, MiB, MiB, MiB, MiB / 2, MiB / 2], Array(8).fill(9000), 9]
+  ]) {
+    const sample = large({ sizes, gaps });
+    await sample.search();
+    assert.equal(sample.calls.length, count + 2);
+    assert.ok(sample.calls.slice(2).every(([a, b]) => b - a <= 2 * MiB));
+    assert.ok(sample.calls.slice(2).reduce((n, [a, b]) => n + b - a, 0) <= 8 * MiB);
+  }
+  for (const budget of [{ limits: { bytes: 240012 } }, { providerBytes: 240000 }]) {
+    const exact = large({ groups: 2, ...budget });
+    await exact.search();
+    assert.deepEqual(exact.decoded, [0, 1]);
+    assert.equal(exact.calls.length, 6);
+  }
+  const partial = large({ groups: 2, limits: { bytes: 252012, requests: 5 } });
+  await partial.search();
+  assert.deepEqual(partial.calls.slice(2), [[4, 132004], [132004, 192004], [204004, 264004]]);
+  await assert.rejects(large({ limits: { bytes: 132011, requests: 3 } }).search(), { code: "BUDGET" });
+  const aborted = large({ groups: 2, edit: (_, n, controller) => { if (n === 4) controller.abort(); } });
+  await assert.rejects(aborted.search(), { name: "AbortError" });
+  assert.deepEqual(aborted.decoded, [0]);
+  // Synthetic dense plan: the same 46 groups and rows must fit in 256 requests.
+  const dense = { groups: 46, sizes: Array(6).fill(50000), gaps: [9000, 9500, 10000, 18000, 49000] };
+  const baseline = large({ ...dense, limits: { bytes: 13800012 } });
+  const bundled = large({ ...dense, limits: { requests: 256 } });
+  assert.deepEqual(await bundled.search(), await baseline.search());
+  assert.deepEqual(bundled.decoded, Array.from({ length: 46 }, (_, i) => i));
+  assert.deepEqual(bundled.decoded, baseline.decoded);
+  const totals = sample => [sample.calls.length, sample.calls.reduce((n, [a, b]) => n + b - a, 0)];
+  assert.deepEqual(totals(baseline), [278, 13800012]);
+  assert.deepEqual(totals(bundled), [140, 15111012]);
   for (const extra of [["emails"], ["websites"], ["websites", "emails"]]) {
     const test = fixture({ extra });
     const hits = await test.search();

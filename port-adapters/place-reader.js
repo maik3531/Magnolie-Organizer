@@ -110,7 +110,7 @@ function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {
     for (const [i, group] of metadata.row_groups.entries()) {
       const rows = integer(group.num_rows), bounds = {}, spans = [];
       requireValid(rows > 0 && rows <= 100000 && Array.isArray(group.columns) && group.columns.length === paths.length);
-      let expanded = 0;
+      let expanded = 0, payload = 0;
       for (const [j, chunk] of group.columns.entries()) {
         const c = chunk.meta_data, [path, type] = paths[j];
         requireValid(!chunk.file_path && !chunk.crypto_metadata && !chunk.encrypted_column_metadata &&
@@ -122,6 +122,7 @@ function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {
         requireValid(previousEnd <= start && start <= data && data < end && end <= dataEnd);
         previousEnd = end;
         if (!columns.includes(c.path_in_schema[0])) continue;
+        payload += end - start;
         const raw = integer(c.total_uncompressed_size);
         const values = integer(c.num_values);
         requireValid(c.codec === "ZSTD" && raw > 0 && values >= rows && values <= 2000000 &&
@@ -147,10 +148,39 @@ function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {
       const bytes = spans.reduce((sum, span) => sum + span.end - span.start, 0);
       requireValid(bytes > 0 && bytes <= 8 * MiB && spans.length <= 32, "DECODE_LIMIT");
       const id = file.id + ":" + i;
-      jobs.set(id, { file, metadata, columns, spans, expanded, rowStart, block: { id, rows, bytes, bbox } });
+      jobs.set(id, { file, metadata, columns, spans, ranges: spans, copyBytes: bytes, payload,
+        expanded, rowStart, block: { id, rows, bytes, bbox } });
       rowStart += rows;
     }
     requireValid(rowStart === file.rows);
+  }
+
+  // Merge for transport only. Keep the original spans and copy allowance
+  // independent of both the extra bytes and the order in which gaps close.
+  function planRanges(job, spare) {
+    const { spans, block, payload } = job;
+    const allowance = Math.min(spare, 8 * MiB - block.bytes, Math.floor(payload / 10));
+    if (allowance <= 8192 || spans.length < 2) return 0;
+    const gaps = [];
+    for (let i = 1; i < spans.length; i++) {
+      const start = spans[i].start, size = start - spans[i - 1].end;
+      if (size <= 48 * 1024 && size <= allowance) gaps.push({ start, size });
+    }
+    if (!gaps.length) return 0;
+    const ranges = spans.map(({ start, end }) => ({ start, end }));
+    let extra = 0;
+    for (const gap of gaps.sort((a, b) => a.size - b.size)) {
+      if (extra + gap.size > allowance) break;
+      // Only a merge across this very gap can remove its right start.
+      const i = ranges.findIndex(r => r.start === gap.start);
+      if (ranges[i].end - ranges[i - 1].start > 2 * MiB) continue;
+      ranges[i - 1].end = ranges[i].end;
+      ranges.splice(i, 1);
+      extra += gap.size;
+    }
+    job.ranges = ranges;
+    block.bytes += extra;
+    return extra;
   }
 
   function response(packet, start, end, size) {
@@ -175,9 +205,10 @@ function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {
       values.get("content-range") === `bytes ${start}-${end - 1}/${size}`, "RANGE");
     return new Uint8Array(body);
   }
-  return async function openRegion({ lat, lon, radiusKm, signal }) {
+  return async function openRegion({ lat, lon, radiusKm, signal, maxBlockBytes = caps.bytes }) {
     requireValid(Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180 &&
-      [1, 5, 10, 25, 50, 100].includes(radiusKm) && typeof signal?.addEventListener === "function", "QUERY");
+      [1, 5, 10, 25, 50, 100].includes(radiusKm) && typeof signal?.addEventListener === "function" &&
+      positive(maxBlockBytes), "QUERY");
     const abortError = () => Object.assign(new Error("Aborted"), { name: "AbortError" });
     function check() {
       if (signal.aborted) throw abortError();
@@ -223,6 +254,15 @@ function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {
       check();
       indexFile(file, decoder.parquetMetadata(footer.buffer), start, jobs);
     }
+    // Reserve all potentially needed logical bytes before spending anything
+    // on gaps. The provider can select a smaller set; it still sees every job.
+    const candidates = Array.from(jobs.values()).filter(job => touches(job.block.bbox, lat, lon, radiusKm));
+    let spare = Math.min(left.bytes, maxBlockBytes) - candidates.reduce((n, job) => n + job.copyBytes, 0);
+    for (const job of candidates) {
+      check();
+      if (spare <= 8192) break;
+      spare -= planRanges(job, spare);
+    }
     let busy = false, failed = false;
     async function readBlock(id, options) {
       check();
@@ -231,17 +271,18 @@ function portPlaceReader({ catalog, transport, verifyFooter, decoder, limits = {
         options.rows === job.block.rows && options.maxBytes === job.block.bytes, "BLOCK");
       busy = job.used = true;
       try {
-        const { block, file, columns, spans, expanded, metadata, rowStart } = job;
+        const { block, file, columns, spans, ranges, expanded, metadata, rowStart } = job;
         requireValid(--left.blocks >= 0 && (left.rows -= block.rows) >= 0 && (left.expanded -= expanded) >= 0 &&
-          left.requests >= spans.length && left.bytes >= block.bytes, "BUDGET");
+          left.requests >= ranges.length && left.bytes >= block.bytes, "BUDGET");
         const buffers = [];
-        for (const { start, end } of spans) buffers.push({ start, end, bytes: await range(file, start, end) });
-        let remaining = expanded, copied = block.bytes;
+        for (const { start, end } of ranges) buffers.push({ start, end, bytes: await range(file, start, end) });
+        let remaining = expanded, copied = job.copyBytes;
         const memory = { byteLength: file.size, slice(start, end) {
           check();
-          const part = buffers.find(p => p.start <= start && p.end >= end);
-          requireValid(positive(start) && positive(end) && end > start && part &&
+          requireValid(positive(start) && positive(end) && end > start &&
+            spans.some(p => p.start <= start && p.end >= end) &&
             (copied -= end - start) >= 0, "DECODE_RANGE");
+          const part = buffers.find(p => p.start <= start && p.end >= end);
           return part.bytes.buffer.slice(start - part.start, end - part.start);
         } };
         const compressors = { ZSTD(bytes, size) {

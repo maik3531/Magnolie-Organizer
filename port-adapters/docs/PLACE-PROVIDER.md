@@ -12,7 +12,10 @@ Für einen partitionsabhängigen Index kann anstelle von `blocks` und
 `{ blocks, readBlock }` oder `null`, wenn der vollständige Katalog keine
 überlappende Datei enthält. Der Kern ruft sie erst
 nach erfolgreicher Auftrags- und Ortsprüfung mit dem tatsächlichen Mittelpunkt,
-Radius und Abbruchsignal auf. Beide Betriebsarten schließen sich aus.
+Radius und Abbruchsignal auf. `maxBlockBytes` übergibt zusätzlich das
+Gesamtbudget des Anbieters für alle Datenblöcke, damit der Leser bei knappen
+Grenzen auf zusätzliche Transportbytes verzichten kann. Der Anbieter prüft
+die gemeldeten Blockgrößen weiterhin selbst. Beide Betriebsarten schließen sich aus.
 
 Beide Funktionsquellen in denselben Gültigkeitsbereich einbinden. Der Aufrufer
 stellt die dekodierte DE-Tabelle, den vollständigen Blockindex eines festen
