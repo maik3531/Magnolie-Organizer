@@ -29,7 +29,7 @@ async function boot(web, data = {}, initialize = true) {
   w.eval(fs.readFileSync(path.join(web, "i18n.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(web, "zeichenblatt.js"), "utf8"));
   if (fs.existsSync(path.join(web, "appearance.js"))) w.eval(fs.readFileSync(path.join(web, "appearance.js"), "utf8"));
-  w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
+  w.eval(fs.readFileSync(process.env.MAGNOLIE_TIMEZONES_JS || path.join(web, "normative-timezones.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8"));
   await tick();
   if (initialize) w.App.init({ daten: data, neu: false, regional: { language: "en", timeZone: "UTC" } });
@@ -1642,4 +1642,7 @@ async function run(web) {
   console.log(path.relative(path.resolve(__dirname, "../.."), web) + ": " + cases + " desktop state regressions passed");
 }
 
-(async () => { for (const root of roots) await run(root); })().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { boot, roots };
+if (require.main === module) {
+  (async () => { for (const root of roots) await run(root); })().catch(error => { console.error(error); process.exitCode = 1; });
+}
