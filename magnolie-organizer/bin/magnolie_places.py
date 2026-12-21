@@ -12,14 +12,18 @@ import sys
 import threading
 import time
 import zipfile
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import dataclass
+from functools import wraps
 from types import MappingProxyType
 
 
 _GEONAMES = "download.geonames.org"
 _POSTAL_PATH = "/export/zip/DE.zip"
 _S3 = "overturemaps-us-west-2.s3.us-west-2.amazonaws.com"
+_LANES = 4
+_MAX_RANGES = 32
 _UUID = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
 
 
@@ -120,8 +124,21 @@ _PINS = MappingProxyType({
 })
 
 
+def _serial_command(method):
+    """Direct callers must obey the same one-job limit as the IPC supervisor."""
+    @wraps(method)
+    def call(self, *args, **kwargs):
+        if not self._command.acquire(blocking=False):
+            raise RuntimeError("places_busy")
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._command.release()
+    return call
+
+
 class PlaceSnapshot:
-    """Single worker, one search. The host checks consent and lifetime via active()."""
+    """One search. active() is also checked from the group's transport threads."""
 
     def __init__(self, active):
         self._active = active
@@ -129,59 +146,121 @@ class PlaceSnapshot:
         self._remaining = 64 * 1024 * 1024
         self._requests = 256
         self._parts = {}
+        self._command = threading.Lock()
+        self._lock = threading.RLock()
+        self._s3_clients = [None] * _LANES
+        self._closed = False
+
+    def _disconnect(self):
+        with self._lock:
+            for lane, client in enumerate(self._s3_clients):
+                if client is not None:
+                    self._s3_clients[lane] = None
+                    client.close()
+
+    def close(self):
+        with self._lock:
+            self._closed = True
+            self._disconnect()
 
     def _time_left(self):
-        left = self._deadline - time.monotonic()
-        if left <= 0 or not self._active():
-            raise InterruptedError("places_cancelled")
-        return min(8, left)
+        # The helper's active predicate polls a single shared supervisor fd.
+        with self._lock:
+            left = self._deadline - time.monotonic()
+            if self._closed or left <= 0 or not self._active():
+                self.close()
+                raise InterruptedError("places_cancelled")
+            return min(8, left)
+
+    def _reserve(self, count, size):
+        # The serial command owner reserves the entire job before any I/O.
+        _require(count <= self._requests and size <= self._remaining)
+        self._requests -= count
+        self._remaining -= size
+
+    def _refresh_timeout(self, client, transport):
+        client.timeout = self._time_left()
+        if transport is not None and transport.fileno() >= 0:
+            transport.settimeout(client.timeout)
 
     def _get(self, host, path, limit, interval=None, *, version=None):
         if host == _S3:
-            _require(interval and any(pin.path == path and pin.etag == version and
-                                      self._parts[key].size == interval[2] for key, pin in _PINS.items()))
+            identifier = next((key for key, pin in _PINS.items()
+                               if pin.path == path and pin.etag == version), None)
+            _require(identifier in self._parts and interval and limit == interval[1] - interval[0] and
+                     4 <= interval[0] < interval[1] <= interval[2] == self._parts[identifier].size)
         else:
+            self._disconnect()
             _require(host == _GEONAMES and path == _POSTAL_PATH and interval is None and version is None)
-        _require(self._requests > 0 and limit <= self._remaining)
-        self._requests -= 1
-        self._remaining -= limit
+            identifier = None
+        self._reserve(1, limit)
+        return self._fetch(identifier, limit, interval, 0)
+
+    def _fetch(self, identifier, limit, interval, lane):
+        """One reserved GET. No caller-supplied host, path or version."""
         headers = {"Accept-Encoding": "identity", "User-Agent": "Magnolie-Organizer/2.0"}
         if interval:
+            pin = _PINS[identifier]
+            host, path, version = _S3, pin.path, pin.etag
             start, end, size = interval
             headers["Range"] = f"bytes={start}-{end-1}"
             headers["If-Match"] = version
-        client = http.client.HTTPSConnection(host, timeout=self._time_left())
+        else:
+            _require(identifier is None)
+            host, path = _GEONAMES, _POSTAL_PATH
+        # A checked-out connection is discarded on any failure. Never retry
+        # a stale keep-alive socket: one budget debit buys exactly one GET.
+        with self._lock:
+            self._time_left()
+            client = None
+            if interval:
+                client, self._s3_clients[lane] = self._s3_clients[lane], None
         try:
+            if client is None:
+                client = http.client.HTTPSConnection(host, timeout=self._time_left())
+            self._refresh_timeout(client, client.sock)
             client.request("GET", path, headers=headers)
+            # getresponse() detaches the socket for Connection: close.
+            transport = client.sock
+            self._refresh_timeout(client, transport)
             with client.getresponse() as response:
                 _require(response.status == (206 if interval else 200))
                 pairs = list(response.headers.raw_items())
                 _require(len(pairs) <= 64 and sum(len(k) + len(v) + 4 for k, v in pairs) <= 8192)
-                if version is not None:
-                    _require(response.headers.get_all("ETag") == [version])
                 _require(not response.headers.get_all("Content-Encoding"))
                 lengths = response.headers.get_all("Content-Length", [])
                 if interval:
-                    _require(response.headers.get_all("Content-Range") == [f"bytes {start}-{end-1}/{size}"])
-                    _require(lengths == [str(limit)] and not response.headers.get_all("Transfer-Encoding"))
+                    _require(not response.headers.defects)
+                    _validate_range_headers(pairs, version, start, end, size, tuple)
                 elif lengths:
                     _require(len(lengths) == 1 and lengths[0].isdigit() and int(lengths[0]) <= limit)
                 data = bytearray()
                 while True:
-                    self._time_left()
+                    self._refresh_timeout(client, transport)
                     chunk = response.read1(min(65536, limit + 1 - len(data)))
                     if not chunk:
                         break
                     data.extend(chunk)
                     _require(len(data) <= limit)
                 _require(not lengths or len(data) == int(lengths[0]))
-                self._time_left()
-                if version is not None:
-                    return {"status": response.status, "headers": pairs, "body": bytes(data)}
-                return bytes(data)
+                reusable = (interval and client.sock is not None and response.version == 11
+                            and not response.will_close and response.isclosed() and response.length == 0
+                            and [v.lower() for v in response.headers.get_all("Connection", [])]
+                            in ([], ["keep-alive"]))
+            self._time_left()
+            if interval:
+                packet = {"status": response.status, "headers": pairs, "body": bytes(data)}
+                if reusable:
+                    with self._lock:
+                        self._time_left()
+                        self._s3_clients[lane], client = client, None
+                return packet
+            return bytes(data)
         finally:
-            client.close()
+            if client is not None:
+                client.close()
 
+    @_serial_command
     def german_localities(self):
         """Only for an explicit online request; no postcode or address in the URL."""
         self._time_left()
@@ -189,9 +268,11 @@ class PlaceSnapshot:
         self._time_left()
         return table
 
+    @_serial_command
     def load(self):
         """Bind this search to the shipped reference without any catalog requests."""
         self._time_left()
+        self._disconnect()
         _require(not self._parts)
         parts = {p.identifier: p for p in _PARTS}
         _require(0 < len(parts) == len(_PARTS) <= 64 and _PINS and _PINS.keys() <= parts.keys())
@@ -206,6 +287,7 @@ class PlaceSnapshot:
         self._parts = MappingProxyType(parts)
         return _PARTS
 
+    @_serial_command
     def catalog(self):
         """Metadata only. No path, URL, credentials or user details cross the worker boundary."""
         self._time_left()
@@ -223,28 +305,87 @@ class PlaceSnapshot:
             raise ValueError("unsupported_places_region")
         return _PINS[identifier]
 
+    @_serial_command
     def verify_footer(self, release, identifier, footer):
         """Host callback before metadata decoding; includes the eight-byte trailer."""
-        pin = self._pin(release, identifier)
-        _require(type(footer) is bytes and len(footer) == pin.footer_bytes)
-        _require(footer[-8:] == (pin.footer_bytes - 8).to_bytes(4, "little") + b"PAR1")
-        _require(hashlib.sha256(footer).hexdigest() == pin.footer_sha256)
-        self._time_left()
-        return True
+        try:
+            pin = self._pin(release, identifier)
+            _require(type(footer) is bytes and len(footer) == pin.footer_bytes)
+            _require(footer[-8:] == (pin.footer_bytes - 8).to_bytes(4, "little") + b"PAR1")
+            _require(hashlib.sha256(footer).hexdigest() == pin.footer_sha256)
+            self._time_left()
+            return True
+        except Exception:
+            self._disconnect()
+            raise
 
+    @_serial_command
     def worker_range(self, release, identifier, start, end):
         """Only native, reviewed object versions are eligible for range reads."""
-        pin = self._pin(release, identifier)
-        part = self._parts[identifier]
-        _require(type(start) is int and type(end) is int and 4 <= start < end <= part.size)
-        _require(end - start <= 4 * 1024 * 1024)
-        return self._get(_S3, pin.path, end - start, (start, end, part.size), version=pin.etag)
+        try:
+            pin = self._pin(release, identifier)
+            part = self._parts[identifier]
+            _require(type(start) is int and type(end) is int and 4 <= start < end <= part.size)
+            _require(end - start <= 4 * 1024 * 1024)
+            return self._get(_S3, pin.path, end - start, (start, end, part.size), version=pin.etag)
+        except Exception:
+            self._disconnect()
+            raise
+
+    @_serial_command
+    def worker_ranges(self, release, identifier, ranges):
+        """Read 1..32 disjoint [start, end) spans of one pin in caller order.
+
+        Up to 2 MiB per span and 8 MiB total. Charge the whole group before
+        dispatch, even if a transport failure terminates the search early.
+        """
+        try:
+            self._pin(release, identifier)
+            size = self._parts[identifier].size
+            spans, total = _group(release, identifier, ranges)
+            self._reserve(len(spans), total)
+            results = [None] * len(spans)
+            pending = iter(enumerate(spans))
+            errors = []
+
+            def run(lane):
+                try:
+                    while True:
+                        with self._lock:
+                            self._time_left()
+                            task = next(pending, None)
+                        if task is None:
+                            return
+                        i, (start, end) = task
+                        results[i] = self._fetch(identifier, end - start, (start, end, size), lane)
+                except Exception as error:
+                    with self._lock:
+                        errors.append(error)
+                        self.close()
+
+            count = min(_LANES, len(spans))
+            if count == 1:
+                run(0)
+            else:
+                with ThreadPoolExecutor(max_workers=count) as pool:
+                    futures = [pool.submit(run, lane) for lane in range(count)]
+                    for future in futures:
+                        future.result()
+            if errors:
+                raise errors[0]
+            self._time_left()
+            _require(all(results))
+            return results
+        except Exception:
+            self._disconnect()
+            raise
 
 
-# Private AF_UNIX stream. A reply echoes the entire request header, then a
-# bounded uint32 length and payload. No pickle, command strings or URL fields.
-_CATALOG, _TABLE, _RANGE, _FOOTER = range(1, 5)
+# Private AF_UNIX stream. Echo the header and any group descriptors, then
+# one length-prefixed payload per result. No pickle, command strings or URLs.
+_CATALOG, _TABLE, _RANGE, _FOOTER, _GROUP = range(1, 6)
 _HEADER = struct.Struct(f"!HB{len(_RELEASE)}s5sQQ")
+_SPAN = struct.Struct("!QQ")
 _SIZE = struct.Struct("!I")
 _MIB = 1024 * 1024
 _POLL = 0.04
@@ -260,8 +401,28 @@ def _request(op, release, identifier, start, end):
         _require(len(identifier) == 5 and identifier in _PINS)
         if op == _RANGE:
             _require(4 <= start < end <= _PARTS[int(identifier)].size and end - start <= 4 * _MIB)
+        elif op == _GROUP:
+            # Header fields carry descriptor count and total requested bytes.
+            _require(1 <= start <= _MAX_RANGES and start <= end <= 8 * _MIB)
         else:
             _require(op == _FOOTER and start == 0 and end == _PINS[identifier].footer_bytes)
+
+
+def _group(release, identifier, ranges):
+    _require(type(ranges) in (list, tuple) and 1 <= len(ranges) <= _MAX_RANGES)
+    spans = []
+    total = 0
+    for pair in ranges:
+        _require(len(spans) < _MAX_RANGES and type(pair) in (list, tuple) and len(pair) == 2)
+        start, end = pair
+        _request(_RANGE, release, identifier, start, end)
+        _require(end - start <= 2 * _MIB)
+        total += end - start
+        spans.append((start, end))
+    _request(_GROUP, release, identifier, len(spans), total)
+    ordered = sorted(spans)
+    _require(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])))
+    return spans, total
 
 
 def _read(sock, size, check):
@@ -294,27 +455,43 @@ def _catalog_bytes(snapshot):
     return json.dumps(snapshot.catalog(), separators=(",", ":"), allow_nan=False).encode("ascii")
 
 
-def _range_reply(data, identifier, start, end):
-    # Keep header pairs (including duplicates) exactly as received. Reject
-    # inconsistent framing, encoding or object version on the host as well.
-    length = end - start
-    pairs = json.loads(data[:-length].decode("ascii"))
+def _validate_range_headers(pairs, etag, start, end, size, pair_type):
+    # Validate raw pairs (including duplicates) before reuse and again on the host.
     _require(type(pairs) is list and len(pairs) <= 64)
     headers = {}
     total = 0
     for pair in pairs:
-        _require(type(pair) is list and len(pair) == 2)
+        _require(type(pair) is pair_type and len(pair) == 2)
         name, value = pair
         _require(type(name) is str and type(value) is str and
                  re.fullmatch("[a-zA-Z0-9-]+", name) and re.fullmatch("[ -~]*", value))
         total += len(name) + len(value) + 4
         headers.setdefault(name.lower(), []).append(value)
     _require(total <= 8192 and "transfer-encoding" not in headers and "content-encoding" not in headers)
-    _require(headers.get("etag") == [_PINS[identifier].etag])
-    _require(headers.get("content-length") == [str(length)])
-    size = _PARTS[int(identifier)].size
+    _require(headers.get("etag") == [etag])
+    _require(headers.get("content-length") == [str(end - start)])
     _require(headers.get("content-range") == [f"bytes {start}-{end-1}/{size}"])
+
+
+def _range_reply(data, identifier, start, end):
+    length = end - start
+    pairs = json.loads(data[:-length].decode("ascii"))
+    _validate_range_headers(pairs, _PINS[identifier].etag, start, end, _PARTS[int(identifier)].size, list)
     return {"status": 206, "headers": pairs, "body": data[-length:]}
+
+
+def _send_range(sock, packet, start, end):
+    _require(packet["status"] == 206 and len(packet["body"]) == end - start)
+    pairs = json.dumps(packet["headers"], separators=(",", ":")).encode("ascii")
+    _require(len(pairs) <= 16384)
+    sock.sendall(_SIZE.pack(len(pairs) + end - start) + pairs)
+    sock.sendall(packet["body"])
+
+
+def _read_range(sock, identifier, start, end, check):
+    length, = _SIZE.unpack(_read(sock, _SIZE.size, check))
+    _require(end - start < length <= end - start + 16384)
+    return _range_reply(_read(sock, length, check), identifier, start, end)
 
 
 def _serve(sock):
@@ -324,7 +501,11 @@ def _serve(sock):
     # opposite endpoint. Stop locally as well if that endpoint goes away.
     peer = select.poll()
     peer.register(sock, select.POLLRDHUP)
-    snapshot = PlaceSnapshot(lambda: not peer.poll(0))
+    with closing(PlaceSnapshot(lambda: not peer.poll(0))) as snapshot:
+        _serve_commands(sock, snapshot)
+
+
+def _serve_commands(sock, snapshot):
     snapshot.load()
     sock.sendall(b"PL1")
     once = set()
@@ -337,7 +518,7 @@ def _serve(sock):
         release, identifier = release.decode("ascii"), identifier.decode("ascii")
         _require(number == seq)
         _request(op, release, identifier, start, end)
-        if op != _RANGE:
+        if op not in (_RANGE, _GROUP):
             _require((op, identifier) not in once)
             once.add((op, identifier))
         if op == _CATALOG:
@@ -346,10 +527,22 @@ def _serve(sock):
             data = snapshot.german_localities().encode("utf-8")
         elif op == _RANGE:
             packet = snapshot.worker_range(release, identifier, start, end)
-            _require(packet["status"] == 206 and len(packet["body"]) == end - start)
-            pairs = json.dumps(packet["headers"], separators=(",", ":")).encode("ascii")
-            _require(len(pairs) <= 16384)
-            data = pairs + packet["body"]
+            sock.sendall(header)
+            _send_range(sock, packet, start, end)
+            del packet
+            continue
+        elif op == _GROUP:
+            descriptors = _read(sock, start * _SPAN.size, snapshot._time_left)
+            spans = list(_SPAN.iter_unpack(descriptors))
+            _require(sum(b - a for a, b in spans) == end)
+            packets = snapshot.worker_ranges(release, identifier, spans)
+            _require(len(packets) == len(spans))
+            sock.sendall(header + descriptors)
+            for (a, b), packet in zip(spans, packets):
+                snapshot._time_left()
+                _send_range(sock, packet, a, b)
+            del packets, packet
+            continue
         else:
             footer = _read(sock, end, snapshot._time_left)
             _require(snapshot.verify_footer(release, identifier, footer) is True)
@@ -368,7 +561,8 @@ def _child():
     # installing it, including the race where the parent has already exited.
     with socket.socket(fileno=0) as sock:
         _require(sock.family == socket.AF_UNIX and sock.type == socket.SOCK_STREAM)
-        _require(ctypes.CDLL(None).prctl(1, signal.SIGKILL, 0, 0, 0) == 0)
+        libc = ctypes.CDLL(None)
+        _require(libc.prctl(1, signal.SIGKILL, 0, 0, 0) == 0)
         peer, uid, _ = struct.unpack("3i", sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
         _require(peer == os.getppid() and uid == os.getuid())
         signal.signal(signal.SIGALRM, signal.SIG_DFL)
@@ -380,6 +574,11 @@ def _child():
             _, hard = resource.getrlimit(kind)
             limit = cap if hard == resource.RLIM_INFINITY else min(cap, hard)
             resource.setrlimit(kind, (limit, limit))
+        # Only in the isolated helper, before starting any threads. glibc
+        # otherwise reserves up to 64 MiB of address space per extra arena.
+        if hasattr(libc, "gnu_get_libc_version"):
+            _require(libc.mallopt(-8, 1) == 1)  # M_ARENA_MAX
+        threading.stack_size(2 * _MIB)
         _serve(sock)
 
 
@@ -416,6 +615,12 @@ class PlaceProcess:
 
     def worker_range(self, release, identifier, start, end):
         return self._submit(_RANGE, release, identifier, start, end)
+
+    def worker_ranges(self, release, identifier, ranges):
+        """Return one Future for all disjoint [start, end) pairs, in caller order."""
+        spans, total = _group(release, identifier, ranges)
+        payload = b"".join(_SPAN.pack(*span) for span in spans)
+        return self._submit(_GROUP, release, identifier, len(spans), total, payload)
 
     def verify_footer(self, release, identifier, footer):
         _require(type(footer) is bytes)
@@ -455,6 +660,11 @@ class PlaceProcess:
         _send(sock, header, self._check)
         _send(sock, payload, self._check)
         _require(_read(sock, _HEADER.size, self._check) == header)
+        if op == _RANGE:
+            return _read_range(sock, identifier, start, end, self._check)
+        if op == _GROUP:
+            _require(_read(sock, len(payload), self._check) == payload)
+            return [_read_range(sock, identifier, a, b, self._check) for a, b in _SPAN.iter_unpack(payload)]
         length, = _SIZE.unpack(_read(sock, _SIZE.size, self._check))
         if op == _CATALOG:
             reference = PlaceSnapshot(lambda: True)
@@ -465,9 +675,6 @@ class PlaceProcess:
         if op == _TABLE:
             _require(0 < length <= 8 * _MIB)
             return _postal_text(_read(sock, length, self._check).decode("utf-8"))
-        if op == _RANGE:
-            _require(end - start < length <= end - start + 16384)
-            return _range_reply(_read(sock, length, self._check), identifier, start, end)
         _require(length == 1 and _read(sock, 1, self._check) == b"\x01")
         return True
 
