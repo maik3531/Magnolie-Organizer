@@ -203,6 +203,7 @@ TZ=Europe/Berlin python3 pruefungen/test_wiederherstellungsjournal.py
 python3 -I -B pruefungen/test_places.py
 python3 -I -B pruefungen/test_places_process.py
 python3 -I -B pruefungen/test_place_preferences.py
+python3 -I -B pruefungen/test_place_host.py
 python3 pruefungen/test_paketinhalt.py
 TZ=Europe/Berlin "$LAEUFER" pruefungen/test.js
 python3 pruefungen/erzeuge_lotus.py 30000 "$LASTDATEI"
@@ -356,6 +357,7 @@ pruefe_quellarchiv() {
     if [ "$#" -lt 3 ]; then
         pflicht="$pflicht bin/magnolie_places.py pruefungen/check_places_release.py pruefungen/test_places.py pruefungen/test_places_process.py"
         pflicht="$pflicht bin/magnolie_place_preferences.py pruefungen/test_place_preferences.py"
+        pflicht="$pflicht bin/magnolie_place_host.py pruefungen/test_place_host.py"
         pflicht="$pflicht werkzeuge/source_selection.py werkzeuge/desktop_pot_merge.py contracts/baum-1-receipt-v1-vectors.json contracts/baum-1-receipt-v1.md contracts/phone-bluetooth-first-pair.md contracts/phone-setup-daemon-lifecycle.md contracts/phone-wlan-invitation.md pruefungen/run_background_reliability.py pruefungen/background_cross_platform.py pruefungen/letter_cross_platform.py pruefungen/letter-layout/LetterProbe.csproj pruefungen/letter-layout/Program.cs pruefungen/letter-layout/web.js pruefungen/receipt-native/ReceiptProbe.csproj pruefungen/receipt-native/cross_receipt.py"
         pflicht="$pflicht bin/magnolie_recurrence.py contracts/recurrence-integration.json contracts/recurrence-timezones.json pruefungen/fixtures/recurrence-rfc-oracle.json pruefungen/test_recurrence.py pruefungen/test_recurrence_oracle.py pruefungen/test_recurrence_integration.py pruefungen/test_recurrence_timezones.py pruefungen/test_runtime_packaging.py pruefungen/recurrence_dateutil_oracle.py pruefungen/recurrence_cross_platform.py pruefungen/requirements-recurrence-oracle.txt werkzeuge/runtime_pruefen.py"
     fi

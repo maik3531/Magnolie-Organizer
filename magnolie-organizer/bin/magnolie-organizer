@@ -22941,6 +22941,41 @@ class ChromiumTransport:
             self.profil = None
 
 
+class OrtssucheNetz:
+    """Passive Internet availability for an enabled place-search session, GTK thread only."""
+
+    def __init__(self, melden, monitor=None):
+        self._melden = melden
+        self._monitor = monitor if monitor is not None else Gio.NetworkMonitor.get_default()
+        self._signale = []
+        self._online = None
+        try:
+            # A captive portal can become usable without the default route changing.
+            for signal in ("notify::network-available", "notify::connectivity", "network-changed"):
+                self._signale.append(self._monitor.connect(signal, self._aktualisieren))
+            self._aktualisieren(self._monitor)
+        except Exception:
+            self.stop()
+            raise
+
+    def _aktualisieren(self, monitor, *_args):
+        if self._melden is None or monitor is not self._monitor:
+            return
+        try:
+            online = bool(monitor.get_network_available() and
+                          monitor.get_connectivity() == Gio.NetworkConnectivity.FULL)
+        except Exception:
+            online = False
+        if online != self._online:
+            self._online = online
+            self._melden(online)
+
+    def stop(self):
+        self._melden = None
+        while self._signale:
+            self._monitor.disconnect(self._signale.pop())
+
+
 class Fenster(_FENSTER_BASIS):
 
     def __init__(self, web_verzeichnis, setup_auswahl=None):
