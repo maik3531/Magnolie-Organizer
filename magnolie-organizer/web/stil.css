@@ -1314,6 +1314,41 @@ body[data-hilfsrahmen="an"] .mm-tag:focus-visible {
    Aufgaben
    -------------------------------------------------------------------------- */
 
+/* Aufgaben und Jahrestage: Metadaten umbrechen, bevor der Titel verschwindet.
+   Die verfügbare Breite berücksichtigt bereits die Einrückung der Aufgabe. */
+.zeile:has(> .aufgaben-struktur, > .jt-datum) {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.zeile:has(> .aufgaben-struktur, > .jt-datum) > .haupt {
+  /* Platz für Datum oder Haken und Priorität samt Abständen lassen. */
+  flex-basis: min(12em, max(0px, 100% - 62px));
+  text-align: start;
+}
+
+.zeile:has(> .aufgaben-struktur, > .jt-datum) > .haupt > :is(.obm, .unt),
+.zeile > :is(.faellig, .jt-typ, .jt-in, .jt-datum) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-inline-size: 100%;
+}
+
+.zeile > .jt-in { text-align: end; }
+
+.zeile:has(> .aufgaben-struktur, > .jt-datum) > .loesch-x {
+  margin-inline-start: auto;
+}
+
+.zeile > :is(.aufgaben-struktur, .person-leiste) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  margin-inline: 0;
+}
+
+.zeile > .aufgaben-struktur > button { flex: none; }
+
 .check {
   flex: none;
   width: 18px;
