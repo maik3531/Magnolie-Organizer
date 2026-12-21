@@ -1,0 +1,37 @@
+name: Review 194 weather handbook
+on:
+  push:
+    branches:
+      - review/194-weather-handbook-ci-20261221
+permissions:
+  contents: read
+jobs:
+  handbook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact review patch
+        run: |
+          git apply --check patches/review-194-weather-handbook-ci.patch
+          git apply patches/review-194-weather-handbook-ci.patch
+      - name: Build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gettext
+          python3 -m venv "$RUNNER_TEMP/handbook-venv"
+          "$RUNNER_TEMP/handbook-venv/bin/pip" install pytest qrcode pillow
+          echo "$RUNNER_TEMP/handbook-venv/bin" >> "$GITHUB_PATH"
+      - name: Generate and validate catalogs
+        run: |
+          python3 magnolie-handbuch/werkzeuge/pot_erzeugen.py --update-markers
+          python3 magnolie-handbuch/werkzeuge/kataloge_bauen.py
+          for lang in $(cat magnolie-handbuch/po/LINGUAS); do
+            python3 magnolie-handbuch/werkzeuge/katalog_pruefen.py magnolie-handbuch/po/magnolie-handbuch.pot "magnolie-handbuch/po/$lang.po"
+            echo "PASS catalog $lang"
+          done
+          python3 -m pytest -q magnolie-handbuch/pruefungen/katalog_test.py -k 'effective_sources or all_catalogs_cover or weather_privacy'
+      - name: Handbook JS integration
+        run: |
+          npm install --prefix "$RUNNER_TEMP/handbook-node" jsdom@26
+          NODE_PATH="$RUNNER_TEMP/handbook-node/node_modules" node magnolie-handbuch/pruefungen/handbuch_test.js
