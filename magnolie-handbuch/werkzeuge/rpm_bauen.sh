@@ -56,4 +56,30 @@ command -v rpmbuild >/dev/null 2>&1 || {
     printf '%s\n' 'rpmbuild fehlt; das normalisierte Source0 wurde dennoch erzeugt.' >&2
     exit 127
 }
-rpmbuild -ba --define "_topdir $TOPDIR" "$TOPDIR/SPECS/$NAME.spec"
+# Refs #923/#1191: validate only the packages from this invocation, not
+# previous builds in TOPDIR. Leave the established output paths unchanged.
+test -f "$WURZEL/werkzeuge/paket_kataloge.js"
+command -v rpm >/dev/null
+command -v rpm2cpio >/dev/null
+CHECKDIR=$(mktemp -d "$(cd "$TOPDIR" && pwd)/.rpm-check.XXXXXX")
+trap 'rm -f "$QUELLLISTE"; rm -rf "$CHECKDIR"' EXIT
+mkdir -p "$CHECKDIR/RPMS" "$CHECKDIR/SRPMS"
+rpmbuild -ba --define "_topdir $TOPDIR" \
+    --define "_rpmdir $CHECKDIR/RPMS" --define "_srcrpmdir $CHECKDIR/SRPMS" \
+    "$TOPDIR/SPECS/$NAME.spec"
+set -- "$CHECKDIR"/RPMS/noarch/*.rpm
+[ "$#" -eq 1 ] && [ -f "$1" ] || {
+    printf '%s\n' 'Genau ein neues Handbuch-Binaer-RPM erwartet.' >&2
+    exit 1
+}
+RPM=$1
+set -- "$CHECKDIR"/SRPMS/*.src.rpm
+[ "$#" -eq 1 ] && [ -f "$1" ] || {
+    printf '%s\n' 'Genau ein neues Handbuch-SRPM erwartet.' >&2
+    exit 1
+}
+SRPM=$1
+python3 -B "$WURZEL/werkzeuge/rpm_kataloge_pruefen.py" "$RPM" "$SRPM"
+mkdir -p "$TOPDIR/RPMS/noarch"
+mv -f "$SRPM" "$TOPDIR/SRPMS/"
+mv -f "$RPM" "$TOPDIR/RPMS/noarch/"
