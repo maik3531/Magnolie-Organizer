@@ -56,6 +56,13 @@ CHECKPOINT_RECEIPT_TOKENS = {
     **dict.fromkeys(('calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen'), 'calendarRepairRunToken'),
     'print-saf-readback': 'printSafRunToken',
 }
+HANDBOOK_PRINT_RUN_TOKEN = 'handbookPrintRunToken'
+
+
+def checkpoint_receipt_token_name(stage, api):
+    if stage == 'handbook' and api == 35:
+        return HANDBOOK_PRINT_RUN_TOKEN
+    return CHECKPOINT_RECEIPT_TOKENS.get(stage)
 
 
 def stamp():
@@ -594,8 +601,11 @@ def wait_file_boot_ready(owner, state, deadline, checkpoint):
 def run_session(owner, opts, after_boot=None, run_tests=None):
     if 'print-saf-readback' in opts.test and opts.api != 35:
         raise ValueError('print-saf-readback requires API35')
-    checkpoint_tokens = dict.fromkeys(CHECKPOINT_RECEIPT_TOKENS[stage] for stage in opts.test
-                                      if stage in CHECKPOINT_RECEIPT_TOKENS)
+    checkpoint_tokens = dict.fromkeys(token for stage in opts.test
+                                      if (token := checkpoint_receipt_token_name(stage, opts.api)) is not None)
+    handbook_only = HANDBOOK_PRINT_RUN_TOKEN in checkpoint_tokens
+    if handbook_only and list(opts.test) != ['handbook']:
+        raise ValueError('API35 handbook requires one isolated stage')
     print_receipt_only = 'print-late-finish' in opts.test
     if print_receipt_only:
         late_print_source_hash(owner.state)
@@ -627,7 +637,8 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
     env = environment(run)
     # A foreground server is a direct waitable child. Never use global kill-server,
     # start-server, pkill or a server selected by port alone.
-    with (run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')).open('w') as log:
+    log_path = Path(os.devnull) if handbook_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
+    with log_path.open('w') as log:
         # Server-side -L does not accept a hostname in this SDK. Without -a,
         # tcp:5039 binds loopback; owns_adb_socket still requires 127.0.0.1.
         server = owner.spawn([SDK / 'platform-tools/adb', '-L', 'tcp:5039',
@@ -773,6 +784,11 @@ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
     if proof.get(token_name) != token:
         raise RuntimeError(f'Native stage did not report the current {token_name}')
     receipt[token_name] = token
+    if selector == 'handbook':
+        if receipt['passed']:
+            receipt['handbookPdf'] = handbook_pdf_metadata(proof.get('handbookPdf'), receipt['checksCompleted'])
+        save_restricted_receipt(state, selector, receipt)
+        return
     if selector == 'print-saf-readback':
         if receipt['passed']:
             receipt['pdfReadback'] = print_saf_metadata(proof.get('pdfReadback'), receipt['checksCompleted'])
@@ -796,6 +812,23 @@ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
                 or saved.get('process') == receipt['process']):
             raise RuntimeError('Same-UID repair reopen does not match the saved encrypted checkpoint')
     save_restricted_receipt(state, suite, receipt)
+
+
+def unique_handbook_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError('Duplicate handbook receipt field')
+    return fields
+
+
+def handbook_pdf_metadata(proof, checks):
+    if not isinstance(proof, dict) or checks < 5:
+        raise RuntimeError('Native handbook A4 PDF readback did not complete')
+    digest, size, pages = (proof.get(key) for key in ('sha256', 'bytes', 'pages'))
+    if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) or \
+            type(size) is not int or not 0 < size <= 64 * 1024**2 or type(pages) is not int or pages <= 0:
+        raise RuntimeError('Native handbook A4 PDF readback has invalid metadata')
+    return dict(sha256=digest, bytes=size, pages=pages)
 
 
 def print_saf_metadata(proof, checks):
@@ -849,7 +882,7 @@ def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
     token = file_run_token(state) if selector in FILE_RUN_STAGES else None
-    checkpoint_token_name = CHECKPOINT_RECEIPT_TOKENS.get(selector)
+    checkpoint_token_name = checkpoint_receipt_token_name(selector, state.get('requestedApi', state.get('runtimeApi')))
     checkpoint_token = None
     if checkpoint_token_name is not None:
         checkpoint_token = checkpoint_receipt_run_token(state, checkpoint_token_name)
@@ -870,6 +903,8 @@ def run_test(owner, state, selector, timeout):
     try:
         output = adb(owner, state, command, timeout)
     except (Deadline, Stopped) as failure:
+        if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN:
+            raise type(failure)('Handbook instrumentation interrupted') from None
         if not receipt_only:
             print('PARTIAL_INSTRUMENTATION_OUTPUT\n'+str(getattr(failure, 'output', ''))[-16000:], flush=True)
         raise
@@ -883,9 +918,15 @@ def run_test(owner, state, selector, timeout):
     if restricted_receipt and output.count(marker) != 1:
         raise RuntimeError('Native stage did not report one result')
     try:
-        proof, _ = json.JSONDecoder().raw_decode(output.split(marker, 1)[1].lstrip())
-    except (ValueError, IndexError) as exc:
-        raise RuntimeError('Native stage did not report a JSON result') from exc
+        payload = output.split(marker, 1)[1].lstrip()
+        if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN:
+            proof, end = json.JSONDecoder(object_pairs_hook=unique_handbook_fields).raw_decode(payload)
+            if not re.fullmatch(r'\s*INSTRUMENTATION_CODE:[ \t]*(?:-1|0)\s*', payload[end:]):
+                raise ValueError('Unexpected handbook result trailer')
+        else:
+            proof, _ = json.JSONDecoder().raw_decode(payload)
+    except (ValueError, IndexError):
+        raise RuntimeError('Native stage did not report a JSON result') from None
     expected_source = state.get('expectedSourceHash')
     if selector == 'lockscreen-notifications' and expected_source:
         if not isinstance(proof, dict) or proof.get('sourceHash') != expected_source or proof.get('stage') != selector:
@@ -975,6 +1016,8 @@ def main(argv=None):
                     code = run_session(owner, opts)
                 else:
                     external = live_state(opts.state)
+                    if external.get(HANDBOOK_PRINT_RUN_TOKEN) and opts.action in ('adb', 'test', 'collect'):
+                        raise RuntimeError('Native evidence is limited to the stage receipts')
                     if opts.action == 'stop':
                         request_stop(external)
                     elif opts.action == 'wait':
