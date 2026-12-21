@@ -4,7 +4,8 @@ const { zstdCompressSync, zstdDecompressSync, constants } = require("node:zlib")
 const reader = require("../place-reader.js");
 const provider = require("../place-provider.js");
 const { catalog, metadata, paths, tail } = require("./place-fixture.cjs");
-function fixture({ change = () => {}, edit = () => {}, limits, verify = () => true, decode, onRead, extra } = {}) {
+function fixture({ change = () => {}, edit = () => {}, limits, verify = () => true, decode, onRead, extra,
+  reference = catalog } = {}) {
   const calls = [], decoded = [], controller = new AbortController();
   const decoder = {
     parquetMetadata(buffer) {
@@ -30,12 +31,12 @@ function fixture({ change = () => {}, edit = () => {}, limits, verify = () => tr
         taxonomy: { primary: "museum" }, operating_status: "open", phones: null, addresses: null }];
     }
   };
-  const openRegion = reader({ catalog, limits, decoder, verifyFooter: verify, transport(request) {
+  const openRegion = reader({ catalog: reference, limits, decoder, verifyFooter: verify, transport(request) {
     assert.deepEqual(Object.keys(request).sort(), ["end", "id", "release", "signal", "start"]);
     const { id, start, end, release, signal } = request;
     assert.equal(release, catalog.release);
     assert.equal(signal, controller.signal);
-    assert.ok(catalog.parts[+id].id === id && start >= 4 && end <= 40000 && start < end);
+    assert.ok(reference.parts[+id].id === id && start >= 4 && end <= 40000 && start < end);
     calls.push([id, start, end]);
     if (onRead) return onRead(controller);
     const response = { status: 206, headers: [["Content-Length", `${end - start}`],
@@ -78,6 +79,37 @@ function fixture({ change = () => {}, edit = () => {}, limits, verify = () => tr
     [0, 39992, 40000], [0, 39988, 39992], [1, 39992, 40000], [1, 39988, 39992],
     [0, 4, 12], [0, 9012, 9108], [1, 4, 12], [1, 9012, 9108]
   ]);
+  // The farther row group can invalidate a contact after the ranking is full.
+  const full = {
+    reference: { ...catalog, fileCount: 1, rowCount: 31, parts: [{ ...catalog.parts[0], rows: 31 }] },
+    change(m) {
+      m.num_rows = 31n;
+      m.row_groups[0].num_rows = 30n;
+      for (const { meta_data: c } of m.row_groups[0].columns) c.num_values = 30n;
+      for (const { meta_data: c } of m.row_groups[1].columns) {
+        if (c.path_in_schema.join(".").startsWith("bbox.x"))
+          c.statistics.min_value = c.statistics.max_value = -0.005;
+      }
+    },
+    decode({ rowStart, rowEnd }) {
+      const x = rowStart ? -0.005 : -0.001;
+      return Array.from({ length: rowEnd - rowStart }, (_, i) => ({
+        id: `m${i}`, names: { primary: `Museum ${i}` }, taxonomy: { primary: "museum" },
+        bbox: { xmin: x, xmax: x, ymin: 1, ymax: 1 }, operating_status: "open",
+        phones: [rowStart ? "03591000002" : "03591000001"], addresses: null
+      }));
+    }
+  };
+  const ranked = fixture(full);
+  const hits = await ranked.search();
+  assert.deepEqual(ranked.decoded, [0, 30]);
+  assert.equal(hits.length, 30);
+  assert.equal(hits[0].name, "Museum 0");
+  assert.ok(!Object.hasOwn(hits[0], "telefon"));
+  assert.equal(hits[1].telefon, "+493591000001");
+  const short = fixture({ ...full, limits: { requests: 5 } });
+  await assert.rejects(short.search(), { code: "BUDGET" });
+  assert.deepEqual(short.decoded, [0]);
   const single = fixture(), region = await single.open(-5);
   assert.equal(region.blocks.length, 2);
   const opts = { rows: 1, maxBytes: 104, signal: single.signal };
