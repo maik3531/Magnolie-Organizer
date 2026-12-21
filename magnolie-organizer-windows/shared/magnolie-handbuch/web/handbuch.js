@@ -35,11 +35,14 @@
     }
   };
 
-  /* Der linke Bogen trägt immer eine gerade Blattnummer: Seite 1 steht
-     rechts, wie in einem gedruckten Buch. */
-  let bogen = 0;                  /* 0 = Seiten 1/2, 1 = Seiten 3/4 … */
+  /* Auf breiten Fenstern steht Seite 1 rechts wie in einem gedruckten Buch.
+     Der Anker bleibt auch erhalten, wenn der Umbruch beim Drehen neu entsteht. */
+  let aktivesBlatt = 0;
+  let leseAnker = null;
+  let einzelseite = false;
 
   function seitenZahl() { return ANZEIGE.length; }
+  function aktuellerBogen() { return Math.floor((aktivesBlatt + 1) / 2); }
 
   function seitenIndex(id) {
     const index = ANZEIGE.findIndex((seite) => seite.quellId === id || seite.id === id);
@@ -129,19 +132,30 @@
       });
     }
 
+    setzeSeitenfuss(fuss, seite);
+  }
+
+  function setzeSeitenfuss(fuss, seite) {
     const quellNummer = quellSeitenIndex(seite.quellId || seite.id) + 1;
-    fuss.append(el("span", null, _("Magnolie Organizer · Handbook")));
-    fuss.append(el("span", "seitenzahl", String(quellNummer)));
+    fuss.replaceChildren(el("span", null, _("Magnolie Organizer · Handbook")),
+      el("span", "seitenzahl", String(quellNummer)));
   }
 
   function zeichne() {
-    const links = bogen * 2 - 1;      /* Blattnummer der linken Seite */
-    const rechts = bogen * 2;
+    const rechts = einzelseite ? aktivesBlatt : aktuellerBogen() * 2;
+    const links = einzelseite ? -1 : rechts - 1;
     zeichneSeite(ANZEIGE[links], links + 1, "links");
     zeichneSeite(ANZEIGE[rechts], rechts + 1, "rechts");
 
-    $("#ecke-links").classList.toggle("aus", bogen <= 0);
-    $("#ecke-rechts").classList.toggle("aus", rechts >= seitenZahl() - 1);
+    for (const [ecke, ende, titel] of [
+      [$("#ecke-links"), rechts === 0, einzelseite ? _("Previous page") : _("Back one spread")],
+      [$("#ecke-rechts"), rechts >= seitenZahl() - 1, einzelseite ? _("Next page") : _("Forward one spread")]
+    ]) {
+      ecke.disabled = ende;
+      ecke.classList.toggle("aus", ende);
+      ecke.title = titel;
+      ecke.setAttribute("aria-label", titel);
+    }
 
     const sichtbareQuellnummern = [ANZEIGE[links], ANZEIGE[rechts]]
       .filter(Boolean).map((seite) => quellSeitenIndex(seite.quellId || seite.id) + 1);
@@ -156,16 +170,20 @@
   }
 
   function blaettere(um) {
-    const neu = bogen + um;
-    if (neu < 0 || neu * 2 - 1 >= seitenZahl()) return;
-    bogen = neu;
-    zeichne();
+    if (einzelseite) {
+      const ziel = aktivesBlatt + um;
+      if (ziel >= 0 && ziel < seitenZahl()) blaettereZu(ziel);
+      return;
+    }
+    const bogen = aktuellerBogen() + um;
+    if (bogen < 0 || bogen * 2 - 1 >= seitenZahl()) return;
+    blaettereZu(bogen * 2);
   }
 
   /* Springt zu einer Seite (0-basiert) und schlägt den passenden Bogen auf. */
   function blaettereZu(seitenIndex) {
-    const ziel = Math.max(0, Math.min(seitenZahl() - 1, seitenIndex));
-    bogen = Math.floor((ziel + 1) / 2);
+    aktivesBlatt = Math.max(0, Math.min(seitenZahl() - 1, seitenIndex));
+    leseAnker = ANZEIGE[aktivesBlatt];
     zeichne();
   }
 
@@ -322,12 +340,14 @@
     return huelle.innerHTML;
   }
 
-  function anzeigeSeite(quelle, inhalt, teil) {
+  function anzeigeSeite(quelle, inhalt, teil, ersteEinheit = 0, textStart = 0) {
     return Object.assign({}, quelle, {
       id: teil ? quelle.id + "--" + (teil + 1) : quelle.id,
       quellId: quelle.id,
       inhalt,
-      teil: teil + 1
+      teil: teil + 1,
+      ersteEinheit,
+      textStart
     });
   }
 
@@ -359,13 +379,66 @@
   }
 
   function teileSeite(quelle, markup) {
+    // Eine umgebrochene Fußzeile verkleinert den Messkasten für alle Teile dieser Quelle.
+    setzeSeitenfuss($("#fuss-rechts"), quelle);
     return teileSeiteMit(quelle, markup, passtInAnzeigekasten);
+  }
+
+  // Nur im direkten Absatztext trennen. Links, Verweise und formatierte
+  // Textstücke bleiben als ganze Knoten erhalten, auch über mehrere Blätter.
+  function halbiereAbsatz(absatz) {
+    const text = absatz.textContent;
+    let start = 0, schnitt = null;
+    for (const kind of absatz.childNodes) {
+      if (kind.nodeType === 3) {
+        for (const treffer of kind.data.matchAll(/(?:[ \t\r\n]+|[。！？])(?=[\p{L}\p{N}]|$)/gu)) {
+          const offset = treffer.index + treffer[0].length;
+          const stelle = start + offset;
+          const abstand = Math.abs(stelle - text.length / 2);
+          if ((!schnitt || abstand < schnitt.abstand) &&
+              text.slice(0, stelle).trim() && text.slice(stelle).trim()) {
+            schnitt = { kind, offset, abstand };
+          }
+        }
+      }
+      start += kind.textContent.length;
+    }
+    if (!schnitt) return null;
+    const rest = absatz.cloneNode(false);
+    const bereich = document.createRange();
+    bereich.selectNodeContents(absatz);
+    bereich.setStart(schnitt.kind, schnitt.offset);
+    rest.append(bereich.extractContents());
+    return [absatz, rest];
   }
 
   function teileSeiteMit(quelle, markup, passt, druckAbschnitte = false) {
     const alle = einheiten(markup, druckAbschnitte);
     if (!alle.length) return [anzeigeSeite(quelle, "", 0)];
     const seiten = [];
+    const absatzTeilbar = !druckAbschnitte && !["license-and-acknowledgments", "in-closing",
+      "support-with-a-coffee", "about-maik-walter"].includes(quelle.id);
+    let beginn = 0;
+    function abschliessen(teile) {
+      schreibeTeile(teile, 0);
+      beginn += teile.length;
+    }
+    function schreibeTeile(teile, textStart) {
+      const seite = anzeigeSeite(quelle, einheitenMarkup(teile), seiten.length, beginn, textStart);
+      const p = teile.length === 1 && teile[0].knoten;
+      if (absatzTeilbar && p?.tagName === "P" && !p.hasAttributes() && !passt(seite)) {
+        const haelften = halbiereAbsatz(p);
+        if (haelften) {
+          // Beide Hälften gehören zur selben Quelleinheit. Vor dem weiteren
+          // Teilen die Textlänge sichern, da halbiereAbsatz den Knoten kürzt.
+          const mitte = textStart + haelften[0].textContent.length;
+          schreibeTeile([{ knoten: haelften[0] }], textStart);
+          schreibeTeile([{ knoten: haelften[1] }], mitte);
+          return;
+        }
+      }
+      seiten.push(seite);
+    }
     let aktuell = [];
     for (const einheit of alle) {
       const kandidat = aktuell.concat(einheit);
@@ -379,11 +452,11 @@
             passt(anzeigeSeite(quelle, einheitenMarkup(paar), seiten.length))) {
           aktuell.pop();
           if (aktuell.length) {
-            seiten.push(anzeigeSeite(quelle, einheitenMarkup(aktuell), seiten.length));
+            abschliessen(aktuell);
           }
           aktuell = paar;
         } else {
-          seiten.push(anzeigeSeite(quelle, einheitenMarkup(aktuell), seiten.length));
+          abschliessen(aktuell);
           aktuell = [einheit];
         }
       } else {
@@ -391,7 +464,7 @@
       }
     }
     if (aktuell.length) {
-      seiten.push(anzeigeSeite(quelle, einheitenMarkup(aktuell), seiten.length));
+      abschliessen(aktuell);
     }
     return seiten;
   }
@@ -421,7 +494,7 @@
     const roh = teileSeite(platzhalter[0], huelle.innerHTML);
     return roh.map((seite, index) => {
       const quelle = platzhalter[Math.min(index, platzhalter.length - 1)];
-      return Object.assign(anzeigeSeite(quelle, seite.inhalt, index), {
+      return Object.assign(anzeigeSeite(quelle, seite.inhalt, index, seite.ersteEinheit), {
         istVerzeichnis: true,
         id: index < platzhalter.length ? quelle.id : platzhalter[0].id + "--" + (index + 1),
         quellId: quelle.id
@@ -447,10 +520,7 @@
     if (umbruchLaeuft) return;
     umbruchLaeuft = true;
     const hatteAnzeige = ANZEIGE.length > 0;
-    const rechterIndex = bogen * 2;
-    const bisher = ANZEIGE[rechterIndex] ||
-      ANZEIGE[Math.max(0, rechterIndex - 1)] || ANZEIGE[0];
-    const zielId = bisher && bisher.quellId;
+    einzelseite = $("#buch").classList.toggle("einzelseite", window.innerWidth <= window.innerHeight);
     try {
       const platzhalter = SEITEN.filter((seite) => seite.platzhalter === "inhalt");
       const vorher = new Map(SEITEN.map((seite) => [seite.id, seitenIndex(seite.id)]));
@@ -477,11 +547,23 @@
           SEITEN.some((seite) => vorher.get(seite.id) !== seitenIndex(seite.id))) {
         baueAnzeige();
       }
-      if (zielId) {
-        const ziel = seitenIndex(zielId);
-        if (ziel >= 0) bogen = Math.floor((ziel + 1) / 2);
+      if (leseAnker) {
+        const selbeQuelle = (seite) => seite && (leseAnker.istVerzeichnis
+          ? seite.istVerzeichnis : seite.quellId === leseAnker.quellId);
+        const ziel = ANZEIGE.findIndex(selbeQuelle);
+        if (ziel >= 0) {
+          aktivesBlatt = ziel;
+          // Nur die Anzeige verschieben: Eine breitere Seite kann vor dem
+          // Anker beginnen und darf ihn beim Zurückdrehen nicht ersetzen.
+          while (selbeQuelle(ANZEIGE[aktivesBlatt + 1])) {
+            const weiter = ANZEIGE[aktivesBlatt + 1];
+            if (weiter.ersteEinheit > leseAnker.ersteEinheit ||
+                (weiter.ersteEinheit === leseAnker.ersteEinheit && weiter.textStart > leseAnker.textStart)) break;
+            aktivesBlatt++;
+          }
+        }
       }
-      bogen = Math.max(0, Math.min(bogen, Math.floor(ANZEIGE.length / 2)));
+      aktivesBlatt = Math.max(0, Math.min(aktivesBlatt, ANZEIGE.length - 1));
       bilderBeobachten();
     } finally {
       umbruchLaeuft = false;
@@ -878,7 +960,7 @@
         blaettereZu(index);
         return true;
       },
-      bogen: () => bogen,
+      bogen: aktuellerBogen,
       seiten: () => SEITEN,
       anzeige: () => ANZEIGE,
       neuUmbrechen: umbruch,
@@ -891,7 +973,7 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
+    document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
     start();
   }
