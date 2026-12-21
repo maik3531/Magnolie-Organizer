@@ -183,6 +183,10 @@ assert.ok(scheduledMessagesIndex > 0, "the handbook must include scheduled SMS a
 assert.deepStrictEqual(sourcePages.slice(scheduledMessagesIndex - 1, scheduledMessagesIndex + 2).map(page => page.id),
   ["kde-sms", "scheduling-sms-and-whatsapp-messages", "phone-calls"],
   "scheduled messages belong between KDE SMS and phone calls");
+const bookLayoutStart = sourcePages.findIndex(page => page.id === "desktop-book-layout");
+assert.ok(bookLayoutStart > 0 && sourcePages[bookLayoutStart - 1].id === "how-the-book-is-laid-out");
+assert.strictEqual(sourcePages[bookLayoutStart + 1]?.id, "tablet-book-layout",
+  "The desktop and tablet book layouts must appear together after the basic book tour");
 const notesChapter = sourcePages.filter(page => page.kapitel === "Magnolie Notes");
 assert.strictEqual(notesChapter.length, 22, "Notes needs its own chapter including the existing Android instructions");
 const notesPositions = sourcePages.map((page, index) => page.kapitel === "Magnolie Notes" ? index : -1).filter(index => index >= 0);
@@ -757,12 +761,38 @@ for (const locale of ["en", ...languages]) for (const embedded of [false, true])
       assert.ok(b.d.querySelector("#seiten .notes-organizer-links [data-page-title='true']"), `Organizer page lacks Notes return links: ${locale}/${id}`);
     }
     const printed = b.H.druckFassung();
+    b.H.blaettereZuId("how-the-book-is-laid-out");
+    const guide = b.d.querySelector("#seiten img[src='book-layout-guide.png']");
+    assert.ok(guide?.closest("figure").querySelector("figcaption")?.textContent && printed.includes("book-layout-guide.png"),
+      `Missing illustrated book tour: ${locale}/${embedded}`);
+    for (const [id, targetId, imageName] of [
+      ["desktop-book-layout", "tablet-book-layout", "book-layout-desktop.png"],
+      ["tablet-book-layout", "desktop-book-layout", "book-layout-tablet.png"]
+    ]) {
+      const page = pages.find(entry => entry.id === id);
+      const target = pages.find(entry => entry.id === targetId);
+      assert.ok(b.H.suche(page.titel).includes(id), `Book layout title not searchable: ${locale}/${id}`);
+      b.H.blaettereZuId(id);
+      const image = b.d.querySelector(`#seiten img[src='${imageName}']`);
+      assert.ok(image?.alt && image.closest("figure").querySelector("figcaption")?.textContent,
+        `Missing labeled book layout illustration: ${locale}/${id}/${embedded}`);
+      assert.ok(fs.existsSync(path.join(WEB, imageName)), `Missing illustration file: ${imageName}`);
+      const link = b.d.querySelector(`#seiten [data-page='${targetId}'][data-page-title='true']`);
+      assert.ok(link?.textContent.includes(target.titel) && /\d/.test(link.textContent),
+        `Unresolved book layout cross-reference: ${locale}/${id}/${embedded}`);
+      link.click();
+      assert.ok(b.d.querySelector("#seiten").textContent.includes(target.titel),
+        `Book layout cross-reference did not open: ${locale}/${id}/${embedded}`);
+      assert.ok(printed.includes(imageName) && printed.includes(page.titel),
+        `Book layout page missing from the print edition: ${locale}/${id}`);
+    }
     for (const name of Object.keys(nativeNotesImages.images)) assert.ok(printed.includes(name), `Native Notes figure missing from print: ${locale}/${name}`);
     assert.ok(printed.includes(".notes-native-images") && printed.includes("height: 66mm"), `Native Notes figures need readable print sizing: ${locale}`);
     for (const id of currentNotesIds) assert.ok(printed.includes(pages.find(page => page.id === id).titel), `Notes heading missing from print: ${locale}/${id}`);
   } finally { b.w.close(); }
 }
 console.log("Notes chapter PASS: 20 languages, standalone/embedded navigation, labeled references, search and native print figures");
+console.log("Book layout PASS: desktop and tablet pages, reciprocal links, search, illustrations and print in 20 languages");
 
 function tags(markup) {
   return (markup.match(/<[^>]+>/g) || [])

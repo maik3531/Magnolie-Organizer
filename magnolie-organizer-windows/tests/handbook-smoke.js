@@ -179,6 +179,7 @@ for (const phrase of ["Zeitzonenmanagement", "Einschalten", "Manuell", "Automati
 for (const image of ["kaffee-qr.mga", "maik-walter.mga", "01.jpg", "02.jpg", "03.jpg",
   "02-woche.png", "03-aufgaben.png", "06-jahrestage.png", "10-pin-abfrage.png",
   "11-stand.png", "14-karteikarte.png", "15-rechtsklick-anrufen.png",
+  "book-layout-desktop.png", "book-layout-guide.png", "book-layout-tablet.png",
   "19-karte-mit-sms.png", "21-sms-getippt.png"]) {
   assert.ok(fs.existsSync(path.join(handbook, image)), `Handbuchbild fehlt: ${image}`);
 }
