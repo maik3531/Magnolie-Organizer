@@ -21963,6 +21963,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ansicht.leeren();
       ortungStoppen();
       const laufend = ortungLauf = new AbortController();
+      const freigabe = sitzung.lauf;
       const aktuell = () => ortungLauf === laufend && ansicht.online && feld.isConnected &&
         ortsAktuell(sitzung) && adrRefs.ort === ansicht;
       ortung.disabled = true;
@@ -21990,6 +21991,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           ortungLauf = null;
           ortung.disabled = false;
         }
+        // Auch nach Netzabbruch bleibt die letzte Radiuswahl lokal speicherbar.
+        if (!ortungLauf && ortsAktuell(sitzung, freigabe) && sitzung.api && ortsRadiusKm !== sitzung.stand.radiusKm)
+          speichereOrtsRadius(sitzung, freigabe);
       }
     }, optionen);
     function radiusAendern() {
@@ -22002,7 +22006,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (km === ortsRadiusKm) return;
       ortsRadiusKm = km;
       ansicht.leeren();
-      speichereOrtsRadius(sitzung, sitzung.lauf);
+      if (!ortungLauf) speichereOrtsRadius(sitzung, sitzung.lauf);
     }
     radius.addEventListener("input", radiusAendern);
     radius.addEventListener("change", radiusAendern);
