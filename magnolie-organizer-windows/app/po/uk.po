@@ -9523,3 +9523,18 @@ msgstr "Забагато джерел календарів шкільних ка
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Погоду не отримано, оскільки місце розташування недоступне."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Вигляд книги"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Компактний (одна сторінка)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Автоматично (за орієнтацією вікна)"

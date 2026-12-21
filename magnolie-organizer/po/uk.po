@@ -11179,3 +11179,18 @@ msgstr "Налаштуйте облікові записи в розділі «�
 
 msgid "The calendar selection could not be saved."
 msgstr "Не вдалося зберегти вибір календарів."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Вигляд книги"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Компактний (одна сторінка)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Автоматично (за орієнтацією вікна)"

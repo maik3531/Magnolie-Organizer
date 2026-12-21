@@ -2158,9 +2158,14 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     else schleier.remove();
   }
 
+  function dialogTasteZulaessig(ev) {
+    // Umschalt+Tab gehört zur Fokusführung; Systemkürzel und IME bleiben frei.
+    return !ev.defaultPrevented && !ev.isComposing && !ev.ctrlKey && !ev.altKey && !ev.metaKey;
+  }
+
   function modalTaste(ev) {
     const eintrag = modalStapel[modalStapel.length - 1];
-    if (!eintrag) return;
+    if (!eintrag || !dialogTasteZulaessig(ev)) return;
     if (ev.key === "Escape" && (eintrag.escape || eintrag.beiEscape)) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
@@ -8507,7 +8512,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     taste.type = "button"; taste.dataset.aufgabeId = task.id;
     taste.title = _("Task") + ": " + task.titel;
     taste.addEventListener("click", ev => {
-      ev.stopPropagation(); navigiereMitGuard(() => { zustand.sektion = "aufgaben"; zustand.aufgaben.bearbeiteId = task.id; zeichneAlles(); });
+      ev.stopPropagation();
+      navigiereMitGuard(() => {
+        zustand.sektion = "aufgaben";
+        zustand.aufgaben.bearbeiteId = task.id;
+        zeichneAlles();
+        if (zustand.sektion === "aufgaben") zeigeNeuenBucheditor("#aufgabe-titel");
+      });
     });
     return taste;
   }
@@ -9387,6 +9398,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       name: customTabName(customTab.name, false),
       designRequested: customTab.designRequested === true
     };
+    if (!window.Tablet) d.einstellungen.allgemein.buchansicht = normalisiereBuchansicht(al.buchansicht);
     const register = al.registerkarten && typeof al.registerkarten === "object"
       ? al.registerkarten : {};
     for (const id of ["aufgaben", "adressen", "notizen", "jahrestage", "planer"]) {
@@ -15625,6 +15637,21 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return treffer;
   }
 
+  function kompakteBuchsuche() {
+    return !window.Tablet && $("#buch").classList.contains("buch-einseitig");
+  }
+
+  function zeigeSuchziel(ziel) {
+    if (!ziel || !kompakteBuchsuche()) return;
+    zeigeBuchseite($("#seite-rechts").contains(ziel));
+  }
+
+  function fokussiereSuchziel(ziel, listenFokus) {
+    if (listenFokus && !kompakteBuchsuche()) ziel = fokusElement(listenFokus) || ziel;
+    zeigeSuchziel(ziel);
+    ziel?.focus();
+  }
+
   function aufgabenSuchTreffer(kontext, begriffe, grenze) {
     const treffer = [];
     for (const aufgabe of DATEN.aufgaben) {
@@ -15648,8 +15675,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           zustand.aufgaben.bearbeiteId = aufgabe.id;
           zustand.aufgaben.filter = { person: "", von: "", bis: "" };
           zeichneAlles();
-          const ziel = fokusElement("aufgabe:" + aufgabe.id) || $("#aufgabe-titel");
-          if (ziel) ziel.focus();
+          fokussiereSuchziel($("#aufgabe-titel"), "aufgabe:" + aufgabe.id);
         }
       };
       if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15671,10 +15697,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         kontaktSuchName(jahrestag.kontaktId, kontext)]),
       oeffnen: () => {
         zustand.sektion = "jahrestage";
-        zustand.jahrestage.bearbeiteId = jahrestag.id;
-        zeichneAlles();
-        const ziel = fokusElement("jahrestag:" + jahrestag.id) || $("#jt-name");
-        if (ziel) ziel.focus();
+        oeffneJahrestag(jahrestag.id, true);
       }
       };
       if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15715,6 +15738,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             zustand.kalender.bearbeiteId = null;
             zustand.sektion = "kalender";
             zeichneAlles();
+            zeigeSuchziel(fokusElement("kalender-woche:" + iso) || $("#seite-links"));
           }
         };
         if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15778,9 +15802,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             zustand.gesundheit.seiten[art] = seite;
             zustand.gesundheit.entwurf = null;
             zeichneAlles();
-            const ziel = $(".gesundheit-papiertabelle tbody tr:nth-child(" +
-              (zeilenIndex + 1) + ") input");
-            if (ziel) ziel.focus();
+            const ziel = kompakteBuchsuche() && art === "vital"
+              ? document.querySelectorAll(".vitalwert-tabelle tbody tr")[zeilenIndex]?.querySelector("input")
+              : $(".gesundheit-papiertabelle tbody tr:nth-child(" + (zeilenIndex + 1) + ") input");
+            fokussiereSuchziel(ziel);
           }
         };
         if (begriffe && !suchPasst(suchEintrag.text, begriffe)) continue;
@@ -15810,7 +15835,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           zustand.gesundheit.ansicht = "blutzucker";
           zeichneAlles();
           const ziel = $(".gesundheit-insulinschema input, .gesundheit-insulinschema textarea");
-          if (ziel) ziel.focus();
+          fokussiereSuchziel(ziel);
         }
         };
         if (!begriffe || suchPasst(schemaEintrag.text, begriffe)) treffer.push(schemaEintrag);
@@ -15855,7 +15880,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     sektion = sektion || zustand.sektion;
     if (sektion === "adressen" || sektion === "notizen") {
       const feld = sektion === "adressen" ? $("#kopf-links input[type=search]") : $("#notiz-suche");
-      if (feld) feld.focus();
+      fokussiereSuchziel(feld);
       return;
     }
     if (!Object.prototype.hasOwnProperty.call(suchZustand, sektion)) return;
@@ -15980,7 +16005,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     feld.addEventListener("input", () => zeichnen(false));
     feld.addEventListener("keydown", (ev) => {
-      if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+      if (!dialogTasteZulaessig(ev) || (ev.key !== "ArrowDown" && ev.key !== "ArrowUp")) return;
       if (!liste.querySelector("button")) return;
       ev.preventDefault();
       wechsleTreffer(ev.key === "ArrowDown" ? 1 : -1);
@@ -15991,7 +16016,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (index >= 0) setzeTrefferStand(knoepfe.length, index);
     });
     liste.addEventListener("keydown", (ev) => {
-      if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+      if (!dialogTasteZulaessig(ev) || (ev.key !== "ArrowDown" && ev.key !== "ArrowUp")) return;
       ev.preventDefault();
       wechsleTreffer(ev.key === "ArrowDown" ? 1 : -1);
     });
@@ -16073,6 +16098,113 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const b of vorhanden.values()) b.remove();
   }
 
+  function normalisiereBuchansicht(wert) {
+    return wert === "compact" || wert === "auto" ? wert : "normal";
+  }
+
+  let buchNavigation;
+  let rechteBuchseite = false;
+
+  function zeigeBuchseite(rechts, zumDetail = false) {
+    if (!$("#buch").classList.contains("buch-einseitig")) return;
+    const seiten = $("#seiten");
+    const verdeckt = rechts ? $("#seite-links") : $("#seite-rechts");
+    const sichtbar = rechts ? $("#seite-rechts") : $("#seite-links");
+    if (verdeckt.contains(document.activeElement)) seiten.focus({ preventScroll: true });
+    sichtbar.inert = false;
+    sichtbar.removeAttribute("aria-hidden");
+    verdeckt.inert = true;
+    verdeckt.setAttribute("aria-hidden", "true");
+    rechteBuchseite = rechts;
+    seiten.dataset.buchseite = rechts ? "rechts" : "links";
+    buchNavigation.links.setAttribute("aria-disabled", String(!rechts));
+    buchNavigation.rechts.setAttribute("aria-disabled", String(rechts));
+    if (zumDetail) {
+      const titel = sichtbar.querySelector(".seiten-kopf h2");
+      if (titel) titel.tabIndex = -1;
+      (titel || seiten).focus({ preventScroll: true });
+    }
+  }
+
+  function baueBuchnavigation(buch, seiten) {
+    const register = el("nav", "buch-einseitig-register");
+    const linksRegister = $("#register-links");
+    linksRegister.before(register);
+    register.append(linksRegister, $("#register-rechts"));
+    const leiste = el("div", "buch-seitenwechsel");
+    const links = knopf("‹", "leisten-knopf", () => zeigeBuchseite(false));
+    const rechts = knopf("›", "leisten-knopf", () => zeigeBuchseite(true));
+    leiste.append(links, rechts);
+    buch.append(leiste);
+    seiten.addEventListener("keydown", (ev) => {
+      if (!buch.classList.contains("buch-einseitig") || gesperrt || modalStapel.length ||
+          ev.defaultPrevented || ev.isComposing || ev.ctrlKey || ev.altKey || ev.metaKey || ev.shiftKey ||
+          (ev.target !== seiten && !ev.target.matches(".seiten-kopf h2")) ||
+          (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
+      ev.preventDefault();
+      zeigeBuchseite((ev.key === "ArrowRight") !== (getComputedStyle(seiten).direction === "rtl"));
+    });
+    return { register, leiste, links, rechts };
+  }
+
+  function aktualisiereBuchansicht(nurBeiWechsel = false) {
+    if (window.Tablet) return;
+    const modus = normalisiereBuchansicht(DATEN.einstellungen.allgemein.buchansicht);
+    const kompakt = modus === "compact" || (modus === "auto" && innerHeight > innerWidth);
+    const buch = $("#buch");
+    const warKompakt = buch.classList.contains("buch-einseitig");
+    if (warKompakt === kompakt && (!kompakt || nurBeiWechsel)) return;
+    const seiten = $("#seiten");
+    const fokus = document.activeElement;
+    if (!buchNavigation) buchNavigation = baueBuchnavigation(buch, seiten);
+    buch.classList.toggle("buch-einseitig", kompakt);
+    if (kompakt) {
+      seiten.tabIndex = 0;
+      seiten.setAttribute("role", "region");
+      seiten.setAttribute("aria-label", _("Pages"));
+      buchNavigation.register.setAttribute("aria-label", _("Tabs"));
+      buchNavigation.links.title = _("Previous page");
+      buchNavigation.rechts.title = _("Next page");
+      buchNavigation.links.setAttribute("aria-label", buchNavigation.links.title);
+      buchNavigation.rechts.setAttribute("aria-label", buchNavigation.rechts.title);
+      zeigeBuchseite(warKompakt || !seiten.contains(fokus)
+        ? rechteBuchseite : $("#seite-rechts").contains(fokus));
+    } else {
+      for (const seite of [$("#seite-links"), $("#seite-rechts")]) {
+        seite.inert = false;
+        seite.removeAttribute("aria-hidden");
+      }
+      if (fokus === seiten || buchNavigation.leiste.contains(fokus)) {
+        const titel = $(rechteBuchseite ? "#kopf-rechts h2" : "#kopf-links h2");
+        if (titel) { titel.tabIndex = -1; titel.focus({ preventScroll: true }); }
+      }
+      seiten.removeAttribute("tabindex");
+      seiten.removeAttribute("role");
+      seiten.removeAttribute("aria-label");
+      delete seiten.dataset.buchseite;
+    }
+  }
+
+  function zeigeNeuenBucheditor(feld) {
+    if (window.Tablet || !$("#buch").classList.contains("buch-einseitig")) return;
+    zeigeBuchseite(true);
+    $(feld)?.focus();
+  }
+
+  function oeffneBuchdetail(aktion, mitEigenemGuard = false) {
+    if (!$("#buch").classList.contains("buch-einseitig")) return aktion();
+    if (aenderungsGuard) return;
+    const sektion = zustand.sektion;
+    const uebersicht = $("#inhalt-links");
+    const scroll = uebersicht.scrollTop;
+    const ergebnis = mitEigenemGuard ? aktion() : navigiereMitGuard(aktion);
+    return ergebnis.then((ok) => {
+      if (!ok || sektion !== zustand.sektion) return;
+      uebersicht.scrollTop = scroll;
+      zeigeBuchseite(true, true);
+    });
+  }
+
   let blaetterTimer = null;
 
   function wechsel(sektionsId) {
@@ -16087,6 +16219,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       seiten.classList.remove("blaettern-vor", "blaettern-zurueck");
       void seiten.offsetWidth; /* Restart against the old, already laid-out page. */
       zustand.sektion = sektionsId;
+      zeigeBuchseite(false);
       zeichneAlles();
       seiten.classList.add(neu > alt ? "blaettern-vor" : "blaettern-zurueck");
       clearTimeout(blaetterTimer);
@@ -16125,6 +16258,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ? document.activeElement.dataset.fokus || "" : "";
     if (zustand.sektion === "planer" && vorher.startsWith("planer-tag:") && !naechsterFokus) naechsterFokus = vorher;
     zeichneRegister();
+    aktualisiereBuchansicht();
     leereSeiten();
     zyklusZeichenStatistik = zyklusAnzeigeAktiv() ? zyklusStatistik() : null;
     const zeichner = {
@@ -16674,7 +16808,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     requestAnimationFrame(() => {
       const editor = Array.from(document.querySelectorAll(".custom-text-editor"))
         .find((element) => element.dataset.customTextId === treffer.item.id);
-      if (editor) { editor.focus(); editor.scrollIntoView({ block: "nearest" }); }
+      if (editor) { fokussiereSuchziel(editor); editor.scrollIntoView({ block: "nearest" }); }
     });
   }
 
@@ -20593,6 +20727,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return true;
   }
 
+  function starteNeueAufgabe(elternUid = "") {
+    navigiereMitGuard(() => {
+      zustand.aufgaben.bearbeiteId = null;
+      zustand.aufgaben.neueElternUid = elternUid;
+      zeichneAlles();
+      zeigeNeuenBucheditor("#aufgabe-titel");
+    });
+  }
+
   function zeichneAufgaben() {
     _aufgabenSerien = new Map(icsSerienAbstimmen(DATEN.aufgaben).map(a => [a.id, a]));
     const z = zustand.aufgaben;
@@ -20603,9 +20746,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const offene = hierarchie.filter((x) => !x.a.erledigt);
     const erledigte = hierarchie.filter((x) => x.a.erledigt);
 
-    const neuKnopf = knopf(_("New task"), "klein", () => {
-      navigiereMitGuard(() => { z.bearbeiteId = null; z.neueElternUid = ""; zeichneAlles(); });
-    });
+    const neuKnopf = knopf(_("New task"), "klein", () => starteNeueAufgabe());
     const personenKnopf = knopf(_("People"), "klein", () => navigiereMitGuard(oeffnePersonenblatt));
     personenKnopf.id = "aufgaben-personen";
     baueKopf("links", _("Tasks"),
@@ -21106,7 +21247,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       planeSpeichern(); zeichneAlles();
     });
     const teil = knopf("+", "klein", (ev) => { ev.stopPropagation();
-      navigiereMitGuard(() => { z.bearbeiteId = null; z.neueElternUid = a.uid; zeichneAlles(); }); });
+      starteNeueAufgabe(a.uid);
+    });
     teil.title = _("Add subtask"); teil.setAttribute("aria-label", teil.title);
     const hoch = knopf("↑", "klein", (ev) => { ev.stopPropagation(); verschiebe(-1); });
     hoch.title = _("Move up"); hoch.setAttribute("aria-label", hoch.title);
@@ -21144,8 +21286,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     fokusMarke(x, "aufgabe-loeschen:" + a.id);
     x.setAttribute("aria-label", x.title);
     const bearbeiten = () => navigiereMitGuard(() => { z.bearbeiteId = a.id; zeichneAlles(); });
-    haupt.addEventListener("click", (ev) => { ev.stopPropagation(); bearbeiten(); });
-    zeile.addEventListener("click", bearbeiten);
+    const detail = () => oeffneBuchdetail(bearbeiten, true);
+    haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+    zeile.addEventListener("click", detail);
     return zeile;
   }
 
@@ -21174,11 +21317,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         z.modus = "neu";
         z.auswahlId = null;
         zeichneAlles();
+        zeigeNeuenBucheditor("#kontakt-nachname");
       });
     });
 
     const eigenesProfil = knopf(_("Own profile"), "klein", () => navigiereMitGuard(() => {
       z.modus = "eigenes-profil"; zeichneAlles();
+      if (DATEN.eigenesProfil?.data) zeigeBuchseite(true, true);
+      else zeigeNeuenBucheditor("#kontakt-nachname");
     }));
     baueKopf("links", _("Contacts"), "", [suchfeld, ...(DATEN.einstellungen.adressen.eigenesProfilAn !== false ? [eigenesProfil] : []), neuKnopf]);
     adrRefs.zaehler = $("#kopf-links .kopf-neben");
@@ -21625,14 +21771,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (unt) haupt.append(el("div", "unt", unt));
       zeile.append(haupt);
       const auswaehlen = () => {
-        navigiereMitGuard(() => {
+        return navigiereMitGuard(() => {
           z.auswahlId = k.id;
           z.modus = "ansehen";
           zeichneAlles();
         });
       };
-      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); auswaehlen(); });
-      zeile.addEventListener("click", auswaehlen);
+      const detail = () => oeffneBuchdetail(auswaehlen, true);
+      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+      zeile.addEventListener("click", detail);
       liste.append(zeile);
     }
   }
@@ -23834,6 +23981,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       z.auswahlId = n.id;
       planeSpeichern();
       zeichneAlles();
+      zeigeBuchseite(true);
       const t = $("#notiz-titel");
       if (t) t.focus();
       if (sendToNotes) personalAdmissionQueue("note", n.id).catch(personalSyncBetriebFehler);
@@ -23903,6 +24051,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         z.auswahlId = notiz.id;
         planeSpeichern();
         zeichneAlles();
+        zeigeNeuenBucheditor("#notiz-titel");
       });
     });
     baueKopf("links", _("Notes"), uebersetztMehrzahl(
@@ -23986,8 +24135,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       fokusMarke(x, "notiz-loeschen:" + n.id);
       x.setAttribute("aria-label", x.title);
       const auswaehlen = () => { z.auswahlId = n.id; zeichneAlles(); };
-      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); auswaehlen(); });
-      zeile.addEventListener("click", auswaehlen);
+      const detail = () => oeffneBuchdetail(auswaehlen);
+      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+      zeile.addEventListener("click", detail);
       return zeile;
     };
 
@@ -24452,7 +24602,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     zeigeWerkzeugleiste();
 
     setzeEcken(
-      index > 0 ? () => { z.auswahlId = buchNotizen[index - 1].id; zeichneAlles(); } : null,
+      index > 0 ? () => oeffneBuchdetail(() => {
+        z.auswahlId = buchNotizen[index - 1].id;
+        zeichneAlles();
+      }) : null,
       _("Previous page"),
       index < buchNotizen.length - 1
         ? () => { z.auswahlId = buchNotizen[index + 1].id; zeichneAlles(); } : null,
@@ -24487,13 +24640,28 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (zustand.jahrestage.bearbeiteId === entry.id) zustand.jahrestage.bearbeiteId = null;
     return { id: entry.id, trash_id: trash?.id || null };
   }
+  function oeffneJahrestag(id, ausSuche = false) {
+    const kompakt = !window.Tablet && $("#buch").classList.contains("buch-einseitig");
+    const liste = $("#inhalt-links");
+    const scroll = liste.scrollTop;
+    // Beim Zurückblättern bleibt das ausgefüllte Formular auf der rechten Seite.
+    if (!kompakt || id === null || id !== zustand.jahrestage.bearbeiteId || !$("#jt-name")) {
+      zustand.jahrestage.bearbeiteId = id;
+      zeichneAlles();
+    }
+    if (kompakt) {
+      liste.scrollTop = scroll;
+      zeigeNeuenBucheditor("#jt-name");
+    } else if (ausSuche) {
+      fokussiereSuchziel($("#jt-name"), "jahrestag:" + id);
+    }
+  }
+
   function zeichneJahrestage() {
     const z = zustand.jahrestage;
     const sichtbar = sichtbareJahrestage();
 
-    const neuKnopf = knopf(_("New anniversary"), "klein", () => {
-      z.bearbeiteId = null; zeichneAlles();
-    });
+    const neuKnopf = knopf(_("New anniversary"), "klein", () => oeffneJahrestag(null));
     baueKopf("links", _("Anniversaries"), uebersetztMehrzahl(
       "%(count)s anniversary entered", "%(count)s anniversaries entered",
       sichtbar.length), [neuKnopf]);
@@ -24554,7 +24722,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         zeile.append(x);
         fokusMarke(x, "jahrestag-loeschen:" + jt.id);
         x.setAttribute("aria-label", x.title);
-        const bearbeiten = () => { z.bearbeiteId = jt.id; zeichneAlles(); };
+        const bearbeiten = () => oeffneJahrestag(jt.id);
         haupt.addEventListener("click", (ev) => { ev.stopPropagation(); bearbeiten(); });
         zeile.addEventListener("click", bearbeiten);
         return zeile;
@@ -27663,6 +27831,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const s = DATEN.einstellungen.schrift;
     const ab = abschnitt(_("General"),
       _("Basic operation and appearance of the organizer."));
+    if (!window.Tablet) {
+      const buchansicht = auswahlFeld([
+        ["normal", _("Normal")], ["compact", _("Compact (one page)")], ["auto", _("Automatic (window orientation)")]
+      ], normalisiereBuchansicht(a.buchansicht));
+      buchansicht.id = "allgemein-buchansicht";
+      buchansicht.addEventListener("change", () => {
+        a.buchansicht = normalisiereBuchansicht(buchansicht.value);
+        aktualisiereBuchansicht();
+        planeSpeichern();
+      });
+      ab.append(formZeile(_("Book layout"), buchansicht));
+    }
     const barriereGruppe = el("details", "einst-gruppe allgemein-barriere-gruppe");
     barriereGruppe.id = "allgemein-gruppe-barrierefreiheit";
     barriereGruppe.open = false;
@@ -45314,6 +45494,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   /* ---------------------------------------------------------------------- */
 
   function start() {
+    if (!window.Tablet) window.addEventListener("resize", () => aktualisiereBuchansicht(true));
     document.addEventListener("keydown", modalTaste, true);
     document.addEventListener("focusin", modalFokus, true);
     $("#deckel").addEventListener("click", oeffneBuch);
@@ -45372,14 +45553,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         oeffneSuche(zustand.sektion);
         return;
       }
-      if (ev.key === "Escape" && !$("#dialog-schleier").classList.contains("verborgen")) {
-        dialogAntwort(false);
-      } else if (ev.key === "Escape" &&
-        !$("#sicherung-schleier").classList.contains("verborgen")) {
-        schliesseSicherungsdialog();
-      } else if (ev.key === "Escape" &&
-        !$("#einstellungen-schleier").classList.contains("verborgen")) {
-        schliesseEinstellungen();
+      if (ev.key === "Escape" && dialogTasteZulaessig(ev)) {
+        if (!$("#dialog-schleier").classList.contains("verborgen")) dialogAntwort(false);
+        else if (!$("#sicherung-schleier").classList.contains("verborgen")) schliesseSicherungsdialog();
+        else if (!$("#einstellungen-schleier").classList.contains("verborgen")) schliesseEinstellungen();
       }
       if (ev.ctrlKey && !ev.altKey && ev.key >= "1" && ev.key <= "8") {
         const s = sichtbareSektionen()[Number(ev.key) - 1];

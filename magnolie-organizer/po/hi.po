@@ -10902,3 +10902,18 @@ msgstr "अपने खाते GNOME ऑनलाइन खाते मे�
 
 msgid "The calendar selection could not be saved."
 msgstr "कैलेंडर का चयन सहेजा नहीं जा सका।"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "पुस्तक का दृश्य"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "संक्षिप्त (एक पृष्ठ)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "स्वचालित (विंडो की दिशा के अनुसार)"

@@ -420,6 +420,485 @@ async function run(web) {
     assert.equal(b.saves().length, 0);
   });
 
+  await test("dialogs reserve plain Escape and Tab without swallowing system chords", async b => {
+    const { w, t } = b;
+    const d = w.document;
+    t.oeffneEinstellungen();
+    const overlay = d.querySelector("#einstellungen-schleier");
+    const dialog = overlay.querySelector('[role="dialog"]');
+    const controls = [...dialog.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), ' +
+      'textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    )].filter(element => !element.hidden && !element.closest(".verborgen") && element.style.display !== "none");
+    const first = controls[0], last = controls.at(-1);
+    assert.ok(first && last && first !== last);
+    function press(target, key, options = {}) {
+      const event = new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...options });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    }
+
+    last.focus();
+    assert.equal(d.activeElement, last);
+    const modifiedTab = press(last, "Tab", { ctrlKey: true, altKey: true });
+    const tabRetainedFocus = d.activeElement === last;
+    const modifiedEscape = press(d.activeElement, "Escape", { ctrlKey: true, altKey: true });
+    assert.deepEqual({ modifiedTab, tabRetainedFocus, modifiedEscape, visible: !overlay.classList.contains("verborgen") },
+      { modifiedTab: false, tabRetainedFocus: true, modifiedEscape: false, visible: true },
+      "System-modified keys must pass through without wrapping focus or dismissing the dialog");
+    assert.equal(press(last, "Escape", { isComposing: true }), false);
+    assert.ok(!overlay.classList.contains("verborgen"), "Escape during composition must not close the dialog");
+
+    assert.equal(press(last, "Tab"), true);
+    assert.equal(d.activeElement, first);
+    assert.equal(press(first, "Tab", { shiftKey: true }), true);
+    assert.equal(d.activeElement, last);
+    assert.equal(press(last, "Escape"), true);
+    assert.ok(overlay.classList.contains("verborgen"));
+  });
+
+  await test("search dialog leaves modified arrows to the system", async b => {
+    const { w, t } = b;
+    const d = w.document;
+    d.querySelector("#deckel").click();
+    await t.wechsel("aufgaben");
+    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true }));
+    const field = b.input("#globale-suche", "probe");
+    b.timers.filter(timer => timer.delay === 150 && !timer.cancelled).at(-1).fn();
+    const results = [...d.querySelectorAll("#such-treffer button")];
+    assert.equal(results.length, 2);
+    function arrow(target, key, options = {}) {
+      const event = new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...options });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    }
+
+    field.focus();
+    const fieldHandled = arrow(field, "ArrowDown", { ctrlKey: true, altKey: true });
+    const fieldRetainedFocus = d.activeElement === field;
+    results[1].focus();
+    const resultHandled = arrow(results[1], "ArrowUp", { ctrlKey: true, altKey: true });
+    assert.deepEqual({ fieldHandled, fieldRetainedFocus, resultHandled, resultRetainedFocus: d.activeElement === results[1] },
+      { fieldHandled: false, fieldRetainedFocus: true, resultHandled: false, resultRetainedFocus: true },
+      "System-modified arrows must neither be handled nor move search focus");
+    assert.equal(arrow(results[1], "ArrowUp"), true);
+    assert.equal(d.activeElement, results[0]);
+    field.focus();
+    assert.equal(arrow(field, "ArrowDown"), true);
+    assert.ok(results.includes(d.activeElement));
+  }, { aufgaben: [{ id: "first", titel: "First probe" }, { id: "second", titel: "Second probe" }] });
+
+  function findWithCtrlF(b, text) {
+    const d = b.w.document;
+    d.dispatchEvent(new b.w.KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true }));
+    if (!text) return;
+    b.input("#globale-suche", text);
+    b.timers.filter(timer => timer.delay === 150 && !timer.cancelled).at(-1).fn();
+    return d.querySelector("#such-treffer button");
+  }
+
+  for (const [section, selector] of [["aufgaben", "#aufgabe-titel"], ["jahrestage", "#jt-name"]]) {
+    await test(`compact Ctrl+F reveals the confirmed ${section} editor`, async b => {
+      const d = b.w.document, pages = d.querySelector("#seiten");
+      d.querySelector("#deckel").click();
+      await b.t.wechsel(section);
+      const draft = section === "aufgaben" && b.input(selector, "Keep draft");
+      const hit = findWithCtrlF(b, "Needle");
+      hit.click();
+      if (draft) {
+        assert.equal(pages.dataset.buchseite, "links");
+        b.answer("Cancel"); await tick();
+        assert.equal(pages.dataset.buchseite, "links");
+        assert.equal(d.querySelector(selector), draft);
+        assert.equal(draft.value, "Keep draft");
+        hit.click();
+        b.answer("Discard"); await tick();
+      }
+      assert.equal(pages.dataset.buchseite, "rechts");
+      assert.equal(d.querySelector("#seite-rechts").inert, false);
+      assert.equal(d.activeElement, d.querySelector(selector));
+      assert.equal(d.activeElement.value, "Needle");
+      assert.ok(!d.querySelector("#such-schleier, #aenderungen-schleier"));
+    }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+      aufgaben: [{ id: "task", titel: "Needle" }],
+      jahrestage: [{ id: "date", name: "Needle", datum: "2000-02-03", typ: "anniversary" }] });
+  }
+
+  await test("compact anniversary selection preserves the form and list position on return", async b => {
+    const d = b.w.document, q = selector => d.querySelector(selector);
+    q("#deckel").click();
+    await b.t.wechsel("jahrestage");
+    const list = q("#inhalt-links"), pages = q("#seiten");
+    const original = plain(b.t.daten().jahrestage);
+    const back = () => {
+      q(".buch-seitenwechsel button").click();
+      assert.equal(pages.dataset.buchseite, "links");
+      assert.equal(list.scrollTop, 145);
+    };
+    const editor = () => {
+      assert.equal(pages.dataset.buchseite, "rechts");
+      assert.equal(q("#seite-rechts").inert, false);
+      assert.equal(q("#seite-rechts").getAttribute("aria-hidden"), null);
+      assert.equal(d.activeElement, q("#jt-name"));
+      return q("#jt-name");
+    };
+    list.scrollTop = 145;
+    q('[data-fokus="jahrestag:date"]').click(); await tick();
+    assert.equal(editor().value, "Probe");
+    const draft = b.input("#jt-name", "Draft");
+    b.input("#jt-typ", "Custom type");
+    back();
+    q("#inhalt-links .jt-datum").click(); await tick();
+    assert.equal(editor(), draft);
+    assert.equal(draft.value, "Draft");
+    assert.equal(q("#jt-typ").value, "Custom type");
+    back();
+    findWithCtrlF(b, "Probe").click(); await tick();
+    assert.equal(editor(), draft);
+    assert.equal(draft.value, "Draft");
+    back();
+    q("#inhalt-links .loesch-x").click();
+    assert.equal(pages.dataset.buchseite, "links");
+    assert.ok(q("#dialog-schleier:not(.verborgen)"));
+    q("#dialog-nein").click(); await tick();
+    assert.equal(q("#jt-name"), draft);
+    assert.equal(pages.dataset.buchseite, "links");
+    [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === "New anniversary").click();
+    await tick();
+    assert.equal(editor().value, "");
+    assert.equal(b.t.zustand().jahrestage.bearbeiteId, null);
+    back();
+    assert.deepEqual(plain(b.t.daten().jahrestage), original);
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+    jahrestage: [{ id: "date", name: "Probe", datum: "2000-02-03", typ: "anniversary" }] });
+
+  await test("normal anniversary selection keeps list focus and cancel clears the editor", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("jahrestage");
+    const row = () => d.querySelector('[data-fokus="jahrestag:date"]');
+    row().focus(); row().click(); await tick();
+    assert.equal(d.activeElement, row());
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, undefined);
+    b.input("#jt-name", "Unsaved");
+    [...d.querySelectorAll("#inhalt-rechts button")].find(btn => btn.textContent === "Cancel").click();
+    assert.equal(d.querySelector("#jt-name").value, "");
+    assert.equal(b.t.daten().jahrestage[0].name, "Probe");
+  }, { jahrestage: [{ id: "date", name: "Probe", datum: "2000-02-03", typ: "anniversary" }] });
+
+  await test("normal Ctrl+F keeps task list focus", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("aufgaben");
+    findWithCtrlF(b, "Needle").click();
+    assert.equal(d.activeElement.dataset.fokus, "aufgabe:task");
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, undefined);
+  }, { aufgaben: [{ id: "task", titel: "Needle" }] });
+
+  await test("compact Ctrl+F reaches vital rows on both pages", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("gesundheit");
+    for (const side of ["rechts", "links"]) {
+      const row = d.querySelector(`#seite-${side} .vitalwert-tabelle tbody tr`);
+      const pulse = row.querySelectorAll("input")[2].value;
+      assert.ok(pulse);
+      findWithCtrlF(b, pulse).click();
+      assert.equal(d.querySelector("#seiten").dataset.buchseite, side);
+      assert.equal(d.activeElement, d.querySelector(`#seite-${side} .vitalwert-tabelle tbody tr input`));
+    }
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+    gesundheit: { vitalwerte: Array.from({ length: 19 }, (_, i) =>
+      ({ id: `row${i}`, datum: `2028-03-${String(i + 1).padStart(2, "0")}`, puls: 60 + i })) } });
+
+  for (const [section, selector] of [["adressen", "#kopf-links input[type=search]"], ["notizen", "#notiz-suche"]]) {
+    await test(`compact Ctrl+F reveals the ${section} search field`, async b => {
+      const d = b.w.document;
+      d.querySelector("#deckel").click();
+      await b.t.wechsel(section);
+      d.querySelector(".buch-seitenwechsel button:last-child").click();
+      assert.equal(d.querySelector("#seiten").dataset.buchseite, "rechts");
+      findWithCtrlF(b);
+      assert.equal(d.querySelector("#seiten").dataset.buchseite, "links");
+      assert.equal(d.activeElement, d.querySelector(selector));
+    }, { einstellungen: { allgemein: { buchansicht: "compact" } } });
+  }
+
+  for (const count of [2, 3, 4]) {
+    await test(`compact register labels stay horizontal with ${count} tabs`, async b => {
+      const d = b.w.document, book = d.querySelector("#buch");
+      const style = d.createElement("style");
+      style.textContent = fs.readFileSync(path.join(web, "stil.css"), "utf8");
+      d.head.append(style);
+      d.querySelector("#deckel").click();
+      await b.t.wechsel("aufgaben");
+      assert.equal(book.dataset.registerAnzahl, String(count));
+      const labels = [...book.querySelectorAll(".registertext")];
+      assert.equal(labels.length, count);
+      for (const label of labels) assert.equal(b.w.getComputedStyle(label).writingMode, "horizontal-tb");
+      book.classList.remove("buch-einseitig");
+      for (const label of labels) assert.equal(b.w.getComputedStyle(label).writingMode, "vertical-rl");
+    }, { einstellungen: { allgemein: { buchansicht: "compact", registerkarten: {
+      aufgaben: true, adressen: count >= 3, notizen: count >= 4, jahrestage: false, planer: false, gesundheit: false
+    } }, kalender: { gesundheitAn: false } } });
+  }
+
+  await test("book layout is opt-in and page arrows keep calendar and editor keys separate", async b => {
+    const { w, t } = b;
+    const d = w.document, book = d.querySelector("#buch"), pages = d.querySelector("#seiten");
+    const size = (width, height) => {
+      w.innerWidth = width; w.innerHeight = height;
+      w.dispatchEvent(new w.Event("resize"));
+    };
+    const arrow = (target, key) => {
+      const event = new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    d.querySelector("#deckel").click();
+    size(720, 1024);
+    assert.equal(book.classList.contains("buch-einseitig"), false, "Portrait must not change the default");
+    t.oeffneEinstellungen();
+    d.querySelector("#einst-tab-allgemein").click();
+    const choice = d.querySelector("#allgemein-buchansicht");
+    assert.equal(choice.value, "normal");
+    choice.value = "auto";
+    choice.dispatchEvent(new w.Event("change"));
+    d.querySelector("#einstellungen-zu").click();
+    assert.equal(book.classList.contains("buch-einseitig"), true);
+    const calendar = t.zustand().kalender;
+    const day = calendar.tag;
+    pages.focus();
+    assert.equal(arrow(pages, "ArrowRight"), true);
+    assert.equal(pages.dataset.buchseite, "rechts");
+    assert.equal(calendar.tag, day, "A book arrow must not also turn the calendar");
+    assert.equal(arrow(d.body, "ArrowRight"), true, "Existing calendar navigation remains available");
+    size(1200, 780);
+    assert.equal(book.classList.contains("buch-einseitig"), false);
+    assert.ok(!d.querySelector("#seite-links").hasAttribute("aria-hidden"));
+    assert.ok(!d.querySelector("#seite-rechts").hasAttribute("aria-hidden"));
+    size(720, 1024);
+    await t.wechsel("aufgaben");
+    d.querySelector('[data-fokus="aufgabe:first"]').click();
+    await tick();
+    assert.equal(pages.dataset.buchseite, "rechts");
+    const editor = b.input("#aufgabe-titel", "Draft stays in the editor");
+    editor.focus();
+    const layout = new w.MutationObserver(() => {});
+    const pageAttributes = ["role", "tabindex", "aria-label", "aria-hidden", "inert",
+      "data-buchseite", "title", "aria-disabled"];
+    for (const element of [book, pages, ...d.querySelectorAll(
+      "#seite-links, #seite-rechts, .buch-einseitig-register, .buch-seitenwechsel button"
+    )]) {
+      layout.observe(element, { attributeFilter: pageAttributes });
+    }
+    for (const width of [721, 748, 764, 790]) size(width, 1024);
+    const repeatedLayoutWrites = layout.takeRecords().length;
+    layout.disconnect();
+    assert.equal(repeatedLayoutWrites, 0, "Resizing without a layout transition must leave page attributes alone");
+    size(1200, 780);
+    assert.equal(book.classList.contains("buch-einseitig"), false);
+    size(720, 1024);
+    assert.equal(pages.dataset.buchseite, "rechts");
+    assert.equal(d.activeElement, editor);
+    assert.equal(editor.value, "Draft stays in the editor");
+    assert.equal(arrow(editor, "ArrowLeft"), false);
+    d.querySelector(".buch-seitenwechsel button").click();
+    d.querySelector('[data-fokus="aufgabe:second"]').click();
+    b.answer("Cancel");
+    await tick();
+    assert.equal(pages.dataset.buchseite, "links");
+    assert.equal(d.querySelector("#aufgabe-titel"), editor);
+    assert.equal(editor.value, "Draft stays in the editor");
+    assert.equal(t.zustand().aufgaben.bearbeiteId, "first");
+  }, { aufgaben: [{ id: "first", titel: "First task" }, { id: "second", titel: "Second task" }] });
+
+  await test("new tasks keep both pages available before opt-in and after opting out", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("aufgaben");
+    const create = () => {
+      [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === "New task").click();
+      assert.equal(d.querySelector("#seiten").dataset.buchseite, undefined);
+      for (const page of d.querySelectorAll("#seiten > .seite")) {
+        assert.ok(!page.inert && !page.hasAttribute("aria-hidden"));
+      }
+    };
+    create();
+    b.t.oeffneEinstellungen();
+    d.querySelector("#einst-tab-allgemein").click();
+    const choice = d.querySelector("#allgemein-buchansicht");
+    for (const mode of ["compact", "normal"]) {
+      choice.value = mode;
+      choice.dispatchEvent(new b.w.Event("change"));
+      assert.equal(d.querySelector("#buch").classList.contains("buch-einseitig"), mode === "compact");
+    }
+    d.querySelector("#einstellungen-zu").click();
+    create();
+  });
+
+  for (const [section, label, selector] of [
+    ["aufgaben", "New task", "#aufgabe-titel"],
+    ["adressen", "New", "#kontakt-nachname"],
+    ["notizen", "New page", "#notiz-titel"]
+  ]) {
+    await test(`compact creation reveals and focuses the new ${section} editor`, async b => {
+      const d = b.w.document, pages = d.querySelector("#seiten");
+      const left = d.querySelector("#seite-links"), right = d.querySelector("#seite-rechts");
+      const create = () => [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === label).click();
+      const overview = () => {
+        assert.equal(pages.dataset.buchseite, "links");
+        assert.equal(right.inert, true);
+        assert.equal(right.getAttribute("aria-hidden"), "true");
+      };
+      const editor = () => {
+        assert.equal(pages.dataset.buchseite, "rechts");
+        assert.equal(left.inert, true);
+        assert.equal(right.inert, false);
+        assert.ok(!right.hasAttribute("aria-hidden"));
+        const field = right.querySelector(selector);
+        assert.ok(field);
+        assert.equal(d.activeElement, field);
+        return field;
+      };
+      d.querySelector("#deckel").click();
+      await b.t.wechsel(section);
+      overview();
+      create();
+      if (section === "notizen") {
+        const count = b.t.daten().notizen.length;
+        const dialog = () => d.querySelector(".notiz-symbol-auswahl").closest(".eingabe-dialog");
+        overview();
+        dialog().querySelector(".dialog-knoepfe button").click();
+        overview();
+        assert.equal(b.t.daten().notizen.length, count);
+        create();
+        dialog().querySelector('input[type="text"]').value = "New heading";
+        dialog().querySelector(".dialog-knoepfe .haupt").click();
+        await tick();
+        assert.equal(editor().value, "New heading");
+        assert.equal(b.t.daten().notizen.length, count + 1);
+        return;
+      }
+      await tick();
+      const draft = editor();
+      b.input(selector, "Keep draft");
+      d.querySelector(".buch-seitenwechsel button").click();
+      create();
+      overview();
+      b.answer("Cancel"); await tick();
+      overview();
+      assert.equal(right.querySelector(selector), draft);
+      assert.equal(draft.value, "Keep draft");
+      create();
+      overview();
+      b.answer("Discard"); await tick();
+      assert.equal(editor().value, "");
+    }, { einstellungen: { allgemein: { buchansicht: "compact" } } });
+  }
+
+  for (const [section, label, selector] of [
+    ["aufgaben", "Add subtask", "#aufgabe-titel"],
+    ["adressen", "Own profile", "#kontakt-nachname"]
+  ]) {
+    await test(`compact ${label} waits for the draft decision before revealing the editor`, async b => {
+      const d = b.w.document, pages = d.querySelector("#seiten");
+      const click = name => [...d.querySelectorAll("#seite-links button")]
+        .find(btn => btn.textContent === name || btn.getAttribute("aria-label") === name).click();
+      d.querySelector("#deckel").click();
+      await b.t.wechsel(section);
+      click(section === "aufgaben" ? "New task" : "New");
+      await tick();
+      const draft = b.input(selector, "Synthetic draft");
+      d.querySelector(".buch-seitenwechsel button").click();
+      click(label);
+      assert.equal(pages.dataset.buchseite, "links");
+      b.answer("Cancel"); await tick();
+      assert.equal(pages.dataset.buchseite, "links");
+      assert.equal(d.querySelector(selector), draft);
+      assert.equal(draft.value, "Synthetic draft");
+      click(label);
+      assert.equal(pages.dataset.buchseite, "links");
+      b.answer("Discard"); await tick();
+      assert.equal(pages.dataset.buchseite, "rechts");
+      assert.equal(d.querySelector("#seite-rechts").inert, false);
+      assert.equal(d.activeElement, d.querySelector(selector));
+      if (section === "aufgaben") assert.equal(d.querySelector("#aufgabe-eltern").value, "parent-uid");
+      else assert.ok(d.querySelector(".eigenes-profil #kontakt-nachname"));
+    }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+      aufgaben: [{ id: "parent", uid: "parent-uid", titel: "Synthetic parent" }] });
+  }
+
+  await test("compact saved own profile focuses the card heading", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("adressen");
+    [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === "Own profile").click();
+    await tick();
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, "rechts");
+    assert.equal(d.activeElement, d.querySelector("#kopf-rechts h2"));
+    assert.match(d.querySelector("#inhalt-rechts").textContent, /Synthetic/);
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+    eigenesProfil: { version: 1, kind: "own_profile", id: "self", data: { nachname: "Synthetic" } } });
+
+  for (const [mode, view] of [["compact", "month"], ["compact", "week"], ["compact", "day"], ["normal", "month"]]) {
+    await test(`${mode} colored calendar task opens its editor from ${view}`, async b => {
+      const d = b.w.document, state = b.t.zustand();
+      d.querySelector("#deckel").click();
+      await b.t.wechsel("aufgaben");
+      Object.assign(state.kalender, { ansicht: view, jahr: 2026, monat: 11, tag: "2026-12-15" });
+      await b.t.wechsel("kalender");
+      const pages = d.querySelector("#seiten");
+      const link = d.querySelector('#seite-links .mini-farbaufgabe[data-aufgabe-id="colored"]');
+      assert.ok(link);
+      if (mode === "compact") assert.equal(pages.dataset.buchseite, "links");
+      link.focus();
+      link.click(); await tick();
+      assert.equal(state.sektion, "aufgaben");
+      assert.equal(state.aufgaben.bearbeiteId, "colored");
+      const editor = d.querySelector("#seite-rechts #aufgabe-titel");
+      assert.equal(editor.value, "Colored task");
+      assert.ok(!d.querySelector("#aenderungen-schleier"));
+      if (mode === "compact") {
+        assert.equal(pages.dataset.buchseite, "rechts");
+        assert.equal(d.querySelector("#seite-rechts").inert, false);
+        assert.equal(d.activeElement, editor);
+      } else {
+        assert.equal(pages.dataset.buchseite, undefined);
+        assert.notEqual(d.activeElement, editor);
+      }
+    }, { einstellungen: { allgemein: { buchansicht: mode } },
+      aufgaben: [{ id: "colored", titel: "Colored task", faellig: "2026-12-15", akzentFarbe: "#123456" }] });
+  }
+
+  await test("compact previous note opens the writing sheet from the overview", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    b.t.zustand().notizen.auswahlId = "second";
+    await b.t.wechsel("notizen");
+    const back = d.querySelector("#seite-links #ecke-links:not(.verborgen)");
+    assert.ok(back);
+    back.click(); await tick();
+    assert.equal(d.querySelector("#notiz-titel").value, "First");
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, "rechts");
+    assert.equal(d.activeElement, d.querySelector("#kopf-rechts h2"));
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } },
+    notizen: [{ id: "first", titel: "First" }, { id: "second", titel: "Second" }] });
+
+  await test("compact new notebook group reveals its first note", async b => {
+    const d = b.w.document;
+    d.querySelector("#deckel").click();
+    await b.t.wechsel("notizen");
+    const count = b.t.daten().notizen.length;
+    [...d.querySelectorAll("#kopf-links button")].find(btn => btn.textContent === "New group").click();
+    b.input("#eingabe-schleier input", "New group name");
+    d.querySelector("#eingabe-schleier form").requestSubmit();
+    await tick();
+    assert.equal(b.t.daten().notizen.length, count + 1);
+    assert.equal(d.querySelector("#seiten").dataset.buchseite, "rechts");
+    assert.equal(d.activeElement, d.querySelector("#notiz-titel"));
+  }, { einstellungen: { allgemein: { buchansicht: "compact" } } });
+
   await test("a focused calendar day retains arrow-key day navigation", async b => {
     const d = b.w.document, calendar = b.t.zustand().kalender;
     d.querySelector("#deckel").click();

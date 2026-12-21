@@ -9596,3 +9596,18 @@ msgstr "Přewjele žórłow protykow šulskich prózdnin."
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Wjedro njebu wotwołane, dokelž městno k dispoziciji njeje."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Napohlad knihi"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompaktny (jedna strona)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Awtomatisce (po wusměrjenju wokna)"

@@ -11279,3 +11279,18 @@ msgstr "Configure as contas em «Contas online do GNOME». Os calendários do Ev
 
 msgid "The calendar selection could not be saved."
 msgstr "Não foi possível guardar a seleção de calendários."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Vista do livro"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Compacta (uma página)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automática (orientação da janela)"

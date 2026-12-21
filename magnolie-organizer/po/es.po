@@ -11305,3 +11305,18 @@ msgstr "Configura las cuentas en «Cuentas en línea de GNOME». Los calendarios
 
 msgid "The calendar selection could not be saved."
 msgstr "No se pudo guardar la selección de calendarios."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Vista del libro"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Compacta (una página)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automática (orientación de la ventana)"

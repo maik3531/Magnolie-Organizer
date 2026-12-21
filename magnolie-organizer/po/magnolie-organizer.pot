@@ -9833,3 +9833,18 @@ msgstr ""
 
 msgid "The calendar selection could not be saved."
 msgstr ""
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr ""
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr ""
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr ""

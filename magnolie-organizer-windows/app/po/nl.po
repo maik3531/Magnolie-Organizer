@@ -9569,3 +9569,18 @@ msgstr "Te veel bronnen voor schoolvakantiekalenders."
 
 #~ msgid "Weather was not retrieved because no location is available."
 #~ msgstr "Het weer is niet opgehaald omdat er geen locatie beschikbaar is."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Boekweergave"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Compact (één pagina)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatisch (vensteroriëntatie)"
