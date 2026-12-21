@@ -1,0 +1,45 @@
+diff --git a/magnolie-organizer/bin/magnolie_kdeconnect.py b/magnolie-organizer/bin/magnolie_kdeconnect.py
+--- a/magnolie-organizer/bin/magnolie_kdeconnect.py
++++ b/magnolie-organizer/bin/magnolie_kdeconnect.py
+@@ -3318,9 +3318,12 @@
+                 worker.remote_keyboard = body['state']
+         elif self._input_target is not None:
+             try:
+-                self._input_target.accept(worker, packet.get('body'))
++                accepted = self._input_target.accept(worker, packet.get('body'))
+             except Exception:
+                 self._input_keyboard_state(worker)
++            else:
++                if not accepted and worker.keyboard_sent is True:
++                    self._input_keyboard_state(worker)
+ 
+     def input_status(self):
+         values = []
+diff --git a/magnolie-organizer/pruefungen/test_kde_input.py b/magnolie-organizer/pruefungen/test_kde_input.py
+--- a/magnolie-organizer/pruefungen/test_kde_input.py
++++ b/magnolie-organizer/pruefungen/test_kde_input.py
+@@ -178,15 +178,24 @@
+     backend.configure_input(device_id=first if selected else '', permitted=lambda: True)
+     backend._refresh_input()
++    assert a.outgoing.get_nowait()['body'] == {'state': True}
+     backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'singlehold': True}))
+     assert sink.apply.call_count == 1
+     add(second, capable, stopped)
+     # No watch tick between the new connection and the old owner's next packet.
+     backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'key': 'x'}))
+     assert sink.apply.call_count == (1 if blocked else 2)
+     if blocked:
+         assert backend._input_target.owner is None
+         sink.release.assert_called_once()
++        assert a.outgoing.get_nowait()['body'] == {'state': False}
++        backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'key': 'blocked-again'}))
++        assert a.outgoing.empty()
++        assert sink.apply.call_count == 1
++        sink.release.assert_called_once()
+         del backend._connections[second]
+         backend._refresh_input()
++        assert a.outgoing.get_nowait()['body'] == {'state': True}
+         backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'key': 'x'}))
+         assert sink.apply.call_count == 2
++    else:
++        assert a.outgoing.empty()
