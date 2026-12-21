@@ -1,0 +1,302 @@
+diff --git a/magnolie-organizer-windows/WeatherRequests.cs b/magnolie-organizer-windows/WeatherRequests.cs
+--- a/magnolie-organizer-windows/WeatherRequests.cs
++++ b/magnolie-organizer-windows/WeatherRequests.cs
+@@ -8,13 +8,14 @@
+ internal static class WeatherRequests
+ {
+     internal static async Task<JsonElement> FetchAsync(HttpClient client, string location, string language,
+-        CancellationToken cancellationToken = default)
+-    {
+-        using var total = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+-        total.CancelAfter(TimeSpan.FromSeconds(30));
+-        async Task<JsonElement> Read(string url)
+-        {
+-            total.Token.ThrowIfCancellationRequested();
++        CancellationToken cancellationToken = default, Action? ensureCurrent = null)
++    {
++        using var total = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
++        total.CancelAfter(TimeSpan.FromSeconds(30));
++        async Task<JsonElement> Read(string url)
++        {
++            total.Token.ThrowIfCancellationRequested();
++            ensureCurrent?.Invoke();
+             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(total.Token);
+             deadline.CancelAfter(TimeSpan.FromSeconds(8));
+             using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+@@ -31,6 +32,7 @@
+             using var document = JsonDocument.Parse(bytes.ToArray());
+             var result = document.RootElement.Clone();
+             deadline.Token.ThrowIfCancellationRequested();
++            ensureCurrent?.Invoke();
+             return result;
+         }
+         Exception? last = null;
+@@ -52,6 +54,7 @@
+             {
+                 // A failed attempt may fall back; a cancelled overall request may not.
+                 total.Token.ThrowIfCancellationRequested();
++                ensureCurrent?.Invoke();
+                 last = error;
+             }
+         }
+@@ -100,6 +103,75 @@
+         return fallbackResult;
+     }
+ 
++    // Only the native, admitted book context may authorize a weather request.
++    internal static bool ValidMcpRequestId(string id) =>
++        Guid.TryParseExact(id, "D", out var value) && value.ToString("D") == id;
++
++    internal static object McpFailure(string requestId, string code) => new { requestId, ok = false, code };
++
++    internal static async Task<object> FetchMcpAsync(HttpClient client, string requestId,
++        McpWeatherContext? admitted, Func<McpWeatherContext?> current,
++        Func<LibreOfficeUserDataResult> officeLoader, string language, CancellationToken token)
++    {
++        if (admitted is null) return McpFailure(requestId, "weather_unavailable");
++        void Guard()
++        {
++            if (current() != admitted) throw new UnauthorizedAccessException("source_changed");
++            token.ThrowIfCancellationRequested();
++        }
++        try
++        {
++            Guard();
++            var location = admitted.Resolve(officeLoader);
++            Guard();
++            if (!location.ShouldFetch)
++                return new { requestId, ok = true, forecast = new { ort = "", quelle = "none",
++                    anbieter = "", ohneOrt = true, tage = Array.Empty<object>() } };
++
++            var root = await FetchAsync(client, location.SearchLocation, language, token, Guard);
++            Guard();
++            var days = new List<object>();
++            if (root.TryGetProperty("weather", out var weather) && weather.ValueKind == JsonValueKind.Array)
++            {
++                foreach (var day in weather.EnumerateArray().Take(3))
++                {
++                    if (!ValidDay(day)) continue;
++                    var date = Text(day, "date");
++                    if (!double.TryParse(Text(day, "mintempC"), NumberStyles.Float, CultureInfo.InvariantCulture, out var low) ||
++                        !double.TryParse(Text(day, "maxtempC"), NumberStyles.Float, CultureInfo.InvariantCulture, out var high) ||
++                        low < int.MinValue || low > int.MaxValue || high < int.MinValue || high > int.MaxValue) continue;
++                    var noon = day.TryGetProperty("hourly", out var hourly) && hourly.ValueKind == JsonValueKind.Array
++                        ? hourly.EnumerateArray().Where(h => h.ValueKind == JsonValueKind.Object)
++                            .OrderBy(h => Math.Abs((long)Int(h, "time") - 1200)).FirstOrDefault() : default;
++                    var description = First(noon, $"lang_{language}");
++                    if (description.Length == 0) description = First(noon, "weatherDesc");
++                    days.Add(new { datum = date, min = (int)Math.Round(low), max = (int)Math.Round(high),
++                        code = Int(noon, "weatherCode"), beschreibung = Bound(description, 240) });
++                }
++            }
++            if (days.Count == 0) return McpFailure(requestId, "native_operation_failed");
++            var place = root.TryGetProperty("nearest_area", out var areas) && areas.ValueKind == JsonValueKind.Array
++                ? First(areas.EnumerateArray().FirstOrDefault(), "areaName") : "";
++            var provider = Text(root, "provider") == "Open-Meteo" ? "Open-Meteo" : "wttr.in";
++            Guard();
++            return new { requestId, ok = true, forecast = new { ort = Bound(location.DisplayName(place), 120),
++                quelle = location.Source, anbieter = provider, ohneOrt = false, tage = days } };
++        }
++        catch (UnauthorizedAccessException) { return McpFailure(requestId, "source_changed"); }
++        catch (OperationCanceledException) { return McpFailure(requestId, "native_timeout"); }
++        catch (Exception) { return McpFailure(requestId, "native_operation_failed"); }
++    }
++
++    private static string Text(JsonElement element, string name) =>
++        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value)
++            ? value.ToString().Trim() : "";
++    private static int Int(JsonElement element, string name) =>
++        int.TryParse(Text(element, name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : 0;
++    private static string First(JsonElement element, string name) =>
++        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var values) &&
++        values.ValueKind == JsonValueKind.Array ? Text(values.EnumerateArray().FirstOrDefault(), "value") : "";
++    private static string Bound(string value, int limit) => value[..Math.Min(value.Length, limit)];
++
+     private static bool ValidDay(JsonElement day) => day.ValueKind == JsonValueKind.Object &&
+         day.TryGetProperty("date", out var date) && date.ValueKind == JsonValueKind.String && DateOnly.TryParseExact(date.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) &&
+         day.TryGetProperty("mintempC", out var low) && double.TryParse(low.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var minimum) && double.IsFinite(minimum) &&
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -93,6 +93,11 @@
+         using (var parsed = BridgeDispatcherContract.Parse(rawMessage))
+         {
+             var command = parsed.RootElement.GetProperty("cmd").GetString()!;
++            if (command == "wetter_mcp")
++            {
++                await StartMcpWeatherAsync(Text(parsed.RootElement, "requestId"));
++                return;
++            }
+             if (command == "telefon_medien" && Text(parsed.RootElement, "action") is not ("activate" or "trash_purge" or "trash_empty" or "status" or "mode" or "settings" or "pick_destination" or "cancel"))
+             {
+                 var mediaRequest = Text(parsed.RootElement, "requestId"); var mediaPeer = Text(parsed.RootElement, "device_id");
+@@ -2350,6 +2355,66 @@
+         return OwnProfileFallback.Resolve(LibreOfficeUserData.Read(), profile, purpose);
+     }
+ 
++    private object? mcpWeatherOperation;
++
++    private async Task StartMcpWeatherAsync(string requestId)
++    {
++        if (!WeatherRequests.ValidMcpRequestId(requestId)) return;
++        var source = NativeActorBookSource();
++        var capturedJson = Volatile.Read(ref currentPlainText);
++        if (source is null || NativeActorBookSource() != source)
++        {
++            await form.SendAsync("App.wetterMcpErgebnis", WeatherRequests.McpFailure(requestId, "weather_unavailable"));
++            return;
++        }
++        var operation = new object();
++        if (Interlocked.CompareExchange(ref mcpWeatherOperation, operation, null) is not null)
++        {
++            await form.SendAsync("App.wetterMcpErgebnis", WeatherRequests.McpFailure(requestId, "native_busy"));
++            return;
++        }
++        var started = Stopwatch.GetTimestamp();
++        async Task FinishAsync(object reply)
++        {
++            if (!ReferenceEquals(Volatile.Read(ref mcpWeatherOperation), operation)) return;
++            try { await form.SendAsync("App.wetterMcpErgebnis", reply); }
++            finally { Interlocked.CompareExchange(ref mcpWeatherOperation, null, operation); }
++        }
++        QueueNetworkCommand(async () =>
++        {
++            var admitted = McpWeatherContext.Capture(source, capturedJson);
++            var cachedJson = capturedJson;
++            var cachedContext = admitted;
++            McpWeatherContext? Current()
++            {
++                if (NativeActorBookSource() != source) return null;
++                var raw = Volatile.Read(ref currentPlainText);
++                if (!ReferenceEquals(raw, cachedJson))
++                {
++                    cachedContext = McpWeatherContext.Capture(source, raw);
++                    cachedJson = raw;
++                }
++                return NativeActorBookSource() == source && ReferenceEquals(raw, Volatile.Read(ref currentPlainText))
++                    ? cachedContext : null;
++            }
++            var remaining = TimeSpan.FromSeconds(30) - Stopwatch.GetElapsedTime(started);
++            if (remaining <= TimeSpan.Zero)
++            {
++                await FinishAsync(WeatherRequests.McpFailure(requestId, "native_timeout"));
++                return;
++            }
++            using var deadline = NetworkDeadline(remaining);
++            var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
++            var result = await WeatherRequests.FetchMcpAsync(http, requestId, admitted, Current,
++                () => LibreOfficeUserData.Read(), language, deadline.Token);
++            if (admitted is not null && Current() != admitted)
++                result = WeatherRequests.McpFailure(requestId, "source_changed");
++            else if (deadline.IsCancellationRequested)
++                result = WeatherRequests.McpFailure(requestId, "native_timeout");
++            await FinishAsync(result);
++        }, "wetter_mcp", code => FinishAsync(WeatherRequests.McpFailure(requestId, code)));
++    }
++
+     private async Task FetchWeatherAsync(JsonElement message)
+     {
+         var identifier = Integer(message, "kennung");
+diff --git a/magnolie-organizer-windows/BridgeDispatcherContract.cs b/magnolie-organizer-windows/BridgeDispatcherContract.cs
+--- a/magnolie-organizer-windows/BridgeDispatcherContract.cs
++++ b/magnolie-organizer-windows/BridgeDispatcherContract.cs
+@@ -45,6 +45,7 @@
+         ["sozial"] = S(T("dienst"), T("wert"), O("aktionArt", JsonValueKind.String), O("aktionZiel", JsonValueKind.String), O("land", JsonValueKind.String)),
+         ["update_pruefen"] = S(), ["update_herunterladen"] = S(), ["update_installieren"] = S(),
+         ["wetter"] = S(T("ort"), B("ohneOrtAbrufen"), N("kennung")),
++        ["wetter_mcp"] = S(T("requestId")),
+         ["zeitzone_erkennen"] = S(T("requestId"), J("expectedRegional"), O("expectedBookSource", JsonValueKind.String)),
+         ["feiertage"] = S(T("land"), T("region"), A("regionen"), B("regionErforderlich"), A("jahre"), B("ferien"), O("requestId", JsonValueKind.String)), ["regional_einstellungen"] = S(J("regional"), O("requestId", JsonValueKind.String), O("expectedRegional", JsonValueKind.Object), O("expectedBookSource", JsonValueKind.String)), ["regional_einstellungen_status"] = S(O("requestId", JsonValueKind.String)), ["import"] = S(O("art", JsonValueKind.String), O("daten", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
+         ["import_lokal"] = S(O("bereich", JsonValueKind.String), O("quelle", JsonValueKind.String), O("requestId", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)), ["export"] = S(T("art"), A("daten"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False)), ["brief"] = S(J("kontakt"), O("absender", JsonValueKind.String), O("layout", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
+diff --git a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs b/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
+--- a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
++++ b/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
+@@ -108,9 +108,85 @@
+         }
+     }
+ 
+-    internal static async Task RunAsync()
+-    {
+-        await CancellationCasesAsync();
++    private static async Task McpWeatherCasesAsync()
++    {
++        const string id = "11111111-2222-4333-8444-555555555555";
++        TestAssert.That(WeatherRequests.ValidMcpRequestId(id) &&
++            !WeatherRequests.ValidMcpRequestId("bad") &&
++            !WeatherRequests.ValidMcpRequestId("AAAAAAAA-2222-4333-8444-555555555555"), "Invalid MCP weather request ID accepted");
++        using (BridgeDispatcherContract.Parse("""{"cmd":"wetter_mcp","requestId":"11111111-2222-4333-8444-555555555555"}""")) { }
++        TestAssert.Throws<InvalidDataException>(() => BridgeDispatcherContract.Parse("""{"cmd":"wetter_mcp","requestId":"x","ort":"Other"}"""),
++            "Renderer-supplied weather location accepted");
++        TestAssert.Throws<InvalidDataException>(() => BridgeDispatcherContract.Parse("""{"cmd":"wetter_mcp","requestId":"x","ohneOrtAbrufen":true}"""),
++            "Renderer-supplied IP consent accepted");
++        var admitted = new McpWeatherContext("book-a", "Private Name\nPrivate Street 7\n12345 Teststadt", false, null, null);
++        var noLocation = admitted with { Sender = "" };
++        McpWeatherContext? current = admitted;
++        LibreOfficeUserDataResult Office() => new(false, new Dictionary<string, string>(), "", "");
++        async Task<System.Text.Json.JsonElement> Run(HttpClient client, McpWeatherContext? initial, CancellationToken token = default)
++            => System.Text.Json.JsonSerializer.SerializeToElement(await WeatherRequests.FetchMcpAsync(
++                client, id, initial, () => current, Office, "de", token));
++        static bool Failed(System.Text.Json.JsonElement value, string code) =>
++            !value.GetProperty("ok").GetBoolean() && value.GetProperty("code").GetString() == code &&
++            !value.TryGetProperty("forecast", out _);
++
++        using (var handler = new Handler(0))
++        using (var client = new HttpClient(handler))
++        {
++            var result = await Run(client, admitted);
++            var forecast = result.GetProperty("forecast");
++            TestAssert.That(result.GetProperty("requestId").GetString() == id && result.GetProperty("ok").GetBoolean() &&
++                forecast.GetProperty("ort").GetString() == "12345 Teststadt" &&
++                forecast.GetProperty("tage").GetArrayLength() == 1 &&
++                Uri.UnescapeDataString(handler.Requests.Single().AbsolutePath.TrimStart('/')) == "12345 Teststadt" &&
++                !result.GetRawText().Contains("Private Street"), "MCP weather lost request binding or leaked private address");
++        }
++        using (var handler = new Handler(0))
++        using (var client = new HttpClient(handler))
++        {
++            current = noLocation;
++            var empty = await Run(client, noLocation);
++            TestAssert.That(empty.GetProperty("forecast").GetProperty("ohneOrt").GetBoolean() &&
++                handler.Requests.Count == 0, "Missing location without consent reached a provider");
++            TestAssert.That(Failed(await Run(client, null), "weather_unavailable") && handler.Requests.Count == 0,
++                "Disabled weather reached a provider");
++            TestAssert.That(Failed(await Run(client, admitted), "source_changed") && handler.Requests.Count == 0,
++                "Changed context reached a provider");
++            current = admitted;
++            using var cancelled = new CancellationTokenSource();
++            cancelled.Cancel();
++            TestAssert.That(Failed(await Run(client, admitted, cancelled.Token), "native_timeout") && handler.Requests.Count == 0,
++                "Cancelled weather reached a provider");
++        }
++        foreach (var success in new[] { true, false })
++        {
++            current = admitted;
++            using var handler = new CancellationHandler((_, _) =>
++            {
++                current = admitted with { BookSource = "book-b" };
++                return success ? Task.FromResult(ValidResponse()) :
++                    Task.FromException<HttpResponseMessage>(new HttpRequestException("private synthetic provider error"));
++            });
++            using var client = new HttpClient(handler);
++            var result = await Run(client, admitted);
++            TestAssert.That(Failed(result, "source_changed") && handler.Calls == 1 &&
++                !result.GetRawText().Contains("private synthetic"), "Changed book published forecast or entered fallback");
++        }
++        current = noLocation with { AllowApproximate = true };
++        using (var handler = new Handler(0))
++        using (var client = new HttpClient(handler))
++        {
++            var result = await Run(client, current);
++            TestAssert.That(result.GetProperty("ok").GetBoolean() && handler.Requests.Count == 1 &&
++                result.GetProperty("forecast").GetProperty("quelle").GetString() == "ip",
++                "Explicit native IP consent did not use the existing location fallback");
++        }
++    }
++
++    internal static async Task RunAsync()
++    {
++        await CancellationCasesAsync();
++        await McpWeatherCasesAsync();
+         foreach (var location in new[] { "6900 Bregenz", "Bregenz", "02692 Doberschau", "Doberschau", "01067 Dresden", "Dresden",
+             "10115 Berlin", "Berlin", "01877 Großröhrsdorf", "Weißenberg" })
+         {

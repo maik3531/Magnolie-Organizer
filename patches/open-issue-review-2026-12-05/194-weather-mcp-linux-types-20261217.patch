@@ -1,0 +1,431 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -24740,7 +24740,10 @@
+             threading.Thread(target=self._update_pruefen_arbeit,
+                              daemon=True).start()
+ 
++        elif befehl == "wetter_mcp":
++            self._wetter_mcp_start(nachricht)
++
+         elif befehl == "update_herunterladen":
+             threading.Thread(target=lambda: self.antwort(
+                 "App.updateHeruntergeladen", update_herunterladen()),
+                 daemon=True).start()
+@@ -31137,7 +31140,121 @@
+         nutzlast["kennung"] = nachricht.get("kennung") or 0
+         self.antwort("App.wetterErgebnis", nutzlast)
+ 
++    def _wetter_mcp_kontext(self):
++        # Never take a location or an IP opt-in from the MCP request.
++        with self._daten_sperre:
++            if getattr(self, "_ladefehler", ""):
++                return None
++            source = self._telefon_actor_buchquelle()
++            if not isinstance(source, str) or not source:
++                return None
++            data = self._aktuelle_daten
++            settings = data.get("einstellungen") if isinstance(data, dict) else None
++            general = settings.get("allgemein") if isinstance(settings, dict) else None
++            if not isinstance(general, dict) or general.get("wetter") is not True:
++                return None
++            addresses = settings.get("adressen")
++            sender = addresses.get("absender") if isinstance(addresses, dict) else None
++            if sender is None:
++                sender = ""
++            if not isinstance(sender, str):
++                return None
++            profile = data.get("eigenesProfil")
++            own = None
++            if (isinstance(profile, dict) and type(profile.get("version")) is int and
++                    profile["version"] == 1 and
++                    profile.get("kind") == "own_profile" and isinstance(profile.get("data"), dict)):
++                own = tuple(value.strip() if isinstance(value, str) else ""
++                            for value in (profile["data"].get(key) for key in ("plz", "ort")))
++            return source, sender, general.get("wetterOhneOrtAbrufen") is True, own
++
++    def _wetter_mcp_start(self, nachricht):
++        import time
++        request_id = nachricht.get("requestId")
++        if not isinstance(request_id, str) or not re.fullmatch(
++                r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", request_id):
++            return
++        def fail(code):
++            self.antwort("App.wetterMcpErgebnis", {"requestId": request_id, "ok": False, "code": code})
++        if set(nachricht) != {"cmd", "requestId"}:
++            return fail("invalid_request")
++        context = self._wetter_mcp_kontext()
++        if context is None:
++            return fail("weather_unavailable")
++        with self._daten_sperre:
++            busy = getattr(self, "_wetter_mcp_lauf", None) is not None
++            if not busy:
++                token = self._wetter_mcp_lauf = object()
++        if busy:
++            return fail("native_busy")
++        try:
++            threading.Thread(target=self._wetter_mcp_arbeit,
++                args=(request_id, context, token, time.monotonic() + 30), daemon=True).start()
++        except Exception:
++            with self._daten_sperre:
++                if self._wetter_mcp_lauf is token:
++                    self._wetter_mcp_lauf = None
++            fail("native_operation_failed")
++
++    def _wetter_mcp_arbeit(self, request_id, context, token, deadline):
++        import time
++        def failure(code):
++            return {"requestId": request_id, "ok": False, "code": code}
++        def guard():
++            if self._wetter_mcp_kontext() != context:
++                raise PermissionError("source_changed")
++            rest = deadline - time.monotonic()
++            if rest <= 0:
++                raise TimeoutError("native_timeout")
++            return rest
++        def read(url):
++            raw = _wetter_text_holen(url, min(8, guard()))
++            guard()
++            return raw
++        def profile_location():
++            from magnolie_own_profile import resolve
++            guard()
++            own = context[3]
++            profile = None if own is None else {"version": 1, "kind": "own_profile",
++                "data": {"plz": own[0], "ort": own[1]}}
++            result = resolve(libreoffice_benutzerdaten(), profile, "location")
++            guard()
++            return result
++        def deliver(value):
++            try:
++                guard()
++            except PermissionError:
++                return failure("source_changed")
++            except TimeoutError:
++                return failure("native_timeout")
++            return value
++        try:
++            guard()
++            location = ""
++            for line in reversed(context[1].splitlines()):
++                match = re.search(r"\b([0-9]{4,5})\s+(.+)$", line.strip(), flags=re.ASCII)
++                if match:
++                    location = (match[1] + " " + match[2])[:120]
++                    break
++            result = wetter_abrufen(location, holer=read, libreoffice_lader=profile_location,
++                ohne_ort_abrufen=context[2])
++            if result.get("ok") is not True:
++                value = failure("native_operation_failed")
++            else:
++                value = {"requestId": request_id, "ok": True,
++                    "forecast": {"ort": result.get("ort", ""), "quelle": result.get("quelle", ""),
++                        "anbieter": "" if result.get("ohneOrt") is True else result.get("anbieter", "wttr.in"),
++                        "ohneOrt": result.get("ohneOrt") is True, "tage": result.get("tage", [])}}
++        except Exception:
++            # Never put raw provider errors, URLs or local profile fields in an MCP reply.
++            value = failure("native_operation_failed")
++        finally:
++            with self._daten_sperre:
++                if self._wetter_mcp_lauf is token:
++                    self._wetter_mcp_lauf = None
++        self.antwort("App.wetterMcpErgebnis", lambda: deliver(value))
++
+     def _update_pruefen_arbeit(self):
+         ergebnis = update_pruefen()
+         ergebnis["handbuchInstalliert"] = handbuch_installiert()
+         ergebnis["handbuchVersion"] = handbuch_version()
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -37924,5 +37924,6 @@
+     telefonMcpErgebnis(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "telefonMcpErgebnis"); },
+     kdeMcpErgebnis(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "kdeMcpErgebnis"); },
++    wetterMcpErgebnis(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "wetterMcpErgebnis"); },
+     noteSendErgebnis(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "noteSendErgebnis"); },
+     baumBriefkastenPruefung(nutzlast) {
+       briefkastenStand = nutzlast || {};
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -37777,5 +37777,6 @@
+     telefonMcpErgebnis(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "telefonMcpErgebnis"); },
+     kdeMcpErgebnis(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "kdeMcpErgebnis"); },
++    wetterMcpErgebnis(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "wetterMcpErgebnis"); },
+     noteSendErgebnis(nutzlast) { if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "noteSendErgebnis"); },
+     baumBriefkastenPruefung(nutzlast) {
+       briefkastenStand = nutzlast || {};
+diff --git a/magnolie-organizer/pruefungen/test_native_mcp_weather.py b/magnolie-organizer/pruefungen/test_native_mcp_weather.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_native_mcp_weather.py
+@@ -0,0 +1,270 @@
++"""Synthetic host test of the native weather adapter, no network/GTK access."""
++import ast
++import json
++import os
++from pathlib import Path
++import re
++import sys
++import threading
++import time
++from datetime import date
++from urllib.parse import unquote, urlsplit
++
++import pytest
++
++SOURCE = Path(os.environ.get("MAGNOLIE_WEATHER_SOURCE", str(Path(__file__).resolve().parents[1] / "bin/magnolie-organizer")))
++REQUEST = "cb6ef80e-70b0-4fac-a36b-a939ec7a9c92"
++OTHER = "5bd4324b-92ee-41aa-bdd3-840c8d82dbcf"
++FORECAST = json.dumps({"weather": [{"date": "2026-12-16", "mintempC": "1", "maxtempC": "3",
++                                   "hourly": [{"time": "1200", "weatherCode": "113"}]}]})
++
++
++def native_api(monkeypatch):
++    monkeypatch.syspath_prepend(str(SOURCE.parent))
++    tree = ast.parse(SOURCE.read_text())
++    klass = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Fenster")
++    names = {"_wetter_mcp_kontext", "_wetter_mcp_start", "_wetter_mcp_arbeit"}
++    methods = [node for node in klass.body if isinstance(node, ast.FunctionDef) and node.name in names]
++    assert {node.name for node in methods} == names
++    dispatcher = next(node for node in klass.body if isinstance(node, ast.FunctionDef) and node.name == "bei_nachricht")
++    branch = next(node for node in ast.walk(dispatcher) if isinstance(node, ast.If) and
++                  ast.unparse(node.test) == "befehl == 'wetter_mcp'")
++    dispatch = ast.parse('def dispatch(self, nachricht):\n    befehl = nachricht.get("cmd")\n    if befehl == "wetter_mcp":\n        pass\n').body[0]
++    dispatch.body[-1].body = branch.body
++    methods.append(dispatch)
++    compiled_class = ast.ClassDef(name="Adapter", bases=[], keywords=[], body=methods, decorator_list=[])
++    if hasattr(compiled_class, "type_params"):
++        compiled_class.type_params = []
++    product_names = {"wetter_abrufen", "_wetter_open_meteo", "_wetter_auswerten"}
++    product = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in product_names]
++    assert {node.name for node in product} == product_names
++    scope = {"json": json, "re": re, "_": lambda v: v, "_ist_iso": lambda v: isinstance(v, str) and date.fromisoformat(v).isoformat() == v,
++             "WETTER_DIENST": "https://wttr.in", "_feiertag_sprache": lambda: "DE"}
++    exec(compile(ast.fix_missing_locations(ast.Module(body=product + [compiled_class], type_ignores=[])), str(SOURCE), "exec"), scope)
++    return scope
++
++
++@pytest.fixture
++def host(monkeypatch):
++    scope = native_api(monkeypatch)
++    class Host(scope["Adapter"]):
++        def __init__(self):
++            self._daten_sperre = threading.Lock()
++            self._aktuelle_daten = {"einstellungen": {"allgemein": {"wetter": True, "wetterOhneOrtAbrufen": False},
++                                                         "adressen": {"absender": "Synthetic name\nExample street 10\n12345 Teststadt"}}}
++            self.source = "native-book-1"
++            self._ladefehler = ""
++            self.replies, self.work, self.requests = [], [], []
++            self.office = {}
++            self.fail_thread = False
++            self.fetch = lambda _url, _timeout: FORECAST
++        def _telefon_actor_buchquelle(self):
++            return self.source
++        def antwort(self, callback, value):
++            self.replies.append((callback, value))
++        def run(self):
++            target, args = self.work.pop(0)
++            target(*args)
++        def answer(self):
++            callback, value = self.replies.pop(0)
++            assert callback == "App.wetterMcpErgebnis"
++            return value() if callable(value) else value
++        def start(self, **fields):
++            self.dispatch({"cmd": "wetter_mcp", "requestId": REQUEST, **fields})
++        def read(self, url, timeout):
++            self.requests.append((url, timeout))
++            return self.fetch(url, timeout)
++        @property
++        def general(self):
++            return self._aktuelle_daten["einstellungen"]["allgemein"]
++        @property
++        def addresses(self):
++            return self._aktuelle_daten["einstellungen"]["adressen"]
++    instance = Host()
++    class Threads:
++        class Thread:
++            def __init__(self, *, target, args, daemon):
++                assert daemon is True
++                if instance.fail_thread == "construct":
++                    raise RuntimeError("synthetic thread failure")
++                self.job = target, args
++            def start(self):
++                if instance.fail_thread == "start":
++                    raise RuntimeError("synthetic thread failure")
++                instance.work.append(self.job)
++    scope.update(threading=Threads, _wetter_text_holen=instance.read,
++                 libreoffice_benutzerdaten=lambda: instance.office)
++    return instance
++
++
++def assert_failed(host, code, request=REQUEST):
++    assert host.answer() == {"requestId": request, "ok": False, "code": code}
++
++
++def test_bound_success_and_exact_ack(host):
++    host.start()
++    assert not host.replies
++    host.run()
++    value = host.answer()
++    assert value == {"requestId": REQUEST, "ok": True, "forecast": {
++        "ort": "12345 Teststadt", "quelle": "adresse", "anbieter": "wttr.in", "ohneOrt": False,
++        "tage": [{"datum": "2026-12-16", "min": 1, "max": 3, "code": 113, "beschreibung": ""}]}}
++    assert len(host.requests) == 1
++    assert unquote(urlsplit(host.requests[0][0]).path) == "/12345 Teststadt"
++    assert 0 < host.requests[0][1] <= 8
++    assert host._wetter_mcp_lauf is None
++
++
++@pytest.mark.parametrize("field,value", [("ort", "Untrusted location"), ("ohneOrtAbrufen", True), ("kennung", 1)])
++def test_renderer_cannot_override_location_or_permission(host, field, value):
++    host.start(**{field: value})
++    assert_failed(host, "invalid_request")
++    assert not host.work and not host.requests
++
++
++@pytest.mark.parametrize("value", [None, "legacy", "", 1, "a" * 1000])
++def test_invalid_correlation_id_not_echoed(host, value):
++    host.start(requestId=value)
++    assert not host.work and not host.replies and not host.requests
++
++
++@pytest.mark.parametrize("state", ["locked", "disabled", "load_error", "invalid_settings"])
++def test_native_unavailable(host, state):
++    if state == "locked": host.source = None
++    if state == "disabled": host.general["wetter"] = False
++    if state == "load_error": host._ladefehler = "synthetic"
++    if state == "invalid_settings": host._aktuelle_daten["einstellungen"] = None
++    host.start()
++    assert_failed(host, "weather_unavailable")
++    assert not host.work and not host.requests
++
++
++def test_no_location_no_ip_without_stored_permission(host):
++    host.addresses["absender"] = ""
++    host.start()
++    host.run()
++    assert host.answer() == {"requestId": REQUEST, "ok": True, "forecast": {
++        "ort": "", "quelle": "none", "anbieter": "", "ohneOrt": True, "tage": []}}
++    assert not host.requests
++
++
++def test_stored_ip_permission(host):
++    host.addresses["absender"] = ""
++    host.general["wetterOhneOrtAbrufen"] = True
++    host.start(); host.run()
++    assert host.answer()["forecast"]["quelle"] == "ip"
++    assert len(host.requests) == 1 and urlsplit(host.requests[0][0]).path == "/"
++
++
++@pytest.mark.parametrize("source", ["own_profile", "libreoffice"])
++def test_existing_location_resolution(host, source):
++    host.addresses["absender"] = ""
++    host._aktuelle_daten["eigenesProfil"] = {"version": 1, "kind": "own_profile", "data": {"plz": "54321", "ort": "Otherstadt", "email": "synthetic-private"}}
++    if source == "libreoffice": host.office = {"felder": {"l": "Teststadt", "postalcode": "12345"}}
++    host.start(); host.run()
++    result = host.answer()
++    assert result["forecast"]["quelle"] == source
++    assert result["forecast"]["ort"] == ("54321 Otherstadt" if source == "own_profile" else "12345 Teststadt")
++    assert "synthetic-private" not in json.dumps(result) and "synthetic-private" not in host.requests[0][0]
++
++
++@pytest.mark.parametrize("change", ["book", "permission", "ip_permission", "sender", "profile"])
++@pytest.mark.parametrize("when", ["before_worker", "during_read", "before_delivery"])
++def test_context_change_rejects_without_followup_requests(host, change, when):
++    def mutate():
++        if change == "book": host.source = "native-book-2"
++        if change == "permission": host.general["wetter"] = False
++        if change == "ip_permission": host.general["wetterOhneOrtAbrufen"] = True
++        if change == "sender": host.addresses["absender"] = "67890 Otherstadt"
++        if change == "profile": host._aktuelle_daten["eigenesProfil"] = {"version": 1, "kind": "own_profile", "data": {"ort": "Otherstadt"}}
++    host.start()
++    if when == "before_worker": mutate()
++    if when == "during_read":
++        def fetch(_url, _timeout):
++            mutate()
++            return FORECAST
++        host.fetch = fetch
++    host.run()
++    if when == "before_delivery": mutate()
++    assert_failed(host, "source_changed")
++    assert len(host.requests) == (0 if when == "before_worker" else 1)
++    assert host._wetter_mcp_lauf is None
++
++
++def test_busy_and_retry(host):
++    host.start()
++    host.start(requestId=OTHER)
++    assert_failed(host, "native_busy", OTHER)
++    assert len(host.work) == 1
++    host.run()
++    assert host.answer()["ok"] is True
++    host.start(requestId=OTHER); host.run()
++    assert host.answer()["requestId"] == OTHER
++
++
++@pytest.mark.parametrize("failure", ["construct", "start"])
++def test_worker_start_failure_is_correlated_and_releases_slot(host, failure):
++    host.fail_thread = failure
++    host.start()
++    assert_failed(host, "native_operation_failed")
++    assert not host.work and not host.requests and host._wetter_mcp_lauf is None
++    host.fail_thread = False
++    host.start(); host.run()
++    assert host.answer()["ok"] is True
++
++
++def test_provider_error_is_not_echoed(host):
++    def fetch(_url, _timeout): raise OSError("private fixture URL and credentials")
++    host.fetch = fetch
++    host.start(); host.run()
++    assert_failed(host, "native_operation_failed")
++    assert host._wetter_mcp_lauf is None
++
++
++@pytest.mark.parametrize("when", ["before_worker", "during_read", "before_delivery"])
++def test_total_deadline(host, monkeypatch, when):
++    clock = [100.0]
++    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
++    host.start()
++    if when == "before_worker": clock[0] = 130.0
++    if when == "during_read":
++        def fetch(_url, _timeout):
++            clock[0] = 130.0
++            return FORECAST
++        host.fetch = fetch
++    host.run()
++    if when == "before_delivery": clock[0] = 130.0
++    assert_failed(host, "native_timeout")
++    assert len(host.requests) == (0 if when == "before_worker" else 1)
++
++def test_mcp_context_json_types(host):
++    # Only actual JSON strings may become outbound location fields.
++    source = host.source
++    def check(sender, version, postal, city, expected, enabled=True, approximate=False):
++        host.general['wetter'] = enabled
++        host.general['wetterOhneOrtAbrufen'] = approximate
++        host.addresses['absender'] = sender
++        host._aktuelle_daten['eigenesProfil'] = {
++            'version': version, 'kind': 'own_profile', 'data': {'plz': postal, 'ort': city}}
++        return host._wetter_mcp_kontext() == expected
++
++    def ctx(sender='', own=None, approximate=False):
++        return source, sender, approximate, own
++
++    results = []
++    for value in (False, 0, [], {}, True, 123, ['private'], {'private': 'synthetic'}):
++        results.append(check(value, 1, '12345', 'City', None))
++    for version in (True, 1.0, False, '1', 2, None):
++        results.append(check('', version, '12345', 'City', ctx()))
++    for value in (12345, True, ['private'], {'private': 'synthetic'}):
++        results.append(check('', 1, value, 'City', ctx(own=('', 'City'))))
++        results.append(check('', 1, '12345', value, ctx(own=('12345', ''))))
++    results.extend((
++        check(None, 1, ' 12345 ', ' City ', ctx(own=('12345', 'City'))),
++        check('Address', 1, '12345', 'City', ctx('Address', ('12345', 'City'))),
++        check('', 1, '12345', 'City', None, enabled=False),
++        check('', 1, '12345', 'City', None, enabled='true'),
++        check('', 1, '12345', 'City', ctx(own=('12345', 'City'), approximate=True), approximate=True),
++        check('', 1, '12345', 'City', ctx(own=('12345', 'City')), approximate='true'),
++    ))
++    assert all(results), f'{sum(results)}/{len(results)} JSON type cases passed'

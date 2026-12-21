@@ -1,0 +1,348 @@
+diff --git a/magnolie-organizer-windows/WeatherRequests.cs b/magnolie-organizer-windows/WeatherRequests.cs
+--- a/magnolie-organizer-windows/WeatherRequests.cs
++++ b/magnolie-organizer-windows/WeatherRequests.cs
+@@ -7,11 +7,14 @@
+ 
+ internal static class WeatherRequests
+ {
+-    internal static async Task<JsonElement> FetchAsync(HttpClient client, string location, string language)
++    internal static async Task<JsonElement> FetchAsync(HttpClient client, string location, string language,
++        CancellationToken cancellationToken = default)
+     {
+-        using var total = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var total = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
++        total.CancelAfter(TimeSpan.FromSeconds(30));
+         async Task<JsonElement> Read(string url)
+         {
++            total.Token.ThrowIfCancellationRequested();
+             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(total.Token);
+             deadline.CancelAfter(TimeSpan.FromSeconds(8));
+             using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+@@ -26,7 +29,9 @@
+                 bytes.Write(buffer, 0, read);
+             }
+             using var document = JsonDocument.Parse(bytes.ToArray());
+-            return document.RootElement.Clone();
++            var result = document.RootElement.Clone();
++            deadline.Token.ThrowIfCancellationRequested();
++            return result;
+         }
+         Exception? last = null;
+         var suffix = "/" + Uri.EscapeDataString(location) + "?format=j1&lang=" + language;
+@@ -39,11 +44,18 @@
+                     !days.EnumerateArray().Any(ValidDay)) throw new IOException("No usable weather forecast.");
+                 var normalized = JsonNode.Parse(result.GetRawText())!.AsObject();
+                 normalized["provider"] = "wttr.in";
+-                return JsonSerializer.SerializeToElement(normalized);
++                var forecastResult = JsonSerializer.SerializeToElement(normalized);
++                total.Token.ThrowIfCancellationRequested();
++                return forecastResult;
+             }
+             catch (Exception error) when (error is HttpRequestException or IOException or JsonException or OperationCanceledException or InvalidOperationException)
+-            { last = error; }
++            {
++                // A failed attempt may fall back; a cancelled overall request may not.
++                total.Token.ThrowIfCancellationRequested();
++                last = error;
++            }
+         }
++        total.Token.ThrowIfCancellationRequested();
+         if (location.Length == 0) throw new IOException("Weather providers are unavailable.", last);
+         var name = Regex.Replace(location, @"^\d{4,6}\s+", "").Trim();
+         var geo = await Read("https://geocoding-api.open-meteo.com/v1/search?name=" + Uri.EscapeDataString(name) +
+@@ -81,9 +93,11 @@
+                 ["hourly"] = new JsonArray(new JsonObject { ["time"] = "1200", ["weatherCode"] = mapping.GetValueOrDefault(code).ToString(CultureInfo.InvariantCulture) }) });
+         }
+         if (converted.Count == 0) throw new IOException("No usable weather forecast.");
+-        return JsonSerializer.SerializeToElement(new JsonObject { ["weather"] = converted, ["provider"] = "Open-Meteo",
++        var fallbackResult = JsonSerializer.SerializeToElement(new JsonObject { ["weather"] = converted, ["provider"] = "Open-Meteo",
+             ["nearest_area"] = new JsonArray(new JsonObject { ["areaName"] = new JsonArray(new JsonObject {
+                 ["value"] = place.TryGetProperty("name", out var label) ? label.GetString() : name }) }) });
++        total.Token.ThrowIfCancellationRequested();
++        return fallbackResult;
+     }
+ 
+     private static bool ValidDay(JsonElement day) => day.ValueKind == JsonValueKind.Object &&
+diff --git a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs b/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
+--- a/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
++++ b/magnolie-organizer-windows/tests/WeatherRequestsTests.cs
+@@ -21,8 +21,96 @@
+             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
+         }
+     }
++    private sealed class CancellationHandler(Func<int, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
++    {
++        internal int Calls;
++        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
++            => send(Interlocked.Increment(ref Calls), token);
++    }
++
++    private static HttpResponseMessage ValidResponse() => new(HttpStatusCode.OK)
++    {
++        Content = new StringContent("""{"weather":[{"date":"2026-09-15","mintempC":"10","maxtempC":"20","hourly":[{"time":"1200","weatherCode":"113"}]}]}""")
++    };
++
++    private static async Task ExpectCancelled(Task task)
++    {
++        try
++        {
++            await task.WaitAsync(TimeSpan.FromSeconds(5));
++        }
++        catch (OperationCanceledException) { return; }
++        throw new InvalidOperationException("Cancelled weather operation returned successfully.");
++    }
++
++    private static async Task CancellationCasesAsync()
++    {
++        // A pre-cancelled owner must not initiate any provider request.
++        using (var owner = new CancellationTokenSource())
++        using (var handler = new CancellationHandler((_, _) => Task.FromResult(ValidResponse())))
++        using (var client = new HttpClient(handler))
++        {
++            owner.Cancel();
++            await ExpectCancelled(WeatherRequests.FetchAsync(client, "10115 Berlin", "de", owner.Token));
++            TestAssert.That(handler.Calls == 0, "Pre-cancelled weather request reached a provider.");
++        }
++
++        // Cancellation while the actual transport is pending must reach its token.
++        using (var owner = new CancellationTokenSource())
++        {
++            var started = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++            var transportCancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++            using var handler = new CancellationHandler(async (_, token) =>
++            {
++                started.TrySetResult(true);
++                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
++                catch (OperationCanceledException) { transportCancelled.TrySetResult(true); throw; }
++                return ValidResponse();
++            });
++            using var client = new HttpClient(handler);
++            var pending = WeatherRequests.FetchAsync(client, "10115 Berlin", "de", owner.Token);
++            try
++            {
++                await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
++                owner.Cancel();
++                await ExpectCancelled(pending);
++                await transportCancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
++                TestAssert.That(handler.Calls == 1, "Owner cancellation triggered a fallback request.");
++            }
++            finally { owner.Cancel(); }
++        }
++
++        // A non-cooperative success or failure racing the owner cancellation cannot publish
++        // a result or cause the HTTP / alternative-provider fallback.
++        foreach (var success in new[] { false, true })
++        {
++            using var owner = new CancellationTokenSource();
++            using var handler = new CancellationHandler((_, _) =>
++            {
++                owner.Cancel();
++                if (!success) throw new HttpRequestException("Synthetic failure after owner cancellation.");
++                return Task.FromResult(ValidResponse());
++            });
++            using var client = new HttpClient(handler);
++            await ExpectCancelled(WeatherRequests.FetchAsync(client, "10115 Berlin", "de", owner.Token));
++            TestAssert.That(handler.Calls == 1, "Cancellation during provider result triggered fallback.");
++        }
++
++        // An individual provider cancellation is still eligible for the existing fallback
++        // if the enclosing owner is active.
++        using (var handler = new CancellationHandler((call, _) =>
++            call == 1 ? Task.FromException<HttpResponseMessage>(new OperationCanceledException()) : Task.FromResult(ValidResponse())))
++        using (var client = new HttpClient(handler))
++        {
++            var result = await WeatherRequests.FetchAsync(client, "10115 Berlin", "de");
++            TestAssert.That(handler.Calls == 2 && result.GetProperty("weather").GetArrayLength() == 1,
++                "Individual provider cancellation disabled the fallback.");
++        }
++    }
++
+     internal static async Task RunAsync()
+     {
++        await CancellationCasesAsync();
+         foreach (var location in new[] { "6900 Bregenz", "Bregenz", "02692 Doberschau", "Doberschau", "01067 Dresden", "Dresden",
+             "10115 Berlin", "Berlin", "01877 Großröhrsdorf", "Weißenberg" })
+         {
+diff --git a/magnolie-organizer-windows/WeatherLocation.cs b/magnolie-organizer-windows/WeatherLocation.cs
+--- a/magnolie-organizer-windows/WeatherLocation.cs
++++ b/magnolie-organizer-windows/WeatherLocation.cs
+@@ -1,3 +1,7 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using System.Text.RegularExpressions;
++
+ namespace MagnolieOrganizer.Windows;
+ 
+ internal sealed record WeatherLocation(string SearchLocation, string Source)
+@@ -45,3 +49,67 @@
+         return location[..Math.Min(120, location.Length)];
+     }
+ }
++
++// Private native request context. No renderer-supplied location or consent.
++// Capture again from the current native book before network I/O and delivery.
++internal sealed record McpWeatherContext(string BookSource, string Sender, bool AllowApproximate,
++    string? OwnPostalCode, string? OwnCity)
++{
++    internal static McpWeatherContext? Capture(string? bookSource, string bookJson)
++    {
++        if (string.IsNullOrEmpty(bookSource)) return null;
++        try
++        {
++            using var document = JsonDocument.Parse(bookJson);
++            var settings = Child(document.RootElement, "einstellungen");
++            var general = Child(settings, "allgemein");
++            if (Child(general, "wetter").ValueKind != JsonValueKind.True) return null;
++            var sender = Child(Child(settings, "adressen"), "absender");
++            if (sender.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.String))
++                return null;
++            var profile = Child(document.RootElement, "eigenesProfil");
++            var version = Child(profile, "version");
++            var kind = Child(profile, "kind");
++            var data = Child(profile, "data");
++            var validProfile = version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var v) && v == 1 &&
++                kind.ValueKind == JsonValueKind.String && kind.GetString() == "own_profile" &&
++                data.ValueKind == JsonValueKind.Object;
++            return new(bookSource, sender.ValueKind == JsonValueKind.String ? sender.GetString()! : "",
++                Child(general, "wetterOhneOrtAbrufen").ValueKind == JsonValueKind.True,
++                validProfile ? Field(data, "plz") : null, validProfile ? Field(data, "ort") : null);
++        }
++        catch (JsonException) { return null; }
++    }
++
++    internal WeatherLocation Resolve(Func<LibreOfficeUserDataResult> officeLoader)
++    {
++        var savedLocation = "";
++        foreach (var line in Sender.Split('\n').Reverse())
++        {
++            var match = Regex.Match(line.Trim(), @"(?<![A-Za-z0-9_])([0-9]{4,5})\s+(.+)$");
++            if (!match.Success) continue;
++            savedLocation = match.Groups[1].Value + " " + match.Groups[2].Value;
++            break;
++        }
++        // Preserve the existing selector and profile fallback. Only location
++        // fields are passed from the book to the fallback.
++        return WeatherLocationSelector.Select(savedLocation, AllowApproximate, () =>
++        {
++            var profile = OwnCity is null ? null : new JsonObject
++            {
++                ["version"] = 1, ["kind"] = "own_profile",
++                ["data"] = new JsonObject { ["plz"] = OwnPostalCode, ["ort"] = OwnCity }
++            };
++            return OwnProfileFallback.Resolve(officeLoader(), profile, "location");
++        });
++    }
++
++    private static JsonElement Child(JsonElement parent, string name) =>
++        parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty(name, out var value) ? value : default;
++
++    private static string Field(JsonElement parent, string name)
++    {
++        var value = Child(parent, name);
++        return value.ValueKind == JsonValueKind.String ? value.GetString()!.Trim() : "";
++    }
++}
+diff --git a/magnolie-organizer-windows/tests/WeatherLocationTests.cs b/magnolie-organizer-windows/tests/WeatherLocationTests.cs
+--- a/magnolie-organizer-windows/tests/WeatherLocationTests.cs
++++ b/magnolie-organizer-windows/tests/WeatherLocationTests.cs
+@@ -56,9 +56,59 @@
+         TestAssert.That(malformedResult == new WeatherLocation("", "none"),
+             "Ein fehlerhaftes LibreOffice-Ergebnis löst trotz Abrufsperre einen Standortweg aus.");
+ 
++        McpContextCases();
+         await WeatherRequestsTests.RunAsync();
+     }
+ 
++    private static void McpContextCases()
++    {
++        const string book = """{"einstellungen":{"allgemein":{"wetter":true,"wetterOhneOrtAbrufen":false},"adressen":{"absender":"Private Name\nPrivate Street 7\n12345 Teststadt"}},"eigenesProfil":{"version":1,"kind":"own_profile","data":{"plz":"54321","ort":"Otherstadt","email":"private@example.invalid"}}}""";
++        var context = McpWeatherContext.Capture("native-book-a", book);
++        TestAssert.That(context is not null, "Valid native weather context was rejected.");
++        var called = false;
++        var selected = context!.Resolve(() => { called = true; return Result(("l", "Office")); });
++        TestAssert.That(selected == new WeatherLocation("12345 Teststadt", "adresse") && !called,
++            "The saved location must take precedence without reading LibreOffice.");
++        TestAssert.That(McpWeatherContext.Capture(null, book) is null &&
++            McpWeatherContext.Capture("", book) is null &&
++            McpWeatherContext.Capture("native-book-a", "{") is null &&
++            McpWeatherContext.Capture("native-book-a", "{}") is null,
++            "Missing owner or invalid book must not authorize weather.");
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", book.Replace("\"wetter\":true", "\"wetter\":false")) is null &&
++            McpWeatherContext.Capture("native-book-a", book.Replace("\"wetter\":true", "\"wetter\":\"true\"")) is null,
++            "Only explicit native boolean true may authorize weather.");
++        TestAssert.That(context != McpWeatherContext.Capture("native-book-b", book) &&
++            context != McpWeatherContext.Capture("native-book-a", book.Replace("12345 Teststadt", "12345 Other")) &&
++            context != McpWeatherContext.Capture("native-book-a", book.Replace("\"wetterOhneOrtAbrufen\":false", "\"wetterOhneOrtAbrufen\":true")) &&
++            context != McpWeatherContext.Capture("native-book-a", book.Replace("Otherstadt", "Newstadt")),
++            "An owner, address, permission or profile location change must invalidate the context.");
++        TestAssert.That(context == McpWeatherContext.Capture("native-book-a", book.Replace("private@example.invalid", "new@example.invalid")),
++            "Unrelated profile fields should not invalidate weather.");
++        var noSender = book.Replace("Private Name\\nPrivate Street 7\\n12345 Teststadt", "");
++        var own = McpWeatherContext.Capture("native-book-a", noSender)!;
++        TestAssert.That(own.Resolve(() => Result(("postalcode", "10115"), ("l", "Berlin"))) ==
++            new WeatherLocation("10115 Berlin", "libreoffice"),
++            "The existing LibreOffice location remains preferred.");
++        TestAssert.That(own.Resolve(() => Result(("givenname", "Office"))) ==
++            new WeatherLocation("54321 Otherstadt", "own_profile"),
++            "Only the native own-profile location may fill the missing office location.");
++        const string missingOptIn = """{"einstellungen":{"allgemein":{"wetter":true}}}""";
++        const string explicitOptIn = """{"einstellungen":{"allgemein":{"wetter":true,"wetterOhneOrtAbrufen":true}}}""";
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", missingOptIn)!.Resolve(() => Result()) ==
++            new WeatherLocation("", "none") &&
++            McpWeatherContext.Capture("native-book-a", explicitOptIn)!.Resolve(() => Result()) ==
++            new WeatherLocation("", "ip"), "IP lookup requires explicit stored consent.");
++        const string stringOptIn = """{"einstellungen":{"allgemein":{"wetter":true,"wetterOhneOrtAbrufen":"true"}}}""";
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", stringOptIn)!.Resolve(() => Result()) ==
++            new WeatherLocation("", "none"), "A string must not grant IP permission.");
++        const string badSender = """{"einstellungen":{"allgemein":{"wetter":true},"adressen":{"absender":[]}}}""";
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", badSender) is null,
++            "Malformed native address must not authorize a weather request.");
++        const string invalidProfile = """{"einstellungen":{"allgemein":{"wetter":true}},"eigenesProfil":{"version":"1","kind":"own_profile","data":{"plz":12345,"ort":"Other"}}}""";
++        TestAssert.That(McpWeatherContext.Capture("native-book-a", invalidProfile)!.Resolve(() => Result()) ==
++            new WeatherLocation("", "none"), "Malformed profile must not supply a location.");
++    }
++
+     private static LibreOfficeUserDataResult Result(params (string Name, string Value)[] fields) =>
+         new(true, fields.ToDictionary(field => field.Name, field => field.Value,
+             StringComparer.Ordinal), "", "");
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -117,13 +117,16 @@
+                 var revision = Volatile.Read(ref graphRevision);
+                 var syncReplyId = command == "sync" && Boolean(parsed.RootElement, "mcp") ? Text(parsed.RootElement, "transactionId") : "";
+                 var originalContactReplyId = Text(parsed.RootElement, "requestId");
+-                QueueNetworkCommand(() =>
+-                {
+-                    if (command != "graph_anmelden") return HandleCoreAsync(rawMessage);
+-                    lock (serviceGate) return revision != graphRevision ? Task.CompletedTask : HandleCoreAsync(rawMessage);
+-                }, owner, command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
+-                    ? code => form.SendAsync(command == "kontakt_originalquellen_freigabe" ? "App.originalKontaktFreigabe" : "App.originalKontaktErgebnis",
+-                        new { requestId = originalContactReplyId, ok = false, code })
++                var weatherReplyId = command == "wetter" ? Integer(parsed.RootElement, "kennung") : 0;
++                QueueNetworkCommand(() =>
++                {
++                    if (command != "graph_anmelden") return HandleCoreAsync(rawMessage);
++                    lock (serviceGate) return revision != graphRevision ? Task.CompletedTask : HandleCoreAsync(rawMessage);
++                }, owner, command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
++                    ? code => form.SendAsync(command == "kontakt_originalquellen_freigabe" ? "App.originalKontaktFreigabe" : "App.originalKontaktErgebnis",
++                        new { requestId = originalContactReplyId, ok = false, code })
++                    : command == "wetter" ? code => form.SendAsync("App.wetterErgebnis",
++                        new { ok = false, fehler = T("Retrieval failed."), code, kennung = weatherReplyId })
+                     : syncReplyId.Length == 0 ? null : code => form.SendAsync("App.syncMcpFehler", new { nativeId = syncReplyId, code }));
+                 return;
+             }
+diff --git a/magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs b/magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs
+--- a/magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs
++++ b/magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs
+@@ -129,6 +129,10 @@
+         TestAssert.That(form.Contains("eventArgs.CloseReason == CloseReason.UserClosing") && form.Contains("CloseReason.WindowsShutDown"), "Close reasons are conflated");
+         TestAssert.That(bridge.Contains("var autostartError = form.SetReminderAutostart(active)") && bridge.Contains("fehler = autostartError"), "Autostart error discarded");
+         TestAssert.That(background.Contains("predecessor.WaitAsync") && background.Contains("await bridgeCommands.WaitAsync") && bridge.Contains("_ = QueueBackground(ResumeOptionalServicesAsync)"), "Unlock replay blocks its commit lane");
++        TestAssert.That(bridge.Contains("var weatherReplyId = command == \"wetter\" ? Integer(parsed.RootElement, \"kennung\") : 0;") &&
++            bridge.Contains(": command == \"wetter\" ? code => form.SendAsync(\"App.wetterErgebnis\",") &&
++            bridge.Contains("new { ok = false, fehler = T(\"Retrieval failed.\"), code, kennung = weatherReplyId }"),
++            "Weather queue abort lost the request-bound negative callback.");
+         TestAssert.That(bridge.Split("await FencePhoneRestoreAsync();").Length == 4, "Not all restore routes fence phone work");
+         TestAssert.That(notes.Contains("work => QueueBackground(work, ownsBridgeLane: true)") &&
+             background.Contains("await CancelNotesSetupAsync().ConfigureAwait(false); // Before any book gate"),
