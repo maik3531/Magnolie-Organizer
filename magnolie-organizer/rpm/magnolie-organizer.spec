@@ -253,6 +253,7 @@ install -pm 0644 web/index.html web/stil.css web/anwendung.js web/zeichenblatt.j
     web/country-flags.png web/country-flags-LICENSE.txt \
     web/i18n.js web/i18n-start.js web/i18n-markers.js web/normative-timezones.js \
     web/i18n-en.js web/phone-metadata-LICENSE.txt web/phone-metadata-NOTICE.txt \
+    web/places-NOTICE.txt \
     %{buildroot}%{_datadir}/%{name}/web/
 install -pm 0644 web/kaffee-qr.mga \
     %{buildroot}%{_datadir}/%{name}/web/kaffee-qr.mga

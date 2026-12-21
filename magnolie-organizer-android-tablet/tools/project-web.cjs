@@ -137,6 +137,7 @@ generated.set('assets/manual/index.html', Buffer.from(handbookEntry.replace(loca
   '<script src="tablet-manual.js"></script>\n'+localeInitialiser)));
 generated.set('assets/manual/tablet-manual.js', buffers.get(path.join(root,'web/tablet-manual.js')));
 generated.set('assets/web/'+calendarNotice,buffers.get(path.join(windowsWeb,calendarNotice)));
+if (!generated.has('assets/web/places-NOTICE.txt')) throw Error('Missing place search attribution');
 // Finalized strokes share Undo/Redo/reopen/export rendering without changing
 // the canonical Linux/Windows source or the live pointer-motion path.
 const drawingPatch = JSON.parse(buffers.get(path.join(parent,'port-adapters/drawing-finish-patch.json')));

@@ -92,6 +92,9 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   assert.deepEqual(fs.readFileSync(path.join(web,calendarNotice)),
     fs.readFileSync(path.join(root,'../magnolie-organizer-windows/app/web',calendarNotice)));
   ok(true,'calendar data attribution uses the canonical notice bytes');
+  assert.deepEqual(fs.readFileSync(path.join(web,'places-NOTICE.txt')),
+    fs.readFileSync(path.join(root,'../magnolie-organizer/web/places-NOTICE.txt')));
+  ok(true,'place search attribution uses the canonical desktop notice bytes');
   let disk=null, messages=[], failSave=false;
   let accountChanges=0, credential='', accountCounter=1, discoveryError='';
   let account={kontoArt:'nextcloud',davAktiv:false,briefkastenAktiv:false,url:'',benutzer:'',

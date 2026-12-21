@@ -2,8 +2,9 @@
 
 `places-offline/bundle.py` erzeugt zwei klassische Browser-Skripte und den
 Lizenzbeileger in **einem neuen Verzeichnis außerhalb des Repositorys**.
-Die Anwendung lädt diese Dateien derzeit nicht. Der Schalter im Launcher,
-die Liste erlaubter Webressourcen, HTML, CSP und Installer bleiben unverändert.
+Die normale Ausgabe lädt diese Dateien nicht. Nur die nachfolgend beschriebene
+private Linux-Quellprüfung erzeugt separate Kopien von Launcher und HTML.
+`_ORTSSUCHE_PAKETIERT = False` und die CSP bleiben auch dort unverändert.
 
 ## Eingänge und Prüfung
 
@@ -36,7 +37,7 @@ neu geprüft werden. Der Generator aktualisiert keine Pins.
 Ab Repositorywurzel, mit eigenem beschreibbarem Arbeitsverzeichnis:
 
 ```sh
-work=$(mktemp -d /tmp/opencode/magnolie-places-offline.XXXXXXXX)
+work=$(realpath "$(mktemp -d)")
 python3 -IB port-adapters/places-offline/bundle.py "$work/linux"
 python3 -IB port-adapters/places-offline/bundle.py --verify-only "$work/linux"
 python3 -IB port-adapters/tests/test_place_bundle.py
@@ -49,6 +50,74 @@ eingebetteten Worker ohne Bun. Der Python-Test erwartet den Standardcache.
 Der JS-Test benötigt Node 22 mit `require(esm)`. Für einen zweiten Vergleich
 ein neues Ausgabeverzeichnis wählen. Die Pfade der temporären Bäume, Zeitstempel
 und Rechnernamen gehen nicht in die Skripte ein.
+
+## Private Linux-Quellprüfung ohne Bau oder Aktivierung
+
+Ab Repositorywurzel mit Python ab 3.11. `artifacts` ist der absolute,
+linkfreie Pfad zum **bereits erzeugten** Dreiersatz aus dem vorigen Abschnitt.
+Ein eigenes, vertrauenswürdiges Arbeitsverzeichnis außerhalb des Worktrees
+und der Eingänge verwenden. Die letzte Pfadkomponente `overlay` muss beim
+Schreiben neu sein. Bei abweichendem npm-Cache jeweils `--cache PFAD` ergänzen.
+
+```sh
+artifacts="$work/linux"
+stage="$(realpath "$(mktemp -d)")/overlay"
+python3 -IB port-adapters/places-offline/linux_stage.py \
+  --private-linux-source-check --artifacts "$artifacts" "$stage"
+python3 -IB port-adapters/places-offline/linux_stage.py \
+  --private-linux-source-check --verify-only --artifacts "$artifacts" "$stage"
+python3 -IB port-adapters/tests/test_place_linux_stage.py --artifacts "$artifacts"
+```
+
+Beide Werkzeugaufrufe geben dieselben fünf SHA-256-Werte mit relativen
+Pfaden aus. Reproduzierbar sind Dateiinhalt und Dateimodus bei identischen
+Quellen; Zeitstempel werden nicht normiert. Das Ergebnis ist ein Teilbaum
+relativ zu `magnolie-organizer/`, kein startfähiges Programm:
+
+* `bin/magnolie-organizer`: zusätzliche feste URI ausschließlich für
+  `magnolie-organizer://app/places-bootstrap.js`. Die gemeinsame Liste
+  für Chromium/HTTP bleibt unverändert. Der WebKit-Handler prüft vor der
+  Übergabe den SHA-256 der gelesenen Skriptbytes. Bei Abweichung liefert
+  er eine leere Antwort. Keine neue Laufzeitoption oder Umgebungsvariable.
+* `web/index.html`: genau ein lokales klassisches Skript unmittelbar vor
+  `anwendung.js`. Der ursprüngliche Linux-Index samt CSP und die zugehörige
+  `web/places-NOTICE.txt` sind per SHA-256 in `linux_stage.py` gebunden.
+  Änderungen an diesen Quellen erfordern eine erneute Prüfung der Pins.
+* `web/places-bootstrap.js` und `web/codec-LICENSES.txt`: das Werkzeug
+  nutzt `bundle.sources` und `bundle.verify` erneut, einschließlich lokaler
+  Quellen, Cachearchive, beider MIT-Texte, Ausgabehashes und exakter
+  Worker-Einbettung. Es schreibt die geprüften Bytes aus dem Speicher.
+  Der separate Worker bleibt Prüfeingang. Lizenz und Datenquellenhinweis
+  erhalten keine eigene Web-URI.
+
+`--verify-only` rekonstruiert den Sollzustand aus dem vertrauenswürdigen
+Checkout und den Eingängen. Fehlende, zusätzliche oder geänderte Dateien,
+Verweise und falsche Dateimodi im Teilbaum führen zum Fehler. Die Tests
+prüfen außerdem die normale Ausgabe, zwei unabhängige Erzeugungen, den
+WebKit-Handler mit synthetischer Anfrage und den HTTP-Ausschluss.
+
+### Offene Anbindung der Paketformate
+
+Die Werkzeuge liegen außerhalb der regulären Linux-Quellauswahl.
+`werkzeuge/release_bauen.sh` prüft die Kopie über `release_sources.py`
+vor der weiteren Aufbereitung. Die Zeitzonenquellen werden separat gebunden;
+`zeitzonen_erzeugen.py` erzeugt `web/normative-timezones.js` und
+`web/timezones/`, die Sprachkataloge entstehen in `web/i18n/`.
+Der Teilbaum ersetzt diese Schritte nicht. Er darf nicht in den normalen
+Quellbaum kopiert werden. Für eine spätere private Paketprüfung müssen
+die fünf Dateien nach der Quellprüfung gezielt in eine isolierte Kopie
+übernommen und im fertigen Ziel erneut abgeglichen werden.
+
+| Format | Bestehender Weg und ausstehende Prüfung |
+|---|---|
+| DEB | `debian/rules` erzeugt Webressourcen, `debian/install` listet Launcher unter `usr/bin` und Webdateien unter `usr/share/magnolie-organizer/web` einzeln. Für die private Kopie fehlen zwei Manifesteinträge für Bootstrap und Lizenz. `web_startskripte_pruefen.py` prüft die Skripte; die Lizenz benötigt zusätzlich den Bytevergleich. Die privaten Telefon-/Medienoptionen von `phone_features.py` bleiben unabhängig. |
+| RPM | `werkzeuge/rpm_bauen.sh` erstellt eine eigene Quellkopie. In `rpm/magnolie-organizer.spec` müssten die zwei Dateien in die explizite `%install`-Liste unter `%{_datadir}/%{name}/web` und die Inhaltsprüfung aufgenommen werden. Launcher unter `%{_bindir}`, Startskriptprüfung am Buildroot und `%files` prüfen. |
+| Flatpak | `flatpak/io.gitlab.maik3531.MagnolieOrganizer.json` installiert nach `/app/bin` und kopiert `web/.` nach `/app/share/magnolie-organizer/web/`. Private Eingänge vor dem Kopieren isoliert bereitstellen und danach den genauen Dateisatz kontrollieren. |
+| AppImage | `werkzeuge/appimage_jammy_bauen.sh` ruft `appimage_bauen.sh` auf. Dieser installiert den Launcher nach `AppDir/usr/bin`, kopiert `web/.` nach `AppDir/usr/share/magnolie-organizer/web/` und erzeugt dort die Zeitzonen. Die private Prüfung müsste das endgültige AppDir vor dem Verpacken abgleichen. |
+
+Keines dieser Rezepte ruft `linux_stage.py` auf. Die synthetische
+Startskriptprüfung verwendet Platzhalter für reguläre Skripte und bestätigt,
+dass das unveränderte DEB-Manifest den privaten Index ablehnt.
 
 ## Übergabe an eine spätere GTK-Probe
 
@@ -64,8 +133,8 @@ ohne Zusatz, den injizierten Namen `bridge_` mit 32 kleinen Hexzeichen und
 den zugehörigen WebKit-Handler. Diese Prüfung ergänzt die native
 `_organizer_vertraut`-Prüfung. Bei falschem Kontext, fehlendem Worker,
 vorhandenem Anbieter oder bereits gesetztem `window.App` wird kein
-Bootstrap angeboten. Für die spätere Einbindung muss die geprüfte Datei
-unter dem Organizer-Schema zugelassen sein. Keine `file:`- oder HTTP-Alternative.
+Bootstrap angeboten. Die private Quellprüfung lässt die geprüfte Datei
+unter dem Organizer-Schema zu. Keine `file:`- oder HTTP-Alternative.
 
 Die spätere Einbindung in `anwendung.js` verwendet einmalig
 `MagnoliePlacesBootstrap({scope, send, changed, getDefaultPlace})`. Es gelten
