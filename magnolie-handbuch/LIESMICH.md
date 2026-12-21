@@ -76,10 +76,19 @@ damit die eingebetteten QR-Bytes und die zugehörigen Gettext-Schlüssel
 zwischen den unterstützten Bauumgebungen gleich bleiben. `debian/rules`
 erzeugt die QR-Ausgabe vor den Katalog- und Handbuchprüfungen (Refs #889).
 
-    sudo apt install build-essential debhelper gettext nodejs node-jsdom \
-      python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 poppler-utils
+In einer sauberen Baukopie aus dem Verzeichnis `magnolie-handbuch` arbeiten.
+Der Pakettest benötigt das DEB **und** das Quellarchiv desselben Stands.
+Beim Bau aus dem Repository zuerst die [PDF-Laufzeit](#pdf-laufzeit-für-quell--und-paketbau)
+vorbereiten. Im vollständigen Quellarchiv ist sie bereits enthalten.
+
+    sudo apt build-dep ./
+    sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
     dpkg-buildpackage -us -uc -b
-    sudo apt install ../magnolie-handbuch_2.0.30_all.deb
+    dpkg-buildpackage -us -uc -S
+
+Erst nach erfolgreicher Paketprüfung unten lässt sich das geprüfte Paket
+mit `sudo apt install "../magnolie-handbuch_${version}_all.deb"` installieren.
+Die Prüfung liest `version` aus `debian/changelog`.
 
 Für RPM-Systeme muss das Ziel ausdrücklich gewählt werden:
 
@@ -100,7 +109,9 @@ festgeschriebenen Stand seines rollenden Repositorys geprüft werden.
     NODE_PATH=/pfad/zum/vorhandenen/node_modules bun pruefungen/handbuch_test.js
     python3 -m pytest -q pruefungen/katalog_test.py
     python3 pruefungen/druck_test.py
-    node pruefungen/paket_inhalt_test.js ../magnolie-handbuch_2.0.30_all.deb
+    version=$(dpkg-parsechangelog -SVersion)
+    node pruefungen/paket_inhalt_test.js \
+      "../magnolie-handbuch_${version}_all.deb" "../magnolie-handbuch_${version}.tar.xz"
 
 `npm install` ist weder ein Quell- noch ein Prüfschritt. Unter Debian liefert
 `node-jsdom` die Testabhängigkeit. Ist sie bereits in einem anderen Projekt
