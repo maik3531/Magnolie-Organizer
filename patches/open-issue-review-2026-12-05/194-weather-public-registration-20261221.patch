@@ -1,0 +1,212 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -40871,6 +40871,66 @@
+         return { path: value.pfad, confirmed: true, bytes: value.bytes, sha256: value.sha256 };
+       } }];
+   }
++  const mcpWetterQuellen = new WeakMap();
++  function mcpWetterKontext() {
++    const general = DATEN.einstellungen?.allgemein, profile = DATEN.eigenesProfil;
++    return { book: DATEN, epoch: DATEN.syncEpoch, selection: JSON.stringify([
++      general?.wetter === true, general?.wetterOhneOrtAbrufen === true,
++      DATEN.einstellungen?.adressen?.absender, profile?.version, profile?.kind,
++      profile?.data?.plz, profile?.data?.ort
++    ]) };
++  }
++  function mcpWetterKontextGueltig(expected, signal) {
++    if (signal.aborted || gesperrt || !initialisiert || !antwortErhalten || mcpRestoreAktiv ||
++        DATEN !== expected.book || DATEN.syncEpoch !== expected.epoch) return false;
++    return DATEN.einstellungen?.allgemein?.wetter === true && mcpWetterKontext().selection === expected.selection;
++  }
++  function mcpWetterWerkzeuge() {
++    return [{ name: "organizer_weather_forecast_read",
++      description: "Retrieve up to three forecast days through the existing native weather service using only the currently configured and confirmed location preferences. This contacts an external weather provider; approximate IP location is used only if already enabled locally. No address or permission override is accepted. An empty no_location result means no permitted location is available. Cancellation or timeout cannot undo a provider request already sent.",
++      inputSchema: { type: "object", properties: {}, additionalProperties: false },
++      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
++      call: async (_args, signal) => {
++        if (signal.aborted || gesperrt || !initialisiert || !antwortErhalten)
++          throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the Organizer before requesting weather");
++        if (DATEN.einstellungen?.allgemein?.wetter !== true)
++          throw new MagnolieMcp.ToolError("weather_unavailable", "Enable the local weather feature first");
++        mcpEditorPruefen();
++        // Do not dispatch against older native preferences while a save is pending or unconfirmed.
++        if (speicherTimer !== null || laufenderSpeicher !== null || wartenderSpeicherText !== null || letzterSpeicherText === null)
++          throw new MagnolieMcp.ToolError("native_busy", "Wait for the current book settings to be saved");
++        const expected = mcpWetterKontext();
++        mcpWetterQuellen.set(signal, expected);
++        const value = await mcpNativeAufruf("wetter_mcp", {}, "wetterMcpErgebnis", signal);
++        if (!mcpWetterKontextGueltig(expected, signal))
++          throw new MagnolieMcp.ToolError("source_changed", "Weather permissions or book source changed");
++        if (value?.ok !== true) {
++          const code = ["weather_unavailable", "native_busy", "source_changed", "native_timeout", "native_operation_failed"].includes(value?.code)
++            ? value.code : "native_operation_failed";
++          throw new MagnolieMcp.ToolError(code, "Native weather request did not complete");
++        }
++        const f = value.forecast;
++        const invalid = () => { throw new MagnolieMcp.ToolError("invalid_result", "Native weather response is invalid"); };
++        if (!f || typeof f.ort !== "string" || f.ort.length > 120 ||
++            !["adresse", "libreoffice", "own_profile", "ip", "none"].includes(f.quelle) ||
++            !["wttr.in", "Open-Meteo", ""].includes(f.anbieter) ||
++            typeof f.ohneOrt !== "boolean" || !Array.isArray(f.tage) || f.tage.length > 3) invalid();
++        if (f.ohneOrt ? (f.ort !== "" || f.quelle !== "none" || f.anbieter !== "" || f.tage.length !== 0) :
++            (!f.ort || f.quelle === "none" || !f.anbieter || f.tage.length === 0)) invalid();
++        if (f.quelle === "ip" && DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen !== true) invalid();
++        const dates = new Set();
++        const days = f.tage.map(day => {
++          if (!day || !gueltigesISO(day.datum) || dates.has(day.datum) ||
++              !Number.isSafeInteger(day.min) || !Number.isSafeInteger(day.max) || day.min > day.max ||
++              !Number.isSafeInteger(day.code) || day.code < 0 ||
++              typeof day.beschreibung !== "string" || day.beschreibung.length > 240) invalid();
++          dates.add(day.datum);
++          return { date: day.datum, minimum_celsius: day.min, maximum_celsius: day.max,
++            weather_code: day.code, description: day.beschreibung };
++        });
++        return { location: f.ort, location_source: f.quelle, provider: f.anbieter, no_location: f.ohneOrt, days };
++      } }];
++  }
+   function mcpMedikamentSucheWerkzeuge() {
+     return [{ name: "organizer_medication_index_open",
+       description: "Open the existing external medication index in the system browser using only the explicitly supplied name. This sends that name to the external provider through the browser; it never reads stored health data, retrieves medical results or confirms page loading. Cancellation or timeout after dispatch may leave the browser open; check before retrying.",
+@@ -46394,6 +46454,17 @@
+     if (name === "organizer_backup_password_store") return shape({ stored: yes, password_available: yes }, ["stored", "password_available"]);
+     if (name === "organizer_backup_test") return shape({ path: text, verified: yes, last_success: text, persisted: yes }, ["path", "verified", "last_success", "persisted"]);
+     if (name === "organizer_attachment_save") return shape({ path: text, confirmed: yes, bytes: { type: "integer", minimum: 1, maximum: 8 * 1024 * 1024 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["path", "confirmed", "bytes", "sha256"]);
++    if (name === "organizer_weather_forecast_read") {
++      const day = shape({ date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
++        minimum_celsius: { type: "integer" }, maximum_celsius: { type: "integer" },
++        weather_code: { type: "integer", minimum: 0 }, description: { type: "string", maxLength: 240 } },
++        ["date", "minimum_celsius", "maximum_celsius", "weather_code", "description"]);
++      return shape({ location: { type: "string", maxLength: 120 },
++        location_source: { type: "string", enum: ["adresse", "libreoffice", "own_profile", "ip", "none"] },
++        provider: { type: "string", enum: ["wttr.in", "Open-Meteo", ""] }, no_location: flag,
++        days: { type: "array", maxItems: 3, items: day } },
++        ["location", "location_source", "provider", "no_location", "days"]);
++    }
+     if (name === "organizer_medication_index_open") return shape({ launcher_accepted: yes, page_load_confirmed: { type: "boolean", enum: [false] } }, ["launcher_accepted", "page_load_confirmed"]);
+     if (name === "organizer_attachment_open") return shape({ launched: yes }, ["launched"]);
+     if (name === "organizer_holidays_read") return shape({ settings: object, total: { type: "integer", minimum: 0 }, countries: { type: "array", items: object }, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["settings", "total", "countries", "revision"]);
+@@ -46526,6 +46597,7 @@
+       ...mcpEigenprofilWerkzeuge(),
+       ...mcpAnhangDateiWerkzeuge(),
+       ...mcpAnhangOeffnenWerkzeuge(),
++      ...mcpWetterWerkzeuge(),
+       ...mcpMedikamentSucheWerkzeuge(),
+       ...mcpFeiertagWerkzeuge(),
+       ...mcpSicherungsdateienWerkzeuge(),
+@@ -46658,6 +46730,9 @@
+         authorize: async (name, _args, signal) => {
+           if (name !== "organizer_status" && (!initialisiert || !antwortErhalten || gesperrt))
+             throw new MagnolieMcp.ToolError("locked_or_not_ready", "Open and unlock the Organizer first");
++          if (name === "organizer_weather_forecast_read" && mcpWetterQuellen.has(signal) &&
++              !mcpWetterKontextGueltig(mcpWetterQuellen.get(signal), signal))
++            throw new MagnolieMcp.ToolError("source_changed", "Weather permissions or book source changed");
+           if (name === "notes_diagnostics_read" && DATEN.einstellungen.allgemein.entwicklermodus !== true)
+             throw new MagnolieMcp.ToolError("developer_mode_disabled", "Enable Organizer developer mode first");
+           if (name === "notes_diagnostics_read" && mcpNotesQuellen.has(signal)) {
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -39548,6 +39548,66 @@
+         return { path: value.pfad, confirmed: true, bytes: value.bytes, sha256: value.sha256 };
+       } }];
+   }
++  const mcpWetterQuellen = new WeakMap();
++  function mcpWetterKontext() {
++    const general = DATEN.einstellungen?.allgemein, profile = DATEN.eigenesProfil;
++    return { book: DATEN, epoch: DATEN.syncEpoch, selection: JSON.stringify([
++      general?.wetter === true, general?.wetterOhneOrtAbrufen === true,
++      DATEN.einstellungen?.adressen?.absender, profile?.version, profile?.kind,
++      profile?.data?.plz, profile?.data?.ort
++    ]) };
++  }
++  function mcpWetterKontextGueltig(expected, signal) {
++    if (signal.aborted || gesperrt || !initialisiert || !antwortErhalten || mcpRestoreAktiv ||
++        DATEN !== expected.book || DATEN.syncEpoch !== expected.epoch) return false;
++    return DATEN.einstellungen?.allgemein?.wetter === true && mcpWetterKontext().selection === expected.selection;
++  }
++  function mcpWetterWerkzeuge() {
++    return [{ name: "organizer_weather_forecast_read",
++      description: "Retrieve up to three forecast days through the existing native weather service using only the currently configured and confirmed location preferences. This contacts an external weather provider; approximate IP location is used only if already enabled locally. No address or permission override is accepted. An empty no_location result means no permitted location is available. Cancellation or timeout cannot undo a provider request already sent.",
++      inputSchema: { type: "object", properties: {}, additionalProperties: false },
++      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
++      call: async (_args, signal) => {
++        if (signal.aborted || gesperrt || !initialisiert || !antwortErhalten)
++          throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the Organizer before requesting weather");
++        if (DATEN.einstellungen?.allgemein?.wetter !== true)
++          throw new MagnolieMcp.ToolError("weather_unavailable", "Enable the local weather feature first");
++        mcpEditorPruefen();
++        // Do not dispatch against older native preferences while a save is pending or unconfirmed.
++        if (speicherTimer !== null || laufenderSpeicher !== null || wartenderSpeicherText !== null || letzterSpeicherText === null)
++          throw new MagnolieMcp.ToolError("native_busy", "Wait for the current book settings to be saved");
++        const expected = mcpWetterKontext();
++        mcpWetterQuellen.set(signal, expected);
++        const value = await mcpNativeAufruf("wetter_mcp", {}, "wetterMcpErgebnis", signal);
++        if (!mcpWetterKontextGueltig(expected, signal))
++          throw new MagnolieMcp.ToolError("source_changed", "Weather permissions or book source changed");
++        if (value?.ok !== true) {
++          const code = ["weather_unavailable", "native_busy", "source_changed", "native_timeout", "native_operation_failed"].includes(value?.code)
++            ? value.code : "native_operation_failed";
++          throw new MagnolieMcp.ToolError(code, "Native weather request did not complete");
++        }
++        const f = value.forecast;
++        const invalid = () => { throw new MagnolieMcp.ToolError("invalid_result", "Native weather response is invalid"); };
++        if (!f || typeof f.ort !== "string" || f.ort.length > 120 ||
++            !["adresse", "libreoffice", "own_profile", "ip", "none"].includes(f.quelle) ||
++            !["wttr.in", "Open-Meteo", ""].includes(f.anbieter) ||
++            typeof f.ohneOrt !== "boolean" || !Array.isArray(f.tage) || f.tage.length > 3) invalid();
++        if (f.ohneOrt ? (f.ort !== "" || f.quelle !== "none" || f.anbieter !== "" || f.tage.length !== 0) :
++            (!f.ort || f.quelle === "none" || !f.anbieter || f.tage.length === 0)) invalid();
++        if (f.quelle === "ip" && DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen !== true) invalid();
++        const dates = new Set();
++        const days = f.tage.map(day => {
++          if (!day || !gueltigesISO(day.datum) || dates.has(day.datum) ||
++              !Number.isSafeInteger(day.min) || !Number.isSafeInteger(day.max) || day.min > day.max ||
++              !Number.isSafeInteger(day.code) || day.code < 0 ||
++              typeof day.beschreibung !== "string" || day.beschreibung.length > 240) invalid();
++          dates.add(day.datum);
++          return { date: day.datum, minimum_celsius: day.min, maximum_celsius: day.max,
++            weather_code: day.code, description: day.beschreibung };
++        });
++        return { location: f.ort, location_source: f.quelle, provider: f.anbieter, no_location: f.ohneOrt, days };
++      } }];
++  }
+   function mcpMedikamentSucheWerkzeuge() {
+     return [{ name: "organizer_medication_index_open",
+       description: "Open the existing external medication index in the system browser using only the explicitly supplied name. This sends that name to the external provider through the browser; it never reads stored health data, retrieves medical results or confirms page loading. Cancellation or timeout after dispatch may leave the browser open; check before retrying.",
+@@ -45087,6 +45147,17 @@
+     if (name === "organizer_backup_password_store") return shape({ stored: yes, password_available: yes }, ["stored", "password_available"]);
+     if (name === "organizer_backup_test") return shape({ path: text, verified: yes, last_success: text, persisted: yes }, ["path", "verified", "last_success", "persisted"]);
+     if (name === "organizer_attachment_save") return shape({ path: text, confirmed: yes, bytes: { type: "integer", minimum: 1, maximum: 8 * 1024 * 1024 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["path", "confirmed", "bytes", "sha256"]);
++    if (name === "organizer_weather_forecast_read") {
++      const day = shape({ date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
++        minimum_celsius: { type: "integer" }, maximum_celsius: { type: "integer" },
++        weather_code: { type: "integer", minimum: 0 }, description: { type: "string", maxLength: 240 } },
++        ["date", "minimum_celsius", "maximum_celsius", "weather_code", "description"]);
++      return shape({ location: { type: "string", maxLength: 120 },
++        location_source: { type: "string", enum: ["adresse", "libreoffice", "own_profile", "ip", "none"] },
++        provider: { type: "string", enum: ["wttr.in", "Open-Meteo", ""] }, no_location: flag,
++        days: { type: "array", maxItems: 3, items: day } },
++        ["location", "location_source", "provider", "no_location", "days"]);
++    }
+     if (name === "organizer_medication_index_open") return shape({ launcher_accepted: yes, page_load_confirmed: { type: "boolean", enum: [false] } }, ["launcher_accepted", "page_load_confirmed"]);
+     if (name === "organizer_attachment_open") return shape({ launched: yes }, ["launched"]);
+     if (name === "organizer_holidays_read") return shape({ settings: object, total: { type: "integer", minimum: 0 }, countries: { type: "array", items: object }, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["settings", "total", "countries", "revision"]);
+@@ -45219,6 +45290,7 @@
+       ...mcpEigenprofilWerkzeuge(),
+       ...mcpAnhangDateiWerkzeuge(),
+       ...mcpAnhangOeffnenWerkzeuge(),
++      ...mcpWetterWerkzeuge(),
+       ...mcpMedikamentSucheWerkzeuge(),
+       ...mcpFeiertagWerkzeuge(),
+       ...mcpSicherungsdateienWerkzeuge(),
+@@ -45351,6 +45423,9 @@
+         authorize: async (name, _args, signal) => {
+           if (name !== "organizer_status" && (!initialisiert || !antwortErhalten || gesperrt))
+             throw new MagnolieMcp.ToolError("locked_or_not_ready", "Open and unlock the Organizer first");
++          if (name === "organizer_weather_forecast_read" && mcpWetterQuellen.has(signal) &&
++              !mcpWetterKontextGueltig(mcpWetterQuellen.get(signal), signal))
++            throw new MagnolieMcp.ToolError("source_changed", "Weather permissions or book source changed");
+           if (name === "notes_diagnostics_read" && DATEN.einstellungen.allgemein.entwicklermodus !== true)
+             throw new MagnolieMcp.ToolError("developer_mode_disabled", "Enable Organizer developer mode first");
+           if (name === "notes_diagnostics_read" && mcpNotesQuellen.has(signal)) {
