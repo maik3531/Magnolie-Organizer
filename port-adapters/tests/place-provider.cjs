@@ -193,22 +193,55 @@ const run = async (rows, q) => setup([block("one", rows)]).search(q);
   const across = setup([block("east", [poi("Dateline", "museum", 0, 179.999)], [179, -2, 180, 2])]);
   assert.equal((await across.search(near({ lat: 0, lon: -179.999 })))[0].name, "Dateline");
   const pack = Array.from({ length: 30 }, (_, i) => poi("M" + i, "museum", north(200 + i)));
+  const alias = (id, street, meters = 0) => ({ ...contact, id, phones: agency.phones,
+    bbox: point(north(meters), 14), addresses: [{ ...address, freeform: street + " 1" }] });
+  const close = pack.map((row, i) => ({ ...row, bbox: point(north(i + 1), 14) }));
+  const remote = { ...alias("b", "X", 100), phones: ["03591661"],
+    websites: ["https://other.example.org"], emails: ["other@example.org"] };
+  const first = alias("a", "X"), last = alias("b", "Y");
+  const expected = [{ ...base, besucheranschrift: { strasse: "X 1", ort: "Bautzen", plz: "02625" } },
+    ...await run(close.slice(0, 29), query)];
+  for (const rows of [
+    [first, ...close.slice(0, 29), remote, last],
+    [remote, ...close, first, last], // Evicted before its nearer aliases arrive.
+    [...close, remote, first, last]  // Never ranked until the nearer aliases arrive.
+  ]) assert.deepEqual(await run(rows, query), expected);
+  const split = [block("near", [first, ...close]), block("remote", [remote], [14, north(99), 14, north(101)])];
+  assert.deepEqual(await setup(split).search(near(center)), expected);
+  await assert.rejects(setup(split, { limits: { blocks: 1 } }).search(query), { code: "BUDGET" });
+  const lateAbort = new AbortController();
+  const interrupted = setup(split, { readBlock(id) {
+    if (id === "remote") lateAbort.abort();
+    return split.find(b => b.id === id).data;
+  } });
+  await assert.rejects(interrupted.search(query, { signal: lateAbort.signal }), { name: "AbortError" });
+  assert.equal(lateAbort.signal.aborted, true);
+  await assert.rejects(setup([block("near", [first, last, ...close]), split[1]]).search(query),
+    { code: "CONFLICT" });
+  await assert.rejects(run([remote, ...close, alias("c", "Z", 120), alias("b", "Z", 130)], query),
+    { code: "CONFLICT" });
+  assert.deepEqual(await run([first, ...close, { ...remote, bbox: point(north(1001), 14) }], near(center)),
+    await run([first, ...close], near(center)));
+  const boundedKeys = setup([block("keys", [...close, remote, remote, last])], { limits: { keys: 32 } });
+  assert.throws(() => setup(one, { limits: { keys: 16385 } }), { code: "LIMIT" });
+  await assert.rejects(boundedKeys.search(query), { code: "BUDGET" });
+  assert.equal((await setup([block("keys", [...close, remote, remote, last])],
+    { limits: { keys: 33 } }).search(query)).length, 30);
   const ranked = setup([
+    block("outside", [poi("Outside radius", "museum", north(1200))], [14, north(1199), 14, north(1201)]),
     block("far", [poi("Outside top", "museum", north(900))], [14, north(899), 14, north(901)]),
     block("tie", [poi("First tie", "museum", north(228))], [14, north(228), 14, north(228)]),
     block("fill", pack, [14, north(200), 14, north(230)]),
     block("noise", [...Array(40).fill(poi("Other", "bakery")), ...Array(40).fill(poi("Nearest"))])
   ]);
   const top = await ranked.search(near(center));
-  assert.deepEqual(ranked.reads, ["noise", "fill", "tie"]);
+  assert.deepEqual(ranked.reads, ["noise", "fill", "tie", "far"]);
   assert.deepEqual(names(top), ["Nearest", ...pack.slice(0, 28).map(p => p.names.primary), "First tie"]);
   const zero = setup([block("a", pack.map((_, i) => poi("Zero" + i))), block("b", [poi("Last")])]);
   assert.equal((await zero.search(query)).length, 30);
   assert.deepEqual(zero.reads, ["a", "b"]);
   const repeat = await run([{ ...poi("Further", "museum", 51.01), id: "same" }, { ...poi("Closer"), id: "same" }], query);
   assert.deepEqual(names(repeat), ["Closer"]);
-  const alias = (id, street, meters = 0) => ({ ...contact, id, phones: agency.phones,
-    bbox: point(north(meters), 14), addresses: [{ ...address, freeform: street + " 1" }] });
   assert.deepEqual(await run([alias("a", "X"), alias("b", "X"), alias("b", "Y")], query),
     await run([alias("a", "X")], query));
   const chain = setup([
@@ -249,10 +282,12 @@ const run = async (rows, q) => setup([block("one", rows)]).search(q);
     });
     exhaustive.sort((a, b) => a.meters - b.meters);
     for (const km of [5, 25, 100]) {
-      const tested = setup(groups);
+      const outside = block("outside", [poi("Outside", "museum", lat + 2)], [14, lat + 2, 14, lat + 2]);
+      const tested = setup([...groups, outside]);
       const actual = await tested.search(near({ lat, lon: 14 }, km));
       assert.deepEqual(names(actual), names(exhaustive.filter(x => x.meters <= km * 1000).slice(0, 30)));
-      assert.ok(tested.reads.length < groups.length);
+      assert.ok(!tested.reads.includes("outside"));
+      if (km < 100) assert.ok(tested.reads.length < groups.length);
     }
   }
 

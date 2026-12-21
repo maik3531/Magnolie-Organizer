@@ -57,7 +57,8 @@ Für die nächste Probe mit echten Daten:
    Keine Vorfilterung, Kürzung oder Platzhalter für Lese-/Dekodierfehler.
    Fehler als Ablehnung weitergeben. `OFFLINE` nur bei bestätigtem Netzausfall.
    Pro Suche sind höchstens 160 gelesene Blöcke, 4 Millionen Zeilen und
-   192 MiB reservierte Lesemenge erlaubt. `limits: { blocks, rows, bytes }`
+   192 MiB reservierte Lesemenge sowie insgesamt 16.384 unterschiedliche
+   Dublettenschlüssel erlaubt. `limits: { blocks, rows, bytes, keys }`
    kann einzelne Grenzen senken. Maximal 50.000 Indexeinträge und 100.000
    Zeilen je gelesenem Block. Dies sind Schutzgrenzen, keine Messwerte.
 4. Zur Abnahme in einer vollständig abgedeckten Region dieselben Suchaufträge
@@ -84,8 +85,11 @@ Für die nächste Probe mit echten Daten:
   Er berücksichtigt den nächsten Längengrad einschließlich Datumsgrenze und
   das mögliche innere Maximum des Skalarprodukts. Trefferentfernung per
   Haversine mit Erdradius 6.371.000 m, ohne Rundung. Der Radius ist inklusiv.
-  Erst wenn 30 passende unterschiedliche Treffer vorliegen und die nächste
-  Untergrenze **größer** als der 30. Abstand ist, endet die Suche vorzeitig.
+  Nur Blöcke mit einer Untergrenze oberhalb des Radius entfallen. Auch nach
+  30 Treffern prüft der Kern alle übrigen Blöcke: Weiter entfernte passende
+  Zeilen im Radius können IDs verknüpfen oder Kontaktangaben widersprechen.
+  Der 30. Abstand begrenzt daher nur die Rangliste. Reicht das Lesebudget
+  nicht für die vollständige Prüfung, endet die Suche mit `BUDGET`.
   Gleichstand entscheidet die ursprüngliche Block- und Zeilenreihenfolge.
 - Projektion nach dem lokal geprüften Schema der Referenz für Overture
   `theme=places/type=place`, Stand 2026-12-16.0. Punkt aus der Mitte von
@@ -111,6 +115,10 @@ Für die nächste Probe mit echten Daten:
   Datensatz, bei Gleichstand der frühere. Keine Zusammenführung von Details.
   Pro Treffer bleiben auch bei einem Wechsel des Datensatzes alle erkannten
   IDs und Vergleichsschlüssel erhalten (zusammen höchstens 64, sonst `BUDGET`).
+  Auch für Gruppen außerhalb der ersten 30 zählen die Schlüssel zum Gesamtlimit.
+  Für diese Gruppen speichert der Kern nur die Zuordnung der längenbegrenzten
+  Schlüssel, ihre Anzahl und die noch übereinstimmenden Kontaktwerte. Eine
+  spätere Zeile kann die Gruppe wieder in die Rangliste bringen.
   Bei abweichendem oder fehlendem Telefon, Website- oder E-Mail-Wert entfällt
   das jeweilige Feld dauerhaft für diesen Treffer.
   Die Heuristik garantiert keine Identität realer Einrichtungen.
@@ -142,7 +150,7 @@ gesamte Suche ab: `QUERY`, `INVALID_POSITION`, `MISSING_PLACE`, `INVALID_PLACE`,
 `AMBIGUOUS_PLACE` vor dem ersten Lesen; `INDEX`/`LIMIT` bei ungültigen
 Metadaten oder Grenzen, `BUDGET` bei Überschreitung, `INCOMPLETE` bei falscher
 Blocklänge oder Lücken und `CONFLICT` bei widersprüchlicher Mehrfachzuordnung
-in der Trefferliste. Abbruch ergibt `AbortError`. Leserfehler werden
+auch außerhalb der ersten 30 Treffer. Abbruch ergibt `AbortError`. Leserfehler werden
 weitergereicht. Keine Teilliste bei Abbruch oder Fehler.
 
 ```sh

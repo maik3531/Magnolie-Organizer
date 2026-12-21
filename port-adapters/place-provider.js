@@ -39,7 +39,7 @@ function portPlaceProvider({ resolve, standardOrt = "", blocks, readBlock, openR
   const positive = n => Number.isSafeInteger(n) && n > 0;
   if (typeof resolve !== "function" || !record(limits) || (openRegion !== undefined &&
       (typeof openRegion !== "function" || blocks !== undefined || readBlock !== undefined))) fail("INDEX");
-  const budget = { blocks: 160, rows: 4000000, bytes: 192 * 1024 * 1024 };
+  const budget = { blocks: 160, rows: 4000000, bytes: 192 * 1024 * 1024, keys: 16384 };
   for (const [k, v] of Object.entries(limits)) {
     if (!Object.hasOwn(budget, k) || !positive(v) || v > budget[k]) fail("LIMIT");
     budget[k] = v;
@@ -217,11 +217,18 @@ function portPlaceProvider({ resolve, standardOrt = "", blocks, readBlock, openR
     const plan = index.map(block => ({ block, min: minimum(block, center) }))
       .filter(x => x.min <= range).sort((a, b) => a.min - b.min || a.block.order - b.block.order);
     const left = { ...budget }, best = [];
+    // Even unranked groups can acquire a nearer alias. Keep only bounded
+    // keys and contact consensus for them, never the source rows.
+    const ids = new Map(), identities = new Map();
+    const contacts = ["telefon", "website", "email"];
+    function register(index, value, group) {
+      if (--left.keys < 0 || ++group.count > 64) fail("BUDGET");
+      index.set(value, group);
+    }
     const compare = (a, b) => a.result.entfernungMeter - b.result.entfernungMeter ||
       a.order - b.order || a.offset - b.offset;
-    for (const { block, min } of plan) {
+    for (const { block } of plan) {
       check(signal);
-      if (best.length === 30 && min > best[29].result.entfernungMeter) break;
       if (--left.blocks < 0 || (left.rows -= block.rows) < 0 || (left.bytes -= block.bytes) < 0 ||
           block.rows > 100000) fail("BUDGET");
       const rows = await load(block, signal, readBlock);
@@ -239,7 +246,7 @@ function portPlaceProvider({ resolve, standardOrt = "", blocks, readBlock, openR
         if (xmin < block.w || xmax > block.e || ymin < block.s || ymax > block.n) fail("INDEX");
         const lat = (ymin + ymax) / 2, lon = (xmin + xmax) / 2;
         const entfernungMeter = distance(center, lat, lon);
-        if (entfernungMeter > range || (best.length === 30 && entfernungMeter > best[29].result.entfernungMeter)) continue;
+        if (entfernungMeter > range) continue;
         const name = text(row.names?.primary, 160), normalized = key(name);
         const taxonomy = text(row.taxonomy?.primary, 100);
         if (!matches(taxonomy, normalized)) continue;
@@ -253,28 +260,22 @@ function portPlaceProvider({ resolve, standardOrt = "", blocks, readBlock, openR
         const identity = normalized && address?.strasse && address.plz && /\d/.test(address.strasse)
           ? JSON.stringify([normalized, address.plz, key(address.strasse)])
           : JSON.stringify([normalized || id, lat, lon, result.telefon, address]);
-        const same = x => (id && x.ids.has(id)) || x.identities.has(identity);
-        const duplicate = best.findIndex(same);
-        const previous = best[duplicate];
-        const ids = previous?.ids ?? new Set(), identities = previous?.identities ?? new Set();
-        const entry = { result, ids, identities, order: block.order, offset };
-        if (previous) {
-          // A conflicting ID must never collapse two already distinct hits:
-          // that would also invalidate the cutoff used for previously skipped rows.
-          if (best.some(x => x !== previous && same(x))) fail("CONFLICT");
+        const byId = ids.get(id), byIdentity = identities.get(identity);
+        if (byId && byIdentity && byId !== byIdentity) fail("CONFLICT");
+        const group = byId || byIdentity || { count: 0, telefon: result.telefon,
+          website: result.website, email: result.email };
+        if (id && !byId) register(ids, id, group);
+        if (!byIdentity) register(identities, identity, group);
+        for (const field of contacts) {
+          if (group[field] !== result[field]) group[field] = undefined;
         }
-        // Keep aliases even when the new row loses the distance comparison.
-        if (id) ids.add(id);
-        identities.add(identity);
-        if (ids.size + identities.size > 64) fail("BUDGET");
-        if (previous) {
-          for (const field of ["telefon", "website", "email"]) {
-            if (result[field] !== previous.result[field]) {
-              delete result[field];
-              delete previous.result[field];
-            }
-          }
-          if (compare(entry, previous) >= 0) continue;
+
+        // Only ranking can use the current cutoff, never reconciliation.
+        const entry = { result, group, order: block.order, offset };
+        if (best.length === 30 && compare(entry, best[29]) >= 0) continue;
+        const duplicate = best.findIndex(x => x.group === group);
+        if (duplicate >= 0) {
+          if (compare(entry, best[duplicate]) >= 0) continue;
           best.splice(duplicate, 1);
         }
         best.push(entry);
@@ -283,7 +284,12 @@ function portPlaceProvider({ resolve, standardOrt = "", blocks, readBlock, openR
       }
     }
     check(signal);
-    return best.map(x => x.result);
+    return best.map(({ result, group }) => {
+      for (const field of contacts) {
+        if (group[field] === undefined) delete result[field];
+      }
+      return result;
+    });
   }
   return { hasDefaultPlace: !!home, search };
 }
