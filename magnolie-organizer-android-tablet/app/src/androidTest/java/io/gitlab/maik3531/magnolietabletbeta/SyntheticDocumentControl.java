@@ -18,6 +18,25 @@ public final class SyntheticDocumentControl extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         String name=intent.getStringExtra("name");
         if (!validName(name)) throw new IllegalArgumentException("Invalid synthetic document name");
+        if (HandbookPrintFixture.NAME.equals(name)) {
+            boolean delete=intent.getBooleanExtra("delete",false);
+            PendingResult result=goAsync();
+            new Thread(() -> {
+                try {
+                    if (delete) {
+                        HandbookPrintFixture.clear();
+                        result.setResult(Activity.RESULT_OK,"handbook proof released",new Bundle());
+                    } else {
+                        result.setResult(Activity.RESULT_OK,"handbook proof",HandbookPrintFixture.inspect());
+                    }
+                } catch (Exception failure) {
+                    result.setResult(Activity.RESULT_CANCELED,"handbook proof failed",null);
+                } finally {
+                    result.finish();
+                }
+            },"handbook-print-proof").start();
+            return;
+        }
         File directory=new File(context.getFilesDir(),"synthetic-documents");
         if (!directory.isDirectory() && !directory.mkdirs()) throw new IllegalStateException("Synthetic directory unavailable");
         File file=new File(directory,name);

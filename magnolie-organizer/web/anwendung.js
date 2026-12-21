@@ -32521,6 +32521,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (ausgabe) {
       wurzel.classList.add("ueber-nur-programm");
       beschreibung.after(el("p", "einst-hinweis ueber-ausgabe-hinweis", ausgabe.hinweis));
+      if (ausgabe.handbuch && handbuchInstalliert) {
+        const handbuchKnopf = knopf(_("Open manual"), "", oeffneHandbuch);
+        handbuchKnopf.id = "tablet-manual-open";
+        const reihe = el("div", "knopfreihe");
+        reihe.append(handbuchKnopf);
+        links.append(reihe);
+      }
       return;
     }
 

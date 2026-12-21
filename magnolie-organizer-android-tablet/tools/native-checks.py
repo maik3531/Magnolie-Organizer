@@ -33,6 +33,7 @@ SUITES = {
     # The separate interrupted stage has no successful instrumentation result.
     'permissions-active': ['permissions', 'permissions-revoked'],
     'storage': ['basics', 'saf', 'fault', 'print'],
+    'handbook': ['handbook'],
     'print': ['basics', 'print'],
     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
     'print-lifecycle': ['print-lifecycle'],
@@ -162,6 +163,8 @@ def main(argv=None):
     parser.add_argument('--image', choices=('google_apis', 'default'), default='google_apis')
     parser.add_argument('--suite', choices=SUITES, default='ui')
     opts = parser.parse_args(argv)
+    handbook_receipt = (opts.suite == 'handbook' and
+                        session.checkpoint_receipt_token_name('handbook', opts.api) is not None)
     if not opts.main_slot_granted:
         raise SystemExit('Main must finish Windows native work and grant the sole slot first')
     if opts.suite == 'system-records' and (opts.api != 34 or opts.image != 'google_apis'):
@@ -183,9 +186,9 @@ def main(argv=None):
     config = session.parser().parse_args(['run', '--main-slot-granted', '--runtime', '600',
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
-    private_receipts_only = opts.suite in ('contact-photo-choice', 'contact-merge', 'contact-photo',
-                                           'contact-photo-draft', 'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair',
-                                          'print-saf-readback')
+    private_receipts_only = handbook_receipt or opts.suite in (
+        'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
+        'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
     owner = session.Owner(runtime=600, progress=30)
     code = 1
@@ -193,7 +196,9 @@ def main(argv=None):
         try:
             session.idle(owner)
             runtime = os.environ.get('MAGNOLIE_JS_RUNTIME', str(Path.home() / '.bun/bin/bun'))
-            print(owner.command([runtime, 'tools/project-web.cjs', '--check'], timeout=60), flush=True)
+            projection_check = owner.command([runtime, 'tools/project-web.cjs', '--check'], timeout=60)
+            if not handbook_receipt:
+                print(projection_check, flush=True)
             candidate = json.loads((ROOT / 'artifacts/candidate.json').read_text())
             projection = json.loads((ROOT / 'artifacts/projection.json').read_text())
             generated = json.loads((ROOT / 'app/build/generated/projection/assets/projection.json').read_text())
@@ -210,7 +215,8 @@ def main(argv=None):
                     if 'Success' not in output.splitlines():
                         raise RuntimeError('APK installation did not report success: ' + output)
                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
-                             **({'testApkSha256': candidate['testApkSha256']} if opts.suite == 'print-saf-readback' else {}))
+                             **({'testApkSha256': candidate['testApkSha256']}
+                                if handbook_receipt or opts.suite == 'print-saf-readback' else {}))
                 if private_receipts_only:
                     return
                 for name, command in {
@@ -286,10 +292,10 @@ def main(argv=None):
                                        run_tests=native_suite)
         except session.Stopped as exc:
             code = 128 + owner.signal
-            owner.record('interrupted', reason=str(exc))
+            owner.record('interrupted', reason='Handbook interrupted' if handbook_receipt else str(exc))
         except session.Deadline as exc:
             code = 124
-            owner.record('timeout', reason=str(exc))
+            owner.record('timeout', reason='Handbook timeout' if handbook_receipt else str(exc))
         except Exception as exc:
             if restricted_evidence:
                 owner.record('failed', errorType=type(exc).__name__)

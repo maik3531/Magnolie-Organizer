@@ -457,8 +457,8 @@ class LifecycleTest(unittest.TestCase):
                           'contact-merge-save','contact-merge-reopen',
                           'contact-photo-save','contact-photo-reopen','contact-photo-draft-save','contact-photo-draft-reopen',
                           'contact-photo-choice-save','contact-photo-choice-reopen',
-                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar','print-saf-readback',
-                          'print-anniversaries','print-planner-month','lockscreen-notifications'])
+                          'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
+                          'handbook','print-saf-readback','print-anniversaries','print-planner-month','lockscreen-notifications'])
 
     def test_native_suites_execute_through_owner_stage_contract(self):
         spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
@@ -1257,6 +1257,109 @@ class LifecycleTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'requires API35'):
                 session.run_session(owner, opts)
             owner.spawn.assert_not_called()
+
+    def test_api35_handbook_requires_a_bound_a4_receipt_and_keeps_only_metadata(self):
+        private = 'synthetic protected handbook content'
+        token_name = 'handbookPrintRunToken'
+        metadata = dict(sha256='d'*64, bytes=2_000_000, pages=37)
+        for outcome in ('passed', 'failed', 'missing', 'wrong-source', 'wrong-run', 'unsupported-pages',
+                        'oversized', 'invalid-hash', 'duplicate', 'duplicate-field', 'extra-result',
+                        'short-checks', 'command-error', 'timeout'):
+            def reported(stage, token):
+                proof = dict(stage=stage, sourceHash='c'*64, passed=outcome != 'failed', process=42,
+                             checksCompleted=6, failureLine=123, handbookPrintRunToken=token,
+                             handbookPdf=dict(metadata, content=private), content=private)
+                if outcome == 'missing':
+                    del proof['handbookPdf']
+                elif outcome == 'wrong-source':
+                    proof['sourceHash'] = 'e'*64
+                elif outcome == 'wrong-run':
+                    proof[token_name] = f'{int(token, 16) ^ 1:032x}'
+                elif outcome == 'unsupported-pages':
+                    proof['handbookPdf']['pages'] = 0
+                elif outcome == 'oversized':
+                    proof['handbookPdf']['bytes'] = 64 * 1024**2 + 1
+                elif outcome == 'invalid-hash':
+                    proof['handbookPdf']['sha256'] = private
+                elif outcome == 'short-checks':
+                    proof['checksCompleted'] = 4
+                marker = 'INSTRUMENTATION_RESULT: stream='
+                raw = f'{private}\n{marker}{json.dumps(proof)}\nINSTRUMENTATION_CODE: {-1 if proof["passed"] else 0}\n'
+                if outcome == 'duplicate':
+                    return raw + raw
+                if outcome == 'duplicate-field':
+                    return raw.replace('"pages":', '"pages": 0, "pages":')
+                if outcome == 'extra-result':
+                    return raw.replace('INSTRUMENTATION_CODE:', '{}\nINSTRUMENTATION_CODE:')
+                if outcome == 'command-error':
+                    return subprocess.CalledProcessError(1, ['synthetic'], output=raw)
+                if outcome == 'timeout':
+                    failure = session.Deadline(private)
+                    failure.output = raw
+                    return failure
+                return raw
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, api=35, stages=['handbook'], token_name=token_name,
+                    source_hash='c'*64) as (owner, opts, calls, cold), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'passed':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    error = session.Deadline if outcome == 'timeout' else RuntimeError
+                    with self.assertRaises(error) as failure:
+                        session.run_session(owner, opts)
+                    self.assertNotIn(private, str(failure.exception))
+                    self.assertFalse(getattr(failure.exception, 'output', None))
+                token = owner.state[token_name]
+                self.assertEqual(calls, [('handbook', 120, token)])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], ['handbook'])
+                self.assertNotIn(private, stdout.getvalue())
+                evidence = Path(owner.state['run']) / 'evidence'
+                self.assertFalse(list(evidence.glob('*.log')))
+                self.assertFalse((evidence / 'device-runtime.txt').exists())
+                self.assertFalse((evidence / 'webview-runtime.txt').exists())
+                summary = evidence / 'handbook' / 'handbook.json'
+                if outcome in ('passed', 'failed'):
+                    passed = outcome == 'passed'
+                    self.assertEqual(json.loads(summary.read_text()), dict(
+                        stage='handbook', sourceHash='c'*64, passed=passed, process=42, checksCompleted=6,
+                        handbookPrintRunToken=token,
+                        **({'handbookPdf': metadata} if passed else {'failureLine': 123})))
+                else:
+                    self.assertFalse(summary.exists())
+
+    def test_older_handbook_stages_still_accept_the_reader_result(self):
+        def reported(stage, _token):
+            proof = dict(stage=stage, passed=True, sourceHash='c'*64)
+            return f'INSTRUMENTATION_RESULT: stream={json.dumps(proof)}\nINSTRUMENTATION_CODE: -1\n'
+
+        for api in (26, 34):
+            with self.subTest(api=api), self.files_suite_session(
+                    reported, api=api, stages=['handbook'], token_name='handbookPrintRunToken',
+                    source_hash='c'*64) as (owner, opts, calls, _), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(session.run_session(owner, opts), 0)
+                self.assertEqual(calls, [('handbook', 120, None)])
+                self.assertNotIn('handbookPrintRunToken', owner.state)
+                evidence = Path(owner.state['run']) / 'evidence'
+                self.assertFalse((evidence / 'handbook' / 'handbook.json').exists())
+
+    def test_api35_handbook_run_cannot_collect_raw_device_evidence(self):
+        state = {'handbookPrintRunToken': 'a'*32}
+        for args in (['collect'], ['adb', 'pull'], ['adb', 'logcat'], ['test', 'handbook']):
+            with self.subTest(args=args), patch.object(session, 'live_state', return_value=state), \
+                    patch.object(session, 'adb') as adb, patch.object(session, 'request_stop'), \
+                    contextlib.redirect_stdout(io.StringIO()) as stdout:
+                self.assertEqual(session.main(args), 1)
+                adb.assert_not_called()
+                self.assertIn('Native evidence is limited to the stage receipts', stdout.getvalue())
+
+    def test_api35_handbook_requires_one_isolated_stage(self):
+        for stages in (['handbook', 'handbook'], ['basics', 'handbook']):
+            with self.subTest(stages=stages), self.files_suite_session(
+                    None, api=35, stages=stages, source_hash='c'*64) as (owner, opts, _, _):
+                with self.assertRaisesRegex(ValueError, 'one isolated stage'):
+                    session.run_session(owner, opts)
+                owner.spawn.assert_not_called()
 
     def photo_choice_session(self, result_for_stage=None, **options):
         return self.files_suite_session(result_for_stage or self.photo_choice_receipt,
