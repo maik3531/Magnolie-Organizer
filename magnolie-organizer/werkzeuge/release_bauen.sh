@@ -200,6 +200,7 @@ TZ=Europe/Berlin python3 pruefungen/test_import_export_vertrag.py
 TZ=Europe/Berlin python3 pruefungen/test_gesamtarchiv.py
 TZ=Europe/Berlin python3 pruefungen/test_telefon.py
 TZ=Europe/Berlin python3 pruefungen/test_wiederherstellungsjournal.py
+python3 -I -B pruefungen/test_places.py
 python3 pruefungen/test_paketinhalt.py
 TZ=Europe/Berlin "$LAEUFER" pruefungen/test.js
 python3 pruefungen/erzeuge_lotus.py 30000 "$LASTDATEI"
@@ -351,6 +352,7 @@ pruefe_quellarchiv() {
     prefix=$2
     pflicht=${3:-"update.xml contracts/thunderbird-addressbook-fixture.json pruefungen/test_thunderbird_contacts.py pruefungen/test_paketinhalt.py pruefungen/test_flatpak.py werkzeuge/png_pruefen.py werkzeuge/flatpak_bauen.sh flatpak/io.gitlab.maik3531.MagnolieOrganizer.json flatpak/python3-dependencies.json native/akonadi-helper/CMakeLists.txt native/akonadi-helper/main.cpp native/akonadi-helper/debian/control native/akonadi-helper/debian/source/format native/akonadi-helper/magnolie-organizer-kde.spec"}
     if [ "$#" -lt 3 ]; then
+        pflicht="$pflicht bin/magnolie_places.py pruefungen/test_places.py"
         pflicht="$pflicht werkzeuge/source_selection.py werkzeuge/desktop_pot_merge.py contracts/baum-1-receipt-v1-vectors.json contracts/baum-1-receipt-v1.md contracts/phone-bluetooth-first-pair.md contracts/phone-setup-daemon-lifecycle.md contracts/phone-wlan-invitation.md pruefungen/run_background_reliability.py pruefungen/background_cross_platform.py pruefungen/letter_cross_platform.py pruefungen/letter-layout/LetterProbe.csproj pruefungen/letter-layout/Program.cs pruefungen/letter-layout/web.js pruefungen/receipt-native/ReceiptProbe.csproj pruefungen/receipt-native/cross_receipt.py"
         pflicht="$pflicht bin/magnolie_recurrence.py contracts/recurrence-integration.json contracts/recurrence-timezones.json pruefungen/fixtures/recurrence-rfc-oracle.json pruefungen/test_recurrence.py pruefungen/test_recurrence_oracle.py pruefungen/test_recurrence_integration.py pruefungen/test_recurrence_timezones.py pruefungen/test_runtime_packaging.py pruefungen/recurrence_dateutil_oracle.py pruefungen/recurrence_cross_platform.py pruefungen/requirements-recurrence-oracle.txt werkzeuge/runtime_pruefen.py"
     fi

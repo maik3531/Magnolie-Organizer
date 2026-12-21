@@ -21,7 +21,7 @@ from runtime_pruefen import composition_policy
 from phone_features import stage
 
 MANDATORY = ["test_recurrence.py", "test_recurrence_oracle.py",
-             "test_recurrence_integration.py", "test_recurrence_timezones.py"]
+             "test_recurrence_integration.py", "test_recurrence_timezones.py", "test_places.py"]
 CONTRACTS = ["recurrence-integration.json", "recurrence-timezones.json"]
 
 
@@ -122,6 +122,7 @@ print('Installed native flag and OR6 readers passed without source-tree fallback
                                         ("flatpak", "app"), ("appimage", "AppDir/usr")])
 def test_installed_imports_use_only_the_actual_package_file_list(kind, prefix, tmp_path):
     modules = install_modules(kind)
+    assert "magnolie_places.py" in modules
     policy = composition_policy(ROOT)
     assert modules == policy.selected_modules({path.name for path in (ROOT / "bin").glob("magnolie_*.py")}, policy.composition({}))
     bindir = tmp_path / prefix / "bin"
@@ -196,6 +197,7 @@ def test_public_source_archive_replays_mandatory_suite_without_dateutil_or_sibli
         assert (standalone / "contracts" / name).is_file()
     assert (standalone / "pruefungen/fixtures/recurrence-rfc-oracle.json").is_file()
     assert (standalone / "bin/magnolie_recurrence.py").is_file()
+    assert (standalone / "bin/magnolie_places.py").is_file()
     driver = '''
 import importlib.abc, sys
 from pathlib import Path
