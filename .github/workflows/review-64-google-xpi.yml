@@ -1,0 +1,22 @@
+name: Review 64 original Google provider XPI
+on:
+  push:
+    branches:
+      - review/64-google-xpi-ci-20261221
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Synthetic archive rejection checks
+        run: python3 -B patches/open-issue-review-2026-12-05/64-google-xpi-inspect-20261221.py --self-test
+      - name: Download original catalog XPI as data only
+        run: |
+          set -eu
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 4194304 --output "$RUNNER_TEMP/google-provider.xpi" 'https://addons.thunderbird.net/thunderbird/downloads/file/1054520/provider_for_google_calendar-128.5.13-tb.xpi'
+          python3 -B patches/open-issue-review-2026-12-05/64-google-xpi-inspect-20261221.py "$RUNNER_TEMP/google-provider.xpi"
