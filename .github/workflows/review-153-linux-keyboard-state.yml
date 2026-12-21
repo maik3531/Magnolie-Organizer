@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 3
           persist-credentials: false
           lfs: false
       - name: Install existing Debian test dependencies
@@ -20,7 +21,7 @@ jobs:
       - name: Apply exact reviewed patch
         run: |
           set -eux
-          test "$(git rev-parse HEAD^)" = "4277b82f3eff89320ffe273215f2ac17408bce5a"
+          test "$(git rev-parse HEAD^^)" = "4277b82f3eff89320ffe273215f2ac17408bce5a"
           test "$(git hash-object 'patches/open-issue-review-2026-12-05/153-linux-keyboard-state-20261221.patch')" = "cf25cf85eebe68d4c724105fc1f686a945927384"
           sha256sum 'patches/open-issue-review-2026-12-05/153-linux-keyboard-state-20261221.patch'
           git apply --check 'patches/open-issue-review-2026-12-05/153-linux-keyboard-state-20261221.patch'
