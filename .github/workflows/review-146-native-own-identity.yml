@@ -11,14 +11,24 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 2
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install pytest cryptography
-      - name: Native identity store and existing save chain
+      - name: Apply exact delivery to clean base and test
         run: |
+          set -eu
           git diff --check HEAD^ HEAD
+          cp patches/open-issue-review-2026-12-05/146-native-own-identity-store-20261222.patch "$RUNNER_TEMP/identity.patch"
+          sha256sum "$RUNNER_TEMP/identity.patch"
+          git worktree add --detach "$RUNNER_TEMP/identity-base" a4a251c755c5932cd89ffca81baa2ba1d8c39ee0
+          cd "$RUNNER_TEMP/identity-base"
+          git apply --check "$RUNNER_TEMP/identity.patch"
+          git apply "$RUNNER_TEMP/identity.patch"
+          test "$(git hash-object magnolie-organizer/bin/magnolie_own_identity_resolver.py)" = "b2f1e51da884795a0bc4a8b07c0c1143ae6d364f"
+          test "$(git hash-object magnolie-organizer/bin/magnolie_own_identity_store.py)" = "af9f5dc186298e0986694b6b6b2b93767e34d0f7"
+          test "$(git hash-object magnolie-organizer/pruefungen/test_own_identity_store.py)" = "fc000ca8d03c3113a6e274aa8207b3a73ab95f81"
           sha256sum magnolie-organizer/bin/magnolie_own_identity_resolver.py magnolie-organizer/bin/magnolie_own_identity_store.py magnolie-organizer/pruefungen/test_own_identity_store.py
           python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_store.py magnolie-organizer/pruefungen/test_contact_source_authority_save.py
