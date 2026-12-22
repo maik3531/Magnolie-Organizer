@@ -9,3 +9,5 @@ Der Einzelpatch ergänzt nur im Eigenprofil-Editor den gültigen skalaren Geburt
 [Patch](146-own-profile-legacy-birthday-20261222.patch) · [V8-Probe](146-own-profile-legacy-birthday-20261222-probe.cjs) · [Ergebnisse](146-own-profile-legacy-birthday-20261222-results.json).
 
 #153 ist laut Fachkommentar 7940446180 aktiv reserviert und bleibt unberührt. Ältere #64/#75 haben Host-Vertrauensgrenze bzw. fehlende native Alarm-Handoff-Schnittstelle; #128 Internetvertrag #938 nicht doppeln. #146 eigene Reservierung 7940769673. Kein main-Merge/Release.
+
+Nachprüfung vor Übergabe: eigene erste Testdiff-Fassung hatte kontextlose Hunks; korrigiert auf zwei eindeutig rekonstruierte Kontext-Hunks, Syntax und Rückrekonstruktion erneut grün. Unveränderte Produkt-Hunks und V8-Ergebnisse. DOM-Fälle weiterhin nicht ausgeführt.

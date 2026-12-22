@@ -37,19 +37,30 @@ diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organize
 diff --git a/magnolie-organizer-windows/tests/own-profile-birthday.js b/magnolie-organizer-windows/tests/own-profile-birthday.js
 --- a/magnolie-organizer-windows/tests/own-profile-birthday.js
 +++ b/magnolie-organizer-windows/tests/own-profile-birthday.js
-@@ -68,2 +68,4 @@
+@@ -65,12 +65,15 @@
+       { remote: "--02-29", expected: "--02-29" },
+       { remote: "2023-02-29", expected: "" },
+       { remote: "--02-30", expected: "" },
 -      { remote: "1999-01-02", expected: "1979-03-04", manual: true }
--    ]) {
 +      { remote: "1999-01-02", expected: "1979-03-04", manual: true },
 +      { remote: "1999-01-02", expected: "1979-03-04", legacy: true },
 +      { remote: "1999-01-02", expected: "--02-29", legacy: true }
-+    ]) {
-@@ -72,2 +74,3 @@
+     ]) {
+       const manual = scenario.manual ? [{ typ: "birthday", datum: scenario.expected, jahrUnbekannt: false }] : [];
+       const b = await boot(web, { eigenesProfil: { version: 1, kind: "own_profile", id: "self-fixture",
 -        data: { vorname: "Manual", mobil: "+49123456789", geburtstag: scenario.manual ? scenario.expected : "",
--          profilJahrestage: [wedding, ...manual] } },
 +        data: { vorname: "Manual", mobil: "+49123456789", geburtstag: scenario.manual || scenario.legacy ? scenario.expected : "",
-+          geburtstagJahrUnbekannt: scenario.expected.startsWith("--"),
-+          profilJahrestage: [wedding, ...manual] } },
-@@ -89,1 +92,1 @@
++          ...(scenario.legacy ? { geburtstagJahrUnbekannt: scenario.expected.startsWith("--") } : {}),
+           profilJahrestage: [wedding, ...manual] } },
+         kontakte: [{ id: "ordinary", vorname: "Ordinary" }],
+         jahrestage: [{ id: "unrelated", typ: "birthday", datum: "2000-01-02", name: "Unrelated" }] });
+       const confirmed = {};
+@@ -86,7 +89,7 @@
+         b.w.App.eigenesProfilTelefon({ requestId: request.requestId, device_id: peer.device_id,
+           fingerprint: peer.fingerprint, ok: true, data: { geburtstag: scenario.remote, vorname: "Remote" } });
+         assert.equal(b.t.daten().eigenesProfil.data.geburtstag, scenario.expected, "card scalar merge");
 -        if (expected && !scenario.manual) {
 +        if (expected && !scenario.manual && !scenario.legacy) {
+           const cardSave = await saveConfirmed(b, confirmed);
+           checkProfile(cardSave, expected, before);
+         }
