@@ -1,0 +1,69 @@
+name: Review 1382 1383 isolated integration
+on:
+  push:
+    branches: [review/1382-1383-anniversary-ci-20261222]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TEXT_PATCH: patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch
+      YEAR_PATCH: patches/open-issue-review-2026-12-05/1383-anniversary-year-boundary-20261222.patch
+      SRC: magnolie-organizer/bin/magnolie-organizer
+      TEST: magnolie-organizer/pruefungen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Verify base and delivered patches
+        run: |
+          test "$(git rev-parse HEAD^)" = "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0"
+          test "$(git hash-object "$TEXT_PATCH")" = "055eebcfe79e6242f71bf54b56e5ed814aa7c092"
+          test "$(git hash-object "$YEAR_PATCH")" = "5d6f1d7c36b7e469fc0f295d3177e51e38d7eddb"
+          sha256sum "$TEXT_PATCH" "$YEAR_PATCH"
+          git apply --check "$TEXT_PATCH"
+          git apply --check "$YEAR_PATCH"
+      - name: Prepare isolated compatible Python runtime
+        run: |
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/anniversary-python"
+          "$RUNNER_TEMP/anniversary-python/bin/python" -m pip install --disable-pip-version-check pytest==8.3.5 pyOpenSSL==25.3.0 'cryptography>=45.0.7,<47' python-dateutil
+          "$RUNNER_TEMP/anniversary-python/bin/python" -c 'import OpenSSL, cryptography; print("OpenSSL", OpenSSL.__version__, "cryptography", cryptography.__version__)'
+      - name: Baseline hours and dispatch
+        run: |
+          python3 "$TEST/test_anniversary_hour.py" "$SRC"
+          "$RUNNER_TEMP/anniversary-python/bin/python" -B -m pytest -q "$TEST/test_anniversary_dismissal.py"
+      - name: Apply year patch alone and check regression
+        run: |
+          git apply "$YEAR_PATCH"
+          git diff --check
+          python3 "$TEST/test_anniversary_year_boundary.py" "$SRC"
+          python3 "$TEST/test_anniversary_hour.py" "$SRC"
+          git apply --check "$TEXT_PATCH"
+          git apply "$TEXT_PATCH"
+          git diff --check
+          git hash-object "$SRC" "$TEST/test_anniversary_year_boundary.py" "$TEST/test_anniversary_catchup.py" "$TEST/test_anniversary_catchup_types.py" > "$RUNNER_TEMP/combined-hashes"
+          git apply -R "$TEXT_PATCH"
+          git apply -R "$YEAR_PATCH"
+          git diff --exit-code
+      - name: Apply text alone then year and verify order independence
+        run: |
+          git apply "$TEXT_PATCH"
+          git diff --check
+          python3 "$TEST/test_anniversary_catchup.py" "$SRC"
+          python3 "$TEST/test_anniversary_catchup_types.py" "$SRC"
+          git apply --check "$YEAR_PATCH"
+          git apply "$YEAR_PATCH"
+          git diff --check
+          git hash-object "$SRC" "$TEST/test_anniversary_year_boundary.py" "$TEST/test_anniversary_catchup.py" "$TEST/test_anniversary_catchup_types.py" | diff -u "$RUNNER_TEMP/combined-hashes" -
+          git diff --stat
+      - name: Combined candidate tests
+        run: |
+          python3 "$TEST/test_anniversary_hour.py" "$SRC"
+          python3 "$TEST/test_anniversary_catchup.py" "$SRC"
+          python3 "$TEST/test_anniversary_catchup_types.py" "$SRC"
+          python3 "$TEST/test_anniversary_year_boundary.py" "$SRC"
+          "$RUNNER_TEMP/anniversary-python/bin/python" -B -m pytest -q "$TEST/test_anniversary_hour.py" "$TEST/test_anniversary_catchup.py" "$TEST/test_anniversary_catchup_types.py" "$TEST/test_anniversary_year_boundary.py" "$TEST/test_anniversary_dismissal.py" "$TEST/test_review_1382_1383_dispatch.py"
