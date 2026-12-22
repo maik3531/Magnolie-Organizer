@@ -1,0 +1,24 @@
+name: Review 146 private identity store
+on:
+  push:
+    branches: [review/146-native-own-identity-ci-20261222]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest cryptography
+      - name: Native identity store and existing save chain
+        run: |
+          git diff --check HEAD^ HEAD
+          sha256sum magnolie-organizer/bin/magnolie_own_identity_resolver.py magnolie-organizer/bin/magnolie_own_identity_store.py magnolie-organizer/pruefungen/test_own_identity_store.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_store.py magnolie-organizer/pruefungen/test_contact_source_authority_save.py
