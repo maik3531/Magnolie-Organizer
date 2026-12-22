@@ -1,0 +1,2461 @@
+{
+  "date": "2026-12-22",
+  "main": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+  "release": {
+    "organizer": "v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b (05.12.2026)",
+    "notes": "1.0.22 in v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a; notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+    "mac_tablet": "1.0.1 Beta im v2.0.34-Release; kein stabiler Nachweis",
+    "store": "Kanal-/Paketstand nicht neu abgenommen"
+  },
+  "old_inventory": "issues.json (historische fachliche Prüfdaten erhalten)",
+  "counts": {
+    "issues": 129,
+    "prs": 15,
+    "overlap": 71
+  },
+  "scope": "Offene Issues aus zwei gegenläufigen 100er-Suchen vereinigt (Überlappung 71); alle 15 offenen PR-Treffer. Original-Erstellungsdatum sortiert. Kein vollständiger fachlicher Einzelabschluss; historische Bewertungen nicht als aktuelle Nachweise verwenden.",
+  "items": [
+    {
+      "kind": "issue",
+      "number": 64,
+      "title": "Google-Tasks- und Microsoft/EAS-Aufgabenadapter anbinden – Folge #39",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/64",
+      "created": "2026-09-29T08:27:12Z",
+      "updated": "2026-12-21T11:58:25Z",
+      "comments": 8,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant: EAS-Aufgabenadapter ausdrücklich in separater Bearbeitung; Google Tasks weiterhin ohne provider-eigenen Adapter.",
+        "next": "EAS-Reservierung respektieren; vorhandenen separaten EAS-Adapter nach Übergabe prüfen. Google Tasks nur unabhängig bei belegter zulässiger Authentifizierung; #39/#29 nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/64#issuecomment-7462089167"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 75,
+      "title": "Wunsch: Doppelte Erinnerungen anderer Programme optional zugunsten von Magnolie unterdrücken",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/75",
+      "created": "2026-10-01T19:16:04Z",
+      "updated": "2026-12-09T03:50:32Z",
+      "comments": 3,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant: #962 Diagnose nach Nutzerfreigabe in main integriert; selektive Alarmübernahme weiterhin nicht implementiert.",
+        "next": "Nur mit belegter unterstützter Vorab-Schnittstelle oder ausdrücklich neuem Adapter selektiven Handoff mit Identitäts-/Frist-/Rückfallvertrag entwickeln; #928 nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/75#issuecomment-7539681991",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "note": "Alle 3 Kommentare gelesen; #962 Diagnose bereits in main, 9/9 historische native Proben laut Fachbericht; kein selektiver Vorabvertrag. Nicht als implementiert behandeln oder fremde Erinnerungen abschalten."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 113,
+      "title": "Nächster Gesamtkandidat: Restpunkte, private Testlieferung und Paketabnahme",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/113",
+      "created": "2026-10-08T18:00:23Z",
+      "updated": "2026-12-21T19:13:37Z",
+      "comments": 793,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Store 2.0.34.0 laut #113 gelistet; exaktes signiertes MSIX/Abnahme offen. SaveACK-Test #948 in main, Windows-Archiv weiterhin wegen #161 Katalogregression blockiert; unsigned Transport-ZIP und installierte Abnahme in #113 offen. | Store-Veröffentlichung vom Nutzer bestätigt; Google Play nicht veröffentlicht und nicht Abschlusskriterium.",
+        "next": "Nach #161 Katalogkorrektur normales Windows-Paketgate und die übrige dokumentierte Paketmatrix abnehmen; keine Veröffentlichung oder Installationsfreigabe aus Review.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7614181082 | https://github.com/maik3531/Magnolie-Organizer/issues/161#issuecomment-7613844741 | https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7446985493",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "note": "Letzte Kommentar-Seite gelesen; #161 blockiert Archiv/Paket; #113 Sammelissue nicht schließen."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 121,
+      "title": "Nach Gesamtabnahme: macOS- und Android-Organizer auf Funktions- und Darstellungsparität bringen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/121",
+      "created": "2026-10-08T19:15:17Z",
+      "updated": "2026-12-17T10:44:54Z",
+      "comments": 71,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Paritätsumfang nach #1159 aufgeteilt; #1143/#1144/#1158 abgeschlossen laut Codex, Rest #1163/#1164/#1151/#791/#1138/#1152/#810. | 14.12.: Codex meldet Dokumentationsabgleich der vier Editionen und direkte Notes-Kopplung nur Linux/Windows, 20 Sprachen/4 Laufzeitvarianten und zehn Katalogtests auf privater Standardvorbereitung ee35d839; keine neue Transportimplementierung, nicht unabhängig wiederholt. | 14.12.: Codex: 439238b1/6286e515 iPhone-Dateiimport dokumentiert, 20×4 Reader, EN/DE/AR; keine iPhone-Gegenstellenprobe. Nicht unabhängig wiederholt.",
+        "next": "Native und funktionale Restprüfungen in Fachissues, keine Wiederholung belegter Teilbereiche.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7687448422",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "note": "53 Kommentare vollständig abgerufen; jüngste Dokumentationsberichte, fachliche Portrestarbeiten in bestehenden verknüpften Issues, nicht doppeln."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 128,
+      "title": "Notes: automatischen Abgleich auf freigegebene aktive Transporte erweitern",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/128",
+      "created": "2026-10-09T21:39:36Z",
+      "updated": "2026-12-14T10:00:20Z",
+      "comments": 315,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Automatikvertrag vorhanden, aber veröffentlichte Notes-Basis divergiert (513 main-only/26 Release-only); #938 eigene autorisierte Internetroute aktiv reserviert.",
+        "next": "#938 nicht doppeln; Release-/main-Varianten getrennt erhalten, nach Freigabe auf tatsächlichem WLAN/Fernweg und gleicher Paarung prüfen; historische Actor-Patches nicht erneut anwenden.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7253237478",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+          "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+          "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+          "note": "314 Kommentare, #938 13 Kommentare, Notes TelefonWerk-Blobs unterschiedlich; auto_connection-Vertrag in beiden. Actor 17f9a79c ist Vorfahr (633/0). Keine neue Implementierung oder native Route. #691 Baumwerk in beiden blobidentisch.",
+          "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7694697880"
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 146,
+      "title": "Eigenprofil: automatische Quelle, bestätigte Eigenidentität und optionale medizinische Angaben vervollständigen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/146",
+      "created": "2026-10-11T13:10:40Z",
+      "updated": "2026-12-21T15:13:53Z",
+      "comments": 21,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Negativcache-Teilpatch weiterhin exakt anwendbar auf Linux/Windows main und 2.0.34 (8 eindeutige Hunk-Anwendungen, 4 Rückrekonstruktionen); zusätzliche Lebenszyklusmatrix 44/52→52/52. Automatisches Eigenprofil, bestätigte Eigenidentität, Geburtstag und medizinischer Rest nicht abgeschlossen. | 36/36 unabhängige Modellbedingungen zur getrennten Profilpersistenz; kein expliziter Providerbindungsvertrag im geprüften Writer; generischer nativer Geburtstagstext unverändert.",
+        "next": "Vorhandenen Negativcache-Patch einmal durch Codex übernehmen lassen. Nächster eigener freier Umfang: dedizierten bestätigten Quellen-/Geburtstagsidentitätsvertrag ohne Wiederverwendung unbestätigter Kontaktmetadaten prüfen; keine Namensheuristik, keine neue Pflichtbestätigung. Native und OEM-Grenze separat.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-7502266820",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+          "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+          "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+          "note": "4 vollständige Webblobs, echte wendeEigenprofilDatenAn im V8-Host mit kopie/uid/Uhr-Doubles: je 9/9 Schutzbedingungen, 0/4 behalten übergebene normale Providerbindung. Separates Profil und Geburtstag bleiben erhalten, normale Kontakte/Kalender unverändert. #158/#159 korrekt in #146 konsolidiert, #194 nicht doppeln. Linux/Windows native generische Texte gelesen, kein C#/Python-Lauf.",
+          "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-7694701322"
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 153,
+      "title": "KDE Connect: Ferneingabe, Präsentationsmodus und konfigurierte Befehle abschließen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/153",
+      "created": "2026-10-11T21:58:45Z",
+      "updated": "2026-12-22T03:54:16Z",
+      "comments": 34,
+      "priority": "P2",
+      "status": "Drei IPC-Teilpatches auf aktueller Basis gemeinsam geprüft; Presenter-Produktanbindung fehlt.",
+      "previous": {
+        "status": "Linux-Eingabeowner-Teilpatch durch Codex über #1134 in main integriert; 38/38 Eingabe- und 97/97 KDE-Connect-Hosttests laut Fachbericht. Windows #951, Presenter/Runcommand und native Geräte/Pakete offen.",
+        "next": "Linux-Patch nicht doppeln; Windows-Draft #951 und restliche Aktionen nach Ownership-Abgleich; tatsächliche native Eingabe/Geräte-/Paketprüfung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/153#issuecomment-7658572745",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+          "pr": 951,
+          "head": "58769d8ff81ff256e7570ff3a7ab80d812f206b2",
+          "note": "Unabhängige exakte Textprüfung 10 Hunks in 5 modifizierten Dateien eindeutig, 5/5 bytegenaue Rückrekonstruktionen. 4/5 nach Anwendung identisch PR-Head, Program.cs erhält zwischenzeitliche Änderungen. Neue Testdatei fehlt auf main (404), 379 hinzugefügte Zeilen exakt PR-Datei. PR mergeable_state dirty; private Vorbereitung und #161 abwarten. Kein eigener C#-Lauf."
+        }
+      },
+      "next": "Stop/Start, serverseitige Lease/Generation, sichere Presenter-Zielbindung nach frischem Codex-Abgleich."
+    },
+    {
+      "kind": "issue",
+      "number": 156,
+      "title": "Native Online-Konten: Providerfähigkeiten und Google-Rückabgleich tatsächlich prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/156",
+      "created": "2026-10-12T07:53:37Z",
+      "updated": "2026-12-11T20:49:19Z",
+      "comments": 9,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Quittungspatch und native Schreibrechteschutz-Ergänzung in main (#1009); tatsächlicher lokaler EDS-Readonly-Fehler reproduziert und behoben. Cloud-/Paketrest offen.",
+        "next": "Unabhängiger Rückabgleich echter Google-/Nextcloud-/Exchange-/Microsoft365-Konten, Refresh und GUI/Paket nur autorisiert. Alten EDS-Patch nicht erneut anwenden.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7634417253"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 168,
+      "title": "KDE-Kopplung: Zeichenblatt bei erster und erneuter Kopplung automatisch bereitstellen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/168",
+      "created": "2026-10-13T07:38:08Z",
+      "updated": "2026-12-14T13:00:36Z",
+      "comments": 6,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Digitizer-Reconnect-Teilpatch in main fc96ea53 nachweislich übernommen; native Erst-/Wiederkopplung offen.",
+        "next": "Linux-System-KDE/Direct und Windows nativ mit isoliertem Gerät; keine erneute Patchanwendung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/168#issuecomment-7479239843",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "9f769f37b088eac3e182af14bc32fc90ac8b3ba5",
+          "report": "patches/open-issue-review-2026-12-05/oldest-194-965-20261214.md",
+          "product_blob": "4a441809e516fcb5ad934b28a81408220409c60a",
+          "test_blob": "12982927b90384bff9300171b1d297c55fc29f0f",
+          "note": "beide Blobs identisch mit Übernahmecommit; 135 Hosttests laut Arbeitsstand, nicht selbst wiederholt"
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 192,
+      "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
+      "created": "2026-10-20T15:42:10Z",
+      "updated": "2026-12-14T11:58:07Z",
+      "comments": 32,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Kombinierter KDE-Teilpatch weiterhin anwendbar, unabhängig auf aktuellem main geprüft; übrige MCP-Geräteaktionen offen",
+        "next": "Vorhandenen Patch genau einmal durch Codex übernehmen lassen; weitere freie native Geräteaktions-/Routing-Restaufgaben und echte Geräteabnahme getrennt prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7697990549",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
+          "note": "9/9 Hunks, 3/3 Rückrekonstruktionen; beide Windows-Patchreihenfolgen bytegleich. Je Linux/Windows 4/7→7/7 extrahierte Methodenprüfungen, synthetische Bridge. Keine native/DOM-Abnahme."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 194,
+      "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
+      "created": "2026-10-20T15:43:51Z",
+      "updated": "2026-12-21T08:56:03Z",
+      "comments": 132,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Kombinierter Diagnose-/Buch-DOM-Teilpatch noch nicht übernommen; aktualisierter Kontext auf main, 13/13 Hunks und 30/48→48/48 Kontaktgruppen-Proben. | Medikamentenindex-Teilpatch entwickelt und in vorhandenes Issue geliefert, Übernahme/DOM/C# offen. | Neuer Codex-Nachtrag bestätigt DOM beider Roots und Linux-.NET-8-Build; Originalprotokolle nicht unabhängig gelesen.",
+        "next": "Nach Zuständigkeitsabgleich übrige MCP-Werkzeuge (Kontaktduplikat-Assistent, Wetter, danach Entwickler-/Support-/Thunderbird-Aktionen) prüfen. Medikamentenindex und Diagnosepatch zusammen anwendbar, reguläre integrierte Abnahme offen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7670895621",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+          "report": "patches/open-issue-review-2026-12-05/oldest-194-1132-20261214.md",
+          "note": "Medikamentenindex-Teilpatch neu; bestehender Diagnose-Gesamtpatch je 5+4 gemeinsame Hunks in beiden Reihenfolgen textgleich/Syntax grün."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 242,
+      "title": "Korrekturkandidat: verbleibende persönliche Live- und Finalpaketnachweise – Rest implementierter Fixes",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/242",
+      "created": "2026-10-27T05:55:48Z",
+      "updated": "2026-12-07T21:31:09Z",
+      "comments": 2,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise neu bewertet: sechs Fixcommits Vorfahren von main, fünf Release-/main-Blobs identisch; persönliche Restabnahme offen",
+        "next": "Exakte Paket-/APK-Bindung und freigegebene persönliche Livepfade; #276/#278/#916 nicht doppeln. Kein erneuter Sammelpatch.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/242#issuecomment-7496757276"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 243,
+      "title": "OR6: verbleibende Overrides, Metadaten und Originalkontexte – Rest #222",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/243",
+      "created": "2026-10-27T11:29:00Z",
+      "updated": "2026-12-06T11:26:49Z",
+      "comments": 3,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben (#614/#616 unverändert integriert); Meeting-/Metadatenrest offen; Methodenprobe belegt Grenze des Gleichheitsguards, kein vollständiger Produktpatch",
+        "next": "Synthetischen unabhängigen Original-Sollfall zu Teilnehmerzuständen und nativen Links ohne Versand/Konten/Netzwerk belegen; unterschiedliche UND gleichförmige bedeutungstragende Felder prüfen, keine geratenen TRANSP-/Metadatenzuordnungen. #615/#611 separat.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/243#issuecomment-7456537593"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 258,
+      "title": "Zeitzonenmanagement: IANA/iCalendar-konforme Technik mit einfacher seniorengerechter Oberfläche",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/258",
+      "created": "2026-10-28T06:08:18Z",
+      "updated": "2026-12-12T09:48:54Z",
+      "comments": 19,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben; kumulativer Mac-Regionalpatch und native Antwortkorrelation in main (#1054).",
+        "next": "Übrige seniorengerechte Zeitzonen-Normalansicht, Ersteinrichtung, Plattformparität; native Antworttests nur bei konkret betroffenen Änderungen auf finaler Basis erneut. Alte kumulative Patches nicht zusätzlich anwenden.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/258#issuecomment-7649420278",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "264bd5cac270377e3587ddf1a593bc91a294f956",
+          "report": "https://github.com/maik3531/Magnolie-Organizer/blob/295f734a27703acd377b4222fbb63131bf5730bf/patches/open-issue-review-2026-12-05/oldest-258-1006-20261214.md",
+          "note": "Originaljobs je neun benannte Fälle/Gates success auf 0e6e068c; mindestens sieben #1054-Produkt-/Test-/Workflowpfade seit Merge geändert. Keine Wiederholung, keine pauschale Übertragung auf aktuelle Gesamtbasis."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 272,
+      "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
+      "created": "2026-10-28T22:06:13Z",
+      "updated": "2026-12-11T10:01:09Z",
+      "comments": 103,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilpatch nativ geprüft, weiterhin offen: unabhängige produktive Direct-/Store-Vertrauensgrenze fehlt. Neuer Quellabgleich; keine neue Implementierung.",
+        "next": "Unabhängige autorisierte Direct-Signer-/Store-Identität gemäß #647 belegen; tatsächliche Assembly-/Ressourcenbindung vor Staging, dann Aufrufer, gemeinsame Aktivierung/Readiness/Rollback und kumulativer Gegenlauf. Vor Implementierung frisch reservieren.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/blob/4bf97b781580a8eac6e0cf2e5b7d1e961d35e319/patches/review-272-negative-wire-start-20261209/GENERATION-BOUND-STAGING.patch | https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7615436073 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48749608578/job/149861779660"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 273,
+      "title": "Thunderbird-Quellen beim Import wahlweise dauerhaft synchronisieren",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/273",
+      "created": "2026-10-28T22:41:56Z",
+      "updated": "2026-12-06T15:25:33Z",
+      "comments": 1,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise vorbereitet – bestehende Import- und Windows-Live-DAV-Pfade vorhanden; dauerhafte Quellenwahl aus Import fehlt",
+        "next": "Echte Live-Quellenwahl Import vs. Synchronisieren; stabile Profil-/Ressourcen-ID und SaveACK-gebundene Persistenz; Linux-Liveweg belegen; Read-only, Stale, Abbruch, Offline, beide Richtungen und Gruppen prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/273#issuecomment-7459839826"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 275,
+      "title": "Internetkonten: Offlinebetrieb, erforderliche Anmeldung und Providerfehler einheitlich führen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/275",
+      "created": "2026-10-29T00:09:52Z",
+      "updated": "2026-12-17T08:39:52Z",
+      "comments": 14,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "PR #963: 5/5 Code-/Testhunks anwendbar, 3/7→7/7 Callback-Proben auf aktuellem main; private Integration vorbereitet, #161-Gate offen",
+        "next": "Codex-Übernahme nach #161, dann vollständiges Archivgate; echte Offline/Auth/Provider-/Paketpfade offen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7697991290",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "9112d7e0c76cbdcc819c961a88ea6536159fed4b",
+          "note": "Zwei Dateien exakt rückrekonstruierbar, neue Vertragsdatei exakt, Arbeitsstandkopf neu platzieren. Kombinierbar mit #192."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 276,
+      "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/276",
+      "created": "2026-10-30T03:17:01Z",
+      "updated": "2026-12-20T22:21:39Z",
+      "comments": 28,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "v19-Teilumfang aktuell; allgemeiner Providerfallback und weitere Felder offen; Codex meldet Schutz lokaler Kontakt-Sammellöschung bei asynchron geänderten Karten und ausgeschaltetem/voll belegtem Papierkorb, 16 Hostfälle je Desktop; native Provider-/installierte Abnahme offen. | Codex meldet beide lokalen Kontaktlösch-Absicherungen im vorbereiteten gemeinsamen Freigabequellstand, je 16 Hostfälle durch identische Eingaben gebunden; Provider-/Paketabnahme offen. | 14.12.: Codex: 1114e536; 16 Hostfälle je Desktop, 51 Notes JVM/Robolectric; Provider/Telefon nativ offen. | 14.12.: Codex: 5a002257, kanonische Anleitung zur Automatik, Importvorschau, wiederherstellbaren Löschung; zehn Katalogtests, kein neuer Provider-/Paketnachweis. Fremdbericht, nicht unabhängig wiederholt.",
+        "next": "Vorhandenen v19-Vertrag erhalten; produktiven Konto-/UID-gebundenen Providerkoordinator abgrenzen und Offline-Reedit/Wiederverbindung/Fremdkonto/Readback prüfen; native Abnahme offen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7444047396"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 278,
+      "title": "Windows: nativer Sync-Commit bestätigt gespeicherten erfolgreichen Providerabgleich nicht",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/278",
+      "created": "2026-10-30T18:32:49Z",
+      "updated": "2026-12-05T15:40:51Z",
+      "comments": 3,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Quellfix vorhanden: ContainsSavedResult identisch zu a8fce8fa; Testblob identisch auf Release/main",
+        "next": "Kein erneuter Markerpatch. Regulären nativen Commit im aktuellen Paket mit SaveACK nachweisen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/278#issuecomment-7440642108"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 290,
+      "title": "EDS: Provider-Schreibbeleg und historischen Cache-Auslöser nachverfolgen – Rest #285",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/290",
+      "created": "2026-10-31T22:13:55Z",
+      "updated": "2026-12-06T12:25:04Z",
+      "comments": 3,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Nachweisrest; Präventionsmaßnahmen aus #285 auf Release/main erhalten, historischer Auslöser und tatsächlicher Providerwrite offen",
+        "next": "Nur vorhandene zulässige historische Belege bzw. legitim beauftragten tatsächlichen Providerwrite mit nativer Rücklese-/Speicherquittung verfolgen. Kein Blindwrite, keine Testkontakte, kein Reset.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/290#issuecomment-7457351127"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 292,
+      "title": "Microsoft-Internetkonten: tatsächliche Kontakt-/Kalenderdatenpipeline abschließen – Rest #29",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/292",
+      "created": "2026-11-01T03:51:32Z",
+      "updated": "2026-12-05T23:51:19Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Einrichtungs-/Ordnervertrag aktuell; echte EAS-Datenpipeline unvollständig; kein neuer Produktpatch",
+        "next": "Bestehende Quellidentität und dauerhaft gespeicherte Nutzerwahl anbinden; separater Datenvertrag mit Providerreadback, Konflikt-/Offline-/Rechtefällen und nativer Linux-/Windows-Abnahme. Kein Graph-/OAuth-Umweg.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/292#issuecomment-7447890326"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 294,
+      "title": "Windows: Readonly-Kalenderfix paketgebunden übernehmen und echten Feiertagsfeed prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/294",
+      "created": "2026-11-01T04:15:51Z",
+      "updated": "2026-12-06T19:56:31Z",
+      "comments": 2,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Quellfix aus #291 in v2.0.34/main erhalten; Bridge 1.2.6, 14/14 kontrollierte JS-Prüfungen; exakte Paket-/Live-Readonly-Abnahme offen",
+        "next": "Kein weiterer Readonly-Quellpatch. Exakte Direct-/Store-Bytes, tatsächliche Bridgeversion, autorisierte ausgewählte Google-Readonly-Quelle, SaveACK/Datei-Readback und Kalenderwoche ohne Providerwrites nachweisen; Auswahl erhalten.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/294#issuecomment-7463845101"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 295,
+      "title": "Diagnose: ungeklärte persönliche Datenprüfsummenänderung während isolierter Windows-Probe",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/295",
+      "created": "2026-11-01T04:15:52Z",
+      "updated": "2026-12-05T21:17:12Z",
+      "comments": 5,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Diagnosezeuge weiterentwickelt und in Release/main vorhanden; historische Ursache unbelegt",
+        "next": "Alten Diagnosepatch nicht übernehmen. Nur autorisierte vorhandene private Vorher-/Nachherbelege korrelieren; sonst Nachweisgrenze erhalten. Keine Rücksetzung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/295#issuecomment-7445514844"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 302,
+      "title": "Notes/Organizer: geschützter Restore ohne Papierkorb, historische Zielrechte und physische Gesamtabnahme – Rest #300",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/302",
+      "created": "2026-11-01T12:02:52Z",
+      "updated": "2026-12-14T05:59:37Z",
+      "comments": 41,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Aktueller lesender Abgleich: 8 vollständige Release/main-Dateipaare, 4 blobidentisch, 7 Python-Methoden textgleich. Privater Writer-Entry, Daemon-Prepare und Windows-Writer vorhanden, produktive durchgehende Übergabe nicht nachgewiesen; bestehender Worker-Test ruft private Schritte selbst auf. Kein neuer Laufzeittest/Patch.",
+        "next": "Echten produktiven GUI-/Daemon-Owner bzw. Windows-Aufrufer mit einmaligem gebundenen Writer, tatsächlichem SaveACK/Readback und terminalem Confirm entwickeln; gespeicherten Kandidaten bei verzögertem Confirm erhalten; keine zweite Speicherung oder Rechteausweitung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-7689223545"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 306,
+      "title": "Notes-Zeitübersicht: native GUI- und physische Sync-Abnahme nach #304",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/306",
+      "created": "2026-11-01T13:27:37Z",
+      "updated": "2026-12-07T13:46:04Z",
+      "comments": 3,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Quellumfang #304/#307/#308/#314 integriert; 13/13 neue JVM-Bedingungen bestanden. Native GUI-/physische Sync-Abnahme offen; kein neuer Produktpatch",
+        "next": "Native exakte Notes-APK: ortsfeste Schieber, laufende Karte direkt darunter (#314), kleine Anzeige/große Schrift, Gesten, Pause/Neustart; physischer verschlüsselter Rundlauf mit fehlender/explizit falscher Zeitfreigabe, Richtung und Own-device-/Berechtigungsgrenzen. Kein Rückbau der Schieberposition.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/306#issuecomment-7483987949"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 322,
+      "title": "Notes-Monatsdruck: physische WLAN-Drucker- und Handyabnahme nach #320",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/322",
+      "created": "2026-11-02T07:14:45Z",
+      "updated": "2026-12-12T17:47:30Z",
+      "comments": 3,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Monatsdruckfix im Quellstand; #956 Retry/Lost-Found-Fix laut Fachabschluss in main 304641b1; 23/23 Offline-Release-JVM laut Fachbericht.",
+        "next": "Physische WLAN-Drucker-/Handyabnahme, NSD transient und Lost/Found ohne Neustart, keine alte Antwort; IPP/PDF und exakt gebundenes Paket.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/322#issuecomment-7656800821"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 326,
+      "title": "Windows-native Abnahme: GUI-Läufe unter eigenem eingeschränktem Testkonto von persönlicher Laufzeit trennen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/326",
+      "created": "2026-11-02T09:09:21Z",
+      "updated": "2026-12-05T21:17:13Z",
+      "comments": 4,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "#596-Profilguard in Release/main erhalten; native OS-Isolationsabnahme offen",
+        "next": "Alten Quellfix nicht erneut anwenden; getrenntes OS-Testkonto, verweigerte Schreibrechte, interaktive GUI und eigener Runtime-/Host-/Task-Aufräumnachweis.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/326#issuecomment-7445515214"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 336,
+      "title": "Animationen im Fotobereich belassen und optionalen Unterordner Animationen unterstützen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/336",
+      "created": "2026-11-03T04:00:32Z",
+      "updated": "2026-12-11T12:54:10Z",
+      "comments": 33,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Kontinuitätsteil vollständig geliefert und integriert geprüft (158/158); Gesamtissue teilweise behoben, Übernahme offen.",
+        "next": "Unveränderten Kontinuitätspatch nur einmal übernehmen lassen; übrigen Bestandsumzug und Windows-Parität koordinieren, installierte Abnahme getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7509071030 | https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7619602454 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48777537675 | https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7621100209"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 337,
+      "title": "Reale Foto- und Videoaufnahmen optional von Memes und Grafiken trennen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/337",
+      "created": "2026-11-03T04:09:23Z",
+      "updated": "2026-12-07T19:24:47Z",
+      "comments": 62,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant, teilweise umgesetzt: Albumrouting statt Motivklassifikation; 3/10 Sollabweichungen an aktuellem Routingblock; kein Produktpatch",
+        "next": "Lokale pro Original gebundene Klassifikation mit unklar-Fall, dann sichere Zielreservierung und Ja/Nein-Migrationsjournal; keine Checkboxfreigabe. Mit #914/#936/#937/#941 koordinieren.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/337#issuecomment-7493541035"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 338,
+      "title": "Medien-Abgleichrichtung wie Notes wählen: Handy zu PC als Vorgabe, beidseitig nur mit sicherem Rückweg",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/338",
+      "created": "2026-11-03T04:53:01Z",
+      "updated": "2026-12-06T14:09:54Z",
+      "comments": 29,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben: Default Handy→PC, Zwei-Wege-HOLD und Löschsperre auf Release/main erhalten; atomarer Originalrückweg fehlt",
+        "next": "Geeignete vertraglich bestätigte Android-API für atomaren Vergleich und Ersetzen derselben Original-URI suchen; Altbytes, konkurrierende Änderung, gleiche ID, Widerruf, Null-Insert, Wiederanlauf prüfen. Typisierte Löschereignisse und PC-Sicherungsentscheidung offen. Kein eigener Papierkorb; #914/#930/#931 nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/338#issuecomment-7454936397"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 375,
+      "title": "Native Abnahme der Notes-Telefonoberfläche und bestätigten Sync-Anzeige",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/375",
+      "created": "2026-11-04T13:22:19Z",
+      "updated": "2026-12-07T01:28:00Z",
+      "comments": 3,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Quellumfang erhalten; 32/32 neue Anzeige-/Zeitzonenbedingungen bestanden; native Paket-/physische Notes-Abnahme offen",
+        "next": "Mit Freigabe exaktes Linux-/Windows-Paket und physische Notes-Paarung abnehmen: bestätigtes Sync-Ende, Fehler/Offline/Refresh, Wiederöffnung, Falten/Fokus, Trigger und unveränderte Grants. Kein neuer Produktpatch.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/blob/work/open-issues-audit-20261127/patches/open-issue-review-2026-12-05/SYNC-STATUS-375.md"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 380,
+      "title": "Müllkalender: Feiertagsverschiebung und einzelne Ersatztermine ohne erfundene Abholdaten",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/380",
+      "created": "2026-11-04T17:28:48Z",
+      "updated": "2026-12-07T04:02:16Z",
+      "comments": 7,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben: Einzelausnahme-Handoff in Release/main enthalten, 24 neue Host-Prüfbedingungen bestanden; historischer Fall und Port-/Paketabnahme offen",
+        "next": "Historische Kommune/Jahr/Quelldatei bei belegtem Eingang prüfen; Mac/Tablet und native Windows-Abnahme. Separate offene Label-Reservierung 7256621447 vor Folgearbeit klären; keine erneute Serienimplementierung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/380#issuecomment-7471349115"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 382,
+      "title": "Termin-Einzellöschung: native Providerabnahme und alte Mehrfach-Uhrzeiten nach #379",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/382",
+      "created": "2026-11-04T17:41:51Z",
+      "updated": "2026-12-14T16:12:39Z",
+      "comments": 10,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "PR #1010 weiterhin dirty, ursprünglicher Arbeitsstandhunk konfliktbehaftet; Kontextkorrektur geliefert. Code-/Test-/Runner-Hunks anwendbar, keine vollständige integrierte Abnahme.",
+        "next": "Zuständigen PR-Verfasser aktualisieren lassen; alte Projektionspatches nicht zusätzlich; regulärer DOM-/Python-/C#-Gegenlauf auf endgültiger Basis und native Restabnahme.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/1010",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+          "head": "3df0efb663346dd2bb89b05afaf4d87450c2bb94",
+          "report": "patches/open-issue-review-2026-12-05/oldest-382-1010-20261214.md",
+          "context_patch": "patches/open-issue-review-2026-12-05/1010-workstand-context-20261214.patch",
+          "note": "44/45 ursprüngliche Hunks, 42/42 Produkt-/Test-/Runner, 2/2 Vertrag; 10/10 Rückrekonstruktionen auf gemeinsamer Basis, 14 neue Pfade kollisionsfrei. 30/30 V8-Methodenbedingungen, zwei Syntaxchecks; keine reguläre integrierte Abnahme."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 392,
+      "title": "PC-Mediensicherungen: inhaltsbasierte Versionierung und geprüfte Leerlauf-Komprimierung",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/392",
+      "created": "2026-11-05T11:00:17Z",
+      "updated": "2026-12-14T10:00:29Z",
+      "comments": 21,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Linux-Wartungsbudget-Fix #1130 in main; 121/121 früheres Originalprotokoll. Zusätzliche private Codex-Gegenprobe 1/1 mit zwei echten Katalogen/Originalschutz laut Fachbericht. Windows/GC/Rückweg offen. | #952: 24/28 Pfade auf unveränderter PR-Basis, 7/7 Hunks der 3 übrigen Code-/Testdateien eindeutig rückrekonstruierbar; Arbeitsstand-Kontext geändert. Alter nativer Windows-Lauf 57/57 bestätigt.",
+        "next": "Privat vorbereiteten #952-Stand nicht doppeln; bei tatsächlicher Übernahme alle neuen Runner-/Coordinator-Änderungen erhalten, ARBEITSSTAND zusammenführen und #161 reguläres Archivgate abwarten. Linux-Ein-Versuch-Fix nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7658143914",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+          "pr": 952,
+          "head": "622c328e78ad5382b21fb10507891c1626f9dda6",
+          "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+          "note": "4 vollständige geänderte Pfade: 8/8 Hunks auf historischer Basis exakt PR-Head, 7/7 Codehunks auf main eindeutig und rückrekonstruiert; nur ARBEITSSTAND-Kontext fehlt. 26/28 PR-Head-Pfade identisch zum nativen Testcommit, 2 Markdown unterschiedlich. Originaljob 146653033381 57/57, 0 Warnungen/Fehler in beiden Builds; kein eigener Compilerlauf.",
+          "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-7694702601"
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 395,
+      "title": "Linux 2.0.30: gemeldete UI-Trägheit auf Intel N100 unter Mint/Cinnamon untersuchen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/395",
+      "created": "2026-11-05T19:45:49Z",
+      "updated": "2026-12-15T00:28:02Z",
+      "comments": 28,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise erledigt – Messwerkzeuge 6/6 Blob-identisch in Release und main; historischer Pilot, kein 30-Tage-Nachweis",
+        "next": "Keinen Werkzeugpatch erneut anwenden; N100/Windows und autorisierten nativen Dauerlauf getrennt prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/395#issuecomment-7253101459"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 441,
+      "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
+      "created": "2026-11-08T16:05:31Z",
+      "updated": "2026-12-08T21:53:14Z",
+      "comments": 14,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben: Python-Identitäts-Vorabguard (209/209), Desktop-Frontend-Teilpatch (80/80), neuer Linux-SaveACK-Teilpatch (25/25 selektiert) geliefert; vollständiger typisierter Abgleich und Windows-SaveACK offen. Windows-Quellregression inzwischen reproduziert: 9/14 Fälle werfen ArgumentException wegen globalem UID-/ID-Schlüssel; 5/14 Gegenkontrollen grün. Aktive Teilreservierung eines anderen Laufs; kein neuer Fix.",
+        "next": "Aktiven Windows-SaveACK-Lauf 7532425462 abschließen lassen; korrigierten Stand und tatsächliche Tests danach unabhängig rücklesen. Dann integrierte drei Linux-/Desktop-Teilpatches, vollständiger typisierter bidirektionaler Abgleich mit Baselines/Tombstones/ETag/SaveACK; #958 nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7530475929 | https://github.com/maik3531/Magnolie-Organizer/actions/runs/48170360829/job/147846366470"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 449,
+      "title": "Notizenimport: native Linux-/Windows-Abnahme des Anhangserhalts (Rest aus #445)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/449",
+      "created": "2026-11-08T19:47:36Z",
+      "updated": "2026-12-06T22:21:34Z",
+      "comments": 1,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Quellfix #445 vollständig erhalten; nativer Anhangsimport-Eingabeweg und Abnahme offen",
+        "next": "Tatsächlich unterstütztes Quelldokument mit unterschiedlichen PNG/PDF-Anhängen bis Merge nachweisen; dann native Auswahl/SaveACK/Neustart/Bytevergleich. Lotus-CSV/OR6 nur Text; Brücken- und Anhangsdialogtests getrennt ausweisen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/449#issuecomment-7466064430"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 454,
+      "title": "Mac/Tablet: persistierte Sync-Epoche und Löschquarantäne bei Wiederherstellung ergänzen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/454",
+      "created": "2026-11-08T21:00:03Z",
+      "updated": "2026-12-13T18:54:07Z",
+      "comments": 19,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben/nachgewiesen: fünf Services-Faultfälle und alle fünf nativen Tablet-SAF-/Fault-Kaltprozess-Stufen belegt; Mac-/Produktions-/physische Abnahme separat offen.",
+        "next": "Keine Wiederholung erfolgreicher Tablet-Stufen ohne Änderung; Mac-Restore/Crashgrenzen und physische/Produktions-/Live-DAV-Abnahme getrennt koordinieren. Unabhängige freie P1-Aufgabe als nächstes.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7678239933"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 458,
+      "title": "Zeichenblatt: geringe Rasterabweichung nach Undo/Redo bei identischem Vektormodell untersuchen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/458",
+      "created": "2026-11-08T22:37:41Z",
+      "updated": "2026-12-07T16:30:02Z",
+      "comments": 5,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant: Port-Finish-Fix und Pointerup-Anker auf Release/main vorhanden; native Rasterabweichung bei identischem Modell und Latenz weiter offen. Eigenständiger neuer Modellfehler #954 separat gepatcht.",
+        "next": "Strikte native Mac ARM/Intel und Android RGBA-/PNG-/Save-/Reopen-Matrix sowie echte Latenz großer Zeichnungen prüfen. Desktop-Finish-Pfad getrennt bewerten; keine pauschale Rasterassertion-Lockerung. #954 nicht mit Pixelbefund verwechseln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/458#issuecomment-7488742761"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 465,
+      "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/465",
+      "created": "2026-11-09T01:26:34Z",
+      "updated": "2026-12-17T12:07:31Z",
+      "comments": 40,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise geprüft; Codex meldet gemeinsamen Vault-Test auf 7ae058c0 mit vier bytegenauen verschlüsselten Vorständen, 42 JVM/262 Web/77 Runner, Instrumentierung kompiliert. Geräteabnahmen offen.",
+        "next": "Freigegebenes App-/Testpaar für getrennte native Suiten; keine Doppelimplementierung, keine globale Deduplizierung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/465#issuecomment-7689800711"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 471,
+      "title": "Tablet: Android beendet Organizer nach Ausfall des Google-Schriftanbieters",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/471",
+      "created": "2026-11-09T05:01:37Z",
+      "updated": "2026-12-12T20:56:00Z",
+      "comments": 8,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Diagnose-/Testpatch geliefert. Vollständiger regulärer Python-Runner-Modultest 7/7 in 0,005 s auf Reviewcommit e5b8b489; drei Blobs identisch, beide Guardjobs grün. Native Diagnose und Produktursache offen.",
+        "next": "Autorisierter alleiniger nativer API34/google_apis-Slot mit aktuellem exaktem Debugpaar; drei begrenzte Snapshots, Exit und Startzeiten korrelieren. Kein Dienst-Workaround; keine konkurrierende native Ausführung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7659694503"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 500,
+      "title": "Fortsetzung #497: zugelassene Windows-Zielgenerationen mit rückrollfestem aktuellem Auswahlowner",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/500",
+      "created": "2026-11-09T20:54:46Z",
+      "updated": "2026-12-06T12:25:19Z",
+      "comments": 6,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise umgesetzt; aktiver Auswahlowner weiter nicht integriert; Codex-Bearbeitungsvermerk offen",
+        "next": "Keine parallele Implementierung; tatsächliche Freigabe und Live-ABA/Drain, Bridge/Renderer und Root1-Originaljob bei dokumentierter Übergabe prüfen. Kein Getter-Umbau auf Witness.Head.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/500#issuecomment-7457354344"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 503,
+      "title": "Webcam: produktiver Kamera-/Mikrofonpfad, kombinierte Einrichtung und native OBS-Abnahme",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/503",
+      "created": "2026-11-10T02:48:27Z",
+      "updated": "2026-12-20T20:51:29Z",
+      "comments": 19,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant, P1-Teilbefund korrigiert/Teilpatch geliefert: Linux-Threadstart außerhalb Cleanup bei Webcam-Vorbereitung; Gesamtintegration und Abnahme offen",
+        "next": "Teilpatch auf aktuellem Pin anwenden, Vollmodulregression und tatsächlichen Worker-/Monitor-Drain sowie Socket-Close-Fehler prüfen; Windows/Notes-Lebenszyklus getrennt. Bestehende Geräte-/Audio-/VM-/Installationspausen, Polkit/Boot und kombinierte Windows-Einrichtung/OBS erhalten.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/503#issuecomment-7482811795"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 511,
+      "title": "Fortsetzung #455: opaque Unicode-JSON-Schlüssel verlustfrei bis zum nativen Mac-Buch erhalten",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/511",
+      "created": "2026-11-10T11:01:25Z",
+      "updated": "2026-12-06T06:59:23Z",
+      "comments": 3,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant, teilweise behoben: Schutzteilfix integriert; sichere Ablehnung gleichwertig aussehender verschiedener JSON-Schlüssel in Swift/Linux reproduziert; vollständige Unterstützung fehlt; Separater Parserpatch lokal vorbereitet laut neuem Kommentar (59/59 Swift/Linux; noch nicht veröffentlicht)",
+        "next": "Verlustfreie Ganzbuchrepräsentation über Parse/Save/Recovery/DAV/Export entwickeln; bestehende Foundation-Sperre bis zum durchgehenden Nachweis erhalten. Native Intel-/ARM-Abnahme offen. Patchlink, freigegebene Quellübergabe und native Intel-/ARM-Prüfung abwarten; keine parallele Implementierung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/511#issuecomment-7448927170"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 536,
+      "title": "Windows-Audio: Audiosrv hängt an audiodg AudioClientRpc und wird beendet",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/536",
+      "created": "2026-11-11T06:22:59Z",
+      "updated": "2026-12-06T05:36:54Z",
+      "comments": 5,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Historischer Systemdiensthänger belegt; eigener Worker-Guardian vorhanden; aktuelle normale Capture-Ursache und Abnahme offen; kein neuer Patch",
+        "next": "Geeignete sichere isolierte angemeldete Baseline #538, danach eigene normale Capture-/OBS-Abnahme; Alltags-PC-Audio-/Settings-Pause und unveränderte Wächter erhalten. #503 getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/536#issuecomment-7452412157"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 538,
+      "title": "Windows-Audio zuerst isoliert in ressourcenbegrenzter Test-VM prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/538",
+      "created": "2026-11-11T07:46:56Z",
+      "updated": "2026-12-07T22:26:03Z",
+      "comments": 14,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevante native Abnahme; #539-PCM-Empfänger integriert; kein neuer Produktpatch, VM-Baseline offen",
+        "next": "Geeignete sichere isolierte angemeldete Windows-Baseline unter unveränderten Wächtern; erst dann exakte signierte Komponenten, virtuelle PCM und normale Verbraucher. Keine Alltags-PC-Audio-/Settings-Aktion; #503 getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/538#issuecomment-7498084656"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 566,
+      "title": "Windows: gemeldete Kontakt-Importkonflikte mit Linux-Verhalten vergleichen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/566",
+      "created": "2026-11-13T03:07:00Z",
+      "updated": "2026-12-13T00:44:01Z",
+      "comments": 10,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "CSV-Fix integriert; vorhandener Sammelentscheidungs-Patch wird in #1168 weitergeführt, historischer OR6-Bericht bleibt ungeklärt.",
+        "next": "#1168 nicht doppeln; historischen Windows-OR6-Nachweis getrennt prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/566#issuecomment-7663039975"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 569,
+      "title": "Lotus-Jahrestage: separaten ICS-Export samt Wiederholung und Zielbereich prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/569",
+      "created": "2026-11-13T03:24:23Z",
+      "updated": "2026-12-06T21:12:28Z",
+      "comments": 3,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevanter historischer Originalexportfall: keine Jahresregel aus ANNIVERSARY allein; Quell- und Zielbereichsentscheidung aktualisiert; konkrete Datei fehlt; neuer expliziter ICS-Teilbefund getrennt #947",
+        "next": "Konkrete private LCS/ICS-Eingabe und Serienanzeige nach read-only Freigabe am tatsächlichen Importpfad prüfen; Originalexport-Gegenprobe nicht wiederholen, fehlende Jahresregel nicht erfinden. #947 separat.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/569#issuecomment-7465037519"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 571,
+      "title": "Windows: berichteten fehlgeschlagenen In-App-Wechsel 2.0.29 auf 2.0.30 eingrenzen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/571",
+      "created": "2026-11-13T03:25:40Z",
+      "updated": "2026-12-06T06:34:53Z",
+      "comments": 3,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilfixe integriert: getrennte Downloadfrist 30 s/10 min seit 2.0.30 und Warteanzeige #590; historische Ursache ungeklärt; signierte Release-Metadaten 2.0.30/2.0.34 unabhängig geprüft",
+        "next": "Bei konkretem neuem Fall Ausgangsversion/Kanal, Zeitpunkte SaveACK/Manifest/Download/Hash/Installerübergabe und redigierte Fehler-/Exitdaten; isolierte native Abnahme nur bei Freigabe. Alte Fixe nicht wiederholen. #647/#884 getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/571#issuecomment-7453074438"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 578,
+      "title": "OR6: bereitgestellte Original- und Exportdatei auf weitere unbemerkte Übernahmefehler prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/578",
+      "created": "2026-11-13T04:02:58Z",
+      "updated": "2026-12-06T03:35:04Z",
+      "comments": 4,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilkorrekturen #609/#610/#612 integriert; vollständige OR6-Kompatibilität/Originalabnahme offen",
+        "next": "#569 konkrete LCS/ICS-Eingabe, #611 synthetischer Include/Detach/Root, #243/#615 Meeting/Busy, #785 Mac-Import; strukturierte Zielfelder vs. Mappinglücken prüfen. Keine alten Patches wiederholen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/578#issuecomment-7450814450"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 595,
+      "title": "Distribution: veröffentlichten Windows-PAD bei Softwareportalen einreichen und Aufnahme prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/595",
+      "created": "2026-11-13T14:30:17Z",
+      "updated": "2026-12-12T22:35:08Z",
+      "comments": 63,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "PAD #959 laut Codex in main übernommen; 2.0.34 aktuell, externe Portalübernahme offen.",
+        "next": "Externe Aufnahme und Korrekturpfade verfolgen; keinen doppelten Prüfpatch.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/595#issuecomment-7661239396"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 611,
+      "title": "OR6: aktive Bereichs-/Containerbindung getrennt von gewöhnlicher Rubriklöschung verifizieren",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/611",
+      "created": "2026-11-13T22:32:44Z",
+      "updated": "2026-12-06T14:24:57Z",
+      "comments": 3,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant; gewöhnlicher Remove-Schutz erhalten; allgemeine Container-/Bereichserreichbarkeit nicht nachgewiesen; kein bestätigter neuer Produktfehler",
+        "next": "Unabhängiger synthetischer Offline-Originalprogramm-Sollfall zu Include/Detach/Root-Referenzen und Originalanzeige; kein Namens-/Namespacefilter oder automatischer externer Pfadzugriff. Erst nach belegter Semantik Python/C# und vollständige Import-/Exportpfade prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/611#issuecomment-7458972827"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 615,
+      "title": "OR6: Pencil-in und natives Busy-Feld getrennt von Serien-Overrides abbilden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/615",
+      "created": "2026-11-13T23:16:53Z",
+      "updated": "2026-12-06T13:37:13Z",
+      "comments": 3,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant; Vorläufigkeit abgebildet, native Verfügbarkeit offen; Serien-Schutz erhalten; kein belegbarer neuer Produktpatch",
+        "next": "Synthetischen lokalen Offline-Find-Time-/ICS-Sollfall des OR6-Originalprogramms (Pencil aus/an/aus; Einzeltermin und Serie) unabhängig belegen; Feld 15/18 getrennt, kein Mapping aus Notes oder bloßem STATUS. Erst dann Python/C#/UI/Export-Reimport prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/615#issuecomment-7458310908"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 641,
+      "title": "Notes: belegtes Gegenstellenprofil, Bedienaktion und bedingter Neustart – Rest #640",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/641",
+      "created": "2026-11-15T07:53:45Z",
+      "updated": "2026-12-07T04:02:15Z",
+      "comments": 1,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant, teilweise vorbereitete native Helfer; produktiver Vollrückweg ausdrücklich gesperrt, tatsächliches Gegenstellen-/Systemprofil und Startup-Anschluss fehlen",
+        "next": "Erst autorisierte reale Gegenstelle/Systemrechte belegen, dann bewusst registrierte Appaktion und bedingten Neustart mit unabhängig vorhandenem Journalschlüssel und nativer Owner-/Quellen-/Rechteprüfung. Kein Flag-/Empfängerpatch.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/641#issuecomment-7471348702"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 647,
+      "title": "Windows: reale Magnolie-Signatur-, Deinstaller- und Nested-Payload-Paketabnahme – Rest #560",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/647",
+      "created": "2026-11-15T12:15:32Z",
+      "updated": "2026-12-21T20:06:34Z",
+      "comments": 5,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise nachweislich behoben: #560-Quellhooks integriert; 2.0.34 Direct-Start/Bedienung/Schluss laut hashgebundenem #884-Bericht; tatsächlicher Publisher-/Deinstaller-/Nested-Payload- und Store-Nachweis offen",
+        "next": "Freigegebene exakte Setup-/Portable-Bytes, tatsächliche Authenticode-Kette/Publisher/Zeitstempel, Hook-Receipt und aus Setup rekonstruierter Deinstaller, Nested-PE/MSI/MZ-Inventur und Deinstallation prüfen; Store-MSIX getrennt. Keine Signierung oder Installation aus Review.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/647#issuecomment-7491587100"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 680,
+      "title": "Zeitzonen: aktuelle native Linux-/Windows-/Mac-/Tablet-Abnahme und Benachrichtigungszustellung",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/680",
+      "created": "2026-11-16T14:01:59Z",
+      "updated": "2026-12-14T14:24:16Z",
+      "comments": 67,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise fachlich neu bewertet – aktuelle native Mac-Einwilligung/Banner/Ton nicht belegt; Mac-Einwilligungs-/Zustell-/Delegatepfad textgleich auf beiden Quellpins. Tablet-Empfänger blobidentisch, Standardkanal IMPORTANCE_DEFAULT. #161 ändert Alarmquittungsalias und Projektion, keine nachgewiesene neue Zeitzonenregression.",
+        "next": "Keine unveränderte Mac-Dialogprobe wiederholen. Geeignete native Umgebung mit tatsächlicher Einwilligung und Zustellung, aktuelle Paketbindung, 37-Uhren-Restmatrix und Save/Restore prüfen; #161-Alarmquellen und #928-Zustellidentität nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/680#issuecomment-7428346023"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 682,
+      "title": "Kalenderanhänge: echte HTTPS-/Clipboard-Handler und native Portmatrix – Rest #651",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/682",
+      "created": "2026-11-16T14:35:09Z",
+      "updated": "2026-12-07T06:25:40Z",
+      "comments": 7,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilpatch Mac geliefert – direkte HTTPS-Kalenderanhänge oberhalb 500 Bytes abgewiesen; historische Tablet-Policy/Testdatei integriert; echte Handler-/Clipboard-/Portabnahme offen",
+        "next": "Teilpatch auf aktuellem Mac übernehmen und vollständige BetaCore-/WKWebView-/Save/Reopen-Abnahme mit 499/500/501/2048-Byte-URI; ausdrücklich freigegebene reale Handler/Clipboard separat, Tabletspiegelpatch nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/682#issuecomment-7473801048"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 683,
+      "title": "CalDAV: echter Testserver, Legacy-Baselines und Konfliktmatrix nach installierter Farbformularabnahme – Rest #652",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/683",
+      "created": "2026-11-16T14:43:37Z",
+      "updated": "2026-12-11T19:54:18Z",
+      "comments": 9,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Native Legacy-Absence-Teilprüfung auf ARM und Intel vollständig erfolgreich: je 28/28 UTC und Europe/Berlin, 112 Ausführungen, Guard 2/2. Teilpatch geliefert; Gesamtissue offen.",
+        "next": "Keine identische Wiederholung. Kombinierte #958-Revision, autorisierter DAV-Koordinator/Live-Server, Tablet und installierte Abnahme separat offen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/683#issuecomment-7632752231"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 689,
+      "title": "Windows-Kontaktautomatik: korrigiertes Paket und echte Schlüssel-/Konto-/WLAN-/Monitorabnahme – Rest #681",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/689",
+      "created": "2026-11-16T16:53:33Z",
+      "updated": "2026-12-05T20:33:47Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "#688-SaveACK-Reihenfolge und #619-Exaktschutz in Release/main erhalten; native Paket-/DPAPI-/Konto-/WLAN-/Monitor-/Providerabnahme offen",
+        "next": "Alte Quellfixes nicht erneut anwenden. Nur autorisierte Abnahme am exakten korrigierten installierten Paket mit vollständiger Consent-/SaveACK-/Restart-/If-Match-/Readback-/Originalbuchkette; keine echte Konto-/Geräteprobe ohne Freigabe.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/689#issuecomment-7444920699"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 691,
+      "title": "Notes: target37-/LAN-Manifestmigration und native Upgrade-/Gerätematrix – Rest #672",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/691",
+      "created": "2026-11-16T18:08:17Z",
+      "updated": "2026-11-29T08:38:43Z",
+      "comments": 6,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise erledigt – Quotenfix und Test 2/2 Blob-identisch auf Notes-Release und main, `versucht--` vorhanden",
+        "next": "Keinen alten Quotenpatch anwenden. Ziel37-Bau/DEX/Upgrade und LAN-Nativmatrix offen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/691#issuecomment-7253238467",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "437fd8f0a619d1e2025267d279219c09a03551a6",
+          "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+          "report": "patches/open-issue-review-2026-12-05/oldest-128-146-952-20261214.md",
+          "note": "Baumwerk.kt in main und veröffentlichter Notes-Quelle blobidentisch 788b40187c9a2e0c5e6974e0e15093a2254688f4; versucht++ und LAN-Wartezweig versucht-- vorhanden. Alte Quotenpatches nicht doppeln; target37 native Abnahme offen."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 711,
+      "title": "Rest #707: GitLab-Speicherschutz an bestehenden Publisher anbinden und live abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/711",
+      "created": "2026-11-20T01:26:22Z",
+      "updated": "2026-12-13T13:48:21Z",
+      "comments": 5,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Öffentliche Guard-/Registry-Basis integriert; private Publisheranbindung und tatsächlicher Übergang weiterhin offen; Codex zugeordnet; Codex meldet bytegleiches aktives 2.0.34-Raw-/APT-Manifest und gültige Ed25519-Signatur, kein tatsächlicher Wechsel.",
+        "next": "Originalpublisher durch Codex anbinden; Altclient-/APT-/Notes-/F-Droid-Übergang und echte vollständige anonyme Downloads vor Vorgängerlöschung. Kein Ersatzpublisher oder eigener Upload.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/711#issuecomment-7493541702"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 721,
+      "title": "Mac/iPhone: AirPlay-Bildschirmspiegelung mit UxPlay integrieren und nativ prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/721",
+      "created": "2026-11-20T11:01:28Z",
+      "updated": "2026-12-07T18:44:38Z",
+      "comments": 10,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben: Empfängerquellen integriert und POSIX-IPC 8/8; AirPlay-SDK fehlt im gelesenen Paketaufruf, exakte DMG-Inhalts-/iPhone-Abnahme offen",
+        "next": "Autorisierten vorhandenen Mac-Paketweg mit vollständig quellen-/lizenzgebundenem AirPlay-SDK je Architektur versorgen; Pflichtnachweis Manifest, Helper, Codecs und Bibliotheken; exakte DMGs mit realem iPhone (PIN, Bild/Ton/Rotation, Stop, Reconnect, Last) prüfen. Keine externe Anwenderinstallation.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/721#issuecomment-7490559324"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 749,
+      "title": "Medienabgleich: Originalformate über JPEG/PNG und MP4/MOV hinaus, einschließlich iPhone",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/749",
+      "created": "2026-11-21T08:04:17Z",
+      "updated": "2026-12-07T18:25:27Z",
+      "comments": 14,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant, teilweise umgesetzt: statisches WebP/BMP integriert; 24-MP-Grenze schließt auch gültige hochauflösende JPEGs aus; TIFF/HEIC/HEIF nicht in regulärer Senderidentifikation; kein vollständiger Korrekturpatch",
+        "next": "Originalbyte-/Metadatenprüfung für konkrete zusätzliche Formate und hohe Auflösungen mit tatsächlicher Gegenstelle separat belegen; Vorschau-/Decoderbudgets erhalten, nicht pauschal Pixelgrenze erhöhen; #936/#937/#914 nicht überlappen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/749#issuecomment-7485860139"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 785,
+      "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
+      "created": "2026-11-26T06:32:09Z",
+      "updated": "2026-12-14T02:09:33Z",
+      "comments": 53,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben: Mac-Gesamtarchiv, Thunderbird-Adressbuch und ausgewählter Thunderbird-Kalender local.sqlite (Schema 23/24) durch Codex in main integriert; native Intel/ARM-Jobs erfolgreich. Installierte Picker und weitere Quellen offen. | 14.12.: Codex: ea198678, Thunderbird-Handbuchnachtrag 20 Reader-Sprachen, zehn Katalogtests, 15×20 Windows-Varianten; native Datei-/Paketabnahme offen. Fremdbericht, nicht unabhängig wiederholt.",
+        "next": "Codex-Koordination: installierte Picker-/Passwort-/Wiederöffnung und verbleibende lokale Quellen separat; keine doppelten integrierten Patches.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7677838425"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 786,
+      "title": "macOS-Systemkonten: echten Apple-Kalender-, Kontakt- und Erinnerungsabgleich anbinden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/786",
+      "created": "2026-11-26T06:32:44Z",
+      "updated": "2026-12-07T13:03:12Z",
+      "comments": 5,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben: manueller gebundener Apple-Feldabgleich integriert; 99 % weniger Kandidatensuchbesuche im synthetischen 10k/100-Fall mit neuem Teilpatch; Automatik/Recovery/Vollparität und native Abnahme offen",
+        "next": "Teilpatch gegen aktuellen Pin integrieren und echte Normalisierung/Projektions- und Swift-/native Provider-Rundläufe prüfen; native Scheduler-/Recovery-/Freigabenverwaltung, Create/Delete, Serien/Alarme und Notes-Rückschreiben bleiben getrennte offene Restumfänge. Alte Teilpatchserie nicht wiederholen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/786#issuecomment-7475021793"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 791,
+      "title": "Android-Tablet: Kontakte und Termine direkt aus Android übernehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/791",
+      "created": "2026-11-26T09:15:27Z",
+      "updated": "2026-12-07T08:11:44Z",
+      "comments": 11,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben: #795-Herkunfts-/Providerpatch integriert; neuer isolierter Performance-Teilpatch für doppelte JSON-Tiefenkopie aktuell und hostgeprüft, nicht integriert; native Restabnahme offen",
+        "next": "Teilpatch einmal anwenden, vollständigen UI-/SaveACK-/Normalisierungstest auf aktueller Basis; zweite Kontaktquelle, unsynchronisierte lokale Serienausnahmen, Live-Widerruf und blockierte Providerabfragen auf exakter APK prüfen. Keine Provider-WRITE-/Sync-Freigabe.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/791#issuecomment-7475904596"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 810,
+      "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
+      "created": "2026-11-27T03:42:39Z",
+      "updated": "2026-12-21T15:36:20Z",
+      "comments": 196,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise neu bewertet – 2/2 Mac-Digests mit nativen Fremdberichten identisch; Tablet-Digestpräfix passt, Release-Tag enthält ältere Notizfokus-Quellen; main korrigiert, tatsächliche APK-Bindung offen.; Codex meldet zusätzliche gemeinsame Mac-Buildnummernprüfung und Windows-Vorabvergleich mit Mac 2034.1 (12 Versionsfälle, 6 synthetische PowerShell-Aufrufe, 23 Tablet-Bauvorprüfungen), ohne Release-/Signier-/Paketnachweis.; 11 Hostfälle Mac-Upgrade-Vorbereitung und 85 Hosttests Port-Vorprüfung laut Codex, keine native Ausführung oder Produktionskandidaten.; 109 Hostfälle Tablet-Signierbeleg/Dateikollision und 30 Hostfälle Port-Tagbindung laut Codex, keine echte Signierung oder Veröffentlichung. | Codex meldet Mac-Handbuch-Paketbaumvergleich 40 Hosttests und Tablet-APK-Handbuchordner 115 Hosttests; keine signierten/installierten Pakete. | Codex: Tablet-Offline-Handbuchnachweis an endgültige APK gebunden, 71 Gate-/27 Native-Harness-Hostprüfungen; Produktionspaket fehlt. | 14.12.: Codex: 166d8d66, Tablet-Nachweiswerkzeuge 99 Hostfälle; kein signierter Kandidat gebaut/installiert. Fremdbericht, nicht unabhängig wiederholt. | 14.12.: Codex meldet Produktionsanleitungen und Nachweisfelder auf Standard 56aac9d1 abgeglichen; kein Build, keine Signatur/Installation.",
+        "next": "Exakte veröffentlichte APK 10c4ce5d… mit enthaltenen Web-/DEX-Quellen und privater Paketbasis abgleichen, IME/SaveACK/Kalt-Reopen gezielt abnehmen; Diagnosepatch/Privatwerkzeug auf Abdeckung prüfen. Mac Developer-ID/Notarisierung separat.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7686372156"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 849,
+      "title": "Notes-Kopfzeile: Bluetooth-Funk und Rechnerwechsel mit mehreren Paarungen abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/849",
+      "created": "2026-11-28T06:25:30Z",
+      "updated": "2026-12-07T05:54:07Z",
+      "comments": 4,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant: Mehrpartner-Testhandoff integriert; 13/13 neue isolierte Kotlin-Guardbedingungen bestanden; reale Rechnerwechsel-/Bluetooth-/WAN-Abnahme offen",
+        "next": "Autorisierter nativer A→B→A-Wechsel mit alten Frames/ACK, separaten Freigaben/Warteschlangen und SaveACK je Rechner; echtes RFCOMM und getrennte Netze. #128/#938 getrennt; kein erneuter Handoff.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/849#issuecomment-7473224121"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 853,
+      "title": "Internationale Festtagswasserzeichen: tatsächliche regionale Festtermine und neue Magnolie-SVG-Motive",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/853",
+      "created": "2026-11-28T07:48:03Z",
+      "updated": "2026-12-06T07:16:44Z",
+      "comments": 108,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Totensonntag-Folgepatch geliefert, laut neuem Kommentar gerendert geprüft; Altumfang separat; Codex: Nikolaus/Advent-Motive in Mac-/Tablet-Webprojektionen korrekt; native Paketabnahme offen",
+        "next": "Übernahme-/Anwendungsstand und verbleibende Kultur-/Portmatrix prüfen; keine Doppelarbeit. #928/#908 gemeinsame Abnahme; übrige Motiv-/Kulturabdeckung bleibt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/853#issuecomment-7439617067"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 860,
+      "title": "Internationale Feiertage und Schulferien: weitere Länder und amtliche Quellen prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/860",
+      "created": "2026-11-28T15:20:44Z",
+      "updated": "2026-12-14T18:56:24Z",
+      "comments": 296,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Mehrquellenumfang teilweise integriert; sechs vorhandene DK-Katalogpatches in PR #1156 zur Übernahme, keine neue Datenerfassung. Internationale Restlücken offen.",
+        "next": "PR #1156 nicht doppeln; 71-Länder-/Regional-/Jahresabdeckung und sichere Datenablösung weiter bearbeiten.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7661300358"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 864,
+      "title": "Polnische Schulferien 2026–2028: OpenHolidays-Quelldaten mit falschen Regionen und fehlenden Zeiträumen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/864",
+      "created": "2026-11-28T17:30:39Z",
+      "updated": "2026-12-07T23:50:14Z",
+      "comments": 6,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Externer Folgepatch weiterhin passende PR-Basis; #198 offen, acht falsche Regionszuordnungen unverändert. Magnolie-MEN-Ausweichquelle integriert.",
+        "next": "Anbieterübernahme und gehostete Rückprüfung abwarten; keine weitere isolierte CSV-Korrektur auf unverändertem PR. Produktrest in #860; #865 geschlossen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/864#issuecomment-7499923737"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 872,
+      "title": "Desktop-Festtagsmotive brauchen ein ausdrücklich gewähltes Kalenderland",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/872",
+      "created": "2026-11-29T00:55:47Z",
+      "updated": "2026-12-12T22:41:02Z",
+      "comments": 16,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Mac-Testpatch laut Codex via #1154 in main, 834 Hostprüfungen inkl. 102 nationale Motive; keine eigene Ausführung.",
+        "next": "Produktlogik/Wiederholungswahl und native Abnahme prüfen; bestätigte Kalenderlandwahl bleibt erforderlich.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/872#issuecomment-7661322076"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 873,
+      "title": "Telefondateisystem in Nemo und Explorer anzeigen und Speichervolumen nachweisen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/873",
+      "created": "2026-11-29T10:25:30Z",
+      "updated": "2026-12-05T21:38:59Z",
+      "comments": 28,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Alter Kapazitätspatch laut Codex privat an 2.0.34 angepasst; Windows-Testprojekt geändert; 30 Python-Fälle berichtet",
+        "next": "Keinen alten Patch blind anwenden; privaten Stand und Windows-Bau sowie echte Volume-/Nemo-/Explorer-Prüfung bei freier Zuständigkeit abgleichen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/873#issuecomment-7437657293"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 884,
+      "title": "Windows-Paketabnahme: Startgrößen-Selbsttest scheitert im isolierten Batch-Desktop",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/884",
+      "created": "2026-11-30T16:27:24Z",
+      "updated": "2026-12-06T08:33:50Z",
+      "comments": 34,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben: Direct-2.0.34-Abnahme laut Codex an beide veröffentlichten Asset-Digests gebunden; Preflight auf main, Assistent nur 2.0.31; Werkzeugnachlauf und Store offen",
+        "next": "Bei autorisierter isolierter Werkzeugprüfung Abschlussbericht, Wrapper-Exit, Streams/Prozessbaum getrennt erfassen; aktuelle Kandidatenbindung und Nutzdateizahl unabhängig ermitteln. Kein PASS bei lebendem Wrapper. Store-MSIX/#898/Upgrade/Deinstallation getrennt; keine neue VM ohne Freigabe.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/884#issuecomment-7454468898"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 891,
+      "title": "Windows-ZIP-CI: Allgemeiner Selbsttest meldet fehlendes deutsches Windows-Wörterbuch",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/891",
+      "created": "2026-12-01T07:01:29Z",
+      "updated": "2026-12-12T17:53:15Z",
+      "comments": 10,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex integrierter Quellenreview auf 304641b1: 12/12 Offline-Regelfälle, Audit, PowerShell-Parser und zwei Host-Builds laut Fachbericht; Patch noch nicht in main.",
+        "next": "Nicht doppeln; reguläres Archivgate nach #161 und echter Exit 0 am signatur-/SHA-gebundenen ZIP mit deutschem Windows-Wörterbuch.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/891#issuecomment-7656888212"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 899,
+      "title": "Release-Prüfungen plattformübergreifend beschleunigen und nach Fehlern fortsetzen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/899",
+      "created": "2026-12-04T05:11:45Z",
+      "updated": "2026-12-06T00:24:09Z",
+      "comments": 24,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Private Windows-Wiederanlauf-Patches auf 2.0.34 zusammengeführt; Messung ausstehend",
+        "next": "Laufzeiten, Kaltlauf und Wiederanlauf nach Codex-Beleg prüfen; keine Konkurrenz.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/899#issuecomment-7437263820"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 901,
+      "title": "Windows-Handbuch: Microsoft-Store-Installationsweg im aktuellen Paket prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/901",
+      "created": "2026-12-04T12:45:32Z",
+      "updated": "2026-12-21T13:43:09Z",
+      "comments": 8,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Installiertes Store-Paket 2.0.34.0 laut Codex: 69 Handbuchdateien/20 Sprachkataloge bytegleich zur zertifizierten MSIX; Setupname 20/20, Store-Link und Updatehinweis je 0/20. Korrigierte Texte auf main, nicht im veröffentlichten Paket.",
+        "next": "Native Sichtprobe und korrigierte Kapitel bei nächstem autorisierten Windows-Paket; Setup/ZIP getrennt. #1194 Website-Kennzeichnung integriert.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/901#issuecomment-7678930916"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 908,
+      "title": "Kalender: derselbe Feiertag mit unterschiedlichem Namen aus zwei Quellen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/908",
+      "created": "2026-12-05T06:10:00Z",
+      "updated": "2026-12-06T20:27:22Z",
+      "comments": 8,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Aktive Bearbeitung Alias-Patch; Codex: Mac/Tablet-Alias-Dublette auch im Alarm; #928 gemeinsame Abnahme",
+        "next": "Kein paralleler Patch; Quellart/Feiertagskennzeichnung und negative Fälle abwarten. Keine konkurrierende Alias-/Alarmkorrektur; #928 gemeinsam verfolgen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/908#issuecomment-7436405787"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 913,
+      "title": "Microsoft Store: Sprachangaben aus dem tatsächlichen Organizer-Paket vollständig prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/913",
+      "created": "2026-12-05T13:44:26Z",
+      "updated": "2026-12-05T13:46:44Z",
+      "comments": 3,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex hat Store-Manifestkorrektur separat gesichert; Nutzerpräzisierung zu hsb; laufende Store-Einreichung unverändert",
+        "next": "Nächstes freigegebenes Store-Paket rücklesen; keine konkurrierende Manifestarbeit.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/913#issuecomment-7439023962"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 914,
+      "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
+      "created": "2026-12-05T18:06:27Z",
+      "updated": "2026-12-15T21:10:24Z",
+      "comments": 30,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Nachfolge #330/#921/#925/#926 – beide getrennten Originalrichtungen und WLAN-Rückkehr privat laut Codex belegt; reguläre Paketkette weiterhin offen",
+        "next": "Aktive Codex-Nativprüfung nicht doppeln. Sporadischer Vorabfragehalt #931, SQLite-Lock #930 und separater Abbruch nach JPEG-SAVED ohne Readback/Quellabschluss; Windows und exakte freizugebende Paketkette getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/914#issuecomment-7454588148"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 915,
+      "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
+      "created": "2026-12-05T18:22:54Z",
+      "updated": "2026-12-16T17:11:53Z",
+      "comments": 47,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Passive ScreenCast-Vorprüfung #1008 in main; zusätzlich tatsächliche Cinnamon/X11-Sitzung laut Fachbericht mit Exit 1 screencast_missing, portal-only/read_only, capture_tested=false. Sichtbare Übertragung nicht abgenommen.",
+        "next": "Autorisierte geeignete grafische Sitzung und Notes-Gegenstelle für echte Auswahl, Zustimmung, Bild, STOP beider Richtungen am reservierten Paketpaar; Windows/KWin separat.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/915#issuecomment-7634906757"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 916,
+      "title": "KDE Connect: korrigierten Dateiempfang und Telefon-Dateisystem in installierten Linux-/Windows-Paketen abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/916",
+      "created": "2026-12-05T18:39:24Z",
+      "updated": "2026-12-16T23:26:07Z",
+      "comments": 6,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Nachfolge #756 – Linux/Windows-Empfangsfixe und Dateisystemtests laut Codex; echte KDE-App/Paketabnahme offen",
+        "next": "Exakte Linux-/Windows-Pakete und echte App, Einzel-/Mehrfachliste, Tray/Zielwahl, Widerruf, Dateisystem; native Gerätepausen beachten. Vor neuer Implementierung Quellbindung prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/756#issuecomment-7443316815"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 917,
+      "title": "Notizenimport: korrigierte Titel-/Textgrenzen im installierten Windows-Paket abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/917",
+      "created": "2026-12-05T18:44:26Z",
+      "updated": "2026-12-14T17:01:59Z",
+      "comments": 7,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "#912: alte Trennzeichenschlüssel weiterhin in Release und öffentlichem main, alle vier vollständigen Dateien erneut gelesen; Codex-Kandidat nicht duplizieren. | 14.12.: Codex: 78eb9f6e vorbereiteter Lotus-/Anhangs-/Save-Reopen-Fix; Mac 206 Datei- und 22 Kontaktfälle; öffentliche Release/main-Schlüssel weiterhin alt; #1132 getrennt. | 14.12.: #912-Alt-Schlüssel in beiden aktuellen Desktoproots und Release erneut direkt gelesen; #1213-Merge ändert ausschließlich Kontaktnamensschlüssel. Kein erneuter Importpatch.",
+        "next": "Codex-Quellintegration abgleichen; installierter Windows-Picker, SaveACK, Wiederöffnung mit korrigiertem Paket; #449 getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7668412525",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+          "report": "patches/open-issue-review-2026-12-05/oldest-194-1132-20261214.md",
+          "note": "#1132 15 neue Pfade kollisionsfrei, Program.cs exakt, 17/17 PR-Pfade historischer CI-Checkout gleich. 91/91 Host und 3/3 native Prozessprüfungen historisch, kein neuer Lauf/keine Paketabnahme."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 919,
+      "title": "Kalender-Metadaten: SaveACK und Wiederöffnung im freizugebenden Windows-, Mac- und Tablet-Paket prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/919",
+      "created": "2026-12-05T18:56:20Z",
+      "updated": "2026-12-21T00:13:17Z",
+      "comments": 8,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Öffentlicher Quellstand weiterhin fehlerhaft; enger vorhandener Patch aktuell/anwendbar, je 7/15→15/15 auf den neuen Desktopblobs. Vollständiger kumulativer Codex-Fix privat, öffentliche Übernahme und native Abnahme offen. | 14.12.: Neuer #1212-Hosttest auf vorhandenen engen #911-Patch gegen Release/main Linux/Windows unabhängig 0/16→16/16, acht Hunks/vier Rückrekonstruktionen. Kumulativer privater Codex-Fix und native Abnahme nicht selbst geprüft.",
+        "next": "Codex kumulativen Fix einschließlich Jahrestags-/Lösch-Sync-Konsumenten auf aktuellem main abgleichen/integrieren lassen. Einzelpatch nicht doppeln; anschließend native SaveACK/Reopen an exakten Paketbytes.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/919#issuecomment-7679286921"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 920,
+      "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in aktuellen Paketkandidaten nativ prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/920",
+      "created": "2026-12-05T19:01:43Z",
+      "updated": "2026-12-14T17:57:30Z",
+      "comments": 5,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "PR #1155 aktuelle Integrationsbasis geprüft; Modell 30/72→72/72, Advent-Kombination 60/60 über drei Stände. Native installierte Paketabnahme offen.",
+        "next": "Bestehende Motivübernahme #1155 und installierte Paketprüfung respektieren; keine parallele Entwicklung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/920#issuecomment-7663655759",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "75ce6b70d26f993d978f3fb1b94567f1353af47d",
+          "report": "patches/open-issue-review-2026-12-05/oldest-920-1155-20261214.md",
+          "note": "12/16 Basisblobs gleich; 11/11 Hunks der vier geänderten Pfade, 4/4 Rückrekonstruktionen; Original-WKWebView-Job bestätigt."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 922,
+      "title": "Tablet-Druck: späte Adapter-Callbacks und aktuellen Paketkandidaten abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922",
+      "created": "2026-12-05T21:58:41Z",
+      "updated": "2026-12-14T15:08:22Z",
+      "comments": 7,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex meldet 88 Runner-Hostfälle und Instrumentierung kompiliert; echte späte onWrite/onFinish und unveränderte SAF-PDF-Paketabnahme offen.",
+        "next": "Native späte onWrite/onFinish und unveränderte signierte Folge-APK mit PDF/SaveACK/Reopen prüfen; keine Wiederholung alter Druckfixes.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/922#issuecomment-7690834420"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 923,
+      "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
+      "created": "2026-12-06T00:32:47Z",
+      "updated": "2026-12-21T17:09:34Z",
+      "comments": 79,
+      "priority": "P3",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex meldet GTK/WebKit-A4-Hostdruck aller 20 Sprachen einschließlich aktualisiertem iPhone-Abschnitt; keine unabhängige Wiederholung, native Paketabnahme offen.",
+        "next": "Nach freigegebener Codex-Übergabe kanonische Quelle und Windows-Projektion auf identische Kapitel/Verweise und Übersetzungsumfang prüfen, tatsächliche 20-Sprachen-Buch-/PDF- und Paketabnahme einschließlich Versions-/Dateinamenbindung. #892/#901 getrennt; keine pauschale Versionsersetzung oder Eingriffe in geschützte Inhalte.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7690704492"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 924,
+      "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
+      "created": "2026-12-06T02:51:47Z",
+      "updated": "2026-12-14T03:46:01Z",
+      "comments": 9,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Fehler nativ auf Windows-Quellrunner reproduziert und durch Codex korrigiert; Patch aktuell/anwendbar auf main, noch nicht übernommen; gemeinsame portable Codex-Zusatzabnahme 27/27, Standard-/Medienbuild ohne Warnungen berichtet; öffentliche Übernahme nicht belegt. | 14.12.: Codex meldet Standard-Übernahme a00078cf, 14+13 portable Gruppen und Medienbuild grün; public main unverändert, installierte Direct/Store/Notes offen.",
+        "next": "Vor Codex-Übernahme Basis und Reservierung erneut lesen; geprüften 6-Dateien-Patch nicht doppeln. Direct-/Store-Installation und Gesamtmedienabnahme separat; #931 anderer Befund.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7686878026"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 928,
+      "title": "Ein Termin oder Anlass, eine Benachrichtigung in allen Organizer-Ausgaben",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/928",
+      "created": "2026-12-06T07:16:30Z",
+      "updated": "2026-12-14T04:56:54Z",
+      "comments": 16,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex: Mac-/Tablet-/Windows-Quellteilkorrekturen auf main laut Arbeitsstand; Advent-Alias-Entwurf separat, isolierter Linux-D-Bus-Fremdtest 2→1; native Paketabnahme offen; gemeinsamer Advent-Datensatz laut Codex im gemeinsamen Quellstand: 40 Desktop-, 60 Linux-, 332 Mac-, 29 Tablet-Fälle plus Windows-Gruppe/Projektionscheck; OS-Zustellung offen. | 14.12.: Codex: gemeinsame Kalenderfixture fc8674c1, 40 Desktop, Linux Vorder-/Hintergrund, Windows, 332 Mac und 29 Tablet; Archivpfadfix 4f0fc83b rot→2/2 laut Bericht. Native Zustellung offen; nicht unabhängig wiederholt.",
+        "next": "Codex aktiv; #908/#853 abgleichen, finalen C#-/Tablet-Vault-Lauf und Alias-/Paketnachweise abwarten, keine Doppelarbeit.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7687175624"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 930,
+      "title": "Linux: SQLite-Schreibkonkurrenz hält automatischen Foto-/Video-Start an",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/930",
+      "created": "2026-12-06T08:15:59Z",
+      "updated": "2026-12-06T08:29:03Z",
+      "comments": 2,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant, aktiv Codex; aktueller Quellteilabgleich: #932-Stufenschutz in main integriert, ursprünglicher nativer SQLITE-Lock von #930 nicht erklärt.",
+        "next": "Bei Wiederkehr konkrete DB, SQLite-Code/Stack und Worker-/Transaktionsinhaber auf exakter Paketbasis belegen. #932 nicht erneut patchen; kein Overlay als Abnahme, kein pauschaler Retry.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/930#issuecomment-7454410061"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 931,
+      "title": "Notes/Organizer: Mixed-Medienvorabfrage bleibt vereinzelt trotz vereinbarter Rechte ohne Bestätigung",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/931",
+      "created": "2026-12-06T08:40:02Z",
+      "updated": "2026-12-16T15:33:42Z",
+      "comments": 16,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant, aktiv Codex; Linux-/Notes-V1-Mixed-Codec Release/main blobidentisch, Wanduhrgrenzen weiterhin vorhanden; private V2-/Cross-Teilergebnisse nur laut Fachthread.",
+        "next": "Originalen sporadischen Vorab-Hold am aktuellen regulären Paar lokalisieren; private V2-Übergabe/Integration nachweisen, Owner/Frist/Widerruf erhalten. #933/#934 getrennt, kein paralleler Fix.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/931#issuecomment-7457902292"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 934,
+      "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
+      "created": "2026-12-06T11:15:23Z",
+      "updated": "2026-12-11T15:50:13Z",
+      "comments": 80,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Teilweise behoben; neue private Codex-Laufzeitgrenze 128 V2-Statusnachweise reproduziert, laut Codex privat behoben (81 Linux, 24 Notes, 280 gekoppelte Linux/Notes, 140 Windows-Statusabfragen); öffentliche Integration und native Abnahme offen.",
+        "next": "Private V2-Folgeschutz-Erweiterung und public-main-Übernahme durch Codex verfolgen; #931 Preflight nicht gleichsetzen, keine Doppelarbeit.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/pull/980 | https://github.com/maik3531/Magnolie-Organizer/pull/981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615213012 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615271053 | https://github.com/maik3531/Magnolie-Organizer/pull/985 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7615886061 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7616250732 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617264228 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7617895205 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618399541 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618586063 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7618614006 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620239981 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7620271202 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7624234554 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7625590141 | https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7626136916"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 936,
+      "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
+      "created": "2026-12-06T14:05:01Z",
+      "updated": "2026-12-16T03:49:39Z",
+      "comments": 407,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex meldet zusätzlichen Host-/Datenträgernachweis >4 GiB mit gezielter Wiederaufnahme zweier Blöcke; nicht unabhängig wiederholt. Native WLAN-/Internet-/MediaStore/SAVED/END-Paketprüfung offen.",
+        "next": "Private Quelle und reale WLAN-/Internetübertragung bei freier Zuständigkeit nachweisen; keine erneute Hostwiederholung ohne konkrete Änderung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7691513109"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 937,
+      "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
+      "created": "2026-12-06T14:09:16Z",
+      "updated": "2026-12-15T02:14:18Z",
+      "comments": 34,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex aktiv: private Windows-Integration von #953-Quellordner-Watcher und V2-Notes-Hinweisen in serieller Dienstschleife hostgeprüft; Windows-DPAPI/Notes-Dateikette und Pakete offen.",
+        "next": "Kombinierte native Windows-/Notes-Prüfung mit DPAPI/Katalog, echte Originalübertragung bis SAVED/readback/END, WLAN-Rückkehr und installierte Direct-/Store-Pakete verfolgen; keine parallele Implementierung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/937#issuecomment-7614177316 | https://github.com/maik3531/Magnolie-Organizer/pull/953"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 938,
+      "title": "Magnolienbaum: Internetweg im WLAN für bereits gekoppelte eigene Geräte freigeben",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/938",
+      "created": "2026-12-06T14:26:57Z",
+      "updated": "2026-12-14T12:46:15Z",
+      "comments": 15,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Aktiv durch Codex; falscher Organizer-Fallback und WLAN-Socketbindung laut Fachberichten korrigiert, eigener autoritativer Fernendpoint und Paarfreigabe offen.",
+        "next": "Keine konkurrierende Arbeit. Autoritative eigene Gegenstelle am persistenten Telefontransport, Widerruf/Paarbindung, Mobilfunkwahl und tatsächliche WLAN↔Fern-Nachweise prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/938#issuecomment-7580528064 | https://github.com/maik3531/Magnolie-Organizer/issues/938#issuecomment-7608695723 | https://github.com/maik3531/Magnolie-Organizer/issues/938#issuecomment-7608833724"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 941,
+      "title": "Notes: SAVED nach langer MediaStore-Veröffentlichung an das Original binden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
+      "created": "2026-12-06T18:13:49Z",
+      "updated": "2026-12-12T09:54:17Z",
+      "comments": 6,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Weiterhin relevant; aktualisierter Testpatch 13/13 bestanden, Fehler reproduziert, kein Produktfix.",
+        "next": "Produktive Langtransfer-/Abschlusskorrektur mit #936/#934 koordinieren; #914 physische MediaStore-/APK-/END-Abnahme.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7649491464"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 950,
+      "title": "Paketabnahme: automatischer Linux/Notes-Mixed-Archivabschluss nach abgelaufener Zulassungsaktion",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/950",
+      "created": "2026-12-07T04:48:19Z",
+      "updated": "2026-12-11T09:18:17Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Dokumentierte Nachfolgeabnahme #933: Quellfix privat laut Codex geprüft; exakte installierte Linux/Notes-Mixed-Abnahme und Windows Direct offen; #983 installierter Paarungs-/Neustartnachweis zusätzlich offen.",
+        "next": "Exaktes DEB/signierte APK mit automatischem JPEG/MP4-Lauf, SAVED/Readback/Backup/Archiv/END, unveränderte Folge ohne Kopie; Windows separat. Keine Parallelkorrektur zu #914/#934. Zusätzlich #983: gespeicherter Pending-Nullgrant nach Prozessneustart und erster authentifizierter Austausch mit passenden Paketbytes.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/933#issuecomment-7472102977 | https://github.com/maik3531/Magnolie-Organizer/issues/950#issuecomment-7615823166"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 951,
+      "title": "Windows: KDE-Eingabepartner bei jedem Paket neu prüfen (Refs #153)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/951",
+      "created": "2026-12-07T12:45:43Z",
+      "updated": "2026-12-13T23:55:46Z",
+      "comments": 3,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 952,
+      "title": "Windows #392: Leerlaufprüfung an verifizierte Backup-Wartung anbinden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/952",
+      "created": "2026-12-07T12:51:19Z",
+      "updated": "2026-12-13T23:58:19Z",
+      "comments": 2,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 953,
+      "title": "Windows: Medienautomatik durch native Quellereignisse wecken (#937)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/953",
+      "created": "2026-12-07T13:10:25Z",
+      "updated": "2026-12-14T03:43:40Z",
+      "comments": 5,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 954,
+      "title": "Zeichenblatt: Undo nach Blattdrehung entfernt Strich nicht, Redo dupliziert ihn",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/954",
+      "created": "2026-12-07T16:25:54Z",
+      "updated": "2026-12-14T13:00:34Z",
+      "comments": 12,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "PR #965 weiterhin erforderlich; 6/6 Code-/Testhunks auf geprüftem main eindeutig, 2/22→22/22 kanonische Modellgruppen; private Integration nicht doppeln.",
+        "next": "Codex vorbereiteten Stand abgleichen; aktuelle Mac-Host-/Runneränderungen erhalten; #161 und native Abnahmen getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/954#issuecomment-7659451384",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "9f769f37b088eac3e182af14bc32fc90ac8b3ba5",
+          "report": "patches/open-issue-review-2026-12-05/oldest-194-965-20261214.md",
+          "head": "013b9a74c94be34b369211d695e0813dd9971d91",
+          "note": "V8 Mock-Canvas, keine Pixel-/SaveACK-/Paketabnahme."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 958,
+      "title": "DAV: Mehrfach-ETags dürfen keine Einzelversionsbindung bei PUT/DELETE ersetzen (Folge #443)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/958",
+      "created": "2026-12-08T07:11:46Z",
+      "updated": "2026-12-08T07:11:46Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Neuer bestätigter Teilbefund laut Fachissue; aktiver separater Monitoringlauf; keine eigene aktuelle Einzelquellprüfung",
+        "next": "Reservierte Einzelwertprüfung und dokumentierte Testlieferung abwarten, dann aktuelle Basis/Tests sowie Überschneidungsfreiheit zum #683-Legacy-Absence-Teilpatch prüfen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/958"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 963,
+      "title": "Windows: integrierte Regressionstests für Status-Retry (#275)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/963",
+      "created": "2026-12-09T03:49:38Z",
+      "updated": "2026-12-16T17:28:25Z",
+      "comments": 5,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 964,
+      "title": "Windows-Archivgate: Kontaktgeburtstags-MCP-Test bricht im synthetischen Transport-Wartebudget ab",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/964",
+      "created": "2026-12-09T07:56:05Z",
+      "updated": "2026-12-17T10:22:03Z",
+      "comments": 11,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Messpatch #966 weiterhin relevant; reproduzierte falsche Erfolgsdiagnose bei spät zurückkehrender Pumpe; enger Zusatzpatch 4/5→5/5 synthetische Grenzproben. Historischer CI-Ausfall weiterhin ungeklärt.",
+        "next": "Zusatzpatch einmal auf PR #966 anwenden; reguläre Node/Bun-Harness- und Archivprüfungen nach Koordination; echten Wiederholungsfehler auswerten. Kein Produktfix.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/blob/work/open-issues-audit-20261127/patches/open-issue-review-2026-12-05/oldest-966-20261214.md"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 965,
+      "title": "Refs #954: Speichertests für Zeichenblatt-Undo/Redo",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/965",
+      "created": "2026-12-09T20:25:20Z",
+      "updated": "2026-12-17T10:54:38Z",
+      "comments": 7,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 966,
+      "title": "Windows #964: sporadischen Kontakt-Testabbruch messen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/966",
+      "created": "2026-12-10T03:21:29Z",
+      "updated": "2026-12-10T03:21:29Z",
+      "comments": 0,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 973,
+      "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
+      "created": "2026-12-11T06:03:12Z",
+      "updated": "2026-12-17T10:27:47Z",
+      "comments": 259,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Plattformrest nach Codex-Zuordnung: Linux installiert; Windows #1119/#1102; Mac #1069; Tablet #1131 lesende Prüfung, Schreibpublikation fehlt. | 14.12.: Codex: cd8c3668, Windows-Datei-DAV-Anleitung, zehn Katalogtests, 20×4 und 15×20 Varianten, keine neue Server-/Provider-/Paketprüfung; nicht unabhängig wiederholt.",
+        "next": "Atomare Anlage ohne Überschreiben und unabhängiges Rücklesen auf Tablet; Linux-Paketnachweis getrennt. Andere Plattformissues nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/973#issuecomment-7687335953"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 992,
+      "title": "Webcam-Aktivierung darf den laufenden persönlichen Verbindungsabgleich nicht entwerten",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/992",
+      "created": "2026-12-11T12:53:20Z",
+      "updated": "2026-12-11T14:50:18Z",
+      "comments": 5,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Windows↔Notes V2-Originalreader bei ±1h und unveränderte Capability-Revision laut Codex 2/2; privater Stand, öffentliche Übernahme nicht belegt.",
+        "next": "Codex-Übernahme und native Direct/Store/Notes/Kameraabnahme getrennt verfolgen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/992#issuecomment-7624162990 | https://github.com/maik3531/Magnolie-Organizer/issues/992#issuecomment-7624226190"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 994,
+      "title": "Paketabnahme: Notes-Medienauftrag bei Webcam-Start und -Stop auf Linux und Windows",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/994",
+      "created": "2026-12-11T13:37:50Z",
+      "updated": "2026-12-14T19:58:26Z",
+      "comments": 3,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Offline-Belegprüfer #1007 in main: bestätigter Kreuzgruppen-ID-Fehler, isolierter Korrekturpatch #1189 mit regulären 53/53 Prüfertests geliefert, Produkt-main unverändert. Native Erfassung und Paketabnahme weiter offen.",
+        "next": "#1189 einmal durch Codex übernehmen lassen; danach separat native Collector-/Intent-/Reader-/ACK-/Replay-/Widerrufsprüfung bei autorisierten Linux/Windows Direct/Store-Paaren; vor Arbeit Zuständigkeit abgleichen. Offline-Konsistenz nicht als Paketabnahme werten.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/994#issuecomment-7671750366 | https://github.com/maik3531/Magnolie-Organizer/commit/26ac5c37aaf4d11b4d807c4877ab827e90c77635.patch | https://github.com/maik3531/Magnolie-Organizer/actions/runs/49106498351/job/151056218177"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1006,
+      "title": "Windows: ausgewählten Datei-WebDAV-Serverordner im DAV-Konto prüfen (#973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1006",
+      "created": "2026-12-11T20:25:33Z",
+      "updated": "2026-12-13T12:27:27Z",
+      "comments": 3,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1010,
+      "title": "Kalender: zeitgenaue Einzelaktion für alte Terminserien (Refs #382)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1010",
+      "created": "2026-12-11T21:33:07Z",
+      "updated": "2026-12-11T21:33:07Z",
+      "comments": 0,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1069,
+      "title": "macOS-Datei-WebDAV: echte TLS-Server und installierte Original-Synchronisierung abnehmen (Rest #1064, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1069",
+      "created": "2026-12-12T12:33:20Z",
+      "updated": "2026-12-17T10:27:47Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Nachfolge #1064: echter Nextcloud-/WebDAV-TLS- und installierter Intel/ARM-Nachweis offen; keine freigegebene Mac-Verbindung zur dedizierten Nextcloud-Testinstanz laut Issue.",
+        "next": "Autorisierte dedizierte Serververbindung und exakte installierte Paketprovenienz; keine Hosttestwiederholung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1069"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1102,
+      "title": "Windows: generische DAV-Update-/Löschbedingungen an einem realen stark quittierenden DAV-Endpunkt prüfen (Refs #1099, #1100, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1102",
+      "created": "2026-12-12T14:50:10Z",
+      "updated": "2026-12-16T14:31:29Z",
+      "comments": 5,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex-Quellabgleich Nextcloud 31.0.14: synthetischer .part-FileInfo ohne Existenztest und null-ETag könnte HEAD200 mit leerem quotiertem ETag erklären; historischer Rohwert nicht erfasst, Kausalität offen.",
+        "next": "Autorisierter Endpunkt: Ressourcenpfad, Roh-ETag und unabhängiger Existenz-/Öffnungsbeleg; Schutzbedingungen unverändert. Kein Schreib-/Löschversuch ohne Freigabe.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1102#issuecomment-7659208753"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1119,
+      "title": "Windows-Datei-WebDAV: geprüften Gesamtstand für die Standardintegration abgleichen (Refs #1006, #1116, #1118, #973)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1119",
+      "created": "2026-12-12T15:57:46Z",
+      "updated": "2026-12-17T06:32:12Z",
+      "comments": 11,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Gebündelter Codex-Hostbericht auf a62befa9: 20/20 Datei-DAV, 9/9 KDE, 1/1 Kalenderkopie, Linux-Quellbuild des Windows-x64-Ziels ohne Medien erfolgreich. Reguläres Windows-Archivgate wegen #161 offen, nicht in main. | 14.12.: Codex: 893a3063, 38 Pfade, Receive.cs-Konflikt, 20 DAV-/16 Backup-Gruppen; native Server-/Dateisystem-/Paketprüfung offen. | 14.12.: Codex meldet neu gebundenen 38-Dateien-Review 6f00dadd; 20/20 DAV, 16/16 Backup, 2/2 Monitor, Builds grün; #953-Überlappung erhalten. Kein eigener Test, native Server/Paket offen. | 14.12.: Codex: Review a30bc1c8, 38 DAV-Dateien unverändert, Handbuch DAV+iPhone; 10 Katalogfälle, Editorial 20×4 und 15×20 Windows-Varianten; keine native Abnahme, nicht unabhängig wiederholt.",
+        "next": "Vorhandenen Codex-Gesamtstand bewahren; optionalen Testzusatz auf endgültiger Basis regulär laufen lassen, #161 und echte Server-/Paketabnahme getrennt.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1119#issuecomment-7687824485",
+        "latest_age_review": {
+          "date": "2026-12-14",
+          "main": "264bd5cac270377e3587ddf1a593bc91a294f956",
+          "head": "b28021873fe74b4a042089818341b302f35f0d58",
+          "report": "https://github.com/maik3531/Magnolie-Organizer/blob/295f734a27703acd377b4222fbb63131bf5730bf/patches/open-issue-review-2026-12-05/oldest-258-1006-20261214.md",
+          "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1119#issuecomment-7703265709",
+          "note": "Unabhängige 15/15 V8-Quellproben; DOM-Testzusatz für zwei Antwortreihenfolgen, nicht regulär ausgeführt. Vorbereitete private 38-Dateien-Integration nicht doppeln."
+        }
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1127,
+      "title": "F-Droid: Notes-Katalogaufnahme und automatische Folgeversion getrennt nachweisen (Refs #955)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1127",
+      "created": "2026-12-12T17:44:31Z",
+      "updated": "2026-12-21T18:11:58Z",
+      "comments": 6,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Rest #955: Quell-Gate in main, F-Droid 1.0.21 weiterhin offiziell; !60603 Build 22 mit fester Referenz und AutoUpdateMode None laut Fachbericht. Keine automatische Folgeversion belegt.",
+        "next": "Freigegebene versionierte APK-Referenz und passender Quelltag, Gate aktuelle/synthetische Folgeversion, reproduzierbarer Bau, installiertes Upgrade und Katalogaufnahme getrennt belegen; kein öffentlicher Testtag/Release.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1127#issuecomment-7656813232"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1132,
+      "title": "Windows #917: native Paketprüfung des Notizenimports ergänzen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1132",
+      "created": "2026-12-12T19:17:43Z",
+      "updated": "2026-12-14T00:49:20Z",
+      "comments": 4,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1138,
+      "title": "macOS: Menüleistenstatus und Hintergrunddienste an den nativen App-Lebenszyklus anbinden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1138",
+      "created": "2026-12-12T21:19:01Z",
+      "updated": "2026-12-12T21:32:35Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Aktiv Codex: Menüleistenstatus, native Hintergrund-/Startoptionen und Lebenszyklusvertrag; kein Produktpatch hier nachgewiesen.",
+        "next": "Codex-Teilumfang erst nach Übergabe prüfen; öffentliche APIs, einmalige Freigabe/Widerruf, Fenster/Ende/Sperre/Profilwechsel, keine erweiterte Datenautorität; installierte Mindestversionsabnahme.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1138"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1155,
+      "title": "Geprüfte Weihnachts-, Faschings- und Totensonntagmotive übernehmen (#920)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1155",
+      "created": "2026-12-12T22:48:12Z",
+      "updated": "2026-12-16T22:28:10Z",
+      "comments": 5,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1156,
+      "title": "Sechs bereits geprüfte dänische Schulferien-Kataloge übernehmen (#860)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1156",
+      "created": "2026-12-12T22:50:32Z",
+      "updated": "2026-12-16T22:30:32Z",
+      "comments": 5,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1160,
+      "title": "Desktop: optionale Einseitenansicht für hochformatige Fenster",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1160",
+      "created": "2026-12-13T00:05:33Z",
+      "updated": "2026-12-17T11:37:55Z",
+      "comments": 10,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex meldet Host-WebKit Übergänge und 58 Linux-/62 Windows-Zustandsregressionen, 834 Mac-Hostassertionen. Integrationsslot belegt, native installierte Pakete offen. | 14.12.: Codex: b6aa98d5, 62 Windows/58 Linux, je zehn GTK/WebKit-Fälle Linux/Windows/Mac auf Linux, 245 Tablet; nicht unabhängig wiederholt.",
+        "next": "Geprüften Quellstand und vorhandenen Archivjob abgleichen; Standard Normal, Fokus, Auswahl, Scroll und Altprofile erhalten.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1160#issuecomment-7662608822"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1165,
+      "title": "Kontaktimport: Update-Rückruf und Sammelentscheidung in nativen Paketen abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1165",
+      "created": "2026-12-13T00:40:08Z",
+      "updated": "2026-12-17T09:42:33Z",
+      "comments": 3,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Quellkorrektur der Sammelentscheidung #1168 in main integriert; native Restabnahme der ursprünglichen Update-/Snapshot- und neuen seitenübergreifenden Fälle offen. | Laut Codex Tablet-ICS/JSON bzw. Android-Systemkontaktpfad ohne Desktop-Dateivorschau; keine Tablet-Providerabnahme.",
+        "next": "Native Windows-/Mac-Paketfälle weiter prüfen; Tablet-Systemprovider separat, kein konkurrierender Dateivorschaupatch.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1165#issuecomment-7682889676"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1175,
+      "title": "Mac und Android-Tablet: verbleibende externe Systemübergaben abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1175",
+      "created": "2026-12-13T06:27:24Z",
+      "updated": "2026-12-16T19:09:57Z",
+      "comments": 5,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Native Restabnahme, kein neuer bestätigter Produktfehler",
+        "next": "Sichtbares Verfassen/Kontoeinrichtung, VoiceOver und Teilen/Telefon über autorisierte Gegenstellen; Codex nicht duplizieren",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1175#issuecomment-7667754897"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1178,
+      "title": "Linux und Windows: Terminerinnerungen wahlweise bis zum Schließen anzeigen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1178",
+      "created": "2026-12-13T06:58:47Z",
+      "updated": "2026-12-17T11:30:46Z",
+      "comments": 12,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex-Quellkorrektur: X11 und echtes Weston/Wayland laut Fachbericht; Windows ReminderScheduler Boolescher Wert korrigiert, native Windows-Anzeige offen. | 14.12.: Codex: 1b1f201a, Linux-Web und zehn Reminderfälle; Windows-Vollweb stoppt an sechs Schulferien-Schlüsseln #161; installierte Pakete offen. | 14.12.: Codex: a5ad1080, kanonischer Handbuchabsatz 20 Sprachen, zehn Katalogtests, EN/DE/AR Reader/Druck; Produkt-/Paketprüfung separat. Fremdbericht, nicht unabhängig wiederholt.",
+        "next": "Windows-Quellintegration, native Meldung bis Schließen inkl. Altprofil/true/false; #161 getrennt; #928 nicht doppeln.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1178#issuecomment-7668035928"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1179,
+      "title": "Windows: Einstellungen direkt aus dem Tray-Menü öffnen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1179",
+      "created": "2026-12-13T07:04:32Z",
+      "updated": "2026-12-16T22:10:05Z",
+      "comments": 7,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Codex-Quellkandidat privat: Tray-Einstellungen und 19 Übersetzungen geprüft, Profilsperre erhalten. | 14.12.: Codex: 9ffa4e11, Build 0 Warnungen/Fehler, Webaktion/Sperren geprüft; native Trayabnahme offen. | 14.12.: Codex: fd2db261, Handbuchabsatz 20 Sprachen, zehn Katalogtests und EN/DE/AR Reader/Druck; installierter Klick offen. Fremdbericht, nicht unabhängig wiederholt.",
+        "next": "Native Windows-Tray- und Paketabnahme nach #161; keine konkurrierende Umsetzung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1179#issuecomment-7667918775"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1182,
+      "title": "Contributor-Branding und lokale Freischaltung in Tablet und macOS übernehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1182",
+      "created": "2026-12-13T07:21:00Z",
+      "updated": "2026-12-13T07:34:05Z",
+      "comments": 2,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Quellumsetzung über #1183 auf main; lokale Digestprüfung und synthetische Mac-Intel-CryptoKit-/Tablet-JVM-Prüfung laut Codex; native Paketabnahme offen.",
+        "next": "Konfigurierte und unkonfigurierte installierte Mac-/Tablet-Pakete, falscher/richtiger synthetischer Code, SaveACK/Reopen; keine echten Schlüssel.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1182#issuecomment-7668269988"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1185,
+      "title": "Android-Tablet: gemeinsames Handbuch im Organizer offline öffnen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1185",
+      "created": "2026-12-13T08:03:04Z",
+      "updated": "2026-12-21T12:55:42Z",
+      "comments": 13,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Tablet-Handbuch: Codex meldet implementierten Offline-Leser, 234 Hostprüfungen je Projektion und native Debug-Emulatorabnahme. Öffentliche Integration und reguläre Veröffentlichung offen. | Codex meldet 20/20 GTK/WebKit-Sprachprüfungen, RTL und EN-Fallback; nicht unabhängig wiederholt. | 14.12.: Codex meldet Konflikt des alten Zweigs in 55 Handbuchpfaden; aktuelle kanonische Integration vorgesehen, nicht blind mergen. | 14.12. Folge: Standardvorbereitung 53967797: 246 Web- und 163 Release-/Runner-/Quellbindungsfälle, GTK/WebKit 20/20 Überschriften inkl. RTL laut Codex, keine APK. Nicht unabhängig wiederholt.",
+        "next": "Integration abhängig vom reservierten #161-Archivgate; #1205 Paketprüfer, #810 signierte Paketabnahme getrennt. Keine parallele Arbeit.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1185#issuecomment-7684547303"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1186,
+      "title": "macOS und Android-Tablet als reguläre Organizer-Ausgaben führen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1186",
+      "created": "2026-12-13T08:25:51Z",
+      "updated": "2026-12-17T01:31:24Z",
+      "comments": 22,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Nutzerentscheidung reguläre Mac-/Tablet-Ausgaben mit gemeinsamer sichtbarer Organizer-Version und gemeinsamem Tag. Codex-Kandidat privat vorbereitet; Integration und Release-/Paketnachweise offen. Veröffentlichte Ports weiterhin 1.0.1 Beta. | Codex meldet Linux-DEB-Handbuch-Kontrollsatz-/Versionsprüfung mit sechs synthetischen DEBs und kompletten statischen Webbaum (51 Dateien); kein Releasepaket gebaut/installiert. | 14.12. Folge: Standardvorbereitung 657f6534: Windows-Handbuchpayload-Audit und Node/Bun-Negativproben laut Codex; kein installierter Bau, Archiv #161 offen. Nicht unabhängig wiederholt.",
+        "next": "Codex-Quellintegration der Ordner-/Build-/Versionsbindung abgleichen; Paket- und UI-Versionen pro Plattform sowie bestehende IDs/Upgradezähler erhalten; reguläre signierte native Abnahme #810.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1186#issuecomment-7684696840"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1188,
+      "title": "Notes-Abgleich: Löschungen einmal am Zielgerät bestätigen, auch gesammelt",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1188",
+      "created": "2026-12-13T10:21:51Z",
+      "updated": "2026-12-17T11:47:36Z",
+      "comments": 32,
+      "priority": "P1",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Neuer eigenständiger Folgeauftrag zu #144/#923; Codex-Kandidat privat vorbereitet, keine nachgewiesene main-Übernahme; native Zielgeräte-/Paketprüfung offen. | Codex meldet gemeinsamen privaten Freigabequellstand mit bytegleichen bisherigen 32 Notes- und je 15 Desktop-Prüfeingaben, je 16 Kontakt-Papierkorbregressionen und Mac-/Tablet-Projektion. Installierte Paarabnahme und nativer Porttransport offen. Nicht unabhängig wiederholt. | 14.12.: Codex: 5cf1a46d, je 15 Desktop-, 34 Linux-Sync-, drei C#-Gruppen, 32 Notes JVM/Robolectric; Windows kompiliert; native Zielgeräte offen. | 14.12. Folge: Vorbereitete Standardquelle 89c52add: drei Handbuchkapitel/20 Sprachen, zehn Katalogtests und gezielter DE/EN-Reader laut Codex; Produkt-/installierte Abnahme getrennt. Nicht unabhängig wiederholt. | 14.12.: Codex: b9afed355, widersprüchlicher Handbuchabsatz in 20 Sprachen korrigiert, zehn Katalogtests; installierte Paarabnahme offen. Fremdbericht, nicht unabhängig wiederholt.",
+        "next": "Codex-Integration abgleichen; Einzel-/Sammelbestätigung ausschließlich am Ziel, unveränderte Kopien, Konflikt, Abbruch, SaveACK/Readback, Altgeräte und Handybestandsrichtung prüfen. Keine parallele Implementierung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1188#issuecomment-7684971453"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1189,
+      "title": "Refs #994: Paketbeleg – Message-ID-Kollisionen über beide Nachrichtengruppen ablehnen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1189",
+      "created": "2026-12-13T11:56:07Z",
+      "updated": "2026-12-20T19:21:51Z",
+      "comments": 1,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1191,
+      "title": "Handbuch: Linux-Paketkataloge vollständig prüfen (#923)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1191",
+      "created": "2026-12-13T18:39:55Z",
+      "updated": "2026-12-21T13:03:00Z",
+      "comments": 9,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1202,
+      "title": "macOS 1.0.1: Handbuchpakete enthalten keine Sprachkataloge",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1202",
+      "created": "2026-12-13T22:01:56Z",
+      "updated": "2026-12-14T04:54:33Z",
+      "comments": 6,
+      "priority": "P2",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Mac-DMG-Kataloglücke laut Codex weiter im veröffentlichten 1.0.1. #1203 Sprachwechsel und #1204 dynamischer Titel auf main integriert; native Intel/ARM-Prüfung laut Codex erfolgreich. Downloadhinweis auf main. Neue signierte DMGs weiterhin offen. | 14.12.: Codex: d668c304, 36 Hostfälle, native EN/DE-Probe aus exaktem künftigen DMG erforderlich; signierte Intel/ARM-DMGs/Upgrade offen. Fremdbericht, nicht unabhängig wiederholt. | 14.12.: Codex: Quellprojektion 72 Handbuchdateien, 20 Kataloge, fehlende EN/zh_CN abgewiesen, Host-GTK/WebKit 20 Sprachen. Keine neue signierte DMG-/AppKit-Abnahme; nicht unabhängig wiederholt.",
+        "next": "Paketgebundenen tatsächlichen WKWebView-Sprachtest und beide signierten DMGs nach Codex-Übergabe prüfen, keine alte Releasebyte-Änderung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1202#issuecomment-7688044829"
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1212,
+      "title": "Test Tablet calendar metadata SaveACK and cold reopen (Refs #919)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1212",
+      "created": "2026-12-13T23:58:57Z",
+      "updated": "2026-12-14T04:51:44Z",
+      "comments": 3,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1272,
+      "title": "Tablet-Kalender-Metadatenabnahme: Wiederöffnungsbeleg verschlüsselt in der App halten",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1272",
+      "created": "2026-12-14T14:13:51Z",
+      "updated": "2026-12-17T10:09:48Z",
+      "comments": 9,
+      "priority": "offen – fachlich einstufen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage."
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1273,
+      "title": "Tablet-Kontaktpapierkorb: Runner auf gebundene Prüfergebnisse beschränken",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1273",
+      "created": "2026-12-14T14:28:30Z",
+      "updated": "2026-12-17T10:04:32Z",
+      "comments": 4,
+      "priority": "offen – fachlich einstufen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "previous": {
+        "status": "Extern hinzugekommen; nur REST-Metadaten inventarisiert, nicht fachlich geprüft",
+        "next": "Nach Alter und Priorität vollständig prüfen; keine neue Issue-/PR-Anlage."
+      },
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1284,
+      "title": "Tablet: geöffneten Notes-Verbindungsdialog nach WLAN-Adresswechsel weiterführen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1284",
+      "created": "2026-12-15T09:59:08Z",
+      "updated": "2026-12-15T10:09:16Z",
+      "comments": 2,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1300,
+      "title": "Tablet: fehlende Archivkopie bei Notes-Löschvorschlägen erkennen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1300",
+      "created": "2026-12-15T11:42:20Z",
+      "updated": "2026-12-15T11:43:20Z",
+      "comments": 2,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1310,
+      "title": "Android-Testumgebung: Kaltstart mit sichtbarem Emulator messen und beschleunigen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1310",
+      "created": "2026-12-15T19:10:25Z",
+      "updated": "2026-12-15T19:19:47Z",
+      "comments": 1,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1326,
+      "title": "[Bug] F-Droid build failed",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1326",
+      "created": "2026-12-16T18:05:53Z",
+      "updated": "2026-12-16T18:38:50Z",
+      "comments": 3,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1342,
+      "title": "Handbuch: lesbare Programmabbildungen in installierten Paketkandidaten abnehmen (#892)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1342",
+      "created": "2026-12-17T09:15:52Z",
+      "updated": "2026-12-17T11:15:07Z",
+      "comments": 1,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1344,
+      "title": "Notes-Sammelbestätigung: ausgewählte Löschungen im ersten Buchstand gemeinsam sichern",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1344",
+      "created": "2026-12-17T11:53:08Z",
+      "updated": "2026-12-17T11:55:06Z",
+      "comments": 1,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1346,
+      "title": "Linux/Windows: gespeichertes ICS-Ausnahmepaar im installierten Paket abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1346",
+      "created": "2026-12-17T12:04:40Z",
+      "updated": "2026-12-17T12:04:40Z",
+      "comments": 0,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1347,
+      "title": "Presseschau: bestätigte Aufnahme bei OpenSourceAlternative.dev mit Rücklink ergänzen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1347",
+      "created": "2026-12-19T23:00:36Z",
+      "updated": "2026-12-19T23:01:02Z",
+      "comments": 1,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "pr",
+      "number": 1351,
+      "title": "Desktop: persönliche Löschungen gesammelt bestätigen und sichern (#1188, #1344)",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1351",
+      "created": "2026-12-20T03:43:54Z",
+      "updated": "2026-12-20T05:04:03Z",
+      "comments": 1,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    },
+    {
+      "kind": "issue",
+      "number": 1353,
+      "title": "Linux Mint 27: Clockenstein als optionale, nur lesende Kalenderquelle anbinden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1353",
+      "created": "2026-12-20T19:43:55Z",
+      "updated": "2026-12-21T10:17:16Z",
+      "comments": 5,
+      "priority": "noch fachlich zu bestimmen",
+      "status": "Offen laut aktueller Suche; fachlicher Stand nicht vollständig neu validiert.",
+      "next": "Alten Prüfstand, aktuelle Kommentare, Reservierungen, PRs und Quellstand vor Bearbeitung abgleichen."
+    }
+  ]
+}
