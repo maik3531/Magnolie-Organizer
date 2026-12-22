@@ -1,0 +1,41 @@
+name: Review 153 combined IPC
+on:
+  push:
+    branches:
+      - 'review/153-combined-ipc-ci-20261222'
+permissions:
+  contents: read
+jobs:
+  ipc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Install existing Debian test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pytest python3-cryptography python3-openssl python3-phonenumbers python3-qrcode python3-pyzbar python3-zeroconf python3-gi python3-cairo dbus-daemon gettext
+      - name: Apply exact reviewed patches
+        run: |
+          set -eux
+          test "$(git rev-parse HEAD^)" = "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0"
+          test "$(git hash-object 'patches/open-issue-review-2026-12-05/153-gui-poll-expiry-20261221/153-gui-poll-expiry.patch')" = "4e8f454a8a86da49f6355c72ffe087d8777c3680"
+          test "$(git hash-object 'patches/open-issue-review-2026-12-05/153-kde-proxy-refresh-20261222/153-kde-proxy-refresh.patch')" = "5af1a3b21b8d1972faed4330284f335aa291ebe1"
+          echo "e45cf4a5666f28683373dac5f9e217a9d633e95c2a828ef8130459d2fe246839  patches/open-issue-review-2026-12-05/153-gui-poll-expiry-20261221/153-gui-poll-expiry.patch" | sha256sum -c -
+          echo "e5678f2bb2e78dd11d3d82a8a035ea8f2e505490e4294ea7c964dcf1d693a7b5  patches/open-issue-review-2026-12-05/153-kde-proxy-refresh-20261222/153-kde-proxy-refresh.patch" | sha256sum -c -
+          git apply --check 'patches/open-issue-review-2026-12-05/153-gui-poll-expiry-20261221/153-gui-poll-expiry.patch'
+          git apply 'patches/open-issue-review-2026-12-05/153-gui-poll-expiry-20261221/153-gui-poll-expiry.patch'
+          git apply --check 'patches/open-issue-review-2026-12-05/153-kde-proxy-refresh-20261222/153-kde-proxy-refresh.patch'
+          git apply 'patches/open-issue-review-2026-12-05/153-kde-proxy-refresh-20261222/153-kde-proxy-refresh.patch'
+          git diff --check
+          git diff --stat
+      - name: Complete background service tests
+        env:
+          TZ: Europe/Berlin
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
+          /usr/bin/python3 -m pytest -ra -q magnolie-organizer/pruefungen/test_hintergrunddienst.py
