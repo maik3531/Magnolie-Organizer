@@ -1,0 +1,430 @@
+[
+  {
+    "ref": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "6050ee4a0080842ed0ac2a18d76da191d6e8d845",
+    "before": [
+      {
+        "name": "legacy-full",
+        "pass": false,
+        "actual": "",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "legacy-partial",
+        "pass": false,
+        "actual": "",
+        "expected": "--02-29"
+      },
+      {
+        "name": "typed-authority",
+        "pass": true,
+        "actual": "1979-03-04",
+        "expected": "1979-03-04"
+      },
+      {
+        "name": "invalid-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "empty-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "explicit-removal",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      }
+    ],
+    "after": [
+      {
+        "name": "legacy-full",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "legacy-partial",
+        "pass": true,
+        "actual": "--02-29",
+        "expected": "--02-29"
+      },
+      {
+        "name": "typed-authority",
+        "pass": true,
+        "actual": "1979-03-04",
+        "expected": "1979-03-04"
+      },
+      {
+        "name": "invalid-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "empty-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "explicit-removal",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      }
+    ],
+    "syntax": true,
+    "reverse": true
+  },
+  {
+    "ref": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "05f9311dd466c0523eb4c27e6ea31cc651d40a64",
+    "before": [
+      {
+        "name": "legacy-full",
+        "pass": false,
+        "actual": "",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "legacy-partial",
+        "pass": false,
+        "actual": "",
+        "expected": "--02-29"
+      },
+      {
+        "name": "typed-authority",
+        "pass": true,
+        "actual": "1979-03-04",
+        "expected": "1979-03-04"
+      },
+      {
+        "name": "invalid-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "empty-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "explicit-removal",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      }
+    ],
+    "after": [
+      {
+        "name": "legacy-full",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "legacy-partial",
+        "pass": true,
+        "actual": "--02-29",
+        "expected": "--02-29"
+      },
+      {
+        "name": "typed-authority",
+        "pass": true,
+        "actual": "1979-03-04",
+        "expected": "1979-03-04"
+      },
+      {
+        "name": "invalid-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "empty-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "explicit-removal",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      }
+    ],
+    "syntax": true,
+    "reverse": true
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "before": [
+      {
+        "name": "legacy-full",
+        "pass": false,
+        "actual": "",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "legacy-partial",
+        "pass": false,
+        "actual": "",
+        "expected": "--02-29"
+      },
+      {
+        "name": "typed-authority",
+        "pass": true,
+        "actual": "1979-03-04",
+        "expected": "1979-03-04"
+      },
+      {
+        "name": "invalid-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "empty-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "explicit-removal",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      }
+    ],
+    "after": [
+      {
+        "name": "legacy-full",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "legacy-partial",
+        "pass": true,
+        "actual": "--02-29",
+        "expected": "--02-29"
+      },
+      {
+        "name": "typed-authority",
+        "pass": true,
+        "actual": "1979-03-04",
+        "expected": "1979-03-04"
+      },
+      {
+        "name": "invalid-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "empty-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "explicit-removal",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      }
+    ],
+    "syntax": true,
+    "reverse": true
+  },
+  {
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "before": [
+      {
+        "name": "legacy-full",
+        "pass": false,
+        "actual": "",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "legacy-partial",
+        "pass": false,
+        "actual": "",
+        "expected": "--02-29"
+      },
+      {
+        "name": "typed-authority",
+        "pass": true,
+        "actual": "1979-03-04",
+        "expected": "1979-03-04"
+      },
+      {
+        "name": "invalid-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "empty-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "explicit-removal",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      }
+    ],
+    "after": [
+      {
+        "name": "legacy-full",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "legacy-partial",
+        "pass": true,
+        "actual": "--02-29",
+        "expected": "--02-29"
+      },
+      {
+        "name": "typed-authority",
+        "pass": true,
+        "actual": "1979-03-04",
+        "expected": "1979-03-04"
+      },
+      {
+        "name": "invalid-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-scalar",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      },
+      {
+        "name": "no-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "empty-list",
+        "pass": true,
+        "actual": "1980-04-05",
+        "expected": "1980-04-05"
+      },
+      {
+        "name": "explicit-removal",
+        "pass": true,
+        "actual": "",
+        "expected": ""
+      }
+    ],
+    "syntax": true,
+    "reverse": true
+  }
+]
