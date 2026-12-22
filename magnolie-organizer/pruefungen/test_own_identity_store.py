@@ -35,7 +35,7 @@ def ctx(tmp_path):
     def pin(snapshot,proof):
         return state['pin']
     def new():
-        return NativeOwnIdentityStore(str(tmp_path/'choice'),current,lambda:state['binding'],primary,pin)
+        return NativeOwnIdentityStore(str(tmp_path/'choice'),current,lambda:state['binding'],primary,pin,lambda:book)
     return new(),book,state,owner,save,current,new,tmp_path/'choice'
 
 def approve(ctx):
@@ -132,3 +132,50 @@ def test_tampering_is_not_silently_accepted(ctx):
     blob=ctx[-1]/'identity.aes'; raw=bytearray(blob.read_bytes()); raw[-1]^=1; blob.write_bytes(raw)
     from cryptography.exceptions import InvalidTag
     with pytest.raises(InvalidTag): ctx[0].load_current()
+
+def test_first_save_after_restart_requires_primary_not_renderer_ack(ctx):
+    approve(ctx)
+    store,book,state,owner,save,current,new,*_=ctx
+    owner.set_ready(False); owner.set_ready(True)
+    assert current() is None
+    with pytest.raises(PermissionError): new().load_current()
+    next_book=copy.deepcopy(book); next_book['note']='first after restart'
+    restarted=new()
+    intent=restarted.prepare_current_save(json.dumps(next_book))
+    assert intent is not None
+    with pytest.raises(PermissionError): restarted.load_current()
+    save(next_book); restarted.confirm_save(intent,current())
+    assert restarted.load_current()==('self',)
+
+def test_restart_primary_must_match_native_memory(ctx):
+    approve(ctx)
+    store,book,state,owner,save,current,new,*_=ctx
+    owner.set_ready(False); owner.set_ready(True)
+    book['unconfirmed']=True
+    with pytest.raises(PermissionError): new().prepare_current_save(json.dumps(book))
+    assert not (ctx[-1]/'.book-intent.json').exists()
+
+def test_removal_revokes_even_if_native_source_unavailable(ctx):
+    approve(ctx)
+    store,book,state,owner,save,*_=ctx
+    state['pin']=None
+    next_book=copy.deepcopy(book); next_book['kontakte']=[]
+    assert store.prepare_current_save(json.dumps(next_book)) is None
+    state['pin']='native-account-a'
+    assert store.load_current()==()
+
+def test_duplicate_json_does_not_change_private_state(ctx):
+    approve(ctx)
+    store,book,*_=ctx
+    with pytest.raises(PermissionError):
+        store.prepare_current_save('{"kontakte":[],"kontakte":[]}')
+    assert store.load_current()==('self',)
+
+def test_failed_private_publication_marks_pending(ctx,monkeypatch):
+    store=ctx[0]
+    token=store.begin_selection([CHOICE])
+    def fail(*args): raise OSError('synthetic write failure')
+    monkeypatch.setattr(store,'_write_chain_record',fail)
+    with pytest.raises(OSError): store.confirm(token)
+    assert (ctx[-1]/'.transaction').read_bytes()==b'pending\n'
+    with pytest.raises(PermissionError): store.load_current()

@@ -10,7 +10,8 @@ import json
 import os
 from dataclasses import dataclass, field
 
-from magnolie_contact_book_save_chain import NativeContactBookSaveChain
+from magnolie_contact_book_save_chain import NativeContactBookSaveChain, _strict_pairs
+from magnolie_native_book_json import book_hash
 from magnolie_contact_source_authority import NativeContactSourceApprovalStore as _Files
 from magnolie_own_identity_resolver import capture, resolve
 
@@ -48,12 +49,13 @@ class NativeOwnIdentityStore(NativeContactBookSaveChain):
     _read = _Files._read
     _write = _Files._write
 
-    def __init__(self, root, capture_saved, current_binding, capture_primary, source_pin):
+    def __init__(self, root, capture_saved, current_binding, capture_primary, source_pin, current_native_data):
         if not isinstance(root, str) or not os.path.isabs(root) or not all(
-                callable(x) for x in (capture_saved, current_binding, capture_primary, source_pin)):
+                callable(x) for x in (capture_saved, current_binding, capture_primary, source_pin, current_native_data)):
             raise TypeError('own_identity_native_context_required')
         self.root, self._capture, self._binding = root, capture_saved, current_binding
         self._capture_primary, self._source_pin = capture_primary, source_pin
+        self._native_data = current_native_data
         self._pending = None
 
     @staticmethod
@@ -117,13 +119,20 @@ class NativeOwnIdentityStore(NativeContactBookSaveChain):
             return self._tag(key,b'stamp',_json(p))
 
     def _publish(self, d, key, p):
-        self._write(d,'.transaction',b'pending\n')
-        self._remove_intent(d)
-        self._write(d,'.key',key)
-        self._write_chain_record(d,key,p)
-        self._write(d,'.transaction',b'clean\n')
-        if self._record(d) != (key,p):
-            raise PermissionError('own_identity_write_unconfirmed')
+        try:
+            self._write(d,'.transaction',b'pending\n')
+            self._remove_intent(d)
+            self._write(d,'.key',key)
+            self._write_chain_record(d,key,p)
+            self._write(d,'.transaction',b'clean\n')
+            if self._record(d) != (key,p):
+                raise PermissionError('own_identity_write_unconfirmed')
+        except Exception:
+            try:
+                self._write(d,'.transaction',b'pending\n')
+            except Exception:
+                pass
+            raise
 
     def _observed(self):
         saved,binding = self._saved()
@@ -233,21 +242,41 @@ class NativeOwnIdentityStore(NativeContactBookSaveChain):
         active = self._active_record()
         if active is None:
             return None
-        saved,primary,binding = self._observed()
-        self.recover_saved(saved)
+        # On restart before the first writer ACK, an authenticated primary
+        # may advance the signed chain, but is never a selection/read witness.
+        observation = self._capture()
+        if observation is None:
+            observation,binding = self._primary()
+            self.recover_primary(observation)
+            current = self._native_data()
+            if not isinstance(current,dict) or book_hash(current) != observation.content_sha256:
+                raise PermissionError('own_identity_primary_changed')
+            current = json.loads(_json(current))
+            if self._primary() != (observation,binding):
+                raise PermissionError('own_identity_primary_changed')
+        else:
+            observation,primary,binding = self._observed()
+            self.recover_saved(observation)
+            current = observation.book()
         active = self._active_record()
         if active is None:
             return None
         key,p = active
-        if p['content'] != saved.content_sha256 or p['book'] != self._tag(key,b'book',binding.encode('utf-8')):
+        if p['content'] != observation.content_sha256 or p['book'] != self._tag(key,b'book',binding.encode('utf-8')):
             raise PermissionError('own_identity_book_changed')
-        proposed = json.loads(text)
+        proposed = json.loads(text,object_pairs_hook=_strict_pairs)
         if not isinstance(proposed,dict):
             raise ValueError('own_identity_book_invalid')
-        if not self._valid(saved,p['choices']) or not self._valid(saved,p['choices'],proposed=proposed):
+        # Check *all* structural identities before consulting the registry.
+        # An unavailable pin for one choice cannot hide removal of another.
+        if any(resolve(current,c['proof']) != c['proof']['contact_id'] or
+               resolve(proposed,c['proof']) != c['proof']['contact_id'] for c in p['choices']):
             self.revoke()
             return None
-        return super().prepare_save(saved,text)
+        if any(self._pin(observation,c['proof']) != c['pin'] for c in p['choices']):
+            self.revoke()
+            return None
+        return super().prepare_save(observation,text)
 
     def revoke(self):
         self._pending = None
