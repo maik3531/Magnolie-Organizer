@@ -1,0 +1,43 @@
+name: Review 146 identity writer
+on:
+  push:
+    branches: [review/146-own-identity-writer-ci-20261222]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest cryptography requests python-dateutil
+      - name: Exact cumulative store and writer patch
+        run: |
+          set -eu
+          cp patches/open-issue-review-2026-12-05/146-native-own-identity-store-local-epoch-20261222.patch "$RUNNER_TEMP/store.patch"
+          cp patches/open-issue-review-2026-12-05/146-own-identity-writer-20261222.patch "$RUNNER_TEMP/writer.patch"
+          sha256sum "$RUNNER_TEMP/store.patch" "$RUNNER_TEMP/writer.patch"
+          git worktree add --detach "$RUNNER_TEMP/old" a4a251c755c5932cd89ffca81baa2ba1d8c39ee0
+          git worktree add --detach "$RUNNER_TEMP/new" a4a251c755c5932cd89ffca81baa2ba1d8c39ee0
+          cd "$RUNNER_TEMP/new"
+          git apply --check "$RUNNER_TEMP/store.patch"
+          git apply "$RUNNER_TEMP/store.patch"
+          git apply --check "$RUNNER_TEMP/writer.patch"
+          git apply "$RUNNER_TEMP/writer.patch"
+          git diff --check
+          cd "$RUNNER_TEMP/old"
+          git apply "$RUNNER_TEMP/store.patch"
+          cp "$RUNNER_TEMP/new/magnolie-organizer/pruefungen/test_own_identity_writer.py" "magnolie-organizer/pruefungen/test_own_identity_writer.py"
+          set +e
+          python -m pytest -q "magnolie-organizer/pruefungen/test_own_identity_writer.py"
+          status=$?
+          set -e
+          test "$status" = 1
+          cd "$RUNNER_TEMP/new"
+          python -m pytest -q "magnolie-organizer/pruefungen/test_own_identity_writer.py" magnolie-organizer/pruefungen/test_contact_source_authority_writer.py magnolie-organizer/pruefungen/test_own_identity_store.py magnolie-organizer/pruefungen/test_own_identity_local_epoch.py

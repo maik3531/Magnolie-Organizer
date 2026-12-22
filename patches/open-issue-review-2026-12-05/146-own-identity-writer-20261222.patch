@@ -1,0 +1,183 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -26618,8 +26618,11 @@
+             contact_approval_error = None
+             notes_choice_store = getattr(self, '_notes_original_choice_store', None)
+             notes_choice_intent = None
+-            notes_choice_error = None
+-            contact_saved_payload = klartext
++            notes_choice_error = None
++            own_identity_store = getattr(self, '_own_identity_store', None)
++            own_identity_intent = None
++            own_identity_error = None
++            contact_saved_payload = klartext
+             try:
+                 belegsperre = (_erinnerung_zustand_sperren() if
+                     kalender_reparatur is not None or os.path.lexists(_kalender_reparatur_zwischenstand()) else nullcontext())
+@@ -26656,7 +26659,7 @@
+                     covered = lease.covers(previous, proof, time.monotonic())
+                     def native_write(payload):
+                         nonlocal warnung, contact_approval_intent, contact_approval_error, notes_choice_intent, notes_choice_error
+-                        nonlocal contact_saved_payload, previous
++                        nonlocal contact_saved_payload, previous, own_identity_intent, own_identity_error
+                         if contact_approval_store is not None:
+                             try:
+                                 if contact_approval_store.has_desired_consent():
+@@ -26678,8 +26681,14 @@
+                             except Exception:
+                                 # Independent Notes consent may be held, but
+                                 # must never block the user's ordinary save.
+-                                notes_choice_error = 'notes_choice_save_preparation_failed'
+-                        contact_book = getattr(self, "_kontakt_quellen_buch", None)
++                                notes_choice_error = 'notes_choice_save_preparation_failed'
++                        if own_identity_store is not None:
++                            try:
++                                own_identity_intent = own_identity_store.prepare_current_save(payload)
++                            except Exception:
++                                # A held identity must not block ordinary user data.
++                                own_identity_error = 'own_identity_save_preparation_failed'
++                        contact_book = getattr(self, "_kontakt_quellen_buch", None)
+                         if contact_book is not None:
+                             contact_book.invalidate_saved()
+                         if changed and not covered and kalender_reparatur is None:
+@@ -26771,8 +26780,18 @@
+                                     notes_choice_store.confirm_save(notes_choice_intent,
+                                         self._kontakt_quellen_buchaufnahme())
+                                 except Exception:
+-                                    notes_choice_error = 'notes_choice_save_confirmation_failed'
+-                    if contact_approval_store is not None:
++                                    notes_choice_error = 'notes_choice_save_confirmation_failed'
++                            if own_identity_intent is not None:
++                                try:
++                                    own_identity_store.confirm_save(own_identity_intent,
++                                        self._kontakt_quellen_buchaufnahme())
++                                except Exception:
++                                    own_identity_error = 'own_identity_save_confirmation_failed'
++                    if own_identity_store is not None:
++                        # Native diagnostic only; no identity or permission in SaveACK.
++                        self._own_identity_store_error = own_identity_error or (
++                            'own_identity_save_repair_pending' if warnung or contact_book is None else None)
++                    if contact_approval_store is not None:
+                         # Native diagnostic only, never a renderer grant. Repair
+                         # or unknown saves leave the signed intent for recovery.
+                         self._kontakt_quellen_dauerfehler = contact_approval_error or (
+@@ -26805,8 +26824,10 @@
+                 if contact_approval_store is not None:
+                     self._kontakt_quellen_dauerfehler = contact_approval_error or 'contact_approval_save_unconfirmed'
+                 if notes_choice_store is not None:
+-                    self._notes_original_choice_error = notes_choice_error or 'notes_choice_save_unconfirmed'
+-                self._beenden_angefragt = False
++                    self._notes_original_choice_error = notes_choice_error or 'notes_choice_save_unconfirmed'
++                if own_identity_store is not None:
++                    self._own_identity_store_error = own_identity_error or 'own_identity_save_unconfirmed'
++                self._beenden_angefragt = False
+                 self._beenden_speicherfehler = True
+                 ergebnis = {
+                     "id": kennung, "ok": False,
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_writer.py b/magnolie-organizer/pruefungen/test_own_identity_writer.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_writer.py
+@@ -0,0 +1,101 @@
++"""Actual Linux writer, private identity store, synthetic native provenance only."""
++import copy
++import json
++from pathlib import Path
++import queue
++import threading
++from types import MethodType, SimpleNamespace
++import pytest
++from test_contact_source_saved_book import data, native
++from magnolie_contact_source_book import NativeContactSourceBook
++from magnolie_own_identity_store import NativeOwnIdentityStore
++
++@pytest.mark.parametrize('mode', ['success', 'same', 'removed', 'prepare-failed',
++    'confirm-failed', 'write-before', 'reminder-repair', 'no-store', 'restart'])
++def test_private_identity_actual_writer(native, tmp_path, monkeypatch, mode):
++    before = data()
++    before['eigenesProfil'] = dict(version=1, kind='own_profile', id='self-profile', data={})
++    proposed = copy.deepcopy(before)
++    if mode != 'same':
++        proposed['notizen'][0]['text'] = 'ordinary edit'
++    if mode == 'removed':
++        proposed['kontakte'] = []
++    before_text = json.dumps(before, ensure_ascii=False)
++    text = json.dumps(proposed, ensure_ascii=False, indent=2)
++    password = 'synthetic-only-identity-writer'
++    envelope, dek, dek_id, wrapper = native.daten_huelle_anlegen(before_text, password)
++    native.speichere_text(envelope)
++    book = NativeContactSourceBook()
++    book.set_ready(True)
++    replies = []
++    host = SimpleNamespace(_kennwort=password, _daten_dek=dek, _daten_dek_kennung=dek_id,
++        _daten_umschlag=wrapper, _aktuelle_daten=before, _daten_sperre=threading.RLock(),
++        _speicher_auftraege=queue.Queue(), _gesperrt=False, _ladefehler='',
++        _operation_laeuft=False, _sync_laeuft=False, _wirklich_beenden=False,
++        _kontakt_quellen_buch=book, _journal_snapshot=lambda reason: None,
++        antwort=lambda callback, value: replies.append((callback, value)))
++    for name in ('_vielleicht_verschluesseln', '_kontakt_quellen_buchbindung',
++                 '_kontakt_quellen_buchaufnahme', '_kontakt_quellen_hauptdatei_aufnahme'):
++        setattr(host, name, MethodType(getattr(native.Fenster, name), host))
++    book.record_saved(*host._kontakt_quellen_buchbindung(), before_text)
++    def pin(snapshot, proof):
++        assert host._daten_sperre._is_owned(), 'pin observed outside native lock'
++        return 'synthetic-native-provenance'
++    root = tmp_path / 'private-identity'
++    def new():
++        return NativeOwnIdentityStore(str(root), host._kontakt_quellen_buchaufnahme,
++            lambda: str(Path(native.daten_datei()).resolve()),
++            host._kontakt_quellen_hauptdatei_aufnahme, pin, lambda: host._aktuelle_daten)
++    store = new()
++    if mode != 'no-store':
++        with host._daten_sperre:
++            token = store.begin_selection([dict(contact_id='local', kind='local',
++                source='', object_id='canonical-person')])
++            assert store.confirm(token) == ('local',)
++        host._own_identity_store = store
++    if mode == 'restart':
++        book.invalidate_saved()
++        host._own_identity_store = store = new()
++    def fail(*args):
++        raise OSError('synthetic identity sidecar failure')
++    if mode == 'prepare-failed':
++        monkeypatch.setattr(store, 'prepare_current_save', fail)
++    if mode == 'confirm-failed':
++        monkeypatch.setattr(store, 'confirm_save', fail)
++    actual_write = native.speichere_text
++    def write(payload):
++        assert host._kontakt_quellen_buchaufnahme() is None
++        if mode == 'write-before':
++            raise OSError('synthetic pre-write failure')
++        actual_write(payload)
++    monkeypatch.setattr(native, 'speichere_text', write)
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: mode != 'reminder-repair')
++    host._speicher_auftraege.put((1, text, None))
++    host._speicher_auftraege.put(None)
++    worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(host,), daemon=True)
++    worker.start()
++    worker.join(timeout=15)
++    assert not worker.is_alive()
++    reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++    assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++    assert reply['ok'] is (mode != 'write-before')
++    if mode != 'write-before':
++        assert reply['committed']
++        assert reply['repairPending'] is (mode == 'reminder-repair')
++    expected = before if mode == 'write-before' else proposed
++    assert json.loads(native.entschluesseln(Path(native.daten_datei()).read_text(), password)) == expected
++    with host._daten_sperre:
++        if mode in ('success', 'same', 'restart'):
++            assert host._own_identity_store_error is None
++            assert store.load_current() == ('local',)
++            assert not (root / '.book-intent.json').exists()
++        elif mode == 'removed':
++            assert host._own_identity_store_error is None
++            assert store.load_current() == ()
++        elif mode == 'no-store':
++            assert not root.exists()
++            assert not hasattr(host, '_own_identity_store_error')
++        else:
++            assert host._own_identity_store_error
++            with pytest.raises(PermissionError):
++                store.load_current()
