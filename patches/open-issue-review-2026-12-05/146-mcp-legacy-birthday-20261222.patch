@@ -1,0 +1,91 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -46848,10 +46848,20 @@
+           setzeTelefonListe(data, details.telefone); setzeAnschriftListe(data, details.anschriften);
+           setzeKontaktpersonen(data, details.kontaktpersonen); setzeSozialeMedien(data, details.sozialeMedien);
+           if (details.gruppen !== undefined) setzeKontaktGruppen(data, details.gruppen);
+-          let events = anniversaries === undefined ? kopie(base.profilJahrestage || (base.geburtstag ? [{ typ: "birthday", datum: base.geburtstag }] : [])) : anniversaries.map(item => ({ id: item.id || "", typ: item.type, datum: item.date }));
+-          if (birth_date !== undefined) { events = events.filter(item => !istGeburtstagTyp(item.typ)); if (birth_date) events.push({ typ: "birthday", datum: birth_date }); }
+-          if (events.some(item => !gueltigesJahresdatum(item.datum))) throw new MagnolieMcp.ToolError("invalid_date", "Own-profile anniversary is invalid");
+-          data.profilJahrestage = events; data.geburtstag = events.find(item => istGeburtstagTyp(item.typ))?.datum || "";
++          let events = anniversaries === undefined ? kopie(base.profilJahrestage || []) : anniversaries.map(item => ({ id: item.id || "", typ: item.type, datum: item.date }));
++          // A scalar legacy birthday is not an implicit deletion on unrelated updates.
++          if (anniversaries === undefined && birth_date === undefined &&
++              !events.some(item => istGeburtstagTyp(item.typ)) && base.geburtstag) {
++            const datum = kanonischesJahresdatum(base.geburtstag, base.geburtstagJahrUnbekannt);
++            // Preserve the existing invalid-date rejection for scalar-only records.
++            if (datum || !base.profilJahrestage) events.push({ typ: "birthday", datum: datum || base.geburtstag,
++              jahrUnbekannt: gueltigesTeildatum(datum) });
++          }
++          if (birth_date !== undefined) { events = events.filter(item => !istGeburtstagTyp(item.typ)); if (birth_date) events.push({ typ: "birthday", datum: birth_date }); }
++          if (events.some(item => !gueltigesJahresdatum(item.datum))) throw new MagnolieMcp.ToolError("invalid_date", "Own-profile anniversary is invalid");
++          const birthday = events.find(item => istGeburtstagTyp(item.typ));
++          data.profilJahrestage = events; data.geburtstag = birthday?.datum || "";
++          data.geburtstagJahrUnbekannt = gueltigesTeildatum(data.geburtstag) || birthday?.jahrUnbekannt === true;
+           return { id: wendeEigenprofilDatenAn(data).id };
+         }) }
+     ];
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -45266,10 +45266,20 @@
+           setzeTelefonListe(data, details.telefone); setzeAnschriftListe(data, details.anschriften);
+           setzeKontaktpersonen(data, details.kontaktpersonen); setzeSozialeMedien(data, details.sozialeMedien);
+           if (details.gruppen !== undefined) setzeKontaktGruppen(data, details.gruppen);
+-          let events = anniversaries === undefined ? kopie(base.profilJahrestage || (base.geburtstag ? [{ typ: "birthday", datum: base.geburtstag }] : [])) : anniversaries.map(item => ({ id: item.id || "", typ: item.type, datum: item.date }));
+-          if (birth_date !== undefined) { events = events.filter(item => !istGeburtstagTyp(item.typ)); if (birth_date) events.push({ typ: "birthday", datum: birth_date }); }
+-          if (events.some(item => !gueltigesJahresdatum(item.datum))) throw new MagnolieMcp.ToolError("invalid_date", "Own-profile anniversary is invalid");
+-          data.profilJahrestage = events; data.geburtstag = events.find(item => istGeburtstagTyp(item.typ))?.datum || "";
++          let events = anniversaries === undefined ? kopie(base.profilJahrestage || []) : anniversaries.map(item => ({ id: item.id || "", typ: item.type, datum: item.date }));
++          // A scalar legacy birthday is not an implicit deletion on unrelated updates.
++          if (anniversaries === undefined && birth_date === undefined &&
++              !events.some(item => istGeburtstagTyp(item.typ)) && base.geburtstag) {
++            const datum = kanonischesJahresdatum(base.geburtstag, base.geburtstagJahrUnbekannt);
++            // Preserve the existing invalid-date rejection for scalar-only records.
++            if (datum || !base.profilJahrestage) events.push({ typ: "birthday", datum: datum || base.geburtstag,
++              jahrUnbekannt: gueltigesTeildatum(datum) });
++          }
++          if (birth_date !== undefined) { events = events.filter(item => !istGeburtstagTyp(item.typ)); if (birth_date) events.push({ typ: "birthday", datum: birth_date }); }
++          if (events.some(item => !gueltigesJahresdatum(item.datum))) throw new MagnolieMcp.ToolError("invalid_date", "Own-profile anniversary is invalid");
++          const birthday = events.find(item => istGeburtstagTyp(item.typ));
++          data.profilJahrestage = events; data.geburtstag = birthday?.datum || "";
++          data.geburtstagJahrUnbekannt = gueltigesTeildatum(data.geburtstag) || birthday?.jahrUnbekannt === true;
+           return { id: wendeEigenprofilDatenAn(data).id };
+         }) }
+     ];
+diff --git a/magnolie-organizer-windows/tests/mcp-ui.js b/magnolie-organizer-windows/tests/mcp-ui.js
+--- a/magnolie-organizer-windows/tests/mcp-ui.js
++++ b/magnolie-organizer-windows/tests/mcp-ui.js
+@@ -1043,7 +1043,30 @@
+         assert.equal(invalid.result.structuredContent.code, "conflict");
+         const validRevision = (await call(request(576, "tools/call", { name: "organizer_own_profile_read" }))).result.structuredContent.revision;
+         const badDate = await call(request(577, "tools/call", { name: "organizer_own_profile_update", arguments: { expected_revision: validRevision, birth_date: "--02-30" } }));
+-        assert.equal(badDate.result.structuredContent.code, "invalid_date");
++        assert.equal(badDate.result.structuredContent.code, "invalid_date");
++        let nextProfileRequest = 578;
++        for (const [scalar, unknown, expected] of [
++          ["1979-03-04", false, "1979-03-04"],
++          ["--02-29", true, "--02-29"],
++          ["1604-02-29", true, "--02-29"]
++        ]) {
++          const wedding = { id: "legacy-wedding", typ: "wedding-anniversary", datum: "2020-01-02", ownedExtension: "retain" };
++          Object.assign(b.t.daten().eigenesProfil.data, { geburtstag: scalar, geburtstagJahrUnbekannt: unknown, profilJahrestage: [wedding] });
++          const read = (await call(request(nextProfileRequest++, "tools/call", { name: "organizer_own_profile_read" }))).result.structuredContent;
++          await persisted(nextProfileRequest++, "organizer_own_profile_update", { expected_revision: read.revision, company: "Legacy retained" });
++          const updated = b.t.daten().eigenesProfil.data;
++          assert.equal(updated.geburtstag, expected);
++          assert.equal(updated.geburtstagJahrUnbekannt, unknown);
++          assert.equal(updated.profilJahrestage.filter(item => item.typ === "birthday").length, 1);
++          assert.equal(JSON.stringify(updated.profilJahrestage.find(item => item.id === wedding.id)), JSON.stringify(wedding));
++        }
++        const clearProfile = (await call(request(nextProfileRequest++, "tools/call", { name: "organizer_own_profile_read" }))).result.structuredContent;
++        await persisted(nextProfileRequest++, "organizer_own_profile_update", { expected_revision: clearProfile.revision, birth_date: "" });
++        assert.equal(b.t.daten().eigenesProfil.data.geburtstag, "");
++        assert.equal(b.t.daten().eigenesProfil.data.geburtstagJahrUnbekannt, false);
++        assert.equal(b.t.daten().eigenesProfil.data.profilJahrestage.length, 1);
++        assert.equal(JSON.stringify(b.t.daten().kontakte), contactsBefore);
++        assert.equal(JSON.stringify(b.t.daten().jahrestage), anniversariesBefore);
+       }
+       {
+         Object.assign(b.t.daten().einstellungen.ort, { land: "DE", region: "DE-BE", ferien: false, alleRegionen: false });

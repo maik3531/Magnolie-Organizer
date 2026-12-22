@@ -1,0 +1,38 @@
+name: Review 146 MCP legacy birthday
+on:
+  push:
+    branches: [review/146-mcp-legacy-birthday-ci-20261222]
+permissions:
+  contents: read
+jobs:
+  mcp-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify base and delivered patch
+        run: |
+          test "$(git rev-parse HEAD^)" = "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0"
+          test "$(git hash-object patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch)" = "d764d354f908a85e8a61e47c52f550bccf827da9"
+          sha256sum patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch
+      - name: Install existing JS test dependency
+        run: npm install --ignore-scripts --no-audit --no-fund --prefix magnolie-organizer-windows jsdom@26.1.0
+      - name: Generate timezone assets
+        run: |
+          python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+      - name: Existing MCP UI suite on main
+        run: env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/mcp-ui.js
+      - name: Apply exact patch and check diff
+        run: |
+          git apply patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch
+          git diff --check -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js magnolie-organizer-windows/tests/mcp-ui.js
+          git diff --stat -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js magnolie-organizer-windows/tests/mcp-ui.js
+      - name: Full MCP UI suite with new legacy regressions
+        run: env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/mcp-ui.js
