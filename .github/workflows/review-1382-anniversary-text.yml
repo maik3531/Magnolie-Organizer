@@ -1,0 +1,49 @@
+name: Review 1382 anniversary catchup
+on:
+  push:
+    branches: [review/1382-anniversary-text-ci-20261222]
+permissions:
+  contents: read
+jobs:
+  anniversary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Verify base and patch identity
+        run: |
+          test "$(git rev-parse HEAD^)" = "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0"
+          test "$(git hash-object patches/open-issue-review-2026-12-05/1382-anniversary-catchup-20261222.patch)" = "9878a9e49e3c4ee80a23dad6c537ceeeffd69caf"
+          test "$(git hash-object patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch)" = "055eebcfe79e6242f71bf54b56e5ed814aa7c092"
+          test "$(git hash-object patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-probe.py)" = "457e27bb2f11c579c8e2a69193c02a977892ce9f"
+          sha256sum patches/open-issue-review-2026-12-05/1382-anniversary-catchup-20261222.patch patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/1382-anniversary-catchup-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch
+      - name: Existing dispatch regressions on main
+        run: python3 magnolie-organizer/pruefungen/test_anniversary_hour.py magnolie-organizer/bin/magnolie-organizer
+      - name: Original patch and independent type-loss reproduction
+        run: |
+          git apply patches/open-issue-review-2026-12-05/1382-anniversary-catchup-20261222.patch
+          git diff --check
+          python3 magnolie-organizer/pruefungen/test_anniversary_catchup.py magnolie-organizer/bin/magnolie-organizer
+          python3 patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-probe.py magnolie-organizer/bin/magnolie-organizer --expect-loss
+          git apply -R patches/open-issue-review-2026-12-05/1382-anniversary-catchup-20261222.patch
+          git diff --exit-code
+      - name: Apply proposed type-preserving correction and run tests
+        run: |
+          git apply --check patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch
+          git apply patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch
+          git diff --check
+          python3 magnolie-organizer/pruefungen/test_anniversary_hour.py magnolie-organizer/bin/magnolie-organizer
+          python3 magnolie-organizer/pruefungen/test_anniversary_catchup.py magnolie-organizer/bin/magnolie-organizer
+          python3 magnolie-organizer/pruefungen/test_anniversary_catchup_types.py magnolie-organizer/bin/magnolie-organizer
+          python3 -m py_compile magnolie-organizer/bin/magnolie-organizer
+      - name: Install existing Python test dependencies
+        run: python3 -m pip install --disable-pip-version-check pytest==8.3.5 cryptography==50.0.0 python-dateutil
+      - name: Existing synthetic notification dispatch and pytest regression cases
+        run: |
+          python3 -m pytest -q magnolie-organizer/pruefungen/test_anniversary_hour.py magnolie-organizer/pruefungen/test_anniversary_catchup.py magnolie-organizer/pruefungen/test_anniversary_catchup_types.py magnolie-organizer/pruefungen/test_anniversary_dismissal.py
