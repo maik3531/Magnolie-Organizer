@@ -8,14 +8,22 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 -            notes_choice_error = None
 -            contact_saved_payload = klartext
 +            notes_choice_error = None
-+            own_identity_store = getattr(self, '_own_identity_store', None)
++            own_identity_store = None
 +            own_identity_intent = None
 +            own_identity_error = None
 +            contact_saved_payload = klartext
              try:
                  belegsperre = (_erinnerung_zustand_sperren() if
                      kalender_reparatur is not None or os.path.lexists(_kalender_reparatur_zwischenstand()) else nullcontext())
-@@ -26656,7 +26659,7 @@
+@@ -26647,6 +26650,7 @@
+                     lease = getattr(self, "_baum_sync_snapshot", None)
+                     if lease is None:
+                         lease = self._baum_sync_snapshot = BaumSyncSnapshot()
++                    own_identity_store = getattr(self, '_own_identity_store', None)
+                     previous = self._aktuelle_daten
+                     if kalender_reparatur is not None:
+                         if kalender_reparatur is not getattr(self, "_kalender_reparatur_lauf", None):
+@@ -26656,7 +26660,7 @@
                      covered = lease.covers(previous, proof, time.monotonic())
                      def native_write(payload):
                          nonlocal warnung, contact_approval_intent, contact_approval_error, notes_choice_intent, notes_choice_error
@@ -24,7 +32,7 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
                          if contact_approval_store is not None:
                              try:
                                  if contact_approval_store.has_desired_consent():
-@@ -26678,8 +26681,14 @@
+@@ -26678,8 +26682,14 @@
                              except Exception:
                                  # Independent Notes consent may be held, but
                                  # must never block the user's ordinary save.
@@ -41,7 +49,7 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
                          if contact_book is not None:
                              contact_book.invalidate_saved()
                          if changed and not covered and kalender_reparatur is None:
-@@ -26771,8 +26780,18 @@
+@@ -26771,8 +26781,18 @@
                                      notes_choice_store.confirm_save(notes_choice_intent,
                                          self._kontakt_quellen_buchaufnahme())
                                  except Exception:
@@ -62,7 +70,7 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
                          # Native diagnostic only, never a renderer grant. Repair
                          # or unknown saves leave the signed intent for recovery.
                          self._kontakt_quellen_dauerfehler = contact_approval_error or (
-@@ -26805,8 +26824,10 @@
+@@ -26805,8 +26825,10 @@
                  if contact_approval_store is not None:
                      self._kontakt_quellen_dauerfehler = contact_approval_error or 'contact_approval_save_unconfirmed'
                  if notes_choice_store is not None:
@@ -79,7 +87,7 @@ diff --git a/magnolie-organizer/pruefungen/test_own_identity_writer.py b/magnoli
 new file mode 100644
 --- /dev/null
 +++ b/magnolie-organizer/pruefungen/test_own_identity_writer.py
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,128 @@
 +"""Actual Linux writer, private identity store, synthetic native provenance only."""
 +import copy
 +import json
@@ -93,7 +101,8 @@ new file mode 100644
 +from magnolie_own_identity_store import NativeOwnIdentityStore
 +
 +@pytest.mark.parametrize('mode', ['success', 'same', 'removed', 'prepare-failed',
-+    'confirm-failed', 'write-before', 'reminder-repair', 'no-store', 'restart'])
++    'confirm-failed', 'write-before', 'reminder-repair', 'no-store', 'restart',
++    'late-attach', 'late-detach'])
 +def test_private_identity_actual_writer(native, tmp_path, monkeypatch, mode):
 +    before = data()
 +    before['eigenesProfil'] = dict(version=1, kind='own_profile', id='self-profile', data={})
@@ -134,7 +143,27 @@ new file mode 100644
 +            token = store.begin_selection([dict(contact_id='local', kind='local',
 +                source='', object_id='canonical-person')])
 +            assert store.confirm(token) == ('local',)
-+        host._own_identity_store = store
++        if mode != 'late-attach':
++            host._own_identity_store = store
++    if mode in ('late-attach', 'late-detach'):
++        lock = host._daten_sperre
++        class Gate:
++            first = True
++            def __enter__(self):
++                lock.acquire()
++                if self.first:
++                    self.first = False
++                    if mode == 'late-attach':
++                        host._own_identity_store = store
++                    else:
++                        del host._own_identity_store
++                return self
++            def __exit__(self, *exc):
++                lock.release()
++            def _is_owned(self):
++                return lock._is_owned()
++        host._daten_sperre = Gate()
++        sidecar_before = (root / 'identity.aes').read_bytes()
 +    if mode == 'restart':
 +        book.invalidate_saved()
 +        host._own_identity_store = store = new()
@@ -167,13 +196,19 @@ new file mode 100644
 +    expected = before if mode == 'write-before' else proposed
 +    assert json.loads(native.entschluesseln(Path(native.daten_datei()).read_text(), password)) == expected
 +    with host._daten_sperre:
-+        if mode in ('success', 'same', 'restart'):
++        if mode in ('success', 'same', 'restart', 'late-attach'):
 +            assert host._own_identity_store_error is None
 +            assert store.load_current() == ('local',)
 +            assert not (root / '.book-intent.json').exists()
 +        elif mode == 'removed':
 +            assert host._own_identity_store_error is None
 +            assert store.load_current() == ()
++        elif mode == 'late-detach':
++            assert not hasattr(host, '_own_identity_store_error')
++            assert (root / 'identity.aes').read_bytes() == sidecar_before
++            assert not (root / '.book-intent.json').exists()
++            with pytest.raises(PermissionError):
++                store.load_current()
 +        elif mode == 'no-store':
 +            assert not root.exists()
 +            assert not hasattr(host, '_own_identity_store_error')
